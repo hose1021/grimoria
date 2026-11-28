@@ -59,7 +59,7 @@
   --target wasm32-unknown-unknown` 4/4.
 - `node scripts/set-notes-differential.ts --module ... --inject-divergence`
   passes 51 checks and detects the changed field.
-- `npm run verify` pass (194 explicit Node checks, 1905 manifest tests);
+- `npm run verify` pass (194 explicit Node checks, 1907 manifest tests);
   `openspec validate --changes --strict` 10/10.
 - `cargo fmt --all --check` pass; `cargo clippy --workspace --all-targets -- -D
   warnings` clean; full locked `cargo metadata` graph check pass.
