@@ -379,7 +379,17 @@ pub fn replay(state: &mut State) -> Value {
             );
         }
     };
+    if unsupported_state(&base).is_some() {
+        return journal_error(
+            "journal-invalid",
+            "Журнал содержит неподдерживаемое базовое состояние.",
+            None,
+        );
+    }
     let mut current = base.clone();
+    if matches!(current.get("applied"), None | Some(Value::Null)) {
+        current.set("applied", Value::Object(Vec::new()));
+    }
     current.set("journal", Value::Object(Vec::new()));
     let base_for_journal = base.to_value();
     current.set(
@@ -624,7 +634,8 @@ fn record_journal(state: &mut State, prepared: &PreparedCommand, base: Option<St
 }
 
 fn notes_events(before: &State, after: &State, prepared: &PreparedCommand) -> Vec<Value> {
-    if before.notes() == after.notes() {
+    let after_value = Value::String(after.notes());
+    if before.get("notes") == Some(&after_value) {
         return Vec::new();
     }
     let mut event_id = prepared.id.clone();
@@ -832,7 +843,9 @@ fn is_blank(value: &Wtf16) -> bool {
     value.to_utf8().is_ok_and(|text| text.trim().is_empty())
 }
 
-/// Accepts the ISO forms TypeScript treats as dates and returns canonical UTC.
+/// Host-boundary ISO parser: date-only, full date-time with `Z` or a numeric
+/// offset, optional seconds and fraction, and `24:00`. Timezone-less input is
+/// rejected so the result never depends on the ambient host zone.
 fn normalize_timestamp(value: &Wtf16) -> Option<Wtf16> {
     let text = value.to_utf8().ok()?;
     let bytes = text.as_bytes();
@@ -902,7 +915,12 @@ fn normalize_timestamp(value: &Wtf16) -> Option<Wtf16> {
             _ => return None,
         }
     }
-    if index != bytes.len() || hour > 23 || minute > 59 || second > 59 {
+    if index != bytes.len()
+        || hour > 24
+        || minute > 59
+        || second > 59
+        || (hour == 24 && (minute != 0 || second != 0 || millis != 0))
+    {
         return None;
     }
     let days = days_from_civil(year, month, day);
@@ -1026,6 +1044,13 @@ fn unsupported(prepared: &PreparedCommand, errors: Vec<String>) -> Value {
 }
 
 fn unsupported_state(state: &State) -> Option<Vec<String>> {
+    if let Some(notes) = state.get("notes")
+        && !matches!(notes, Value::Null | Value::String(_))
+    {
+        return Some(vec![
+            "state.notes: unsupported type for Phase 2".to_string(),
+        ]);
+    }
     match state.get("effects") {
         None => {}
         Some(Value::Array(effects)) => {

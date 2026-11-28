@@ -103,6 +103,26 @@
       "inputs": { "timestamp": "2026-11-28T00:30:00.5Z", "seed": "seed-millis", "id": "slice-millis" }
     },
     {
+      "id": "timestamp-date-only",
+      "command": {
+        "id": "slice-date-only",
+        "type": "setNotes",
+        "payload": { "notes": "date only" },
+        "at": "2026-11-28"
+      },
+      "inputs": { "timestamp": "2026-11-28", "seed": "seed-date", "id": "slice-date-only" }
+    },
+    {
+      "id": "timestamp-24-hours",
+      "command": {
+        "id": "slice-24h",
+        "type": "setNotes",
+        "payload": { "notes": "24 hours" },
+        "at": "2026-11-28T24:00:00Z"
+      },
+      "inputs": { "timestamp": "2026-11-28T24:00:00Z", "seed": "seed-24h", "id": "slice-24h" }
+    },
+    {
       "id": "timestamp-malformed",
       "command": {
         "id": "slice-bad-date",

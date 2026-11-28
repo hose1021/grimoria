@@ -27,18 +27,26 @@ fingerprint. The four-salt FNV identity is computed from it with the same
 
 The slice does not implement the effect graph, suspended Pukka resolution or
 character mechanics. It accepts states whose effects are absent or contain no
-`poison`, `drunk` or `pukka-death` effect. Every other semantic effect and all
-state-invariant failures reject with `unsupported-state` before mutation. For a
-supported state those TypeScript post-command steps are provably inert; the
-slice never returns an allowed outcome for a state it cannot validate.
+`poison`, `drunk` or `pukka-death` effect, and whose `notes` is absent, null or
+a string. Every other semantic effect, notes shape and state-invariant failure
+rejects with `unsupported-state` before mutation. For a supported state those
+TypeScript post-command steps are provably inert; the slice never returns an
+allowed outcome for a state it cannot validate.
+
+The notes event compares the raw presence/value: absent and null both differ
+from the applied string and therefore emit `notes.changed`, exactly as
+TypeScript does.
 
 ## Timestamps
 
 Preparation keeps the supplied `at` in the prepare result, as TypeScript does,
-and computes a canonical UTC `at_iso` for execution. The host timestamp is
-required when the command has no `at`; an invalid host clock rejects with the
-TypeScript `The clock returned an invalid date.` contract. ISO dates with
-milliseconds and numeric offsets normalize to `YYYY-MM-DDTHH:MM:SS.sssZ`.
+and computes a canonical UTC `at_iso` for execution. The host boundary accepts
+date-only ISO, full date-time with `Z` or a numeric offset, optional seconds and
+fraction, and `24:00`, normalized to `YYYY-MM-DDTHH:MM:SS.sssZ`. Timezone-less
+input is rejected explicitly so Rust never consults the ambient host zone. This
+is an explicit ISO contract, not a claim of full JavaScript `Date.parse`
+compatibility. An invalid host clock rejects with the TypeScript
+`The clock returned an invalid date.` contract.
 
 ## Prepare and command contracts
 
@@ -67,12 +75,13 @@ Unsupported command types return `command-unknown`; reserved operations return
 
 ## Replay
 
-Replay starts from the journal base, removes the existing journal, applies only
-`setNotes` entries and places the journal after `applied`, matching
-`placeJournal`. A missing journal, missing base or non-object base fails closed
-with `journal-invalid` and leaves the input unchanged. An unsupported or
-idempotent entry fails with `journal-dependency` instead of returning a
-fabricated state.
+Replay starts from the journal base, validates that base even when the journal
+has zero entries, normalizes a missing or null `applied` to an empty ledger,
+removes the existing journal, applies only `setNotes` entries and places the
+journal after `applied`, matching `placeJournal`. A missing journal, missing
+base, non-object base or unsupported base fails closed with `journal-invalid`
+and leaves the input unchanged. An unsupported or idempotent entry fails with
+`journal-dependency` instead of returning a fabricated state.
 
 ## Differential acceptance
 
@@ -85,9 +94,15 @@ ruleset, including Unicode, lone surrogate ids, numeric ids, offsets,
 milliseconds, malformed inputs and duplicate ids. The legacy v4 state is also
 parsed and re-serialized losslessly.
 
+The real TypeScript `exportGame`/`importGame` envelope also runs around the Rust
+state round-trip, preserving schema compatibility, unknown fields and applied
+identities. Full Rust import/export remains outside Phase 2.
+
 Mismatch diagnostics contain only field paths and SHA-256 digests, never state
-bodies, notes, role names or secrets. `--inject-divergence` changes one actual
-field and requires the comparator to reject it.
+bodies, notes, role names or secrets. Digests handle undefined and missing
+fields, and dynamic object keys are hashed unless they are a known static field.
+`--inject-divergence` changes one actual field and requires the comparator to
+reject it.
 
 ## Crate graph
 

@@ -43,10 +43,12 @@ identity SHALL reproduce the TypeScript algorithms exactly.
 ### Requirement: Unsupported state semantics fail closed
 
 The slice SHALL accept only state whose effects are absent or contain no
-`poison`, `drunk` or `pukka-death` effect, and whose state invariants pass.
-Impairing or Pukka effects and invariant failures SHALL return
-`unsupported-state` before mutation. The slice SHALL NOT implement character
-mechanics or fabricate an allowed result for unsupported semantics.
+`poison`, `drunk` or `pukka-death` effect, whose `notes` is absent, null or a
+string, and whose state invariants pass. Other effects, notes shapes and
+invariant failures SHALL return `unsupported-state` before mutation. The slice
+SHALL NOT implement character mechanics or fabricate an allowed result for
+unsupported semantics. An absent or null notes value SHALL still emit
+`notes.changed` when the command writes a string.
 
 **Source**: Issue #535
 **Tests**: `crates/grimoria-domain/src/command.rs`, `scripts/set-notes-differential.ts`
@@ -59,10 +61,11 @@ mechanics or fabricate an allowed result for unsupported semantics.
 ### Requirement: Timestamps use an explicit host boundary
 
 Preparation SHALL keep the supplied `at` in the prepare result and compute a
-canonical UTC timestamp for execution. ISO dates with milliseconds and numeric
-offsets SHALL normalize to `YYYY-MM-DDTHH:MM:SS.sssZ`. An invalid host clock
-SHALL reject with the TypeScript host-clock error, and an invalid command
-timestamp with the command-timestamp error.
+canonical UTC timestamp for execution. The host contract SHALL accept date-only
+ISO, explicit `Z` or numeric offsets, optional seconds/fraction and `24:00`,
+normalized to `YYYY-MM-DDTHH:MM:SS.sssZ`. Timezone-less input SHALL be rejected
+without consulting the ambient zone. This is an explicit ISO contract, not full
+`Date.parse` compatibility.
 
 **Source**: Issue #535
 **Tests**: `crates/grimoria-domain/src/command.rs`, `fixtures/conformance/set-notes-cases.json`
@@ -89,9 +92,11 @@ payload fields with the exact codes and reasons.
 
 ### Requirement: Replay fails closed
 
-Replay SHALL reject a missing journal, missing base or non-object base with
-`journal-invalid`, and an unsupported or already-applied entry with
-`journal-dependency`. Failure SHALL leave the input state unchanged.
+Replay SHALL validate the base even with zero entries, normalize a missing or
+null `applied` ledger, and reject a missing journal, missing base, non-object
+base or unsupported base with `journal-invalid`. An unsupported or
+already-applied entry SHALL be `journal-dependency`. Failure SHALL leave the
+input state unchanged.
 
 **Source**: Issue #535
 **Tests**: `crates/grimoria-domain/src/command.rs`, `scripts/set-notes-differential.ts`
@@ -141,8 +146,9 @@ The committed differential harness SHALL execute the real TypeScript engine and
 the compiled WASM on identical inputs. It SHALL compare complete outputs,
 replay events, every runtime ruleset, sequential coalescing and the legacy v4
 round-trip. It SHALL fail when `--inject-divergence` changes one field.
-Diagnostics SHALL contain field paths and digests only, never state bodies,
-notes, role names or secrets.
+
+The real TypeScript export/import envelope SHALL run around the Rust state
+round-trip, preserving schema, unknown fields and applied identities.
 
 **Source**: Issue #535
 **Tests**: `scripts/set-notes-differential.ts`
@@ -151,6 +157,20 @@ notes, role names or secrets.
 
 - **WHEN** one actual field is changed deliberately
 - **THEN** the differential gate reports a mismatch
+
+### Requirement: Differential diagnostics are privacy-safe
+
+Mismatch diagnostics SHALL contain field paths and digests only, never state
+bodies, notes, role names or secrets. Missing fields and dynamic object keys
+SHALL remain safe.
+
+**Source**: Issue #535
+**Tests**: `scripts/set-notes-diagnostics.test.ts`, `scripts/set-notes-differential.ts`
+
+#### Scenario: Sensitive key
+
+- **WHEN** a mismatching object uses a sensitive or dynamic key
+- **THEN** the diagnostic hashes the key and prints no value
 
 ### Requirement: No production cutover
 

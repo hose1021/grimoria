@@ -41,15 +41,24 @@
 - [x] 6.8 Replace raw diagnostics with paths and SHA-256 digests and add a privacy regression.
 - [x] 6.9 Correct the runtime ruleset inventory to 15 including `tb-bmr-snv-2026-11-17.4`.
 
+## 7. Focused review hardening
+
+- [x] 7.1 Preserve absent/null/string notes distinctions in `notes.changed` and reject other notes shapes.
+- [x] 7.2 Validate replay bases even with zero entries and normalize the applied ledger.
+- [x] 7.3 Replace the timestamp claim with an explicit host-normalized ISO contract; cover reduced dates, `24:00`, offsets and timezone-less rejection.
+- [x] 7.4 Make diagnostics safe for undefined fields and dynamic/sensitive keys.
+- [x] 7.5 Exercise real TypeScript export/import around the Rust state round-trip.
+- [x] 7.6 Keep the exact 15-entry runtime ruleset inventory.
+
 ## Evidence
 
-- RED: the first expanded differential found unsupported state states accepted,
-  replay error text/class differences, host-timestamp reason differences and
-  future projections that included inactive effects.
+- RED: the focused differential found absent/null notes suppressed events,
+  empty-object replay bases accepted, the timestamp contract overclaimed, and
+  diagnostics failing on undefined fields and unsanitized keys.
 - GREEN: `cargo test --workspace` 35/35; `cargo test -p grimoria-wasm
   --target wasm32-unknown-unknown` 4/4.
 - `node scripts/set-notes-differential.ts --module ... --inject-divergence`
-  passes 41 checks and detects the changed field.
+  passes 51 checks and detects the changed field.
 - `npm run verify` pass (194 explicit Node checks, 1905 manifest tests);
   `openspec validate --changes --strict` 10/10.
 - `cargo fmt --all --check` pass; `cargo clippy --workspace --all-targets -- -D

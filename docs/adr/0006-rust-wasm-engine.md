@@ -148,11 +148,16 @@ computes the legacy fingerprint and identity.
 `setNotes` validate, preview, apply and replay match the TypeScript result,
 state, events, applied identity, journal coalescing, idempotency and conflict
 behavior. Rejections do not mutate state. Unsupported commands fail explicitly.
-The slice accepts only states without impairing or Pukka effects whose
-invariants pass; other semantics return `unsupported-state`. Supplied timestamps
-stay in the prepare result and normalize to canonical UTC for execution.
-Replay is limited to `setNotes` entries; a malformed base is `journal-invalid`
-and an unsupported entry is `journal-dependency`.
+The slice accepts only states without impairing or Pukka effects, with notes
+absent/null/string, whose invariants pass; other semantics return
+`unsupported-state`. Notes events compare raw presence, so absent and null both
+emit `notes.changed`. Supplied timestamps stay in the prepare result and
+normalize to canonical UTC for execution. The host contract accepts date-only
+ISO, explicit `Z`/offsets, fractions and `24:00`; timezone-less input is
+rejected without ambient-zone dependence. This is not full `Date.parse`
+compatibility. Replay validates its base even with zero entries, normalizes a
+missing/null `applied` ledger, returns `journal-invalid` for an unsupported
+base and `journal-dependency` for an unsupported entry.
 
 `fixtures/conformance/set-notes-cases.json` and
 `scripts/set-notes-differential.ts` run the real TypeScript engine and the
@@ -161,8 +166,11 @@ covers prepare/validate/preview/apply, complete rejections and unchanged state,
 Unicode, lone-surrogate ids, numeric ids, offsets, milliseconds, absent/null
 payloads, malformed and invalid commands, duplicate ids, sequential coalescing,
 preview isolation, replay state and events, every runtime ruleset and the
-legacy v4 round-trip. Mismatch diagnostics contain field paths and digests only.
-The `--inject-divergence` mode proves the comparator detects a changed field.
+legacy v4 round-trip. The real TypeScript export/import envelope also runs
+around the Rust state round-trip, preserving unknown fields and applied
+identities. Mismatch diagnostics contain field paths and digests only; missing
+fields and dynamic keys stay safe. The `--inject-divergence` mode proves the
+comparator detects a changed field.
 
 ## Oracle versioning
 

@@ -11,6 +11,7 @@ import {
   RULESET_VERSION,
   SUPPORTED_RULESET_VERSIONS,
 } from "../src/core/engine/command-versions.ts";
+import { exportGame, importGame } from "../src/core/model/state.ts";
 import type { GameState } from "../src/core/model/types.ts";
 import { safeDifference } from "./set-notes-diagnostics.ts";
 
@@ -403,9 +404,144 @@ assert.equal(rulesetIndex, SUPPORTED_RULESET_VERSIONS.size, "every ruleset is ex
   checked += 1;
 }
 
-// Legacy v4 envelope round-trips losslessly.
-compare("legacy roundtrip", JSON.parse(LEGACY), JSON.parse(wasm.state_roundtrip(LEGACY)));
-assert.equal(wasm.state_roundtrip(LEGACY), JSON.stringify(JSON.parse(LEGACY)));
+// Legacy v4 envelope round-trips losslessly through the real persistence API.
+{
+  const imported = importGame(LEGACY);
+  assert.equal(imported.ok, true, "legacy import");
+  const rustState = JSON.parse(wasm.state_roundtrip(JSON.stringify(imported.state)));
+  compare("legacy rust roundtrip", imported.state, rustState);
+  const envelope = JSON.stringify({
+    format: "pocket-grimoire",
+    version: 4,
+    exportedAt: "2026-11-28T00:00:00.000Z",
+    warning: "secret-bearing backup",
+    game: rustState,
+  });
+  const reimported = importGame(envelope);
+  assert.equal(reimported.ok, true, "export envelope import");
+  if (reimported.ok) compare("legacy reimport", imported.state, reimported.state);
+  checked += 1;
+}
+
+// The real export/import envelope accepts a Rust-normalized applied identity.
+{
+  const command = {
+    id: "slice-persistence",
+    type: "setNotes",
+    payload: { notes: "persisted" },
+    at: "2026-11-28T05:00:00.000Z",
+  };
+  const inputs = {
+    timestamp: "2026-11-28T05:00:00.000Z",
+    seed: "seed-persist",
+    id: "slice-persistence",
+  };
+  const prepared = prepare({ id: "persistence", command, inputs });
+  assert.equal(prepared.ok, true);
+  const base = stateCopy(supportedBase);
+  (base as unknown as Record<string, unknown>).unknown = { "10": 1, "2": 2 };
+  applyCommand(base, prepared.command);
+  const exported = exportGame(base);
+  const imported = importGame(exported);
+  assert.equal(imported.ok, true, "state export/import");
+  if (imported.ok) {
+    const rustState = JSON.parse(wasm.state_roundtrip(JSON.stringify(imported.state)));
+    compare("persistence state", imported.state, rustState);
+    compare("persistence applied identities", imported.state.applied, rustState.applied);
+    const envelope = JSON.stringify({
+      format: "pocket-grimoire",
+      version: 4,
+      exportedAt: "2026-11-28T05:00:00.000Z",
+      warning: "secret-bearing backup",
+      game: rustState,
+    });
+    const reimported = importGame(envelope);
+    assert.equal(reimported.ok, true, "Rust state reimport");
+    if (reimported.ok) compare("persistence reimport", imported.state, reimported.state);
+  }
+  checked += 1;
+}
+
+// An empty journal still validates its base and normalizes the applied ledger.
+for (const applied of ["absent", "null"] as const) {
+  const base = stateCopy(supportedBase);
+  base.journal = { base: stateCopy(supportedBase), entries: [] };
+  if (applied === "absent") delete (base as unknown as Record<string, unknown>).applied;
+  else base.applied = null as never;
+  const before = JSON.stringify(base);
+  const ts = replay(base.journal as never);
+  const rustReplay = JSON.parse(wasm.set_notes_replay(JSON.stringify(base)));
+  assert.equal(ts.ok, true, `empty journal ${applied}`);
+  assert.equal(rustReplay.ok, true, `empty journal ${applied}`);
+  if (ts.ok && rustReplay.ok) {
+    compare(`empty journal ${applied}`, ts, rustReplay);
+    assert.equal(rustReplay.state.applied !== undefined, true, "applied is normalized");
+  }
+  compare(`empty journal ${applied} input`, JSON.parse(before), base);
+  checked += 1;
+}
+
+// An empty-object base is not a supported state and must not be fabricated.
+{
+  const empty = stateCopy(supportedBase);
+  empty.journal = { base: {}, entries: [] } as never;
+  const before = JSON.stringify(empty);
+  const rustReplay = JSON.parse(wasm.set_notes_replay(JSON.stringify(empty)));
+  assert.equal(rustReplay.ok, false);
+  assert.equal(rustReplay.errorCode, "journal-invalid");
+  compare("empty base unchanged", JSON.parse(before), empty);
+  checked += 1;
+}
+
+// Missing and null notes emit the same notes.changed event as TypeScript.
+for (const variant of ["missing", "null"] as const) {
+  const base = stateCopy(supportedBase);
+  if (variant === "missing") delete (base as unknown as Record<string, unknown>).notes;
+  else base.notes = null as never;
+  const command = {
+    id: `slice-notes-${variant}`,
+    type: "setNotes",
+    payload: { notes: "set" },
+    at: "2026-11-28T06:00:00.000Z",
+  };
+  const inputs = {
+    timestamp: "2026-11-28T06:00:00.000Z",
+    seed: `seed-notes-${variant}`,
+    id: `slice-notes-${variant}`,
+  };
+  const prepared = prepare({ id: variant, command, inputs });
+  assert.equal(prepared.ok, true);
+  const tsState = stateCopy(base);
+  const tsResult = applyCommand(tsState, prepared.command);
+  const rustApply = rust(JSON.stringify(command), inputs, base, "apply");
+  compare(`notes ${variant}: result`, tsResult, rustApply.result);
+  compare(`notes ${variant}: state`, tsState, rustApply.state);
+  checked += 1;
+}
+
+// Timezone-less input is rejected by the explicit host contract; Rust never
+// consults the ambient host zone.
+{
+  const command = {
+    id: "slice-timezone-less",
+    type: "setNotes",
+    payload: { notes: "x" },
+    at: "2026-11-28T00:30:00",
+  };
+  const result = JSON.parse(
+    wasm.set_notes_prepare(
+      JSON.stringify(command),
+      JSON.stringify({
+        timestamp: "2026-11-28T00:30:00",
+        seed: "seed-timezone-less",
+        id: "slice-timezone-less",
+      }),
+    ),
+  ) as { ok: boolean; errorCode?: string };
+  assert.equal(result.ok, false);
+  assert.equal(result.errorCode, "command-at");
+  checked += 1;
+}
 
 assert.ok(checked >= CASES.cases.length, "every case was checked");
 console.log(

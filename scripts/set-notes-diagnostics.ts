@@ -1,7 +1,84 @@
 import { createHash } from "node:crypto";
 
+const STATIC_KEYS = new Set([
+  "abnormal",
+  "applied",
+  "artist",
+  "at",
+  "bluffs",
+  "changes",
+  "corrections",
+  "createdAt",
+  "day",
+  "deaths",
+  "delayedEffects",
+  "effects",
+  "entryId",
+  "error",
+  "errorCode",
+  "errors",
+  "events",
+  "executions",
+  "fangguJumped",
+  "followUp",
+  "gossip",
+  "herringId",
+  "id",
+  "journal",
+  "juggler",
+  "jugglers",
+  "kind",
+  "lastDay",
+  "log",
+  "mastermind",
+  "migratedFrom",
+  "night",
+  "notes",
+  "ok",
+  "order",
+  "payload",
+  "pendingInheritance",
+  "pendingSteps",
+  "phase",
+  "players",
+  "publicRevealed",
+  "reason",
+  "resetHistory",
+  "result",
+  "reviewOpen",
+  "revision",
+  "rulesetVersion",
+  "savant",
+  "savantVisits",
+  "script",
+  "scriptId",
+  "setup",
+  "state",
+  "status",
+  "storageError",
+  "type",
+  "undoable",
+  "updatedAt",
+  "winner",
+]);
+
+function encode(value: unknown): string {
+  if (value === undefined) return "undefined";
+  try {
+    const encoded = JSON.stringify(value);
+    return encoded === undefined ? "undefined" : encoded;
+  } catch {
+    return String(value);
+  }
+}
+
 function digest(value: unknown): string {
-  return createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 24);
+  return createHash("sha256").update(encode(value)).digest("hex").slice(0, 24);
+}
+
+function safeKey(key: string): string {
+  if (STATIC_KEYS.has(key) || /^(0|[1-9]\d{0,9})$/.test(key)) return key;
+  return `key#${digest(key).slice(0, 8)}`;
 }
 
 function paths(expected: unknown, actual: unknown, path: string, found: string[]): string[] {
@@ -26,8 +103,9 @@ function paths(expected: unknown, actual: unknown, path: string, found: string[]
     const left = expected as Record<string, unknown>;
     const right = actual as Record<string, unknown>;
     for (const key of new Set([...Object.keys(left), ...Object.keys(right)].sort())) {
-      if (!(key in left) || !(key in right)) found.push(`${path}.${key}`);
-      else paths(left[key], right[key], `${path}.${key}`, found);
+      const safe = safeKey(key);
+      if (!(key in left) || !(key in right)) found.push(`${path}.${safe}`);
+      else paths(left[key], right[key], `${path}.${safe}`, found);
     }
     return found;
   }

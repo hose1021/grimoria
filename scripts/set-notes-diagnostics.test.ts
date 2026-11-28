@@ -11,3 +11,19 @@ test("a mismatch report carries paths and digests but no values", () => {
   assert.match(message, /expected [0-9a-f]{24}/);
   assert.doesNotMatch(message, /secret note|other secret|imp/);
 });
+
+test("missing and null fields do not break digest generation", () => {
+  const message = safeDifference("response", { result: undefined }, { result: null });
+  assert.match(message, /fields \.result/);
+  assert.doesNotMatch(message, /undefined/);
+});
+
+test("dynamic object keys are sanitized", () => {
+  const message = safeDifference(
+    "state",
+    { imp: "secret-role", "secret-key": "secret-value" },
+    { imp: "changed-role", "secret-key": "other-value" },
+  );
+  assert.doesNotMatch(message, /imp|secret-key|secret-role|secret-value/);
+  assert.match(message, /key#[0-9a-f]{8}/);
+});
