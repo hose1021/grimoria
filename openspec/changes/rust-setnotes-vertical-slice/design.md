@@ -27,9 +27,10 @@ fingerprint. The four-salt FNV identity is computed from it with the same
 
 The slice does not implement the effect graph, suspended Pukka resolution or
 character mechanics. It accepts states whose effects are absent or contain no
-`poison`, `drunk` or `pukka-death` effect, and whose `notes` is absent, null or
-a string. Every other semantic effect, notes shape and state-invariant failure
-rejects with `unsupported-state` before mutation. For a supported state those
+`poison`, `drunk` or `pukka-death` effect, whose `notes` is absent/null/string,
+whose `applied` ledger is absent/null/object, and whose players have an
+absent/null/string `roleId`. Every other field type, semantic effect and
+state-invariant failure rejects with `unsupported-state` before mutation. For a supported state those
 TypeScript post-command steps are provably inert; the slice never returns an
 allowed outcome for a state it cannot validate.
 
@@ -76,9 +77,10 @@ Unsupported command types return `command-unknown`; reserved operations return
 ## Replay
 
 Replay starts from the journal base, validates that base even when the journal
-has zero entries, normalizes a missing or null `applied` to an empty ledger,
-removes the existing journal, applies only `setNotes` entries and places the
-journal after `applied`, matching `placeJournal`. A missing journal, missing
+has zero entries, normalizes a missing or null `applied` on that base to an
+empty ledger, removes the existing journal, applies only `setNotes` entries and
+places the journal after `applied`, matching `placeJournal`. Initial journal
+base creation normalizes the ledger the same way. A missing journal, missing
 base, non-object base or unsupported base fails closed with `journal-invalid`
 and leaves the input unchanged. An unsupported or idempotent entry fails with
 `journal-dependency` instead of returning a fabricated state.
@@ -94,9 +96,11 @@ ruleset, including Unicode, lone surrogate ids, numeric ids, offsets,
 milliseconds, malformed inputs and duplicate ids. The legacy v4 state is also
 parsed and re-serialized losslessly.
 
-The real TypeScript `exportGame`/`importGame` envelope also runs around the Rust
-state round-trip, preserving schema compatibility, unknown fields and applied
-identities. Full Rust import/export remains outside Phase 2.
+`setNotes` executes through compiled Rust/WASM; the resulting Rust state then
+passes through the real TypeScript `exportGame`/`importGame`. State, journal,
+applied identity, unknown fields, idempotent reuse and replay are compared. No
+manually constructed envelope substitutes for those functions. Full Rust
+import/export remains outside Phase 2.
 
 Mismatch diagnostics contain only field paths and SHA-256 digests, never state
 bodies, notes, role names or secrets. Digests handle undefined and missing

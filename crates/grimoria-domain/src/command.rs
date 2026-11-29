@@ -311,10 +311,11 @@ pub fn apply(state: &mut State, command: &Value, inputs: &Inputs) -> Value {
     let summary = summarize(&before, &after, &events);
     let base = if !matches!(journal_base(state), Some(value) if !matches!(value, Value::Null)) {
         let mut base = before.clone();
-        base.set("applied", object(Vec::new()));
-        if let Some(existing) = before.get("applied") {
-            base.set("applied", existing.clone());
-        }
+        let applied = match before.get("applied") {
+            Some(Value::Object(_)) => before.get("applied").unwrap().clone(),
+            _ => object(Vec::new()),
+        };
+        base.set("applied", applied);
         base.remove("journal");
         Some(base)
     } else {
@@ -839,6 +840,16 @@ fn supported_version(version: &Wtf16) -> bool {
     SUPPORTED_RULESET_VERSIONS.contains(&version.as_str())
 }
 
+fn safe_identifier(value: &Wtf16) -> String {
+    value
+        .to_utf8()
+        .ok()
+        .filter(|text| {
+            text.len() <= 32 && text.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+        })
+        .unwrap_or_else(|| "?".to_string())
+}
+
 fn is_blank(value: &Wtf16) -> bool {
     value.to_utf8().is_ok_and(|text| text.trim().is_empty())
 }
@@ -1050,6 +1061,36 @@ fn unsupported_state(state: &State) -> Option<Vec<String>> {
         return Some(vec![
             "state.notes: unsupported type for Phase 2".to_string(),
         ]);
+    }
+    if let Some(applied) = state.get("applied")
+        && !matches!(applied, Value::Null | Value::Object(_))
+    {
+        return Some(vec![
+            "state.applied: unsupported type for Phase 2".to_string(),
+        ]);
+    }
+    if let Some(players) = state.get("players") {
+        let Some(players) = entries(players) else {
+            return Some(vec![
+                "state.players: unsupported type for Phase 2".to_string(),
+            ]);
+        };
+        for (name, player) in players {
+            let Some(fields) = entries(player) else {
+                return Some(vec![format!(
+                    "state.players.{}: unsupported type for Phase 2",
+                    safe_identifier(name)
+                )]);
+            };
+            if let Some(role) = field(fields, "roleId")
+                && !matches!(role, Value::Null | Value::String(_))
+            {
+                return Some(vec![format!(
+                    "state.players.{}.roleId: unsupported type for Phase 2",
+                    safe_identifier(name)
+                )]);
+            }
+        }
     }
     match state.get("effects") {
         None => {}

@@ -42,13 +42,10 @@ identity SHALL reproduce the TypeScript algorithms exactly.
 
 ### Requirement: Unsupported state semantics fail closed
 
-The slice SHALL accept only state whose effects are absent or contain no
-`poison`, `drunk` or `pukka-death` effect, whose `notes` is absent, null or a
-string, and whose state invariants pass. Other effects, notes shapes and
-invariant failures SHALL return `unsupported-state` before mutation. The slice
-SHALL NOT implement character mechanics or fabricate an allowed result for
-unsupported semantics. An absent or null notes value SHALL still emit
-`notes.changed` when the command writes a string.
+The slice SHALL accept only supported state shapes and SHALL reject unsupported
+semantics with `unsupported-state` before mutation. It SHALL NOT implement
+character mechanics or fabricate an allowed result. An absent or null notes
+value SHALL still emit `notes.changed` when the command writes a string.
 
 **Source**: Issue #535
 **Tests**: `crates/grimoria-domain/src/command.rs`, `scripts/set-notes-differential.ts`
@@ -56,6 +53,11 @@ unsupported semantics. An absent or null notes value SHALL still emit
 #### Scenario: Impairing effect
 
 - **WHEN** the state contains a poison effect
+- **THEN** apply rejects with `unsupported-state` and leaves the state unchanged
+
+#### Scenario: Unsupported field type
+
+- **WHEN** a player roleId is neither a string nor null
 - **THEN** apply rejects with `unsupported-state` and leaves the state unchanged
 
 ### Requirement: Timestamps use an explicit host boundary
@@ -92,9 +94,10 @@ payload fields with the exact codes and reasons.
 
 ### Requirement: Replay fails closed
 
-Replay SHALL validate the base even with zero entries, normalize a missing or
-null `applied` ledger, and reject a missing journal, missing base, non-object
-base or unsupported base with `journal-invalid`. An unsupported or
+Replay and initial journal-base creation SHALL validate the base and normalize a
+missing/null `applied` ledger on the base, even with zero entries. A missing
+journal, missing base, non-object base or unsupported base SHALL be
+`journal-invalid`. An unsupported or
 already-applied entry SHALL be `journal-dependency`. Failure SHALL leave the
 input state unchanged.
 
@@ -142,13 +145,11 @@ already-applied entries.
 
 ### Requirement: Differential gate detects divergence
 
-The committed differential harness SHALL execute the real TypeScript engine and
-the compiled WASM on identical inputs. It SHALL compare complete outputs,
-replay events, every runtime ruleset, sequential coalescing and the legacy v4
-round-trip. It SHALL fail when `--inject-divergence` changes one field.
-
-The real TypeScript export/import envelope SHALL run around the Rust state
-round-trip, preserving schema, unknown fields and applied identities.
+The harness SHALL execute real TypeScript and compiled WASM on identical
+inputs, comparing complete outputs, replay events, every runtime ruleset,
+coalescing, legacy round-trip and real export/import around Rust state. It SHALL
+fail on injected divergence. `setNotes` SHALL execute through WASM before that
+state passes through the real TypeScript export/import functions.
 
 **Source**: Issue #535
 **Tests**: `scripts/set-notes-differential.ts`

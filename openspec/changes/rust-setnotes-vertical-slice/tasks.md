@@ -50,6 +50,14 @@
 - [x] 7.5 Exercise real TypeScript export/import around the Rust state round-trip.
 - [x] 7.6 Keep the exact 15-entry runtime ruleset inventory.
 
+## 8. Final focused hardening
+
+- [x] 8.1 Normalize `journal.base.applied` for absent/null ledgers during initial base creation and replay.
+- [x] 8.2 Fix the ledger regression to mutate the journal base, not the outer state.
+- [x] 8.3 Reject unsupported field types conservatively, including a non-string/non-null roleId.
+- [x] 8.4 Execute setNotes through compiled Rust/WASM, then pass that state through real TypeScript exportGame/importGame and compare state, journal, identity, idempotent reuse and replay.
+- [x] 8.5 Include an empty-string setNotes payload in missing/null notes regressions.
+
 ## Evidence
 
 - RED: the focused differential found absent/null notes suppressed events,
@@ -58,8 +66,8 @@
 - GREEN: `cargo test --workspace` 35/35; `cargo test -p grimoria-wasm
   --target wasm32-unknown-unknown` 4/4.
 - `node scripts/set-notes-differential.ts --module ... --inject-divergence`
-  passes 51 checks and detects the changed field.
-- `npm run verify` pass (194 explicit Node checks, 1907 manifest tests);
+  passes 52 checks and detects the changed field.
+- `npm run verify` pass (196 explicit Node checks, 1907 manifest tests);
   `openspec validate --changes --strict` 10/10.
 - `cargo fmt --all --check` pass; `cargo clippy --workspace --all-targets -- -D
   warnings` clean; full locked `cargo metadata` graph check pass.

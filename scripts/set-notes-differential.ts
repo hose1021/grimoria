@@ -133,8 +133,7 @@ for (const caseFile of CASES.cases) {
   const tsState = stateCopy(base);
   const tsResult = applyCommand(tsState, prepared);
   const rustApply = rust(JSON.stringify(caseFile.command), caseFile.inputs, base, "apply");
-  compare(`${caseFile.id}: result`, tsResult, rustApply.result);
-  compare(`${caseFile.id}: state`, tsState, rustApply.state);
+  compare(`${caseFile.id}: complete apply`, { result: tsResult, state: tsState }, rustApply);
 
   const validateBase = stateCopy(base);
   const tsValidate = validateCommand(validateBase, prepared);
@@ -163,8 +162,7 @@ for (const caseFile of CASES.cases) {
   );
   const replayRust = JSON.parse(wasm.set_notes_replay(JSON.stringify(rustReplayState.state)));
   assert.equal(replayRust.ok, true, `${caseFile.id}: Rust replay`);
-  compare(`${caseFile.id}: replay state`, replayTs.state, replayRust.state);
-  compare(`${caseFile.id}: replay events`, replayTs.events, replayRust.events);
+  compare(`${caseFile.id}: complete replay`, replayTs, replayRust);
 
   const duplicateState = stateCopy(tsState);
   const duplicateTs = applyCommand(duplicateState, prepared);
@@ -174,15 +172,21 @@ for (const caseFile of CASES.cases) {
     rustApply.state,
     "apply",
   );
-  compare(`${caseFile.id}: idempotent result`, duplicateTs, duplicateRust.result);
-  compare(`${caseFile.id}: idempotent state`, duplicateState, duplicateRust.state);
+  compare(
+    `${caseFile.id}: complete idempotent`,
+    { result: duplicateTs, state: duplicateState },
+    duplicateRust,
+  );
 
   const conflict = { ...prepared, payload: { notes: "different" } };
   const conflictState = stateCopy(tsState);
   const conflictTs = applyCommand(conflictState, conflict);
   const conflictRust = rust(JSON.stringify(conflict), caseFile.inputs, rustApply.state, "apply");
-  compare(`${caseFile.id}: conflict result`, conflictTs, conflictRust.result);
-  compare(`${caseFile.id}: conflict state`, conflictState, conflictRust.state);
+  compare(
+    `${caseFile.id}: complete conflict`,
+    { result: conflictTs, state: conflictState },
+    conflictRust,
+  );
 
   if (injectDivergence) {
     const injected = JSON.parse(JSON.stringify(rustApply.result)) as Record<string, unknown>;
@@ -354,6 +358,28 @@ assert.equal(rulesetIndex, SUPPORTED_RULESET_VERSIONS.size, "every ruleset is ex
   checked += 1;
 }
 
+// A non-string, non-null roleId is outside the supported state surface.
+{
+  const malformed = stateCopy(supportedBase);
+  malformed.players["1"].roleId = 42 as never;
+  const before = JSON.stringify(malformed);
+  const command = {
+    id: "slice-bad-role",
+    type: "setNotes",
+    payload: { notes: "x" },
+    at: "2026-11-28T03:45:00.000Z",
+  };
+  const result = rust(
+    JSON.stringify(command),
+    { timestamp: "2026-11-28T03:45:00.000Z", seed: "seed-role", id: "slice-bad-role" },
+    malformed,
+    "apply",
+  );
+  assert.equal((result.result as { errorCode?: string }).errorCode, "unsupported-state");
+  compare("unsupported role state unchanged", JSON.parse(before), malformed);
+  checked += 1;
+}
+
 // Replay errors preserve journal-invalid versus journal-dependency and state.
 {
   const base = stateCopy(supportedBase);
@@ -404,26 +430,21 @@ assert.equal(rulesetIndex, SUPPORTED_RULESET_VERSIONS.size, "every ruleset is ex
   checked += 1;
 }
 
-// Legacy v4 envelope round-trips losslessly through the real persistence API.
+// Legacy import/export uses the real TypeScript envelope.
 {
   const imported = importGame(LEGACY);
   assert.equal(imported.ok, true, "legacy import");
-  const rustState = JSON.parse(wasm.state_roundtrip(JSON.stringify(imported.state)));
-  compare("legacy rust roundtrip", imported.state, rustState);
-  const envelope = JSON.stringify({
-    format: "pocket-grimoire",
-    version: 4,
-    exportedAt: "2026-11-28T00:00:00.000Z",
-    warning: "secret-bearing backup",
-    game: rustState,
-  });
-  const reimported = importGame(envelope);
-  assert.equal(reimported.ok, true, "export envelope import");
-  if (reimported.ok) compare("legacy reimport", imported.state, reimported.state);
+  if (imported.ok) {
+    const exported = exportGame(imported.state);
+    const reimported = importGame(exported);
+    assert.equal(reimported.ok, true, "legacy export/import");
+    if (reimported.ok) compare("legacy reimport", imported.state, reimported.state);
+  }
   checked += 1;
 }
 
-// The real export/import envelope accepts a Rust-normalized applied identity.
+// Rust executes setNotes; the real TS export/import then preserves state,
+// journal, identity, unknown fields, idempotent reuse and replay.
 {
   const command = {
     id: "slice-persistence",
@@ -436,28 +457,34 @@ assert.equal(rulesetIndex, SUPPORTED_RULESET_VERSIONS.size, "every ruleset is ex
     seed: "seed-persist",
     id: "slice-persistence",
   };
-  const prepared = prepare({ id: "persistence", command, inputs });
-  assert.equal(prepared.ok, true);
   const base = stateCopy(supportedBase);
+  base.journal = { base: null, entries: [] };
+  base.applied = {};
   (base as unknown as Record<string, unknown>).unknown = { "10": 1, "2": 2 };
-  applyCommand(base, prepared.command);
-  const exported = exportGame(base);
+  const rustApply = rust(JSON.stringify(command), inputs, base, "apply");
+  const rustState = rustApply.state;
+  assert.ok(rustState, "Rust apply returned state");
+  const exported = exportGame(rustState as unknown as GameState);
   const imported = importGame(exported);
-  assert.equal(imported.ok, true, "state export/import");
+  assert.equal(imported.ok, true, "Rust state export/import");
   if (imported.ok) {
-    const rustState = JSON.parse(wasm.state_roundtrip(JSON.stringify(imported.state)));
     compare("persistence state", imported.state, rustState);
     compare("persistence applied identities", imported.state.applied, rustState.applied);
-    const envelope = JSON.stringify({
-      format: "pocket-grimoire",
-      version: 4,
-      exportedAt: "2026-11-28T05:00:00.000Z",
-      warning: "secret-bearing backup",
-      game: rustState,
+
+    const prepared = prepare({
+      id: "persistence",
+      command,
+      inputs,
     });
-    const reimported = importGame(envelope);
-    assert.equal(reimported.ok, true, "Rust state reimport");
-    if (reimported.ok) compare("persistence reimport", imported.state, reimported.state);
+    assert.equal(prepared.ok, true);
+    const reusedTs = stateCopy(imported.state);
+    const reusedResult = applyCommand(reusedTs, prepared.command);
+    const reusedRust = rust(JSON.stringify(command), inputs, imported.state, "apply");
+    compare("persistence idempotent", { result: reusedResult, state: reusedTs }, reusedRust);
+
+    const replayTs = replay(imported.state.journal as never);
+    const replayRust = JSON.parse(wasm.set_notes_replay(JSON.stringify(imported.state)));
+    compare("persistence replay", replayTs, replayRust);
   }
   checked += 1;
 }
@@ -465,9 +492,10 @@ assert.equal(rulesetIndex, SUPPORTED_RULESET_VERSIONS.size, "every ruleset is ex
 // An empty journal still validates its base and normalizes the applied ledger.
 for (const applied of ["absent", "null"] as const) {
   const base = stateCopy(supportedBase);
-  base.journal = { base: stateCopy(supportedBase), entries: [] };
-  if (applied === "absent") delete (base as unknown as Record<string, unknown>).applied;
-  else base.applied = null as never;
+  const journalBase = stateCopy(supportedBase);
+  if (applied === "absent") delete (journalBase as unknown as Record<string, unknown>).applied;
+  else journalBase.applied = null as never;
+  base.journal = { base: journalBase, entries: [] };
   const before = JSON.stringify(base);
   const ts = replay(base.journal as never);
   const rustReplay = JSON.parse(wasm.set_notes_replay(JSON.stringify(base)));
@@ -501,7 +529,7 @@ for (const variant of ["missing", "null"] as const) {
   const command = {
     id: `slice-notes-${variant}`,
     type: "setNotes",
-    payload: { notes: "set" },
+    payload: { notes: "" },
     at: "2026-11-28T06:00:00.000Z",
   };
   const inputs = {
