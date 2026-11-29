@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 
 import { applyCommand, previewCommand, validateCommand } from "../src/core/engine/commands.ts";
 import { replay } from "../src/core/engine/replay.ts";
@@ -14,6 +15,7 @@ import {
   SUPPORTED_RULESET_VERSIONS,
 } from "../src/core/engine/command-versions.ts";
 import type { GameState } from "../src/core/model/types.ts";
+import { safeDifference } from "./set-notes-diagnostics.ts";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const args = process.argv.slice(2);
@@ -72,7 +74,14 @@ function copy<T>(value: T): T {
 }
 
 function compare(label: string, expected: unknown, actual: unknown) {
-  assert.deepEqual(actual, expected, label);
+  if (!isDeepStrictEqual(actual, expected)) {
+    throw new Error(safeDifference(label, expected, actual));
+  }
+  if (typeof expected === "object" && expected !== null && !Array.isArray(expected)) {
+    if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+      throw new Error(`${label}: wire order differs`);
+    }
+  }
 }
 
 let checks = 0;
@@ -122,6 +131,23 @@ for (const [name, state] of [
   checks += 1;
 }
 
+// Broad seeded suffix parity for every supported short length.
+for (const seed of [0, 1, 7, 12345, 0x519, 0xffffffff]) {
+  for (const length of [1, 2, 3, 4, 5, 8]) {
+    const values = JSON.parse(wasm.kernel_prng(seed, 20)) as number[];
+    const expected = values.map((value) => value.toString(36).slice(2, 2 + length));
+    const factory = createExecutionContext(() => timestamp, seededRandom(seed));
+    const viaFactory = values.map(() => factory.idFactory.suffix(length));
+    compare(`seed ${seed} length ${length}: suffix oracle`, expected, viaFactory);
+    compare(
+      `seed ${seed} length ${length}: wasm suffixes`,
+      expected,
+      JSON.parse(wasm.kernel_id_suffixes(seed, length, 20)),
+    );
+    checks += 2;
+  }
+}
+
 // A reproducible seeded command sequence compares complete states and replay.
 {
   const random = seededRandom(0x519);
@@ -135,9 +161,7 @@ for (const [name, state] of [
       .toString(36)
       .padStart(6, "0")}`;
     const notes = `note-${index}`;
-    const tsNotes = injectDivergence && index === 5 ? "diverged" : notes;
-    const next = { id, type: "setNotes", payload: { notes: tsNotes }, at: timestamp };
-    const rustNext = { ...next, payload: { notes } };
+    const next = { id, type: "setNotes", payload: { notes }, at: timestamp };
     const inputs = { timestamp, seed: "seed-sequence", id };
     const tsResult = applyCommand(tsState, next as never);
     const rust = JSON.parse(
@@ -145,21 +169,12 @@ for (const [name, state] of [
         1,
         "apply_command",
         JSON.stringify(rustState),
-        JSON.stringify(rustNext),
+        JSON.stringify(next),
         JSON.stringify(inputs),
       ),
     ) as { result: unknown; state: GameState };
-    let detected = false;
-    try {
-      compare(`sequence ${index}: result`, tsResult, rust.result);
-      compare(`sequence ${index}: state`, tsState, rust.state);
-    } catch (error) {
-      if (!injectDivergence || index !== 5) throw error;
-      detected = true;
-    }
-    if (injectDivergence && index === 5) {
-      assert.equal(detected, true, "injected sequence divergence was not detected");
-    }
+    compare(`sequence ${index}: result`, tsResult, rust.result);
+    compare(`sequence ${index}: state`, tsState, rust.state);
     rustState = copy(rust.state);
     checks += 2;
   }
@@ -169,10 +184,8 @@ for (const [name, state] of [
     ok: boolean;
     state?: GameState;
   };
-  assert.equal(rustReplay.ok, true, JSON.stringify(rustReplay));
-  if (!injectDivergence) {
-    compare("sequence: replay", tsReplay, rustReplay);
-  }
+  assert.equal(rustReplay.ok, true, "Rust replay failed");
+  compare("sequence: replay", tsReplay, rustReplay);
   checks += 1;
 }
 
@@ -221,14 +234,46 @@ for (const [name, state] of [
     JSON.stringify({ timestamp, seed: "s", id: command.id }),
   );
   assert.match(wrongVersion, /unsupported wireVersion 2/);
-  checks += 4;
+  const unknown = {
+    id: "parity-unknown",
+    type: "notACommand",
+    payload: {},
+    at: timestamp,
+  };
+  const unknownExpected = validateCommand(copy(base), unknown as never);
+  const unknownActual = JSON.parse(
+    wasm.dispatch(
+      1,
+      "validate_command",
+      JSON.stringify(base),
+      JSON.stringify(unknown),
+      JSON.stringify({ timestamp, seed: "s", id: unknown.id }),
+    ),
+  );
+  const withoutReason = (value: unknown) => {
+    const record = { ...(value as Record<string, unknown>) };
+    if ("reason" in record) record.reason = "<reason>";
+    return record;
+  };
+  compare(
+    "unknown command full rejection",
+    withoutReason(unknownExpected),
+    withoutReason(unknownActual),
+  );
+  checks += 5;
 }
 
 // A malformed ledger fails closed without mutation and is documented as an
 // unsupported-state restriction.
-{
-  const malformed = { ...base, applied: [] };
-  const before = JSON.stringify(malformed);
+for (const record of [
+  "null",
+  '"not-an-object"',
+  '{"type":"setNotes","identity":7}',
+  '{"type":"setNotes","identity":"short"}',
+  '{"identity":"0123456789abcdef0123456789abcdef"}',
+]) {
+  const malformed = { ...base, applied: { bad: JSON.parse(record) } };
+  const before = copy(malformed);
   const result = JSON.parse(
     wasm.dispatch(
       1,
@@ -238,9 +283,22 @@ for (const [name, state] of [
       JSON.stringify({ timestamp, seed: "s", id: "malformed" }),
     ),
   ) as { result: { errorCode?: string; status?: string }; state: unknown };
-  assert.equal(result.result.errorCode, "unsupported-state");
-  assert.equal(JSON.stringify(result.state), before);
+  assert.equal(result.result.errorCode, "unsupported-state", record);
+  compare(`malformed ledger state ${record}`, before, result.state);
   checks += 2;
+}
+
+if (injectDivergence) {
+  const left = copy(base);
+  const right = { ...copy(base), notes: "diverged" };
+  let detected = false;
+  try {
+    compare("injected divergence", canonicalState(left), canonicalState(right));
+  } catch {
+    detected = true;
+  }
+  assert.equal(detected, true, "injected divergence was not detected");
+  checks += 1;
 }
 
 console.log(

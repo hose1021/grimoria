@@ -39,16 +39,30 @@
 - [x] 5.7 Use locked Cargo and deterministic replay divergence in the mutation gate.
 - [x] 5.8 Document the remaining supported-state restrictions.
 
+## 6. Remaining review findings
+
+- [x] 6.1 Make the execution context mutable and prove PRNG/suffix determinism in preview, apply and replay.
+- [x] 6.2 Return complete rejected and choice result shapes with actual invariant errors.
+- [x] 6.3 Implement reset-history journal replacement with a non-empty journal test.
+- [x] 6.4 Match ECMAScript base-36 slicing, including zero and terminating fractions, and add broad seeded parity.
+- [x] 6.5 Run positive and injected kernel parity independently in CI; always compare positive replay.
+- [x] 6.6 Use the privacy-safe diagnostic comparator in kernel parity.
+- [x] 6.7 Require the exact expected mutation test to fail; reject zero-test and unrelated failures.
+- [x] 6.8 Reject malformed applied ledger entries without mutation.
+
 ## Evidence
 
-- RED: the initial kernel used the host seed, lossy UTF-8 seed text, dropped
-  follow-up on validation, had no choice outcome, had no generic WASM dispatch,
-  and counted any non-zero cargo exit as a kill.
-- GREEN: `cargo test --workspace` 52/52; `cargo test -p grimoria-wasm
-  --target wasm32-unknown-unknown` 4/4; setNotes differential 52 checks; kernel
-  parity 29 checks.
-- `node scripts/rust-kernel-mutation.ts`: 6/6 killed, 0 survived, 0
-  non-compiling, 0 infrastructure-failed; negative classification tests 6/6.
+- RED: the initial kernel context was immutable, dropped invariant detail from
+  rejections, had no reset journal semantics, padded short suffixes, skipped the
+  positive replay in the injected parity run, accepted unrelated mutation
+  failures, and ignored malformed applied entries.
+- GREEN: `cargo test --workspace` 55/55; `cargo test -p grimoria-wasm
+  --target wasm32-unknown-unknown` 4/4; setNotes differential 52 checks.
+- Kernel parity: 110 positive checks and 111 injected checks; broad suffix
+  coverage for six seeds and six lengths; a full TypeScript/Rust rejection
+  shape comparison.
+- Mutation gate: 6/6 killed, 0 survived, 0 non-compiling, 0 infrastructure-failed;
+  exact-test and unrelated-failure classification tests pass 8/8.
 - `npm run verify` pass; `openspec validate --changes --strict` 11/11.
 - `cargo clippy --workspace --all-targets -- -D warnings` clean;
   `cargo fmt --all --check` pass.

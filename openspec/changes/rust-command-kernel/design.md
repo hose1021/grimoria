@@ -27,7 +27,8 @@ The text is built from WTF-16 code units, so a lone-surrogate id hashes exactly
 as in TypeScript. The host `seed` input is accepted for envelope compatibility
 and does not influence command execution. `next_random` and `next_id_suffix`
 draw from the same mutable sequence; the suffix reproduces ECMAScript
-`value.toString(36).slice(2, 2 + length)` for the first digits.
+`value.toString(36).slice(2, 2 + length)`, including empty output for zero and
+short output for terminating fractions. It never pads.
 
 ## Canonical state
 
@@ -41,16 +42,33 @@ semantic comparisons use it; storage still keeps every field.
 `CommandOutcome` distinguishes allowed, rejected and
 `requires-storyteller-choice` results. Allowed results keep `result` and
 `followUp` through validate, preview, applied records and idempotent reuse.
-Rejections keep the legacy `{ok:false,errorCode,error,errors}` shape, with a
-nullable error code. Choice results keep the legacy
-`{status,choice,errorCode,reason}` shape and never commit the draft, applied
-ledger or journal. `CommandSpec.reset_history` supplies the `resetHistory`
-result metadata; `setNotes` sets it false.
+Rejections carry `status`, `id`, `type`, `reason`, a nullable `errorCode` and
+`errors`; lifecycle failures use `command-invariants` with the actual invariant
+messages. Choice results carry `status`, `id`, `type`, `choice`, `errorCode` and
+`reason`, and never commit the draft, applied ledger or journal.
+`CommandSpec.reset_history` supplies the `resetHistory` result metadata.
 
 Lifecycle and event hooks run only on an isolated draft. A lifecycle failure
 uses `command-invariants` and discards the draft. Test-only specs exercise
 allowed, choice, rejection and lifecycle paths without registering another
-production command.
+production command. The context is mutable, so a spec can draw PRNG values and
+id suffixes; a test-only handler proves preview, apply and replay determinism.
+
+## Reset history
+
+A reset command replaces the entire journal with a new base after the command
+state and applied ledger are written: the base is the post-command state with
+`journal` removed and `entries` is empty. This matches TypeScript
+`recordJournalEntry` and discards all prior history.
+
+## Applied ledger integrity
+
+The applied ledger accepts absent, null or an object. Each present record must
+be an object with a non-empty string `type`; a present `identity` must be 32
+hexadecimal digits; present `at`, `rulesetVersion` and `undoable` fields must
+have their declared types. A null record, string record, missing type or invalid
+identity rejects with `unsupported-state` before mutation.
+
 
 ## Versioned dispatch
 
@@ -73,10 +91,12 @@ and injected divergence. `scripts/set-notes-differential.ts` keeps all 52 Phase
 
 `scripts/rust-kernel-mutation.ts` runs each targeted baseline test first, then
 classifies mutants as killed, survived, non-compiling or infrastructure-failed.
-Only a compiled mutant whose targeted test reports a failure counts as killed.
-Anchors must be present and unambiguous; Cargo runs with `--locked`. Replay
-nondeterminism uses a deterministic call counter, never the wall clock. Negative
-tests prove compilation and infrastructure failures cannot count as kills.
+Only the exact expected test reporting `FAILED` counts as killed; zero-test
+runs, unrelated failures, compilation failures and process failures never count.
+Anchors must be present and unambiguous; Cargo runs with `--locked` and
+`--exact`. Replay nondeterminism uses a deterministic call counter, never the
+wall clock. Negative tests prove compilation and infrastructure failures cannot
+count as kills.
 
 ## Remaining supported-state restrictions
 

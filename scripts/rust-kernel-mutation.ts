@@ -87,7 +87,10 @@ export type RunOutcome = {
 
 export type MutantStatus = "killed" | "survived" | "non-compiling" | "infrastructure-failed";
 
-export function classify(outcome: RunOutcome): {
+export function classify(
+  outcome: RunOutcome,
+  expectedTest: string,
+): {
   status: MutantStatus;
   detail: string;
 } {
@@ -101,29 +104,34 @@ export function classify(outcome: RunOutcome): {
   if (/error\[E\d+\]|could not compile|error: expected|error: cannot find/i.test(output)) {
     return { status: "non-compiling", detail: "mutant did not compile" };
   }
+  const name = expectedTest.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const line = new RegExp(`^test .*${name} \\.\\.\\. (ok|FAILED)$`, "m").exec(output);
   const failed = /test result: FAILED\.[^\n]*?\b(\d+) failed/.exec(output);
-  if (failed && Number(failed[1]) > 0) {
-    return { status: "killed", detail: `${failed[1]} targeted test(s) failed` };
+  const passed = /test result: ok\.\s*(\d+) passed/.exec(output);
+  if (line?.[1] === "FAILED" && failed && Number(failed[1]) > 0) {
+    return { status: "killed", detail: `${expectedTest} failed` };
   }
-  if (outcome.status === 0) {
-    const passed = /test result: ok\.\s*(\d+) passed/.exec(output);
-    if (passed && Number(passed[1]) > 0) {
-      return { status: "survived", detail: `${passed[1]} targeted test(s) passed` };
-    }
+  if (line?.[1] === "ok" && passed && Number(passed[1]) === 1 && !failed) {
+    return { status: "survived", detail: `${expectedTest} passed` };
+  }
+  if (!line) {
     return {
       status: "infrastructure-failed",
-      detail: "targeted test did not execute",
+      detail: `expected test did not execute: ${expectedTest}`,
     };
   }
   return {
     status: "infrastructure-failed",
-    detail: `cargo exited ${outcome.status} without a test summary: ${output.slice(-500)}`,
+    detail: `expected test did not produce a clean verdict: ${expectedTest}`,
   };
 }
 
 function run(cwd: string, test?: string): RunOutcome {
   const args = ["test", "--locked", "-p", "grimoria-domain", "--"];
-  if (test) args.push(test);
+  if (test) {
+    const full = test.includes("::") ? test : `command::tests::${test}`;
+    args.push(full, "--exact");
+  }
   const result = spawnSync("cargo", args, {
     cwd,
     encoding: "utf8",
@@ -149,7 +157,7 @@ function workspace(): string {
 
 export function verifyBaseline(dir: string): void {
   for (const mutant of MUTANTS) {
-    const baseline = classify(run(dir, mutant.test));
+    const baseline = classify(run(dir, mutant.test), mutant.test);
     assert.equal(
       baseline.status,
       "survived",
@@ -184,7 +192,7 @@ export function runMutationGate(): void {
           ? source.replaceAll(mutant.from, mutant.to)
           : source.replace(mutant.from, mutant.to),
       );
-      const outcome = classify(run(dir, mutant.test));
+      const outcome = classify(run(dir, mutant.test), mutant.test);
       counts[outcome.status] += 1;
       assert.equal(
         outcome.status,

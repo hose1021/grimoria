@@ -111,9 +111,7 @@ and wrong event derivation. TypeScript mutation probes SHALL NOT count as proof.
 The execution context SHALL derive its seed from the command id, the legacy
 fingerprint and the canonical pre-command state. It SHALL NOT use the host
 `seed` input for execution. Seed text SHALL be built from WTF-16 code units so a
-lone-surrogate id hashes exactly as in TypeScript. The context SHALL expose the
-historical ruleset version, mutable deterministic PRNG access and an id suffix
-that matches ECMAScript base-36 output.
+lone-surrogate id hashes exactly as in TypeScript.
 
 **Source**: Issue #535
 **Tests**: `crates/grimoria-domain/src/kernel/context.rs`, `scripts/kernel-parity.ts`
@@ -123,19 +121,30 @@ that matches ECMAScript base-36 output.
 - **WHEN** the command id is one lone surrogate
 - **THEN** the Rust, WASM and TypeScript execution seeds are equal
 
+### Requirement: The context is mutable and exact
+
+The context SHALL expose the historical ruleset version and mutable deterministic
+PRNG and id suffix access. The suffix SHALL equal
+`rng().toString(36).slice(2, 2 + length)`, including empty zero output and short
+terminating fractions, without padding.
+
+**Source**: Issue #535
+**Tests**: `crates/grimoria-domain/src/kernel/context.rs`, `scripts/kernel-parity.ts`
+
 #### Scenario: ID suffix
 
-- **WHEN** the seeded generator produces a value
-- **THEN** the suffix is the ECMAScript base-36 slice
+- **WHEN** a test-only handler draws PRNG values and suffixes in preview, apply and replay
+- **THEN** all three runs are deterministic
 
-### Requirement: Outcomes preserve legacy metadata
+### Requirement: Outcomes preserve complete result shapes
 
 `CommandOutcome` SHALL support allowed, rejected and
 `requires-storyteller-choice`. Allowed results SHALL preserve `result` and
 `followUp` through validate, preview, applied records and idempotent reuse.
-Rejections SHALL keep the legacy error shape. Choice outcomes SHALL NOT commit
-state, journal or the applied ledger. Specs SHALL supply `resetHistory` and
-lifecycle/event hooks without adding a second mutation pipeline.
+Rejections SHALL carry `status`, `id`, `type`, `reason`, a nullable `errorCode`
+and `errors`; invariant failures SHALL use `command-invariants` with the actual
+messages. Choice outcomes SHALL carry `id` and `type` and SHALL NOT commit
+state, journal or the applied ledger.
 
 **Source**: Issue #535
 **Tests**: `crates/grimoria-domain/src/command.rs`
@@ -143,12 +152,26 @@ lifecycle/event hooks without adding a second mutation pipeline.
 #### Scenario: Choice
 
 - **WHEN** a test-only handler returns a choice after mutating its draft
-- **THEN** apply reports the choice and leaves the committed state unchanged
+- **THEN** apply reports id, type and the choice and leaves the committed state unchanged
 
 #### Scenario: Follow-up reuse
 
 - **WHEN** a command with a follow-up applies and then reuses its id
 - **THEN** the applied record and idempotent result keep the follow-up
+
+### Requirement: Reset history replaces the journal
+
+A reset command SHALL replace the journal with the post-command state as its
+base and no entries. Specs SHALL supply `resetHistory` and lifecycle/event hooks
+without adding a second mutation pipeline.
+
+**Source**: Issue #535
+**Tests**: `crates/grimoria-domain/src/command.rs`
+
+#### Scenario: Reset history
+
+- **WHEN** a reset command applies over a non-empty journal
+- **THEN** the journal base is the post-command state and entries are empty
 
 ### Requirement: All operations share one versioned boundary
 
@@ -169,8 +192,9 @@ or unknown discriminator SHALL fail with a contract violation.
 
 The parity harness SHALL preserve all 52 Phase 2 differential checks. It SHALL
 compare canonical state, legacy hashes, execution seeds, PRNG sequences and id
-suffixes against TypeScript and WASM, including a lone-surrogate id and a
-reproducible seeded command sequence.
+suffixes against TypeScript and WASM, including a lone-surrogate id, short
+fractions, broad seeded suffix vectors and a reproducible seeded command
+sequence. Mismatch output SHALL use the privacy-safe path-and-digest comparator.
 
 **Source**: Issue #535
 **Tests**: `scripts/kernel-parity.ts`
@@ -178,14 +202,29 @@ reproducible seeded command sequence.
 #### Scenario: Injected sequence divergence
 
 - **WHEN** the seeded sequence deliberately differs
-- **THEN** the parity harness detects it
+- **THEN** the parity harness detects it after all positive checks
+
+### Requirement: Parity CI runs positive and injected checks separately
+
+Positive and injected-divergence parity runs SHALL execute independently in CI.
+The positive run SHALL always compare replay; the injected run SHALL perform
+every positive check before reporting detection.
+
+**Source**: Issue #535
+**Tests**: `.github/workflows/ci.yml`, `scripts/kernel-parity.ts`
+
+#### Scenario: Positive replay
+
+- **WHEN** the positive parity job runs
+- **THEN** TypeScript and WASM replay outputs are compared
 
 ### Requirement: Mutation classification is honest
 
 The mutation gate SHALL distinguish killed, survived, non-compiling and
-infrastructure-failed mutants. It SHALL count only a compiled mutant that fails
-its targeted test, run locked Cargo, use deterministic divergence and test that
-compilation failures cannot count as kills.
+infrastructure-failed mutants. It SHALL count only the exact expected compiled
+test reporting failure, run locked Cargo with `--exact`, use deterministic
+divergence and test that compilation, zero-test and unrelated-failure cases
+cannot count as kills.
 
 **Source**: Issue #535
 **Tests**: `scripts/rust-kernel-mutation.ts`, `scripts/rust-kernel-mutation.test.ts`
@@ -195,10 +234,31 @@ compilation failures cannot count as kills.
 - **WHEN** a mutant does not compile
 - **THEN** the gate reports non-compiling and does not count a kill
 
-#### Scenario: Missing test execution
+#### Scenario: Unrelated failure
 
-- **WHEN** Cargo exits without running the targeted test
+- **WHEN** another test fails but the expected test passes
 - **THEN** the gate reports an infrastructure failure
+
+### Requirement: Applied ledger integrity fails closed
+
+The applied ledger SHALL accept absent, null or an object. Present records SHALL
+be objects with a non-empty string type; a present identity SHALL be 32
+hexadecimal digits; present at, rulesetVersion and undoable fields SHALL have
+their declared types. Malformed entries SHALL reject with `unsupported-state`
+without mutation.
+
+**Source**: Issue #535
+**Tests**: `crates/grimoria-domain/src/command.rs`, `scripts/kernel-parity.ts`
+
+#### Scenario: Null entry
+
+- **WHEN** the applied ledger contains a null record
+- **THEN** apply rejects and leaves the state unchanged
+
+#### Scenario: Invalid identity
+
+- **WHEN** an applied identity is not 32 hexadecimal digits
+- **THEN** apply rejects with `unsupported-state`
 
 ### Requirement: Phase 3 keeps the production boundary
 

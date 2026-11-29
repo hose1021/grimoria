@@ -111,7 +111,7 @@ pub struct CommandSpec {
     pub undoable: bool,
     pub reset_history: bool,
     pub validate: fn(&Value) -> Result<(), PrepareFailure>,
-    pub apply: fn(&mut State, &Value, &ExecutionContext) -> CommandOutcome,
+    pub apply: fn(&mut State, &Value, &mut ExecutionContext) -> CommandOutcome,
     pub events: fn(&State, &State, &PreparedCommand) -> Vec<Value>,
     pub lifecycle: fn(&State, &State) -> Result<(), Vec<String>>,
 }
@@ -129,11 +129,23 @@ static SET_NOTES: CommandSpec = CommandSpec {
 
 /// Returns the registered spec for a command type name.
 pub fn command_spec(name: &str) -> Option<&'static CommandSpec> {
+    #[cfg(test)]
+    if let Some(spec) = TEST_SPEC_OVERRIDE.with(|slot| *slot.borrow())
+        && name == spec.name
+    {
+        return Some(spec);
+    }
     if name == SET_NOTES.name {
         Some(&SET_NOTES)
     } else {
         None
     }
+}
+
+#[cfg(test)]
+thread_local! {
+    static TEST_SPEC_OVERRIDE: std::cell::RefCell<Option<&'static CommandSpec>> =
+        const { std::cell::RefCell::new(None) };
 }
 
 /// A prepared command with its legacy fingerprint.
@@ -572,22 +584,28 @@ struct Draft {
 
 fn run_draft(state: &State, prepared: &PreparedCommand) -> Result<Draft, CommandOutcome> {
     let mut draft = state.clone();
-    let context = ExecutionContext::new(
+    let mut context = ExecutionContext::new(
         prepared.id.clone(),
         prepared.at_iso.clone(),
         prepared.ruleset_version.clone(),
         &prepared.fingerprint,
         state,
     );
-    let (result, follow_up) = match (prepared.spec.apply)(&mut draft, &prepared.payload, &context) {
-        CommandOutcome::Allowed { result, follow_up } => (result, follow_up),
-        refused => return Err(refused),
-    };
+    let (result, follow_up) =
+        match (prepared.spec.apply)(&mut draft, &prepared.payload, &mut context) {
+            CommandOutcome::Allowed { result, follow_up } => (result, follow_up),
+            refused => return Err(refused),
+        };
     if let Err(errors) = (prepared.spec.lifecycle)(state, &draft) {
         return Err(CommandOutcome::Rejected {
             reason: format!("Command invariant failed: {}", errors.join("; ")),
             error_code: Some("command-invariants"),
-            errors: Value::Null,
+            errors: Value::Array(
+                errors
+                    .into_iter()
+                    .map(|error| Value::String(Wtf16::from_utf8(&error)))
+                    .collect(),
+            ),
         });
     }
     let events = (prepared.spec.events)(state, &draft, prepared);
@@ -604,7 +622,7 @@ fn run_draft(state: &State, prepared: &PreparedCommand) -> Result<Draft, Command
 fn apply_set_notes(
     state: &mut State,
     payload: &Value,
-    _context: &ExecutionContext,
+    _context: &mut ExecutionContext,
 ) -> CommandOutcome {
     state.set_notes(&prepared_notes(payload));
     CommandOutcome::Allowed {
@@ -712,6 +730,18 @@ fn record_applied(state: &mut State, prepared: &PreparedCommand, follow_up: &Val
 }
 
 fn record_journal(state: &mut State, prepared: &PreparedCommand, base: Option<State>) {
+    if prepared.spec.reset_history {
+        let mut reset_base = state.clone();
+        reset_base.remove("journal");
+        state.set(
+            "journal",
+            object(vec![
+                ("base", reset_base.to_value()),
+                ("entries", Value::Array(Vec::new())),
+            ]),
+        );
+        return;
+    }
     let mut journal_entries = match state.get("journal").cloned() {
         Some(Value::Object(entries)) => entries,
         _ => Vec::new(),
@@ -974,6 +1004,15 @@ fn supported_version(version: &Wtf16) -> bool {
     SUPPORTED_RULESET_VERSIONS.contains(&version.as_str())
 }
 
+fn valid_identity(value: &Value) -> bool {
+    match value {
+        Value::String(text) => text.to_utf8().is_ok_and(|text| {
+            text.len() == 32 && text.bytes().all(|byte| byte.is_ascii_hexdigit())
+        }),
+        _ => false,
+    }
+}
+
 fn safe_identifier(value: &Wtf16) -> String {
     value
         .to_utf8()
@@ -1154,16 +1193,17 @@ fn identity_of(fingerprint: &Wtf16) -> String {
 }
 
 fn outcome_response(prepared: &PreparedCommand, outcome: CommandOutcome) -> Value {
-    let _ = prepared;
     match outcome {
         CommandOutcome::Rejected {
             reason,
             error_code,
             errors,
         } => object(vec![
-            ("ok", Value::Bool(false)),
+            ("status", string("rejected")),
+            ("id", Value::String(prepared.id.clone())),
+            ("type", string(prepared.type_name)),
+            ("reason", Value::String(Wtf16::from_utf8(&reason))),
             ("errorCode", nullable_error_code(error_code)),
-            ("error", Value::String(Wtf16::from_utf8(&reason))),
             ("errors", errors),
         ]),
         CommandOutcome::RequiresStorytellerChoice {
@@ -1172,14 +1212,18 @@ fn outcome_response(prepared: &PreparedCommand, outcome: CommandOutcome) -> Valu
             reason,
         } => object(vec![
             ("status", string("requires-storyteller-choice")),
+            ("id", Value::String(prepared.id.clone())),
+            ("type", string(prepared.type_name)),
             ("choice", choice),
             ("errorCode", nullable_error_code(error_code)),
             ("reason", Value::String(Wtf16::from_utf8(&reason))),
         ]),
         CommandOutcome::Allowed { .. } => object(vec![
-            ("ok", Value::Bool(false)),
+            ("status", string("rejected")),
+            ("id", Value::String(prepared.id.clone())),
+            ("type", string(prepared.type_name)),
+            ("reason", string("The command returned an invalid outcome.")),
             ("errorCode", string("command-invariants")),
-            ("error", string("The command returned an invalid outcome.")),
             ("errors", Value::Null),
         ]),
     }
@@ -1235,12 +1279,63 @@ fn unsupported_state(state: &State) -> Option<Vec<String>> {
             "state.notes: unsupported type for Phase 2".to_string(),
         ]);
     }
-    if let Some(applied) = state.get("applied")
-        && !matches!(applied, Value::Null | Value::Object(_))
-    {
-        return Some(vec![
-            "state.applied: unsupported type for Phase 2".to_string(),
-        ]);
+    if let Some(applied) = state.get("applied") {
+        if !matches!(applied, Value::Null | Value::Object(_)) {
+            return Some(vec![
+                "state.applied: unsupported type for Phase 2".to_string(),
+            ]);
+        }
+        if let Some(applied_entries) = entries(applied) {
+            for (id, record) in applied_entries {
+                let Some(fields) = entries(record) else {
+                    return Some(vec![format!(
+                        "state.applied.{}: entry must be an object",
+                        safe_identifier(id)
+                    )]);
+                };
+                match field(fields, "type") {
+                    Some(Value::String(value)) if !is_blank(value) => {}
+                    _ => {
+                        return Some(vec![format!(
+                            "state.applied.{}.type: entry type is invalid",
+                            safe_identifier(id)
+                        )]);
+                    }
+                }
+                if let Some(identity) = field(fields, "identity")
+                    && !valid_identity(identity)
+                {
+                    return Some(vec![format!(
+                        "state.applied.{}.identity: entry identity is invalid",
+                        safe_identifier(id)
+                    )]);
+                }
+                if let Some(at) = field(fields, "at")
+                    && !matches!(at, Value::String(_))
+                {
+                    return Some(vec![format!(
+                        "state.applied.{}.at: entry timestamp is invalid",
+                        safe_identifier(id)
+                    )]);
+                }
+                if let Some(version) = field(fields, "rulesetVersion")
+                    && !matches!(version, Value::String(_))
+                {
+                    return Some(vec![format!(
+                        "state.applied.{}.rulesetVersion: entry version is invalid",
+                        safe_identifier(id)
+                    )]);
+                }
+                if let Some(undoable) = field(fields, "undoable")
+                    && !matches!(undoable, Value::Bool(_))
+                {
+                    return Some(vec![format!(
+                        "state.applied.{}.undoable: entry flag is invalid",
+                        safe_identifier(id)
+                    )]);
+                }
+            }
+        }
     }
     if let Some(players) = state.get("players") {
         let Some(players) = entries(players) else {
@@ -1795,7 +1890,7 @@ mod tests {
     fn test_allowed(
         state: &mut State,
         _payload: &Value,
-        _context: &ExecutionContext,
+        _context: &mut ExecutionContext,
     ) -> CommandOutcome {
         state.set_notes(&Wtf16::from_utf8("allowed"));
         CommandOutcome::Allowed {
@@ -1807,7 +1902,7 @@ mod tests {
     fn test_choice(
         state: &mut State,
         _payload: &Value,
-        _context: &ExecutionContext,
+        _context: &mut ExecutionContext,
     ) -> CommandOutcome {
         state.set_notes(&Wtf16::from_utf8("must-not-commit"));
         CommandOutcome::RequiresStorytellerChoice {
@@ -1820,7 +1915,7 @@ mod tests {
     fn test_rejected(
         state: &mut State,
         _payload: &Value,
-        _context: &ExecutionContext,
+        _context: &mut ExecutionContext,
     ) -> CommandOutcome {
         state.set_notes(&Wtf16::from_utf8("must-not-commit"));
         CommandOutcome::Rejected {
@@ -1828,6 +1923,27 @@ mod tests {
             error_code: None,
             errors: Value::Null,
         }
+    }
+
+    fn test_random(
+        state: &mut State,
+        _payload: &Value,
+        context: &mut ExecutionContext,
+    ) -> CommandOutcome {
+        let random = context.next_random();
+        let suffix = context.next_id_suffix(4);
+        state.set_notes(&Wtf16::from_utf8(&format!("{random:.17}|{suffix}")));
+        CommandOutcome::Allowed {
+            result: object(vec![
+                ("random", Value::Number(random)),
+                ("suffix", string(&suffix)),
+            ]),
+            follow_up: Value::Null,
+        }
+    }
+
+    fn test_payload(_payload: &Value) -> Result<(), PrepareFailure> {
+        Ok(())
     }
 
     fn test_events(_before: &State, _after: &State, prepared: &PreparedCommand) -> Vec<Value> {
@@ -1889,6 +2005,17 @@ mod tests {
         lifecycle: failing_lifecycle,
     };
 
+    static RANDOM_SPEC: CommandSpec = CommandSpec {
+        kind: CommandKind::SetNotes,
+        name: "testRandom",
+        undoable: false,
+        reset_history: false,
+        validate: test_payload,
+        apply: test_random,
+        events: test_events,
+        lifecycle: test_lifecycle,
+    };
+
     fn prepared(spec: &'static CommandSpec) -> PreparedCommand {
         PreparedCommand {
             id: Wtf16::from_utf8("test-1"),
@@ -1905,6 +2032,91 @@ mod tests {
 
     fn field_at<'a>(value: &'a Value, name: &str) -> Option<&'a Value> {
         field(entries(value)?, name)
+    }
+
+    #[test]
+    fn malformed_applied_entries_reject_without_mutation() {
+        for record in [
+            "null",
+            r#""not-an-object""#,
+            r#"{"type":"setNotes","identity":7}"#,
+            r#"{"type":"setNotes","identity":"short"}"#,
+            r#"{"identity":"0123456789abcdef0123456789abcdef"}"#,
+        ] {
+            let json = format!(
+                r#"{{"v":4,"phase":"day","notes":"old","applied":{{"bad":{record}}},"journal":{{"base":null,"entries":[]}}}}"#
+            );
+            let mut state = State::parse(&json).unwrap();
+            let before = state.to_json();
+            let result = apply(
+                &mut state,
+                &Value::parse(r#"{"id":"notes-1","type":"setNotes","payload":{"notes":"new"}}"#)
+                    .unwrap(),
+                &Inputs::parse(INPUTS).unwrap(),
+            );
+            assert_eq!(
+                result_status(&result).as_deref(),
+                Some("rejected"),
+                "{record}"
+            );
+            assert_eq!(
+                field_at(&result, "errorCode")
+                    .and_then(|value| text(Some(value)))
+                    .and_then(|value| value.to_utf8().ok()),
+                Some("unsupported-state".to_string()),
+                "{record}"
+            );
+            assert_eq!(state.to_json(), before, "{record}");
+        }
+    }
+
+    #[test]
+    fn reset_history_replaces_a_non_empty_journal_with_the_new_base() {
+        let mut state = state();
+        state.set(
+            "journal",
+            Value::parse(
+                r#"{"base":{"v":4,"notes":"old"},"entries":[{"id":"old","type":"setNotes","payload":{"notes":"old"},"at":"2026-11-01T00:00:00.000Z","rulesetVersion":"tb-bmr-snv-2026-11-24","fingerprint":"old","undoable":false}]}"#,
+            )
+            .unwrap(),
+        );
+        let result = apply_prepared(&mut state, &prepared(&TEST_SPEC));
+        assert_eq!(result_status(&result).as_deref(), Some("allowed"));
+        let journal = entries(state.get("journal").unwrap()).unwrap();
+        let list = match field(journal, "entries") {
+            Some(Value::Array(list)) => list.clone(),
+            _ => Vec::new(),
+        };
+        assert!(list.is_empty());
+        let base = State::from_value(field(journal, "base").unwrap().clone()).unwrap();
+        assert!(base.get("journal").is_none());
+        assert_eq!(base.string("notes").unwrap().to_utf8().unwrap(), "allowed");
+        assert!(base.get("applied").is_some());
+    }
+
+    #[test]
+    fn a_prng_consuming_handler_is_deterministic_in_preview_apply_and_replay() {
+        TEST_SPEC_OVERRIDE.with(|slot| *slot.borrow_mut() = Some(&RANDOM_SPEC));
+        let command = Value::parse(
+            r#"{"id":"random-1","type":"testRandom","payload":{},"at":"2026-11-28T00:00:00.000Z"}"#,
+        )
+        .unwrap();
+        let prepared = prepare(&command, &Inputs::parse(INPUTS).unwrap()).unwrap();
+        let before = state();
+        let preview_one = preview_prepared(&before, &prepared);
+        let preview_two = preview_prepared(&before, &prepared);
+        assert_eq!(preview_one.to_wire(), preview_two.to_wire());
+        let mut first = before.clone();
+        let mut second = before.clone();
+        let applied_one = apply_prepared(&mut first, &prepared);
+        let applied_two = apply_prepared(&mut second, &prepared);
+        assert_eq!(applied_one.to_wire(), applied_two.to_wire());
+        assert_eq!(first.to_json(), second.to_json());
+        let mut replayed = first.clone();
+        let replay_result = replay(&mut replayed);
+        assert_eq!(result_field_bool(&replay_result, "ok"), Some(true));
+        assert_eq!(replayed.to_json(), first.to_json());
+        TEST_SPEC_OVERRIDE.with(|slot| *slot.borrow_mut() = None);
     }
 
     #[test]
@@ -1977,6 +2189,18 @@ mod tests {
             result_status(&result).as_deref(),
             Some("requires-storyteller-choice")
         );
+        assert_eq!(
+            field_at(&result, "id")
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("test-1".to_string())
+        );
+        assert_eq!(
+            field_at(&result, "type")
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("setNotes".to_string())
+        );
         assert_eq!(state.to_json(), before);
         assert_eq!(
             state.get("journal").unwrap().to_legacy_canonical(),
@@ -1990,10 +2214,25 @@ mod tests {
         let mut state = state();
         let before = state.to_json();
         let result = apply_prepared(&mut state, &prepared(&REJECTED_SPEC));
-        assert_eq!(result_field_bool(&result, "ok"), Some(false));
-        assert_eq!(result_status(&result), None);
+        assert_eq!(result_status(&result).as_deref(), Some("rejected"));
+        assert_eq!(
+            field_at(&result, "id")
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("test-1".to_string())
+        );
+        assert_eq!(
+            field_at(&result, "reason")
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("Refused.".to_string())
+        );
         assert_eq!(
             field_at(&result, "errorCode").map(|value| value.to_legacy_canonical()),
+            Some("null".to_string())
+        );
+        assert_eq!(
+            field_at(&result, "errors").map(|value| value.to_legacy_canonical()),
             Some("null".to_string())
         );
         assert_eq!(state.to_json(), before);
@@ -2004,12 +2243,16 @@ mod tests {
         let mut state = state();
         let before = state.to_json();
         let result = apply_prepared(&mut state, &prepared(&LIFECYCLE_SPEC));
-        assert_eq!(result_field_bool(&result, "ok"), Some(false));
+        assert_eq!(result_status(&result).as_deref(), Some("rejected"));
         assert_eq!(
             field_at(&result, "errorCode")
                 .and_then(|value| text(Some(value)))
                 .and_then(|value| value.to_utf8().ok()),
             Some("command-invariants".to_string())
+        );
+        assert_eq!(
+            field_at(&result, "errors").map(|value| value.to_legacy_canonical()),
+            Some(r#"["broken invariant"]"#.to_string())
         );
         assert_eq!(state.to_json(), before);
     }

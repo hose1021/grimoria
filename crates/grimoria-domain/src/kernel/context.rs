@@ -94,14 +94,22 @@ pub fn execution_seed(id: &Wtf16, fingerprint: &Wtf16, state: &State) -> u32 {
 /// First `length` fractional base-36 digits of a value in `[0, 1)`.
 pub fn id_suffix_from(value: f64, length: usize) -> String {
     const DIGITS: &[u8; 36] = b"0123456789abcdefghijklmnopqrstuvwxyz";
+    if length == 0 {
+        return String::new();
+    }
+    let precision = length.max(12);
     let mut remaining = value;
-    let mut suffix = String::with_capacity(length);
-    for _ in 0..length {
+    let mut suffix = String::with_capacity(precision);
+    for _ in 0..precision {
         remaining *= 36.0;
         let digit = remaining.floor().clamp(0.0, 35.0) as usize;
         suffix.push(DIGITS[digit] as char);
         remaining -= digit as f64;
     }
+    while suffix.ends_with('0') {
+        suffix.pop();
+    }
+    suffix.truncate(length);
     suffix
 }
 
@@ -175,6 +183,13 @@ mod tests {
 
     #[test]
     fn id_suffix_matches_ecmascript_base36() {
+        assert_eq!(id_suffix_from(0.0, 4), "");
+        assert_eq!(id_suffix_from(0.25, 4), "9");
+        assert_eq!(id_suffix_from(0.5, 4), "i");
+        assert_eq!(id_suffix_from(0.75, 4), "r");
+        assert_eq!(id_suffix_from(1.0 / 36.0, 4), "1");
+        assert_eq!(id_suffix_from(0.1, 4), "3lll");
+        assert_eq!(id_suffix_from(0.999_999_999_999_999_9, 8), "zzzzzzzz");
         let mut random = SeededRandom::new(12345);
         let suffixes: Vec<String> = (0..6)
             .map(|_| id_suffix_from(random.next_value(), 4))
