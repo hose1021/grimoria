@@ -19,6 +19,7 @@
     "risk:check": "node scripts/check-risk-tier.ts",
     "archive:index": "node scripts/archive-index.ts",
     "graph:cargo": "node scripts/check-cargo-graph.ts",
+    "rust:kernel-mutation": "node scripts/rust-kernel-mutation.ts",
     "bench:engine": "node --expose-gc scripts/engine-benchmark.ts",
     "openspec:reconcile": "node scripts/openspec-reconcile.ts",
     "release:preflight": "node scripts/release-provenance.ts",

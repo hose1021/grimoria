@@ -62,6 +62,10 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo fetch --locked
       - run: cargo test --workspace
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: node scripts/rust-kernel-mutation.ts
       - run: node scripts/check-cargo-graph.ts
 
   rust-wasm32:

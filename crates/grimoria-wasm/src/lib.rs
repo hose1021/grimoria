@@ -54,6 +54,7 @@ pub fn state_roundtrip(state_json: &str) -> String {
 #[wasm_bindgen]
 pub fn set_notes_validate(state_json: &str, command_json: &str, inputs_json: &str) -> String {
     grimoria_domain::command::dispatch(
+        WIRE_VERSION,
         Operation::ValidateCommand,
         state_json,
         command_json,
@@ -65,6 +66,7 @@ pub fn set_notes_validate(state_json: &str, command_json: &str, inputs_json: &st
 #[wasm_bindgen]
 pub fn set_notes_preview(state_json: &str, command_json: &str, inputs_json: &str) -> String {
     grimoria_domain::command::dispatch(
+        WIRE_VERSION,
         Operation::PreviewCommand,
         state_json,
         command_json,
@@ -76,6 +78,7 @@ pub fn set_notes_preview(state_json: &str, command_json: &str, inputs_json: &str
 #[wasm_bindgen]
 pub fn set_notes_apply(state_json: &str, command_json: &str, inputs_json: &str) -> String {
     grimoria_domain::command::dispatch(
+        WIRE_VERSION,
         Operation::ApplyCommand,
         state_json,
         command_json,
