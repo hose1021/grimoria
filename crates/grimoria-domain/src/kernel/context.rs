@@ -94,8 +94,36 @@ pub fn execution_seed(id: &Wtf16, fingerprint: &Wtf16, state: &State) -> u32 {
 /// First `length` fractional base-36 digits of a value in `[0, 1)`.
 pub fn id_suffix_from(value: f64, length: usize) -> String {
     const DIGITS: &[u8; 36] = b"0123456789abcdefghijklmnopqrstuvwxyz";
-    if length == 0 {
+    if length == 0 || value == 0.0 {
         return String::new();
+    }
+    let scaled = value * 4_294_967_296.0;
+    if scaled >= 0.0 && scaled.fract() == 0.0 && scaled <= 4_294_967_295.0 {
+        let numerator = scaled as u128;
+        let denominator = 4_294_967_296u128;
+        let mut power = 1u128;
+        for digits in 1..=16 {
+            power *= 36;
+            let mut rounded = numerator * power / denominator;
+            let remainder = numerator * power % denominator;
+            if remainder * 2 >= denominator {
+                rounded += 1;
+            }
+            if rounded == 0 || rounded >= power {
+                continue;
+            }
+            let candidate = round_ratio_to_f64(rounded, power);
+            if candidate.to_bits() == value.to_bits() {
+                let mut text = String::with_capacity(digits);
+                let mut rest = rounded;
+                for _ in 0..digits {
+                    text.push(DIGITS[(rest % 36) as usize] as char);
+                    rest /= 36;
+                }
+                let text: String = text.chars().rev().collect();
+                return text.trim_end_matches('0').chars().take(length).collect();
+            }
+        }
     }
     let precision = length.max(12);
     let mut remaining = value;
@@ -111,6 +139,39 @@ pub fn id_suffix_from(value: f64, length: usize) -> String {
     }
     suffix.truncate(length);
     suffix
+}
+
+/// Rounds a positive rational below one to the nearest finite `f64`.
+fn round_ratio_to_f64(numerator: u128, denominator: u128) -> f64 {
+    let bits_numerator = 128 - numerator.leading_zeros();
+    let bits_denominator = 128 - denominator.leading_zeros();
+    let mut exponent = bits_numerator as i32 - bits_denominator as i32;
+    let below = if exponent < 0 {
+        numerator << (-exponent) < denominator
+    } else {
+        numerator < denominator << exponent
+    };
+    if below {
+        exponent -= 1;
+    }
+    let mut quotient = 0u128;
+    let mut remainder = numerator;
+    for _ in 0..(52 - exponent) {
+        remainder <<= 1;
+        quotient <<= 1;
+        if remainder >= denominator {
+            remainder -= denominator;
+            quotient |= 1;
+        }
+    }
+    if remainder * 2 >= denominator {
+        quotient += 1;
+    }
+    if quotient >= 1u128 << 53 {
+        quotient >>= 1;
+        exponent += 1;
+    }
+    quotient as f64 * 2f64.powi(exponent - 52)
 }
 
 /// Volatile fields removed from domain equality.
@@ -183,6 +244,20 @@ mod tests {
 
     #[test]
     fn id_suffix_matches_ecmascript_base36() {
+        for (value, expected) in [
+            (864_569_151u32, "78vrnwf4"),
+            (2_409_645_887u32, "k73ur9x4"),
+            (2_933_970_365, "olbk9trc"),
+            (3_458_294_843, "szj9sdlk"),
+            (3_982_619_321, "xdqzaxfs"),
+            (2_621_622_390, "lz2jkr74"),
+        ] {
+            assert_eq!(
+                id_suffix_from(f64::from(value) / 4_294_967_296.0, 8),
+                expected,
+                "{value}"
+            );
+        }
         assert_eq!(id_suffix_from(0.0, 4), "");
         assert_eq!(id_suffix_from(0.25, 4), "9");
         assert_eq!(id_suffix_from(0.5, 4), "i");

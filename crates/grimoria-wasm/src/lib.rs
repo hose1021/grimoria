@@ -147,6 +147,18 @@ pub fn kernel_id_suffixes(seed: u32, length: u32, count: u32) -> String {
     grimoria_domain::command::kernel_id_suffixes_json(seed, length, count)
 }
 
+/// Returns one exact ECMAScript suffix for a value in `[0, 1)`.
+#[wasm_bindgen]
+pub fn kernel_suffix_value(value: f64, length: u32) -> String {
+    grimoria_domain::command::kernel_suffix_value_json(value, length)
+}
+
+/// Returns a reproducible one-million-scale suffix sweep digest.
+#[wasm_bindgen]
+pub fn kernel_suffix_sweep(length: u32, count: u32, seed: u32) -> String {
+    grimoria_domain::command::kernel_suffix_sweep_json(length, count, seed)
+}
+
 fn failure(error: WireError) -> String {
     error.to_failure_json()
 }

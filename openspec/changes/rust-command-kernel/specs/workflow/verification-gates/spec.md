@@ -142,9 +142,9 @@ terminating fractions, without padding.
 `requires-storyteller-choice`. Allowed results SHALL preserve `result` and
 `followUp` through validate, preview, applied records and idempotent reuse.
 Rejections SHALL carry `status`, `id`, `type`, `reason`, a nullable `errorCode`
-and `errors`; invariant failures SHALL use `command-invariants` with the actual
-messages. Choice outcomes SHALL carry `id` and `type` and SHALL NOT commit
-state, journal or the applied ledger.
+and `errors`; invariant failures SHALL use `invariant-violation`, the legacy
+reason and the actual messages. Choice outcomes SHALL carry `id` and `type` and
+SHALL NOT commit state, journal or the applied ledger.
 
 **Source**: Issue #535
 **Tests**: `crates/grimoria-domain/src/command.rs`
@@ -193,8 +193,9 @@ or unknown discriminator SHALL fail with a contract violation.
 The parity harness SHALL preserve all 52 Phase 2 differential checks. It SHALL
 compare canonical state, legacy hashes, execution seeds, PRNG sequences and id
 suffixes against TypeScript and WASM, including a lone-surrogate id, short
-fractions, broad seeded suffix vectors and a reproducible seeded command
-sequence. Mismatch output SHALL use the privacy-safe path-and-digest comparator.
+fractions, exact rounding vectors and a one-million-value sweep for each
+supported suffix length, plus a reproducible seeded command sequence. Mismatch
+output SHALL use the privacy-safe path-and-digest comparator.
 
 **Source**: Issue #535
 **Tests**: `scripts/kernel-parity.ts`
@@ -259,6 +260,11 @@ without mutation.
 
 - **WHEN** an applied identity is not 32 hexadecimal digits
 - **THEN** apply rejects with `unsupported-state`
+
+#### Scenario: Matching malformed record
+
+- **WHEN** a malformed record has the current command id and a matching identity
+- **THEN** validate, preview and apply reject instead of returning idempotent
 
 ### Requirement: Phase 3 keeps the production boundary
 

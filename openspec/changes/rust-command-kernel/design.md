@@ -83,9 +83,15 @@ and keep their existing signatures.
 
 `scripts/kernel-parity.ts` compares the real TypeScript canonical state, hash,
 execution seed, suffix factory and command execution with WASM output. It
-includes a lone-surrogate id, a reproducible seeded six-command sequence, replay
-and injected divergence. `scripts/set-notes-differential.ts` keeps all 52 Phase
-2 checks.
+includes a lone-surrogate id, exact rounding vectors, a one-million-value sweep
+for each supported suffix length, a reproducible seeded six-command sequence,
+replay and injected divergence. `scripts/set-notes-differential.ts` keeps all 52
+Phase 2 checks.
+
+Unknown-command rejection has one approved message divergence: TypeScript
+validate says "Неизвестная команда", while the Rust prepare contract says
+"Unknown command". The parity test asserts both exact messages and compares
+every other rejection field.
 
 ## Mutation gate
 

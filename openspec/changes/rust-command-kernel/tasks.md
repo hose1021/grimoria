@@ -49,6 +49,9 @@
 - [x] 6.6 Use the privacy-safe diagnostic comparator in kernel parity.
 - [x] 6.7 Require the exact expected mutation test to fail; reject zero-test and unrelated failures.
 - [x] 6.8 Reject malformed applied ledger entries without mutation.
+- [x] 6.9 Match ECMAScript shortest base-36 rounding with the confirmed vectors and a million-value sweep.
+- [x] 6.10 Validate the matching ledger record before idempotent reuse.
+- [x] 6.11 Use `invariant-violation` with the legacy reason and complete errors.
 
 ## Evidence
 
@@ -56,11 +59,10 @@
   rejections, had no reset journal semantics, padded short suffixes, skipped the
   positive replay in the injected parity run, accepted unrelated mutation
   failures, and ignored malformed applied entries.
-- GREEN: `cargo test --workspace` 55/55; `cargo test -p grimoria-wasm
+- GREEN: `cargo test --workspace` 56/56; `cargo test -p grimoria-wasm
   --target wasm32-unknown-unknown` 4/4; setNotes differential 52 checks.
-- Kernel parity: 110 positive checks and 111 injected checks; broad suffix
-  coverage for six seeds and six lengths; a full TypeScript/Rust rejection
-  shape comparison.
+- Kernel parity: 120 positive checks and 121 injected checks; exact rounding
+  vectors and a one-million-value sweep for lengths 4, 5 and 8.
 - Mutation gate: 6/6 killed, 0 survived, 0 non-compiling, 0 infrastructure-failed;
   exact-test and unrelated-failure classification tests pass 8/8.
 - `npm run verify` pass; `openspec validate --changes --strict` 11/11.

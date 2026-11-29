@@ -299,6 +299,9 @@ pub fn validate(state: &State, command: &Value, inputs: &Inputs) -> Value {
 }
 
 fn validate_prepared(state: &State, prepared: &PreparedCommand) -> Value {
+    if let Some(errors) = unsupported_state(state) {
+        return unsupported(prepared, errors);
+    }
     if let Some(stored) = stored_command(state, &prepared.id) {
         if !matches_stored(&stored, prepared) {
             return conflict(prepared);
@@ -309,9 +312,6 @@ fn validate_prepared(state: &State, prepared: &PreparedCommand) -> Value {
             ("type", string(prepared.type_name)),
             ("idempotent", Value::Bool(true)),
         ]);
-    }
-    if let Some(errors) = unsupported_state(state) {
-        return unsupported(prepared, errors);
     }
     match run_draft(state, prepared) {
         Ok(draft) => object(vec![
@@ -335,6 +335,9 @@ pub fn preview(state: &State, command: &Value, inputs: &Inputs) -> Value {
 }
 
 fn preview_prepared(state: &State, prepared: &PreparedCommand) -> Value {
+    if let Some(errors) = unsupported_state(state) {
+        return unsupported(prepared, errors);
+    }
     if let Some(stored) = stored_command(state, &prepared.id) {
         if !matches_stored(&stored, prepared) {
             return conflict(prepared);
@@ -349,9 +352,6 @@ fn preview_prepared(state: &State, prepared: &PreparedCommand) -> Value {
             ("changes", Value::Null),
             ("future", future_of(state, &stored.follow_up)),
         ]);
-    }
-    if let Some(errors) = unsupported_state(state) {
-        return unsupported(prepared, errors);
     }
     match run_draft(state, prepared) {
         Ok(draft) => object(vec![
@@ -379,6 +379,9 @@ pub fn apply(state: &mut State, command: &Value, inputs: &Inputs) -> Value {
 }
 
 fn apply_prepared(state: &mut State, prepared: &PreparedCommand) -> Value {
+    if let Some(errors) = unsupported_state(state) {
+        return unsupported(prepared, errors);
+    }
     if let Some(stored) = stored_command(state, &prepared.id) {
         if !matches_stored(&stored, prepared) {
             return conflict(prepared);
@@ -394,9 +397,6 @@ fn apply_prepared(state: &mut State, prepared: &PreparedCommand) -> Value {
             ("followUp", stored.follow_up),
             ("undoable", Value::Bool(stored.undoable)),
         ]);
-    }
-    if let Some(errors) = unsupported_state(state) {
-        return unsupported(prepared, errors);
     }
     let before = state.clone();
     let draft = match run_draft(state, prepared) {
@@ -598,8 +598,8 @@ fn run_draft(state: &State, prepared: &PreparedCommand) -> Result<Draft, Command
         };
     if let Err(errors) = (prepared.spec.lifecycle)(state, &draft) {
         return Err(CommandOutcome::Rejected {
-            reason: format!("Command invariant failed: {}", errors.join("; ")),
-            error_code: Some("command-invariants"),
+            reason: "Нарушены инварианты состояния.".to_string(),
+            error_code: Some("invariant-violation"),
             errors: Value::Array(
                 errors
                     .into_iter()
@@ -1864,6 +1864,32 @@ pub fn kernel_id_suffixes_json(seed: u32, length: u32, count: u32) -> String {
     Value::Array(values).to_wire()
 }
 
+/// Returns the exact ECMAScript suffix for one value.
+pub fn kernel_suffix_value_json(value: f64, length: u32) -> String {
+    Value::String(Wtf16::from_utf8(&crate::kernel::id_suffix_from(
+        value,
+        length as usize,
+    )))
+    .to_wire()
+}
+
+/// Hashes one million-scale reproducible suffix sweep.
+pub fn kernel_suffix_sweep_json(length: u32, count: u32, seed: u32) -> String {
+    let mut state = seed;
+    let mut hash = 2_166_136_261u32;
+    for _ in 0..count {
+        state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        let value = f64::from(state) / 4_294_967_296.0;
+        for byte in crate::kernel::id_suffix_from(value, length as usize).bytes() {
+            hash ^= u32::from(byte);
+            hash = hash.wrapping_mul(16_777_619);
+        }
+        hash ^= 0xff;
+        hash = hash.wrapping_mul(16_777_619);
+    }
+    format!("{count}:{hash:08x}")
+}
+
 /// Applies and returns only the result, for native tests.
 pub fn apply_result(state: &mut State, command_json: &str, inputs_json: &str) -> String {
     dispatch(
@@ -2025,13 +2051,43 @@ mod tests {
             at_iso: Wtf16::from_utf8("2026-11-28T00:00:00.000Z"),
             ruleset_version: Wtf16::from_utf8(RULESET_VERSION),
             fingerprint: Wtf16::from_utf8("fingerprint"),
-            identity: Wtf16::from_utf8("identity"),
+            identity: Wtf16::from_utf8("0123456789abcdef0123456789abcdef"),
             spec,
         }
     }
 
     fn field_at<'a>(value: &'a Value, name: &str) -> Option<&'a Value> {
         field(entries(value)?, name)
+    }
+
+    #[test]
+    fn malformed_matching_ledger_records_cannot_short_circuit_as_idempotent() {
+        let command =
+            Value::parse(r#"{"id":"notes-1","type":"setNotes","payload":{"notes":"new"}}"#)
+                .unwrap();
+        let prepared = prepare(&command, &Inputs::parse(INPUTS).unwrap()).unwrap();
+        let state_json = format!(
+            r#"{{"v":4,"phase":"day","notes":"old","applied":{{"notes-1":{{"type":"setNotes","at":"2026-11-28T00:00:00.000Z","rulesetVersion":"tb-bmr-snv-2026-11-24","identity":"{}","followUp":null,"result":null,"undoable":"bad"}}}},"journal":{{"base":null,"entries":[]}}}}"#,
+            prepared.identity.to_utf8().unwrap()
+        );
+        let original = State::parse(&state_json).unwrap();
+        for result in [
+            validate_prepared(&original, &prepared),
+            preview_prepared(&original, &prepared),
+        ] {
+            assert_eq!(result_status(&result).as_deref(), Some("rejected"));
+            assert_eq!(
+                field_at(&result, "errorCode")
+                    .and_then(|value| text(Some(value)))
+                    .and_then(|value| value.to_utf8().ok()),
+                Some("unsupported-state".to_string())
+            );
+        }
+        let mut state = original.clone();
+        let before = state.to_json();
+        let result = apply_prepared(&mut state, &prepared);
+        assert_eq!(result_status(&result).as_deref(), Some("rejected"));
+        assert_eq!(state.to_json(), before);
     }
 
     #[test]
@@ -2248,7 +2304,13 @@ mod tests {
             field_at(&result, "errorCode")
                 .and_then(|value| text(Some(value)))
                 .and_then(|value| value.to_utf8().ok()),
-            Some("command-invariants".to_string())
+            Some("invariant-violation".to_string())
+        );
+        assert_eq!(
+            field_at(&result, "reason")
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("Нарушены инварианты состояния.".to_string())
         );
         assert_eq!(
             field_at(&result, "errors").map(|value| value.to_legacy_canonical()),

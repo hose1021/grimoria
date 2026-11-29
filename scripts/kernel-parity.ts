@@ -31,6 +31,8 @@ const wasm = createRequire(import.meta.url)(generated) as {
   kernel_seed: (id: string, fingerprint: string, state: string) => string;
   kernel_prng: (seed: number, count: number) => string;
   kernel_id_suffixes: (seed: number, length: number, count: number) => string;
+  kernel_suffix_value: (value: number, length: number) => string;
+  kernel_suffix_sweep: (length: number, count: number, seed: number) => string;
   dispatch: (
     version: number,
     operation: string,
@@ -148,6 +150,48 @@ for (const seed of [0, 1, 7, 12345, 0x519, 0xffffffff]) {
   }
 }
 
+// Confirmed rounding regressions from real PRNG outputs.
+for (const [value, expected] of [
+  [2409645887, "k73ur9x4"],
+  [2933970365, "olbk9trc"],
+  [3458294843, "szj9sdlk"],
+  [3982619321, "xdqzaxfs"],
+  [2621622390, "lz2jkr74"],
+] as const) {
+  compare(
+    `suffix vector ${value}`,
+    expected,
+    JSON.parse(wasm.kernel_suffix_value(value / 4294967296, 8)),
+  );
+  checks += 1;
+}
+
+// One-million-value deterministic sweep per supported length.
+function suffixSweep(length: number, count: number, seed: number): string {
+  let state = seed >>> 0;
+  let hash = 2166136261;
+  for (let index = 0; index < count; index += 1) {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    const suffix = (state / 4294967296).toString(36).slice(2, 2 + length);
+    for (const character of suffix) {
+      hash ^= character.charCodeAt(0);
+      hash = Math.imul(hash, 16777619);
+    }
+    hash ^= 0xff;
+    hash = Math.imul(hash, 16777619);
+  }
+  return `${count}:${(hash >>> 0).toString(16).padStart(8, "0")}`;
+}
+
+for (const length of [4, 5, 8]) {
+  compare(
+    `suffix sweep length ${length}`,
+    suffixSweep(length, 1_000_000, 0x519),
+    wasm.kernel_suffix_sweep(length, 1_000_000, 0x519),
+  );
+  checks += 1;
+}
+
 // A reproducible seeded command sequence compares complete states and replay.
 {
   const random = seededRandom(0x519);
@@ -252,15 +296,21 @@ for (const seed of [0, 1, 7, 12345, 0x519, 0xffffffff]) {
   );
   const withoutReason = (value: unknown) => {
     const record = { ...(value as Record<string, unknown>) };
-    if ("reason" in record) record.reason = "<reason>";
+    delete record.reason;
     return record;
   };
+  // Approved divergence: the TypeScript validate path says "Неизвестная
+  // команда", while the prepare contract (which Rust uses for this rejection)
+  // says "Unknown command". Both exact messages are asserted; every other
+  // field is compared in full.
+  assert.equal((unknownExpected as { reason?: string }).reason, "Неизвестная команда: notACommand");
+  assert.equal((unknownActual as { reason?: string }).reason, "Unknown command: notACommand");
   compare(
     "unknown command full rejection",
     withoutReason(unknownExpected),
     withoutReason(unknownActual),
   );
-  checks += 5;
+  checks += 7;
 }
 
 // A malformed ledger fails closed without mutation and is documented as an

@@ -32,15 +32,15 @@ export const MUTANTS: Mutant[] = [
   {
     name: "state mutation on rejection",
     test: "unsupported_state_rejects_without_mutating_the_state",
-    from: `    if let Some(errors) = unsupported_state(state) {
+    from: `fn apply_prepared(state: &mut State, prepared: &PreparedCommand) -> Value {
+    if let Some(errors) = unsupported_state(state) {
         return unsupported(prepared, errors);
-    }
-    let before = state.clone();`,
-    to: `    if let Some(errors) = unsupported_state(state) {
+    }`,
+    to: `fn apply_prepared(state: &mut State, prepared: &PreparedCommand) -> Value {
+    if let Some(errors) = unsupported_state(state) {
         state.set_notes(&Wtf16::from_utf8("mutated"));
         return unsupported(prepared, errors);
-    }
-    let before = state.clone();`,
+    }`,
   },
   {
     name: "broken idempotency",
