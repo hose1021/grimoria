@@ -28,13 +28,27 @@
 - [x] 4.3 `npm run verify` and strict OpenSpec validation.
 - [x] 4.4 Baseline parity and boundary checks.
 
+## 5. Review hardening
+
+- [x] 5.1 Derive the execution seed from the legacy fingerprint and canonical state, not the host seed.
+- [x] 5.2 Build seed text from WTF-16 units and add lone-surrogate and base-36 vectors.
+- [x] 5.3 Add choice, follow-up, reset history and invariant outcome support with test-only specs.
+- [x] 5.4 Route prepare, validate, preview, apply and replay through generic versioned dispatch.
+- [x] 5.5 Add direct TypeScript/Rust/WASM kernel parity and a seeded command sequence.
+- [x] 5.6 Classify mutants as killed, survived, non-compiling or infrastructure-failed with negative tests.
+- [x] 5.7 Use locked Cargo and deterministic replay divergence in the mutation gate.
+- [x] 5.8 Document the remaining supported-state restrictions.
+
 ## Evidence
 
-- RED: the Phase 2 writers hardcoded `setNotes` in preparation, applied, journal
-  and event code, so a second command would duplicate the pipeline.
-- GREEN: `cargo test --workspace` 44/44; `cargo test -p grimoria-wasm
-  --target wasm32-unknown-unknown` 4/4; differential 52 checks.
-- `node scripts/rust-kernel-mutation.ts` detects 6/6 mutations.
+- RED: the initial kernel used the host seed, lossy UTF-8 seed text, dropped
+  follow-up on validation, had no choice outcome, had no generic WASM dispatch,
+  and counted any non-zero cargo exit as a kill.
+- GREEN: `cargo test --workspace` 52/52; `cargo test -p grimoria-wasm
+  --target wasm32-unknown-unknown` 4/4; setNotes differential 52 checks; kernel
+  parity 29 checks.
+- `node scripts/rust-kernel-mutation.ts`: 6/6 killed, 0 survived, 0
+  non-compiling, 0 infrastructure-failed; negative classification tests 6/6.
 - `npm run verify` pass; `openspec validate --changes --strict` 11/11.
 - `cargo clippy --workspace --all-targets -- -D warnings` clean;
   `cargo fmt --all --check` pass.

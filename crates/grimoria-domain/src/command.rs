@@ -90,9 +90,15 @@ pub enum CommandOutcome {
         result: Value,
         follow_up: Value,
     },
+    RequiresStorytellerChoice {
+        choice: Value,
+        error_code: Option<&'static str>,
+        reason: String,
+    },
     Rejected {
         reason: String,
-        error_code: &'static str,
+        error_code: Option<&'static str>,
+        errors: Value,
     },
 }
 
@@ -103,6 +109,7 @@ pub struct CommandSpec {
     pub kind: CommandKind,
     pub name: &'static str,
     pub undoable: bool,
+    pub reset_history: bool,
     pub validate: fn(&Value) -> Result<(), PrepareFailure>,
     pub apply: fn(&mut State, &Value, &ExecutionContext) -> CommandOutcome,
     pub events: fn(&State, &State, &PreparedCommand) -> Vec<Value>,
@@ -113,6 +120,7 @@ static SET_NOTES: CommandSpec = CommandSpec {
     kind: CommandKind::SetNotes,
     name: "setNotes",
     undoable: false,
+    reset_history: false,
     validate: validate_set_notes_payload,
     apply: apply_set_notes,
     events: set_notes_events,
@@ -139,7 +147,6 @@ pub struct PreparedCommand {
     pub ruleset_version: Wtf16,
     pub fingerprint: Wtf16,
     pub identity: Wtf16,
-    pub seed: Wtf16,
     pub spec: &'static CommandSpec,
 }
 
@@ -244,7 +251,6 @@ pub fn prepare(command: &Value, inputs: &Inputs) -> Result<PreparedCommand, Prep
         ruleset_version,
         fingerprint,
         identity,
-        seed: inputs.seed.clone(),
         spec,
     })
 }
@@ -277,9 +283,13 @@ pub fn validate(state: &State, command: &Value, inputs: &Inputs) -> Value {
         Ok(prepared) => prepared,
         Err(failure) => return command_rejection(command, &failure),
     };
+    validate_prepared(state, &prepared)
+}
+
+fn validate_prepared(state: &State, prepared: &PreparedCommand) -> Value {
     if let Some(stored) = stored_command(state, &prepared.id) {
-        if !matches_stored(&stored, &prepared) {
-            return conflict(&prepared);
+        if !matches_stored(&stored, prepared) {
+            return conflict(prepared);
         }
         return object(vec![
             ("status", string("allowed")),
@@ -289,17 +299,17 @@ pub fn validate(state: &State, command: &Value, inputs: &Inputs) -> Value {
         ]);
     }
     if let Some(errors) = unsupported_state(state) {
-        return unsupported(&prepared, errors);
+        return unsupported(prepared, errors);
     }
-    match run_draft(state, &prepared) {
-        Ok((_, result, _, _, _)) => object(vec![
+    match run_draft(state, prepared) {
+        Ok(draft) => object(vec![
             ("status", string("allowed")),
-            ("id", Value::String(prepared.id)),
+            ("id", Value::String(prepared.id.clone())),
             ("type", string(prepared.type_name)),
-            ("result", result),
-            ("followUp", Value::Null),
+            ("result", draft.result),
+            ("followUp", draft.follow_up),
         ]),
-        Err(outcome) => outcome_rejection(&prepared, outcome),
+        Err(outcome) => outcome_response(prepared, outcome),
     }
 }
 
@@ -309,37 +319,41 @@ pub fn preview(state: &State, command: &Value, inputs: &Inputs) -> Value {
         Ok(prepared) => prepared,
         Err(failure) => return command_rejection(command, &failure),
     };
+    preview_prepared(state, &prepared)
+}
+
+fn preview_prepared(state: &State, prepared: &PreparedCommand) -> Value {
     if let Some(stored) = stored_command(state, &prepared.id) {
-        if !matches_stored(&stored, &prepared) {
-            return conflict(&prepared);
+        if !matches_stored(&stored, prepared) {
+            return conflict(prepared);
         }
         return object(vec![
             ("status", string("allowed")),
-            ("id", Value::String(prepared.id)),
+            ("id", Value::String(prepared.id.clone())),
             ("type", string(prepared.type_name)),
             ("idempotent", Value::Bool(true)),
             ("at", Value::String(stored.at)),
             ("events", Value::Array(Vec::new())),
             ("changes", Value::Null),
-            ("future", future_of(state)),
+            ("future", future_of(state, &stored.follow_up)),
         ]);
     }
     if let Some(errors) = unsupported_state(state) {
-        return unsupported(&prepared, errors);
+        return unsupported(prepared, errors);
     }
-    match run_draft(state, &prepared) {
-        Ok((after, result, follow_up, events, changes)) => object(vec![
+    match run_draft(state, prepared) {
+        Ok(draft) => object(vec![
             ("status", string("allowed")),
-            ("id", Value::String(prepared.id)),
+            ("id", Value::String(prepared.id.clone())),
             ("type", string(prepared.type_name)),
             ("at", Value::String(prepared.at_iso.clone())),
-            ("result", result),
-            ("followUp", follow_up),
-            ("events", Value::Array(events)),
-            ("changes", changes),
-            ("future", future_of(&after)),
+            ("result", draft.result),
+            ("followUp", draft.follow_up.clone()),
+            ("events", Value::Array(draft.events)),
+            ("changes", draft.changes),
+            ("future", future_of(&draft.state, &draft.follow_up)),
         ]),
-        Err(outcome) => outcome_rejection(&prepared, outcome),
+        Err(outcome) => outcome_response(prepared, outcome),
     }
 }
 
@@ -349,13 +363,17 @@ pub fn apply(state: &mut State, command: &Value, inputs: &Inputs) -> Value {
         Ok(prepared) => prepared,
         Err(failure) => return command_rejection(command, &failure),
     };
+    apply_prepared(state, &prepared)
+}
+
+fn apply_prepared(state: &mut State, prepared: &PreparedCommand) -> Value {
     if let Some(stored) = stored_command(state, &prepared.id) {
-        if !matches_stored(&stored, &prepared) {
-            return conflict(&prepared);
+        if !matches_stored(&stored, prepared) {
+            return conflict(prepared);
         }
         return object(vec![
             ("status", string("allowed")),
-            ("id", Value::String(prepared.id)),
+            ("id", Value::String(prepared.id.clone())),
             ("type", string(prepared.type_name)),
             ("idempotent", Value::Bool(true)),
             ("at", Value::String(stored.at)),
@@ -366,12 +384,12 @@ pub fn apply(state: &mut State, command: &Value, inputs: &Inputs) -> Value {
         ]);
     }
     if let Some(errors) = unsupported_state(state) {
-        return unsupported(&prepared, errors);
+        return unsupported(prepared, errors);
     }
     let before = state.clone();
-    let (after, result, follow_up, events, summary) = match run_draft(state, &prepared) {
+    let draft = match run_draft(state, prepared) {
         Ok(draft) => draft,
-        Err(outcome) => return outcome_rejection(&prepared, outcome),
+        Err(outcome) => return outcome_response(prepared, outcome),
     };
     let base = if !matches!(journal_base(state), Some(value) if !matches!(value, Value::Null)) {
         let mut base = before.clone();
@@ -385,20 +403,21 @@ pub fn apply(state: &mut State, command: &Value, inputs: &Inputs) -> Value {
     } else {
         None
     };
-    *state = after;
-    record_applied(state, &prepared);
-    record_journal(state, &prepared, base);
+    let follow_up = draft.follow_up.clone();
+    *state = draft.state;
+    record_applied(state, prepared, &follow_up);
+    record_journal(state, prepared, base);
     object(vec![
         ("status", string("allowed")),
-        ("id", Value::String(prepared.id)),
+        ("id", Value::String(prepared.id.clone())),
         ("type", string(prepared.type_name)),
-        ("at", Value::String(prepared.at_iso)),
-        ("result", result),
+        ("at", Value::String(prepared.at_iso.clone())),
+        ("result", draft.result),
         ("followUp", follow_up),
-        ("events", Value::Array(events)),
-        ("changes", summary),
+        ("events", Value::Array(draft.events)),
+        ("changes", draft.changes),
         ("undoable", Value::Bool(prepared.spec.undoable)),
-        ("resetHistory", Value::Bool(false)),
+        ("resetHistory", Value::Bool(prepared.spec.reset_history)),
     ])
 }
 
@@ -543,29 +562,43 @@ pub fn replay(state: &mut State) -> Value {
     ])
 }
 
-type DraftResult = (State, Value, Value, Vec<Value>, Value);
+struct Draft {
+    state: State,
+    result: Value,
+    follow_up: Value,
+    events: Vec<Value>,
+    changes: Value,
+}
 
-fn run_draft(state: &State, prepared: &PreparedCommand) -> Result<DraftResult, CommandOutcome> {
+fn run_draft(state: &State, prepared: &PreparedCommand) -> Result<Draft, CommandOutcome> {
     let mut draft = state.clone();
     let context = ExecutionContext::new(
         prepared.id.clone(),
         prepared.at_iso.clone(),
-        prepared.seed.clone(),
+        prepared.ruleset_version.clone(),
+        &prepared.fingerprint,
         state,
     );
     let (result, follow_up) = match (prepared.spec.apply)(&mut draft, &prepared.payload, &context) {
         CommandOutcome::Allowed { result, follow_up } => (result, follow_up),
-        rejected => return Err(rejected),
+        refused => return Err(refused),
     };
     if let Err(errors) = (prepared.spec.lifecycle)(state, &draft) {
         return Err(CommandOutcome::Rejected {
             reason: format!("Command invariant failed: {}", errors.join("; ")),
-            error_code: "command-invariants",
+            error_code: Some("command-invariants"),
+            errors: Value::Null,
         });
     }
     let events = (prepared.spec.events)(state, &draft, prepared);
-    let summary = summarize(state, &draft, &events);
-    Ok((draft, result, follow_up, events, summary))
+    let changes = summarize(state, &draft, &events);
+    Ok(Draft {
+        state: draft,
+        result,
+        follow_up,
+        events,
+        changes,
+    })
 }
 
 fn apply_set_notes(
@@ -653,7 +686,7 @@ fn journal_base(state: &State) -> Option<&Value> {
     field(entries(state.get("journal")?)?, "base")
 }
 
-fn record_applied(state: &mut State, prepared: &PreparedCommand) {
+fn record_applied(state: &mut State, prepared: &PreparedCommand, follow_up: &Value) {
     let mut applied = match state.get("applied").cloned() {
         Some(Value::Object(entries)) => entries,
         _ => Vec::new(),
@@ -666,7 +699,7 @@ fn record_applied(state: &mut State, prepared: &PreparedCommand) {
             Value::String(prepared.ruleset_version.clone()),
         ),
         ("identity", Value::String(prepared.identity.clone())),
-        ("followUp", Value::Null),
+        ("followUp", follow_up.clone()),
         ("result", Value::Null),
         ("undoable", Value::Bool(prepared.spec.undoable)),
     ]);
@@ -790,7 +823,7 @@ fn summarize(before: &State, after: &State, events: &[Value]) -> Value {
     ])
 }
 
-fn future_of(state: &State) -> Value {
+fn future_of(state: &State, follow_up: &Value) -> Value {
     let queue = match state
         .get("night")
         .and_then(entries)
@@ -865,7 +898,7 @@ fn future_of(state: &State) -> Value {
                 .map(winner_value)
                 .unwrap_or(Value::Null),
         ),
-        ("followUp", Value::Null),
+        ("followUp", follow_up.clone()),
         ("pendingSteps", Value::Array(pending)),
         ("activeEffects", Value::Array(active)),
         ("delayedEffects", Value::Array(delayed)),
@@ -1120,21 +1153,42 @@ fn identity_of(fingerprint: &Wtf16) -> String {
     result
 }
 
-fn outcome_rejection(prepared: &PreparedCommand, outcome: CommandOutcome) -> Value {
+fn outcome_response(prepared: &PreparedCommand, outcome: CommandOutcome) -> Value {
+    let _ = prepared;
     match outcome {
-        CommandOutcome::Rejected { reason, error_code } => object(vec![
-            ("status", string("rejected")),
-            ("id", Value::String(prepared.id.clone())),
-            ("type", string(prepared.type_name)),
+        CommandOutcome::Rejected {
+            reason,
+            error_code,
+            errors,
+        } => object(vec![
+            ("ok", Value::Bool(false)),
+            ("errorCode", nullable_error_code(error_code)),
+            ("error", Value::String(Wtf16::from_utf8(&reason))),
+            ("errors", errors),
+        ]),
+        CommandOutcome::RequiresStorytellerChoice {
+            choice,
+            error_code,
+            reason,
+        } => object(vec![
+            ("status", string("requires-storyteller-choice")),
+            ("choice", choice),
+            ("errorCode", nullable_error_code(error_code)),
             ("reason", Value::String(Wtf16::from_utf8(&reason))),
-            ("errorCode", string(error_code)),
         ]),
         CommandOutcome::Allowed { .. } => object(vec![
-            ("status", string("rejected")),
-            ("id", Value::String(prepared.id.clone())),
-            ("type", string(prepared.type_name)),
+            ("ok", Value::Bool(false)),
             ("errorCode", string("command-invariants")),
+            ("error", string("The command returned an invalid outcome.")),
+            ("errors", Value::Null),
         ]),
+    }
+}
+
+fn nullable_error_code(code: Option<&'static str>) -> Value {
+    match code {
+        Some(code) => string(code),
+        None => Value::Null,
     }
 }
 
@@ -1142,7 +1196,7 @@ fn conflict(prepared: &PreparedCommand) -> Value {
     object(vec![
         ("status", string("rejected")),
         ("id", Value::String(prepared.id.clone())),
-        ("type", string("setNotes")),
+        ("type", string(prepared.type_name)),
         (
             "reason",
             string("Id команды уже использован для другого действия."),
@@ -1155,7 +1209,7 @@ fn unsupported(prepared: &PreparedCommand, errors: Vec<String>) -> Value {
     object(vec![
         ("status", string("rejected")),
         ("id", Value::String(prepared.id.clone())),
-        ("type", string("setNotes")),
+        ("type", string(prepared.type_name)),
         (
             "reason",
             string("Phase 2 does not support this state surface."),
@@ -1611,6 +1665,16 @@ pub fn dispatch(
         ))
         .to_failure_json();
     }
+    if operation == Operation::PrepareCommand {
+        return prepare_response(command_json, inputs_json);
+    }
+    if operation == Operation::Replay {
+        let mut state = match State::parse(state_json) {
+            Ok(state) => state,
+            Err(error) => return error.to_failure_json(),
+        };
+        return replay(&mut state).to_wire();
+    }
     let inputs = match Inputs::parse(inputs_json) {
         Ok(inputs) => inputs,
         Err(error) => return error.to_failure_json(),
@@ -1644,6 +1708,67 @@ pub fn dispatch(
     }
 }
 
+/// Returns the canonical pre-command state used by the historical seed.
+pub fn kernel_canonical_state_json(state_json: &str) -> String {
+    match State::parse(state_json) {
+        Ok(state) => crate::kernel::canonical_state_json(&state),
+        Err(error) => error.to_failure_json(),
+    }
+}
+
+/// Returns the legacy FNV-1a hash of one JSON string.
+pub fn kernel_hash_json(value_json: &str) -> String {
+    let value = match Value::parse(value_json) {
+        Ok(Value::String(value)) => value,
+        Ok(_) => return contract("value must be a string").to_failure_json(),
+        Err(error) => return error.to_failure_json(),
+    };
+    format!("{}", crate::kernel::legacy_hash(&value))
+}
+
+/// Returns the historical execution seed for one id, fingerprint and state.
+pub fn kernel_seed_json(id_json: &str, fingerprint_json: &str, state_json: &str) -> String {
+    let id = match Value::parse(id_json) {
+        Ok(Value::String(value)) => value,
+        _ => return contract("id must be a string").to_failure_json(),
+    };
+    let fingerprint = match Value::parse(fingerprint_json) {
+        Ok(Value::String(value)) => value,
+        _ => return contract("fingerprint must be a string").to_failure_json(),
+    };
+    let state = match State::parse(state_json) {
+        Ok(state) => state,
+        Err(error) => return error.to_failure_json(),
+    };
+    format!(
+        "{}",
+        crate::kernel::execution_seed(&id, &fingerprint, &state)
+    )
+}
+
+/// Returns the Mulberry32 sequence for one seed.
+pub fn kernel_prng_json(seed: u32, count: u32) -> String {
+    let mut random = crate::kernel::SeededRandom::new(seed);
+    let values = (0..count)
+        .map(|_| Value::Number(random.next_value()))
+        .collect();
+    Value::Array(values).to_wire()
+}
+
+/// Returns the ECMAScript base-36 suffixes for one seed.
+pub fn kernel_id_suffixes_json(seed: u32, length: u32, count: u32) -> String {
+    let mut random = crate::kernel::SeededRandom::new(seed);
+    let values = (0..count)
+        .map(|_| {
+            Value::String(Wtf16::from_utf8(&crate::kernel::id_suffix_from(
+                random.next_value(),
+                length as usize,
+            )))
+        })
+        .collect();
+    Value::Array(values).to_wire()
+}
+
 /// Applies and returns only the result, for native tests.
 pub fn apply_result(state: &mut State, command_json: &str, inputs_json: &str) -> String {
     dispatch(
@@ -1665,6 +1790,228 @@ mod tests {
 
     fn state() -> State {
         State::parse(BASE).unwrap()
+    }
+
+    fn test_allowed(
+        state: &mut State,
+        _payload: &Value,
+        _context: &ExecutionContext,
+    ) -> CommandOutcome {
+        state.set_notes(&Wtf16::from_utf8("allowed"));
+        CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true))]),
+            follow_up: object(vec![("type", string("testFollowUp"))]),
+        }
+    }
+
+    fn test_choice(
+        state: &mut State,
+        _payload: &Value,
+        _context: &ExecutionContext,
+    ) -> CommandOutcome {
+        state.set_notes(&Wtf16::from_utf8("must-not-commit"));
+        CommandOutcome::RequiresStorytellerChoice {
+            choice: object(vec![("kind", string("info"))]),
+            error_code: Some("error.99"),
+            reason: "Choose.".to_string(),
+        }
+    }
+
+    fn test_rejected(
+        state: &mut State,
+        _payload: &Value,
+        _context: &ExecutionContext,
+    ) -> CommandOutcome {
+        state.set_notes(&Wtf16::from_utf8("must-not-commit"));
+        CommandOutcome::Rejected {
+            reason: "Refused.".to_string(),
+            error_code: None,
+            errors: Value::Null,
+        }
+    }
+
+    fn test_events(_before: &State, _after: &State, prepared: &PreparedCommand) -> Vec<Value> {
+        vec![object(vec![
+            ("id", Value::String(prepared.id.clone())),
+            ("type", string("test.changed")),
+        ])]
+    }
+
+    fn test_lifecycle(_before: &State, _after: &State) -> Result<(), Vec<String>> {
+        Ok(())
+    }
+
+    fn failing_lifecycle(_before: &State, _after: &State) -> Result<(), Vec<String>> {
+        Err(vec!["broken invariant".to_string()])
+    }
+
+    static TEST_SPEC: CommandSpec = CommandSpec {
+        kind: CommandKind::SetNotes,
+        name: "setNotes",
+        undoable: false,
+        reset_history: true,
+        validate: validate_set_notes_payload,
+        apply: test_allowed,
+        events: test_events,
+        lifecycle: test_lifecycle,
+    };
+
+    static CHOICE_SPEC: CommandSpec = CommandSpec {
+        kind: CommandKind::SetNotes,
+        name: "setNotes",
+        undoable: false,
+        reset_history: false,
+        validate: validate_set_notes_payload,
+        apply: test_choice,
+        events: test_events,
+        lifecycle: test_lifecycle,
+    };
+
+    static REJECTED_SPEC: CommandSpec = CommandSpec {
+        kind: CommandKind::SetNotes,
+        name: "setNotes",
+        undoable: false,
+        reset_history: false,
+        validate: validate_set_notes_payload,
+        apply: test_rejected,
+        events: test_events,
+        lifecycle: test_lifecycle,
+    };
+
+    static LIFECYCLE_SPEC: CommandSpec = CommandSpec {
+        kind: CommandKind::SetNotes,
+        name: "setNotes",
+        undoable: false,
+        reset_history: false,
+        validate: validate_set_notes_payload,
+        apply: test_allowed,
+        events: test_events,
+        lifecycle: failing_lifecycle,
+    };
+
+    fn prepared(spec: &'static CommandSpec) -> PreparedCommand {
+        PreparedCommand {
+            id: Wtf16::from_utf8("test-1"),
+            type_name: "setNotes",
+            payload: object(Vec::new()),
+            at: Wtf16::from_utf8("2026-11-28T00:00:00.000Z"),
+            at_iso: Wtf16::from_utf8("2026-11-28T00:00:00.000Z"),
+            ruleset_version: Wtf16::from_utf8(RULESET_VERSION),
+            fingerprint: Wtf16::from_utf8("fingerprint"),
+            identity: Wtf16::from_utf8("identity"),
+            spec,
+        }
+    }
+
+    fn field_at<'a>(value: &'a Value, name: &str) -> Option<&'a Value> {
+        field(entries(value)?, name)
+    }
+
+    #[test]
+    fn follow_up_survives_validate_preview_apply_and_idempotent_reuse() {
+        let mut state = state();
+        let prepared = prepared(&TEST_SPEC);
+        let validated = validate_prepared(&state, &prepared);
+        assert_eq!(
+            field_at(&validated, "followUp")
+                .and_then(|value| field_at(value, "type"))
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("testFollowUp".to_string())
+        );
+        let previewed = preview_prepared(&state, &prepared);
+        assert_eq!(
+            field_at(&previewed, "followUp")
+                .and_then(|value| field_at(value, "type"))
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("testFollowUp".to_string())
+        );
+        assert_eq!(
+            field_at(&previewed, "future")
+                .and_then(|value| field_at(value, "followUp"))
+                .and_then(|value| field_at(value, "type"))
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("testFollowUp".to_string())
+        );
+        let applied = apply_prepared(&mut state, &prepared);
+        assert_eq!(result_status(&applied).as_deref(), Some("allowed"));
+        assert_eq!(result_field_bool(&applied, "resetHistory"), Some(true));
+        assert_eq!(
+            field_at(&applied, "events")
+                .and_then(|events| match events {
+                    Value::Array(items) => items.first(),
+                    _ => None,
+                })
+                .and_then(|event| field_at(event, "type"))
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("test.changed".to_string())
+        );
+        let stored = state.get("applied").and_then(entries).unwrap();
+        assert_eq!(
+            field_at(field(stored, "test-1").unwrap(), "followUp")
+                .and_then(|value| field_at(value, "type"))
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("testFollowUp".to_string())
+        );
+        let reused = apply_prepared(&mut state, &prepared);
+        assert_eq!(result_field_bool(&reused, "idempotent"), Some(true));
+        assert_eq!(
+            field_at(&reused, "followUp")
+                .and_then(|value| field_at(value, "type"))
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("testFollowUp".to_string())
+        );
+    }
+
+    #[test]
+    fn choice_outcomes_do_not_commit_state_journal_or_ledger() {
+        let mut state = state();
+        let before = state.to_json();
+        let result = apply_prepared(&mut state, &prepared(&CHOICE_SPEC));
+        assert_eq!(
+            result_status(&result).as_deref(),
+            Some("requires-storyteller-choice")
+        );
+        assert_eq!(state.to_json(), before);
+        assert_eq!(
+            state.get("journal").unwrap().to_legacy_canonical(),
+            r#"{"base":null,"entries":[]}"#
+        );
+        assert_eq!(state.get("applied").unwrap().to_legacy_canonical(), "{}");
+    }
+
+    #[test]
+    fn rejected_outcomes_keep_the_legacy_shape_without_mutation() {
+        let mut state = state();
+        let before = state.to_json();
+        let result = apply_prepared(&mut state, &prepared(&REJECTED_SPEC));
+        assert_eq!(result_field_bool(&result, "ok"), Some(false));
+        assert_eq!(result_status(&result), None);
+        assert_eq!(
+            field_at(&result, "errorCode").map(|value| value.to_legacy_canonical()),
+            Some("null".to_string())
+        );
+        assert_eq!(state.to_json(), before);
+    }
+
+    #[test]
+    fn lifecycle_failures_use_the_invariant_contract_and_leave_state_unchanged() {
+        let mut state = state();
+        let before = state.to_json();
+        let result = apply_prepared(&mut state, &prepared(&LIFECYCLE_SPEC));
+        assert_eq!(result_field_bool(&result, "ok"), Some(false));
+        assert_eq!(
+            field_at(&result, "errorCode")
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("command-invariants".to_string())
+        );
+        assert_eq!(state.to_json(), before);
     }
 
     #[test]

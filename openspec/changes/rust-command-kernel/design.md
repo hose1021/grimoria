@@ -19,10 +19,15 @@ undoability no longer appear as literals in the writers.
 
 ## Deterministic context
 
-`ExecutionContext` carries the supplied id, canonical timestamp, seed and a
-Mulberry32 generator. `execution_seed` mixes the id, fingerprint and canonical
-state hash. The PRNG matches the TypeScript sequence byte for byte. Legacy
-FNV-1a hashing operates on UTF-16 code units, not UTF-8 bytes.
+`ExecutionContext` carries the supplied id, canonical timestamp, historical
+ruleset version, the authoritative execution seed and a Mulberry32 generator.
+The seed is the historical derivation, not the host `seed` string:
+`hashString(id + "|" + fingerprint + "|" + hashString(canonicalState(state)))`.
+The text is built from WTF-16 code units, so a lone-surrogate id hashes exactly
+as in TypeScript. The host `seed` input is accepted for envelope compatibility
+and does not influence command execution. `next_random` and `next_id_suffix`
+draw from the same mutable sequence; the suffix reproduces ECMAScript
+`value.toString(36).slice(2, 2 + length)` for the first digits.
 
 ## Canonical state
 
@@ -31,20 +36,56 @@ FNV-1a hashing operates on UTF-16 code units, not UTF-8 bytes.
 `migratedFrom`, `log`, `corrections`) and applies the legacy key order. Domain
 semantic comparisons use it; storage still keeps every field.
 
+## Outcomes and metadata
+
+`CommandOutcome` distinguishes allowed, rejected and
+`requires-storyteller-choice` results. Allowed results keep `result` and
+`followUp` through validate, preview, applied records and idempotent reuse.
+Rejections keep the legacy `{ok:false,errorCode,error,errors}` shape, with a
+nullable error code. Choice results keep the legacy
+`{status,choice,errorCode,reason}` shape and never commit the draft, applied
+ledger or journal. `CommandSpec.reset_history` supplies the `resetHistory`
+result metadata; `setNotes` sets it false.
+
+Lifecycle and event hooks run only on an isolated draft. A lifecycle failure
+uses `command-invariants` and discards the draft. Test-only specs exercise
+allowed, choice, rejection and lifecycle paths without registering another
+production command.
+
 ## Versioned dispatch
 
 `dispatch(version, operation, ...)` rejects a version other than
-`grimoria_wire::WIRE_VERSION` with the contract-violation failure. Native tests
-and WASM exports pass the pinned version explicitly, so a future protocol bump
-cannot silently reuse the old operation semantics.
+`grimoria_wire::WIRE_VERSION` with the contract-violation failure. Prepare,
+validate, preview, apply and replay all route through it. WASM exposes a
+generic `dispatch(version, operation, state, command, inputs)` whose operation
+name is parsed by `Operation::parse`; the Phase 2 wrappers call that boundary
+and keep their existing signatures.
 
-## Mutation probes
+## Kernel parity
 
-`scripts/rust-kernel-mutation.ts` copies the workspace into a temporary
-directory and applies six source mutations: a wrong fingerprint, mutation on
-rejection, bypassed idempotency, a corrupted journal type, a timestamp injected
-during replay and a wrong event type. Each targeted native test must fail. The
-script fails when a mutation stays green.
+`scripts/kernel-parity.ts` compares the real TypeScript canonical state, hash,
+execution seed, suffix factory and command execution with WASM output. It
+includes a lone-surrogate id, a reproducible seeded six-command sequence, replay
+and injected divergence. `scripts/set-notes-differential.ts` keeps all 52 Phase
+2 checks.
+
+## Mutation gate
+
+`scripts/rust-kernel-mutation.ts` runs each targeted baseline test first, then
+classifies mutants as killed, survived, non-compiling or infrastructure-failed.
+Only a compiled mutant whose targeted test reports a failure counts as killed.
+Anchors must be present and unambiguous; Cargo runs with `--locked`. Replay
+nondeterminism uses a deterministic call counter, never the wall clock. Negative
+tests prove compilation and infrastructure failures cannot count as kills.
+
+## Remaining supported-state restrictions
+
+The kernel still accepts `setNotes` only. Notes must be absent, null or a
+string; `applied` absent, null or an object; journal base/entries must match the
+Phase 2 contract; player `roleId` must be absent, null or a string; and effects
+must not carry poison, drunk or Pukka death. Any other shape rejects with
+`unsupported-state` before mutation. Character abilities, the effect engine,
+production WASM loading and the cutover remain out of scope.
 
 ## Boundaries
 

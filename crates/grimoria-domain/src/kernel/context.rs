@@ -40,40 +40,69 @@ impl SeededRandom {
 pub struct ExecutionContext {
     pub id: Wtf16,
     pub at: Wtf16,
-    pub seed: Wtf16,
+    pub ruleset_version: Wtf16,
+    pub seed: u32,
     pub random: SeededRandom,
 }
 
 impl ExecutionContext {
-    pub fn new(id: Wtf16, at: Wtf16, seed: Wtf16, state: &State) -> Self {
-        let seed_text = format!(
-            "{}|{}|{}",
-            id.to_utf8().unwrap_or_default(),
-            seed.to_utf8().unwrap_or_default(),
-            legacy_hash(&Wtf16::from_utf8(&canonical_state_json(state)))
-        );
+    /// Builds the historical command context. The host seed is not part of the
+    /// historical derivation: the seed comes from the command id, its legacy
+    /// fingerprint and the canonical pre-command state.
+    pub fn new(
+        id: Wtf16,
+        at: Wtf16,
+        ruleset_version: Wtf16,
+        fingerprint: &Wtf16,
+        state: &State,
+    ) -> Self {
+        let seed = execution_seed(&id, fingerprint, state);
         Self {
             id,
             at,
+            ruleset_version,
             seed,
-            random: SeededRandom::new(legacy_hash(&Wtf16::from_utf8(&seed_text))),
+            random: SeededRandom::new(seed),
         }
     }
 
     pub fn next_random(&mut self) -> f64 {
         self.random.next_value()
     }
+
+    /// Draws one short base-36 id suffix, matching the TypeScript id factory.
+    pub fn next_id_suffix(&mut self, length: usize) -> String {
+        id_suffix_from(self.random.next_value(), length)
+    }
 }
 
 /// Seed derived from command id, fingerprint and canonical state.
 pub fn execution_seed(id: &Wtf16, fingerprint: &Wtf16, state: &State) -> u32 {
-    let mut text = String::new();
-    text.push_str(&id.to_utf8().unwrap_or_default());
-    text.push('|');
-    text.push_str(&fingerprint.to_utf8().unwrap_or_default());
-    text.push('|');
-    text.push_str(&legacy_hash(&Wtf16::from_utf8(&canonical_state_json(state))).to_string());
-    legacy_hash(&Wtf16::from_utf8(&text))
+    let state_hash = legacy_hash(&Wtf16::from_utf8(&canonical_state_json(state)));
+    let mut text = id.clone();
+    text.push_unit(u16::from(b'|'));
+    for unit in fingerprint.as_code_units() {
+        text.push_unit(*unit);
+    }
+    text.push_unit(u16::from(b'|'));
+    for digit in state_hash.to_string().bytes() {
+        text.push_unit(u16::from(digit));
+    }
+    legacy_hash(&text)
+}
+
+/// First `length` fractional base-36 digits of a value in `[0, 1)`.
+pub fn id_suffix_from(value: f64, length: usize) -> String {
+    const DIGITS: &[u8; 36] = b"0123456789abcdefghijklmnopqrstuvwxyz";
+    let mut remaining = value;
+    let mut suffix = String::with_capacity(length);
+    for _ in 0..length {
+        remaining *= 36.0;
+        let digit = remaining.floor().clamp(0.0, 35.0) as usize;
+        suffix.push(DIGITS[digit] as char);
+        remaining -= digit as f64;
+    }
+    suffix
 }
 
 /// Volatile fields removed from domain equality.
@@ -114,6 +143,50 @@ mod tests {
     #[test]
     fn hash_uses_utf16_units() {
         let text = Wtf16::from_code_units(vec![0x61, 0xD800]);
-        assert_eq!(legacy_hash(&text), legacy_hash(&text));
+        assert_eq!(legacy_hash(&text), 744_466_500);
+    }
+
+    #[test]
+    fn execution_seed_uses_the_fingerprint_and_canonical_state() {
+        let state = State::parse(
+            r#"{"v":4,"phase":"day","notes":"old","applied":{},"journal":{"base":null,"entries":[]},"unknown":{"10":1,"2":2}}"#,
+        )
+        .unwrap();
+        let id = Wtf16::from_utf8("notes-1");
+        let fingerprint = Wtf16::from_utf8(
+            r#"{"payload":{"notes":"new"},"rulesetVersion":"tb-bmr-snv-2026-11-24","type":"setNotes"}"#,
+        );
+        assert_eq!(
+            canonical_state_json(&state),
+            r#"{"notes":"old","phase":"day","unknown":{"2":2,"10":1},"v":4}"#
+        );
+        assert_eq!(execution_seed(&id, &fingerprint, &state), 3_873_025_713);
+    }
+
+    #[test]
+    fn execution_seed_preserves_a_lone_surrogate_id() {
+        let state = State::parse(r#"{"v":4,"phase":"day","notes":"old"}"#).unwrap();
+        let id = Wtf16::from_code_units(vec![0xD800]);
+        let fingerprint = Wtf16::from_utf8(
+            r#"{"payload":{"notes":"new"},"rulesetVersion":"tb-bmr-snv-2026-11-24","type":"setNotes"}"#,
+        );
+        assert_eq!(execution_seed(&id, &fingerprint, &state), 1_173_175_013);
+    }
+
+    #[test]
+    fn id_suffix_matches_ecmascript_base36() {
+        let mut random = SeededRandom::new(12345);
+        let suffixes: Vec<String> = (0..6)
+            .map(|_| id_suffix_from(random.next_value(), 4))
+            .collect();
+        assert_eq!(suffixes, ["z9q7", "b1ju", "hfj3", "tg1j", "ic7w", "cibn"]);
+        let mut random = SeededRandom::new(12345);
+        let longer: Vec<String> = (0..6)
+            .map(|_| id_suffix_from(random.next_value(), 5))
+            .collect();
+        assert_eq!(
+            longer,
+            ["z9q79", "b1ju0", "hfj36", "tg1jq", "ic7w1", "cibna"]
+        );
     }
 }

@@ -106,6 +106,100 @@ and wrong event derivation. TypeScript mutation probes SHALL NOT count as proof.
 - **WHEN** a targeted test passes with an injected kernel mutation
 - **THEN** the mutation script fails
 
+### Requirement: Execution seeds use the historical derivation
+
+The execution context SHALL derive its seed from the command id, the legacy
+fingerprint and the canonical pre-command state. It SHALL NOT use the host
+`seed` input for execution. Seed text SHALL be built from WTF-16 code units so a
+lone-surrogate id hashes exactly as in TypeScript. The context SHALL expose the
+historical ruleset version, mutable deterministic PRNG access and an id suffix
+that matches ECMAScript base-36 output.
+
+**Source**: Issue #535
+**Tests**: `crates/grimoria-domain/src/kernel/context.rs`, `scripts/kernel-parity.ts`
+
+#### Scenario: Lone-surrogate id
+
+- **WHEN** the command id is one lone surrogate
+- **THEN** the Rust, WASM and TypeScript execution seeds are equal
+
+#### Scenario: ID suffix
+
+- **WHEN** the seeded generator produces a value
+- **THEN** the suffix is the ECMAScript base-36 slice
+
+### Requirement: Outcomes preserve legacy metadata
+
+`CommandOutcome` SHALL support allowed, rejected and
+`requires-storyteller-choice`. Allowed results SHALL preserve `result` and
+`followUp` through validate, preview, applied records and idempotent reuse.
+Rejections SHALL keep the legacy error shape. Choice outcomes SHALL NOT commit
+state, journal or the applied ledger. Specs SHALL supply `resetHistory` and
+lifecycle/event hooks without adding a second mutation pipeline.
+
+**Source**: Issue #535
+**Tests**: `crates/grimoria-domain/src/command.rs`
+
+#### Scenario: Choice
+
+- **WHEN** a test-only handler returns a choice after mutating its draft
+- **THEN** apply reports the choice and leaves the committed state unchanged
+
+#### Scenario: Follow-up reuse
+
+- **WHEN** a command with a follow-up applies and then reuses its id
+- **THEN** the applied record and idempotent result keep the follow-up
+
+### Requirement: All operations share one versioned boundary
+
+Prepare, validate, preview, apply and replay SHALL route through one
+versioned dispatch function. WASM SHALL expose a caller-supplied version and
+operation discriminator while preserving the Phase 2 wrappers. A wrong version
+or unknown discriminator SHALL fail with a contract violation.
+
+**Source**: Issue #535
+**Tests**: `crates/grimoria-wasm/src/lib.rs`, `scripts/kernel-parity.ts`
+
+#### Scenario: Generic dispatch
+
+- **WHEN** the caller passes `prepare_command` or `replay`
+- **THEN** the same boundary executes it and returns the versioned result
+
+### Requirement: Kernel parity compares direct oracle vectors
+
+The parity harness SHALL preserve all 52 Phase 2 differential checks. It SHALL
+compare canonical state, legacy hashes, execution seeds, PRNG sequences and id
+suffixes against TypeScript and WASM, including a lone-surrogate id and a
+reproducible seeded command sequence.
+
+**Source**: Issue #535
+**Tests**: `scripts/kernel-parity.ts`
+
+#### Scenario: Injected sequence divergence
+
+- **WHEN** the seeded sequence deliberately differs
+- **THEN** the parity harness detects it
+
+### Requirement: Mutation classification is honest
+
+The mutation gate SHALL distinguish killed, survived, non-compiling and
+infrastructure-failed mutants. It SHALL count only a compiled mutant that fails
+its targeted test, run locked Cargo, use deterministic divergence and test that
+compilation failures cannot count as kills.
+
+**Source**: Issue #535
+**Tests**: `scripts/rust-kernel-mutation.ts`, `scripts/rust-kernel-mutation.test.ts`
+
+#### Scenario: Compile failure
+
+- **WHEN** a mutant does not compile
+- **THEN** the gate reports non-compiling and does not count a kill
+
+#### Scenario: Missing test execution
+
+- **WHEN** Cargo exits without running the targeted test
+- **THEN** the gate reports an infrastructure failure
+
 ### Requirement: Phase 3 keeps the production boundary
 
 Phase 3 SHALL NOT migrate character abilities, load WASM in production, change
