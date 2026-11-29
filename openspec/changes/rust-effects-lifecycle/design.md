@@ -1,0 +1,71 @@
+# Design
+
+## Oracle inventory
+
+- Effect temporality, source/target validity, poison/drunk dependency resolution,
+  cycle rejection, permanent and on-death suspension:
+  `src/core/model/effect-graph.ts` (`effectGraph`, `resolveAt`, `topological`,
+  `creationInvalid`; rules r1039, r2977, r3015, r3168).
+- Effect predicates and protection:
+  `src/core/engine/effects.ts` (`effectActive`, `isImpaired`, `protectionFor`,
+  `soldierSafe`, `mayorRedirects`, `butlerMaster`; rules r2594, r2636, r3160,
+  r1768).
+- Cascade order and event priority: `src/core/model/effect-graph.ts`
+  (`orderCascade`, `EVENT_PRIORITY`, `CYCLIC_CASCADE`).
+- Lifecycle phases: `src/core/engine/lifecycle.ts` (`COMMAND_PHASES`,
+  `lifecycleGuard`; SYS-LIFECYCLE-02).
+- Invariants: `src/core/engine/command-state.ts` (`checkInvariants`).
+- Historical versions and predicates: `src/core/engine/command-versions.ts`
+  (15 runtime versions, `answersZeroForAnyRole`, `recordsAttackSource`,
+  `recordsDemonAttackSource`, `recordsStepChoice`, `repeatsDemonWake`,
+  `marksAnyDeathOnTinkerStep`, `marksPithagDeathsOnAnyStep`,
+  `resurrectsOnAnyStep`, `rejectsMandatorySkip`, `restrictsSeatOrder`,
+  `buildsFirstNightTinker`, `validatesOneOfTwoAnswer`,
+  `recordsEvilTwinShown`).
+- Context cycle helpers: `src/core/engine/context.ts` (`currentAt`, `cycleOf`).
+
+## Representation
+
+`EffectRecord` parses `id`, `kind`, `sourceId`, `targetId`, `start`, `expires`,
+`active`, `permanent`, `onDeath`, `vigormortis`, `bmr`, `day` and keeps the
+original `Value` unchanged. Serialization returns that original value, so unknown
+fields and legacy save bytes survive.
+
+`DeadAt` uses the TypeScript cycle: night `2n-1`, day `2n`. A missing start is
+always started; a missing expiry never expires.
+
+## Resolution
+
+`EffectGraph` mirrors `effectGraph`: filter impairing effects, reject effects
+whose source was already impaired when created, probe the current start and
+expiry times for cycles, then topologically resolve poison/drunk effects.
+Permanent effects ignore source impairment; `vigormortis` effects still depend
+on their source; on-death drunkenness survives a dead source. A cycle returns
+the sorted effect ids and no partial state.
+
+`effect_active` mirrors the general predicate for role-change, poison, drunk and
+persistent effects. Protection helpers use `active_effects` and `is_impaired`.
+Role-specific Vigormortis retention stays a later character migration.
+
+## Cascade and lifecycle
+
+`order_cascade` implements the shared priorities (`death` 10, `on-death` 20,
+`delayed` 30, `conditional-wake` 40, `impairment` 50, `win` 60), stable key
+ordering and typed cycle errors. The shared post-command lifecycle hook runs
+effect resolution and invariants on the isolated draft; any failure rejects the
+whole command with no committed state, journal or ledger.
+
+## Historical rulesets
+
+`RulesetVersion` holds all 15 runtime identities. Predicates reproduce
+`command-versions.ts` for zero answers, attack source, Demon attribution, step
+choice logging, repeated Demon wakes, Tinker/Pit-Hag/resurrection openness,
+mandatory skip, seat order, first-night Tinker, one-of-two answers and Evil Twin
+shown data.
+
+## Boundaries
+
+No character ability, scenario, production WASM loading, save-format change,
+TypeScript gameplay change or cutover. The TypeScript engine remains the sole
+production engine. Unsupported effect kinds remain readable and lossless but are
+outside the tested graph surface until their semantics are implemented.

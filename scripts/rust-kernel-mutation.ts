@@ -6,7 +6,6 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(new URL("..", import.meta.url).pathname);
-const COMMAND = join(ROOT, "crates/grimoria-domain/src/command.rs");
 
 type Mutant = {
   name: string;
@@ -14,6 +13,7 @@ type Mutant = {
   from: string;
   to: string;
   replaceAll?: boolean;
+  file?: string;
 };
 
 export const MUTANTS: Mutant[] = [
@@ -74,6 +74,35 @@ export const MUTANTS: Mutant[] = [
     test: "events_come_from_the_isolated_draft",
     from: `("type", string("notes.changed")),`,
     to: `("type", string("notes.updated")),`,
+  },
+  {
+    name: "effect suspension bypass",
+    test: "effects::tests::a_later_poison_suspends_an_earlier_effect",
+    file: "crates/grimoria-domain/src/effects.rs",
+    from: `        if impaired.contains(&source_id) && !on_death_drunk && !effect.permanent {
+            continue;
+        }`,
+    to: `        if impaired.contains(&source_id) && !on_death_drunk && !effect.permanent {
+            // mutation: keep the suspended effect active
+        }`,
+  },
+  {
+    name: "permanent effect suspension",
+    test: "effects::tests::a_permanent_effect_ignores_source_impairment",
+    file: "crates/grimoria-domain/src/effects.rs",
+    from: `    if effect.permanent {
+        return true;
+    }`,
+    to: `    if effect.permanent {
+        return false;
+    }`,
+  },
+  {
+    name: "cascade priority inversion",
+    test: "effects::tests::cascade_order_and_cycle_match_the_shared_priorities",
+    file: "crates/grimoria-domain/src/effects.rs",
+    from: `            Self::Death => 10,`,
+    to: `            Self::Death => 70,`,
   },
 ];
 
@@ -177,8 +206,9 @@ export function runMutationGate(): void {
       "infrastructure-failed": 0,
     };
     for (const mutant of MUTANTS) {
-      const path = join(dir, "crates/grimoria-domain/src/command.rs");
-      cpSync(COMMAND, path);
+      const path = join(dir, mutant.file ?? "crates/grimoria-domain/src/command.rs");
+      const original = join(ROOT, mutant.file ?? "crates/grimoria-domain/src/command.rs");
+      cpSync(original, path);
       const source = readFileSync(path, "utf8");
       const occurrences = source.split(mutant.from).length - 1;
       assert.ok(occurrences > 0, `${mutant.name}: mutation anchor missing`);

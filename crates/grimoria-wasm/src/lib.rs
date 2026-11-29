@@ -147,6 +147,124 @@ pub fn kernel_id_suffixes(seed: u32, length: u32, count: u32) -> String {
     grimoria_domain::command::kernel_id_suffixes_json(seed, length, count)
 }
 
+fn contract(message: &str) -> String {
+    WireError::ContractViolation {
+        message: message.to_string(),
+    }
+    .to_failure_json()
+}
+
+fn state_and_at(
+    state_json: &str,
+    at_json: &str,
+) -> Result<(grimoria_domain::State, grimoria_domain::effects::DeadAt), String> {
+    let state =
+        grimoria_domain::State::parse(state_json).map_err(|error| error.to_failure_json())?;
+    let at = if at_json.is_empty() {
+        grimoria_domain::effects::state_at(&state)
+    } else {
+        let value = Value::parse(at_json).map_err(|error| error.to_failure_json())?;
+        grimoria_domain::effects::dead_at_from_value(&value)
+            .ok_or_else(|| contract("invalid effect time"))?
+    };
+    Ok((state, at))
+}
+
+/// Resolves the shared effect graph at one point.
+#[wasm_bindgen]
+pub fn effect_graph(state_json: &str, at_json: &str) -> String {
+    match state_and_at(state_json, at_json) {
+        Ok((state, at)) => grimoria_domain::effects::effect_graph_value(
+            &grimoria_domain::effects::effect_graph(&state, at),
+        )
+        .to_wire(),
+        Err(error) => error,
+    }
+}
+
+/// Returns one effect unchanged after a typed parse.
+#[wasm_bindgen]
+pub fn effect_roundtrip(effect_json: &str) -> String {
+    let value = match Value::parse(effect_json) {
+        Ok(value) => value,
+        Err(error) => return error.to_failure_json(),
+    };
+    match grimoria_domain::effects::EffectRecord::from_value(&value) {
+        Some(effect) => effect.to_value().to_wire(),
+        None => contract("effect must be an object"),
+    }
+}
+
+/// Orders a deterministic event cascade.
+#[wasm_bindgen]
+pub fn cascade_order(items_json: &str) -> String {
+    let value = match Value::parse(items_json) {
+        Ok(value) => value,
+        Err(error) => return error.to_failure_json(),
+    };
+    let items = grimoria_domain::effects::cascade_items_from_value(&value);
+    grimoria_domain::effects::cascade_value(&grimoria_domain::effects::order_cascade(&items))
+        .to_wire()
+}
+
+/// Returns structural invariant errors.
+#[wasm_bindgen]
+pub fn invariants_check(state_json: &str) -> String {
+    match grimoria_domain::State::parse(state_json) {
+        Ok(state) => {
+            let errors = grimoria_domain::invariants::check_invariants(&state);
+            Value::Array(
+                errors
+                    .into_iter()
+                    .map(|error| Value::String(grimoria_wire::Wtf16::from_utf8(&error)))
+                    .collect(),
+            )
+            .to_wire()
+        }
+        Err(error) => error.to_failure_json(),
+    }
+}
+
+/// Runs the shared post-command lifecycle checks.
+#[wasm_bindgen]
+pub fn lifecycle_check(state_json: &str) -> String {
+    match grimoria_domain::State::parse(state_json) {
+        Ok(state) => match grimoria_domain::lifecycle::post_command(&state) {
+            Ok(()) => Value::Object(vec![
+                (grimoria_wire::Wtf16::from_utf8("ok"), Value::Bool(true)),
+                (
+                    grimoria_wire::Wtf16::from_utf8("errors"),
+                    Value::Array(Vec::new()),
+                ),
+            ])
+            .to_wire(),
+            Err(errors) => Value::Object(vec![
+                (grimoria_wire::Wtf16::from_utf8("ok"), Value::Bool(false)),
+                (
+                    grimoria_wire::Wtf16::from_utf8("errors"),
+                    Value::Array(
+                        errors
+                            .into_iter()
+                            .map(|error| Value::String(grimoria_wire::Wtf16::from_utf8(&error)))
+                            .collect(),
+                    ),
+                ),
+            ])
+            .to_wire(),
+        },
+        Err(error) => error.to_failure_json(),
+    }
+}
+
+/// Returns every historical-ruleset predicate for one identity.
+#[wasm_bindgen]
+pub fn ruleset_predicates(version: &str) -> String {
+    match grimoria_domain::rulesets::RulesetVersion::parse(version) {
+        Some(parsed) => grimoria_domain::rulesets::predicates_value(parsed).to_wire(),
+        None => contract("unknown ruleset version"),
+    }
+}
+
 /// Returns one exact ECMAScript suffix for a value in `[0, 1)`.
 #[wasm_bindgen]
 pub fn kernel_suffix_value(value: f64, length: u32) -> String {
