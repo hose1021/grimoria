@@ -1,6 +1,6 @@
 # Engine migration benchmark results
 
-Generated: 2026-11-30T13:21:32.574Z
+Generated: 2026-11-30T13:36:38.835Z
 
 ## Environment
 
@@ -23,19 +23,19 @@ Generated: 2026-11-30T13:21:32.574Z
 
 | Operation | v0.14.0 TS | current TS | Rust/WASM | Rust / TS p95 |
 | --- | ---: | ---: | ---: | ---: |
-| prepare | 0.001 ms / 0.004 ms | 0.001 ms / 0.004 ms | 0.014 ms / 0.026 ms | 6.77× |
-| validate | 0.037 ms / 0.065 ms | 0.037 ms / 0.065 ms | 0.146 ms / 0.193 ms | 2.98× |
-| preview | 0.047 ms / 0.077 ms | 0.047 ms / 0.077 ms | 0.149 ms / 0.195 ms | 2.53× |
-| apply | 0.361 ms / 0.664 ms | 0.361 ms / 0.664 ms | 1.660 ms / 2.734 ms | 4.11× |
+| prepare | 0.002 ms / 0.006 ms | 0.001 ms / 0.004 ms | 0.014 ms / 0.026 ms | 6.77× |
+| validate | 0.047 ms / 0.108 ms | 0.037 ms / 0.065 ms | 0.146 ms / 0.193 ms | 2.98× |
+| preview | 0.058 ms / 0.121 ms | 0.047 ms / 0.077 ms | 0.149 ms / 0.195 ms | 2.53× |
+| apply | 0.454 ms / 1.068 ms | 0.361 ms / 0.664 ms | 1.660 ms / 2.734 ms | 4.11× |
 
 ## Serialization and effects (median / p95)
 
 | Operation | v0.14.0 TS | current TS | Rust/WASM | Rust / TS p95 |
 | --- | ---: | ---: | ---: | ---: |
-| legacy canonical bytes | 0.539 ms / 0.888 ms | 0.539 ms / 0.888 ms | 1.453 ms / 1.756 ms | 1.98× |
-| canonical state | 0.015 ms / 0.022 ms | 0.015 ms / 0.022 ms | 0.920 ms / 1.063 ms | 49.42× |
-| effect graph (fixture) | 0.005 ms / 0.009 ms | 0.005 ms / 0.009 ms | 0.292 ms / 0.351 ms | 39.86× |
-| effect graph (500 chain) | 7.951 ms / 10.1 ms | 7.951 ms / 10.1 ms | 8.228 ms / 8.812 ms | 0.87× |
+| legacy canonical bytes | 0.658 ms / 1.277 ms | 0.539 ms / 0.888 ms | 1.453 ms / 1.756 ms | 1.98× |
+| canonical state | 0.026 ms / 0.036 ms | 0.015 ms / 0.022 ms | 0.920 ms / 1.063 ms | 49.42× |
+| effect graph (fixture) | 0.006 ms / 0.013 ms | 0.005 ms / 0.009 ms | 0.292 ms / 0.351 ms | 39.86× |
+| effect graph (500 chain) | 10.5 ms / 15.8 ms | 7.951 ms / 10.1 ms | 8.228 ms / 8.812 ms | 0.87× |
 
 WASM state roundtrip on the post-apply state (parse + wire serialization, no operation): 1.390 ms / 1.637 ms.
 
@@ -51,11 +51,11 @@ WASM state roundtrip on the post-apply state (parse + wire serialization, no ope
 | 5000 | 38.00 s / 38.00 s | 29.27 s / 29.27 s | 48.61 s / 48.61 s | 1.66× | 5.854 ms | 9.722 ms | 33.6 ms |
 | 10000 | 149.61 s / 149.61 s | 118.86 s / 118.86 s | 302.75 s / 302.75 s | 2.55× | 11.9 ms | 30.3 ms | 59.0 ms |
 
-## Native Rust, JSON boundary and WASM
+## Native Rust reference and WASM
 
-Native Rust runs on parsed values. `Native + JSON` adds the measured native parse/serialize cost. WASM end-to-end is the actual JS-to-WASM call. Residual is WASM end-to-end minus native plus boundary; it covers WASM execution and glue.
+Native Rust runs on parsed values. `Native + native parse/serialize` is a reference measurement, not an exact decomposition of WASM latency. The native binary and the WASM module use different allocators and runtimes, so the sum can exceed the measured WASM call. The gap is not attributable execution time.
 
-| Operation | Native Rust (no JSON) | Native + JSON | WASM end-to-end | Residual (median) |
+| Operation | Native Rust (no JSON) | Native + native parse/serialize (reference) | WASM end-to-end | Gap (median, not execution time) |
 | --- | ---: | ---: | ---: | ---: |
 | prepare | 0.005 ms / 0.005 ms | 0.005 ms / 0.005 ms | 0.014 ms / 0.026 ms | — |
 | apply | 1.600 ms / 1.853 ms | 3.782 ms | 1.660 ms / 2.734 ms | 0.000 ms |

@@ -49,6 +49,8 @@ type NativeTiming = {
   inputRoundtripMs?: number;
   finalCloneMs?: number;
   finalRoundtripMs?: number;
+  ok?: boolean;
+  errorCode?: string | null;
 };
 
 type NativeMeasurements = {
