@@ -1217,7 +1217,9 @@ function scenarioEnvelopePrecedence(): void {
   assert.ok(base, "envelope precedence: a stored command exists");
   const changed: Command = {
     ...base,
-    payload: { ...(base.payload ?? {}), options: { assignment: { "1": "imp" } } },
+    payload: Object.assign({}, base.payload, {
+      options: { assignment: { "1": "imp" } },
+    }),
   };
   game.probeEnvelope("changed-domain-payload", changed, "command-id-conflict");
   game.probeEnvelope("unknown-type", { ...base, type: "__unknown" }, "command-unknown");

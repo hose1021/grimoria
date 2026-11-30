@@ -32,21 +32,30 @@ export const MUTANTS: Mutant[] = [
   {
     name: "state mutation on rejection",
     test: "unsupported_state_rejects_without_mutating_the_state",
-    from: `fn apply_prepared(state: &mut State, prepared: &PreparedCommand) -> Value {
+    from: `pub fn apply(state: &mut State, command: &Value, inputs: &Inputs) -> Value {
+    let prepared = match prepare_envelope(command, inputs) {
+        Ok(prepared) => prepared,
+        Err(failure) => return command_rejection(command, &failure),
+    };
     if let Some(errors) = unsupported_state(state) {
-        return unsupported(prepared, errors);
+        return unsupported(&prepared, errors);
     }`,
-    to: `fn apply_prepared(state: &mut State, prepared: &PreparedCommand) -> Value {
+    to: `pub fn apply(state: &mut State, command: &Value, inputs: &Inputs) -> Value {
+    let prepared = match prepare_envelope(command, inputs) {
+        Ok(prepared) => prepared,
+        Err(failure) => return command_rejection(command, &failure),
+    };
     if let Some(errors) = unsupported_state(state) {
         state.set_notes(&Wtf16::from_utf8("mutated"));
-        return unsupported(prepared, errors);
+        return unsupported(&prepared, errors);
     }`,
   },
   {
     name: "broken idempotency",
     test: "duplicate_commands_are_idempotent_and_do_not_duplicate_journal_entries",
-    from: "            && matches_stored(&stored, &prepared)",
-    to: "            && false",
+    from: "if let Some(stored) = stored_command(state, &prepared.id) {",
+    to: "if let Some(stored) = None::<Stored> {",
+    replaceAll: true,
   },
   {
     name: "journal corruption",

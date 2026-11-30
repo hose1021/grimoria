@@ -144,6 +144,24 @@ information, Spy and Recluse registration, the Mayor's redirect, the Imp's heir,
 the Virgin trigger and survival decisions. Rust offers the legal options and
 records the answer; it never picks one.
 
+## Rule-to-assertion coverage
+
+| Rule family | Executable assertions | Remaining gap |
+| --- | --- | --- |
+| SYS-SETUP-01..05, TB-BARON-01, TB-DRUNK-01 | Rust setup tests; seeded deals at 5–15 players; Baron and Drunk differential scenarios | None in the covered counts |
+| SYS-NIGHT-01..03 | First/other-night queue tests; differential first night and all scenario nights | None |
+| TB-WASHERWOMAN-01, TB-LIBRARIAN-01, TB-INVESTIGATOR-01 | Prepared-pair tests; first-night differential answers | Pinned Wiki wording is asserted through the test names, not parsed |
+| TB-CHEF-01..02, TB-EMPATH-01..03 | Number answers, registration ambiguity and impaired answers in Rust tests and differential scenarios | None |
+| TB-FORTUNETELLER-01 | Fortune Teller differential scenario and role test | None |
+| TB-UNDERTAKER-01, TB-RAVENKEEPER-01 | Undertaker/Ravenkeeper wake tests and differential scenarios | None |
+| TB-SPY-01, TB-RECLUSE-01..02 | Registration tests, Spy/Virgin differential scenario, alignment predicate test | None |
+| TB-VIRGIN-01, TB-SLAYER-01, TB-SOLDIER-01, TB-MAYOR-01, TB-SAINT-01..02 | Rust day/death tests; complete-game and partial differential scenarios | None |
+| TB-SCARLETWOMAN-01..02, TB-IMP-01 | Inheritance, self-kill and attack-source tests; succession differential scenarios | None |
+| SYS-VOTES-01..04, SYS-WINS-01..02 | Vote ledger, dead-token, execution and terminal-assertion tests | Store undo/redo runtime is not exercised |
+| SYS-STATE-01..06, pg.game.v4 | Wire and replay tests; unchanged state comparisons | Historical journals are replayed, not migrated |
+
+Explicit gaps: the compilation of WASM parity runs in CI, not on the development host; the real TypeScript store undo/redo runtime is exercised by its own store tests, not by this differential harness; Travellers, mixed scripts and other editions stay out of scope.
+
 ## Acceptance criteria
 
 - AC-1: all 22 Trouble Brewing characters are registered and no other edition
