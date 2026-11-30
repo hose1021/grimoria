@@ -161,20 +161,63 @@ and lifecycle error arrays SHALL preserve the same code units.
 - **WHEN** a lone surrogate and the literal text `\uD800` are both present
 - **THEN** they remain distinct identities
 
-### Requirement: Collation is restricted and level-based
+#### Scenario: Predicate boundary
 
-Ordering SHALL use a documented restricted alphabet with primary, secondary and
-tertiary levels, never per-character interleaving. Cycle ids SHALL use UTF-16
-`sort()` order. The implementation SHALL NOT read the ambient locale.
+- **WHEN** effect lookup, impairment, protection, Soldier, Mayor or Butler
+  queries use a lone-surrogate player or effect identifier
+- **THEN** the predicate resolves by WTF-16 code units and WASM accepts a
+  JSON-encoded identity
+
+### Requirement: Collation is restricted to printable ASCII
+
+Ordering SHALL use the pinned Node en-US order for printable ASCII
+U+0020..U+007E. Primary weights SHALL compare before tertiary case. Cycle ids
+SHALL use UTF-16 `sort()` order. The implementation SHALL NOT read the ambient
+locale. Identities outside printable ASCII SHALL NOT be collated.
 
 **Source**: Issue #535
 **Tests**: `crates/grimoria-domain/src/effects.rs`, `scripts/effects-differential.ts`
 
 #### Scenario: Multi-character ordering
 
-- **WHEN** `Ab` and `ac`, or `áb` and `ac`, are compared
-- **THEN** primary order decides before case or accent
+- **WHEN** `Ab` and `ac`, or `a!` and `a.`, are compared
+- **THEN** primary order decides before case
 
+#### Scenario: Unsupported identity
+
+- **WHEN** a cascade contains `à` and `á`, or combining-mark identities
+- **THEN** ordering fails closed with `UNSUPPORTED_EFFECT_IDENTITY`
+
+
+### Requirement: Deferred effect semantics are rejected before mutation
+
+A state SHALL reject Vigormortis retention, Witch and madness semantics that are
+deferred to character migration. Validation, preview and apply SHALL reject
+before mutation, and replay SHALL reject a journal based on such a state. Pukka
+rejection SHALL remain explicit.
+
+**Source**: Issue #535
+**Tests**: `crates/grimoria-domain/src/command.rs`, `scripts/effects-differential.ts`
+
+#### Scenario: Deferred state
+
+- **WHEN** a state contains `vigormortis: true`
+- **THEN** validate, preview and apply reject without changing state
+- **AND** replay reports failure
+
+### Requirement: Journaled temporal transitions replay their result
+
+A test-only journaled transition SHALL change temporal state and replay SHALL
+reconstruct that resulting state from the journal base, not from an externally
+modified snapshot or a second replay.
+
+**Source**: Issue #535
+**Tests**: `crates/grimoria-domain/src/command.rs`
+
+#### Scenario: External snapshot
+
+- **WHEN** the applied state's night number is changed externally before replay
+- **THEN** replay restores the journaled transition result
 
 ### Requirement: One invariant checker and one ruleset registry
 

@@ -367,7 +367,7 @@ for (const predicateCase of predicateCases) {
     compare(
       `${predicateCase.name}: effectActive ${effect.id}`,
       effectActive(value, effect as never, at),
-      JSON.parse(wasm.effect_active(stateJson, effect.id, atJson)),
+      JSON.parse(wasm.effect_active(stateJson, JSON.stringify(effect.id), atJson)),
     );
     checks += 1;
   }
@@ -381,27 +381,27 @@ for (const predicateCase of predicateCases) {
     compare(
       `${predicateCase.name}: impaired ${player}`,
       isImpaired(value, player, at),
-      JSON.parse(wasm.is_impaired(stateJson, player, atJson)),
+      JSON.parse(wasm.is_impaired(stateJson, JSON.stringify(player), atJson)),
     );
     compare(
       `${predicateCase.name}: soldier ${player}`,
       soldierSafe(value, player, at),
-      JSON.parse(wasm.soldier_safe(stateJson, player, atJson)),
+      JSON.parse(wasm.soldier_safe(stateJson, JSON.stringify(player), atJson)),
     );
     compare(
       `${predicateCase.name}: mayor ${player}`,
       mayorRedirects(value, player, at),
-      JSON.parse(wasm.mayor_redirects(stateJson, player, atJson)),
+      JSON.parse(wasm.mayor_redirects(stateJson, JSON.stringify(player), atJson)),
     );
     compare(
       `${predicateCase.name}: butler ${player}`,
       butlerMaster(value, player, at),
-      JSON.parse(wasm.butler_master(stateJson, player, atJson)),
+      JSON.parse(wasm.butler_master(stateJson, JSON.stringify(player), atJson)),
     );
     compare(
       `${predicateCase.name}: protection ${player}`,
       protectionFor(value, player, at)?.id ?? null,
-      JSON.parse(wasm.protection_for(stateJson, player, atJson)),
+      JSON.parse(wasm.protection_for(stateJson, JSON.stringify(player), atJson)),
     );
     checks += 5;
   }
@@ -441,6 +441,26 @@ for (const predicateCase of predicateCases) {
     JSON.parse(wasm.active_effects(JSON.stringify(value), "", JSON.stringify(at))),
   );
   checks += 1;
+  compare(
+    "lone-surrogate effect lookup",
+    effectActive(value, value.effects[0] as never, at),
+    JSON.parse(
+      wasm.effect_active(JSON.stringify(value), JSON.stringify(effectId), JSON.stringify(at)),
+    ),
+  );
+  compare(
+    "lone-surrogate impairment",
+    isImpaired(value, target, at),
+    JSON.parse(wasm.is_impaired(JSON.stringify(value), JSON.stringify(target), JSON.stringify(at))),
+  );
+  compare(
+    "lone-surrogate protection",
+    protectionFor(value, target, at)?.id ?? null,
+    JSON.parse(
+      wasm.protection_for(JSON.stringify(value), JSON.stringify(target), JSON.stringify(at)),
+    ),
+  );
+  checks += 3;
   const cascade = [{ key: effectId, kind: "delayed" as const }];
   const ordered = orderCascade(cascade);
   compare(
@@ -463,7 +483,7 @@ const cascades = [
     { key: "a", after: ["b"] },
     { key: "b", after: ["a"] },
   ],
-  ["a", "A", "_", "-", ".", " ", "10", "2", "é", "e", "😀", "Ω"].map((key) => ({
+  ["a", "A", "_", "-", ".", " ", "!", "10", "2", "Ab", "ac"].map((key) => ({
     key,
     kind: "delayed" as const,
   })),
@@ -474,6 +494,17 @@ const cascades = [
     { key: "d", after: ["c"] },
   ],
 ];
+const unsupportedCascade = [
+  { key: "à", kind: "delayed" as const },
+  { key: "á", kind: "delayed" as const },
+];
+compare(
+  "unsupported cascade fails closed",
+  { ok: false, errorCode: "UNSUPPORTED_EFFECT_IDENTITY", keys: ["à"] },
+  JSON.parse(wasm.cascade_order(JSON.stringify(unsupportedCascade))),
+);
+checks += 1;
+
 for (const items of cascades) {
   const expected = orderCascade(items as never);
   compare(
@@ -657,6 +688,51 @@ for (const version of SUPPORTED_RULESET_VERSIONS) {
   const rustReplay = JSON.parse(wasm.set_notes_replay(JSON.stringify(appliedState)));
   compare("effect state replay", tsReplay, rustReplay);
   checks += 1;
+}
+
+// Deferred character semantics reject before mutation.
+{
+  const value = state([]);
+  value.effects = [
+    {
+      id: "vig",
+      kind: "drunk",
+      vigormortis: true,
+      start: { phase: "night", number: 1 },
+      active: true,
+    },
+  ] as never;
+  const command = {
+    id: "deferred-notes",
+    type: "setNotes",
+    payload: { notes: "deferred" },
+    at: "2026-11-28T03:00:00.000Z",
+  };
+  const inputs = {
+    timestamp: "2026-11-28T03:00:00.000Z",
+    seed: "deferred-notes",
+    id: "deferred-notes",
+  };
+  const preview = JSON.parse(
+    wasm.set_notes_preview(JSON.stringify(value), JSON.stringify(command), JSON.stringify(inputs)),
+  ) as { status: string; errorCode: string };
+  assert.equal(preview.status, "rejected");
+  assert.equal(preview.errorCode, "unsupported-state");
+  const applied = JSON.parse(
+    wasm.set_notes_apply(JSON.stringify(value), JSON.stringify(command), JSON.stringify(inputs)),
+  ) as { result: { status: string; errorCode: string }; state: GameState };
+  assert.equal(applied.result.status, "rejected");
+  assert.equal(applied.result.errorCode, "unsupported-state");
+  assert.deepEqual(applied.state, value);
+  const replayState = {
+    ...value,
+    journal: { base: { ...value, journal: undefined }, entries: [] },
+  };
+  const replayed = JSON.parse(wasm.set_notes_replay(JSON.stringify(replayState))) as {
+    ok: boolean;
+  };
+  assert.equal(replayed.ok, false);
+  checks += 4;
 }
 
 // A seeded temporal command sequence exercises lifecycle on every apply.

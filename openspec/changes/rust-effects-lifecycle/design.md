@@ -44,13 +44,15 @@ earlier effects. Permanent effects ignore source impairment; `vigormortis`
 effects still depend on their source; on-death drunkenness survives a dead
 source. A cycle returns the sorted effect ids and no partial state.
 
-Ordering uses a deterministic three-level collation over a documented
-restricted alphabet (ASCII case/digits/punctuation, common accented Latin,
-combining marks, Greek and supplementary characters). Primaries compare before
-secondary accents and tertiary case, so `Ab` sorts before `ac` and `áb` before
-`ac`. Cycle identities use UTF-16 `sort()` order; the collation never reads the
-ambient locale. Unsupported characters sort after Greek by code point and stay
-outside the verified alphabet.
+Ordering uses a pinned ASCII collation over printable U+0020..U+007E. The
+primary table is Node's en-US order for space, punctuation, digits and letters;
+uppercase folds to lowercase at the primary level and compares after lowercase
+at the tertiary level. `Ab` sorts before `ac` and `a!` before `a.`. Cycle
+identities use UTF-16 `sort()` order; the collation never reads the ambient
+locale. Accented Latin, combining marks, Greek, supplementary characters and
+every other character outside printable ASCII are unsupported. A cascade with
+more than one such identity fails closed with `UNSUPPORTED_EFFECT_IDENTITY`;
+the shared lifecycle rejects it before mutation.
 
 Effect, player, source, target and cascade identities are native `Wtf16`
 values. Escaped identity strings are not used, so a lone surrogate and the
@@ -58,9 +60,12 @@ literal text `\uD800` remain distinct, and supplementary pairs round-trip.
 Invariant and lifecycle error arrays also carry `Wtf16` values.
 
 `effect_active` mirrors the general predicate for role-change, poison, drunk and
-persistent effects. Protection helpers use `active_effects` and `is_impaired`;
-WASM exposes every predicate for direct differential checks. Role-specific
-Vigormortis retention stays a later character migration.
+persistent effects. Protection helpers use `active_effects` and `is_impaired`.
+Predicate APIs take `Wtf16` identities, so a lone surrogate is never decoded as
+text; WASM accepts JSON-encoded identities at the boundary. Role-specific
+Vigormortis retention stays a later character migration: a state containing it
+is rejected by validation, preview and apply before mutation, and replay
+rejects a journal based on it. Pukka remains explicitly rejected.
 
 ## Cascade and lifecycle
 

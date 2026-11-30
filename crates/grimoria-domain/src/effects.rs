@@ -9,6 +9,7 @@ use crate::state::{State, entries, field, text};
 pub const CYCLIC_EFFECT_DEPENDENCY: &str = "CYCLIC_EFFECT_DEPENDENCY";
 pub const CYCLIC_CASCADE: &str = "CYCLIC_CASCADE";
 pub const DEFERRED_VIGORMORTIS_RETENTION: &str = "vigormortis-retention";
+pub const UNSUPPORTED_EFFECT_IDENTITY: &str = "UNSUPPORTED_EFFECT_IDENTITY";
 
 /// Role-specific retention is deliberately deferred to character migration.
 pub fn deferred_effect_semantics(effect: &EffectRecord) -> Option<&'static str> {
@@ -17,6 +18,14 @@ pub fn deferred_effect_semantics(effect: &EffectRecord) -> Option<&'static str> 
     } else {
         None
     }
+}
+
+/// First effect in the state whose semantics are deferred.
+pub fn deferred_state_effect(state: &State) -> Option<Wtf16> {
+    state_effects(state)
+        .into_iter()
+        .find(|effect| deferred_effect_semantics(effect).is_some())
+        .map(|effect| effect.id)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -107,6 +116,7 @@ pub struct EffectGraph {
 pub enum GraphResult {
     Ok(EffectGraph),
     Cyclic { effect_ids: Vec<Wtf16> },
+    Unsupported { effect_id: Wtf16 },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -155,9 +165,17 @@ pub struct CascadeItem {
 pub enum CascadeResult {
     Ok(Vec<Wtf16>),
     Cyclic(Vec<Wtf16>),
+    Unsupported { effect_id: Wtf16 },
 }
 
 pub fn order_cascade(items: &[CascadeItem]) -> CascadeResult {
+    if items.len() > 1
+        && let Some(item) = items.iter().find(|item| !collation_supported(&item.key))
+    {
+        return CascadeResult::Unsupported {
+            effect_id: item.key.clone(),
+        };
+    }
     let mut by_key: HashMap<Wtf16, &CascadeItem> = HashMap::new();
     for item in items {
         by_key.insert(item.key.clone(), item);
@@ -227,84 +245,60 @@ pub fn order_cascade(items: &[CascadeItem]) -> CascadeResult {
     CascadeResult::Ok(order)
 }
 
-fn collation_key(value: &Wtf16) -> (Vec<u32>, Vec<u32>, Vec<u32>) {
-    let mut primary = Vec::new();
-    let mut secondary = Vec::new();
-    let mut tertiary = Vec::new();
-    let units = value.as_code_units();
-    let mut index = 0;
-    while index < units.len() {
-        let unit = units[index];
-        let character = if (0xD800..=0xDBFF).contains(&unit)
-            && index + 1 < units.len()
-            && (0xDC00..=0xDFFF).contains(&units[index + 1])
-        {
-            index += 2;
-            char::from_u32(
-                0x10000
-                    + ((u32::from(unit) - 0xD800) << 10)
-                    + (u32::from(units[index - 1]) - 0xDC00),
-            )
-        } else {
-            index += 1;
-            char::from_u32(u32::from(unit))
-        };
-        let Some(character) = character else {
-            primary.push(600 + u32::from(unit));
-            secondary.push(0);
-            tertiary.push(0);
-            continue;
-        };
-        if ('\u{300}'..='\u{36f}').contains(&character) {
-            let rank = 1;
-            if let Some(last) = secondary.last_mut() {
-                if *last == 0 {
-                    *last = rank;
-                } else {
-                    secondary.push(rank);
-                }
-            }
-            continue;
-        }
-        let lower = character.to_lowercase().next().unwrap_or(character);
-        let case = u32::from(character != lower);
-        let (weight, accent) = match lower {
-            ' ' => (1, 0),
-            '_' => (2, 0),
-            '-' => (3, 0),
-            '.' => (4, 0),
-            '0'..='9' => (100 + lower as u32 - '0' as u32, 0),
-            'a'..='z' => (200 + lower as u32 - 'a' as u32, 0),
-            'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' => (200 + 'a' as u32 - 'a' as u32, 1),
-            'ç' => (200 + 'c' as u32 - 'a' as u32, 1),
-            'è' | 'é' | 'ê' | 'ë' => (200 + 'e' as u32 - 'a' as u32, 1),
-            'ì' | 'í' | 'î' | 'ï' => (200 + 'i' as u32 - 'a' as u32, 1),
-            'ñ' => (200 + 'n' as u32 - 'a' as u32, 1),
-            'ò' | 'ó' | 'ô' | 'õ' | 'ö' => (200 + 'o' as u32 - 'a' as u32, 1),
-            'ù' | 'ú' | 'û' | 'ü' => (200 + 'u' as u32 - 'a' as u32, 1),
-            'ý' | 'ÿ' => (200 + 'y' as u32 - 'a' as u32, 1),
-            'α'..='ω' => (400 + lower as u32 - 'α' as u32, 0),
-            _ if lower.is_alphanumeric() => (300 + lower as u32, 0),
-            _ if lower.is_control() => (0, 0),
-            _ => (50, lower as u32),
-        };
-        primary.push(weight);
-        secondary.push(accent);
-        tertiary.push(case);
+const ASCII_ORDER: &[u8] =
+    b"_-,;:!?.'\"()[]{}@*/\\&#%`^+<=>|~$0123456789abcdefghijklmnopqrstuvwxyz";
+
+fn ascii_primary(unit: u16) -> Option<u16> {
+    if !(0x20..=0x7E).contains(&unit) {
+        return None;
     }
-    (primary, secondary, tertiary)
+    let mut character = unit as u8;
+    if character.is_ascii_uppercase() {
+        character += b'a' - b'A';
+    }
+    Some(
+        ASCII_ORDER
+            .iter()
+            .position(|candidate| *candidate == character)? as u16,
+    )
 }
 
-/// Deterministic collation over the documented supported alphabet. It never
-/// reads the ambient locale. Unsupported characters sort after Greek by code
-/// point; the differential suite pins the tested alphabet.
-pub fn locale_compare(left: &Wtf16, right: &Wtf16) -> std::cmp::Ordering {
-    let (left_primary, left_secondary, left_tertiary) = collation_key(left);
-    let (right_primary, right_secondary, right_tertiary) = collation_key(right);
-    left_primary
-        .cmp(&right_primary)
-        .then_with(|| left_secondary.cmp(&right_secondary))
-        .then_with(|| left_tertiary.cmp(&right_tertiary))
+fn ascii_tertiary(unit: u16) -> u8 {
+    u8::from((unit as u8).is_ascii_uppercase())
+}
+
+/// Supported domain: printable ASCII U+0020..U+007E, with primary,
+/// secondary and tertiary levels matching Node's en-US ASCII order.
+/// Identities outside it cannot be collated and are rejected.
+pub fn collation_supported(value: &Wtf16) -> bool {
+    value
+        .as_code_units()
+        .iter()
+        .all(|unit| (0x20..=0x7E).contains(unit))
+}
+
+fn locale_compare(left: &Wtf16, right: &Wtf16) -> std::cmp::Ordering {
+    let left_units = left.as_code_units();
+    let right_units = right.as_code_units();
+    let left_primary: Vec<u16> = left_units
+        .iter()
+        .map(|unit| ascii_primary(*unit).unwrap_or(0))
+        .collect();
+    let right_primary: Vec<u16> = right_units
+        .iter()
+        .map(|unit| ascii_primary(*unit).unwrap_or(0))
+        .collect();
+    left_primary.cmp(&right_primary).then_with(|| {
+        let left_tertiary: Vec<u8> = left_units
+            .iter()
+            .map(|unit| ascii_tertiary(*unit))
+            .collect();
+        let right_tertiary: Vec<u8> = right_units
+            .iter()
+            .map(|unit| ascii_tertiary(*unit))
+            .collect();
+        left_tertiary.cmp(&right_tertiary)
+    })
 }
 
 pub fn dead_at_from_value(value: &Value) -> Option<DeadAt> {
@@ -507,6 +501,9 @@ fn resolve_at(state: &State, at: DeadAt, candidates: &[EffectRecord]) -> GraphRe
         CascadeResult::Cyclic(keys) => {
             return GraphResult::Cyclic { effect_ids: keys };
         }
+        CascadeResult::Unsupported { effect_id } => {
+            return GraphResult::Unsupported { effect_id };
+        }
     };
     let by_id: HashMap<Wtf16, &EffectRecord> = list
         .iter()
@@ -568,6 +565,7 @@ fn creation_invalid(state: &State, effects: &[EffectRecord]) -> Result<HashSet<W
         }
         match resolve_at(state, start, &earlier) {
             GraphResult::Cyclic { effect_ids } => return Err(effect_ids),
+            GraphResult::Unsupported { .. } => {}
             GraphResult::Ok(graph) => {
                 let source = effect
                     .source_id
@@ -598,6 +596,15 @@ pub fn effect_graph(state: &State, at: DeadAt) -> GraphResult {
         .into_iter()
         .filter(EffectRecord::impairing)
         .collect();
+    if effects.len() > 1
+        && let Some(effect) = effects
+            .iter()
+            .find(|effect| !collation_supported(&effect.id))
+    {
+        return GraphResult::Unsupported {
+            effect_id: effect.id.clone(),
+        };
+    }
     let invalid = match creation_invalid(state, &effects) {
         Ok(invalid) => invalid,
         Err(ids) => return GraphResult::Cyclic { effect_ids: ids },
@@ -628,18 +635,16 @@ pub fn effect_graph(state: &State, at: DeadAt) -> GraphResult {
     resolve_at(state, at, &current)
 }
 
-pub fn effect_by_id(state: &State, id: &str) -> Option<EffectRecord> {
-    let id = Wtf16::from_utf8(id);
+pub fn effect_by_id(state: &State, id: &Wtf16) -> Option<EffectRecord> {
     state_effects(state)
         .into_iter()
-        .find(|effect| effect.id == id)
+        .find(|effect| &effect.id == id)
 }
 
-pub fn is_impaired(state: &State, player_id: &str, at: DeadAt) -> bool {
-    let id = Wtf16::from_utf8(player_id);
+pub fn is_impaired(state: &State, player_id: &Wtf16, at: DeadAt) -> bool {
     match effect_graph(state, at) {
-        GraphResult::Ok(graph) => graph.impaired.contains(&id),
-        GraphResult::Cyclic { .. } => false,
+        GraphResult::Ok(graph) => graph.impaired.contains(player_id),
+        GraphResult::Cyclic { .. } | GraphResult::Unsupported { .. } => false,
     }
 }
 
@@ -692,36 +697,36 @@ pub fn active_effects(state: &State, kind: Option<&str>, at: DeadAt) -> Vec<Effe
         .collect()
 }
 
-pub fn protection_for(state: &State, target_id: &str, at: DeadAt) -> Option<EffectRecord> {
-    let target = Wtf16::from_utf8(target_id);
+pub fn protection_for(state: &State, target_id: &Wtf16, at: DeadAt) -> Option<EffectRecord> {
     active_effects(state, Some("protected"), at)
         .into_iter()
-        .find(|effect| effect.target_id.as_ref() == Some(&target))
+        .find(|effect| effect.target_id.as_ref() == Some(target_id))
 }
 
-fn player_role(state: &State, player_id: &str) -> Option<PlayerRecord> {
-    let id = Wtf16::from_utf8(player_id);
-    players(state).into_iter().find(|player| player.id == id)
+fn player_role(state: &State, player_id: &Wtf16) -> Option<PlayerRecord> {
+    players(state)
+        .into_iter()
+        .find(|player| &player.id == player_id)
 }
 
-pub fn soldier_safe(state: &State, player_id: &str, at: DeadAt) -> bool {
+pub fn soldier_safe(state: &State, player_id: &Wtf16, at: DeadAt) -> bool {
     player_role(state, player_id)
         .is_some_and(|player| player.role_id == "soldier" && !is_impaired(state, player_id, at))
 }
 
-pub fn mayor_redirects(state: &State, player_id: &str, at: DeadAt) -> bool {
+pub fn mayor_redirects(state: &State, player_id: &Wtf16, at: DeadAt) -> bool {
     player_role(state, player_id)
         .is_some_and(|player| player.role_id == "mayor" && !is_impaired(state, player_id, at))
 }
 
-pub fn butler_master(state: &State, player_id: &str, at: DeadAt) -> Option<Wtf16> {
+pub fn butler_master(state: &State, player_id: &Wtf16, at: DeadAt) -> Option<Wtf16> {
     let player = player_role(state, player_id)?;
     if player.role_id != "butler" || is_impaired(state, player_id, at) {
         return None;
     }
     active_effects(state, Some("butler"), at)
         .into_iter()
-        .find(|effect| effect.source_id == Some(Wtf16::from_utf8(player_id)))
+        .find(|effect| effect.source_id.as_ref() == Some(player_id))
         .and_then(|effect| effect.target_id)
 }
 
@@ -747,6 +752,17 @@ pub fn effect_graph_value(result: &GraphResult) -> Value {
             ),
             (Wtf16::from_utf8("effectIds"), strings_value(effect_ids)),
         ]),
+        GraphResult::Unsupported { effect_id } => Value::Object(vec![
+            (Wtf16::from_utf8("ok"), Value::Bool(false)),
+            (
+                Wtf16::from_utf8("errorCode"),
+                Value::String(Wtf16::from_utf8(UNSUPPORTED_EFFECT_IDENTITY)),
+            ),
+            (
+                Wtf16::from_utf8("effectIds"),
+                strings_value(std::slice::from_ref(effect_id)),
+            ),
+        ]),
     }
 }
 
@@ -763,6 +779,17 @@ pub fn cascade_value(result: &CascadeResult) -> Value {
                 Value::String(Wtf16::from_utf8(CYCLIC_CASCADE)),
             ),
             (Wtf16::from_utf8("keys"), strings_value(keys)),
+        ]),
+        CascadeResult::Unsupported { effect_id } => Value::Object(vec![
+            (Wtf16::from_utf8("ok"), Value::Bool(false)),
+            (
+                Wtf16::from_utf8("errorCode"),
+                Value::String(Wtf16::from_utf8(UNSUPPORTED_EFFECT_IDENTITY)),
+            ),
+            (
+                Wtf16::from_utf8("keys"),
+                strings_value(std::slice::from_ref(effect_id)),
+            ),
         ]),
     }
 }
@@ -913,73 +940,56 @@ mod tests {
             Wtf16::from_code_units(supplementary.as_code_units().to_vec()),
             supplementary
         );
-        assert_eq!(locale_compare(&lone, &literal), lone.cmp(&literal));
     }
 
     #[test]
-    fn deterministic_collation_matches_the_typescript_default() {
-        let mut keys = [
-            "a",
-            "A",
-            "z",
-            "Z",
-            "_",
-            "-",
-            ".",
-            " ",
-            "10",
-            "2",
-            "é",
-            "e",
-            "😀",
-            "😁",
-            "Ω",
-            "ü",
-            "U",
-            "Ab",
-            "ac",
-            "áb",
-            "a\u{301}b",
-        ]
-        .map(w)
-        .to_vec();
+    fn ascii_collation_is_pinned_and_outside_domain_fails_closed() {
+        assert!(collation_supported(&w("a!.")));
+        assert!(collation_supported(&w("~")));
+        for outside in ["à", "á", "a\u{300}", "a\u{301}", "é", "Ω", "😀", "\u{7f}"] {
+            assert!(!collation_supported(&w(outside)), "{outside}");
+        }
+        let alphabet = w(" _-,;:!?.'\"()[]{}@*/\\&#%`^+<=>|~$0123456789abcdefghijklmnopqrstuvwxyz");
+        assert_eq!(alphabet.as_code_units().len(), 69);
+        let mut keys = [w("a"), w("A"), w("a!"), w("a."), w("Ab"), w("ac")];
         keys.sort_by(locale_compare);
-        assert_eq!(
-            keys,
-            [
-                " ",
-                "_",
-                "-",
-                ".",
-                "😀",
-                "😁",
-                "10",
-                "2",
-                "a",
-                "A",
-                "Ab",
-                "áb",
-                "a\u{301}b",
-                "ac",
-                "e",
-                "é",
-                "U",
-                "ü",
-                "z",
-                "Z",
-                "Ω"
-            ]
-            .map(w)
-        );
+        assert_eq!(keys, [w("a"), w("A"), w("a!"), w("a."), w("Ab"), w("ac")]);
         assert_eq!(locale_compare(&w("Ab"), &w("ac")), std::cmp::Ordering::Less);
-        assert_eq!(locale_compare(&w("áb"), &w("ac")), std::cmp::Ordering::Less);
+        assert_eq!(locale_compare(&w("a!"), &w("a.")), std::cmp::Ordering::Less);
+        assert_eq!(locale_compare(&w("a"), &w("A")), std::cmp::Ordering::Less);
+        let unsupported = vec![
+            CascadeItem {
+                key: w("à"),
+                kind: None,
+                after: Vec::new(),
+            },
+            CascadeItem {
+                key: w("á"),
+                kind: None,
+                after: Vec::new(),
+            },
+        ];
         assert_eq!(
-            locale_compare(&w("a\u{301}b"), &w("áb")),
-            std::cmp::Ordering::Equal
+            order_cascade(&unsupported),
+            CascadeResult::Unsupported { effect_id: w("à") }
         );
+        let combining = vec![
+            CascadeItem {
+                key: w("a\u{300}"),
+                kind: None,
+                after: Vec::new(),
+            },
+            CascadeItem {
+                key: w("a\u{301}"),
+                kind: None,
+                after: Vec::new(),
+            },
+        ];
         assert_eq!(
-            locale_compare(&w("😁"), &w("😀")),
-            std::cmp::Ordering::Greater
+            order_cascade(&combining),
+            CascadeResult::Unsupported {
+                effect_id: w("a\u{300}")
+            }
         );
     }
 
@@ -1039,8 +1049,53 @@ mod tests {
         let state = state(
             r#"[{"id":"guard","kind":"protected","sourceId":"1","targetId":"3","start":{"phase":"night","number":1},"active":true},{"id":"poison","kind":"poison","sourceId":"2","targetId":"1","start":{"phase":"night","number":1},"active":true}]"#,
         );
-        assert!(protection_for(&state, "3", at(AtPhase::Night, 2)).is_none());
-        assert!(soldier_safe(&state, "4", at(AtPhase::Night, 2)));
+        assert!(protection_for(&state, &w("3"), at(AtPhase::Night, 2)).is_none());
+        assert!(soldier_safe(&state, &w("4"), at(AtPhase::Night, 2)));
+    }
+
+    #[test]
+    fn predicate_identity_boundaries_preserve_lone_surrogates() {
+        let state = State::parse(
+            r#"{"v":4,"phase":"night","night":{"number":2},"players":{"p\ud800":{"id":"p\ud800","roleId":"poisoner","alive":true},"s\ud800":{"id":"s\ud800","roleId":"soldier","alive":true},"m\ud800":{"id":"m\ud800","roleId":"mayor","alive":true},"b\ud800":{"id":"b\ud800","roleId":"butler","alive":true},"t\ud800":{"id":"t\ud800","roleId":"chef","alive":true}},"order":["p\ud800","s\ud800","m\ud800","b\ud800","t\ud800"],"effects":[{"id":"protect","kind":"protected","sourceId":"p\ud800","targetId":"t\ud800","start":{"phase":"night","number":1},"active":true},{"id":"butler","kind":"butler","sourceId":"b\ud800","targetId":"m\ud800","start":{"phase":"night","number":1},"active":true},{"id":"poison","kind":"poison","sourceId":"p\ud800","targetId":"s\ud800","start":{"phase":"night","number":1},"active":true}]}"#,
+        )
+        .unwrap();
+        let lone = |prefix: &str| {
+            let mut units: Vec<u16> = prefix.encode_utf16().collect();
+            units.push(0xD800);
+            Wtf16::from_code_units(units)
+        };
+        let target = lone("t");
+        let soldier = lone("s");
+        let mayor = lone("m");
+        let butler = lone("b");
+        assert_eq!(
+            protection_for(&state, &target, at(AtPhase::Night, 2))
+                .map(|effect| effect.id)
+                .as_ref(),
+            Some(&w("protect"))
+        );
+        assert!(is_impaired(&state, &soldier, at(AtPhase::Night, 2)));
+        assert!(!soldier_safe(&state, &soldier, at(AtPhase::Night, 2)));
+        assert!(mayor_redirects(&state, &mayor, at(AtPhase::Night, 2)));
+        assert_eq!(
+            butler_master(&state, &butler, at(AtPhase::Night, 2)),
+            Some(mayor.clone())
+        );
+
+        let lone_effect = Wtf16::from_code_units(vec![0x65, 0xD800]);
+        let single = State::parse(
+            r#"{"v":4,"phase":"night","night":{"number":2},"players":{"1":{"id":"1","roleId":"poisoner","alive":true}},"order":["1"],"effects":[{"id":"e\ud800","kind":"poison","sourceId":"1","targetId":"1","start":{"phase":"night","number":1},"active":true}]}"#,
+        )
+        .unwrap();
+        let effect = effect_by_id(&single, &lone_effect).unwrap();
+        let graph = effect_graph(&single, at(AtPhase::Night, 2));
+        assert!(effect_active(
+            &single,
+            &effect,
+            at(AtPhase::Night, 2),
+            &graph
+        ));
+        assert!(!collation_supported(&lone_effect));
     }
 
     #[test]

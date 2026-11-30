@@ -52,16 +52,19 @@
 
 - [x] 7.1 Use Wtf16 identities directly; removed escaped identity encoding.
 - [x] 7.2 Preserve UTF-16 invariant and lifecycle errors through complete command responses.
-- [x] 7.3 Use a multi-level collation over a documented restricted alphabet and UTF-16 sort for cycle ids.
-- [x] 7.4 Explicitly isolate deferred Vigormortis retention.
-- [x] 7.5 Exercise real temporal transitions, expiration, suspension and resumption.
+- [x] 7.3 Pin printable-ASCII collation to Node en-US; fail closed outside the domain.
+- [x] 7.4 Reject deferred Vigormortis retention before mutation.
+- [x] 7.5 Exercise real temporal transitions, expiry, suspension and resumption.
 - [x] 7.6 Remove raw invariant logging and add identifier privacy coverage.
 - [x] 7.7 Add identity-collision and collation mutation probes.
+- [x] 7.8 Keep predicate APIs on `Wtf16`; encode identities as JSON at the WASM boundary.
+- [x] 7.9 Reject deferred-effect states in validate, preview, apply and replay.
+- [x] 7.10 Replay a test-only journaled temporal transition over an externally changed snapshot.
 
 ## Evidence
 
-- RED: lifecycle was disconnected, identities used collision-prone escaping, collation used per-character interleaving, and temporal coverage was fixed-time.
-- GREEN: `cargo test --workspace` 74/74; effect differential 321 checks; Rust mutation gate 14/14 killed.
+- RED: deferred semantics reached mutation, predicates accepted UTF-8 identifiers, and collation approximated Node outside a pinned domain.
+- GREEN: `cargo test --workspace` 77/77; effect differential 329 checks; Rust mutation gate 14/14 killed.
 - Rule r1039: `effects::tests::a_later_poison_suspends_an_earlier_effect`.
 - Rule r2977: `effects::tests::a_permanent_effect_ignores_source_impairment`.
 - Rule r3168: `effects::tests::missing_start_effects_are_earlier_history`.

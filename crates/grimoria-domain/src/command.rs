@@ -1340,6 +1340,13 @@ fn unsupported_state(state: &State) -> Option<Vec<Wtf16>> {
     match state.get("effects") {
         None => {}
         Some(Value::Array(effects)) => {
+            if let Some(id) = crate::effects::deferred_state_effect(state) {
+                let mut errors = vec![Wtf16::from_utf8(
+                    "state.effects: deferred character semantics are unsupported",
+                )];
+                errors.push(id);
+                return Some(errors);
+            }
             let unsupported = effects.iter().any(|effect| {
                 let fields = entries(effect).unwrap_or(&[]);
                 text(field(fields, "kind"))
@@ -1686,6 +1693,22 @@ mod tests {
         }
     }
 
+    fn test_time(
+        state: &mut State,
+        _payload: &Value,
+        _context: &mut ExecutionContext,
+    ) -> CommandOutcome {
+        state.set("phase", Value::String(Wtf16::from_utf8("night")));
+        state.set(
+            "night",
+            Value::parse(r#"{"number":3,"queue":["tonight"]}"#).unwrap(),
+        );
+        CommandOutcome::Allowed {
+            result: object(vec![("night", Value::Number(3.0))]),
+            follow_up: Value::Null,
+        }
+    }
+
     fn test_random(
         state: &mut State,
         _payload: &Value,
@@ -1798,6 +1821,17 @@ mod tests {
         reset_history: false,
         validate: test_payload,
         apply: test_random,
+        events: test_events,
+        lifecycle: test_lifecycle,
+    };
+
+    static TIME_SPEC: CommandSpec = CommandSpec {
+        kind: CommandKind::SetNotes,
+        name: "testTime",
+        undoable: false,
+        reset_history: false,
+        validate: test_payload,
+        apply: test_time,
         events: test_events,
         lifecycle: test_lifecycle,
     };
@@ -1944,6 +1978,87 @@ mod tests {
         assert_eq!(result_field_bool(&replay_result, "ok"), Some(true));
         assert_eq!(replayed.to_json(), first.to_json());
         TEST_SPEC_OVERRIDE.with(|slot| *slot.borrow_mut() = None);
+    }
+
+    #[test]
+    fn a_journaled_temporal_transition_replays_the_resulting_time() {
+        TEST_SPEC_OVERRIDE.with(|slot| *slot.borrow_mut() = Some(&TIME_SPEC));
+        let mut base = state();
+        base.set("night", Value::parse(r#"{"number":1,"queue":[]}"#).unwrap());
+        let command = Value::parse(
+            r#"{"id":"time-1","type":"testTime","payload":{},"at":"2026-11-28T00:00:00.000Z"}"#,
+        )
+        .unwrap();
+        let prepared = prepare(&command, &Inputs::parse(INPUTS).unwrap()).unwrap();
+        let validated = validate_prepared(&base, &prepared);
+        assert_eq!(result_status(&validated).as_deref(), Some("allowed"));
+        let previewed = preview_prepared(&base, &prepared);
+        assert_eq!(result_status(&previewed).as_deref(), Some("allowed"));
+        let mut applied = base.clone();
+        let applied_result = apply_prepared(&mut applied, &prepared);
+        assert_eq!(result_status(&applied_result).as_deref(), Some("allowed"));
+        let night = entries(applied.get("night").unwrap()).unwrap();
+        assert_eq!(
+            field(night, "number"),
+            Some(&Value::Number(3.0)),
+            "{}",
+            applied.to_json()
+        );
+        let journal = entries(applied.get("journal").unwrap()).unwrap();
+        let list = match field(journal, "entries") {
+            Some(Value::Array(list)) => list.clone(),
+            _ => Vec::new(),
+        };
+        assert_eq!(list.len(), 1);
+        let entry = entries(&list[0]).unwrap();
+        assert_eq!(
+            field(entry, "type"),
+            Some(&Value::String(Wtf16::from_utf8("testTime")))
+        );
+        let mut external = applied.clone();
+        external.set(
+            "night",
+            Value::parse(r#"{"number":9,"queue":["external"]}"#).unwrap(),
+        );
+        let replay_result = replay(&mut external);
+        assert_eq!(result_field_bool(&replay_result, "ok"), Some(true));
+        let replayed = entries(external.get("night").unwrap()).unwrap();
+        assert_eq!(
+            field(replayed, "number"),
+            Some(&Value::Number(3.0)),
+            "{}",
+            external.to_json()
+        );
+        assert_eq!(external.to_json(), applied.to_json());
+        TEST_SPEC_OVERRIDE.with(|slot| *slot.borrow_mut() = None);
+    }
+
+    #[test]
+    fn deferred_effect_semantics_reject_before_mutation() {
+        let json = r#"{"v":4,"phase":"day","notes":"old","applied":{},"journal":{"base":null,"entries":[]},"effects":[{"id":"vig","kind":"drunk","vigormortis":true,"start":{"phase":"night","number":1},"active":true}]}"#;
+        let mut state = State::parse(json).unwrap();
+        let before = state.to_json();
+        let command =
+            Value::parse(r#"{"id":"notes-1","type":"setNotes","payload":{"notes":"new"}}"#)
+                .unwrap();
+        let prepared = prepare(&command, &Inputs::parse(INPUTS).unwrap()).unwrap();
+        for result in [
+            validate_prepared(&state, &prepared),
+            preview_prepared(&state, &prepared),
+            apply_prepared(&mut state, &prepared),
+        ] {
+            assert_eq!(result_status(&result).as_deref(), Some("rejected"));
+            assert_eq!(
+                field_at(&result, "errorCode")
+                    .and_then(|value| text(Some(value)))
+                    .and_then(|value| value.to_utf8().ok()),
+                Some("unsupported-state".to_string())
+            );
+        }
+        assert_eq!(state.to_json(), before);
+        let replay_result = replay(&mut state);
+        assert_eq!(result_field_bool(&replay_result, "ok"), Some(false));
+        assert_eq!(state.to_json(), before);
     }
 
     #[test]

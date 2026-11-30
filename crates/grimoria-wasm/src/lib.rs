@@ -186,6 +186,13 @@ fn bool_json(value: bool) -> String {
     Value::Bool(value).to_wire()
 }
 
+fn identity_param(text: &str) -> Option<grimoria_wire::Wtf16> {
+    match grimoria_wire::Value::parse(text).ok()? {
+        grimoria_wire::Value::String(value) => Some(value),
+        _ => None,
+    }
+}
+
 fn optional_string(value: Option<grimoria_wire::Wtf16>) -> String {
     value.map_or_else(
         || Value::Null.to_wire(),
@@ -195,11 +202,14 @@ fn optional_string(value: Option<grimoria_wire::Wtf16>) -> String {
 
 /// Whether one effect is active at a point.
 #[wasm_bindgen]
-pub fn effect_active(state_json: &str, effect_id: &str, at_json: &str) -> String {
+pub fn effect_active(state_json: &str, effect_id_json: &str, at_json: &str) -> String {
     let Ok((state, at)) = state_and_at(state_json, at_json) else {
         return contract("invalid effect state or time");
     };
-    let Some(effect) = grimoria_domain::effects::effect_by_id(&state, effect_id) else {
+    let Some(effect_id) = identity_param(effect_id_json) else {
+        return contract("invalid effect identity");
+    };
+    let Some(effect) = grimoria_domain::effects::effect_by_id(&state, &effect_id) else {
         return contract("unknown effect");
     };
     let graph = grimoria_domain::effects::effect_graph(&state, at);
@@ -224,54 +234,71 @@ pub fn active_effects(state_json: &str, kind: &str, at_json: &str) -> String {
 
 /// Whether a player is impaired.
 #[wasm_bindgen]
-pub fn is_impaired(state_json: &str, player_id: &str, at_json: &str) -> String {
+pub fn is_impaired(state_json: &str, player_id_json: &str, at_json: &str) -> String {
     let Ok((state, at)) = state_and_at(state_json, at_json) else {
         return contract("invalid effect state or time");
     };
-    bool_json(grimoria_domain::effects::is_impaired(&state, player_id, at))
+    let Some(player_id) = identity_param(player_id_json) else {
+        return contract("invalid player identity");
+    };
+    bool_json(grimoria_domain::effects::is_impaired(
+        &state, &player_id, at,
+    ))
 }
 
 /// Whether a player is a sober Soldier.
 #[wasm_bindgen]
-pub fn soldier_safe(state_json: &str, player_id: &str, at_json: &str) -> String {
+pub fn soldier_safe(state_json: &str, player_id_json: &str, at_json: &str) -> String {
     let Ok((state, at)) = state_and_at(state_json, at_json) else {
         return contract("invalid effect state or time");
     };
+    let Some(player_id) = identity_param(player_id_json) else {
+        return contract("invalid player identity");
+    };
     bool_json(grimoria_domain::effects::soldier_safe(
-        &state, player_id, at,
+        &state, &player_id, at,
     ))
 }
 
 /// Whether a player is a sober Mayor.
 #[wasm_bindgen]
-pub fn mayor_redirects(state_json: &str, player_id: &str, at_json: &str) -> String {
+pub fn mayor_redirects(state_json: &str, player_id_json: &str, at_json: &str) -> String {
     let Ok((state, at)) = state_and_at(state_json, at_json) else {
         return contract("invalid effect state or time");
     };
+    let Some(player_id) = identity_param(player_id_json) else {
+        return contract("invalid player identity");
+    };
     bool_json(grimoria_domain::effects::mayor_redirects(
-        &state, player_id, at,
+        &state, &player_id, at,
     ))
 }
 
 /// Returns the Butler's chosen master, if any.
 #[wasm_bindgen]
-pub fn butler_master(state_json: &str, player_id: &str, at_json: &str) -> String {
+pub fn butler_master(state_json: &str, player_id_json: &str, at_json: &str) -> String {
     let Ok((state, at)) = state_and_at(state_json, at_json) else {
         return contract("invalid effect state or time");
     };
+    let Some(player_id) = identity_param(player_id_json) else {
+        return contract("invalid player identity");
+    };
     optional_string(grimoria_domain::effects::butler_master(
-        &state, player_id, at,
+        &state, &player_id, at,
     ))
 }
 
 /// Returns the active protection effect id for a target, if any.
 #[wasm_bindgen]
-pub fn protection_for(state_json: &str, target_id: &str, at_json: &str) -> String {
+pub fn protection_for(state_json: &str, target_id_json: &str, at_json: &str) -> String {
     let Ok((state, at)) = state_and_at(state_json, at_json) else {
         return contract("invalid effect state or time");
     };
+    let Some(target_id) = identity_param(target_id_json) else {
+        return contract("invalid target identity");
+    };
     optional_string(
-        grimoria_domain::effects::protection_for(&state, target_id, at).map(|effect| effect.id),
+        grimoria_domain::effects::protection_for(&state, &target_id, at).map(|effect| effect.id),
     )
 }
 

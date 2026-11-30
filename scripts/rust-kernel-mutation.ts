@@ -144,10 +144,14 @@ export const MUTANTS: Mutant[] = [
   },
   {
     name: "collation weight defect",
-    test: "effects::tests::deterministic_collation_matches_the_typescript_default",
+    test: "effects::tests::ascii_collation_is_pinned_and_outside_domain_fails_closed",
     file: "crates/grimoria-domain/src/effects.rs",
-    from: `            'a'..='z' => (200 + lower as u32 - 'a' as u32, 0),`,
-    to: `            'a'..='z' => (200, 0),`,
+    from: `    Some(
+        ASCII_ORDER
+            .iter()
+            .position(|candidate| *candidate == character)? as u16,
+    )`,
+    to: `    Some(0)`,
   },
 ];
 
