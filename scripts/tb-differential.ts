@@ -12,6 +12,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
+import { resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
 import { applyCommand } from "../src/core/engine/commands.ts";
@@ -28,7 +29,7 @@ if (!cli && !modulePath) {
 }
 
 const wasm = modulePath
-  ? (createRequire(import.meta.url)(modulePath) as {
+  ? (createRequire(import.meta.url)(resolve(modulePath)) as {
       dispatch: (
         version: number,
         operation: string,
@@ -122,7 +123,7 @@ function play(
 ): Record<string, unknown> {
   const envelope = command(type, payload);
   const before = JSON.parse(JSON.stringify(state)) as GameState;
-  const tsResult = applyCommand(state, envelope) as Record<string, unknown>;
+  const tsResult = applyCommand(state, envelope) as unknown as Record<string, unknown>;
   const rust = rustDispatch("apply_command", before, envelope);
   const rustResult = rust.result as Record<string, unknown> | undefined;
   const divergent: string[] = [];

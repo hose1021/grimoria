@@ -176,7 +176,7 @@ export const MUTANTS: Mutant[] = [
     test: "tb::day::tests::a_nomination_records_the_threshold",
     file: "crates/grimoria-domain/src/tb/day.rs",
     from: `    (living as u32).div_ceil(2)`,
-    to: `    (living as u32) / 2`,
+    to: `    (living as u32) / 2 + 1`,
   },
   {
     name: "poison stored as drunk",
