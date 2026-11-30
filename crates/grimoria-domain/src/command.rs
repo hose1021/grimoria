@@ -90,6 +90,11 @@ pub enum CommandKind {
     SetDeadVoteUsed,
     CancelNomination,
     ResetVotes,
+    CompleteNightStep,
+    RecordVirginNomination,
+    NewGame,
+    ImportGame,
+    BagUpdate,
 }
 
 /// Result of one spec execution on an isolated draft.
@@ -178,6 +183,11 @@ pub fn command_spec(name: &str) -> Option<&'static CommandSpec> {
         "setDeadVoteUsed" => Some(&crate::tb::commands::SET_DEAD_VOTE_USED),
         "cancelNomination" => Some(&crate::tb::commands::CANCEL_NOMINATION),
         "resetVotes" => Some(&crate::tb::commands::RESET_VOTES),
+        "completeNightStep" => Some(&crate::tb::commands::COMPLETE_NIGHT_STEP),
+        "recordVirginNomination" => Some(&crate::tb::commands::RECORD_VIRGIN_NOMINATION),
+        "newGame" => Some(&crate::tb::commands::NEW_GAME),
+        "importGame" => Some(&crate::tb::commands::IMPORT_GAME),
+        "bagUpdate" => Some(&crate::tb::commands::BAG_UPDATE),
         _ => None,
     }
 }

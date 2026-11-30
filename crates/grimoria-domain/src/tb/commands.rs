@@ -167,14 +167,6 @@ fn apply_auto_secrets(
     }
 }
 
-fn no_events(
-    _before: &State,
-    _after: &State,
-    _prepared: &crate::command::PreparedCommand,
-) -> Vec<Value> {
-    Vec::new()
-}
-
 pub static START_GAME: CommandSpec = CommandSpec {
     kind: crate::command::CommandKind::StartGame,
     name: "startGame",
@@ -182,7 +174,7 @@ pub static START_GAME: CommandSpec = CommandSpec {
     reset_history: false,
     validate: validate_start_game,
     apply: apply_start_game,
-    events: no_events,
+    events: crate::tb::events::derive,
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
@@ -193,7 +185,7 @@ pub static CLAIM_SEAT: CommandSpec = CommandSpec {
     reset_history: false,
     validate: validate_claim_seat,
     apply: apply_claim_seat,
-    events: no_events,
+    events: crate::tb::events::derive,
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
@@ -204,7 +196,7 @@ pub static AUTO_SECRETS: CommandSpec = CommandSpec {
     reset_history: false,
     validate: validate_auto_secrets,
     apply: apply_auto_secrets,
-    events: no_events,
+    events: crate::tb::events::derive,
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
@@ -468,7 +460,7 @@ pub static START_NIGHT: CommandSpec = CommandSpec {
     reset_history: false,
     validate: validate_start_night,
     apply: apply_start_night,
-    events: no_events,
+    events: crate::tb::events::derive,
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
@@ -479,7 +471,7 @@ pub static COMPLETE_STEP: CommandSpec = CommandSpec {
     reset_history: false,
     validate: validate_complete_step,
     apply: apply_complete_step,
-    events: no_events,
+    events: crate::tb::events::derive,
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
@@ -490,7 +482,7 @@ pub static SKIP_STEP: CommandSpec = CommandSpec {
     reset_history: false,
     validate: validate_skip_step,
     apply: apply_skip_step,
-    events: no_events,
+    events: crate::tb::events::derive,
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
@@ -501,7 +493,7 @@ pub static END_NIGHT: CommandSpec = CommandSpec {
     reset_history: false,
     validate: validate_end_night,
     apply: apply_end_night,
-    events: no_events,
+    events: crate::tb::events::derive,
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
@@ -512,7 +504,7 @@ pub static CHOOSE_DEMON_HEIR: CommandSpec = CommandSpec {
     reset_history: false,
     validate: validate_choose_demon_heir,
     apply: apply_choose_demon_heir,
-    events: no_events,
+    events: crate::tb::events::derive,
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
@@ -794,7 +786,7 @@ pub static OPEN_NOMINATIONS: CommandSpec = CommandSpec {
     reset_history: false,
     validate: validate_open_nominations,
     apply: apply_open_nominations,
-    events: no_events,
+    events: crate::tb::events::derive,
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
@@ -805,7 +797,7 @@ pub static NOMINATE: CommandSpec = CommandSpec {
     reset_history: false,
     validate: validate_nominate,
     apply: apply_nominate,
-    events: no_events,
+    events: crate::tb::events::derive,
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
@@ -816,7 +808,7 @@ pub static RECORD_VOTES: CommandSpec = CommandSpec {
     reset_history: false,
     validate: validate_record_votes,
     apply: apply_record_votes,
-    events: no_events,
+    events: crate::tb::events::derive,
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
@@ -827,7 +819,7 @@ pub static EXECUTE: CommandSpec = CommandSpec {
     reset_history: false,
     validate: validate_execute,
     apply: apply_execute,
-    events: no_events,
+    events: crate::tb::events::derive,
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
@@ -838,7 +830,7 @@ pub static EXECUTE_BY_DECISION: CommandSpec = CommandSpec {
     reset_history: false,
     validate: validate_execute_by_decision,
     apply: apply_execute_by_decision,
-    events: no_events,
+    events: crate::tb::events::derive,
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
@@ -849,7 +841,7 @@ pub static END_DAY: CommandSpec = CommandSpec {
     reset_history: false,
     validate: validate_end_day,
     apply: apply_end_day,
-    events: no_events,
+    events: crate::tb::events::derive,
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
@@ -860,7 +852,7 @@ pub static USE_SLAYER: CommandSpec = CommandSpec {
     reset_history: false,
     validate: validate_use_slayer,
     apply: apply_use_slayer,
-    events: no_events,
+    events: crate::tb::events::derive,
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
@@ -1301,7 +1293,7 @@ pub static DEAL_GAME: CommandSpec = CommandSpec {
     reset_history: false,
     validate: validate_deal_game,
     apply: apply_deal_game,
-    events: no_events,
+    events: crate::tb::events::derive,
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
@@ -1312,7 +1304,7 @@ pub static SET_ORDER: CommandSpec = CommandSpec {
     reset_history: false,
     validate: validate_set_order,
     apply: apply_set_order,
-    events: no_events,
+    events: crate::tb::events::derive,
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
@@ -1323,7 +1315,7 @@ pub static SET_HERRING: CommandSpec = CommandSpec {
     reset_history: false,
     validate: validate_set_herring,
     apply: apply_set_herring,
-    events: no_events,
+    events: crate::tb::events::derive,
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
@@ -1334,7 +1326,7 @@ pub static SET_SETUP_INFO: CommandSpec = CommandSpec {
     reset_history: false,
     validate: validate_set_setup_info,
     apply: apply_set_setup_info,
-    events: no_events,
+    events: crate::tb::events::derive,
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
@@ -1345,7 +1337,7 @@ pub static SET_SETUP_INFO_ZERO: CommandSpec = CommandSpec {
     reset_history: false,
     validate: validate_set_setup_info_zero,
     apply: apply_set_setup_info_zero,
-    events: no_events,
+    events: crate::tb::events::derive,
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
@@ -1356,7 +1348,7 @@ pub static NORMALIZE_SECRETS: CommandSpec = CommandSpec {
     reset_history: false,
     validate: validate_normalize_secrets,
     apply: apply_normalize_secrets,
-    events: no_events,
+    events: crate::tb::events::derive,
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
@@ -1367,7 +1359,7 @@ pub static SET_VOTE_COUNT: CommandSpec = CommandSpec {
     reset_history: false,
     validate: validate_set_vote_count,
     apply: apply_set_vote_count,
-    events: no_events,
+    events: crate::tb::events::derive,
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
@@ -1378,7 +1370,7 @@ pub static SET_DEAD_VOTE_USED: CommandSpec = CommandSpec {
     reset_history: false,
     validate: validate_set_dead_vote,
     apply: apply_set_dead_vote,
-    events: no_events,
+    events: crate::tb::events::derive,
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
@@ -1389,7 +1381,7 @@ pub static CANCEL_NOMINATION: CommandSpec = CommandSpec {
     reset_history: false,
     validate: validate_cancel_nomination,
     apply: apply_cancel_nomination,
-    events: no_events,
+    events: crate::tb::events::derive,
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
@@ -1400,7 +1392,372 @@ pub static RESET_VOTES: CommandSpec = CommandSpec {
     reset_history: false,
     validate: validate_reset_votes,
     apply: apply_reset_votes,
-    events: no_events,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+fn validate_complete_night_step(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    match field(fields, "key") {
+        Some(Value::String(_)) => {}
+        _ => return Err(prepared_payload_error("key", "completeNightStep", "string")),
+    }
+    for (name, value) in fields {
+        match name.to_utf8().as_deref() {
+            Ok("key") => {}
+            Ok("targetIds") => {
+                if !matches!(value, Value::Array(_)) {
+                    return Err(prepared_payload_error(
+                        "targetIds",
+                        "completeNightStep",
+                        "string array",
+                    ));
+                }
+            }
+            Ok("redirectId") | Ok("roleId") | Ok("drunkId") | Ok("resurrectId")
+            | Ok("poisonId") => {
+                if !matches!(value, Value::String(_) | Value::Null) {
+                    return Err(prepared_payload_error(
+                        &name.to_utf8().unwrap_or_default(),
+                        "completeNightStep",
+                        "nullable string",
+                    ));
+                }
+            }
+            Ok("registrations") | Ok("given") | Ok("options") => {
+                if !matches!(value, Value::Object(_) | Value::Null) {
+                    return Err(prepared_payload_error(
+                        &name.to_utf8().unwrap_or_default(),
+                        "completeNightStep",
+                        "object",
+                    ));
+                }
+            }
+            Ok("deathIds") => {
+                if !matches!(value, Value::Array(_)) {
+                    return Err(prepared_payload_error(
+                        "deathIds",
+                        "completeNightStep",
+                        "string array",
+                    ));
+                }
+            }
+            Ok(_) => {
+                return Err(prepared_payload_error(
+                    &name.to_utf8().unwrap_or_default(),
+                    "completeNightStep",
+                    "known fields",
+                ));
+            }
+            Err(_) => {
+                return Err(prepared_payload_error(
+                    "?",
+                    "completeNightStep",
+                    "UTF-8 field",
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
+fn apply_complete_night_step(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let key = text(field(fields, "key"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    let mut options = Vec::new();
+    for name in ["targetIds", "redirectId", "registrations", "given"] {
+        if let Some(value) = field(fields, name) {
+            options.push((name, value.clone()));
+        }
+    }
+    let options = Value::Object(
+        options
+            .into_iter()
+            .map(|(name, value)| (model::key(name), value))
+            .collect(),
+    );
+    match super::night::complete_step(state, context, &key, &options) {
+        Ok(step) => CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true))]),
+            follow_up: step,
+        },
+        Err(super::night::StepProblem::Rejected { error_code, reason }) => {
+            CommandOutcome::Rejected {
+                reason,
+                error_code: Some(error_code),
+                errors: Value::Null,
+            }
+        }
+        Err(super::night::StepProblem::Choice { choice, reason }) => {
+            CommandOutcome::RequiresStorytellerChoice {
+                choice,
+                error_code: Some("error.43"),
+                reason,
+            }
+        }
+    }
+}
+
+fn validate_record_virgin(payload: &Value) -> Result<(), PrepareFailure> {
+    required_string_field(
+        "recordVirginNomination",
+        &["nominatorId", "virginId"],
+        &["options"],
+    )(payload)
+}
+
+fn apply_record_virgin(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let nominator = text(field(fields, "nominatorId")).unwrap_or_default();
+    let virgin = text(field(fields, "virginId")).unwrap_or_default();
+    let mut registrations = Vec::new();
+    if field(fields, "options").is_some_and(|options| {
+        matches!(
+            model::get(options, "spyRegistersTownsfolk"),
+            Some(Value::Bool(true))
+        )
+    }) {
+        registrations.push((nominator.clone(), "good".to_string()));
+    }
+    match super::day::trigger_virgin(state, context, &nominator, &virgin, &registrations) {
+        Ok(death) => CommandOutcome::Allowed {
+            result: object(vec![
+                ("ok", Value::Bool(true)),
+                ("virgin", Value::Bool(true)),
+                ("death", death),
+            ]),
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+fn validate_new_game(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    for (name, value) in fields {
+        match name.to_utf8().as_deref() {
+            Ok("count") => {
+                if !matches!(value, Value::Number(_)) {
+                    return Err(prepared_payload_error("count", "newGame", "number"));
+                }
+            }
+            Ok(_) => {
+                return Err(prepared_payload_error(
+                    &name.to_utf8().unwrap_or_default(),
+                    "newGame",
+                    "count",
+                ));
+            }
+            Err(_) => return Err(prepared_payload_error("?", "newGame", "UTF-8 field")),
+        }
+    }
+    Ok(())
+}
+
+fn apply_new_game(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let count = model::get(payload, "count")
+        .and_then(|value| match value {
+            Value::Number(value) => Some(*value as u32),
+            _ => None,
+        })
+        .unwrap_or(8);
+    *state = super::setup::create_game(count, &context.at);
+    CommandOutcome::Allowed {
+        result: object(vec![("ok", Value::Bool(true))]),
+        follow_up: Value::Null,
+    }
+}
+
+fn validate_import_game(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    match field(fields, "text") {
+        Some(Value::String(_)) => {}
+        _ => return Err(prepared_payload_error("text", "importGame", "string")),
+    }
+    for (name, _) in fields {
+        if name.to_utf8().as_deref() != Ok("text") {
+            return Err(prepared_payload_error(
+                &name.to_utf8().unwrap_or_default(),
+                "importGame",
+                "text",
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn apply_import_game(
+    state: &mut State,
+    payload: &Value,
+    _context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let Some(text) =
+        text(field(entries(payload).unwrap_or(&[]), "text")).and_then(|value| value.to_utf8().ok())
+    else {
+        return reject_with_code("error.import", "Файл сохранения не прочитан.");
+    };
+    let Ok(value) = Value::parse(&text) else {
+        return reject_with_code("error.import", "Файл сохранения повреждён.");
+    };
+    if !model::string_eq(&value, "format", "pocket-grimoire")
+        || model::integer(&value, "version") != Some(4)
+    {
+        return reject_with_code("error.import", "Формат сохранения не поддерживается.");
+    }
+    let Some(game) = model::get(&value, "game").filter(|game| matches!(game, Value::Object(_)))
+    else {
+        return reject_with_code("error.import", "В сохранении нет игры.");
+    };
+    *state = crate::state::State::from_value(game.clone()).expect("a validated game is an object");
+    CommandOutcome::Allowed {
+        result: object(vec![("ok", Value::Bool(true))]),
+        follow_up: Value::Null,
+    }
+}
+
+fn validate_bag_update(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    match field(fields, "patch") {
+        Some(Value::Object(_)) => {}
+        _ => return Err(prepared_payload_error("patch", "bagUpdate", "object")),
+    }
+    for (name, _) in fields {
+        if name.to_utf8().as_deref() != Ok("patch") {
+            return Err(prepared_payload_error(
+                &name.to_utf8().unwrap_or_default(),
+                "bagUpdate",
+                "patch",
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn apply_bag_update(
+    state: &mut State,
+    payload: &Value,
+    _context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let patch = field(entries(payload).unwrap_or(&[]), "patch")
+        .cloned()
+        .unwrap_or(Value::Null);
+    let count = model::get(&patch, "count")
+        .and_then(|value| match value {
+            Value::Number(value) => Some(*value as u32),
+            _ => None,
+        })
+        .unwrap_or_else(|| model::setup_count(state));
+    let reset = matches!(model::get(&patch, "resetRoster"), Some(Value::Bool(true)))
+        || model::get(&patch, "count").is_some();
+    if reset {
+        super::setup::set_roster(state, count);
+    }
+    if let Some(roles) =
+        model::get(&patch, "roles").filter(|value| matches!(value, Value::Array(_)))
+    {
+        model::with_state_object(state, |root| {
+            if let Some(setup) = model::field_mut(root, "setup") {
+                model::set(setup, "roles", roles.clone());
+            }
+        });
+    }
+    if let Some(bluffs) =
+        model::get(&patch, "bluffs").filter(|value| matches!(value, Value::Array(_)))
+    {
+        model::with_state_object(state, |root| {
+            if let Some(setup) = model::field_mut(root, "setup") {
+                model::set(setup, "bluffs", bluffs.clone());
+            }
+        });
+    }
+    for name in ["drunkShownId", "evilTwinGoodId"] {
+        if let Some(value) = model::get(&patch, name) {
+            model::with_state_object(state, |root| {
+                if let Some(setup) = model::field_mut(root, "setup") {
+                    model::set(setup, name, value.clone());
+                }
+            });
+        }
+    }
+    if matches!(model::get(&patch, "phase"), Some(Value::String(_))) && reset {
+        model::set_text(state, "phase", "setup");
+    }
+    CommandOutcome::Allowed {
+        result: object(vec![("ok", Value::Bool(true))]),
+        follow_up: Value::Null,
+    }
+}
+
+pub static COMPLETE_NIGHT_STEP: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::CompleteNightStep,
+    name: "completeNightStep",
+    undoable: true,
+    reset_history: false,
+    validate: validate_complete_night_step,
+    apply: apply_complete_night_step,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static RECORD_VIRGIN_NOMINATION: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::RecordVirginNomination,
+    name: "recordVirginNomination",
+    undoable: true,
+    reset_history: false,
+    validate: validate_record_virgin,
+    apply: apply_record_virgin,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static NEW_GAME: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::NewGame,
+    name: "newGame",
+    undoable: false,
+    reset_history: true,
+    validate: validate_new_game,
+    apply: apply_new_game,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static IMPORT_GAME: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::ImportGame,
+    name: "importGame",
+    undoable: false,
+    reset_history: true,
+    validate: validate_import_game,
+    apply: apply_import_game,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static BAG_UPDATE: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::BagUpdate,
+    name: "bagUpdate",
+    undoable: true,
+    reset_history: false,
+    validate: validate_bag_update,
+    apply: apply_bag_update,
+    events: crate::tb::events::derive,
     lifecycle: crate::lifecycle::post_command_hook,
 };
 

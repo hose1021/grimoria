@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-const ROOT = resolve(new URL("..", import.meta.url).pathname);
+const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 
 type Mutant = {
   name: string;
@@ -152,6 +152,58 @@ export const MUTANTS: Mutant[] = [
             .position(|candidate| *candidate == character)? as u16,
     )`,
     to: `    Some(0)`,
+  },
+  {
+    name: "soldier protection bypass",
+    test: "tb::death::tests::the_soldier_survives_a_demon_attack",
+    file: "crates/grimoria-domain/src/tb/death.rs",
+    from: `    if soldier_safe(state, target, state_at(state)) {
+        return Attack::NoDeath("Солдат не может умереть от Демона.".to_string());
+    }`,
+    to: `    if false {
+        return Attack::NoDeath("Солдат не может умереть от Демона.".to_string());
+    }`,
+  },
+  {
+    name: "virgin never triggers",
+    test: "tb::day::tests::a_virgin_executes_a_townsfolk_nominator",
+    file: "crates/grimoria-domain/src/tb/day.rs",
+    from: `let virgin = model::player_role(state, nominee).as_deref() == Some("virgin")`,
+    to: `let virgin = model::player_role(state, nominee).as_deref() == Some("saint")`,
+  },
+  {
+    name: "execution threshold floor",
+    test: "tb::day::tests::a_nomination_records_the_threshold",
+    file: "crates/grimoria-domain/src/tb/day.rs",
+    from: `    (living as u32).div_ceil(2)`,
+    to: `    (living as u32) / 2`,
+  },
+  {
+    name: "poison stored as drunk",
+    test: "tb::night::tests::the_poisoner_leaves_a_timed_poison",
+    file: "crates/grimoria-domain/src/tb/night.rs",
+    from: `                        "poison",
+                        actor,`,
+    to: `                        "drunk",
+                        actor,`,
+  },
+  {
+    name: "demon registration lost",
+    test: "tb::information::tests::the_fortune_teller_says_yes_for_the_imp",
+    file: "crates/grimoria-domain/src/tb/registration.rs",
+    from: `    if model::player_role(state, id).as_deref() == Some("imp") {
+        return true;
+    }`,
+    to: `    if model::player_role(state, id).as_deref() == Some("imp") {
+        return false;
+    }`,
+  },
+  {
+    name: "phase event renamed",
+    test: "tb::events::tests::a_start_game_derives_phase_role_and_step_events",
+    file: "crates/grimoria-domain/src/tb/events.rs",
+    from: `            "phase.changed",`,
+    to: `            "phase.updated",`,
   },
 ];
 

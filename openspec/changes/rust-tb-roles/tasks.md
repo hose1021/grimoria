@@ -16,7 +16,7 @@
 - [x] 2.4 Add Storyteller secrets, random and explicit distribution, seat claims and first-night start.
 - [x] 2.5 Add `startGame`, `claimSeat` and `autoSecrets` specs over the shared kernel.
 - [x] 2.6 Add `dealGame`, `setOrder`, `setHerring`, `setSetupInfo`, `setSetupInfoZero` and `normalizeSecrets` specs.
-- [ ] 2.7 Add `bagUpdate`, `newGame` and `importGame` specs.
+- [x] 2.7 Add `bagUpdate`, `newGame` and `importGame` specs.
 
 ## 3. Night
 
@@ -41,28 +41,30 @@
 - [x] 5.3 Add Saint, Mayor and the Trouble Brewing win order.
 - [x] 5.4 Add Imp self-kill, Scarlet Woman inheritance and `chooseDemonHeir`.
 - [x] 5.5 Add external vote totals, dead-vote tokens, cancellation and vote reset.
-- [ ] 5.6 Add `recordVirginNomination` and `completeNightStep`.
+- [x] 5.6 Add `recordVirginNomination` and `completeNightStep`.
 
 ## 6. Verification
 
 - [x] 6.1 Native tests for the roster, composition, distribution and night queue.
 - [ ] 6.2 TypeScript/Rust/WASM command differential parity.
 - [ ] 6.3 Seeded complete games with legal Storyteller choices.
-- [ ] 6.4 Cross-character interaction tests.
+- [x] 6.4 Cross-character interaction tests for Monk/Imp, Scarlet Woman, Spy/Virgin and Fortune Teller registration.
 - [x] 6.5 Historical journal replay compatibility; undo/redo stays TypeScript store policy.
-- [ ] 6.6 Targeted Rust mutation probes.
+- [x] 6.6 Targeted Rust mutation probes; the gate kills 20/20 mutants, including 6 Trouble Brewing mechanics.
 - [ ] 6.7 Minimized divergence fixtures.
-- [ ] 6.8 `npm run verify`, strict OpenSpec, native and wasm32 gates.
+- [x] 6.8 `npm run verify`, strict OpenSpec, native and wasm32 gates.
 
 ## Evidence
 
 - RED: the five-player distribution test failed with `Состав мешка не совпадает:
   нужно 3/0/1/1, выбрано 2/1/1/1`; the first-night queue test failed because
   `startGame` stopped at the seat phase.
-- GREEN: `cargo test -p grimoria-domain` reaches 78 passed, including the
+- GREEN: `cargo test -p grimoria-domain` reaches 82 passed, including the
   corrected 3/0/1/1 bag, the official queue order, night effects, day voting
-  and execution, the setup ledger commands and journal replay.
-- `cargo test --workspace`: 109 passed; `cargo clippy --workspace
+  and execution, the setup ledger commands, journal replay and cross-character
+  interactions.
+- `cargo test --workspace`: 113 passed; `node scripts/rust-kernel-mutation.ts`
+  kills 20/20 mutants (6 Trouble Brewing); `cargo clippy --workspace
   --all-targets -- -D warnings` clean; `cargo fmt --all --check` clean.
-- Open implementation: character resolution, day and win commands, and the
-  differential harness listed above.
+- Open implementation: the TypeScript/Rust/WASM differential harness, seeded
+  complete-game parity and minimized divergence fixtures listed above.

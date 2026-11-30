@@ -454,4 +454,38 @@ mod tests {
             Some("good")
         );
     }
+
+    #[test]
+    fn the_scarlet_woman_inherits_when_five_players_were_alive() {
+        let mut state = dealt(
+            8,
+            &[
+                "washerwoman",
+                "soldier",
+                "virgin",
+                "slayer",
+                "mayor",
+                "butler",
+                "scarletwoman",
+                "imp",
+            ],
+        );
+        let imp = find_role(&state, "imp");
+        let scarlet = find_role(&state, "scarletwoman");
+        let living_before = model::living_ids(&state).len();
+        let mut context = context(&state);
+        model::with_player(&mut state, &imp, |player| {
+            model::set(player, "alive", Value::Bool(false));
+        });
+        let inheritance =
+            resolve_demon_death(&mut state, &mut context, &imp, "demon", living_before);
+        match inheritance {
+            Inheritance::Inherited { heir, via } => {
+                assert_eq!(heir, scarlet);
+                assert_eq!(via, "scarletwoman");
+            }
+            other => panic!("unexpected {other:?}"),
+        }
+        assert_eq!(model::player_role(&state, &scarlet).as_deref(), Some("imp"));
+    }
 }

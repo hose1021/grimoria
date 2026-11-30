@@ -6,7 +6,7 @@ use crate::kernel::ExecutionContext;
 use crate::state::State;
 
 use super::model::{
-    self, array, boolean, get, object, set, string, text_value, with_player, with_state_object,
+    self, array, boolean, get, key, object, set, string, text_value, with_player, with_state_object,
 };
 use super::roles::{self, composition_for};
 
@@ -321,6 +321,172 @@ fn info_missing(state: &State, role_id: &str) -> bool {
         .and_then(|setup| get(setup, "info"))
         .and_then(|info| get(info, role_id))
         .is_none_or(|value| matches!(value, Value::Null))
+}
+
+/// Creates a fresh setup state, matching `createGame` field order.
+pub fn create_game(count: u32, at: &Wtf16) -> State {
+    let size = count.clamp(5, 15);
+    let players: Vec<(Wtf16, Value)> = (1..=size)
+        .map(|index| {
+            let id = index.to_string();
+            (
+                key(&id),
+                object(vec![
+                    ("id", text_value(&id)),
+                    ("seat", Value::Number(f64::from(index))),
+                    ("name", text_value("")),
+                    ("roleId", Value::Null),
+                    ("shownRoleId", Value::Null),
+                    ("team", Value::Null),
+                    ("alive", Value::Bool(true)),
+                    ("claimed", Value::Bool(false)),
+                    ("reminders", Value::Array(Vec::new())),
+                    ("used", Value::Object(Vec::new())),
+                    ("voteToken", Value::Bool(true)),
+                    ("butlerMasterId", Value::Null),
+                    ("changedFrom", Value::Null),
+                    ("deadAt", Value::Null),
+                    ("notes", text_value("")),
+                ]),
+            )
+        })
+        .collect();
+    let order = Value::Array(
+        (1..=size)
+            .map(|index| text_value(&index.to_string()))
+            .collect(),
+    );
+    let script = object(vec![
+        ("id", text_value("tb")),
+        ("name", text_value("Trouble Brewing")),
+        ("edition", text_value("tb")),
+        ("source", text_value("official")),
+        (
+            "roles",
+            Value::Array(roles::ALL.iter().map(|id| text_value(id)).collect()),
+        ),
+    ]);
+    let setup = object(vec![
+        ("count", Value::Number(f64::from(size))),
+        ("roles", Value::Array(Vec::new())),
+        ("bluffs", Value::Array(Vec::new())),
+        ("drunkShownId", Value::Null),
+        ("lunaticShownId", Value::Null),
+        ("lunaticShownExplicit", Value::Bool(false)),
+        ("lunaticBluffs", Value::Array(Vec::new())),
+        ("godfatherOutsider", Value::Number(1.0)),
+        ("grandmotherId", Value::Null),
+        ("evilTwinGoodId", Value::Null),
+        ("evilTwinGoodPlayerId", Value::Null),
+        ("evilTwinPlayerId", Value::Null),
+        ("herringId", Value::Null),
+        (
+            "info",
+            object(vec![
+                ("washerwoman", Value::Null),
+                ("librarian", Value::Null),
+                ("investigator", Value::Null),
+            ]),
+        ),
+        ("ready", Value::Bool(false)),
+    ]);
+    State::from_value(object(vec![
+        ("v", Value::Number(4.0)),
+        ("scriptId", text_value("tb")),
+        ("script", script),
+        ("createdAt", Value::String(at.clone())),
+        ("updatedAt", Value::String(at.clone())),
+        ("phase", text_value("setup")),
+        ("setup", setup),
+        ("order", order),
+        ("players", Value::Object(players)),
+        ("bluffs", Value::Array(Vec::new())),
+        ("herringId", Value::Null),
+        ("gossip", Value::Null),
+        ("juggler", Value::Null),
+        ("jugglers", Value::Object(Vec::new())),
+        ("artist", Value::Null),
+        ("savant", Value::Null),
+        ("abnormal", Value::Array(Vec::new())),
+        ("lastDay", Value::Null),
+        ("mastermind", Value::Null),
+        ("fangguJumped", Value::Bool(false)),
+        (
+            "night",
+            object(vec![
+                ("number", Value::Number(0.0)),
+                ("queue", Value::Array(Vec::new())),
+                ("currentIndex", Value::Number(0.0)),
+                ("demonChanged", Value::Bool(false)),
+            ]),
+        ),
+        (
+            "day",
+            object(vec![
+                ("number", Value::Number(0.0)),
+                ("morning", Value::Array(Vec::new())),
+                ("nominations", Value::Array(Vec::new())),
+                ("activeNominationId", Value::Null),
+                ("execution", Value::Null),
+                ("ended", Value::Bool(false)),
+                ("open", Value::Bool(false)),
+            ]),
+        ),
+        ("deaths", Value::Array(Vec::new())),
+        ("executions", Value::Array(Vec::new())),
+        ("effects", Value::Array(Vec::new())),
+        ("corrections", Value::Array(Vec::new())),
+        ("log", Value::Array(Vec::new())),
+        ("notes", text_value("")),
+        ("winner", Value::Null),
+        ("reviewOpen", Value::Bool(false)),
+        ("publicRevealed", Value::Bool(false)),
+        ("applied", Value::Object(Vec::new())),
+        (
+            "journal",
+            object(vec![
+                ("base", Value::Null),
+                ("entries", Value::Array(Vec::new())),
+            ]),
+        ),
+        ("storageError", Value::Null),
+        ("migratedFrom", Value::Null),
+    ]))
+    .expect("fresh state is an object")
+}
+
+/// Replaces the roster with empty seats of a new size.
+pub fn set_roster(state: &mut State, count: u32) {
+    let created = model::get(state.value(), "createdAt")
+        .cloned()
+        .unwrap_or(Value::Null);
+    let applied = model::get(state.value(), "applied")
+        .cloned()
+        .unwrap_or(Value::Null);
+    let journal = model::get(state.value(), "journal")
+        .cloned()
+        .unwrap_or(Value::Null);
+    let storage = model::get(state.value(), "storageError")
+        .cloned()
+        .unwrap_or(Value::Null);
+    let migrated = model::get(state.value(), "migratedFrom")
+        .cloned()
+        .unwrap_or(Value::Null);
+    let at = model::get(state.value(), "updatedAt")
+        .cloned()
+        .unwrap_or(Value::Null);
+    let mut fresh = create_game(count, &Wtf16::from_utf8("")).to_value();
+    for (name, value) in [
+        ("createdAt", created),
+        ("updatedAt", at),
+        ("applied", applied),
+        ("journal", journal),
+        ("storageError", storage),
+        ("migratedFrom", migrated),
+    ] {
+        model::set(&mut fresh, name, value);
+    }
+    *state = State::from_value(fresh).expect("roster state is an object");
 }
 
 fn with_setup<R>(state: &mut State, mutate: impl FnOnce(&mut Value) -> R) -> Option<R> {

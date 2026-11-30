@@ -167,29 +167,7 @@ pub fn nominate(
             "day",
             model::day_number(state),
         );
-        model::with_state_object(state, |root| {
-            if let Some(day) = model::field_mut(root, "day") {
-                set(day, "ended", Value::Bool(true));
-                set(day, "open", Value::Bool(false));
-                set(
-                    day,
-                    "execution",
-                    object(vec![
-                        ("playerId", Value::String(nominator.clone())),
-                        ("cause", text_value("virgin")),
-                        ("at", Value::String(context.at.clone())),
-                        ("nominationId", Value::Null),
-                        (
-                            "deathId",
-                            death
-                                .as_ref()
-                                .and_then(|death| model::string(death, "id"))
-                                .map_or(Value::Null, Value::String),
-                        ),
-                    ]),
-                );
-            }
-        });
+        set_execution(state, context, nominator, "virgin", None, &death);
         death::check_win(state, false);
         return Ok(NominationResult {
             virgin_triggered: true,
@@ -226,6 +204,79 @@ pub fn nominate(
         virgin_triggered: false,
         virgin_death: None,
     })
+}
+
+fn set_execution(
+    state: &mut State,
+    context: &ExecutionContext,
+    player_id: &Wtf16,
+    cause: &str,
+    nomination_id: Option<&str>,
+    death: &Option<Value>,
+) {
+    model::with_state_object(state, |root| {
+        if let Some(day) = model::field_mut(root, "day") {
+            set(day, "ended", Value::Bool(true));
+            set(day, "open", Value::Bool(false));
+            set(
+                day,
+                "execution",
+                object(vec![
+                    ("playerId", Value::String(player_id.clone())),
+                    ("cause", text_value(cause)),
+                    ("at", Value::String(context.at.clone())),
+                    (
+                        "nominationId",
+                        nomination_id.map_or(Value::Null, text_value),
+                    ),
+                    (
+                        "deathId",
+                        death
+                            .as_ref()
+                            .and_then(|death| model::string(death, "id"))
+                            .map_or(Value::Null, Value::String),
+                    ),
+                ]),
+            );
+        }
+    });
+}
+
+/// Runs the Virgin trigger for an explicit nomination record.
+pub fn trigger_virgin(
+    state: &mut State,
+    context: &mut ExecutionContext,
+    nominator: &Wtf16,
+    virgin: &Wtf16,
+    registrations: &Registrations,
+) -> Result<Value, DayProblem> {
+    if model::phase(state) != "day" {
+        return Err(DayProblem::new("error.7", "Сейчас не день."));
+    }
+    if model::player_role(state, virgin).as_deref() != Some("virgin") {
+        return Err(DayProblem::new("error.28", "Этот игрок не Девственница."));
+    }
+    if model::used_flag(state, virgin, "virgin") {
+        return Err(DayProblem::new("error.29", "Способность уже использована."));
+    }
+    if registered_team(state, nominator, registrations) != Some("good") {
+        return Err(DayProblem::new(
+            "error.30",
+            "Номинирующий должен быть Горожанином.",
+        ));
+    }
+    model::mark_used(state, virgin, "virgin");
+    let death = death::kill(
+        state,
+        context,
+        nominator,
+        "execution",
+        "day",
+        model::day_number(state),
+    );
+    set_execution(state, context, nominator, "virgin", None, &death);
+    death::check_win(state, false);
+    Ok(death.unwrap_or(Value::Null))
 }
 
 pub fn record_votes(
@@ -669,5 +720,27 @@ mod tests {
         let result = nominate(&mut state, &mut context, &nominator, &virgin, &Vec::new()).unwrap();
         assert!(result.virgin_triggered);
         assert!(!model::is_alive(&state, &nominator));
+    }
+
+    #[test]
+    fn a_spy_can_register_as_townsfolk_for_the_virgin() {
+        let (mut state, mut context) = started(
+            7,
+            &[
+                "washerwoman",
+                "soldier",
+                "virgin",
+                "slayer",
+                "mayor",
+                "spy",
+                "imp",
+            ],
+        );
+        let virgin = seat(&state, "virgin");
+        let spy = seat(&state, "spy");
+        let registrations = vec![(spy.clone(), "good".to_string())];
+        let result = nominate(&mut state, &mut context, &spy, &virgin, &registrations).unwrap();
+        assert!(result.virgin_triggered);
+        assert!(!model::is_alive(&state, &spy));
     }
 }

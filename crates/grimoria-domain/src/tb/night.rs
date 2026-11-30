@@ -896,4 +896,36 @@ mod tests {
         let day = model::get(state.value(), "day").unwrap();
         assert_eq!(model::array(day, "morning").len(), 1);
     }
+
+    #[test]
+    fn the_monk_protects_a_player_from_the_imp() {
+        let (mut state, mut context) = started(
+            8,
+            &[
+                "washerwoman",
+                "soldier",
+                "virgin",
+                "slayer",
+                "monk",
+                "butler",
+                "poisoner",
+                "imp",
+            ],
+        );
+        crate::tb::night::end_night(&mut state, &mut context).unwrap();
+        crate::tb::day::end_day(&mut state, &mut context).unwrap();
+        let soldier = model::actors(&state, "soldier")[0].clone();
+        let options = object(vec![(
+            "targetIds",
+            Value::Array(vec![Value::String(soldier.clone())]),
+        )]);
+        let key = key_of(&state, "monk");
+        complete_step(&mut state, &mut context, &key, &options).unwrap();
+        let imp = model::actors(&state, "imp")[0].clone();
+        match crate::tb::death::resolve_attack(&mut state, &mut context, &imp, &soldier, None) {
+            crate::tb::death::Attack::NoDeath(_) => {}
+            other => panic!("unexpected {other:?}"),
+        }
+        assert!(model::is_alive(&state, &soldier));
+    }
 }
