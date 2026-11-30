@@ -1,7 +1,8 @@
 # Phase 5H engine hardening register
 
-Status: plan for owner review. No hardening source edit is applied. The register
-contains 95 finding rows; the summary counts are derived from the tables.
+Status: plan accepted; Slice 1 and Slice 2 implemented for review. Slice 3
+(performance) and later are not started. The register contains 95 finding rows;
+the summary counts are derived from the tables.
 
 - Baseline: `origin/dev` `e8b2209bd2b75304cd6d04c814b92a0a1e157f3e`.
 - Change: `openspec/changes/rust-engine-hardening/`.
