@@ -96,8 +96,13 @@ type WasmMemory = {
   parseFinalAllocatedBytes: number | null;
 };
 
+type ReplayShape = { journalEntries: number | null; appliedEntries: number; stateBytes: number };
+
 type ReplayMetric = {
   entries: number;
+  inputJournalEntries?: number;
+  shape?: ReplayShape | null;
+  typescriptShape?: ReplayShape | null;
   typescript: Timing | null;
   typescriptPerEntry: Timing | null;
   rust: Timing | null;
@@ -507,6 +512,7 @@ function mergeMeasurements(typescript: Measurement, wasm: Measurement): Measurem
       ...value,
       typescript: ts.replay[key]?.typescript ?? null,
       typescriptPerEntry: ts.replay[key]?.typescriptPerEntry ?? null,
+      typescriptShape: ts.replay[key]?.typescriptShape ?? null,
     };
   }
   return {
