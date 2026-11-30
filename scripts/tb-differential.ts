@@ -18,8 +18,10 @@ import { spawnSync } from "node:child_process";
 
 import { applyCommand, previewCommand, validateCommand } from "../src/core/engine/commands.ts";
 import { replay } from "../src/core/engine/replay.ts";
+import { presetBag } from "../src/core/model/presets.ts";
+import { realTeamOf } from "../src/core/model/state.ts";
 import { createGame } from "../src/core/model/state.ts";
-import type { Command, CommandResult, GameState } from "../src/core/model/types.ts";
+import type { Command, CommandResult, DomainEvent, GameState } from "../src/core/model/types.ts";
 import { safeDifference } from "./set-notes-diagnostics.ts";
 
 const args = process.argv.slice(2);
@@ -49,6 +51,11 @@ const wire = (value: unknown) => JSON.stringify(value);
 
 let serial = 0;
 let compared = 0;
+let envelopes = 0;
+let retries = 0;
+let completeGames = 0;
+let partialScenarios = 0;
+let historicalVersions = 0;
 const observed = new Map<string, number>();
 
 function clone<T>(value: T): T {
@@ -84,53 +91,8 @@ function rust(
 function exact(label: string, expected: unknown, actual: unknown): void {
   compared += 1;
   if (wire(expected) !== wire(actual)) {
-    const leftLog = (expected as { log?: unknown[] }).log;
-    const rightLog = (actual as { log?: unknown[] }).log;
-    if (Array.isArray(leftLog) && Array.isArray(rightLog)) {
-      for (let i = 0; i < Math.min(leftLog.length, rightLog.length); i += 1) {
-        if (wire(leftLog[i]) !== wire(rightLog[i])) {
-          const l = leftLog[i] as Record<string, unknown>;
-          const r = rightLog[i] as Record<string, unknown>;
-          console.error(
-            "LOG DIFF",
-            i,
-            l.kind,
-            l.case,
-            JSON.stringify(l.detail),
-            JSON.stringify(r.detail),
-          );
-          break;
-        }
-      }
-    }
-    throw new Error(
-      `${safeDifference(label, expected, actual)}; byte lengths ${wire(expected).length}/${wire(actual).length}`,
-    );
+    throw new Error(safeDifference(label, expected, actual));
   }
-}
-
-function orderDifference(left: unknown, right: unknown, path = ""): string | null {
-  if (Array.isArray(left) && Array.isArray(right)) {
-    for (let index = 0; index < Math.min(left.length, right.length); index += 1) {
-      const found = orderDifference(left[index], right[index], `${path}[${index}]`);
-      if (found) return found;
-    }
-    return null;
-  }
-  if (left && right && typeof left === "object" && typeof right === "object") {
-    const leftKeys = Object.keys(left as Record<string, unknown>);
-    const rightKeys = Object.keys(right as Record<string, unknown>);
-    if (wire(leftKeys) !== wire(rightKeys)) return `${path || "root"}.key-order`;
-    for (const key of leftKeys) {
-      const found = orderDifference(
-        (left as Record<string, unknown>)[key],
-        (right as Record<string, unknown>)[key],
-        `${path}.${key}`,
-      );
-      if (found) return found;
-    }
-  }
-  return null;
 }
 
 function reject(label: string, result: CommandResult | Record<string, unknown>): never {
@@ -182,18 +144,52 @@ function retryPayload(
   return retry;
 }
 
+function requireReplay<T extends { ok?: unknown }>(label: string, result: T): void {
+  if (result.ok !== true) throw new Error(label + ": replay did not succeed");
+}
+
+function checkTerminal(
+  ts: GameState,
+  rustState: { phase?: string; winner?: { team?: string; reason?: string } },
+  expect: { team: "good" | "evil"; reason: string },
+  name: string,
+): void {
+  assert.equal(ts.phase, "over", name + ": complete game phase");
+  assert.ok(ts.winner, name + ": complete game winner");
+  assert.equal(ts.winner.team, expect.team, name + ": winner team");
+  assert.equal(ts.winner.reason, expect.reason, name + ": winner reason");
+  assert.equal(rustState.phase, "over", name + ": Rust complete game phase");
+  assert.equal(rustState.winner?.team, expect.team, name + ": Rust winner team");
+  assert.equal(rustState.winner?.reason, expect.reason, name + ": Rust winner reason");
+}
+
 class Game {
   readonly name: string;
   ts: GameState;
   rustState: unknown;
   readonly divergences: string[] = [];
+  readonly events: DomainEvent[] = [];
+  choiceIndex: number | null = null;
   ruleVersions = new Set<string>();
 
-  constructor(name: string, count: number) {
+  readonly ruleset?: string;
+
+  constructor(name: string, count: number, ruleset?: string) {
     this.name = name;
+    this.ruleset = ruleset;
     this.ts = createGame(count);
     this.rustState = clone(this.ts);
     exact(`${name}: initial state`, this.ts, this.rustState);
+  }
+
+  private assertAlignment(): void {
+    const players =
+      (this.rustState as { players?: Record<string, { team?: string }> }).players ?? {};
+    for (const id of this.ts.order) {
+      const expected = realTeamOf(this.ts.players[id]);
+      assert.equal(this.ts.players[id]?.team, expected, this.name + ": TS alignment " + id);
+      assert.equal(players[id]?.team, expected, this.name + ": Rust alignment " + id);
+    }
   }
 
   private syncRust(state: unknown): void {
@@ -205,8 +201,10 @@ class Game {
     payload: Record<string, unknown> = {},
     options: { version?: string; idempotent?: boolean } = {},
   ): Record<string, unknown> {
-    const envelope = nextCommand(type, payload, options.version);
-    if (options.version) this.ruleVersions.add(options.version);
+    const version = options.version ?? this.ruleset;
+    const envelope = nextCommand(type, payload, version);
+    if (version) this.ruleVersions.add(version);
+    envelopes += 1;
     const beforeRust = clone(this.rustState);
 
     const tsValidate = validateCommand(this.ts, envelope);
@@ -222,18 +220,52 @@ class Game {
     for (let guard = 0; guard < 4 && result.status === "requires-storyteller-choice"; guard += 1) {
       const choice = (result as { choice: { kind: string; options: unknown[]; context: unknown } })
         .choice;
-      const index = serial % choice.options.length;
+      const index = this.choiceIndex ?? serial % choice.options.length;
+      this.choiceIndex = null;
+      retries += 1;
       applied = { ...applied, payload: retryPayload(applied.payload ?? {}, choice, index) };
       result = this.applyPair(applied);
     }
-    if (result.status !== "allowed") reject(`${type}:${JSON.stringify(payload)}`, result);
+    if (result.status !== "allowed") reject(type + ":" + JSON.stringify(payload), result);
+    const resultEvents = (result as { events?: DomainEvent[] }).events;
+    if (Array.isArray(resultEvents)) this.events.push(...resultEvents);
 
-    if (options.idempotent !== false) {
-      const tsAgain = applyCommand(this.ts, applied);
-      const rustAgain = rust("apply_command", clone(this.rustState), applied).result;
-      exact(`${type}: idempotent result`, tsAgain, rustAgain);
-      exact(`${type}: idempotent state`, this.ts, this.rustState);
-    }
+    const conflict = {
+      ...applied,
+      payload: Object.assign({}, applied.payload, { __conflict: true }),
+    };
+    const tsConflict = applyCommand(clone(this.ts), conflict);
+    const rustConflict = rust("apply_command", clone(this.rustState), conflict).result;
+    exact(type + ": conflict result", tsConflict, rustConflict);
+    assert.equal(
+      tsConflict.status,
+      "rejected",
+      this.name + "/" + type + ": changed payload conflicts",
+    );
+    assert.equal(
+      (tsConflict as { errorCode?: string }).errorCode,
+      "command-id-conflict",
+      this.name + "/" + type + ": conflict code",
+    );
+
+    const tsBeforeRetry = clone(this.ts);
+    const rustBeforeRetry = clone(this.rustState);
+    const tsAgain = applyCommand(this.ts, applied);
+    const rustAgain = rust("apply_command", clone(this.rustState), applied);
+    exact(type + ": idempotent result", tsAgain, rustAgain.result);
+    assert.equal(
+      (tsAgain as { idempotent?: boolean }).idempotent,
+      true,
+      this.name + "/" + type + ": TS retry is idempotent",
+    );
+    assert.equal(
+      (rustAgain.result as { idempotent?: boolean }).idempotent,
+      true,
+      this.name + "/" + type + ": Rust retry is idempotent",
+    );
+    assert.ok(rustAgain.state !== undefined, this.name + "/" + type + ": Rust retry returns state");
+    exact(type + ": idempotent TS state", tsBeforeRetry, this.ts);
+    exact(type + ": idempotent Rust state", rustBeforeRetry, rustAgain.state);
 
     if (injectDivergence && type === "startGame") {
       const corrupted = clone(this.rustState) as GameState;
@@ -246,6 +278,33 @@ class Game {
       observe("injected-divergence");
     }
     return result as unknown as Record<string, unknown>;
+  }
+
+  commandAny(
+    label: string,
+    type: string,
+    payload: Record<string, unknown> = {},
+    options: { version?: string } = {},
+  ): CommandResult {
+    const version = options.version ?? this.ruleset;
+    const envelope = nextCommand(type, payload, version);
+    envelopes += 1;
+    if (version) this.ruleVersions.add(version);
+    const beforeRust = clone(this.rustState);
+    const tsProbe = validateCommand(this.ts, envelope);
+    const rustProbe = rust("validate_command", beforeRust, envelope);
+    exact(this.name + "/" + label + ": validate", tsProbe, rustProbe);
+    exact(
+      this.name + "/" + label + ": preview",
+      previewCommand(this.ts, envelope),
+      rust("preview_command", beforeRust, envelope),
+    );
+    const result = this.applyPair(envelope);
+    if (result.status === "allowed") {
+      const events = (result as { events?: DomainEvent[] }).events;
+      if (Array.isArray(events)) this.events.push(...events);
+    }
+    return result;
   }
 
   private applyPair(envelope: Command): CommandResult {
@@ -263,26 +322,9 @@ class Game {
         ),
       );
     }
-    if (wire(tsResult) !== wire(expected)) {
-      const tsStep = (tsResult as { result?: { step?: unknown } }).result?.step;
-      const rustStep = (expected as { result?: { step?: unknown } }).result?.step;
-      if (tsStep || rustStep) {
-        console.error(
-          "STEP KEYS",
-          JSON.stringify(tsStep ? Object.keys(tsStep as object) : null),
-          JSON.stringify(rustStep ? Object.keys(rustStep as object) : null),
-        );
-      }
-      throw new Error(
-        `${safeDifference(`${envelope.type}#${envelope.id}: result`, tsResult, expected)}; order ${orderDifference(tsResult, expected) ?? "same"}`,
-      );
-    }
+    exact(`${envelope.type}#${envelope.id}: result`, tsResult, expected);
     exact(`${this.name}/${envelope.type}: state`, this.ts, this.rustState);
     return tsResult;
-  }
-
-  queueRoles(): string[] {
-    return this.ts.night.queue.map((step) => (step.roleId ?? step.system ?? "?") + ":" + step.key);
   }
 
   tsPlayerUsed(id: string, flag: string): boolean {
@@ -297,11 +339,71 @@ class Game {
 
   replayCheck(): void {
     const tsReplay = replay(this.ts.journal);
+    if (!tsReplay.ok)
+      reject(this.name + ": replay", tsReplay as unknown as Record<string, unknown>);
     const rustReplay = rust("replay", this.rustState, null);
-    exact(`${this.name}: replay`, tsReplay, rustReplay);
-    if (tsReplay.ok && rustReplay.ok !== true)
-      reject("replay", rustReplay as Record<string, unknown>);
+    exact(this.name + ": replay", tsReplay, rustReplay);
+    if (rustReplay.ok !== true)
+      reject(this.name + ": replay", rustReplay as Record<string, unknown>);
+    const replayed = tsReplay as { state: GameState; events: DomainEvent[] };
+    exact(this.name + ": replayed state", this.ts, replayed.state);
+    exact(this.name + ": replayed events", this.events, replayed.events);
     observe("replay");
+  }
+
+  undoRedoCheck(): void {
+    const journal = this.ts.journal;
+    if (!journal || !journal.base || journal.entries.length === 0) return;
+    let index = -1;
+    for (let at = journal.entries.length - 1; at >= 0; at -= 1) {
+      if (journal.entries[at]?.undoable) {
+        index = at;
+        break;
+      }
+    }
+    if (index < 0) return;
+    const entries = journal.entries.filter((_, at) => at !== index);
+    const undoneTs = replay({ base: journal.base, entries });
+    requireReplay(this.name + ": undo", undoneTs);
+    const undone = undoneTs as { state: GameState };
+    const undoneState = clone(this.rustState) as GameState;
+    undoneState.journal = { base: journal.base, entries: clone(entries) };
+    const undoneRust = rust("replay", undoneState, null);
+    requireReplay(this.name + ": undo", undoneRust);
+    const undoneRustState = undoneRust as { state: unknown };
+    exact(this.name + ": undo state", undone.state, undoneRustState.state);
+
+    const redoneTs = replay(journal);
+    requireReplay(this.name + ": redo", redoneTs);
+    const redone = redoneTs as { state: GameState };
+    const redoneRust = rust("replay", this.rustState, null);
+    requireReplay(this.name + ": redo", redoneRust);
+    const redoneRustState = redoneRust as { state: unknown };
+    exact(this.name + ": redo TS state", this.ts, redone.state);
+    exact(this.name + ": redo Rust state", this.ts, redoneRustState.state);
+    observe("undo-redo");
+  }
+
+  complete(expect: { team: "good" | "evil"; reason: string }): void {
+    checkTerminal(
+      this.ts,
+      this.rustState as { phase?: string; winner?: { team?: string; reason?: string } },
+      expect,
+      this.name,
+    );
+    this.assertAlignment();
+    this.replayCheck();
+    this.undoRedoCheck();
+    completeGames += 1;
+  }
+
+  partial(): void {
+    assert.notEqual(this.ts.phase, "over", this.name + ": partial game must not finish");
+    assert.equal(this.ts.winner ?? null, null, this.name + ": partial game has no winner");
+    this.assertAlignment();
+    this.replayCheck();
+    this.undoRedoCheck();
+    partialScenarios += 1;
   }
 
   startGame(assignment: Record<string, string>, bluffs: string[], drunkShownId?: string): void {
@@ -315,6 +417,24 @@ class Game {
     });
     this.command("startGame", { options: { assignment } });
     assert.equal(this.ts.phase, "night", `${this.name}: startGame phase`);
+    this.assertAlignment();
+    this.replayCheck();
+  }
+
+  startSeeded(count: number): void {
+    const bag = presetBag("tb", count, 0);
+    assert.ok(bag?.valid, this.name + ": a legal preset exists at " + count);
+    this.command("bagUpdate", {
+      patch: {
+        roles: bag.roles,
+        bluffs: bag.bluffs,
+        ...(bag.drunkShownId ? { drunkShownId: bag.drunkShownId } : {}),
+      },
+    });
+    this.command("startGame", { options: {} });
+    assert.equal(this.ts.phase, "night", this.name + ": seeded startGame phase");
+    assert.equal(Object.keys(this.ts.players).length, count, this.name + ": seeded count");
+    this.assertAlignment();
     this.replayCheck();
   }
 
@@ -422,6 +542,8 @@ class Game {
       voters?: string[];
       slayer?: { slayer: string; target: string; registrations?: Record<string, boolean> };
       noExecution?: boolean;
+      nominateOptions?: Record<string, unknown>;
+      onVotes?: (nomination: unknown, game: Game) => void;
     } = {},
   ): void {
     if (this.ts.winner) return;
@@ -439,7 +561,11 @@ class Game {
     const alive = this.ts.order.filter((id) => this.ts.players[id]?.alive);
     const nominator = options.nominator ?? alive[serial % alive.length]!;
     const nominee = options.nominee ?? alive.find((id) => id !== nominator) ?? alive[0]!;
-    this.command("nominate", { nominatorId: nominator, nomineeId: nominee });
+    this.command("nominate", {
+      nominatorId: nominator,
+      nomineeId: nominee,
+      ...(options.nominateOptions ? { options: options.nominateOptions } : {}),
+    });
     if (this.ts.day.ended) {
       observe("virgin");
       this.replayCheck();
@@ -449,6 +575,10 @@ class Game {
     assert.ok(nomination, `${this.name}: nomination`);
     const voters = options.voters ?? this.ts.order.filter((id) => this.ts.players[id]?.alive);
     this.command("recordVotes", { nominationId: nomination.id, voterIds: voters });
+    options.onVotes?.(
+      this.ts.day.nominations.find((item) => item.id === nomination.id),
+      this,
+    );
     if (!options.noExecution) {
       this.command("execute", { nominationId: nomination.id });
       observe("execution");
@@ -481,28 +611,7 @@ function scenarioBaseline8(): void {
   game.day({ nominator: "1", nominee: "7" });
   game.night({ imp: { targets: ["5"] } });
   game.day({ nominator: "2", nominee: "8" });
-  game.night({ imp: { targets: ["5"] } });
-  game.day({ nominator: "3", nominee: "1" });
-  game.finish();
-}
-
-function scenarioVirgin(): void {
-  const game = new Game("virgin", 7);
-  game.startGame(
-    {
-      "1": "virgin",
-      "2": "slayer",
-      "3": "soldier",
-      "4": "chef",
-      "5": "mayor",
-      "6": "spy",
-      "7": "imp",
-    },
-    ["saint", "recluse", "butler"],
-  );
-  game.night({ imp: { targets: ["4"] } });
-  game.day({ nominator: "2", nominee: "1" });
-  game.finish();
+  game.complete({ team: "good", reason: "demon-dead" });
 }
 
 function scenarioSlayer(): void {
@@ -521,7 +630,7 @@ function scenarioSlayer(): void {
   );
   game.night({ imp: { targets: ["4"] } });
   game.day({ slayer: { slayer: "2", target: "7" } });
-  game.finish({ winner: "good", reason: "demon-dead" });
+  game.complete({ team: "good", reason: "demon-dead" });
 }
 
 function scenarioSaint(): void {
@@ -541,7 +650,7 @@ function scenarioSaint(): void {
   );
   game.night({ imp: { targets: ["4"] } });
   game.day({ nominator: "2", nominee: "1" });
-  game.finish({ winner: "evil", reason: "saint" });
+  game.complete({ team: "evil", reason: "saint" });
 }
 
 function scenarioMayor(): void {
@@ -568,7 +677,70 @@ function scenarioMayor(): void {
   game.day({ noExecution: true });
   game.night({ imp: { targets: ["6"] } });
   game.day({ noExecution: true });
-  game.finish({ winner: "good", reason: "mayor" });
+  game.complete({ team: "good", reason: "mayor" });
+}
+
+function scenarioMonk(): void {
+  const game = new Game("monk", 7);
+  game.startGame(
+    {
+      "1": "monk",
+      "2": "soldier",
+      "3": "chef",
+      "4": "empath",
+      "5": "undertaker",
+      "6": "spy",
+      "7": "imp",
+    },
+    ["saint", "virgin", "slayer"],
+  );
+  game.night();
+  game.day({ noExecution: true });
+  game.night({ monk: { targets: ["3"] }, imp: { targets: ["3"] } });
+  assert.equal(game.ts.players["3"]?.alive, true, "the Monk protects the Chef");
+  game.day({ nominator: "2", nominee: "7" });
+  game.complete({ team: "good", reason: "demon-dead" });
+}
+
+function scenarioTwoAlive(): void {
+  const game = new Game("two-alive", 5);
+  game.startGame(
+    {
+      "1": "soldier",
+      "2": "chef",
+      "3": "empath",
+      "4": "spy",
+      "5": "imp",
+    },
+    [],
+  );
+  game.night();
+  game.day({ noExecution: true });
+  game.night({ imp: { targets: ["2"] } });
+  game.day({ noExecution: true });
+  game.night({ imp: { targets: ["3"] } });
+  game.day({ noExecution: true });
+  game.night({ imp: { targets: ["4"] } });
+  game.complete({ team: "evil", reason: "two-alive" });
+}
+
+function scenarioVirgin(): void {
+  const game = new Game("virgin", 7);
+  game.startGame(
+    {
+      "1": "virgin",
+      "2": "slayer",
+      "3": "soldier",
+      "4": "chef",
+      "5": "mayor",
+      "6": "spy",
+      "7": "imp",
+    },
+    ["saint", "recluse", "butler"],
+  );
+  game.night({ imp: { targets: ["4"] } });
+  game.day({ nominator: "2", nominee: "1" });
+  game.partial();
 }
 
 function scenarioScarletWoman(): void {
@@ -587,8 +759,8 @@ function scenarioScarletWoman(): void {
   );
   game.night({ imp: { targets: ["3"] } });
   game.day({ nominator: "2", nominee: "7" });
-  game.finish();
   assert.equal(game.rustRoleOf("1"), "imp", "the Scarlet Woman inherits");
+  game.partial();
 }
 
 function scenarioRavenkeeper(): void {
@@ -615,29 +787,7 @@ function scenarioRavenkeeper(): void {
     true,
     "the Ravenkeeper died at night and used the ability",
   );
-  game.finish();
-}
-
-function scenarioMonk(): void {
-  const game = new Game("monk", 7);
-  game.startGame(
-    {
-      "1": "monk",
-      "2": "soldier",
-      "3": "chef",
-      "4": "empath",
-      "5": "undertaker",
-      "6": "spy",
-      "7": "imp",
-    },
-    ["saint", "virgin", "slayer"],
-  );
-  game.night();
-  game.day({ noExecution: true });
-  game.night({ monk: { targets: ["3"] }, imp: { targets: ["3"] } });
-  assert.equal(game.ts.players["3"]?.alive, true, "the Monk protects the Chef");
-  game.day({ nominator: "2", nominee: "7" });
-  game.finish({ winner: "good", reason: "demon-dead" });
+  game.partial();
 }
 
 function scenarioMayorRedirect(): void {
@@ -656,8 +806,9 @@ function scenarioMayorRedirect(): void {
   );
   game.night();
   game.day({ noExecution: true });
+  game.choiceIndex = 0;
   game.night({ imp: { targets: ["1"] } });
-  game.finish();
+  game.partial();
 }
 
 function scenarioSelfKill(): void {
@@ -681,11 +832,11 @@ function scenarioSelfKill(): void {
   game.day({ noExecution: true });
   game.night({ imp: { targets: ["1"] } });
   game.day({ noExecution: true });
-  game.finish();
   assert.ok(
     game.rustRoleOf("2") === "imp" || game.rustRoleOf("3") === "imp",
     "a living Minion inherits the Imp role",
   );
+  game.partial();
 }
 
 function scenarioSpyRecluse(): void {
@@ -707,9 +858,9 @@ function scenarioSpyRecluse(): void {
   game.day({
     slayer: { slayer: "1", target: "6", registrations: { recluseRegistersDemon: true } },
   });
-  game.finish();
   assert.equal(game.rustRoleOf("6"), "recluse", "the Recluse keeps the real role");
   assert.ok(game.tsPlayerUsed("1", "slayer"), "the Slayer spends the shot");
+  game.partial();
 }
 
 function scenarioDrunk(): void {
@@ -727,25 +878,371 @@ function scenarioDrunk(): void {
     "empath",
   );
   game.night();
-  game.finish();
   assert.equal(game.rustRoleOf("1"), "drunk", "the Drunk keeps the real role");
+  game.partial();
+}
+
+function scenarioFortuneTeller(): void {
+  const game = new Game("fortune-teller", 7);
+  game.startGame(
+    {
+      "1": "fortuneteller",
+      "2": "chef",
+      "3": "empath",
+      "4": "undertaker",
+      "5": "soldier",
+      "6": "spy",
+      "7": "imp",
+    },
+    ["saint", "virgin", "slayer"],
+  );
+  game.night({ fortuneteller: { targets: ["7", "2"] } });
+  game.partial();
+}
+
+function scenarioSoldier(): void {
+  const game = new Game("soldier", 7);
+  game.startGame(
+    {
+      "1": "soldier",
+      "2": "chef",
+      "3": "empath",
+      "4": "undertaker",
+      "5": "mayor",
+      "6": "spy",
+      "7": "imp",
+    },
+    ["saint", "virgin", "slayer"],
+  );
+  game.night();
+  game.day({ noExecution: true });
+  game.night({ imp: { targets: ["1"] } });
+  assert.equal(game.ts.players["1"]?.alive, true, "the Soldier survives the Demon");
+  game.partial();
+}
+
+function scenarioDeadVote(): void {
+  const game = new Game("dead-vote", 7);
+  game.startGame(
+    {
+      "1": "soldier",
+      "2": "chef",
+      "3": "empath",
+      "4": "undertaker",
+      "5": "mayor",
+      "6": "spy",
+      "7": "imp",
+    },
+    ["saint", "virgin", "slayer"],
+  );
+  game.night();
+  game.day({ noExecution: true });
+  game.night({ imp: { targets: ["3"] } });
+  const alive = game.ts.order.filter((id) => game.ts.players[id]?.alive);
+  game.day({ voters: [...alive, "3"], noExecution: true });
+  assert.equal(game.ts.players["3"]?.voteToken, false, "a dead vote is consumed");
+  game.partial();
+}
+
+function scenarioButler(): void {
+  const game = new Game("butler", 8);
+  game.startGame(
+    {
+      "1": "butler",
+      "2": "chef",
+      "3": "empath",
+      "4": "undertaker",
+      "5": "mayor",
+      "6": "soldier",
+      "7": "spy",
+      "8": "imp",
+    },
+    ["saint", "virgin", "slayer"],
+  );
+  game.night();
+  game.day({ noExecution: true });
+  game.night({ butler: { targets: ["2"] }, imp: { targets: ["3"] } });
+  const alive = game.ts.order.filter((id) => game.ts.players[id]?.alive);
+  game.day({
+    voters: alive.filter((id) => id !== "2"),
+    noExecution: true,
+    onVotes: (nomination) => {
+      const votes = (nomination as { votes?: { voterId?: string }[] }).votes ?? [];
+      assert.equal(
+        votes.some((vote) => vote.voterId === "1"),
+        false,
+        "the Butler votes only with the master",
+      );
+    },
+  });
+  game.partial();
+}
+
+function scenarioBaron(): void {
+  const game = new Game("baron", 9);
+  game.startGame(
+    {
+      "1": "baron",
+      "2": "chef",
+      "3": "empath",
+      "4": "mayor",
+      "5": "butler",
+      "6": "drunk",
+      "7": "recluse",
+      "8": "saint",
+      "9": "imp",
+    },
+    ["washerwoman", "librarian", "investigator"],
+    "fortuneteller",
+  );
+  const values = Object.values(game.ts.players);
+  assert.equal(values.filter((player) => player.team === "good").length, 7, "Baron shifts two");
+  game.partial();
+}
+
+function scenarioPoisonedInfo(): void {
+  const game = new Game("poisoned-info", 7);
+  game.startGame(
+    {
+      "1": "poisoner",
+      "2": "empath",
+      "3": "chef",
+      "4": "soldier",
+      "5": "mayor",
+      "6": "undertaker",
+      "7": "imp",
+    },
+    ["saint", "virgin", "slayer"],
+  );
+  game.night({ poisoner: { targets: ["2"] } });
+  game.partial();
+}
+
+function scenarioVirginSpy(): void {
+  const game = new Game("virgin-spy", 7);
+  game.startGame(
+    {
+      "1": "virgin",
+      "2": "spy",
+      "3": "chef",
+      "4": "empath",
+      "5": "mayor",
+      "6": "soldier",
+      "7": "imp",
+    },
+    ["saint", "recluse", "butler"],
+  );
+  game.night();
+  game.day({
+    nominator: "2",
+    nominee: "1",
+    nominateOptions: { spyRegistersTownsfolk: true },
+  });
+  assert.equal(game.ts.day.ended, true, "the Spy nominator triggers the Virgin");
+  game.partial();
+}
+
+function scenarioSeededSetups(): void {
+  for (let count = 5; count <= 15; count += 1) {
+    const game = new Game("seeded-" + count, count);
+    game.startSeeded(count);
+    game.partial();
+  }
+}
+
+const RULESET_VERSIONS = [
+  "tb-bmr-snv-2026-11-10",
+  "tb-bmr-snv-2026-11-16",
+  "tb-bmr-snv-2026-11-17",
+  "tb-bmr-snv-2026-11-17.1",
+  "tb-bmr-snv-2026-11-17.2",
+  "tb-bmr-snv-2026-11-17.3",
+  "tb-bmr-snv-2026-11-17.4",
+  "tb-bmr-snv-2026-11-18",
+  "tb-bmr-snv-2026-11-19",
+  "tb-bmr-snv-2026-11-20",
+  "tb-bmr-snv-2026-11-20.1",
+  "tb-bmr-snv-2026-11-21",
+  "tb-bmr-snv-2026-11-21.1",
+  "tb-bmr-snv-2026-11-23",
+  "tb-bmr-snv-2026-11-24",
+];
+
+function scenarioHistory(version: string, index: number): void {
+  const probe = new Game("history-" + index + "-probe", 7, version);
+  probe.startGame(
+    {
+      "1": "poisoner",
+      "2": "washerwoman",
+      "3": "chef",
+      "4": "empath",
+      "5": "soldier",
+      "6": "mayor",
+      "7": "imp",
+    },
+    ["saint", "virgin", "slayer"],
+  );
+  probe.commandAny("set-order", "setOrder", {
+    order: [...probe.ts.order].reverse(),
+  });
+  const livingStep = probe.ts.night.queue.find(
+    (step) => step.actorId && probe.ts.players[step.actorId]?.alive,
+  );
+  if (livingStep) {
+    probe.commandAny("skip-living-step", "skipStep", { key: livingStep.key });
+  }
+  probe.replayCheck();
+  probe.undoRedoCheck();
+
+  const attack = new Game("history-" + index + "-attack", 7, version);
+  attack.startGame(
+    {
+      "1": "poisoner",
+      "2": "washerwoman",
+      "3": "chef",
+      "4": "empath",
+      "5": "soldier",
+      "6": "mayor",
+      "7": "imp",
+    },
+    ["saint", "virgin", "slayer"],
+  );
+  attack.night();
+  attack.day({ noExecution: true });
+  attack.night({ imp: { targets: ["3"] } });
+  attack.replayCheck();
+  attack.undoRedoCheck();
+
+  const succession = new Game("history-" + index + "-succession", 7, version);
+  succession.startGame(
+    {
+      "1": "scarletwoman",
+      "2": "soldier",
+      "3": "chef",
+      "4": "empath",
+      "5": "mayor",
+      "6": "undertaker",
+      "7": "imp",
+    },
+    ["saint", "virgin", "slayer"],
+  );
+  succession.night();
+  succession.day({ nominator: "2", nominee: "7" });
+  assert.notEqual(succession.ts.phase, "over", "history " + index + ": succession continues");
+  succession.replayCheck();
+  succession.undoRedoCheck();
+  historicalVersions += 1;
+}
+
+function scenarioHistoricalRulesets(): void {
+  RULESET_VERSIONS.forEach((version, index) => scenarioHistory(version, index));
+}
+
+function negativeControls(): void {
+  assert.throws(
+    () =>
+      checkTerminal(
+        {
+          phase: "over",
+          winner: { team: "good", reason: "demon-dead" },
+        } as unknown as GameState,
+        { phase: "over", winner: { team: "good", reason: "demon-dead" } },
+        { team: "evil", reason: "demon-dead" },
+        "negative-winner",
+      ),
+    /winner team/,
+    "a wrong terminal winner must fail",
+  );
+  assert.throws(
+    () => requireReplay("negative-replay", replay({ base: null, entries: [] })),
+    /replay did not succeed/,
+    "a replay failure must fail",
+  );
+  assert.throws(
+    () => exact("negative-idempotent", { notes: "before" }, { notes: "after" }),
+    /expected|actual|fields/,
+    "a changed retry state must fail",
+  );
+  observe("negative-control");
 }
 
 function run(): void {
-  scenarioBaseline8();
-  scenarioVirgin();
-  scenarioSlayer();
-  scenarioSaint();
-  scenarioMayor();
-  scenarioScarletWoman();
-  scenarioRavenkeeper();
-  scenarioMonk();
-  scenarioMayorRedirect();
-  scenarioSelfKill();
-  scenarioSpyRecluse();
-  scenarioDrunk();
+  if (args.includes("--negative-controls")) {
+    negativeControls();
+    console.log("Trouble Brewing negative controls: passed");
+    return;
+  }
+  const runIf = (name: string, scenario: () => void) => {
+    if (!process.env.TB_ONLY || name.includes(process.env.TB_ONLY)) scenario();
+  };
+  runIf("scenarioBaseline8", () => {
+    scenarioBaseline8();
+  });
+  runIf("scenarioSlayer", () => {
+    scenarioSlayer();
+  });
+  runIf("scenarioSaint", () => {
+    scenarioSaint();
+  });
+  runIf("scenarioMayor", () => {
+    scenarioMayor();
+  });
+  runIf("scenarioMonk", () => {
+    scenarioMonk();
+  });
+  runIf("scenarioTwoAlive", () => {
+    scenarioTwoAlive();
+  });
+  runIf("scenarioHistoricalRulesets", () => {
+    scenarioHistoricalRulesets();
+  });
+  runIf("scenarioSeededSetups", () => {
+    scenarioSeededSetups();
+  });
+  runIf("scenarioVirgin", () => {
+    scenarioVirgin();
+  });
+  runIf("scenarioScarletWoman", () => {
+    scenarioScarletWoman();
+  });
+  runIf("scenarioRavenkeeper", () => {
+    scenarioRavenkeeper();
+  });
+  runIf("scenarioMayorRedirect", () => {
+    scenarioMayorRedirect();
+  });
+  runIf("scenarioSelfKill", () => {
+    scenarioSelfKill();
+  });
+  runIf("scenarioSpyRecluse", () => {
+    scenarioSpyRecluse();
+  });
+  runIf("scenarioDrunk", () => {
+    scenarioDrunk();
+  });
+  runIf("scenarioFortuneTeller", () => {
+    scenarioFortuneTeller();
+  });
+  runIf("scenarioSoldier", () => {
+    scenarioSoldier();
+  });
+  runIf("scenarioDeadVote", () => {
+    scenarioDeadVote();
+  });
+  runIf("scenarioButler", () => {
+    scenarioButler();
+  });
+  runIf("scenarioBaron", () => {
+    scenarioBaron();
+  });
+  runIf("scenarioPoisonedInfo", () => {
+    scenarioPoisonedInfo();
+  });
+  runIf("scenarioVirginSpy", () => {
+    scenarioVirginSpy();
+  });
   console.log(
-    `Trouble Brewing differential: ${compared} comparisons, ${serial} commands, ${observed.size} mechanics, no divergence`,
+    `Trouble Brewing differential: ${compared} comparisons, ${envelopes} command envelopes (${serial} commands, ${retries} retries), ${completeGames} complete games, ${partialScenarios} partial scenarios, ${historicalVersions} historical rulesets, ${observed.size} mechanics, no divergence`,
   );
   console.log([...observed].map(([key, count]) => `${key}=${count}`).join(" "));
 }

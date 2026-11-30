@@ -161,6 +161,37 @@ pub fn nominate(
         && registered_team(state, nominator, registrations) == Some("good");
     if virgin {
         model::mark_used(state, nominee, "virgin");
+        if model::player_role(state, nominator).as_deref() == Some("spy")
+            && registration::registration_for(registrations, nominator) == Some("good")
+        {
+            let log = object(vec![
+                (
+                    "id",
+                    text_value(&format!(
+                        "log-{}-{}",
+                        model::log_count(state) + 1,
+                        context.next_id_suffix(5)
+                    )),
+                ),
+                ("at", Value::String(context.at.clone())),
+                (
+                    "phase",
+                    text_value(&format!("День {}", model::day_number(state).max(1))),
+                ),
+                ("kind", text_value("choice")),
+                (
+                    "title",
+                    text_value(
+                        "Шпион или Отшельник может регистрироваться иначе: ведущий выбирает, как способность видит этого игрока.",
+                    ),
+                ),
+                ("detail", text_value("Шпион регистрируется как Горожанин")),
+                ("playerId", Value::String(nominator.clone())),
+                ("secret", Value::Bool(true)),
+                ("case", text_value("registration")),
+            ]);
+            model::add_log(state, log);
+        }
         let death = death::kill(
             state,
             context,
@@ -1052,6 +1083,39 @@ mod tests {
             Some(voters.len() as u32)
         );
         assert!(model::boolean(&nomination, "recorded").unwrap());
+    }
+
+    #[test]
+    fn a_dead_vote_token_is_spent_only_once() {
+        let (mut state, mut context) = started(
+            6,
+            &["soldier", "mayor", "virgin", "recluse", "poisoner", "imp"],
+        );
+        let nominator = model::order(&state)[0].clone();
+        let nominee = model::order(&state)[1].clone();
+        nominate(&mut state, &mut context, &nominator, &nominee, &Vec::new()).unwrap();
+        let id = model::string(&nominations(&state)[0], "id").unwrap();
+        let spent = model::order(&state)[2].clone();
+        let available = model::order(&state)[3].clone();
+        for (voter, token) in [(&spent, false), (&available, true)] {
+            model::with_player(&mut state, voter, |player| {
+                model::set(player, "alive", Value::Bool(false));
+                model::set(player, "voteToken", Value::Bool(token));
+            });
+        }
+        let nomination = record_votes(
+            &mut state,
+            &mut context,
+            &id.to_utf8().unwrap_or_default(),
+            &[spent.clone(), available.clone()],
+            &Vec::new(),
+        )
+        .unwrap();
+        assert_eq!(model::integer(&nomination, "count"), Some(1));
+        assert_eq!(
+            model::boolean(model::player(&state, &available).unwrap(), "voteToken"),
+            Some(false)
+        );
     }
 
     #[test]

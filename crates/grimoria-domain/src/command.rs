@@ -438,6 +438,37 @@ fn preview_prepared(state: &State, prepared: &PreparedCommand) -> Value {
 
 /// Applies a command and mutates the state.
 pub fn apply(state: &mut State, command: &Value, inputs: &Inputs) -> Value {
+    let raw_entries = entries(command).unwrap_or(&[]);
+    let raw_id = text(field(raw_entries, "id")).unwrap_or_default();
+    let raw_type = text(field(raw_entries, "type")).unwrap_or_default();
+    if let Some(stored) = stored_command(state, &raw_id) {
+        let prepared = prepare(command, inputs);
+        if let Ok(prepared) = prepared
+            && matches_stored(&stored, &prepared)
+        {
+            return object(vec![
+                ("status", string("allowed")),
+                ("id", Value::String(raw_id)),
+                ("type", Value::String(stored.type_name.clone())),
+                ("idempotent", Value::Bool(true)),
+                ("at", Value::String(stored.at)),
+                ("events", Value::Array(Vec::new())),
+                ("result", stored.result),
+                ("followUp", stored.follow_up),
+                ("undoable", Value::Bool(stored.undoable)),
+            ]);
+        }
+        return object(vec![
+            ("status", string("rejected")),
+            ("id", Value::String(raw_id)),
+            ("type", Value::String(raw_type)),
+            (
+                "reason",
+                string("Id команды уже использован для другого действия."),
+            ),
+            ("errorCode", string("command-id-conflict")),
+        ]);
+    }
     let prepared = match prepare(command, inputs) {
         Ok(prepared) => prepared,
         Err(failure) => return command_rejection(command, &failure),

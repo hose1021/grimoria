@@ -636,6 +636,45 @@ mod tests {
     }
 
     #[test]
+    fn a_demon_attack_records_its_source() {
+        let mut state = dealt(
+            8,
+            &[
+                "washerwoman",
+                "librarian",
+                "investigator",
+                "chef",
+                "empath",
+                "butler",
+                "poisoner",
+                "imp",
+            ],
+        );
+        let imp = find_role(&state, "imp");
+        let target = model::order(&state)
+            .into_iter()
+            .find(|id| id != &imp)
+            .unwrap();
+        let mut context = context(&state);
+        model::with_state_object(&mut state, |root| {
+            if let Some(night) = model::field_mut(root, "night") {
+                model::set(night, "number", Value::Number(2.0));
+            }
+        });
+        model::set_text(&mut state, "phase", "night");
+        match resolve_attack(&mut state, &mut context, &imp, &target, None) {
+            Attack::Death { .. } => {}
+            other => panic!("unexpected {other:?}"),
+        }
+        let death = model::array(state.value(), "deaths")
+            .last()
+            .cloned()
+            .unwrap();
+        assert_eq!(model::string(&death, "attackerId").as_ref(), Some(&imp));
+        assert_eq!(model::boolean(&death, "demon"), Some(true));
+    }
+
+    #[test]
     fn the_scarlet_woman_inherits_when_five_players_were_alive() {
         let mut state = dealt(
             8,

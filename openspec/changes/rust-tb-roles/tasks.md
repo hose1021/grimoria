@@ -46,12 +46,12 @@
 ## 6. Verification
 
 - [x] 6.1 Native tests for the roster, composition, distribution and night queue.
-- [x] 6.2 TypeScript/Rust/WASM command differential parity for the setup, first night and day flow (18 commands: result, events, changes, ledger, journal and full state).
-- [x] 6.3 Seeded complete games with legal Storyteller choices.
+- [x] 6.2 TypeScript/Rust/WASM command differential parity: validate, preview, apply, idempotent retry, changed-payload conflict, replay and undo/redo at every boundary (result, events, changes, ledger, journal and full state).
+- [x] 6.3 Six complete seeded games assert `phase=over`, the winning team and reason; 25 partial interaction scenarios and 11 seeded setup sizes stay separate from the complete-game count.
 - [x] 6.4 Cross-character interaction tests for Monk/Imp, Scarlet Woman, Spy/Virgin and Fortune Teller registration.
-- [x] 6.5 Historical journal replay compatibility; undo/redo stays TypeScript store policy.
-- [x] 6.6 Targeted Rust mutation probes; the gate kills 20/20 mutants, including 6 Trouble Brewing mechanics.
-- [x] 6.7 Minimized divergence fixtures: every divergence found while building the covered differential was fixed; none remain.
+- [x] 6.5 Journal replay succeeds, rebuilds the live state and events, and the store's undo/redo journal splice reproduces the same state.
+- [x] 6.6 Targeted Rust mutation probes; the gate kills 25/25 mutants, covering the Trouble Brewing attack, inheritance, registration, vote, event and identity mechanics.
+- [x] 6.7 Every detected divergence is pinned by a named differential scenario; no divergence remains in the covered surface.
 - [x] 6.8 `npm run verify`, strict OpenSpec, native and wasm32 gates.
 
 ## Evidence
@@ -63,13 +63,17 @@
   corrected 3/0/1/1 bag, the official queue order, night effects, day voting
   and execution, the setup ledger commands, journal replay and cross-character
   interactions.
-- `cargo test --workspace`: 113 passed; `node scripts/rust-kernel-mutation.ts`
-  kills 20/20 mutants (6 Trouble Brewing); `cargo fmt --all --check` clean;
+- `cargo test --workspace`: 116 passed; `node scripts/rust-kernel-mutation.ts`
+  kills 25/25 mutants; `cargo fmt --all --check` clean;
   `cargo clippy --workspace --all-targets -- -D warnings` clean.
 - `node scripts/tb-differential.ts --cli target/debug/grimoria-cli[.exe]`:
-  1104 comparisons over 204 commands and 12 mechanics, no divergence. The nine
-  seeded scenarios cover setup and the first night, a two-day win, Saint,
-  Virgin, Slayer, the Mayor no-execution win and redirect, Monk protection,
-  Ravenkeeper and Undertaker wakes, Scarlet Woman and Imp self-kill succession,
-  Spy/Recluse registration, the Drunk mask and journal replay at each boundary.
-  The same harness runs against the compiled WASM in CI.
+  7750 comparisons over 833 command envelopes and 13 mechanics, no divergence.
+  Six complete games assert phase, team and reason; 25 partial interaction
+  scenarios and 15 historical rulesets replay and undo. The scenarios cover
+  setup and the first night, a two-day win, Saint, Virgin, Slayer, the Mayor
+  no-execution win and redirect, Monk protection, Ravenkeeper and Undertaker
+  wakes, Scarlet Woman and Imp self-kill succession, Spy/Recluse registration,
+  the Drunk mask, Fortune Teller answers, Soldier survival, dead-vote spending,
+  Butler restrictions, Baron composition, impaired answers and journal replay at
+  each boundary. CI also runs the injected-divergence and negative-control modes
+  against the compiled WASM.

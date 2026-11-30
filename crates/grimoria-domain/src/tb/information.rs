@@ -423,10 +423,21 @@ pub fn info_for_step(
 
 /// Reads the host answer into the step result, rejecting values outside the
 /// offered options.
-pub fn accept_given(info: &Info, given: Option<&Value>) -> Result<Value, String> {
+pub fn accept_given(
+    info: &Info,
+    given: Option<&Value>,
+    strict_pair: bool,
+) -> Result<Value, String> {
     let Some(given) = given else {
         return Err("Выберите ответ Ведущего.".to_string());
     };
+    if strict_pair
+        && matches!(info, Info::Prepared { .. })
+        && !matches!(model::get(given, "zero"), Some(Value::Bool(true)))
+        && !matches!(model::get(given, "pair"), Some(Value::Array(pair)) if pair.len() == 2)
+    {
+        return Err("Ответ должен назвать двух игроков.".to_string());
+    }
     let offered = info.options();
     if offered.is_empty() || offered.iter().any(|option| option == given) {
         return Ok(given.clone());
@@ -459,6 +470,12 @@ pub fn accept_given(info: &Info, given: Option<&Value>) -> Result<Value, String>
             _ => Err("Ответ должен быть «да» или «нет».".to_string()),
         },
         Info::Prepared { .. } => match given {
+            Value::Object(_)
+                if strict_pair
+                    && !matches!(model::get(given, "pair"), Some(Value::Array(pair)) if pair.len() == 2) =>
+            {
+                Err("Ответ должен назвать двух игроков.".to_string())
+            }
             Value::String(text)
                 if text.to_utf8().as_deref() == Ok("zero")
                     && matches!(info, Info::Prepared { zero: true, .. }) =>

@@ -284,12 +284,12 @@ fn apply_end_night(
                 errors: Value::Null,
             }
         }
-        Err(super::night::StepProblem::Choice { choice, reason }) => {
-            let code = if model::string_eq(&choice, "kind", "redirect") {
-                Some("error.43")
-            } else {
-                None
-            };
+        Err(super::night::StepProblem::Choice {
+            choice,
+            reason,
+            error_code,
+        }) => {
+            let code = error_code;
             CommandOutcome::RequiresStorytellerChoice {
                 choice,
                 error_code: code,
@@ -323,18 +323,15 @@ fn apply_complete_step(
                 errors: Value::Null,
             }
         }
-        Err(super::night::StepProblem::Choice { choice, reason }) => {
-            let code = if model::string_eq(&choice, "kind", "redirect") {
-                Some("error.43")
-            } else {
-                None
-            };
-            CommandOutcome::RequiresStorytellerChoice {
-                choice,
-                error_code: code,
-                reason,
-            }
-        }
+        Err(super::night::StepProblem::Choice {
+            choice,
+            reason,
+            error_code,
+        }) => CommandOutcome::RequiresStorytellerChoice {
+            choice,
+            error_code,
+            reason,
+        },
     }
 }
 
@@ -368,15 +365,20 @@ fn validate_skip_step(payload: &Value) -> Result<(), PrepareFailure> {
 fn apply_skip_step(
     state: &mut State,
     payload: &Value,
-    _context: &mut ExecutionContext,
+    context: &mut ExecutionContext,
 ) -> CommandOutcome {
     let key = text(field(entries(payload).unwrap_or(&[]), "key"))
         .and_then(|value| value.to_utf8().ok())
         .unwrap_or_default();
-    match super::night::skip_step(state, &key) {
-        Ok(_) => CommandOutcome::Allowed {
-            result: object(vec![("ok", Value::Bool(true))]),
-            follow_up: super::night::current_step(state).unwrap_or(Value::Null),
+    match super::night::skip_step(
+        state,
+        context,
+        &key,
+        !crate::rulesets::rejects_mandatory_skip(context.ruleset),
+    ) {
+        Ok(step) => CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true)), ("step", step)]),
+            follow_up: Value::Null,
         },
         Err(super::night::StepProblem::Rejected { error_code, reason }) => {
             CommandOutcome::Rejected {
@@ -1077,8 +1079,17 @@ fn validate_set_order(payload: &Value) -> Result<(), PrepareFailure> {
 fn apply_set_order(
     state: &mut State,
     payload: &Value,
-    _context: &mut ExecutionContext,
+    context: &mut ExecutionContext,
 ) -> CommandOutcome {
+    if model::get(state.value(), "winner").is_some_and(|winner| !matches!(winner, Value::Null)) {
+        return reject_with_code("error.6", "Игра уже окончена.");
+    }
+    if crate::rulesets::restricts_seat_order(context.ruleset) {
+        let phase = model::phase(state);
+        if !matches!(phase.as_str(), "setup" | "deal" | "seat") {
+            return reject_with_code("error.47", "Игра уже началась.");
+        }
+    }
     let requested: Vec<grimoria_wire::Wtf16> = match field(entries(payload).unwrap_or(&[]), "order")
     {
         Some(Value::Array(values)) => values
@@ -1678,18 +1689,15 @@ fn apply_complete_night_step(
                 errors: Value::Null,
             }
         }
-        Err(super::night::StepProblem::Choice { choice, reason }) => {
-            let code = if model::string_eq(&choice, "kind", "redirect") {
-                Some("error.43")
-            } else {
-                None
-            };
-            CommandOutcome::RequiresStorytellerChoice {
-                choice,
-                error_code: code,
-                reason,
-            }
-        }
+        Err(super::night::StepProblem::Choice {
+            choice,
+            reason,
+            error_code,
+        }) => CommandOutcome::RequiresStorytellerChoice {
+            choice,
+            error_code,
+            reason,
+        },
     }
 }
 

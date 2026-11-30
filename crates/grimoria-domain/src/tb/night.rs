@@ -50,7 +50,7 @@ fn make_role_step(
     info_kind: &str,
     target_mode: &str,
 ) -> Value {
-    let actor_name = model::name_of(state, actor);
+    let actor_name = model::name_value(state, actor);
     object(vec![
         (
             "key",
@@ -62,7 +62,7 @@ fn make_role_step(
         ("kind", text_value("role")),
         ("roleId", text_value(role_id)),
         ("actorId", Value::String(actor.clone())),
-        ("actorName", text_value(&actor_name)),
+        ("actorName", Value::String(actor_name)),
         ("actorAlive", Value::Bool(model::is_alive(state, actor))),
         ("order", Value::Number(index as f64)),
         ("targetMode", text_value(target_mode)),
@@ -404,6 +404,7 @@ pub enum StepProblem {
     Choice {
         choice: Value,
         reason: String,
+        error_code: Option<&'static str>,
     },
 }
 
@@ -520,7 +521,7 @@ pub fn complete_step(
         .ok_or_else(|| StepProblem::rejected("error.36", "Шаг не найден."))?;
     let step = night_queue(state)[index].clone();
     if model::boolean(&step, "done").unwrap_or(false) {
-        return Err(StepProblem::rejected("error.37", "Этот шаг уже выполнен."));
+        return Err(StepProblem::rejected("error.46", "Шаг уже выполнен."));
     }
     let role = model::string(&step, "roleId").and_then(|value| value.to_utf8().ok());
     let actor = model::string(&step, "actorId");
@@ -630,18 +631,45 @@ pub fn complete_step(
     }
 
     let info = super::information::info_for_step(state, &step, &targets, &registrations);
+    let strict_pair = crate::rulesets::validates_one_of_two_answer(context.ruleset);
+    if strict_pair
+        && given.as_ref().is_some_and(|given| {
+            model::string(given, "kind")
+                .and_then(|value| value.to_utf8().ok())
+                .as_deref()
+                == Some("one-of-two")
+                && !matches!(model::get(given, "zero"), Some(Value::Bool(true)))
+                && !matches!(model::get(given, "pair"), Some(Value::Array(pair)) if pair.len() == 2)
+        })
+    {
+        return Err(StepProblem::Choice {
+            choice: object(vec![
+                ("kind", text_value("info")),
+                ("options", Value::Array(info.options())),
+                ("context", info.to_value()),
+            ]),
+            reason: "Выберите один из предложенных вариантов.".to_string(),
+            error_code: Some("error.66"),
+        });
+    }
     if info.needs_choice() {
-        let accepted = given
-            .as_ref()
-            .and_then(|given| super::information::accept_given(&info, Some(given)).ok());
+        let accepted = given.as_ref().and_then(|given| {
+            super::information::accept_given(&info, Some(given), strict_pair).ok()
+        });
         if accepted.is_none() {
+            let reason = if given.is_some() {
+                "Выберите один из предложенных вариантов."
+            } else {
+                "Требуется решение ведущего."
+            };
             return Err(StepProblem::Choice {
                 choice: object(vec![
                     ("kind", text_value("info")),
                     ("options", Value::Array(info.options())),
                     ("context", info.to_value()),
                 ]),
-                reason: "Требуется решение ведущего.".to_string(),
+                reason: reason.to_string(),
+                error_code: given.as_ref().map(|_| "error.66"),
             });
         }
     }
@@ -735,6 +763,7 @@ pub fn complete_step(
                                     ),
                                 ]),
                                 reason: reason.to_string(),
+                                error_code: Some("error.43"),
                             });
                         }
                         super::death::Attack::Death {
@@ -746,7 +775,14 @@ pub fn complete_step(
                             living_before: _,
                         } => {
                             let (pending, inheritance_value) = match inheritance {
-                                super::death::Inheritance::None => (None, Value::Null),
+                                super::death::Inheritance::None => (
+                                    None,
+                                    if redirected {
+                                        object(vec![("inherited", Value::Bool(false))])
+                                    } else {
+                                        Value::Null
+                                    },
+                                ),
                                 super::death::Inheritance::Inherited { heir, via } => (
                                     None,
                                     object(vec![
@@ -788,20 +824,29 @@ pub fn complete_step(
                         }
                     };
                     let (attack, note, consequence, _death, pending) = attack;
-                    let target_name = targets
-                        .first()
-                        .map(|target| model::name_of(state, target))
-                        .unwrap_or_default();
                     let completed = mark_step(state, context, key, &[], None, pending, false)
                         .ok_or_else(|| StepProblem::rejected("error.36", "Шаг не найден."))?;
                     let mut fields = vec![("result", attack.clone()), ("note", text_value(&note))];
                     if consequence == "death" {
                         fields.push(("noteKey", text_value("note.impKilled")));
-                        fields.push(("noteVars", object(vec![("name", text_value(&target_name))])));
+                        fields.push((
+                            "noteVars",
+                            object(vec![(
+                                "name",
+                                Value::String(
+                                    targets
+                                        .first()
+                                        .map(|id| model::name_value(state, id))
+                                        .unwrap_or_default(),
+                                ),
+                            )]),
+                        ));
                     }
                     update_step_fields(state, key, fields);
                     if let Some(redirect_id) = redirect.as_ref() {
-                        let detail = if redirect_id.to_utf8().as_deref() == Ok("none") {
+                        let detail = if consequence == "prevented" {
+                            note.clone()
+                        } else if redirect_id.to_utf8().as_deref() == Ok("none") {
                             "Никто не погибает.".to_string()
                         } else {
                             format!("Погибает: {}", model::name_of(state, redirect_id))
@@ -873,7 +918,14 @@ pub fn complete_step(
 
     let accepted = given
         .as_ref()
-        .and_then(|value| super::information::accept_given(&info, Some(value)).ok())
+        .and_then(|value| {
+            super::information::accept_given(
+                &info,
+                Some(value),
+                crate::rulesets::validates_one_of_two_answer(context.ruleset),
+            )
+            .ok()
+        })
         .or_else(|| {
             if info.needs_choice() || matches!(info, super::information::Info::None) {
                 None
@@ -900,26 +952,30 @@ pub fn complete_step(
             .first()
             .map(|id| model::name_of(state, id))
             .unwrap_or_default();
+        let target_value = targets
+            .first()
+            .map(|id| model::name_value(state, id))
+            .unwrap_or_default();
         let (note_key, note_text, note_vars) = match role.as_str() {
-            "poisoner" if !impaired => (
+            "poisoner" => (
                 Some("note.poisoned"),
                 format!("Отравлен: {target_name}."),
-                object(vec![("name", text_value(&target_name))]),
+                object(vec![("name", Value::String(target_value.clone()))]),
             ),
             "monk" if !impaired => (
                 Some("note.protected"),
                 format!("Защищён этой ночью: {target_name}."),
-                object(vec![("name", text_value(&target_name))]),
+                object(vec![("name", Value::String(target_value.clone()))]),
             ),
             "butler" if !targets.is_empty() => (
                 Some("note.butlerMaster"),
                 format!("Завтра голосует только вместе с: {target_name}."),
-                object(vec![("name", text_value(&target_name))]),
+                object(vec![("name", Value::String(target_value.clone()))]),
             ),
             "imp" => (
                 Some("note.impKilled"),
                 format!("Погиб: {target_name}."),
-                object(vec![("name", text_value(&target_name))]),
+                object(vec![("name", Value::String(target_value.clone()))]),
             ),
             _ => (
                 Some("note.finished"),
@@ -1186,18 +1242,24 @@ pub fn prune_dead_steps(state: &mut State, context: &mut ExecutionContext) {
     }
 }
 
-pub fn skip_step(state: &mut State, key: &str) -> Result<Value, StepProblem> {
+pub fn skip_step(
+    state: &mut State,
+    context: &mut ExecutionContext,
+    key: &str,
+    allow_living: bool,
+) -> Result<Value, StepProblem> {
     let index = step_index(state, key)
         .ok_or_else(|| StepProblem::rejected("error.36", "Шаг не найден."))?;
     let step = night_queue(state)[index].clone();
     if model::boolean(&step, "done").unwrap_or(false) {
-        return Err(StepProblem::rejected("error.37", "Этот шаг уже выполнен."));
+        return Err(StepProblem::rejected("error.46", "Шаг уже выполнен."));
     }
-    if let Some(actor) = model::string(&step, "actorId")
+    if !allow_living
+        && let Some(actor) = model::string(&step, "actorId")
         && model::is_alive(state, &actor)
     {
         return Err(StepProblem::rejected(
-            "error.60",
+            "error.80",
             "Обязательный шаг живого игрока нельзя пропустить.",
         ));
     }
@@ -1214,10 +1276,44 @@ pub fn skip_step(state: &mut State, key: &str) -> Result<Value, StepProblem> {
                 .find(|step| model::string_eq(step, "key", key))
         {
             model::set(step, "skipped", Value::Bool(true));
+            model::set(step, "done", Value::Bool(true));
+            model::set(step, "note", text_value("Пропущено"));
+            model::set(step, "noteKey", text_value("note.skippedNone"));
+            model::set(step, "noteVars", Value::Null);
             skipped = Some(step.clone());
         }
     });
-    skipped.ok_or_else(|| StepProblem::rejected("error.36", "Шаг не найден."))
+    let Some(step) = skipped else {
+        return Err(StepProblem::rejected("error.36", "Шаг не найден."));
+    };
+    let label = model::string(&step, "roleId")
+        .or_else(|| model::string(&step, "system"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    let log = object(vec![
+        (
+            "id",
+            text_value(&format!(
+                "log-{}-{}",
+                model::log_count(state) + 1,
+                context.next_id_suffix(5)
+            )),
+        ),
+        ("at", Value::String(context.at.clone())),
+        (
+            "phase",
+            text_value(&format!("Ночь {}", model::night_number(state).max(1))),
+        ),
+        ("kind", text_value("night")),
+        ("title", text_value("Шаг пропущен")),
+        ("detail", text_value(&label)),
+        ("playerId", Value::Null),
+        ("secret", Value::Bool(true)),
+    ]);
+    model::add_log(state, log);
+    prune_dead_steps(state, context);
+    super::death::check_win(state, false, context);
+    Ok(step)
 }
 
 pub fn end_night(state: &mut State, context: &mut ExecutionContext) -> Result<(), StepProblem> {
@@ -1395,6 +1491,35 @@ mod tests {
             .and_then(|step| model::string(step, "key"))
             .and_then(|value| value.to_utf8().ok())
             .unwrap()
+    }
+
+    #[test]
+    fn a_role_step_keeps_a_surrogate_name() {
+        let mut state = dealt(
+            7,
+            &[
+                "washerwoman",
+                "chef",
+                "empath",
+                "soldier",
+                "mayor",
+                "spy",
+                "imp",
+            ],
+        );
+        let actor = model::actors(&state, "chef").first().cloned().unwrap();
+        let name = Wtf16::from_code_units(vec![0xD800]);
+        model::with_player(&mut state, &actor, |player| {
+            model::set(player, "name", Value::String(name.clone()));
+        });
+        let step = build_queue(&state)
+            .into_iter()
+            .find(|step| model::string(step, "actorId").as_ref() == Some(&actor))
+            .unwrap();
+        assert_eq!(
+            model::get(&step, "actorName").cloned(),
+            Some(Value::String(name))
+        );
     }
 
     #[test]

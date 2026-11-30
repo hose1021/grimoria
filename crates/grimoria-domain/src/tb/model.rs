@@ -225,6 +225,12 @@ pub fn is_alive(state: &State, id: &Wtf16) -> bool {
         .unwrap_or(false)
 }
 
+pub fn name_value(state: &State, id: &Wtf16) -> Wtf16 {
+    player(state, id)
+        .and_then(|player| string(player, "name"))
+        .unwrap_or_default()
+}
+
 pub fn name_of(state: &State, id: &Wtf16) -> String {
     player(state, id)
         .and_then(|player| string(player, "name"))

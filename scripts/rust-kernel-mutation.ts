@@ -45,9 +45,8 @@ export const MUTANTS: Mutant[] = [
   {
     name: "broken idempotency",
     test: "duplicate_commands_are_idempotent_and_do_not_duplicate_journal_entries",
-    from: "if let Some(stored) = stored_command(state, &prepared.id) {",
-    to: "if let Some(stored) = None::<Stored> {",
-    replaceAll: true,
+    from: "            && matches_stored(&stored, &prepared)",
+    to: "            && false",
   },
   {
     name: "journal corruption",
@@ -199,11 +198,47 @@ export const MUTANTS: Mutant[] = [
     }`,
   },
   {
+    name: "surrogate name lost",
+    test: "tb::night::tests::a_role_step_keeps_a_surrogate_name",
+    file: "crates/grimoria-domain/src/tb/night.rs",
+    from: `        ("actorName", Value::String(actor_name)),`,
+    to: `        ("actorName", text_value("")),`,
+  },
+  {
     name: "phase event renamed",
     test: "tb::events::tests::a_start_game_derives_phase_role_and_step_events",
     file: "crates/grimoria-domain/src/tb/events.rs",
     from: `            "phase.changed",`,
     to: `            "phase.updated",`,
+  },
+  {
+    name: "scarlet threshold raised",
+    test: "tb::death::tests::the_scarlet_woman_inherits_when_five_players_were_alive",
+    file: "crates/grimoria-domain/src/tb/death.rs",
+    from: `        && living_before >= 5`,
+    to: `        && living_before >= 99`,
+  },
+  {
+    name: "virgin trigger inverted",
+    test: "tb::day::tests::a_virgin_executes_a_townsfolk_nominator",
+    file: "crates/grimoria-domain/src/tb/day.rs",
+    from: `        && registered_team(state, nominator, registrations) == Some("good");`,
+    to: `        && registered_team(state, nominator, registrations) == Some("evil");`,
+  },
+  {
+    name: "dead vote token ignored",
+    test: "tb::day::tests::a_dead_vote_token_is_spent_only_once",
+    file: "crates/grimoria-domain/src/tb/day.rs",
+    from: `        if model::boolean(player, "voteToken").unwrap_or(false) {`,
+    to: `        if true {`,
+  },
+  {
+    name: "demon attack flag dropped",
+    test: "tb::death::tests::a_demon_attack_records_its_source",
+    file: "crates/grimoria-domain/src/tb/death.rs",
+    from: `        if crate::rulesets::records_demon_attack_source(context.ruleset) {`,
+    to: `        if false {`,
+    replaceAll: true,
   },
 ];
 
