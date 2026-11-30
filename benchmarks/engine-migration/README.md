@@ -10,13 +10,16 @@ and the experimental Rust/WASM kernel on `dev`. It writes only below
 - Canonical serialization: legacy bytes and canonical state.
 - Effect graph: one historical fixture and a synthetic 500-effect chain.
 - Journal replay: 100, 250, 500, 1,000, 2,000, 5,000 and 10,000 entries.
-- Native Rust operation timings on parsed values, separate from the JSON boundary.
+- Native Rust timings on parsed values, as a separate reference — not an exact
+  decomposition of WASM latency.
 - Journal shape: input entries versus final journal and applied-ledger entries.
 - WASM: cold load, compile, first call, allocated linear memory, RSS delta and
-  fresh-instance allocation.
+  fresh-instance allocation. Retained memory is UNVERIFIED.
 - Bundle: JS, WASM and binding glue, raw/gzip/brotli.
-- JS-only browser startup: app-ready and first contentful paint on the built app
-  without the WASM kernel.
+- JS-only browser startup: app-ready and first contentful paint without the WASM
+  kernel.
+- ADR 0006 workloads, including the committed 18-entry legacy journal. Synthetic
+  setNotes journals are reported separately.
 
 The harness never changes production code, Rust crates, CI workflows or
 `scripts/engine-benchmark.ts`.
@@ -40,11 +43,13 @@ The harness never changes production code, Rust crates, CI workflows or
   On another platform use the matching release archive, or set
   `WASM_BINDGEN` to a 0.2.130 binary.
 
-## Run
+## Run from a fresh checkout
 
 ```sh
-git worktree add ../grimoria-perf-engine-benchmarks -b perf/engine-benchmarks origin/dev
-cd ../grimoria-perf-engine-benchmarks
+git clone https://github.com/hose1021/grimoria.git grimoria-bench
+cd grimoria-bench
+git checkout perf/engine-benchmarks
+git fetch --tags origin
 npm ci
 node benchmarks/engine-migration/run-all.ts
 ```
@@ -56,11 +61,10 @@ The orchestrator:
 2. Generates Node bindings with `wasm-bindgen --target nodejs`.
 3. Builds the standalone native benchmark crate under `native/`.
 4. Extracts `v0.14.0` with `git archive` into `.work/baseline/`, never a
-   second git worktree.
+   second worktree.
 5. Builds the current and baseline Vite bundles into `.work/`.
 6. Runs the baseline, current TypeScript and current WASM measurements in
-   separate Node processes, so WASM memory and GC cannot contaminate the
-   TypeScript timings.
+   separate Node processes.
 7. Writes `results/latest.json`, `results/<timestamp>.json` and
    `results/latest.md`.
 
@@ -71,33 +75,55 @@ Useful flags:
 - `--skip-native` skips the native Rust measurements.
 - `--quick` reduces iteration counts.
 - `--skip-build` reuses `.work/` artifacts.
+- `--render-only` rewrites `results/latest.md` from `results/latest.json`
+  without measuring.
+
+A fast smoke check:
+
+```sh
+node benchmarks/engine-migration/run-all.ts --skip-browser --skip-large --quick
+```
+
+## ADR workloads
+
+`adr.ts` imports the original apply and idempotent workloads from
+`scripts/engine-benchmark.ts` and replays the committed
+`src/core/engine/fixtures/legacy-setup-zero-game.json` 18-entry journal.
+
+```sh
+node --expose-gc benchmarks/engine-migration/adr.ts \
+  --wasm benchmarks/engine-migration/.work/wasm-node/grimoria_wasm.js \
+  --native benchmarks/engine-migration/.work/native-target/release/engine-native-bench.exe
+```
+
+The committed legacy journal contains commands outside the Rust setNotes slice,
+so its WASM/native ADR row is UNVERIFIED. A synthetic 18-entry setNotes journal
+is measured separately and never substitutes for the ADR workload.
 
 ## Method
 
 - Every timing uses explicit warm-up and fixed iterations; the report shows
   median and p95.
-- TypeScript and WASM workloads use the same `setNotes` commands, state,
-  journal entries, fixture and effect chain.
-- Native Rust runs on parsed values, so its timings exclude the JSON boundary.
-  The report shows native execution, native plus measured parse/serialize,
-  WASM end-to-end and the residual.
+- TypeScript and WASM workloads use the same commands, state, journal entries,
+  fixture and effect chain.
+- Native Rust runs on parsed values. Native plus native parse/serialize is a
+  reference measurement; allocators and runtimes differ, so it is not an exact
+  WASM decomposition.
 - WASM timings include the JSON boundary: the kernel receives strings and
   returns strings. `state_roundtrip` separates parse and wire serialization
   from replay work.
-- Replay shape is checked at every size. `setNotes` entries are non-undoable
-  and coalesce; the 10,000-entry input grows the applied ledger, not the final
-  journal. A separate input-journal state measures clone and roundtrip cost of
-  a genuinely large journal.
+- Replay shape is checked at every size. `setNotes` coalesces, so the
+  10,000-entry input grows the applied ledger, not the final journal. A separate
+  input-journal state measures a genuinely large journal.
 - Parity is asserted before a WASM number is reported: canonical bytes,
-  canonical state, effect graph, effect chain and replay notes and shapes.
+  canonical state, effect graph, effect chain, replay notes and replay shapes.
 - Browser startup reuses one browser process, discards one warm-up page and
-  measures five pages through the Chrome DevTools Protocol. No Playwright
-  install is required.
+  measures five pages through the Chrome DevTools Protocol.
 - Bundle size is the sum of emitted `.js` assets; WASM and glue sizes are
   measured separately.
-- Linear memory is measured as the WASM buffer size. Live bytes are not exposed
-  by WebAssembly; the report keeps allocated memory, RSS delta and
-  fresh-instance allocation separate.
+- Linear memory is the WASM buffer size. Retained memory is UNVERIFIED; live
+  bytes are not exposed by WebAssembly. Allocated memory, RSS and fresh-instance
+  allocation are kept separate.
 
 ## Profile
 
@@ -114,16 +140,20 @@ node benchmarks/engine-migration/profile-summary.ts \
   benchmarks/engine-migration/results/profile-5000.json
 ```
 
-The native crate under `native/` calls the domain directly and is not part of
-`npm run verify` or the production workspace.
+## Constraints
+
+- Ledger compaction is an optimization direction, not a permission to prune
+  `state.applied`, change its identity representation or drop historical ids.
+  Every existing identity and idempotent re-apply must keep working.
+- Parsed state handles and delta transport are architectural proposals. They
+  need a separate owner-approved ADR or OpenSpec change and are not implemented
+  here.
 
 ## Limits
 
-- Startup is JS-only. The current production build does not load the WASM
-  kernel, so startup does not include WASM download, instantiation or adapter
-  work.
-- `WebAssembly.compile` can hit V8's compiled-module cache after the first
-  load. Use `freshLoad` and `loadAndFirstCall` for initialization budgets.
+- Startup is JS-only. It does not include WASM download, instantiation or
+  adapter work.
+- `WebAssembly.compile` can hit V8's compiled-module cache.
 - Results are machine-specific. Compare only runs from the same host and
   toolchain.
 - This harness is evidence, not a merge gate. ADR budgets remain authoritative;

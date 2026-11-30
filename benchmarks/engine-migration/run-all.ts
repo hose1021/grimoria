@@ -321,7 +321,8 @@ function residual(wasm: Timing | null, nativeMedian: number | null, boundaryMedi
 }
 
 function renderReport(baseline: Measurement, current: Measurement): string {
-  const rust = current.metrics;
+  const metrics = current.metrics;
+  const baselineMetrics = baseline.metrics;
   const lines: string[] = [];
   lines.push("# Engine migration benchmark results");
   lines.push("");
@@ -338,10 +339,10 @@ function renderReport(baseline: Measurement, current: Measurement): string {
   lines.push("| Operation | v0.14.0 TS | current TS | Rust/WASM | Rust / TS p95 |");
   lines.push("| --- | ---: | ---: | ---: | ---: |");
   const commandRows: [string, Timing | null, Timing | null, Timing | null][] = [
-    ["prepare", rust.prepare.typescript, current.metrics.prepare.typescript, rust.prepare.rust],
-    ["validate", rust.validate.typescript, current.metrics.validate.typescript, rust.validate.rust],
-    ["preview", rust.preview.typescript, current.metrics.preview.typescript, rust.preview.rust],
-    ["apply", rust.apply.typescript, current.metrics.apply.typescript, rust.apply.rust],
+    ["prepare", baselineMetrics.prepare.typescript, metrics.prepare.typescript, metrics.prepare.rust],
+    ["validate", baselineMetrics.validate.typescript, metrics.validate.typescript, metrics.validate.rust],
+    ["preview", baselineMetrics.preview.typescript, metrics.preview.typescript, metrics.preview.rust],
+    ["apply", baselineMetrics.apply.typescript, metrics.apply.typescript, metrics.apply.rust],
   ];
   for (const [name, base, ts, wasm] of commandRows) {
     lines.push(
@@ -354,10 +355,10 @@ function renderReport(baseline: Measurement, current: Measurement): string {
   lines.push("| Operation | v0.14.0 TS | current TS | Rust/WASM | Rust / TS p95 |");
   lines.push("| --- | ---: | ---: | ---: | ---: |");
   const serializationRows: [string, Timing | null, Timing | null, Timing | null][] = [
-    ["legacy canonical bytes", rust.canonical.typescriptLegacy, current.metrics.canonical.typescriptLegacy, rust.canonical.rustLegacy],
-    ["canonical state", rust.canonical.typescriptState, current.metrics.canonical.typescriptState, rust.canonical.rustState],
-    ["effect graph (fixture)", rust.effects.fixture.typescript, current.metrics.effects.fixture.typescript, rust.effects.fixture.rust],
-    ["effect graph (500 chain)", rust.effects.chain.typescript, current.metrics.effects.chain.typescript, rust.effects.chain.rust],
+    ["legacy canonical bytes", baselineMetrics.canonical.typescriptLegacy, metrics.canonical.typescriptLegacy, metrics.canonical.rustLegacy],
+    ["canonical state", baselineMetrics.canonical.typescriptState, metrics.canonical.typescriptState, metrics.canonical.rustState],
+    ["effect graph (fixture)", baselineMetrics.effects.fixture.typescript, metrics.effects.fixture.typescript, metrics.effects.fixture.rust],
+    ["effect graph (500 chain)", baselineMetrics.effects.chain.typescript, metrics.effects.chain.typescript, metrics.effects.chain.rust],
   ];
   for (const [name, base, ts, wasm] of serializationRows) {
     lines.push(
@@ -366,7 +367,7 @@ function renderReport(baseline: Measurement, current: Measurement): string {
   }
   lines.push("");
   lines.push(
-    `WASM state roundtrip on the post-apply state (parse + wire serialization, no operation): ${formatTiming(rust.canonical.rustRoundtrip)}.`,
+    `WASM state roundtrip on the post-apply state (parse + wire serialization, no operation): ${formatTiming(metrics.canonical.rustRoundtrip)}.`,
   );
   lines.push("");
   lines.push("## Journal replay");
@@ -383,11 +384,13 @@ function renderReport(baseline: Measurement, current: Measurement): string {
   lines.push("");
   if (current.native) {
     const native = current.native;
-    lines.push("## Native Rust, JSON boundary and WASM");
+    lines.push("## Native Rust reference and WASM");
     lines.push("");
-    lines.push("Native Rust runs on parsed values. `Native + JSON` adds the measured native parse/serialize cost. WASM end-to-end is the actual JS-to-WASM call. Residual is WASM end-to-end minus native plus boundary; it covers WASM execution and glue.");
+    lines.push(
+      "Native Rust runs on parsed values. `Native + native parse/serialize` is a reference measurement, not an exact decomposition of WASM latency. The native binary and the WASM module use different allocators and runtimes, so the sum can exceed the measured WASM call. The gap is not attributable execution time.",
+    );
     lines.push("");
-    lines.push("| Operation | Native Rust (no JSON) | Native + JSON | WASM end-to-end | Residual (median) |");
+    lines.push("| Operation | Native Rust (no JSON) | Native + native parse/serialize (reference) | WASM end-to-end | Gap (median, not execution time) |");
     lines.push("| --- | ---: | ---: | ---: | ---: |");
     lines.push(
       `| prepare | ${nativeTiming(native.prepare)} | ${nativeTiming(native.prepare)} | ${formatTiming(current.metrics.prepare.rust)} | — |`,
@@ -546,6 +549,14 @@ function mergeMeasurements(typescript: Measurement, wasm: Measurement): Measurem
 }
 
 function main(): void {
+  if (process.argv.includes("--render-only")) {
+    const saved = readJson<{ baseline: Measurement; current: Measurement }>(
+      join(RESULTS, "latest.json"),
+    );
+    writeFileSync(join(RESULTS, "latest.md"), renderReport(saved.baseline, saved.current));
+    console.error(`[bench] rewrote ${join(RESULTS, "latest.md")}`);
+    return;
+  }
   mkdirSync(WORK, { recursive: true });
   mkdirSync(RESULTS, { recursive: true });
   const browser = SKIP_BROWSER ? null : chromePath();

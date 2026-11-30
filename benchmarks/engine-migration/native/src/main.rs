@@ -267,10 +267,11 @@ fn main() {
         }
         let mut values = Vec::with_capacity(iterations);
         let mut final_state = state.clone();
+        let mut last_result = Value::Null;
         for _ in 0..iterations {
             let mut draft = state.clone();
             let start = Instant::now();
-            black_box(command::replay(&mut draft));
+            last_result = command::replay(&mut draft);
             values.push(elapsed_ms(start));
             final_state = draft;
         }
@@ -278,11 +279,20 @@ fn main() {
         let final_json = final_state.to_json();
         let final_clone = time_clone(&final_state, 3, 0);
         let final_roundtrip = time_roundtrip(&final_json, 3, 0);
+        let ok = matches!(object_field(&last_result, "ok"), Some(Value::Bool(true)));
+        let error_code = object_field(&last_result, "errorCode")
+            .and_then(|value| match value {
+                Value::String(text) => text.to_utf8().ok(),
+                _ => None,
+            })
+            .map_or_else(|| "null".to_string(), |code| format!("\"{code}\""));
         print_stats(
             &op,
             stats(values),
             &format!(
-                ",\"inputJournalEntries\":{},\"inputAppliedEntries\":{},\"inputStateBytes\":{},\"inputCloneMs\":{:.6},\"inputRoundtripMs\":{:.6},\"journalEntries\":{},\"appliedEntries\":{},\"stateBytes\":{},\"finalCloneMs\":{:.6},\"finalRoundtripMs\":{:.6}",
+                ",\"ok\":{},\"errorCode\":{},\"inputJournalEntries\":{},\"inputAppliedEntries\":{},\"inputStateBytes\":{},\"inputCloneMs\":{:.6},\"inputRoundtripMs\":{:.6},\"journalEntries\":{},\"appliedEntries\":{},\"stateBytes\":{},\"finalCloneMs\":{:.6},\"finalRoundtripMs\":{:.6}",
+                ok,
+                error_code,
                 input_journal,
                 input_applied,
                 input_json.len(),
