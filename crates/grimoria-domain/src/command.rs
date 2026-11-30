@@ -327,9 +327,107 @@ pub fn validate_payload(prepared: &PreparedCommand) -> Result<(), PrepareFailure
 
 /// Prepares and validates one command envelope.
 pub fn prepare(command: &Value, inputs: &Inputs) -> Result<PreparedCommand, PrepareFailure> {
-    let prepared = prepare_envelope(command, inputs)?;
-    validate_payload(&prepared)?;
-    Ok(prepared)
+    let entries = entries(command)
+        .ok_or_else(|| PrepareFailure::new("command-unknown", "Command is missing."))?;
+    let raw_type = text(field(entries, "type"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    let spec = match command_spec(&raw_type) {
+        Some(spec) => spec,
+        None => {
+            return Err(PrepareFailure::new(
+                "command-unknown",
+                format!("Unknown command: {raw_type}"),
+            ));
+        }
+    };
+    let payload = match field(entries, "payload") {
+        None => Value::Object(Vec::new()),
+        Some(Value::Object(_)) => field(entries, "payload").unwrap().clone(),
+        Some(_) => {
+            return Err(PrepareFailure::new(
+                "command-payload",
+                "Command payload is not an object.",
+            ));
+        }
+    };
+    (spec.validate)(&payload)?;
+    let id = match field(entries, "id") {
+        Some(Value::String(value)) if !is_blank(value) => value.clone(),
+        Some(Value::String(_)) | Some(_) => {
+            return Err(PrepareFailure::new(
+                "command-missing-id",
+                "The command id is empty.",
+            ));
+        }
+        None => {
+            if is_blank(&inputs.id) {
+                return Err(PrepareFailure::new(
+                    "command-missing-id",
+                    "The id source returned an empty id.",
+                ));
+            }
+            inputs.id.clone()
+        }
+    };
+    let at = match field(entries, "at") {
+        Some(Value::String(value)) => value.clone(),
+        Some(_) => {
+            return Err(PrepareFailure::new(
+                "command-at",
+                "The command timestamp is invalid.",
+            ));
+        }
+        None => normalize_timestamp(&inputs.timestamp).ok_or_else(|| {
+            PrepareFailure::new("command-at", "The clock returned an invalid date.")
+        })?,
+    };
+    let at_iso = normalize_timestamp(&at)
+        .ok_or_else(|| PrepareFailure::new("command-at", "The command timestamp is invalid."))?;
+    let ruleset_version = match field(entries, "rulesetVersion") {
+        None => Wtf16::from_utf8(RULESET_VERSION),
+        Some(Value::String(value)) if supported_version(value) => value.clone(),
+        Some(Value::String(value)) => {
+            return Err(PrepareFailure::new(
+                "ruleset-version-unsupported",
+                format!(
+                    "Unsupported ruleset version: {}",
+                    value.to_utf8().unwrap_or_default()
+                ),
+            ));
+        }
+        Some(_) => {
+            return Err(PrepareFailure::new(
+                "ruleset-version-unsupported",
+                "Unsupported ruleset version: ",
+            ));
+        }
+    };
+    let canonical = Value::Object(vec![
+        (
+            field_key("type"),
+            Value::String(Wtf16::from_utf8(spec.name)),
+        ),
+        (field_key("payload"), payload.clone()),
+        (
+            field_key("rulesetVersion"),
+            Value::String(ruleset_version.clone()),
+        ),
+    ])
+    .to_legacy_canonical();
+    let fingerprint = Wtf16::from_utf8(&canonical);
+    let identity = Wtf16::from_utf8(&identity_of(&fingerprint));
+    Ok(PreparedCommand {
+        id,
+        type_name: spec.name,
+        payload,
+        at,
+        at_iso,
+        ruleset_version,
+        fingerprint,
+        identity,
+        spec,
+    })
 }
 
 fn validate_set_notes_payload(payload: &Value) -> Result<(), PrepareFailure> {

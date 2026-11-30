@@ -28,6 +28,7 @@ export const MUTANTS: Mutant[] = [
             field_key("type"),
             Value::String(Wtf16::from_utf8("corrupt")),
         ),`,
+    replaceAll: true,
   },
   {
     name: "state mutation on rejection",
