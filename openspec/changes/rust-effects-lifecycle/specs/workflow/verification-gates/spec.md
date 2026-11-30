@@ -143,8 +143,10 @@ with the legacy reason and structured errors.
 
 ### Requirement: Effect identities are lossless
 
-Effect, player, source, target and cascade identities SHALL preserve UTF-16
-code units, including lone surrogates, through parsing, ordering and output.
+Effect, player, source, target and cascade identities SHALL use native WTF-16
+values without escaped-string encoding. A lone surrogate and the literal text
+`\uD800` SHALL remain distinct; supplementary pairs SHALL round-trip. Invariant
+and lifecycle error arrays SHALL preserve the same code units.
 
 **Source**: Issue #535
 **Tests**: `crates/grimoria-domain/src/effects.rs`, `scripts/effects-differential.ts`
@@ -153,6 +155,26 @@ code units, including lone surrogates, through parsing, ordering and output.
 
 - **WHEN** an effect, player or cascade key contains a lone surrogate
 - **THEN** the returned identity is unchanged
+
+#### Scenario: Identity collision
+
+- **WHEN** a lone surrogate and the literal text `\uD800` are both present
+- **THEN** they remain distinct identities
+
+### Requirement: Collation is restricted and level-based
+
+Ordering SHALL use a documented restricted alphabet with primary, secondary and
+tertiary levels, never per-character interleaving. Cycle ids SHALL use UTF-16
+`sort()` order. The implementation SHALL NOT read the ambient locale.
+
+**Source**: Issue #535
+**Tests**: `crates/grimoria-domain/src/effects.rs`, `scripts/effects-differential.ts`
+
+#### Scenario: Multi-character ordering
+
+- **WHEN** `Ab` and `ac`, or `áb` and `ac`, are compared
+- **THEN** primary order decides before case or accent
+
 
 ### Requirement: One invariant checker and one ruleset registry
 

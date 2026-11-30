@@ -44,10 +44,18 @@ earlier effects. Permanent effects ignore source impairment; `vigormortis`
 effects still depend on their source; on-death drunkenness survives a dead
 source. A cycle returns the sorted effect ids and no partial state.
 
-Ordering uses a deterministic ICU-free collation key for ASCII case,
-punctuation, accents and Greek, and due dates keep the oracle probe order.
-Effect, player, source, target and cascade identities are keyed losslessly so
-lone surrogates survive parsing, ordering and JSON output.
+Ordering uses a deterministic three-level collation over a documented
+restricted alphabet (ASCII case/digits/punctuation, common accented Latin,
+combining marks, Greek and supplementary characters). Primaries compare before
+secondary accents and tertiary case, so `Ab` sorts before `ac` and `áb` before
+`ac`. Cycle identities use UTF-16 `sort()` order; the collation never reads the
+ambient locale. Unsupported characters sort after Greek by code point and stay
+outside the verified alphabet.
+
+Effect, player, source, target and cascade identities are native `Wtf16`
+values. Escaped identity strings are not used, so a lone surrogate and the
+literal text `\uD800` remain distinct, and supplementary pairs round-trip.
+Invariant and lifecycle error arrays also carry `Wtf16` values.
 
 `effect_active` mirrors the general predicate for role-change, poison, drunk and
 persistent effects. Protection helpers use `active_effects` and `is_impaired`;

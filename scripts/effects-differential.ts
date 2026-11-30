@@ -567,13 +567,17 @@ const invariantCases: GameState[] = [
     ],
   } as never;
   invariantCases.push(badQueue);
+
+  const surrogateId = "p\ud800";
+  const surrogate = state([], {
+    [surrogateId]: { id: surrogateId, roleId: "notarole", alive: true },
+  });
+  surrogate.order = ["1", "2", "3", "4", surrogateId];
+  invariantCases.push(surrogate);
 }
 for (const [index, value] of invariantCases.entries()) {
   const expectedInvariants = checkInvariants(value);
   const actualInvariants = JSON.parse(wasm.invariants_check(JSON.stringify(value)));
-  if (JSON.stringify(expectedInvariants) !== JSON.stringify(actualInvariants)) {
-    console.error("INVARIANTS", index, expectedInvariants, actualInvariants);
-  }
   compare(`invariants ${index}`, expectedInvariants, actualInvariants);
   checks += 1;
 }
@@ -696,6 +700,29 @@ for (const version of SUPPORTED_RULESET_VERSIONS) {
     return seed;
   };
   for (let index = 0; index < 10; index += 1) {
+    const gameTime = 1 + Math.floor(index / 3);
+    tsState.night = { number: gameTime } as never;
+    rustState.night = { number: gameTime } as never;
+    if (index === 3) {
+      const suspend = {
+        id: "suspender",
+        kind: "poison",
+        sourceId: "4",
+        targetId: "2",
+        start: { phase: "night", number: 2 },
+        active: true,
+      };
+      tsState.effects = [...tsState.effects, suspend] as never;
+      rustState.effects = [...rustState.effects, suspend] as never;
+    }
+    if (index === 6) {
+      tsState.effects = (tsState.effects as never[]).filter(
+        (effect: { id?: string }) => effect.id !== "suspender",
+      ) as never;
+      rustState.effects = (rustState.effects as never[]).filter(
+        (effect: { id?: string }) => effect.id !== "suspender",
+      ) as never;
+    }
     const id = `effect-seq-${index}-${next().toString(36)}`;
     const command = {
       id,
@@ -704,6 +731,15 @@ for (const version of SUPPORTED_RULESET_VERSIONS) {
       at: "2026-11-28T03:00:00.000Z",
     };
     const inputs = { timestamp: "2026-11-28T03:00:00.000Z", seed: "effects", id };
+    const tsPreview = previewCommand(copyState(tsState), command as never);
+    const rustPreview = JSON.parse(
+      wasm.set_notes_preview(
+        JSON.stringify(rustState),
+        JSON.stringify(command),
+        JSON.stringify(inputs),
+      ),
+    );
+    compare(`effect sequence ${index}: preview`, tsPreview, rustPreview);
     const tsResult = applyCommand(tsState, command as never);
     const rust = JSON.parse(
       wasm.set_notes_apply(
@@ -715,7 +751,7 @@ for (const version of SUPPORTED_RULESET_VERSIONS) {
     compare(`effect sequence ${index}: result`, tsResult, rust.result);
     compare(`effect sequence ${index}: state`, tsState, rust.state);
     rustState = copyState(rust.state);
-    checks += 2;
+    checks += 3;
   }
   const tsReplay = replay(tsState.journal as never);
   const rustReplay = JSON.parse(wasm.set_notes_replay(JSON.stringify(rustState)));
@@ -764,6 +800,59 @@ for (const version of SUPPORTED_RULESET_VERSIONS) {
   compare("cyclic apply state", tsState, rustApply.state);
   compare("cyclic state unchanged", before, value);
   checks += 3;
+}
+
+// Complete command responses preserve lone-surrogate identities.
+{
+  const source = "p\ud800";
+  const target = "t\ud800";
+  const effectId = "e\ud800";
+  const value = state(
+    [
+      {
+        id: effectId,
+        kind: "poison",
+        sourceId: source,
+        targetId: target,
+        start: { phase: "night", number: 1 },
+        active: true,
+      },
+    ],
+    {
+      [source]: { id: source, roleId: "imp", alive: true, team: "evil" },
+      [target]: { id: target, roleId: "chef", alive: true, team: "good" },
+    },
+  );
+  value.order = ["1", "2", "3", "4", source, target];
+  value.journal = { base: null, entries: [] } as never;
+  value.applied = {};
+  const command = {
+    id: "surrogate-command",
+    type: "setNotes",
+    payload: { notes: "surrogate" },
+    at: "2026-11-28T03:00:00.000Z",
+  };
+  const inputs = {
+    timestamp: "2026-11-28T03:00:00.000Z",
+    seed: "surrogate",
+    id: "surrogate-command",
+  };
+  const tsPreview = previewCommand(copyState(value), command as never);
+  const rustPreview = JSON.parse(
+    wasm.set_notes_preview(JSON.stringify(value), JSON.stringify(command), JSON.stringify(inputs)),
+  );
+  compare("surrogate preview", tsPreview, rustPreview);
+  const tsState = copyState(value);
+  const tsApply = applyCommand(tsState, command as never);
+  const rustApply = JSON.parse(
+    wasm.set_notes_apply(JSON.stringify(value), JSON.stringify(command), JSON.stringify(inputs)),
+  ) as { result: unknown; state: GameState };
+  compare("surrogate apply", tsApply, rustApply.result);
+  compare("surrogate state", tsState, rustApply.state);
+  const tsReplay = replay(tsState.journal as never);
+  const rustReplay = JSON.parse(wasm.set_notes_replay(JSON.stringify(tsState)));
+  compare("surrogate replay", tsReplay, rustReplay);
+  checks += 4;
 }
 
 // Seeded cross-effect sequences over the same generated states.

@@ -131,6 +131,24 @@ export const MUTANTS: Mutant[] = [
     from: `    let errors = check_invariants(state);`,
     to: `    let errors = Vec::new();`,
   },
+  {
+    name: "lossy identity collision",
+    test: "effects::tests::escaped_and_surrogate_identities_do_not_collide",
+    file: "crates/grimoria-domain/src/effects.rs",
+    from: `            id: text(field(fields, "id")).unwrap_or_else(|| Wtf16::from_utf8("undefined")),`,
+    to: `            id: Wtf16::from_utf8(
+                &text(field(fields, "id"))
+                    .and_then(|value| value.to_utf8().ok())
+                    .unwrap_or_else(|| "undefined".to_string()),
+            ),`,
+  },
+  {
+    name: "collation weight defect",
+    test: "effects::tests::deterministic_collation_matches_the_typescript_default",
+    file: "crates/grimoria-domain/src/effects.rs",
+    from: `            'a'..='z' => (200 + lower as u32 - 'a' as u32, 0),`,
+    to: `            'a'..='z' => (200, 0),`,
+  },
 ];
 
 export type RunOutcome = {

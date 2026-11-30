@@ -48,13 +48,23 @@
 - [x] 6.9 Exercise supported effects, cycles and seeded command sequences through preview, apply and replay.
 - [x] 6.10 Add missing-start, disconnected-lifecycle and invariant-bypass mutation probes.
 
+## 7. Focused hardening
+
+- [x] 7.1 Use Wtf16 identities directly; removed escaped identity encoding.
+- [x] 7.2 Preserve UTF-16 invariant and lifecycle errors through complete command responses.
+- [x] 7.3 Use a multi-level collation over a documented restricted alphabet and UTF-16 sort for cycle ids.
+- [x] 7.4 Explicitly isolate deferred Vigormortis retention.
+- [x] 7.5 Exercise real temporal transitions, expiration, suspension and resumption.
+- [x] 7.6 Remove raw invariant logging and add identifier privacy coverage.
+- [x] 7.7 Add identity-collision and collation mutation probes.
+
 ## Evidence
 
-- RED: no shared effect, cascade, lifecycle, invariant or ruleset dispatcher existed in Rust; lifecycle was disconnected and effect restrictions were stale.
-- GREEN: `cargo test --workspace` 72/72; effect differential 306 checks; Rust mutation gate 12/12 killed.
+- RED: lifecycle was disconnected, identities used collision-prone escaping, collation used per-character interleaving, and temporal coverage was fixed-time.
+- GREEN: `cargo test --workspace` 74/74; effect differential 321 checks; Rust mutation gate 14/14 killed.
 - Rule r1039: `effects::tests::a_later_poison_suspends_an_earlier_effect`.
 - Rule r2977: `effects::tests::a_permanent_effect_ignores_source_impairment`.
 - Rule r3168: `effects::tests::missing_start_effects_are_earlier_history`.
 - SYS-LIFECYCLE-02: `rulesets::tests::legacy_thresholds_match_the_oracle` and all 15 version vectors.
-- Phase 2 differential remains 52 checks with the supported-poison expectation updated.
-- No production command beyond `setNotes`; Pukka and character-specific mechanics remain rejected.
+- Phase 2 differential remains 52 checks with supported poison semantics.
+- No production command beyond `setNotes`; Pukka and Vigormortis retention remain rejected/deferred.

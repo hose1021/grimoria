@@ -591,13 +591,7 @@ fn run_draft(state: &State, prepared: &PreparedCommand) -> Result<Draft, Command
         return Err(CommandOutcome::Rejected {
             reason: failure.reason,
             error_code: Some(failure.error_code),
-            errors: Value::Array(
-                failure
-                    .errors
-                    .into_iter()
-                    .map(|error| Value::String(Wtf16::from_utf8(&error)))
-                    .collect(),
-            ),
+            errors: Value::Array(failure.errors.into_iter().map(Value::String).collect()),
         });
     }
     let events = (prepared.spec.events)(state, &draft, prepared);
@@ -1237,7 +1231,7 @@ fn conflict(prepared: &PreparedCommand) -> Value {
     ])
 }
 
-fn unsupported(prepared: &PreparedCommand, errors: Vec<String>) -> Value {
+fn unsupported(prepared: &PreparedCommand, errors: Vec<Wtf16>) -> Value {
     object(vec![
         ("status", string("rejected")),
         ("id", Value::String(prepared.id.clone())),
@@ -1249,102 +1243,97 @@ fn unsupported(prepared: &PreparedCommand, errors: Vec<String>) -> Value {
         ("errorCode", string("unsupported-state")),
         (
             "errors",
-            Value::Array(
-                errors
-                    .into_iter()
-                    .map(|error| Value::String(Wtf16::from_utf8(&error)))
-                    .collect(),
-            ),
+            Value::Array(errors.into_iter().map(Value::String).collect()),
         ),
     ])
 }
 
-fn unsupported_state(state: &State) -> Option<Vec<String>> {
+fn unsupported_state(state: &State) -> Option<Vec<Wtf16>> {
     if let Some(notes) = state.get("notes")
         && !matches!(notes, Value::Null | Value::String(_))
     {
-        return Some(vec![
-            "state.notes: unsupported type for Phase 2".to_string(),
-        ]);
+        return Some(vec![Wtf16::from_utf8(
+            "state.notes: unsupported type for Phase 2",
+        )]);
     }
     if let Some(applied) = state.get("applied") {
         if !matches!(applied, Value::Null | Value::Object(_)) {
-            return Some(vec![
-                "state.applied: unsupported type for Phase 2".to_string(),
-            ]);
+            return Some(vec![Wtf16::from_utf8(
+                "state.applied: unsupported type for Phase 2",
+            )]);
         }
         if let Some(applied_entries) = entries(applied) {
             for (id, record) in applied_entries {
                 let Some(fields) = entries(record) else {
-                    return Some(vec![format!(
+                    return Some(vec![Wtf16::from_utf8(&format!(
                         "state.applied.{}: entry must be an object",
                         safe_identifier(id)
-                    )]);
+                    ))]);
                 };
                 match field(fields, "type") {
                     Some(Value::String(value)) if !is_blank(value) => {}
                     _ => {
-                        return Some(vec![format!(
+                        return Some(vec![Wtf16::from_utf8(&format!(
                             "state.applied.{}.type: entry type is invalid",
                             safe_identifier(id)
-                        )]);
+                        ))]);
                     }
                 }
                 if let Some(identity) = field(fields, "identity")
                     && !valid_identity(identity)
                 {
-                    return Some(vec![format!(
+                    return Some(vec![Wtf16::from_utf8(&format!(
                         "state.applied.{}.identity: entry identity is invalid",
                         safe_identifier(id)
-                    )]);
+                    ))]);
                 }
                 if let Some(at) = field(fields, "at")
                     && !matches!(at, Value::String(_))
                 {
-                    return Some(vec![format!(
+                    return Some(vec![Wtf16::from_utf8(&format!(
                         "state.applied.{}.at: entry timestamp is invalid",
                         safe_identifier(id)
-                    )]);
+                    ))]);
                 }
                 if let Some(version) = field(fields, "rulesetVersion")
                     && !matches!(version, Value::String(_))
                 {
-                    return Some(vec![format!(
+                    return Some(vec![Wtf16::from_utf8(&format!(
                         "state.applied.{}.rulesetVersion: entry version is invalid",
                         safe_identifier(id)
-                    )]);
+                    ))]);
                 }
                 if let Some(undoable) = field(fields, "undoable")
                     && !matches!(undoable, Value::Bool(_))
                 {
-                    return Some(vec![format!(
+                    return Some(vec![Wtf16::from_utf8(&format!(
                         "state.applied.{}.undoable: entry flag is invalid",
                         safe_identifier(id)
-                    )]);
+                    ))]);
                 }
             }
         }
     }
     if let Some(players) = state.get("players") {
         let Some(players) = entries(players) else {
-            return Some(vec![
-                "state.players: unsupported type for Phase 2".to_string(),
-            ]);
+            return Some(vec![Wtf16::from_utf8(
+                "state.players: unsupported type for Phase 2",
+            )]);
         };
         for (name, player) in players {
             let Some(fields) = entries(player) else {
-                return Some(vec![format!(
+                return Some(vec![Wtf16::from_utf8(&format!(
                     "state.players.{}: unsupported type for Phase 2",
                     safe_identifier(name)
-                )]);
+                ))]);
             };
             if let Some(role) = field(fields, "roleId")
                 && !matches!(role, Value::Null | Value::String(_))
             {
-                return Some(vec![format!(
+                return Some(vec![Wtf16::from_utf8(&format!(
                     "state.players.{}.roleId: unsupported type for Phase 2",
                     safe_identifier(name)
-                )]);
+                ))]);
             }
         }
     }
@@ -1359,14 +1348,15 @@ fn unsupported_state(state: &State) -> Option<Vec<String>> {
                     == Some("pukka-death")
             });
             if unsupported {
-                return Some(vec![
-                    "state.effects: Pukka effects are unsupported until the character migration"
-                        .to_string(),
-                ]);
+                return Some(vec![Wtf16::from_utf8(
+                    "state.effects: Pukka effects are unsupported until the character migration",
+                )]);
             }
         }
         Some(_) => {
-            return Some(vec!["state.effects: unsupported for Phase 2".to_string()]);
+            return Some(vec![Wtf16::from_utf8(
+                "state.effects: unsupported for Phase 2",
+            )]);
         }
     }
     let errors = crate::invariants::check_invariants(state);
@@ -1753,7 +1743,7 @@ mod tests {
         Err(crate::lifecycle::LifecycleFailure {
             error_code: crate::lifecycle::INVARIANT_VIOLATION,
             reason: crate::lifecycle::INVARIANT_REASON.to_string(),
-            errors: vec!["broken invariant".to_string()],
+            errors: vec![Wtf16::from_utf8("broken invariant")],
         })
     }
 

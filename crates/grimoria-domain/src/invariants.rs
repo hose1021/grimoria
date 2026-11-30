@@ -2,9 +2,9 @@
 
 use std::collections::HashSet;
 
-use grimoria_wire::Value;
+use grimoria_wire::{Value, Wtf16};
 
-use crate::state::{State, entries, field, text};
+use crate::state::{State, entries, field};
 
 const SUPPORTED_ROLE_IDS: [&str; 72] = [
     "washerwoman",
@@ -81,17 +81,19 @@ const SUPPORTED_ROLE_IDS: [&str; 72] = [
     "vortox",
 ];
 
-fn string_set(value: Option<&Value>) -> Vec<String> {
+fn field_units(value: Option<&Value>) -> Option<Wtf16> {
     match value {
-        Some(Value::Array(items)) => items
-            .iter()
-            .filter_map(|item| match item {
-                Value::String(text) => text.to_utf8().ok(),
-                _ => None,
-            })
-            .collect(),
-        _ => Vec::new(),
+        Some(Value::String(text)) => Some(text.clone()),
+        _ => None,
     }
+}
+
+fn append_id(prefix: &str, id: &Wtf16) -> Wtf16 {
+    let mut text = Wtf16::from_utf8(prefix);
+    for unit in id.as_code_units() {
+        text.push_unit(*unit);
+    }
+    text
 }
 
 fn array(value: Option<&Value>) -> &[Value] {
@@ -101,134 +103,138 @@ fn array(value: Option<&Value>) -> &[Value] {
     }
 }
 
-fn text_field(value: Option<&Value>) -> Option<String> {
-    text(value).and_then(|value| value.to_utf8().ok())
+fn string_units(value: Option<&Value>) -> Vec<Wtf16> {
+    array(value)
+        .iter()
+        .filter_map(|item| match item {
+            Value::String(text) => Some(text.clone()),
+            _ => None,
+        })
+        .collect()
 }
 
-pub fn check_invariants(state: &State) -> Vec<String> {
+pub fn check_invariants(state: &State) -> Vec<Wtf16> {
     let mut errors = Vec::new();
     let players = state.get("players").and_then(entries).unwrap_or(&[]);
-    let player_ids: HashSet<String> = players
-        .iter()
-        .filter_map(|(id, _)| id.to_utf8().ok())
-        .collect();
-    let order = string_set(state.get("order"));
+    let player_ids: HashSet<Wtf16> = players.iter().map(|(id, _)| id.clone()).collect();
+    let order = string_units(state.get("order"));
     let script_roles = state
         .get("script")
         .and_then(entries)
         .and_then(|script| field(script, "roles"))
-        .map(|roles| string_set(Some(roles)))
+        .map(|roles| string_units(Some(roles)))
         .unwrap_or_default();
 
+    let phase = field_units(state.get("phase"));
     if !matches!(
-        state
-            .string("phase")
+        phase
+            .as_ref()
             .and_then(|phase| phase.to_utf8().ok())
             .as_deref(),
         Some("setup" | "deal" | "seat" | "night" | "day" | "over")
     ) {
-        errors.push(format!(
-            "Неизвестная фаза: {}",
-            state
-                .string("phase")
-                .and_then(|phase| phase.to_utf8().ok())
-                .unwrap_or_default()
+        errors.push(append_id(
+            "Неизвестная фаза: ",
+            phase.as_ref().unwrap_or(&Wtf16::default()),
         ));
     }
     if order.iter().collect::<HashSet<_>>().len() != order.len() {
-        errors.push("Порядок мест содержит повторы.".to_string());
+        errors.push(Wtf16::from_utf8("Порядок мест содержит повторы."));
     }
     for id in &order {
         if !player_ids.contains(id) {
-            errors.push(format!("Место без игрока: {id}"));
+            errors.push(append_id("Место без игрока: ", id));
         }
     }
     if player_ids.len() != order.len() {
-        errors.push("Игроки не совпадают с порядком мест.".to_string());
+        errors.push(Wtf16::from_utf8("Игроки не совпадают с порядком мест."));
     }
-    for (key, player) in players {
-        let id = key.to_utf8().unwrap_or_default();
+    for (id, player) in players {
         let Some(fields) = entries(player) else {
-            errors.push(format!("Некорректный игрок: {id}"));
+            errors.push(append_id("Некорректный игрок: ", id));
             continue;
         };
-        if text_field(field(fields, "id")).as_deref() != Some(id.as_str()) {
-            errors.push(format!("Некорректный игрок: {id}"));
+        if field_units(field(fields, "id")).as_ref() != Some(id) {
+            errors.push(append_id("Некорректный игрок: ", id));
         }
-        if let Some(role) = text_field(field(fields, "roleId"))
+        if let Some(role) = field_units(field(fields, "roleId"))
             && !script_roles.contains(&role)
         {
-            errors.push(format!("Роль вне сценария: {id}"));
+            errors.push(append_id("Роль вне сценария: ", id));
         }
-        if let Some(shown) = text_field(field(fields, "shownRoleId"))
-            && !SUPPORTED_ROLE_IDS.contains(&shown.as_str())
+        if let Some(shown) = field_units(field(fields, "shownRoleId"))
+            && !SUPPORTED_ROLE_IDS
+                .iter()
+                .any(|role| Wtf16::from_utf8(role) == shown)
         {
-            errors.push(format!("Показанная роль неизвестна: {id}"));
+            errors.push(append_id("Показанная роль неизвестна: ", id));
         }
-        if let Some(master) = text_field(field(fields, "butlerMasterId"))
+        if let Some(master) = field_units(field(fields, "butlerMasterId"))
             && !player_ids.contains(&master)
         {
-            errors.push(format!("Мастер Дворецкого не найден: {id}"));
+            errors.push(append_id("Мастер Дворецкого не найден: ", id));
         }
     }
 
     let mut effect_ids = HashSet::new();
     for effect in array(state.get("effects")) {
         let fields = entries(effect).unwrap_or(&[]);
-        let Some(id) = text_field(field(fields, "id")) else {
-            errors.push("Эффект без id.".to_string());
+        let Some(id) = field_units(field(fields, "id")) else {
+            errors.push(Wtf16::from_utf8("Эффект без id."));
             continue;
         };
         if !effect_ids.insert(id.clone()) {
-            errors.push(format!("Повтор эффекта: {id}"));
+            errors.push(append_id("Повтор эффекта: ", &id));
         }
-        if let Some(source) = text_field(field(fields, "sourceId"))
+        if let Some(source) = field_units(field(fields, "sourceId"))
             && !player_ids.contains(&source)
         {
-            errors.push(format!("Источник эффекта не найден: {id}"));
+            errors.push(append_id("Источник эффекта не найден: ", &id));
         }
-        if let Some(target) = text_field(field(fields, "targetId"))
+        if let Some(target) = field_units(field(fields, "targetId"))
             && !player_ids.contains(&target)
         {
-            errors.push(format!("Цель эффекта не найдена: {id}"));
+            errors.push(append_id("Цель эффекта не найдена: ", &id));
         }
     }
     for death in array(state.get("deaths")) {
-        if !text_field(field(entries(death).unwrap_or(&[]), "playerId"))
+        if !field_units(field(entries(death).unwrap_or(&[]), "playerId"))
             .is_some_and(|id| player_ids.contains(&id))
         {
-            errors.push("Смерть без игрока.".to_string());
+            errors.push(Wtf16::from_utf8("Смерть без игрока."));
         }
     }
     for execution in array(state.get("executions")) {
-        if !text_field(field(entries(execution).unwrap_or(&[]), "playerId"))
+        if !field_units(field(entries(execution).unwrap_or(&[]), "playerId"))
             .is_some_and(|id| player_ids.contains(&id))
         {
-            errors.push("Казнь без игрока.".to_string());
+            errors.push(Wtf16::from_utf8("Казнь без игрока."));
         }
     }
     if let Some(day) = state.get("day").and_then(entries) {
         for nomination in array(field(day, "nominations")) {
             let fields = entries(nomination).unwrap_or(&[]);
-            let nominator = text_field(field(fields, "nominatorId"));
-            let nominee = text_field(field(fields, "nomineeId"));
+            let nominator = field_units(field(fields, "nominatorId"));
+            let nominee = field_units(field(fields, "nomineeId"));
             if !nominator.is_some_and(|id| player_ids.contains(&id))
                 || !nominee.is_some_and(|id| player_ids.contains(&id))
             {
-                errors.push("Номинация ссылается на отсутствующего игрока.".to_string());
+                errors.push(Wtf16::from_utf8(
+                    "Номинация ссылается на отсутствующего игрока.",
+                ));
             }
         }
         for death in array(field(day, "morning")) {
-            if !text_field(field(entries(death).unwrap_or(&[]), "playerId"))
+            if !field_units(field(entries(death).unwrap_or(&[]), "playerId"))
                 .is_some_and(|id| player_ids.contains(&id))
             {
-                errors.push("Утренняя смерть без игрока.".to_string());
+                errors.push(Wtf16::from_utf8("Утренняя смерть без игрока."));
             }
         }
         if let Some(execution) = field(day, "execution").and_then(entries)
-            && !text_field(field(execution, "playerId")).is_some_and(|id| player_ids.contains(&id))
+            && !field_units(field(execution, "playerId")).is_some_and(|id| player_ids.contains(&id))
         {
-            errors.push("Казнь без игрока.".to_string());
+            errors.push(Wtf16::from_utf8("Казнь без игрока."));
         }
     }
     if let Some(setup) = state.get("setup").and_then(entries) {
@@ -240,17 +246,18 @@ pub fn check_invariants(state: &State) -> Vec<String> {
         ]
         .iter()
         .any(|name| {
-            text_field(field(setup, name)).is_some_and(|reference| !player_ids.contains(&reference))
+            field_units(field(setup, name))
+                .is_some_and(|reference| !player_ids.contains(&reference))
         });
         if missing {
-            errors.push("Ссылка настройки не найдена.".to_string());
+            errors.push(Wtf16::from_utf8("Ссылка настройки не найдена."));
         }
     }
     if let Some(mastermind) = state.get("mastermind").and_then(entries)
-        && let Some(player_id) = text_field(field(mastermind, "playerId"))
+        && let Some(player_id) = field_units(field(mastermind, "playerId"))
         && !player_ids.contains(&player_id)
     {
-        errors.push("Кукловод не найден.".to_string());
+        errors.push(Wtf16::from_utf8("Кукловод не найден."));
     }
 
     let mut keys = HashSet::new();
@@ -261,30 +268,30 @@ pub fn check_invariants(state: &State) -> Vec<String> {
             .and_then(|night| field(night, "queue")),
     ) {
         let fields = entries(step).unwrap_or(&[]);
-        let Some(key) = text_field(field(fields, "key")) else {
-            errors.push("Ночной шаг без ключа.".to_string());
+        let Some(key) = field_units(field(fields, "key")) else {
+            errors.push(Wtf16::from_utf8("Ночной шаг без ключа."));
             continue;
         };
         if !keys.insert(key.clone()) {
-            errors.push(format!("Повтор ночного шага: {key}"));
+            errors.push(append_id("Повтор ночного шага: ", &key));
         }
-        if let Some(actor) = text_field(field(fields, "actorId"))
+        if let Some(actor) = field_units(field(fields, "actorId"))
             && !player_ids.contains(&actor)
         {
-            errors.push(format!("Ночной актёр не найден: {actor}"));
+            errors.push(append_id("Ночной актёр не найден: ", &actor));
         }
     }
 
     if state
         .get("winner")
         .is_some_and(|winner| !matches!(winner, Value::Null))
-        && state
-            .string("phase")
+        && phase
+            .as_ref()
             .and_then(|phase| phase.to_utf8().ok())
             .as_deref()
             != Some("over")
     {
-        errors.push("Победитель объявлен вне фазы завершения.".to_string());
+        errors.push(Wtf16::from_utf8("Победитель объявлен вне фазы завершения."));
     }
     {
         let queue = array(
@@ -296,28 +303,27 @@ pub fn check_invariants(state: &State) -> Vec<String> {
         let pending_heir = queue.iter().any(|step| {
             field(entries(step).unwrap_or(&[]), "pending")
                 .and_then(entries)
-                .and_then(|pending| text(field(pending, "kind")))
-                .and_then(|kind| kind.to_utf8().ok())
-                .as_deref()
-                == Some("demon-inheritance")
+                .and_then(|pending| field_units(field(pending, "kind")))
+                .is_some_and(|kind| kind.to_utf8().ok().as_deref() == Some("demon-inheritance"))
         });
         if pending_heir
             && state
                 .get("winner")
                 .is_some_and(|winner| !matches!(winner, Value::Null))
         {
-            errors.push("Победитель объявлен до выбора наследника Демона.".to_string());
+            errors.push(Wtf16::from_utf8(
+                "Победитель объявлен до выбора наследника Демона.",
+            ));
         }
     }
     if let Some(day) = state.get("day").and_then(entries)
-        && let Some(active) = text_field(field(day, "activeNominationId"))
+        && let Some(active) = field_units(field(day, "activeNominationId"))
     {
         let found = array(field(day, "nominations")).iter().any(|nomination| {
-            text_field(field(entries(nomination).unwrap_or(&[]), "id")).as_deref()
-                == Some(active.as_str())
+            field_units(field(entries(nomination).unwrap_or(&[]), "id")).as_ref() == Some(&active)
         });
         if !found {
-            errors.push("Активная номинация не найдена.".to_string());
+            errors.push(Wtf16::from_utf8("Активная номинация не найдена."));
         }
     }
     errors

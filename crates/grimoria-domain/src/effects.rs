@@ -8,6 +8,16 @@ use crate::state::{State, entries, field, text};
 
 pub const CYCLIC_EFFECT_DEPENDENCY: &str = "CYCLIC_EFFECT_DEPENDENCY";
 pub const CYCLIC_CASCADE: &str = "CYCLIC_CASCADE";
+pub const DEFERRED_VIGORMORTIS_RETENTION: &str = "vigormortis-retention";
+
+/// Role-specific retention is deliberately deferred to character migration.
+pub fn deferred_effect_semantics(effect: &EffectRecord) -> Option<&'static str> {
+    if effect.vigormortis || matches!(effect.kind.as_str(), "witch" | "madness") {
+        Some(DEFERRED_VIGORMORTIS_RETENTION)
+    } else {
+        None
+    }
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum AtPhase {
@@ -34,10 +44,10 @@ impl DeadAt {
 #[derive(Clone, Debug)]
 pub struct EffectRecord {
     pub raw: Value,
-    pub id: String,
+    pub id: Wtf16,
     pub kind: String,
-    pub source_id: Option<String>,
-    pub target_id: Option<String>,
+    pub source_id: Option<Wtf16>,
+    pub target_id: Option<Wtf16>,
     pub start: Option<DeadAt>,
     pub expires: Option<DeadAt>,
     pub active: bool,
@@ -53,14 +63,12 @@ impl EffectRecord {
         let fields = entries(value)?;
         Some(Self {
             raw: value.clone(),
-            id: text(field(fields, "id"))
-                .map(|value| identity_key(&value))
-                .unwrap_or_else(|| "undefined".to_string()),
+            id: text(field(fields, "id")).unwrap_or_else(|| Wtf16::from_utf8("undefined")),
             kind: text(field(fields, "kind"))
                 .and_then(|kind| kind.to_utf8().ok())
                 .unwrap_or_default(),
-            source_id: text(field(fields, "sourceId")).map(|value| identity_key(&value)),
-            target_id: text(field(fields, "targetId")).map(|value| identity_key(&value)),
+            source_id: text(field(fields, "sourceId")),
+            target_id: text(field(fields, "targetId")),
             start: field(fields, "start").and_then(dead_at_value),
             expires: field(fields, "expires").and_then(dead_at_value),
             active: !matches!(field(fields, "active"), Some(Value::Bool(false))),
@@ -90,15 +98,15 @@ impl EffectRecord {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct EffectGraph {
-    pub active_poison: Vec<String>,
-    pub active_drunk: Vec<String>,
-    pub impaired: Vec<String>,
+    pub active_poison: Vec<Wtf16>,
+    pub active_drunk: Vec<Wtf16>,
+    pub impaired: Vec<Wtf16>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum GraphResult {
     Ok(EffectGraph),
-    Cyclic { effect_ids: Vec<String> },
+    Cyclic { effect_ids: Vec<Wtf16> },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -138,30 +146,30 @@ impl EventKind {
 
 #[derive(Clone, Debug)]
 pub struct CascadeItem {
-    pub key: String,
+    pub key: Wtf16,
     pub kind: Option<EventKind>,
-    pub after: Vec<String>,
+    pub after: Vec<Wtf16>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum CascadeResult {
-    Ok(Vec<String>),
-    Cyclic(Vec<String>),
+    Ok(Vec<Wtf16>),
+    Cyclic(Vec<Wtf16>),
 }
 
 pub fn order_cascade(items: &[CascadeItem]) -> CascadeResult {
-    let mut by_key: HashMap<&str, &CascadeItem> = HashMap::new();
+    let mut by_key: HashMap<Wtf16, &CascadeItem> = HashMap::new();
     for item in items {
-        by_key.insert(item.key.as_str(), item);
+        by_key.insert(item.key.clone(), item);
     }
-    let mut ids: Vec<String> = by_key.keys().map(|key| (*key).to_string()).collect();
+    let mut ids: Vec<Wtf16> = by_key.keys().cloned().collect();
     ids.sort();
-    let mut edges: HashMap<String, BTreeSet<String>> =
+    let mut edges: HashMap<Wtf16, BTreeSet<Wtf16>> =
         ids.iter().map(|id| (id.clone(), BTreeSet::new())).collect();
-    let mut indegree: HashMap<String, usize> = ids.iter().map(|id| (id.clone(), 0)).collect();
+    let mut indegree: HashMap<Wtf16, usize> = ids.iter().map(|id| (id.clone(), 0)).collect();
     for item in by_key.values() {
         for after in &item.after {
-            let Some(dependency) = by_key.get(after.as_str()) else {
+            let Some(dependency) = by_key.get(after) else {
                 continue;
             };
             if dependency.key == item.key {
@@ -174,7 +182,7 @@ pub fn order_cascade(items: &[CascadeItem]) -> CascadeResult {
             }
         }
     }
-    let mut ready: Vec<String> = ids
+    let mut ready: Vec<Wtf16> = ids
         .iter()
         .filter(|id| indegree.get(*id).copied().unwrap_or(0) == 0)
         .cloned()
@@ -182,8 +190,8 @@ pub fn order_cascade(items: &[CascadeItem]) -> CascadeResult {
     let mut order = Vec::new();
     while !ready.is_empty() {
         ready.sort_by(|left, right| {
-            let left_item = by_key.get(left.as_str());
-            let right_item = by_key.get(right.as_str());
+            let left_item = by_key.get(left);
+            let right_item = by_key.get(right);
             let left_priority = left_item
                 .and_then(|item| item.kind)
                 .map_or(u32::MAX, EventKind::priority);
@@ -195,7 +203,7 @@ pub fn order_cascade(items: &[CascadeItem]) -> CascadeResult {
                 .then_with(|| locale_compare(left, right))
         });
         let id = ready.remove(0);
-        if let Some(item) = by_key.get(id.as_str()) {
+        if let Some(item) = by_key.get(&id) {
             order.push(item.key.clone());
         }
         if let Some(nexts) = edges.get(&id).cloned() {
@@ -209,65 +217,94 @@ pub fn order_cascade(items: &[CascadeItem]) -> CascadeResult {
         }
     }
     if order.len() != ids.len() {
-        let resolved: HashSet<&str> = order.iter().map(String::as_str).collect();
+        let resolved: HashSet<Wtf16> = order.iter().cloned().collect();
         return CascadeResult::Cyclic(
             ids.into_iter()
-                .filter(|id| !resolved.contains(id.as_str()))
+                .filter(|id| !resolved.contains(id))
                 .collect(),
         );
     }
     CascadeResult::Ok(order)
 }
 
-fn locale_key(text: &str) -> Vec<(u32, u32, u32)> {
-    text.chars()
-        .map(|character| {
-            let lower = character.to_lowercase().next().unwrap_or(character);
-            let base = match lower {
-                ' ' => Some((1, 0)),
-                '_' => Some((2, 0)),
-                '-' => Some((3, 0)),
-                '.' => Some((4, 0)),
-                '0'..='9' => Some((100 + lower as u32 - '0' as u32, 0)),
-                'a'..='z' => Some((200 + lower as u32 - 'a' as u32, 0)),
-                'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' => Some((200 + 'a' as u32 - 'a' as u32, 1)),
-                'ç' => Some((200 + 'c' as u32 - 'a' as u32, 1)),
-                'è' | 'é' | 'ê' | 'ë' => Some((200 + 'e' as u32 - 'a' as u32, 1)),
-                'ì' | 'í' | 'î' | 'ï' => Some((200 + 'i' as u32 - 'a' as u32, 1)),
-                'ñ' => Some((200 + 'n' as u32 - 'a' as u32, 1)),
-                'ò' | 'ó' | 'ô' | 'õ' | 'ö' => Some((200 + 'o' as u32 - 'a' as u32, 1)),
-                'ù' | 'ú' | 'û' | 'ü' => Some((200 + 'u' as u32 - 'a' as u32, 1)),
-                'ý' | 'ÿ' => Some((200 + 'y' as u32 - 'a' as u32, 1)),
-                'α'..='ω' => Some((400 + lower as u32 - 'α' as u32, 0)),
-                _ if lower.is_ascii_lowercase() => Some((200 + lower as u32, 0)),
-                _ if lower.is_ascii_digit() => Some((100 + lower as u32, 0)),
-                _ if lower.is_alphanumeric() => Some((300 + lower as u32, 0)),
-                _ if lower.is_control() => Some((0, lower as u32)),
-                _ => Some((50, lower as u32)),
-            };
-            let (primary, secondary) = base.unwrap_or((500 + lower as u32, 0));
-            let tertiary = if character != lower { 1 } else { 0 };
-            (primary, secondary, tertiary)
-        })
-        .collect()
+fn collation_key(value: &Wtf16) -> (Vec<u32>, Vec<u32>, Vec<u32>) {
+    let mut primary = Vec::new();
+    let mut secondary = Vec::new();
+    let mut tertiary = Vec::new();
+    let units = value.as_code_units();
+    let mut index = 0;
+    while index < units.len() {
+        let unit = units[index];
+        let character = if (0xD800..=0xDBFF).contains(&unit)
+            && index + 1 < units.len()
+            && (0xDC00..=0xDFFF).contains(&units[index + 1])
+        {
+            index += 2;
+            char::from_u32(
+                0x10000
+                    + ((u32::from(unit) - 0xD800) << 10)
+                    + (u32::from(units[index - 1]) - 0xDC00),
+            )
+        } else {
+            index += 1;
+            char::from_u32(u32::from(unit))
+        };
+        let Some(character) = character else {
+            primary.push(600 + u32::from(unit));
+            secondary.push(0);
+            tertiary.push(0);
+            continue;
+        };
+        if ('\u{300}'..='\u{36f}').contains(&character) {
+            let rank = 1;
+            if let Some(last) = secondary.last_mut() {
+                if *last == 0 {
+                    *last = rank;
+                } else {
+                    secondary.push(rank);
+                }
+            }
+            continue;
+        }
+        let lower = character.to_lowercase().next().unwrap_or(character);
+        let case = u32::from(character != lower);
+        let (weight, accent) = match lower {
+            ' ' => (1, 0),
+            '_' => (2, 0),
+            '-' => (3, 0),
+            '.' => (4, 0),
+            '0'..='9' => (100 + lower as u32 - '0' as u32, 0),
+            'a'..='z' => (200 + lower as u32 - 'a' as u32, 0),
+            'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' => (200 + 'a' as u32 - 'a' as u32, 1),
+            'ç' => (200 + 'c' as u32 - 'a' as u32, 1),
+            'è' | 'é' | 'ê' | 'ë' => (200 + 'e' as u32 - 'a' as u32, 1),
+            'ì' | 'í' | 'î' | 'ï' => (200 + 'i' as u32 - 'a' as u32, 1),
+            'ñ' => (200 + 'n' as u32 - 'a' as u32, 1),
+            'ò' | 'ó' | 'ô' | 'õ' | 'ö' => (200 + 'o' as u32 - 'a' as u32, 1),
+            'ù' | 'ú' | 'û' | 'ü' => (200 + 'u' as u32 - 'a' as u32, 1),
+            'ý' | 'ÿ' => (200 + 'y' as u32 - 'a' as u32, 1),
+            'α'..='ω' => (400 + lower as u32 - 'α' as u32, 0),
+            _ if lower.is_alphanumeric() => (300 + lower as u32, 0),
+            _ if lower.is_control() => (0, 0),
+            _ => (50, lower as u32),
+        };
+        primary.push(weight);
+        secondary.push(accent);
+        tertiary.push(case);
+    }
+    (primary, secondary, tertiary)
 }
 
-/// Deterministic collation matching the default TypeScript locale for ASCII
-/// and the accented/Greek characters used by ruleset data. It never reads the
-/// ambient locale.
-pub fn locale_compare(left: &str, right: &str) -> std::cmp::Ordering {
-    let left_key = locale_key(left);
-    let right_key = locale_key(right);
-    for (left, right) in left_key.iter().zip(right_key.iter()) {
-        let order = left.cmp(right);
-        if order != std::cmp::Ordering::Equal {
-            return order;
-        }
-    }
-    left_key
-        .len()
-        .cmp(&right_key.len())
-        .then_with(|| left.cmp(right))
+/// Deterministic collation over the documented supported alphabet. It never
+/// reads the ambient locale. Unsupported characters sort after Greek by code
+/// point; the differential suite pins the tested alphabet.
+pub fn locale_compare(left: &Wtf16, right: &Wtf16) -> std::cmp::Ordering {
+    let (left_primary, left_secondary, left_tertiary) = collation_key(left);
+    let (right_primary, right_secondary, right_tertiary) = collation_key(right);
+    left_primary
+        .cmp(&right_primary)
+        .then_with(|| left_secondary.cmp(&right_secondary))
+        .then_with(|| left_tertiary.cmp(&right_tertiary))
 }
 
 pub fn dead_at_from_value(value: &Value) -> Option<DeadAt> {
@@ -281,7 +318,7 @@ pub fn cascade_items_from_value(value: &Value) -> Vec<CascadeItem> {
             .filter_map(|item| {
                 let fields = entries(item)?;
                 Some(CascadeItem {
-                    key: text(field(fields, "key")).map(|value| identity_key(&value))?,
+                    key: text(field(fields, "key"))?,
                     kind: text(field(fields, "kind"))
                         .and_then(|kind| kind.to_utf8().ok())
                         .and_then(|kind| EventKind::parse(&kind)),
@@ -294,7 +331,7 @@ pub fn cascade_items_from_value(value: &Value) -> Vec<CascadeItem> {
                             items
                                 .iter()
                                 .filter_map(|item| match item {
-                                    Value::String(text) => Some(identity_key(text)),
+                                    Value::String(text) => Some(text.clone()),
                                     _ => None,
                                 })
                                 .collect()
@@ -305,49 +342,6 @@ pub fn cascade_items_from_value(value: &Value) -> Vec<CascadeItem> {
             .collect(),
         _ => Vec::new(),
     }
-}
-
-fn identity_key(value: &Wtf16) -> String {
-    let mut key = String::new();
-    for unit in value.as_code_units() {
-        if (0xD800..=0xDFFF).contains(unit) {
-            key.push_str(&format!("\\u{unit:04x}"));
-        } else if let Some(character) = char::from_u32(u32::from(*unit)) {
-            key.push(character);
-        }
-    }
-    key
-}
-
-fn identity_value(key: &str) -> Wtf16 {
-    let mut units = Vec::new();
-    let mut characters = key.chars().peekable();
-    while let Some(character) = characters.next() {
-        if character == '\\' && characters.peek() == Some(&'u') {
-            characters.next();
-            let hex: String = characters.by_ref().take(4).collect();
-            if let Ok(unit) = u16::from_str_radix(&hex, 16) {
-                units.push(unit);
-                continue;
-            }
-            units.extend("\\u".encode_utf16());
-            units.extend(hex.encode_utf16());
-            continue;
-        }
-        let mut buffer = [0u16; 2];
-        units.extend(character.encode_utf16(&mut buffer).iter().copied());
-    }
-    Wtf16::from_code_units(units)
-}
-
-/// Lossless identity string for one effect field.
-pub fn effect_identity(value: &Wtf16) -> String {
-    identity_key(value)
-}
-
-/// Decodes a lossless identity string.
-pub fn effect_identity_value(value: &str) -> Wtf16 {
-    identity_value(value)
 }
 
 fn dead_at_value(value: &Value) -> Option<DeadAt> {
@@ -413,7 +407,7 @@ fn state_effects(state: &State) -> Vec<EffectRecord> {
 }
 
 struct PlayerRecord {
-    id: String,
+    id: Wtf16,
     role_id: String,
     alive: bool,
 }
@@ -426,7 +420,7 @@ fn players(state: &State) -> Vec<PlayerRecord> {
                 .filter_map(|(id, value)| {
                     let fields = entries(value)?;
                     Some(PlayerRecord {
-                        id: identity_key(id),
+                        id: id.clone(),
                         role_id: text(field(fields, "roleId"))
                             .and_then(|role| role.to_utf8().ok())
                             .unwrap_or_default(),
@@ -492,7 +486,7 @@ fn topological(list: &[EffectRecord]) -> CascadeResult {
 
 fn resolve_at(state: &State, at: DeadAt, candidates: &[EffectRecord]) -> GraphResult {
     let players = players(state);
-    let mut impaired: BTreeSet<String> = players
+    let mut impaired: BTreeSet<Wtf16> = players
         .iter()
         .filter(|player| player.role_id == "drunk")
         .map(|player| player.id.clone())
@@ -514,14 +508,14 @@ fn resolve_at(state: &State, at: DeadAt, candidates: &[EffectRecord]) -> GraphRe
             return GraphResult::Cyclic { effect_ids: keys };
         }
     };
-    let by_id: HashMap<&str, &EffectRecord> = list
+    let by_id: HashMap<Wtf16, &EffectRecord> = list
         .iter()
-        .map(|effect| (effect.id.as_str(), effect))
+        .map(|effect| (effect.id.clone(), effect))
         .collect();
     let mut active_poison = BTreeSet::new();
     let mut active_drunk = BTreeSet::new();
     for id in order {
-        let Some(effect) = by_id.get(id.as_str()) else {
+        let Some(effect) = by_id.get(&id) else {
             continue;
         };
         let source_id = effect.source_id.clone().unwrap_or_default();
@@ -545,10 +539,7 @@ fn resolve_at(state: &State, at: DeadAt, candidates: &[EffectRecord]) -> GraphRe
     })
 }
 
-fn creation_invalid(
-    state: &State,
-    effects: &[EffectRecord],
-) -> Result<HashSet<String>, Vec<String>> {
+fn creation_invalid(state: &State, effects: &[EffectRecord]) -> Result<HashSet<Wtf16>, Vec<Wtf16>> {
     let players = players(state);
     let mut invalid = HashSet::new();
     let mut ordered = effects.to_vec();
@@ -638,14 +629,16 @@ pub fn effect_graph(state: &State, at: DeadAt) -> GraphResult {
 }
 
 pub fn effect_by_id(state: &State, id: &str) -> Option<EffectRecord> {
+    let id = Wtf16::from_utf8(id);
     state_effects(state)
         .into_iter()
         .find(|effect| effect.id == id)
 }
 
 pub fn is_impaired(state: &State, player_id: &str, at: DeadAt) -> bool {
+    let id = Wtf16::from_utf8(player_id);
     match effect_graph(state, at) {
-        GraphResult::Ok(graph) => graph.impaired.iter().any(|id| id == player_id),
+        GraphResult::Ok(graph) => graph.impaired.contains(&id),
         GraphResult::Cyclic { .. } => false,
     }
 }
@@ -700,15 +693,15 @@ pub fn active_effects(state: &State, kind: Option<&str>, at: DeadAt) -> Vec<Effe
 }
 
 pub fn protection_for(state: &State, target_id: &str, at: DeadAt) -> Option<EffectRecord> {
+    let target = Wtf16::from_utf8(target_id);
     active_effects(state, Some("protected"), at)
         .into_iter()
-        .find(|effect| effect.target_id.as_deref() == Some(target_id))
+        .find(|effect| effect.target_id.as_ref() == Some(&target))
 }
 
 fn player_role(state: &State, player_id: &str) -> Option<PlayerRecord> {
-    players(state)
-        .into_iter()
-        .find(|player| player.id == player_id)
+    let id = Wtf16::from_utf8(player_id);
+    players(state).into_iter().find(|player| player.id == id)
 }
 
 pub fn soldier_safe(state: &State, player_id: &str, at: DeadAt) -> bool {
@@ -721,14 +714,14 @@ pub fn mayor_redirects(state: &State, player_id: &str, at: DeadAt) -> bool {
         .is_some_and(|player| player.role_id == "mayor" && !is_impaired(state, player_id, at))
 }
 
-pub fn butler_master(state: &State, player_id: &str, at: DeadAt) -> Option<String> {
+pub fn butler_master(state: &State, player_id: &str, at: DeadAt) -> Option<Wtf16> {
     let player = player_role(state, player_id)?;
     if player.role_id != "butler" || is_impaired(state, player_id, at) {
         return None;
     }
     active_effects(state, Some("butler"), at)
         .into_iter()
-        .find(|effect| effect.source_id.as_deref() == Some(player_id))
+        .find(|effect| effect.source_id == Some(Wtf16::from_utf8(player_id)))
         .and_then(|effect| effect.target_id)
 }
 
@@ -774,18 +767,17 @@ pub fn cascade_value(result: &CascadeResult) -> Value {
     }
 }
 
-fn strings_value(values: &[String]) -> Value {
-    Value::Array(
-        values
-            .iter()
-            .map(|value| Value::String(identity_value(value)))
-            .collect(),
-    )
+fn strings_value(values: &[Wtf16]) -> Value {
+    Value::Array(values.iter().cloned().map(Value::String).collect())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn w(text: &str) -> Wtf16 {
+        Wtf16::from_utf8(text)
+    }
 
     fn state(effects: &str) -> State {
         State::parse(&format!(
@@ -817,9 +809,9 @@ mod tests {
         assert_eq!(
             graph,
             GraphResult::Ok(EffectGraph {
-                active_poison: vec!["e2".to_string()],
+                active_poison: vec![w("e2")],
                 active_drunk: Vec::new(),
-                impaired: vec!["1".to_string()],
+                impaired: vec![w("1")],
             })
         );
     }
@@ -833,10 +825,10 @@ mod tests {
         let GraphResult::Ok(graph) = graph else {
             panic!("expected graph");
         };
-        assert!(graph.active_poison.contains(&"permanent".to_string()));
-        assert!(!graph.active_poison.contains(&"future".to_string()));
-        assert!(!graph.active_poison.contains(&"expired".to_string()));
-        assert!(graph.active_drunk.contains(&"death".to_string()));
+        assert!(graph.active_poison.contains(&w("permanent")));
+        assert!(!graph.active_poison.contains(&w("future")));
+        assert!(!graph.active_poison.contains(&w("expired")));
+        assert!(graph.active_drunk.contains(&w("death")));
     }
 
     #[test]
@@ -847,8 +839,8 @@ mod tests {
         let GraphResult::Ok(graph) = effect_graph(&state, at(AtPhase::Night, 2)) else {
             panic!("expected graph");
         };
-        assert!(graph.active_poison.contains(&"permanent".to_string()));
-        assert!(graph.active_poison.contains(&"suspend".to_string()));
+        assert!(graph.active_poison.contains(&w("permanent")));
+        assert!(graph.active_poison.contains(&w("suspend")));
     }
 
     #[test]
@@ -871,22 +863,123 @@ mod tests {
         assert_eq!(
             effect_graph(&state, at(AtPhase::Night, 2)),
             GraphResult::Cyclic {
-                effect_ids: vec!["a".to_string(), "b".to_string()],
+                effect_ids: vec![w("a"), w("b")],
             }
         );
     }
 
     #[test]
+    fn deferred_vigormortis_retention_is_explicit() {
+        let value = Value::parse(
+            r#"{"id":"v","kind":"madness","sourceId":"1","targetId":"3","start":{"phase":"night","number":1},"active":true,"vigormortis":true}"#,
+        )
+        .unwrap();
+        let effect = EffectRecord::from_value(&value).unwrap();
+        assert_eq!(
+            deferred_effect_semantics(&effect),
+            Some(DEFERRED_VIGORMORTIS_RETENTION)
+        );
+    }
+
+    #[test]
+    fn escaped_and_surrogate_identities_do_not_collide() {
+        let lone = Wtf16::from_code_units(vec![0x65, 0xD800]);
+        let literal = Wtf16::from_utf8("e\\uD800");
+        assert_ne!(lone, literal);
+        let value = Value::Object(vec![
+            (Wtf16::from_utf8("id"), Value::String(literal.clone())),
+            (
+                Wtf16::from_utf8("kind"),
+                Value::String(Wtf16::from_utf8("poison")),
+            ),
+        ]);
+        let effect = EffectRecord::from_value(&value).unwrap();
+        assert_eq!(effect.id, literal);
+        assert_eq!(effect.to_value().to_wire(), value.to_wire());
+        let lone_value = Value::Object(vec![
+            (Wtf16::from_utf8("id"), Value::String(lone.clone())),
+            (
+                Wtf16::from_utf8("kind"),
+                Value::String(Wtf16::from_utf8("poison")),
+            ),
+        ]);
+        let lone_effect = EffectRecord::from_value(&lone_value).unwrap();
+        assert_eq!(lone_effect.id, lone);
+        assert_ne!(lone_effect.id, literal);
+        assert_eq!(lone_effect.to_value().to_wire(), lone_value.to_wire());
+        let supplementary = Wtf16::from_utf8("e😀");
+        assert_eq!(supplementary.as_code_units().len(), 3);
+        assert_eq!(
+            Wtf16::from_code_units(supplementary.as_code_units().to_vec()),
+            supplementary
+        );
+        assert_eq!(locale_compare(&lone, &literal), lone.cmp(&literal));
+    }
+
+    #[test]
     fn deterministic_collation_matches_the_typescript_default() {
-        let mut keys = vec![
-            "a", "A", "z", "Z", "_", "-", ".", " ", "10", "2", "é", "e", "😀", "Ω", "ü", "U",
-        ];
-        keys.sort_by(|left, right| locale_compare(left, right));
+        let mut keys = [
+            "a",
+            "A",
+            "z",
+            "Z",
+            "_",
+            "-",
+            ".",
+            " ",
+            "10",
+            "2",
+            "é",
+            "e",
+            "😀",
+            "😁",
+            "Ω",
+            "ü",
+            "U",
+            "Ab",
+            "ac",
+            "áb",
+            "a\u{301}b",
+        ]
+        .map(w)
+        .to_vec();
+        keys.sort_by(locale_compare);
         assert_eq!(
             keys,
-            vec![
-                " ", "_", "-", ".", "😀", "10", "2", "a", "A", "e", "é", "U", "ü", "z", "Z", "Ω"
+            [
+                " ",
+                "_",
+                "-",
+                ".",
+                "😀",
+                "😁",
+                "10",
+                "2",
+                "a",
+                "A",
+                "Ab",
+                "áb",
+                "a\u{301}b",
+                "ac",
+                "e",
+                "é",
+                "U",
+                "ü",
+                "z",
+                "Z",
+                "Ω"
             ]
+            .map(w)
+        );
+        assert_eq!(locale_compare(&w("Ab"), &w("ac")), std::cmp::Ordering::Less);
+        assert_eq!(locale_compare(&w("áb"), &w("ac")), std::cmp::Ordering::Less);
+        assert_eq!(
+            locale_compare(&w("a\u{301}b"), &w("áb")),
+            std::cmp::Ordering::Equal
+        );
+        assert_eq!(
+            locale_compare(&w("😁"), &w("😀")),
+            std::cmp::Ordering::Greater
         );
     }
 
@@ -894,56 +987,50 @@ mod tests {
     fn cascade_order_and_cycle_match_the_shared_priorities() {
         let items = vec![
             CascadeItem {
-                key: "win".to_string(),
+                key: w("win"),
                 kind: Some(EventKind::Win),
                 after: Vec::new(),
             },
             CascadeItem {
-                key: "death".to_string(),
+                key: w("death"),
                 kind: Some(EventKind::Death),
                 after: Vec::new(),
             },
             CascadeItem {
-                key: "wake".to_string(),
+                key: w("wake"),
                 kind: Some(EventKind::OnDeath),
-                after: vec!["death".to_string()],
+                after: vec![w("death")],
             },
             CascadeItem {
-                key: "z".to_string(),
+                key: w("z"),
                 kind: Some(EventKind::Delayed),
                 after: Vec::new(),
             },
             CascadeItem {
-                key: "a".to_string(),
+                key: w("a"),
                 kind: Some(EventKind::Delayed),
                 after: Vec::new(),
             },
         ];
         assert_eq!(
             order_cascade(&items),
-            CascadeResult::Ok(vec![
-                "death".to_string(),
-                "wake".to_string(),
-                "a".to_string(),
-                "z".to_string(),
-                "win".to_string(),
-            ])
+            CascadeResult::Ok(vec![w("death"), w("wake"), w("a"), w("z"), w("win")])
         );
         let cycle = vec![
             CascadeItem {
-                key: "a".to_string(),
+                key: w("a"),
                 kind: None,
-                after: vec!["b".to_string()],
+                after: vec![w("b")],
             },
             CascadeItem {
-                key: "b".to_string(),
+                key: w("b"),
                 kind: None,
-                after: vec!["a".to_string()],
+                after: vec![w("a")],
             },
         ];
         assert_eq!(
             order_cascade(&cycle),
-            CascadeResult::Cyclic(vec!["a".to_string(), "b".to_string()])
+            CascadeResult::Cyclic(vec![w("a"), w("b")])
         );
     }
 
@@ -962,13 +1049,13 @@ mod tests {
             r#"[{"id":"same","kind":"poison","sourceId":"missing","targetId":"3","start":{"phase":"night","number":1},"active":true},{"id":"same","kind":"drunk","sourceId":"1","targetId":"missing","start":{"phase":"night","number":1},"active":true}]"#,
         );
         let errors = crate::invariants::check_invariants(&state);
-        assert!(errors.iter().any(|error| error.contains("Повтор эффекта")));
-        assert!(
-            errors
-                .iter()
-                .any(|error| error.contains("Источник эффекта"))
-        );
-        assert!(errors.iter().any(|error| error.contains("Цель эффекта")));
+        let text: Vec<String> = errors
+            .iter()
+            .map(|error| error.to_utf8().unwrap_or_default())
+            .collect();
+        assert!(text.iter().any(|error| error.contains("Повтор эффекта")));
+        assert!(text.iter().any(|error| error.contains("Источник эффекта")));
+        assert!(text.iter().any(|error| error.contains("Цель эффекта")));
     }
 
     #[test]
@@ -979,6 +1066,6 @@ mod tests {
         let failure = crate::lifecycle::post_command(&state).unwrap_err();
         assert_eq!(failure.error_code, CYCLIC_EFFECT_DEPENDENCY);
         assert_eq!(failure.reason, crate::lifecycle::CYCLE_REASON);
-        assert_eq!(failure.errors, vec!["a".to_string(), "b".to_string()]);
+        assert_eq!(failure.errors, vec![w("a"), w("b")]);
     }
 }

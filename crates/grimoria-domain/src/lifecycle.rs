@@ -1,5 +1,7 @@
 //! Shared post-command lifecycle checks.
 
+use grimoria_wire::Wtf16;
+
 use crate::effects::{CYCLIC_EFFECT_DEPENDENCY, GraphResult, effect_graph, state_at};
 use crate::invariants::check_invariants;
 use crate::state::State;
@@ -12,7 +14,7 @@ pub const CYCLE_REASON: &str = "Циклическая зависимость э
 pub struct LifecycleFailure {
     pub error_code: &'static str,
     pub reason: String,
-    pub errors: Vec<String>,
+    pub errors: Vec<Wtf16>,
 }
 
 /// Hook signature used by `CommandSpec`.

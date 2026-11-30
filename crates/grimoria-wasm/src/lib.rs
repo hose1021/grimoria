@@ -186,10 +186,10 @@ fn bool_json(value: bool) -> String {
     Value::Bool(value).to_wire()
 }
 
-fn optional_string(value: Option<String>) -> String {
+fn optional_string(value: Option<grimoria_wire::Wtf16>) -> String {
     value.map_or_else(
         || Value::Null.to_wire(),
-        |value| Value::String(grimoria_domain::effects::effect_identity_value(&value)).to_wire(),
+        |value| Value::String(value).to_wire(),
     )
 }
 
@@ -217,7 +217,7 @@ pub fn active_effects(state_json: &str, kind: &str, at_json: &str) -> String {
     let kind = if kind.is_empty() { None } else { Some(kind) };
     let ids: Vec<Value> = grimoria_domain::effects::active_effects(&state, kind, at)
         .into_iter()
-        .map(|effect| Value::String(grimoria_domain::effects::effect_identity_value(&effect.id)))
+        .map(|effect| Value::String(effect.id))
         .collect();
     Value::Array(ids).to_wire()
 }
@@ -306,13 +306,7 @@ pub fn invariants_check(state_json: &str) -> String {
     match grimoria_domain::State::parse(state_json) {
         Ok(state) => {
             let errors = grimoria_domain::invariants::check_invariants(&state);
-            Value::Array(
-                errors
-                    .into_iter()
-                    .map(|error| Value::String(grimoria_wire::Wtf16::from_utf8(&error)))
-                    .collect(),
-            )
-            .to_wire()
+            Value::Array(errors.into_iter().map(Value::String).collect()).to_wire()
         }
         Err(error) => error.to_failure_json(),
     }
@@ -343,13 +337,7 @@ pub fn lifecycle_check(state_json: &str) -> String {
                 ),
                 (
                     grimoria_wire::Wtf16::from_utf8("errors"),
-                    Value::Array(
-                        failure
-                            .errors
-                            .into_iter()
-                            .map(|error| Value::String(grimoria_wire::Wtf16::from_utf8(&error)))
-                            .collect(),
-                    ),
+                    Value::Array(failure.errors.into_iter().map(Value::String).collect()),
                 ),
             ])
             .to_wire(),
