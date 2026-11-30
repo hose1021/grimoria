@@ -852,6 +852,26 @@
       "name": "the serialization and lifecycle contracts are explicit"
     },
     {
+      "key": "scripts/engine-hardening-register.test.ts::a summary count drift fails the register check",
+      "file": "scripts/engine-hardening-register.test.ts",
+      "name": "a summary count drift fails the register check"
+    },
+    {
+      "key": "scripts/engine-hardening-register.test.ts::an empty required field fails the register check",
+      "file": "scripts/engine-hardening-register.test.ts",
+      "name": "an empty required field fails the register check"
+    },
+    {
+      "key": "scripts/engine-hardening-register.test.ts::an unscheduled fix-5h finding fails the register check",
+      "file": "scripts/engine-hardening-register.test.ts",
+      "name": "an unscheduled fix-5h finding fails the register check"
+    },
+    {
+      "key": "scripts/engine-hardening-register.test.ts::the hardening register reconciles its 95 rows and schedule",
+      "file": "scripts/engine-hardening-register.test.ts",
+      "name": "the hardening register reconciles its 95 rows and schedule"
+    },
+    {
       "key": "scripts/fetch-official.test.ts::a second run leaves the manifest and snapshots byte-identical",
       "file": "scripts/fetch-official.test.ts",
       "name": "a second run leaves the manifest and snapshots byte-identical"
