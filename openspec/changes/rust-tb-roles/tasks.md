@@ -59,12 +59,10 @@
 - RED: the five-player distribution test failed with `Состав мешка не совпадает:
   нужно 3/0/1/1, выбрано 2/1/1/1`; the first-night queue test failed because
   `startGame` stopped at the seat phase.
-- GREEN: `cargo test -p grimoria-domain` reaches 60 passed, including the
-  corrected 3/0/1/1 bag, the official queue order and the three command specs.
-- Fixed: a 5-player bag with an Outsider token was rejected before distribution
-  by the composition check; the corrected 3/0/1/1 bag deals and builds a queue.
-- `cargo test -p grimoria-domain`: 60 passed, including 8 Trouble Brewing tests.
-- `cargo clippy --workspace --all-targets -- -D warnings`: clean.
-- `cargo fmt --all --check`: clean.
+- GREEN: `cargo test -p grimoria-domain` reaches 78 passed, including the
+  corrected 3/0/1/1 bag, the official queue order, night effects, day voting
+  and execution, the setup ledger commands and journal replay.
+- `cargo test --workspace`: 109 passed; `cargo clippy --workspace
+  --all-targets -- -D warnings` clean; `cargo fmt --all --check` clean.
 - Open implementation: character resolution, day and win commands, and the
   differential harness listed above.
