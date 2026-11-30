@@ -16,28 +16,29 @@
 
 ## Workstream 1: shared command kernel
 
-One `validate_state_surface(state)` owns every structural and unsupported-state
-check. It is called once, before idempotency lookup, before payload execution,
-before replay and at the top of every direct WASM query. It returns ordered
-errors; the first error keeps the historical precedence.
+Structural validation, unsupported-domain-state validation, diagnostic
+inspection and execution preconditions are separate concerns. One shared
+implementation MAY own them through explicit per-operation policies; it SHALL
+NOT force every operation into one ordering.
 
-Envelope precedence is fixed and tested in this order:
+The accepted operation-specific precedence is recorded in
+`docs/audits/engine-hardening/precedence-matrix.md`. It preserves:
 
-1. command object and type lookup;
-2. command id presence and shape;
-3. payload object shape;
-4. timestamp presence and normalization;
-5. ruleset identity support;
-6. state surface;
-7. stored-id match, conflict or idempotent reuse;
-8. payload/domain validation;
-9. draft execution;
-10. lifecycle and invariants;
-11. commit, ledger and journal.
+- the TypeScript and Rust `prepare` order: type, payload shape, payload fields,
+  id, timestamp, ruleset identity;
+- the `setNotes` apply path, which validates payload fields before id and
+  timestamp;
+- the non-`setNotes` validate/preview/apply envelope path, where id, type,
+  payload shape, ruleset identity and timestamp precede the stored-id check;
+- the Phase 5 envelope regressions and the exact historical rejection strings.
 
-The current split between `prepare` and `prepare_envelope` is removed. The
-historical `setNotes` rejection messages and precedence remain exact; the
-existing differential suite is unchanged.
+The current `prepare` / `prepare_envelope` split stays as two explicit policies
+until one implementation can reproduce both orders. It is not replaced by a
+single universal order.
+
+`validate_state_surface` is only the unsupported-domain-state stage. It does not
+own envelope order and is not called before the envelope at every entry point.
+It runs where the matrix places U.
 
 Rejection and `requires-storyteller-choice` execute on an isolated draft and
 must leave the input state byte-identical. Only an `allowed` result commits.
@@ -51,12 +52,21 @@ ledger keys and effect keys. No UTF-8 normalization, surrogate repair or
 
 ### Shared validator
 
-`validate_state_surface` validates `journal`, `applied`, `players`, `effects`,
-notes, winners and typed fields. Direct exports (`effect_graph`,
-`effect_active`, `active_effects`, `is_impaired`, `soldier_safe`,
-`mayor_redirects`, `butler_master`, `protection_for`, `lifecycle_check`,
-`invariants_check`) call it before resolving effects. Deferred Vigormortis,
-Pukka, Witch and madness states keep failing closed until their owning phase.
+`validate_state_surface` validates the unsupported-domain-state stage:
+`journal`, `applied`, `players`, `effects`, notes, winners and typed fields. It
+does not replace structural parsing and does not run before the envelope.
+
+Execution queries (`effect_graph`, `effect_active`, `active_effects`,
+`is_impaired`, `soldier_safe`, `mayor_redirects`, `butler_master`,
+`protection_for`) require structural validation, then the unsupported-domain
+stage, then one graph resolution. A cyclic or deferred state fails closed with
+the approved error contract.
+
+Diagnostic inspection (`lifecycle_check`, `invariants_check`) reports
+structural, invariant and cycle problems without executing a command and
+without mutating state. It is allowed to inspect an invalid state and return the
+diagnostic; it is not an execution precondition. Deferred Vigormortis, Pukka,
+Witch and madness states stay rejected for execution until their owning phase.
 
 ### Journal and ledger
 
@@ -74,8 +84,17 @@ Pukka, Witch and madness states keep failing closed until their owning phase.
   not acceptance.
 - Historical command identities are never pruned. Ledger growth is bounded by
   a separate limit, not by deleting entries.
+- A historical record is never silently repaired, discarded or overwritten. If
+  a shape is not understood, replay reports the exact entry and reason.
+- Legacy fingerprint and identity acceptance stays until the released-save
+  corpus proves that removing it is safe. Proof includes the originating build,
+  the exact representation and a successful replay.
 
 ### Resource limits
+
+Limits are selected from measured workloads, compatibility evidence and bounded
+adversarial tests. A limit is recorded with its workload, measurement and
+failure mode; it is not invented from a round number.
 
 Limits are checked before commit and after the draft mutation:
 
@@ -85,36 +104,60 @@ Limits are checked before commit and after the draft mutation:
 - parser nodes, depth and collection entries;
 - replay operations and total replay bytes.
 
-A limit failure leaves the input state unchanged and returns the existing
-structured failure surface. No new public error code is introduced without a
-separate wire-contract change. The immediate `apply` response must parse under
-the same `Limits` as its input.
+The measured set must cover the largest accepted released save, the largest
+accepted committed journal and a bounded adversarial input. A limit failure
+leaves the input state unchanged and returns the existing structured failure
+surface. No new public error code is introduced without a separate
+wire-contract change. The immediate `apply` response must parse under the same
+`Limits` as its input.
 
 ### Prototype and identifier safety
 
-`__proto__`, `constructor` and `prototype` are rejected in state object keys,
-command ids, applied keys, journal ids and effect/player identities. The
-canonical identity either includes the key or the boundary rejects it; the two
-forms never disagree. TypeScript uses `Object.hasOwn` or null-prototype maps at
-the adapter boundary.
+Use own-property checks and safe map representations (`Object.hasOwn`,
+null-prototype maps or an equivalent) so an inherited name cannot satisfy a
+lookup or alter a prototype. Legitimate unknown fields stay preserved as data;
+they are not dropped by import, export or replay.
+
+A prototype-sensitive key is rejected at a boundary only when released-save
+evidence shows no legitimate historical use. The evidence gate is the same
+released-save corpus used for stricter validation. `__proto__`, `constructor`
+and `prototype` are handled per boundary: reject, encode or keep as an own data
+property so the canonical identity and wire identity agree. A blanket rejection
+is not introduced without that evidence.
 
 ### Compatibility policy
 
 Before stricter rejection is enabled, prove the released-save corpus:
 `v0.1.1` (fingerprint ledger), `v0.5.0` (identity ledger), `v0.13.0`,
 `v0.14.0`, the seven committed v4 fixtures, the 15-version fixture and a
-normalized released-game corpus. A genuinely released shape that fails the new
-validator is a blocker, not a migration opportunity. All 15 ruleset identities
-and `pg.game.v4` stay unchanged.
+normalized released-game corpus. The committed legacy journals are part of the
+corpus and are never rewritten to make a validator pass.
+
+A genuinely released shape that fails the new validator is a blocker, not a
+migration opportunity. Historical fingerprint and identity representations are
+kept until their originating build and replay are proven. All 15 ruleset
+identities and `pg.game.v4` stay unchanged.
+
+The post-Phase-5 18-entry legacy journal currently fails at entry `zero-3`
+(`claimSeat`, payload `{ "playerId": "1" }`, ruleset
+`tb-bmr-snv-2026-11-16`) with `Unknown or wrong field 'name' in claimSeat:
+expected string.` The historical payload has no `name`; the Phase 5 validator
+requires one. This is a compatibility regression, not an obsolete
+"outside the slice" explanation. It is recorded under BENCH-05 and must be fixed
+without rewriting the fixture.
 
 ## Workstream 3: performance
 
 Budgets are ADR 0006 exactly; this change does not modify them.
 
 - Replay: one mutable draft, one rollback point, no per-entry full-state clone,
-  no repeated journal clone, one canonical state hash per replay, an indexed
-  ledger lookup and one pass over the journal. Observable state, event order,
-  command identities and journal bytes stay equal.
+  no repeated journal clone, an indexed ledger lookup and one pass over the
+  journal. Each entry keeps its own execution seed derived from that entry's
+  canonical pre-command state. There is no whole-replay canonical hash.
+  Incremental hashing, caching or copy-on-write is permitted only after
+  equivalence with the per-command derivation is demonstrated. Observable
+  state, deterministic ids, PRNG outputs, event order, command identities,
+  journal bytes and ledger bytes stay equal.
 - Effect graph: build one adjacency structure per resolution, reuse it for
   creation checks and probes, and replace repeated `resolve_at`/`topological`
   work with one topological pass plus a priority queue. Cap accepted effects.
@@ -129,10 +172,33 @@ Budgets are ADR 0006 exactly; this change does not modify them.
 - No parsed-state handles, delta transport or a new engine API without a
   separate owner-approved ADR.
 
+### Benchmark contract
+
+- Budgets use the exact ADR 0006 units: ms, MB and KB.
+- Allocated WASM linear memory is reported separately from retained memory.
+  Retained memory stays `UNVERIFIED` until a measurement exists.
+- Startup is labelled `js-only`. WASM initialization (download, compile,
+  instantiate, first call) stays `UNVERIFIED` until measured.
+- Every ADR row is reported, including JSON serialization, export, import,
+  clone, 18-entry replay, 1,000-entry replay, apply, preview, idempotent reuse,
+  bundle and startup. A row with no measurement is `UNVERIFIED`, not a pass.
+- The committed 18-entry journal failure is reproduced on the post-Phase-5
+  engine and reported with the exact entry, command, payload, ruleset, error
+  code and reason. It is not explained by an obsolete Phase 4 slice statement.
+- A p95 value is the p95 of iterations within one run. A single-sample result is
+  labelled as such; it is not a multi-run confidence interval.
+- The immutable ADR baseline is preserved. Post-optimization results are
+  reported as deltas on the same host and toolchain, never by overwriting the
+  baseline with a better run.
+- No budget is relaxed, no failing row is marked passed and no cutover-readiness
+  claim is made.
+
 ## Workstream 4: verification
 
 - Every Phase 0-5 regression test stays. No test is weakened, skipped or
   re-pinned to a defect.
+- `scripts/engine-hardening-register.ts` derives the finding and disposition
+  counts from the register tables and fails on count, schedule or plan drift.
 - Every corrected finding gets a minimized fixture and a regression test that
   fails on the defect and passes on the fix.
 - Native Rust and compiled WASM run the same vectors.
@@ -165,19 +231,39 @@ Budgets are ADR 0006 exactly; this change does not modify them.
 | Risk | Handling |
 | --- | --- |
 | Stricter validation rejects a released save | Released-save corpus gate before activation; keep the shape accepted or defer the rule. |
-| Performance work changes observable behavior | Byte-equal state, journal, applied, log, corrections and event-order checks. |
-| Shared validator changes historical error precedence | Precedence table tests plus the unchanged Phase 2/3 differential suites. |
-| Cycle policy departs from the oracle | Owner decision recorded; default is fail closed only after approval. |
-| Conformance expectations are rewritten to match defects | Expected outcomes cite pinned sources; divergence status is explicit. |
+| Performance work changes observable behavior | Byte-equal state, journal, applied, log, corrections, event order, ids and PRNG outputs. |
+| A validation policy changes historical precedence | Operation-specific matrix tests plus the unchanged Phase 2/3/5 differential suites. |
+| Prototype policy discards legitimate historical data | Own-property checks first; blanket rejection only after released-save evidence; unknown fields preserved. |
+| Replay optimization changes a per-command seed | Compare each entry's deterministic ids, PRNG outputs and events, not only final state. |
+| A benchmark row is reported as passed without measurement | `UNVERIFIED` stays explicit; allocated and retained memory are separate; no cutover claim. |
+| Conformance expectations are rewritten to match defects | Expected outcomes cite pinned sources; divergence status is explicit; ambiguous cases stay separate. |
 | Local checkout is stale | Work from the hardening worktree at `origin/dev` `e8b2209` or a verified descendant. |
 
-## Owner decisions required before implementation
+## Proposed owner decisions (awaiting explicit confirmation)
 
-1. Cycle policy for public predicates: return an explicit cyclic error, or
-   require a validated precondition and keep the legacy successful value.
-2. Whether the Rust public/player projections land in this change or remain a
-   Phase 7/8 cutover gate.
-3. Whether the confirmed gameplay defects remain in Phase 5/6, or one is
-   promoted into this hardening change with a pinned-source decision.
-4. Acceptance of the benchmark budgets as fixed for this change: ADR 0006
-   values, no host-specific relaxation.
+1. Cycle policy: fail closed on invalid cyclic execution states using the
+   existing approved error contract. Preserve diagnostic inspection and valid
+   historical behavior.
+2. Public/player projections: Phase 7, not Phase 5H.
+3. Gameplay defects: separate version-aware semantic remediation. No silent
+   change.
+4. ADR 0006 budgets: fixed and unchanged.
+5. H4, M13 and M15 remain pending individual pinned-source decisions.
+
+These are proposals for owner confirmation, not approved decisions.
+
+## Acceptance gates
+
+**Phase 5H correctness acceptance** requires the corrected register and plan to
+agree; the operation-specific precedence matrix and atomicity tests to pass; the
+committed historical journal and released-save corpus to replay; every corrected
+finding to have a minimized regression test in native Rust and compiled WASM;
+and the documentation, OpenSpec package and baseline to be consistent.
+
+**Production cutover acceptance** is separate. It additionally requires every
+ADR 0006 row measured within budget, retained memory and WASM initialization
+measured, projections complete and the compatibility manifest complete. A
+performance target that remains unmet stays an explicit blocker with measured
+evidence and a remediation plan; it is not a Phase 5H correctness pass.
+Unsupported and `UNVERIFIED` rows are never counted as passed.
+

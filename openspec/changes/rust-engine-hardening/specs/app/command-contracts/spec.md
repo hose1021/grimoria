@@ -1,46 +1,58 @@
 ## ADDED Requirements
 
-### Requirement: One state-surface validator
+### Requirement: Validation surfaces are separate
 
-Every command path and every direct engine query SHALL use one shared
-state-surface validator before reading domain state, resolving effects or
-attempting idempotency. The validator SHALL reject unsupported states with the
-existing `unsupported-state` surface and SHALL return deterministic, ordered
-errors.
+Structural validation, unsupported-domain-state validation, diagnostic
+inspection and execution preconditions SHALL be separate concerns. One
+implementation MAY serve them through explicit per-operation policies. The
+operation-specific precedence SHALL follow
+`docs/audits/engine-hardening/precedence-matrix.md`.
 
 **Source**: Issue #535; WASM Audit findings N-04 and N-05
 **Tests**: `crates/grimoria-domain/src/command.rs`, `crates/grimoria-wasm/src/lib.rs`, `scripts/engine-hardening/validator.test.ts`
 
-#### Scenario: Command and query agree
+#### Scenario: Command and query agree on execution
 
 - **WHEN** a state carries a deferred Pukka, Vigormortis, Witch or madness effect
-- **THEN** command validation, `lifecycle_check`, `invariants_check` and every effect query reject it consistently
+- **THEN** command execution and every effect query reject it consistently
+
+#### Scenario: Diagnostics inspect
+
+- **WHEN** `lifecycle_check` or `invariants_check` receives an invalid state
+- **THEN** it reports the structural, invariant or cycle problem and does not mutate or execute a command
 
 #### Scenario: Non-string role
 
 - **WHEN** a player `roleId` is a number
-- **THEN** every surface rejects the state and none reports an empty invariant list
+- **THEN** every execution surface rejects the state and no surface reports an empty invariant list
 
-### Requirement: Envelope precedence is preserved
+### Requirement: Operation-specific precedence is preserved
 
-Command preparation SHALL use one envelope path and SHALL preserve the
-historical error precedence: command/type, id, payload shape, timestamp,
-ruleset identity, state surface, idempotency/conflict, payload validation,
-draft execution, lifecycle, commit. The `setNotes` rejection messages and the
-Phase 2 and Phase 3 differential suites SHALL remain unchanged.
+Validation precedence SHALL be operation-specific and SHALL follow the accepted
+compatibility matrix. `prepare` SHALL keep type, payload shape, payload fields,
+id, timestamp and ruleset identity. `apply` for `setNotes` SHALL keep
+payload-first precedence. `validate`, `preview` and non-`setNotes` apply SHALL
+keep their envelope-first path and stored-id check. The `setNotes` rejection
+messages, the prepare behavior and the Phase 2, Phase 3 and Phase 5 differential
+suites SHALL remain unchanged.
 
-**Source**: Issue #535; Phase 3 command kernel contract
-**Tests**: `scripts/set-notes-differential.ts`, `scripts/kernel-parity.ts`, `crates/grimoria-domain/src/command.rs`
+**Source**: Issue #535; Phase 3 and Phase 5 command kernel contracts
+**Tests**: `docs/audits/engine-hardening/precedence-matrix.md`, `scripts/set-notes-differential.ts`, `scripts/tb-differential.ts`, `crates/grimoria-domain/src/command.rs`
 
-#### Scenario: Payload before id
+#### Scenario: setNotes payload before id
 
-- **WHEN** a command has a malformed payload and a missing id
-- **THEN** the result uses the same error code and message the historical path returned
+- **WHEN** a `setNotes` command has a malformed payload and a missing id
+- **THEN** the result uses the payload rejection the historical path returned
 
-#### Scenario: State before payload
+#### Scenario: Non-setNotes envelope before conflict
 
-- **WHEN** the state is unsupported and the payload is malformed
-- **THEN** the result reports the state rejection with the historical precedence
+- **WHEN** a non-`setNotes` command reuses an id with a changed domain payload
+- **THEN** the result is `command-id-conflict` before the payload domain error
+
+#### Scenario: Phase 5 envelope regressions
+
+- **WHEN** the Phase 5 envelope cases run
+- **THEN** unknown type, invalid timestamp, unsupported version and invalid payload type keep their exact codes and rejection atomicity
 
 ### Requirement: Rejections and choices are atomic
 
@@ -66,11 +78,10 @@ SHALL commit.
 
 A journal SHALL be an object whose `base` is an object or `null` and whose
 `entries` is an array of objects. Every entry and applied record SHALL carry a
-non-empty type and either a full legacy fingerprint or a 32-hex identity.
-A malformed entry SHALL reject the whole journal before mutation. Type-only
-matching SHALL NOT produce idempotency. The applied ledger SHALL NOT be pruned;
-a growth limit SHALL reject a new mutation instead of deleting an existing
-command identity.
+non-empty type and a valid fingerprint or identity. A malformed record SHALL
+reject the journal before mutation. Type-only idempotency and ledger pruning
+SHALL NOT occur. Historical records SHALL NOT be silently repaired, discarded or
+overwritten.
 
 **Source**: Issue #535; WASM Audit findings F-06, F-07, F-08; PGAME R1 and R2
 **Tests**: `crates/grimoria-domain/src/command.rs`, `fixtures/persistence/journal-integrity.json`, `scripts/engine-hardening/journal-integrity.test.ts`
@@ -95,35 +106,44 @@ command identity.
 - **WHEN** a new mutation would exceed the applied-ledger limit
 - **THEN** the mutation is rejected and every existing identity remains
 
+#### Scenario: No silent repair
+
+- **WHEN** a historical record shape is not understood
+- **THEN** replay reports the exact entry and reason and does not rewrite the record
+
 ### Requirement: Resource limits precede commit
 
 Aggregate input, state, command and input bytes, parser nodes, depth,
 collection entries, journal entries, applied entries, effect count, cascade
-items and replay operations SHALL be bounded. The post-mutation state SHALL be
-checked before commit. A failure SHALL leave the input unchanged and SHALL not
-introduce a new public error code.
+items and replay operations SHALL be bounded. Each limit SHALL be selected from
+a measured workload, compatibility evidence and a bounded adversarial test; a
+round number is not evidence. The post-mutation state SHALL be checked before
+commit. A failure SHALL leave the input unchanged and SHALL not introduce a new
+public error code.
 
 **Source**: Issue #535; WASM Audit findings F-02, F-09 and N-01
 **Tests**: `crates/grimoria-wire/src/json.rs`, `crates/grimoria-domain/src/command.rs`, `scripts/engine-hardening/limits.test.ts`
 
 #### Scenario: Ledger boundary
 
-- **WHEN** applying one command would take the applied ledger from 100,000 to 100,001 entries
+- **WHEN** applying one command would take the applied ledger past the measured limit
 - **THEN** the command is rejected and the immediate response is parseable under the same limits
 
 #### Scenario: Aggregate budget
 
-- **WHEN** state, command and inputs together exceed the request budget
+- **WHEN** state, command and inputs together exceed the measured request budget
 - **THEN** the request fails before any domain execution
 
 ### Requirement: Historical compatibility is proven before rejection
 
 A stricter rejection SHALL NOT be enabled until the released-save corpus passes.
 The corpus SHALL include `v0.1.1`, `v0.5.0`, `v0.13.0`, `v0.14.0`, the seven
-committed v4 fixtures and the 15-version fixture. All 15 ruleset identities and
-`pg.game.v4` SHALL remain accepted for their historical shapes.
+committed v4 fixtures, the 15-version fixture and every committed legacy
+journal. The committed fixtures SHALL NOT be rewritten to make a validator
+pass. All 15 ruleset identities and `pg.game.v4` SHALL remain accepted for
+their historical shapes.
 
-**Source**: Issue #535; PGAME R1, R2, R4, R5 and R6
+**Source**: Issue #535; PGAME R1, R2, R4, R5 and R6; BENCH-05
 **Tests**: `fixtures/persistence/released-saves.json`, `scripts/engine-hardening/released-saves.test.ts`, `src/entry/store.test.ts`
 
 #### Scenario: Released ledger
@@ -136,35 +156,56 @@ committed v4 fixtures and the 15-version fixture. All 15 ruleset identities and
 - **WHEN** a journal entry carries any of the 15 identities
 - **THEN** replay preserves the identity and its predicate behavior
 
-### Requirement: Prototype-sensitive keys and identities fail closed
+#### Scenario: Historical claimSeat payload
 
-`__proto__`, `constructor` and `prototype` SHALL be rejected in state object
-keys, command ids, applied keys, journal ids and effect/player identities, or
-encoded so they cannot change a prototype. Canonical identity SHALL include the
-key or the boundary SHALL reject it; the two SHALL NOT disagree.
+- **WHEN** the committed 18-entry journal replays a `claimSeat` entry with only `playerId`
+- **THEN** it replays without requiring a `name` field and without rewriting the entry
+
+#### Scenario: Released fingerprint
+
+- **WHEN** a released record uses the full legacy fingerprint or the compact identity
+- **THEN** replay and idempotency accept it until the corpus proves removal safe
+
+### Requirement: Prototype-sensitive keys use own-property safety
+
+Lookups SHALL use own-property checks and safe map representations so an
+inherited name cannot satisfy a lookup or alter a prototype. Legitimate unknown
+fields SHALL be preserved as data through import, export and replay.
+Prototype-sensitive keys SHALL be rejected only when released-save evidence
+shows no legitimate historical use; otherwise they SHALL be kept as own data or
+encoded so canonical and wire identity agree. A blanket rejection is not
+authorized by this change.
 
 **Source**: Issue #535; WASM Audit findings F-04 and F-05; PGAME R4
 **Tests**: `crates/grimoria-wire/src/json.rs`, `scripts/wire-differential.test.ts`, `scripts/engine-hardening/prototype-keys.test.ts`
 
-#### Scenario: Prototype key in a save
+#### Scenario: Own property
 
-- **WHEN** an imported state has an own `__proto__` key
-- **THEN** the import rejects it and no object prototype changes
+- **WHEN** a command id or state key is an inherited name
+- **THEN** it does not satisfy an own-property lookup and does not change a prototype
 
-#### Scenario: Prototype command id
+#### Scenario: Legitimate unknown field
 
-- **WHEN** a command id is `constructor` or `__proto__`
-- **THEN** both engines reject the command instead of creating a ledger record
+- **WHEN** a released save carries an unknown ordinary field
+- **THEN** import, export and replay preserve it
+
+#### Scenario: Prototype key evidence
+
+- **WHEN** a prototype-named key appears in a released-save candidate
+- **THEN** the corpus decides whether it is legitimate before any rejection rule is enabled
 
 ### Requirement: Identity remains WTF-16 and deterministic
 
 Ids, fingerprints, ledger keys, effect keys, hashes and serialized text SHALL
-preserve UTF-16 code units, including lone surrogates. Execution SHALL derive
-from the command id, fingerprint and canonical state only; timestamps, PRNG and
-id suffixes SHALL come from the supplied execution context.
+preserve UTF-16 code units, including lone surrogates. Each command's execution
+SHALL derive from its own id, fingerprint and canonical pre-command state;
+timestamps, PRNG and id suffixes SHALL come from the supplied execution context.
+Replay SHALL keep that per-command derivation and SHALL NOT replace it with one
+whole-replay canonical hash. Incremental hashing is permitted only after
+equivalence is demonstrated.
 
 **Source**: Issue #535; ADR 0006 serialization contract
-**Tests**: `scripts/kernel-parity.ts`, `crates/grimoria-wire/src/wtf16.rs`, `crates/grimoria-domain/src/kernel/context.rs`
+**Tests**: `scripts/kernel-parity.ts`, `crates/grimoria-wire/src/wtf16.rs`, `crates/grimoria-domain/src/kernel/context.rs`, `scripts/engine-hardening/replay.test.ts`
 
 #### Scenario: Lone surrogate id
 
@@ -175,6 +216,11 @@ id suffixes SHALL come from the supplied execution context.
 
 - **WHEN** one journal replays twice
 - **THEN** state, event order, ledger and journal are identical
+
+#### Scenario: Per-command seed
+
+- **WHEN** a journal with several commands replays
+- **THEN** each entry's id, PRNG outputs and events equal the single-command result for its own pre-command state
 
 ### Requirement: Public contracts stay unchanged
 

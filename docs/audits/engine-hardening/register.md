@@ -1,11 +1,13 @@
 # Phase 5H engine hardening register
 
-Status: plan for owner review. No hardening source edit is applied.
+Status: plan for owner review. No hardening source edit is applied. The register
+contains 95 finding rows; the summary counts are derived from the tables.
 
 - Baseline: `origin/dev` `e8b2209bd2b75304cd6d04c814b92a0a1e157f3e`.
 - Change: `openspec/changes/rust-engine-hardening/`.
 - ADR: `docs/adr/0007-engine-hardening.md`.
 - Prioritized plan: `docs/audits/engine-hardening/plan.md`.
+- Precedence matrix: `docs/audits/engine-hardening/precedence-matrix.md`.
 - Baseline evidence: `docs/audits/engine-hardening/baseline.md`.
 - Sources: BENCH, AUDIT, PGAME, ROLE, CONF, WASM Audit and WASM Design handoffs
   dated 2026-11-30.
@@ -29,37 +31,94 @@ substituted for each other.
 | Workstream | Register rows |
 | --- | --- |
 | 1. Shared command kernel | F-02, F-06, F-07, F-08, N-03, N-04, N-05, R1, R2, R5, R6, R7 |
-| 2. Persistence and security | F-02, F-04, F-05, F-06, F-07, F-08, F-09, F-12, N-03, N-04, N-05, R1-R10 |
+| 2. Persistence and security | F-02, F-03, F-04, F-05, F-06, F-07, F-08, F-09, F-12, N-03, N-04, N-05, R1-R10, PGAME-M1 |
 | 3. Performance | F-01, N-01, N-02, BENCH-01-BENCH-07 |
 | 4. Verification | All corrected rows; CONF rows; ROLE and WASM Design gates are deferred |
+
+## 5H schedule index
+
+Every `fix-5h` and `verify-5h` row is listed here. The plan and
+`openspec/changes/rust-engine-hardening/tasks.md` use the same IDs.
+
+| Finding | Disposition | Slice | Plan task |
+| --- | --- | --- | --- |
+| F-01 | fix-5h | 3 | `plan.md` Slice 3; tasks 4.2-4.4 |
+| F-02 | fix-5h | 1 | tasks 2.9, 3.4 |
+| F-03 | fix-5h | 2 | tasks 3.10 |
+| F-04 | fix-5h | 2 | tasks 3.3 |
+| F-05 | fix-5h | 2 | tasks 3.3 |
+| F-06 | fix-5h | 1 | tasks 2.9, 3.1 |
+| F-07 | fix-5h | 1 | tasks 2.9, 3.2 |
+| F-08 | fix-5h | 1 | tasks 2.9, 3.1 |
+| F-09 | fix-5h | 2 | tasks 3.4 |
+| F-12 | verify-5h | 2 | tasks 3.11 |
+| N-01 | fix-5h | 3 | tasks 4.4 |
+| N-02 | fix-5h | 3 | tasks 4.5 |
+| N-04 | fix-5h | 1 | tasks 2.5, 3.5 |
+| N-05 | fix-5h | 1 | tasks 2.5, 3.5 |
+| R1 | fix-5h | 1 | tasks 2.9, 3.2 |
+| R2 | fix-5h | 1 | tasks 2.9, 3.2 |
+| R3 | fix-5h | 2 | tasks 3.6 |
+| R4 | fix-5h | 2 | tasks 3.3 |
+| R5 | fix-5h | 2 | tasks 3.6 |
+| R6 | fix-5h | 2 | tasks 3.6 |
+| R7 | fix-5h | 1 | tasks 2.9, 3.7 |
+| R8 | fix-5h | 2 | tasks 3.8 |
+| R9 | verify-5h | 2 | tasks 3.6 |
+| R10 | verify-5h | 2 | tasks 3.9 |
+| BENCH-01 | fix-5h | 3 | tasks 4.8 |
+| BENCH-02 | fix-5h | 3 | tasks 4.8 |
+| BENCH-03 | fix-5h | 3 | tasks 4.8 |
+| BENCH-04 | fix-5h | 3 | tasks 4.2, 4.8 |
+| BENCH-05 | fix-5h | 3 | tasks 3.8, 4.8 |
+| BENCH-06 | fix-5h | 3 | tasks 4.8 |
+| BENCH-07 | fix-5h | 3 | tasks 4.7, 4.8 |
+| CONF-CLASS | verify-5h | 4 | tasks 5.3, 5.8 |
+| PGAME-M1 | fix-5h | 2 | tasks 3.12 |
+| PGAME-M2 | verify-5h | 4 | tasks 5.8 |
+| PGAME-M3 | fix-5h | 5 | tasks 6.3 |
+
+## Deferred remediation destinations
+
+| Group | Destination |
+| --- | --- |
+| H3, H4, M1, M11 | TB remediation (#217), with mixed-edition follow-up in #220 where applicable |
+| H1, H2, H5, H6, M2, M6, M7, M8, M9, M10 | Cross-role or BMR/S&V remediation (#220), Phase 6 |
+| M3, M4, M5, M12, M14 | S&V remediation (#220), Phase 6 |
+| M13, M15 | Owner pinned-source decision; no silent change |
+| L1-L5 | Documentation remediation (#223) |
+| CONF-01, CONF-03, CONF-04, CONF-05, CONF-06 | Owning Phase 6 case; expected outcomes stay pinned |
+| CONF-02 | Ambiguous alias of M15; owner decision |
+| ROLE-R1-R18 | Phase 6 |
+| WD-01-WD-06 | Phase 7/8 |
 
 ## Security register (WASM Audit)
 
 | ID | Sev | Owner | Pri | Disposition | Regression test | Acceptance criterion |
 | --- | --- | --- | --- | --- | --- | --- |
-| F-01 | Medium | performance | P1 | fix-5h | `T-REPLAY-01` 1/1k/10k replay and adversarial journal | Replay uses one draft, one canonical hash and no per-entry full-state clone; 1,000 entries meet the ADR row; input state unchanged on failure |
-| F-02 | Medium | kernel | P1 | fix-5h | `T-LIMIT-01` applied ledger 99,999/100,000/100,001 | The immediate apply response parses under the same `Limits`; the 100,001 transition rejects before commit and leaves state unchanged |
+| F-01 | Medium | performance | P1 | fix-5h | `T-REPLAY-01` 1/1k/10k replay and adversarial journal | Replay uses one draft, per-command canonical pre-command state seeds, indexed ledger lookup and no per-entry full-state clone; 1,000 entries meet the ADR row; input state unchanged on failure |
+| F-02 | Medium | kernel | P1 | fix-5h | `T-LIMIT-01` measured applied-ledger boundary | The immediate apply response parses under the same `Limits`; the measured boundary transition rejects before commit and leaves state unchanged |
 | F-03 | Medium | security | P2 | fix-5h | `T-LIMIT-02` `u32::MAX` kernel exports | Every `kernel_*` count/length is clamped or returns a structured limit failure; no multi-GB allocation; test-only exports are not in the production `cdylib` |
-| F-04 | Medium | persistence | P1 | fix-5h | `T-PROTO-01` wire and save vectors | `__proto__`, `constructor` and `prototype` are rejected or encoded at the boundary; canonical and wire identity agree; no prototype mutation |
-| F-05 | Medium | kernel | P1 | fix-5h | `T-PROTO-02` command-id parity | Both engines reject prototype-named ids; no ledger record is created; `Object.prototype` names cannot satisfy idempotency |
+| F-04 | Medium | persistence | P1 | fix-5h | `T-PROTO-01` wire and save vectors | Own-property checks and safe maps prevent prototype mutation; a prototype-named key is rejected only after released-save evidence; legitimate unknown fields stay preserved; canonical and wire identity agree |
+| F-05 | Medium | kernel | P1 | fix-5h | `T-PROTO-02` command-id parity | Both engines use own-property lookup; an inherited name cannot satisfy idempotency; a rejection is enabled only after save evidence |
 | F-06 | Low | persistence | P1 | fix-5h | `T-JOURNAL-01` non-object base | Apply rejects before mutation; replay rejects; no silent repair |
-| F-07 | Low | persistence | P1 | fix-5h | `T-JOURNAL-02` missing/empty/non-hex identity | Type-only matching never returns idempotent; a changed payload is a conflict or rejection |
+| F-07 | Low | persistence | P1 | fix-5h | `T-JOURNAL-02` missing/empty/non-hex identity | Type-only matching never returns idempotent; legacy fingerprint/identity acceptance remains until the released corpus proves removal safe |
 | F-08 | Low | persistence | P1 | fix-5h | `T-JOURNAL-03` `[42, valid]` | The whole journal is rejected; the later command is not applied; state and journal are unchanged |
-| F-09 | Low | security | P2 | fix-5h | `T-LIMIT-03` 3 x 16 MiB inputs | One aggregate request budget; unsupported operations reject before parsing; output is bounded |
+| F-09 | Low | security | P2 | fix-5h | `T-LIMIT-03` measured multi-input budget | One aggregate request budget selected from measured workloads; unsupported operations reject before parsing; output is bounded |
 | F-10 | Low | security | P3 | defer-phase7-8 | `T-SUPPLY-01` CI action pins and advisory scan | Actions are SHA-pinned, Cargo uses `--locked`, and an advisory scan is recorded; no gate is weakened |
-| F-11 | Info | security | P3 | defer-phase7-8 | `T-PRIVACY-01` projection negatives | No `roleId`, `notes`, `journal.base`, poison/drunk id, protection id or Butler master in player-facing output; production stays on TypeScript |
+| F-11 | Info | security | P3 | defer-phase7-8 | `T-PRIVACY-01` projection negatives | Proposed: public/player projections land in Phase 7, not 5H; no `roleId`, `notes`, `journal.base`, poison/drunk id, protection id or Butler master in player-facing output; production stays on TypeScript until confirmed |
 | F-12 | Info | security | P2 | verify-5h | `T-PRIVACY-02` diagnostic policy test | Diagnostics carry paths and digests only; identifiers are bounded; `lifecycle_check` and `invariants_check` do not expose notes, roles or names |
 | N-01 | Medium | performance | P1 | fix-5h | `T-EFFECT-01` 50/100/200/1,000 effects | One cached adjacency/topological pass; accepted effect count is bounded; p95 is linear or near-linear and meets the recorded budget |
 | N-02 | Medium | performance | P1 | fix-5h | `T-CASCADE-01` 1k/10k/100k items | Heap or ordered-set ready queue with precomputed keys; no `remove(0)` or per-comparison `Vec` allocation; items are capped |
-| N-03 | Low/Medium | kernel | P1 | owner-decision | `T-CYCLE-01` cyclic Soldier/Mayor/predicate | Owner chooses explicit `CYCLIC_EFFECT_DEPENDENCY` on every predicate or a documented validated precondition; one graph is resolved per call |
-| N-04 | Low/Medium | kernel | P1 | fix-5h | `T-SURFACE-01` deferred/Pukka through every export | Every command and query rejects the same unsupported state before effect resolution |
-| N-05 | Low | kernel | P1 | fix-5h | `T-SURFACE-02` `roleId: 42`, missing/duplicate effect id | Validators agree; field types are checked; missing/duplicate effect ids reject before graph construction; no `"undefined"` key |
+| N-03 | Low/Medium | kernel | P1 | owner-decision | `T-CYCLE-01` cyclic Soldier/Mayor/predicate | Proposed: fail closed on invalid cyclic execution states with the existing approved error contract; preserve diagnostic inspection and valid historical behavior. Awaiting owner confirmation. |
+| N-04 | Low/Medium | kernel | P1 | fix-5h | `T-SURFACE-01` deferred/Pukka through every execution query | Every execution query rejects the same unsupported state before effect resolution; diagnostics still report without executing |
+| N-05 | Low | kernel | P1 | fix-5h | `T-SURFACE-02` `roleId: 42`, missing/duplicate effect id | Execution surfaces agree; field types are checked; missing/duplicate effect ids reject before graph construction; no `"undefined"` key |
 
 ## Persistence register (PGAME)
 
 | ID | Sev | Owner | Pri | Disposition | Regression test | Acceptance criterion |
 | --- | --- | --- | --- | --- | --- | --- |
-| R1 | High | persistence | P1 | fix-5h | `T-LEDGER-01` fingerprint/identity/neither matrix | Only a matching fingerprint or 32-hex identity is idempotent; no-key and empty/non-hex records reject; released corpus passes |
+| R1 | High | persistence | P1 | fix-5h | `T-LEDGER-01` fingerprint/identity/neither matrix | Matching fingerprint/identity remains accepted; a no-key record is resolved only after released-save evidence; empty/non-hex records reject; the released corpus passes |
 | R2 | High | persistence | P1 | fix-5h | `T-JOURNAL-04` missing version/timestamp/payload | Journal entries missing `rulesetVersion`, `at` or a non-null payload reject; no current rules or wall clock substitution |
 | R3 | Medium | persistence | P2 | fix-5h | `T-LEGACY-01` corrupt v3 plus valid v2 | v3 is tried, v2 is used on failure, the failed key is reported, both keys remain |
 | R4 | Medium | persistence | P1 | fix-5h | `T-PROTO-03` save/import prototype keys | Prototype keys are rejected at load/import; unknown ordinary fields stay data; save/export does not drop them silently |
@@ -73,7 +132,9 @@ substituted for each other.
 ## Performance register (BENCH)
 
 Measured on the merged harness, Windows x64, i7-12700F, Node 26.13.0, Rust
-1.98.1. ADR 0006 budgets are unchanged.
+1.98.1. All p95 values are the p95 of iterations within one run; they are not
+multi-run confidence intervals. ADR 0006 budgets are unchanged and use ms, MB
+and KB. Allocated linear memory is separate from retained memory.
 
 | ID | Sev | Owner | Pri | Disposition | Regression test | Acceptance criterion |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -81,10 +142,10 @@ Measured on the merged harness, Windows x64, i7-12700F, Node 26.13.0, Rust
 | BENCH-02 | Medium | performance | P1 | fix-5h | `T-BENCH-02` ADR preview p95 | Preview p95 <= 0.15 ms |
 | BENCH-03 | Medium | performance | P1 | fix-5h | `T-BENCH-03` ADR idempotent reuse | Idempotent reuse p95 <= 0.02 ms |
 | BENCH-04 | High | performance | P1 | fix-5h | `T-BENCH-04` 1,000-entry replay | p95 <= 1,200 ms and <= 1.2 ms/entry |
-| BENCH-05 | High | persistence | P1 | fix-5h | `T-BENCH-05` committed 18-entry legacy journal | TS p95 8.239 ms fails the 6.0 ms budget; Rust/WASM returns `journal-dependency` and stays `UNVERIFIED`; a synthetic journal never substitutes; the row is not reported as met |
-| BENCH-06 | High | performance | P1 | fix-5h | `T-BENCH-06` WASM linear memory | <= 16 MiB after the largest accepted workload, or the row stays failing and cutover stays blocked |
+| BENCH-05 | High | persistence | P1 | fix-5h | `T-BENCH-05` committed 18-entry legacy journal | Fails at entry `zero-3` (`claimSeat`, payload `{ "playerId": "1" }`, ruleset `tb-bmr-snv-2026-11-16`) with `Unknown or wrong field 'name' in claimSeat: expected string.`; TS p95 8.239 ms also fails 6.0; Rust row stays `UNVERIFIED`; fix without rewriting the fixture; no synthetic substitute |
+| BENCH-06 | High | performance | P1 | fix-5h | `T-BENCH-06` allocated WASM linear memory | <= 16 MB after the largest accepted workload; allocated linear memory is separate from retained memory; the row stays failing and cutover stays blocked until met |
 | BENCH-07 | Medium | performance | P1 | fix-5h | `T-BENCH-07` 10,000-entry replay | No ADR budget; report the actual result and do not replace the 1,000-entry budget with it |
-| BENCH-08 | Info | performance | P4 | no-action | `T-BENCH-08` bundle and startup | JS bundle 279 KiB brotli and startup p95 98.7 ms are within the ADR rows; re-record, do not relax |
+| BENCH-08 | Info | performance | P4 | no-action | `T-BENCH-08` bundle and js-only startup | JS bundle 285.9 KB brotli, total bundle 509.0 KB, js-only startup p95 163.2 ms: within the ADR rows; WASM initialization remains `UNVERIFIED`; re-record, do not relax |
 
 ## Gameplay audit register (AUDIT, deferred)
 
@@ -97,11 +158,11 @@ scope violation.
 | --- | --- | --- | --- | --- | --- | --- |
 | H1 | High | rules | P3 | defer-phase6 | `T-AUD-H1` Vortox false-information case | Pinned Vortox r3017 outcome; owning phase test; no 5H change |
 | H2 | High | rules | P3 | defer-phase6 | `T-AUD-H2` five-player Evil Twin win | No winner while both twins live; pinned Evil Twin r3101 |
-| H3 | High | rules | P3 | defer-phase6 | `T-AUD-H3` five-player evil Mayor | Evil Mayor's team wins; mixed-only caveat; pinned Mayor r2995 |
-| H4 | High | owner | P3 | owner-decision | `T-AUD-H4` mid-game herring change | Decide defect versus guarded correction; if correction, require reason, journal entry and disclosure |
+| H3 | High | rules | P3 | defer-phase5 | `T-AUD-H3` five-player evil Mayor | Evil Mayor's team wins; mixed-only caveat; pinned Mayor r2995; destination #217 (TB) with #220 for the mixed case |
+| H4 | High | owner | P3 | owner-decision | `T-AUD-H4` mid-game herring change | Decide defect versus guarded correction; if correction, require reason, journal entry and disclosure; destination #217 (TB) |
 | H5 | High | rules | P3 | defer-phase6 | `T-AUD-H5` Shabaloth/Goon regurgitation | Refuse regurgitation while Goon-drunk; pinned r1790/r2977 |
 | H6 | High | rules | P3 | defer-phase6 | `T-AUD-H6` resurrected Grandmother | Resurrected Grandmother wakes; stale step is removed; pinned r1775/r2978 |
-| M1 | Medium | rules | P3 | defer-phase6 | `T-AUD-M1` Spy/Recluse registration | Host registration choice is applied; pinned r3118/r3007 |
+| M1 | Medium | rules | P3 | defer-phase5 | `T-AUD-M1` Spy/Recluse registration | Host registration choice is applied; pinned r3118/r3007; destination #217 (TB) with #220 for cross-edition paths |
 | M2 | Medium | rules | P3 | defer-phase6 | `T-AUD-M2` Goon alignment and Monk drunk | Both outcomes match pinned Goon r2977 and `SYS-SCRIPTS-05` |
 | M3 | Medium | rules | P3 | defer-phase6 | `T-AUD-M3` Artist second question | New instance has a fresh once-per-game ability; pinned Barber r1757 |
 | M4 | Medium | rules | P3 | defer-phase6 | `T-AUD-M4` Savant third visit | One visit per holder per day; pinned Savant r2910 |
@@ -111,7 +172,7 @@ scope violation.
 | M8 | Medium | rules | P3 | defer-phase6 | `T-AUD-M8` Exorcist-chosen Zombuul | The Zombuul wakes; pinned r2973 |
 | M9 | Medium | rules | P3 | defer-phase6 | `T-AUD-M9` "remains alive" narration | The narration matches the pinned protection wording |
 | M10 | Medium | rules | P3 | defer-phase6 | `T-AUD-M10` Sweetheart Savant choices | Four legal choices and the effect are applied; pinned r2704 |
-| M11 | Medium | rules | P3 | defer-phase6 | `T-AUD-M11` Mayor redirect | The host redirect is applied; pinned r2995 |
+| M11 | Medium | rules | P3 | defer-phase5 | `T-AUD-M11` Mayor redirect | The host redirect is applied; pinned r2995; destination #217 (TB) |
 | M12 | Medium | rules | P3 | defer-phase6 | `T-AUD-M12` Mathematician count | Two occurrences produce 2; pinned r3153 |
 | M14 | Medium | rules | P3 | defer-phase6 | `T-AUD-M14` Klutz after post-death change | No trigger after death; pinned r1758 |
 | M13 | Medium | owner | P3 | owner-decision | `T-AUD-M13` Vigormortis support-effect release | Pinned "otherwise loses their ability" versus the tested next-step delay; owner ruling required |
@@ -135,12 +196,12 @@ register, not to this hardening change.
 | ID | Sev | Owner | Pri | Disposition | Regression test | Acceptance criterion |
 | --- | --- | --- | --- | --- | --- | --- |
 | CONF-01 | Medium | verification | P3 | defer-phase6 | `IC-REG-02` (alias M1) | Expected outcome unchanged; case stays a confirmed divergence until M1 is fixed |
-| CONF-02 | Medium | verification | P3 | defer-phase6 | `IC-DR-11` (alias M15) | Expected outcome unchanged; owner ruling required |
+| CONF-02 | Medium | owner | P3 | owner-decision | `IC-DR-11` (alias M15) | CONF published it as confirmed; AUDIT classifies the same behavior as ambiguous M15. It stays pending the owner's pinned-source decision and is not counted as a confirmed defect here. |
 | CONF-03 | Medium | verification | P3 | defer-phase6 | `IC-DS-06` Mastermind extra day | The extra day continues; corpus expectation stays pinned |
 | CONF-04 | Medium | verification | P3 | defer-phase6 | `IC-DS-07` Mastermind extra day | Same as CONF-03; the two cases are not merged |
 | CONF-05 | Medium | verification | P3 | defer-phase6 | `IC-CH-BARB-01` Barber swap | The step accepts the two-target swap; expected outcome stays pinned |
 | CONF-06 | Medium | verification | P3 | defer-phase6 | `IC-CH-MATH-01` (alias M12) | The seeded abnormal event reports 1; expected outcome stays pinned |
-| CONF-CLASS | Info | verification | P2 | verify-5h | `fixtures/independent-conformance/run` | 13 unsupported, 8 ambiguous and 56 blocked cases stay classified; none counts as a pass; no expected outcome is edited |
+| CONF-CLASS | Info | verification | P2 | verify-5h | `fixtures/independent-conformance/run` | Published: 12 files, 145 cases, 217 steps, 95 rule ids, 72 roles; 62 pass, 6 confirmed, 13 unsupported, 8 ambiguous, 56 blocked. The 8 ambiguous stay separate from confirmed divergences. No case counts as a pass and no expected outcome is edited. |
 
 ## Phase 6 architecture risks (ROLE, deferred)
 
@@ -195,6 +256,7 @@ frozen inputs. Phase 6 may add typed fields and arms; it does not rebuild them.
 | T-BENCH-01..08 | `benchmarks/engine-migration/run-all.ts`, `docs/audits/engine-hardening/baseline.md` |
 | T-WIN-01, T-WIN-02 | `scripts/wire-contract.test.ts`, `scripts/wire-differential.test.ts`, `scripts/archive-index.test.ts` |
 | T-WASM-01 | wasm32 release job and the existing parity harnesses |
+| T-REGISTER | `scripts/engine-hardening-register.ts`, `scripts/engine-hardening-register.test.ts` |
 | T-SUPPLY-01 | `.github/workflows/ci.yml`, `scripts/check-cargo-graph.ts` |
 | T-AUD-* | Owning phase tests; the audit probe is the reproduction, not a pass |
 | T-ROLE-* | Phase 6 tests |
@@ -214,7 +276,9 @@ frozen inputs. Phase 6 may add typed fields and arms; it does not rebuild them.
 | --- | ---: | --- |
 | fix-5h | 30 | Corrected or bounded in this change |
 | verify-5h | 5 | Proven by an existing or new gate, no behaviour change |
-| owner-decision | 4 | N-03, H4, M13 and M15 |
-| defer-phase6 | 46 | AUDIT, CONF and ROLE gameplay/architecture work |
+| owner-decision | 5 | N-03, H4, M13, M15 and CONF-02 |
+| defer-phase5 | 3 | H3, M1 and M11; TB remediation #217 |
+| defer-phase6 | 42 | AUDIT, CONF and ROLE gameplay/architecture work |
 | defer-phase7-8 | 8 | Projection, supply chain and WASM integration gates |
 | no-action | 2 | BENCH-08 and ROLE-R15 |
+| **Total** | **95** | Every finding row in this register |

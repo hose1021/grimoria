@@ -14,61 +14,111 @@ The completed BENCH, AUDIT, PGAME, ROLE, CONF, WASM Audit and WASM Design
 handoffs identify one shared problem: a public entry point can read, resolve or
 commit a state that another entry point rejects.
 
-The merged benchmark fails five ADR 0006 budgets (apply, preview, idempotent
-reuse, 1,000-entry replay and WASM memory). The TypeScript engine remains the
+The merged benchmark fails the ADR 0006 apply, preview, idempotent-reuse,
+1,000-entry replay and WASM memory rows. The TypeScript engine remains the
 production engine.
 
 ## Decision
 
-1. One shared state-surface validator runs before command validation,
-   idempotency, replay and every direct engine query. Unsupported states fail
-   closed with the existing error surface.
-2. One envelope path preserves the historical error precedence and the exact
-   `setNotes` contract. Rejections and Storyteller choices are atomic.
-3. Journal and ledger records require a valid fingerprint or 32-hex identity.
-   Malformed records reject the whole journal. Type-only idempotency is never
-   accepted.
-4. Prototype-sensitive keys and command identities are rejected at the state,
-   command and persistence boundary. Canonical identity and wire identity do not
-   disagree.
-5. Resource limits are checked before commit, including the post-mutation
-   serialized form. The immediate response must parse under the same limits.
-6. A stricter rejection is enabled only after the released-save corpus passes.
-   `pg.game.v4`, the 15 ruleset identities and historical command identities are
-   preserved.
-7. Replay uses one mutable draft, one canonical hash and an indexed ledger.
-   Effect resolution uses one cached adjacency/topological pass. Cascade order
-   uses a heap or ordered set with precomputed collation keys.
-8. Performance work changes no observable state, command identity, journal order
-   or persisted representation. ADR 0006 budgets remain authoritative.
-9. No parsed-state handle, delta transport, save-format change, public
-   wire-contract change or production WASM selection is part of this decision.
-10. Ambiguous official-rule interactions remain owner decisions. This change
+1. Structural validation, unsupported-domain-state validation, diagnostic
+   inspection and execution preconditions are separate concerns. One shared
+   implementation MAY serve them through explicit policies; it SHALL NOT force
+   every operation into one ordering.
+2. Validation precedence is operation-specific and follows the accepted
+   compatibility matrix in `docs/audits/engine-hardening/precedence-matrix.md`.
+   The historical `setNotes` prepare contract, prepare behavior, the
+   validate/preview/apply paths and the Phase 5 envelope regressions remain
+   exact.
+3. Rejections and Storyteller choices are atomic. Only an allowed result
+   commits.
+4. Journal and ledger records require a valid fingerprint or 32-hex identity
+   consistent with their originating build. Malformed records reject the whole
+   journal. Type-only idempotency is never accepted. Legacy acceptance behavior
+   is removed only after the released-save corpus proves compatibility.
+5. Prototype-sensitive keys and command identities use own-property checks and
+   safe map representations. A key is rejected only when released-save evidence
+   shows no legitimate historical use; legitimate unknown fields are preserved.
+   Canonical identity and wire identity SHALL NOT disagree.
+6. Resource limits are selected from measured workloads, compatibility evidence
+   and bounded adversarial tests. They are checked before commit, including the
+   post-mutation serialized form. The immediate response must parse under the
+   same limits.
+7. Each command's execution seed depends on that command's canonical
+   pre-command state, as it does today. Replay SHALL NOT replace the per-command
+   seed with one whole-replay canonical hash. Incremental hashing, caching or
+   copy-on-write is permitted only after equivalence with the per-command
+   derivation is demonstrated; deterministic ids, PRNG outputs, events, journal
+   and ledger bytes remain unchanged.
+8. Effect resolution uses one cached adjacency/topological pass. Cascade order
+   uses a heap or ordered set with precomputed collation keys. Replay removes
+   unnecessary full-state copies and ledger scans without changing observable
+   state, command identity, journal order or persisted bytes.
+9. Performance work reports ADR 0006 budgets in the original units (MB, KB, ms)
+   and keeps allocated linear memory separate from retained memory. Retained
+   memory and WASM initialization stay `UNVERIFIED` until measured. A missed
+   budget remains an explicit blocker; it is never waived or reported as
+   cutover-ready.
+10. No parsed-state handle, delta transport, save-format change, public
+    wire-contract change or production WASM selection is part of this decision.
+11. Ambiguous official-rule interactions remain owner decisions. This change
     does not silently correct historical gameplay.
+
+## Proposed owner decisions (awaiting explicit confirmation)
+
+1. Cycle policy: fail closed on invalid cyclic execution states using the
+   existing approved error contract. Preserve diagnostic inspection and valid
+   historical behavior.
+2. Public/player projections: Phase 7, not Phase 5H.
+3. Gameplay defects: separate version-aware semantic remediation. No silent
+   change.
+4. ADR 0006 budgets: fixed and unchanged.
+5. H4, M13 and M15: remain pending individual pinned-source decisions.
+
+## Acceptance gates
+
+**Phase 5H correctness acceptance** requires: the register and plan agree; the
+operation-specific precedence matrix and atomicity tests pass; historical
+journal and save compatibility is proven; the corrected findings have
+minimized regression tests in native Rust and compiled WASM; and the plan's
+documentation, OpenSpec package and baseline are consistent.
+
+**Production cutover acceptance** additionally requires: every ADR 0006 row
+measured and within budget, retained memory measured, WASM initialization
+measured, projections complete and the compatibility manifest complete. A
+performance target that remains unmet is an explicit blocker with measured
+evidence and a remediation plan; it is not a Phase 5H correctness failure unless
+the same row is a 5H acceptance criterion.
 
 ## Consequences
 
-The kernel gains a shared validation surface and explicit limit failures before
-commit. Some previously accepted malformed states become rejections; that is a
-security fix, not a save-format migration, and it is gated by the released-save
-corpus.
+The kernel gains separated validation surfaces and explicit limit failures
+before commit. Some previously accepted malformed states become rejections; that
+is a security fix, not a save-format migration, and it is gated by the
+released-save corpus.
 
-Replay and effect resolution become simpler to reason about and cheaper on
-large inputs. The implementations must keep byte-equal outputs; the differential
-and conformance suites remain the proof.
+Replay keeps the per-command seed contract and removes avoidable copies. The
+implementations must keep byte-equal outputs; the differential and conformance
+suites remain the proof.
 
 Performance may still miss a budget after the first pass. A missed budget blocks
 cutover and is recorded as a failure, never waived.
 
 ## Alternatives considered
 
+- One universal validation order for every operation: rejected because prepare,
+  validate, preview, apply, replay and diagnostics have different accepted
+  contracts.
+- One canonical hash for an entire replay: rejected because each command's seed
+  is derived from its own pre-command state.
+- Blanket prototype-key rejection without save evidence: rejected because it can
+  discard legitimate unknown historical data.
 - Keep per-entry full-state clones and rely on a journal cap only: rejected
   because a normal large state still pays repeated clone and hash cost.
 - Accept type-only ledger matching as legacy: rejected because no released
   build wrote such a record and it suppresses a changed payload.
 - Enable stricter validation without the released-save corpus: rejected because
   it can lock out a genuine historical save.
-- Change the ADR budgets for this host: rejected because budgets are the
-  cutover contract, not a benchmark preference.
+- Change the ADR budgets for this host: rejected because budgets are the cutover
+  contract, not a benchmark preference.
 - Implement parsed-state handles now: rejected because it is an architectural
   change that needs separate owner approval.

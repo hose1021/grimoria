@@ -17,24 +17,28 @@ linear memory. The TypeScript engine remains the production engine.
 
 ## What Changes
 
-- One shared state-surface validator used by validate, preview, apply, replay
-  and every direct Rust/WASM query.
-- One command preparation path that preserves the historical error precedence
-  and the exact setNotes envelope contract.
-- Atomic rejection, deterministic execution and WTF-16 identity guarantees
-  across the kernel.
-- Journal, ledger, fingerprint and replay integrity checks that fail closed.
-- Prototype-key and command-identity rejection at the save and command boundary.
-- Resource limits applied before a mutation is committed, including post-state
-  size and collection limits.
+- Separate structural validation, unsupported-domain-state validation,
+  diagnostic inspection and execution preconditions.
+- Operation-specific preparation and validation policies that preserve the
+  historical `setNotes` contract, prepare behavior, validate/preview/apply
+  precedence and the Phase 5 envelope regressions.
+- Atomic rejection, deterministic per-command execution and WTF-16 identity
+  guarantees across the kernel.
+- Journal, ledger, fingerprint and replay integrity checks that fail closed
+  without silently repairing or overwriting historical data.
+- Own-property and safe-map handling for prototype-sensitive names; a rejection
+  is enabled only after released-save evidence, and legitimate unknown fields are
+  preserved.
+- Resource limits selected from measured workloads, compatibility evidence and
+  bounded adversarial tests, applied before a mutation is committed.
 - Effect-graph and cascade-ordering complexity work with no observable change.
 - Replay optimization that removes per-entry full-state clones and repeated
-  ledger scans without changing command identities, journal order or persisted
+  ledger scans while preserving each command's own seed and all observable
   bytes.
 - A minimized regression fixture for every corrected finding, native Rust and
   compiled WASM coverage, and an expanded mutation gate.
-- A same-host benchmark matrix recorded before and after each major
-  optimization, with ADR 0006 budgets unchanged.
+- A same-host benchmark matrix in the ADR units (ms, MB, KB), with allocated and
+  retained memory separate, all ADR rows reported, and budgets unchanged.
 
 Out of scope: BMR and S&V migration, historical gameplay changes, ambiguous
 official-rule decisions, save-format changes, public wire-contract changes,

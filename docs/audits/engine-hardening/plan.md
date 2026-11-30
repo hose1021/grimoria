@@ -1,104 +1,194 @@
 # Phase 5H prioritized implementation plan
 
 Baseline: `origin/dev` `e8b2209`. Register:
-`docs/audits/engine-hardening/register.md`. OpenSpec:
+`docs/audits/engine-hardening/register.md`. Precedence:
+`docs/audits/engine-hardening/precedence-matrix.md`. OpenSpec:
 `openspec/changes/rust-engine-hardening/`.
 
 ## Gate 0 — owner review
 
-Stop. The owner reviews the register, the OpenSpec package, the four open
+Stop. The owner reviews the register, the OpenSpec package, the proposed
 decisions in `design.md` and the baseline. No hardening source edit starts
 before this gate.
 
-## Slice 1 — one kernel path (P1)
+## Slice 1 — one implementation, explicit policies (P1)
 
-Goal: one state-surface validator, one envelope path, atomic rejection.
+Goal: separate structural validation, unsupported-domain-state validation,
+diagnostic inspection and execution preconditions. Preserve every accepted
+operation order.
 
-1. Add `validate_state_surface` and route validate, preview, apply, replay and
-   every direct export through it.
-2. Remove the `prepare` / `prepare_envelope` split. Keep the exact `setNotes`
-   messages and the historical precedence.
-3. Add the precedence table test and the atomicity test.
-4. Prove WTF-16 identity and deterministic context across preview, apply and
-   replay.
+1. Implement the operation-specific matrix. Keep `prepare` and
+   `prepare_envelope` as explicit policies until one implementation reproduces
+   both orders.
+2. Keep the `setNotes` apply payload-first path; keep the non-`setNotes`
+   envelope-first path; keep the stored-id check before payload domain
+   validation for validate/preview/non-`setNotes` apply.
+3. Add the matrix tests and the Phase 5 envelope regressions.
+4. Route execution queries through structural -> unsupported-domain -> one
+   effect graph. Keep diagnostic inspection read-only.
+5. Prove atomic rejection, WTF-16 identity and deterministic per-command
+   context.
 
-Exit: F-06, F-07, F-08, N-04, N-05, R1, R2 and the kernel half of R6 are fixed;
-all Phase 0-5 differential tests pass unchanged.
+Schedule: F-02, F-06, F-07, F-08, N-03, N-04, N-05, R1, R2, R6, R7.
+
+Exit: the matrix tests and Phase 2/3/5 differential suites pass unchanged.
 
 ## Slice 2 — persistence and security (P1)
 
-Goal: no malformed journal, ledger or prototype key is accepted or committed.
+Goal: reject corruption without losing legitimate history.
 
-1. Validate `journal`, `base`, `entries`, fingerprints and identities.
-2. Reject prototype-named keys and command ids at every boundary.
-3. Apply the aggregate byte, entry, node and replay limits before commit.
-4. Add the R7 replay checks: journal integrity, ledger identity, fingerprint
-   presence, idempotency and canonical state.
-5. Add the 15-version fixture and the released-save corpus gate.
-6. Prove all 15 ruleset identities and `pg.game.v4` round-trips.
+1. Validate journal, base, entries, fingerprints and identities.
+2. Use own-property checks and safe maps. Keep legitimate unknown fields.
+   Enable a prototype-key rejection only after released-save evidence.
+3. Prove historical fingerprint/identity compatibility before removing legacy
+   acceptance. Add the committed legacy journals, including the 18-entry
+   `claimSeat` failure, to the corpus.
+4. Apply measured limits selected from workloads, compatibility evidence and
+   bounded adversarial tests.
+5. Add the R7 replay checks separately.
+6. Prove 15 ruleset identities and `pg.game.v4` round-trips.
+7. Fix the PGAME-M1 Windows path handling.
 
-Exit: F-02, F-04, F-05, F-09, R1-R8 and PGAME-M1 are fixed; no released shape
-is rejected; no historical identity is pruned.
+Schedule: F-03, F-04, F-05, F-09, F-12, R3, R4, R5, R8, R9, R10, PGAME-M1.
+
+Exit: no released shape is rejected; the committed 18-entry journal replays; no
+historical identity is pruned, repaired or overwritten.
 
 ## Slice 3 — performance (P1)
 
-Goal: remove super-linear work and repeated state copies without changing
-observable output.
+Goal: remove super-linear work and repeated copies without changing output.
 
 1. Profile replay and the effect graph on the baseline fixture.
-2. Replay with one draft, one canonical hash, indexed ledger lookup and one
-   journal pass.
-3. Effect graph with one cached adjacency/topological pass and a bounded effect
-   count.
+2. Replay with one mutable draft, indexed ledger lookup and one journal pass.
+   Each entry keeps its own seed from its own canonical pre-command state. No
+   whole-replay canonical hash. Incremental hashing only after equivalence.
+3. Effect graph with one cached adjacency/topological pass and a measured
+   effect bound.
 4. Cascade with a heap or ordered set and precomputed collation keys.
 5. Remove redundant UTF-16 conversions and allocations.
-6. Rerun the same-host matrix after each major step.
+6. Rerun the same-host matrix after each major step; report deltas separately
+   from the immutable baseline.
 
-Exit: F-01, N-01, N-02 and BENCH-01-BENCH-07 move within ADR 0006 budgets, or
-the remaining failures are recorded with a profile and a next action. No budget
-is relaxed.
+Schedule: F-01, N-01, N-02, BENCH-01, BENCH-02, BENCH-03, BENCH-04, BENCH-05,
+BENCH-06, BENCH-07.
+
+Exit: each budget is met or remains an explicit blocker with measured evidence
+and a remediation plan. No budget is relaxed.
 
 ## Slice 4 — verification (P1)
 
-Goal: every fixed finding has a minimized failing-then-passing regression test.
+Goal: every in-scope finding has a minimized regression test.
 
 1. Add the fixtures and tests named in the register.
 2. Run native Rust and compiled WASM on the same vectors.
-3. Integrate the independent conformance corpus with pinned expectations
-   unchanged.
-4. Expand the targeted mutation gate to the validator, limits, replay and
-   effect graph.
-5. Record actual, unsupported and unverified results separately.
+3. Integrate the independent conformance corpus with the published 62/6/13/8/56
+   classification; keep ambiguous cases separate.
+4. Integrate all pre-existing Phase 0-5 tests; prove none was weakened.
+5. Run `node scripts/engine-hardening-register.ts` and its test; the register
+   count, disposition and schedule must reconcile.
+6. Expand the targeted mutation gate.
+7. Record actual, unsupported and unverified results separately.
+
+Schedule: CONF-CLASS, PGAME-M2, all `fix-5h` fixtures.
 
 Exit: all corrected findings have a regression test; the conformance corpus
-still reports its confirmed divergences; mutation survivors are zero for the
-new probes.
+keeps its confirmed divergences; new mutation probes have zero survivors.
 
-## Slice 5 — evidence and cutover gates (P2)
+## Slice 5 — evidence and gates (P2)
 
 Goal: a reviewable R3 package without a production cutover.
 
 1. Run `cargo test --workspace`, wasm32 tests, clippy, fmt and `npm run verify`.
 2. Run strict OpenSpec and `openspec-check`.
-3. Record release wasm32 parity (PGAME-M3).
-4. Keep `pg.engine=wasm` denied; record the compatibility and budget gates as
+3. Run release wasm32 parity (PGAME-M3).
+4. Record Phase 5H correctness acceptance separately from cutover acceptance.
+5. Keep `pg.engine=wasm` denied; record compatibility and budget gates as
    failing until they pass.
-5. Independent review; no merge.
+6. Independent review; no merge.
+
+Schedule: PGAME-M3, PGAME-M2 verification, all evidence tasks.
+
+## In-scope schedule index
+
+Every `fix-5h` and `verify-5h` row appears here. A row that is not listed is a
+register defect.
+
+| Finding | Disposition | Slice |
+| --- | --- | --- |
+| F-01 | fix-5h | 3 |
+| F-02 | fix-5h | 1 |
+| F-03 | fix-5h | 2 |
+| F-04 | fix-5h | 2 |
+| F-05 | fix-5h | 2 |
+| F-06 | fix-5h | 1 |
+| F-07 | fix-5h | 1 |
+| F-08 | fix-5h | 1 |
+| F-09 | fix-5h | 2 |
+| F-12 | verify-5h | 2 |
+| N-01 | fix-5h | 3 |
+| N-02 | fix-5h | 3 |
+| N-04 | fix-5h | 1 |
+| N-05 | fix-5h | 1 |
+| R1 | fix-5h | 1 |
+| R2 | fix-5h | 1 |
+| R3 | fix-5h | 2 |
+| R4 | fix-5h | 2 |
+| R5 | fix-5h | 2 |
+| R6 | fix-5h | 2 |
+| R7 | fix-5h | 1 |
+| R8 | fix-5h | 2 |
+| R9 | verify-5h | 2 |
+| R10 | verify-5h | 2 |
+| BENCH-01 | fix-5h | 3 |
+| BENCH-02 | fix-5h | 3 |
+| BENCH-03 | fix-5h | 3 |
+| BENCH-04 | fix-5h | 3 |
+| BENCH-05 | fix-5h | 3 |
+| BENCH-06 | fix-5h | 3 |
+| BENCH-07 | fix-5h | 3 |
+| CONF-CLASS | verify-5h | 4 |
+| PGAME-M1 | fix-5h | 2 |
+| PGAME-M2 | verify-5h | 4 |
+| PGAME-M3 | fix-5h | 5 |
 
 ## Dependency order
 
 ```text
 Gate 0
-  -> Slice 1 (validator, precedence, atomicity)
+  -> Slice 1 (policies, matrix, atomicity)
   -> Slice 2 (journal, ledger, limits, compatibility)
   -> Slice 3 (replay, effect graph, cascade)
   -> Slice 4 (fixtures, conformance, mutation)
   -> Slice 5 (release evidence, review)
 ```
 
-Slices 1 and 2 share the validator and the envelope path; one owner edits those
-files. Slice 3 may start on a scratch branch after Slice 1 but must rebase on
-Slice 2 before the benchmark comparison. Slice 4 is the join.
+Slices 1 and 2 share the implementation; one owner edits those files. Slice 3
+may start on a scratch branch after Slice 1 but must rebase on Slice 2 before the
+benchmark comparison. Slice 4 is the join.
+
+## Proposed owner decisions (awaiting explicit confirmation)
+
+1. Cycle policy: fail closed on invalid cyclic execution states using the
+   existing approved error contract. Preserve diagnostic inspection and valid
+   historical behavior.
+2. Public/player projections: Phase 7, not Phase 5H.
+3. Gameplay defects: separate version-aware semantic remediation. No silent
+   change.
+4. ADR 0006 budgets: fixed and unchanged.
+5. H4, M13 and M15 remain pending individual pinned-source decisions.
+
+## Acceptance gates
+
+**Phase 5H correctness acceptance**: register and plan agree; every in-scope
+finding has a test; the matrix and atomicity tests pass; the committed legacy
+journals and released saves replay; native Rust and compiled WASM agree; no
+gate is weakened.
+
+**Production cutover acceptance**: every ADR row measured within budget,
+retained memory and WASM initialization measured, projections and compatibility
+manifest complete. A performance target that remains unmet is an explicit
+blocker with measured evidence and a remediation plan. Unsupported and
+`UNVERIFIED` rows are never counted as passed.
 
 ## Deferred work
 
@@ -107,11 +197,3 @@ Slice 2 before the benchmark comparison. Slice 4 is the join.
 - WASM projection, selection, precache and late-install gates: Phase 7/8.
 - Parsed-state handles, delta transport, save-format changes and wire changes:
   separate owner-approved ADR.
-
-## Stop points
-
-1. After Gate 0: owner decision on cycle policy, projection ownership,
-   gameplay disposition and fixed budgets.
-2. After Slice 2: compatibility corpus review before any stricter rejection.
-3. After Slice 3: same-host benchmark review before claiming a budget.
-4. Before merge: independent review and the owner's merge command.

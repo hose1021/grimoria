@@ -6,8 +6,9 @@ Baseline: `origin/dev` `e8b2209bd2b75304cd6d04c814b92a0a1e157f3e`
 Worktree: `grimoria-engine-hardening`, branch `feat/engine-hardening`.
 
 Host: Windows x64, 12th Gen Intel Core i7-12700F, 20 logical CPUs, Node
-v26.13.0, Rust 1.98.1, Chrome present. The committed ADR baseline was measured
-on an Apple M4 Pro; every number below is this host only.
+v26.13.0, Rust 1.98.1, Chrome present. The committed ADR baseline is the
+Apple M4 Pro run in `docs/audits/engine-baseline.json`; every number below is
+this host only.
 
 ## Repository gates
 
@@ -29,32 +30,44 @@ The chain reached the final script-test batch, so the earlier stages
 
 1. `scripts/archive-index.test.ts` — `EPERM: operation not permitted, symlink`
    on Windows. The test requires symlink privilege that this host does not
-   grant.
+   grant. This is PGAME-M2; it runs in Linux CI and is reported not run here.
 2. `scripts/wire-contract.test.ts` — `ENOENT` on
    `F:\F:\Programming\grimoria\grimoria-engine-hardening\crates\grimoria-wire\src\dto.rs`.
    The harness joins a `new URL(...).pathname` value that already starts with
-   `/F:/`, producing a duplicated drive prefix.
+   `/F:/`, producing a duplicated drive prefix. This is PGAME-M1, scheduled in
+   Slice 2.
 3. `scripts/wire-differential.test.ts` — the same duplicated-prefix `ENOENT` on
-   `fixtures/conformance/wire-serialization.json`.
+   `fixtures/conformance/wire-serialization.json`. PGAME-M1.
 
-These are the PGAME-M1 and PGAME-M2 items in the register. They reproduce on
-the unmodified baseline; this plan does not change them. They are recorded as
-not run, not as passes.
+These reproduce on the unmodified baseline. They are recorded as not run, not
+as passes.
 
-## Benchmark matrix at `e8b2209`
+## Benchmark contract
 
-Command:
+- Budgets use the exact ADR 0006 units: ms, MB and KB.
+- Allocated WASM linear memory is reported separately from retained memory.
+- Retained memory is `UNVERIFIED` until measured.
+- Startup is labelled `js-only`. WASM initialization (download, compile,
+  instantiate, first call) is `UNVERIFIED`.
+- Every p95 below is the p95 of iterations within one run, not a multi-run
+  confidence interval. A repeat run is reported separately.
+- The immutable ADR baseline is `docs/audits/engine-baseline.json`; it is not
+  overwritten. The `e8b2209` results are a separate evidence set.
+
+Commands:
 
 ```sh
 node benchmarks/engine-migration/run-all.ts
 node --expose-gc benchmarks/engine-migration/adr.ts \
   --wasm benchmarks/engine-migration/.work/wasm-node/grimoria_wasm.js \
   --native benchmarks/engine-migration/.work/native-target/release/engine-native-bench.exe
+node --expose-gc scripts/engine-benchmark.ts \
+  --write docs/audits/engine-hardening/ts-baseline.json
 ```
 
 Generated: `benchmarks/engine-migration/results/latest.json`,
-`results/latest.md`, `results/2026-11-30T19-02-42-088Z.json` and
-`results/adr.json`.
+`results/latest.md`, `results/2026-11-30T19-02-42-088Z.json`,
+`results/adr.json` and `docs/audits/engine-hardening/ts-baseline.json`.
 
 ### Command pipeline (median / p95, ms)
 
@@ -65,40 +78,69 @@ Generated: `benchmarks/engine-migration/results/latest.json`,
 | preview | 0.059 / 0.142 | 0.057 / 0.152 | 0.238 / 0.478 | 3.15x |
 | apply | 0.471 / 0.890 | 0.542 / 1.493 | 2.011 / 3.711 | 2.49x |
 
-### Serialization and effects (median / p95, ms)
+The dedicated `scripts/engine-benchmark.ts` run on this host measures TS apply
+p95 0.793 ms and preview p95 0.094 ms. It is a separate workload and is not used
+to override the migration harness row.
 
-| Operation | v0.14.0 TS | current TS | Rust/WASM |
-| --- | ---: | ---: | ---: |
-| legacy canonical bytes | 0.669 / 1.136 | 0.788 / 1.528 | 1.656 / 2.172 |
-| canonical state | 0.022 / 0.049 | 0.017 / 0.077 | 1.040 / 1.469 |
-| effect graph (fixture) | 0.006 / 0.011 | 0.009 / 0.021 | 0.352 / 0.650 |
-| effect graph (500 chain) | 9.585 / 12.9 | 11.1 / 15.8 | 18.8 / 20.4 |
+### ADR 0006 rows
 
-WASM state roundtrip on the post-apply state (parse + wire serialization, no
-operation): 1.637 ms / 2.144 ms.
-
-### ADR 0006 budget check
-
-| Metric | Budget | Measured | Status |
+| Row | Budget | Measured on this host | Status |
 | --- | ---: | ---: | --- |
-| apply p95 | <= 1.50 ms | 3.711 ms Rust/WASM | **FAIL** |
-| preview p95 | <= 0.15 ms | 0.478 ms Rust/WASM | **FAIL** |
-| idempotent reuse p95 | <= 0.02 ms | 0.603 ms Rust/WASM; 0.004 ms TS | **FAIL** |
-| 1,000-entry replay p95 | <= 1,200 ms | 2,130 ms Rust/WASM; 1,650 ms TS | **FAIL** |
+| apply p95 | <= 1.50 ms | 3.711 ms Rust/WASM; 1.493 ms TS migration run; 0.793 ms TS dedicated run | **FAIL** for Rust/WASM |
+| preview p95 | <= 0.15 ms | 0.478 ms Rust/WASM; 0.152 ms TS migration run; 0.094 ms TS dedicated run | **FAIL** for Rust/WASM |
+| idempotent reuse p95 | <= 0.02 ms | 0.603 ms Rust/WASM; 0.004 ms TS | **FAIL** for Rust/WASM |
+| JSON.stringify state p95 | <= 0.30 ms | 0.145 ms TS | pass in TS |
+| export p95 | <= 0.70 ms | 0.468 ms TS | pass in TS |
+| import p95 | <= 1.50 ms | 1.104 ms TS | pass in TS |
+| clone state p95 | no ADR budget | 0.573 ms TS | measured; not a pass/fail row |
+| 18-entry legacy journal p95 | <= 6.0 ms | 8.239 ms TS dedicated run; 7.679 ms TS repeat; Rust/WASM `journal-dependency` | **FAIL** in TS; **UNVERIFIED** in Rust |
+| 1,000-entry replay p95 | <= 1,200 ms | 2,130 ms Rust/WASM; 1,650 ms TS migration run; 1,405 ms TS dedicated run | **FAIL** |
 | 1,000-entry replay per entry | <= 1.2 ms | 2.125 ms Rust/WASM; 1.520 ms TS | **FAIL** |
-| 18-entry legacy journal | <= 6.0 ms p95 | 8.239 ms TS; Rust/WASM `journal-dependency` | **FAIL** in TS; **UNVERIFIED** in Rust |
-| WASM linear memory | <= 16 MiB | 50.63 MiB after 10k replay | **FAIL** |
-| WASM bundle | <= 250 KiB | 214.8 KiB brotli | pass |
-| total bundle | <= 550 KiB | 279.2 KiB JS + 214.8 KiB WASM + 3.0 KiB glue = 497.0 KiB | pass |
-| startup ready p95 | <= 250 ms | 163.2 ms | pass |
-| first contentful paint | <= 100 ms | 66.5 ms | pass |
+| allocated WASM linear memory | <= 16 MB | 50.63 MiB = 53.09 MB after 10k replay | **FAIL** |
+| retained memory | <= 1.5x baseline; WASM <= 16 MB | 13.87 MB / 100 TS imports (baseline 13.87 MB); WASM `UNVERIFIED` | TS pass; WASM **UNVERIFIED** |
+| WASM bundle | <= 250 KB | 214.8 KiB = 220.0 KB brotli | pass |
+| total bundle | <= 550 KB | 285.9 KB JS + 220.0 KB WASM + 3.1 KB glue = 509.0 KB | pass |
+| startup ready p95 | <= 250 ms | 163.2 ms js-only | pass; scope is JS-only |
+| first contentful paint | <= 100 ms | 66.5 ms js-only | pass; scope is JS-only |
+| WASM initialization | no ADR row | not measured | **UNVERIFIED** |
 
-The 18-entry synthetic `setNotes` journal is 3.984 ms p95 in TS and 9.345 ms p95
-in WASM. It is reported separately and never substitutes for the ADR legacy
+The 18-entry synthetic `setNotes` journal is 3.984 ms p95 in TS and 9.345 ms
+p95 in WASM. It is reported separately and never substitutes for the ADR legacy
 journal.
 
-The 10,000-entry replay is 245.56 s Rust/WASM and 144.43 s TS. It has no ADR
-budget and does not replace the 1,000-entry row.
+### 18-entry committed journal failure
+
+The post-Phase-5 engine rejects the committed
+`src/core/engine/fixtures/legacy-setup-zero-game.json` journal. The failure is
+not "outside the setNotes slice".
+
+```text
+ok=false
+errorCode=journal-dependency
+error="Запись журнала «zero-3» не воспроизводится: Unknown or wrong field 'name' in claimSeat: expected string."
+entryId=zero-3
+```
+
+The exact rejected entry:
+
+```json
+{
+  "id": "zero-3",
+  "type": "claimSeat",
+  "payload": { "playerId": "1" },
+  "at": "2026-11-17T00:00:00.000Z",
+  "rulesetVersion": "tb-bmr-snv-2026-11-16",
+  "fingerprint": "{\"payload\":{\"playerId\":\"1\"},\"rulesetVersion\":\"tb-bmr-snv-2026-11-16\",\"type\":\"claimSeat\"}",
+  "undoable": true
+}
+```
+
+Cause: the Phase 5 `validate_claim_seat` requires a `name` string, while the
+historical payload has only `playerId`. The TS replay path accepts the entry;
+the Rust replay path validates it and rejects. This is a historical
+compatibility regression. It is recorded under BENCH-05 and must be fixed
+without rewriting the fixture or its fingerprint. The same `claimSeat` shape
+appears in the other committed legacy journals.
 
 ### Journal replay (median / p95)
 
@@ -114,21 +156,27 @@ budget and does not replace the 1,000-entry row.
 
 Parity is `true` for every replay size from 100 to 10,000. The journal growth
 shape is: input 10,000 entries and 0 applied, 2.72 MiB; replayed 1 journal entry
-and 10,000 applied, 1.92 MiB.
+and 10,000 applied, 1.92 MiB. Each command's seed uses its own canonical
+pre-command state; this baseline does not introduce a whole-replay hash.
 
-### Memory, bundle and startup
+### Allocated memory, retained memory and startup
 
 | Metric | Value |
 | --- | ---: |
-| initial linear memory | 1.06 MiB |
-| linear memory after apply | 2.31 MiB |
-| linear memory after 10k replay | 50.63 MiB |
+| initial allocated linear memory | 1.06 MiB |
+| allocated linear memory after apply | 2.31 MiB |
+| allocated linear memory after 10k replay | 50.63 MiB = 53.09 MB |
 | process RSS | 176.10 MiB |
 | RSS delta from before load | 75.83 MiB (upper bound) |
 | fresh 10k journal parse allocated | 23.13 MiB |
 | fresh 1k replay allocated | 6.06 MiB |
-| live memory observable | no |
 | retained memory | `UNVERIFIED` |
+| JS bundle brotli | 285.9 KB |
+| WASM brotli | 220.0 KB |
+| glue brotli | 3.1 KB |
+| js-only startup ready p95 | 163.2 ms |
+| js-only first contentful paint | 66.5 ms |
+| WASM initialization | `UNVERIFIED` |
 
 ### Native Rust reference
 
@@ -147,13 +195,24 @@ exceed the measured WASM call.
 
 ### Evidence classification
 
-- Actual: the command pipeline, serialization, effect graph, replay, memory,
-  bundle and startup rows above.
-- Unsupported: the committed 18-entry legacy journal is outside the Rust
-  `setNotes` slice; its Rust/WASM row is `UNVERIFIED`. The TS row is measured
-  and fails the 6.0 ms p95 budget.
-- Unverified: retained/live memory is not observable through WebAssembly; the
-  RSS delta is an upper bound, not a retained-memory measurement.
+- Actual: command pipeline, serialization, export, import, clone, effect graph,
+  replay, allocated linear memory, bundle and js-only startup.
+- Unsupported: the committed 18-entry legacy journal is rejected at
+  `claimSeat`/`zero-3`; its Rust/WASM row is `UNVERIFIED` and its TS row is a
+  measured budget failure.
+- Unverified: retained/live memory, WASM initialization, and every WASM row for
+  serialization/export/import/clone that has no measured kernel path.
+- Single-run: every p95 is one-run; the `adr.ts` and `scripts/engine-benchmark.ts`
+  repeats are reported separately, not merged.
+
+## Phase 5H correctness vs cutover
+
+Phase 5H correctness acceptance does not require every ADR budget to pass. It
+requires the committed legacy journals to replay, the in-scope findings to have
+tests, and the documentation to agree. Production cutover additionally requires
+every ADR row measured within budget, retained memory and WASM initialization
+measured, and the compatibility manifest complete. The current benchmark is
+**not cutover-ready**; the failures above are explicit blockers, not waivers.
 
 ## Reproduction
 
@@ -166,6 +225,7 @@ cargo fmt --all --check
 openspec validate --changes --strict
 node scripts/openspec-check.ts
 node benchmarks/engine-migration/run-all.ts
+node --expose-gc scripts/engine-benchmark.ts --write docs/audits/engine-hardening/ts-baseline.json
 ```
 
 The benchmark needs `wasm-bindgen` 0.2.130. The harness accepts
