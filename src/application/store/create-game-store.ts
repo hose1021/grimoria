@@ -22,6 +22,10 @@ import { asDomainOutcome } from "../dispatch/adopt.ts";
 import type { ValidatedState } from "../../core/model/validated.ts";
 import type { StorePorts } from "../ports/index.ts";
 
+type FallbackStorage = StorePorts["storage"] & {
+  readFallbacks?(): { key: string; value: string }[];
+};
+
 export type SaveStatus =
   | { status: "saved" }
   | { status: "failed"; errorCode: "persist-failed"; error: string; at: string };
@@ -279,9 +283,10 @@ export function createGameStore(ports: StorePorts): GameStore {
   }
 
   function readFallbacks(): { key: string; value: string }[] {
-    if (typeof storage.readFallbacks === "function") {
+    const source = storage as FallbackStorage;
+    if (typeof source.readFallbacks === "function") {
       try {
-        return storage.readFallbacks();
+        return source.readFallbacks();
       } catch {
         return [];
       }
