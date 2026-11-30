@@ -168,6 +168,13 @@ and lifecycle error arrays SHALL preserve the same code units.
 - **THEN** the predicate resolves by WTF-16 code units and WASM accepts a
   JSON-encoded identity
 
+#### Scenario: Unsupported graph
+
+- **WHEN** impairment, protection, Soldier, Mayor or Butler is queried on an
+  unsupported effect graph
+- **THEN** WASM returns `UNSUPPORTED_EFFECT_IDENTITY`
+- **AND** a cyclic graph keeps its legacy successful predicate value
+
 ### Requirement: Collation is restricted to printable ASCII
 
 Ordering SHALL use the pinned Node en-US order for printable ASCII

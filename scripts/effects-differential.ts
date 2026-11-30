@@ -60,6 +60,7 @@ const wasm = createRequire(import.meta.url)(generated) as {
   mayor_redirects: (state: string, playerId: string, at: string) => string;
   butler_master: (state: string, playerId: string, at: string) => string;
   protection_for: (state: string, targetId: string, at: string) => string;
+  collation_compare: (left: string, right: string) => string;
 };
 
 function compare(label: string, expected: unknown, actual: unknown) {
@@ -688,6 +689,116 @@ for (const version of SUPPORTED_RULESET_VERSIONS) {
   const rustReplay = JSON.parse(wasm.set_notes_replay(JSON.stringify(appliedState)));
   compare("effect state replay", tsReplay, rustReplay);
   checks += 1;
+}
+
+// Every printable ASCII pair matches Intl.Collator("en-US").
+{
+  const collator = new Intl.Collator("en-US");
+  for (let left = 0x20; left <= 0x7e; left += 1) {
+    for (let right = 0x20; right <= 0x7e; right += 1) {
+      const leftText = String.fromCharCode(left);
+      const rightText = String.fromCharCode(right);
+      compare(
+        `ascii collation ${left.toString(16)}/${right.toString(16)}`,
+        Math.sign(collator.compare(leftText, rightText)),
+        Number(
+          JSON.parse(wasm.collation_compare(JSON.stringify(leftText), JSON.stringify(rightText))),
+        ),
+      );
+      checks += 1;
+    }
+  }
+}
+
+// Unsupported graphs surface as typed errors from every predicate.
+{
+  const value = state([
+    {
+      id: "à",
+      kind: "poison",
+      sourceId: "1",
+      targetId: "2",
+      start: { phase: "night", number: 1 },
+      active: true,
+    },
+    {
+      id: "á",
+      kind: "poison",
+      sourceId: "2",
+      targetId: "1",
+      start: { phase: "night", number: 1 },
+      active: true,
+    },
+  ]);
+  const expected = {
+    ok: false,
+    errorCode: "UNSUPPORTED_EFFECT_IDENTITY",
+    effectIds: ["à"],
+  };
+  const stateJson = JSON.stringify(value);
+  const atJson = JSON.stringify(at);
+  for (const [label, actual] of [
+    ["impaired", wasm.is_impaired(stateJson, JSON.stringify("1"), atJson)],
+    ["protection", wasm.protection_for(stateJson, JSON.stringify("1"), atJson)],
+    ["soldier", wasm.soldier_safe(stateJson, JSON.stringify("1"), atJson)],
+    ["mayor", wasm.mayor_redirects(stateJson, JSON.stringify("1"), atJson)],
+    ["butler", wasm.butler_master(stateJson, JSON.stringify("1"), atJson)],
+    ["active", wasm.effect_active(stateJson, JSON.stringify("à"), atJson)],
+    ["activeEffects", wasm.active_effects(stateJson, "", atJson)],
+  ] as const) {
+    compare(`unsupported predicate ${label}`, expected, JSON.parse(actual));
+    checks += 1;
+  }
+}
+
+// Cyclic graphs keep their legacy successful predicate behavior.
+{
+  const value = state([
+    {
+      id: "a",
+      kind: "poison",
+      sourceId: "1",
+      targetId: "2",
+      start: { phase: "night", number: 1 },
+      active: true,
+    },
+    {
+      id: "b",
+      kind: "poison",
+      sourceId: "2",
+      targetId: "1",
+      start: { phase: "night", number: 1 },
+      active: true,
+    },
+  ]);
+  const stateJson = JSON.stringify(value);
+  const atJson = JSON.stringify(at);
+  compare(
+    "cyclic impaired legacy",
+    false,
+    JSON.parse(wasm.is_impaired(stateJson, JSON.stringify("1"), atJson)),
+  );
+  compare(
+    "cyclic protection legacy",
+    null,
+    JSON.parse(wasm.protection_for(stateJson, JSON.stringify("1"), atJson)),
+  );
+  compare(
+    "cyclic soldier legacy",
+    false,
+    JSON.parse(wasm.soldier_safe(stateJson, JSON.stringify("1"), atJson)),
+  );
+  compare(
+    "cyclic mayor legacy",
+    false,
+    JSON.parse(wasm.mayor_redirects(stateJson, JSON.stringify("1"), atJson)),
+  );
+  compare(
+    "cyclic butler legacy",
+    null,
+    JSON.parse(wasm.butler_master(stateJson, JSON.stringify("1"), atJson)),
+  );
+  checks += 5;
 }
 
 // Deferred character semantics reject before mutation.

@@ -193,11 +193,43 @@ fn identity_param(text: &str) -> Option<grimoria_wire::Wtf16> {
     }
 }
 
+fn graph_unsupported(
+    state: &grimoria_domain::state::State,
+    at: grimoria_domain::effects::DeadAt,
+) -> Option<String> {
+    let result = grimoria_domain::effects::effect_graph(state, at);
+    matches!(
+        result,
+        grimoria_domain::effects::GraphResult::Unsupported { .. }
+    )
+    .then(|| grimoria_domain::effects::effect_graph_value(&result).to_wire())
+}
+
 fn optional_string(value: Option<grimoria_wire::Wtf16>) -> String {
     value.map_or_else(
         || Value::Null.to_wire(),
         |value| Value::String(value).to_wire(),
     )
+}
+
+/// Compares two identities inside the printable-ASCII domain.
+#[wasm_bindgen]
+pub fn collation_compare(left_json: &str, right_json: &str) -> String {
+    let Some(left) = identity_param(left_json) else {
+        return contract("invalid left identity");
+    };
+    let Some(right) = identity_param(right_json) else {
+        return contract("invalid right identity");
+    };
+    let Some(order) = grimoria_domain::effects::compare_supported(&left, &right) else {
+        return contract("unsupported collation identity");
+    };
+    Value::Number(match order {
+        std::cmp::Ordering::Less => -1.0,
+        std::cmp::Ordering::Equal => 0.0,
+        std::cmp::Ordering::Greater => 1.0,
+    })
+    .to_wire()
 }
 
 /// Whether one effect is active at a point.
@@ -206,6 +238,9 @@ pub fn effect_active(state_json: &str, effect_id_json: &str, at_json: &str) -> S
     let Ok((state, at)) = state_and_at(state_json, at_json) else {
         return contract("invalid effect state or time");
     };
+    if let Some(error) = graph_unsupported(&state, at) {
+        return error;
+    }
     let Some(effect_id) = identity_param(effect_id_json) else {
         return contract("invalid effect identity");
     };
@@ -224,6 +259,9 @@ pub fn active_effects(state_json: &str, kind: &str, at_json: &str) -> String {
     let Ok((state, at)) = state_and_at(state_json, at_json) else {
         return contract("invalid effect state or time");
     };
+    if let Some(error) = graph_unsupported(&state, at) {
+        return error;
+    }
     let kind = if kind.is_empty() { None } else { Some(kind) };
     let ids: Vec<Value> = grimoria_domain::effects::active_effects(&state, kind, at)
         .into_iter()
@@ -238,6 +276,9 @@ pub fn is_impaired(state_json: &str, player_id_json: &str, at_json: &str) -> Str
     let Ok((state, at)) = state_and_at(state_json, at_json) else {
         return contract("invalid effect state or time");
     };
+    if let Some(error) = graph_unsupported(&state, at) {
+        return error;
+    }
     let Some(player_id) = identity_param(player_id_json) else {
         return contract("invalid player identity");
     };
@@ -252,6 +293,9 @@ pub fn soldier_safe(state_json: &str, player_id_json: &str, at_json: &str) -> St
     let Ok((state, at)) = state_and_at(state_json, at_json) else {
         return contract("invalid effect state or time");
     };
+    if let Some(error) = graph_unsupported(&state, at) {
+        return error;
+    }
     let Some(player_id) = identity_param(player_id_json) else {
         return contract("invalid player identity");
     };
@@ -266,6 +310,9 @@ pub fn mayor_redirects(state_json: &str, player_id_json: &str, at_json: &str) ->
     let Ok((state, at)) = state_and_at(state_json, at_json) else {
         return contract("invalid effect state or time");
     };
+    if let Some(error) = graph_unsupported(&state, at) {
+        return error;
+    }
     let Some(player_id) = identity_param(player_id_json) else {
         return contract("invalid player identity");
     };
@@ -280,6 +327,9 @@ pub fn butler_master(state_json: &str, player_id_json: &str, at_json: &str) -> S
     let Ok((state, at)) = state_and_at(state_json, at_json) else {
         return contract("invalid effect state or time");
     };
+    if let Some(error) = graph_unsupported(&state, at) {
+        return error;
+    }
     let Some(player_id) = identity_param(player_id_json) else {
         return contract("invalid player identity");
     };
@@ -294,6 +344,9 @@ pub fn protection_for(state_json: &str, target_id_json: &str, at_json: &str) -> 
     let Ok((state, at)) = state_and_at(state_json, at_json) else {
         return contract("invalid effect state or time");
     };
+    if let Some(error) = graph_unsupported(&state, at) {
+        return error;
+    }
     let Some(target_id) = identity_param(target_id_json) else {
         return contract("invalid target identity");
     };

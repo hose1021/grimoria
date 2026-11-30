@@ -246,7 +246,7 @@ pub fn order_cascade(items: &[CascadeItem]) -> CascadeResult {
 }
 
 const ASCII_ORDER: &[u8] =
-    b"_-,;:!?.'\"()[]{}@*/\\&#%`^+<=>|~$0123456789abcdefghijklmnopqrstuvwxyz";
+    b" _-,;:!?.'\"()[]{}@*/\\&#%`^+<=>|~$0123456789abcdefghijklmnopqrstuvwxyz";
 
 fn ascii_primary(unit: u16) -> Option<u16> {
     if !(0x20..=0x7E).contains(&unit) {
@@ -267,9 +267,10 @@ fn ascii_tertiary(unit: u16) -> u8 {
     u8::from((unit as u8).is_ascii_uppercase())
 }
 
-/// Supported domain: printable ASCII U+0020..U+007E, with primary,
-/// secondary and tertiary levels matching Node's en-US ASCII order.
-/// Identities outside it cannot be collated and are rejected.
+/// Supported domain: printable ASCII U+0020..U+007E, with primary and
+/// tertiary levels matching Node's en-US ASCII order. Space has the first
+/// primary weight and every unit must have one. Identities outside the domain
+/// cannot be collated and are rejected.
 pub fn collation_supported(value: &Wtf16) -> bool {
     value
         .as_code_units()
@@ -277,16 +278,22 @@ pub fn collation_supported(value: &Wtf16) -> bool {
         .all(|unit| (0x20..=0x7E).contains(unit))
 }
 
+/// Compares two identities inside the supported ASCII domain.
+pub fn compare_supported(left: &Wtf16, right: &Wtf16) -> Option<std::cmp::Ordering> {
+    (collation_supported(left) && collation_supported(right)).then(|| locale_compare(left, right))
+}
+
 fn locale_compare(left: &Wtf16, right: &Wtf16) -> std::cmp::Ordering {
+    debug_assert!(collation_supported(left) && collation_supported(right));
     let left_units = left.as_code_units();
     let right_units = right.as_code_units();
     let left_primary: Vec<u16> = left_units
         .iter()
-        .map(|unit| ascii_primary(*unit).unwrap_or(0))
+        .map(|unit| ascii_primary(*unit).expect("supported ASCII unit"))
         .collect();
     let right_primary: Vec<u16> = right_units
         .iter()
-        .map(|unit| ascii_primary(*unit).unwrap_or(0))
+        .map(|unit| ascii_primary(*unit).expect("supported ASCII unit"))
         .collect();
     left_primary.cmp(&right_primary).then_with(|| {
         let left_tertiary: Vec<u8> = left_units

@@ -62,7 +62,9 @@ Invariant and lifecycle error arrays also carry `Wtf16` values.
 `effect_active` mirrors the general predicate for role-change, poison, drunk and
 persistent effects. Protection helpers use `active_effects` and `is_impaired`.
 Predicate APIs take `Wtf16` identities, so a lone surrogate is never decoded as
-text; WASM accepts JSON-encoded identities at the boundary. Role-specific
+text; WASM accepts JSON-encoded identities at the boundary. An unsupported
+effect graph returns `UNSUPPORTED_EFFECT_IDENTITY` from every predicate.
+Cyclic graphs keep their legacy successful predicate values. Role-specific
 Vigormortis retention stays a later character migration: a state containing it
 is rejected by validation, preview and apply before mutation, and replay
 rejects a journal based on it. Pukka remains explicitly rejected.
