@@ -589,6 +589,17 @@ fn preview_prepared(state: &State, prepared: &PreparedCommand) -> Value {
 
 /// Applies a command and mutates the state.
 pub fn apply(state: &mut State, command: &Value, inputs: &Inputs) -> Value {
+    let raw_type = entries(command)
+        .and_then(|entries| text(field(entries, "type")))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    if raw_type == "setNotes" {
+        let prepared = match prepare(command, inputs) {
+            Ok(prepared) => prepared,
+            Err(failure) => return command_rejection(command, &failure),
+        };
+        return apply_prepared(state, &prepared);
+    }
     let prepared = match prepare_envelope(command, inputs) {
         Ok(prepared) => prepared,
         Err(failure) => return command_rejection(command, &failure),
