@@ -53,7 +53,9 @@ pub fn kill(
         ("playerId", Value::String(player_id.clone())),
         (
             "roleId",
-            role_id.map_or(Value::Null, |role| text_value(&role)),
+            role_id
+                .clone()
+                .map_or(Value::Null, |role| text_value(&role)),
         ),
         ("cause", text_value(cause)),
         ("phase", text_value(phase)),
@@ -76,6 +78,26 @@ pub fn kill(
         set(player, "voteToken", Value::Bool(true));
     });
     model::with_state_object(state, |root| model::push(root, "deaths", death.clone()));
+    let role_label = role_id
+        .as_deref()
+        .map(super::roles::label_ru)
+        .unwrap_or("—");
+    super::setup::add_setup_log(
+        state,
+        context,
+        "death",
+        &format!("{} погибает", model::name_of(state, player_id)),
+        &format!("Причина: {cause}. Роль: {role_label}."),
+        Some(player_id),
+        true,
+    );
+    model::with_state_object(state, |root| {
+        if let Some(Value::Array(log)) = model::field_mut(root, "log")
+            && let Some(latest) = log.last_mut()
+        {
+            model::set(latest, "consequence", text_value("death"));
+        }
+    });
     Some(death)
 }
 

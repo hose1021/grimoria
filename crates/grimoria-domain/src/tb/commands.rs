@@ -49,18 +49,11 @@ fn apply_start_game(
     );
     match setup::start_game(state, assignment, secrets, context) {
         Ok(()) => CommandOutcome::Allowed {
-            result: object(vec![("ok", Value::Bool(true))]),
-            follow_up: model::get(state.value(), "night")
-                .and_then(|night| {
-                    model::array(night, "queue")
-                        .iter()
-                        .find(|step| {
-                            !model::boolean(step, "done").unwrap_or(false)
-                                && !model::boolean(step, "skipped").unwrap_or(false)
-                        })
-                        .cloned()
-                })
-                .unwrap_or(Value::Null),
+            result: object(vec![
+                ("ok", Value::Bool(true)),
+                ("queue", Value::Array(super::night::night_queue(state))),
+            ]),
+            follow_up: Value::Null,
         },
         Err(reason) => CommandOutcome::Rejected {
             reason,
@@ -269,20 +262,32 @@ fn apply_end_night(
 ) -> CommandOutcome {
     match super::night::end_night(state, context) {
         Ok(()) => CommandOutcome::Allowed {
-            result: object(vec![("ok", Value::Bool(true))]),
+            result: object(vec![
+                ("ok", Value::Bool(true)),
+                (
+                    "day",
+                    model::get(state.value(), "day")
+                        .cloned()
+                        .unwrap_or(Value::Null),
+                ),
+            ]),
             follow_up: Value::Null,
         },
         Err(super::night::StepProblem::Rejected { error_code, reason }) => {
             CommandOutcome::Rejected {
                 reason,
-                error_code: Some(error_code),
+                error_code: if error_code.is_empty() {
+                    None
+                } else {
+                    Some(error_code)
+                },
                 errors: Value::Null,
             }
         }
         Err(super::night::StepProblem::Choice { choice, reason }) => {
             CommandOutcome::RequiresStorytellerChoice {
                 choice,
-                error_code: Some("error.43"),
+                error_code: None,
                 reason,
             }
         }
@@ -303,8 +308,8 @@ fn apply_complete_step(
         .unwrap_or_else(|| Value::Object(Vec::new()));
     match super::night::complete_step(state, context, &key, &options) {
         Ok(step) => CommandOutcome::Allowed {
-            result: object(vec![("ok", Value::Bool(true))]),
-            follow_up: step,
+            result: object(vec![("ok", Value::Bool(true)), ("step", step)]),
+            follow_up: Value::Null,
         },
         Err(super::night::StepProblem::Rejected { error_code, reason }) => {
             CommandOutcome::Rejected {
@@ -316,7 +321,7 @@ fn apply_complete_step(
         Err(super::night::StepProblem::Choice { choice, reason }) => {
             CommandOutcome::RequiresStorytellerChoice {
                 choice,
-                error_code: Some("error.43"),
+                error_code: None,
                 reason,
             }
         }
@@ -544,13 +549,24 @@ fn validate_open_nominations(payload: &Value) -> Result<(), PrepareFailure> {
 fn apply_open_nominations(
     state: &mut State,
     _payload: &Value,
-    _context: &mut ExecutionContext,
+    context: &mut ExecutionContext,
 ) -> CommandOutcome {
     match super::day::open_nominations(state) {
-        Ok(()) => CommandOutcome::Allowed {
-            result: object(vec![("ok", Value::Bool(true))]),
-            follow_up: Value::Null,
-        },
+        Ok(()) => {
+            super::setup::add_setup_log(
+                state,
+                context,
+                "phase",
+                "Номинации открыты",
+                "Номинировать может только живой игрок, один раз за день.",
+                None,
+                false,
+            );
+            CommandOutcome::Allowed {
+                result: object(vec![("ok", Value::Bool(true))]),
+                follow_up: Value::Null,
+            }
+        }
         Err(problem) => CommandOutcome::Rejected {
             reason: problem.reason,
             error_code: Some(problem.error_code),
@@ -582,14 +598,33 @@ fn apply_nominate(
         registrations.push((nominator.clone(), "good".to_string()));
     }
     match super::day::nominate(state, context, &nominator, &nominee, &registrations) {
-        Ok(result) => CommandOutcome::Allowed {
-            result: object(vec![
-                ("ok", Value::Bool(true)),
-                ("virgin", Value::Bool(result.virgin_triggered)),
-                ("death", result.virgin_death.unwrap_or(Value::Null)),
-            ]),
-            follow_up: Value::Null,
-        },
+        Ok(result) => {
+            let outcome = if result.virgin_triggered {
+                object(vec![
+                    ("ok", Value::Bool(true)),
+                    ("virgin", Value::Bool(true)),
+                    ("execution", result.execution.unwrap_or(Value::Null)),
+                ])
+            } else {
+                object(vec![
+                    ("ok", Value::Bool(true)),
+                    ("nomination", result.nomination.unwrap_or(Value::Null)),
+                    ("curse", Value::Bool(false)),
+                    ("deathId", Value::Null),
+                    (
+                        "winner",
+                        model::get(state.value(), "winner")
+                            .filter(|winner| !matches!(winner, Value::Null))
+                            .cloned()
+                            .unwrap_or(Value::Null),
+                    ),
+                ])
+            };
+            CommandOutcome::Allowed {
+                result: outcome,
+                follow_up: Value::Null,
+            }
+        }
         Err(problem) => CommandOutcome::Rejected {
             reason: problem.reason,
             error_code: Some(problem.error_code),
@@ -638,7 +673,7 @@ fn validate_record_votes(payload: &Value) -> Result<(), PrepareFailure> {
 fn apply_record_votes(
     state: &mut State,
     payload: &Value,
-    _context: &mut ExecutionContext,
+    context: &mut ExecutionContext,
 ) -> CommandOutcome {
     let fields = entries(payload).unwrap_or(&[]);
     let id = text(field(fields, "nominationId"))
@@ -654,10 +689,10 @@ fn apply_record_votes(
             .collect(),
         _ => Vec::new(),
     };
-    match super::day::record_votes(state, &id, &voters, &Vec::new()) {
+    match super::day::record_votes(state, context, &id, &voters, &Vec::new()) {
         Ok(nomination) => CommandOutcome::Allowed {
-            result: object(vec![("ok", Value::Bool(true))]),
-            follow_up: nomination,
+            result: object(vec![("ok", Value::Bool(true)), ("nomination", nomination)]),
+            follow_up: Value::Null,
         },
         Err(problem) => CommandOutcome::Rejected {
             reason: problem.reason,
@@ -684,9 +719,21 @@ fn apply_execute(
         .and_then(|options| model::get(options, "survives"))
         .is_some_and(|value| matches!(value, Value::Bool(true)));
     match super::day::execute(state, context, &id, survives) {
-        Ok(execution) => CommandOutcome::Allowed {
-            result: object(vec![("ok", Value::Bool(true))]),
-            follow_up: execution,
+        Ok(outcome) => CommandOutcome::Allowed {
+            result: {
+                let mut result = object(vec![("ok", Value::Bool(true))]);
+                if let Some(values) = crate::state::entries(&outcome) {
+                    for (name, value) in values {
+                        model::set(
+                            &mut result,
+                            &name.to_utf8().unwrap_or_default(),
+                            value.clone(),
+                        );
+                    }
+                }
+                result
+            },
+            follow_up: Value::Null,
         },
         Err(problem) => CommandOutcome::Rejected {
             reason: problem.reason,
@@ -711,9 +758,21 @@ fn apply_execute_by_decision(
         .and_then(|options| model::get(options, "survives"))
         .is_some_and(|value| matches!(value, Value::Bool(true)));
     match super::day::execute_by_decision(state, context, &player, survives) {
-        Ok(execution) => CommandOutcome::Allowed {
-            result: object(vec![("ok", Value::Bool(true))]),
-            follow_up: execution,
+        Ok(outcome) => CommandOutcome::Allowed {
+            result: {
+                let mut result = object(vec![("ok", Value::Bool(true))]);
+                if let Some(values) = crate::state::entries(&outcome) {
+                    for (name, value) in values {
+                        model::set(
+                            &mut result,
+                            &name.to_utf8().unwrap_or_default(),
+                            value.clone(),
+                        );
+                    }
+                }
+                result
+            },
+            follow_up: Value::Null,
         },
         Err(problem) => CommandOutcome::Rejected {
             reason: problem.reason,
@@ -733,9 +792,24 @@ fn apply_end_day(
     context: &mut ExecutionContext,
 ) -> CommandOutcome {
     match super::day::end_day(state, context) {
-        Ok(winner) => CommandOutcome::Allowed {
-            result: object(vec![("ok", Value::Bool(true))]),
-            follow_up: winner,
+        Ok(_) => CommandOutcome::Allowed {
+            result: if let Some(winner) = model::get(state.value(), "winner")
+                .filter(|winner| !matches!(winner, Value::Null))
+                .cloned()
+            {
+                object(vec![("ok", Value::Bool(true)), ("winner", winner)])
+            } else {
+                object(vec![
+                    ("ok", Value::Bool(true)),
+                    (
+                        "night",
+                        model::get(state.value(), "night")
+                            .cloned()
+                            .unwrap_or(Value::Null),
+                    ),
+                ])
+            },
+            follow_up: Value::Null,
         },
         Err(problem) => CommandOutcome::Rejected {
             reason: problem.reason,
@@ -1484,8 +1558,8 @@ fn apply_complete_night_step(
     );
     match super::night::complete_step(state, context, &key, &options) {
         Ok(step) => CommandOutcome::Allowed {
-            result: object(vec![("ok", Value::Bool(true))]),
-            follow_up: step,
+            result: object(vec![("ok", Value::Bool(true)), ("step", step)]),
+            follow_up: Value::Null,
         },
         Err(super::night::StepProblem::Rejected { error_code, reason }) => {
             CommandOutcome::Rejected {
@@ -1497,7 +1571,7 @@ fn apply_complete_night_step(
         Err(super::night::StepProblem::Choice { choice, reason }) => {
             CommandOutcome::RequiresStorytellerChoice {
                 choice,
-                error_code: Some("error.43"),
+                error_code: None,
                 reason,
             }
         }
@@ -1849,18 +1923,7 @@ mod tests {
 
     #[test]
     fn a_day_runs_from_nominations_to_execution_and_back_to_night() {
-        let mut state = game(
-            7,
-            &[
-                "washerwoman",
-                "soldier",
-                "virgin",
-                "slayer",
-                "mayor",
-                "poisoner",
-                "imp",
-            ],
-        );
+        let mut state = game(5, &["soldier", "mayor", "virgin", "scarletwoman", "imp"]);
         with_bluffs(&mut state);
         let start =
             Value::parse(r#"{"id":"start","type":"startGame","payload":{"options":{}}}"#).unwrap();
@@ -1871,7 +1934,7 @@ mod tests {
         let open = Value::parse(r#"{"id":"open","type":"openNominations","payload":{}}"#).unwrap();
         apply(&mut state, &open, &inputs());
         let nominator = model::order(&state)[0].clone();
-        let nominee = model::actors(&state, "poisoner")[0].clone();
+        let nominee = model::actors(&state, "imp")[0].clone();
         let nominate = Value::parse(&format!(
             r#"{{"id":"nom","type":"nominate","payload":{{"nominatorId":"{}","nomineeId":"{}"}}}}"#,
             nominator.to_utf8().unwrap_or_default(),
@@ -1915,18 +1978,7 @@ mod tests {
 
     #[test]
     fn the_day_journal_replays_to_the_same_state() {
-        let mut state = game(
-            7,
-            &[
-                "washerwoman",
-                "soldier",
-                "virgin",
-                "slayer",
-                "mayor",
-                "poisoner",
-                "imp",
-            ],
-        );
+        let mut state = game(5, &["soldier", "mayor", "virgin", "scarletwoman", "imp"]);
         with_bluffs(&mut state);
         for (id, command) in [
             (
@@ -2000,7 +2052,7 @@ mod tests {
         let start =
             Value::parse(r#"{"id":"start","type":"startGame","payload":{"options":{}}}"#).unwrap();
         apply(&mut state, &start, &inputs());
-        let good_seat = model::actors(&state, "washerwoman")[0]
+        let good_seat = model::actors(&state, "soldier")[0]
             .to_utf8()
             .unwrap_or_default();
         let good = Value::parse(&format!(

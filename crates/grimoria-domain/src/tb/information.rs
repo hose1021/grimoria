@@ -86,10 +86,21 @@ impl Info {
                 }
                 values
             }
-            Self::Number { legal, .. } => legal
-                .iter()
-                .map(|value| Value::Number(f64::from(*value)))
-                .collect(),
+            Self::Number {
+                legal,
+                impaired,
+                possible,
+                ..
+            } => {
+                if *impaired {
+                    possible
+                        .iter()
+                        .map(|v| Value::Number(f64::from(*v)))
+                        .collect()
+                } else {
+                    legal.iter().map(|v| Value::Number(f64::from(*v))).collect()
+                }
+            }
             Self::YesNo { .. } => vec![Value::Bool(true), Value::Bool(false)],
             Self::Character { options, .. } => options.iter().map(|id| text_value(id)).collect(),
             Self::None | Self::Grimoire => Vec::new(),
@@ -106,24 +117,35 @@ impl Info {
                 zero,
                 impaired,
                 options,
-            } => object(vec![
-                ("kind", text_value("one-of-two")),
-                ("roleId", role_id.as_deref().map_or(Value::Null, text_value)),
-                (
-                    "pair",
-                    Value::Array(
-                        pair.iter()
-                            .map(|id| id.clone().map_or(Value::Null, Value::String))
-                            .collect(),
+            } => {
+                let mut fields = vec![
+                    ("kind", text_value("one-of-two")),
+                    ("roleId", role_id.as_deref().map_or(Value::Null, text_value)),
+                    (
+                        "pair",
+                        Value::Array(
+                            pair.iter()
+                                .map(|id| id.clone().map_or(Value::Null, Value::String))
+                                .collect(),
+                        ),
                     ),
-                ),
-                ("zero", Value::Bool(*zero)),
-                ("impaired", Value::Bool(*impaired)),
-                (
+                ];
+                if *zero {
+                    fields.push(("zero", Value::Bool(true)));
+                }
+                fields.push(("matchIndex", Value::Number(0.0)));
+                fields.push(("impaired", Value::Bool(*impaired)));
+                fields.push(("needsChoice", Value::Bool(*impaired || options.len() > 1)));
+                fields.push((
                     "options",
-                    Value::Array(options.iter().map(|id| text_value(id)).collect()),
-                ),
-            ]),
+                    Value::Array(if *impaired {
+                        options.iter().map(|id| text_value(id)).collect()
+                    } else {
+                        Vec::new()
+                    }),
+                ));
+                object(fields)
+            }
             Self::Number {
                 value,
                 possible,
@@ -132,25 +154,35 @@ impl Info {
             } => object(vec![
                 ("kind", text_value("number")),
                 ("value", Value::Number(f64::from(*value))),
+                ("impaired", Value::Bool(*impaired)),
+                ("needsChoice", Value::Bool(*impaired || legal.len() > 1)),
                 (
-                    "possible",
-                    Value::Array(
+                    "options",
+                    Value::Array(if *impaired {
                         possible
                             .iter()
                             .map(|v| Value::Number(f64::from(*v)))
-                            .collect(),
-                    ),
+                            .collect()
+                    } else if legal.len() > 1 {
+                        legal.iter().map(|v| Value::Number(f64::from(*v))).collect()
+                    } else {
+                        Vec::new()
+                    }),
                 ),
-                (
-                    "legal",
-                    Value::Array(legal.iter().map(|v| Value::Number(f64::from(*v))).collect()),
-                ),
-                ("impaired", Value::Bool(*impaired)),
             ]),
             Self::YesNo { value, impaired } => object(vec![
                 ("kind", text_value("yes-no")),
                 ("value", Value::Bool(*value)),
                 ("impaired", Value::Bool(*impaired)),
+                ("needsChoice", Value::Bool(*impaired)),
+                (
+                    "options",
+                    Value::Array(if *impaired {
+                        vec![Value::Bool(true), Value::Bool(false)]
+                    } else {
+                        Vec::new()
+                    }),
+                ),
             ]),
             Self::Character {
                 role_id,
@@ -164,11 +196,12 @@ impl Info {
                     "playerId",
                     player_id.clone().map_or(Value::Null, Value::String),
                 ),
+                ("impaired", Value::Bool(*impaired)),
+                ("needsChoice", Value::Bool(*impaired || options.len() > 1)),
                 (
                     "options",
                     Value::Array(options.iter().map(|id| text_value(id)).collect()),
                 ),
-                ("impaired", Value::Bool(*impaired)),
             ]),
         }
     }
@@ -278,7 +311,7 @@ fn empath_info(
     Info::Number {
         value,
         possible: vec![0, 1, 2],
-        legal: vec![0, 1, 2],
+        legal: vec![value],
         impaired,
     }
 }
@@ -427,6 +460,41 @@ pub fn accept_given(info: &Info, given: Option<&Value>) -> Result<Value, String>
             _ => Err("Ответ вне допустимых персонажей.".to_string()),
         },
         _ => Err("Ответ вне допустимых значений.".to_string()),
+    }
+}
+
+pub fn describe_given(state: &State, info: &Info) -> String {
+    match info {
+        Info::Prepared {
+            role_id,
+            pair,
+            zero,
+            ..
+        } => {
+            if *zero {
+                return "В игре нет Изгоев.".to_string();
+            }
+            let names: Vec<String> = pair
+                .iter()
+                .flatten()
+                .map(|id| format!("Игрок {}", model::seat_of(state, id)))
+                .collect();
+            format!(
+                "{}: {}",
+                role_id.as_deref().unwrap_or("—"),
+                names.join(" / ")
+            )
+        }
+        Info::Number { value, .. } => value.to_string(),
+        Info::YesNo { value, .. } => {
+            if *value {
+                "Да".to_string()
+            } else {
+                "Нет".to_string()
+            }
+        }
+        Info::Character { role_id, .. } => role_id.clone().unwrap_or_else(|| "—".to_string()),
+        Info::None | Info::Grimoire => String::new(),
     }
 }
 

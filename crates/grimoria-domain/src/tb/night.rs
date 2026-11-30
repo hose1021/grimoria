@@ -13,29 +13,58 @@ use super::model::{self, object, set, text_value};
 use super::roles::{self, Team};
 use super::setup::add_setup_log;
 
-fn make_step(
-    key: String,
-    kind: &str,
-    role_id: Option<&str>,
-    actor_id: Option<&Wtf16>,
-    order: u32,
+fn make_system_step(night: u32, index: usize, system: &str) -> Value {
+    let info_kind = match system {
+        "minioninfo" => "minion-info",
+        "demoninfo" => "demon-info",
+        "demonchange" => "note",
+        _ => "none",
+    };
+    object(vec![
+        ("key", text_value(&format!("n{night}-{index}-{system}-all"))),
+        ("kind", text_value("system")),
+        ("system", text_value(system)),
+        ("roleId", Value::Null),
+        ("actorId", Value::Null),
+        ("actorIds", Value::Array(Vec::new())),
+        ("order", Value::Number(index as f64)),
+        ("targetMode", text_value("none")),
+        ("infoKind", text_value(info_kind)),
+        ("targetIds", Value::Array(Vec::new())),
+        ("given", Value::Null),
+        ("result", Value::Null),
+        ("note", Value::Null),
+        ("pending", Value::Null),
+        ("done", Value::Bool(false)),
+        ("skipped", Value::Bool(false)),
+        ("completedAt", Value::Null),
+    ])
+}
+
+fn make_role_step(
+    state: &State,
+    night: u32,
+    index: usize,
+    role_id: &str,
+    actor: &Wtf16,
     info_kind: &str,
     target_mode: &str,
 ) -> Value {
-    let actor = actor_id.map_or(Value::Null, |id| Value::String(id.clone()));
+    let actor_name = model::name_of(state, actor);
     object(vec![
-        ("key", text_value(&key)),
-        ("kind", text_value(kind)),
-        ("roleId", role_id.map_or(Value::Null, text_value)),
-        ("actorId", actor.clone()),
         (
-            "actorName",
-            actor_id.map_or(Value::Null, |id| {
-                text_value(&id.to_utf8().unwrap_or_default())
-            }),
+            "key",
+            text_value(&format!(
+                "n{night}-{index}-{role_id}-{}",
+                actor.to_utf8().unwrap_or_default()
+            )),
         ),
-        ("actorAlive", Value::Bool(actor_id.is_some())),
-        ("order", Value::Number(f64::from(order))),
+        ("kind", text_value("role")),
+        ("roleId", text_value(role_id)),
+        ("actorId", Value::String(actor.clone())),
+        ("actorName", text_value(&actor_name)),
+        ("actorAlive", Value::Bool(model::is_alive(state, actor))),
+        ("order", Value::Number(index as f64)),
         ("targetMode", text_value(target_mode)),
         ("infoKind", text_value(info_kind)),
         ("targetIds", Value::Array(Vec::new())),
@@ -107,16 +136,7 @@ pub fn build_queue(state: &State) -> Vec<Value> {
             if minions.is_empty() || demon.is_none() {
                 continue;
             }
-            let mut step = make_step(
-                format!("n{night}-{index}-system-all"),
-                "system",
-                None,
-                None,
-                index as u32,
-                "minion-info",
-                "none",
-            );
-            set(&mut step, "system", text_value("minioninfo"));
+            let mut step = make_system_step(night, index, "minioninfo");
             set(
                 &mut step,
                 "actorIds",
@@ -143,16 +163,7 @@ pub fn build_queue(state: &State) -> Vec<Value> {
             let Some(demon) = demon else {
                 continue;
             };
-            let mut step = make_step(
-                format!("n{night}-{index}-system-all"),
-                "system",
-                None,
-                None,
-                index as u32,
-                "demon-info",
-                "none",
-            );
-            set(&mut step, "system", text_value("demoninfo"));
+            let mut step = make_system_step(night, index, "demoninfo");
             set(
                 &mut step,
                 "actorIds",
@@ -185,17 +196,8 @@ pub fn build_queue(state: &State) -> Vec<Value> {
                 })
                 .map(|(id, _)| id);
             if let Some(actor) = died_tonight {
-                let actor_text = actor.to_utf8().unwrap_or_default();
-                let key = format!("n{night}-{index}-ravenkeeper-{actor_text}");
-                let mut step = make_step(
-                    key,
-                    "role",
-                    Some(role_id),
-                    Some(&actor),
-                    index as u32,
-                    "character",
-                    "one-any",
-                );
+                let mut step =
+                    make_role_step(state, night, index, role_id, &actor, "character", "one-any");
                 set(&mut step, "actorAlive", Value::Bool(false));
                 set(&mut step, "deadTonight", Value::Bool(true));
                 steps.push(step);
@@ -206,17 +208,7 @@ pub fn build_queue(state: &State) -> Vec<Value> {
             continue;
         };
         let (info_kind, target_mode) = role_step_spec(role_id);
-        let actor_text = actor.to_utf8().unwrap_or_default();
-        let key = format!("n{night}-{index}-{role_id}-{actor_text}");
-        let step = make_step(
-            key,
-            "role",
-            Some(role_id),
-            Some(&actor),
-            index as u32,
-            info_kind,
-            target_mode,
-        );
+        let step = make_role_step(state, night, index, role_id, &actor, info_kind, target_mode);
         steps.push(step);
     }
     steps
@@ -235,9 +227,6 @@ pub fn start_night(state: &mut State, context: &mut ExecutionContext) -> Result<
         .any(|(_, player)| model::role_of(player).is_none())
     {
         return Err("Раздайте роли всем игрокам.".to_string());
-    }
-    if model::night_number(state) < 1 {
-        model::set_number_field(state, "number", 1);
     }
     model::set_text(state, "phase", "night");
     let night = model::night_number(state).max(1);
@@ -263,6 +252,7 @@ pub fn start_night(state: &mut State, context: &mut ExecutionContext) -> Result<
     add_setup_log(
         state,
         context,
+        "phase",
         &format!("Ночь {night}"),
         "Разбудите роли по порядку. Не называйте роли вслух.",
         None,
@@ -420,8 +410,69 @@ pub fn complete_step(
     let redirect = parse_id(model::get(options, "redirectId"));
 
     if model::string_eq(&step, "kind", "system") {
-        let completed = mark_step(state, context, key, &targets, None, None);
-        return completed.ok_or_else(|| StepProblem::rejected("error.36", "Шаг не найден."));
+        let system = model::string(&step, "system")
+            .and_then(|value| value.to_utf8().ok())
+            .unwrap_or_default();
+        let given = if system == "minioninfo" {
+            object(vec![
+                ("kind", text_value("minion-info")),
+                (
+                    "demonId",
+                    model::get(&step, "demonId").cloned().unwrap_or(Value::Null),
+                ),
+                (
+                    "actorIds",
+                    model::get(&step, "actorIds")
+                        .cloned()
+                        .unwrap_or(Value::Array(Vec::new())),
+                ),
+            ])
+        } else if system == "demoninfo" {
+            object(vec![
+                ("kind", text_value("demon-info")),
+                (
+                    "bluffs",
+                    model::get(&step, "bluffs")
+                        .cloned()
+                        .unwrap_or(Value::Array(Vec::new())),
+                ),
+                ("lunaticId", Value::Null),
+                (
+                    "actorIds",
+                    model::get(&step, "actorIds")
+                        .cloned()
+                        .unwrap_or(Value::Array(Vec::new())),
+                ),
+            ])
+        } else {
+            object(vec![
+                ("kind", text_value("note")),
+                (
+                    "text",
+                    model::get(&step, "note")
+                        .filter(|note| !matches!(note, Value::Null))
+                        .cloned()
+                        .unwrap_or_else(|| text_value("Шаг выполнен.")),
+                ),
+            ])
+        };
+        let completed = mark_step(state, context, key, &targets, Some(given), None, false)
+            .ok_or_else(|| StepProblem::rejected("error.36", "Шаг не найден."))?;
+        let title = if system == "minioninfo" {
+            "Знакомство Приспешников"
+        } else {
+            "Знакомство Демона"
+        };
+        add_setup_log(
+            state,
+            context,
+            "night",
+            title,
+            "Информация показана.",
+            None,
+            true,
+        );
+        return Ok(completed);
     }
 
     let mode = model::string(&step, "targetMode")
@@ -464,11 +515,11 @@ pub fn complete_step(
         if accepted.is_none() {
             return Err(StepProblem::Choice {
                 choice: object(vec![
-                    ("kind", text_value("step-info")),
+                    ("kind", text_value("info")),
                     ("options", Value::Array(info.options())),
                     ("context", info.to_value()),
                 ]),
-                reason: "Выберите ответ Ведущего.".to_string(),
+                reason: "Требуется решение ведущего.".to_string(),
             });
         }
     }
@@ -590,17 +641,175 @@ pub fn complete_step(
             .as_ref()
             .and_then(|value| super::information::accept_given(&info, Some(value)).ok())
             .or_else(|| {
-                if info.needs_choice() {
+                if info.needs_choice() || matches!(info, super::information::Info::None) {
                     None
                 } else {
                     Some(result.clone())
                 }
             }),
         pending,
+        true,
     );
-    let completed = completed.ok_or_else(|| StepProblem::rejected("error.36", "Шаг не найден."))?;
+    let mut completed =
+        completed.ok_or_else(|| StepProblem::rejected("error.36", "Шаг не найден."))?;
+    if let Some(role) = model::string(&completed, "roleId").and_then(|value| value.to_utf8().ok()) {
+        let impaired = actor.as_ref().is_some_and(|id| {
+            crate::effects::is_impaired(state, id, crate::effects::state_at(state))
+        });
+        let target_name = targets
+            .first()
+            .map(|id| model::name_of(state, id))
+            .unwrap_or_default();
+        let (note_key, note_text, note_vars) = match role.as_str() {
+            "poisoner" if !impaired => (
+                Some("note.poisoned"),
+                format!("Отравлен: {target_name}."),
+                object(vec![("name", text_value(&target_name))]),
+            ),
+            "monk" if !impaired => (
+                Some("note.protected"),
+                format!("Защищён этой ночью: {target_name}."),
+                object(vec![("name", text_value(&target_name))]),
+            ),
+            "butler" if !targets.is_empty() => (
+                Some("note.butlerMaster"),
+                format!("Завтра голосует только вместе с: {target_name}."),
+                object(vec![("name", text_value(&target_name))]),
+            ),
+            "imp" => (
+                Some("note.impKilled"),
+                format!("Погиб: {target_name}."),
+                object(vec![("name", text_value(&target_name))]),
+            ),
+            _ => (
+                Some("note.finished"),
+                model::string(&completed, "note")
+                    .and_then(|value| value.to_utf8().ok())
+                    .unwrap_or_else(|| "Шаг выполнен.".to_string()),
+                Value::Null,
+            ),
+        };
+        update_step_fields(
+            state,
+            key,
+            vec![
+                ("note", text_value(&note_text)),
+                ("noteKey", note_key.map_or(Value::Null, text_value)),
+                ("noteVars", note_vars.clone()),
+                ("impaired", Value::Bool(impaired)),
+            ],
+        );
+        night_log(
+            state,
+            context,
+            roles::label_ru(&role),
+            &note_text,
+            &role,
+            note_key,
+            note_vars,
+        );
+    }
+    if info.needs_choice() {
+        choice_log(
+            state,
+            context,
+            actor.as_ref(),
+            &super::information::describe_given(state, &info),
+        );
+    }
+    if let Some(index) = step_index(state, key) {
+        completed = night_queue(state)[index].clone();
+    }
     super::death::check_win(state, false);
     Ok(completed)
+}
+
+fn update_step_fields(state: &mut State, key: &str, fields: Vec<(&str, Value)>) {
+    model::with_state_object(state, |root| {
+        if let Some(night) = model::field_mut(root, "night")
+            && let Some(queue) = model::array_mut(night, "queue")
+            && let Some(step) = queue
+                .iter_mut()
+                .find(|step| model::string_eq(step, "key", key))
+        {
+            for (name, value) in fields {
+                model::set(step, name, value);
+            }
+        }
+    });
+}
+
+fn night_log(
+    state: &mut State,
+    context: &mut ExecutionContext,
+    title: &str,
+    detail: &str,
+    role_id: &str,
+    note_key: Option<&str>,
+    note_vars: Value,
+) {
+    let phase = format!("Ночь {}", model::night_number(state).max(1));
+    let count = model::log_count(state);
+    let mut fields = vec![
+        (
+            "id",
+            text_value(&format!("log-{}-{}", count + 1, context.next_id_suffix(5))),
+        ),
+        ("at", Value::String(context.at.clone())),
+        ("phase", text_value(&phase)),
+        ("kind", text_value("night")),
+        ("title", text_value(title)),
+        ("detail", text_value(detail)),
+        ("playerId", Value::Null),
+        ("secret", Value::Bool(true)),
+        ("roleId", text_value(role_id)),
+        ("phaseCode", text_value("night")),
+        (
+            "phaseNumber",
+            Value::Number(f64::from(model::night_number(state).max(1))),
+        ),
+    ];
+    if let Some(note_key) = note_key {
+        fields.push(("noteKey", text_value(note_key)));
+        fields.push(("noteVars", note_vars));
+    }
+    model::add_log(state, object(fields));
+}
+
+fn choice_log(
+    state: &mut State,
+    context: &mut ExecutionContext,
+    actor: Option<&Wtf16>,
+    detail: &str,
+) {
+    let phase = format!("Ночь {}", model::night_number(state).max(1));
+    let count = model::log_count(state);
+    let mut fields = vec![
+        (
+            "id",
+            text_value(&format!("log-{}-{}", count + 1, context.next_id_suffix(5))),
+        ),
+        ("at", Value::String(context.at.clone())),
+        ("phase", text_value(&phase)),
+        ("kind", text_value("choice")),
+        (
+            "title",
+            text_value(
+                "Способность даёт ложную информацию (Вортокс, отравление или опьянение): ведущий выбирает, что именно услышит игрок.",
+            ),
+        ),
+        ("detail", text_value(detail)),
+        (
+            "playerId",
+            actor.map_or(Value::Null, |id| Value::String(id.clone())),
+        ),
+        ("secret", Value::Bool(true)),
+        ("case", text_value("false-information")),
+    ];
+    if actor.is_none() {
+        fields.retain(|(name, _)| *name != "playerId");
+    }
+    model::add_log(state, object(fields));
 }
 
 fn mark_step(
@@ -610,6 +819,7 @@ fn mark_step(
     targets: &[Wtf16],
     given: Option<Value>,
     pending: Option<Value>,
+    default_note: bool,
 ) -> Option<Value> {
     let mut completed = None;
     model::with_state_object(state, |root| {
@@ -634,14 +844,11 @@ fn mark_step(
         model::set(step, "pending", pending.clone().unwrap_or(Value::Null));
         model::set(step, "done", Value::Bool(true));
         model::set(step, "completedAt", Value::String(context.at.clone()));
+        if default_note && matches!(model::get(step, "note"), None | Some(Value::Null)) {
+            model::set(step, "note", text_value("Шаг выполнен."));
+        }
         completed = Some(step.clone());
     });
-    let step = completed.clone()?;
-    let title = model::string(&step, "roleId")
-        .and_then(|value| value.to_utf8().ok())
-        .or_else(|| model::string(&step, "system").and_then(|value| value.to_utf8().ok()))
-        .unwrap_or_else(|| "Ночной шаг".to_string());
-    add_setup_log(state, context, &title, "Шаг выполнен.", None, true);
     completed
 }
 
@@ -679,7 +886,7 @@ pub fn skip_step(state: &mut State, key: &str) -> Result<Value, StepProblem> {
     skipped.ok_or_else(|| StepProblem::rejected("error.36", "Шаг не найден."))
 }
 
-pub fn end_night(state: &mut State, _context: &mut ExecutionContext) -> Result<(), StepProblem> {
+pub fn end_night(state: &mut State, context: &mut ExecutionContext) -> Result<(), StepProblem> {
     let pending = night_queue(state).into_iter().any(|step| {
         model::get(&step, "pending").is_some_and(|pending| {
             !matches!(pending, Value::Null)
@@ -691,6 +898,19 @@ pub fn end_night(state: &mut State, _context: &mut ExecutionContext) -> Result<(
             "error.32",
             "Сначала выберите наследника Демона.",
         ));
+    }
+    let unfinished = night_queue(state)
+        .into_iter()
+        .filter(|step| {
+            !model::boolean(step, "done").unwrap_or(false)
+                && !model::boolean(step, "skipped").unwrap_or(false)
+        })
+        .count();
+    if unfinished > 0 {
+        return Err(StepProblem::Rejected {
+            error_code: "",
+            reason: format!("Остались ночные шаги: {unfinished}."),
+        });
     }
     let night = model::night_number(state).max(1);
     let morning: Vec<Value> = model::array(state.value(), "deaths")
@@ -712,18 +932,36 @@ pub fn end_night(state: &mut State, _context: &mut ExecutionContext) -> Result<(
     model::with_state_object(state, |root| {
         if let Some(day) = model::field_mut(root, "day") {
             model::set(day, "number", Value::Number(f64::from(night)));
-            model::set(day, "morning", Value::Array(morning));
+            model::set(day, "morning", Value::Array(morning.clone()));
             model::set(day, "nominations", Value::Array(Vec::new()));
             model::set(day, "activeNominationId", Value::Null);
             model::set(day, "execution", Value::Null);
             model::set(day, "ended", Value::Bool(false));
             model::set(day, "open", Value::Bool(false));
         }
-        if let Some(night) = model::field_mut(root, "night") {
-            model::set(night, "queue", Value::Array(Vec::new()));
-            model::set(night, "currentIndex", Value::Number(0.0));
-        }
     });
+    let detail = if morning.is_empty() {
+        "Ночью никто не погиб.".to_string()
+    } else {
+        let names: Vec<String> = morning
+            .iter()
+            .filter_map(|death| model::get(death, "playerId"))
+            .filter_map(|id| match id {
+                Value::String(id) => Some(model::name_of(state, id)),
+                _ => None,
+            })
+            .collect();
+        format!("Погибли: {}.", names.join(", "))
+    };
+    add_setup_log(
+        state,
+        context,
+        "phase",
+        &format!("Утро {night}"),
+        &detail,
+        None,
+        false,
+    );
     super::death::check_win(state, false);
     Ok(())
 }
@@ -731,7 +969,7 @@ pub fn end_night(state: &mut State, _context: &mut ExecutionContext) -> Result<(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::tb::setup::tests_support::{game, inputs, with_bluffs};
+    use crate::tb::setup::tests_support::{finish_night_queue, game, inputs, with_bluffs};
     use crate::tb::setup::{deal_game, setup_problems};
 
     fn dealt(count: u32, bag: &[&str]) -> State {
@@ -877,18 +1115,8 @@ mod tests {
 
     #[test]
     fn ending_the_night_moves_to_the_day_and_announces_night_deaths() {
-        let (mut state, mut context) = started(
-            7,
-            &[
-                "washerwoman",
-                "soldier",
-                "virgin",
-                "slayer",
-                "mayor",
-                "poisoner",
-                "imp",
-            ],
-        );
+        let (mut state, mut context) =
+            started(5, &["soldier", "mayor", "virgin", "scarletwoman", "imp"]);
         let victim = model::order(&state)[0].clone();
         crate::tb::death::kill(&mut state, &mut context, &victim, "demon", "night", 1).unwrap();
         end_night(&mut state, &mut context).unwrap();
@@ -912,6 +1140,7 @@ mod tests {
                 "imp",
             ],
         );
+        finish_night_queue(&mut state);
         crate::tb::night::end_night(&mut state, &mut context).unwrap();
         crate::tb::day::end_day(&mut state, &mut context).unwrap();
         let soldier = model::actors(&state, "soldier")[0].clone();

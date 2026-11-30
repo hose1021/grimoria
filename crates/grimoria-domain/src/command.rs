@@ -881,31 +881,168 @@ fn set_notes_events(before: &State, after: &State, prepared: &PreparedCommand) -
     ])]
 }
 
+fn array_of<'a>(state: &'a State, path: &[&str]) -> &'a [Value] {
+    let mut current = state.value();
+    for name in path {
+        let Some(fields) = entries(current) else {
+            return &[];
+        };
+        let Some(next) = field(fields, name) else {
+            return &[];
+        };
+        current = next;
+    }
+    match current {
+        Value::Array(items) => items,
+        _ => &[],
+    }
+}
+
+fn ids_of(items: &[Value], name: &str) -> Vec<Wtf16> {
+    items
+        .iter()
+        .filter_map(|item| entries(item).and_then(|fields| text(field(fields, name))))
+        .collect()
+}
+
 fn summarize(before: &State, after: &State, events: &[Value]) -> Value {
+    let before_death_ids = ids_of(array_of(before, &["deaths"]), "id");
+    let deaths: Vec<Value> = array_of(after, &["deaths"])
+        .iter()
+        .filter(|death| {
+            entries(death)
+                .and_then(|fields| text(field(fields, "id")))
+                .is_none_or(|id| !before_death_ids.contains(&id))
+        })
+        .filter_map(|death| {
+            entries(death)
+                .and_then(|fields| field(fields, "playerId"))
+                .cloned()
+        })
+        .collect();
+
+    let before_phase = before.string("phase").unwrap_or_default();
+    let after_phase = after.string("phase").unwrap_or_default();
+    let phase = if before_phase != after_phase {
+        object(vec![
+            ("from", Value::String(before_phase)),
+            ("to", Value::String(after_phase)),
+        ])
+    } else {
+        Value::Null
+    };
+
     let winner = after
         .get("winner")
         .filter(|value| !matches!(value, Value::Null))
         .map(winner_value)
         .unwrap_or(Value::Null);
-    let _ = before;
+
+    let before_effect_ids = ids_of(array_of(before, &["effects"]), "id");
+    let added: Vec<Value> = array_of(after, &["effects"])
+        .iter()
+        .filter(|effect| {
+            entries(effect)
+                .and_then(|fields| text(field(fields, "id")))
+                .is_none_or(|id| !before_effect_ids.contains(&id))
+        })
+        .filter_map(|effect| entries(effect).and_then(|fields| text(field(fields, "id"))))
+        .map(Value::String)
+        .collect();
+    let deactivated: Vec<Value> = array_of(after, &["effects"])
+        .iter()
+        .filter(|effect| {
+            let Some(fields) = entries(effect) else {
+                return false;
+            };
+            matches!(field(fields, "active"), Some(Value::Bool(false)))
+                && entries(effect)
+                    .and_then(|fields| text(field(fields, "id")))
+                    .is_some_and(|id| {
+                        array_of(before, &["effects"]).iter().any(|old| {
+                            entries(old).is_some_and(|old_fields| {
+                                text(field(old_fields, "id")).as_ref() == Some(&id)
+                                    && !matches!(
+                                        field(old_fields, "active"),
+                                        Some(Value::Bool(false))
+                                    )
+                            })
+                        })
+                    })
+        })
+        .filter_map(|effect| entries(effect).and_then(|fields| text(field(fields, "id"))))
+        .map(Value::String)
+        .collect();
+
+    let before_queue = array_of(before, &["night", "queue"]);
+    let after_queue = array_of(after, &["night", "queue"]);
+    let keys_of = |items: &[Value]| -> Vec<Wtf16> { ids_of(items, "key") };
+    let before_keys = keys_of(before_queue);
+    let step_keys = |filter: &dyn Fn(&Value) -> bool| -> Vec<Value> {
+        after_queue
+            .iter()
+            .filter(|step| filter(step))
+            .filter_map(|step| entries(step).and_then(|fields| text(field(fields, "key"))))
+            .map(Value::String)
+            .collect()
+    };
+    let added_steps = step_keys(&|step| {
+        entries(step)
+            .and_then(|fields| text(field(fields, "key")))
+            .is_none_or(|key| !before_keys.contains(&key))
+    });
+    let completed = step_keys(&|step| {
+        let Some(fields) = entries(step) else {
+            return false;
+        };
+        matches!(field(fields, "done"), Some(Value::Bool(true)))
+            && !matches!(field(fields, "skipped"), Some(Value::Bool(true)))
+            && entries(step)
+                .and_then(|fields| text(field(fields, "key")))
+                .is_some_and(|key| {
+                    !before_queue.iter().any(|old| {
+                        entries(old).is_some_and(|old_fields| {
+                            text(field(old_fields, "key")).as_ref() == Some(&key)
+                                && matches!(field(old_fields, "done"), Some(Value::Bool(true)))
+                        })
+                    })
+                })
+    });
+    let skipped = step_keys(&|step| {
+        let Some(fields) = entries(step) else {
+            return false;
+        };
+        matches!(field(fields, "skipped"), Some(Value::Bool(true)))
+            && entries(step)
+                .and_then(|fields| text(field(fields, "key")))
+                .is_some_and(|key| {
+                    !before_queue.iter().any(|old| {
+                        entries(old).is_some_and(|old_fields| {
+                            text(field(old_fields, "key")).as_ref() == Some(&key)
+                                && matches!(field(old_fields, "skipped"), Some(Value::Bool(true)))
+                        })
+                    })
+                })
+    });
+
     object(vec![
         ("events", Value::Number(events.len() as f64)),
-        ("deaths", Value::Array(Vec::new())),
-        ("phase", Value::Null),
+        ("deaths", Value::Array(deaths)),
+        ("phase", phase),
         ("winner", winner),
         (
             "effects",
             object(vec![
-                ("added", Value::Array(Vec::new())),
-                ("deactivated", Value::Array(Vec::new())),
+                ("added", Value::Array(added)),
+                ("deactivated", Value::Array(deactivated)),
             ]),
         ),
         (
             "queue",
             object(vec![
-                ("added", Value::Array(Vec::new())),
-                ("completed", Value::Array(Vec::new())),
-                ("skipped", Value::Array(Vec::new())),
+                ("added", Value::Array(added_steps)),
+                ("completed", Value::Array(completed)),
+                ("skipped", Value::Array(skipped)),
             ]),
         ),
     ])

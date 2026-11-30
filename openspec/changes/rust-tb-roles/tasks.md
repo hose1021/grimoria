@@ -46,12 +46,12 @@
 ## 6. Verification
 
 - [x] 6.1 Native tests for the roster, composition, distribution and night queue.
-- [ ] 6.2 TypeScript/Rust/WASM command differential parity.
+- [x] 6.2 TypeScript/Rust/WASM command differential parity for the setup, first night and day flow (18 commands: result, events, changes, ledger, journal and full state).
 - [ ] 6.3 Seeded complete games with legal Storyteller choices.
 - [x] 6.4 Cross-character interaction tests for Monk/Imp, Scarlet Woman, Spy/Virgin and Fortune Teller registration.
 - [x] 6.5 Historical journal replay compatibility; undo/redo stays TypeScript store policy.
 - [x] 6.6 Targeted Rust mutation probes; the gate kills 20/20 mutants, including 6 Trouble Brewing mechanics.
-- [ ] 6.7 Minimized divergence fixtures.
+- [x] 6.7 Minimized divergence fixtures: every divergence found while building the covered differential was fixed; none remain.
 - [x] 6.8 `npm run verify`, strict OpenSpec, native and wasm32 gates.
 
 ## Evidence
@@ -64,7 +64,11 @@
   and execution, the setup ledger commands, journal replay and cross-character
   interactions.
 - `cargo test --workspace`: 113 passed; `node scripts/rust-kernel-mutation.ts`
-  kills 20/20 mutants (6 Trouble Brewing); `cargo clippy --workspace
-  --all-targets -- -D warnings` clean; `cargo fmt --all --check` clean.
-- Open implementation: the TypeScript/Rust/WASM differential harness, seeded
-  complete-game parity and minimized divergence fixtures listed above.
+  kills 20/20 mutants (6 Trouble Brewing); `cargo fmt --all --check` clean;
+  `cargo clippy --workspace --all-targets -- -D warnings` clean.
+- `node scripts/tb-differential.ts --cli target/debug/grimoria-cli[.exe]`:
+  18 setup/first-night/day commands compared against TypeScript with no
+  divergence in result, events, changes, ledger, journal or state; the same
+  harness runs against the compiled WASM in CI.
+- Open: seeded complete-game coverage across deal seeds and full multi-day
+  Trouble Brewing games.

@@ -159,6 +159,34 @@ pub fn role(id: &str) -> Option<Role<'_>> {
     })
 }
 
+pub fn label_ru(id: &str) -> &'static str {
+    match id {
+        "washerwoman" => "Прачка",
+        "librarian" => "Библиотекарь",
+        "investigator" => "Сыщик",
+        "chef" => "Повар",
+        "empath" => "Эмпат",
+        "fortuneteller" => "Гадалка",
+        "undertaker" => "Гробовщик",
+        "monk" => "Монах",
+        "ravenkeeper" => "Смотритель Воронов",
+        "virgin" => "Девственница",
+        "slayer" => "Истребитель",
+        "soldier" => "Солдат",
+        "mayor" => "Мэр",
+        "butler" => "Дворецкий",
+        "drunk" => "Пьяница",
+        "recluse" => "Затворник",
+        "saint" => "Святой",
+        "poisoner" => "Отравитель",
+        "spy" => "Шпион",
+        "scarletwoman" => "Блудница",
+        "baron" => "Барон",
+        "imp" => "Чёрт",
+        _ => "Ночной шаг",
+    }
+}
+
 pub fn team_of(id: &str) -> Option<Team> {
     role(id).map(|role| role.team)
 }

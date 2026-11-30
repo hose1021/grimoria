@@ -674,6 +674,7 @@ pub fn deal_game(
     add_setup_log(
         state,
         context,
+        "setup",
         "Роли разданы",
         "Передайте устройство по кругу. Не обсуждайте роли до конца первой ночи.",
         None,
@@ -705,6 +706,7 @@ pub fn claim_seat(state: &mut State, id: &Wtf16, name: &str) -> Result<(), &'sta
 pub fn add_setup_log(
     state: &mut State,
     context: &mut ExecutionContext,
+    kind: &str,
     title: &str,
     detail: &str,
     player_id: Option<&Wtf16>,
@@ -724,7 +726,7 @@ pub fn add_setup_log(
         ),
         ("at", Value::String(context.at.clone())),
         ("phase", text_value(&phase)),
-        ("kind", text_value("setup")),
+        ("kind", text_value(kind)),
         ("title", text_value(title)),
         ("detail", text_value(detail)),
         (
@@ -855,6 +857,18 @@ pub mod tests_support {
             r#"{"timestamp":"2026-11-30T00:00:00.000Z","seed":"seed","id":"cmd"}"#,
         )
         .unwrap()
+    }
+
+    pub fn finish_night_queue(state: &mut State) {
+        with_state_object(state, |root| {
+            if let Some(night) = model::field_mut(root, "night")
+                && let Some(queue) = super::model::array_mut(night, "queue")
+            {
+                for step in queue.iter_mut() {
+                    super::model::set(step, "done", Value::Bool(true));
+                }
+            }
+        });
     }
 
     pub fn with_bluffs(state: &mut State) {

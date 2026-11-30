@@ -104,6 +104,8 @@ fn registered_team(
 pub struct NominationResult {
     pub virgin_triggered: bool,
     pub virgin_death: Option<Value>,
+    pub nomination: Option<Value>,
+    pub execution: Option<Value>,
 }
 
 pub fn nominate(
@@ -169,9 +171,14 @@ pub fn nominate(
         );
         set_execution(state, context, nominator, "virgin", None, &death);
         death::check_win(state, false);
+        let execution = day_value(state)
+            .and_then(|day| model::get(day, "execution"))
+            .cloned();
         return Ok(NominationResult {
             virgin_triggered: true,
             virgin_death: death,
+            nomination: None,
+            execution,
         });
     }
 
@@ -196,13 +203,50 @@ pub fn nominate(
         ),
         ("recorded", Value::Bool(false)),
         ("result", text_value("pending")),
+        ("butlerWarning", Value::Array(Vec::new())),
+        (
+            "minionNomination",
+            Value::Bool(
+                model::player_role(state, nominator)
+                    .as_deref()
+                    .and_then(roles::team_of)
+                    == Some(Team::Minion),
+            ),
+        ),
     ]);
     let mut list = nominations(state);
-    list.push(nomination);
+    list.push(nomination.clone());
     update_nominations(state, list);
+    model::with_state_object(state, |root| {
+        if let Some(day) = model::field_mut(root, "day") {
+            set(
+                day,
+                "activeNominationId",
+                model::string(&nomination, "id").map_or(Value::Null, Value::String),
+            );
+        }
+    });
+    super::setup::add_setup_log(
+        state,
+        context,
+        "nomination",
+        &format!(
+            "{} номинирует {}",
+            model::name_of(state, nominator),
+            model::name_of(state, nominee)
+        ),
+        &format!(
+            "Порог: {}.",
+            model::integer(&nomination, "threshold").unwrap_or(0)
+        ),
+        Some(nominee),
+        false,
+    );
     Ok(NominationResult {
         virgin_triggered: false,
         virgin_death: None,
+        nomination: Some(nomination),
+        execution: None,
     })
 }
 
@@ -281,71 +325,137 @@ pub fn trigger_virgin(
 
 pub fn record_votes(
     state: &mut State,
+    context: &mut ExecutionContext,
     nomination_id: &str,
     voters: &[Wtf16],
-    registrations: &Registrations,
+    _registrations: &Registrations,
 ) -> Result<Value, DayProblem> {
     if model::phase(state) != "day" {
         return Err(DayProblem::new("error.7", "Сейчас не день."));
     }
     let mut nomination = nomination_at(state, nomination_id)
-        .ok_or_else(|| DayProblem::new("error.14", "Номинация не найдена."))?;
+        .ok_or_else(|| DayProblem::new("error.17", "Номинация не найдена."))?;
     if model::boolean(&nomination, "recorded").unwrap_or(false) {
-        return Err(DayProblem::new("error.15", "Голоса уже записаны."));
+        return Err(DayProblem::new("error.18", "Голоса уже записаны."));
     }
-    let mut count = 0u32;
-    let mut dead_voters = Vec::new();
-    let mut accepted = Vec::new();
+    if day_value(state).is_some_and(|day| model::boolean(day, "ended").unwrap_or(false)) {
+        return Err(DayProblem::new("error.8", "День уже завершён."));
+    }
+    let at = crate::effects::state_at(state);
+    let mut valid: Vec<Wtf16> = Vec::new();
+    let mut warnings: Vec<String> = Vec::new();
     for voter in voters {
         let Some(player) = model::player(state, voter) else {
-            return Err(DayProblem::new("error.1", "Игрок не найден."));
+            continue;
         };
         let alive = model::boolean(player, "alive").unwrap_or(false);
-        if !alive {
-            if !model::boolean(player, "voteToken").unwrap_or(false) {
-                return Err(DayProblem::new("error.16", "Мёртвый голос уже потрачен."));
-            }
+        let registered_dead = model::boolean(player, "registeredDead").unwrap_or(false);
+        if alive && !registered_dead {
+            valid.push(voter.clone());
+            continue;
+        }
+        if model::boolean(player, "voteToken").unwrap_or(false) {
+            valid.push(voter.clone());
             model::with_player(state, voter, |player| {
                 set(player, "voteToken", Value::Bool(false));
             });
-            dead_voters.push(Value::String(voter.clone()));
+        } else {
+            warnings.push(format!(
+                "{}: голос мёртвого уже использован.",
+                model::name_of(state, voter)
+            ));
         }
-        if model::player_role(state, voter).as_deref() == Some("butler")
-            && !is_impaired(state, voter, crate::effects::state_at(state))
-        {
-            let master = model::player(state, voter)
-                .and_then(|player| model::string(player, "butlerMasterId"));
-            let follows = master
-                .as_ref()
-                .is_some_and(|master| voters.iter().any(|voter| voter == master));
-            if !follows {
-                accepted.push(voter.clone());
-                continue;
-            }
-        }
-        count += 1;
-        accepted.push(voter.clone());
     }
+    for id in model::living_ids(state) {
+        if model::player_role(state, &id).as_deref() != Some("butler") || !valid.contains(&id) {
+            continue;
+        }
+        if let Some(master) = crate::effects::butler_master(state, &id, at)
+            && !valid.contains(&master)
+        {
+            warnings.push(
+                "Дворецкий голосует без своего хозяина: голос учтён, нарушение видит только ведущий."
+                    .to_string(),
+            );
+        }
+    }
+    let nominee = model::string(&nomination, "nomineeId").unwrap_or_default();
+    valid.sort_by(|left, right| {
+        if left == &nominee {
+            return std::cmp::Ordering::Greater;
+        }
+        if right == &nominee {
+            return std::cmp::Ordering::Less;
+        }
+        model::seat_of(state, left).cmp(&model::seat_of(state, right))
+    });
+    let count = valid.len() as u32;
+    let living = model::living_ids(state).len();
+    let threshold = execution_threshold(living);
     set(
         &mut nomination,
         "votes",
-        Value::Array(accepted.iter().cloned().map(Value::String).collect()),
+        Value::Array(valid.iter().cloned().map(Value::String).collect()),
     );
-    set(&mut nomination, "deadVoters", Value::Array(dead_voters));
     set(&mut nomination, "count", Value::Number(f64::from(count)));
+    set(
+        &mut nomination,
+        "threshold",
+        Value::Number(f64::from(threshold)),
+    );
     set(&mut nomination, "recorded", Value::Bool(true));
-    set(&mut nomination, "result", text_value("recorded"));
-    let _ = registrations;
+    set(
+        &mut nomination,
+        "result",
+        text_value(if count >= threshold {
+            "qualified"
+        } else {
+            "failed"
+        }),
+    );
+    set(
+        &mut nomination,
+        "butlerWarning",
+        Value::Array(warnings.iter().map(|warning| text_value(warning)).collect()),
+    );
+    let dead: Vec<Value> = valid
+        .iter()
+        .filter(|id| {
+            !model::is_alive(state, id)
+                || model::player(state, id)
+                    .is_some_and(|player| model::boolean(player, "registeredDead").unwrap_or(false))
+        })
+        .cloned()
+        .map(Value::String)
+        .collect();
+    set(&mut nomination, "deadVoters", Value::Array(dead));
+    let demons: Vec<Value> = valid
+        .iter()
+        .filter(|id| {
+            model::player_role(state, id)
+                .as_deref()
+                .and_then(roles::team_of)
+                == Some(Team::Demon)
+        })
+        .cloned()
+        .map(Value::String)
+        .collect();
+    set(&mut nomination, "demonVoters", Value::Array(demons));
     update_nomination(state, nomination.clone());
     model::with_state_object(state, |root| {
         if let Some(day) = model::field_mut(root, "day") {
-            set(
-                day,
-                "activeNominationId",
-                model::string(&nomination, "id").map_or(Value::Null, Value::String),
-            );
+            set(day, "activeNominationId", Value::Null);
         }
     });
+    super::setup::add_setup_log(
+        state,
+        context,
+        "vote",
+        &format!("Голосование: {count} из {threshold}"),
+        &warnings.join(" "),
+        Some(&nominee),
+        false,
+    );
     Ok(nomination)
 }
 
@@ -429,6 +539,8 @@ fn finish_execution(
         ),
         ("deathId", death_id),
     ]);
+    let mut recorded = execution.clone();
+    model::remove(&mut recorded, "nominationId");
     model::with_state_object(state, |root| {
         if let Some(day) = model::field_mut(root, "day") {
             set(day, "execution", execution.clone());
@@ -436,7 +548,7 @@ fn finish_execution(
             set(day, "open", Value::Bool(false));
             set(day, "activeNominationId", Value::Null);
         }
-        model::push(root, "executions", execution.clone());
+        model::push(root, "executions", recorded.clone());
     });
     if death.is_some() {
         let role = model::player_role(state, player_id);
@@ -444,8 +556,38 @@ fn finish_execution(
             death::resolve_demon_death(state, context, player_id, "execution", living_before);
         }
     }
+    let death_value = death.clone().unwrap_or(Value::Null);
+    let consequence = if death.is_some() {
+        "death"
+    } else {
+        "prevented"
+    };
+    super::setup::add_setup_log(
+        state,
+        context,
+        "execution",
+        &format!("Казнь: {}", model::name_of(state, player_id)),
+        if death.is_some() {
+            "Казнён и умер."
+        } else {
+            "Игрок был уже мёртв: смерть не наступила."
+        },
+        Some(player_id),
+        false,
+    );
+    model::with_state_object(state, |root| {
+        if let Some(Value::Array(log)) = model::field_mut(root, "log")
+            && let Some(latest) = log.last_mut()
+        {
+            model::set(latest, "consequence", text_value(consequence));
+        }
+    });
     death::check_win(state, false);
-    Ok(execution)
+    Ok(object(vec![
+        ("execution", execution),
+        ("death", death_value),
+        ("livingBefore", Value::Number(living_before as f64)),
+    ]))
 }
 
 pub fn execute(
@@ -613,6 +755,7 @@ pub fn end_day(state: &mut State, context: &mut ExecutionContext) -> Result<Valu
     super::setup::add_setup_log(
         state,
         context,
+        "phase",
         &format!("Ночь {next_night}"),
         "Город засыпает. Разбудите роли по порядку.",
         None,
@@ -624,7 +767,7 @@ pub fn end_day(state: &mut State, context: &mut ExecutionContext) -> Result<Valu
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::tb::setup::tests_support::{game, with_bluffs};
+    use crate::tb::setup::tests_support::{finish_night_queue, game, with_bluffs};
 
     fn started(count: u32, bag: &[&str]) -> (State, ExecutionContext) {
         let mut state = game(count, bag);
@@ -637,6 +780,7 @@ mod tests {
             &state,
         );
         crate::tb::setup::start_game(&mut state, None, true, &mut context).unwrap();
+        finish_night_queue(&mut state);
         crate::tb::night::end_night(&mut state, &mut context).unwrap();
         open_nominations(&mut state).unwrap();
         (state, context)
@@ -649,38 +793,22 @@ mod tests {
     #[test]
     fn a_nomination_records_the_threshold() {
         let (mut state, mut context) = started(
-            7,
-            &[
-                "washerwoman",
-                "soldier",
-                "virgin",
-                "slayer",
-                "mayor",
-                "poisoner",
-                "imp",
-            ],
+            6,
+            &["soldier", "mayor", "virgin", "recluse", "poisoner", "imp"],
         );
         let nominator = model::order(&state)[0].clone();
         let nominee = model::order(&state)[1].clone();
         nominate(&mut state, &mut context, &nominator, &nominee, &Vec::new()).unwrap();
         let list = nominations(&state);
         assert_eq!(list.len(), 1);
-        assert_eq!(model::integer(&list[0], "threshold"), Some(4));
+        assert_eq!(model::integer(&list[0], "threshold"), Some(3));
     }
 
     #[test]
     fn recording_votes_uses_the_live_and_dead_ledger() {
         let (mut state, mut context) = started(
-            7,
-            &[
-                "washerwoman",
-                "soldier",
-                "virgin",
-                "slayer",
-                "mayor",
-                "poisoner",
-                "imp",
-            ],
+            6,
+            &["soldier", "mayor", "virgin", "recluse", "poisoner", "imp"],
         );
         let nominator = model::order(&state)[0].clone();
         let nominee = model::order(&state)[1].clone();
@@ -689,6 +817,7 @@ mod tests {
         let voters = model::living_ids(&state);
         let nomination = record_votes(
             &mut state,
+            &mut context,
             &id.to_utf8().unwrap_or_default(),
             &voters,
             &Vec::new(),
@@ -704,16 +833,8 @@ mod tests {
     #[test]
     fn a_virgin_executes_a_townsfolk_nominator() {
         let (mut state, mut context) = started(
-            7,
-            &[
-                "washerwoman",
-                "soldier",
-                "virgin",
-                "slayer",
-                "mayor",
-                "poisoner",
-                "imp",
-            ],
+            6,
+            &["soldier", "mayor", "virgin", "recluse", "poisoner", "imp"],
         );
         let virgin = seat(&state, "virgin");
         let nominator = model::actors(&state, "soldier")[0].clone();
@@ -724,18 +845,8 @@ mod tests {
 
     #[test]
     fn a_spy_can_register_as_townsfolk_for_the_virgin() {
-        let (mut state, mut context) = started(
-            7,
-            &[
-                "washerwoman",
-                "soldier",
-                "virgin",
-                "slayer",
-                "mayor",
-                "spy",
-                "imp",
-            ],
-        );
+        let (mut state, mut context) =
+            started(6, &["soldier", "mayor", "virgin", "recluse", "spy", "imp"]);
         let virgin = seat(&state, "virgin");
         let spy = seat(&state, "spy");
         let registrations = vec![(spy.clone(), "good".to_string())];
