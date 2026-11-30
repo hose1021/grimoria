@@ -67,7 +67,7 @@
   kills 20/20 mutants (6 Trouble Brewing); `cargo fmt --all --check` clean;
   `cargo clippy --workspace --all-targets -- -D warnings` clean.
 - `node scripts/tb-differential.ts --cli target/debug/grimoria-cli[.exe]`:
-  1083 comparisons over 200 commands and 12 mechanics, no divergence. The nine
+  1104 comparisons over 204 commands and 12 mechanics, no divergence. The nine
   seeded scenarios cover setup and the first night, a two-day win, Saint,
   Virgin, Slayer, the Mayor no-execution win and redirect, Monk protection,
   Ravenkeeper and Undertaker wakes, Scarlet Woman and Imp self-kill succession,

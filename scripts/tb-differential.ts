@@ -680,6 +680,7 @@ function scenarioSelfKill(): void {
   game.night();
   game.day({ noExecution: true });
   game.night({ imp: { targets: ["1"] } });
+  game.day({ noExecution: true });
   game.finish();
   assert.ok(
     game.rustRoleOf("2") === "imp" || game.rustRoleOf("3") === "imp",

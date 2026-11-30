@@ -880,6 +880,19 @@ pub fn end_day(state: &mut State, context: &mut ExecutionContext) -> Result<Valu
         .and_then(|day| model::get(day, "execution"))
         .cloned()
         .unwrap_or(Value::Null);
+    let demon_died_today = model::string(&execution, "deathId")
+        .and_then(|death_id| {
+            model::array(state.value(), "deaths")
+                .iter()
+                .find(|death| model::string(death, "id").as_ref() == Some(&death_id))
+        })
+        .is_some_and(|death| {
+            model::string(death, "roleId")
+                .and_then(|role| role.to_utf8().ok())
+                .as_deref()
+                .and_then(super::roles::team_of)
+                == Some(super::roles::Team::Demon)
+        });
     let next_night = (model::night_number(state).max(day_number)) + 1;
     let demon_changed = model::get(state.value(), "night")
         .and_then(|night| model::get(night, "demonChanged"))
@@ -912,7 +925,11 @@ pub fn end_day(state: &mut State, context: &mut ExecutionContext) -> Result<Valu
     });
     model::set_text(state, "phase", "night");
     let mut queue = super::night::build_queue(state);
-    if demon_changed {
+    let has_change_step = queue
+        .iter()
+        .any(|step| model::string_eq(step, "system", "demonchange"));
+    if demon_changed && demon_died_today && !has_change_step {
+        let order = 2.5;
         let step = object(vec![
             (
                 "key",
@@ -923,7 +940,7 @@ pub fn end_day(state: &mut State, context: &mut ExecutionContext) -> Result<Valu
             ("roleId", Value::Null),
             ("actorId", Value::Null),
             ("actorIds", Value::Array(Vec::new())),
-            ("order", Value::Number(2.5)),
+            ("order", Value::Number(order)),
             ("targetMode", text_value("none")),
             ("infoKind", text_value("note")),
             ("targetIds", Value::Array(Vec::new())),
@@ -941,7 +958,18 @@ pub fn end_day(state: &mut State, context: &mut ExecutionContext) -> Result<Valu
             ("completedAt", Value::Null),
             ("noteKey", text_value("note.demonChangedDay")),
         ]);
-        queue.insert(0, step);
+        let at = queue
+            .iter()
+            .position(|existing| {
+                model::get(existing, "order")
+                    .and_then(|value| match value {
+                        Value::Number(value) => Some(*value),
+                        _ => None,
+                    })
+                    .is_some_and(|value| value > order)
+            })
+            .unwrap_or(queue.len());
+        queue.insert(at, step);
     }
     model::with_state_object(state, |root| {
         if let Some(night) = model::field_mut(root, "night") {

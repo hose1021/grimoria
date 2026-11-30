@@ -231,6 +231,9 @@ pub fn resolve_demon_death(
         && living_before >= 5
     {
         become_demon(state, &scarlet, "imp", "scarletwoman", context);
+        if model::phase(state) == "night" {
+            super::night::insert_demon_change_night(state, context);
+        }
         return Inheritance::Inherited {
             heir: scarlet,
             via: "scarletwoman",
@@ -242,6 +245,9 @@ pub fn resolve_demon_death(
             0 => {}
             1 => {
                 become_demon(state, &alive[0], "imp", "imp", context);
+                if model::phase(state) == "night" {
+                    super::night::insert_demon_change_night(state, context);
+                }
                 return Inheritance::Inherited {
                     heir: alive[0].clone(),
                     via: "imp",

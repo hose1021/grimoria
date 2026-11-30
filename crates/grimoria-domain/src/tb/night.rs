@@ -236,6 +236,65 @@ pub fn build_queue(state: &State) -> Vec<Value> {
     steps
 }
 
+pub fn insert_demon_change_night(state: &mut State, context: &mut ExecutionContext) {
+    let night = model::night_number(state).max(1);
+    let key = format!("n{night}-3.5-demonchange-all");
+    if night_queue(state)
+        .iter()
+        .any(|step| model::string_eq(step, "key", &key))
+    {
+        return;
+    }
+    let step = object(vec![
+        ("key", text_value(&key)),
+        ("kind", text_value("system")),
+        ("system", text_value("demonchange")),
+        ("roleId", Value::Null),
+        ("actorId", Value::Null),
+        ("actorIds", Value::Array(Vec::new())),
+        ("order", Value::Number(3.5)),
+        ("targetMode", text_value("none")),
+        ("infoKind", text_value("note")),
+        ("targetIds", Value::Array(Vec::new())),
+        ("given", Value::Null),
+        ("result", Value::Null),
+        (
+            "note",
+            text_value(
+                "Демон сменился. Разбудите нового Демона и покажите жетон Чёрта. Новый Демон не действует этой ночью повторно.",
+            ),
+        ),
+        ("pending", Value::Null),
+        ("done", Value::Bool(false)),
+        ("skipped", Value::Bool(false)),
+        ("completedAt", Value::Null),
+        ("noteKey", text_value("note.demonChanged")),
+    ]);
+    model::with_state_object(state, |root| {
+        if let Some(queue) = model::field_mut(root, "night")
+            .and_then(|night| model::field_mut(night, "queue"))
+            .and_then(|value| match value {
+                Value::Array(items) => Some(items),
+                _ => None,
+            })
+        {
+            let at = queue
+                .iter()
+                .position(|existing| {
+                    model::get(existing, "order")
+                        .and_then(|value| match value {
+                            Value::Number(value) => Some(*value),
+                            _ => None,
+                        })
+                        .is_some_and(|value| value > 3.5)
+                })
+                .unwrap_or(queue.len());
+            queue.insert(at, step);
+        }
+    });
+    let _ = context;
+}
+
 pub fn insert_death_step(state: &mut State, role_id: &str, actor: &Wtf16) {
     if night_queue(state).iter().any(|step| {
         model::string_eq(step, "roleId", role_id)
