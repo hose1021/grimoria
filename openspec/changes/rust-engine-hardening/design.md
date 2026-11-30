@@ -75,18 +75,22 @@ structural, invariant and cycle problems without executing a command and
 without mutating state. It is allowed to inspect an invalid state and return the
 diagnostic; it is not an execution precondition. Deferred Vigormortis, Pukka,
 Witch and madness states stay rejected for execution until their owning phase.
+Unsupported graph identities also fail the command path before a stored-id retry
+can return an idempotent result.
 
 ### Journal and ledger
 
 - `journal` must be an object; `base` must be an object or `null`; `entries`
   must be an array of objects.
-- A journal entry must carry `id`, `type`, `payload`, `at`, `rulesetVersion` and
-  either a full legacy `fingerprint` or a 32-hex `identity` consistent with its
-  originating build.
-- A malformed entry rejects the whole journal. The replay scan never skips an
-  entry and then applies a later command.
-- Applied records use the same rule. Type-only matching never produces
-  idempotency.
+- A journal entry must carry a non-empty `id`, `type`, `at`, `rulesetVersion`
+  from the accepted 15-version set, and an object `payload`.
+- An applied record must carry a non-empty `type`, `at`, `rulesetVersion` and
+  either a non-empty legacy `fingerprint` or a 32-hex `identity`. When both are
+  present, the identity must match the fingerprint.
+- A malformed record rejects the whole journal or ledger atomically. The replay
+  scan never skips an entry and then applies a later command.
+- Type-only matching no longer produces idempotency. The released-save corpus
+  found no committed record without a fingerprint or identity.
 - Replay verifies journal integrity, ledger identity, fingerprint presence,
   idempotency and canonical state separately. Canonical state equality alone is
   not acceptance.
@@ -94,9 +98,8 @@ Witch and madness states stay rejected for execution until their owning phase.
   a separate limit, not by deleting entries.
 - A historical record is never silently repaired, discarded or overwritten. If
   a shape is not understood, replay reports the exact entry and reason.
-- Legacy fingerprint and identity acceptance stays until the released-save
-  corpus proves that removing it is safe. Proof includes the originating build,
-  the exact representation and a successful replay.
+- Legacy fingerprint and identity acceptance stays. The corpus proves no
+  released shape is rejected by the stricter key rule.
 
 ### Resource limits
 
@@ -106,25 +109,29 @@ failure mode; it is not invented from a round number.
 
 Limits are checked before commit and after the draft mutation:
 
-- aggregate request bytes, state bytes, command bytes and inputs bytes;
-- journal entries and applied entries;
-- effect count and cascade items;
-- parser nodes, depth and collection entries;
-- replay operations and total replay bytes.
+- aggregate request bytes: 16 MiB; the largest committed save is 61,170 bytes;
+- draft state bytes: 4 MiB; the largest committed save is 61,170 bytes;
+- response bytes: 32 MiB;
+- kernel parity count: 100,000; suffix sweep count: 1,000,000; suffix length:
+  64; the largest parity workload is 1,000,000 sweep items, 20 sequence items
+  and length 8;
+- journal entries, applied entries, effects, cascade items, parser nodes, depth
+  and collection entries stay at the existing parser/vocabulary bounds.
 
-The measured set must cover the largest accepted released save, the largest
-accepted committed journal and a bounded adversarial input. A limit failure
+The measured set covers the largest accepted released save, the largest
+accepted committed journal and bounded adversarial inputs. A limit failure
 leaves the input state unchanged and returns the existing structured failure
-surface. No new public error code is introduced without a separate
-wire-contract change. The immediate `apply` response must parse under the same
-`Limits` as its input.
+surface. No new public error code is introduced. The immediate `apply` response
+must parse under the same `Limits` as its input.
 
 ### Prototype and identifier safety
 
-Use own-property checks and safe map representations (`Object.hasOwn`,
-null-prototype maps or an equivalent) so an inherited name cannot satisfy a
-lookup or alter a prototype. Legitimate unknown fields stay preserved as data;
-they are not dropped by import, export or replay.
+Use own-property checks and safe map representations. Rust uses ordered data
+vectors, never an inherited prototype. TypeScript reads `state.applied` with
+`Object.hasOwn` and writes command ids with `Object.defineProperty`, so
+`__proto__`, `constructor`, `toString` and `valueOf` are own data. Legitimate
+unknown fields stay preserved as data; they are not dropped by import, export or
+replay.
 
 A prototype-sensitive key is rejected at a boundary only when released-save
 evidence shows no legitimate historical use. The evidence gate is the same
@@ -137,22 +144,27 @@ is not introduced without that evidence.
 
 Before stricter rejection is enabled, prove the released-save corpus:
 `v0.1.1` (fingerprint ledger), `v0.5.0` (identity ledger), `v0.13.0`,
-`v0.14.0`, the seven committed v4 fixtures, the 15-version fixture and a
-normalized released-game corpus. The committed legacy journals are part of the
-corpus and are never rewritten to make a validator pass.
+`v0.14.0`, the committed v4 fixtures, the 15-version fixture and a normalized
+released-game corpus. The committed legacy journals are part of the corpus and
+are never rewritten to make a validator pass.
+
+The Slice 2 corpus records eight committed saves with exact blob and release
+provenance: three Trouble Brewing, four Bad Moon Rising and one Sects & Violets.
+The Rust slice replays the three TB saves; the five BMR/S&V saves are reported as
+out of scope, not as passes. Seven of the 15 ruleset identities have a committed
+released save; eight are identity vectors without one and are reported
+separately. All 15 prepare and replay under the shared kernel.
 
 A genuinely released shape that fails the new validator is a blocker, not a
 migration opportunity. Historical fingerprint and identity representations are
 kept until their originating build and replay are proven. All 15 ruleset
 identities and `pg.game.v4` stay unchanged.
 
-The post-Phase-5 18-entry legacy journal currently fails at entry `zero-3`
-(`claimSeat`, payload `{ "playerId": "1" }`, ruleset
-`tb-bmr-snv-2026-11-16`) with `Unknown or wrong field 'name' in claimSeat:
-expected string.` The historical payload has no `name`; the Phase 5 validator
-requires one. This is a compatibility regression, not an obsolete
-"outside the slice" explanation. It is recorded under BENCH-05 and must be fixed
-without rewriting the fixture.
+The committed 18-entry legacy journal replays. `claimSeat` accepts the historical
+payload without `name` and preserves the existing player name. The queue no
+longer creates a passive Scarlet Woman night step and appends the versioned
+demon-change step for the historical night succession. The fixture, payload,
+fingerprint and identities are unchanged.
 
 ## Workstream 3: performance
 

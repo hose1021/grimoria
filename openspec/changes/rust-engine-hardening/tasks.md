@@ -55,30 +55,29 @@
 
 ## 3. Persistence and security (Workstream 2)
 
-- [ ] 3.1 Reject `journal.base` that is neither an object nor `null`; reject
+- [x] 3.1 Reject `journal.base` that is neither an object nor `null`; reject
   malformed entries before mutation.
-- [ ] 3.2 Require a valid fingerprint or 32-hex identity on every journal and
-  applied record; remove type-only idempotency only after released-save proof.
-- [ ] 3.3 Use own-property checks and safe maps. Preserve legitimate unknown
-  fields. Enable prototype-key rejection only after released-save evidence.
-- [ ] 3.4 Select parser, byte, node, entry, effect and replay limits from
+- [x] 3.2 Require a valid fingerprint or 32-hex identity on every journal and
+  applied record; remove type-only idempotency after the released-save proof.
+- [x] 3.3 Use own-property checks and safe maps. Preserve legitimate unknown
+  fields. Keep prototype-sensitive keys as own data.
+- [x] 3.4 Select parser, byte, node, entry, effect and replay limits from
   measured workloads, compatibility evidence and bounded adversarial tests.
-- [ ] 3.5 Enforce unsupported-state parity across command and execution queries,
+- [x] 3.5 Enforce unsupported-state parity across command and execution queries,
   including deferred/Pukka and `roleId: 42`.
-- [ ] 3.6 Add the 15-version fixture and the released-save corpus gate. Keep
-  historical fingerprint/identity acceptance until removal is proven safe.
-- [ ] 3.7 Add the R7 replay checks: journal integrity, ledger identity,
+- [x] 3.6 Add the 15-version fixture and the released-save corpus gate. Keep
+  historical fingerprint/identity acceptance.
+- [x] 3.7 Add the R7 replay checks: journal integrity, ledger identity,
   fingerprint presence, idempotency and canonical state, separately.
-- [ ] 3.8 Replay the committed 18-entry journal. Fix the `claimSeat` name
+- [x] 3.8 Replay the committed 18-entry journal. Fix the `claimSeat` name
   regression without rewriting the fixture.
-- [ ] 3.9 Keep all 15 ruleset identities, `pg.game.v4`, command identities and
+- [x] 3.9 Keep all 15 ruleset identities, `pg.game.v4`, command identities and
   public wire contracts unchanged.
-- [ ] 3.10 Schedule and fix F-03: clamp or feature-gate the test-only kernel
-  exports with `u32::MAX` boundary tests.
-- [ ] 3.11 Schedule and verify F-12: bounded diagnostics, no notes, roles or
-  player names on diagnostic surfaces.
-- [ ] 3.12 Schedule and fix PGAME-M1: use `fileURLToPath` so the wire tests pass
-  on Windows without a duplicated drive prefix.
+- [x] 3.10 Clamp the test-only kernel exports with `u32::MAX` boundary tests.
+- [x] 3.11 Verify F-12: bounded diagnostics, no notes, roles or player names on
+  diagnostic surfaces.
+- [x] 3.12 Fix PGAME-M1 with `fileURLToPath` so the wire tests pass on Windows
+  without a duplicated drive prefix.
 
 ## 4. Performance (Workstream 3)
 
@@ -177,4 +176,22 @@
 - Mutation update: the lifecycle probe now disconnects the shared lifecycle call
   in `run_draft` and targets `invalid_drafts_are_rejected_by_the_shared_lifecycle`;
   the identity probe targets the required `id` guard.
-- GREEN (remaining): Slice 2-5 are not authorized. Their findings stay open.
+- GREEN (Slice 2, 2026-12-01): persistence and security. The released-save
+  corpus has eight committed saves with exact blob/release provenance; the
+  three TB saves replay in Rust and five BMR/S&V saves are out of scope. Seven
+  ruleset identities have a released save and eight are identity vectors; all
+  15 prepare and replay. The 18-entry journal replays unchanged. Ledger keys,
+  identity/fingerprint consistency, journal shape, type-only rejection,
+  prototype ids, resource limits, unsupported graph identities and diagnostic
+  privacy have regression tests.
+  `cargo test --workspace --locked` 140 passed;
+  `cargo test -p grimoria-domain --test persistence` 11 passed;
+  `cargo test -p grimoria-wasm --target wasm32-unknown-unknown` 15 passed;
+  `node --test src/core/engine/persistence-corpus.test.ts` 4 passed;
+  differentials 52/120/9,366 checks; mutation 28/28 killed.
+- Slice 2 corpus: `fixtures/persistence/released-saves.json` and
+  `fixtures/persistence/ruleset-versions.json`. No fixture was rewritten.
+- Gateway fix: PGAME-M1 uses `fileURLToPath`; setNotes, kernel and wire Windows
+  paths no longer duplicate the drive prefix.
+- GREEN (remaining): Slice 3-5 are not authorized or not started. Their findings
+  stay open.

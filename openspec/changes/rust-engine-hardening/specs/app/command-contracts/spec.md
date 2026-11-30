@@ -106,7 +106,7 @@ SHALL NOT occur. Historical records SHALL NOT be silently repaired, discarded or
 overwritten.
 
 **Source**: Issue #535; WASM Audit findings F-06, F-07, F-08; PGAME R1 and R2
-**Tests**: `crates/grimoria-domain/src/command.rs`, `fixtures/persistence/journal-integrity.json`, `scripts/engine-hardening/journal-integrity.test.ts`
+**Tests**: `crates/grimoria-domain/tests/persistence.rs`, `src/core/engine/persistence-corpus.test.ts`
 
 #### Scenario: Non-object base
 
@@ -143,8 +143,8 @@ round number is not evidence. The post-mutation state SHALL be checked before
 commit. A failure SHALL leave the input unchanged and SHALL not introduce a new
 public error code.
 
-**Source**: Issue #535; WASM Audit findings F-02, F-09 and N-01
-**Tests**: `crates/grimoria-wire/src/json.rs`, `crates/grimoria-domain/src/command.rs`, `scripts/engine-hardening/limits.test.ts`
+**Source**: Issue #535; WASM Audit findings F-02, F-03, F-09 and N-01
+**Tests**: `crates/grimoria-domain/tests/persistence.rs`, `crates/grimoria-wasm/tests/command.rs`, `crates/grimoria-wire/src/json.rs`
 
 #### Scenario: Ledger boundary
 
@@ -166,7 +166,7 @@ pass. All 15 ruleset identities and `pg.game.v4` SHALL remain accepted for
 their historical shapes.
 
 **Source**: Issue #535; PGAME R1, R2, R4, R5 and R6; BENCH-05
-**Tests**: `fixtures/persistence/released-saves.json`, `scripts/engine-hardening/released-saves.test.ts`, `src/entry/store.test.ts`
+**Tests**: `fixtures/persistence/released-saves.json`, `src/core/engine/persistence-corpus.test.ts`, `crates/grimoria-domain/tests/persistence.rs`, `src/application/store/create-game-store.test.ts`
 
 #### Scenario: Released ledger
 
@@ -188,6 +188,16 @@ their historical shapes.
 - **WHEN** a released record uses the full legacy fingerprint or the compact identity
 - **THEN** replay and idempotency accept it until the corpus proves removal safe
 
+#### Scenario: Corrupt legacy key falls through
+
+- **WHEN** `pg.game.v3` is corrupt and `pg.game.v2` is valid
+- **THEN** the v2 game loads, the failed v3 key is reported, and both original keys remain on disk
+
+#### Scenario: Non-reproducing import
+
+- **WHEN** an imported save has a journal that does not reproduce its edited state
+- **THEN** the import is rejected and the live state and disk are unchanged
+
 ### Requirement: Prototype-sensitive keys use own-property safety
 
 Lookups SHALL use own-property checks and safe map representations so an
@@ -199,7 +209,7 @@ encoded so canonical and wire identity agree. A blanket rejection is not
 authorized by this change.
 
 **Source**: Issue #535; WASM Audit findings F-04 and F-05; PGAME R4
-**Tests**: `crates/grimoria-wire/src/json.rs`, `scripts/wire-differential.test.ts`, `scripts/engine-hardening/prototype-keys.test.ts`
+**Tests**: `src/core/engine/commands.test.ts`, `crates/grimoria-domain/tests/persistence.rs`, `crates/grimoria-wasm/tests/command.rs`
 
 #### Scenario: Own property
 

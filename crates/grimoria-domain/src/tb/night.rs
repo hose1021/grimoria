@@ -114,6 +114,11 @@ pub fn build_queue(state: &State) -> Vec<Value> {
     let living = model::living_ids(state);
     let mut steps = Vec::new();
     for (index, role_id) in sequence.iter().enumerate() {
+        // The Scarlet Woman is passive; her succession resolves when the Demon
+        // dies, not as a nightly wake. The TypeScript queue omits this entry.
+        if *role_id == "scarletwoman" {
+            continue;
+        }
         if *role_id == "minioninfo" {
             if !first || size < 7 {
                 continue;

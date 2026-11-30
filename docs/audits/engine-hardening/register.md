@@ -349,12 +349,77 @@ historical-save rejection, Phase 6 or production WASM change.
   `node scripts/rust-kernel-mutation.ts` 25/25 killed;
   `cargo clippy --workspace --all-targets -- -D warnings` clean;
   `cargo fmt --all --check` clean.
-- **Not run locally:** `scripts/set-notes-differential.ts` and
-  `scripts/kernel-parity.ts` are blocked by PGAME-M1 (duplicated Windows drive
-  prefix). CI runs them on Linux. Their result is not claimed here.
-- **Deferred:** F-02, F-06, F-07, F-08, R1, R2 and R7 moved to Slice 2. No
-  stricter historical-save rejection is activated. The committed 18-entry
-  journal remains a Slice 2 compatibility failure.
+- **Local differentials:** Slice 2 fixed PGAME-M1; `set-notes-differential`
+  and `kernel-parity` now pass locally (52 and 120 checks).
+- **Deferred:** F-02, F-06, F-07, F-08, R1, R2 and R7 moved to Slice 2. The
+  18-entry journal failure was fixed in Slice 2 without rewriting the fixture.
+
+## Slice 2 evidence (2026-12-01)
+
+Scope: persistence and security only. No Slice 3 performance work, edition
+migration or production cutover.
+
+**Released-save corpus:** eight committed saves with exact git blob and release
+provenance in `fixtures/persistence/released-saves.json`. Three are TB saves the
+Rust slice replays; four BMR and one S&V save are recorded as out of scope, not
+as Rust passes. Seven of the 15 ruleset identities have a committed released
+save; eight are identity vectors without one. All 15 prepare and replay under
+the shared kernel. The committed 18-entry journal replays unchanged.
+
+**Historical divergences corrected:**
+
+- `claimSeat` accepts the historical payload without `name` and keeps the
+  existing player name.
+- The passive Scarlet Woman no longer creates a phantom night step.
+- The versioned demon-change step is appended for the historical night
+  succession.
+
+**Finding-to-test trace:**
+
+| Finding | Evidence |
+| --- | --- |
+| F-02 | `persistence::successful_response_parses_under_the_same_limits`, `persistence::post_mutation_state_limit_rejects_without_commit` |
+| F-03 | `persistence::kernel_exports_reject_extreme_parameters`, WASM `kernel_exports_reject_extreme_parameters` |
+| F-04 | `persistence::prototype_named_command_ids_are_own_data`, WASM `prototype_named_command_ids_are_own_ledger_data` |
+| F-05 | `commands.test.ts::prototype-named command ids are own ledger data` |
+| F-06 | `persistence::malformed_journal_records_reject_atomically` |
+| F-07 | `persistence::ledger_keys_are_required_and_consistent` |
+| F-08 | `persistence::malformed_journal_records_reject_atomically` |
+| F-09 | `persistence::aggregate_request_limit_rejects_before_parsing` |
+| F-12 | `persistence::diagnostics_do_not_expose_notes_roles_or_names` |
+| N-04 | `persistence::unsupported_graph_identity_cannot_reuse_a_stored_command` |
+| R1 | `persistence::ledger_keys_are_required_and_consistent` |
+| R2 | `persistence::malformed_journal_records_reject_atomically` |
+| R3 | `create-game-store.test.ts::a corrupt v3 save falls through to v2 and both originals remain` |
+| R4 | `persistence-corpus.test.ts::every committed released save has exact provenance and a valid ledger` |
+| R5 | `persistence::all_fifteen_ruleset_versions_prepare_and_replay`, `persistence-corpus.test.ts::the corpus covers all fifteen accepted ruleset identities` |
+| R6 | `persistence-corpus.test.ts::every committed released save replays to its canonical state` |
+| R7 | `persistence-corpus.test.ts::every committed released save replays to its canonical state` |
+| R8 | `create-game-store.test.ts::an import whose journal does not reproduce its state is rejected` |
+| R9 | `scripts/wire-differential.test.ts`, `scripts/wire-contract.test.ts` (existing) |
+| R10 | `create-game-store.test.ts` write/rollback suite (existing) |
+| PGAME-M1 | `scripts/set-notes-differential.ts`, `scripts/kernel-parity.ts`, `scripts/wire-wasm-parity.ts` use `fileURLToPath` |
+
+**Unsupported and deferred:**
+
+- Rust replay of four BMR and one S&V released save is out of scope; the TS
+  corpus still replays them.
+- Eight ruleset identities have no committed released save; they are identity
+  vectors, not released-save evidence.
+- R9 and R10 remain verification rows; no behaviour changed.
+- No stricter released-save rejection is activated. The corpus found no
+  released record without a fingerprint or identity.
+
+**Commands:** `cargo test --workspace --locked` 140 passed;
+`cargo test -p grimoria-domain --test persistence` 11 passed;
+`cargo test -p grimoria-wasm --target wasm32-unknown-unknown` 15 passed;
+`node --test src/core/engine/persistence-corpus.test.ts` 4 passed;
+`scripts/set-notes-differential.ts` 52 checks;
+`scripts/kernel-parity.ts` 120/121 checks;
+`scripts/effects-differential.ts` 9,366 checks;
+`scripts/rust-kernel-mutation.ts` 28/28 killed;
+`cargo clippy --workspace --all-targets -- -D warnings` clean;
+`cargo fmt --all --check` clean.
 
 ## Disposition summary
 

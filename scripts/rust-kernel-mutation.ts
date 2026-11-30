@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -136,6 +136,27 @@ export const MUTANTS: Mutant[] = [
     to: `            Some(Value::String(_)) => Wtf16::from_utf8("undefined"),`,
   },
   {
+    name: "journal base bypass",
+    test: "persistence::malformed_journal_records_reject_atomically",
+    file: "crates/grimoria-domain/src/command.rs",
+    from: `        && !matches!(base, Value::Null | Value::Object(_))`,
+    to: `        && false`,
+  },
+  {
+    name: "missing ledger key bypass",
+    test: "persistence::ledger_keys_are_required_and_consistent",
+    file: "crates/grimoria-domain/src/command.rs",
+    from: `    if fingerprint.is_none() && identity.is_none() {`,
+    to: `    if false && fingerprint.is_none() && identity.is_none() {`,
+  },
+  {
+    name: "post-mutation state limit bypass",
+    test: "persistence::post_mutation_state_limit_rejects_without_commit",
+    file: "crates/grimoria-domain/src/command.rs",
+    from: `    if draft.to_json().len() > MAX_STATE_BYTES {`,
+    to: `    if draft.to_json().len() > usize::MAX {`,
+  },
+  {
     name: "collation weight defect",
     test: "effects::tests::ascii_collation_is_pinned_and_outside_domain_fails_closed",
     file: "crates/grimoria-domain/src/effects.rs",
@@ -263,7 +284,7 @@ export function classify(
   if (/error\[E\d+\]|could not compile|error: expected|error: cannot find/i.test(output)) {
     return { status: "non-compiling", detail: "mutant did not compile" };
   }
-  const name = expectedTest.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const name = expectedTest.replace(/^persistence::/, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const line = new RegExp(`^test .*${name} \\.\\.\\. (ok|FAILED)$`, "m").exec(output);
   const failed = /test result: FAILED\.[^\n]*?\b(\d+) failed/.exec(output);
   const passed = /test result: ok\.\s*(\d+) passed/.exec(output);
@@ -286,9 +307,16 @@ export function classify(
 }
 
 function run(cwd: string, test?: string): RunOutcome {
-  const args = ["test", "--locked", "-p", "grimoria-domain", "--"];
+  const integration = test?.startsWith("persistence::");
+  const args = ["test", "--locked", "-p", "grimoria-domain"];
+  if (integration) args.push("--test", "persistence");
+  args.push("--");
   if (test) {
-    const full = test.includes("::") ? test : `command::tests::${test}`;
+    const full = integration
+      ? test.slice("persistence::".length)
+      : test.includes("::")
+        ? test
+        : `command::tests::${test}`;
     args.push(full, "--exact");
   }
   const result = spawnSync("cargo", args, {
@@ -311,6 +339,10 @@ function workspace(): string {
   cpSync(join(ROOT, "Cargo.lock"), join(dir, "Cargo.lock"));
   cpSync(join(ROOT, "rust-toolchain.toml"), join(dir, "rust-toolchain.toml"));
   cpSync(join(ROOT, "crates"), join(dir, "crates"), { recursive: true });
+  mkdirSync(join(dir, "src/core/engine"), { recursive: true });
+  cpSync(join(ROOT, "src/core/engine/fixtures"), join(dir, "src/core/engine/fixtures"), {
+    recursive: true,
+  });
   return dir;
 }
 

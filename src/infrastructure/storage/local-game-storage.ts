@@ -53,6 +53,12 @@ export function createLocalGameStorage(target?: StorageLike): GameStorage {
       }
       return null;
     },
+    readFallbacks() {
+      return LEGACY_KEYS.flatMap((key) => {
+        const value = storage().getItem(key);
+        return value ? [{ key, value }] : [];
+      });
+    },
     watch(listener) {
       if (typeof window === "undefined") return () => {};
       const handler = (event: StorageEvent) => {

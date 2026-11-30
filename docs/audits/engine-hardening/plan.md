@@ -66,6 +66,12 @@ R4, R5, R6, R7, R8, R9, R10, PGAME-M1.
 Exit: no released shape is rejected; the committed 18-entry journal replays; no
 historical identity is pruned, repaired or overwritten.
 
+Status (2026-12-01): implemented; pending independent acceptance review. The
+corpus records eight released saves with exact provenance. Three TB saves replay
+in Rust; five BMR/S&V saves are out of scope. Seven of 15 ruleset identities have
+a released save and eight are identity vectors. Evidence is in the register and
+tasks. Slice 3 remains unauthorized.
+
 ## Slice 3 — performance (P1)
 
 Goal: remove super-linear work and repeated copies without changing output.
