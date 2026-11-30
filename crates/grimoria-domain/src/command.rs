@@ -4,7 +4,7 @@
 //! it, and replays journals made of the same command. Other command types fail
 //! explicitly. Unknown state fields are preserved by [`State`].
 
-use grimoria_wire::{Operation, Value, WIRE_VERSION, WireError, Wtf16};
+use grimoria_wire::{Limits, Operation, Value, WIRE_VERSION, WireError, Wtf16};
 
 use crate::effects::{CYCLIC_EFFECT_DEPENDENCY, GraphResult, effect_graph, state_at};
 use crate::kernel::ExecutionContext;
@@ -15,10 +15,12 @@ pub const RULESET_VERSION: &str = crate::rulesets::STEP_CHOICE_LOG;
 
 /// Aggregate input budget for one dispatch request.
 pub const MAX_REQUEST_BYTES: usize = 16 * 1024 * 1024;
-/// Maximum serialized state accepted before a mutation commits.
-pub const MAX_STATE_BYTES: usize = 4 * 1024 * 1024;
-/// Maximum serialized response returned by dispatch.
-pub const MAX_RESPONSE_BYTES: usize = 32 * 1024 * 1024;
+/// Maximum serialized draft state accepted before ledger/journal append.
+pub const MAX_STATE_BYTES: usize = 6 * 1024 * 1024;
+/// Maximum serialized final state including ledger and journal.
+pub const MAX_FINAL_STATE_BYTES: usize = 8 * 1024 * 1024;
+/// Maximum serialized response; matches the wire parser input limit.
+pub const MAX_RESPONSE_BYTES: usize = 16 * 1024 * 1024;
 /// Maximum applied-ledger records; the largest committed save has 37.
 pub const MAX_APPLIED_ENTRIES: usize = 10_000;
 /// Test-only kernel export bounds, selected above the largest parity workload.
@@ -638,17 +640,7 @@ pub fn apply(state: &mut State, command: &Value, inputs: &Inputs) -> Value {
         if !matches_stored(&stored, &prepared) {
             return conflict(&prepared);
         }
-        return object(vec![
-            ("status", string("allowed")),
-            ("id", Value::String(prepared.id.clone())),
-            ("type", string(prepared.type_name)),
-            ("idempotent", Value::Bool(true)),
-            ("at", Value::String(stored.at)),
-            ("events", Value::Array(Vec::new())),
-            ("result", stored.result),
-            ("followUp", stored.follow_up),
-            ("undoable", Value::Bool(stored.undoable)),
-        ]);
+        return idempotent_apply(state, &prepared, &stored);
     }
     if let Err(failure) = validate_payload(&prepared) {
         return command_rejection(command, &failure);
@@ -667,17 +659,7 @@ fn apply_prepared(state: &mut State, prepared: &PreparedCommand) -> Value {
         if !matches_stored(&stored, prepared) {
             return conflict(prepared);
         }
-        return object(vec![
-            ("status", string("allowed")),
-            ("id", Value::String(prepared.id.clone())),
-            ("type", string(prepared.type_name)),
-            ("idempotent", Value::Bool(true)),
-            ("at", Value::String(stored.at)),
-            ("events", Value::Array(Vec::new())),
-            ("result", stored.result),
-            ("followUp", stored.follow_up),
-            ("undoable", Value::Bool(stored.undoable)),
-        ]);
+        return idempotent_apply(state, prepared, &stored);
     }
     let applied = state
         .get("applied")
@@ -704,10 +686,13 @@ fn apply_prepared(state: &mut State, prepared: &PreparedCommand) -> Value {
         None
     };
     let follow_up = draft.follow_up.clone();
-    *state = draft.state;
-    record_applied(state, prepared, &follow_up);
-    record_journal(state, prepared, base);
-    object(vec![
+    let mut candidate = draft.state;
+    record_applied(&mut candidate, prepared, &follow_up);
+    record_journal(&mut candidate, prepared, base);
+    if let Some(rejected) = final_state_limit(prepared, &candidate) {
+        return rejected;
+    }
+    let response = object(vec![
         ("status", string("allowed")),
         ("id", Value::String(prepared.id.clone())),
         ("type", string(prepared.type_name)),
@@ -718,7 +703,65 @@ fn apply_prepared(state: &mut State, prepared: &PreparedCommand) -> Value {
         ("changes", draft.changes),
         ("undoable", Value::Bool(prepared.spec.undoable)),
         ("resetHistory", Value::Bool(prepared.spec.reset_history)),
+    ]);
+    let full_response = object(vec![
+        ("result", response.clone()),
+        ("state", candidate.to_value()),
+    ]);
+    if let Some(rejected) = final_response_limit(prepared, &full_response) {
+        return rejected;
+    }
+    *state = candidate;
+    response
+}
+
+fn limit_response(prepared: &PreparedCommand, reason: String) -> Value {
+    object(vec![
+        ("status", string("rejected")),
+        ("id", Value::String(prepared.id.clone())),
+        ("type", string(prepared.type_name)),
+        ("reason", Value::String(Wtf16::from_utf8(&reason))),
+        ("errorCode", string("limit")),
+        ("errors", Value::Null),
     ])
+}
+
+fn final_state_limit(prepared: &PreparedCommand, state: &State) -> Option<Value> {
+    final_state_json_error(state).map(|reason| limit_response(prepared, reason))
+}
+
+fn final_state_json_error(state: &State) -> Option<String> {
+    let json = state.to_json();
+    if json.len() > MAX_FINAL_STATE_BYTES {
+        return Some(format!(
+            "Final state exceeds the {MAX_FINAL_STATE_BYTES}-byte limit; the command was not committed."
+        ));
+    }
+    if let Err(error) = Value::parse_with_limits(&json, &Limits::default()) {
+        return Some(format!(
+            "Final state violates the accepted parser limits: {error}"
+        ));
+    }
+    None
+}
+
+fn final_response_limit(prepared: &PreparedCommand, response: &Value) -> Option<Value> {
+    final_response_json_error(response).map(|reason| limit_response(prepared, reason))
+}
+
+fn final_response_json_error(response: &Value) -> Option<String> {
+    let json = response.to_wire();
+    if json.len() > MAX_RESPONSE_BYTES {
+        return Some(format!(
+            "Response exceeds the {MAX_RESPONSE_BYTES}-byte limit; the command was not committed."
+        ));
+    }
+    if let Err(error) = Value::parse_with_limits(&json, &Limits::default()) {
+        return Some(format!(
+            "Response violates the accepted parser limits: {error}"
+        ));
+    }
+    None
 }
 
 /// Replays a journal made only of `setNotes` entries.
@@ -867,12 +910,19 @@ pub fn replay(state: &mut State) -> Value {
         let _ = &inputs.seed;
     }
     place_journal(&mut current);
-    *state = current;
-    object(vec![
+    if let Some(reason) = final_state_json_error(&current) {
+        return journal_error("limit", &reason, None);
+    }
+    let response = object(vec![
         ("ok", Value::Bool(true)),
-        ("state", state.to_value()),
+        ("state", current.to_value()),
         ("events", Value::Array(events)),
-    ])
+    ]);
+    if let Some(reason) = final_response_json_error(&response) {
+        return journal_error("limit", &reason, None);
+    }
+    *state = current;
+    response
 }
 
 struct Draft {
@@ -975,7 +1025,7 @@ fn stored_command(state: &State, id: &Wtf16) -> Option<Stored> {
         if text(field(fields, "id")).as_ref() == Some(id) {
             return Some(Stored {
                 fingerprint: text(field(fields, "fingerprint")),
-                identity: None,
+                identity: text(field(fields, "identity")),
                 at: text(field(fields, "at")).unwrap_or_default(),
                 result: Value::Null,
                 follow_up: Value::Null,
@@ -1713,6 +1763,25 @@ fn unsupported(prepared: &PreparedCommand, errors: Vec<Wtf16>) -> Value {
     ])
 }
 
+fn idempotent_apply(state: &State, prepared: &PreparedCommand, stored: &Stored) -> Value {
+    let response = object(vec![
+        ("status", string("allowed")),
+        ("id", Value::String(prepared.id.clone())),
+        ("type", string(prepared.type_name)),
+        ("idempotent", Value::Bool(true)),
+        ("at", Value::String(stored.at.clone())),
+        ("events", Value::Array(Vec::new())),
+        ("result", stored.result.clone()),
+        ("followUp", stored.follow_up.clone()),
+        ("undoable", Value::Bool(stored.undoable)),
+    ]);
+    let full = object(vec![
+        ("result", response.clone()),
+        ("state", state.to_value()),
+    ]);
+    final_response_limit(prepared, &full).unwrap_or(response)
+}
+
 fn applied_limit(prepared: &PreparedCommand) -> Value {
     object(vec![
         ("status", string("rejected")),
@@ -1962,6 +2031,7 @@ fn journal_state_errors(state: &State) -> Option<Vec<Wtf16>> {
             "state.journal.entries: entries must be an array",
         )]);
     };
+    let mut journal_ids = std::collections::HashSet::new();
     for (index, entry) in journal_entries.iter().enumerate() {
         let path = format!("state.journal.entries.{index}");
         let Some(entry_fields) = entries(entry) else {
@@ -1977,6 +2047,11 @@ fn journal_state_errors(state: &State) -> Option<Vec<Wtf16>> {
                 ))]);
             }
         };
+        if !journal_ids.insert(id.clone()) {
+            return Some(vec![Wtf16::from_utf8(&format!(
+                "{path}.id: duplicate journal command id"
+            ))]);
+        }
         let type_name = match field(entry_fields, "type") {
             Some(Value::String(value)) if !value.as_code_units().is_empty() => value,
             _ => {
@@ -2018,9 +2093,65 @@ fn journal_state_errors(state: &State) -> Option<Vec<Wtf16>> {
         if let Some(error) = ledger_identity_errors(entry_fields, &path) {
             return Some(vec![error]);
         }
-        let _ = (type_name, payload, version, id);
+        if let Some(Value::String(fingerprint)) = field(entry_fields, "fingerprint") {
+            let canonical = Value::Object(vec![
+                (field_key("type"), Value::String(type_name.clone())),
+                (field_key("payload"), payload.clone()),
+                (field_key("rulesetVersion"), Value::String(version.clone())),
+            ])
+            .to_legacy_canonical();
+            if fingerprint.to_utf8().ok().as_deref() != Some(canonical.as_str()) {
+                return Some(vec![Wtf16::from_utf8(&format!(
+                    "{path}.fingerprint: fingerprint does not match the command"
+                ))]);
+            }
+            if let Some(applied) = applied_fields(state, id) {
+                let stored_fingerprint = text(field(applied, "fingerprint"));
+                let stored_identity = text(field(applied, "identity"));
+                if let Some(stored) = stored_fingerprint
+                    && &stored != fingerprint
+                {
+                    return Some(vec![Wtf16::from_utf8(&format!(
+                        "{path}.fingerprint: applied record fingerprint differs"
+                    ))]);
+                }
+                if let Some(stored) = stored_identity
+                    && Wtf16::from_utf8(&identity_of(fingerprint)) != stored
+                {
+                    return Some(vec![Wtf16::from_utf8(&format!(
+                        "{path}.identity: applied identity differs from the journal"
+                    ))]);
+                }
+            }
+        } else if let Some(journal_identity) = text(field(entry_fields, "identity"))
+            && let Some(applied) = applied_fields(state, id)
+        {
+            if let Some(stored) = text(field(applied, "fingerprint"))
+                && Wtf16::from_utf8(&identity_of(&stored)) != journal_identity
+            {
+                return Some(vec![Wtf16::from_utf8(&format!(
+                    "{path}.identity: applied fingerprint differs from the journal"
+                ))]);
+            }
+            if let Some(stored) = text(field(applied, "identity"))
+                && stored != journal_identity
+            {
+                return Some(vec![Wtf16::from_utf8(&format!(
+                    "{path}.identity: applied identity differs from the journal"
+                ))]);
+            }
+        }
     }
     None
+}
+
+fn applied_fields<'a>(state: &'a State, id: &Wtf16) -> Option<&'a [(Wtf16, Value)]> {
+    state
+        .get("applied")
+        .and_then(entries)?
+        .iter()
+        .find(|(name, _)| name == id)
+        .and_then(|(_, value)| entries(value))
 }
 
 fn unsupported_state(state: &State) -> Option<Vec<Wtf16>> {
@@ -2237,8 +2368,10 @@ fn limit_failure(kind: &'static str, max: usize, actual: usize) -> String {
 }
 
 fn bounded(output: String) -> String {
-    if output.len() > MAX_RESPONSE_BYTES {
-        limit_failure("response-bytes", MAX_RESPONSE_BYTES, output.len())
+    if output.len() > MAX_RESPONSE_BYTES
+        || Value::parse_with_limits(&output, &Limits::default()).is_err()
+    {
+        limit_failure("response-limits", MAX_RESPONSE_BYTES, output.len())
     } else {
         output
     }

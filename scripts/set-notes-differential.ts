@@ -412,7 +412,7 @@ assert.equal(rulesetIndex, SUPPORTED_RULESET_VERSIONS.size, "every ruleset is ex
         payload: {},
         at: "2026-11-28T04:00:00.000Z",
         rulesetVersion: RULESET_VERSION,
-        fingerprint: "x",
+        fingerprint: `{"payload":{},"rulesetVersion":"${RULESET_VERSION}","type":"gossipStatement"}`,
         undoable: true,
       },
     ],

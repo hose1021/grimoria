@@ -370,13 +370,16 @@ fn apply_skip_step(
     payload: &Value,
     context: &mut ExecutionContext,
 ) -> CommandOutcome {
-    let key = text(field(entries(payload).unwrap_or(&[]), "key"))
+    let fields = entries(payload).unwrap_or(&[]);
+    let key = text(field(fields, "key"))
         .and_then(|value| value.to_utf8().ok())
         .unwrap_or_default();
+    let reason = text(field(fields, "reason")).unwrap_or_default();
     match super::night::skip_step(
         state,
         context,
         &key,
+        &reason,
         !crate::rulesets::rejects_mandatory_skip(context.ruleset),
     ) {
         Ok(step) => CommandOutcome::Allowed {

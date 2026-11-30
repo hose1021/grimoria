@@ -59,14 +59,14 @@ export const MUTANTS: Mutant[] = [
   {
     name: "non-deterministic replay",
     test: "journal_replay_is_deterministic_and_preserves_events",
-    from: `    place_journal(&mut current);
-    *state = current;`,
+    from: `    *state = current;
+    response`,
     to: `    static REPLAY_INJECTION: std::sync::atomic::AtomicUsize =
         std::sync::atomic::AtomicUsize::new(0);
     let injected = REPLAY_INJECTION.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
     current.set("kernelMutation", Value::Number(injected as f64));
-    place_journal(&mut current);
-    *state = current;`,
+    *state = current;
+    response`,
   },
   {
     name: "incorrect event derivation",
@@ -158,10 +158,10 @@ export const MUTANTS: Mutant[] = [
   },
   {
     name: "post-mutation state limit bypass",
-    test: "persistence::post_mutation_state_limit_rejects_without_commit",
+    test: "persistence::final_state_limit_rejects_after_ledger_and_journal_append",
     file: "crates/grimoria-domain/src/command.rs",
-    from: `    if draft.to_json().len() > MAX_STATE_BYTES {`,
-    to: `    if draft.to_json().len() > usize::MAX {`,
+    from: `    if json.len() > MAX_FINAL_STATE_BYTES {`,
+    to: `    if json.len() > usize::MAX {`,
   },
   {
     name: "collation weight defect",

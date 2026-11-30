@@ -1,9 +1,9 @@
 use grimoria_domain::command::{
-    MAX_REQUEST_BYTES, MAX_STATE_BYTES, apply, dispatch, kernel_id_suffixes_json, kernel_prng_json,
-    kernel_suffix_sweep_json, kernel_suffix_value_json, prepare, replay,
+    MAX_FINAL_STATE_BYTES, MAX_REQUEST_BYTES, apply, dispatch, kernel_id_suffixes_json,
+    kernel_prng_json, kernel_suffix_sweep_json, kernel_suffix_value_json, prepare, replay,
 };
 use grimoria_domain::rulesets::ALL;
-use grimoria_domain::state::State;
+use grimoria_domain::state::{State, entries, field};
 use grimoria_wire::{Limits, Operation, Value};
 
 const INPUTS: &str = r#"{"timestamp":"2026-11-28T00:00:00.000Z","seed":"seed-1","id":"fallback"}"#;
@@ -81,7 +81,10 @@ fn every_supported_committed_legacy_fixture_replays() {
             include_str!("../../../src/core/engine/fixtures/legacy-setup-zero-game.json"),
         ),
     ] {
-        let mut state = state_from_fixture(raw);
+        let original = state_from_fixture(raw);
+        let expected = normalized_canonical(&original);
+        let journal = original.get("journal").cloned();
+        let mut state = original.clone();
         let result = replay_state(&mut state);
         assert_eq!(
             status_field(&result, "ok"),
@@ -89,6 +92,80 @@ fn every_supported_committed_legacy_fixture_replays() {
             "{name}: {}",
             result.to_wire()
         );
+        assert_eq!(
+            normalized_canonical(&state),
+            expected,
+            "{name} canonical state"
+        );
+        if original.get("jugglers").is_none() {
+            assert!(
+                state.get("jugglers").is_none(),
+                "{name} must keep the absent juggler ledger absent"
+            );
+        }
+        assert_eq!(state.get("journal"), journal.as_ref(), "{name} journal");
+        // Re-execution may refresh followUp/result metadata; the identity
+        // envelope and the set of applied ids must survive exactly.
+        assert_eq!(
+            applied_signature(&state),
+            applied_signature(&original),
+            "{name} ledger"
+        );
+        let journal_entries = match state.get("journal").and_then(entries) {
+            Some(entries) => match field(entries, "entries") {
+                Some(Value::Array(entries)) => entries.clone(),
+                _ => Vec::new(),
+            },
+            None => Vec::new(),
+        };
+        if let Some(last) = journal_entries.last() {
+            let fields = entries(last).unwrap_or(&[]);
+            let command = Value::Object(vec![
+                (
+                    grimoria_wire::Wtf16::from_utf8("id"),
+                    field(fields, "id").cloned().unwrap_or(Value::Null),
+                ),
+                (
+                    grimoria_wire::Wtf16::from_utf8("type"),
+                    field(fields, "type").cloned().unwrap_or(Value::Null),
+                ),
+                (
+                    grimoria_wire::Wtf16::from_utf8("payload"),
+                    field(fields, "payload").cloned().unwrap_or(Value::Null),
+                ),
+                (
+                    grimoria_wire::Wtf16::from_utf8("at"),
+                    field(fields, "at").cloned().unwrap_or(Value::Null),
+                ),
+                (
+                    grimoria_wire::Wtf16::from_utf8("rulesetVersion"),
+                    field(fields, "rulesetVersion")
+                        .cloned()
+                        .unwrap_or(Value::Null),
+                ),
+            ])
+            .to_wire();
+            let mut retried = state.clone();
+            let retried_result = apply_command(&mut retried, &command);
+            assert_eq!(
+                status_field(&retried_result, "idempotent"),
+                Some(true),
+                "{name} retry: {}",
+                retried_result.to_wire()
+            );
+            let mut changed = state.clone();
+            let changed_command =
+                command.replace(r#""payload":{}"#, r#""payload":{"changed":true}"#);
+            if changed_command != command {
+                let conflict = apply_command(&mut changed, &changed_command);
+                assert_eq!(
+                    error_code(&conflict).as_deref(),
+                    Some("command-id-conflict"),
+                    "{name} changed payload: {}",
+                    conflict.to_wire()
+                );
+            }
+        }
     }
 }
 
@@ -103,6 +180,36 @@ fn state_from_fixture(raw: &str) -> State {
         _ => parsed.clone(),
     };
     State::from_value(game).unwrap()
+}
+
+fn applied_signature(state: &State) -> String {
+    let mut out = String::new();
+    for (id, record) in entries(state.get("applied").unwrap_or(&Value::Null)).unwrap_or(&[]) {
+        let entries = entries(record).unwrap_or(&[]);
+        let get = |name: &str| field(entries, name).map(Value::to_wire).unwrap_or_default();
+        out.push_str(&format!(
+            "{}|{}|{}|{}|{}\n",
+            id.to_utf8().unwrap_or_default(),
+            get("type"),
+            get("at"),
+            get("rulesetVersion"),
+            get("undoable")
+        ));
+    }
+    out
+}
+
+fn normalized_canonical(state: &State) -> String {
+    let mut value = state.to_value();
+    if let Value::Object(fields) = &mut value {
+        fields.retain(|(name, value)| {
+            !(name.to_utf8().as_deref() == Ok("jugglers")
+                && matches!(value, Value::Object(entries) if entries.is_empty()))
+        });
+    }
+    State::from_value(value)
+        .map(|state| grimoria_domain::kernel::canonical_state_json(&state))
+        .unwrap_or_default()
 }
 
 fn status_field(value: &Value, key: &str) -> Option<bool> {
@@ -287,11 +394,13 @@ fn aggregate_request_limit_rejects_before_parsing() {
 }
 
 #[test]
-fn post_mutation_state_limit_rejects_without_commit() {
+fn final_state_limit_rejects_after_ledger_and_journal_append() {
     let mut value = state();
     let before = value.to_json();
-    let notes = "x".repeat(MAX_STATE_BYTES + 1024);
-    let command = format!(r#"{{"id":"large","type":"setNotes","payload":{{"notes":"{notes}"}}}}"#);
+    let command = format!(
+        r#"{{"id":"large","type":"setNotes","payload":{{"notes":"{}"}}}}"#,
+        "y".repeat(MAX_FINAL_STATE_BYTES / 3 + 1024)
+    );
     let result = apply_command(&mut value, &command);
     assert_eq!(status(&result).as_deref(), Some("rejected"));
     assert_eq!(
@@ -306,11 +415,14 @@ fn post_mutation_state_limit_rejects_without_commit() {
 #[test]
 fn successful_response_parses_under_the_same_limits() {
     let mut value = state();
+    let state_json = value.to_json();
     let result = apply_command(&mut value, NOTES);
     assert_eq!(status(&result).as_deref(), Some("allowed"));
     let output = serde_json_like(&result);
     assert!(Value::parse_with_limits(&output, &Limits::default()).is_ok());
     assert!(Value::parse_with_limits(&value.to_json(), &Limits::default()).is_ok());
+    let dispatched = dispatch(1, Operation::ApplyCommand, &state_json, NOTES, INPUTS);
+    assert!(Value::parse_with_limits(&dispatched, &Limits::default()).is_ok());
 }
 
 fn serde_json_like(value: &Value) -> String {
@@ -387,4 +499,80 @@ fn diagnostics_do_not_expose_notes_roles_or_names() {
     assert!(!joined.contains("SECRET_NOTE"));
     assert!(!joined.contains("SECRET_NAME"));
     assert!(!joined.contains("imp"));
+}
+
+#[test]
+fn tampered_journal_envelopes_reject_before_execution() {
+    let command =
+        Value::parse(r#"{"id":"c1","type":"setNotes","payload":{"notes":"old"}}"#).unwrap();
+    let inputs = grimoria_domain::command::Inputs::parse(INPUTS).unwrap();
+    let prepared = prepare(&command, &inputs).unwrap();
+    let fingerprint = Value::String(prepared.fingerprint.clone()).to_wire();
+    let entry = |kind: &str, payload: &str, version: &str| {
+        format!(
+            r#"{{"id":"c1","type":"{kind}","payload":{payload},"at":"2026-11-28T00:00:00.000Z","rulesetVersion":"{version}","fingerprint":{fingerprint}}}"#
+        )
+    };
+    let cases = [
+        entry(
+            "setNotes",
+            r#"{"notes":"changed"}"#,
+            "tb-bmr-snv-2026-11-24",
+        ),
+        entry("startGame", "{}", "tb-bmr-snv-2026-11-24"),
+        entry("setNotes", "{}", "tb-bmr-snv-2026-11-16"),
+        format!(
+            "{},{}",
+            entry("setNotes", "{}", "tb-bmr-snv-2026-11-24"),
+            entry("setNotes", "{}", "tb-bmr-snv-2026-11-24")
+        ),
+    ];
+    for entries in cases {
+        let json = format!(
+            r#"{{"v":4,"phase":"day","notes":"old","applied":{{}},"journal":{{"base":null,"entries":[{entries}]}}}}"#
+        );
+        let mut state = State::parse(&json).unwrap();
+        let before = state.to_json();
+        let result = apply_command(
+            &mut state,
+            r#"{"id":"c1","type":"setNotes","payload":{"notes":"old"}}"#,
+        );
+        assert_eq!(status(&result).as_deref(), Some("rejected"), "{entries}");
+        assert_ne!(error_code(&result).as_deref(), Some("command-id-conflict"));
+        assert_eq!(state.to_json(), before);
+    }
+}
+
+#[test]
+fn journal_only_identity_is_supported_and_binds_idempotency() {
+    let command =
+        Value::parse(r#"{"id":"c1","type":"setNotes","payload":{"notes":"old"}}"#).unwrap();
+    let inputs = grimoria_domain::command::Inputs::parse(INPUTS).unwrap();
+    let prepared = prepare(&command, &inputs).unwrap();
+    let identity = Value::String(prepared.identity.clone()).to_wire();
+    let journal = format!(
+        r#"{{"base":null,"entries":[{{"id":"c1","type":"setNotes","payload":{{"notes":"old"}},"at":"2026-11-28T00:00:00.000Z","rulesetVersion":"tb-bmr-snv-2026-11-24","identity":{identity}}}]}}"#
+    );
+    let mut state = State::parse(&format!(
+        r#"{{"v":4,"phase":"day","notes":"old","applied":{{}},"journal":{journal}}}"#
+    ))
+    .unwrap();
+    let idempotent = apply_command(
+        &mut state,
+        r#"{"id":"c1","type":"setNotes","payload":{"notes":"old"}}"#,
+    );
+    assert_eq!(
+        status_field(&idempotent, "idempotent"),
+        Some(true),
+        "{}",
+        idempotent.to_wire()
+    );
+    let conflict = apply_command(
+        &mut state,
+        r#"{"id":"c1","type":"setNotes","payload":{"notes":"changed"}}"#,
+    );
+    assert_eq!(
+        error_code(&conflict).as_deref(),
+        Some("command-id-conflict")
+    );
 }

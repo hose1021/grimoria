@@ -78,6 +78,10 @@
   diagnostic surfaces.
 - [x] 3.12 Fix PGAME-M1 with `fileURLToPath` so the wire tests pass on Windows
   without a duplicated drive prefix.
+- [x] 3.13 Replay the three committed TB saves to exact canonical state, journal
+  order and ledger envelope. Preserve the absent `jugglers` ledger, the
+  `skipStep` reason note and the sober zero-information shape without rewriting
+  a fixture.
 
 ## 4. Performance (Workstream 3)
 
@@ -184,13 +188,20 @@
   identity/fingerprint consistency, journal shape, type-only rejection,
   prototype ids, resource limits, unsupported graph identities and diagnostic
   privacy have regression tests.
-  `cargo test --workspace --locked` 141 passed;
-  `cargo test -p grimoria-domain --test persistence` 12 passed;
-  `cargo test -p grimoria-wasm --target wasm32-unknown-unknown` 15 passed;
+  `cargo test --workspace --locked` 146 passed;
+  `cargo test -p grimoria-domain --test persistence` 14 passed;
+  `cargo test -p grimoria-wasm --target wasm32-unknown-unknown` not run on this
+  host (no WASM runner); CI runs it;
   `node --test src/core/engine/persistence-corpus.test.ts` 4 passed;
   differentials 52/120/9,366 checks; mutation 29/29 killed.
+- Slice 2 replay parity: the three committed TB saves replay to the same
+  canonical gameplay state, journal entry order and ledger identity envelope.
+  The fixes are: an absent `jugglers` ledger stays absent through `setRoster`;
+  `skipStep` writes the supplied reason note, `noteKey` and `noteVars` and
+  clears the Mathematician abnormal list; a sober zero answer stays the minimal
+  `{ kind, zero, text }` record. No fixture was rewritten.
 - Slice 2 corpus: `fixtures/persistence/released-saves.json` and
-  `fixtures/persistence/ruleset-versions.json`. No fixture was rewritten.
+  `fixtures/persistence/ruleset-versions.json`.
 - Gateway fix: PGAME-M1 uses `fileURLToPath`; setNotes, kernel and wire Windows
   paths no longer duplicate the drive prefix.
 - GREEN (remaining): Slice 3-5 are not authorized or not started. Their findings

@@ -373,12 +373,23 @@ the shared kernel. The committed 18-entry journal replays unchanged.
 - The passive Scarlet Woman no longer creates a phantom night step.
 - The versioned demon-change step is appended for the historical night
   succession.
+- An absent `jugglers` ledger remains absent through `setRoster`; adding an
+  empty ledger changed the canonical pre-command state and every later seeded
+  id.
+- `skipStep` records the supplied `reason` as `note.skipped` with `noteVars`
+  and clears the Mathematician's abnormal list.
+- A sober zero answer keeps the minimal `{ kind, zero, text }` record rather
+  than the impaired-answer shape.
+- The three committed TB saves replay to the same canonical gameplay state,
+  journal entry order and ledger identity envelope; `applied` may normalize the
+  legacy fingerprint field to the current identity hash, as the TypeScript
+  engine also does.
 
 **Finding-to-test trace:**
 
 | Finding | Evidence |
 | --- | --- |
-| F-02 | `persistence::applied_ledger_boundary_rejects_without_pruning`, `persistence::successful_response_parses_under_the_same_limits`, `persistence::post_mutation_state_limit_rejects_without_commit` |
+| F-02 | `persistence::applied_ledger_boundary_rejects_without_pruning`, `persistence::successful_response_parses_under_the_same_limits`, `persistence::final_state_limit_rejects_after_ledger_and_journal_append` |
 | F-03 | `persistence::kernel_exports_reject_extreme_parameters`, WASM `kernel_exports_reject_extreme_parameters` |
 | F-04 | `persistence::prototype_named_command_ids_are_own_data`, WASM `prototype_named_command_ids_are_own_ledger_data` |
 | F-05 | `commands.test.ts::prototype-named command ids are own ledger data` |
@@ -410,12 +421,14 @@ the shared kernel. The committed 18-entry journal replays unchanged.
 - No stricter released-save rejection is activated. The corpus found no
   released record without a fingerprint or identity.
 
-**Commands:** `cargo test --workspace --locked` 141 passed;
-`cargo test -p grimoria-domain --test persistence` 12 passed;
-`cargo test -p grimoria-wasm --target wasm32-unknown-unknown` 15 passed;
+**Commands:** `cargo test --workspace --locked` 146 passed;
+`cargo test -p grimoria-domain --test persistence` 14 passed;
+`cargo test -p grimoria-wasm --target wasm32-unknown-unknown` not run on this
+host (no WASM runner); CI runs it;
 `node --test src/core/engine/persistence-corpus.test.ts` 4 passed;
+`npm test` 1,675 passed;
 `scripts/set-notes-differential.ts` 52 checks;
-`scripts/kernel-parity.ts` 120/121 checks;
+`scripts/kernel-parity.ts` 120 checks;
 `scripts/effects-differential.ts` 9,366 checks;
 `scripts/rust-kernel-mutation.ts` 29/29 killed;
 `cargo clippy --workspace --all-targets -- -D warnings` clean;
