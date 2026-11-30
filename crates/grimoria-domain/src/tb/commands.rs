@@ -208,6 +208,662 @@ pub static AUTO_SECRETS: CommandSpec = CommandSpec {
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
+fn empty_payload(command: &str) -> impl Fn(&Value) -> Result<(), PrepareFailure> + '_ {
+    move |payload: &Value| {
+        if entries(payload).is_some_and(|fields| !fields.is_empty()) {
+            return Err(prepared_payload_error("?", command, "no fields"));
+        }
+        Ok(())
+    }
+}
+
+fn validate_start_night(payload: &Value) -> Result<(), PrepareFailure> {
+    empty_payload("startNight")(payload)
+}
+
+fn validate_end_night(payload: &Value) -> Result<(), PrepareFailure> {
+    empty_payload("endNight")(payload)
+}
+
+fn validate_complete_step(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    match field(fields, "key") {
+        Some(Value::String(_)) => {}
+        _ => return Err(prepared_payload_error("key", "completeStep", "string")),
+    }
+    for (name, value) in fields {
+        match name.to_utf8().as_deref() {
+            Ok("key") => {}
+            Ok("options") => {
+                if !matches!(value, Value::Object(_)) {
+                    return Err(prepared_payload_error("options", "completeStep", "object"));
+                }
+            }
+            Ok(_) => {
+                return Err(prepared_payload_error(
+                    &name.to_utf8().unwrap_or_default(),
+                    "completeStep",
+                    "known fields",
+                ));
+            }
+            Err(_) => return Err(prepared_payload_error("?", "completeStep", "UTF-8 field")),
+        }
+    }
+    Ok(())
+}
+
+fn apply_start_night(
+    state: &mut State,
+    _payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    match super::night::start_night(state, context) {
+        Ok(()) => CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true))]),
+            follow_up: super::night::current_step(state).unwrap_or(Value::Null),
+        },
+        Err(reason) => CommandOutcome::Rejected {
+            reason,
+            error_code: None,
+            errors: Value::Null,
+        },
+    }
+}
+
+fn apply_end_night(
+    state: &mut State,
+    _payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    match super::night::end_night(state, context) {
+        Ok(()) => CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true))]),
+            follow_up: Value::Null,
+        },
+        Err(super::night::StepProblem::Rejected { error_code, reason }) => {
+            CommandOutcome::Rejected {
+                reason,
+                error_code: Some(error_code),
+                errors: Value::Null,
+            }
+        }
+        Err(super::night::StepProblem::Choice { choice, reason }) => {
+            CommandOutcome::RequiresStorytellerChoice {
+                choice,
+                error_code: Some("error.43"),
+                reason,
+            }
+        }
+    }
+}
+
+fn apply_complete_step(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let key = text(field(fields, "key"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    let options = field(fields, "options")
+        .cloned()
+        .unwrap_or_else(|| Value::Object(Vec::new()));
+    match super::night::complete_step(state, context, &key, &options) {
+        Ok(step) => CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true))]),
+            follow_up: step,
+        },
+        Err(super::night::StepProblem::Rejected { error_code, reason }) => {
+            CommandOutcome::Rejected {
+                reason,
+                error_code: Some(error_code),
+                errors: Value::Null,
+            }
+        }
+        Err(super::night::StepProblem::Choice { choice, reason }) => {
+            CommandOutcome::RequiresStorytellerChoice {
+                choice,
+                error_code: Some("error.43"),
+                reason,
+            }
+        }
+    }
+}
+
+fn validate_skip_step(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    match field(fields, "key") {
+        Some(Value::String(_)) => {}
+        _ => return Err(prepared_payload_error("key", "skipStep", "string")),
+    }
+    for (name, value) in fields {
+        match name.to_utf8().as_deref() {
+            Ok("key") => {}
+            Ok("reason") => {
+                if !matches!(value, Value::String(_)) {
+                    return Err(prepared_payload_error("reason", "skipStep", "string"));
+                }
+            }
+            Ok(_) => {
+                return Err(prepared_payload_error(
+                    &name.to_utf8().unwrap_or_default(),
+                    "skipStep",
+                    "known fields",
+                ));
+            }
+            Err(_) => return Err(prepared_payload_error("?", "skipStep", "UTF-8 field")),
+        }
+    }
+    Ok(())
+}
+
+fn apply_skip_step(
+    state: &mut State,
+    payload: &Value,
+    _context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let key = text(field(entries(payload).unwrap_or(&[]), "key"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    match super::night::skip_step(state, &key) {
+        Ok(_) => CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true))]),
+            follow_up: super::night::current_step(state).unwrap_or(Value::Null),
+        },
+        Err(super::night::StepProblem::Rejected { error_code, reason }) => {
+            CommandOutcome::Rejected {
+                reason,
+                error_code: Some(error_code),
+                errors: Value::Null,
+            }
+        }
+        Err(super::night::StepProblem::Choice { reason, .. }) => CommandOutcome::Rejected {
+            reason,
+            error_code: None,
+            errors: Value::Null,
+        },
+    }
+}
+
+fn validate_choose_demon_heir(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    for name in ["stepKey", "heirId"] {
+        match field(fields, name) {
+            Some(Value::String(_)) => {}
+            _ => return Err(prepared_payload_error(name, "chooseDemonHeir", "string")),
+        }
+    }
+    for (name, _) in fields {
+        if !matches!(name.to_utf8().as_deref(), Ok("stepKey") | Ok("heirId")) {
+            return Err(prepared_payload_error(
+                &name.to_utf8().unwrap_or_default(),
+                "chooseDemonHeir",
+                "known fields",
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn apply_choose_demon_heir(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let step_key = text(field(fields, "stepKey"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    let heir_id = text(field(fields, "heirId")).unwrap_or_default();
+    let heir = model::player(state, &heir_id).cloned();
+    let Some(heir) = heir else {
+        return reject_with_code("error.33", "Наследник не найден.");
+    };
+    if !model::boolean(&heir, "alive").unwrap_or(false)
+        || model::role_of(&heir)
+            .as_deref()
+            .and_then(super::roles::team_of)
+            != Some(super::roles::Team::Minion)
+    {
+        return reject_with_code(
+            "error.33",
+            "Наследником может стать только живой Приспешник.",
+        );
+    }
+    let pending = super::night::night_queue(state).into_iter().any(|step| {
+        model::string_eq(&step, "key", &step_key)
+            && model::get(&step, "pending")
+                .is_some_and(|pending| model::string_eq(pending, "kind", "demon-inheritance"))
+    });
+    if !pending {
+        return reject_with_code("error.32", "Здесь нет выбора наследника.");
+    }
+    super::death::become_demon(state, &heir_id, "imp", context);
+    model::with_state_object(state, |root| {
+        if let Some(queue) = model::get(root, "night").and_then(|night| model::get(night, "queue"))
+        {
+            let _ = queue;
+        }
+        if let Some(night) = model::field_mut(root, "night")
+            && let Some(queue) = model::array_mut(night, "queue")
+            && let Some(step) = queue
+                .iter_mut()
+                .find(|step| model::string_eq(step, "key", &step_key))
+        {
+            model::set(step, "pending", Value::Null);
+        }
+    });
+    super::death::check_win(state, false);
+    CommandOutcome::Allowed {
+        result: object(vec![("ok", Value::Bool(true))]),
+        follow_up: Value::Null,
+    }
+}
+
+pub static START_NIGHT: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::StartNight,
+    name: "startNight",
+    undoable: true,
+    reset_history: false,
+    validate: validate_start_night,
+    apply: apply_start_night,
+    events: no_events,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static COMPLETE_STEP: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::CompleteStep,
+    name: "completeStep",
+    undoable: true,
+    reset_history: false,
+    validate: validate_complete_step,
+    apply: apply_complete_step,
+    events: no_events,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static SKIP_STEP: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::SkipStep,
+    name: "skipStep",
+    undoable: true,
+    reset_history: false,
+    validate: validate_skip_step,
+    apply: apply_skip_step,
+    events: no_events,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static END_NIGHT: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::EndNight,
+    name: "endNight",
+    undoable: true,
+    reset_history: false,
+    validate: validate_end_night,
+    apply: apply_end_night,
+    events: no_events,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static CHOOSE_DEMON_HEIR: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::ChooseDemonHeir,
+    name: "chooseDemonHeir",
+    undoable: true,
+    reset_history: false,
+    validate: validate_choose_demon_heir,
+    apply: apply_choose_demon_heir,
+    events: no_events,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+fn required_string_field(
+    command: &'static str,
+    fields: &'static [&'static str],
+    extra: &'static [&'static str],
+) -> impl Fn(&Value) -> Result<(), PrepareFailure> {
+    move |payload: &Value| {
+        let value_fields = entries(payload).expect("payload is an object");
+        for name in fields {
+            match field(value_fields, name) {
+                Some(Value::String(_)) => {}
+                _ => return Err(prepared_payload_error(name, command, "string")),
+            }
+        }
+        for (name, value) in value_fields {
+            let Ok(name_text) = name.to_utf8() else {
+                return Err(prepared_payload_error("?", command, "UTF-8 field"));
+            };
+            let known = fields.contains(&name_text.as_str()) || extra.contains(&name_text.as_str());
+            if !known {
+                return Err(prepared_payload_error(&name_text, command, "known fields"));
+            }
+            if name_text == "options" && !matches!(value, Value::Object(_)) {
+                return Err(prepared_payload_error("options", command, "object"));
+            }
+        }
+        Ok(())
+    }
+}
+
+fn validate_open_nominations(payload: &Value) -> Result<(), PrepareFailure> {
+    empty_payload("openNominations")(payload)
+}
+
+fn apply_open_nominations(
+    state: &mut State,
+    _payload: &Value,
+    _context: &mut ExecutionContext,
+) -> CommandOutcome {
+    match super::day::open_nominations(state) {
+        Ok(()) => CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true))]),
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+fn validate_nominate(payload: &Value) -> Result<(), PrepareFailure> {
+    required_string_field("nominate", &["nominatorId", "nomineeId"], &["options"])(payload)
+}
+
+fn apply_nominate(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let nominator = text(field(fields, "nominatorId")).unwrap_or_default();
+    let nominee = text(field(fields, "nomineeId")).unwrap_or_default();
+    let options = field(fields, "options");
+    let mut registrations = Vec::new();
+    if options.is_some_and(|options| {
+        matches!(
+            model::get(options, "spyRegistersTownsfolk"),
+            Some(Value::Bool(true))
+        )
+    }) {
+        registrations.push((nominator.clone(), "good".to_string()));
+    }
+    match super::day::nominate(state, context, &nominator, &nominee, &registrations) {
+        Ok(result) => CommandOutcome::Allowed {
+            result: object(vec![
+                ("ok", Value::Bool(true)),
+                ("virgin", Value::Bool(result.virgin_triggered)),
+                ("death", result.virgin_death.unwrap_or(Value::Null)),
+            ]),
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+fn validate_record_votes(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    match field(fields, "nominationId") {
+        Some(Value::String(_)) => {}
+        _ => {
+            return Err(prepared_payload_error(
+                "nominationId",
+                "recordVotes",
+                "string",
+            ));
+        }
+    }
+    match field(fields, "voterIds") {
+        Some(Value::Array(_)) => {}
+        _ => {
+            return Err(prepared_payload_error(
+                "voterIds",
+                "recordVotes",
+                "string array",
+            ));
+        }
+    }
+    for (name, _) in fields {
+        if !matches!(
+            name.to_utf8().as_deref(),
+            Ok("nominationId") | Ok("voterIds")
+        ) {
+            return Err(prepared_payload_error(
+                &name.to_utf8().unwrap_or_default(),
+                "recordVotes",
+                "known fields",
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn apply_record_votes(
+    state: &mut State,
+    payload: &Value,
+    _context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let id = text(field(fields, "nominationId"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    let voters: Vec<grimoria_wire::Wtf16> = match field(fields, "voterIds") {
+        Some(Value::Array(values)) => values
+            .iter()
+            .filter_map(|value| match value {
+                Value::String(value) => Some(value.clone()),
+                _ => None,
+            })
+            .collect(),
+        _ => Vec::new(),
+    };
+    match super::day::record_votes(state, &id, &voters, &Vec::new()) {
+        Ok(nomination) => CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true))]),
+            follow_up: nomination,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+fn validate_execute(payload: &Value) -> Result<(), PrepareFailure> {
+    required_string_field("execute", &["nominationId"], &["options"])(payload)
+}
+
+fn apply_execute(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let id = text(field(fields, "nominationId"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    let survives = field(fields, "options")
+        .and_then(|options| model::get(options, "survives"))
+        .is_some_and(|value| matches!(value, Value::Bool(true)));
+    match super::day::execute(state, context, &id, survives) {
+        Ok(execution) => CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true))]),
+            follow_up: execution,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+fn validate_execute_by_decision(payload: &Value) -> Result<(), PrepareFailure> {
+    required_string_field("executeByDecision", &["playerId"], &["options"])(payload)
+}
+
+fn apply_execute_by_decision(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let player = text(field(fields, "playerId")).unwrap_or_default();
+    let survives = field(fields, "options")
+        .and_then(|options| model::get(options, "survives"))
+        .is_some_and(|value| matches!(value, Value::Bool(true)));
+    match super::day::execute_by_decision(state, context, &player, survives) {
+        Ok(execution) => CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true))]),
+            follow_up: execution,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+fn validate_end_day(payload: &Value) -> Result<(), PrepareFailure> {
+    empty_payload("endDay")(payload)
+}
+
+fn apply_end_day(
+    state: &mut State,
+    _payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    match super::day::end_day(state, context) {
+        Ok(winner) => CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true))]),
+            follow_up: winner,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+fn validate_use_slayer(payload: &Value) -> Result<(), PrepareFailure> {
+    required_string_field("useSlayer", &["slayerId", "targetId"], &["options"])(payload)
+}
+
+fn apply_use_slayer(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let slayer = text(field(fields, "slayerId")).unwrap_or_default();
+    let target = text(field(fields, "targetId")).unwrap_or_default();
+    let mut registrations = Vec::new();
+    if field(fields, "options").is_some_and(|options| {
+        matches!(
+            model::get(options, "recluseRegistersDemon"),
+            Some(Value::Bool(true))
+        )
+    }) {
+        registrations.push((target.clone(), "demon".to_string()));
+    }
+    match super::day::use_slayer(state, context, &slayer, &target, &registrations) {
+        Ok(result) => CommandOutcome::Allowed {
+            result,
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+pub static OPEN_NOMINATIONS: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::OpenNominations,
+    name: "openNominations",
+    undoable: true,
+    reset_history: false,
+    validate: validate_open_nominations,
+    apply: apply_open_nominations,
+    events: no_events,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static NOMINATE: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::Nominate,
+    name: "nominate",
+    undoable: true,
+    reset_history: false,
+    validate: validate_nominate,
+    apply: apply_nominate,
+    events: no_events,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static RECORD_VOTES: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::RecordVotes,
+    name: "recordVotes",
+    undoable: true,
+    reset_history: false,
+    validate: validate_record_votes,
+    apply: apply_record_votes,
+    events: no_events,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static EXECUTE: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::Execute,
+    name: "execute",
+    undoable: true,
+    reset_history: false,
+    validate: validate_execute,
+    apply: apply_execute,
+    events: no_events,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static EXECUTE_BY_DECISION: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::ExecuteByDecision,
+    name: "executeByDecision",
+    undoable: true,
+    reset_history: false,
+    validate: validate_execute_by_decision,
+    apply: apply_execute_by_decision,
+    events: no_events,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static END_DAY: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::EndDay,
+    name: "endDay",
+    undoable: true,
+    reset_history: false,
+    validate: validate_end_day,
+    apply: apply_end_day,
+    events: no_events,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static USE_SLAYER: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::UseSlayer,
+    name: "useSlayer",
+    undoable: true,
+    reset_history: false,
+    validate: validate_use_slayer,
+    apply: apply_use_slayer,
+    events: no_events,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -292,5 +948,113 @@ mod tests {
                 .as_deref(),
             Some("error.49")
         );
+    }
+
+    #[test]
+    fn a_day_runs_from_nominations_to_execution_and_back_to_night() {
+        let mut state = game(
+            7,
+            &[
+                "washerwoman",
+                "soldier",
+                "virgin",
+                "slayer",
+                "mayor",
+                "poisoner",
+                "imp",
+            ],
+        );
+        with_bluffs(&mut state);
+        let start =
+            Value::parse(r#"{"id":"start","type":"startGame","payload":{"options":{}}}"#).unwrap();
+        apply(&mut state, &start, &inputs());
+        let end_night = Value::parse(r#"{"id":"night","type":"endNight","payload":{}}"#).unwrap();
+        apply(&mut state, &end_night, &inputs());
+        assert_eq!(model::phase(&state), "day");
+        let open = Value::parse(r#"{"id":"open","type":"openNominations","payload":{}}"#).unwrap();
+        apply(&mut state, &open, &inputs());
+        let nominator = model::order(&state)[0].clone();
+        let nominee = model::actors(&state, "poisoner")[0].clone();
+        let nominate = Value::parse(&format!(
+            r#"{{"id":"nom","type":"nominate","payload":{{"nominatorId":"{}","nomineeId":"{}"}}}}"#,
+            nominator.to_utf8().unwrap_or_default(),
+            nominee.to_utf8().unwrap_or_default()
+        ))
+        .unwrap();
+        apply(&mut state, &nominate, &inputs());
+        let list = super::super::day::nominations(&state);
+        assert_eq!(list.len(), 1);
+        let nomination_id = model::string(&list[0], "id").unwrap();
+        let voters = model::living_ids(&state);
+        let voters_json = voters
+            .iter()
+            .map(|id| format!("\"{}\"", id.to_utf8().unwrap_or_default()))
+            .collect::<Vec<_>>()
+            .join(",");
+        let votes = Value::parse(&format!(
+            r#"{{"id":"votes","type":"recordVotes","payload":{{"nominationId":"{}","voterIds":[{}]}}}}"#,
+            nomination_id.to_utf8().unwrap_or_default(),
+            voters_json
+        ))
+        .unwrap();
+        apply(&mut state, &votes, &inputs());
+        let execute = Value::parse(&format!(
+            r#"{{"id":"exec","type":"execute","payload":{{"nominationId":"{}"}}}}"#,
+            nomination_id.to_utf8().unwrap_or_default()
+        ))
+        .unwrap();
+        let result = apply(&mut state, &execute, &inputs());
+        assert_eq!(
+            text(field(entries(&result).unwrap(), "status"))
+                .and_then(|value| value.to_utf8().ok())
+                .as_deref(),
+            Some("allowed")
+        );
+        assert!(!model::is_alive(&state, &nominee));
+        let end_day = Value::parse(r#"{"id":"day","type":"endDay","payload":{}}"#).unwrap();
+        apply(&mut state, &end_day, &inputs());
+        assert_eq!(model::phase(&state), "night");
+    }
+
+    #[test]
+    fn the_day_journal_replays_to_the_same_state() {
+        let mut state = game(
+            7,
+            &[
+                "washerwoman",
+                "soldier",
+                "virgin",
+                "slayer",
+                "mayor",
+                "poisoner",
+                "imp",
+            ],
+        );
+        with_bluffs(&mut state);
+        for (id, command) in [
+            (
+                "start",
+                r#"{"id":"start","type":"startGame","payload":{"options":{}}}"#,
+            ),
+            ("night", r#"{"id":"night","type":"endNight","payload":{}}"#),
+            (
+                "open",
+                r#"{"id":"open","type":"openNominations","payload":{}}"#,
+            ),
+        ] {
+            let value = Value::parse(command).unwrap();
+            let result = apply(&mut state, &value, &inputs());
+            assert_eq!(
+                text(field(entries(&result).unwrap(), "status"))
+                    .and_then(|value| value.to_utf8().ok())
+                    .as_deref(),
+                Some("allowed"),
+                "{id}"
+            );
+        }
+        let expected = state.to_json();
+        let replayed = crate::command::replay(&mut state);
+        assert_eq!(model::boolean(&replayed, "ok"), Some(true));
+        assert_eq!(state.to_json(), expected);
     }
 }
