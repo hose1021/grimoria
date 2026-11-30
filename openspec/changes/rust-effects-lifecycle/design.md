@@ -38,30 +38,48 @@ always started; a missing expiry never expires.
 
 `EffectGraph` mirrors `effectGraph`: filter impairing effects, reject effects
 whose source was already impaired when created, probe the current start and
-expiry times for cycles, then topologically resolve poison/drunk effects.
-Permanent effects ignore source impairment; `vigormortis` effects still depend
-on their source; on-death drunkenness survives a dead source. A cycle returns
-the sorted effect ids and no partial state.
+expiry times in oracle insertion order for cycles, then topologically resolve
+poison/drunk effects. A missing start counts as negative infinity when finding
+earlier effects. Permanent effects ignore source impairment; `vigormortis`
+effects still depend on their source; on-death drunkenness survives a dead
+source. A cycle returns the sorted effect ids and no partial state.
+
+Ordering uses a deterministic ICU-free collation key for ASCII case,
+punctuation, accents and Greek, and due dates keep the oracle probe order.
+Effect, player, source, target and cascade identities are keyed losslessly so
+lone surrogates survive parsing, ordering and JSON output.
 
 `effect_active` mirrors the general predicate for role-change, poison, drunk and
-persistent effects. Protection helpers use `active_effects` and `is_impaired`.
-Role-specific Vigormortis retention stays a later character migration.
+persistent effects. Protection helpers use `active_effects` and `is_impaired`;
+WASM exposes every predicate for direct differential checks. Role-specific
+Vigormortis retention stays a later character migration.
 
 ## Cascade and lifecycle
 
 `order_cascade` implements the shared priorities (`death` 10, `on-death` 20,
 `delayed` 30, `conditional-wake` 40, `impairment` 50, `win` 60), stable key
-ordering and typed cycle errors. The shared post-command lifecycle hook runs
-effect resolution and invariants on the isolated draft; any failure rejects the
-whole command with no committed state, journal or ledger.
+ordering and typed cycle errors. The shared post-command lifecycle hook runs on
+every `run_draft` apply over the isolated draft. Effect cycles preserve
+`CYCLIC_EFFECT_DEPENDENCY` with the legacy reason; invariant failures use
+`invariant-violation` with the actual errors. Any failure rejects the whole
+command with no committed state, journal or ledger. Implemented poison, drunk
+and protection effects pass; Pukka and character-specific mechanics stay
+explicitly rejected.
 
 ## Historical rulesets
 
-`RulesetVersion` holds all 15 runtime identities. Predicates reproduce
-`command-versions.ts` for zero answers, attack source, Demon attribution, step
-choice logging, repeated Demon wakes, Tinker/Pit-Hag/resurrection openness,
-mandatory skip, seat order, first-night Tinker, one-of-two answers and Evil Twin
-shown data.
+`RulesetVersion` is construction-safe and holds all 15 runtime identities. The
+same registry drives preparation validation and `ExecutionContext`. Predicates
+reproduce `command-versions.ts` for zero answers, attack source, Demon
+attribution, step choice logging, repeated Demon wakes, Tinker/Pit-Hag/
+resurrection openness, mandatory skip, seat order, first-night Tinker,
+one-of-two answers and Evil Twin shown data.
+
+## Invariants
+
+One implementation mirrors `checkInvariants`, including the supported role
+catalog for `shownRoleId`, empty-script rejection, aggregated setup references
+and exact TypeScript error ordering.
 
 ## Boundaries
 

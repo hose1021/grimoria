@@ -6,6 +6,81 @@ use grimoria_wire::Value;
 
 use crate::state::{State, entries, field, text};
 
+const SUPPORTED_ROLE_IDS: [&str; 72] = [
+    "washerwoman",
+    "librarian",
+    "investigator",
+    "chef",
+    "empath",
+    "fortuneteller",
+    "undertaker",
+    "monk",
+    "ravenkeeper",
+    "virgin",
+    "slayer",
+    "soldier",
+    "mayor",
+    "butler",
+    "drunk",
+    "recluse",
+    "saint",
+    "poisoner",
+    "spy",
+    "scarletwoman",
+    "baron",
+    "imp",
+    "chambermaid",
+    "courtier",
+    "exorcist",
+    "fool",
+    "gambler",
+    "gossip",
+    "grandmother",
+    "innkeeper",
+    "minstrel",
+    "pacifist",
+    "professor",
+    "sailor",
+    "tealady",
+    "goon",
+    "lunatic",
+    "moonchild",
+    "tinker",
+    "assassin",
+    "devilsadvocate",
+    "godfather",
+    "mastermind",
+    "po",
+    "pukka",
+    "shabaloth",
+    "zombuul",
+    "artist",
+    "clockmaker",
+    "dreamer",
+    "flowergirl",
+    "juggler",
+    "mathematician",
+    "oracle",
+    "philosopher",
+    "sage",
+    "savant",
+    "seamstress",
+    "snakecharmer",
+    "towncrier",
+    "barber",
+    "klutz",
+    "mutant",
+    "sweetheart",
+    "cerenovus",
+    "eviltwin",
+    "pithag",
+    "witch",
+    "fanggu",
+    "nodashii",
+    "vigormortis",
+    "vortox",
+];
+
 fn string_set(value: Option<&Value>) -> Vec<String> {
     match value {
         Some(Value::Array(items)) => items
@@ -81,10 +156,14 @@ pub fn check_invariants(state: &State) -> Vec<String> {
             errors.push(format!("Некорректный игрок: {id}"));
         }
         if let Some(role) = text_field(field(fields, "roleId"))
-            && !script_roles.is_empty()
             && !script_roles.contains(&role)
         {
             errors.push(format!("Роль вне сценария: {id}"));
+        }
+        if let Some(shown) = text_field(field(fields, "shownRoleId"))
+            && !SUPPORTED_ROLE_IDS.contains(&shown.as_str())
+        {
+            errors.push(format!("Показанная роль неизвестна: {id}"));
         }
         if let Some(master) = text_field(field(fields, "butlerMasterId"))
             && !player_ids.contains(&master)
@@ -151,28 +230,20 @@ pub fn check_invariants(state: &State) -> Vec<String> {
         {
             errors.push("Казнь без игрока.".to_string());
         }
-        if let Some(active) = text_field(field(day, "activeNominationId")) {
-            let found = array(field(day, "nominations")).iter().any(|nomination| {
-                text_field(field(entries(nomination).unwrap_or(&[]), "id")).as_deref()
-                    == Some(active.as_str())
-            });
-            if !found {
-                errors.push("Активная номинация не найдена.".to_string());
-            }
-        }
     }
     if let Some(setup) = state.get("setup").and_then(entries) {
-        for name in [
+        let missing = [
             "grandmotherId",
             "evilTwinGoodPlayerId",
             "evilTwinPlayerId",
             "herringId",
-        ] {
-            if let Some(reference) = text_field(field(setup, name))
-                && !player_ids.contains(&reference)
-            {
-                errors.push("Ссылка настройки не найдена.".to_string());
-            }
+        ]
+        .iter()
+        .any(|name| {
+            text_field(field(setup, name)).is_some_and(|reference| !player_ids.contains(&reference))
+        });
+        if missing {
+            errors.push("Ссылка настройки не найдена.".to_string());
         }
     }
     if let Some(mastermind) = state.get("mastermind").and_then(entries)
@@ -236,6 +307,17 @@ pub fn check_invariants(state: &State) -> Vec<String> {
                 .is_some_and(|winner| !matches!(winner, Value::Null))
         {
             errors.push("Победитель объявлен до выбора наследника Демона.".to_string());
+        }
+    }
+    if let Some(day) = state.get("day").and_then(entries)
+        && let Some(active) = text_field(field(day, "activeNominationId"))
+    {
+        let found = array(field(day, "nominations")).iter().any(|nomination| {
+            text_field(field(entries(nomination).unwrap_or(&[]), "id")).as_deref()
+                == Some(active.as_str())
+        });
+        if !found {
+            errors.push("Активная номинация не найдена.".to_string());
         }
     }
     errors

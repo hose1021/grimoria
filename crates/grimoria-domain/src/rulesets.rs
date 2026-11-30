@@ -38,7 +38,7 @@ pub const ALL: [&str; 15] = [
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct RulesetVersion {
-    pub index: usize,
+    index: usize,
 }
 
 impl RulesetVersion {

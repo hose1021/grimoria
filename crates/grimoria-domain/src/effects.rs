@@ -9,7 +9,7 @@ use crate::state::{State, entries, field, text};
 pub const CYCLIC_EFFECT_DEPENDENCY: &str = "CYCLIC_EFFECT_DEPENDENCY";
 pub const CYCLIC_CASCADE: &str = "CYCLIC_CASCADE";
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum AtPhase {
     Night,
     Day,
@@ -54,13 +54,13 @@ impl EffectRecord {
         Some(Self {
             raw: value.clone(),
             id: text(field(fields, "id"))
-                .and_then(|id| id.to_utf8().ok())
+                .map(|value| identity_key(&value))
                 .unwrap_or_else(|| "undefined".to_string()),
             kind: text(field(fields, "kind"))
                 .and_then(|kind| kind.to_utf8().ok())
                 .unwrap_or_default(),
-            source_id: text(field(fields, "sourceId")).and_then(|id| id.to_utf8().ok()),
-            target_id: text(field(fields, "targetId")).and_then(|id| id.to_utf8().ok()),
+            source_id: text(field(fields, "sourceId")).map(|value| identity_key(&value)),
+            target_id: text(field(fields, "targetId")).map(|value| identity_key(&value)),
             start: field(fields, "start").and_then(dead_at_value),
             expires: field(fields, "expires").and_then(dead_at_value),
             active: !matches!(field(fields, "active"), Some(Value::Bool(false))),
@@ -192,7 +192,7 @@ pub fn order_cascade(items: &[CascadeItem]) -> CascadeResult {
                 .map_or(u32::MAX, EventKind::priority);
             left_priority
                 .cmp(&right_priority)
-                .then_with(|| left.cmp(right))
+                .then_with(|| locale_compare(left, right))
         });
         let id = ready.remove(0);
         if let Some(item) = by_key.get(id.as_str()) {
@@ -219,6 +219,57 @@ pub fn order_cascade(items: &[CascadeItem]) -> CascadeResult {
     CascadeResult::Ok(order)
 }
 
+fn locale_key(text: &str) -> Vec<(u32, u32, u32)> {
+    text.chars()
+        .map(|character| {
+            let lower = character.to_lowercase().next().unwrap_or(character);
+            let base = match lower {
+                ' ' => Some((1, 0)),
+                '_' => Some((2, 0)),
+                '-' => Some((3, 0)),
+                '.' => Some((4, 0)),
+                '0'..='9' => Some((100 + lower as u32 - '0' as u32, 0)),
+                'a'..='z' => Some((200 + lower as u32 - 'a' as u32, 0)),
+                'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' => Some((200 + 'a' as u32 - 'a' as u32, 1)),
+                'ç' => Some((200 + 'c' as u32 - 'a' as u32, 1)),
+                'è' | 'é' | 'ê' | 'ë' => Some((200 + 'e' as u32 - 'a' as u32, 1)),
+                'ì' | 'í' | 'î' | 'ï' => Some((200 + 'i' as u32 - 'a' as u32, 1)),
+                'ñ' => Some((200 + 'n' as u32 - 'a' as u32, 1)),
+                'ò' | 'ó' | 'ô' | 'õ' | 'ö' => Some((200 + 'o' as u32 - 'a' as u32, 1)),
+                'ù' | 'ú' | 'û' | 'ü' => Some((200 + 'u' as u32 - 'a' as u32, 1)),
+                'ý' | 'ÿ' => Some((200 + 'y' as u32 - 'a' as u32, 1)),
+                'α'..='ω' => Some((400 + lower as u32 - 'α' as u32, 0)),
+                _ if lower.is_ascii_lowercase() => Some((200 + lower as u32, 0)),
+                _ if lower.is_ascii_digit() => Some((100 + lower as u32, 0)),
+                _ if lower.is_alphanumeric() => Some((300 + lower as u32, 0)),
+                _ if lower.is_control() => Some((0, lower as u32)),
+                _ => Some((50, lower as u32)),
+            };
+            let (primary, secondary) = base.unwrap_or((500 + lower as u32, 0));
+            let tertiary = if character != lower { 1 } else { 0 };
+            (primary, secondary, tertiary)
+        })
+        .collect()
+}
+
+/// Deterministic collation matching the default TypeScript locale for ASCII
+/// and the accented/Greek characters used by ruleset data. It never reads the
+/// ambient locale.
+pub fn locale_compare(left: &str, right: &str) -> std::cmp::Ordering {
+    let left_key = locale_key(left);
+    let right_key = locale_key(right);
+    for (left, right) in left_key.iter().zip(right_key.iter()) {
+        let order = left.cmp(right);
+        if order != std::cmp::Ordering::Equal {
+            return order;
+        }
+    }
+    left_key
+        .len()
+        .cmp(&right_key.len())
+        .then_with(|| left.cmp(right))
+}
+
 pub fn dead_at_from_value(value: &Value) -> Option<DeadAt> {
     dead_at_value(value)
 }
@@ -230,7 +281,7 @@ pub fn cascade_items_from_value(value: &Value) -> Vec<CascadeItem> {
             .filter_map(|item| {
                 let fields = entries(item)?;
                 Some(CascadeItem {
-                    key: text(field(fields, "key"))?.to_utf8().ok()?,
+                    key: text(field(fields, "key")).map(|value| identity_key(&value))?,
                     kind: text(field(fields, "kind"))
                         .and_then(|kind| kind.to_utf8().ok())
                         .and_then(|kind| EventKind::parse(&kind)),
@@ -243,7 +294,7 @@ pub fn cascade_items_from_value(value: &Value) -> Vec<CascadeItem> {
                             items
                                 .iter()
                                 .filter_map(|item| match item {
-                                    Value::String(text) => text.to_utf8().ok(),
+                                    Value::String(text) => Some(identity_key(text)),
                                     _ => None,
                                 })
                                 .collect()
@@ -254,6 +305,49 @@ pub fn cascade_items_from_value(value: &Value) -> Vec<CascadeItem> {
             .collect(),
         _ => Vec::new(),
     }
+}
+
+fn identity_key(value: &Wtf16) -> String {
+    let mut key = String::new();
+    for unit in value.as_code_units() {
+        if (0xD800..=0xDFFF).contains(unit) {
+            key.push_str(&format!("\\u{unit:04x}"));
+        } else if let Some(character) = char::from_u32(u32::from(*unit)) {
+            key.push(character);
+        }
+    }
+    key
+}
+
+fn identity_value(key: &str) -> Wtf16 {
+    let mut units = Vec::new();
+    let mut characters = key.chars().peekable();
+    while let Some(character) = characters.next() {
+        if character == '\\' && characters.peek() == Some(&'u') {
+            characters.next();
+            let hex: String = characters.by_ref().take(4).collect();
+            if let Ok(unit) = u16::from_str_radix(&hex, 16) {
+                units.push(unit);
+                continue;
+            }
+            units.extend("\\u".encode_utf16());
+            units.extend(hex.encode_utf16());
+            continue;
+        }
+        let mut buffer = [0u16; 2];
+        units.extend(character.encode_utf16(&mut buffer).iter().copied());
+    }
+    Wtf16::from_code_units(units)
+}
+
+/// Lossless identity string for one effect field.
+pub fn effect_identity(value: &Wtf16) -> String {
+    identity_key(value)
+}
+
+/// Decodes a lossless identity string.
+pub fn effect_identity_value(value: &str) -> Wtf16 {
+    identity_value(value)
 }
 
 fn dead_at_value(value: &Value) -> Option<DeadAt> {
@@ -332,7 +426,7 @@ fn players(state: &State) -> Vec<PlayerRecord> {
                 .filter_map(|(id, value)| {
                     let fields = entries(value)?;
                     Some(PlayerRecord {
-                        id: id.to_utf8().ok()?,
+                        id: identity_key(id),
                         role_id: text(field(fields, "roleId"))
                             .and_then(|role| role.to_utf8().ok())
                             .unwrap_or_default(),
@@ -461,7 +555,7 @@ fn creation_invalid(
     ordered.sort_by(|left, right| {
         left.cycle()
             .cmp(&right.cycle())
-            .then_with(|| left.id.cmp(&right.id))
+            .then_with(|| locale_compare(&left.id, &right.id))
     });
     for effect in ordered {
         let Some(start) = effect.start else {
@@ -474,7 +568,7 @@ fn creation_invalid(
                     && !invalid.contains(&other.id)
                     && other
                         .cycle()
-                        .is_some_and(|cycle| cycle < effect.cycle().unwrap())
+                        .is_none_or(|cycle| cycle < effect.cycle().unwrap())
             })
             .cloned()
             .collect();
@@ -521,23 +615,32 @@ pub fn effect_graph(state: &State, at: DeadAt) -> GraphResult {
         .into_iter()
         .filter(|effect| !invalid.contains(&effect.id))
         .collect();
-    let mut probes: Vec<DeadAt> = vec![at];
+    let mut probes: Vec<DeadAt> = Vec::new();
+    let mut seen = HashSet::new();
+    let mut add_probe = |time: Option<DeadAt>| {
+        if let Some(time) = time
+            && seen.insert((time.phase, time.number))
+        {
+            probes.push(time);
+        }
+    };
+    add_probe(Some(at));
     for effect in &current {
-        if let Some(start) = effect.start {
-            probes.push(start);
-        }
-        if let Some(expires) = effect.expires {
-            probes.push(expires);
-        }
+        add_probe(effect.start);
+        add_probe(effect.expires);
     }
-    probes.sort_by_key(|probe| (probe.phase, probe.number));
-    probes.dedup();
     for probe in probes {
         if let GraphResult::Cyclic { effect_ids } = resolve_at(state, probe, &current) {
             return GraphResult::Cyclic { effect_ids };
         }
     }
     resolve_at(state, at, &current)
+}
+
+pub fn effect_by_id(state: &State, id: &str) -> Option<EffectRecord> {
+    state_effects(state)
+        .into_iter()
+        .find(|effect| effect.id == id)
 }
 
 pub fn is_impaired(state: &State, player_id: &str, at: DeadAt) -> bool {
@@ -675,7 +778,7 @@ fn strings_value(values: &[String]) -> Value {
     Value::Array(
         values
             .iter()
-            .map(|value| Value::String(Wtf16::from_utf8(value)))
+            .map(|value| Value::String(identity_value(value)))
             .collect(),
     )
 }
@@ -749,6 +852,18 @@ mod tests {
     }
 
     #[test]
+    fn missing_start_effects_are_earlier_history() {
+        let state = state(
+            r#"[{"id":"origin","kind":"poison","sourceId":"2","targetId":"1","expires":{"phase":"night","number":3},"active":true},{"id":"later","kind":"poison","sourceId":"1","targetId":"3","start":{"phase":"night","number":2},"active":true}]"#,
+        );
+        let GraphResult::Ok(graph) = effect_graph(&state, at(AtPhase::Night, 4)) else {
+            panic!("expected graph");
+        };
+        assert!(graph.active_poison.is_empty());
+        assert!(graph.impaired.is_empty());
+    }
+
+    #[test]
     fn a_cycle_returns_sorted_effect_ids() {
         let state = state(
             r#"[{"id":"a","kind":"poison","sourceId":"1","targetId":"2","start":{"phase":"night","number":1},"active":true},{"id":"b","kind":"poison","sourceId":"2","targetId":"1","start":{"phase":"night","number":1},"active":true}]"#,
@@ -758,6 +873,20 @@ mod tests {
             GraphResult::Cyclic {
                 effect_ids: vec!["a".to_string(), "b".to_string()],
             }
+        );
+    }
+
+    #[test]
+    fn deterministic_collation_matches_the_typescript_default() {
+        let mut keys = vec![
+            "a", "A", "z", "Z", "_", "-", ".", " ", "10", "2", "é", "e", "😀", "Ω", "ü", "U",
+        ];
+        keys.sort_by(|left, right| locale_compare(left, right));
+        assert_eq!(
+            keys,
+            vec![
+                " ", "_", "-", ".", "😀", "10", "2", "a", "A", "e", "é", "U", "ü", "z", "Z", "Ω"
+            ]
         );
     }
 
@@ -847,8 +976,9 @@ mod tests {
         let state = state(
             r#"[{"id":"a","kind":"poison","sourceId":"1","targetId":"2","start":{"phase":"night","number":1},"active":true},{"id":"b","kind":"poison","sourceId":"2","targetId":"1","start":{"phase":"night","number":1},"active":true}]"#,
         );
-        let errors = crate::lifecycle::post_command(&state).unwrap_err();
-        assert!(errors[0].contains(CYCLIC_EFFECT_DEPENDENCY));
-        assert!(errors[0].contains("a,b"));
+        let failure = crate::lifecycle::post_command(&state).unwrap_err();
+        assert_eq!(failure.error_code, CYCLIC_EFFECT_DEPENDENCY);
+        assert_eq!(failure.reason, crate::lifecycle::CYCLE_REASON);
+        assert_eq!(failure.errors, vec!["a".to_string(), "b".to_string()]);
     }
 }

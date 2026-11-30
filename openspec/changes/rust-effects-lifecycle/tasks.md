@@ -35,19 +35,26 @@
 - [x] 5.4 Targeted Rust mutation probes.
 - [x] 5.5 `npm run verify`, strict OpenSpec and baseline parity.
 
+## 6. Review hardening
+
+- [x] 6.1 Connect post-command lifecycle checks to `run_draft`; keep Pukka rejection.
+- [x] 6.2 Treat missing effect starts as negative infinity in creation history.
+- [x] 6.3 Reproduce TypeScript collation and temporal probe insertion order.
+- [x] 6.4 Use one invariant implementation with the supported role catalog and oracle ordering.
+- [x] 6.5 Return structured effect-cycle and invariant lifecycle failures.
+- [x] 6.6 Expose and compare every effect predicate through WASM.
+- [x] 6.7 Preserve lone-surrogate effect, player, source, target and cascade identities.
+- [x] 6.8 Use one construction-safe 15-version ruleset registry.
+- [x] 6.9 Exercise supported effects, cycles and seeded command sequences through preview, apply and replay.
+- [x] 6.10 Add missing-start, disconnected-lifecycle and invariant-bypass mutation probes.
+
 ## Evidence
 
-- RED: no shared effect, cascade, lifecycle, invariant or ruleset dispatcher existed in Rust.
-- GREEN: `cargo test --workspace` 68/68; effect differential 134 checks; Rust mutation gate 9/9 killed.
-- Rule r1039 (persistent effects stop while the source is impaired):
-  `effects::tests::a_later_poison_suspends_an_earlier_effect`,
-  `effects::tests::protection_is_shared_and_suspended_with_its_source`.
-- Rule r2977 (permanent effects ignore source impairment):
-  `effects::tests::a_permanent_effect_ignores_source_impairment`.
-- Rule r3168 (dead sources end ordinary persistent effects):
-  `effects::tests::future_expired_permanent_and_on_death_effects_are_distinct`.
-- SYS-LIFECYCLE-02 (seat order fixed from its version):
-  `rulesets::tests::legacy_thresholds_match_the_oracle`,
-  `scripts/effects-differential.ts` over all 15 versions.
-- `npm run verify` and strict OpenSpec pass.
-- No production command beyond `setNotes`; no character or scenario migration.
+- RED: no shared effect, cascade, lifecycle, invariant or ruleset dispatcher existed in Rust; lifecycle was disconnected and effect restrictions were stale.
+- GREEN: `cargo test --workspace` 72/72; effect differential 306 checks; Rust mutation gate 12/12 killed.
+- Rule r1039: `effects::tests::a_later_poison_suspends_an_earlier_effect`.
+- Rule r2977: `effects::tests::a_permanent_effect_ignores_source_impairment`.
+- Rule r3168: `effects::tests::missing_start_effects_are_earlier_history`.
+- SYS-LIFECYCLE-02: `rulesets::tests::legacy_thresholds_match_the_oracle` and all 15 version vectors.
+- Phase 2 differential remains 52 checks with the supported-poison expectation updated.
+- No production command beyond `setNotes`; Pukka and character-specific mechanics remain rejected.

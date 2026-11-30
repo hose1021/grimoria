@@ -104,6 +104,33 @@ export const MUTANTS: Mutant[] = [
     from: `            Self::Death => 10,`,
     to: `            Self::Death => 70,`,
   },
+  {
+    name: "missing start excluded from history",
+    test: "effects::tests::missing_start_effects_are_earlier_history",
+    file: "crates/grimoria-domain/src/effects.rs",
+    from: `                    && other
+                        .cycle()
+                        .is_none_or(|cycle| cycle < effect.cycle().unwrap())`,
+    to: `                    && other
+                        .cycle()
+                        .is_some_and(|cycle| cycle < effect.cycle().unwrap())`,
+  },
+  {
+    name: "disconnected lifecycle",
+    test: "command::tests::cyclic_effect_state_rejects_without_mutation",
+    file: "crates/grimoria-domain/src/command.rs",
+    from: `    events: set_notes_events,
+    lifecycle: crate::lifecycle::post_command_hook,`,
+    to: `    events: set_notes_events,
+    lifecycle: no_lifecycle,`,
+  },
+  {
+    name: "invariant bypass",
+    test: "command::tests::invalid_drafts_are_rejected_by_the_shared_lifecycle",
+    file: "crates/grimoria-domain/src/lifecycle.rs",
+    from: `    let errors = check_invariants(state);`,
+    to: `    let errors = Vec::new();`,
+  },
 ];
 
 export type RunOutcome = {

@@ -119,6 +119,56 @@ every predicate in `command-versions.ts`.
 - **WHEN** the version is the legacy or any-role-zero version
 - **THEN** a zero answer is accepted for any role
 
+### Requirement: Lifecycle is integrated into the command draft
+
+The shared post-command hook SHALL run on every `run_draft` apply, resolve the
+effect graph and invariant checker, and reject atomically. Implemented poison,
+drunk and protection effects SHALL be accepted; Pukka and character-specific
+mechanics SHALL remain explicitly rejected. Effect cycles SHALL keep
+`CYCLIC_EFFECT_DEPENDENCY` and invariant failures `invariant-violation`, each
+with the legacy reason and structured errors.
+
+**Source**: Issue #535
+**Tests**: `crates/grimoria-domain/src/command.rs`, `scripts/set-notes-differential.ts`, `scripts/effects-differential.ts`
+
+#### Scenario: Cyclic draft
+
+- **WHEN** a supported setNotes command runs on a cyclic effect state
+- **THEN** apply rejects and state, journal and applied ledger are unchanged
+
+#### Scenario: Pukka mechanics
+
+- **WHEN** a Pukka effect is present
+- **THEN** apply still rejects explicitly
+
+### Requirement: Effect identities are lossless
+
+Effect, player, source, target and cascade identities SHALL preserve UTF-16
+code units, including lone surrogates, through parsing, ordering and output.
+
+**Source**: Issue #535
+**Tests**: `crates/grimoria-domain/src/effects.rs`, `scripts/effects-differential.ts`
+
+#### Scenario: Lone surrogate
+
+- **WHEN** an effect, player or cascade key contains a lone surrogate
+- **THEN** the returned identity is unchanged
+
+### Requirement: One invariant checker and one ruleset registry
+
+The kernel SHALL use one invariant implementation with the supported role
+catalog, empty-script behavior, setup aggregation and oracle error ordering. It
+SHALL use one construction-safe 15-version ruleset registry for preparation and
+execution context.
+
+**Source**: Issue #535
+**Tests**: `crates/grimoria-domain/src/invariants.rs`, `crates/grimoria-domain/src/rulesets.rs`, `scripts/effects-differential.ts`
+
+#### Scenario: Empty script
+
+- **WHEN** the script has no roles
+- **THEN** every player role is reported outside the script
+
 ### Requirement: Phase 4 keeps the production boundary
 
 Phase 4 SHALL NOT migrate character abilities or scenarios, load WASM in

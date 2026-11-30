@@ -6,7 +6,9 @@ import { isDeepStrictEqual } from "node:util";
 
 import { effectGraph, orderCascade } from "../src/core/model/effect-graph.ts";
 import {
+  activeEffects,
   butlerMaster,
+  effectActive,
   isImpaired,
   protectionFor,
   soldierSafe,
@@ -51,6 +53,13 @@ const wasm = createRequire(import.meta.url)(generated) as {
   set_notes_preview: (state: string, command: string, inputs: string) => string;
   set_notes_apply: (state: string, command: string, inputs: string) => string;
   set_notes_replay: (state: string) => string;
+  effect_active: (state: string, effectId: string, at: string) => string;
+  active_effects: (state: string, kind: string, at: string) => string;
+  is_impaired: (state: string, playerId: string, at: string) => string;
+  soldier_safe: (state: string, playerId: string, at: string) => string;
+  mayor_redirects: (state: string, playerId: string, at: string) => string;
+  butler_master: (state: string, playerId: string, at: string) => string;
+  protection_for: (state: string, targetId: string, at: string) => string;
 };
 
 function compare(label: string, expected: unknown, actual: unknown) {
@@ -169,6 +178,20 @@ const effectCases = [
     ],
   },
   {
+    name: "start-less-history",
+    effects: [
+      { id: "origin", kind: "poison", sourceId: "2", targetId: "1", active: true },
+      {
+        id: "later",
+        kind: "poison",
+        sourceId: "1",
+        targetId: "3",
+        start: { phase: "night", number: 2 },
+        active: true,
+      },
+    ],
+  },
+  {
     name: "cycle",
     effects: [
       {
@@ -227,37 +250,204 @@ for (const effectCase of effectCases) {
   checks += 1;
 }
 
-for (const effect of ["soldier", "mayor", "butler"] as const) {
-  const role = effect === "butler" ? "butler" : effect;
+const predicateCases = [
+  {
+    name: "impaired-protection",
+    effects: [
+      {
+        id: "guard",
+        kind: "protected",
+        sourceId: "1",
+        targetId: "3",
+        start: { phase: "night", number: 1 },
+        active: true,
+      },
+      {
+        id: "poison",
+        kind: "poison",
+        sourceId: "2",
+        targetId: "1",
+        start: { phase: "night", number: 1 },
+        active: true,
+      },
+    ],
+    players: {},
+  },
+  {
+    name: "expired-protection",
+    effects: [
+      {
+        id: "guard",
+        kind: "protected",
+        sourceId: "1",
+        targetId: "3",
+        start: { phase: "night", number: 1 },
+        expires: { phase: "night", number: 2 },
+        active: true,
+      },
+    ],
+    players: {},
+  },
+  {
+    name: "permanent-effect",
+    effects: [
+      {
+        id: "permanent",
+        kind: "poison",
+        sourceId: "1",
+        targetId: "4",
+        start: { phase: "night", number: 1 },
+        permanent: true,
+        active: true,
+      },
+      {
+        id: "suspend",
+        kind: "poison",
+        sourceId: "2",
+        targetId: "1",
+        start: { phase: "night", number: 1 },
+        active: true,
+      },
+    ],
+    players: {},
+  },
+  {
+    name: "dead-source",
+    effects: [
+      {
+        id: "guard",
+        kind: "protected",
+        sourceId: "1",
+        targetId: "3",
+        start: { phase: "night", number: 1 },
+        active: true,
+      },
+    ],
+    players: { "1": { id: "1", roleId: "monk", alive: false, team: "good" } },
+  },
+  {
+    name: "missing-target",
+    effects: [
+      {
+        id: "guard",
+        kind: "protected",
+        sourceId: "1",
+        targetId: "missing",
+        start: { phase: "night", number: 1 },
+        active: true,
+      },
+    ],
+    players: {},
+  },
+  {
+    name: "role-predicates",
+    effects: [
+      {
+        id: "b",
+        kind: "butler",
+        sourceId: "1",
+        targetId: "3",
+        start: { phase: "night", number: 1 },
+        active: true,
+      },
+    ],
+    players: {
+      "1": { id: "1", roleId: "butler", alive: true, team: "good" },
+      "2": { id: "2", roleId: "soldier", alive: true, team: "good" },
+      "3": { id: "3", roleId: "mayor", alive: true, team: "good" },
+    },
+  },
+] as const;
+
+for (const predicateCase of predicateCases) {
+  const value = state(predicateCase.effects, predicateCase.players);
+  const stateJson = JSON.stringify(value);
+  const atJson = JSON.stringify(at);
+  for (const effect of predicateCase.effects) {
+    compare(
+      `${predicateCase.name}: effectActive ${effect.id}`,
+      effectActive(value, effect as never, at),
+      JSON.parse(wasm.effect_active(stateJson, effect.id, atJson)),
+    );
+    checks += 1;
+  }
+  compare(
+    `${predicateCase.name}: activeEffects`,
+    activeEffects(value, null, at).map((effect) => effect.id),
+    JSON.parse(wasm.active_effects(stateJson, "", atJson)),
+  );
+  checks += 1;
+  for (const player of ["1", "2", "3", "missing"]) {
+    compare(
+      `${predicateCase.name}: impaired ${player}`,
+      isImpaired(value, player, at),
+      JSON.parse(wasm.is_impaired(stateJson, player, atJson)),
+    );
+    compare(
+      `${predicateCase.name}: soldier ${player}`,
+      soldierSafe(value, player, at),
+      JSON.parse(wasm.soldier_safe(stateJson, player, atJson)),
+    );
+    compare(
+      `${predicateCase.name}: mayor ${player}`,
+      mayorRedirects(value, player, at),
+      JSON.parse(wasm.mayor_redirects(stateJson, player, atJson)),
+    );
+    compare(
+      `${predicateCase.name}: butler ${player}`,
+      butlerMaster(value, player, at),
+      JSON.parse(wasm.butler_master(stateJson, player, atJson)),
+    );
+    compare(
+      `${predicateCase.name}: protection ${player}`,
+      protectionFor(value, player, at)?.id ?? null,
+      JSON.parse(wasm.protection_for(stateJson, player, atJson)),
+    );
+    checks += 5;
+  }
+}
+
+// Lone-surrogate effect, source, target and cascade identities survive.
+{
+  const source = "p\ud800";
+  const target = "t\ud800";
+  const effectId = "e\ud800";
   const value = state(
-    effect === "butler"
-      ? [
-          {
-            id: "b",
-            kind: "butler",
-            sourceId: "1",
-            targetId: "3",
-            start: { phase: "night", number: 1 },
-            active: true,
-          },
-        ]
-      : [],
+    [
+      {
+        id: effectId,
+        kind: "poison",
+        sourceId: source,
+        targetId: target,
+        start: { phase: "night", number: 1 },
+        active: true,
+      },
+    ],
     {
-      "1": { id: "1", roleId: role, alive: true, team: "good" },
+      [source]: { id: source, roleId: "imp", alive: true, team: "evil" },
+      [target]: { id: target, roleId: "chef", alive: true, team: "good" },
     },
   );
-  const expected = {
-    impaired: isImpaired(value, "1", at),
-    soldier: soldierSafe(value, "1", at),
-    mayor: mayorRedirects(value, "1", at),
-    butler: butlerMaster(value, "1", at),
-    protection: protectionFor(value, "3", at)?.id ?? null,
-  };
-  const actualGraph = JSON.parse(wasm.effect_graph(JSON.stringify(value), JSON.stringify(at)));
-  assert.equal(actualGraph.ok, true);
-  // The Rust boundary exposes the graph; role predicates have native tests.
-  compare(`predicate graph ${effect}`, true, actualGraph.ok);
-  assert.equal(expected.impaired, actualGraph.impaired.includes("1"));
+  value.order = ["1", "2", "3", "4", source, target];
+  compare(
+    "lone-surrogate graph",
+    normalizedGraph(value, at),
+    JSON.parse(wasm.effect_graph(JSON.stringify(value), JSON.stringify(at))),
+  );
+  checks += 1;
+  compare(
+    "lone-surrogate active effects",
+    activeEffects(value, null, at).map((effect) => effect.id),
+    JSON.parse(wasm.active_effects(JSON.stringify(value), "", JSON.stringify(at))),
+  );
+  checks += 1;
+  const cascade = [{ key: effectId, kind: "delayed" as const }];
+  const ordered = orderCascade(cascade);
+  compare(
+    "lone-surrogate cascade",
+    ordered.ok ? { ok: true, order: ordered.order.map((item) => item.key) } : ordered,
+    JSON.parse(wasm.cascade_order(JSON.stringify(cascade))),
+  );
   checks += 1;
 }
 
@@ -272,6 +462,16 @@ const cascades = [
   [
     { key: "a", after: ["b"] },
     { key: "b", after: ["a"] },
+  ],
+  ["a", "A", "_", "-", ".", " ", "10", "2", "é", "e", "😀", "Ω"].map((key) => ({
+    key,
+    kind: "delayed" as const,
+  })),
+  [
+    { key: "a", after: ["b"] },
+    { key: "b", after: ["a"] },
+    { key: "c", after: ["d"] },
+    { key: "d", after: ["c"] },
   ],
 ];
 for (const items of cascades) {
@@ -305,12 +505,76 @@ const invariantCases: GameState[] = [
     },
   ]),
 ];
-for (const value of invariantCases) {
-  compare(
-    "invariants",
-    checkInvariants(value),
-    JSON.parse(wasm.invariants_check(JSON.stringify(value))),
-  );
+{
+  const emptyScript = state([]);
+  emptyScript.script = { roles: [] } as never;
+  invariantCases.push(emptyScript);
+
+  const shown = state([]);
+  shown.players["1"].shownRoleId = "notarole" as never;
+  invariantCases.push(shown);
+
+  const setup = state([]);
+  setup.setup = {
+    grandmotherId: "missing",
+    evilTwinGoodPlayerId: "also-missing",
+  } as never;
+  invariantCases.push(setup);
+
+  const winner = state([]);
+  winner.winner = { team: "good", reason: "test" } as never;
+  winner.night = {
+    number: 2,
+    queue: [{ key: "heir", pending: { kind: "demon-inheritance" } }],
+  } as never;
+  invariantCases.push(winner);
+
+  const day = state([]);
+  day.day = {
+    ...day.day,
+    activeNominationId: "missing",
+    nominations: [{ id: "n1", nominatorId: "missing", nomineeId: "2" }],
+    morning: [{ playerId: "missing" }],
+    execution: { playerId: "missing" },
+  } as never;
+  day.deaths = [{ playerId: "missing" }] as never;
+  day.executions = [{ playerId: "missing" }] as never;
+  day.mastermind = { playerId: "missing" } as never;
+  invariantCases.push(day);
+
+  const order = state([]);
+  order.order = ["1", "1", "3"];
+  invariantCases.push(order);
+
+  const badPhase = state([]);
+  badPhase.phase = "bogus" as never;
+  invariantCases.push(badPhase);
+
+  const badPlayer = state([]);
+  badPlayer.players["1"].id = "2" as never;
+  badPlayer.players["1"].butlerMasterId = "missing" as never;
+  invariantCases.push(badPlayer);
+
+  const badEffect = state([{ kind: "marker", active: true } as never]);
+  invariantCases.push(badEffect);
+
+  const badQueue = state([]);
+  badQueue.night = {
+    number: 2,
+    queue: [
+      { key: "same", actorId: "missing" },
+      { key: "same", actorId: "1" },
+    ],
+  } as never;
+  invariantCases.push(badQueue);
+}
+for (const [index, value] of invariantCases.entries()) {
+  const expectedInvariants = checkInvariants(value);
+  const actualInvariants = JSON.parse(wasm.invariants_check(JSON.stringify(value)));
+  if (JSON.stringify(expectedInvariants) !== JSON.stringify(actualInvariants)) {
+    console.error("INVARIANTS", index, expectedInvariants, actualInvariants);
+  }
+  compare(`invariants ${index}`, expectedInvariants, actualInvariants);
   checks += 1;
 }
 
@@ -389,6 +653,117 @@ for (const version of SUPPORTED_RULESET_VERSIONS) {
   const rustReplay = JSON.parse(wasm.set_notes_replay(JSON.stringify(appliedState)));
   compare("effect state replay", tsReplay, rustReplay);
   checks += 1;
+}
+
+// A seeded temporal command sequence exercises lifecycle on every apply.
+{
+  const effects = [
+    {
+      id: "p",
+      kind: "poison",
+      sourceId: "1",
+      targetId: "2",
+      start: { phase: "night", number: 1 },
+      active: true,
+    },
+    {
+      id: "d",
+      kind: "drunk",
+      sourceId: "2",
+      targetId: "3",
+      start: { phase: "night", number: 1 },
+      expires: { phase: "night", number: 3 },
+      active: true,
+    },
+    {
+      id: "g",
+      kind: "protected",
+      sourceId: "1",
+      targetId: "4",
+      start: { phase: "night", number: 1 },
+      permanent: true,
+      active: true,
+    },
+  ];
+  const base = state(effects);
+  base.journal = { base: null, entries: [] } as never;
+  base.applied = {};
+  let tsState = copyState(base);
+  let rustState = copyState(base);
+  let seed = 0x540;
+  const next = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed;
+  };
+  for (let index = 0; index < 10; index += 1) {
+    const id = `effect-seq-${index}-${next().toString(36)}`;
+    const command = {
+      id,
+      type: "setNotes",
+      payload: { notes: `step-${index}` },
+      at: "2026-11-28T03:00:00.000Z",
+    };
+    const inputs = { timestamp: "2026-11-28T03:00:00.000Z", seed: "effects", id };
+    const tsResult = applyCommand(tsState, command as never);
+    const rust = JSON.parse(
+      wasm.set_notes_apply(
+        JSON.stringify(rustState),
+        JSON.stringify(command),
+        JSON.stringify(inputs),
+      ),
+    ) as { result: unknown; state: GameState };
+    compare(`effect sequence ${index}: result`, tsResult, rust.result);
+    compare(`effect sequence ${index}: state`, tsState, rust.state);
+    rustState = copyState(rust.state);
+    checks += 2;
+  }
+  const tsReplay = replay(tsState.journal as never);
+  const rustReplay = JSON.parse(wasm.set_notes_replay(JSON.stringify(rustState)));
+  compare("effect sequence: replay", tsReplay, rustReplay);
+  checks += 1;
+}
+
+// A cyclic effect graph rejects through the real command pipeline.
+{
+  const value = state([
+    {
+      id: "a",
+      kind: "poison",
+      sourceId: "1",
+      targetId: "2",
+      start: { phase: "night", number: 1 },
+      active: true,
+    },
+    {
+      id: "b",
+      kind: "poison",
+      sourceId: "2",
+      targetId: "1",
+      start: { phase: "night", number: 1 },
+      active: true,
+    },
+  ]);
+  const command = {
+    id: "effects-cycle",
+    type: "setNotes",
+    payload: { notes: "cycle" },
+    at: "2026-11-28T03:00:00.000Z",
+  };
+  const inputs = {
+    timestamp: "2026-11-28T03:00:00.000Z",
+    seed: "effects-cycle",
+    id: "effects-cycle",
+  };
+  const before = copyState(value);
+  const tsState = copyState(value);
+  const tsApply = applyCommand(tsState, command as never);
+  const rustApply = JSON.parse(
+    wasm.set_notes_apply(JSON.stringify(value), JSON.stringify(command), JSON.stringify(inputs)),
+  ) as { result: unknown; state: GameState };
+  compare("cyclic apply result", tsApply, rustApply.result);
+  compare("cyclic apply state", tsState, rustApply.state);
+  compare("cyclic state unchanged", before, value);
+  checks += 3;
 }
 
 // Seeded cross-effect sequences over the same generated states.
