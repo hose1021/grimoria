@@ -15,7 +15,8 @@
 - [x] 2.3 Add bag, duplicate, script, Drunk mask and bluff validation.
 - [x] 2.4 Add Storyteller secrets, random and explicit distribution, seat claims and first-night start.
 - [x] 2.5 Add `startGame`, `claimSeat` and `autoSecrets` specs over the shared kernel.
-- [ ] 2.6 Add `bagUpdate`, `dealGame`, `setOrder`, `setHerring`, `setSetupInfo`, `setSetupInfoZero`, `normalizeSecrets` and `newGame`/`importGame` specs.
+- [x] 2.6 Add `dealGame`, `setOrder`, `setHerring`, `setSetupInfo`, `setSetupInfoZero` and `normalizeSecrets` specs.
+- [ ] 2.7 Add `bagUpdate`, `newGame` and `importGame` specs.
 
 ## 3. Night
 
@@ -39,7 +40,8 @@
 - [x] 5.2 Add the Virgin trigger, Slayer shot and execution survival.
 - [x] 5.3 Add Saint, Mayor and the Trouble Brewing win order.
 - [x] 5.4 Add Imp self-kill, Scarlet Woman inheritance and `chooseDemonHeir`.
-- [ ] 5.5 Add the remaining day commands and external vote totals.
+- [x] 5.5 Add external vote totals, dead-vote tokens, cancellation and vote reset.
+- [ ] 5.6 Add `recordVirginNomination` and `completeNightStep`.
 
 ## 6. Verification
 

@@ -80,6 +80,16 @@ pub enum CommandKind {
     ExecuteByDecision,
     EndDay,
     UseSlayer,
+    DealGame,
+    SetOrder,
+    SetHerring,
+    SetSetupInfo,
+    SetSetupInfoZero,
+    NormalizeSecrets,
+    SetVoteCount,
+    SetDeadVoteUsed,
+    CancelNomination,
+    ResetVotes,
 }
 
 /// Result of one spec execution on an isolated draft.
@@ -158,6 +168,16 @@ pub fn command_spec(name: &str) -> Option<&'static CommandSpec> {
         "executeByDecision" => Some(&crate::tb::commands::EXECUTE_BY_DECISION),
         "endDay" => Some(&crate::tb::commands::END_DAY),
         "useSlayer" => Some(&crate::tb::commands::USE_SLAYER),
+        "dealGame" => Some(&crate::tb::commands::DEAL_GAME),
+        "setOrder" => Some(&crate::tb::commands::SET_ORDER),
+        "setHerring" => Some(&crate::tb::commands::SET_HERRING),
+        "setSetupInfo" => Some(&crate::tb::commands::SET_SETUP_INFO),
+        "setSetupInfoZero" => Some(&crate::tb::commands::SET_SETUP_INFO_ZERO),
+        "normalizeSecrets" => Some(&crate::tb::commands::NORMALIZE_SECRETS),
+        "setVoteCount" => Some(&crate::tb::commands::SET_VOTE_COUNT),
+        "setDeadVoteUsed" => Some(&crate::tb::commands::SET_DEAD_VOTE_USED),
+        "cancelNomination" => Some(&crate::tb::commands::CANCEL_NOMINATION),
+        "resetVotes" => Some(&crate::tb::commands::RESET_VOTES),
         _ => None,
     }
 }
