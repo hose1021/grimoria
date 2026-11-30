@@ -96,7 +96,7 @@ function exact(label: string, expected: unknown, actual: unknown): void {
 }
 
 function reject(label: string, result: CommandResult | Record<string, unknown>): never {
-  throw new Error(`${label}: unexpected ${JSON.stringify(result).slice(0, 240)}`);
+  throw new Error(safeDifference(label + ": unexpected", {}, result));
 }
 
 function observe(feature: string): void {
@@ -226,7 +226,7 @@ class Game {
       applied = { ...applied, payload: retryPayload(applied.payload ?? {}, choice, index) };
       result = this.applyPair(applied);
     }
-    if (result.status !== "allowed") reject(type + ":" + JSON.stringify(payload), result);
+    if (result.status !== "allowed") reject(this.name + "/" + type, result);
     const resultEvents = (result as { events?: DomainEvent[] }).events;
     if (Array.isArray(resultEvents)) this.events.push(...resultEvents);
 
