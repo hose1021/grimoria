@@ -81,7 +81,7 @@ Measured on the merged harness, Windows x64, i7-12700F, Node 26.13.0, Rust
 | BENCH-02 | Medium | performance | P1 | fix-5h | `T-BENCH-02` ADR preview p95 | Preview p95 <= 0.15 ms |
 | BENCH-03 | Medium | performance | P1 | fix-5h | `T-BENCH-03` ADR idempotent reuse | Idempotent reuse p95 <= 0.02 ms |
 | BENCH-04 | High | performance | P1 | fix-5h | `T-BENCH-04` 1,000-entry replay | p95 <= 1,200 ms and <= 1.2 ms/entry |
-| BENCH-05 | High | persistence | P1 | fix-5h | `T-BENCH-05` committed 18-entry legacy journal | The row is measured or explicitly `UNVERIFIED`; a synthetic journal never substitutes; a supported row meets <= 6.0 ms p95 |
+| BENCH-05 | High | persistence | P1 | fix-5h | `T-BENCH-05` committed 18-entry legacy journal | TS p95 8.239 ms fails the 6.0 ms budget; Rust/WASM returns `journal-dependency` and stays `UNVERIFIED`; a synthetic journal never substitutes; the row is not reported as met |
 | BENCH-06 | High | performance | P1 | fix-5h | `T-BENCH-06` WASM linear memory | <= 16 MiB after the largest accepted workload, or the row stays failing and cutover stays blocked |
 | BENCH-07 | Medium | performance | P1 | fix-5h | `T-BENCH-07` 10,000-entry replay | No ADR budget; report the actual result and do not replace the 1,000-entry budget with it |
 | BENCH-08 | Info | performance | P4 | no-action | `T-BENCH-08` bundle and startup | JS bundle 279 KiB brotli and startup p95 98.7 ms are within the ADR rows; re-record, do not relax |
