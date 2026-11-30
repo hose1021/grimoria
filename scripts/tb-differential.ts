@@ -56,6 +56,7 @@ let retries = 0;
 let completeGames = 0;
 let partialScenarios = 0;
 let historicalVersions = 0;
+let regressionScenarios = 0;
 const observed = new Map<string, number>();
 
 function clone<T>(value: T): T {
@@ -170,6 +171,7 @@ class Game {
   readonly divergences: string[] = [];
   readonly events: DomainEvent[] = [];
   choiceIndex: number | null = null;
+  lastApplied: Command | null = null;
   ruleVersions = new Set<string>();
 
   readonly ruleset?: string;
@@ -227,6 +229,7 @@ class Game {
       result = this.applyPair(applied);
     }
     if (result.status !== "allowed") reject(this.name + "/" + type, result);
+    this.lastApplied = applied;
     const resultEvents = (result as { events?: DomainEvent[] }).events;
     if (Array.isArray(resultEvents)) this.events.push(...resultEvents);
 
@@ -305,6 +308,38 @@ class Game {
       if (Array.isArray(events)) this.events.push(...events);
     }
     return result;
+  }
+
+  probeEnvelope(label: string, envelope: Command, expectCode?: string): void {
+    const tsBefore = clone(this.ts);
+    const rustBefore = clone(this.rustState);
+    exact(
+      this.name + "/" + label + ": validate",
+      validateCommand(this.ts, envelope),
+      rust("validate_command", clone(this.rustState), envelope),
+    );
+    exact(
+      this.name + "/" + label + ": preview",
+      previewCommand(this.ts, envelope),
+      rust("preview_command", clone(this.rustState), envelope),
+    );
+    const appliedTs = applyCommand(this.ts, envelope);
+    const appliedRust = rust("apply_command", this.rustState, envelope);
+    exact(this.name + "/" + label + ": apply", appliedTs, appliedRust.result);
+    assert.equal(appliedTs.status, "rejected", this.name + "/" + label + ": apply rejected");
+    assert.ok(
+      appliedRust.state !== undefined,
+      this.name + "/" + label + ": Rust rejection returns state",
+    );
+    if (expectCode) {
+      assert.equal(
+        (appliedTs as { errorCode?: string }).errorCode,
+        expectCode,
+        this.name + "/" + label + ": apply code",
+      );
+    }
+    exact(this.name + "/" + label + ": TS rejection atomicity", tsBefore, this.ts);
+    exact(this.name + "/" + label + ": Rust rejection atomicity", rustBefore, this.rustState);
   }
 
   private applyPair(envelope: Command): CommandResult {
@@ -1166,6 +1201,40 @@ function negativeControls(): void {
   observe("negative-control");
 }
 
+function scenarioEnvelopePrecedence(): void {
+  const game = new Game("envelope-precedence", 5);
+  game.startGame(
+    {
+      "1": "soldier",
+      "2": "chef",
+      "3": "empath",
+      "4": "spy",
+      "5": "imp",
+    },
+    [],
+  );
+  const base = game.lastApplied;
+  assert.ok(base, "envelope precedence: a stored command exists");
+  const changed: Command = {
+    ...base,
+    payload: { ...(base.payload ?? {}), options: { assignment: { "1": "imp" } } },
+  };
+  game.probeEnvelope("changed-domain-payload", changed, "command-id-conflict");
+  game.probeEnvelope("unknown-type", { ...base, type: "__unknown" }, "command-unknown");
+  game.probeEnvelope("invalid-timestamp", { ...base, at: "not-a-date" }, "command-at");
+  game.probeEnvelope(
+    "unsupported-version",
+    { ...base, rulesetVersion: "tb-bmr-snv-1999-01-01" },
+    "ruleset-version-unsupported",
+  );
+  game.probeEnvelope(
+    "invalid-payload-type",
+    { ...base, payload: "not-an-object" as unknown as Record<string, unknown> },
+    "command-payload",
+  );
+  regressionScenarios += 1;
+}
+
 function run(): void {
   if (args.includes("--negative-controls")) {
     negativeControls();
@@ -1189,6 +1258,9 @@ function run(): void {
   });
   runIf("scenarioMonk", () => {
     scenarioMonk();
+  });
+  runIf("scenarioEnvelopePrecedence", () => {
+    scenarioEnvelopePrecedence();
   });
   runIf("scenarioTwoAlive", () => {
     scenarioTwoAlive();
@@ -1242,7 +1314,7 @@ function run(): void {
     scenarioVirginSpy();
   });
   console.log(
-    `Trouble Brewing differential: ${compared} comparisons, ${envelopes} command envelopes (${serial} commands, ${retries} retries), ${completeGames} complete games, ${partialScenarios} partial scenarios, ${historicalVersions} historical rulesets, ${observed.size} mechanics, no divergence`,
+    `Trouble Brewing differential: ${compared} comparisons, ${envelopes} command envelopes (${serial} commands, ${retries} retries), ${completeGames} complete games, ${partialScenarios} partial scenarios, ${historicalVersions} historical rulesets, ${regressionScenarios} regression scenarios, ${observed.size} mechanics, no divergence`,
   );
   console.log([...observed].map(([key, count]) => `${key}=${count}`).join(" "));
 }

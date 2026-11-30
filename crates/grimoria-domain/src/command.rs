@@ -212,10 +212,31 @@ pub struct PreparedCommand {
     pub spec: &'static CommandSpec,
 }
 
-/// Prepares and validates one command envelope.
-pub fn prepare(command: &Value, inputs: &Inputs) -> Result<PreparedCommand, PrepareFailure> {
+/// Normalizes the envelope and its identity without validating domain payload fields.
+pub fn prepare_envelope(
+    command: &Value,
+    inputs: &Inputs,
+) -> Result<PreparedCommand, PrepareFailure> {
     let entries = entries(command)
-        .ok_or_else(|| PrepareFailure::new("command-unknown", "Command is missing."))?;
+        .ok_or_else(|| PrepareFailure::new("command-unknown", "Команда отсутствует."))?;
+    let id = match field(entries, "id") {
+        Some(Value::String(value)) if !is_blank(value) => value.clone(),
+        Some(Value::String(_)) | Some(_) => {
+            return Err(PrepareFailure::new(
+                "command-missing-id",
+                "У команды нет id.",
+            ));
+        }
+        None => {
+            if is_blank(&inputs.id) {
+                return Err(PrepareFailure::new(
+                    "command-missing-id",
+                    "У команды нет id.",
+                ));
+            }
+            inputs.id.clone()
+        }
+    };
     let raw_type = text(field(entries, "type"))
         .and_then(|value| value.to_utf8().ok())
         .unwrap_or_default();
@@ -224,7 +245,7 @@ pub fn prepare(command: &Value, inputs: &Inputs) -> Result<PreparedCommand, Prep
         None => {
             return Err(PrepareFailure::new(
                 "command-unknown",
-                format!("Unknown command: {raw_type}"),
+                format!("Неизвестная команда: {raw_type}"),
             ));
         }
     };
@@ -234,43 +255,10 @@ pub fn prepare(command: &Value, inputs: &Inputs) -> Result<PreparedCommand, Prep
         Some(_) => {
             return Err(PrepareFailure::new(
                 "command-payload",
-                "Command payload is not an object.",
+                "Некорректные данные команды.",
             ));
         }
     };
-    (spec.validate)(&payload)?;
-    let id = match field(entries, "id") {
-        Some(Value::String(value)) if !is_blank(value) => value.clone(),
-        Some(Value::String(_)) | Some(_) => {
-            return Err(PrepareFailure::new(
-                "command-missing-id",
-                "The command id is empty.",
-            ));
-        }
-        None => {
-            if is_blank(&inputs.id) {
-                return Err(PrepareFailure::new(
-                    "command-missing-id",
-                    "The id source returned an empty id.",
-                ));
-            }
-            inputs.id.clone()
-        }
-    };
-    let at = match field(entries, "at") {
-        Some(Value::String(value)) => value.clone(),
-        Some(_) => {
-            return Err(PrepareFailure::new(
-                "command-at",
-                "The command timestamp is invalid.",
-            ));
-        }
-        None => normalize_timestamp(&inputs.timestamp).ok_or_else(|| {
-            PrepareFailure::new("command-at", "The clock returned an invalid date.")
-        })?,
-    };
-    let at_iso = normalize_timestamp(&at)
-        .ok_or_else(|| PrepareFailure::new("command-at", "The command timestamp is invalid."))?;
     let ruleset_version = match field(entries, "rulesetVersion") {
         None => Wtf16::from_utf8(RULESET_VERSION),
         Some(Value::String(value)) if supported_version(value) => value.clone(),
@@ -278,7 +266,7 @@ pub fn prepare(command: &Value, inputs: &Inputs) -> Result<PreparedCommand, Prep
             return Err(PrepareFailure::new(
                 "ruleset-version-unsupported",
                 format!(
-                    "Unsupported ruleset version: {}",
+                    "Версия правил не поддерживается: {}",
                     value.to_utf8().unwrap_or_default()
                 ),
             ));
@@ -286,10 +274,25 @@ pub fn prepare(command: &Value, inputs: &Inputs) -> Result<PreparedCommand, Prep
         Some(_) => {
             return Err(PrepareFailure::new(
                 "ruleset-version-unsupported",
-                "Unsupported ruleset version: ",
+                "Версия правил не поддерживается: ",
             ));
         }
     };
+    let at = match field(entries, "at") {
+        Some(Value::String(value)) => value.clone(),
+        Some(_) => {
+            return Err(PrepareFailure::new(
+                "command-at",
+                "Некорректная отметка времени команды.",
+            ));
+        }
+        None => normalize_timestamp(&inputs.timestamp).ok_or_else(|| {
+            PrepareFailure::new("command-at", "Некорректная отметка времени команды.")
+        })?,
+    };
+    let at_iso = normalize_timestamp(&at).ok_or_else(|| {
+        PrepareFailure::new("command-at", "Некорректная отметка времени команды.")
+    })?;
     let canonical = Value::Object(vec![
         (
             field_key("type"),
@@ -315,6 +318,18 @@ pub fn prepare(command: &Value, inputs: &Inputs) -> Result<PreparedCommand, Prep
         identity,
         spec,
     })
+}
+
+/// Validates the domain fields of an already normalized envelope.
+pub fn validate_payload(prepared: &PreparedCommand) -> Result<(), PrepareFailure> {
+    (prepared.spec.validate)(&prepared.payload)
+}
+
+/// Prepares and validates one command envelope.
+pub fn prepare(command: &Value, inputs: &Inputs) -> Result<PreparedCommand, PrepareFailure> {
+    let prepared = prepare_envelope(command, inputs)?;
+    validate_payload(&prepared)?;
+    Ok(prepared)
 }
 
 fn validate_set_notes_payload(payload: &Value) -> Result<(), PrepareFailure> {
@@ -358,10 +373,27 @@ pub fn reject_with_code(code: &'static str, reason: &str) -> CommandOutcome {
 
 /// Validates a command without changing state.
 pub fn validate(state: &State, command: &Value, inputs: &Inputs) -> Value {
-    let prepared = match prepare(command, inputs) {
+    let prepared = match prepare_envelope(command, inputs) {
         Ok(prepared) => prepared,
         Err(failure) => return command_rejection(command, &failure),
     };
+    if let Some(errors) = unsupported_state(state) {
+        return unsupported(&prepared, errors);
+    }
+    if let Some(stored) = stored_command(state, &prepared.id) {
+        if !matches_stored(&stored, &prepared) {
+            return conflict(&prepared);
+        }
+        return object(vec![
+            ("status", string("allowed")),
+            ("id", Value::String(prepared.id.clone())),
+            ("type", string(prepared.type_name)),
+            ("idempotent", Value::Bool(true)),
+        ]);
+    }
+    if let Err(failure) = validate_payload(&prepared) {
+        return command_rejection(command, &failure);
+    }
     validate_prepared(state, &prepared)
 }
 
@@ -394,10 +426,31 @@ fn validate_prepared(state: &State, prepared: &PreparedCommand) -> Value {
 
 /// Previews a command without changing state.
 pub fn preview(state: &State, command: &Value, inputs: &Inputs) -> Value {
-    let prepared = match prepare(command, inputs) {
+    let prepared = match prepare_envelope(command, inputs) {
         Ok(prepared) => prepared,
         Err(failure) => return command_rejection(command, &failure),
     };
+    if let Some(errors) = unsupported_state(state) {
+        return unsupported(&prepared, errors);
+    }
+    if let Some(stored) = stored_command(state, &prepared.id) {
+        if !matches_stored(&stored, &prepared) {
+            return conflict(&prepared);
+        }
+        return object(vec![
+            ("status", string("allowed")),
+            ("id", Value::String(prepared.id.clone())),
+            ("type", string(prepared.type_name)),
+            ("idempotent", Value::Bool(true)),
+            ("at", Value::String(stored.at)),
+            ("events", Value::Array(Vec::new())),
+            ("changes", Value::Null),
+            ("future", future_of(state, &stored.follow_up)),
+        ]);
+    }
+    if let Err(failure) = validate_payload(&prepared) {
+        return command_rejection(command, &failure);
+    }
     preview_prepared(state, &prepared)
 }
 
@@ -438,41 +491,32 @@ fn preview_prepared(state: &State, prepared: &PreparedCommand) -> Value {
 
 /// Applies a command and mutates the state.
 pub fn apply(state: &mut State, command: &Value, inputs: &Inputs) -> Value {
-    let raw_entries = entries(command).unwrap_or(&[]);
-    let raw_id = text(field(raw_entries, "id")).unwrap_or_default();
-    let raw_type = text(field(raw_entries, "type")).unwrap_or_default();
-    if let Some(stored) = stored_command(state, &raw_id) {
-        let prepared = prepare(command, inputs);
-        if let Ok(prepared) = prepared
-            && matches_stored(&stored, &prepared)
-        {
-            return object(vec![
-                ("status", string("allowed")),
-                ("id", Value::String(raw_id)),
-                ("type", Value::String(stored.type_name.clone())),
-                ("idempotent", Value::Bool(true)),
-                ("at", Value::String(stored.at)),
-                ("events", Value::Array(Vec::new())),
-                ("result", stored.result),
-                ("followUp", stored.follow_up),
-                ("undoable", Value::Bool(stored.undoable)),
-            ]);
-        }
-        return object(vec![
-            ("status", string("rejected")),
-            ("id", Value::String(raw_id)),
-            ("type", Value::String(raw_type)),
-            (
-                "reason",
-                string("Id команды уже использован для другого действия."),
-            ),
-            ("errorCode", string("command-id-conflict")),
-        ]);
-    }
-    let prepared = match prepare(command, inputs) {
+    let prepared = match prepare_envelope(command, inputs) {
         Ok(prepared) => prepared,
         Err(failure) => return command_rejection(command, &failure),
     };
+    if let Some(errors) = unsupported_state(state) {
+        return unsupported(&prepared, errors);
+    }
+    if let Some(stored) = stored_command(state, &prepared.id) {
+        if !matches_stored(&stored, &prepared) {
+            return conflict(&prepared);
+        }
+        return object(vec![
+            ("status", string("allowed")),
+            ("id", Value::String(prepared.id.clone())),
+            ("type", string(prepared.type_name)),
+            ("idempotent", Value::Bool(true)),
+            ("at", Value::String(stored.at)),
+            ("events", Value::Array(Vec::new())),
+            ("result", stored.result),
+            ("followUp", stored.follow_up),
+            ("undoable", Value::Bool(stored.undoable)),
+        ]);
+    }
+    if let Err(failure) = validate_payload(&prepared) {
+        return command_rejection(command, &failure);
+    }
     apply_prepared(state, &prepared)
 }
 

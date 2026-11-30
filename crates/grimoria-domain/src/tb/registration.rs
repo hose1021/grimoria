@@ -203,6 +203,37 @@ mod tests {
     }
 
     #[test]
+    fn the_alignment_predicate_matches_the_real_team_by_default() {
+        let state = dealt(
+            8,
+            &[
+                "washerwoman",
+                "soldier",
+                "virgin",
+                "slayer",
+                "mayor",
+                "recluse",
+                "poisoner",
+                "imp",
+            ],
+        );
+        for id in model::order(&state) {
+            let expected = model::team_of_player(&state, &id).map(|team| {
+                if matches!(team, roles::Team::Minion | roles::Team::Demon) {
+                    "evil"
+                } else {
+                    "good"
+                }
+            });
+            assert_eq!(
+                alignment_of(&state, &id, &Vec::new()),
+                expected,
+                "registration alignment must match the real team"
+            );
+        }
+    }
+
+    #[test]
     fn a_sober_recluse_may_register_as_a_minion_or_demon() {
         let state = dealt(
             8,
