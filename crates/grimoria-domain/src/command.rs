@@ -19,6 +19,8 @@ pub const MAX_REQUEST_BYTES: usize = 16 * 1024 * 1024;
 pub const MAX_STATE_BYTES: usize = 4 * 1024 * 1024;
 /// Maximum serialized response returned by dispatch.
 pub const MAX_RESPONSE_BYTES: usize = 32 * 1024 * 1024;
+/// Maximum applied-ledger records; the largest committed save has 37.
+pub const MAX_APPLIED_ENTRIES: usize = 10_000;
 /// Test-only kernel export bounds, selected above the largest parity workload.
 pub const KERNEL_MAX_COUNT: u32 = 100_000;
 pub const KERNEL_MAX_LENGTH: u32 = 64;
@@ -676,6 +678,13 @@ fn apply_prepared(state: &mut State, prepared: &PreparedCommand) -> Value {
             ("followUp", stored.follow_up),
             ("undoable", Value::Bool(stored.undoable)),
         ]);
+    }
+    let applied = state
+        .get("applied")
+        .and_then(entries)
+        .map_or(0, |applied| applied.len());
+    if applied >= MAX_APPLIED_ENTRIES {
+        return applied_limit(prepared);
     }
     let before = state.clone();
     let draft = match run_draft(state, prepared) {
@@ -1701,6 +1710,20 @@ fn unsupported(prepared: &PreparedCommand, errors: Vec<Wtf16>) -> Value {
             "errors",
             Value::Array(errors.into_iter().map(Value::String).collect()),
         ),
+    ])
+}
+
+fn applied_limit(prepared: &PreparedCommand) -> Value {
+    object(vec![
+        ("status", string("rejected")),
+        ("id", Value::String(prepared.id.clone())),
+        ("type", string(prepared.type_name)),
+        (
+            "reason",
+            string("The applied ledger limit is reached; no identity was pruned."),
+        ),
+        ("errorCode", string("limit")),
+        ("errors", Value::Null),
     ])
 }
 

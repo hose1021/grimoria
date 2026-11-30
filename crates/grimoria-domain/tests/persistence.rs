@@ -16,6 +16,10 @@ fn state() -> State {
     .unwrap()
 }
 
+fn text(value: &str) -> Value {
+    Value::String(grimoria_wire::Wtf16::from_utf8(value))
+}
+
 fn state_with_journal(journal: &str) -> State {
     State::parse(&format!(
         r#"{{"v":4,"phase":"day","notes":"old","applied":{{}},"journal":{journal}}}"#

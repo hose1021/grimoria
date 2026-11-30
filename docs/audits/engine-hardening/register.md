@@ -378,7 +378,7 @@ the shared kernel. The committed 18-entry journal replays unchanged.
 
 | Finding | Evidence |
 | --- | --- |
-| F-02 | `persistence::successful_response_parses_under_the_same_limits`, `persistence::post_mutation_state_limit_rejects_without_commit` |
+| F-02 | `persistence::applied_ledger_boundary_rejects_without_pruning`, `persistence::successful_response_parses_under_the_same_limits`, `persistence::post_mutation_state_limit_rejects_without_commit` |
 | F-03 | `persistence::kernel_exports_reject_extreme_parameters`, WASM `kernel_exports_reject_extreme_parameters` |
 | F-04 | `persistence::prototype_named_command_ids_are_own_data`, WASM `prototype_named_command_ids_are_own_ledger_data` |
 | F-05 | `commands.test.ts::prototype-named command ids are own ledger data` |
@@ -411,7 +411,7 @@ the shared kernel. The committed 18-entry journal replays unchanged.
   released record without a fingerprint or identity.
 
 **Commands:** `cargo test --workspace --locked` 140 passed;
-`cargo test -p grimoria-domain --test persistence` 11 passed;
+`cargo test -p grimoria-domain --test persistence` 12 passed;
 `cargo test -p grimoria-wasm --target wasm32-unknown-unknown` 15 passed;
 `node --test src/core/engine/persistence-corpus.test.ts` 4 passed;
 `scripts/set-notes-differential.ts` 52 checks;

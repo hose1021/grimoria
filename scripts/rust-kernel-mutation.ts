@@ -150,6 +150,13 @@ export const MUTANTS: Mutant[] = [
     to: `    if false && fingerprint.is_none() && identity.is_none() {`,
   },
   {
+    name: "applied ledger boundary bypass",
+    test: "persistence::applied_ledger_boundary_rejects_without_pruning",
+    file: "crates/grimoria-domain/src/command.rs",
+    from: `    if applied >= MAX_APPLIED_ENTRIES {`,
+    to: `    if false && applied >= MAX_APPLIED_ENTRIES {`,
+  },
+  {
     name: "post-mutation state limit bypass",
     test: "persistence::post_mutation_state_limit_rejects_without_commit",
     file: "crates/grimoria-domain/src/command.rs",
