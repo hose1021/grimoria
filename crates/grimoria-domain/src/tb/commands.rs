@@ -15,14 +15,9 @@ fn validate_start_game(payload: &Value) -> Result<(), PrepareFailure> {
     let fields = entries(payload).expect("payload is an object");
     for (name, value) in fields {
         match name.to_utf8().as_deref() {
-            Ok("assignment") => {
+            Ok("options") => {
                 if !matches!(value, Value::Object(_)) {
-                    return Err(prepared_payload_error("assignment", "startGame", "object"));
-                }
-            }
-            Ok("secrets") => {
-                if !matches!(value, Value::Bool(_)) {
-                    return Err(prepared_payload_error("secrets", "startGame", "boolean"));
+                    return Err(prepared_payload_error("options", "startGame", "object"));
                 }
             }
             Ok(_) => {
@@ -44,8 +39,14 @@ fn apply_start_game(
     context: &mut ExecutionContext,
 ) -> CommandOutcome {
     let fields = entries(payload).unwrap_or(&[]);
-    let assignment = field(fields, "assignment").filter(|value| matches!(value, Value::Object(_)));
-    let secrets = !matches!(field(fields, "secrets"), Some(Value::Bool(false)));
+    let options = field(fields, "options");
+    let assignment = options
+        .and_then(|options| model::get(options, "assignment"))
+        .filter(|value| matches!(value, Value::Object(_)));
+    let secrets = !matches!(
+        options.and_then(|options| model::get(options, "secrets")),
+        Some(Value::Bool(false))
+    );
     match setup::start_game(state, assignment, secrets, context) {
         Ok(()) => CommandOutcome::Allowed {
             result: object(vec![("ok", Value::Bool(true))]),
@@ -122,13 +123,9 @@ fn validate_auto_secrets(payload: &Value) -> Result<(), PrepareFailure> {
     let fields = entries(payload).expect("payload is an object");
     for (name, value) in fields {
         match name.to_utf8().as_deref() {
-            Ok("onlyMissing") => {
-                if !matches!(value, Value::Bool(_)) {
-                    return Err(prepared_payload_error(
-                        "onlyMissing",
-                        "autoSecrets",
-                        "boolean",
-                    ));
+            Ok("options") => {
+                if !matches!(value, Value::Object(_)) {
+                    return Err(prepared_payload_error("options", "autoSecrets", "object"));
                 }
             }
             Ok(_) => {
@@ -150,7 +147,8 @@ fn apply_auto_secrets(
     _context: &mut ExecutionContext,
 ) -> CommandOutcome {
     let only_missing = matches!(
-        field(entries(payload).unwrap_or(&[]), "onlyMissing"),
+        field(entries(payload).unwrap_or(&[]), "options")
+            .and_then(|options| model::get(options, "onlyMissing")),
         Some(Value::Bool(true))
     );
     setup::auto_secrets(state, only_missing);

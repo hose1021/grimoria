@@ -68,6 +68,18 @@ pub enum CommandKind {
     StartGame,
     ClaimSeat,
     AutoSecrets,
+    StartNight,
+    CompleteStep,
+    SkipStep,
+    EndNight,
+    ChooseDemonHeir,
+    OpenNominations,
+    Nominate,
+    RecordVotes,
+    Execute,
+    ExecuteByDecision,
+    EndDay,
+    UseSlayer,
 }
 
 /// Result of one spec execution on an isolated draft.
@@ -134,6 +146,18 @@ pub fn command_spec(name: &str) -> Option<&'static CommandSpec> {
         "startGame" => Some(&crate::tb::commands::START_GAME),
         "claimSeat" => Some(&crate::tb::commands::CLAIM_SEAT),
         "autoSecrets" => Some(&crate::tb::commands::AUTO_SECRETS),
+        "startNight" => Some(&crate::tb::commands::START_NIGHT),
+        "completeStep" => Some(&crate::tb::commands::COMPLETE_STEP),
+        "skipStep" => Some(&crate::tb::commands::SKIP_STEP),
+        "endNight" => Some(&crate::tb::commands::END_NIGHT),
+        "chooseDemonHeir" => Some(&crate::tb::commands::CHOOSE_DEMON_HEIR),
+        "openNominations" => Some(&crate::tb::commands::OPEN_NOMINATIONS),
+        "nominate" => Some(&crate::tb::commands::NOMINATE),
+        "recordVotes" => Some(&crate::tb::commands::RECORD_VOTES),
+        "execute" => Some(&crate::tb::commands::EXECUTE),
+        "executeByDecision" => Some(&crate::tb::commands::EXECUTE_BY_DECISION),
+        "endDay" => Some(&crate::tb::commands::END_DAY),
+        "useSlayer" => Some(&crate::tb::commands::USE_SLAYER),
         _ => None,
     }
 }

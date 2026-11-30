@@ -169,6 +169,39 @@ pub fn build_queue(state: &State) -> Vec<Value> {
             steps.push(step);
             continue;
         }
+        if *role_id == "undertaker" && model::execution_death(state, night - 1).is_none() {
+            continue;
+        }
+        if *role_id == "ravenkeeper" {
+            let died_tonight = model::ordered(state)
+                .into_iter()
+                .find(|(_, player)| {
+                    model::effective_role(player).as_deref() == Some("ravenkeeper")
+                        && !model::boolean(player, "alive").unwrap_or(false)
+                        && model::get(player, "deadAt").is_some_and(|dead_at| {
+                            model::string_eq(dead_at, "phase", "night")
+                                && model::integer(dead_at, "number") == Some(night)
+                        })
+                })
+                .map(|(id, _)| id);
+            if let Some(actor) = died_tonight {
+                let actor_text = actor.to_utf8().unwrap_or_default();
+                let key = format!("n{night}-{index}-ravenkeeper-{actor_text}");
+                let mut step = make_step(
+                    key,
+                    "role",
+                    Some(role_id),
+                    Some(&actor),
+                    index as u32,
+                    "character",
+                    "one-any",
+                );
+                set(&mut step, "actorAlive", Value::Bool(false));
+                set(&mut step, "deadTonight", Value::Bool(true));
+                steps.push(step);
+            }
+            continue;
+        }
         let Some(actor) = living_with_role(state, role_id) else {
             continue;
         };

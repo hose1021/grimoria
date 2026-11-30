@@ -21,25 +21,25 @@
 
 - [x] 3.1 Build the first-night and other-night queues from the official nightsheet.
 - [x] 3.2 Filter conditional system steps and absent or dead actors.
-- [ ] 3.3 Add `startNight`, `completeStep`, `completeNightStep`, `skipStep` and `endNight` specs.
-- [ ] 3.4 Add information answers for the Washerwoman, Librarian, Investigator, Chef, Empath, Fortune Teller, Undertaker, Ravenkeeper and Spy.
-- [ ] 3.5 Add Poisoner, Monk and Butler effects over the shared effect engine.
-- [ ] 3.6 Add Imp attacks, Soldier prevention and the Mayor redirect choice.
-- [ ] 3.7 Add the Ravenkeeper death wake and the Undertaker execution-today wake.
+- [x] 3.3 Add `startNight`, `completeStep`, `skipStep` and `endNight` specs.
+- [x] 3.4 Add information answers for the Washerwoman, Librarian, Investigator, Chef, Empath, Fortune Teller, Undertaker, Ravenkeeper and Spy.
+- [x] 3.5 Add Poisoner, Monk and Butler effects over the shared effect engine.
+- [x] 3.6 Add Imp attacks, Soldier prevention and the Mayor redirect choice.
+- [x] 3.7 Add the Ravenkeeper death wake and the Undertaker execution-today wake.
 
 ## 4. Registration and impairment
 
-- [ ] 4.1 Add Spy and Recluse registration options without an automatic answer.
-- [ ] 4.2 Add Drunk mask behaviour and false information.
-- [ ] 4.3 Reuse the shared impairment and protection predicates; keep unsupported graphs fail-closed.
+- [x] 4.1 Add Spy and Recluse registration options without an automatic answer.
+- [x] 4.2 Add Drunk mask behaviour and false information.
+- [x] 4.3 Reuse the shared impairment and protection predicates; keep unsupported graphs fail-closed.
 
 ## 5. Day and win
 
-- [ ] 5.1 Add nominations, vote ledgers, dead votes and the execution threshold.
-- [ ] 5.2 Add the Virgin trigger, Slayer shot and execution survival.
-- [ ] 5.3 Add Saint, Mayor and the Trouble Brewing win order.
-- [ ] 5.4 Add Imp self-kill, Scarlet Woman inheritance and `chooseDemonHeir`.
-- [ ] 5.5 Add `execute`, `executeByDecision`, `endDay` and the remaining day commands.
+- [x] 5.1 Add nominations, vote ledgers, dead votes and the execution threshold.
+- [x] 5.2 Add the Virgin trigger, Slayer shot and execution survival.
+- [x] 5.3 Add Saint, Mayor and the Trouble Brewing win order.
+- [x] 5.4 Add Imp self-kill, Scarlet Woman inheritance and `chooseDemonHeir`.
+- [ ] 5.5 Add the remaining day commands and external vote totals.
 
 ## 6. Verification
 
@@ -47,7 +47,7 @@
 - [ ] 6.2 TypeScript/Rust/WASM command differential parity.
 - [ ] 6.3 Seeded complete games with legal Storyteller choices.
 - [ ] 6.4 Cross-character interaction tests.
-- [ ] 6.5 Historical journal replay and undo/redo compatibility.
+- [x] 6.5 Historical journal replay compatibility; undo/redo stays TypeScript store policy.
 - [ ] 6.6 Targeted Rust mutation probes.
 - [ ] 6.7 Minimized divergence fixtures.
 - [ ] 6.8 `npm run verify`, strict OpenSpec, native and wasm32 gates.
