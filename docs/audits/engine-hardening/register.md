@@ -329,14 +329,15 @@ historical-save rejection, Phase 6 or production WASM change.
   `cyclic_stored_commands_fail_closed_before_idempotency_and_conflict`,
   `diagnostics_still_inspect_cyclic_state`, plus the extended
   `cyclic_execution_queries_fail_closed` query matrix.
-- **Atomicity coverage:** the generic kernel tests cover rejections and choices
-  through the test command specs and `setNotes`; the setNotes and TB
-  differential suites compare exact state after their rejection and choice
-  fixtures. The following are not claimed as exhaustively covered: registered
-  commands absent from those differential fixtures, and Storyteller-choice
-  outcomes not represented by the test specs or differential cases. Expanding
+- **Atomicity coverage:** the generic kernel path covers every registered
+  command through `run_draft`; explicit rejection and choice assertions cover
+  the test command specs and `setNotes`. Exact post-state equality in the
+  differential suites covers the `setNotes` cases and the TB envelope probes
+  built on the `startGame` base. Not covered by this evidence: per-command
+  rejection and choice fixtures for the remaining TB commands, and
+  role-specific Storyteller-choice outcomes absent from the fixtures. Expanding
   that matrix belongs to the verification workstream; Slice 1 does not mark
-  every registered command as proved.
+  every registered command or choice outcome as proved.
 - **Gate update:** `scripts/effects-differential.ts` now expects the approved
   `CYCLIC_EFFECT_DEPENDENCY` error for cyclic execution queries instead of the
   legacy false/null values. The check count is unchanged.
