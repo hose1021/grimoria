@@ -6,6 +6,7 @@
 
 use grimoria_wire::{Operation, Value, WIRE_VERSION, WireError, Wtf16};
 
+use crate::effects::{CYCLIC_EFFECT_DEPENDENCY, GraphResult, effect_graph, state_at};
 use crate::kernel::ExecutionContext;
 use crate::state::{State, entries, field, text};
 
@@ -476,6 +477,9 @@ pub fn validate(state: &State, command: &Value, inputs: &Inputs) -> Value {
     if let Some(errors) = unsupported_state(state) {
         return unsupported(&prepared, errors);
     }
+    if let Some(effect_ids) = cycle_precondition(state) {
+        return cyclic(&prepared, effect_ids);
+    }
     if let Some(stored) = stored_command(state, &prepared.id) {
         if !matches_stored(&stored, &prepared) {
             return conflict(&prepared);
@@ -496,6 +500,9 @@ pub fn validate(state: &State, command: &Value, inputs: &Inputs) -> Value {
 fn validate_prepared(state: &State, prepared: &PreparedCommand) -> Value {
     if let Some(errors) = unsupported_state(state) {
         return unsupported(prepared, errors);
+    }
+    if let Some(effect_ids) = cycle_precondition(state) {
+        return cyclic(prepared, effect_ids);
     }
     if let Some(stored) = stored_command(state, &prepared.id) {
         if !matches_stored(&stored, prepared) {
@@ -529,6 +536,9 @@ pub fn preview(state: &State, command: &Value, inputs: &Inputs) -> Value {
     if let Some(errors) = unsupported_state(state) {
         return unsupported(&prepared, errors);
     }
+    if let Some(effect_ids) = cycle_precondition(state) {
+        return cyclic(&prepared, effect_ids);
+    }
     if let Some(stored) = stored_command(state, &prepared.id) {
         if !matches_stored(&stored, &prepared) {
             return conflict(&prepared);
@@ -553,6 +563,9 @@ pub fn preview(state: &State, command: &Value, inputs: &Inputs) -> Value {
 fn preview_prepared(state: &State, prepared: &PreparedCommand) -> Value {
     if let Some(errors) = unsupported_state(state) {
         return unsupported(prepared, errors);
+    }
+    if let Some(effect_ids) = cycle_precondition(state) {
+        return cyclic(prepared, effect_ids);
     }
     if let Some(stored) = stored_command(state, &prepared.id) {
         if !matches_stored(&stored, prepared) {
@@ -605,6 +618,9 @@ pub fn apply(state: &mut State, command: &Value, inputs: &Inputs) -> Value {
     if let Some(errors) = unsupported_state(state) {
         return unsupported(&prepared, errors);
     }
+    if let Some(effect_ids) = cycle_precondition(state) {
+        return cyclic(&prepared, effect_ids);
+    }
     if let Some(stored) = stored_command(state, &prepared.id) {
         if !matches_stored(&stored, &prepared) {
             return conflict(&prepared);
@@ -630,6 +646,9 @@ pub fn apply(state: &mut State, command: &Value, inputs: &Inputs) -> Value {
 fn apply_prepared(state: &mut State, prepared: &PreparedCommand) -> Value {
     if let Some(errors) = unsupported_state(state) {
         return unsupported(prepared, errors);
+    }
+    if let Some(effect_ids) = cycle_precondition(state) {
+        return cyclic(prepared, effect_ids);
     }
     if let Some(stored) = stored_command(state, &prepared.id) {
         if !matches_stored(&stored, prepared) {
@@ -730,6 +749,9 @@ pub fn replay(state: &mut State) -> Value {
             "Журнал содержит неподдерживаемое базовое состояние.",
             None,
         );
+    }
+    if let Some(effect_ids) = cycle_precondition(&base) {
+        return journal_cycle_error(effect_ids);
     }
     let mut current = base.clone();
     if matches!(current.get("applied"), None | Some(Value::Null)) {
@@ -1626,6 +1648,20 @@ fn conflict(prepared: &PreparedCommand) -> Value {
     ])
 }
 
+fn cyclic(prepared: &PreparedCommand, effect_ids: Vec<Wtf16>) -> Value {
+    object(vec![
+        ("status", string("rejected")),
+        ("id", Value::String(prepared.id.clone())),
+        ("type", string(prepared.type_name)),
+        ("reason", string(crate::lifecycle::CYCLE_REASON)),
+        ("errorCode", string(CYCLIC_EFFECT_DEPENDENCY)),
+        (
+            "errors",
+            Value::Array(effect_ids.into_iter().map(Value::String).collect()),
+        ),
+    ])
+}
+
 fn unsupported(prepared: &PreparedCommand, errors: Vec<Wtf16>) -> Value {
     object(vec![
         ("status", string("rejected")),
@@ -1732,7 +1768,29 @@ fn structural_state_errors(state: &State) -> Option<Vec<Wtf16>> {
             }
         }
     }
-    if matches!(state.get("effects"), Some(value) if !matches!(value, Value::Array(_))) {
+    if let Some(Value::Array(effects)) = state.get("effects") {
+        let mut identities = std::collections::HashSet::new();
+        for (index, effect) in effects.iter().enumerate() {
+            let Some(fields) = entries(effect) else {
+                return Some(vec![Wtf16::from_utf8(&format!(
+                    "state.effects.{index}: effect must be an object"
+                ))]);
+            };
+            let id = match field(fields, "id") {
+                Some(Value::String(id)) if !id.as_code_units().is_empty() => id,
+                _ => {
+                    return Some(vec![Wtf16::from_utf8(&format!(
+                        "state.effects.{index}.id: effect identity is invalid"
+                    ))]);
+                }
+            };
+            if !identities.insert(id.clone()) {
+                return Some(vec![Wtf16::from_utf8(&format!(
+                    "state.effects.{index}.id: duplicate effect identity"
+                ))]);
+            }
+        }
+    } else if matches!(state.get("effects"), Some(value) if !matches!(value, Value::Array(_))) {
         return Some(vec![Wtf16::from_utf8(
             "state.effects: unsupported for Phase 2",
         )]);
@@ -1793,6 +1851,13 @@ fn unsupported_state(state: &State) -> Option<Vec<Wtf16>> {
     execution_state_errors(state)
 }
 
+fn cycle_precondition(state: &State) -> Option<Vec<Wtf16>> {
+    match effect_graph(state, state_at(state)) {
+        GraphResult::Cyclic { effect_ids } => Some(effect_ids),
+        GraphResult::Ok(_) | GraphResult::Unsupported { .. } => None,
+    }
+}
+
 /// Returns the exact `prepareCommand` result as JSON.
 pub fn prepare_response(command_json: &str, inputs_json: &str) -> String {
     let inputs = match Inputs::parse(inputs_json) {
@@ -1851,6 +1916,22 @@ fn journal_error(error_code: &str, message: &str, entry_id: Option<Wtf16>) -> Va
         ("error", Value::String(Wtf16::from_utf8(message))),
         ("entryId", entry_id.map_or(Value::Null, Value::String)),
         ("errors", Value::Null),
+    ])
+}
+
+fn journal_cycle_error(effect_ids: Vec<Wtf16>) -> Value {
+    object(vec![
+        ("ok", Value::Bool(false)),
+        ("errorCode", string(CYCLIC_EFFECT_DEPENDENCY)),
+        (
+            "error",
+            Value::String(Wtf16::from_utf8(crate::lifecycle::CYCLE_REASON)),
+        ),
+        ("entryId", Value::Null),
+        (
+            "errors",
+            Value::Array(effect_ids.into_iter().map(Value::String).collect()),
+        ),
     ])
 }
 
@@ -2078,6 +2159,13 @@ mod tests {
         State::parse(BASE).unwrap()
     }
 
+    fn cyclic_state() -> State {
+        State::parse(
+            r#"{"v":4,"phase":"night","night":{"number":2},"players":{"1":{"id":"1","roleId":"imp","alive":true},"2":{"id":"2","roleId":"poisoner","alive":true}},"order":["1","2"],"script":{"roles":["imp","poisoner"]},"day":{"number":1,"nominations":[],"morning":[],"activeNominationId":null,"execution":null,"ended":false,"open":false},"deaths":[],"executions":[],"effects":[{"id":"a","kind":"poison","sourceId":"1","targetId":"2","start":{"phase":"night","number":1},"active":true},{"id":"b","kind":"poison","sourceId":"2","targetId":"1","start":{"phase":"night","number":1},"active":true}],"journal":{"base":null,"entries":[]},"applied":{}}"#,
+        )
+        .unwrap()
+    }
+
     fn test_allowed(
         state: &mut State,
         _payload: &Value,
@@ -2162,6 +2250,18 @@ mod tests {
             "order",
             Value::Array(vec![Value::String(Wtf16::from_utf8("1"))]),
         );
+        CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true))]),
+            follow_up: Value::Null,
+        }
+    }
+
+    fn clear_cycles(
+        state: &mut State,
+        _payload: &Value,
+        _context: &mut ExecutionContext,
+    ) -> CommandOutcome {
+        state.set("effects", Value::Array(Vec::new()));
         CommandOutcome::Allowed {
             result: object(vec![("ok", Value::Bool(true))]),
             follow_up: Value::Null,
@@ -2266,6 +2366,17 @@ mod tests {
         reset_history: false,
         validate: validate_set_notes_payload,
         apply: break_state,
+        events: test_events,
+        lifecycle: crate::lifecycle::post_command_hook,
+    };
+
+    static CLEAR_CYCLES_SPEC: CommandSpec = CommandSpec {
+        kind: CommandKind::SetNotes,
+        name: "setNotes",
+        undoable: false,
+        reset_history: false,
+        validate: validate_set_notes_payload,
+        apply: clear_cycles,
         events: test_events,
         lifecycle: crate::lifecycle::post_command_hook,
     };
@@ -2786,8 +2897,7 @@ mod tests {
 
     #[test]
     fn cyclic_effect_state_rejects_without_mutation() {
-        let json = r#"{"v":4,"phase":"night","night":{"number":2},"players":{"1":{"id":"1","roleId":"imp","alive":true},"2":{"id":"2","roleId":"poisoner","alive":true}},"order":["1","2"],"script":{"roles":["imp","poisoner"]},"day":{"number":1,"nominations":[],"morning":[],"activeNominationId":null,"execution":null,"ended":false,"open":false},"deaths":[],"executions":[],"effects":[{"id":"a","kind":"poison","sourceId":"1","targetId":"2","start":{"phase":"night","number":1},"active":true},{"id":"b","kind":"poison","sourceId":"2","targetId":"1","start":{"phase":"night","number":1},"active":true}],"journal":{"base":null,"entries":[]},"applied":{}}"#;
-        let mut state = State::parse(json).unwrap();
+        let mut state = cyclic_state();
         let before = state.to_json();
         let result = apply(
             &mut state,
@@ -2806,6 +2916,149 @@ mod tests {
             Some(r#"["a","b"]"#.to_string())
         );
         assert_eq!(state.to_json(), before);
+    }
+
+    #[test]
+    fn cyclic_state_rejects_stored_and_conflicting_commands_before_idempotency() {
+        let command =
+            Value::parse(r#"{"id":"cycle","type":"setNotes","payload":{"notes":"new"}}"#).unwrap();
+        let inputs = Inputs::parse(INPUTS).unwrap();
+        let prepared = prepare(&command, &inputs).unwrap();
+        let records = [
+            (
+                "matching",
+                object(vec![
+                    ("type", string("setNotes")),
+                    ("identity", Value::String(prepared.identity.clone())),
+                ]),
+            ),
+            ("conflicting", object(vec![("type", string("startGame"))])),
+        ];
+        for (label, record) in records {
+            let mut state = cyclic_state();
+            state.set("applied", object(vec![("cycle", record)]));
+            let before = state.to_json();
+            for result in [
+                validate(&state, &command, &inputs),
+                preview(&state, &command, &inputs),
+            ] {
+                assert_eq!(
+                    field_at(&result, "errorCode")
+                        .and_then(|value| text(Some(value)))
+                        .and_then(|value| value.to_utf8().ok()),
+                    Some("CYCLIC_EFFECT_DEPENDENCY".to_string()),
+                    "{label}"
+                );
+                assert_eq!(
+                    field_at(&result, "errors").map(Value::to_legacy_canonical),
+                    Some(r#"["a","b"]"#.to_string()),
+                    "{label}"
+                );
+            }
+            let mut applied = state.clone();
+            let result = apply(&mut applied, &command, &inputs);
+            assert_eq!(
+                field_at(&result, "errorCode")
+                    .and_then(|value| text(Some(value)))
+                    .and_then(|value| value.to_utf8().ok()),
+                Some("CYCLIC_EFFECT_DEPENDENCY".to_string()),
+                "{label}"
+            );
+            assert_eq!(applied.to_json(), before, "{label}");
+        }
+    }
+
+    #[test]
+    fn a_command_that_would_clear_a_cycle_is_rejected_before_it_runs() {
+        let mut state = cyclic_state();
+        let before = state.to_json();
+        let result = apply_prepared(&mut state, &prepared(&CLEAR_CYCLES_SPEC));
+        assert_eq!(
+            field_at(&result, "errorCode")
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("CYCLIC_EFFECT_DEPENDENCY".to_string())
+        );
+        assert_eq!(state.to_json(), before);
+    }
+
+    #[test]
+    fn diagnostics_still_inspect_a_cyclic_state() {
+        let state = cyclic_state();
+        let before = state.to_json();
+        let failure = crate::lifecycle::post_command(&state).unwrap_err();
+        assert_eq!(failure.error_code, "CYCLIC_EFFECT_DEPENDENCY");
+        assert_eq!(
+            failure.errors,
+            vec![Wtf16::from_utf8("a"), Wtf16::from_utf8("b")]
+        );
+        let _ = crate::invariants::check_invariants(&state);
+        assert_eq!(state.to_json(), before);
+    }
+
+    #[test]
+    fn cyclic_replay_base_rejects_without_mutation() {
+        let mut base = cyclic_state();
+        base.remove("journal");
+        base.remove("applied");
+        let mut state = cyclic_state();
+        state.set(
+            "journal",
+            object(vec![
+                ("base", base.to_value()),
+                ("entries", Value::Array(Vec::new())),
+            ]),
+        );
+        let before = state.to_json();
+        let result = replay(&mut state);
+        assert_eq!(
+            field_at(&result, "errorCode")
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("CYCLIC_EFFECT_DEPENDENCY".to_string())
+        );
+        assert_eq!(state.to_json(), before);
+    }
+
+    #[test]
+    fn malformed_effect_identities_reject_queries_and_execution() {
+        for (effect, expected) in [
+            (
+                r#"{"kind":"poison"}"#,
+                "state.effects.0.id: effect identity is invalid",
+            ),
+            (
+                r#"{"id":7,"kind":"poison"}"#,
+                "state.effects.0.id: effect identity is invalid",
+            ),
+            (
+                r#"{"id":"","kind":"poison"}"#,
+                "state.effects.0.id: effect identity is invalid",
+            ),
+            (
+                r#"{"id":"a"},{"id":"a"}"#,
+                "state.effects.1.id: duplicate effect identity",
+            ),
+            (
+                r#""not-an-object""#,
+                "state.effects.0: effect must be an object",
+            ),
+        ] {
+            let state = State::parse(&format!(r#"{{"v":4,"effects":[{effect}]}}"#)).unwrap();
+            let errors = query_state_errors(&state).expect(expected);
+            assert_eq!(errors.len(), 1, "{expected}");
+            assert_eq!(errors[0].to_utf8().unwrap(), expected);
+            assert!(execution_state_errors(&state).is_some(), "{expected}");
+        }
+    }
+
+    #[test]
+    fn effect_identity_validation_preserves_wtf16() {
+        let state = State::parse(
+            r#"{"v":4,"effects":[{"id":"\ud800","kind":"poison"},{"id":"\\uD800","kind":"poison"}]}"#,
+        )
+        .unwrap();
+        assert!(query_state_errors(&state).is_none());
     }
 
     #[test]

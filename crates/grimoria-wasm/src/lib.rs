@@ -379,7 +379,7 @@ pub fn effect_roundtrip(effect_json: &str) -> String {
     };
     match grimoria_domain::effects::EffectRecord::from_value(&value) {
         Some(effect) => effect.to_value().to_wire(),
-        None => contract("effect must be an object"),
+        None => contract("effect must be an object with a non-empty string id"),
     }
 }
 

@@ -9,6 +9,12 @@ const INPUTS: &str = r#"{"timestamp":"2026-11-28T00:00:00.000Z","seed":"seed-1",
 const DEFERRED: &str = r#"{"v":4,"phase":"day","notes":"old","applied":{},"journal":{"base":null,"entries":[]},"effects":[{"id":"vig","kind":"drunk","vigormortis":true,"start":{"phase":"night","number":1},"active":true}]}"#;
 const CYCLIC: &str = r#"{"v":4,"phase":"night","night":{"number":2},"players":{"1":{"id":"1","roleId":"imp","alive":true},"2":{"id":"2","roleId":"poisoner","alive":true}},"order":["1","2"],"script":{"roles":["imp","poisoner"]},"day":{"number":1,"nominations":[],"morning":[],"activeNominationId":null,"execution":null,"ended":false,"open":false},"deaths":[],"executions":[],"effects":[{"id":"a","kind":"poison","sourceId":"1","targetId":"2","start":{"phase":"night","number":1},"active":true},{"id":"b","kind":"poison","sourceId":"2","targetId":"1","start":{"phase":"night","number":1},"active":true}],"journal":{"base":null,"entries":[]},"applied":{}}"#;
 const DEAD_SOURCE: &str = r#"{"v":4,"phase":"night","night":{"number":2},"day":{"number":1,"nominations":[],"morning":[],"activeNominationId":null,"execution":null,"ended":false,"open":false},"deaths":[],"executions":[],"players":{"1":{"id":"1","roleId":"monk","alive":false,"team":"good"},"2":{"id":"2","roleId":"imp","alive":true,"team":"evil"},"3":{"id":"3","roleId":"chef","alive":true,"team":"good"},"4":{"id":"4","roleId":"soldier","alive":true,"team":"good"}},"order":["1","2","3","4"],"script":{"roles":["poisoner","imp","chef","soldier"]},"effects":[{"id":"guard","kind":"protected","sourceId":"1","targetId":"3","start":{"phase":"night","number":1},"active":true}]}"#;
+const MISSING_EFFECT_ID: &str = r#"{"v":4,"effects":[{"kind":"poison"}]}"#;
+const NON_STRING_EFFECT_ID: &str = r#"{"v":4,"effects":[{"id":7,"kind":"poison"}]}"#;
+const EMPTY_EFFECT_ID: &str = r#"{"v":4,"effects":[{"id":"","kind":"poison"}]}"#;
+const DUPLICATE_EFFECT_IDS: &str =
+    r#"{"v":4,"effects":[{"id":"a","kind":"poison"},{"id":"a","kind":"poison"}]}"#;
+const NON_OBJECT_EFFECT: &str = r#"{"v":4,"effects":["bad"]}"#;
 
 fn field<'a>(value: &'a Value, name: &str) -> Option<&'a Value> {
     let Value::Object(entries) = value else {
@@ -59,10 +65,14 @@ fn diagnostics_still_inspect_unsupported_state() {
 #[wasm_bindgen_test]
 fn cyclic_execution_queries_fail_closed() {
     for output in [
+        grimoria_wasm::effect_graph(CYCLIC, ""),
+        grimoria_wasm::effect_active(CYCLIC, "\"a\"", ""),
+        grimoria_wasm::active_effects(CYCLIC, "", ""),
         grimoria_wasm::is_impaired(CYCLIC, "\"1\"", ""),
         grimoria_wasm::soldier_safe(CYCLIC, "\"1\"", ""),
         grimoria_wasm::mayor_redirects(CYCLIC, "\"2\"", ""),
-        grimoria_wasm::effect_graph(CYCLIC, ""),
+        grimoria_wasm::butler_master(CYCLIC, "\"1\"", ""),
+        grimoria_wasm::protection_for(CYCLIC, "\"1\"", ""),
     ] {
         let value = Value::parse(&output).unwrap();
         assert_eq!(
@@ -70,6 +80,84 @@ fn cyclic_execution_queries_fail_closed() {
             Some("CYCLIC_EFFECT_DEPENDENCY")
         );
     }
+}
+
+#[wasm_bindgen_test]
+fn malformed_effect_identities_reject_every_execution_query() {
+    for state in [
+        MISSING_EFFECT_ID,
+        NON_STRING_EFFECT_ID,
+        EMPTY_EFFECT_ID,
+        DUPLICATE_EFFECT_IDS,
+        NON_OBJECT_EFFECT,
+    ] {
+        for output in [
+            grimoria_wasm::effect_graph(state, ""),
+            grimoria_wasm::effect_active(state, "\"a\"", ""),
+            grimoria_wasm::active_effects(state, "", ""),
+            grimoria_wasm::is_impaired(state, "\"1\"", ""),
+            grimoria_wasm::soldier_safe(state, "\"1\"", ""),
+            grimoria_wasm::mayor_redirects(state, "\"1\"", ""),
+            grimoria_wasm::butler_master(state, "\"1\"", ""),
+            grimoria_wasm::protection_for(state, "\"1\"", ""),
+        ] {
+            let value = Value::parse(&output).unwrap();
+            assert_eq!(
+                error_code(&value).as_deref(),
+                Some("unsupported-state"),
+                "{state}"
+            );
+        }
+    }
+    let roundtrip = grimoria_wasm::effect_roundtrip(r#"{"kind":"poison"}"#);
+    assert!(roundtrip.contains("engine-contract-violation"));
+}
+
+#[wasm_bindgen_test]
+fn cyclic_stored_commands_fail_closed_before_idempotency_and_conflict() {
+    let command = r#"{"id":"cycle","type":"setNotes","payload":{"notes":"new"}}"#;
+    for applied in [
+        r#""applied":{"cycle":{"type":"setNotes"}}"#,
+        r#""applied":{"cycle":{"type":"startGame"}}"#,
+    ] {
+        let state = CYCLIC.replace(r#""applied":{}"#, applied);
+        for operation in ["validate_command", "preview_command", "apply_command"] {
+            let output = Value::parse(&grimoria_wasm::dispatch(
+                1, operation, &state, command, INPUTS,
+            ))
+            .unwrap();
+            let result = if operation == "apply_command" {
+                field(&output, "result").expect("result exists")
+            } else {
+                &output
+            };
+            assert_eq!(
+                error_code(result).as_deref(),
+                Some("CYCLIC_EFFECT_DEPENDENCY"),
+                "{operation} {applied}"
+            );
+            if operation == "apply_command" {
+                assert_eq!(
+                    field(&output, "state").unwrap().to_wire(),
+                    Value::parse(&state).unwrap().to_wire()
+                );
+            }
+        }
+    }
+}
+
+#[wasm_bindgen_test]
+fn diagnostics_still_inspect_cyclic_state() {
+    let diagnostic = Value::parse(&grimoria_wasm::lifecycle_check(CYCLIC)).unwrap();
+    assert_eq!(
+        error_code(&diagnostic).as_deref(),
+        Some("CYCLIC_EFFECT_DEPENDENCY")
+    );
+    let invariants = Value::parse(&grimoria_wasm::invariants_check(CYCLIC)).unwrap();
+    assert_ne!(
+        error_code(&invariants).as_deref(),
+        Some("unsupported-state")
+    );
 }
 
 #[wasm_bindgen_test]

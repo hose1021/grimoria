@@ -110,9 +110,9 @@ Every `fix-5h` and `verify-5h` row is listed here. The plan and
 | F-12 | Info | security | P2 | verify-5h | `T-PRIVACY-02` diagnostic policy test | Diagnostics carry paths and digests only; identifiers are bounded; `lifecycle_check` and `invariants_check` do not expose notes, roles or names |
 | N-01 | Medium | performance | P1 | fix-5h | `T-EFFECT-01` 50/100/200/1,000 effects | One cached adjacency/topological pass; accepted effect count is bounded; p95 is linear or near-linear and meets the recorded budget |
 | N-02 | Medium | performance | P1 | fix-5h | `T-CASCADE-01` 1k/10k/100k items | Heap or ordered-set ready queue with precomputed keys; no `remove(0)` or per-comparison `Vec` allocation; items are capped |
-| N-03 | Low/Medium | kernel | P1 | owner-decision | `T-CYCLE-01` cyclic Soldier/Mayor/predicate | Authorized 2026-12-01: fail closed on invalid cyclic execution states with the existing approved error contract; diagnostics remain read-only. Implemented in Slice 1. |
+| N-03 | Low/Medium | kernel | P1 | owner-decision | `T-CYCLE-01` cyclic Soldier/Mayor/predicate | Authorized 2026-12-01: fail closed on invalid cyclic execution states with the existing approved error contract; diagnostics remain read-only. Implemented in Slice 1: validate, preview, apply and replay check the cycle precondition before stored-id idempotency and conflict; a command cannot repair a cycle. |
 | N-04 | Low/Medium | kernel | P1 | fix-5h | `T-SURFACE-01` deferred/Pukka through every execution query | Implemented in Slice 1: execution queries reject the same unsupported state before effect resolution; diagnostics still report without executing |
-| N-05 | Low | kernel | P1 | fix-5h | `T-SURFACE-02` `roleId: 42`, missing/duplicate effect id | Implemented in Slice 1: execution surfaces agree; field types are checked; missing/duplicate effect ids reject before graph construction; no `"undefined"` key |
+| N-05 | Low | kernel | P1 | fix-5h | `T-SURFACE-02` `roleId: 42`, missing/duplicate effect id | Implemented in Slice 1: execution surfaces agree; field types are checked; non-object effects and missing, non-string, empty or duplicate effect ids reject before graph construction; `EffectRecord` no longer substitutes `"undefined"`; WTF-16 identities stay distinct |
 
 ## Persistence register (PGAME)
 
@@ -270,6 +270,21 @@ frozen inputs. Phase 6 may add typed fields and arms; it does not rebuild them.
 | PGAME-M2 | Low | verification | P2 | verify-5h | `T-WIN-02` archive symlink test | The symlink case runs in Linux CI; a Windows run that cannot create a symlink reports not run, never a pass |
 | PGAME-M3 | Medium | verification | P1 | fix-5h | `T-WASM-01` release wasm32 parity | All persistence, wire, kernel and effect parity checks run against a `--release` wasm32 build before cutover; debug evidence stays labelled debug |
 
+## CONF classification reconciliation
+
+The original CONF package and the effective owner-review classification are
+recorded separately. They are not merged.
+
+| Classification source | Pass | Confirmed | Unsupported | Ambiguous | Blocked |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original CONF publication | 62 | 6 | 13 | 8 | 56 |
+| Effective owner review | 62 | 5 | 13 | 8 | 56 |
+
+The original six confirmed cases include `IC-DR-11` (alias M15). Effective
+owner review keeps `IC-DR-11`/M15 pending the owner's pinned-source decision, so
+the effective confirmed count is five plus one owner-decision row. The published
+file count, case count and expected outcomes are unchanged.
+
 ## Slice 1 evidence (2026-12-01)
 
 Scope: shared command kernel correctness only. No Slice 2, performance,
@@ -281,27 +296,56 @@ historical-save rejection, Phase 6 or production WASM change.
   `soldier_safe=true` on the cyclic fixture; direct queries resolved the effect
   graph two or three times; `effect_graph` returned a graph for a deferred
   state instead of failing closed. The old `prepare` and `prepare_envelope`
-  duplicated the envelope stages.
+  duplicated the envelope stages. Direct queries also reached graph construction
+  with missing or duplicate effect identities, and `EffectRecord::from_value`
+  substituted `"undefined"`.
 - **GREEN:** `prepare` and `prepare_envelope` are two explicit policies over one
   implementation; structural, unsupported-semantics and invariant stages are
-  separate; execution queries validate, resolve one graph and fail closed on a
-  cycle; diagnostics remain read-only.
-- **Tests:** `prepare_policies_keep_their_own_order`,
+  separate; execution queries validate effect record shape and identity, resolve
+  one graph and fail closed on a cycle; validate, preview, apply and replay check
+  the cycle before stored-id idempotency or conflict; diagnostics remain
+  read-only.
+- **Existing coverage retained:** `prepare_policies_keep_their_own_order`,
   `set_notes_apply_keeps_payload_first`,
   `non_set_notes_apply_keeps_envelope_first`,
   `validate_keeps_conflict_before_payload_validation`,
   `diagnostic_inspection_separates_unsupported_execution_state`,
-  `replay_preserves_each_commands_pre_state_seed`;
-  WASM `execution_queries_reject_unsupported_state`,
+  `replay_preserves_each_commands_pre_state_seed`,
+  `cyclic_effect_state_rejects_without_mutation`; WASM
+  `execution_queries_reject_unsupported_state`,
   `queries_accept_a_structurally_valid_snapshot_without_catalog_invariants`,
   `diagnostics_still_inspect_unsupported_state`,
   `cyclic_execution_queries_fail_closed`,
   `rejected_apply_leaves_the_wire_state_unchanged`.
+- **New assertions:** native
+  `cyclic_state_rejects_stored_and_conflicting_commands_before_idempotency`,
+  `a_command_that_would_clear_a_cycle_is_rejected_before_it_runs`,
+  `diagnostics_still_inspect_a_cyclic_state`,
+  `cyclic_replay_base_rejects_without_mutation`,
+  `malformed_effect_identities_reject_queries_and_execution`,
+  `effect_identity_validation_preserves_wtf16`,
+  `effect_records_require_a_non_empty_string_identity`; WASM
+  `malformed_effect_identities_reject_every_execution_query`,
+  `cyclic_stored_commands_fail_closed_before_idempotency_and_conflict`,
+  `diagnostics_still_inspect_cyclic_state`, plus the extended
+  `cyclic_execution_queries_fail_closed` query matrix.
+- **Atomicity coverage:** the generic kernel tests cover rejections and choices
+  through the test command specs and `setNotes`; the setNotes and TB
+  differential suites compare exact state after their rejection and choice
+  fixtures. The following are not claimed as exhaustively covered: registered
+  commands absent from those differential fixtures, and Storyteller-choice
+  outcomes not represented by the test specs or differential cases. Expanding
+  that matrix belongs to the verification workstream; Slice 1 does not mark
+  every registered command as proved.
 - **Gate update:** `scripts/effects-differential.ts` now expects the approved
   `CYCLIC_EFFECT_DEPENDENCY` error for cyclic execution queries instead of the
   legacy false/null values. The check count is unchanged.
-- **Commands:** `cargo test -p grimoria-domain` 92 passed;
-  `cargo test -p grimoria-wasm --target wasm32-unknown-unknown` 9 passed;
+- **Commands:** `cargo test -p grimoria-domain` 99 passed;
+  `cargo test --workspace --locked` 130 passed;
+  `cargo test -p grimoria-wasm --target wasm32-unknown-unknown` 12 passed
+  (8 command, 4 wire);
+  `node scripts/effects-differential.ts` 9,366 checks passed;
+  `node scripts/rust-kernel-mutation.ts` 25/25 killed;
   `cargo clippy --workspace --all-targets -- -D warnings` clean;
   `cargo fmt --all --check` clean.
 - **Not run locally:** `scripts/set-notes-differential.ts` and

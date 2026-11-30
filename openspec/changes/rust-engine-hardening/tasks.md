@@ -39,13 +39,19 @@
 - [x] 2.5 Separate structural validation, unsupported-domain-state validation,
   diagnostic inspection and execution preconditions. `lifecycle_check` and
   `invariants_check` report without executing or mutating.
-- [x] 2.6 Prove byte-identical rejection and choice for every registered command.
+- [x] 2.6 Keep the generic rejection and choice atomicity contract. Record the
+  commands exercised by native, WASM and differential suites and list uncovered
+  cases; do not claim exhaustive per-command coverage.
 - [x] 2.7 Prove deterministic per-command context, id suffix and event order
   across preview, apply and replay.
 - [x] 2.8 Prove WTF-16 identity and serialization equality for ids, hashes,
   fingerprints, ledger keys and effect keys.
 - [x] 2.9 Fix N-04 and N-05. F-02, F-06, F-07, F-08, R1, R2 and R7 move to
   Slice 2.
+- [x] 2.10 Enforce N-03 before stored-id idempotency and conflict in validate,
+  preview, apply and replay. Do not add a cycle-repair command.
+- [x] 2.11 Reject non-object effects and missing, non-string, empty or duplicate
+  effect ids before graph construction; keep WTF-16 identities distinct.
 
 ## 3. Persistence and security (Workstream 2)
 
@@ -156,13 +162,19 @@
   recorded in `baseline.md`.
 - GREEN: Slice 1 (2026-12-01) has two explicit envelope policies, separate
   structural/unsupported/diagnostic stages, one graph per execution query,
-  fail-closed cycles and preserved per-command seeds.
-  `cargo test -p grimoria-domain` 92 passed; `cargo test -p grimoria-wasm
-  --target wasm32-unknown-unknown` 9 passed; clippy and fmt are clean. No
-  historical-save rejection or performance change is included.
+  effect identity validation, fail-closed cycles before stored-id replay and
+  preserved per-command seeds.
+  `cargo test -p grimoria-domain` 99 passed; `cargo test --workspace --locked`
+  130 passed; `cargo test -p grimoria-wasm --target wasm32-unknown-unknown`
+  12 passed; `node scripts/effects-differential.ts` 9,366 checks passed;
+  `node scripts/rust-kernel-mutation.ts` 25/25 killed; clippy and fmt are clean.
+  No historical-save rejection or performance change is included.
 - NOT RUN locally: `scripts/set-notes-differential.ts` and
   `scripts/kernel-parity.ts` are blocked by PGAME-M1 on Windows; CI runs them.
 - Gate update: `scripts/effects-differential.ts` expects the approved
   `CYCLIC_EFFECT_DEPENDENCY` error for cyclic execution queries. The check count
   is unchanged.
+- Mutation update: the lifecycle probe now disconnects the shared lifecycle call
+  in `run_draft` and targets `invalid_drafts_are_rejected_by_the_shared_lifecycle`;
+  the identity probe targets the required `id` guard.
 - GREEN (remaining): Slice 2-5 are not authorized. Their findings stay open.

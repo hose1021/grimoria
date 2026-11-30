@@ -70,9 +70,13 @@ pub struct EffectRecord {
 impl EffectRecord {
     pub fn from_value(value: &Value) -> Option<Self> {
         let fields = entries(value)?;
+        let id = match field(fields, "id") {
+            Some(Value::String(id)) if !id.as_code_units().is_empty() => id.clone(),
+            _ => return None,
+        };
         Some(Self {
             raw: value.clone(),
-            id: text(field(fields, "id")).unwrap_or_else(|| Wtf16::from_utf8("undefined")),
+            id,
             kind: text(field(fields, "kind"))
                 .and_then(|kind| kind.to_utf8().ok())
                 .unwrap_or_default(),
@@ -875,6 +879,20 @@ mod tests {
         .unwrap();
         let effect = EffectRecord::from_value(&value).unwrap();
         assert_eq!(effect.to_value().to_wire(), value.to_wire());
+    }
+
+    #[test]
+    fn effect_records_require_a_non_empty_string_identity() {
+        for value in [
+            r#"{"kind":"poison"}"#,
+            r#"{"id":7,"kind":"poison"}"#,
+            r#"{"id":"","kind":"poison"}"#,
+        ] {
+            assert!(
+                EffectRecord::from_value(&Value::parse(value).unwrap()).is_none(),
+                "{value}"
+            );
+        }
     }
 
     #[test]

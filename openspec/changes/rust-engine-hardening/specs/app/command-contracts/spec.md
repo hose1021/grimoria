@@ -28,6 +28,26 @@ on the command path and in diagnostic inspection.
 - **WHEN** a player `roleId` is a number
 - **THEN** every execution surface rejects the state and no surface reports an empty invariant list
 
+#### Scenario: Malformed effect identity
+
+- **WHEN** an effect is not an object, lacks `id`, has a non-string or empty `id`, or repeats another `id`
+- **THEN** every execution query and command path rejects before graph construction and reports `unsupported-state`
+
+#### Scenario: WTF-16 effect identities
+
+- **WHEN** two effects use distinct lone-surrogate or supplementary identities
+- **THEN** structural validation accepts them and duplicate detection does not collide
+
+#### Scenario: Cyclic stored command
+
+- **WHEN** a cyclic state carries a stored command with a matching or conflicting stored identity
+- **THEN** validate, preview and apply return the approved cyclic error before idempotency or conflict, and the state is unchanged
+
+#### Scenario: Cyclic repair attempt
+
+- **WHEN** a command would remove an existing cycle
+- **THEN** the cyclic precondition rejects it before the handler runs; no repair command is added
+
 ### Requirement: Operation-specific precedence is preserved
 
 Validation precedence SHALL be operation-specific and SHALL follow the accepted

@@ -24,17 +24,25 @@ operation order.
    validation for validate/preview/non-`setNotes` apply.
 3. Add the matrix tests and the Phase 5 envelope regressions.
 4. Route execution queries through structural -> unsupported-domain -> one
-   effect graph. Keep diagnostic inspection read-only.
-5. Prove atomic rejection, WTF-16 identity and deterministic per-command
-   context.
+   effect graph. Reject non-object effects and missing, non-string, empty or
+   duplicate effect ids before graph construction. Keep diagnostic inspection
+   read-only.
+5. Check the cyclic precondition before stored-id idempotency and conflict in
+   validate, preview, apply and replay. A command cannot repair a cycle.
+6. Prove atomic rejection, WTF-16 identity and deterministic per-command
+   context. Record covered atomicity cases and uncovered commands; do not claim
+   exhaustive per-command coverage.
 
 Schedule: N-03, N-04, N-05. Precedence, atomicity, per-command seed and
 WTF-16 tests are Slice 1 evidence, not separate register rows.
 
-Exit: the matrix tests and Phase 2/3/5 differential suites pass unchanged.
+Exit: the matrix tests and Phase 2/3 differential suites pass. The effect
+differential's cyclic expectations are updated to the approved fail-closed
+policy with the same check count.
 
-Status (2026-12-01): implemented, pending independent review. Evidence is in the
-register and tasks. Slice 2 remains unauthorized.
+Status (2026-12-01): implemented; targeted review corrections for effect
+identity and stored-command cycle preconditions applied; pending re-review.
+Evidence is in the register and tasks. Slice 2 remains unauthorized.
 
 ## Slice 2 — persistence and security (P1)
 

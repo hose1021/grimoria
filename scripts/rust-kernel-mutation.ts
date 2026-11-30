@@ -116,12 +116,10 @@ export const MUTANTS: Mutant[] = [
   },
   {
     name: "disconnected lifecycle",
-    test: "command::tests::cyclic_effect_state_rejects_without_mutation",
+    test: "command::tests::invalid_drafts_are_rejected_by_the_shared_lifecycle",
     file: "crates/grimoria-domain/src/command.rs",
-    from: `    events: set_notes_events,
-    lifecycle: crate::lifecycle::post_command_hook,`,
-    to: `    events: set_notes_events,
-    lifecycle: no_lifecycle,`,
+    from: `    if let Err(failure) = (prepared.spec.lifecycle)(state, &draft) {`,
+    to: `    if let Err(failure) = Ok::<(), crate::lifecycle::LifecycleFailure>(()) {`,
   },
   {
     name: "invariant bypass",
@@ -134,12 +132,8 @@ export const MUTANTS: Mutant[] = [
     name: "lossy identity collision",
     test: "effects::tests::escaped_and_surrogate_identities_do_not_collide",
     file: "crates/grimoria-domain/src/effects.rs",
-    from: `            id: text(field(fields, "id")).unwrap_or_else(|| Wtf16::from_utf8("undefined")),`,
-    to: `            id: Wtf16::from_utf8(
-                &text(field(fields, "id"))
-                    .and_then(|value| value.to_utf8().ok())
-                    .unwrap_or_else(|| "undefined".to_string()),
-            ),`,
+    from: `            Some(Value::String(id)) if !id.as_code_units().is_empty() => id.clone(),`,
+    to: `            Some(Value::String(_)) => Wtf16::from_utf8("undefined"),`,
   },
   {
     name: "collation weight defect",
