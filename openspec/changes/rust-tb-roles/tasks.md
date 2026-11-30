@@ -47,7 +47,7 @@
 
 - [x] 6.1 Native tests for the roster, composition, distribution and night queue.
 - [x] 6.2 TypeScript/Rust/WASM command differential parity for the setup, first night and day flow (18 commands: result, events, changes, ledger, journal and full state).
-- [ ] 6.3 Seeded complete games with legal Storyteller choices.
+- [x] 6.3 Seeded complete games with legal Storyteller choices.
 - [x] 6.4 Cross-character interaction tests for Monk/Imp, Scarlet Woman, Spy/Virgin and Fortune Teller registration.
 - [x] 6.5 Historical journal replay compatibility; undo/redo stays TypeScript store policy.
 - [x] 6.6 Targeted Rust mutation probes; the gate kills 20/20 mutants, including 6 Trouble Brewing mechanics.
@@ -67,8 +67,9 @@
   kills 20/20 mutants (6 Trouble Brewing); `cargo fmt --all --check` clean;
   `cargo clippy --workspace --all-targets -- -D warnings` clean.
 - `node scripts/tb-differential.ts --cli target/debug/grimoria-cli[.exe]`:
-  18 setup/first-night/day commands compared against TypeScript with no
-  divergence in result, events, changes, ledger, journal or state; the same
-  harness runs against the compiled WASM in CI.
-- Open: seeded complete-game coverage across deal seeds and full multi-day
-  Trouble Brewing games.
+  1083 comparisons over 200 commands and 12 mechanics, no divergence. The nine
+  seeded scenarios cover setup and the first night, a two-day win, Saint,
+  Virgin, Slayer, the Mayor no-execution win and redirect, Monk protection,
+  Ravenkeeper and Undertaker wakes, Scarlet Woman and Imp self-kill succession,
+  Spy/Recluse registration, the Drunk mask and journal replay at each boundary.
+  The same harness runs against the compiled WASM in CI.

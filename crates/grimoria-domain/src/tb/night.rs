@@ -85,7 +85,8 @@ fn role_step_spec(role_id: &str) -> (&'static str, &'static str) {
         "washerwoman" | "librarian" | "investigator" => ("one-of-two", "none"),
         "chef" | "empath" => ("number", "none"),
         "fortuneteller" => ("yes-no", "two"),
-        "undertaker" | "ravenkeeper" => ("character", "one-any"),
+        "undertaker" => ("character", "none"),
+        "ravenkeeper" => ("character", "one-any"),
         "monk" => ("none", "one-other"),
         "butler" => ("none", "one-other"),
         "poisoner" => ("none", "one-any"),
@@ -208,10 +209,70 @@ pub fn build_queue(state: &State) -> Vec<Value> {
             continue;
         };
         let (info_kind, target_mode) = role_step_spec(role_id);
-        let step = make_role_step(state, night, index, role_id, &actor, info_kind, target_mode);
+        let mut step = make_role_step(state, night, index, role_id, &actor, info_kind, target_mode);
+        if *role_id == "undertaker" {
+            let latest = model::array(state.value(), "executions").last().cloned();
+            let death = latest.as_ref().and_then(|execution| {
+                let id = model::string(execution, "deathId")?;
+                model::array(state.value(), "deaths")
+                    .iter()
+                    .find(|death| model::string(death, "id").as_ref() == Some(&id))
+            });
+            if let Some(death) = death {
+                set(
+                    &mut step,
+                    "executedId",
+                    Value::String(model::string(death, "playerId").unwrap_or_default()),
+                );
+                set(
+                    &mut step,
+                    "executedRoleId",
+                    model::string(death, "roleId").map_or(Value::Null, Value::String),
+                );
+            }
+        }
         steps.push(step);
     }
     steps
+}
+
+pub fn insert_death_step(state: &mut State, role_id: &str, actor: &Wtf16) {
+    if night_queue(state).iter().any(|step| {
+        model::string_eq(step, "roleId", role_id)
+            && model::string(step, "actorId").as_ref() == Some(actor)
+    }) {
+        return;
+    }
+    let Some(index) = roles::OTHER_NIGHT.iter().position(|role| *role == role_id) else {
+        return;
+    };
+    let night = model::night_number(state).max(1);
+    let (info_kind, target_mode) = role_step_spec(role_id);
+    let mut step = make_role_step(state, night, index, role_id, actor, info_kind, target_mode);
+    set(&mut step, "deadTonight", Value::Bool(true));
+    let order = index as f64;
+    model::with_state_object(state, |root| {
+        if let Some(queue) = model::field_mut(root, "night")
+            .and_then(|night| model::field_mut(night, "queue"))
+            .and_then(|value| match value {
+                Value::Array(items) => Some(items),
+                _ => None,
+            })
+        {
+            let at = queue
+                .iter()
+                .position(|existing| {
+                    model::get(existing, "order")
+                        .and_then(|value| match value {
+                            Value::Number(value) => Some(*value),
+                            _ => None,
+                        })
+                        .is_some_and(|value| value > order)
+                })
+                .unwrap_or(queue.len());
+            queue.insert(at, step);
+        }
+    });
 }
 
 /// Begins the current night and stores its queue.
@@ -458,20 +519,22 @@ pub fn complete_step(
         };
         let completed = mark_step(state, context, key, &targets, Some(given), None, false)
             .ok_or_else(|| StepProblem::rejected("error.36", "Шаг не найден."))?;
-        let title = if system == "minioninfo" {
-            "Знакомство Приспешников"
+        let (title, detail) = if system == "minioninfo" {
+            (
+                "Знакомство Приспешников",
+                "Информация показана.".to_string(),
+            )
+        } else if system == "demonchange" {
+            (
+                "Смена Демона",
+                model::string(&step, "note")
+                    .and_then(|note| note.to_utf8().ok())
+                    .unwrap_or_default(),
+            )
         } else {
-            "Знакомство Демона"
+            ("Знакомство Демона", "Информация показана.".to_string())
         };
-        add_setup_log(
-            state,
-            context,
-            "night",
-            title,
-            "Информация показана.",
-            None,
-            true,
-        );
+        add_setup_log(state, context, "night", title, &detail, None, true);
         return Ok(completed);
     }
 
@@ -524,8 +587,8 @@ pub fn complete_step(
         }
     }
 
-    let mut pending = None;
-    let mut result = info.to_value();
+    let pending = None;
+    let result = info.to_value();
     if let (Some(role), Some(actor)) = (role.as_deref(), actor.as_ref()) {
         match role {
             "poisoner" => {
@@ -581,7 +644,7 @@ pub fn complete_step(
             }
             "imp" => {
                 if let Some(target) = targets.first() {
-                    match super::death::resolve_attack(
+                    let attack = match super::death::resolve_attack(
                         state,
                         context,
                         actor,
@@ -589,64 +652,182 @@ pub fn complete_step(
                         redirect.as_ref(),
                     ) {
                         super::death::Attack::NoDeath(reason) => {
-                            result = object(vec![
+                            let attack = object(vec![
                                 ("noDeath", Value::Bool(true)),
                                 ("reason", text_value(&reason)),
                             ]);
+                            (attack, reason, "prevented", None, None)
                         }
                         super::death::Attack::NeedsRedirect(options) => {
+                            let reason = "Выберите, умирает Мэр, кто-то вместо него или никто.";
                             return Err(StepProblem::Choice {
                                 choice: object(vec![
-                                    ("kind", text_value("mayor-redirect")),
-                                    ("options", Value::Array(options)),
+                                    ("kind", text_value("redirect")),
+                                    ("options", Value::Array(options.clone())),
                                     (
                                         "context",
-                                        object(vec![("targetId", Value::String(target.clone()))]),
+                                        object(vec![
+                                            ("ok", Value::Bool(false)),
+                                            ("needsRedirect", Value::Bool(true)),
+                                            ("options", Value::Array(options)),
+                                            ("errorCode", text_value("error.43")),
+                                            ("error", text_value(reason)),
+                                        ]),
                                     ),
                                 ]),
-                                reason: "Выберите, умирает Мэр, кто-то вместо него или никто."
-                                    .to_string(),
+                                reason: reason.to_string(),
                             });
                         }
                         super::death::Attack::Death {
                             player_id,
                             death,
                             inheritance,
+                            redirected,
+                            was_demon,
+                            living_before: _,
                         } => {
-                            result = object(vec![
+                            let (pending, inheritance_value) = match inheritance {
+                                super::death::Inheritance::None => (None, Value::Null),
+                                super::death::Inheritance::Inherited { heir, via } => (
+                                    None,
+                                    object(vec![
+                                        ("inherited", Value::Bool(true)),
+                                        ("playerId", Value::String(heir)),
+                                        ("via", text_value(via)),
+                                    ]),
+                                ),
+                                super::death::Inheritance::Pending(options) => {
+                                    let pending = object(vec![
+                                        ("kind", text_value("demon-inheritance")),
+                                        ("options", Value::Array(options.clone())),
+                                    ]);
+                                    (
+                                        Some(pending.clone()),
+                                        object(vec![
+                                            ("inherited", Value::Bool(false)),
+                                            ("pendingInheritance", pending),
+                                        ]),
+                                    )
+                                }
+                            };
+                            let name = model::name_of(state, &player_id);
+                            let attack = object(vec![
                                 ("noDeath", Value::Bool(false)),
-                                ("deathId", Value::String(player_id.clone())),
-                                ("death", death),
+                                ("deathId", Value::String(player_id)),
+                                ("redirected", Value::Bool(redirected)),
+                                ("wasDemon", Value::Bool(was_demon)),
+                                ("inheritance", inheritance_value),
+                                ("pendingInheritance", pending.clone().unwrap_or(Value::Null)),
                             ]);
-                            if let super::death::Inheritance::Pending(options) = inheritance {
-                                pending = Some(object(vec![
-                                    ("kind", text_value("demon-inheritance")),
-                                    ("options", Value::Array(options)),
-                                ]));
-                            }
+                            (
+                                attack,
+                                format!("Погиб: {name}."),
+                                "death",
+                                Some(death),
+                                pending,
+                            )
                         }
+                    };
+                    let (attack, note, consequence, _death, pending) = attack;
+                    let target_name = targets
+                        .first()
+                        .map(|target| model::name_of(state, target))
+                        .unwrap_or_default();
+                    let completed = mark_step(state, context, key, &[], None, pending, false)
+                        .ok_or_else(|| StepProblem::rejected("error.36", "Шаг не найден."))?;
+                    let mut fields = vec![("result", attack.clone()), ("note", text_value(&note))];
+                    if consequence == "death" {
+                        fields.push(("noteKey", text_value("note.impKilled")));
+                        fields.push(("noteVars", object(vec![("name", text_value(&target_name))])));
                     }
+                    update_step_fields(state, key, fields);
+                    if let Some(redirect_id) = redirect.as_ref() {
+                        let detail = if redirect_id.to_utf8().as_deref() == Ok("none") {
+                            "Никто не погибает.".to_string()
+                        } else {
+                            format!("Погибает: {}", model::name_of(state, redirect_id))
+                        };
+                        let choice = object(vec![
+                            (
+                                "id",
+                                text_value(&format!(
+                                    "log-{}-{}",
+                                    model::log_count(state) + 1,
+                                    context.next_id_suffix(5)
+                                )),
+                            ),
+                            ("at", Value::String(context.at.clone())),
+                            (
+                                "phase",
+                                text_value(&format!("Ночь {}", model::night_number(state).max(1))),
+                            ),
+                            ("kind", text_value("choice")),
+                            (
+                                "title",
+                                text_value(
+                                    "Смертельная атака на Мэра: ведущий выбирает, кто умирает вместо него, или что не умирает никто.",
+                                ),
+                            ),
+                            ("detail", text_value(&detail)),
+                            ("playerId", Value::String(actor.clone())),
+                            ("secret", Value::Bool(true)),
+                            ("case", text_value("mayor-redirect")),
+                        ]);
+                        model::add_log(state, choice);
+                    }
+                    let mut log_fields = vec![
+                        (
+                            "id",
+                            text_value(&format!(
+                                "log-{}-{}",
+                                model::log_count(state) + 1,
+                                context.next_id_suffix(5)
+                            )),
+                        ),
+                        ("at", Value::String(context.at.clone())),
+                        (
+                            "phase",
+                            text_value(&format!("Ночь {}", model::night_number(state).max(1))),
+                        ),
+                        ("kind", text_value("night")),
+                        ("title", text_value("Имп атакует")),
+                        ("detail", text_value(&note)),
+                        ("playerId", Value::Null),
+                        ("secret", Value::Bool(true)),
+                    ];
+                    if consequence == "prevented" {
+                        log_fields.push(("consequence", text_value("prevented")));
+                    }
+                    let log = object(log_fields);
+                    model::add_log(state, log);
+                    prune_dead_steps(state, context);
+                    super::death::check_win(state, false, context);
+                    let index = step_index(state, key)
+                        .ok_or_else(|| StepProblem::rejected("error.36", "Шаг не найден."))?;
+                    let _ = completed;
+                    return Ok(night_queue(state)[index].clone());
                 }
             }
             _ => {}
         }
     }
 
+    let accepted = given
+        .as_ref()
+        .and_then(|value| super::information::accept_given(&info, Some(value)).ok())
+        .or_else(|| {
+            if info.needs_choice() || matches!(info, super::information::Info::None) {
+                None
+            } else {
+                Some(result.clone())
+            }
+        });
     let completed = mark_step(
         state,
         context,
         key,
         &targets,
-        given
-            .as_ref()
-            .and_then(|value| super::information::accept_given(&info, Some(value)).ok())
-            .or_else(|| {
-                if info.needs_choice() || matches!(info, super::information::Info::None) {
-                    None
-                } else {
-                    Some(result.clone())
-                }
-            }),
+        accepted.clone(),
         pending,
         true,
     );
@@ -689,16 +870,17 @@ pub fn complete_step(
                 Value::Null,
             ),
         };
-        update_step_fields(
-            state,
-            key,
-            vec![
-                ("note", text_value(&note_text)),
-                ("noteKey", note_key.map_or(Value::Null, text_value)),
-                ("noteVars", note_vars.clone()),
-                ("impaired", Value::Bool(impaired)),
-            ],
-        );
+        let mut fields = vec![("note", text_value(&note_text))];
+        if note_key == Some("note.finished") {
+            fields.push(("impaired", Value::Bool(impaired)));
+            fields.push(("noteKey", note_key.map_or(Value::Null, text_value)));
+            fields.push(("noteVars", note_vars.clone()));
+        } else {
+            fields.push(("noteKey", note_key.map_or(Value::Null, text_value)));
+            fields.push(("noteVars", note_vars.clone()));
+            fields.push(("impaired", Value::Bool(impaired)));
+        }
+        update_step_fields(state, key, fields);
         night_log(
             state,
             context,
@@ -710,21 +892,30 @@ pub fn complete_step(
         );
     }
     if info.needs_choice() {
+        let answer = accepted.as_ref().unwrap_or(&result);
         choice_log(
             state,
             context,
             actor.as_ref(),
-            &super::information::describe_given(state, &info),
+            &super::information::describe_value(state, answer),
+            matches!(
+                info,
+                super::information::Info::Number { impaired: true, .. }
+                    | super::information::Info::YesNo { impaired: true, .. }
+                    | super::information::Info::Prepared { impaired: true, .. }
+                    | super::information::Info::Character { impaired: true, .. }
+            ),
         );
     }
+    prune_dead_steps(state, context);
     if let Some(index) = step_index(state, key) {
         completed = night_queue(state)[index].clone();
     }
-    super::death::check_win(state, false);
+    super::death::check_win(state, false, context);
     Ok(completed)
 }
 
-fn update_step_fields(state: &mut State, key: &str, fields: Vec<(&str, Value)>) {
+pub(crate) fn update_step_fields(state: &mut State, key: &str, fields: Vec<(&str, Value)>) {
     model::with_state_object(state, |root| {
         if let Some(night) = model::field_mut(root, "night")
             && let Some(queue) = model::array_mut(night, "queue")
@@ -781,6 +972,7 @@ fn choice_log(
     context: &mut ExecutionContext,
     actor: Option<&Wtf16>,
     detail: &str,
+    false_information: bool,
 ) {
     let phase = format!("Ночь {}", model::night_number(state).max(1));
     let count = model::log_count(state);
@@ -794,9 +986,11 @@ fn choice_log(
         ("kind", text_value("choice")),
         (
             "title",
-            text_value(
-                "Способность даёт ложную информацию (Вортокс, отравление или опьянение): ведущий выбирает, что именно услышит игрок.",
-            ),
+            text_value(if false_information {
+                "Способность даёт ложную информацию (Вортокс, отравление или опьянение): ведущий выбирает, что именно услышит игрок."
+            } else {
+                "Ответ зависит от того, как регистрируются Шпион или Отшельник: ведущий выбирает один из законных вариантов."
+            }),
         ),
         ("detail", text_value(detail)),
         (
@@ -804,7 +998,14 @@ fn choice_log(
             actor.map_or(Value::Null, |id| Value::String(id.clone())),
         ),
         ("secret", Value::Bool(true)),
-        ("case", text_value("false-information")),
+        (
+            "case",
+            text_value(if false_information {
+                "false-information"
+            } else {
+                "registration-ambiguity"
+            }),
+        ),
     ];
     if actor.is_none() {
         fields.retain(|(name, _)| *name != "playerId");
@@ -852,6 +1053,80 @@ fn mark_step(
     completed
 }
 
+pub fn prune_dead_steps(state: &mut State, context: &mut ExecutionContext) {
+    let death_triggered = [
+        "ravenkeeper",
+        "grandmother",
+        "moonchild",
+        "barber",
+        "sweetheart",
+        "sage",
+        "klutz",
+    ];
+    let candidates: Vec<(String, Option<String>, Wtf16)> = night_queue(state)
+        .into_iter()
+        .filter(|step| !model::boolean(step, "done").unwrap_or(false))
+        .filter(|step| !model::boolean(step, "skipped").unwrap_or(false))
+        .filter_map(|step| {
+            let actor = model::string(&step, "actorId")?;
+            let role = model::string(&step, "roleId").and_then(|value| value.to_utf8().ok());
+            if role
+                .as_deref()
+                .is_some_and(|role| death_triggered.contains(&role))
+            {
+                return None;
+            }
+            if model::is_alive(state, &actor) {
+                return None;
+            }
+            let key = model::string(&step, "key")?.to_utf8().ok()?;
+            Some((key, role, actor))
+        })
+        .collect();
+    for (key, role, actor) in candidates {
+        let name = model::name_of(state, &actor);
+        update_step_fields(
+            state,
+            &key,
+            vec![
+                ("done", Value::Bool(true)),
+                ("skipped", Value::Bool(true)),
+                ("note", text_value("Игрок погиб до своего шага.")),
+                ("noteKey", text_value("note.actorDied")),
+                ("noteVars", Value::Null),
+            ],
+        );
+        let label = role
+            .as_deref()
+            .map(super::roles::label_ru)
+            .unwrap_or("система");
+        let log = object(vec![
+            (
+                "id",
+                text_value(&format!(
+                    "log-{}-{}",
+                    model::log_count(state) + 1,
+                    context.next_id_suffix(5)
+                )),
+            ),
+            ("at", Value::String(context.at.clone())),
+            (
+                "phase",
+                text_value(&format!("Ночь {}", model::night_number(state).max(1))),
+            ),
+            ("kind", text_value("night")),
+            ("title", text_value(&format!("Шаг пропущен: {label}"))),
+            (
+                "detail",
+                text_value(&format!("{name} погиб до пробуждения.")),
+            ),
+            ("playerId", Value::Null),
+            ("secret", Value::Bool(true)),
+        ]);
+        model::add_log(state, log);
+    }
+}
+
 pub fn skip_step(state: &mut State, key: &str) -> Result<Value, StepProblem> {
     let index = step_index(state, key)
         .ok_or_else(|| StepProblem::rejected("error.36", "Шаг не найден."))?;
@@ -895,7 +1170,7 @@ pub fn end_night(state: &mut State, context: &mut ExecutionContext) -> Result<()
     });
     if pending {
         return Err(StepProblem::rejected(
-            "error.32",
+            "error.45",
             "Сначала выберите наследника Демона.",
         ));
     }
@@ -962,7 +1237,7 @@ pub fn end_night(state: &mut State, context: &mut ExecutionContext) -> Result<()
         None,
         false,
     );
-    super::death::check_win(state, false);
+    super::death::check_win(state, false, context);
     Ok(())
 }
 

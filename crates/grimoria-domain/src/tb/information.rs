@@ -275,12 +275,14 @@ fn chef_info(state: &State, impaired: bool, registrations: &Registrations) -> In
         if !good(id) && !good(next) {
             pairs += 1;
         }
-        if registration::registers_as(state, id, "evil", registrations)
-            && registration::registers_as(state, next, "evil", registrations)
+        if registration::may_register_as(state, id, "evil", registrations)
+            && registration::may_register_as(state, next, "evil", registrations)
         {
             most += 1;
         }
-        if !good(id) && !good(next) {
+        if !registration::may_register_as(state, id, "good", registrations)
+            && !registration::may_register_as(state, next, "good", registrations)
+        {
             fewest += 1;
         }
     }
@@ -431,12 +433,29 @@ pub fn accept_given(info: &Info, given: Option<&Value>) -> Result<Value, String>
     }
     // A number answer may arrive as a bare number, a boolean as a boolean.
     match info {
-        Info::Number { legal, .. } => match given {
-            Value::Number(value) if legal.contains(&(*value as u32)) => Ok(given.clone()),
-            _ => Err("Ответ вне допустимых значений.".to_string()),
-        },
+        Info::Number {
+            legal,
+            possible,
+            impaired,
+            ..
+        } => {
+            let allowed = |value: f64| {
+                legal.contains(&(value as u32)) || (*impaired && possible.contains(&(value as u32)))
+            };
+            match given {
+                Value::Number(value) if allowed(*value) => Ok(given.clone()),
+                Value::Object(_) => match model::get(given, "value") {
+                    Some(Value::Number(value)) if allowed(*value) => Ok(given.clone()),
+                    _ => Err("Ответ вне допустимых значений.".to_string()),
+                },
+                _ => Err("Ответ вне допустимых значений.".to_string()),
+            }
+        }
         Info::YesNo { .. } => match given {
             Value::Bool(_) => Ok(given.clone()),
+            Value::Object(_) if matches!(model::get(given, "value"), Some(Value::Bool(_))) => {
+                Ok(given.clone())
+            }
             _ => Err("Ответ должен быть «да» или «нет».".to_string()),
         },
         Info::Prepared { .. } => match given {
@@ -457,9 +476,55 @@ pub fn accept_given(info: &Info, given: Option<&Value>) -> Result<Value, String>
             {
                 Ok(given.clone())
             }
+            Value::Object(_) => match model::string(given, "roleId") {
+                Some(role)
+                    if options
+                        .iter()
+                        .any(|option| role.to_utf8().as_deref() == Ok(option.as_str())) =>
+                {
+                    Ok(given.clone())
+                }
+                _ => Err("Ответ вне допустимых персонажей.".to_string()),
+            },
             _ => Err("Ответ вне допустимых персонажей.".to_string()),
         },
         _ => Err("Ответ вне допустимых значений.".to_string()),
+    }
+}
+
+pub fn describe_value(state: &State, given: &Value) -> String {
+    match model::string(given, "kind")
+        .and_then(|value| value.to_utf8().ok())
+        .as_deref()
+    {
+        Some("one-of-two") => {
+            if matches!(model::get(given, "zero"), Some(Value::Bool(true))) {
+                return "В игре нет Изгоев.".to_string();
+            }
+            let names: Vec<String> = model::array(given, "pair")
+                .iter()
+                .filter_map(|value| match value {
+                    Value::String(id) => Some(format!("Игрок {}", model::seat_of(state, id))),
+                    _ => None,
+                })
+                .collect();
+            format!(
+                "{}: {}",
+                model::string(given, "roleId")
+                    .and_then(|value| value.to_utf8().ok())
+                    .unwrap_or_else(|| "—".to_string()),
+                names.join(" / ")
+            )
+        }
+        Some("number") => model::number(given, "value").unwrap_or(0.0).to_string(),
+        Some("yes-no") => match model::get(given, "value") {
+            Some(Value::Bool(true)) => "Да".to_string(),
+            _ => "Нет".to_string(),
+        },
+        Some("character") => model::string(given, "roleId")
+            .and_then(|value| value.to_utf8().ok())
+            .unwrap_or_else(|| "—".to_string()),
+        _ => String::new(),
     }
 }
 

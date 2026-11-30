@@ -54,6 +54,36 @@ pub fn registers_as_demon(state: &State, id: &Wtf16, registrations: &Registratio
         && registration_for(registrations, id) == Some("demon")
 }
 
+pub fn may_register_as(
+    state: &State,
+    id: &Wtf16,
+    alignment: &str,
+    registrations: &Registrations,
+) -> bool {
+    let Some(team) = model::player_role(state, id)
+        .as_deref()
+        .and_then(roles::team_of)
+    else {
+        return false;
+    };
+    let actual = if team == Team::Minion || team == Team::Demon {
+        "evil"
+    } else {
+        "good"
+    };
+    if actual == alignment {
+        return true;
+    }
+    if !registration_applies(state, id) {
+        return false;
+    }
+    match (model::player_role(state, id).as_deref(), alignment) {
+        (Some("spy"), "good") => true,
+        (Some("recluse"), "evil") => true,
+        _ => registration_for(registrations, id) == Some(alignment),
+    }
+}
+
 pub fn registers_as(
     state: &State,
     id: &Wtf16,

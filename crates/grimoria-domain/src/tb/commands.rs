@@ -285,9 +285,14 @@ fn apply_end_night(
             }
         }
         Err(super::night::StepProblem::Choice { choice, reason }) => {
+            let code = if model::string_eq(&choice, "kind", "redirect") {
+                Some("error.43")
+            } else {
+                None
+            };
             CommandOutcome::RequiresStorytellerChoice {
                 choice,
-                error_code: None,
+                error_code: code,
                 reason,
             }
         }
@@ -319,9 +324,14 @@ fn apply_complete_step(
             }
         }
         Err(super::night::StepProblem::Choice { choice, reason }) => {
+            let code = if model::string_eq(&choice, "kind", "redirect") {
+                Some("error.43")
+            } else {
+                None
+            };
             CommandOutcome::RequiresStorytellerChoice {
                 choice,
-                error_code: None,
+                error_code: code,
                 reason,
             }
         }
@@ -436,7 +446,41 @@ fn apply_choose_demon_heir(
     if !pending {
         return reject_with_code("error.32", "Здесь нет выбора наследника.");
     }
-    super::death::become_demon(state, &heir_id, "imp", context);
+    super::death::become_demon(state, &heir_id, "imp", "imp", context);
+    let seat = model::player(state, &heir_id)
+        .and_then(|player| model::get(player, "seat"))
+        .and_then(|value| match value {
+            Value::Number(value) => Some(*value as u32),
+            _ => None,
+        })
+        .unwrap_or_default();
+    let choice = object(vec![
+        (
+            "id",
+            model::text_value(&format!(
+                "log-{}-{}",
+                model::log_count(state) + 1,
+                context.next_id_suffix(5)
+            )),
+        ),
+        ("at", Value::String(context.at.clone())),
+        (
+            "phase",
+            model::text_value(&format!("Ночь {}", model::night_number(state).max(1))),
+        ),
+        ("kind", model::text_value("choice")),
+        (
+            "title",
+            model::text_value(
+                "Демон погиб: ведущий выбирает живого Приспешника, который становится новым Демоном.",
+            ),
+        ),
+        ("detail", model::text_value(&format!("Игрок {seat}"))),
+        ("playerId", Value::String(heir_id.clone())),
+        ("secret", Value::Bool(true)),
+        ("case", model::text_value("demon-heir")),
+    ]);
+    model::add_log(state, choice);
     model::with_state_object(state, |root| {
         if let Some(queue) = model::get(root, "night").and_then(|night| model::get(night, "queue"))
         {
@@ -451,9 +495,66 @@ fn apply_choose_demon_heir(
             model::set(step, "pending", Value::Null);
         }
     });
-    super::death::check_win(state, false);
+    let night = model::night_number(state).max(1);
+    let key = format!("n{night}-3.5-demonchange-all");
+    let already = super::night::night_queue(state)
+        .iter()
+        .any(|step| model::string_eq(step, "key", &key));
+    if !already {
+        let step = object(vec![
+            ("key", model::text_value(&key)),
+            ("kind", model::text_value("system")),
+            ("system", model::text_value("demonchange")),
+            ("roleId", Value::Null),
+            ("actorId", Value::Null),
+            ("actorIds", Value::Array(Vec::new())),
+            ("order", Value::Number(3.5)),
+            ("targetMode", model::text_value("none")),
+            ("infoKind", model::text_value("note")),
+            ("targetIds", Value::Array(Vec::new())),
+            ("given", Value::Null),
+            ("result", Value::Null),
+            (
+                "note",
+                model::text_value(
+                    "Демон сменился. Разбудите нового Демона и покажите жетон Чёрта. Новый Демон не действует этой ночью повторно.",
+                ),
+            ),
+            ("pending", Value::Null),
+            ("done", Value::Bool(false)),
+            ("skipped", Value::Bool(false)),
+            ("completedAt", Value::Null),
+            ("noteKey", model::text_value("note.demonChanged")),
+        ]);
+        model::with_state_object(state, |root| {
+            if let Some(queue) = model::field_mut(root, "night")
+                .and_then(|night| model::field_mut(night, "queue"))
+                .and_then(|value| match value {
+                    Value::Array(items) => Some(items),
+                    _ => None,
+                })
+            {
+                let at = queue
+                    .iter()
+                    .position(|existing| {
+                        model::get(existing, "order")
+                            .and_then(|value| match value {
+                                Value::Number(value) => Some(*value),
+                                _ => None,
+                            })
+                            .is_some_and(|value| value > 3.5)
+                    })
+                    .unwrap_or(queue.len());
+                queue.insert(at, step);
+            }
+        });
+    }
+    super::death::check_win(state, false, context);
+    let heir = model::player(state, &heir_id)
+        .cloned()
+        .unwrap_or(Value::Null);
     CommandOutcome::Allowed {
-        result: object(vec![("ok", Value::Bool(true))]),
+        result: object(vec![("ok", Value::Bool(true)), ("heir", heir)]),
         follow_up: Value::Null,
     }
 }
@@ -1557,10 +1658,19 @@ fn apply_complete_night_step(
             .collect(),
     );
     match super::night::complete_step(state, context, &key, &options) {
-        Ok(step) => CommandOutcome::Allowed {
-            result: object(vec![("ok", Value::Bool(true)), ("step", step)]),
-            follow_up: Value::Null,
-        },
+        Ok(step) => {
+            let attack = model::get(&step, "result").cloned();
+            let mut fields = vec![("ok", Value::Bool(true)), ("step", step)];
+            if let Some(result) = attack
+                && !matches!(result, Value::Null)
+            {
+                fields.push(("result", result));
+            }
+            CommandOutcome::Allowed {
+                result: object(fields),
+                follow_up: Value::Null,
+            }
+        }
         Err(super::night::StepProblem::Rejected { error_code, reason }) => {
             CommandOutcome::Rejected {
                 reason,
@@ -1569,9 +1679,14 @@ fn apply_complete_night_step(
             }
         }
         Err(super::night::StepProblem::Choice { choice, reason }) => {
+            let code = if model::string_eq(&choice, "kind", "redirect") {
+                Some("error.43")
+            } else {
+                None
+            };
             CommandOutcome::RequiresStorytellerChoice {
                 choice,
-                error_code: None,
+                error_code: code,
                 reason,
             }
         }

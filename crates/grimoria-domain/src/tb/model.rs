@@ -93,6 +93,10 @@ pub fn set_number(state: &mut State, value: u32) {
     state.set("number", Value::Number(f64::from(value)));
 }
 
+pub fn set_bool(state: &mut State, name: &str, value: bool) {
+    state.set(name, Value::Bool(value));
+}
+
 pub fn set_number_field(state: &mut State, name: &str, value: u32) {
     state.set(name, Value::Number(f64::from(value)));
 }

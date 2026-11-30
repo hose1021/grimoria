@@ -170,7 +170,44 @@ pub fn nominate(
             model::day_number(state),
         );
         set_execution(state, context, nominator, "virgin", None, &death);
-        death::check_win(state, false);
+        let recorded = object(vec![
+            ("playerId", Value::String(nominator.clone())),
+            ("cause", text_value("virgin")),
+            ("at", Value::String(context.at.clone())),
+            (
+                "deathId",
+                death
+                    .as_ref()
+                    .and_then(|death| model::string(death, "id"))
+                    .map_or(Value::Null, Value::String),
+            ),
+        ]);
+        model::with_state_object(state, |root| {
+            model::push(root, "executions", recorded);
+        });
+        death::check_win(state, false, context);
+        let name = model::name_of(state, nominator);
+        super::setup::add_setup_log(
+            state,
+            context,
+            "execution",
+            "Девственница срабатывает",
+            &format!("{name} казнён сразу. День завершён."),
+            None,
+            false,
+        );
+        let consequence = if death.is_some() {
+            "death"
+        } else {
+            "prevented"
+        };
+        model::with_state_object(state, |root| {
+            if let Some(Value::Array(log)) = model::field_mut(root, "log")
+                && let Some(latest) = log.last_mut()
+            {
+                model::set(latest, "consequence", text_value(consequence));
+            }
+        });
         let execution = day_value(state)
             .and_then(|day| model::get(day, "execution"))
             .cloned();
@@ -319,7 +356,7 @@ pub fn trigger_virgin(
         model::day_number(state),
     );
     set_execution(state, context, nominator, "virgin", None, &death);
-    death::check_win(state, false);
+    death::check_win(state, false, context);
     Ok(death.unwrap_or(Value::Null))
 }
 
@@ -556,6 +593,7 @@ fn finish_execution(
             death::resolve_demon_death(state, context, player_id, "execution", living_before);
         }
     }
+    death::check_win(state, false, context);
     let death_value = death.clone().unwrap_or(Value::Null);
     let consequence = if death.is_some() {
         "death"
@@ -582,7 +620,6 @@ fn finish_execution(
             model::set(latest, "consequence", text_value(consequence));
         }
     });
-    death::check_win(state, false);
     Ok(object(vec![
         ("execution", execution),
         ("death", death_value),
@@ -649,6 +686,59 @@ pub fn execute_by_decision(
     finish_execution(state, context, None, player_id, survives)
 }
 
+fn add_day_log(
+    state: &mut State,
+    context: &mut ExecutionContext,
+    kind: &str,
+    title: &str,
+    detail: &str,
+    player: Option<&Wtf16>,
+) {
+    let phase = format!("День {}", model::day_number(state).max(1));
+    let log = object(vec![
+        (
+            "id",
+            text_value(&format!(
+                "log-{}-{}",
+                model::log_count(state) + 1,
+                context.next_id_suffix(5)
+            )),
+        ),
+        ("at", Value::String(context.at.clone())),
+        ("phase", text_value(&phase)),
+        ("kind", text_value(kind)),
+        ("title", text_value(title)),
+        ("detail", text_value(detail)),
+        (
+            "playerId",
+            player.map_or(Value::Null, |id| Value::String(id.clone())),
+        ),
+        ("secret", Value::Bool(false)),
+    ]);
+    model::add_log(state, log);
+}
+
+fn inheritance_value(value: super::death::Inheritance) -> Value {
+    match value {
+        super::death::Inheritance::None => object(vec![("inherited", Value::Bool(false))]),
+        super::death::Inheritance::Inherited { heir, via } => object(vec![
+            ("inherited", Value::Bool(true)),
+            ("playerId", Value::String(heir)),
+            ("via", text_value(via)),
+        ]),
+        super::death::Inheritance::Pending(options) => object(vec![
+            ("inherited", Value::Bool(false)),
+            (
+                "pendingInheritance",
+                object(vec![
+                    ("kind", text_value("demon-inheritance")),
+                    ("options", Value::Array(options)),
+                ]),
+            ),
+        ]),
+    }
+}
+
 pub fn use_slayer(
     state: &mut State,
     context: &mut ExecutionContext,
@@ -666,13 +756,65 @@ pub fn use_slayer(
         return Err(DayProblem::new("error.18", "Способность уже использована."));
     }
     let impaired = is_impaired(state, slayer, crate::effects::state_at(state));
+    let target_name = model::name_of(state, target);
     model::mark_used(state, slayer, "slayer");
+    add_day_log(
+        state,
+        context,
+        "ability",
+        &format!("Истребитель выбирает {target_name}"),
+        "Публичная попытка. Способность одноразовая.",
+        None,
+    );
+    if model::player_role(state, target).as_deref() == Some("recluse")
+        && registration::registers_as_demon(state, target, registrations)
+    {
+        let log = object(vec![
+            (
+                "id",
+                text_value(&format!(
+                    "log-{}-{}",
+                    model::log_count(state) + 1,
+                    context.next_id_suffix(5)
+                )),
+            ),
+            ("at", Value::String(context.at.clone())),
+            (
+                "phase",
+                text_value(&format!("День {}", model::day_number(state).max(1))),
+            ),
+            ("kind", text_value("choice")),
+            (
+                "title",
+                text_value(
+                    "Шпион или Отшельник может регистрироваться иначе: ведущий выбирает, как способность видит этого игрока.",
+                ),
+            ),
+            ("detail", text_value("Отшельник регистрируется как Демон")),
+            ("playerId", Value::String(target.clone())),
+            ("secret", Value::Bool(true)),
+            ("case", text_value("registration")),
+        ]);
+        model::add_log(state, log);
+    }
     let hit = !impaired
         && model::is_alive(state, target)
         && registration::registers_as_demon(state, target, registrations);
     if !hit {
-        return Ok(object(vec![("hit", Value::Bool(false))]));
+        add_day_log(
+            state,
+            context,
+            "ability",
+            "Истребитель промахивается",
+            &format!("{target_name} не Демон (или уже мёртв)."),
+            None,
+        );
+        return Ok(object(vec![
+            ("ok", Value::Bool(true)),
+            ("hit", Value::Bool(false)),
+        ]));
     }
+    let living_before = model::living_ids(state).len();
     let death = death::kill(
         state,
         context,
@@ -681,10 +823,30 @@ pub fn use_slayer(
         "day",
         model::day_number(state),
     );
-    death::check_win(state, false);
+    let mut inheritance = None;
+    if death.is_some()
+        && model::player_role(state, target)
+            .as_deref()
+            .and_then(super::roles::team_of)
+            == Some(super::roles::Team::Demon)
+    {
+        inheritance = Some(death::resolve_demon_death(
+            state,
+            context,
+            target,
+            "slayer",
+            living_before,
+        ));
+    }
+    death::check_win(state, false, context);
     Ok(object(vec![
+        ("ok", Value::Bool(true)),
         ("hit", Value::Bool(true)),
         ("death", death.unwrap_or(Value::Null)),
+        (
+            "inheritance",
+            inheritance.map(inheritance_value).unwrap_or(Value::Null),
+        ),
     ]))
 }
 
@@ -705,7 +867,7 @@ pub fn end_day(state: &mut State, context: &mut ExecutionContext) -> Result<Valu
         });
     }
     if !had_execution {
-        death::check_win(state, true);
+        death::check_win(state, true, context);
     }
     if model::get(state.value(), "winner").is_some_and(|winner| !matches!(winner, Value::Null)) {
         return Ok(model::get(state.value(), "winner")
@@ -719,6 +881,9 @@ pub fn end_day(state: &mut State, context: &mut ExecutionContext) -> Result<Valu
         .cloned()
         .unwrap_or(Value::Null);
     let next_night = (model::night_number(state).max(day_number)) + 1;
+    let demon_changed = model::get(state.value(), "night")
+        .and_then(|night| model::get(night, "demonChanged"))
+        .is_some_and(|value| matches!(value, Value::Bool(true)));
     model::with_state_object(state, |root| {
         set(
             root,
@@ -746,7 +911,38 @@ pub fn end_day(state: &mut State, context: &mut ExecutionContext) -> Result<Valu
         }
     });
     model::set_text(state, "phase", "night");
-    let queue = super::night::build_queue(state);
+    let mut queue = super::night::build_queue(state);
+    if demon_changed {
+        let step = object(vec![
+            (
+                "key",
+                text_value(&format!("n{next_night}-2.5-demonchange-all")),
+            ),
+            ("kind", text_value("system")),
+            ("system", text_value("demonchange")),
+            ("roleId", Value::Null),
+            ("actorId", Value::Null),
+            ("actorIds", Value::Array(Vec::new())),
+            ("order", Value::Number(2.5)),
+            ("targetMode", text_value("none")),
+            ("infoKind", text_value("note")),
+            ("targetIds", Value::Array(Vec::new())),
+            ("given", Value::Null),
+            ("result", Value::Null),
+            (
+                "note",
+                text_value(
+                    "Демон сменился. Разбудите нового Демона, покажите жетон «Ты — Демон», затем жетон Чёрта. Новый Демон действует этой ночью.",
+                ),
+            ),
+            ("pending", Value::Null),
+            ("done", Value::Bool(false)),
+            ("skipped", Value::Bool(false)),
+            ("completedAt", Value::Null),
+            ("noteKey", text_value("note.demonChangedDay")),
+        ]);
+        queue.insert(0, step);
+    }
     model::with_state_object(state, |root| {
         if let Some(night) = model::field_mut(root, "night") {
             set(night, "queue", Value::Array(queue));
