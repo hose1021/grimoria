@@ -852,6 +852,21 @@
       "name": "the serialization and lifecycle contracts are explicit"
     },
     {
+      "key": "scripts/engine-hardening-register.test.ts::a duplicate finding id fails the register check",
+      "file": "scripts/engine-hardening-register.test.ts",
+      "name": "a duplicate finding id fails the register check"
+    },
+    {
+      "key": "scripts/engine-hardening-register.test.ts::a missing task reference fails the register check",
+      "file": "scripts/engine-hardening-register.test.ts",
+      "name": "a missing task reference fails the register check"
+    },
+    {
+      "key": "scripts/engine-hardening-register.test.ts::a schedule disposition mismatch fails the register check",
+      "file": "scripts/engine-hardening-register.test.ts",
+      "name": "a schedule disposition mismatch fails the register check"
+    },
+    {
       "key": "scripts/engine-hardening-register.test.ts::a summary count drift fails the register check",
       "file": "scripts/engine-hardening-register.test.ts",
       "name": "a summary count drift fails the register check"

@@ -9,7 +9,7 @@ operation-specific precedence SHALL follow
 `docs/audits/engine-hardening/precedence-matrix.md`.
 
 **Source**: Issue #535; WASM Audit findings N-04 and N-05
-**Tests**: `crates/grimoria-domain/src/command.rs`, `crates/grimoria-wasm/src/lib.rs`, `scripts/engine-hardening/validator.test.ts`
+**Tests**: `crates/grimoria-domain/src/command.rs`, `crates/grimoria-wasm/tests/command.rs`
 
 #### Scenario: Command and query agree on execution
 
@@ -62,7 +62,7 @@ applied ledger, log and corrections byte-identical. Only an allowed result
 SHALL commit.
 
 **Source**: Issue #535; WASM Audit finding F-01
-**Tests**: `crates/grimoria-domain/src/command.rs`, `scripts/engine-hardening/atomicity.test.ts`
+**Tests**: `crates/grimoria-domain/src/command.rs`, `crates/grimoria-wasm/tests/command.rs`
 
 #### Scenario: Rejected mutation
 
@@ -205,7 +205,7 @@ whole-replay canonical hash. Incremental hashing is permitted only after
 equivalence is demonstrated.
 
 **Source**: Issue #535; ADR 0006 serialization contract
-**Tests**: `scripts/kernel-parity.ts`, `crates/grimoria-wire/src/wtf16.rs`, `crates/grimoria-domain/src/kernel/context.rs`, `scripts/engine-hardening/replay.test.ts`
+**Tests**: `scripts/kernel-parity.ts`, `crates/grimoria-wire/src/wtf16.rs`, `crates/grimoria-domain/src/kernel/context.rs`, `crates/grimoria-domain/src/command.rs`
 
 #### Scenario: Lone surrogate id
 

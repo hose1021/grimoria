@@ -649,7 +649,11 @@ pub fn effect_by_id(state: &State, id: &Wtf16) -> Option<EffectRecord> {
 }
 
 pub fn is_impaired(state: &State, player_id: &Wtf16, at: DeadAt) -> bool {
-    match effect_graph(state, at) {
+    is_impaired_with_graph(&effect_graph(state, at), player_id)
+}
+
+pub fn is_impaired_with_graph(graph: &GraphResult, player_id: &Wtf16) -> bool {
+    match graph {
         GraphResult::Ok(graph) => graph.impaired.contains(player_id),
         GraphResult::Cyclic { .. } | GraphResult::Unsupported { .. } => false,
     }
@@ -697,15 +701,34 @@ pub fn effect_active(
 
 pub fn active_effects(state: &State, kind: Option<&str>, at: DeadAt) -> Vec<EffectRecord> {
     let graph = effect_graph(state, at);
+    active_effects_with_graph(state, kind, at, &graph)
+}
+
+pub fn active_effects_with_graph(
+    state: &State,
+    kind: Option<&str>,
+    at: DeadAt,
+    graph: &GraphResult,
+) -> Vec<EffectRecord> {
     state_effects(state)
         .into_iter()
         .filter(|effect| kind.is_none_or(|kind| effect.kind == kind))
-        .filter(|effect| effect_active(state, effect, at, &graph))
+        .filter(|effect| effect_active(state, effect, at, graph))
         .collect()
 }
 
 pub fn protection_for(state: &State, target_id: &Wtf16, at: DeadAt) -> Option<EffectRecord> {
-    active_effects(state, Some("protected"), at)
+    let graph = effect_graph(state, at);
+    protection_for_with_graph(state, target_id, at, &graph)
+}
+
+pub fn protection_for_with_graph(
+    state: &State,
+    target_id: &Wtf16,
+    at: DeadAt,
+    graph: &GraphResult,
+) -> Option<EffectRecord> {
+    active_effects_with_graph(state, Some("protected"), at, graph)
         .into_iter()
         .find(|effect| effect.target_id.as_ref() == Some(target_id))
 }
@@ -717,21 +740,41 @@ fn player_role(state: &State, player_id: &Wtf16) -> Option<PlayerRecord> {
 }
 
 pub fn soldier_safe(state: &State, player_id: &Wtf16, at: DeadAt) -> bool {
-    player_role(state, player_id)
-        .is_some_and(|player| player.role_id == "soldier" && !is_impaired(state, player_id, at))
+    soldier_safe_with_graph(state, player_id, &effect_graph(state, at))
+}
+
+pub fn soldier_safe_with_graph(state: &State, player_id: &Wtf16, graph: &GraphResult) -> bool {
+    player_role(state, player_id).is_some_and(|player| {
+        player.role_id == "soldier" && !is_impaired_with_graph(graph, player_id)
+    })
 }
 
 pub fn mayor_redirects(state: &State, player_id: &Wtf16, at: DeadAt) -> bool {
-    player_role(state, player_id)
-        .is_some_and(|player| player.role_id == "mayor" && !is_impaired(state, player_id, at))
+    mayor_redirects_with_graph(state, player_id, &effect_graph(state, at))
+}
+
+pub fn mayor_redirects_with_graph(state: &State, player_id: &Wtf16, graph: &GraphResult) -> bool {
+    player_role(state, player_id).is_some_and(|player| {
+        player.role_id == "mayor" && !is_impaired_with_graph(graph, player_id)
+    })
 }
 
 pub fn butler_master(state: &State, player_id: &Wtf16, at: DeadAt) -> Option<Wtf16> {
+    let graph = effect_graph(state, at);
+    butler_master_with_graph(state, player_id, at, &graph)
+}
+
+pub fn butler_master_with_graph(
+    state: &State,
+    player_id: &Wtf16,
+    at: DeadAt,
+    graph: &GraphResult,
+) -> Option<Wtf16> {
     let player = player_role(state, player_id)?;
-    if player.role_id != "butler" || is_impaired(state, player_id, at) {
+    if player.role_id != "butler" || is_impaired_with_graph(graph, player_id) {
         return None;
     }
-    active_effects(state, Some("butler"), at)
+    active_effects_with_graph(state, Some("butler"), at, graph)
         .into_iter()
         .find(|effect| effect.source_id.as_ref() == Some(player_id))
         .and_then(|effect| effect.target_id)

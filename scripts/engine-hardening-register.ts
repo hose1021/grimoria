@@ -45,13 +45,21 @@ function isDisposition(value: string): value is Disposition {
   return (DISPOSITIONS as readonly string[]).includes(value);
 }
 
-export function checkRegisterText(register: string, plan: string): RegisterCheck {
+export function checkRegisterText(register: string, plan: string, tasks: string): RegisterCheck {
   const failures: string[] = [];
   const rows: FindingRow[] = [];
-  const scheduled = new Map<string, Disposition>();
+  const seenRows = new Set<string>();
+  const scheduled = new Map<string, { disposition: Disposition; taskRef: string }>();
   const planned = new Set<string>();
+  const taskIds = new Set<string>();
   const summary = new Map<string, number>();
   let summaryTotal: number | null = null;
+  const taskPattern = /^\s*-\s*\[[ xX]\]\s+(\d+\.\d+)\b/m;
+
+  for (const line of tasks.split(/\r?\n/)) {
+    const match = taskPattern.exec(line);
+    if (match?.[1]) taskIds.add(match[1]);
+  }
 
   for (const line of register.split(/\r?\n/)) {
     if (!line.startsWith("|")) continue;
@@ -66,6 +74,8 @@ export function checkRegisterText(register: string, plan: string): RegisterCheck
         test: fields[5]!,
         acceptance: fields[6]!,
       };
+      if (seenRows.has(row.id)) failures.push(`${row.id}: duplicate finding id`);
+      seenRows.add(row.id);
       for (const [name, value] of Object.entries(row)) {
         if (name !== "disposition" && value.length === 0) {
           failures.push(`${row.id}: empty ${name}`);
@@ -80,7 +90,13 @@ export function checkRegisterText(register: string, plan: string): RegisterCheck
       isDisposition(fields[1]!) &&
       /^\d+$/.test(fields[2]!)
     ) {
-      scheduled.set(fields[0]!, fields[1]!);
+      if (scheduled.has(fields[0]!)) {
+        failures.push(`${fields[0]}: duplicate 5H schedule row`);
+      }
+      scheduled.set(fields[0]!, {
+        disposition: fields[1]!,
+        taskRef: fields[3] ?? "",
+      });
       continue;
     }
     if (fields.length === 3 && /^\d+$/.test(fields[1]!.replaceAll("*", "").trim())) {
@@ -124,10 +140,24 @@ export function checkRegisterText(register: string, plan: string): RegisterCheck
 
   for (const row of rows) {
     if (row.disposition === "fix-5h" || row.disposition === "verify-5h") {
-      const scheduledAs = scheduled.get(row.id);
-      if (!scheduledAs) failures.push(`${row.id}: no 5H schedule row`);
-      else if (scheduledAs !== row.disposition) {
-        failures.push(`${row.id}: schedule=${scheduledAs}, table=${row.disposition}`);
+      const entry = scheduled.get(row.id);
+      if (!entry) failures.push(`${row.id}: no 5H schedule row`);
+      else {
+        if (entry.disposition !== row.disposition) {
+          failures.push(`${row.id}: schedule=${entry.disposition}, table=${row.disposition}`);
+        }
+        if (!entry.taskRef.trim()) {
+          failures.push(`${row.id}: schedule has no task reference`);
+        } else {
+          const references = [...entry.taskRef.matchAll(/\b(\d+\.\d+)\b/g)].map(
+            (match) => match[1]!,
+          );
+          if (references.length === 0) {
+            failures.push(`${row.id}: task reference has no task id`);
+          } else if (!references.some((id) => taskIds.has(id))) {
+            failures.push(`${row.id}: task reference names no existing task`);
+          }
+        }
       }
       if (!planned.has(row.id)) failures.push(`${row.id}: no plan row`);
     }
@@ -142,7 +172,8 @@ export function checkRegisterText(register: string, plan: string): RegisterCheck
 export function checkRepository(root: string): RegisterCheck {
   const register = readFileSync(join(root, "docs/audits/engine-hardening/register.md"), "utf8");
   const plan = readFileSync(join(root, "docs/audits/engine-hardening/plan.md"), "utf8");
-  return checkRegisterText(register, plan);
+  const tasks = readFileSync(join(root, "openspec/changes/rust-engine-hardening/tasks.md"), "utf8");
+  return checkRegisterText(register, plan, tasks);
 }
 
 function main(): void {

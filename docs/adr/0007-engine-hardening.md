@@ -1,7 +1,8 @@
 # ADR 0007: Engine hardening before further migration
 
-- Status: Proposed (owner review pending)
+- Status: Accepted (owner authorization 2026-12-01; Slice 1 implementation in progress)
 - Date: 2026-11-30
+- Authorized: 2026-12-01
 - Issue: [#535](https://github.com/hose1021/grimoria/issues/535)
 - Baseline: `origin/dev` `e8b2209bd2b75304cd6d04c814b92a0a1e157f3e`
 - Extends: [ADR 0006](0006-rust-wasm-engine.md)
@@ -63,16 +64,14 @@ production engine.
 11. Ambiguous official-rule interactions remain owner decisions. This change
     does not silently correct historical gameplay.
 
-## Proposed owner decisions (awaiting explicit confirmation)
+## Owner decisions (authorized 2026-12-01)
 
-1. Cycle policy: fail closed on invalid cyclic execution states using the
-   existing approved error contract. Preserve diagnostic inspection and valid
-   historical behavior.
-2. Public/player projections: Phase 7, not Phase 5H.
-3. Gameplay defects: separate version-aware semantic remediation. No silent
-   change.
-4. ADR 0006 budgets: fixed and unchanged.
-5. H4, M13 and M15: remain pending individual pinned-source decisions.
+1. Invalid cyclic execution states fail closed using the existing approved
+   error contract. Read-only diagnostic inspection remains available.
+2. Public/player projections remain Phase 7 scope.
+3. Gameplay defects require separate, version-aware semantic remediation.
+4. ADR 0006 budgets remain fixed.
+5. H4, M13 and M15 remain pending individual pinned-source decisions.
 
 ## Acceptance gates
 

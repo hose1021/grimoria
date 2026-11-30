@@ -239,18 +239,14 @@ Budgets are ADR 0006 exactly; this change does not modify them.
 | Conformance expectations are rewritten to match defects | Expected outcomes cite pinned sources; divergence status is explicit; ambiguous cases stay separate. |
 | Local checkout is stale | Work from the hardening worktree at `origin/dev` `e8b2209` or a verified descendant. |
 
-## Proposed owner decisions (awaiting explicit confirmation)
+## Owner decisions (authorized 2026-12-01)
 
-1. Cycle policy: fail closed on invalid cyclic execution states using the
-   existing approved error contract. Preserve diagnostic inspection and valid
-   historical behavior.
-2. Public/player projections: Phase 7, not Phase 5H.
-3. Gameplay defects: separate version-aware semantic remediation. No silent
-   change.
-4. ADR 0006 budgets: fixed and unchanged.
+1. Invalid cyclic execution states fail closed using the existing approved
+   error contract. Read-only diagnostic inspection remains available.
+2. Public/player projections remain Phase 7 scope.
+3. Gameplay defects require separate, version-aware semantic remediation.
+4. ADR 0006 budgets remain fixed.
 5. H4, M13 and M15 remain pending individual pinned-source decisions.
-
-These are proposals for owner confirmation, not approved decisions.
 
 ## Acceptance gates
 

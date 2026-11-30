@@ -50,7 +50,7 @@ state, result, bytes, count or deterministic identity; a source-text match is
 not a regression test.
 
 **Source**: Issue #535; verification-gates audit finding A-07
-**Tests**: `docs/audits/engine-hardening/register.md`, `scripts/engine-hardening/*.test.ts`
+**Tests**: `docs/audits/engine-hardening/register.md`, `crates/grimoria-domain/src/command.rs`, `crates/grimoria-wasm/tests/command.rs`, `scripts/engine-hardening/*.test.ts`
 
 #### Scenario: Defect reproduction
 

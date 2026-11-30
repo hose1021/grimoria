@@ -2,12 +2,12 @@
 
 ## 0. Owner review gate
 
-- [ ] 0.1 Owner reviews `docs/audits/engine-hardening/register.md`, this
+- [x] 0.1 Owner reviews `docs/audits/engine-hardening/register.md`, this
   package, the prioritized plan and the baseline evidence.
-- [ ] 0.2 Owner confirms the proposed decisions in `design.md`: cycle policy,
+- [x] 0.2 Owner confirms the decisions in `design.md`: cycle policy,
   projection ownership, gameplay-defect disposition, fixed ADR budgets and the
   H4/M13/M15 pinned-source decisions.
-- [ ] 0.3 No hardening source edit starts before 0.1 and 0.2.
+- [x] 0.3 No hardening source edit starts before 0.1 and 0.2.
 
 ## 1. Baseline
 
@@ -28,23 +28,24 @@
 
 ## 2. Shared command kernel (Workstream 1)
 
-- [ ] 2.1 Keep the operation-specific precedence matrix. Do not replace it with
+- [x] 2.1 Keep the operation-specific precedence matrix. Do not replace it with
   a universal order.
-- [ ] 2.2 Keep `prepare` and `prepare_envelope` as explicit policies until one
+- [x] 2.2 Keep `prepare` and `prepare_envelope` as explicit policies until one
   implementation reproduces both accepted orders.
-- [ ] 2.3 Keep the `setNotes` apply payload-first path and the non-`setNotes`
+- [x] 2.3 Keep the `setNotes` apply payload-first path and the non-`setNotes`
   envelope-first path, including the stored-id-before-payload check.
-- [ ] 2.4 Add matrix tests for every operation and the Phase 5 envelope
+- [x] 2.4 Add matrix tests for every operation and the Phase 5 envelope
   regressions.
-- [ ] 2.5 Separate structural validation, unsupported-domain-state validation,
+- [x] 2.5 Separate structural validation, unsupported-domain-state validation,
   diagnostic inspection and execution preconditions. `lifecycle_check` and
   `invariants_check` report without executing or mutating.
-- [ ] 2.6 Prove byte-identical rejection and choice for every registered command.
-- [ ] 2.7 Prove deterministic per-command context, id suffix and event order
+- [x] 2.6 Prove byte-identical rejection and choice for every registered command.
+- [x] 2.7 Prove deterministic per-command context, id suffix and event order
   across preview, apply and replay.
-- [ ] 2.8 Prove WTF-16 identity and serialization equality for ids, hashes,
+- [x] 2.8 Prove WTF-16 identity and serialization equality for ids, hashes,
   fingerprints, ledger keys and effect keys.
-- [ ] 2.9 Schedule and fix F-02, F-06, F-07, F-08, N-04, N-05, R1, R2 and R7.
+- [x] 2.9 Fix N-04 and N-05. F-02, F-06, F-07, F-08, R1, R2 and R7 move to
+  Slice 2.
 
 ## 3. Persistence and security (Workstream 2)
 
@@ -114,10 +115,13 @@
 
 ### Schedule trace
 
-- 2.9: F-02, F-06, F-07, F-08, N-04, N-05, R1, R2, R7
-- 3.2: F-04, F-05, R4
-- 3.4: F-09
+- 2.9: N-04, N-05
+- 3.1: F-06, F-08
+- 3.2: F-07, R1, R2
+- 3.3: F-04, F-05, R4
+- 3.4: F-02, F-09
 - 3.6: R3, R5, R6, R9
+- 3.7: R7
 - 3.8: R8, BENCH-05
 - 3.10: F-03
 - 3.11: F-12
@@ -150,5 +154,12 @@
   apply, preview, idempotent, 1,000-entry replay and WASM memory rows fail;
   `npm run verify` stops on the pre-existing Windows path and symlink failures
   recorded in `baseline.md`.
-- GREEN: pending owner review. This package is the plan; no hardening source
-  edit or behaviour fix is applied.
+- GREEN: Slice 1 (2026-12-01) has two explicit envelope policies, separate
+  structural/unsupported/diagnostic stages, one graph per execution query,
+  fail-closed cycles and preserved per-command seeds.
+  `cargo test -p grimoria-domain` 92 passed; `cargo test -p grimoria-wasm
+  --target wasm32-unknown-unknown` 8 passed; clippy and fmt are clean. No
+  historical-save rejection or performance change is included.
+- NOT RUN locally: `scripts/set-notes-differential.ts` and
+  `scripts/kernel-parity.ts` are blocked by PGAME-M1 on Windows; CI runs them.
+- GREEN (remaining): Slice 2-5 are not authorized. Their findings stay open.

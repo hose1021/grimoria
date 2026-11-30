@@ -5,11 +5,10 @@ Baseline: `origin/dev` `e8b2209`. Register:
 `docs/audits/engine-hardening/precedence-matrix.md`. OpenSpec:
 `openspec/changes/rust-engine-hardening/`.
 
-## Gate 0 — owner review
+## Gate 0 — owner review (authorized 2026-12-01)
 
-Stop. The owner reviews the register, the OpenSpec package, the proposed
-decisions in `design.md` and the baseline. No hardening source edit starts
-before this gate.
+The owner accepted the plan and authorized Slice 1 only. The decisions are
+recorded in `design.md` and ADR 0007. Slice 2 and later remain unauthorized.
 
 ## Slice 1 — one implementation, explicit policies (P1)
 
@@ -29,9 +28,13 @@ operation order.
 5. Prove atomic rejection, WTF-16 identity and deterministic per-command
    context.
 
-Schedule: F-02, F-06, F-07, F-08, N-03, N-04, N-05, R1, R2, R6, R7.
+Schedule: N-03, N-04, N-05. Precedence, atomicity, per-command seed and
+WTF-16 tests are Slice 1 evidence, not separate register rows.
 
 Exit: the matrix tests and Phase 2/3/5 differential suites pass unchanged.
+
+Status (2026-12-01): implemented, pending independent review. Evidence is in the
+register and tasks. Slice 2 remains unauthorized.
 
 ## Slice 2 — persistence and security (P1)
 
@@ -49,7 +52,8 @@ Goal: reject corruption without losing legitimate history.
 6. Prove 15 ruleset identities and `pg.game.v4` round-trips.
 7. Fix the PGAME-M1 Windows path handling.
 
-Schedule: F-03, F-04, F-05, F-09, F-12, R3, R4, R5, R8, R9, R10, PGAME-M1.
+Schedule: F-02, F-03, F-04, F-05, F-06, F-07, F-08, F-09, F-12, R1, R2, R3,
+R4, R5, R6, R7, R8, R9, R10, PGAME-M1.
 
 Exit: no released shape is rejected; the committed 18-entry journal replays; no
 historical identity is pruned, repaired or overwritten.
@@ -116,26 +120,26 @@ register defect.
 | Finding | Disposition | Slice |
 | --- | --- | --- |
 | F-01 | fix-5h | 3 |
-| F-02 | fix-5h | 1 |
+| F-02 | fix-5h | 2 |
 | F-03 | fix-5h | 2 |
 | F-04 | fix-5h | 2 |
 | F-05 | fix-5h | 2 |
-| F-06 | fix-5h | 1 |
-| F-07 | fix-5h | 1 |
-| F-08 | fix-5h | 1 |
+| F-06 | fix-5h | 2 |
+| F-07 | fix-5h | 2 |
+| F-08 | fix-5h | 2 |
 | F-09 | fix-5h | 2 |
 | F-12 | verify-5h | 2 |
 | N-01 | fix-5h | 3 |
 | N-02 | fix-5h | 3 |
 | N-04 | fix-5h | 1 |
 | N-05 | fix-5h | 1 |
-| R1 | fix-5h | 1 |
-| R2 | fix-5h | 1 |
+| R1 | fix-5h | 2 |
+| R2 | fix-5h | 2 |
 | R3 | fix-5h | 2 |
 | R4 | fix-5h | 2 |
 | R5 | fix-5h | 2 |
 | R6 | fix-5h | 2 |
-| R7 | fix-5h | 1 |
+| R7 | fix-5h | 2 |
 | R8 | fix-5h | 2 |
 | R9 | verify-5h | 2 |
 | R10 | verify-5h | 2 |
@@ -166,15 +170,13 @@ Slices 1 and 2 share the implementation; one owner edits those files. Slice 3
 may start on a scratch branch after Slice 1 but must rebase on Slice 2 before the
 benchmark comparison. Slice 4 is the join.
 
-## Proposed owner decisions (awaiting explicit confirmation)
+## Owner decisions (authorized 2026-12-01)
 
-1. Cycle policy: fail closed on invalid cyclic execution states using the
-   existing approved error contract. Preserve diagnostic inspection and valid
-   historical behavior.
-2. Public/player projections: Phase 7, not Phase 5H.
-3. Gameplay defects: separate version-aware semantic remediation. No silent
-   change.
-4. ADR 0006 budgets: fixed and unchanged.
+1. Invalid cyclic execution states fail closed using the existing approved
+   error contract. Read-only diagnostic inspection remains available.
+2. Public/player projections remain Phase 7 scope.
+3. Gameplay defects require separate, version-aware semantic remediation.
+4. ADR 0006 budgets remain fixed.
 5. H4, M13 and M15 remain pending individual pinned-source decisions.
 
 ## Acceptance gates

@@ -43,26 +43,26 @@ Every `fix-5h` and `verify-5h` row is listed here. The plan and
 | Finding | Disposition | Slice | Plan task |
 | --- | --- | --- | --- |
 | F-01 | fix-5h | 3 | `plan.md` Slice 3; tasks 4.2-4.4 |
-| F-02 | fix-5h | 1 | tasks 2.9, 3.4 |
+| F-02 | fix-5h | 2 | tasks 3.4 |
 | F-03 | fix-5h | 2 | tasks 3.10 |
 | F-04 | fix-5h | 2 | tasks 3.3 |
 | F-05 | fix-5h | 2 | tasks 3.3 |
-| F-06 | fix-5h | 1 | tasks 2.9, 3.1 |
-| F-07 | fix-5h | 1 | tasks 2.9, 3.2 |
-| F-08 | fix-5h | 1 | tasks 2.9, 3.1 |
+| F-06 | fix-5h | 2 | tasks 3.1 |
+| F-07 | fix-5h | 2 | tasks 3.2 |
+| F-08 | fix-5h | 2 | tasks 3.1 |
 | F-09 | fix-5h | 2 | tasks 3.4 |
 | F-12 | verify-5h | 2 | tasks 3.11 |
 | N-01 | fix-5h | 3 | tasks 4.4 |
 | N-02 | fix-5h | 3 | tasks 4.5 |
 | N-04 | fix-5h | 1 | tasks 2.5, 3.5 |
 | N-05 | fix-5h | 1 | tasks 2.5, 3.5 |
-| R1 | fix-5h | 1 | tasks 2.9, 3.2 |
-| R2 | fix-5h | 1 | tasks 2.9, 3.2 |
+| R1 | fix-5h | 2 | tasks 3.2 |
+| R2 | fix-5h | 2 | tasks 3.2 |
 | R3 | fix-5h | 2 | tasks 3.6 |
 | R4 | fix-5h | 2 | tasks 3.3 |
 | R5 | fix-5h | 2 | tasks 3.6 |
 | R6 | fix-5h | 2 | tasks 3.6 |
-| R7 | fix-5h | 1 | tasks 2.9, 3.7 |
+| R7 | fix-5h | 2 | tasks 3.7 |
 | R8 | fix-5h | 2 | tasks 3.8 |
 | R9 | verify-5h | 2 | tasks 3.6 |
 | R10 | verify-5h | 2 | tasks 3.9 |
@@ -106,13 +106,13 @@ Every `fix-5h` and `verify-5h` row is listed here. The plan and
 | F-08 | Low | persistence | P1 | fix-5h | `T-JOURNAL-03` `[42, valid]` | The whole journal is rejected; the later command is not applied; state and journal are unchanged |
 | F-09 | Low | security | P2 | fix-5h | `T-LIMIT-03` measured multi-input budget | One aggregate request budget selected from measured workloads; unsupported operations reject before parsing; output is bounded |
 | F-10 | Low | security | P3 | defer-phase7-8 | `T-SUPPLY-01` CI action pins and advisory scan | Actions are SHA-pinned, Cargo uses `--locked`, and an advisory scan is recorded; no gate is weakened |
-| F-11 | Info | security | P3 | defer-phase7-8 | `T-PRIVACY-01` projection negatives | Proposed: public/player projections land in Phase 7, not 5H; no `roleId`, `notes`, `journal.base`, poison/drunk id, protection id or Butler master in player-facing output; production stays on TypeScript until confirmed |
+| F-11 | Info | security | P3 | defer-phase7-8 | `T-PRIVACY-01` projection negatives | Authorized 2026-12-01: public/player projections remain Phase 7; no `roleId`, `notes`, `journal.base`, poison/drunk id, protection id or Butler master in player-facing output; production stays on TypeScript |
 | F-12 | Info | security | P2 | verify-5h | `T-PRIVACY-02` diagnostic policy test | Diagnostics carry paths and digests only; identifiers are bounded; `lifecycle_check` and `invariants_check` do not expose notes, roles or names |
 | N-01 | Medium | performance | P1 | fix-5h | `T-EFFECT-01` 50/100/200/1,000 effects | One cached adjacency/topological pass; accepted effect count is bounded; p95 is linear or near-linear and meets the recorded budget |
 | N-02 | Medium | performance | P1 | fix-5h | `T-CASCADE-01` 1k/10k/100k items | Heap or ordered-set ready queue with precomputed keys; no `remove(0)` or per-comparison `Vec` allocation; items are capped |
-| N-03 | Low/Medium | kernel | P1 | owner-decision | `T-CYCLE-01` cyclic Soldier/Mayor/predicate | Proposed: fail closed on invalid cyclic execution states with the existing approved error contract; preserve diagnostic inspection and valid historical behavior. Awaiting owner confirmation. |
-| N-04 | Low/Medium | kernel | P1 | fix-5h | `T-SURFACE-01` deferred/Pukka through every execution query | Every execution query rejects the same unsupported state before effect resolution; diagnostics still report without executing |
-| N-05 | Low | kernel | P1 | fix-5h | `T-SURFACE-02` `roleId: 42`, missing/duplicate effect id | Execution surfaces agree; field types are checked; missing/duplicate effect ids reject before graph construction; no `"undefined"` key |
+| N-03 | Low/Medium | kernel | P1 | owner-decision | `T-CYCLE-01` cyclic Soldier/Mayor/predicate | Authorized 2026-12-01: fail closed on invalid cyclic execution states with the existing approved error contract; diagnostics remain read-only. Implemented in Slice 1. |
+| N-04 | Low/Medium | kernel | P1 | fix-5h | `T-SURFACE-01` deferred/Pukka through every execution query | Implemented in Slice 1: execution queries reject the same unsupported state before effect resolution; diagnostics still report without executing |
+| N-05 | Low | kernel | P1 | fix-5h | `T-SURFACE-02` `roleId: 42`, missing/duplicate effect id | Implemented in Slice 1: execution surfaces agree; field types are checked; missing/duplicate effect ids reject before graph construction; no `"undefined"` key |
 
 ## Persistence register (PGAME)
 
@@ -269,6 +269,43 @@ frozen inputs. Phase 6 may add typed fields and arms; it does not rebuild them.
 | PGAME-M1 | Medium | verification | P1 | fix-5h | `T-WIN-01` wire contract and differential on Windows | Paths use `fileURLToPath(new URL("..", import.meta.url))`; `wire-contract` and `wire-differential` pass on this host without a duplicated drive prefix |
 | PGAME-M2 | Low | verification | P2 | verify-5h | `T-WIN-02` archive symlink test | The symlink case runs in Linux CI; a Windows run that cannot create a symlink reports not run, never a pass |
 | PGAME-M3 | Medium | verification | P1 | fix-5h | `T-WASM-01` release wasm32 parity | All persistence, wire, kernel and effect parity checks run against a `--release` wasm32 build before cutover; debug evidence stays labelled debug |
+
+## Slice 1 evidence (2026-12-01)
+
+Scope: shared command kernel correctness only. No Slice 2, performance,
+historical-save rejection, Phase 6 or production WASM change.
+
+**Addressed findings:** N-03, N-04, N-05.
+
+- **RED:** the WASM Audit measured `cyclic_impaired=false` and
+  `soldier_safe=true` on the cyclic fixture; direct queries resolved the effect
+  graph two or three times; `effect_graph` returned a graph for a deferred
+  state instead of failing closed. The old `prepare` and `prepare_envelope`
+  duplicated the envelope stages.
+- **GREEN:** `prepare` and `prepare_envelope` are two explicit policies over one
+  implementation; structural, unsupported-semantics and invariant stages are
+  separate; execution queries validate, resolve one graph and fail closed on a
+  cycle; diagnostics remain read-only.
+- **Tests:** `prepare_policies_keep_their_own_order`,
+  `set_notes_apply_keeps_payload_first`,
+  `non_set_notes_apply_keeps_envelope_first`,
+  `validate_keeps_conflict_before_payload_validation`,
+  `diagnostic_inspection_separates_unsupported_execution_state`,
+  `replay_preserves_each_commands_pre_state_seed`;
+  WASM `execution_queries_reject_unsupported_state`,
+  `diagnostics_still_inspect_unsupported_state`,
+  `cyclic_execution_queries_fail_closed`,
+  `rejected_apply_leaves_the_wire_state_unchanged`.
+- **Commands:** `cargo test -p grimoria-domain` 92 passed;
+  `cargo test -p grimoria-wasm --target wasm32-unknown-unknown` 8 passed;
+  `cargo clippy --workspace --all-targets -- -D warnings` clean;
+  `cargo fmt --all --check` clean.
+- **Not run locally:** `scripts/set-notes-differential.ts` and
+  `scripts/kernel-parity.ts` are blocked by PGAME-M1 (duplicated Windows drive
+  prefix). CI runs them on Linux. Their result is not claimed here.
+- **Deferred:** F-02, F-06, F-07, F-08, R1, R2 and R7 moved to Slice 2. No
+  stricter historical-save rejection is activated. The committed 18-entry
+  journal remains a Slice 2 compatibility failure.
 
 ## Disposition summary
 
