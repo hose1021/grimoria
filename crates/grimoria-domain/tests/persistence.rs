@@ -318,6 +318,30 @@ fn serde_json_like(value: &Value) -> String {
 }
 
 #[test]
+fn applied_ledger_boundary_rejects_without_pruning() {
+    let mut value = state();
+    let mut applied = Vec::new();
+    for index in 0..10_000 {
+        applied.push((
+            grimoria_wire::Wtf16::from_utf8(&format!("old-{index}")),
+            grimoria_domain::command::object(vec![
+                ("type", text("setNotes")),
+                ("at", text("2026-11-28T00:00:00.000Z")),
+                ("rulesetVersion", text("tb-bmr-snv-2026-11-24")),
+                ("identity", text("00000000000000000000000000000000")),
+            ]),
+        ));
+    }
+    value.set("applied", Value::Object(applied));
+    let before = value.to_json();
+    let result = apply_command(&mut value, NOTES);
+    assert_eq!(status(&result).as_deref(), Some("rejected"));
+    assert_eq!(error_code(&result).as_deref(), Some("limit"));
+    assert_eq!(value.to_json(), before);
+    assert!(value.to_json().contains("old-9999"));
+}
+
+#[test]
 fn unsupported_graph_identity_cannot_reuse_a_stored_command() {
     let command = Value::parse(NOTES).unwrap();
     let inputs = grimoria_domain::command::Inputs::parse(INPUTS).unwrap();

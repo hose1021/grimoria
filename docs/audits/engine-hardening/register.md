@@ -410,14 +410,14 @@ the shared kernel. The committed 18-entry journal replays unchanged.
 - No stricter released-save rejection is activated. The corpus found no
   released record without a fingerprint or identity.
 
-**Commands:** `cargo test --workspace --locked` 140 passed;
+**Commands:** `cargo test --workspace --locked` 141 passed;
 `cargo test -p grimoria-domain --test persistence` 12 passed;
 `cargo test -p grimoria-wasm --target wasm32-unknown-unknown` 15 passed;
 `node --test src/core/engine/persistence-corpus.test.ts` 4 passed;
 `scripts/set-notes-differential.ts` 52 checks;
 `scripts/kernel-parity.ts` 120/121 checks;
 `scripts/effects-differential.ts` 9,366 checks;
-`scripts/rust-kernel-mutation.ts` 28/28 killed;
+`scripts/rust-kernel-mutation.ts` 29/29 killed;
 `cargo clippy --workspace --all-targets -- -D warnings` clean;
 `cargo fmt --all --check` clean.
 

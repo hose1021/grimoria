@@ -184,11 +184,11 @@
   identity/fingerprint consistency, journal shape, type-only rejection,
   prototype ids, resource limits, unsupported graph identities and diagnostic
   privacy have regression tests.
-  `cargo test --workspace --locked` 140 passed;
-  `cargo test -p grimoria-domain --test persistence` 11 passed;
+  `cargo test --workspace --locked` 141 passed;
+  `cargo test -p grimoria-domain --test persistence` 12 passed;
   `cargo test -p grimoria-wasm --target wasm32-unknown-unknown` 15 passed;
   `node --test src/core/engine/persistence-corpus.test.ts` 4 passed;
-  differentials 52/120/9,366 checks; mutation 28/28 killed.
+  differentials 52/120/9,366 checks; mutation 29/29 killed.
 - Slice 2 corpus: `fixtures/persistence/released-saves.json` and
   `fixtures/persistence/ruleset-versions.json`. No fixture was rewritten.
 - Gateway fix: PGAME-M1 uses `fileURLToPath`; setNotes, kernel and wire Windows
