@@ -1,0 +1,63 @@
+# Tasks
+
+## 1. Inventory and contracts
+
+- [x] 1.1 Inventory all 22 Trouble Brewing characters, abilities and canonical rule ids.
+- [x] 1.2 Build the character-level migration matrix with commands and Rust targets.
+- [x] 1.3 Build the command-level migration matrix for the 47-discriminant surface.
+- [x] 1.4 Map every mechanic to the `v0.14.0` oracle, the live TypeScript oracle and the pinned Wiki.
+- [x] 1.5 Define the R3 acceptance criteria in `design.md`.
+
+## 2. Roster and setup
+
+- [x] 2.1 Add the 22-role catalog, team data, setup effects and official night positions.
+- [x] 2.2 Add composition validation for 5–15 players, including the Baron shift.
+- [x] 2.3 Add bag, duplicate, script, Drunk mask and bluff validation.
+- [x] 2.4 Add Storyteller secrets, random and explicit distribution, seat claims and first-night start.
+- [x] 2.5 Add `startGame`, `claimSeat` and `autoSecrets` specs over the shared kernel.
+- [ ] 2.6 Add `bagUpdate`, `dealGame`, `setOrder`, `setHerring`, `setSetupInfo`, `setSetupInfoZero`, `normalizeSecrets` and `newGame`/`importGame` specs.
+
+## 3. Night
+
+- [x] 3.1 Build the first-night and other-night queues from the official nightsheet.
+- [x] 3.2 Filter conditional system steps and absent or dead actors.
+- [ ] 3.3 Add `startNight`, `completeStep`, `completeNightStep`, `skipStep` and `endNight` specs.
+- [ ] 3.4 Add information answers for the Washerwoman, Librarian, Investigator, Chef, Empath, Fortune Teller, Undertaker, Ravenkeeper and Spy.
+- [ ] 3.5 Add Poisoner, Monk and Butler effects over the shared effect engine.
+- [ ] 3.6 Add Imp attacks, Soldier prevention and the Mayor redirect choice.
+- [ ] 3.7 Add the Ravenkeeper death wake and the Undertaker execution-today wake.
+
+## 4. Registration and impairment
+
+- [ ] 4.1 Add Spy and Recluse registration options without an automatic answer.
+- [ ] 4.2 Add Drunk mask behaviour and false information.
+- [ ] 4.3 Reuse the shared impairment and protection predicates; keep unsupported graphs fail-closed.
+
+## 5. Day and win
+
+- [ ] 5.1 Add nominations, vote ledgers, dead votes and the execution threshold.
+- [ ] 5.2 Add the Virgin trigger, Slayer shot and execution survival.
+- [ ] 5.3 Add Saint, Mayor and the Trouble Brewing win order.
+- [ ] 5.4 Add Imp self-kill, Scarlet Woman inheritance and `chooseDemonHeir`.
+- [ ] 5.5 Add `execute`, `executeByDecision`, `endDay` and the remaining day commands.
+
+## 6. Verification
+
+- [x] 6.1 Native tests for the roster, composition, distribution and night queue.
+- [ ] 6.2 TypeScript/Rust/WASM command differential parity.
+- [ ] 6.3 Seeded complete games with legal Storyteller choices.
+- [ ] 6.4 Cross-character interaction tests.
+- [ ] 6.5 Historical journal replay and undo/redo compatibility.
+- [ ] 6.6 Targeted Rust mutation probes.
+- [ ] 6.7 Minimized divergence fixtures.
+- [ ] 6.8 `npm run verify`, strict OpenSpec, native and wasm32 gates.
+
+## Evidence
+
+- Fixed: a 5-player bag with an Outsider token was rejected before distribution
+  by the composition check; the corrected 3/0/1/1 bag deals and builds a queue.
+- `cargo test -p grimoria-domain`: 60 passed, including 8 Trouble Brewing tests.
+- `cargo clippy --workspace --all-targets -- -D warnings`: clean.
+- `cargo fmt --all --check`: clean.
+- Open implementation: character resolution, day and win commands, and the
+  differential harness listed above.
