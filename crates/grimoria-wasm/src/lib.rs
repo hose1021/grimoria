@@ -222,7 +222,7 @@ fn execution_graph(
     String,
 > {
     let (state, at) = state_and_at(state_json, at_json)?;
-    if let Some(errors) = grimoria_domain::command::execution_state_errors(&state) {
+    if let Some(errors) = grimoria_domain::command::query_state_errors(&state) {
         return Err(unsupported_state_response(errors));
     }
     let graph = grimoria_domain::effects::effect_graph(&state, at);

@@ -6,7 +6,9 @@ Structural validation, unsupported-domain-state validation, diagnostic
 inspection and execution preconditions SHALL be separate concerns. One
 implementation MAY serve them through explicit per-operation policies. The
 operation-specific precedence SHALL follow
-`docs/audits/engine-hardening/precedence-matrix.md`.
+`docs/audits/engine-hardening/precedence-matrix.md`. Execution queries SHALL
+reject structural and unsupported-semantics states; invariant checking remains
+on the command path and in diagnostic inspection.
 
 **Source**: Issue #535; WASM Audit findings N-04 and N-05
 **Tests**: `crates/grimoria-domain/src/command.rs`, `crates/grimoria-wasm/tests/command.rs`

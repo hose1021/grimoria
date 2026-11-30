@@ -158,8 +158,11 @@
   structural/unsupported/diagnostic stages, one graph per execution query,
   fail-closed cycles and preserved per-command seeds.
   `cargo test -p grimoria-domain` 92 passed; `cargo test -p grimoria-wasm
-  --target wasm32-unknown-unknown` 8 passed; clippy and fmt are clean. No
+  --target wasm32-unknown-unknown` 9 passed; clippy and fmt are clean. No
   historical-save rejection or performance change is included.
 - NOT RUN locally: `scripts/set-notes-differential.ts` and
   `scripts/kernel-parity.ts` are blocked by PGAME-M1 on Windows; CI runs them.
+- Gate update: `scripts/effects-differential.ts` expects the approved
+  `CYCLIC_EFFECT_DEPENDENCY` error for cyclic execution queries. The check count
+  is unchanged.
 - GREEN (remaining): Slice 2-5 are not authorized. Their findings stay open.

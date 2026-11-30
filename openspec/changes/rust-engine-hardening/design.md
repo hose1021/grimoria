@@ -60,7 +60,9 @@ Execution queries (`effect_graph`, `effect_active`, `active_effects`,
 `is_impaired`, `soldier_safe`, `mayor_redirects`, `butler_master`,
 `protection_for`) require structural validation, then the unsupported-domain
 stage, then one graph resolution. A cyclic or deferred state fails closed with
-the approved error contract.
+the approved error contract. Invariant checking stays on the command path and in
+diagnostic inspection; a low-level query must still work on a structurally valid
+snapshot whose catalog invariants are incomplete.
 
 Diagnostic inspection (`lifecycle_check`, `invariants_check`) reports
 structural, invariant and cycle problems without executing a command and

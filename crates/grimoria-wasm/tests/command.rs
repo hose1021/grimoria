@@ -8,6 +8,7 @@ const BASE: &str =
 const INPUTS: &str = r#"{"timestamp":"2026-11-28T00:00:00.000Z","seed":"seed-1","id":"fallback"}"#;
 const DEFERRED: &str = r#"{"v":4,"phase":"day","notes":"old","applied":{},"journal":{"base":null,"entries":[]},"effects":[{"id":"vig","kind":"drunk","vigormortis":true,"start":{"phase":"night","number":1},"active":true}]}"#;
 const CYCLIC: &str = r#"{"v":4,"phase":"night","night":{"number":2},"players":{"1":{"id":"1","roleId":"imp","alive":true},"2":{"id":"2","roleId":"poisoner","alive":true}},"order":["1","2"],"script":{"roles":["imp","poisoner"]},"day":{"number":1,"nominations":[],"morning":[],"activeNominationId":null,"execution":null,"ended":false,"open":false},"deaths":[],"executions":[],"effects":[{"id":"a","kind":"poison","sourceId":"1","targetId":"2","start":{"phase":"night","number":1},"active":true},{"id":"b","kind":"poison","sourceId":"2","targetId":"1","start":{"phase":"night","number":1},"active":true}],"journal":{"base":null,"entries":[]},"applied":{}}"#;
+const DEAD_SOURCE: &str = r#"{"v":4,"phase":"night","night":{"number":2},"day":{"number":1,"nominations":[],"morning":[],"activeNominationId":null,"execution":null,"ended":false,"open":false},"deaths":[],"executions":[],"players":{"1":{"id":"1","roleId":"monk","alive":false,"team":"good"},"2":{"id":"2","roleId":"imp","alive":true,"team":"evil"},"3":{"id":"3","roleId":"chef","alive":true,"team":"good"},"4":{"id":"4","roleId":"soldier","alive":true,"team":"good"}},"order":["1","2","3","4"],"script":{"roles":["poisoner","imp","chef","soldier"]},"effects":[{"id":"guard","kind":"protected","sourceId":"1","targetId":"3","start":{"phase":"night","number":1},"active":true}]}"#;
 
 fn field<'a>(value: &'a Value, name: &str) -> Option<&'a Value> {
     let Value::Object(entries) = value else {
@@ -33,6 +34,12 @@ fn execution_queries_reject_unsupported_state() {
 
     let impaired = Value::parse(&grimoria_wasm::is_impaired(DEFERRED, "\"1\"", "")).unwrap();
     assert_eq!(error_code(&impaired).as_deref(), Some("unsupported-state"));
+}
+
+#[wasm_bindgen_test]
+fn queries_accept_a_structurally_valid_snapshot_without_catalog_invariants() {
+    let active = Value::parse(&grimoria_wasm::effect_active(DEAD_SOURCE, "\"guard\"", "")).unwrap();
+    assert_eq!(error_code(&active), None);
 }
 
 #[wasm_bindgen_test]

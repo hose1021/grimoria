@@ -1769,17 +1769,24 @@ fn invariant_state_errors(state: &State) -> Vec<Wtf16> {
     crate::invariants::check_invariants(state)
 }
 
-/// Structural, unsupported-semantics and invariant checks for one execution.
+/// Structural and unsupported-semantics checks for a direct execution query.
+///
+/// Invariant checking stays on the command path and in diagnostic inspection.
+/// Low-level graph queries must still work on a structurally valid snapshot
+/// whose catalog invariants are incomplete.
+pub fn query_state_errors(state: &State) -> Option<Vec<Wtf16>> {
+    structural_state_errors(state).or_else(|| unsupported_semantics_errors(state))
+}
+
+/// Structural, unsupported-semantics and invariant checks for one command.
 ///
 /// The order is historical: structural fields, unsupported effect semantics,
 /// then invariants. Diagnostic inspection uses the individual stages instead.
 pub fn execution_state_errors(state: &State) -> Option<Vec<Wtf16>> {
-    structural_state_errors(state)
-        .or_else(|| unsupported_semantics_errors(state))
-        .or_else(|| {
-            let errors = invariant_state_errors(state);
-            (!errors.is_empty()).then_some(errors)
-        })
+    query_state_errors(state).or_else(|| {
+        let errors = invariant_state_errors(state);
+        (!errors.is_empty()).then_some(errors)
+    })
 }
 
 fn unsupported_state(state: &State) -> Option<Vec<Wtf16>> {

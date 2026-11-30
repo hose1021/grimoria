@@ -293,11 +293,15 @@ historical-save rejection, Phase 6 or production WASM change.
   `diagnostic_inspection_separates_unsupported_execution_state`,
   `replay_preserves_each_commands_pre_state_seed`;
   WASM `execution_queries_reject_unsupported_state`,
+  `queries_accept_a_structurally_valid_snapshot_without_catalog_invariants`,
   `diagnostics_still_inspect_unsupported_state`,
   `cyclic_execution_queries_fail_closed`,
   `rejected_apply_leaves_the_wire_state_unchanged`.
+- **Gate update:** `scripts/effects-differential.ts` now expects the approved
+  `CYCLIC_EFFECT_DEPENDENCY` error for cyclic execution queries instead of the
+  legacy false/null values. The check count is unchanged.
 - **Commands:** `cargo test -p grimoria-domain` 92 passed;
-  `cargo test -p grimoria-wasm --target wasm32-unknown-unknown` 8 passed;
+  `cargo test -p grimoria-wasm --target wasm32-unknown-unknown` 9 passed;
   `cargo clippy --workspace --all-targets -- -D warnings` clean;
   `cargo fmt --all --check` clean.
 - **Not run locally:** `scripts/set-notes-differential.ts` and
