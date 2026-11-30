@@ -65,6 +65,9 @@ impl PrepareFailure {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CommandKind {
     SetNotes,
+    StartGame,
+    ClaimSeat,
+    AutoSecrets,
 }
 
 /// Result of one spec execution on an isolated draft.
@@ -126,10 +129,12 @@ pub fn command_spec(name: &str) -> Option<&'static CommandSpec> {
     {
         return Some(spec);
     }
-    if name == SET_NOTES.name {
-        Some(&SET_NOTES)
-    } else {
-        None
+    match name {
+        "setNotes" => Some(&SET_NOTES),
+        "startGame" => Some(&crate::tb::commands::START_GAME),
+        "claimSeat" => Some(&crate::tb::commands::CLAIM_SEAT),
+        "autoSecrets" => Some(&crate::tb::commands::AUTO_SECRETS),
+        _ => None,
     }
 }
 
@@ -278,6 +283,23 @@ fn validate_set_notes_payload(payload: &Value) -> Result<(), PrepareFailure> {
         }
     }
     Ok(())
+}
+
+/// Builds the shared payload-shape rejection for one command field.
+pub fn prepared_payload_error(field: &str, command: &str, expected: &str) -> PrepareFailure {
+    PrepareFailure::new(
+        "command-payload",
+        format!("Unknown or wrong field '{field}' in {command}: expected {expected}."),
+    )
+}
+
+/// Builds a rejection with an explicit legacy error code.
+pub fn reject_with_code(code: &'static str, reason: &str) -> CommandOutcome {
+    CommandOutcome::Rejected {
+        reason: reason.to_string(),
+        error_code: Some(code),
+        errors: Value::Null,
+    }
 }
 
 /// Validates a command without changing state.
