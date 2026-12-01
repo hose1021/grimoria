@@ -92,6 +92,13 @@ export function setOwnProperty(target: object, key: string, value: unknown): voi
   });
 }
 
+/** Copies every own enumerable key as own data, including `__proto__`. */
+export function copyOwnProperties(target: object, source: object): void {
+  for (const key of Object.keys(source)) {
+    setOwnProperty(target, key, Reflect.get(source, key));
+  }
+}
+
 /**
  * Puts `journal` right after `applied`, the position `createGame` declares, so
  * a state built by a migration or an import serialises with the same key order

@@ -14,10 +14,10 @@ import {
   replay,
 } from "../../core/engine/index.ts";
 import {
+  copyOwnProperties,
   createGame,
   exportGame,
   importGame,
-  setOwnProperty,
   validateState,
 } from "../../core/model/state.ts";
 import type { GameState, JournalEntry } from "../../core/model/types.ts";
@@ -105,9 +105,7 @@ function serialize(value: GameState): string {
 
 function replaceContents(target: GameState, source: GameState): void {
   for (const key of Object.keys(target)) Reflect.deleteProperty(target, key);
-  for (const key of Object.keys(source)) {
-    setOwnProperty(target, key, (source as unknown as Record<string, unknown>)[key]);
-  }
+  copyOwnProperties(target, source);
 }
 
 function clone(value: ValidatedState): ValidatedState {
