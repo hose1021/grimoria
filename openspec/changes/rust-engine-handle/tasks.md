@@ -37,7 +37,10 @@
   applied limit from the ledger length, journal creation and coalescing from
   the ledger base/entries, composed limits from the ledger counters, and the
   reset journal moved into the ledger. Do not call the full-state kernel on
-  the lean state.
+  the lean state. Make the commit transactional: run the final limit checks
+  before mutating the ledger or restore the ledger and applied index on
+  rejection. Add a regression test that a limit rejection leaves the export,
+  applied index, applied ledger and journal byte-identical.
 - [ ] 2.4 `applied_index` maps an id to its record position; a repeated id
   returns the stored idempotent result without scanning the ledger. Add tests
   for a repeated command, a state with existing journal entries exporting

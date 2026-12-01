@@ -99,8 +99,10 @@ the stateless response `state` sub-object bytes.
 
 #### Scenario: Failed command is atomic
 
-- **WHEN** a command is rejected on an open handle
-- **THEN** the exported state and the ledger are unchanged
+- **WHEN** a command is rejected on an open handle, including by a final or
+  response limit
+- **THEN** the exported state, applied index, applied ledger and journal are
+  unchanged, and a following command behaves as if it never ran
 
 ### Requirement: Budget rows are measured through the handle
 

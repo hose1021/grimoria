@@ -86,8 +86,11 @@ Every call carries `handleVersion` (`1`); a mismatch returns
   `{ ok: true, closed }`: `closed: true` for an open handle, `closed: false`
   for an unknown id. Close is the only idempotent lifecycle operation.
 - `apply_on_handle(handleVersion, handle, commandJson, inputsJson)` resolves the
-  handle, runs the existing kernel `apply` on the lean state, syncs the ledger,
-  and returns `{ result }` with no state field.
+  handle and runs the slot's lean apply: idempotency from the applied index,
+  the applied limit from the ledger length, journal creation and coalescing
+  from the ledger base/entries, composed limits from the ledger counters, and
+  the reset journal moved into the ledger. It returns `{ result }` with no
+  state field.
 - `preview_on_handle` and `validate_on_handle` return their stateless result
   unchanged.
 - Any operation other than close on an unknown or closed handle returns
@@ -101,8 +104,15 @@ from the 108 engine codes.
 
 The lean commit path applies to a draft and commits on success, exactly like
 the full-state path: a failed command leaves the lean state and the ledger
-unchanged. The existing atomicity tests are the proof; the handle adds no
-rollback path.
+unchanged. The ledger mutation must be transactional, because the lean commit
+writes applied and journal records before the final limit checks. Compute the
+tentative records, lengths and shapes and run `state_error`/`response_error`
+before mutating the ledger, or snapshot and restore the ledger and the applied
+index on rejection. A limit rejection must leave the export, the applied index,
+the applied ledger and the journal byte-identical; the regression test asserts
+that and a following command behaves as if the rejected one never happened. The
+existing atomicity tests are the base proof; the handle adds the ledger
+restore.
 
 ## Domain fast path (the budget work)
 

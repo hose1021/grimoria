@@ -304,8 +304,9 @@ path.
 
 **Invariants.**
 
-- A failed command leaves the handle state unchanged; the kernel draft
-  contract is the atomicity boundary.
+- A failed command leaves the handle state and the ledger unchanged. The lean
+  commit is transactional: final and response limit checks run before the
+  ledger mutation, or the ledger and applied index are restored on rejection.
 - Handle ids are per-table opaque integers. They are never persisted, never
   appear in diagnostics or projections, and are not secrets.
 - The boundary cannot observe store identity, so it does not enforce one handle
