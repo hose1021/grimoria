@@ -1,67 +1,114 @@
 # Tasks
 
-## 0. Owner decision
+## 0. Decision and review
 
 - [x] 0.1 Owner accepts ADR 0006 Amendment 1: the production adapter owns a
   session state handle and command calls do not return the full state.
-- [ ] 0.2 Independent review of this package before the first behavior edit.
+- [ ] 0.2 Independent review of this package passes before the first behavior
+  edit.
 
-## 1. Contract and inventory
+## 1. Separate handle surface
 
-- [ ] 1.1 Add `open_state`, `export_state`, `close_state`, `apply_on_handle`,
-  `preview_on_handle` and `validate_on_handle` to the wire operation enum with
-  the version-2 schema and status.
-- [ ] 1.2 Extend `contracts/engine-boundary.json` and the contract tests. The
-  stateless operations keep their current identity.
-- [ ] 1.3 Reject an unknown handle, a closed handle and a second open for the
-  same store with stable codes; never fall back to a stateless call.
+- [ ] 1.1 Add `HANDLE_VERSION = 1` and the handle operations to the wire crate
+  as a surface separate from the version-1 stateless envelope: `open_state`,
+  `export_state`, `close_state`, `apply_on_handle`, `preview_on_handle`,
+  `validate_on_handle`.
+- [ ] 1.2 Add a `handles` section to `contracts/engine-boundary.json`; keep
+  `schemaVersion: 2`. Extend `scripts/engine-boundary.test.ts`.
+- [ ] 1.3 Do not change `WIRE_VERSION`, `contracts/wire/envelope.schema.json`,
+  the wire fixtures or the pinned version-1 tests. Add a test that a version-1
+  stateless request still succeeds while a handle operation requires its own
+  version.
 
 ## 2. Handle table
 
-- [ ] 2.1 Add the per-instance handle table to the boundary crate. A handle
-  owns one parsed `State` plus its canonical digest.
-- [ ] 2.2 Route handle apply, preview and validate through the existing kernel
-  entry points. A failed command must leave the stored state unchanged.
-- [ ] 2.3 `export_state` must equal the stateless result for the same history;
-  `close_state` must release the state and be idempotent for unknown ids.
-- [ ] 2.4 Enforce the open-time state limits and structural validation with the
-  same codes as the stateless path.
+- [ ] 2.1 Add `HandleTable` as a plain value in `grimoria-domain::handles`
+  (`u64` ids, `BTreeMap<u64, State>`, no globals, no `unsafe`).
+- [ ] 2.2 `open_state` parses once and applies the same state limits and
+  structural validation as the stateless path; a failure stores nothing and
+  returns the same code and field.
+- [ ] 2.3 `apply_on_handle`, `preview_on_handle` and `validate_on_handle` route
+  through the existing kernel entry points and return no state field.
+- [ ] 2.4 `close_state` returns `closed: true|false`; an unknown id is not an
+  error for close. Every other operation on an unknown or closed handle returns
+  `handle-unknown`.
+- [ ] 2.5 Remove the undefined digest from the contract. No SHA dependency; the
+  handle stores no digest.
 
-## 3. WASM and native parity
+## 3. Adapters
 
-- [ ] 3.1 Export the handle operations from `grimoria-wasm` and the native
-  conformance twin with the same envelopes.
-- [ ] 3.2 Add WASM and native handle tests: open, apply, export, close, unknown
-  handle, failed-command atomicity, digest equality.
-- [ ] 3.3 Differential the handle path against the stateless path: identical
-  response bytes for every command and identical exported state at the end.
+- [ ] 3.1 `grimoria-wasm` owns one `HandleTable` per instance in a
+  `thread_local! RefCell`; the native conformance twin owns one per process.
+  No new crate or dependency edge.
+- [ ] 3.2 Export the handle operations from both adapters with the same
+  envelopes.
+- [ ] 3.3 Tests in `crates/grimoria-wasm/tests/handle.rs` and the native twin:
+  open, apply, preview, validate, export, close, double close, unknown handle,
+  failed-command atomicity, open-time limit rejection, no-state-body, and
+  handle id absent from diagnostics and projections.
 
-## 4. Measurement
+## 4. Domain fast path (required for the budgets)
 
-- [ ] 4.1 Add a handle workload to `benchmarks/engine-migration/measure.ts`:
+- [ ] 4.1 Replace the `run_draft` whole-state clone with an in-place draft plus
+  rollback, or copy-on-write for the touched subtrees. Existing atomicity tests
+  pass unchanged.
+- [ ] 4.2 Replace `draft_fits`, `final_state_json_error` and the idempotent
+  `state.to_json()` with incremental length/node/leaf accounting, reusing the
+  `ReplayLedger` method.
+- [ ] 4.3 Cache the canonical pre-command hash and the applied-id index in the
+  slot; invalidate both on commit. The hardening hash-equivalence and
+  idempotency tests pass unchanged.
+- [ ] 4.4 Record a per-phase profile (parse, validate, clone, handler, effects,
+  limits, serialize) in the register before and after 4.1-4.3.
+
+## 5. Differential
+
+- [ ] 5.1 Compare per command: the handle response `result` subtree bytes equal
+  the stateless `result` subtree bytes; the handle response has no `state` key;
+  `export_state` bytes equal the stateless `state` sub-object bytes.
+- [ ] 5.2 A rejected command leaves the exported state and the ledger
+  unchanged.
+- [ ] 5.3 Run the existing hardening corpus and the legacy journal through the
+  handle path with identical exports.
+
+## 6. Measurement
+
+- [ ] 6.1 Add the handle workload to `benchmarks/engine-migration/measure.ts`:
   open once outside the measured region, measure apply, preview and idempotent
   reuse, export once after.
-- [ ] 4.2 Report the handle rows next to the stateless rows. The budget rows
-  name the handle path; the stateless rows remain conformance evidence.
-- [ ] 4.3 Re-run the ADR matrix on this host and record apply, preview,
+- [ ] 6.2 Report the handle rows beside the stateless rows. Only handle rows
+  gate cutover; stateless rows stay as conformance diagnostics with their
+  values unchanged.
+- [ ] 6.3 Add an end-to-end row (apply + export + JS parse + storage write) with
+  no budget, so the store cost is visible.
+- [ ] 6.4 Re-run the ADR matrix on this host and record apply, preview,
   idempotent, replay, legacy journal and allocated WASM memory in the register.
 
-## 5. Evidence and gates
+## 7. Query and projection surface (Phase 7)
 
-- [ ] 5.1 `cargo test --workspace --locked`, the wasm32 tests, clippy, fmt,
+- [ ] 7.1 Add `query_on_handle` for the read-model queries when Phase 7
+  implements them.
+- [ ] 7.2 Add `public_projection_on_handle` and
+  `player_projection_on_handle` with the same privacy rules.
+- [ ] 7.3 Extend the differential and the lifecycle tests to the queries and
+  projections.
+
+## 8. Gates
+
+- [ ] 8.1 `cargo test --workspace --locked`, the wasm32 tests, clippy, fmt,
   `npm run verify`, `node scripts/openspec-check.ts` and
   `openspec validate --changes --strict`.
-- [ ] 5.2 Record the budget verdict and the independent review in the register
+- [ ] 8.2 Record the budget verdict and the independent review in the register
   and plan. No budget value changes.
 
 ## Evidence
 
-- RED: the stateless boundary exceeds the ADR 0006 budgets on the same host:
-  apply 5.668 ms p95 (budget 1.50), preview 0.347 ms (0.15) and idempotent
-  reuse 0.597 ms (0.02); every call parses and serializes the 112,695-byte ADR
-  workload state. Recorded in `docs/audits/engine-hardening/register.md`.
+- RED: the stateless boundary exceeds the ADR 0006 budgets on the ADR workload
+  (112,695 bytes, 501 applied records): apply 5.668 ms p95 (budget 1.50),
+  preview 0.347 ms (0.15), idempotent reuse 0.597 ms (0.02); native apply is
+  4.856 ms, so the domain path also exceeds the apply budget. Recorded by the
+  Slice 3 register update in PR #547.
 - GREEN: ADR 0006 Amendment 1 is accepted and this package passes
   `openspec validate --changes --strict` and `node scripts/openspec-check.ts`;
-  implementation evidence is added per task, starting with the handle tests and
-  the handle budget re-run.
-
+  behavior evidence is added per task, starting with the handle tests and the
+  domain fast-path profile.

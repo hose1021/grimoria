@@ -2,75 +2,123 @@
 
 ## Context
 
-The Rust/WASM kernel is a pure function of a state string, a command string
-and an inputs string. The benchmark harness and the production adapter both
-call it statelessly. That shape makes atomicity trivial but pays a full JSON
-parse and serialization on every call.
+The kernel is a pure function of a state string, a command string and an
+inputs string. Every call pays a full parse; apply also serializes the full
+state back. Native apply on the ADR workload is 4.856 ms, so the handle is
+necessary but not sufficient: the domain apply path must also stop doing
+per-call full-state work.
 
-The owner accepted Amendment 1 of ADR 0006: the production adapter keeps an
-opaque handle per store, and command calls do not exchange the full state.
+## Surface and versioning
 
-## Handle model
+The handle is a separate surface with `HANDLE_VERSION = 1`. The existing
+`WIRE_VERSION = 1` dispatch envelope, its JSON schema, fixtures and pinned
+version tests are untouched. The handle exports are independent functions, so
+a v1 stateless caller sees no change and no negative v2 test moves.
 
-The boundary owns a table of open handles:
+`contracts/engine-boundary.json` gains a `handles` section listing the
+exports; its `schemaVersion` stays 2. `scripts/engine-boundary.test.ts` asserts
+the new section.
+
+## Handle table
 
 ```text
-HandleId = u64, monotonically increasing per instance, never reused in a session
-Slot     = { state: State, digest: [u8; 32] }
+HandleId = u64, monotonically increasing per table, never reused
+Slot     = State
+Table    = { next: u64, slots: BTreeMap<u64, State> }
 ```
 
-- `open_state(stateJson)` parses and validates once, stores the state, and
-  returns `{ handle, digest }`. The digest is the canonical state digest named
-  by the wire contract; it is not a secret.
-- `export_state(handle)` serializes the current state. It is the only call that
-  returns a full state body.
-- `close_state(handle)` drops the parsed state and its ledger. A second close
-  is a no-op; an unknown handle is a contract violation on any other
-  operation.
-- `apply(stateHandle, commandJson, inputsJson)`, `preview(...)` and
-  `validate(...)` resolve the handle, run the existing kernel entry point on
-  the stored state and return the response without a state field.
+`HandleTable` is a plain value in `grimoria-domain::handles`. It holds no
+global state and uses no `unsafe`; the caller instantiates it:
 
-The stateless operations keep their current signature and semantics.
+- `grimoria-wasm` owns one per instance in a `thread_local! RefCell`, because
+  WASM is single-threaded and the module outlives a call.
+- The native conformance twin owns one per process.
+- Tests use the value directly.
+
+No handle id is persisted. No store identity is passed or enforced at the
+boundary: two stores can have identical state, so the boundary cannot detect a
+second open. The adapter keeps one handle per store and closes before reopening
+after import; that is an adapter invariant tested on the adapter side.
+
+## Operations
+
+- `open_state(stateJson)` parses once, applies the same state limits and
+  structural validation as the stateless path, stores the state and returns
+  `{ ok: true, handle }`. A failure carries the same code and field as the
+  stateless path and stores nothing.
+- `export_state(handle)` returns `{ ok: true, state }`. It is the only call
+  that returns a full state.
+- `close_state(handle)` drops the state and returns `{ ok: true, closed }`:
+  `closed: true` for an open handle, `closed: false` for an unknown id. Close
+  is the only idempotent lifecycle operation.
+- `apply_on_handle(handle, commandJson, inputsJson)` resolves the handle, runs
+  the existing kernel `apply` on the stored state and returns
+  `{ result }` with no state field.
+- `preview_on_handle` and `validate_on_handle` return their stateless result
+  unchanged.
+- Any other operation on an unknown or closed handle returns a stable
+  `handle-unknown` contract violation and touches nothing.
 
 ## Atomicity
 
-`command::apply` already applies to a draft and commits on success. The handle
-calls the same function, so a failed command leaves the stored state unchanged.
-No new rollback path is needed.
+`command::apply` applies to a draft and commits on success. The handle calls
+the same function, so a failed command leaves the stored state unchanged. The
+existing atomicity tests are the proof; the handle adds no rollback path.
 
-## Lifecycle and ownership
+## Domain fast path (the budget work)
 
-- One open handle per store. The adapter opens on load and after import; it
-  exports on every save point, undo snapshot and redo boundary, and closes on
-  unload.
-- Persistence never stores a handle id. Saves contain the exported state; the
-  export is byte-identical to the stateless result for the same history.
-- Handle ids are not secrets and do not appear in diagnostics: an error names
-  the operation, command id, type and code only.
-- The table is per instance and single-threaded, matching the WASM module.
-  A closed handle frees its state immediately; no global cache survives close.
+The handle removes the boundary round-trip but cannot reach 1.50 ms while the
+domain does these per call on a 501-record ledger:
 
-## Limits and containment
+1. `run_draft` clones the whole state. Replace it with an in-place draft plus
+   rollback, or copy-on-write for the touched subtrees. The atomicity tests
+   must pass unchanged.
+2. `draft_fits`, `final_state_json_error` and the idempotent `state.to_json()`
+   serialize the whole state. Replace them with incremental length/node/leaf
+   accounting, as `ReplayLedger` already does for replay.
+3. `ExecutionContext` canonicalizes the whole state and FNV-hashes it for the
+   seed on every command. Keep the canonical pre-command hash in the slot and
+   invalidate it on commit; the hardening hash-equivalence test must pass.
+4. Idempotent lookup linearly scans `applied`. Reuse the replay index: keep
+   the applied-id set in the slot.
+5. Profile parse, validate, clone, handler, effects, limits and serialize per
+   phase, and record the breakdown in the register.
 
-- Opening applies the same state limits and structural validation as the
-  stateless path, and fails with the same codes.
-- Command calls keep the request, draft, final-state and response limits; the
-  difference is that the final state is already in memory and is not copied
-  into the response.
-- A malformed command or inputs string fails before the state is touched.
+The fast path changes no result, error, journal or ledger bytes; the
+differential and the hardening corpus prove it.
 
-## Measurement
+## Measurement basis
 
-The harness gains a handle path: open once per workload, measure apply,
-preview and idempotent reuse against the handle, and export once outside the
-measured region. The stateless rows stay in the report as the conformance
-reference. Budget rows name the handle path for production.
+- The apply, preview and idempotent rows measure one handle operation on an
+  open state, with open and export outside the measured region, matching the
+  ADR operation budgets. The store's persistence cost (`export_state`, JS
+  parse, storage write) is reported as a separate end-to-end row with no
+  budget; the ADR's export/JSON rows already cover serialization.
+- Only the handle rows gate cutover. The stateless rows stay in the report as
+  conformance diagnostics; their values and their failing status are recorded,
+  not relaxed.
+- The handle is not claimed to meet a budget until the fast-path tasks are
+  green and the rows are measured on the same host.
 
-## Compatibility and rollback
+## Differential
 
-The handle is an adapter optimization. Rollback to the TypeScript engine or to
-the stateless Rust path uses exported state and the existing `pg.game.v4`
-saves; no journal or save format changes. A divergence between the handle and
-stateless results fails the differential, which compares the exported state
-and the response bytes.
+The handle path and the stateless path are compared per command:
+
+- the handle response `result` subtree bytes equal the stateless response
+  `result` subtree bytes;
+- the handle response has no `state` key;
+- `export_state` bytes equal the stateless response `state` sub-object bytes;
+- a rejected command leaves the exported state and the ledger unchanged.
+
+## Lifecycle and privacy
+
+- The adapter exports on save points and on unload; a save never stores a
+  handle id.
+- A save point is a store decision; the engine does not require an export per
+  command. The end-to-end row makes the store cost visible.
+- Handle ids never appear in diagnostics, logs, projections or save data.
+
+## Rollback
+
+Rollback to the TypeScript engine or the stateless Rust path uses exported
+state and the existing `pg.game.v4` saves. No journal or save format changes.
