@@ -30,17 +30,28 @@ exports and those categories; its `schemaVersion` stays 2.
 ```text
 HandleId = u64, monotonically increasing per table, never reused
 Slot     = { lean: State, ledger: Ledger, canonical_hash: Option<u32>,
-             applied_index: BTreeSet<Wtf16> }
+             applied_index: BTreeMap<Wtf16, usize> }
 Table    = { next: u64, slots: BTreeMap<u64, Slot> }
 ```
 
-The slot is lean plus a ledger accumulator, the same split `ReplayLedger`
-already uses: `open_state` splits the parsed state into the lean gameplay
-state, the applied ledger and the journal, and `export_state` assembles them
-back. `apply_on_handle` runs the kernel on the lean state and keeps the
-accumulators in sync; the limit checks use the accumulated lengths, so the
-full 112 KB state is not serialized per call. The lean gameplay state may still
-be serialized; the profile measures it.
+The slot is lean plus a ledger accumulator, generalizing the `ReplayLedger`
+split that replay already uses. `open_state` builds the ledger from the full
+state: it preserves the existing applied ledger and journal entries (no entry
+loss, no changed coalescing), then stores the lean state. `export_state`
+assembles them back.
+
+`apply_on_handle`, `preview_on_handle` and `validate_on_handle` do not call the
+full-state kernel entry points. They use lean entry points on the slot:
+
+- the ledger's applied index supplies the stored record for the idempotency
+  check, and its length enforces `MAX_APPLIED_ENTRIES`;
+- the ledger's journal base and entries drive journal creation and coalescing;
+- `ledger.draft_fits`, `state_error` and `response_error` drive the composed
+  limits;
+- a reset command moves the journal written on reset into the ledger.
+
+`applied_index` maps an id to its record position, so both a fresh and a
+repeated id are O(log n); the 501-record ledger is not scanned.
 
 `HandleTable` is a plain value in `grimoria-domain::handles`. The type holds no
 global state and uses no `unsafe`. Each adapter owns one instance:
@@ -88,9 +99,10 @@ from the 108 engine codes.
 
 ## Atomicity
 
-`command::apply` applies to a draft and commits on success. The handle calls
-the same function, so a failed command leaves the stored state unchanged. The
-existing atomicity tests are the proof; the handle adds no rollback path.
+The lean commit path applies to a draft and commits on success, exactly like
+the full-state path: a failed command leaves the lean state and the ledger
+unchanged. The existing atomicity tests are the proof; the handle adds no
+rollback path.
 
 ## Domain fast path (the budget work)
 
@@ -109,8 +121,9 @@ domain does these per call on a 501-record ledger:
    (preview, validate, idempotent reuse) and compute it once per state
    transition. The remaining once-per-apply hash is measured in the per-phase
    profile; the hardening hash-equivalence test must pass.
-4. Idempotent lookup linearly scans `applied`. Reuse the replay index: keep
-   the applied-id set in the slot.
+4. Idempotent lookup linearly scans `applied`. Keep the applied index
+   (id to record position) in the slot; a repeated id returns the stored
+   result without a scan.
 5. Profile parse, validate, clone, handler, effects, limits and serialize per
    phase, including a sequential apply of the ADR workload, and record the
    breakdown in the register. No claim that the per-apply hash disappears.

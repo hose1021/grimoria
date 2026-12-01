@@ -24,21 +24,30 @@
 ## 2. Handle table
 
 - [ ] 2.1 Add `HandleTable` and `HandleSlot { lean: State, ledger: Ledger,
-  canonical_hash: Option<u32>, applied_index: BTreeSet<Wtf16> }` as plain
-  values in `grimoria-domain::handles` (`u64` ids, `BTreeMap`, no globals, no
-  `unsafe`). `open_state` splits the parsed state into lean state plus ledger;
-  `export_state` assembles them.
+  canonical_hash: Option<u32>, applied_index: BTreeMap<Wtf16, usize> }` as
+  plain values in `grimoria-domain::handles` (`u64` ids, `BTreeMap`, no
+  globals, no `unsafe`). `open_state` builds the ledger from the full state,
+  preserving the existing applied ledger and journal entries.
 - [ ] 2.2 `open_state` parses and applies the parser and state-size limits
   only; structural and unsupported-domain checks stay per command as in the
   stateless path. A failure stores nothing and returns the boundary category
   and stateless parser code.
-- [ ] 2.3 `apply_on_handle`, `preview_on_handle` and `validate_on_handle` route
-  through the existing kernel entry points and return no state field.
-- [ ] 2.4 `close_state` returns `closed: true|false`; an unknown id is not an
-  error for close. Every other operation on an unknown or closed handle returns
-  `handle-unknown`.
+- [ ] 2.3 Add lean entry points (or expose the replay commit path) for apply,
+  preview and validate on a slot: idempotency from the applied index, the
+  applied limit from the ledger length, journal creation and coalescing from
+  the ledger base/entries, composed limits from the ledger counters, and the
+  reset journal moved into the ledger. Do not call the full-state kernel on
+  the lean state.
+- [ ] 2.4 `applied_index` maps an id to its record position; a repeated id
+  returns the stored idempotent result without scanning the ledger. Add tests
+  for a repeated command, a state with existing journal entries exporting
+  byte-identically, and a reset command preserving journal and ledger
+  semantics.
 - [ ] 2.5 Remove the undefined digest from the contract. No SHA dependency; the
   handle stores no digest.
+- [ ] 2.6 `close_state` returns `closed: true|false`; an unknown id is not an
+  error for close. Every other operation on an unknown or closed handle returns
+  `handle-unknown`.
 
 ## 3. Adapters
 
@@ -61,8 +70,8 @@
   pass unchanged.
 - [ ] 4.2 Replace `draft_fits`, `final_state_json_error` and the idempotent
   `state.to_json()` with incremental length/node/leaf accounting, reusing the
-  `ReplayLedger` method. The lean gameplay state may still serialize; measure
-  it.
+  ledger accumulator's composed checks. The lean gameplay state may still
+  serialize; measure it.
 - [ ] 4.3 Cache the canonical hash for an unchanged state and the applied-id
   index in the slot; compute the hash once per state transition. The hardening
   hash-equivalence and idempotency tests pass unchanged.

@@ -159,3 +159,9 @@ handle-only implementation SHALL NOT meet the budgets.
   before the boundary is added
 - **THEN** the handle rows are not claimed as passing and the fast-path tasks
   stay open
+
+#### Scenario: Idempotent reuse has no ledger scan
+
+- **WHEN** a repeated command runs on a slot with 501 applied records
+- **THEN** the stored result and `idempotent: true` come from the applied index
+  without scanning the ledger
