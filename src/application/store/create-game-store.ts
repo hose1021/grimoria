@@ -13,7 +13,13 @@ import {
   previewCommand,
   replay,
 } from "../../core/engine/index.ts";
-import { createGame, exportGame, importGame, validateState } from "../../core/model/state.ts";
+import {
+  createGame,
+  exportGame,
+  importGame,
+  setOwnProperty,
+  validateState,
+} from "../../core/model/state.ts";
 import type { GameState, JournalEntry } from "../../core/model/types.ts";
 import { prepareCommand } from "../../core/commands/prepare.ts";
 import type { DispatchResult, DomainOutcome } from "../../core/commands/result.ts";
@@ -99,7 +105,9 @@ function serialize(value: GameState): string {
 
 function replaceContents(target: GameState, source: GameState): void {
   for (const key of Object.keys(target)) Reflect.deleteProperty(target, key);
-  Object.assign(target, source);
+  for (const key of Object.keys(source)) {
+    setOwnProperty(target, key, (source as unknown as Record<string, unknown>)[key]);
+  }
 }
 
 function clone(value: ValidatedState): ValidatedState {
@@ -264,8 +272,12 @@ export function createGameStore(ports: StorePorts): GameStore {
 
   /** A journal must rebuild the state it was saved with; a hand edit fails. */
   function journalIntegrity(state: GameState): string | null {
-    if (!state.journal?.base) return null;
-    const replayed = replay(state.journal);
+    const journal = state.journal;
+    if (!journal) return null;
+    if (!journal.base) {
+      return journal.entries.length > 0 ? "The journal does not reproduce the saved state." : null;
+    }
+    const replayed = replay(journal);
     if (!replayed.ok) return replayed.error;
     if (JSON.stringify(canonicalState(replayed.state)) !== JSON.stringify(canonicalState(state))) {
       return "The journal does not reproduce the saved state.";

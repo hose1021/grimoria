@@ -70,7 +70,7 @@ Status (2026-12-01): implemented; pending independent acceptance review. The
 corpus records eight released saves with exact provenance. Three TB saves replay
 in Rust; five BMR/S&V saves are out of scope. Seven of 15 ruleset identities have
 a released save and eight are identity vectors. Evidence is in the register and
-tasks. Slice 3 remains unauthorized.
+tasks.
 
 ## Slice 3 — performance (P1)
 
@@ -92,6 +92,14 @@ BENCH-06, BENCH-07.
 
 Exit: each budget is met or remains an explicit blocker with measured evidence
 and a remediation plan. No budget is relaxed.
+
+Status (2026-12-02): implemented; `BENCH-04` remains an explicit blocker.
+Replay is 1.92x faster on the same native input (8,355 ms to 4,356 ms at 1,000
+entries) but still exceeds the 1,200 ms budget. The effect graph is 1.76x faster
+at 500 chained effects and the cascade uses a keyed heap. The remaining replay
+cost is the per-command deep clone of the applied ledger and full-state
+serialization; the remediation is the incremental ledger split recorded in the
+register. WASM is unmeasured on this host (no `wasm-bindgen`); CI owns that row.
 
 ## Slice 4 — verification (P1)
 

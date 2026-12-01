@@ -1019,6 +1019,56 @@ test("an import whose journal does not reproduce its state is rejected", () => {
   assert.equal(storage.writes, writes);
 });
 
+test("an import whose journal has entries but no base is rejected", () => {
+  const { game, storage } = store();
+  assert.equal(
+    game.dispatch(command(game, { type: "setNotes", payload: { notes: "recorded" } })).status,
+    "allowed",
+  );
+  const exported = JSON.parse(game.exportGame()) as {
+    game: { journal: { base: unknown; entries: unknown[] } };
+  };
+  exported.game.journal.base = null;
+  const before = game.getSnapshot().state;
+  const disk = storage.readRaw();
+  const writes = storage.writes;
+  const result = game.importGame(JSON.stringify(exported));
+  assert.equal(result.ok, false);
+  assert.match(result.ok ? "" : result.error, /journal/);
+  assert.equal(game.getSnapshot().state, before);
+  assert.equal(storage.readRaw(), disk);
+  assert.equal(storage.writes, writes);
+});
+
+test("an imported own __proto__ key stays data and never changes the prototype", () => {
+  const { game } = store();
+  const text = JSON.stringify(JSON.parse(game.exportGame()) as Record<string, unknown>).replace(
+    '"game":{',
+    '"game":{"__proto__":{"notes":"POLLUTED"},',
+  );
+  const result = game.importGame(text);
+  assert.equal(result.ok, true, result.ok ? "" : result.error);
+  assert.equal(Object.getPrototypeOf(game.state), Object.prototype);
+  assert.equal(Object.hasOwn(game.state, "__proto__"), true);
+  assert.deepEqual(Object.getOwnPropertyDescriptor(game.state, "__proto__")?.value, {
+    notes: "POLLUTED",
+  });
+  const exported = JSON.parse(game.exportGame()) as { game: Record<string, unknown> };
+  assert.equal(Object.hasOwn(exported.game, "__proto__"), true);
+  assert.deepEqual(exported.game["__proto__"], { notes: "POLLUTED" });
+});
+
+test("replaceState keeps an own __proto__ key as data", () => {
+  const { game } = store();
+  const text = JSON.stringify(game.state).replace(/^\{/, '{"__proto__":{"notes":"POLLUTED"},');
+  const result = game.replaceState(JSON.parse(text));
+  assert.equal(result.ok, true, result.ok ? "" : result.error);
+  assert.equal(Object.getPrototypeOf(game.state), Object.prototype);
+  assert.deepEqual(Object.getOwnPropertyDescriptor(game.state, "__proto__")?.value, {
+    notes: "POLLUTED",
+  });
+});
+
 test("export and import round-trip the canonical state and the journal", () => {
   const { game } = store();
   assert.equal(

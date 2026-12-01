@@ -392,22 +392,22 @@ the shared kernel. The committed 18-entry journal replays unchanged.
 | --- | --- |
 | F-02 | `persistence::applied_ledger_boundary_rejects_without_pruning`, `persistence::successful_response_parses_under_the_same_limits`, `persistence::final_state_limit_rejects_after_ledger_and_journal_append` |
 | F-03 | `persistence::kernel_exports_reject_extreme_parameters`, WASM `kernel_exports_reject_extreme_parameters` |
-| F-04 | `persistence::prototype_named_command_ids_are_own_data`, WASM `prototype_named_command_ids_are_own_ledger_data` |
+| F-04 | `persistence::prototype_named_command_ids_are_own_data`, WASM `prototype_named_command_ids_are_own_ledger_data`, `create-game-store.test.ts::an imported own __proto__ key stays data and never changes the prototype`, `create-game-store.test.ts::replaceState keeps an own __proto__ key as data` |
 | F-05 | `commands.test.ts::prototype-named command ids are own ledger data` |
 | F-06 | `persistence::malformed_journal_records_reject_atomically` |
 | F-07 | `persistence::ledger_keys_are_required_and_consistent` |
-| F-08 | `persistence::malformed_journal_records_reject_atomically` |
+| F-08 | `persistence::a_malformed_journal_entry_rejects_the_whole_journal_and_the_later_command`, `persistence::malformed_journal_records_reject_atomically` |
 | F-09 | `persistence::aggregate_request_limit_rejects_before_parsing` |
 | F-12 | `persistence::diagnostics_do_not_expose_notes_roles_or_names` |
 | N-04 | `persistence::unsupported_graph_identity_cannot_reuse_a_stored_command` |
 | R1 | `persistence::ledger_keys_are_required_and_consistent` |
 | R2 | `persistence::malformed_journal_records_reject_atomically` |
 | R3 | `create-game-store.test.ts::a corrupt v3 save falls through to v2 and both originals remain` |
-| R4 | `persistence-corpus.test.ts::every committed released save has exact provenance and a valid ledger` |
+| R4 | `create-game-store.test.ts::an imported own __proto__ key stays data and never changes the prototype`, `create-game-store.test.ts::replaceState keeps an own __proto__ key as data` — own data, not rejection, per the authorized F-04 policy |
 | R5 | `persistence::all_fifteen_ruleset_versions_prepare_and_replay`, `persistence-corpus.test.ts::the corpus covers all fifteen accepted ruleset identities` |
 | R6 | `persistence-corpus.test.ts::every committed released save replays to its canonical state` |
 | R7 | `persistence-corpus.test.ts::every committed released save replays to its canonical state` |
-| R8 | `create-game-store.test.ts::an import whose journal does not reproduce its state is rejected` |
+| R8 | `create-game-store.test.ts::an import whose journal does not reproduce its state is rejected`, `create-game-store.test.ts::an import whose journal has entries but no base is rejected` |
 | R9 | `scripts/wire-differential.test.ts`, `scripts/wire-contract.test.ts` (existing) |
 | R10 | `create-game-store.test.ts` write/rollback suite (existing) |
 | PGAME-M1 | `scripts/set-notes-differential.ts`, `scripts/kernel-parity.ts`, `scripts/wire-wasm-parity.ts` use `fileURLToPath` |
@@ -434,6 +434,108 @@ host (no WASM runner); CI runs it;
 `scripts/rust-kernel-mutation.ts` 29/29 killed;
 `cargo clippy --workspace --all-targets -- -D warnings` clean;
 `cargo fmt --all --check` clean.
+
+## Slice 2 review corrections (2026-12-02)
+
+An independent read-only review rejected Slice 2 with three blocking findings.
+All three are corrected on this branch; Slice 1 corrections were accepted.
+
+1. **R8 import bypass (blocking).** `journalIntegrity` skipped verification when
+   `journal.base` was null, so a save with entries but no base imported a
+   hand-edited state. It now rejects `entries.length > 0 && !base`; a fresh game
+   with `base: null, entries: []` still imports. Test:
+   `create-game-store.test.ts::an import whose journal has entries but no base
+   is rejected`, which also asserts no write and an unchanged live state.
+2. **F-04/R4 prototype keys (blocking).** `placeJournal` and both
+   `replaceContents` helpers copied keys with `Reflect.set`/`Object.assign`, so
+   an own `__proto__` key became the state's prototype. State copies now use
+   `setOwnProperty`, which defines an own data property. An own `__proto__`
+   key stays data through import, `replaceState` and export. Tests:
+   `create-game-store.test.ts::an imported own __proto__ key stays data and
+   never changes the prototype`, `create-game-store.test.ts::replaceState keeps
+   an own __proto__ key as data`. The F-04 policy is own data, not rejection,
+   because no released save requires rejection.
+3. **F-08 missing asserting test (blocking).** Added
+   `persistence::a_malformed_journal_entry_rejects_the_whole_journal_and_the_later_command`
+   for `T-JOURNAL-03` `[42, valid]`: the journal is rejected, the state is
+   unchanged and the later command is not applied.
+
+Non-blocking review findings and their disposition: the test-only `kernel_*`
+exports stay in the `cdylib` because the parity harness calls them and the
+clause is not a security boundary (documented, not waived silently); the
+`import_save` parse-before-operation order matches the accepted TS contract and
+is unchanged; `journal at` is format-checked only for presence, as in TS; R6/R7
+named the canonical-state test and are now additionally covered by the Rust
+fixture replay plus the CI differentials; the register test-plan index in the
+original package named paths that do not exist and is superseded by the table
+above.
+
+**Commands:** `node --test src/application/store/create-game-store.test.ts` 77
+passed; `cargo test -p grimoria-domain --test persistence` 15 passed;
+`npm run typecheck`, `npm run lint` and `npm run format:check` clean.
+
+## Slice 3 evidence (2026-12-02)
+
+Scope: replay, effect graph and cascade only. No ruleset, wire, storage or
+projection change.
+
+**Implementation:**
+
+- Replay keeps one mutable draft, indexes known command ids once and skips the
+  linear ledger scan for a fresh id. A duplicate id still goes through the
+  stored-command contract.
+- Applied-ledger and journal records mutate the draft in place instead of
+  cloning the growing collections per command. The base snapshot is cloned only
+  when the journal base is missing.
+- The final state and response limit checks no longer reparse serialized JSON.
+  `Value::check_limits` walks the value with the same depth, node and
+  collection order as the parser; it returns the node count and maximum depth
+  the response check composes. The two response checks no longer clone the
+  state into a synthetic envelope.
+- The effect graph resolves the player index once per graph instead of once per
+  probe and per creation check. `topological` builds one target-to-sources
+  index instead of scanning the list per effect.
+- `order_cascade` uses a binary heap with precomputed collation keys, and
+  removes a settled node from its successor map instead of cloning the set. No
+  `sort_by`, no `remove(0)` and no per-comparison allocation remain on the
+  cascade path.
+
+**Measured, Windows x64, native parsed values, one run per row:** the same
+committed-shape synthetic `setNotes` journal, base `createGame(7)`, 1,000 input
+entries.
+
+| Workload | Before (this branch's parent) | After | Result |
+| --- | ---: | ---: | --- |
+| replay 1,000 (median / p95) | 8,355 ms | 4,356 ms | 1.92x faster; budget 1,200 ms still **FAIL** |
+| effect chain 500 p95 | 20.42 ms | 11.62 ms | 1.76x faster |
+| effect chain 1,000 p95 | not measured | 29.97 ms | first measurement |
+| cascade 1,000-item chain | `sort_by`/`remove(0)` | heap | order regression test passes |
+
+The recorded ADR baseline (2.97 s native, 2.13 s WASM) used a state file with a
+different timestamp width, so it is not the comparison row. The comparison uses
+the parent binary and the same input file.
+
+**Budget verdict:** `BENCH-04` remains a blocker. The 1,000-entry replay budget
+is 1,200 ms p95; native Rust measures 4,356 ms and the remaining cost is the
+per-command deep clone of the applied ledger plus two full-state serializations.
+WASM is not measured on this host because `wasm-bindgen` 0.2.130 is absent; CI
+runs it. No budget value was relaxed.
+
+**Remediation plan (owner approval required):** split the applied ledger and
+journal from the gameplay draft during replay and maintain incremental
+serialized-size, node-count and depth aggregates per ledger record. That removes
+the growing deep clone and keeps the exact limit contract. Structural sharing
+inside `Value` is the alternative but changes the frozen wire value type.
+
+**Commands:** `cargo test --workspace --locked` 150 passed (103 domain, 27
+wire, 14 persistence, 6 conformance and wasm); `cargo clippy --workspace
+--all-targets -- -D warnings` clean;
+`cargo fmt --all --check` clean; native `engine-native-bench --op replay`
+and `--op effect` on the rows above.
+
+**Unsupported and deferred:** no WASM parity row on this host; no 10,000-entry
+row in this section because the run did not complete within the measurement
+window.
 
 ## Disposition summary
 
