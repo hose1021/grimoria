@@ -752,40 +752,56 @@ fn commit_replayed(
         Ok(draft) => draft,
         Err(outcome) => return outcome_response(prepared, outcome),
     };
-    let follow_up = draft.follow_up.clone();
-    let candidate = draft.state;
-    if prepared.spec.reset_history {
-        ledger.replace_applied(candidate.get("applied"));
-    }
-    ledger.push_applied(prepared.id.clone(), applied_record(prepared, &follow_up));
-    if prepared.spec.reset_history {
-        ledger.reset_journal(&candidate);
-    } else {
-        let coalesce = ledger.should_coalesce(prepared);
-        ledger.push_journal(journal_record(prepared), coalesce);
-    }
-    if let Some(reason) = ledger.state_error(&candidate) {
-        return limit_response(prepared, reason);
-    }
+    let Draft {
+        state: candidate,
+        result,
+        follow_up,
+        events,
+        changes,
+    } = draft;
     let response = object(vec![
         ("status", string("allowed")),
         ("id", Value::String(prepared.id.clone())),
         ("type", string(prepared.type_name)),
         ("at", Value::String(prepared.at_iso.clone())),
-        ("result", draft.result),
-        ("followUp", follow_up),
-        ("events", Value::Array(draft.events)),
-        ("changes", draft.changes),
+        ("result", result),
+        ("followUp", follow_up.clone()),
+        ("events", Value::Array(events)),
+        ("changes", changes),
         ("undoable", Value::Bool(prepared.spec.undoable)),
         ("resetHistory", Value::Bool(prepared.spec.reset_history)),
     ]);
+    let applied = applied_record(prepared, &follow_up);
+    if prepared.spec.reset_history {
+        let mut next = ReplayLedger::for_reset(&candidate);
+        next.known = std::mem::take(&mut ledger.known);
+        let _ = next.push_applied(prepared.id.clone(), applied);
+        next.refresh_base_applied();
+        if let Some(reason) = next.state_error(&candidate) {
+            return limit_response(prepared, reason);
+        }
+        if let Some(reason) = next.response_error(&response, &candidate) {
+            return limit_response(prepared, reason);
+        }
+        *ledger = next;
+        *state = candidate;
+        state.set("journal", ledger.journal_value());
+        return response;
+    }
+    let applied_undo = ledger.push_applied(prepared.id.clone(), applied);
+    let coalesce = ledger.should_coalesce(prepared);
+    let entries_undo = ledger.push_journal(journal_record(prepared), coalesce);
+    if let Some(reason) = ledger.state_error(&candidate) {
+        ledger.undo_journal(entries_undo);
+        ledger.undo_applied(applied_undo);
+        return limit_response(prepared, reason);
+    }
     if let Some(reason) = ledger.response_error(&response, &candidate) {
+        ledger.undo_journal(entries_undo);
+        ledger.undo_applied(applied_undo);
         return limit_response(prepared, reason);
     }
     *state = candidate;
-    if prepared.spec.reset_history {
-        state.set("journal", ledger.journal_value());
-    }
     response
 }
 
@@ -926,6 +942,16 @@ fn response_budget(response: &Value, state_len: usize, state_shape: ValueShape) 
     None
 }
 
+enum AppliedUndo {
+    Appended { inserted_known: bool },
+    Replaced(usize, Value),
+}
+
+enum EntriesUndo {
+    Appended,
+    ReplacedLast(Value),
+}
+
 /// Grows the applied ledger and journal beside the gameplay draft during
 /// replay, so each command clones and serializes only the gameplay state.
 struct ReplayLedger {
@@ -967,38 +993,115 @@ impl ReplayLedger {
         };
         if let Value::Object(list) = applied {
             for (id, entry) in list {
-                ledger.push_applied(id, entry);
+                let _ = ledger.push_applied(id, entry);
             }
         }
         ledger
     }
 
-    fn push_applied(&mut self, id: Wtf16, entry: Value) {
-        self.push_applied_record(id, entry, true);
+    fn for_reset(candidate: &State) -> Self {
+        let applied = match candidate.get("applied") {
+            Some(value @ Value::Object(_)) => value.clone(),
+            _ => object(Vec::new()),
+        };
+        let mut base = candidate.clone();
+        base.set("applied", applied.clone());
+        base.remove("journal");
+        let base = base.to_value();
+        let mut ledger = Self {
+            applied: Vec::new(),
+            applied_body: 0,
+            applied_nodes: 0,
+            applied_depth: 0,
+            applied_collection: 0,
+            entries: Vec::new(),
+            entries_body: 0,
+            entries_nodes: 0,
+            entries_depth: 0,
+            entries_collection: 0,
+            base_shape: base.shape(),
+            base_len: base.to_wire().len(),
+            base,
+            known: HashSet::new(),
+            applied_ids: HashSet::new(),
+        };
+        if let Value::Object(list) = applied {
+            for (id, entry) in list {
+                let _ = ledger.push_applied_record(id, entry, false);
+            }
+        }
+        ledger
     }
 
-    fn push_applied_record(&mut self, id: Wtf16, entry: Value, remember: bool) {
+    fn refresh_base_applied(&mut self) {
+        let mut entries = match self.base.clone() {
+            Value::Object(entries) => entries,
+            _ => return,
+        };
+        let applied = Value::Object(self.applied.clone());
+        match entries
+            .iter_mut()
+            .find(|(name, _)| name.to_utf8().as_deref() == Ok("applied"))
+        {
+            Some((_, slot)) => *slot = applied,
+            None => entries.push((field_key("applied"), applied)),
+        }
+        self.base = Value::Object(entries);
+        self.base_shape = self.base.shape();
+        self.base_len = self.base.to_wire().len();
+    }
+
+    fn push_applied(&mut self, id: Wtf16, entry: Value) -> AppliedUndo {
+        self.push_applied_record(id, entry, true)
+    }
+
+    fn push_applied_record(&mut self, id: Wtf16, entry: Value, remember: bool) -> AppliedUndo {
         let shape = entry.shape();
         let len = entry.to_wire().len();
+        let inserted_known = remember && !self.known.contains(&id);
         if let Some(index) = self.applied.iter().position(|(name, _)| name == &id) {
             self.applied_body = self.applied_body - self.applied[index].1.to_wire().len() + len;
-            self.applied[index].1 = entry;
+            let old = std::mem::replace(&mut self.applied[index].1, entry);
             self.recompute_applied();
-        } else {
-            let key_len = Value::String(id.clone()).to_wire().len();
-            if !self.applied.is_empty() {
-                self.applied_body += 1;
+            self.applied_ids.insert(id.clone());
+            if remember {
+                self.known.insert(id);
             }
-            self.applied_body += key_len + 1 + len;
-            self.applied_nodes += shape.nodes;
-            self.applied_depth = self.applied_depth.max(shape.max_depth);
-            self.applied_collection = self.applied_collection.max(shape.max_collection);
-            self.applied.push((id.clone(), entry));
+            return AppliedUndo::Replaced(index, old);
         }
+        let key_len = Value::String(id.clone()).to_wire().len();
+        if !self.applied.is_empty() {
+            self.applied_body += 1;
+        }
+        self.applied_body += key_len + 1 + len;
+        self.applied_nodes += shape.nodes;
+        self.applied_depth = self.applied_depth.max(shape.max_depth);
+        self.applied_collection = self.applied_collection.max(shape.max_collection);
+        self.applied.push((id.clone(), entry));
         self.applied_ids.insert(id.clone());
         if remember {
             self.known.insert(id);
         }
+        AppliedUndo::Appended { inserted_known }
+    }
+
+    fn undo_applied(&mut self, undo: AppliedUndo) {
+        match undo {
+            AppliedUndo::Appended { inserted_known } => {
+                if let Some((id, _)) = self.applied.pop() {
+                    self.applied_ids.remove(&id);
+                    if inserted_known {
+                        self.known.remove(&id);
+                    }
+                }
+            }
+            AppliedUndo::Replaced(index, old) => {
+                if let Some(slot) = self.applied.get_mut(index) {
+                    slot.1 = old;
+                }
+            }
+        }
+        self.recompute_applied();
     }
 
     fn recompute_applied(&mut self) {
@@ -1070,18 +1173,18 @@ impl ReplayLedger {
         coalesces_with_last(self.entries.last(), prepared)
     }
 
-    fn push_journal(&mut self, entry: Value, coalesce: bool) {
+    fn push_journal(&mut self, entry: Value, coalesce: bool) -> EntriesUndo {
         let shape = entry.shape();
         let len = entry.to_wire().len();
         if coalesce && let Some(last) = self.entries.last_mut() {
             let old_len = last.to_wire().len();
             let old_shape = last.shape();
             self.entries_body = self.entries_body - old_len + len;
-            *last = entry;
+            let old = std::mem::replace(last, entry);
             if old_shape != shape {
                 self.recompute_entries();
             }
-            return;
+            return EntriesUndo::ReplacedLast(old);
         }
         if !self.entries.is_empty() {
             self.entries_body += 1;
@@ -1091,6 +1194,21 @@ impl ReplayLedger {
         self.entries_depth = self.entries_depth.max(shape.max_depth);
         self.entries_collection = self.entries_collection.max(shape.max_collection);
         self.entries.push(entry);
+        EntriesUndo::Appended
+    }
+
+    fn undo_journal(&mut self, undo: EntriesUndo) {
+        match undo {
+            EntriesUndo::Appended => {
+                self.entries.pop();
+            }
+            EntriesUndo::ReplacedLast(old) => {
+                if let Some(last) = self.entries.last_mut() {
+                    *last = old;
+                }
+            }
+        }
+        self.recompute_entries();
     }
 
     fn recompute_entries(&mut self) {
@@ -1108,34 +1226,6 @@ impl ReplayLedger {
             self.entries_depth = self.entries_depth.max(shape.max_depth);
             self.entries_collection = self.entries_collection.max(shape.max_collection);
         }
-    }
-
-    fn replace_applied(&mut self, applied: Option<&Value>) {
-        self.applied.clear();
-        self.applied_body = 0;
-        self.applied_nodes = 0;
-        self.applied_depth = 0;
-        self.applied_collection = 0;
-        self.applied_ids.clear();
-        if let Some(Value::Object(list)) = applied {
-            for (id, entry) in list {
-                self.push_applied_record(id.clone(), entry.clone(), false);
-            }
-        }
-    }
-
-    fn reset_journal(&mut self, lean: &State) {
-        let mut base = lean.clone();
-        base.set("applied", Value::Object(self.applied.clone()));
-        base.remove("journal");
-        self.base = base.to_value();
-        self.base_shape = self.base.shape();
-        self.base_len = self.base.to_wire().len();
-        self.entries.clear();
-        self.entries_body = 0;
-        self.entries_nodes = 0;
-        self.entries_depth = 0;
-        self.entries_collection = 0;
     }
 
     fn journal_value(&self) -> Value {
@@ -4454,6 +4544,42 @@ mod tests {
     }
 
     #[test]
+    fn a_rejected_commit_can_restore_the_ledger() {
+        let mut ledger = ReplayLedger::new(object(Vec::new()), object(Vec::new()));
+        let id = Wtf16::from_utf8("entry-1");
+        let record = object(vec![("type", string("setNotes"))]);
+        let entry = object(vec![("id", string("entry-1"))]);
+        let applied_undo = ledger.push_applied(id.clone(), record.clone());
+        let entries_undo = ledger.push_journal(entry.clone(), false);
+        assert_eq!(ledger.applied.len(), 1);
+        assert_eq!(ledger.entries.len(), 1);
+
+        ledger.undo_journal(entries_undo);
+        ledger.undo_applied(applied_undo);
+        assert_eq!(ledger.applied.len(), 0);
+        assert_eq!(ledger.entries.len(), 0);
+        assert_eq!(ledger.applied_len(), 2);
+        assert_eq!(ledger.entries_len(), 2);
+        assert!(!ledger.applied_ids.contains(&id));
+        assert!(!ledger.known.contains(&id));
+
+        let _ = ledger.push_applied(id.clone(), record.clone());
+        let later = object(vec![("type", string("setNotes")), ("at", string("later"))]);
+        let undo = ledger.push_applied(id.clone(), later);
+        assert_eq!(ledger.applied.len(), 1);
+        ledger.undo_applied(undo);
+        assert_eq!(ledger.applied[0].1.to_wire(), record.to_wire());
+        assert!(ledger.known.contains(&id));
+
+        let _ = ledger.push_journal(entry.clone(), false);
+        let next = object(vec![("id", string("entry-2"))]);
+        let undo = ledger.push_journal(next.clone(), true);
+        assert_eq!(ledger.entries.last().unwrap().to_wire(), next.to_wire());
+        ledger.undo_journal(undo);
+        assert_eq!(ledger.entries.last().unwrap().to_wire(), entry.to_wire());
+    }
+
+    #[test]
     fn the_split_ledger_metrics_match_the_assembled_state() {
         let mut lean = state();
         lean.set("applied", Value::Object(Vec::new()));
@@ -4477,9 +4603,9 @@ mod tests {
             ("fingerprint", string("{}")),
             ("undoable", Value::Bool(false)),
         ]);
-        ledger.push_journal(journal_entry.clone(), false);
-        ledger.push_journal(journal_entry, true);
-        ledger.push_applied(
+        let _ = ledger.push_journal(journal_entry.clone(), false);
+        let _ = ledger.push_journal(journal_entry, true);
+        let _ = ledger.push_applied(
             Wtf16::from_utf8("entry-1"),
             object(vec![
                 ("type", string("setNotes")),
