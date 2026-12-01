@@ -277,13 +277,17 @@ The handle removes the boundary cost; the domain fast path is a separate
 required task.
 
 **Decision.** The production adapter owns an opaque session state handle in the
-WASM module. The handle is a separate surface with `HANDLE_VERSION = 1`; the
-version-1 stateless envelope, schema, fixtures and pinned assertions stay
-unchanged. The boundary exposes:
+WASM module. The handle is a separate surface: every handle call carries a
+checked `handleVersion` (`1`) and a mismatch is a stable `handle-version`
+failure; the version-1 stateless envelope, schema, fixtures and pinned
+assertions stay unchanged. The boundary exposes:
 
-- `open_state(stateJson)` parses and validates the state once, stores it, and
-  returns `{ ok: true, handle }` or a stable contract violation. No digest is
-  part of the contract.
+- `open_state(stateJson)` parses the state and applies the parser and state-size
+  limits. Structural and unsupported-domain checks stay per command, exactly as
+  in the stateless path, so the differential compares command results rather
+  than failing at open. It stores the state and returns `{ ok: true, handle }`.
+  A parse or limit failure returns `{ ok: false, category, error, errors? }`
+  with the stateless parser code. No digest is part of the contract.
 - `apply`, `preview` and `validate` take the handle, the command and the inputs,
   and return the command result, events and changes. They do not return the
   full state.
@@ -313,8 +317,10 @@ path.
 - The handle holds one parsed state; `close_state` releases it, and the JS
   facade closes on unload and on a failed open.
 - The handle does not replace the domain fast path: the whole-state clone, the
-  limit-check serializations, the per-command canonical hash and the linear
-  applied-ledger scan must be removed and proven unchanged.
+  full-state limit serializations, the canonical-hash recomputation when the
+  state is unchanged and the linear applied-ledger scan must be removed and
+  proven unchanged. The remaining once-per-transition canonical hash stays and
+  is measured in the per-phase profile.
 
 **Consequences.** The boundary inventory gains a `handles` section, and
 `contracts/engine-boundary.json` keeps `schemaVersion: 2`. Only handle rows gate

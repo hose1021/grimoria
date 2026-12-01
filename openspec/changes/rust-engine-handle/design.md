@@ -10,54 +10,81 @@ per-call full-state work.
 
 ## Surface and versioning
 
-The handle is a separate surface with `HANDLE_VERSION = 1`. The existing
-`WIRE_VERSION = 1` dispatch envelope, its JSON schema, fixtures and pinned
-version tests are untouched. The handle exports are independent functions, so
-a v1 stateless caller sees no change and no negative v2 test moves.
+The handle is a separate surface. Every handle call carries a checked
+`handleVersion` (`1`); a mismatch returns a stable `handle-version` failure.
+The existing `WIRE_VERSION = 1` dispatch envelope, its JSON schema, fixtures
+and pinned version tests are untouched. The handle exports are independent
+functions, so a v1 stateless caller sees no change and no negative v2 test
+moves.
+
+`grimoria-wire` defines the handle operation identifiers, DTO shapes and the
+failure categories (`handle-unknown`, `handle-version`, `handle-limit`). The
+domain implements the table and operations.
 
 `contracts/engine-boundary.json` gains a `handles` section listing the
-exports; its `schemaVersion` stays 2. `scripts/engine-boundary.test.ts` asserts
-the new section.
+exports and those categories; its `schemaVersion` stays 2.
+`scripts/engine-boundary.test.ts` asserts the new section.
 
 ## Handle table
 
 ```text
 HandleId = u64, monotonically increasing per table, never reused
-Slot     = State
-Table    = { next: u64, slots: BTreeMap<u64, State> }
+Slot     = { lean: State, ledger: Ledger, canonical_hash: Option<u32>,
+             applied_index: BTreeSet<Wtf16> }
+Table    = { next: u64, slots: BTreeMap<u64, Slot> }
 ```
 
-`HandleTable` is a plain value in `grimoria-domain::handles`. It holds no
-global state and uses no `unsafe`; the caller instantiates it:
+The slot is lean plus a ledger accumulator, the same split `ReplayLedger`
+already uses: `open_state` splits the parsed state into the lean gameplay
+state, the applied ledger and the journal, and `export_state` assembles them
+back. `apply_on_handle` runs the kernel on the lean state and keeps the
+accumulators in sync; the limit checks use the accumulated lengths, so the
+full 112 KB state is not serialized per call. The lean gameplay state may still
+be serialized; the profile measures it.
 
-- `grimoria-wasm` owns one per instance in a `thread_local! RefCell`, because
-  WASM is single-threaded and the module outlives a call.
+`HandleTable` is a plain value in `grimoria-domain::handles`. The type holds no
+global state and uses no `unsafe`. Each adapter owns one instance:
+
+- `grimoria-wasm` owns one in a `thread_local! RefCell`, because WASM is
+  single-threaded and the module outlives a call.
 - The native conformance twin owns one per process.
 - Tests use the value directly.
 
 No handle id is persisted. No store identity is passed or enforced at the
 boundary: two stores can have identical state, so the boundary cannot detect a
 second open. The adapter keeps one handle per store and closes before reopening
-after import; that is an adapter invariant tested on the adapter side.
+after import; that is an adapter invariant tested in
+`scripts/engine-handle.test.ts`.
 
 ## Operations
 
-- `open_state(stateJson)` parses once, applies the same state limits and
-  structural validation as the stateless path, stores the state and returns
-  `{ ok: true, handle }`. A failure carries the same code and field as the
-  stateless path and stores nothing.
-- `export_state(handle)` returns `{ ok: true, state }`. It is the only call
-  that returns a full state.
-- `close_state(handle)` drops the state and returns `{ ok: true, closed }`:
-  `closed: true` for an open handle, `closed: false` for an unknown id. Close
-  is the only idempotent lifecycle operation.
-- `apply_on_handle(handle, commandJson, inputsJson)` resolves the handle, runs
-  the existing kernel `apply` on the stored state and returns
-  `{ result }` with no state field.
+Every call carries `handleVersion` (`1`); a mismatch returns
+`{ ok: false, category: "handle-version", error }`.
+
+- `open_state(handleVersion, stateJson)` parses the state and applies the
+  parser and state-size limits only. Structural and unsupported-domain checks
+  stay per command, exactly as in the stateless path, so the differential
+  compares command results. It returns `{ ok: true, handle }` and stores the
+  lean state plus the ledger. A parse or limit failure returns
+  `{ ok: false, category: "handle-limit"|"engine-contract-violation", error,
+  errors? }` with the stateless code and stores nothing.
+- `export_state(handleVersion, handle)` returns `{ ok: true, state }` by
+  assembling the lean state and the ledger. It is the only call that returns a
+  full state.
+- `close_state(handleVersion, handle)` drops the state and returns
+  `{ ok: true, closed }`: `closed: true` for an open handle, `closed: false`
+  for an unknown id. Close is the only idempotent lifecycle operation.
+- `apply_on_handle(handleVersion, handle, commandJson, inputsJson)` resolves the
+  handle, runs the existing kernel `apply` on the lean state, syncs the ledger,
+  and returns `{ result }` with no state field.
 - `preview_on_handle` and `validate_on_handle` return their stateless result
   unchanged.
-- Any other operation on an unknown or closed handle returns a stable
-  `handle-unknown` contract violation and touches nothing.
+- Any operation other than close on an unknown or closed handle returns
+  `{ ok: false, category: "handle-unknown", error }` and touches nothing.
+
+`handle-unknown`, `handle-version` and `handle-limit` are boundary categories,
+not engine error codes; they are catalogued in the `handles` section, separate
+from the 108 engine codes.
 
 ## Atomicity
 
@@ -75,14 +102,18 @@ domain does these per call on a 501-record ledger:
    must pass unchanged.
 2. `draft_fits`, `final_state_json_error` and the idempotent `state.to_json()`
    serialize the whole state. Replace them with incremental length/node/leaf
-   accounting, as `ReplayLedger` already does for replay.
+   accounting, as `ReplayLedger` already does for replay. The lean gameplay
+   state may still be serialized; it is small and the profile measures it.
 3. `ExecutionContext` canonicalizes the whole state and FNV-hashes it for the
-   seed on every command. Keep the canonical pre-command hash in the slot and
-   invalidate it on commit; the hardening hash-equivalence test must pass.
+   seed on every command. Cache the hash on the slot for an unchanged state
+   (preview, validate, idempotent reuse) and compute it once per state
+   transition. The remaining once-per-apply hash is measured in the per-phase
+   profile; the hardening hash-equivalence test must pass.
 4. Idempotent lookup linearly scans `applied`. Reuse the replay index: keep
    the applied-id set in the slot.
 5. Profile parse, validate, clone, handler, effects, limits and serialize per
-   phase, and record the breakdown in the register.
+   phase, including a sequential apply of the ADR workload, and record the
+   breakdown in the register. No claim that the per-apply hash disappears.
 
 The fast path changes no result, error, journal or ledger bytes; the
 differential and the hardening corpus prove it.

@@ -1,48 +1,78 @@
 ## ADDED Requirements
 
-### Requirement: The session handle is a separate versioned surface
+### Requirement: The session handle is a separate surface
 
-The WASM boundary SHALL expose a handle surface with its own
-`HANDLE_VERSION = 1`. The version-1 stateless envelope, its schema, fixtures
-and pinned assertions SHALL stay unchanged. The handle SHALL own one parsed
-state; a command call SHALL NOT return the full state. Open and export SHALL be
-the only operations that exchange the full state, and close SHALL be the only
-one that releases it.
+The WASM boundary SHALL expose a handle surface separate from the version-1
+stateless envelope. Every handle call SHALL carry a checked `handleVersion`
+(`1`); a mismatch SHALL return `handle-version`. The version-1 schema, fixtures
+and pinned assertions SHALL stay unchanged. A command call SHALL NOT return the
+full state.
 
 **Source**: Issue #535, ADR 0006 Amendment 1
 **Tests**: `crates/grimoria-wasm/tests/handle.rs`,
-`contracts/engine-boundary.json`, `scripts/engine-boundary.test.ts`
+`crates/grimoria-conformance`, `scripts/engine-handle.test.ts`
 
 #### Scenario: Command without a state body
 
 - **WHEN** a command is applied to an open handle
 - **THEN** the response carries the result, events and changes but no state
-  field, and the handle owns the committed state
+  field
 
 #### Scenario: Version-1 caller is unchanged
 
 - **WHEN** a version-1 stateless request is dispatched after the handle surface
   exists
-- **THEN** it succeeds with the same bytes and the handle operations require
-  their own version
+- **THEN** it succeeds with the same bytes, and a handle call with a wrong
+  `handleVersion` returns `handle-version`
 
-### Requirement: Handle lifecycle and containment
+### Requirement: Open and export are the only full-state transfers
 
-The handle table SHALL be a caller-owned value with no global or `unsafe`
-state. An unknown or closed handle SHALL return a stable `handle-unknown`
-contract violation for every operation except close. Close SHALL return
-`closed: true|false` and SHALL NOT fail for an unknown id. The boundary SHALL
-NOT enforce store identity; the adapter SHALL keep one handle per store and
-close before reopening.
+`open_state` SHALL parse the state, apply the parser and state-size limits,
+store the lean state plus its ledger and return a handle. `export_state` SHALL
+be the only call that returns the full state. `close_state` SHALL be the only
+call that releases it and SHALL return `closed: true|false` without failing for
+an unknown id.
 
 **Source**: Issue #535, ADR 0006 Amendment 1
 **Tests**: `crates/grimoria-wasm/tests/handle.rs`,
 `scripts/engine-handle.test.ts`
 
-#### Scenario: Failed command is atomic
+#### Scenario: Export parity
 
-- **WHEN** a command is rejected on an open handle
-- **THEN** the exported state and the ledger are unchanged
+- **WHEN** the same history runs through the handle and the stateless path
+- **THEN** the exported state bytes are identical
+
+#### Scenario: Close is idempotent
+
+- **WHEN** close names an unknown handle
+- **THEN** it returns `closed: false` and does not fail
+
+### Requirement: Handle ownership is adapter-local
+
+The `HandleTable` type SHALL hold no global state and use no `unsafe`. Each
+adapter SHALL own one instance; the WASM adapter may use a thread-local and the
+native twin a process-wide table. The boundary SHALL NOT enforce store identity;
+the adapter SHALL keep one handle per store and close before reopening.
+
+**Source**: Issue #535, ADR 0006 Amendment 1
+**Tests**: `scripts/engine-handle.test.ts`
+
+#### Scenario: Adapter lifecycle
+
+- **WHEN** a store imports or reloads and a handle is already open
+- **THEN** the adapter closes the old handle and opens a new one; the boundary
+  sees two independent handles
+
+### Requirement: Unknown handles fail closed
+
+An unknown or closed handle SHALL return `handle-unknown` for every operation
+except close. `handle-unknown`, `handle-version` and `handle-limit` SHALL be
+boundary categories, not engine error codes. `open_state` SHALL leave
+structural and unsupported-domain checks to each command.
+
+**Source**: Issue #535, ADR 0006 Amendment 1
+**Tests**: `crates/grimoria-wasm/tests/handle.rs`,
+`scripts/engine-handle.test.ts`
 
 #### Scenario: Unknown handle
 
@@ -50,10 +80,11 @@ close before reopening.
   closed or never opened
 - **THEN** the response is `handle-unknown` with no state and no effect
 
-#### Scenario: Close is idempotent
+#### Scenario: Open keeps command parity
 
-- **WHEN** close names an unknown handle
-- **THEN** it returns `closed: false` and does not fail
+- **WHEN** a state with unsupported semantics is opened
+- **THEN** open succeeds with a handle and the first command returns the same
+  `unsupported-state` rejection as the stateless path
 
 ### Requirement: The handle differential is byte-defined
 
@@ -66,10 +97,10 @@ the stateless response `state` sub-object bytes.
 **Tests**: `crates/grimoria-wasm/tests/handle.rs`,
 `scripts/engine-handle.test.ts`
 
-#### Scenario: Export parity
+#### Scenario: Failed command is atomic
 
-- **WHEN** the same history runs through the handle and the stateless path
-- **THEN** the exported state bytes are identical
+- **WHEN** a command is rejected on an open handle
+- **THEN** the exported state and the ledger are unchanged
 
 ### Requirement: Budget rows are measured through the handle
 
@@ -97,8 +128,7 @@ SHALL be a separate end-to-end row with no budget.
 ### Requirement: Only handle rows gate cutover
 
 No budget value SHALL change. A handle row SHALL NOT be claimed to pass before
-the domain fast-path tasks are green, and the stateless rows SHALL NOT gate
-cutover.
+the domain fast-path tasks are green, and stateless rows SHALL NOT gate cutover.
 
 **Source**: Issue #535, ADR 0006 Amendment 1
 **Tests**: `docs/audits/engine-hardening/register.md`,
@@ -107,16 +137,16 @@ cutover.
 #### Scenario: Stateless diagnostics do not gate
 
 - **WHEN** a stateless row still fails while the handle row passes
-- **THEN** the report shows both, cutover is gated by the handle row and the
-  stateless value is not relaxed or counted as a pass
+- **THEN** cutover is gated by the handle row and the stateless value is not
+  relaxed or counted as a pass
 
-### Requirement: The handle does not replace the domain fast path
+### Requirement: The domain fast path remains required
 
-The change SHALL remove the per-command whole-state clone, the limit-check
-serializations, the per-command canonical hash and the linear applied-ledger
-scan, and SHALL prove the results unchanged with the existing atomicity, limit,
-identity and hash-equivalence tests. A handle-only implementation SHALL NOT be
-accepted as meeting the budgets.
+The change SHALL remove the per-command whole-state clone, the full-state limit
+serializations, the canonical-hash recomputation when the state is unchanged
+and the linear applied-ledger scan. The results SHALL stay unchanged. The
+once-per-transition canonical hash SHALL remain and SHALL be measured. A
+handle-only implementation SHALL NOT meet the budgets.
 
 **Source**: Issue #535, ADR 0006 Amendment 1
 **Tests**: `crates/grimoria-domain/src/command.rs` tests,
@@ -125,7 +155,7 @@ accepted as meeting the budgets.
 
 #### Scenario: Native floor
 
-- **WHEN** the domain apply on the 501-record workload still exceeds 1.50 ms
+- **WHEN** domain apply on the 501-record workload still exceeds 1.50 ms
   before the boundary is added
 - **THEN** the handle rows are not claimed as passing and the fast-path tasks
   stay open

@@ -9,24 +9,29 @@
 
 ## 1. Separate handle surface
 
-- [ ] 1.1 Add `HANDLE_VERSION = 1` and the handle operations to the wire crate
-  as a surface separate from the version-1 stateless envelope: `open_state`,
-  `export_state`, `close_state`, `apply_on_handle`, `preview_on_handle`,
-  `validate_on_handle`.
-- [ ] 1.2 Add a `handles` section to `contracts/engine-boundary.json`; keep
-  `schemaVersion: 2`. Extend `scripts/engine-boundary.test.ts`.
+- [ ] 1.1 `grimoria-wire` defines `HANDLE_VERSION = 1`, the handle operation
+  identifiers, the DTO shapes and the boundary failure categories
+  (`handle-unknown`, `handle-version`, `handle-limit`). The wire crate does not
+  implement the operations.
+- [ ] 1.2 Add a `handles` section to `contracts/engine-boundary.json` listing
+  the exports and those categories; keep `schemaVersion: 2`. Extend
+  `scripts/engine-boundary.test.ts`.
 - [ ] 1.3 Do not change `WIRE_VERSION`, `contracts/wire/envelope.schema.json`,
   the wire fixtures or the pinned version-1 tests. Add a test that a version-1
-  stateless request still succeeds while a handle operation requires its own
-  version.
+  stateless request still succeeds, a handle call enforces `handleVersion` and
+  a wrong version returns `handle-version`.
 
 ## 2. Handle table
 
-- [ ] 2.1 Add `HandleTable` as a plain value in `grimoria-domain::handles`
-  (`u64` ids, `BTreeMap<u64, State>`, no globals, no `unsafe`).
-- [ ] 2.2 `open_state` parses once and applies the same state limits and
-  structural validation as the stateless path; a failure stores nothing and
-  returns the same code and field.
+- [ ] 2.1 Add `HandleTable` and `HandleSlot { lean: State, ledger: Ledger,
+  canonical_hash: Option<u32>, applied_index: BTreeSet<Wtf16> }` as plain
+  values in `grimoria-domain::handles` (`u64` ids, `BTreeMap`, no globals, no
+  `unsafe`). `open_state` splits the parsed state into lean state plus ledger;
+  `export_state` assembles them.
+- [ ] 2.2 `open_state` parses and applies the parser and state-size limits
+  only; structural and unsupported-domain checks stay per command as in the
+  stateless path. A failure stores nothing and returns the boundary category
+  and stateless parser code.
 - [ ] 2.3 `apply_on_handle`, `preview_on_handle` and `validate_on_handle` route
   through the existing kernel entry points and return no state field.
 - [ ] 2.4 `close_state` returns `closed: true|false`; an unknown id is not an
@@ -42,10 +47,12 @@
   No new crate or dependency edge.
 - [ ] 3.2 Export the handle operations from both adapters with the same
   envelopes.
-- [ ] 3.3 Tests in `crates/grimoria-wasm/tests/handle.rs` and the native twin:
-  open, apply, preview, validate, export, close, double close, unknown handle,
-  failed-command atomicity, open-time limit rejection, no-state-body, and
-  handle id absent from diagnostics and projections.
+- [ ] 3.3 Tests in `crates/grimoria-wasm/tests/handle.rs`, the native twin and
+  `scripts/engine-handle.test.ts`: open, apply, preview, validate, export,
+  close, double close, unknown handle, wrong version, failed-command atomicity,
+  open-time parse and limit rejection, legal/invalid/unsupported opening, the
+  adapter one-handle-per-store and close-before-reopen invariant,
+  no-state-body, and handle id absent from diagnostics and projections.
 
 ## 4. Domain fast path (required for the budgets)
 
@@ -54,12 +61,14 @@
   pass unchanged.
 - [ ] 4.2 Replace `draft_fits`, `final_state_json_error` and the idempotent
   `state.to_json()` with incremental length/node/leaf accounting, reusing the
-  `ReplayLedger` method.
-- [ ] 4.3 Cache the canonical pre-command hash and the applied-id index in the
-  slot; invalidate both on commit. The hardening hash-equivalence and
-  idempotency tests pass unchanged.
+  `ReplayLedger` method. The lean gameplay state may still serialize; measure
+  it.
+- [ ] 4.3 Cache the canonical hash for an unchanged state and the applied-id
+  index in the slot; compute the hash once per state transition. The hardening
+  hash-equivalence and idempotency tests pass unchanged.
 - [ ] 4.4 Record a per-phase profile (parse, validate, clone, handler, effects,
-  limits, serialize) in the register before and after 4.1-4.3.
+  limits, serialize), including a sequential apply of the ADR workload, in the
+  register before and after 4.1-4.3.
 
 ## 5. Differential
 
