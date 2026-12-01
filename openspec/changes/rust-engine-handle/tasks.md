@@ -4,8 +4,10 @@
 
 - [x] 0.1 Owner accepts ADR 0006 Amendment 1: the production adapter owns a
   session state handle and command calls do not return the full state.
-- [ ] 0.2 Independent review of this package passes before the first behavior
-  edit.
+- [x] 0.2 Independent review of this package passes before the first behavior
+  edit. ACCEPT at `1e7015e` after three revision rounds; the review checked the
+  lean slot, version gate, open parity, lifecycle, differential and fast-path
+  plan.
 
 ## 1. Separate handle surface
 
