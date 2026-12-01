@@ -25,8 +25,6 @@ pub const MAX_FINAL_STATE_BYTES: usize = 8 * 1024 * 1024;
 pub const MAX_RESPONSE_BYTES: usize = 16 * 1024 * 1024;
 /// Maximum applied-ledger records; the largest committed save has 37.
 pub const MAX_APPLIED_ENTRIES: usize = 10_000;
-/// Serialized length of the empty journal placeholder used during replay.
-const JOURNAL_PLACEHOLDER_LEN: usize = 26;
 /// Test-only kernel export bounds, selected above the largest parity workload.
 pub const KERNEL_MAX_COUNT: u32 = 100_000;
 pub const KERNEL_MAX_LENGTH: u32 = 64;
@@ -760,6 +758,9 @@ fn commit_replayed(
         return limit_response(prepared, reason);
     }
     *state = candidate;
+    if prepared.spec.reset_history {
+        state.set("journal", ledger.journal_value());
+    }
     response
 }
 
@@ -1150,8 +1151,15 @@ impl ReplayLedger {
         full
     }
 
-    fn composed_len(&self, lean: &State) -> usize {
-        lean.to_json().len() - 2 - JOURNAL_PLACEHOLDER_LEN + self.applied_len() + self.journal_len()
+    fn composed_len(&self, state: &State) -> usize {
+        let total = state.to_json().len();
+        let applied = state
+            .get("applied")
+            .map_or(0, |value| value.to_wire().len());
+        let journal = state
+            .get("journal")
+            .map_or(0, |value| value.to_wire().len());
+        total - applied - journal + self.applied_len() + self.journal_len()
     }
 
     fn composed_shape(&self, lean: &State) -> ValueShape {
@@ -4294,6 +4302,34 @@ mod tests {
             .iter()
             .find(|(name, _)| name.to_utf8().as_deref() == Ok(id))?;
         text(field(entries(record)?, "type")).and_then(|value| value.to_utf8().ok())
+    }
+
+    #[test]
+    fn an_imported_ledger_counts_once_in_the_final_size() {
+        use crate::tb::setup::tests_support::game;
+
+        let pad = "x".repeat(200);
+        let mut imported = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+        let mut applied = Vec::new();
+        for index in 0..8_500 {
+            let mut record = ledger_entry("imported-marker");
+            if let Value::Object(fields) = &mut record
+                && let Some((_, slot)) = fields
+                    .iter_mut()
+                    .find(|(name, _)| name.to_utf8().as_deref() == Ok("followUp"))
+            {
+                *slot = object(vec![("pad", Value::String(Wtf16::from_utf8(&pad)))]);
+            }
+            applied.push((field_key(&format!("old-{index}")), record));
+        }
+        imported.set("applied", Value::Object(applied));
+        let base = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+        let import = import_command("ig", &imported);
+        let entry = journal_record(&prepare(&import, &replay_inputs("ig")).unwrap());
+        let state = replay_state_with_entries(&base, vec![entry]);
+
+        assert_eq!(applied_ids(&state).len(), 8_501);
+        assert!(state.to_json().len() < 8_388_608);
     }
 
     #[test]
