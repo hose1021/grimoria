@@ -260,3 +260,52 @@ This ADR is implemented in Phase 0 by an empty five-crate workspace, the
 versioned boundary inventory, the graph check, the benchmark harness/baseline
 and CI jobs. It adds no Rust gameplay, no WASM loading in production, no adapter
 change and no role migration.
+
+## Amendment 1: session state handle (2026-12-02)
+
+Status: accepted by the owner on 2026-12-02. Supersedes the stateless
+full-state call shape for the production adapter only.
+
+**Context.** The hardening evidence measures apply, preview and idempotent
+reuse against the budgets on the ADR workload state (112,695 bytes, 501 applied
+records). Every stateless call sends and returns the full state, so the JSON
+round-trip, the parse and the per-call validation dominate the measured time:
+apply 5.668 ms and idempotent reuse 0.597 ms p95 against 1.50 ms and 0.02 ms.
+The domain work alone does not account for the gap.
+
+**Decision.** The production adapter owns an opaque session state handle in the
+WASM module. The boundary exposes:
+
+- `open_state(stateJson)` returns a handle id and a state digest, or a stable
+  contract violation. The module parses and validates the state once.
+- `apply`, `preview` and `validate` take the handle, the command and the inputs,
+  and return the command result, events and changes. They do not return the
+  full state.
+- `export_state(handle)` returns the state JSON for saves, undo/redo snapshots
+  and rollback; `close_state(handle)` releases the parsed state and its ledger.
+- Read-model queries and the two projections take the handle and return only
+  their projection.
+
+The stateless string operations remain for the conformance differential and the
+legacy journal harness. They are not the production path and keep their own
+budget rows.
+
+**Invariants.**
+
+- A failed command leaves the handle state unchanged; the kernel draft
+  contract is the atomicity boundary.
+- Handle ids are per-instance opaque integers. They are never persisted, never
+  appear in diagnostics or projections, and are not secrets.
+- One adapter owns one open handle per store; opening a second handle for the
+  same store is an error. Closing is idempotent for an unknown id.
+- The adapter exports on every save point and reopens on load, so
+  `pg.game.v4`, journal compatibility and rollback do not depend on handle
+  lifetime.
+- The handle holds one parsed state; `close_state` releases it, and the JS
+  facade closes on unload and on a failed open.
+
+**Consequences.** The wire contract gains the handle operations (version 2) and
+the boundary inventory lists them. The budgets are measured through the handle
+for the production path; the stateless rows remain conformance evidence. The
+adapter implementation belongs to Phase 8; Phase 5H records the decision and
+the measurement plan only.
