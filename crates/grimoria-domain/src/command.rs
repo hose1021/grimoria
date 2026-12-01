@@ -723,7 +723,14 @@ fn commit_replayed(
     if ledger.applied.len() >= MAX_APPLIED_ENTRIES {
         return applied_limit(prepared);
     }
-    let draft = match run_draft(state, prepared, &|draft| ledger.draft_fits(draft)) {
+    let fits = |draft: &State| {
+        if prepared.spec.reset_history {
+            draft_fits(draft)
+        } else {
+            ledger.draft_fits(draft)
+        }
+    };
+    let draft = match run_draft(state, prepared, &fits) {
         Ok(draft) => draft,
         Err(outcome) => return outcome_response(prepared, outcome),
     };
@@ -4304,24 +4311,55 @@ mod tests {
         text(field(entries(record)?, "type")).and_then(|value| value.to_utf8().ok())
     }
 
+    fn padded_ledger_entry(pad: &str) -> Value {
+        let mut record = ledger_entry("imported-marker");
+        if let Value::Object(fields) = &mut record
+            && let Some((_, slot)) = fields
+                .iter_mut()
+                .find(|(name, _)| name.to_utf8().as_deref() == Ok("followUp"))
+        {
+            *slot = object(vec![("pad", Value::String(Wtf16::from_utf8(pad)))]);
+        }
+        record
+    }
+
+    #[test]
+    fn a_reset_discards_a_large_ledger_without_a_size_rejection() {
+        use crate::tb::setup::tests_support::game;
+
+        let pad = "x".repeat(200);
+        let applied = (0..8_500)
+            .map(|index| {
+                (
+                    field_key(&format!("old-{index}")),
+                    padded_ledger_entry(&pad),
+                )
+            })
+            .collect::<Vec<_>>();
+        let mut base = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+        base.set("applied", Value::Object(applied));
+        let reset = Value::parse(r#"{"id":"ng","type":"newGame","payload":{"count":5}}"#).unwrap();
+        let reset_entry = journal_record(&prepare(&reset, &replay_inputs("ng")).unwrap());
+        let state = replay_state_with_entries(&base, vec![reset_entry]);
+
+        assert_eq!(applied_ids(&state), vec!["ng".to_string()]);
+        assert!(state.to_json().len() < 100_000);
+    }
+
     #[test]
     fn an_imported_ledger_counts_once_in_the_final_size() {
         use crate::tb::setup::tests_support::game;
 
         let pad = "x".repeat(200);
         let mut imported = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
-        let mut applied = Vec::new();
-        for index in 0..8_500 {
-            let mut record = ledger_entry("imported-marker");
-            if let Value::Object(fields) = &mut record
-                && let Some((_, slot)) = fields
-                    .iter_mut()
-                    .find(|(name, _)| name.to_utf8().as_deref() == Ok("followUp"))
-            {
-                *slot = object(vec![("pad", Value::String(Wtf16::from_utf8(&pad)))]);
-            }
-            applied.push((field_key(&format!("old-{index}")), record));
-        }
+        let applied = (0..8_500)
+            .map(|index| {
+                (
+                    field_key(&format!("old-{index}")),
+                    padded_ledger_entry(&pad),
+                )
+            })
+            .collect::<Vec<_>>();
         imported.set("applied", Value::Object(applied));
         let base = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
         let import = import_command("ig", &imported);

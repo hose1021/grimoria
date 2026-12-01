@@ -555,12 +555,15 @@ node count, depth and largest collection are accumulated per record, so every
 intermediate and final limit decision matches the assembled state. The composed
 length subtracts the state's actual applied and journal serialized lengths, so
 an imported ledger counts once, and a reset replaces the lean journal with the
-reset journal before the next command. A `resetHistory` command adopts the
-candidate state's applied ledger before recording its own entry, exactly like
-the per-command path: a colliding reset id replaces the adopted slot, and a
-later entry reusing a base applied id that the reset dropped applies fresh.
-`newGame` and `importGame` replay regressions assert the resulting
-`state.applied` and `journal.base.applied` for all three cases.
+reset journal before the next command. A reset command's pre-commit draft check
+measures the replaced draft alone, matching the per-command path that discards
+the old ledger. A `resetHistory` command adopts the candidate state's applied
+ledger before recording its own entry, exactly like the per-command path: a
+colliding reset id replaces the adopted slot, and a later entry reusing a base
+applied id that the reset dropped applies fresh. `newGame` and `importGame`
+replay regressions assert the resulting `state.applied` and
+`journal.base.applied` for all three cases, plus a reset over an 8,500-record
+ledger.
 
 | Workload | Before the split | After the split | Result |
 | --- | ---: | ---: | --- |
