@@ -552,7 +552,11 @@ the parent binary and the same input file.
 ledger and journal entries in an internal accumulator beside a lean gameplay
 state, and materializes the external `Value` once at the end. Serialized length,
 node count, depth and largest collection are accumulated per record, so every
-intermediate and final limit decision matches the assembled state.
+intermediate and final limit decision matches the assembled state. A
+`resetHistory` command adopts the candidate state's applied ledger before
+recording its own entry, exactly like the per-command path; `newGame` and
+`importGame` replay regressions assert the resulting `state.applied` and
+`journal.base.applied`.
 
 | Workload | Before the split | After the split | Result |
 | --- | ---: | ---: | --- |

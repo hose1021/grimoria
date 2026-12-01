@@ -731,6 +731,9 @@ fn commit_replayed(
     };
     let follow_up = draft.follow_up.clone();
     let candidate = draft.state;
+    if prepared.spec.reset_history {
+        ledger.replace_applied(candidate.get("applied"));
+    }
     ledger.push_applied(prepared.id.clone(), applied_record(prepared, &follow_up));
     if prepared.spec.reset_history {
         ledger.reset_journal(&candidate);
@@ -1061,6 +1064,20 @@ impl ReplayLedger {
             self.entries_nodes += shape.nodes;
             self.entries_depth = self.entries_depth.max(shape.max_depth);
             self.entries_collection = self.entries_collection.max(shape.max_collection);
+        }
+    }
+
+    fn replace_applied(&mut self, applied: Option<&Value>) {
+        self.applied.clear();
+        self.applied_body = 0;
+        self.applied_nodes = 0;
+        self.applied_depth = 0;
+        self.applied_collection = 0;
+        self.known.clear();
+        if let Some(Value::Object(list)) = applied {
+            for (id, entry) in list {
+                self.push_applied(id.clone(), entry.clone());
+            }
         }
     }
 
@@ -4075,6 +4092,130 @@ mod tests {
             sequential.get("notes").map(Value::to_legacy_canonical)
         );
         TEST_SPEC_OVERRIDE.with(|slot| *slot.borrow_mut() = None);
+    }
+
+    fn replay_inputs(id: &str) -> Inputs {
+        Inputs {
+            timestamp: Wtf16::from_utf8("2026-11-28T00:00:00.000Z"),
+            seed: Wtf16::from_utf8("seed"),
+            id: Wtf16::from_utf8(id),
+        }
+    }
+
+    fn ledger_entry(kind: &str) -> Value {
+        object(vec![
+            ("type", string(kind)),
+            ("at", string("2026-11-28T00:00:00.000Z")),
+            ("rulesetVersion", string(RULESET_VERSION)),
+            ("identity", string("00000000000000000000000000000000")),
+            ("followUp", Value::Null),
+            ("result", Value::Null),
+            ("undoable", Value::Bool(false)),
+        ])
+    }
+
+    fn applied_ids(state: &State) -> Vec<String> {
+        entries(state.get("applied").unwrap_or(&Value::Null))
+            .unwrap_or(&[])
+            .iter()
+            .map(|(id, _)| id.to_utf8().unwrap_or_default())
+            .collect()
+    }
+
+    fn journal_base_applied_ids(state: &State) -> Vec<String> {
+        let base = state
+            .get("journal")
+            .and_then(entries)
+            .and_then(|journal| field(journal, "base"))
+            .and_then(|base| State::from_value(base.clone()).ok());
+        match base {
+            Some(base) => applied_ids(&base),
+            None => Vec::new(),
+        }
+    }
+
+    #[test]
+    fn a_reset_history_entry_replaces_the_replayed_ledger() {
+        use crate::tb::setup::tests_support::game;
+
+        let base = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+        let notes =
+            Value::parse(r#"{"id":"n1","type":"setNotes","payload":{"notes":"one"}}"#).unwrap();
+        let reset = Value::parse(r#"{"id":"ng","type":"newGame","payload":{"count":5}}"#).unwrap();
+        let notes_entry = journal_record(&prepare(&notes, &replay_inputs("n1")).unwrap());
+        let reset_entry = journal_record(&prepare(&reset, &replay_inputs("ng")).unwrap());
+        let mut state = base.clone();
+        state.set(
+            "journal",
+            object(vec![
+                ("base", base.to_value()),
+                ("entries", Value::Array(vec![notes_entry, reset_entry])),
+            ]),
+        );
+
+        let result = replay(&mut state);
+        assert_eq!(
+            result_field_bool(&result, "ok"),
+            Some(true),
+            "{}",
+            result.to_wire()
+        );
+        assert_eq!(applied_ids(&state), vec!["ng".to_string()]);
+        assert_eq!(journal_base_applied_ids(&state), vec!["ng".to_string()]);
+    }
+
+    #[test]
+    fn an_import_entry_adopts_the_imported_ledger() {
+        use crate::tb::setup::tests_support::game;
+
+        let mut imported = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+        imported.set(
+            "applied",
+            object(vec![("zero-1", ledger_entry("setNotes"))]),
+        );
+        let save = object(vec![
+            ("format", string("pocket-grimoire")),
+            ("version", Value::Number(4.0)),
+            ("game", imported.to_value()),
+        ]);
+        let import = object(vec![
+            ("id", string("ig")),
+            ("type", string("importGame")),
+            (
+                "payload",
+                object(vec![(
+                    "text",
+                    Value::String(Wtf16::from_utf8(&save.to_wire())),
+                )]),
+            ),
+        ]);
+        let base = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+        let notes =
+            Value::parse(r#"{"id":"n1","type":"setNotes","payload":{"notes":"one"}}"#).unwrap();
+        let notes_entry = journal_record(&prepare(&notes, &replay_inputs("n1")).unwrap());
+        let import_entry = journal_record(&prepare(&import, &replay_inputs("ig")).unwrap());
+        let mut state = base.clone();
+        state.set(
+            "journal",
+            object(vec![
+                ("base", base.to_value()),
+                ("entries", Value::Array(vec![notes_entry, import_entry])),
+            ]),
+        );
+
+        let result = replay(&mut state);
+        assert_eq!(
+            result_field_bool(&result, "ok"),
+            Some(true),
+            "{}",
+            result.to_wire()
+        );
+        let mut ids = applied_ids(&state);
+        ids.sort();
+        assert_eq!(ids, vec!["ig".to_string(), "zero-1".to_string()]);
+        let mut base_ids = journal_base_applied_ids(&state);
+        base_ids.sort();
+        assert_eq!(base_ids, ids);
     }
 
     #[test]
