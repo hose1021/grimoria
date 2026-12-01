@@ -43,6 +43,10 @@
   before mutating the ledger or restore the ledger and applied index on
   rejection. Add a regression test that a limit rejection leaves the export,
   applied index, applied ledger and journal byte-identical.
+  - [x] Transactional ledger commit: pushes return undo tokens, limit
+    rejections restore both collections and id sets, reset builds the next
+    ledger off-slot. `a_rejected_commit_can_restore_the_ledger` covers append,
+    upsert, coalesce and the known sets. The lean handle entry points remain.
 - [ ] 2.4 `applied_index` maps an id to its record position; a repeated id
   returns the stored idempotent result without scanning the ledger. Add tests
   for a repeated command, a state with existing journal entries exporting
