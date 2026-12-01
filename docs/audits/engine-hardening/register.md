@@ -554,9 +554,11 @@ state, and materializes the external `Value` once at the end. Serialized length,
 node count, depth and largest collection are accumulated per record, so every
 intermediate and final limit decision matches the assembled state. A
 `resetHistory` command adopts the candidate state's applied ledger before
-recording its own entry, exactly like the per-command path; `newGame` and
-`importGame` replay regressions assert the resulting `state.applied` and
-`journal.base.applied`.
+recording its own entry, exactly like the per-command path: a colliding reset
+id replaces the adopted slot, and a later entry reusing a base applied id that
+the reset dropped applies fresh. `newGame` and `importGame` replay regressions
+assert the resulting `state.applied` and `journal.base.applied` for all three
+cases.
 
 | Workload | Before the split | After the split | Result |
 | --- | ---: | ---: | --- |
