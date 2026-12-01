@@ -1,6 +1,6 @@
 import type { Command, GameState } from "../model/types.ts";
 import { isSupportedRole } from "../model/rules.ts";
-import { clone, copyOwnProperties } from "../model/state.ts";
+import { clone, copyOwnProperties, setOwnProperty } from "../model/state.ts";
 import { legacyRecord } from "../model/validated.ts";
 import { hashString } from "./runtime.ts";
 
@@ -119,7 +119,7 @@ export function canonicalize(value: unknown): unknown {
   if (value && typeof value === "object") {
     const out: Record<string, unknown> = {};
     for (const key of Object.keys(value).sort())
-      out[key] = canonicalize((value as Record<string, unknown>)[key]);
+      setOwnProperty(out, key, canonicalize((value as Record<string, unknown>)[key]));
     return out;
   }
   return value;

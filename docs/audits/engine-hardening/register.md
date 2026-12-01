@@ -1,8 +1,9 @@
 # Phase 5H engine hardening register
 
-Status: plan accepted; Slice 1 and Slice 2 implemented for review. Slice 3
-(performance) and later are not started. The register contains 95 finding rows;
-the summary counts are derived from the tables.
+Status: plan accepted; Slices 1-3 implemented. Slice 2 and Slice 3 carry
+independent-review corrections. Slice 4 (verification) and Slice 5 (release
+evidence) are not started. The register contains 95 finding rows; the summary
+counts are derived from the tables.
 
 - Baseline: `origin/dev` `e8b2209bd2b75304cd6d04c814b92a0a1e157f3e`.
 - Change: `openspec/changes/rust-engine-hardening/`.
@@ -440,12 +441,18 @@ host (no WASM runner); CI runs it;
 An independent read-only review rejected Slice 2 with three blocking findings.
 All three are corrected on this branch; Slice 1 corrections were accepted.
 
-1. **R8 import bypass (blocking).** `journalIntegrity` skipped verification when
-   `journal.base` was null, so a save with entries but no base imported a
-   hand-edited state. It now rejects `entries.length > 0 && !base`; a fresh game
-   with `base: null, entries: []` still imports. Test:
-   `create-game-store.test.ts::an import whose journal has entries but no base
-   is rejected`, which also asserts no write and an unchanged live state.
+1. **R8 import bypass (blocking).** The first correction ran only inside the
+   store's `importGame`, so the import command and the startup load path still
+   adopted a hand-edited state. The check now lives in `journalIntegrity`
+   (`src/core/engine/import-integrity.ts`) and runs at every adoption boundary:
+   the store import, the store load and fallback path (`parseSaved`) and the
+   `importGame` command. A journal with entries and no base is rejected, and a
+   journal that does not reproduce the state is rejected; a fresh game with
+   `base: null, entries: []` still imports. Tests:
+   `an import whose journal does not reproduce its state is rejected`,
+   `an import whose journal has entries but no base is rejected`,
+   `the import command rejects a non-reproducing journal`, and the load matrix
+   cases for entries without a base and for a non-reproducing journal.
 2. **F-04/R4 prototype keys (blocking).** `placeJournal` and both
    `replaceContents` helpers copied keys with `Reflect.set`/`Object.assign`, so
    an own `__proto__` key became the state's prototype. State copies now use
@@ -470,9 +477,28 @@ fixture replay plus the CI differentials; the register test-plan index in the
 original package named paths that do not exist and is superseded by the table
 above.
 
-**Commands:** `node --test src/application/store/create-game-store.test.ts` 77
+**Commands:** `node --test src/application/store/create-game-store.test.ts` 82
 passed; `cargo test -p grimoria-domain --test persistence` 15 passed;
 `npm run typecheck`, `npm run lint` and `npm run format:check` clean.
+
+## Second review corrections (2026-12-02)
+
+The Slice 2-3 independent review accepted the Slice 3 code, F-04/R4 and F-08,
+and rejected the R8 correction as scoped to the store API only. The correction
+is now at the shared boundary (item 1 above). Remaining findings:
+
+- N-1 fixed: `canonicalize` defines each key as own data, so an own `__proto__`
+  key participates in the journal-reproduction comparison instead of being
+  silently dropped.
+- N-2 corrected: this register's Slice 3 budget verdict names the full failing
+  set, not only `BENCH-04`.
+- N-3 accepted: the response node-limit diagnostic may name a subtree count;
+  accept/reject decisions are identical.
+- N-4 clarified: `Value::check_limits` checks the structural limits; byte size
+  is checked separately by the callers.
+- N-5 fixed: the register and plan status headers are current.
+- N-6 accepted: no explicit effect-count cap is added; the 6 MB draft, 8 MB
+  final-state and 1,000,000-node wire limits are the enforced bounds.
 
 ## Slice 3 evidence (2026-12-02)
 
@@ -506,7 +532,8 @@ entries.
 
 | Workload | Before (this branch's parent) | After | Result |
 | --- | ---: | ---: | --- |
-| replay 1,000 (median / p95) | 8,355 ms | 4,356 ms | 1.92x faster; budget 1,200 ms still **FAIL** |
+| replay 1,000 (single run) | 8,355 ms | 4,356 ms | 1.92x faster; budget 1,200 ms still **FAIL** |
+| replay 1,000 (back-to-back p95, loaded host) | 14,296 ms | 7,126 ms | 2.01x faster |
 | effect chain 500 p95 | 20.42 ms | 11.62 ms | 1.76x faster |
 | effect chain 1,000 p95 | not measured | 29.97 ms | first measurement |
 | cascade 1,000-item chain | `sort_by`/`remove(0)` | heap | order regression test passes |
@@ -515,20 +542,32 @@ The recorded ADR baseline (2.97 s native, 2.13 s WASM) used a state file with a
 different timestamp width, so it is not the comparison row. The comparison uses
 the parent binary and the same input file.
 
-**Budget verdict:** `BENCH-04` remains a blocker. The 1,000-entry replay budget
-is 1,200 ms p95; native Rust measures 4,356 ms and the remaining cost is the
-per-command deep clone of the applied ledger plus two full-state serializations.
-WASM is not measured on this host because `wasm-bindgen` 0.2.130 is absent; CI
-runs it. No budget value was relaxed.
+**Budget verdict:** Slice 3 changed replay, the effect graph and the cascade
+only. These rows remain explicit blockers; no budget value was relaxed:
 
-**Remediation plan (owner approval required):** split the applied ledger and
-journal from the gameplay draft during replay and maintain incremental
-serialized-size, node-count and depth aggregates per ledger record. That removes
-the growing deep clone and keeps the exact limit contract. Structural sharing
-inside `Value` is the alternative but changes the frozen wire value type.
+| Row | Measured | Budget | Status |
+| --- | ---: | ---: | --- |
+| BENCH-01 apply p95 | 3.711 ms | 1.50 ms | FAIL (baseline, not re-measured) |
+| BENCH-02 preview p95 | 0.478 ms | 0.15 ms | FAIL (baseline, not re-measured) |
+| BENCH-03 idempotent p95 | 0.603 ms | 0.02 ms | FAIL (baseline, not re-measured) |
+| BENCH-04 replay 1,000 p95 | 4,356 ms | 1,200 ms | FAIL; 1.92-2.01x faster than the parent |
+| BENCH-05 legacy 18-entry journal | 8.239 ms TS | 6.0 ms | FAIL in TS; Rust UNVERIFIED |
+| BENCH-06 allocated WASM memory | 53.09 MB | 16 MB | FAIL (baseline, not re-measured) |
 
-**Commands:** `cargo test --workspace --locked` 150 passed (103 domain, 27
-wire, 14 persistence, 6 conformance and wasm); `cargo clippy --workspace
+`BENCH-07` has no budget; `BENCH-08` passes. WASM is not measured on this host
+because `wasm-bindgen` 0.2.130 is absent; CI runs the wasm32 tests.
+
+**Remediation plan (owner approval required):** for `BENCH-04`, split the
+applied ledger and journal from the gameplay draft during replay and maintain
+incremental serialized-size, node-count and depth aggregates per ledger record.
+That removes the growing deep clone and keeps the exact limit contract.
+Structural sharing inside `Value` is the alternative but changes the frozen wire
+value type. `BENCH-01`-`BENCH-03` need the same per-command copy and limit-cost
+work with a measured re-run; `BENCH-05` needs a WASM run of the committed
+journal; `BENCH-06` needs an allocation pass.
+
+**Commands:** `cargo test --workspace --locked` 151 passed (103 domain, 27
+wire, 15 persistence, 6 conformance and wasm); `cargo clippy --workspace
 --all-targets -- -D warnings` clean;
 `cargo fmt --all --check` clean; native `engine-native-bench --op replay`
 and `--op effect` on the rows above.

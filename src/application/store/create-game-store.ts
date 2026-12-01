@@ -9,7 +9,7 @@ import {
   RULESET_VERSION,
   SUPPORTED_RULESET_VERSIONS,
   applyCommand,
-  canonicalState,
+  journalIntegrity,
   previewCommand,
   replay,
 } from "../../core/engine/index.ts";
@@ -265,22 +265,11 @@ export function createGameStore(ports: StorePorts): GameStore {
         errors: [{ code: imported.errorCode ?? "import-failed", message: imported.error }],
       };
     }
+    const integrity = journalIntegrity(imported.state);
+    if (integrity) {
+      return { ok: false, errors: [{ code: "journal-integrity", message: integrity }] };
+    }
     return validatedFromUnknown(imported.state, validateState);
-  }
-
-  /** A journal must rebuild the state it was saved with; a hand edit fails. */
-  function journalIntegrity(state: GameState): string | null {
-    const journal = state.journal;
-    if (!journal) return null;
-    if (!journal.base) {
-      return journal.entries.length > 0 ? "The journal does not reproduce the saved state." : null;
-    }
-    const replayed = replay(journal);
-    if (!replayed.ok) return replayed.error;
-    if (JSON.stringify(canonicalState(replayed.state)) !== JSON.stringify(canonicalState(state))) {
-      return "The journal does not reproduce the saved state.";
-    }
-    return null;
   }
 
   function readFallback(): { value: string } | null {

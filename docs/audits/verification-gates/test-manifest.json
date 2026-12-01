@@ -2132,6 +2132,11 @@
       "name": "the committed state stays visible throughout a dispatch that fails its storage write"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::the import command rejects a non-reproducing journal",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "the import command rejects a non-reproducing journal"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::the live game can retry a repair after multiple external damaged writes while backups were blocked",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "the live game can retry a repair after multiple external damaged writes while backups were blocked"

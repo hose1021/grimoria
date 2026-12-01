@@ -141,11 +141,12 @@ pub struct ValueShape {
 }
 
 impl Value {
-    /// Checks [`Limits`] against this value exactly as a parse would.
+    /// Checks the structural [`Limits`] with the same traversal order as a
+    /// parse: depth, nodes and collection entries.
     ///
-    /// The serializer emits only parseable text for a parsed value, so the
-    /// structural limits are the only parse failures a constructed value can
-    /// cause. This walk avoids the tree allocation of a reparse.
+    /// Byte size, duplicate keys and non-finite numbers are the caller's or the
+    /// serializer's concern. This walk avoids the tree allocation of a
+    /// reparse.
     pub fn check_limits(&self, limits: &Limits) -> Result<ValueShape, WireError> {
         let mut nodes = 0;
         let mut max_depth = 0;

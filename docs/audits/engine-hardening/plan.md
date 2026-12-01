@@ -7,8 +7,9 @@ Baseline: `origin/dev` `e8b2209`. Register:
 
 ## Gate 0 — owner review (authorized 2026-12-01)
 
-The owner accepted the plan and authorized Slice 1 only. The decisions are
-recorded in `design.md` and ADR 0007. Slice 2 and later remain unauthorized.
+The owner accepted the plan and authorized Slice 1 on 2026-12-01. The migration
+goal authorized Slices 2-5 on 2026-12-02. The decisions are recorded in
+`design.md` and ADR 0007; each slice status below records its own acceptance.
 
 ## Slice 1 — one implementation, explicit policies (P1)
 
@@ -41,8 +42,8 @@ differential's cyclic expectations are updated to the approved fail-closed
 policy with the same check count.
 
 Status (2026-12-01): implemented; targeted review corrections for effect
-identity and stored-command cycle preconditions applied; pending re-review.
-Evidence is in the register and tasks. Slice 2 remains unauthorized.
+identity and stored-command cycle preconditions applied; Slice 1 corrections
+accepted by independent review. Evidence is in the register and tasks.
 
 ## Slice 2 — persistence and security (P1)
 
@@ -93,13 +94,15 @@ BENCH-06, BENCH-07.
 Exit: each budget is met or remains an explicit blocker with measured evidence
 and a remediation plan. No budget is relaxed.
 
-Status (2026-12-02): implemented; `BENCH-04` remains an explicit blocker.
-Replay is 1.92x faster on the same native input (8,355 ms to 4,356 ms at 1,000
-entries) but still exceeds the 1,200 ms budget. The effect graph is 1.76x faster
-at 500 chained effects and the cascade uses a keyed heap. The remaining replay
-cost is the per-command deep clone of the applied ledger and full-state
-serialization; the remediation is the incremental ledger split recorded in the
-register. WASM is unmeasured on this host (no `wasm-bindgen`); CI owns that row.
+Status (2026-12-02): implemented; the ADR blockers remain explicit, not
+relaxed. Replay is 1.92x faster on the same native input (8,355 ms to 4,356 ms
+at 1,000 entries; 2.01x back-to-back) but still exceeds the 1,200 ms budget.
+The effect graph is 1.76x faster at 500 chained effects and the cascade uses a
+keyed heap. `BENCH-01`, `BENCH-02`, `BENCH-03`, `BENCH-05` and `BENCH-06` also
+remain unmet or unverified with the measurements and remediation recorded in the
+register. The remaining replay cost is the per-command deep clone of the applied
+ledger and full-state serialization; the remediation is the incremental ledger
+split. WASM is unmeasured on this host (no `wasm-bindgen`); CI owns that row.
 
 ## Slice 4 — verification (P1)
 
