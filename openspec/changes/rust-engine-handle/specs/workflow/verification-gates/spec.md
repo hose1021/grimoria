@@ -167,3 +167,10 @@ handle-only implementation SHALL NOT meet the budgets.
 - **WHEN** a repeated command runs on a slot with 501 applied records
 - **THEN** the stored result and `idempotent: true` come from the applied index
   without scanning the ledger
+
+#### Scenario: Rejected lean commit is restored
+
+- **WHEN** a final or response limit rejects a lean commit in replay or on a
+  handle slot
+- **THEN** the applied ledger, journal, applied-id set and known-id set are
+  restored and the next command sees the pre-command state
