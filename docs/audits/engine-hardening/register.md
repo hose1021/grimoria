@@ -487,9 +487,11 @@ The Slice 2-3 independent review accepted the Slice 3 code, F-04/R4 and F-08,
 and rejected the R8 correction as scoped to the store API only. The correction
 is now at the shared boundary (item 1 above). Remaining findings:
 
-- N-1 fixed: `canonicalize` defines each key as own data, so an own `__proto__`
-  key participates in the journal-reproduction comparison instead of being
-  silently dropped.
+- N-1 accepted, not fixed: keeping an own `__proto__` key in `canonicalize`
+  broke TypeScript/Rust legacy-canonical and fingerprint parity, so the
+  historical drop is retained. A hand-added `__proto__` stays inert and is not
+  detected by the journal-reproduction comparison; no rule reads it. Cross-engine
+  identity parity takes precedence over detecting inert data.
 - N-2 corrected: this register's Slice 3 budget verdict names the full failing
   set, not only `BENCH-04`.
 - N-3 accepted: the response node-limit diagnostic may name a subtree count;
