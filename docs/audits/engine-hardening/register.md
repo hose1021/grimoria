@@ -452,7 +452,11 @@ All three are corrected on this branch; Slice 1 corrections were accepted.
    `an import whose journal does not reproduce its state is rejected`,
    `an import whose journal has entries but no base is rejected`,
    `the import command rejects a non-reproducing journal`, and the load matrix
-   cases for entries without a base and for a non-reproducing journal.
+   cases for entries without a base and for a non-reproducing journal. The
+   `sv-15-vortox` browser scenario now imports with `journal: {base: null,
+   entries: []}` because it removes the last day from the export, which breaks
+   reproduction by construction; the import command rebases the journal. The
+   probed rule branch is unchanged.
 2. **F-04/R4 prototype keys (blocking).** `placeJournal` and both
    `replaceContents` helpers copied keys with `Reflect.set`/`Object.assign`, so
    an own `__proto__` key became the state's prototype. State copies now use

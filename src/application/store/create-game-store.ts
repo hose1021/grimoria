@@ -9,10 +9,10 @@ import {
   RULESET_VERSION,
   SUPPORTED_RULESET_VERSIONS,
   applyCommand,
-  journalIntegrity,
   previewCommand,
   replay,
 } from "../../core/engine/index.ts";
+import { journalIntegrity } from "../../core/engine/import-integrity.ts";
 import {
   copyOwnProperties,
   createGame,
