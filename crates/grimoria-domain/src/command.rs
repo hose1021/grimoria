@@ -148,6 +148,17 @@ pub struct CommandSpec {
     pub lifecycle: fn(&State, &State) -> Result<(), crate::lifecycle::LifecycleFailure>,
 }
 
+impl CommandSpec {
+    /// Notes do not change the effect graph, so the default post-command graph
+    /// pass is skipped for them; the structural invariants still run.
+    pub fn needs_effect_graph(&self) -> bool {
+        let default_lifecycle = crate::lifecycle::post_command_hook
+            as fn(&State, &State) -> Result<(), crate::lifecycle::LifecycleFailure>;
+        !(matches!(self.kind, CommandKind::SetNotes)
+            && std::ptr::fn_addr_eq(self.lifecycle, default_lifecycle))
+    }
+}
+
 pub fn no_lifecycle(
     _before: &State,
     _after: &State,
@@ -1644,7 +1655,12 @@ fn run_draft(
             CommandOutcome::Allowed { result, follow_up } => (result, follow_up),
             refused => return Err(refused),
         };
-    if let Err(failure) = (prepared.spec.lifecycle)(state, &draft) {
+    let lifecycle = if prepared.spec.needs_effect_graph() {
+        prepared.spec.lifecycle
+    } else {
+        crate::lifecycle::invariants_only
+    };
+    if let Err(failure) = lifecycle(state, &draft) {
         return Err(CommandOutcome::Rejected {
             reason: failure.reason,
             error_code: Some(failure.error_code),
@@ -2491,18 +2507,32 @@ fn unsupported(prepared: &PreparedCommand, errors: Vec<Wtf16>) -> Value {
     ])
 }
 
-fn idempotent_apply(prepared: &PreparedCommand, stored: &Stored) -> Value {
-    let response = object(vec![
+fn idempotent_response(prepared: &PreparedCommand, stored: Stored) -> Value {
+    object(vec![
         ("status", string("allowed")),
         ("id", Value::String(prepared.id.clone())),
         ("type", string(prepared.type_name)),
         ("idempotent", Value::Bool(true)),
-        ("at", Value::String(stored.at.clone())),
+        ("at", Value::String(stored.at)),
         ("events", Value::Array(Vec::new())),
-        ("result", stored.result.clone()),
-        ("followUp", stored.follow_up.clone()),
+        ("result", stored.result),
+        ("followUp", stored.follow_up),
         ("undoable", Value::Bool(stored.undoable)),
-    ]);
+    ])
+}
+
+fn idempotent_apply(prepared: &PreparedCommand, stored: &Stored) -> Value {
+    let response = idempotent_response(
+        prepared,
+        Stored {
+            fingerprint: stored.fingerprint.clone(),
+            identity: stored.identity.clone(),
+            at: stored.at.clone(),
+            result: stored.result.clone(),
+            follow_up: stored.follow_up.clone(),
+            undoable: stored.undoable,
+        },
+    );
     response_json_error(&response).map_or(response, |reason| limit_response(prepared, reason))
 }
 
@@ -3232,6 +3262,30 @@ pub use grimoria_wire::HANDLE_VERSION;
 pub struct HandleSlot {
     lean: State,
     ledger: ReplayLedger,
+    revision: u64,
+    validation: Option<Validation>,
+}
+
+#[derive(Clone)]
+enum Validation {
+    Ok,
+    Unsupported(Vec<Wtf16>),
+    Cyclic(Vec<Wtf16>),
+}
+
+fn validation_for(slot: &mut HandleSlot) -> Validation {
+    if let Some(cached) = &slot.validation {
+        return cached.clone();
+    }
+    let computed = if let Some(errors) = unsupported_state(&slot.lean) {
+        Validation::Unsupported(errors)
+    } else if let Some(effect_ids) = cycle_precondition(&slot.lean) {
+        Validation::Cyclic(effect_ids)
+    } else {
+        Validation::Ok
+    };
+    slot.validation = Some(computed.clone());
+    computed
 }
 
 /// Owns the open session handles for one adapter instance.
@@ -3246,16 +3300,55 @@ impl Default for HandleTable {
     }
 }
 
-fn validate_slot(slot: &HandleSlot, command: &Value, inputs: &Inputs) -> Value {
+fn apply_slot(slot: &mut HandleSlot, command: &Value, inputs: &Inputs) -> Value {
+    let raw_type = entries(command)
+        .and_then(|entries| text(field(entries, "type")))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    let prepared = if raw_type == "setNotes" {
+        match prepare(command, inputs) {
+            Ok(prepared) => prepared,
+            Err(failure) => return command_rejection(command, &failure),
+        }
+    } else {
+        match prepare_envelope(command, inputs) {
+            Ok(prepared) => prepared,
+            Err(failure) => return command_rejection(command, &failure),
+        }
+    };
+    match validation_for(slot) {
+        Validation::Unsupported(errors) => return unsupported(&prepared, errors),
+        Validation::Cyclic(effect_ids) => return cyclic(&prepared, effect_ids),
+        Validation::Ok => {}
+    }
+    if let Some(stored) = stored_in_ledger(&slot.ledger, &prepared.id) {
+        if !matches_stored(&stored, &prepared) {
+            return conflict(&prepared);
+        }
+        return idempotent_response(&prepared, stored);
+    }
+    if raw_type != "setNotes"
+        && let Err(failure) = validate_payload(&prepared)
+    {
+        return command_rejection(command, &failure);
+    }
+    let response = commit_replayed(&mut slot.lean, &prepared, &mut slot.ledger);
+    if result_status(&response) == Some("allowed".to_string()) {
+        slot.revision += 1;
+        slot.validation = None;
+    }
+    response
+}
+
+fn validate_slot(slot: &mut HandleSlot, command: &Value, inputs: &Inputs) -> Value {
     let prepared = match prepare_envelope(command, inputs) {
         Ok(prepared) => prepared,
         Err(failure) => return command_rejection(command, &failure),
     };
-    if let Some(errors) = unsupported_state(&slot.lean) {
-        return unsupported(&prepared, errors);
-    }
-    if let Some(effect_ids) = cycle_precondition(&slot.lean) {
-        return cyclic(&prepared, effect_ids);
+    match validation_for(slot) {
+        Validation::Unsupported(errors) => return unsupported(&prepared, errors),
+        Validation::Cyclic(effect_ids) => return cyclic(&prepared, effect_ids),
+        Validation::Ok => {}
     }
     if let Some(stored) = stored_in_ledger(&slot.ledger, &prepared.id) {
         if !matches_stored(&stored, &prepared) {
@@ -3285,16 +3378,15 @@ fn validate_slot(slot: &HandleSlot, command: &Value, inputs: &Inputs) -> Value {
     }
 }
 
-fn preview_slot(slot: &HandleSlot, command: &Value, inputs: &Inputs) -> Value {
+fn preview_slot(slot: &mut HandleSlot, command: &Value, inputs: &Inputs) -> Value {
     let prepared = match prepare_envelope(command, inputs) {
         Ok(prepared) => prepared,
         Err(failure) => return command_rejection(command, &failure),
     };
-    if let Some(errors) = unsupported_state(&slot.lean) {
-        return unsupported(&prepared, errors);
-    }
-    if let Some(effect_ids) = cycle_precondition(&slot.lean) {
-        return cyclic(&prepared, effect_ids);
+    match validation_for(slot) {
+        Validation::Unsupported(errors) => return unsupported(&prepared, errors),
+        Validation::Cyclic(effect_ids) => return cyclic(&prepared, effect_ids),
+        Validation::Ok => {}
     }
     if let Some(stored) = stored_in_ledger(&slot.ledger, &prepared.id) {
         if !matches_stored(&stored, &prepared) {
@@ -3354,7 +3446,15 @@ impl HandleTable {
         let (lean, ledger) = ReplayLedger::for_open(&state);
         self.next += 1;
         let handle = self.next;
-        self.slots.insert(handle, HandleSlot { lean, ledger });
+        self.slots.insert(
+            handle,
+            HandleSlot {
+                lean,
+                ledger,
+                revision: 0,
+                validation: None,
+            },
+        );
         object(vec![
             ("ok", Value::Bool(true)),
             ("handle", Value::Number(handle as f64)),
@@ -3370,7 +3470,10 @@ impl HandleTable {
             return handle_failure("handle-unknown", "Unknown handle.");
         };
         let state = slot.ledger.assemble(&slot.lean);
-        bounded(object(vec![("ok", Value::Bool(true)), ("state", state.to_value())]).to_wire())
+        bounded_value(&object(vec![
+            ("ok", Value::Bool(true)),
+            ("state", state.to_value()),
+        ]))
     }
 
     pub fn close(&mut self, version: u32, handle: u64) -> String {
@@ -3386,7 +3489,7 @@ impl HandleTable {
     }
 
     pub fn validate(
-        &self,
+        &mut self,
         version: u32,
         handle: u64,
         command_json: &str,
@@ -3395,7 +3498,7 @@ impl HandleTable {
         if version != HANDLE_VERSION {
             return handle_failure("handle-version", "Unsupported handle version.");
         }
-        let Some(slot) = self.slots.get(&handle) else {
+        let Some(slot) = self.slots.get_mut(&handle) else {
             return handle_failure("handle-unknown", "Unknown handle.");
         };
         let inputs = match Inputs::parse(inputs_json) {
@@ -3406,11 +3509,11 @@ impl HandleTable {
             Ok(command) => command,
             Err(error) => return error.to_failure_json(),
         };
-        bounded(validate_slot(slot, &command, &inputs).to_wire())
+        bounded_value(&validate_slot(slot, &command, &inputs))
     }
 
     pub fn preview(
-        &self,
+        &mut self,
         version: u32,
         handle: u64,
         command_json: &str,
@@ -3419,7 +3522,7 @@ impl HandleTable {
         if version != HANDLE_VERSION {
             return handle_failure("handle-version", "Unsupported handle version.");
         }
-        let Some(slot) = self.slots.get(&handle) else {
+        let Some(slot) = self.slots.get_mut(&handle) else {
             return handle_failure("handle-unknown", "Unknown handle.");
         };
         let inputs = match Inputs::parse(inputs_json) {
@@ -3430,7 +3533,7 @@ impl HandleTable {
             Ok(command) => command,
             Err(error) => return error.to_failure_json(),
         };
-        bounded(preview_slot(slot, &command, &inputs).to_wire())
+        bounded_value(&preview_slot(slot, &command, &inputs))
     }
 
     pub fn apply(
@@ -3454,9 +3557,17 @@ impl HandleTable {
             Ok(command) => command,
             Err(error) => return error.to_failure_json(),
         };
-        let result = apply_replayed(&mut slot.lean, &command, &inputs, &mut slot.ledger, true);
-        bounded(object(vec![("result", result)]).to_wire())
+        let result = apply_slot(slot, &command, &inputs);
+        bounded_value(&object(vec![("result", result)]))
     }
+}
+
+fn bounded_value(response: &Value) -> String {
+    let json = response.to_wire();
+    if json.len() > MAX_RESPONSE_BYTES || response.check_limits(&Limits::default()).is_err() {
+        return handle_failure("handle-limit", "Response violates the accepted limits.");
+    }
+    json
 }
 
 fn handle_failure(category: &str, message: &str) -> String {
@@ -4937,6 +5048,46 @@ mod tests {
         );
         assert_eq!(ledger.journal_len(), ledger.journal_value().to_wire().len());
     }
+    #[test]
+    fn a_commit_invalidates_the_cached_validation() {
+        use crate::tb::setup::tests_support::game;
+
+        let base = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+        let (lean, ledger) = ReplayLedger::for_open(&base);
+        let mut slot = HandleSlot {
+            lean,
+            ledger,
+            revision: 0,
+            validation: None,
+        };
+        assert!(matches!(validation_for(&mut slot), Validation::Ok));
+        assert!(slot.validation.is_some());
+
+        let command_json = r#"{"id":"cache-1","type":"setNotes","payload":{"notes":"cache"}}"#;
+        let command = Value::parse(command_json).unwrap();
+        let inputs = Inputs::parse(
+            r#"{"timestamp":"2026-11-28T00:00:00.000Z","seed":"seed","id":"cache-1"}"#,
+        )
+        .unwrap();
+        let response = apply_slot(&mut slot, &command, &inputs);
+        assert_eq!(result_status(&response).as_deref(), Some("allowed"));
+        assert_eq!(slot.revision, 1);
+        assert!(slot.validation.is_none());
+
+        let rejected = Value::parse(r#"{"id":"cache-2","type":"unknown","payload":{}}"#).unwrap();
+        let rejected_inputs = Inputs::parse(
+            r#"{"timestamp":"2026-11-28T00:00:00.000Z","seed":"seed","id":"cache-2"}"#,
+        )
+        .unwrap();
+        let rejected_response = apply_slot(&mut slot, &rejected, &rejected_inputs);
+        assert_ne!(
+            result_status(&rejected_response).as_deref(),
+            Some("allowed")
+        );
+        assert_eq!(slot.revision, 1);
+        assert!(slot.validation.is_none());
+    }
+
     #[test]
     fn a_handle_open_rejects_malformed_state() {
         let mut table = HandleTable::new();

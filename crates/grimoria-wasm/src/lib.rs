@@ -77,7 +77,7 @@ pub fn handle_apply(version: u32, handle: u64, command_json: &str, inputs_json: 
 pub fn handle_preview(version: u32, handle: u64, command_json: &str, inputs_json: &str) -> String {
     HANDLES.with(|table| {
         table
-            .borrow()
+            .borrow_mut()
             .preview(version, handle, command_json, inputs_json)
     })
 }
@@ -87,7 +87,7 @@ pub fn handle_preview(version: u32, handle: u64, command_json: &str, inputs_json
 pub fn handle_validate(version: u32, handle: u64, command_json: &str, inputs_json: &str) -> String {
     HANDLES.with(|table| {
         table
-            .borrow()
+            .borrow_mut()
             .validate(version, handle, command_json, inputs_json)
     })
 }
