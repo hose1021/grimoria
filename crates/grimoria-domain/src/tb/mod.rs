@@ -46,3 +46,4 @@ pub mod snakecharmer;
 pub mod sweetheart;
 pub mod tinker;
 pub mod towncrier;
+pub mod vortox;

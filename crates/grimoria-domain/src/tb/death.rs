@@ -710,6 +710,16 @@ pub fn check_win(
             context,
         ));
     }
+    // Vortox r3017: "Each day, if no-one is executed, evil wins." An execution
+    // that was survived still counts, and a dead or impaired Vortox says
+    // nothing.
+    if end_of_day
+        && phase == "day"
+        && !has_execution_today(state)
+        && super::vortox::alive(state)
+    {
+        return Some(set_winner(state, super::vortox::WINNER, "vortox", context));
+    }
     if end_of_day && phase == "day" && !has_execution_today(state) && living.len() == 3 {
         let mayor = living.iter().any(|id| mayor_redirects(state, id, at));
         if mayor {
@@ -761,6 +771,7 @@ pub fn set_winner(
         "saint" => "Святой казнён, и его способность действовала.",
         "mayor" => "Мэр жив, в городе ровно три игрока и казни не было.",
         "two-alive" => "В живых осталось двое.",
+        "vortox" => "День закончился без казни, а Вортокс жив.",
         "mastermind" => "Кукловод продлил игру на один день.",
         "mastermind-no-execution" => {
             "Кукловод продлил игру, но в дополнительный день никого не казнили."

@@ -107,6 +107,9 @@ fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
         "fanggu" => ("none", "one-any"),
         "imp" => ("none", "one-any"),
         "zombuul" => ("none", "one-any"),
+        // "Each night*, choose a player: they die" (Vortox r3017). The first
+        // night is excluded by the registry's missing `first_night`.
+        "vortox" => ("none", "one-any"),
         "gambler" => ("none", "player-character"),
         "gossip" => ("none", "one-any"),
         // The first night is information; every later wake takes a victim.
@@ -2130,7 +2133,7 @@ pub fn complete_step(
                     ],
                 );
             }
-            "imp" | "zombuul" | "fanggu" => {
+            "imp" | "zombuul" | "fanggu" | "vortox" => {
                 if let Some(target) = targets.first() {
                     let resolved = if role == "fanggu" {
                         super::fanggu::resolve(state, context, actor, target)
@@ -2234,7 +2237,12 @@ pub fn complete_step(
                         .ok_or_else(|| StepProblem::rejected("error.36", "Шаг не найден."))?;
                     let mut fields = vec![("result", attack.clone()), ("note", text_value(&note))];
                     if consequence == "death" {
-                        fields.push(("noteKey", text_value("note.impKilled")));
+                        let note_key = if role == "vortox" {
+                            super::vortox::NOTE_KEY
+                        } else {
+                            "note.impKilled"
+                        };
+                        fields.push(("noteKey", text_value(note_key)));
                         fields.push((
                             "noteVars",
                             object(vec![(
@@ -2319,6 +2327,8 @@ pub fn complete_step(
                                 "Зомбул атакует"
                             } else if role == "fanggu" {
                                 "Фань Гу атакует"
+                            } else if role == "vortox" {
+                                "Вортокс атакует"
                             } else {
                                 "Имп атакует"
                             }),
