@@ -91,6 +91,7 @@ fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
         "butler" => ("none", "one-other"),
         "poisoner" => ("none", "one-any"),
         "juggler" => ("number", "none"),
+        "clockmaker" => ("number", "none"),
         "sailor" => ("note", "one-any"),
         "innkeeper" => ("note", "two"),
         "devilsadvocate" => ("note", "one-any"),
@@ -1172,7 +1173,9 @@ pub fn complete_step(
             == Some("goon");
     let goon = super::goon::trigger(state, &step, &targets, chose_goon_character);
 
-    let info = if role.as_deref() == Some("chambermaid") {
+    let info = if role.as_deref() == Some("clockmaker") {
+        super::clockmaker::info(state, actor.as_ref())
+    } else if role.as_deref() == Some("chambermaid") {
         super::chambermaid::info(state, actor.as_ref(), &targets)
     } else if role.as_deref() == Some("grandmother") {
         super::grandmother::info(state, actor.as_ref(), targets.first())
@@ -2105,6 +2108,11 @@ pub fn complete_step(
                     ]),
                 )
             }
+            "clockmaker" => super::clockmaker::note(
+                state,
+                model::get(&completed, "given"),
+                impaired,
+            ),
             "dreamer" => match targets.first() {
                 Some(target) => super::dreamer::note(state, target, impaired),
                 None => (

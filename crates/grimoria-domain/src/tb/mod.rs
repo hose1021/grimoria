@@ -2,6 +2,7 @@
 
 pub mod artist;
 pub mod chambermaid;
+pub mod clockmaker;
 pub mod commands;
 pub mod courtier;
 pub mod day;
