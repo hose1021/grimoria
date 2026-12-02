@@ -1698,6 +1698,11 @@ pub fn complete_step(
             }
         }
     }
+    if matches!(role.as_deref(), Some("dreamer" | "seamstress"))
+        && actor.as_ref().is_some_and(|actor| targets.contains(actor))
+    {
+        return Err(StepProblem::rejected("error.40", "Нельзя выбрать себя."));
+    }
     for target in &targets {
         if model::player(state, target).is_none() {
             return Err(StepProblem::rejected("error.31", "Цель не найдена."));
