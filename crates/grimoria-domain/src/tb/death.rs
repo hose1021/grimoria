@@ -158,6 +158,35 @@ pub fn is_registered_death(death: &Value) -> bool {
     model::boolean(death, "registeredDead").unwrap_or(false)
 }
 
+/// The Vigormortis marker: this dead Minion keeps its ability.
+pub fn retains_ability(death: &Value) -> bool {
+    model::boolean(death, "retainAbility").unwrap_or(false)
+}
+
+/// Marks the player's latest death as retaining its ability. Returns whether a
+/// death record was found.
+pub fn mark_ability_retained(state: &mut State, player_id: &Wtf16) -> bool {
+    let mut found = false;
+    model::with_state_object(state, |root| {
+        let position = match model::get(root, "deaths") {
+            Some(Value::Array(deaths)) => deaths
+                .iter()
+                .rposition(|death| model::string(death, "playerId").as_ref() == Some(player_id)),
+            _ => None,
+        };
+        let Some(position) = position else {
+            return;
+        };
+        if let Some(Value::Array(deaths)) = model::field_mut(root, "deaths")
+            && let Some(death) = deaths.get_mut(position)
+        {
+            model::set(death, "retainAbility", Value::Bool(true));
+            found = true;
+        }
+    });
+    found
+}
+
 /// Clears a player's ability-use state so the ability may be used again:
 /// every `used` flag and every impairment effect targeting the player.
 pub fn reset_ability(state: &mut State, player: &Wtf16) {
@@ -744,6 +773,26 @@ mod tests {
             &Wtf16::from_utf8("fp"),
             state,
         )
+    }
+
+    #[test]
+    fn the_retain_ability_marker_round_trips_on_the_latest_death() {
+        let mut state = State::parse(
+            r#"{"v":4,"deaths":[{"id":"killed-minion","playerId":"2","retainAbility":true},{"id":"killed-town","playerId":"3"}]}"#,
+        )
+        .unwrap();
+        let (minion, town) = (Wtf16::from_utf8("2"), Wtf16::from_utf8("3"));
+        let latest = model::array(state.value(), "deaths")[0].clone();
+        assert!(retains_ability(&latest));
+        assert!(!retains_ability(&model::array(state.value(), "deaths")[1]));
+
+        assert!(mark_ability_retained(&mut state, &town));
+        assert!(retains_ability(&model::array(state.value(), "deaths")[1]));
+        assert!(mark_ability_retained(&mut state, &minion));
+        assert!(!mark_ability_retained(
+            &mut state,
+            &Wtf16::from_utf8("no-death")
+        ));
     }
 
     #[test]

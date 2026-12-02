@@ -103,9 +103,6 @@ pub const OTHER_NIGHT: [&str; 10] = [
 
 pub fn role(id: &str) -> Option<Role<'_>> {
     let character = crate::registry::character(id)?;
-    if character.edition != crate::registry::Edition::Tb {
-        return None;
-    }
     Some(Role {
         id: character.id,
         name: character.name,
@@ -149,7 +146,8 @@ pub fn team_of(id: &str) -> Option<Team> {
 }
 
 pub fn is_tb(id: &str) -> bool {
-    role(id).is_some()
+    crate::registry::character(id)
+        .is_some_and(|character| character.edition == crate::registry::Edition::Tb)
 }
 
 pub fn composition(count: u32) -> Option<[u32; 4]> {
@@ -225,8 +223,21 @@ mod tests {
     }
 
     #[test]
-    fn roles_of_another_edition_are_not_registered() {
-        assert!(role("pukka").is_none());
+    fn teams_resolve_for_every_registered_edition() {
+        assert_eq!(team_of("snakecharmer"), Some(Team::Townsfolk));
+        assert_eq!(team_of("mutant"), Some(Team::Outsider));
+        assert_eq!(team_of("cerenovus"), Some(Team::Minion));
+        assert_eq!(team_of("vortox"), Some(Team::Demon));
+        assert_eq!(team_of("imp"), Some(Team::Demon));
+        assert_eq!(night_order("snakecharmer", false), Some(1));
+        assert_eq!(label_ru("vortox"), "Ночной шаг");
+    }
+
+    #[test]
+    fn is_tb_stays_bound_to_the_trouble_brewing_edition() {
+        assert!(is_tb("imp"));
         assert!(!is_tb("fanggu"));
+        assert!(!is_tb("pukka"));
+        assert!(role("pukka").is_some(), "the catalog sees other editions");
     }
 }

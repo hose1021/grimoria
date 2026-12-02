@@ -4674,6 +4674,15 @@ mod tests {
     }
 
     #[test]
+    fn the_madness_effect_kind_is_accepted() {
+        let state = State::parse(
+            r#"{"v":4,"effects":[{"id":"mad-1","kind":"madness","sourceId":"1","targetId":"2","characterId":"artist","day":2,"start":{"phase":"night","number":2},"active":true}]}"#,
+        )
+        .unwrap();
+        assert!(query_state_errors(&state).is_none());
+    }
+
+    #[test]
     fn committed_legacy_journal_replays() {
         let raw = include_str!("../../../src/core/engine/fixtures/legacy-setup-zero-game.json");
         let mut state = State::parse(raw).unwrap();

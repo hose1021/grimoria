@@ -629,6 +629,74 @@ pub fn insert_resurrected_step(state: &mut State, actor: &Wtf16, after_order: f6
     });
 }
 
+/// Rebuilds a changed seat's unfinished wake: the old character's pending step
+/// is retired, and the new character's step is added when its printed slot is
+/// still ahead of the current one. A slot already passed is not retroactive.
+pub fn requeue_after_role_change(state: &mut State, actor: &Wtf16) {
+    if model::phase(state) != "night" || !model::is_alive(state, actor) {
+        return;
+    }
+    let Some(role_id) = model::player_role(state, actor) else {
+        return;
+    };
+    let night = model::night_number(state).max(1);
+    let sequence = night_sequence(state, night);
+    let current_order = current_step(state).and_then(|step| model::number(&step, "order"));
+    for step in night_queue(state) {
+        if model::boolean(&step, "done").unwrap_or(false)
+            || model::boolean(&step, "skipped").unwrap_or(false)
+            || model::string(&step, "actorId").as_ref() != Some(actor)
+            || model::string_eq(&step, "roleId", &role_id)
+        {
+            continue;
+        }
+        if let Some(key) = model::string(&step, "key").and_then(|key| key.to_utf8().ok()) {
+            update_step_fields(state, &key, vec![("skipped", Value::Bool(true))]);
+        }
+    }
+    // ponytail: role-specific wake conditions (Ravenkeeper, Undertaker) are
+    // not re-evaluated here; the role module gates its own step.
+    let Some(index) = sequence.iter().position(|role| role == &role_id) else {
+        return;
+    };
+    let Some(current_order) = current_order else {
+        return;
+    };
+    if index as f64 <= current_order {
+        return;
+    }
+    if night_queue(state).iter().any(|step| {
+        model::string(&step, "actorId").as_ref() == Some(actor)
+            && model::string_eq(step, "roleId", &role_id)
+            && !model::boolean(step, "done").unwrap_or(false)
+            && !model::boolean(step, "skipped").unwrap_or(false)
+    }) {
+        return;
+    }
+    let (info_kind, target_mode) = role_step_spec(&role_id, night);
+    let step = make_role_step(
+        state, night, index, &role_id, actor, info_kind, target_mode,
+    );
+    let order = index as f64;
+    model::with_state_object(state, |root| {
+        if let Some(queue) = model::field_mut(root, "night")
+            .and_then(|night| model::field_mut(night, "queue"))
+            .and_then(|value| match value {
+                Value::Array(items) => Some(items),
+                _ => None,
+            })
+        {
+            let at = queue
+                .iter()
+                .position(|existing| {
+                    model::number(existing, "order").is_some_and(|value| value > order)
+                })
+                .unwrap_or(queue.len());
+            queue.insert(at, step);
+        }
+    });
+}
+
 /// Begins the current night and stores its queue.
 pub fn start_night(state: &mut State, context: &mut ExecutionContext) -> Result<(), String> {
     if model::phase(state) == "night" && !night_queue(state).is_empty() {
