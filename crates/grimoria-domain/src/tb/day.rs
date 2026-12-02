@@ -1024,6 +1024,7 @@ pub fn gossip_statement(
 }
 
 pub fn end_day(state: &mut State, context: &mut ExecutionContext) -> Result<Value, DayProblem> {
+    super::juggler::remember_day(state);
     if model::phase(state) != "day" {
         return Err(DayProblem::new("error.7", "Сейчас не день."));
     }

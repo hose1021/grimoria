@@ -46,8 +46,7 @@ pub fn died_recently(state: &State, night: u32) -> Option<Wtf16> {
                     (model::string_eq(dead_at, "phase", "night")
                         && model::integer(dead_at, "number") == Some(night))
                         || (model::string_eq(dead_at, "phase", "day")
-                            && model::integer(dead_at, "number")
-                                == Some(night.saturating_sub(1)))
+                            && model::integer(dead_at, "number") == Some(night.saturating_sub(1)))
                 })
         })
         .map(|(id, _)| id)
@@ -121,7 +120,10 @@ mod tests {
             &mut state,
             &mut context,
             &key.to_utf8().unwrap(),
-            &object(vec![("targetIds", Value::Array(vec![Value::String(w("2"))]))]),
+            &object(vec![(
+                "targetIds",
+                Value::Array(vec![Value::String(w("2"))]),
+            )]),
         )
         .unwrap();
 
@@ -156,7 +158,10 @@ mod tests {
             &mut state,
             &mut context,
             &key.to_utf8().unwrap(),
-            &object(vec![("targetIds", Value::Array(vec![Value::String(w("2"))]))]),
+            &object(vec![(
+                "targetIds",
+                Value::Array(vec![Value::String(w("2"))]),
+            )]),
         )
         .unwrap();
 
@@ -206,8 +211,10 @@ mod tests {
                 model::set(night, "number", Value::Number(2.0));
             }
         });
-        assert!(build_queue(&state)
-            .iter()
-            .any(|step| model::string_eq(step, "roleId", ROLE)));
+        assert!(
+            build_queue(&state)
+                .iter()
+                .any(|step| model::string_eq(step, "roleId", ROLE))
+        );
     }
 }

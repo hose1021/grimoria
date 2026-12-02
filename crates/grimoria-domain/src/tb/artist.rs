@@ -53,6 +53,22 @@ pub fn living_holder(state: &State) -> Option<Wtf16> {
 
 /// Records one private Artist question and the Storyteller's answer. The
 /// ability is spent even when the Artist is impaired.
+pub fn day_answer_for(
+    state: &mut State,
+    context: &mut ExecutionContext,
+    player: &Wtf16,
+    question: &str,
+    answer: &str,
+) -> Result<Value, Problem> {
+    if living_holder(state).as_ref() != Some(player) {
+        return Err(Problem::new(
+            "error.29",
+            "Художник должен быть живым и действующим.",
+        ));
+    }
+    day_answer(state, context, question, answer)
+}
+
 pub fn day_answer(
     state: &mut State,
     context: &mut ExecutionContext,

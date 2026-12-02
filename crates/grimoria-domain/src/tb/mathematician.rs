@@ -431,7 +431,12 @@ mod tests {
     #[test]
     fn an_impaired_mathematician_may_still_answer_the_true_count() {
         let (mut state, _) = night_state();
-        record(&mut state, &id("2"), "A poisoned Oracle gave a false answer.").unwrap();
+        record(
+            &mut state,
+            &id("2"),
+            "A poisoned Oracle gave a false answer.",
+        )
+        .unwrap();
         poison(&mut state, "1");
 
         match info(&state, Some(&id("1"))) {

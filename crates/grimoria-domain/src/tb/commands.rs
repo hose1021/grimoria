@@ -2069,13 +2069,14 @@ fn apply_artist_question(
     context: &mut ExecutionContext,
 ) -> CommandOutcome {
     let fields = entries(payload).unwrap_or(&[]);
+    let player = text(field(fields, "playerId")).unwrap_or_default();
     let question = text(field(fields, "question"))
         .and_then(|value| value.to_utf8().ok())
         .unwrap_or_default();
     let answer = text(field(fields, "answer"))
         .and_then(|value| value.to_utf8().ok())
         .unwrap_or_default();
-    match super::artist::day_answer(state, context, &question, &answer) {
+    match super::artist::day_answer_for(state, context, &player, &question, &answer) {
         Ok(result) => CommandOutcome::Allowed {
             result,
             follow_up: Value::Null,
@@ -2171,7 +2172,29 @@ pub static SAVANT_VISIT: CommandSpec = CommandSpec {
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
-fn validate_juggler_guess(_payload: &Value) -> Result<(), PrepareFailure> {
+fn validate_juggler_guess(payload: &Value) -> Result<(), PrepareFailure> {
+    let Some(fields) = entries(payload) else {
+        return Err(prepared_payload_error("payload", "jugglerGuess", "object"));
+    };
+    if let Some(guesses) = field(fields, "guesses") {
+        let Value::Array(items) = guesses else {
+            return Err(prepared_payload_error("guesses", "jugglerGuess", "array"));
+        };
+        for item in items {
+            let Some(entry) = entries(item) else {
+                return Err(prepared_payload_error("guesses", "jugglerGuess", "objects"));
+            };
+            if text(field(entry, "playerId")).is_none() || text(field(entry, "roleId")).is_none() {
+                return Err(prepared_payload_error(
+                    "guesses",
+                    "jugglerGuess",
+                    "playerId and roleId",
+                ));
+            }
+        }
+    } else if text(field(fields, "playerId")).is_none() || text(field(fields, "roleId")).is_none() {
+        return Err(prepared_payload_error("playerId", "jugglerGuess", "string"));
+    }
     Ok(())
 }
 
@@ -2256,6 +2279,79 @@ pub static MOONCHILD_CHOICE: CommandSpec = CommandSpec {
     reset_history: false,
     validate: validate_moonchild_choice,
     apply: apply_moonchild_choice,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+fn validate_record_abnormal(payload: &Value) -> Result<(), PrepareFailure> {
+    required_string_field("recordAbnormal", &["playerId", "reason"], &[])(payload)
+}
+
+fn apply_record_abnormal(
+    state: &mut State,
+    payload: &Value,
+    _context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let player = text(field(fields, "playerId")).unwrap_or_default();
+    let reason = text(field(fields, "reason"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    match super::mathematician::record(state, &player, &reason) {
+        Ok(result) => CommandOutcome::Allowed {
+            result,
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+pub static RECORD_ABNORMAL: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::RecordAbnormal,
+    name: "recordAbnormal",
+    undoable: true,
+    reset_history: false,
+    validate: validate_record_abnormal,
+    apply: apply_record_abnormal,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+fn validate_record_klutz_choice(payload: &Value) -> Result<(), PrepareFailure> {
+    required_string_field("recordKlutzChoice", &["targetId"], &[])(payload)
+}
+
+fn apply_record_klutz_choice(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let target = text(field(fields, "targetId")).unwrap_or_default();
+    match super::klutz::choose(state, context, &target) {
+        Ok(result) => CommandOutcome::Allowed {
+            result,
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason().to_string(),
+            error_code: Some(problem.error_code()),
+            errors: Value::Null,
+        },
+    }
+}
+
+pub static RECORD_KLUTZ_CHOICE: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::RecordKlutzChoice,
+    name: "recordKlutzChoice",
+    undoable: true,
+    reset_history: false,
+    validate: validate_record_klutz_choice,
+    apply: apply_record_klutz_choice,
     events: crate::tb::events::derive,
     lifecycle: crate::lifecycle::post_command_hook,
 };

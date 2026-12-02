@@ -194,7 +194,11 @@ fn store_choice(
 }
 
 /// The step note key and the public log detail for one choice.
-fn choice_detail(target_good: bool, klutz_good: bool, failed: bool) -> (&'static str, &'static str) {
+fn choice_detail(
+    target_good: bool,
+    klutz_good: bool,
+    failed: bool,
+) -> (&'static str, &'static str) {
     if failed {
         (
             "note.abilityFailed",
@@ -225,7 +229,7 @@ fn complete_choice_step(
     detail: &str,
 ) {
     let target_name = model::name_of(state, target);
-    let vars = model::object(vec![("name", Value::String(target_name.clone()))]);
+    let vars = model::object(vec![("name", model::text_value(&target_name))]);
     model::with_state_object(state, |root| {
         let queue = model::field_mut(root, "night")
             .and_then(|night| model::field_mut(night, "queue"))
@@ -448,7 +452,10 @@ mod tests {
         assert_eq!(used_flag(&state, &id("1"), "klutzTargetEvil"), false);
         assert_eq!(used_flag(&state, &id("1"), "klutzGood"), true);
         let log = model::array(state.value(), "log").last().unwrap();
-        assert!(!model::boolean(log, "secret").unwrap_or(true), "the choice is public");
+        assert!(
+            !model::boolean(log, "secret").unwrap_or(true),
+            "the choice is public"
+        );
         assert!(
             model::string(log, "title")
                 .and_then(|value| value.to_utf8().ok())

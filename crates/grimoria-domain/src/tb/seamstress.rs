@@ -125,7 +125,13 @@ mod tests {
     use crate::tb::night::{build_queue, complete_step, night_queue, start_night};
     use crate::tb::setup::tests_support::game;
 
-    const ROLES: [&str; 5] = ["seamstress", "clockmaker", "recluse", "cerenovus", "dreamer"];
+    const ROLES: [&str; 5] = [
+        "seamstress",
+        "clockmaker",
+        "recluse",
+        "cerenovus",
+        "dreamer",
+    ];
 
     fn w(text: &str) -> Wtf16 {
         Wtf16::from_utf8(text)
@@ -315,9 +321,11 @@ mod tests {
         assert!(spent(&state, &w("1")));
 
         // The holder never wakes again, on this night or a later one.
-        assert!(build_queue(&state)
-            .iter()
-            .all(|step| !model::string_eq(step, "roleId", "seamstress")));
+        assert!(build_queue(&state).iter().all(|step| !model::string_eq(
+            step,
+            "roleId",
+            "seamstress"
+        )));
         let next = {
             let mut next = night_state(2);
             model::with_player(&mut next, &w("1"), |player| {
@@ -326,13 +334,15 @@ mod tests {
             model::mark_used(&mut next, &w("1"), "seamstress");
             next
         };
-        assert!(build_queue(&next)
-            .iter()
-            .all(|step| !model::string_eq(step, "roleId", "seamstress")));
+        assert!(build_queue(&next).iter().all(|step| !model::string_eq(
+            step,
+            "roleId",
+            "seamstress"
+        )));
 
         // A stale step left in a queue is refused too.
         let mut stale = night_state(1);
-        let mut stale_context = context(&stale);
+        let mut stale_context = self::context(&stale);
         start_night(&mut stale, &mut stale_context).unwrap();
         let (_, key) = step_and_key(&stale);
         model::mark_used(&mut stale, &w("1"), "seamstress");
@@ -421,10 +431,7 @@ mod tests {
             }
         );
         // The true answer stays offered; the host may choose it.
-        assert_eq!(
-            info.options(),
-            vec![Value::Bool(true), Value::Bool(false)]
-        );
+        assert_eq!(info.options(), vec![Value::Bool(true), Value::Bool(false)]);
         let (key, text, _) = note(&state, &[w("2"), w("5")], None, true, &Vec::new());
         assert_eq!(key, Some(SAME_KEY));
         assert!(text.contains("Способность не сработала"), "{text}");

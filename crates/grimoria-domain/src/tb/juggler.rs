@@ -117,11 +117,17 @@ pub fn wakes(state: &State, actor: &Wtf16, night: u32) -> bool {
 /// guessing day rather than the character at night.
 pub fn info(state: &State, actor: &Wtf16) -> Info {
     let value = correct(state, actor);
+    let vortox = crate::effects::information_must_be_false(state);
+    let legal = if vortox {
+        (0..=5).filter(|number| *number != value).collect()
+    } else {
+        vec![value]
+    };
     Info::Number {
         value,
         possible: (0..=5).collect(),
-        legal: vec![value],
-        impaired: is_impaired(state, actor, state_at(state)),
+        legal,
+        impaired: is_impaired(state, actor, state_at(state)) || vortox,
     }
 }
 

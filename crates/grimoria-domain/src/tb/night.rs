@@ -1150,9 +1150,7 @@ pub fn complete_step(
                     "Выберите двух разных игроков.",
                 ));
             }
-            if mode == "two-other"
-                && actor.as_ref().is_some_and(|actor| targets.contains(actor))
-            {
+            if mode == "two-other" && actor.as_ref().is_some_and(|actor| targets.contains(actor)) {
                 return Err(StepProblem::rejected("error.40", "Нельзя выбрать себя."));
             }
         }
@@ -1371,11 +1369,7 @@ pub fn complete_step(
             }
             "sweetheart" => {
                 if let Some(target) = targets.first()
-                    && !crate::effects::is_impaired(
-                        state,
-                        actor,
-                        crate::effects::state_at(state),
-                    )
+                    && !crate::effects::is_impaired(state, actor, crate::effects::state_at(state))
                 {
                     super::sweetheart::mark_drunk(state, actor, target);
                 }
