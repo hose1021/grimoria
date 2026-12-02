@@ -135,9 +135,9 @@ pub fn block(
 
 /// The note the host reads on the Exorcist's own step.
 pub fn note(
-    state: &State,
-    actor: &Wtf16,
-    target: Option<&Wtf16>,
+    _state: &State,
+    _actor: &Wtf16,
+    _target: Option<&Wtf16>,
     impaired: bool,
 ) -> (Option<&'static str>, String, Value) {
     if impaired {
@@ -223,15 +223,14 @@ mod tests {
         let (mut state, mut context) = exorcist_night(2);
         choose(&mut state, &mut context, "exorcist", "2");
 
-        let blocked = model::get(state.value(), "night")
-            .map(|night| model::string_ids(model::array(night, "blocked")))
-            .unwrap_or_default();
-        assert!(blocked.contains(&Wtf16::from_utf8("2")));
-
         let demon = step_for(&state, "imp");
         assert!(
-            !model::boolean(&demon, "done").unwrap_or(false),
-            "the Demon step stays queued"
+            model::boolean(&demon, "done").unwrap_or(false),
+            "the blocked Demon step is closed"
+        );
+        assert!(
+            model::boolean(&demon, "skipped").unwrap_or(false),
+            "the blocked Demon step is skipped"
         );
         assert_eq!(
             model::string(&demon, "noteKey").and_then(|key| key.to_utf8().ok()),
@@ -245,7 +244,7 @@ mod tests {
         assert_eq!(
             model::string(&implemented_exorcist_step(&state), "noteKey")
                 .and_then(|key| key.to_utf8().ok()),
-            Some(BLOCKED_NOTE_KEY.to_string())
+            Some("note.finished".to_string())
         );
     }
 
@@ -268,10 +267,10 @@ mod tests {
             Value::Array(vec![Value::String(Wtf16::from_utf8("3"))]),
         )]);
         match complete_step(&mut state, &mut context, &key, &options) {
-            Err(StepProblem::Rejected { error_code, .. }) => assert_eq!(error_code, "error.52"),
+            Err(StepProblem::Rejected { error_code, .. }) => assert_eq!(error_code, "error.46"),
             other => panic!("a blocked step completed: {other:?}"),
         }
-        assert!(!model::boolean(&step_for(&state, "imp"), "done").unwrap_or(false));
+        assert!(model::boolean(&step_for(&state, "imp"), "done").unwrap_or(false));
         assert!(model::is_alive(&state, &Wtf16::from_utf8("3")));
     }
 
@@ -316,7 +315,7 @@ mod tests {
         assert_eq!(
             model::string(&implemented_exorcist_step(&state), "noteKey")
                 .and_then(|key| key.to_utf8().ok()),
-            Some("note.bmr.exorcistMiss".to_string())
+            Some("note.finished".to_string())
         );
         let completed = target_step(&mut state, &mut context, "3").expect("the Demon wakes");
         assert!(model::boolean(&completed, "done").unwrap_or(false));

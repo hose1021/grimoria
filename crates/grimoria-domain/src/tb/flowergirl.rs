@@ -313,20 +313,16 @@ mod tests {
         )
         .expect("the healthy Flowergirl needs no host answer");
 
-        // TS keeps the finished note and puts the answer in `given`.
         assert_eq!(
             model::string(&completed, "noteKey").and_then(|key| key.to_utf8().ok()),
-            Some("note.finished".to_string())
-        );
-        let given = model::get(&completed, "given").expect("the answer is recorded");
-        assert_eq!(
-            model::string(given, "textKey").and_then(|key| key.to_utf8().ok()),
             Some(YES_KEY.to_string())
         );
+        assert_eq!(model::get(&completed, "noteVars"), Some(&Value::Null));
         assert_eq!(
-            model::string(given, "text").and_then(|text| text.to_utf8().ok()),
+            model::string(&completed, "note").and_then(|note| note.to_utf8().ok()),
             Some("Демон голосовал сегодня: да.".to_string())
         );
+        let given = model::get(&completed, "given").expect("the answer is recorded");
         assert_eq!(model::boolean(given, "value"), Some(true));
     }
 

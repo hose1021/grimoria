@@ -434,16 +434,7 @@ fn query_step(state: &State, args: &Value) -> Option<Value> {
     }
 }
 
-const DEATH_TRIGGERED: [&str; 7] = [
-    "ravenkeeper",
-    "grandmother",
-    "moonchild",
-    "barber",
-    "sweetheart",
-    "sage",
-    "klutz",
-];
-
+use crate::tb::night::DEATH_TRIGGERED;
 fn can_skip_step(state: &State, args: &Value) -> bool {
     let Some(step) = query_step(state, args) else {
         return false;
@@ -1409,6 +1400,7 @@ pub(crate) fn sv_info_for_step(
         .as_ref()
         .is_some_and(|id| impaired_seat(state, id, at));
     let target_ids = step_targets(step, args);
+    let registrations = step_registrations(step, args);
     let target = target_ids
         .first()
         .and_then(|id| model::player(state, id).cloned());
@@ -1690,8 +1682,8 @@ pub(crate) fn sv_info_for_step(
             };
             let a_id = model::string(&a, "id").unwrap_or_default();
             let b_id = model::string(&b, "id").unwrap_or_default();
-            let same = model::alignment_of_player(state, &a_id)
-                == model::alignment_of_player(state, &b_id);
+            let same = crate::tb::registration::alignment_of(state, &a_id, &registrations)
+                == crate::tb::registration::alignment_of(state, &b_id, &registrations);
             let vortox = vortox_falsifies_role(state, &role);
             let falsified = impaired || vortox;
             let options: Vec<Value> = if falsified {

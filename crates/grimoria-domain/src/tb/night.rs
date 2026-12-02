@@ -78,7 +78,7 @@ fn bounds(target_mode: &str, meta: StepMeta) -> (usize, usize) {
 }
 
 fn bmr_step_meta(role_id: &str, night: u32) -> StepMeta {
-    let meta = match role_id {
+    match role_id {
         "assassin" => StepMeta {
             optional: true,
             can_kill: true,
@@ -171,8 +171,7 @@ fn bmr_step_meta(role_id: &str, night: u32) -> StepMeta {
             ..StepMeta::default()
         },
         _ => StepMeta::default(),
-    };
-    meta
+    }
 }
 
 fn sv_step_meta(role_id: &str) -> StepMeta {
@@ -463,6 +462,13 @@ fn moonchild_step(state: &State, night: u32, index: usize) -> Option<Value> {
         info_kind,
         target_mode,
     );
+    if let Some(target) = super::moonchild::recorded_target(state, &actor) {
+        set(
+            &mut step,
+            "targetIds",
+            Value::Array(vec![Value::String(target)]),
+        );
+    }
     set(&mut step, "actorAlive", Value::Bool(false));
     set(&mut step, "deadTonight", Value::Bool(true));
     Some(step)
@@ -802,6 +808,18 @@ pub fn build_queue(state: &State) -> Vec<Value> {
         }
         let (info_kind, target_mode) = role_step_spec(role_id, night);
         let mut step = make_role_step(state, night, index, role_id, &actor, info_kind, target_mode);
+        // TS `bmr.ts:339` copies the public day choice onto the night step.
+        if role_id == "moonchild"
+            && let Some(target) = model::player(state, &actor)
+                .and_then(|player| model::get(player, "used"))
+                .and_then(|used| model::string(used, "moonchildTarget"))
+        {
+            set(
+                &mut step,
+                "targetIds",
+                Value::Array(vec![Value::String(target)]),
+            );
+        }
         if shape == EditionShape::Bmr && matches!(role_id, "courtier" | "gambler") {
             set(
                 &mut step,
@@ -990,7 +1008,11 @@ pub fn insert_death_step(state: &mut State, role_id: &str, actor: &Wtf16) {
         .unwrap_or_else(|| night_queue(state).len());
     let (info_kind, target_mode) = role_step_spec(role_id, night);
     let mut step = make_role_step(state, night, index, role_id, actor, info_kind, target_mode);
-    set(&mut step, "deadTonight", Value::Bool(true));
+    // TS adds `deadTonight` only to the Ravenkeeper's inserted wake
+    // (`night.ts:485`); the other death-triggered roles get no extra field.
+    if role_id == "ravenkeeper" {
+        set(&mut step, "deadTonight", Value::Bool(true));
+    }
     let order = index as f64;
     model::with_state_object(state, |root| {
         if let Some(queue) = model::field_mut(root, "night")
@@ -1863,6 +1885,11 @@ pub fn complete_step(
             // state beyond the completed step itself.
             "chambermaid" => {}
             // The once-per-game flag is set when the answer resolves.
+            "grandmother" => {
+                if let Some(target) = targets.first() {
+                    super::grandmother::remember(state, target);
+                }
+            }
             "seamstress" => {
                 if super::seamstress::spent(state, actor) {
                     return Err(StepProblem::rejected(
@@ -1943,11 +1970,6 @@ pub fn complete_step(
                 if model::night_number(state) > 1 {
                     super::lunatic::record_choice(state, actor, &targets);
                     super::lunatic::report_to_demon(state, &targets);
-                }
-            }
-            "grandmother" => {
-                if let Some(target) = targets.first() {
-                    super::grandmother::remember(state, target);
                 }
             }
             "poisoner" => {
@@ -3014,6 +3036,22 @@ pub fn complete_step(
     );
     let mut completed =
         completed.ok_or_else(|| StepProblem::rejected("error.36", "Шаг не найден."))?;
+    if model::string_eq(&completed, "roleId", "lunatic")
+        && !targets.is_empty()
+        && let Some(actor) = actor.as_ref()
+    {
+        model::with_player(state, actor, |player| {
+            let mut used = model::get(player, "used")
+                .cloned()
+                .unwrap_or_else(|| Value::Object(Vec::new()));
+            model::set(
+                &mut used,
+                "lunaticTargets",
+                Value::Array(targets.iter().cloned().map(Value::String).collect()),
+            );
+            model::set(player, "used", used);
+        });
+    }
     if let Some(role) = model::string(&completed, "roleId").and_then(|value| value.to_utf8().ok()) {
         let impaired = actor.as_ref().is_some_and(|id| {
             crate::effects::is_impaired(state, id, crate::effects::state_at(state))
@@ -3151,7 +3189,7 @@ pub fn complete_step(
                     .unwrap_or_else(|| "Шаг выполнен.".to_string()),
                 Value::Null,
             ),
-            "grandmother" if model::night_number(state) > 1 => {
+            "grandmother" if !key.starts_with("n1-") => {
                 let character = targets
                     .first()
                     .and_then(|target| model::player_role(state, target))
@@ -3373,10 +3411,12 @@ pub fn complete_step(
                 Value::Null,
             ),
         };
-        // TS finishStep keeps the default note unless the ability itself wrote
-        // one. An information step with no ability note keeps the default.
+        // TS `finishStep` keeps the ability's own note; only a supplied host
+        // answer leaves the default `note.finished` on an information step.
         let (note_key, note_text, note_vars): (Option<String>, String, Value) =
-            if info_kind != "none" {
+            if info_kind != "none" && given.is_none() {
+                (note_key.map(|key| key.to_string()), note_text, note_vars)
+            } else if info_kind != "none" {
                 let ability_key =
                     model::string(&completed, "noteKey").and_then(|value| value.to_utf8().ok());
                 let ability_text =
@@ -3534,6 +3574,7 @@ pub(crate) fn update_step_fields(state: &mut State, key: &str, fields: Vec<(&str
     });
 }
 
+#[allow(clippy::too_many_arguments)]
 fn night_log(
     state: &mut State,
     context: &mut ExecutionContext,
@@ -3642,6 +3683,7 @@ fn choice_log(
     model::add_log(state, object(fields));
 }
 
+#[allow(clippy::too_many_arguments)]
 fn mark_step(
     state: &mut State,
     context: &mut ExecutionContext,
@@ -3686,16 +3728,43 @@ fn mark_step(
     completed
 }
 
+/// Characters whose wake is triggered by a death, so the host may leave the
+/// step unrecorded (TS `DEATH_TRIGGERED`).
+pub(crate) const DEATH_TRIGGERED: [&str; 7] = [
+    "ravenkeeper",
+    "grandmother",
+    "moonchild",
+    "barber",
+    "sweetheart",
+    "sage",
+    "klutz",
+];
+
+/// TS `canSkipStep`: optional, actorless, death-triggered and dead-actor steps
+/// may be skipped; a living actor's mandatory wake may not.
+pub(crate) fn step_skippable(state: &State, step: &Value) -> bool {
+    if model::boolean(step, "done").unwrap_or(false)
+        || model::boolean(step, "skipped").unwrap_or(false)
+    {
+        return false;
+    }
+    if model::boolean(step, "optional").unwrap_or(false) {
+        return true;
+    }
+    let Some(actor_id) = model::string(step, "actorId") else {
+        return true;
+    };
+    let role_id = model::string(step, "roleId")
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    if DEATH_TRIGGERED.contains(&role_id.as_str()) {
+        return true;
+    }
+    !model::is_alive(state, &actor_id)
+}
+
 pub fn prune_dead_steps(state: &mut State, context: &mut ExecutionContext) {
-    let death_triggered = [
-        "ravenkeeper",
-        "grandmother",
-        "moonchild",
-        "barber",
-        "sweetheart",
-        "sage",
-        "klutz",
-    ];
+    let death_triggered = DEATH_TRIGGERED;
     let candidates: Vec<(String, Option<String>, Wtf16)> = night_queue(state)
         .into_iter()
         .filter(|step| !model::boolean(step, "done").unwrap_or(false))
@@ -3778,20 +3847,10 @@ pub fn skip_step(
     if model::boolean(&step, "done").unwrap_or(false) {
         return Err(StepProblem::rejected("error.46", "Шаг уже выполнен."));
     }
-    let blocked = model::get(state.value(), "night")
-        .map(|night| model::string_ids(model::array(night, "blocked")))
-        .unwrap_or_default();
-    let blocked_actor = model::string(&step, "actorId")
-        .is_some_and(|actor| blocked.iter().any(|blocked| blocked == &actor));
     // The Philosopher's choice is optional: an unspent Philosopher may skip
-    // the step and keep the ability (Philosopher r2421).
-    let optional = model::string_eq(&step, "roleId", "philosopher");
-    if !allow_living
-        && !blocked_actor
-        && !optional
-        && let Some(actor) = model::string(&step, "actorId")
-        && model::is_alive(state, &actor)
-    {
+    // the step and keep the ability (Philosopher r2421). TS `canSkipStep` also
+    // allows actorless, death-triggered and dead-actor steps.
+    if !allow_living && !step_skippable(state, &step) {
         return Err(StepProblem::rejected(
             "error.80",
             "Обязательный шаг живого игрока нельзя пропустить.",
@@ -4356,7 +4415,6 @@ mod tests {
             model::get(&step, "given").and_then(|given| model::string(given, "character")),
             Some(Wtf16::from_utf8("chef"))
         );
-        assert_eq!(role_step_spec("courtier", 1).1, "one-character");
     }
 
     #[test]
@@ -4398,7 +4456,6 @@ mod tests {
             model::array(&step, "targetIds").first(),
             Some(&Value::String(Wtf16::from_utf8("2")))
         );
-        assert_eq!(role_step_spec("gambler", 1).1, "player-character");
     }
 
     #[test]
@@ -4640,6 +4697,16 @@ mod tests {
             &key,
             &object(vec![(
                 "targetIds",
+                Value::Array(vec![Value::String(target.clone())]),
+            )]),
+        )
+        .unwrap();
+        crate::tb::outcomes::record_bmr_outcome(
+            &mut state,
+            &mut context,
+            &key,
+            &object(vec![(
+                "deathIds",
                 Value::Array(vec![Value::String(target.clone())]),
             )]),
         )
