@@ -26,6 +26,7 @@ Issue: #535
 - Sailor: a sober Sailor survives any attack and execution (`the_sailor_cannot_die`); the night drunk choice is pending, so support stays unsupported.
 - Tea Lady: both good living neighbours cannot die by attack or execution; support verified (`the_tealady_protects_good_neighbours`).
 - Minstrel: a Minion execution makes every other player drunk until dusk tomorrow; support verified (`a_minion_execution_makes_everyone_else_drunk`).
+- Pacifist: a Storyteller decision spares a real-good execution only while a sober living Pacifist exists; support verified (`the_pacifist_spares_a_good_execution`).
 - [ ] 1.5 K2: add `survives-execution`, `pukka-death`, `madness`, `witch`, retention and permanent impairment effects.
 - [ ] 1.6 K2: add the registered-dead player field and edition-neutral registration.
 - [ ] 1.7 K2: remove the `deferred_effect_semantics` placeholders behind a version gate; lifecycle and invariants keep accepting the new records.

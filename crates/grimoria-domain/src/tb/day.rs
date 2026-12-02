@@ -570,6 +570,17 @@ pub fn leader(state: &State) -> Leader {
     }
 }
 
+fn pacifist_allows(state: &State, nominee: &Wtf16) -> bool {
+    if !model::team_of_player(state, nominee).is_some_and(crate::registry::Team::is_good) {
+        return false;
+    }
+    let at = state_at(state);
+    model::living_ids(state).into_iter().any(|id| {
+        model::player_role(state, &id).as_deref() == Some("pacifist")
+            && !is_impaired(state, &id, at)
+    })
+}
+
 fn trigger_minstrel(state: &mut State, context: &mut ExecutionContext, dead: &Wtf16) {
     if model::player_role(state, dead)
         .as_deref()
@@ -732,12 +743,6 @@ pub fn execute(
     if day_value(state).is_some_and(|day| model::boolean(day, "ended").unwrap_or(false)) {
         return Err(DayProblem::new("error.8", "День уже завершён."));
     }
-    if survives {
-        return Err(DayProblem::new(
-            "error.57",
-            "Выжить при казни может только добрый игрок при живом и здоровом Пацифисте.",
-        ));
-    }
     let leader = leader(state);
     let Some(nomination) = leader.nomination else {
         return Err(DayProblem::new("error.24", "Нет номинации с голосами."));
@@ -762,7 +767,13 @@ pub fn execute(
         ));
     }
     let nominee = model::string(&nomination, "nomineeId").unwrap_or_default();
-    finish_execution(state, context, Some(nomination), &nominee, false)
+    if survives && !pacifist_allows(state, &nominee) {
+        return Err(DayProblem::new(
+            "error.57",
+            "Выжить при казни может только добрый игрок при живом и здоровом Пацифисте.",
+        ));
+    }
+    finish_execution(state, context, Some(nomination), &nominee, survives)
 }
 
 pub fn execute_by_decision(
@@ -773,6 +784,12 @@ pub fn execute_by_decision(
 ) -> Result<Value, DayProblem> {
     if day_value(state).is_some_and(|day| model::boolean(day, "ended").unwrap_or(false)) {
         return Err(DayProblem::new("error.8", "День уже завершён."));
+    }
+    if survives && !pacifist_allows(state, player_id) {
+        return Err(DayProblem::new(
+            "error.57",
+            "Выжить при казни может только добрый игрок при живом и здоровом Пацифисте.",
+        ));
     }
     finish_execution(state, context, None, player_id, survives)
 }
@@ -1143,6 +1160,48 @@ mod tests {
             let expires = model::get(effect, "expires").expect("expiry");
             assert_eq!(model::integer(expires, "number"), Some(3));
         }
+    }
+
+    #[test]
+    fn the_pacifist_spares_a_good_execution() {
+        let mut state = game(5, &["pacifist", "chef", "empath", "poisoner", "imp"]);
+        let assign = |state: &mut State, id: &str, role: &str, team: &str| {
+            model::with_player(state, &Wtf16::from_utf8(id), |player| {
+                model::set(player, "roleId", text_value(role));
+                model::set(player, "team", text_value(team));
+            });
+        };
+        assign(&mut state, "1", "pacifist", "good");
+        assign(&mut state, "2", "chef", "good");
+        assign(&mut state, "3", "empath", "good");
+        assign(&mut state, "4", "poisoner", "evil");
+        assign(&mut state, "5", "imp", "evil");
+        model::set_text(&mut state, "phase", "day");
+        model::with_state_object(&mut state, |root| {
+            if let Some(day) = model::field_mut(root, "day") {
+                model::set(day, "number", Value::Number(1.0));
+            } else {
+                model::set(root, "day", object(vec![("number", Value::Number(1.0))]));
+            }
+        });
+        let mut context = ExecutionContext::new(
+            Wtf16::from_utf8("cmd"),
+            Wtf16::from_utf8("2026-11-30T00:00:00.000Z"),
+            Wtf16::from_utf8(crate::command::RULESET_VERSION),
+            &Wtf16::from_utf8("fp"),
+            &state,
+        );
+        assert!(
+            execute_by_decision(&mut state, &mut context, &Wtf16::from_utf8("4"), true).is_err(),
+            "the Pacifist cannot spare an evil player"
+        );
+        let result = execute_by_decision(&mut state, &mut context, &Wtf16::from_utf8("2"), true)
+            .expect("the good execution is spared");
+        assert!(matches!(
+            model::get(&result, "death"),
+            Some(Value::Null) | None
+        ));
+        assert!(model::is_alive(&state, &Wtf16::from_utf8("2")));
     }
 
     fn started(count: u32, bag: &[&str]) -> (State, ExecutionContext) {
