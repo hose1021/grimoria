@@ -637,7 +637,7 @@ pub const CHARACTERS: &[CharacterDefinition] = &[
         first_night: Some(4),
         other_night: Some(12),
         setup: true,
-        support: Support::Unsupported,
+        support: Support::Verified,
         oldid: "r2394",
         capabilities: &[],
     },
@@ -1266,6 +1266,7 @@ mod tests {
             "nodashii",
             "vigormortis",
             "vortox",
+            "godfather",
         ];
         for character in CHARACTERS {
             if character.edition != Edition::Tb && !implemented.contains(&character.id) {

@@ -1869,6 +1869,17 @@ fn apply_bag_update(
     let patch = field(entries(payload).unwrap_or(&[]), "patch")
         .cloned()
         .unwrap_or(Value::Null);
+    if let Some(shift) = model::get(&patch, "godfatherOutsider").and_then(|value| match value {
+        Value::Number(number) => Some(*number),
+        _ => None,
+    }) {
+        let shift = if shift < 0.0 { -1.0 } else { 1.0 };
+        model::with_state_object(state, |root| {
+            if let Some(setup) = model::field_mut(root, "setup") {
+                model::set(setup, "godfatherOutsider", Value::Number(shift));
+            }
+        });
+    }
     let parsed_script = match model::get(&patch, "script") {
         Some(script_value) => match crate::script::parse_script(script_value) {
             Ok(script) => Some(script),
