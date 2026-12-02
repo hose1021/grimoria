@@ -30,6 +30,27 @@
 - [x] 5.3 Replace manifest regex parsing with `cargo metadata` and cover renamed, target, dev, build, optional and workspace-inherited dependencies.
 - [x] 5.4 Record exact error-code and ruleset identities and assign every core error code to one layer.
 
+## 6. Phase 7: EnginePort and read models
+
+- [ ] 6.1 Port the remaining 9 command discriminants so all 47 execute in Rust.
+- [ ] 6.2 Implement the 22 read-model queries through the handle surface.
+- [ ] 6.3 Port the 4 projections and the v4 import/export envelope.
+- [ ] 6.4 Prove TS-vs-Rust parity for every ported surface with committed fixtures.
+
+## 7. Phase 8: production adapter
+
+- [ ] 7.1 Add the WASM adapter with the 5 s init timeout, version and asset check.
+- [ ] 7.2 Add the `pg.engine` selection flag with explicit failure and no fallback.
+- [ ] 7.3 Prove browser dual-run and the UI/WASM definition-only path.
+- [ ] 7.4 Add offline precache of the hashed asset and failure containment.
+
+## 8. Phase 9: cutover evidence
+
+- [ ] 8.1 Prove 0 divergence over at least 10,000 generated steps.
+- [ ] 8.2 Measure the adapter against every ADR 0006 budget.
+- [ ] 8.3 Prove rollback without save corruption.
+- [ ] 8.4 Prepare the release acceptance package for owner authorization.
+
 ## Evidence
 
 - RED: the benchmark warmed on measured identities; the graph test accepted an
