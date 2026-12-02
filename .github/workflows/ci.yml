@@ -104,6 +104,8 @@ jobs:
         run: node scripts/tb-differential.ts --module target/wire-node/grimoria_wasm.js --negative-controls
       - name: Compare TypeScript and WASM effect graphs and rulesets
         run: node scripts/effects-differential.ts --module target/wire-node/grimoria_wasm.js
+      - name: Compare TypeScript and WASM read-model queries
+        run: node scripts/read-model-differential.ts --module target/wire-node/grimoria_wasm.js
       - name: Compare kernel seeds, hashes, PRNG and id suffixes
         run: node scripts/kernel-parity.ts --module target/wire-node/grimoria_wasm.js
       - name: Verify kernel parity detects injected divergence
