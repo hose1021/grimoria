@@ -1452,4 +1452,28 @@ mod tests {
         .unwrap();
         assert_eq!(model::integer(&second, "count"), Some(0));
     }
+
+    #[test]
+    fn the_slayer_hits_a_zombuul_and_the_first_death_is_registered() {
+        let (mut state, mut context) = zombuul_day();
+        let zombuul = Wtf16::from_utf8("1");
+        let slayer = Wtf16::from_utf8("4");
+        model::with_player(&mut state, &zombuul, |player| {
+            model::set(player, "registeredDead", Value::Bool(false));
+        });
+        model::with_player(&mut state, &slayer, |player| {
+            model::set(player, "roleId", text_value("slayer"));
+            model::set(player, "team", text_value("good"));
+        });
+        let result = use_slayer(&mut state, &mut context, &slayer, &zombuul, &Vec::new()).unwrap();
+        assert_eq!(model::boolean(&result, "hit"), Some(true));
+        assert!(model::is_alive(&state, &zombuul));
+        assert_eq!(
+            model::boolean(model::player(&state, &zombuul).unwrap(), "registeredDead"),
+            Some(true)
+        );
+        let deaths = model::array(state.value(), "deaths");
+        assert_eq!(deaths.len(), 1);
+        assert!(death::is_registered_death(&deaths[0]));
+    }
 }

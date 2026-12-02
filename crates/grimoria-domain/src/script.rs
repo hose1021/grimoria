@@ -249,7 +249,7 @@ pub struct ResolvedRole {
     pub support: crate::registry::Support,
 }
 
-/// The frozen resolved script definition persisted with a game.
+/// The frozen resolved script definition for a game. Persisting it in the save lands with the S0 persistence slice.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ResolvedScriptDefinition {
     pub id: String,

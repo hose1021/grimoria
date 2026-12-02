@@ -108,13 +108,11 @@ fn living_with_role(state: &State, role_id: &str) -> Option<Wtf16> {
     model::first_actor(state, role_id)
 }
 
-/// Whether anybody actually died during one day. A registered death (the
-/// Zombuul's first death) is announced but is not a death for the wake check.
+/// Whether anybody died during one day. A registered death (the Zombuul's
+/// first death) is marked DIED TODAY and also stops the Zombuul from waking.
 fn someone_died_on_day(state: &State, day: u32) -> bool {
     model::array(state.value(), "deaths").iter().any(|death| {
-        model::string_eq(death, "phase", "day")
-            && model::integer(death, "number") == Some(day)
-            && !model::boolean(death, "registeredDead").unwrap_or(false)
+        model::string_eq(death, "phase", "day") && model::integer(death, "number") == Some(day)
     })
 }
 
@@ -427,8 +425,8 @@ pub fn start_night(state: &mut State, context: &mut ExecutionContext) -> Result<
         set(night_value, "number", Value::Number(f64::from(night)));
         set(night_value, "demonChanged", Value::Bool(false));
         set(night_value, "currentIndex", Value::Number(0.0));
-        set(night_value, "woke", Value::Array(Vec::new()));
-        set(night_value, "blocked", Value::Array(Vec::new()));
+        model::remove(night_value, "woke");
+        model::remove(night_value, "blocked");
     });
     let queue = build_queue(state);
     model::with_state_object(state, |root| {
@@ -461,29 +459,21 @@ pub fn night_queue(state: &State) -> Vec<Value> {
         .unwrap_or_default()
 }
 
-/// Records that one player woke tonight, once per night.
-fn record_wake(state: &mut State, player: &Wtf16) {
-    model::with_state_object(state, |root| {
-        let Some(night) = model::field_mut(root, "night") else {
-            return;
-        };
-        let mut woke = model::string_ids(model::array(night, "woke"));
-        if !woke.contains(player) {
-            woke.push(player.clone());
-        }
-        set(
-            night,
-            "woke",
-            Value::Array(woke.into_iter().map(Value::String).collect()),
-        );
-    });
-}
-
 /// The players who woke tonight to use an ability.
 pub fn woke_tonight(state: &State) -> Vec<Wtf16> {
-    model::get(state.value(), "night")
-        .map(|night| model::string_ids(model::array(night, "woke")))
-        .unwrap_or_default()
+    let mut woke: Vec<Wtf16> = Vec::new();
+    for step in night_queue(state) {
+        if model::boolean(&step, "skipped").unwrap_or(false) {
+            continue;
+        }
+        let Some(actor) = model::string(&step, "actorId") else {
+            continue;
+        };
+        if !woke.contains(&actor) {
+            woke.push(actor);
+        }
+    }
+    woke
 }
 
 /// Marks one player or role id as blocked for the current night.
@@ -1107,7 +1097,6 @@ pub fn complete_step(
                     let (attack, note, consequence, _death, pending) = attack;
                     let completed = mark_step(state, context, key, &[], None, pending, false)
                         .ok_or_else(|| StepProblem::rejected("error.36", "Шаг не найден."))?;
-                    record_wake(state, actor);
                     let mut fields = vec![("result", attack.clone()), ("note", text_value(&note))];
                     if consequence == "death" {
                         fields.push(("noteKey", text_value("note.impKilled")));
@@ -1236,9 +1225,6 @@ pub fn complete_step(
     );
     let mut completed =
         completed.ok_or_else(|| StepProblem::rejected("error.36", "Шаг не найден."))?;
-    if let Some(actor) = actor.as_ref() {
-        record_wake(state, actor);
-    }
     if let Some(role) = model::string(&completed, "roleId").and_then(|value| value.to_utf8().ok()) {
         let impaired = actor.as_ref().is_some_and(|id| {
             crate::effects::is_impaired(state, id, crate::effects::state_at(state))
@@ -2033,8 +2019,8 @@ mod tests {
         let death = |registered: bool| {
             object(vec![
                 ("id", text_value("death-1")),
-                ("playerId", Value::String(Wtf16::from_utf8("3"))),
-                ("roleId", text_value("empath")),
+                ("playerId", Value::String(Wtf16::from_utf8("1"))),
+                ("roleId", text_value("zombuul")),
                 ("cause", text_value("execution")),
                 ("phase", text_value("day")),
                 ("number", Value::Number(1.0)),
@@ -2051,7 +2037,10 @@ mod tests {
         model::with_state_object(&mut state, |root| {
             model::set(root, "deaths", Value::Array(vec![death(true)]));
         });
-        assert!(queue_has(&state, "zombuul"));
+        assert!(
+            !queue_has(&state, "zombuul"),
+            "a registered death is marked DIED TODAY and stops the wake"
+        );
     }
 
     fn character_state(role_id: &str, mode: &str) -> (State, ExecutionContext) {
@@ -2081,8 +2070,7 @@ mod tests {
         let step = complete_step(&mut state, &mut context, key, &options).unwrap();
         assert!(model::boolean(&step, "done").unwrap());
         assert_eq!(
-            model::get(&step, "given")
-                .and_then(|given| model::string(given, "character")),
+            model::get(&step, "given").and_then(|given| model::string(given, "character")),
             Some(Wtf16::from_utf8("chef"))
         );
         assert_eq!(role_step_spec("courtier").1, "one-character");
@@ -2120,8 +2108,7 @@ mod tests {
         ]);
         let step = complete_step(&mut state, &mut context, key, &options).unwrap();
         assert_eq!(
-            model::get(&step, "given")
-                .and_then(|given| model::string(given, "character")),
+            model::get(&step, "given").and_then(|given| model::string(given, "character")),
             Some(Wtf16::from_utf8("imp"))
         );
         assert_eq!(
@@ -2155,23 +2142,16 @@ mod tests {
     }
 
     #[test]
-    fn recording_a_wake_twice_keeps_one_id() {
-        let (mut state, mut context) = character_state("courtier", "one-character");
+    fn repeated_queue_steps_for_one_actor_keep_one_wake() {
+        let (mut state, _) = character_state("courtier", "one-character");
         model::with_state_object(&mut state, |root| {
             let night = model::field_mut(root, "night").unwrap();
-            model::set(
-                night,
-                "woke",
-                Value::Array(vec![Value::String(Wtf16::from_utf8("1"))]),
-            );
+            if let Some(queue) = model::array_mut(night, "queue")
+                && let Some(first) = queue.first().cloned()
+            {
+                queue.push(first);
+            }
         });
-        complete_step(
-            &mut state,
-            &mut context,
-            "n2-1-courtier-1",
-            &object(vec![("given", given_character("chef"))]),
-        )
-        .unwrap();
         assert_eq!(woke_tonight(&state), vec![Wtf16::from_utf8("1")]);
     }
 
@@ -2218,7 +2198,7 @@ mod tests {
 
     #[test]
     fn a_failed_execution_of_a_dead_player_still_lets_the_zombuul_wake() {
-        let (mut state, mut context) = zombuul_night(2, 2);
+        let (mut state, mut context) = zombuul_night(1, 2);
         model::set_text(&mut state, "phase", "day");
         model::with_player(&mut state, &Wtf16::from_utf8("3"), |player| {
             model::set(player, "alive", Value::Bool(false));
@@ -2230,6 +2210,48 @@ mod tests {
             false,
         )
         .unwrap();
+        assert!(
+            model::array(state.value(), "deaths").is_empty(),
+            "a corpse execution records no death"
+        );
         assert!(queue_has(&state, "zombuul"));
+    }
+
+    #[test]
+    fn the_zombuul_does_not_wake_on_the_first_night() {
+        let (state, _) = zombuul_night(1, 1);
+        assert!(!queue_has(&state, "zombuul"));
+    }
+
+    #[test]
+    fn the_zombuul_attack_step_kills_its_target() {
+        let (mut state, mut context) = zombuul_night(2, 2);
+        crate::tb::night::start_night(&mut state, &mut context).unwrap();
+        let step = crate::tb::night::night_queue(&state)
+            .into_iter()
+            .find(|step| model::string_eq(step, "roleId", "zombuul"))
+            .expect("the Zombuul wakes at night 2");
+        let key = model::string(&step, "key").unwrap().to_utf8().unwrap();
+        let target = Wtf16::from_utf8("2");
+        crate::tb::night::complete_step(
+            &mut state,
+            &mut context,
+            &key,
+            &object(vec![(
+                "targetIds",
+                Value::Array(vec![Value::String(target.clone())]),
+            )]),
+        )
+        .unwrap();
+        assert!(!model::is_alive(&state, &target));
+        assert!(model::is_alive(&state, &Wtf16::from_utf8("1")));
+        let deaths = model::array(state.value(), "deaths");
+        assert_eq!(deaths.len(), 1);
+        assert_eq!(
+            model::string(&deaths[0], "playerId")
+                .and_then(|value| value.to_utf8().ok())
+                .as_deref(),
+            Some("2")
+        );
     }
 }

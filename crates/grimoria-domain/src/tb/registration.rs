@@ -46,12 +46,16 @@ pub fn alignment_of(
 }
 
 pub fn registers_as_demon(state: &State, id: &Wtf16, registrations: &Registrations) -> bool {
-    if model::player_role(state, id).as_deref() == Some("imp") {
-        return true;
-    }
-    model::player_role(state, id).as_deref() == Some("recluse")
+    if model::player_role(state, id).as_deref() == Some("recluse")
         && registration_applies(state, id)
         && registration_for(registrations, id) == Some("demon")
+    {
+        return true;
+    }
+    model::player_role(state, id)
+        .as_deref()
+        .and_then(crate::registry::character)
+        .is_some_and(|character| character.team == Team::Demon)
 }
 
 pub fn may_register_as(
@@ -309,5 +313,29 @@ mod tests {
             character_choices(&state, &spy, false),
             vec!["spy".to_string()]
         );
+    }
+
+    #[test]
+    fn a_registered_dead_player_is_not_an_alive_neighbour() {
+        let mut state = game(5, &["tealady", "zombuul", "imp", "chef", "soldier"]);
+        for (id, role, team) in [
+            ("1", "tealady", "good"),
+            ("2", "zombuul", "evil"),
+            ("3", "imp", "evil"),
+            ("4", "chef", "good"),
+            ("5", "soldier", "good"),
+        ] {
+            model::with_player(&mut state, &Wtf16::from_utf8(id), |player| {
+                model::set(player, "roleId", model::text_value(role));
+                model::set(player, "team", model::text_value(team));
+            });
+        }
+        let tealady = Wtf16::from_utf8("1");
+        let zombuul = Wtf16::from_utf8("2");
+        assert!(alive_neighbors(&state, &tealady).contains(&zombuul));
+        model::with_player(&mut state, &zombuul, |player| {
+            model::set(player, "registeredDead", grimoria_wire::Value::Bool(true));
+        });
+        assert!(!alive_neighbors(&state, &tealady).contains(&zombuul));
     }
 }

@@ -727,9 +727,7 @@ pub fn add_character_effect(
         ("expires", expires.map_or(Value::Null, at)),
         ("active", Value::Bool(true)),
     ]);
-    model::with_state_object(state, |root| {
-        model::push(root, "effects", effect.clone())
-    });
+    model::with_state_object(state, |root| model::push(root, "effects", effect.clone()));
     effect
 }
 
