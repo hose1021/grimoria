@@ -110,7 +110,7 @@ fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
         "chambermaid" => ("number", "two"),
         "lunatic" => ("note", "one-any"),
         "grandmother" => ("character", "one-any"),
-        "moonchild" => ("none", "one-any"),
+        "moonchild" => ("note", "none"),
         // "not yourself" (Dreamer r2904), so the shared one-other mode
         // rejects the Dreamer's own seat before the pair is built.
         "dreamer" => ("note", "one-other"),
@@ -166,6 +166,9 @@ fn night_sequence(state: &State, night: u32) -> Vec<String> {
 /// other nightly ability (Moonchild r1783).
 fn moonchild_step(state: &State, night: u32, index: usize) -> Option<Value> {
     let actor = super::moonchild::pending(state)?;
+    // The night step only resolves a choice made during the day; without a
+    // public choice the Moonchild does not wake at all.
+    super::moonchild::recorded_target(state, &actor)?;
     let blocked = model::get(state.value(), "night")
         .map(|night| model::string_ids(model::array(night, "blocked")))
         .unwrap_or_default();
@@ -184,13 +187,6 @@ fn moonchild_step(state: &State, night: u32, index: usize) -> Option<Value> {
     );
     set(&mut step, "actorAlive", Value::Bool(false));
     set(&mut step, "deadTonight", Value::Bool(true));
-    if let Some(target) = super::moonchild::recorded_target(state, &actor) {
-        set(
-            &mut step,
-            "targetIds",
-            Value::Array(vec![Value::String(target)]),
-        );
-    }
     Some(step)
 }
 
@@ -502,15 +498,6 @@ pub fn insert_death_step(state: &mut State, role_id: &str, actor: &Wtf16) {
     let (info_kind, target_mode) = role_step_spec(role_id, night);
     let mut step = make_role_step(state, night, index, role_id, actor, info_kind, target_mode);
     set(&mut step, "deadTonight", Value::Bool(true));
-    if role_id == "moonchild"
-        && let Some(target) = super::moonchild::recorded_target(state, actor)
-    {
-        set(
-            &mut step,
-            "targetIds",
-            Value::Array(vec![Value::String(target)]),
-        );
-    }
     let order = index as f64;
     model::with_state_object(state, |root| {
         if let Some(queue) = model::field_mut(root, "night")
@@ -914,23 +901,7 @@ pub fn complete_step(
     }
     let role = model::string(&step, "roleId").and_then(|value| value.to_utf8().ok());
     let actor = model::string(&step, "actorId");
-    let mut targets = parse_ids(model::get(options, "targetIds"));
-    if role.as_deref() == Some("moonchild") {
-        // The public choice made when the Moonchild died is the only legal
-        // target. A missing target reuses the record; a different one is a
-        // rejection (Moonchild r1783).
-        let recorded = model::string_ids(model::array(&step, "targetIds"));
-        if !recorded.is_empty() {
-            if targets.is_empty() {
-                targets = recorded;
-            } else if targets != recorded {
-                return Err(StepProblem::rejected(
-                    "error.51",
-                    "Цель не совпадает с публичным выбором Дитя Луны.",
-                ));
-            }
-        }
-    }
+    let targets = parse_ids(model::get(options, "targetIds"));
     let given = model::get(options, "given").cloned();
     let registrations = parse_registrations(model::get(options, "registrations"));
     let redirect = parse_id(model::get(options, "redirectId"));
@@ -1633,15 +1604,15 @@ pub fn complete_step(
                 );
             }
             "moonchild" => {
-                let Some(target) = targets.first().cloned() else {
-                    return Err(StepProblem::rejected("error.39", "Выберите одну цель."));
-                };
-                if !model::is_alive(state, &target) {
-                    return Err(StepProblem::rejected("error.31", "Цель должна быть живой."));
-                }
-                let note = match super::moonchild::resolve(state, context, actor, &target) {
+                let note = match super::moonchild::resolve(state, context, actor) {
                     super::moonchild::Outcome::Killed => {
-                        format!("Погиб: {}.", model::name_of(state, &target))
+                        let target = super::moonchild::recorded_target(state, actor)
+                            .map(|target| model::name_of(state, &target))
+                            .unwrap_or_default();
+                        format!("Погиб: {target}.")
+                    }
+                    super::moonchild::Outcome::NoChoice => {
+                        "Публичный выбор не сделан: ничего не происходит.".to_string()
                     }
                     super::moonchild::Outcome::TargetEvil => {
                         "Выбранный игрок был злым: ничего не происходит.".to_string()
@@ -1653,7 +1624,8 @@ pub fn complete_step(
                         "Выбранный игрок уже мёртв.".to_string()
                     }
                     super::moonchild::Outcome::Impaired => {
-                        "Способность не сработала: Дитя Луны отравлено или пьяно.".to_string()
+                        "Способность не сработала: Дитя Луны отравлено или пьяно."
+                            .to_string()
                     }
                 };
                 update_step_fields(state, key, vec![("note", text_value(&note))]);
