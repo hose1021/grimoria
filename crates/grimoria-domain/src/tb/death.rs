@@ -476,6 +476,17 @@ fn tealady_protects(state: &State, target: &Wtf16, at: crate::effects::DeadAt) -
     })
 }
 
+/// Whether a Demon's attack on this player is prevented before any death is
+/// recorded. The Fool is handled separately because surviving spends its
+/// once-per-game marker.
+pub fn attack_prevented(state: &State, target: &Wtf16, at: crate::effects::DeadAt) -> bool {
+    protection_for(state, target, at).is_some()
+        || soldier_safe(state, target, at)
+        || sailor_safe(state, target, at)
+        || tealady_protects(state, target, at)
+        || innkeeper_safe(state, target, at)
+}
+
 /// Resolves one Demon attack, including the Mayor redirect choice.
 pub fn resolve_attack(
     state: &mut State,

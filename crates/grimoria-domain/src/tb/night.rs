@@ -104,6 +104,7 @@ fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
         "shabaloth" => ("none", "two"),
         "po" => ("none", "po"),
         "pukka" => ("none", "one-any"),
+        "fanggu" => ("none", "one-any"),
         "imp" => ("none", "one-any"),
         "zombuul" => ("none", "one-any"),
         "gambler" => ("none", "player-character"),
@@ -1885,15 +1886,20 @@ pub fn complete_step(
                     ],
                 );
             }
-            "imp" | "zombuul" => {
+            "imp" | "zombuul" | "fanggu" => {
                 if let Some(target) = targets.first() {
-                    let attack = match super::death::resolve_attack(
-                        state,
-                        context,
-                        actor,
-                        target,
-                        redirect.as_ref(),
-                    ) {
+                    let resolved = if role == "fanggu" {
+                        super::fanggu::resolve(state, context, actor, target)
+                    } else {
+                        super::death::resolve_attack(
+                            state,
+                            context,
+                            actor,
+                            target,
+                            redirect.as_ref(),
+                        )
+                    };
+                    let attack = match resolved {
                         super::death::Attack::NoDeath(reason) => {
                             let attack = object(vec![
                                 ("noDeath", Value::Bool(true)),
@@ -2067,6 +2073,8 @@ pub fn complete_step(
                             "title",
                             text_value(if role == "zombuul" {
                                 "Зомбул атакует"
+                            } else if role == "fanggu" {
+                                "Фань Гу атакует"
                             } else {
                                 "Имп атакует"
                             }),

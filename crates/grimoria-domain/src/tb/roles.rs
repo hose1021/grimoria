@@ -190,6 +190,10 @@ pub fn composition_for(count: u32, roles: &[String]) -> Option<[u32; 4]> {
     if has("baron") {
         outsiders += 2;
     }
+    // Fang Gu r2974: "There is an extra Outsider in play."
+    if has("fanggu") {
+        outsiders += 1;
+    }
     let shift = outsiders - base_outsiders;
     if shift > value[0] {
         return None;
