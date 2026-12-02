@@ -4,24 +4,27 @@ Issue: #535
 
 ## 0. Script architecture (ADR 0008)
 
-- [ ] 0.1 Global character registry with stable ids, capability metadata and support levels.
-- [ ] 0.2 Data-driven script definitions and canonical official-JSON import.
-- [ ] 0.3 Typed capabilities with automatic, manual-only and unsupported classification.
-- [ ] 0.4 Centralized versioned Jinx registry checked against `docs/official/jinxes.json`.
-- [ ] 0.5 Computed script compatibility verdict and automatic-play gate.
-- [ ] 0.6 Definition-only acceptance test for a new mixed script.
-- [ ] 0.7 Record the script definition and ruleset revision in the saved game; replay from it.
-- [ ] 0.8 Registry-driven localization and UI metadata.
+- [ ] 0.1 Registry as the single source: `CharacterDefinition` with stable id, team, edition (including `carousel`), ability key, night positions, setup capability, capabilities, oldid and support; derive role ids, teams, support, night order and invariants; remove the parallel catalogs.
+- [ ] 0.2 Script definitions: canonical parser, `bagUpdate`/`setScript` accepting `patch.script`/`scriptId`, journal and replay, `custom` mixed pools of registered roles, unregistered roles reported as unsupported.
+- [ ] 0.3 Capability taxonomy: adopt the TypeScript `RoleCapability` union; add only the recorded shared arms (`setup`, `nomination`, `vote`, typed `effect`); one ADR per new arm.
+- [ ] 0.4 Jinx registry: snapshot-driven lookup of every applicable official pair; explicit `unsupported` instead of a throw; completeness test over `docs/official/jinxes.json`.
+- [ ] 0.5 Compatibility: three outcomes (`verified`, `requires-storyteller-choice`, `unsupported`); `manualOnly` is a script flag only.
+- [ ] 0.6 Definition-only gate: import a new mixed script into a fresh state, deal and run automatically, no shared file edit. Hard gate after 1.1-1.3 and the role tables, before the 50-role migration.
+- [ ] 0.7 Test-only character gate: one record/module plus one localization record; assert no other production file changed.
+- [ ] 0.8 History: persist the resolved definition, registry revision/hash and per-role oldids; `rulesetVersion` precedence; new ruleset versions for K2/K3/K6; version-gate the deferred-effect removal; old-bytes and replay-after-table-change tests; night-order tie-break and script-id rules.
+- [ ] 0.9 Setup capabilities: modifiers applied in script role order, clamped to legal composition, contradictions rejected; host choice for `+0/+1`.
+- [ ] 0.10 Al vs Al: record the ten-character capability matrix; add a synthetic 24-role fixture; keep carousel pins as proposals until owner approval.
+- [ ] 0.11 UI/WASM proof: the new script renders and runs without React or adapter edits; registry-driven localization keys.
 
 ## 1. Kernel gates
 
-- [ ] 1.1 K0: add `kernel/roles.rs` with edition-neutral identity, team and registration; keep the TB table.
-- [ ] 1.2 K0: add `kernel/setup.rs` composition and seat order over an edition table.
-- [ ] 1.3 K0: accept `bmr` and `snv` in start, deal and import; reject unknown editions.
+- [ ] 1.1 K0: add the edition-neutral registry and setup over the character table; keep the TB table as data.
+- [ ] 1.2 K0: accept any script whose roles are registered in start, deal and import; reject unknown role ids as unsupported.
+- [ ] 1.3 K0: role tables for the 25 BMR and 25 S&V characters.
 - [ ] 1.4 K1: extract the generic step engine from `tb/night.rs` into `kernel/steps.rs`; TB tests unchanged.
 - [ ] 1.5 K2: add `survives-execution`, `pukka-death`, `madness`, `witch`, retention and permanent impairment effects.
 - [ ] 1.6 K2: add the registered-dead player field and edition-neutral registration.
-- [ ] 1.7 K2: remove the `deferred_effect_semantics` placeholders; lifecycle and invariants keep accepting the new records.
+- [ ] 1.7 K2: remove the `deferred_effect_semantics` placeholders behind a version gate; lifecycle and invariants keep accepting the new records.
 - [ ] 1.8 K3: edition-neutral death pipeline with protection order, bypass, multi-kill, resurrection and attack source.
 - [ ] 1.9 K4: shape-driven information engine with the Vortox/impaired host gate.
 - [ ] 1.10 K5: day and win pipeline: execution survival, Mastermind, Pacifist, Minstrel, Witch, madness review, Vortox, Evil Twin, Klutz.

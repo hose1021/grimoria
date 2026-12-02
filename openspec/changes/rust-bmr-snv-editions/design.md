@@ -26,30 +26,54 @@ parallel after their gates; Fang Gu and Evil Twin need both K3 and K6.
 
 ## Script architecture
 
-ADR 0008 fixes the extensibility model. A global character registry holds stable
-ids and capability metadata; a script is a definition (id, name, role ids,
-source, author, manual-only flag, certified ruleset revision). Setup, night
-order, effects, events and win are edition-neutral; the selected script and the
-per-character data decide behavior. Capabilities are typed and classified as
-automatic, manual-only or unsupported. Official jinxes live in a versioned
-registry checked against `docs/official/jinxes.json`; a pair without a
-registered behavior keeps the script manual-only. Compatibility is computed from
-the weakest role and interaction. Saved games record the script definition and
-ruleset revision, so replay is stable.
+ADR 0008 fixes the extensibility model. The character registry is the single
+source: a `CharacterDefinition` record holds the stable id, team, edition
+(including `carousel`), ability key, night positions, setup capability,
+capability list, pinned oldid and support. Role ids, teams, support, night order
+and invariants derive from it; a pure-data character needs only its record.
 
-Acceptance: a new script of supported characters needs only its definition. A
-new character needs its module, metadata, localization, pinned evidence and
-tests. The Al vs Al script (issue #481, 24 characters plus ten follow-up
-characters and official jinxes) is the stress test; it needs no
-edition-specific engine or second coordinator.
+Scripts are definitions (id, name, role ids, source, author, manual-only flag,
+certified ruleset revision). A command accepts and journals
+`patch.script`/`scriptId`; the canonical parser dedupes, preserves order, accepts
+`custom` mixed pools of registered roles and reports unregistered roles as
+unsupported. No edition switch remains.
+
+Capabilities use the existing TypeScript taxonomy plus recorded shared arms
+(`setup`, `nomination`, `vote`, typed `effect`). A new kind needs an ADR.
+Compatibility has three outcomes: verified (automatic), requires-storyteller-
+choice (automatic with host decisions) and unsupported (not automatic);
+`manualOnly` is a script flag only.
+
+Official jinxes are looked up from `docs/official/jinxes.json` for every pair
+whose roles appear in the script. A pair without registered behavior is an
+explicit unsupported interaction, never a throw. A completeness test covers the
+snapshot.
+
+History is frozen: the save persists the resolved definition, a registry
+revision/hash and the per-role oldids. The journal's per-command
+`rulesetVersion` governs semantics and takes precedence over the script's
+certified revision. New shared semantics get new ruleset versions; the
+deferred-effect removal is version-gated. Additive optional fields leave old
+canonical bytes unchanged. Night-order ties break by declared position, then
+script order.
+
+Proof gates, in order: 0.1-0.5 land; 1.1-1.3 add the registry and role tables;
+0.6 (definition-only) and 0.7 (test-only character) pass; only then the 50-role
+migration starts. 0.8-0.11 cover history, setup composition, the Al vs Al matrix
+and UI/WASM proof.
+
+Acceptance: a new script of supported characters needs only its definition; a
+new character needs its record/module, metadata, localization, pinned evidence
+and tests. The Al vs Al script is the stress test; its ten carousel characters
+stay out of Epic #535 and map to recorded shared arms or manual-only outcomes.
 
 ## Module layout
 
 ```
 crates/grimoria-domain/src/
   kernel/steps.rs        generic step engine and target modes
-  kernel/roles.rs        edition-neutral role identity, team and registration
-  kernel/setup.rs        composition and seat order over an edition table
+  kernel/roles.rs        registry-derived role identity, team and registration
+  kernel/setup.rs        composition and seat order over the registry
   bmr/{mod,roles,setup,night,information,day}.rs
   snv/{mod,roles,setup,night,information,transformation,day}.rs
 ```

@@ -2,24 +2,26 @@
 
 ### Requirement: The role catalog and setup are edition-neutral
 
-The kernel SHALL resolve role identity, team, setup effect and night position
-from the selected edition table. Starting, dealing and importing a `bmr` or
-`snv` game SHALL use that table, and an unknown edition SHALL be rejected.
+The kernel SHALL resolve role identity, team, setup capability and night
+position from the global character registry. Starting, dealing and importing a
+game SHALL accept any script whose role ids are registered, including a mixed
+`custom` pool, and SHALL reject an unknown role id as unsupported rather than as
+a parse failure.
 
 **Source**: Bad Moon Rising r2871, Sects & Violets r3127, Setup r1361
-**Tests**: `crates/grimoria-domain/src/bmr/roles.rs`,
-`crates/grimoria-domain/src/snv/roles.rs`, differential setup fixtures
+**Tests**: registry tests, differential setup fixtures
 
 #### Scenario: Bad Moon Rising deal
 
 - **WHEN** a Bad Moon Rising game is created
 - **THEN** the composition follows the pinned setup rule and every assigned role
-  resolves through the BMR edition table
+  resolves through the global registry
 
-#### Scenario: Unknown edition
+#### Scenario: Mixed custom pool
 
-- **WHEN** a start or deal names an edition without a registered table
-- **THEN** the command is rejected and the state does not change
+- **WHEN** a script definition names registered roles from more than one edition
+- **THEN** setup, night, effects and win resolve from the registry without an
+  edition branch
 
 ### Requirement: The step engine is shape-driven
 
@@ -70,10 +72,13 @@ die from the Demon attack; the Tea Lady and Innkeeper protect before the Fool.
 ### Requirement: Zombuul registers dead while alive
 
 A living Zombuul with a death already recorded SHALL register dead for the Tea
-Lady, Chambermaid and Scarlet Woman, SHALL NOT nominate, SHALL spend the first
-vote, and SHALL wake only when nobody died that day.
+Lady, Chambermaid and Scarlet Woman, SHALL NOT nominate, SHALL lose its vote
+token when it next votes, and SHALL wake only when nobody died that day.
 
-**Source**: Zombuul r3022
+**Source**: Zombuul r3022: "They cannot nominate, they may vote with the Voudon,
+they're not an alive neighbor for the Tea Lady"; "The next time they vote, they
+lose their vote token"; "The Zombuul only wakes at night to attack if nobody died
+that day."
 **Tests**: `crates/grimoria-domain/src/bmr/night.rs`, Zombuul fixtures
 
 #### Scenario: Registered dead
@@ -141,57 +146,69 @@ execution SHALL give evil the win.
 - **WHEN** a Townsfolk ability resolves with a living Vortox
 - **THEN** the response offers only false answers and names the Vortox reason
 
-### Requirement: The character registry is global and stable
+### Requirement: The character registry is the single source
 
-Every character SHALL be a module that declares a stable id, team, edition,
-ability key, night positions, setup capability, capability list, pinned source
-and support level. The registry SHALL be built from the modules and SHALL be the
-only catalog.
+A `CharacterDefinition` SHALL hold the stable id, team, edition (including
+`carousel`), ability key, night positions, setup capability, capability list,
+pinned oldid and support level. Role ids, teams, support, night order and
+invariants SHALL derive from the registry; the parallel catalogs SHALL be
+removed. A pure-data character SHALL need only its record; a non-trivial
+ability attaches a handler from its module.
 
 **Source**: Issue #481, ADR 0008
-**Tests**: registry tests, `scripts/script-architecture.test.ts`
+**Tests**: registry tests, test-only character gate
 
 #### Scenario: Stable ids
 
 - **WHEN** a saved game or journal names a role id
 - **THEN** the registry resolves it after unrelated characters are added
 
-### Requirement: Scripts are data and import is canonical
+#### Scenario: Test-only character
+
+- **WHEN** a test-only character is added through one record and one
+  localization record
+- **THEN** no other production file changes and the character runs
+
+### Requirement: Scripts are data and settable
 
 A script SHALL be a definition (id, name, role ids, source, author, manual-only
-flag, certified ruleset revision). Official script JSON SHALL import through a
-canonical parser that dedupes, preserves order and reports unknown roles. Adding
-a supported script SHALL NOT require an engine, adapter or UI change.
+flag, certified ruleset revision). A command SHALL accept and journal
+`patch.script`/`scriptId`, and replay SHALL restore it. The canonical parser
+SHALL dedupe, preserve order, accept `custom` mixed pools of registered roles
+and report unregistered roles as unsupported. Adding a supported script SHALL
+NOT require an engine, adapter or UI change.
 
 **Source**: Issue #481, ADR 0008
-**Tests**: script import fixtures, a definition-only acceptance test
+**Tests**: script import fixtures, definition-only acceptance test
 
 #### Scenario: New script, no code
 
-- **WHEN** a new script of supported characters is imported
+- **WHEN** a new script of supported characters is set on a fresh game
 - **THEN** setup, night, effects and win run through the existing engine
 
-### Requirement: Capabilities are classified
+### Requirement: Capabilities use the shared taxonomy
 
-Each capability SHALL be one shared kind with a classification of automatic,
-manual-only or unsupported, a reason and pinned evidence. The kernel SHALL
-dispatch by capability kind and SHALL NOT branch on the edition.
+Capability kinds SHALL be the existing `night-step`, `death-step`,
+`death-trigger`, `day-action`, `win`, `transformation`, `information`,
+`adjudication` and `execution`, extended only by recorded shared arms (`setup`,
+`nomination`, `vote`, typed `effect` decision arms). The kernel SHALL dispatch
+by kind and SHALL NOT branch on the edition. A new kind requires an ADR.
 
 **Source**: Issue #481, ADR 0008
-**Tests**: capability metadata tests
+**Tests**: capability metadata tests, capability ADRs
 
-#### Scenario: Manual-only character
+#### Scenario: New shared arm
 
-- **WHEN** a script contains a character whose capability is manual-only
-- **THEN** the compatibility verdict is manual-only and automatic play is
-  refused with the reason
+- **WHEN** a character needs a mechanic the kinds do not express
+- **THEN** a new shared arm and ADR are added before the character lands
 
-### Requirement: The Jinx registry is centralized and versioned
+### Requirement: Jinxes are complete and versioned
 
 Official jinxes SHALL live in one table pinned to the committed date of
-`docs/official/jinxes.json`. Every pair SHALL name its behavior status, source
-and asserting test; an unregistered pair SHALL be unsupported and keep the
-script manual-only. Drift from the snapshot SHALL fail the gate.
+`docs/official/jinxes.json`. Every official pair whose roles appear in a script
+SHALL be looked up in the snapshot. A pair without registered behavior SHALL
+return an explicit `unsupported` interaction with a reason and no test; it SHALL
+NOT throw. A completeness test SHALL cover the snapshot and fail on drift.
 
 **Source**: `docs/official/jinxes.json`, ADR 0008
 **Tests**: `src/core/model/interactions.ts`, Rust registry parity test
@@ -202,36 +219,72 @@ script manual-only. Drift from the snapshot SHALL fail the gate.
 - **THEN** the compatibility verdict is unsupported and the reason names the
   pair
 
-### Requirement: Compatibility and history are explicit
+### Requirement: Compatibility has three outcomes
 
-The engine SHALL compute a script compatibility verdict from the weakest role
-and interaction and SHALL record the script definition and ruleset revision in
-the saved game. Replay SHALL use the recorded definition.
+The verdict SHALL be `verified` (automatic), `requires-storyteller-choice`
+(automatic with host decisions) or `unsupported` (not automatic). `manualOnly`
+SHALL be a script flag only. Automatic play SHALL be refused for any unsupported
+role or interaction.
 
 **Source**: Issue #481, ADR 0008
-**Tests**: compatibility tests, replay fixtures
+**Tests**: compatibility tests
+
+#### Scenario: Host decision is not manual-only
+
+- **WHEN** a verified script needs a Storyteller choice
+- **THEN** the verdict is `requires-storyteller-choice` and the engine offers
+  the legal options
+
+### Requirement: History is frozen and versioned
+
+The saved game SHALL persist the resolved script definition, a registry
+revision/hash and the per-role oldids. Replay SHALL use the frozen definition,
+not live tables. The journal's per-command `rulesetVersion` SHALL govern command
+semantics and take precedence over `script.rulesetRevision`; both SHALL be
+validated. New shared semantics SHALL get new ruleset versions. Additive
+optional fields SHALL leave the bytes of a game without them unchanged.
+
+**Source**: Issue #481, ADR 0008
+**Tests**: replay fixtures, old-bytes test
 
 #### Scenario: Old game after a table change
 
 - **WHEN** a saved game is replayed after a later registry update
 - **THEN** replay uses the recorded definition and produces the same result
 
-### Requirement: Adding a character does not touch shared coordinators
+### Requirement: Al vs Al is a design gate
 
-A character SHALL be added by its own module, metadata, localization, pinned
-evidence and tests. Shared engine changes SHALL be limited to genuinely new
-mechanics with their own capability kind and ADR. No second coordinator, effect
-graph or ledger SHALL be introduced.
+The ten carousel characters SHALL have a capability mapping matrix recorded
+before the 50-role migration. A synthetic fixture SHALL import the 24-character
+script, return the expected compatibility verdict, and become automatic only
+after the follow-up mechanics land. The carousel pins SHALL stay proposals until
+the owner approves them.
+
+**Source**: Issue #481, `docs/audits/al-vs-al-readiness.md`, ADR 0008
+**Tests**: Al vs Al fixture, mapping-matrix test
+
+#### Scenario: Matrix gate
+
+- **WHEN** the migration starts
+- **THEN** every carousel character maps to a shared capability arm or an
+  explicit manual-only outcome
+
+### Requirement: Definition-only and character gates
+
+A definition-only test SHALL import a new mixed script, deal and run
+automatically on a fresh state without a shared file edit. A test-only character
+gate SHALL add one character through its record/module and localization and
+assert no other production file changed. The definition-only gate SHALL pass
+after K0/K1 and the role tables and before the 50-role migration. The UI/WASM
+proof SHALL render and run the new script without React or adapter edits.
 
 **Source**: Issue #481, ADR 0008
-**Tests**: architectural review, capability kind registry
+**Tests**: definition-only test, test-only character gate, UI/WASM proof
 
-#### Scenario: Al vs Al stress test
+#### Scenario: No shared edit
 
-- **WHEN** the 24-character Al vs Al script and the ten follow-up characters are
-  expressed over the registry
-- **THEN** every mechanic maps to a shared capability kind or a recorded new
-  mechanic, with no edition-specific engine
+- **WHEN** a new script of supported characters is added
+- **THEN** no Rust engine, WASM adapter or React file changes
 
 ### Requirement: Both editions register all 25 characters
 
@@ -245,5 +298,6 @@ timing, exceptions and Storyteller choices. The Alchemist SHALL NOT be included.
 
 #### Scenario: Role catalog completeness
 
-- **WHEN** the edition table is validated
-- **THEN** it contains exactly the 25 pinned characters and no Traveller
+- **WHEN** the registry is validated
+- **THEN** it contains exactly the 25 pinned characters per edition and no
+  Traveller
