@@ -14,6 +14,7 @@ pub mod grandmother;
 pub mod information;
 pub mod lunatic;
 pub mod model;
+pub mod moonchild;
 pub mod night;
 pub mod professor;
 pub mod registration;
