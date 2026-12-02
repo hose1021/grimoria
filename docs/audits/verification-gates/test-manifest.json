@@ -932,6 +932,11 @@
       "name": "the real matrix yields every pinned revision"
     },
     {
+      "key": "scripts/generated-conformance.test.ts::the generated conformance self-test repeats its seed and detects divergence",
+      "file": "scripts/generated-conformance.test.ts",
+      "name": "the generated conformance self-test repeats its seed and detects divergence"
+    },
+    {
       "key": "scripts/guidance-map.test.ts::every root guidance section has a canonical home that exists",
       "file": "scripts/guidance-map.test.ts",
       "name": "every root guidance section has a canonical home that exists"
