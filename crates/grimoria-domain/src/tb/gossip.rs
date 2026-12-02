@@ -72,7 +72,7 @@ mod tests {
     use crate::tb::setup::tests_support::game;
     use grimoria_wire::{Value, Wtf16};
 
-    const ROLES: [&str; 5] = ["gossip", "chambermaid", "tinker", "sailor", "po"];
+    const ROLES: [&str; 5] = ["gossip", "chambermaid", "fool", "sailor", "po"];
 
     fn w(text: &str) -> Wtf16 {
         Wtf16::from_utf8(text)
@@ -98,7 +98,7 @@ mod tests {
         };
         assign(&mut state, "1", "gossip", "good");
         assign(&mut state, "2", "chambermaid", "good");
-        assign(&mut state, "3", "tinker", "good");
+        assign(&mut state, "3", "fool", "good");
         assign(&mut state, "4", "sailor", "good");
         assign(&mut state, "5", "po", "evil");
         model::with_state_object(&mut state, |root| {
@@ -262,6 +262,54 @@ mod tests {
 
         assert!(model::is_alive(&state, &w("2")));
         assert!(model::array(state.value(), "deaths").is_empty());
+    }
+
+    #[test]
+    fn a_safe_victim_does_not_die() {
+        let (mut state, mut context) = gossip_state(1);
+        add_effect(
+            &mut state,
+            r#"{"id":"safe","kind":"safe","sourceId":"4","targetId":"2","start":{"phase":"night","number":2},"expires":{"phase":"night","number":3},"active":true}"#,
+        );
+
+        crate::tb::day::gossip_statement(&mut state, &mut context, true).unwrap();
+        enter_night(&mut state, &mut context);
+        complete_kill(&mut state, &mut context, "2");
+
+        assert!(model::is_alive(&state, &w("2")));
+        assert!(model::array(state.value(), "deaths").is_empty());
+    }
+
+    #[test]
+    fn a_fool_survives_the_first_gossip_death_and_dies_to_the_next() {
+        let (mut state, mut context) = gossip_state(1);
+        crate::tb::day::gossip_statement(&mut state, &mut context, true).unwrap();
+        enter_night(&mut state, &mut context);
+        complete_kill(&mut state, &mut context, "3");
+
+        assert!(model::is_alive(&state, &w("3")));
+        assert!(model::used_flag(&state, &w("3"), "fool"));
+        assert!(model::array(state.value(), "deaths").is_empty());
+
+        // Record tomorrow's true statement and rebuild the next night.
+        model::with_state_object(&mut state, |root| {
+            if let Some(day) = model::field_mut(root, "day") {
+                set(day, "number", Value::Number(2.0));
+                set(day, "ended", Value::Bool(false));
+            }
+            if let Some(night) = model::field_mut(root, "night") {
+                set(night, "number", Value::Number(3.0));
+                set(night, "queue", Value::Array(Vec::new()));
+            }
+        });
+        model::set_text(&mut state, "phase", "day");
+        crate::tb::day::gossip_statement(&mut state, &mut context, true).unwrap();
+        model::set_text(&mut state, "phase", "night");
+        start_night(&mut state, &mut context).unwrap();
+        complete_kill(&mut state, &mut context, "3");
+
+        assert!(!model::is_alive(&state, &w("3")));
+        assert_eq!(model::array(state.value(), "deaths").len(), 1);
     }
 
     #[test]
