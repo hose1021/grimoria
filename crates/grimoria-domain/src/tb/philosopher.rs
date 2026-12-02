@@ -12,7 +12,7 @@
 //! ability without gaining anything, and a chosen character already held by a
 //! seat is rejected.
 
-use grimoria_wire::{Value, Wtf16};
+use grimoria_wire::Wtf16;
 
 use crate::state::State;
 

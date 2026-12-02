@@ -36,7 +36,7 @@ mod tests {
     use super::*;
     use crate::effects::{AtPhase, DeadAt};
     use crate::kernel::ExecutionContext;
-    use crate::tb::model::{self, object, text_value};
+    use crate::tb::model::{self, object};
     use crate::tb::night::{StepProblem, complete_step};
 
     fn w(text: &str) -> Wtf16 {

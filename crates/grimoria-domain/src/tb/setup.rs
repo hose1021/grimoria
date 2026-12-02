@@ -8,7 +8,7 @@ use crate::state::State;
 use super::model::{
     self, array, boolean, get, key, object, set, string, text_value, with_player, with_state_object,
 };
-use super::roles::{self, composition_for, composition_for_shift};
+use super::roles::{self, composition_for_shift};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Problem {
