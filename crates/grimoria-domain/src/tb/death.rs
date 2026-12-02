@@ -252,6 +252,7 @@ pub fn resurrect(state: &mut State, player: &Wtf16) -> bool {
         model::set(target, "alive", Value::Bool(true));
         model::set(target, "registeredDead", Value::Bool(false));
         model::set(target, "deadAt", Value::Null);
+        model::set(target, "voteToken", Value::Bool(true));
     });
     reset_ability(state, player);
     true

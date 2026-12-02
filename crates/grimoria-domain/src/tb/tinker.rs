@@ -54,9 +54,14 @@ pub fn kill(
     let Some(player) = model::player(state, player_id) else {
         return Err(Problem::new("error.1", "Игрок не найден."));
     };
-    if !model::boolean(player, "alive").unwrap_or(false)
-        || model::role_of(player).as_deref() != Some("tinker")
-    {
+    if !model::boolean(player, "alive").unwrap_or(false) {
+        return Err(Problem::new("error.58", "Тинкер не в игре или уже мёртв."));
+    }
+    let borrowed = model::get(player, "used")
+        .and_then(|used| model::string(used, "philosopherAbility"))
+        .and_then(|value| value.to_utf8().ok())
+        .is_some_and(|ability| ability == "tinker");
+    if model::role_of(player).as_deref() != Some("tinker") && !borrowed {
         return Err(Problem::new("error.58", "Тинкер не в игре или уже мёртв."));
     }
     let (phase, number) = match model::phase(state).as_str() {

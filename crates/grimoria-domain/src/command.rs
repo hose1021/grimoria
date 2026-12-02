@@ -120,6 +120,15 @@ pub enum CommandKind {
     NewGame,
     ImportGame,
     BagUpdate,
+    RecoverClaim,
+    MadnessPenalty,
+    TinkerDeath,
+    ManualCorrection,
+    RecordBmrOutcome,
+    RecordSvOutcome,
+    ResurrectPlayer,
+    SetWinner,
+    SetReviewOpen,
 }
 
 /// Result of one spec execution on an isolated draft.
@@ -231,6 +240,15 @@ pub fn command_spec(name: &str) -> Option<&'static CommandSpec> {
         "newGame" => Some(&crate::tb::commands::NEW_GAME),
         "importGame" => Some(&crate::tb::commands::IMPORT_GAME),
         "bagUpdate" => Some(&crate::tb::commands::BAG_UPDATE),
+        "recoverClaim" => Some(&crate::tb::commands::RECOVER_CLAIM),
+        "madnessPenalty" => Some(&crate::tb::commands::MADNESS_PENALTY),
+        "tinkerDeath" => Some(&crate::tb::commands::TINKER_DEATH),
+        "manualCorrection" => Some(&crate::tb::commands::MANUAL_CORRECTION),
+        "recordBmrOutcome" => Some(&crate::tb::commands::RECORD_BMR_OUTCOME),
+        "recordSvOutcome" => Some(&crate::tb::commands::RECORD_SV_OUTCOME),
+        "resurrectPlayer" => Some(&crate::tb::commands::RESURRECT_PLAYER),
+        "setWinner" => Some(&crate::tb::commands::SET_WINNER),
+        "setReviewOpen" => Some(&crate::tb::commands::SET_REVIEW_OPEN),
         _ => None,
     }
 }
@@ -5669,5 +5687,34 @@ mod tests {
                 .as_deref(),
             Some("handle-version")
         );
+    }
+}
+
+#[cfg(test)]
+mod contract_surface_tests {
+    use crate::command::command_spec;
+    use crate::state::{entries, field};
+    use grimoria_wire::Value;
+
+    #[test]
+    fn every_contract_command_has_a_registered_spec() {
+        let boundary = Value::parse(include_str!("../../../contracts/engine-boundary.json"))
+            .expect("the boundary contract parses");
+        let surface = field(entries(&boundary).expect("object"), "surface").expect("surface");
+        let commands = field(entries(surface).expect("object"), "commands").expect("commands");
+        let Value::Array(commands) = commands else {
+            panic!("surface.commands is an array");
+        };
+        assert_eq!(commands.len(), 47);
+        for command in commands {
+            let Value::String(command) = command else {
+                panic!("a command name is a string");
+            };
+            let name = command.to_utf8().expect("a command name is valid UTF-8");
+            assert!(
+                command_spec(&name).is_some(),
+                "the contract command {name} has no Rust spec"
+            );
+        }
     }
 }
