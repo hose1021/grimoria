@@ -94,6 +94,7 @@ fn role_step_spec(role_id: &str) -> (&'static str, &'static str) {
         "innkeeper" => ("note", "two"),
         "devilsadvocate" => ("note", "one-any"),
         "assassin" => ("none", "one-any"),
+        "professor" => ("none", "one-any"),
         "imp" => ("none", "one-any"),
         "zombuul" => ("none", "one-any"),
         "gambler" => ("none", "player-character"),
@@ -118,6 +119,35 @@ fn someone_died_on_day(state: &State, day: u32) -> bool {
     })
 }
 
+/// The ordered role ids for one night, before seats and deaths are applied.
+fn night_sequence(state: &State, night: u32) -> Vec<String> {
+    let first = night == 1;
+    let all_tb = model::script_roles(state).iter().all(|id| {
+        crate::registry::character(id)
+            .is_some_and(|character| character.edition == crate::registry::Edition::Tb)
+    });
+    if all_tb {
+        let sequence: &[&str] = if first {
+            &roles::FIRST_NIGHT
+        } else {
+            &roles::OTHER_NIGHT
+        };
+        return sequence.iter().map(|role| (*role).to_string()).collect();
+    }
+    let mut ordered: Vec<(u32, String)> = Vec::new();
+    if first {
+        ordered.push((19, "minioninfo".to_string()));
+        ordered.push((23, "demoninfo".to_string()));
+    }
+    for role_id in model::script_roles(state) {
+        if let Some(position) = crate::registry::night_position(&role_id, first) {
+            ordered.push((position, role_id));
+        }
+    }
+    ordered.sort_by_key(|(position, _)| *position);
+    ordered.into_iter().map(|(_, role)| role).collect()
+}
+
 /// Builds the queue for the current night number.
 pub fn build_queue(state: &State) -> Vec<Value> {
     let night = model::night_number(state).max(1);
@@ -131,36 +161,7 @@ pub fn build_queue(state: &State) -> Vec<Value> {
             .iter()
             .any(|id| id.to_utf8().as_deref() == Ok(role_id))
     };
-    let all_tb = model::script_roles(state).iter().all(|id| {
-        crate::registry::character(id)
-            .is_some_and(|character| character.edition == crate::registry::Edition::Tb)
-    });
-    let sequence: Vec<String> = if all_tb {
-        if first {
-            roles::FIRST_NIGHT
-                .iter()
-                .map(|role| (*role).to_string())
-                .collect()
-        } else {
-            roles::OTHER_NIGHT
-                .iter()
-                .map(|role| (*role).to_string())
-                .collect()
-        }
-    } else {
-        let mut ordered: Vec<(u32, String)> = Vec::new();
-        if first {
-            ordered.push((19, "minioninfo".to_string()));
-            ordered.push((23, "demoninfo".to_string()));
-        }
-        for role_id in model::script_roles(state) {
-            if let Some(position) = crate::registry::night_position(&role_id, first) {
-                ordered.push((position, role_id));
-            }
-        }
-        ordered.sort_by_key(|(position, _)| *position);
-        ordered.into_iter().map(|(_, role)| role).collect()
-    };
+    let sequence = night_sequence(state, night);
     let size = model::order(state).len();
     let living = model::living_ids(state);
     let mut steps = Vec::new();
@@ -285,6 +286,9 @@ pub fn build_queue(state: &State) -> Vec<Value> {
         if role_id == "courtier" && model::used_flag(state, &actor, "courtier") {
             continue;
         }
+        if role_id == "professor" && model::used_flag(state, &actor, "professor") {
+            continue;
+        }
         if role_id == "zombuul" && someone_died_on_day(state, night.saturating_sub(1)) {
             continue;
         }
@@ -389,6 +393,71 @@ pub fn insert_death_step(state: &mut State, role_id: &str, actor: &Wtf16) {
     let (info_kind, target_mode) = role_step_spec(role_id);
     let mut step = make_role_step(state, night, index, role_id, actor, info_kind, target_mode);
     set(&mut step, "deadTonight", Value::Bool(true));
+    let order = index as f64;
+    model::with_state_object(state, |root| {
+        if let Some(queue) = model::field_mut(root, "night")
+            .and_then(|night| model::field_mut(night, "queue"))
+            .and_then(|value| match value {
+                Value::Array(items) => Some(items),
+                _ => None,
+            })
+        {
+            let at = queue
+                .iter()
+                .position(|existing| {
+                    model::get(existing, "order")
+                        .and_then(|value| match value {
+                            Value::Number(value) => Some(*value),
+                            _ => None,
+                        })
+                        .is_some_and(|value| value > order)
+                })
+                .unwrap_or(queue.len());
+            queue.insert(at, step);
+        }
+    });
+}
+
+/// Re-opens or inserts the wake of a player resurrected during the night when
+/// their printed night position is still ahead of the ability that revived
+/// them. A death-pruned step is revived instead of duplicated.
+pub fn insert_resurrected_step(state: &mut State, actor: &Wtf16, after_order: f64) {
+    let Some(role_id) = model::player_role(state, actor) else {
+        return;
+    };
+    let night = model::night_number(state).max(1);
+    let Some(index) = night_sequence(state, night)
+        .iter()
+        .position(|role| role == &role_id)
+    else {
+        return;
+    };
+    if index as f64 <= after_order {
+        return;
+    }
+    let mut reopened = false;
+    model::with_state_object(state, |root| {
+        if let Some(night) = model::field_mut(root, "night")
+            && let Some(queue) = model::array_mut(night, "queue")
+            && let Some(step) = queue.iter_mut().find(|step| {
+                model::string_eq(step, "kind", "role")
+                    && model::string(step, "actorId").as_ref() == Some(actor)
+            })
+        {
+            model::set(step, "done", Value::Bool(false));
+            model::set(step, "skipped", Value::Bool(false));
+            model::set(step, "completedAt", Value::Null);
+            model::set(step, "note", Value::Null);
+            model::set(step, "noteKey", Value::Null);
+            model::set(step, "noteVars", Value::Null);
+            reopened = true;
+        }
+    });
+    if reopened {
+        return;
+    }
+    let (info_kind, target_mode) = role_step_spec(&role_id);
+    let step = make_role_step(state, night, index, &role_id, actor, info_kind, target_mode);
     let order = index as f64;
     model::with_state_object(state, |root| {
         if let Some(queue) = model::field_mut(root, "night")
@@ -1088,6 +1157,37 @@ pub fn complete_step(
                     let number = model::night_number(state).max(1);
                     super::death::kill(state, context, actor, "gambler", "night", number);
                 }
+            "professor" => {
+                if model::used_flag(state, actor, "professor") {
+                    return Err(StepProblem::rejected(
+                        "error.29",
+                        "Способность уже использована.",
+                    ));
+                }
+                let Some(target) = targets.first() else {
+                    return Err(StepProblem::rejected("error.36", "Выберите цель."));
+                };
+                if model::is_alive(state, target) {
+                    return Err(StepProblem::rejected("error.36", "Цель должна быть мертва."));
+                }
+                model::mark_used(state, actor, "professor");
+                let after_order = model::get(&step, "order")
+                    .and_then(|value| match value {
+                        Value::Number(value) => Some(*value),
+                        _ => None,
+                    })
+                    .unwrap_or(f64::INFINITY);
+                let name = model::name_of(state, target);
+                let note = match super::professor::resolve(state, actor, target, after_order) {
+                    super::professor::Outcome::Resurrected => format!("Воскрешён: {name}."),
+                    super::professor::Outcome::Impaired => {
+                        "Способность не сработала: профессор отравлен или пьян.".to_string()
+                    }
+                    super::professor::Outcome::NotTownsfolk => {
+                        format!("{name} не воскрешён: не Горожанин.")
+                    }
+                };
+                update_step_fields(state, key, vec![("note", text_value(&note))]);
             }
             "imp" | "zombuul" => {
                 if let Some(target) = targets.first() {

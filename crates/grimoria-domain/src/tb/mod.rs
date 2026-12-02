@@ -11,6 +11,7 @@ pub mod gambler;
 pub mod information;
 pub mod model;
 pub mod night;
+pub mod professor;
 pub mod registration;
 pub mod roles;
 pub mod setup;
