@@ -316,12 +316,12 @@ mod tests {
             model::string(&completed, "noteKey")
                 .and_then(|key| key.to_utf8().ok())
                 .as_deref(),
-            Some("note.chambermaid")
+            Some("note.finished")
         );
-        assert_eq!(
-            model::get(&completed, "noteVars").and_then(|vars| model::number(vars, "count")),
-            Some(2.0)
-        );
+        assert!(matches!(
+            model::get(&completed, "noteVars"),
+            None | Some(Value::Null)
+        ));
     }
 
     #[test]

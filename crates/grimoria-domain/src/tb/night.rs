@@ -1855,7 +1855,9 @@ pub fn complete_step(
             error_code: Some("error.66"),
         });
     }
-    if info.needs_choice() {
+    let edition_step = model::boolean(&step, "sv").unwrap_or(false)
+        || model::boolean(&step, "bmr").unwrap_or(false);
+    if !edition_step && info.needs_choice() {
         let accepted = given.as_ref().and_then(|given| {
             super::information::accept_given(&info, Some(given), strict_pair).ok()
         });
@@ -3415,9 +3417,12 @@ pub fn complete_step(
         // answer leaves the default `note.finished` on an information step.
         // Cerenovus and Pit-Hag write their note during completion, so their
         // own note survives a supplied target.
-        let role_owned_note = matches!(role.as_str(), "philosopher" | "pithag" | "cerenovus");
+        let role_owned_note = matches!(
+            role.as_str(),
+            "philosopher" | "pithag" | "cerenovus" | "lunatic" | "po"
+        );
         let (note_key, note_text, note_vars): (Option<String>, String, Value) =
-            if info_kind != "none" && (given.is_none() || role_owned_note) {
+            if info_kind != "none" && role_owned_note {
                 (note_key.map(|key| key.to_string()), note_text, note_vars)
             } else if info_kind != "none" {
                 // A supplied host answer lives in `given`; the step keeps the
