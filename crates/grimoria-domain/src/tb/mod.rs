@@ -32,5 +32,6 @@ pub mod roles;
 pub mod savant;
 pub mod setup;
 pub mod shabaloth;
+pub mod sweetheart;
 pub mod tinker;
 pub mod towncrier;

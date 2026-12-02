@@ -126,8 +126,13 @@ pub fn kill_with(
         set(player, "voteToken", Value::Bool(true));
     });
     model::with_state_object(state, |root| model::push(root, "deaths", death.clone()));
-    if !zombuul_registers_death && phase == "night" && role_id.as_deref() == Some("ravenkeeper") {
-        super::night::insert_death_step(state, "ravenkeeper", player_id);
+    if !zombuul_registers_death && phase == "night" {
+        match role_id.as_deref() {
+            Some(role @ ("ravenkeeper" | "sweetheart")) => {
+                super::night::insert_death_step(state, role, player_id);
+            }
+            _ => {}
+        }
     }
     let role_label = role_id
         .as_deref()

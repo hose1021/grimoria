@@ -113,6 +113,8 @@ fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
         "lunatic" => ("note", "one-any"),
         "grandmother" => ("character", "one-any"),
         "moonchild" => ("note", "none"),
+        // "When you die, 1 player is drunk from now on" (Sweetheart r2704).
+        "sweetheart" => ("note", "one-any"),
         // "not yourself" (Dreamer r2904), so the shared one-other mode
         // rejects the Dreamer's own seat before the pair is built.
         "dreamer" => ("note", "one-other"),
@@ -334,6 +336,23 @@ pub fn build_queue(state: &State) -> Vec<Value> {
         if role_id == "moonchild" {
             // The Moonchild never wakes while alive; a pending death is queued
             // after the scripted roles below.
+            continue;
+        }
+        if role_id == "sweetheart" {
+            // The Sweetheart only wakes after dying this night or the
+            // preceding day (Sweetheart r2704).
+            let Some(actor) = super::sweetheart::died_recently(state, night) else {
+                continue;
+            };
+            if is_blocked(&actor) {
+                continue;
+            }
+            let (info_kind, target_mode) = role_step_spec(role_id, night);
+            let mut step =
+                make_role_step(state, night, index, role_id, &actor, info_kind, target_mode);
+            set(&mut step, "actorAlive", Value::Bool(false));
+            set(&mut step, "deadTonight", Value::Bool(true));
+            steps.push(step);
             continue;
         }
         let Some(actor) = living_with_role(state, role_id) else {
@@ -1318,6 +1337,17 @@ pub fn complete_step(
                         model::night_number(state).max(1) + 1,
                         true,
                     );
+                }
+            }
+            "sweetheart" => {
+                if let Some(target) = targets.first()
+                    && !crate::effects::is_impaired(
+                        state,
+                        actor,
+                        crate::effects::state_at(state),
+                    )
+                {
+                    super::sweetheart::mark_drunk(state, actor, target);
                 }
             }
             "courtier" => {
