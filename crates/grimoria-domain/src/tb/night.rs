@@ -3428,51 +3428,6 @@ pub fn complete_step(
             &info_kind,
             context.ruleset,
         );
-        // A supplied Dreamer/Sage pair is a validated host answer; TS records
-        // it as the information-pair choice line after the step log.
-        if given.is_some()
-            && matches!(role.as_str(), "dreamer" | "sage")
-            && crate::rulesets::requires_info_pair(context.ruleset)
-            && let Some(given_value) = given.as_ref()
-        {
-            let detail = model::array(given_value, "pair")
-                .iter()
-                .filter_map(|value| match value {
-                    Value::String(text) => text.to_utf8().ok(),
-                    _ => None,
-                })
-                .collect::<Vec<_>>()
-                .join(" / ");
-            let phase = format!("Ночь {}", model::night_number(state).max(1));
-            let count = model::log_count(state);
-            model::add_log(
-                state,
-                object(vec![
-                    (
-                        "id",
-                        text_value(&format!("log-{}-{}", count + 1, context.next_id_suffix(5))),
-                    ),
-                    ("at", Value::String(context.at.clone())),
-                    ("phase", text_value(&phase)),
-                    ("kind", text_value("choice")),
-                    (
-                        "title",
-                        text_value(
-                            "Ведущий показывает пару: содержимое ответа проверяется по официальному ограничению.",
-                        ),
-                    ),
-                    ("detail", text_value(&detail)),
-                    (
-                        "playerId",
-                        actor
-                            .as_ref()
-                            .map_or(Value::Null, |id| Value::String(id.clone())),
-                    ),
-                    ("secret", Value::Bool(true)),
-                    ("case", text_value("information-pair")),
-                ]),
-            );
-        }
     }
     if info.needs_choice() {
         let answer = accepted.as_ref().unwrap_or(&result);
@@ -3491,6 +3446,50 @@ pub fn complete_step(
         );
     }
     prune_dead_steps(state, context);
+    // TS records the supplied Dreamer/Sage pair after finishStep's prune, so
+    // the skipped-step log comes first.
+    if let (Some(role_id), Some(given_value)) = (role.as_deref(), given.as_ref())
+        && matches!(role_id, "dreamer" | "sage")
+        && crate::rulesets::requires_info_pair(context.ruleset)
+    {
+        let detail = model::array(given_value, "pair")
+            .iter()
+            .filter_map(|value| match value {
+                Value::String(text) => text.to_utf8().ok(),
+                _ => None,
+            })
+            .collect::<Vec<_>>()
+            .join(" / ");
+        let phase = format!("Ночь {}", model::night_number(state).max(1));
+        let count = model::log_count(state);
+        model::add_log(
+            state,
+            object(vec![
+                (
+                    "id",
+                    text_value(&format!("log-{}-{}", count + 1, context.next_id_suffix(5))),
+                ),
+                ("at", Value::String(context.at.clone())),
+                ("phase", text_value(&phase)),
+                ("kind", text_value("choice")),
+                (
+                    "title",
+                    text_value(
+                        "Ведущий показывает пару: содержимое ответа проверяется по официальному ограничению.",
+                    ),
+                ),
+                ("detail", text_value(&detail)),
+                (
+                    "playerId",
+                    actor
+                        .as_ref()
+                        .map_or(Value::Null, |id| Value::String(id.clone())),
+                ),
+                ("secret", Value::Bool(true)),
+                ("case", text_value("information-pair")),
+            ]),
+        );
+    }
     if let Some(index) = step_index(state, key) {
         completed = night_queue(state)[index].clone();
     }

@@ -311,15 +311,12 @@ mod tests {
             model::get(&completed, "given").and_then(|given| model::number(given, "value")),
             Some(2.0)
         );
+        // TS stores the number in `given` and keeps the finished note.
         assert_eq!(
             model::string(&completed, "noteKey")
                 .and_then(|key| key.to_utf8().ok())
                 .as_deref(),
-            Some("note.chambermaid")
-        );
-        assert_eq!(
-            model::get(&completed, "noteVars").and_then(|vars| model::number(vars, "count")),
-            Some(2.0)
+            Some("note.finished")
         );
     }
 

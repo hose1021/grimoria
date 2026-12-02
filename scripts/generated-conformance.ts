@@ -122,6 +122,7 @@ interface Options {
   checkpointEvery: number;
   selfTest: boolean;
   debugStep: boolean;
+  progress: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -725,6 +726,7 @@ function parseOptions(argv: string[]): Options {
     checkpointEvery,
     selfTest: argv.includes("--self-test"),
     debugStep: argv.includes("--debug-step"),
+    progress: argv.includes("--progress"),
   };
 }
 
@@ -793,6 +795,11 @@ function run(options: Options): void {
     );
     stats.steps += 1;
     segment.steps += 1;
+    if (options.progress && stats.steps % 100 === 0) {
+      console.error(
+        `progress: ${stats.steps} steps, ${Date.now() - started} ms, seed ${segment.seed}`,
+      );
+    }
 
     if (stats.steps % options.checkpointEvery === 0) {
       checkpoint(wasm, segment, stats.steps, stats);

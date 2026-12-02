@@ -319,13 +319,20 @@ mod tests {
         let (mut state, mut context) = night_state();
         let completed = complete(&mut state, &mut context);
 
+        // TS keeps the default finished note and stores the answer in `given`
+        // (src/core/engine/sv.ts svInfoForStep / night.ts finishStep).
         assert_eq!(
             model::string(&completed, "noteKey").and_then(|key| key.to_utf8().ok()),
+            Some("note.finished".to_string())
+        );
+        let given = model::get(&completed, "given").expect("the answer is in given");
+        assert_eq!(
+            model::string(given, "textKey").and_then(|key| key.to_utf8().ok()),
             Some(NOTE_KEY.to_string())
         );
-        let vars = model::get(&completed, "noteVars").expect("the note carries the number");
+        let vars = model::get(given, "textVars").expect("the note carries the number");
         assert_eq!(model::number(vars, "value"), Some(1.0));
-        let text = model::string(&completed, "note")
+        let text = model::string(given, "text")
             .and_then(|value| value.to_utf8().ok())
             .unwrap();
         assert_eq!(text, "Расстояние от Демона до ближайшего Приспешника: 1.");
