@@ -403,29 +403,72 @@ pub const CHARACTERS: &[CharacterDefinition] = &[
     },
 ];
 
+#[derive(Clone, Copy)]
+pub struct Registry<'a> {
+    characters: &'a [CharacterDefinition],
+}
+
+impl<'a> Registry<'a> {
+    pub const fn new(characters: &'a [CharacterDefinition]) -> Self {
+        Self { characters }
+    }
+
+    pub fn all(&self) -> &'a [CharacterDefinition] {
+        self.characters
+    }
+
+    pub fn character(&self, id: &str) -> Option<&'a CharacterDefinition> {
+        self.characters.iter().find(|character| character.id == id)
+    }
+
+    pub fn team_of(&self, id: &str) -> Option<Team> {
+        self.character(id).map(|character| character.team)
+    }
+
+    pub fn support_of(&self, id: &str) -> Option<Support> {
+        self.character(id).map(|character| character.support)
+    }
+
+    pub fn night_position(&self, id: &str, first_night: bool) -> Option<u32> {
+        let character = self.character(id)?;
+        if first_night {
+            character.first_night
+        } else {
+            character.other_night
+        }
+    }
+
+    /// Three states: `Some(Ok(record))` registered, `Some(Err(()))` known
+    /// official but unregistered, `None` unknown.
+    pub fn lookup(&self, id: &str) -> Option<Result<&'a CharacterDefinition, ()>> {
+        match self.character(id) {
+            Some(record) => Some(Ok(record)),
+            None if is_official(id) => Some(Err(())),
+            None => None,
+        }
+    }
+}
+
+pub const GLOBAL: Registry<'static> = Registry::new(CHARACTERS);
+
 pub fn all() -> &'static [CharacterDefinition] {
-    CHARACTERS
+    GLOBAL.all()
 }
 
 pub fn character(id: &str) -> Option<&'static CharacterDefinition> {
-    CHARACTERS.iter().find(|character| character.id == id)
+    GLOBAL.character(id)
 }
 
 pub fn team_of(id: &str) -> Option<Team> {
-    character(id).map(|character| character.team)
+    GLOBAL.team_of(id)
 }
 
 pub fn support_of(id: &str) -> Option<Support> {
-    character(id).map(|character| character.support)
+    GLOBAL.support_of(id)
 }
 
 pub fn night_position(id: &str, first_night: bool) -> Option<u32> {
-    let character = character(id)?;
-    if first_night {
-        character.first_night
-    } else {
-        character.other_night
-    }
+    GLOBAL.night_position(id, first_night)
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -496,11 +539,7 @@ pub fn is_official(id: &str) -> bool {
 /// Three states: `Some(Ok(record))` registered, `Some(Err(()))` known
 /// official but unregistered, `None` unknown.
 pub fn lookup(id: &str) -> Option<Result<&'static CharacterDefinition, ()>> {
-    match character(id) {
-        Some(record) => Some(Ok(record)),
-        None if is_official(id) => Some(Err(())),
-        None => None,
-    }
+    GLOBAL.lookup(id)
 }
 
 #[cfg(test)]

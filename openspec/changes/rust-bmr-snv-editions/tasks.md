@@ -75,3 +75,7 @@ Issue: #535
 - Roster reset without a script: `a_roster_reset_without_a_script_keeps_the_current_script`
   proves `set_roster` preserves `script` and `scriptId`.
 - Mutation gate: 30/30 killed, including the script-patch probe.
+- Registry gate: `a_test_character_is_added_through_the_registry_alone`
+  builds a table-parameterized registry with one test record and a mixed TB/BMR
+  script, and gets a verified automatic verdict; a known-unregistered official
+  role stays unsupported.

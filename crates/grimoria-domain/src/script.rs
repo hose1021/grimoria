@@ -3,7 +3,7 @@
 use grimoria_wire::Value;
 
 use crate::jinx::{self, JinxPair};
-use crate::registry::{self, Support};
+use crate::registry::{self, Registry, Support};
 
 #[derive(Clone, Debug)]
 pub struct ScriptError {
@@ -31,7 +31,11 @@ pub enum RoleState {
 }
 
 pub fn role_state(id: &str) -> RoleState {
-    match registry::lookup(id) {
+    role_state_with(&registry::GLOBAL, id)
+}
+
+pub fn role_state_with(registry: &Registry<'_>, id: &str) -> RoleState {
+    match registry.lookup(id) {
         Some(Ok(_)) => RoleState::Registered,
         Some(Err(())) => RoleState::KnownUnregistered,
         None => RoleState::Unknown,
@@ -55,6 +59,13 @@ fn field<'a>(entries: &'a [(grimoria_wire::Wtf16, Value)], name: &str) -> Option
 /// Parses a script definition. Unknown role ids reject; known official
 /// characters without a registry record are accepted and stay unsupported.
 pub fn parse_script(value: &Value) -> Result<ScriptDefinition, ScriptError> {
+    parse_script_with(&registry::GLOBAL, value)
+}
+
+pub fn parse_script_with(
+    registry: &Registry<'_>,
+    value: &Value,
+) -> Result<ScriptDefinition, ScriptError> {
     let Value::Object(entries) = value else {
         return Err(ScriptError {
             code: "error.script",
@@ -93,7 +104,7 @@ pub fn parse_script(value: &Value) -> Result<ScriptDefinition, ScriptError> {
                 message: "Script roles must be strings.".to_string(),
             });
         };
-        match role_state(&role_id) {
+        match role_state_with(registry, &role_id) {
             RoleState::Unknown => {
                 return Err(ScriptError {
                     code: "error.unknown",
@@ -181,14 +192,18 @@ pub struct Compatibility {
 /// The verdict from the weakest role and interaction. `manualOnly` is a script
 /// flag and does not change the level.
 pub fn compatibility(script: &ScriptDefinition) -> Compatibility {
+    compatibility_with(&registry::GLOBAL, script)
+}
+
+pub fn compatibility_with(registry: &Registry<'_>, script: &ScriptDefinition) -> Compatibility {
     let mut level = Support::Verified;
     let mut verified = 0;
     let mut storyteller = 0;
     let mut unsupported = 0;
     let mut unknown = Vec::new();
     for role in &script.roles {
-        let support = match role_state(role) {
-            RoleState::Registered => registry::support_of(role).unwrap_or(Support::Unsupported),
+        let support = match role_state_with(registry, role) {
+            RoleState::Registered => registry.support_of(role).unwrap_or(Support::Unsupported),
             RoleState::KnownUnregistered => {
                 unknown.push(role.clone());
                 Support::Unsupported
@@ -309,6 +324,48 @@ mod tests {
         parsed.manual_only = true;
         let verdict = compatibility(&parsed);
         assert!(!verdict.automatic);
+    }
+
+    #[test]
+    fn a_test_character_is_added_through_the_registry_alone() {
+        use crate::registry::{CapabilityKind, CharacterDefinition, Edition, Registry, Team};
+
+        const TEST_CAPABILITIES: &[CapabilityKind] = &[];
+        let extra = CharacterDefinition {
+            id: "test-bmr",
+            name: "Test BMR",
+            team: Team::Townsfolk,
+            edition: Edition::Bmr,
+            first_night: None,
+            other_night: None,
+            setup: false,
+            support: Support::Verified,
+            oldid: "r0",
+            capabilities: TEST_CAPABILITIES,
+        };
+        let mut characters = registry::all().to_vec();
+        characters.push(extra);
+        let local = Registry::new(&characters);
+        let mixed = parse_script_with(
+            &local,
+            &Value::parse(r#"{"id":"mixed","edition":"custom","roles":["imp","test-bmr"]}"#)
+                .unwrap(),
+        )
+        .unwrap();
+        let verdict = compatibility_with(&local, &mixed);
+        assert_eq!(verdict.level, Support::Verified);
+        assert!(verdict.automatic);
+        assert_eq!(verdict.verified, 2);
+
+        let unregistered = parse_script_with(
+            &local,
+            &Value::parse(r#"{"id":"x","roles":["imp","pukka"]}"#).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(
+            compatibility_with(&local, &unregistered).level,
+            Support::Unsupported
+        );
     }
 
     #[test]
