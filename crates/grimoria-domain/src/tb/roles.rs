@@ -137,6 +137,7 @@ pub fn label_ru(id: &str) -> &'static str {
         "scarletwoman" => "Блудница",
         "baron" => "Барон",
         "imp" => "Чёрт",
+        "vigormortis" => "Вигормортис",
         _ => "Ночной шаг",
     }
 }
@@ -177,6 +178,11 @@ pub fn composition_for_shift(
     if has("fanggu") {
         outsiders += 1;
     }
+    // Vigormortis r3015: "[-1 Outsider]". With no Outsider token to remove,
+    // the Townsfolk count does not change.
+    if has("vigormortis") && outsiders > 0 {
+        outsiders -= 1;
+    }
     let shift = outsiders - base_outsiders;
     let townsfolk = i32::try_from(value[0]).ok()? - shift;
     value[0] = u32::try_from(townsfolk).ok()?;
@@ -188,7 +194,7 @@ pub fn composition_for_shift(
 pub fn composition_for(count: u32, roles: &[String]) -> Option<[u32; 4]> {
     let mut value = composition(count)?;
     let has = |id: &str| roles.iter().any(|role| role == id);
-    let base_outsiders = value[1];
+    let base_outsiders = i32::try_from(value[1]).ok()?;
     let mut outsiders = base_outsiders;
     if has("baron") {
         outsiders += 2;
@@ -197,12 +203,15 @@ pub fn composition_for(count: u32, roles: &[String]) -> Option<[u32; 4]> {
     if has("fanggu") {
         outsiders += 1;
     }
-    let shift = outsiders - base_outsiders;
-    if shift > value[0] {
-        return None;
+    // Vigormortis r3015: "[-1 Outsider]". With no Outsider token to remove,
+    // the Townsfolk count does not change.
+    if has("vigormortis") && outsiders > 0 {
+        outsiders -= 1;
     }
-    value[0] -= shift;
-    value[1] = outsiders;
+    let shift = outsiders - base_outsiders;
+    let townsfolk = i32::try_from(value[0]).ok()? - shift;
+    value[0] = u32::try_from(townsfolk).ok()?;
+    value[1] = u32::try_from(outsiders).ok()?;
     Some(value)
 }
 

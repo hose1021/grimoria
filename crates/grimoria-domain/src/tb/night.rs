@@ -105,6 +105,7 @@ fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
         "po" => ("none", "po"),
         "pukka" => ("none", "one-any"),
         "fanggu" => ("none", "one-any"),
+        "vigormortis" => ("none", "one-any"),
         "imp" => ("none", "one-any"),
         "zombuul" => ("none", "one-any"),
         // "Each night*, choose a player: they die" (Vortox r3017). The first
@@ -482,8 +483,14 @@ pub fn build_queue(state: &State) -> Vec<Value> {
             // the death-triggered step at her official slot.
             continue;
         }
-        let Some(actor) = living_with_role(state, role_id) else {
-            continue;
+        let actor = match living_with_role(state, role_id) {
+            Some(actor) => actor,
+            // A Minion killed by the Vigormortis keeps acting at its printed
+            // slot while the Vigormortis lives (r3015).
+            None => match super::vigormortis::retained_actor(state, role_id) {
+                Some(actor) => actor,
+                None => continue,
+            },
         };
         if is_blocked(&actor) {
             continue;
@@ -2133,26 +2140,42 @@ pub fn complete_step(
                     ],
                 );
             }
-            "imp" | "zombuul" | "fanggu" | "vortox" => {
+            "imp" | "zombuul" | "fanggu" | "vortox" | "vigormortis" => {
                 if let Some(target) = targets.first() {
-                    let resolved = if role == "fanggu" {
-                        super::fanggu::resolve(state, context, actor, target)
-                    } else {
-                        super::death::resolve_attack(
+                    let (resolved, vigormortis) = if role == "vigormortis" {
+                        let outcome = super::vigormortis::resolve(
                             state,
                             context,
                             actor,
                             target,
                             redirect.as_ref(),
+                        );
+                        (outcome.attack.clone(), Some(outcome))
+                    } else if role == "fanggu" {
+                        (super::fanggu::resolve(state, context, actor, target), None)
+                    } else {
+                        (
+                            super::death::resolve_attack(
+                                state,
+                                context,
+                                actor,
+                                target,
+                                redirect.as_ref(),
+                            ),
+                            None,
                         )
                     };
                     let attack = match resolved {
                         super::death::Attack::NoDeath(reason) => {
+                            let note = vigormortis.as_ref().map_or_else(
+                                || reason.clone(),
+                                |outcome| super::vigormortis::note_text(state, outcome),
+                            );
                             let attack = object(vec![
                                 ("noDeath", Value::Bool(true)),
                                 ("reason", text_value(&reason)),
                             ]);
-                            (attack, reason, "prevented", None, None)
+                            (attack, note, "prevented", None, None)
                         }
                         super::death::Attack::NeedsRedirect(options) => {
                             let reason = "Выберите, умирает Мэр, кто-то вместо него или никто.";
@@ -2215,6 +2238,10 @@ pub fn complete_step(
                                 }
                             };
                             let name = model::name_of(state, &player_id);
+                            let note = vigormortis.as_ref().map_or_else(
+                                || format!("Погиб: {name}."),
+                                |outcome| super::vigormortis::note_text(state, outcome),
+                            );
                             let attack = object(vec![
                                 ("noDeath", Value::Bool(false)),
                                 ("deathId", Value::String(player_id)),
@@ -2223,20 +2250,17 @@ pub fn complete_step(
                                 ("inheritance", inheritance_value),
                                 ("pendingInheritance", pending.clone().unwrap_or(Value::Null)),
                             ]);
-                            (
-                                attack,
-                                format!("Погиб: {name}."),
-                                "death",
-                                Some(death),
-                                pending,
-                            )
+                            (attack, note, "death", Some(death), pending)
                         }
                     };
                     let (attack, note, consequence, _death, pending) = attack;
                     let completed = mark_step(state, context, key, &[], None, pending, false)
                         .ok_or_else(|| StepProblem::rejected("error.36", "Шаг не найден."))?;
                     let mut fields = vec![("result", attack.clone()), ("note", text_value(&note))];
-                    if consequence == "death" {
+                    if let Some(outcome) = &vigormortis {
+                        fields.push(("noteKey", text_value(super::vigormortis::NOTE_KEY)));
+                        fields.push(("noteVars", super::vigormortis::note_vars(state, outcome)));
+                    } else if consequence == "death" {
                         let note_key = if role == "vortox" {
                             super::vortox::NOTE_KEY
                         } else {
@@ -2329,6 +2353,8 @@ pub fn complete_step(
                                 "Фань Гу атакует"
                             } else if role == "vortox" {
                                 "Вортокс атакует"
+                            } else if role == "vigormortis" {
+                                "Вигормортис атакует"
                             } else {
                                 "Имп атакует"
                             }),
@@ -2896,6 +2922,11 @@ pub fn prune_dead_steps(state: &mut State, context: &mut ExecutionContext) {
                 return None;
             }
             if model::is_alive(state, &actor) {
+                return None;
+            }
+            // A Minion killed by the Vigormortis keeps its ability, so its
+            // wake is not pruned while the Vigormortis lives (r3015).
+            if super::vigormortis::retains_ability(state, &actor) {
                 return None;
             }
             let key = model::string(&step, "key")?.to_utf8().ok()?;
