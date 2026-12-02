@@ -1187,6 +1187,11 @@
       "name": "the Tinker, the Po and the Shabaloth resolve on the night-step capability, not in the step completion"
     },
     {
+      "key": "scripts/rollback-drill.test.ts::the rollback drill keeps mixed-engine tracks byte-identical in ci mode",
+      "file": "scripts/rollback-drill.test.ts",
+      "name": "the rollback drill keeps mixed-engine tracks byte-identical in ci mode"
+    },
+    {
       "key": "scripts/rule-registry.test.ts::a citation name the matrix cannot hold is reported instead of written",
       "file": "scripts/rule-registry.test.ts",
       "name": "a citation name the matrix cannot hold is reported instead of written"
