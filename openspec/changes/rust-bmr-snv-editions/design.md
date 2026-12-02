@@ -24,6 +24,25 @@ Build order: K0, K1, K2 first. Then BMR follows K3 and K5; S&V information
 follows K4 and transformation follows K6. Groups 2 and 3 of the role plan run in
 parallel after their gates; Fang Gu and Evil Twin need both K3 and K6.
 
+## Script architecture
+
+ADR 0008 fixes the extensibility model. A global character registry holds stable
+ids and capability metadata; a script is a definition (id, name, role ids,
+source, author, manual-only flag, certified ruleset revision). Setup, night
+order, effects, events and win are edition-neutral; the selected script and the
+per-character data decide behavior. Capabilities are typed and classified as
+automatic, manual-only or unsupported. Official jinxes live in a versioned
+registry checked against `docs/official/jinxes.json`; a pair without a
+registered behavior keeps the script manual-only. Compatibility is computed from
+the weakest role and interaction. Saved games record the script definition and
+ruleset revision, so replay is stable.
+
+Acceptance: a new script of supported characters needs only its definition. A
+new character needs its module, metadata, localization, pinned evidence and
+tests. The Al vs Al script (issue #481, 24 characters plus ten follow-up
+characters and official jinxes) is the stress test; it needs no
+edition-specific engine or second coordinator.
+
 ## Module layout
 
 ```

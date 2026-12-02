@@ -141,6 +141,98 @@ execution SHALL give evil the win.
 - **WHEN** a Townsfolk ability resolves with a living Vortox
 - **THEN** the response offers only false answers and names the Vortox reason
 
+### Requirement: The character registry is global and stable
+
+Every character SHALL be a module that declares a stable id, team, edition,
+ability key, night positions, setup capability, capability list, pinned source
+and support level. The registry SHALL be built from the modules and SHALL be the
+only catalog.
+
+**Source**: Issue #481, ADR 0008
+**Tests**: registry tests, `scripts/script-architecture.test.ts`
+
+#### Scenario: Stable ids
+
+- **WHEN** a saved game or journal names a role id
+- **THEN** the registry resolves it after unrelated characters are added
+
+### Requirement: Scripts are data and import is canonical
+
+A script SHALL be a definition (id, name, role ids, source, author, manual-only
+flag, certified ruleset revision). Official script JSON SHALL import through a
+canonical parser that dedupes, preserves order and reports unknown roles. Adding
+a supported script SHALL NOT require an engine, adapter or UI change.
+
+**Source**: Issue #481, ADR 0008
+**Tests**: script import fixtures, a definition-only acceptance test
+
+#### Scenario: New script, no code
+
+- **WHEN** a new script of supported characters is imported
+- **THEN** setup, night, effects and win run through the existing engine
+
+### Requirement: Capabilities are classified
+
+Each capability SHALL be one shared kind with a classification of automatic,
+manual-only or unsupported, a reason and pinned evidence. The kernel SHALL
+dispatch by capability kind and SHALL NOT branch on the edition.
+
+**Source**: Issue #481, ADR 0008
+**Tests**: capability metadata tests
+
+#### Scenario: Manual-only character
+
+- **WHEN** a script contains a character whose capability is manual-only
+- **THEN** the compatibility verdict is manual-only and automatic play is
+  refused with the reason
+
+### Requirement: The Jinx registry is centralized and versioned
+
+Official jinxes SHALL live in one table pinned to the committed date of
+`docs/official/jinxes.json`. Every pair SHALL name its behavior status, source
+and asserting test; an unregistered pair SHALL be unsupported and keep the
+script manual-only. Drift from the snapshot SHALL fail the gate.
+
+**Source**: `docs/official/jinxes.json`, ADR 0008
+**Tests**: `src/core/model/interactions.ts`, Rust registry parity test
+
+#### Scenario: Unclassified pair
+
+- **WHEN** a script contains an official pair with no registered behavior
+- **THEN** the compatibility verdict is unsupported and the reason names the
+  pair
+
+### Requirement: Compatibility and history are explicit
+
+The engine SHALL compute a script compatibility verdict from the weakest role
+and interaction and SHALL record the script definition and ruleset revision in
+the saved game. Replay SHALL use the recorded definition.
+
+**Source**: Issue #481, ADR 0008
+**Tests**: compatibility tests, replay fixtures
+
+#### Scenario: Old game after a table change
+
+- **WHEN** a saved game is replayed after a later registry update
+- **THEN** replay uses the recorded definition and produces the same result
+
+### Requirement: Adding a character does not touch shared coordinators
+
+A character SHALL be added by its own module, metadata, localization, pinned
+evidence and tests. Shared engine changes SHALL be limited to genuinely new
+mechanics with their own capability kind and ADR. No second coordinator, effect
+graph or ledger SHALL be introduced.
+
+**Source**: Issue #481, ADR 0008
+**Tests**: architectural review, capability kind registry
+
+#### Scenario: Al vs Al stress test
+
+- **WHEN** the 24-character Al vs Al script and the ten follow-up characters are
+  expressed over the registry
+- **THEN** every mechanic maps to a shared capability kind or a recorded new
+  mechanic, with no edition-specific engine
+
 ### Requirement: Both editions register all 25 characters
 
 Each edition SHALL register its 25 characters with the pinned oldid, team,

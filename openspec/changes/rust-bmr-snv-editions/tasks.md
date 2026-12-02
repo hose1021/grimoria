@@ -2,6 +2,17 @@
 
 Issue: #535
 
+## 0. Script architecture (ADR 0008)
+
+- [ ] 0.1 Global character registry with stable ids, capability metadata and support levels.
+- [ ] 0.2 Data-driven script definitions and canonical official-JSON import.
+- [ ] 0.3 Typed capabilities with automatic, manual-only and unsupported classification.
+- [ ] 0.4 Centralized versioned Jinx registry checked against `docs/official/jinxes.json`.
+- [ ] 0.5 Computed script compatibility verdict and automatic-play gate.
+- [ ] 0.6 Definition-only acceptance test for a new mixed script.
+- [ ] 0.7 Record the script definition and ruleset revision in the saved game; replay from it.
+- [ ] 0.8 Registry-driven localization and UI metadata.
+
 ## 1. Kernel gates
 
 - [ ] 1.1 K0: add `kernel/roles.rs` with edition-neutral identity, team and registration; keep the TB table.
