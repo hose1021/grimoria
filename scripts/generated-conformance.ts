@@ -535,7 +535,9 @@ function divergence(label: string, segment: Segment, expected: unknown, actual: 
 }
 
 function debugStepInfo(command: Command, before: string): string {
-  if (command.type !== "completeNightStep") return `; debug: type=${command.type}`;
+  if (command.type !== "completeNightStep") {
+    return `; debug: type=${command.type} payload=${JSON.stringify(command.payload ?? {})}`;
+  }
   const payload = (command.payload ?? {}) as Record<string, unknown>;
   const key = String(payload.key ?? "");
   let roleId: string | null = null;
