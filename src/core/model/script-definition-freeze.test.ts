@@ -71,7 +71,7 @@ test("a malformed definition rejects instead of falling back", () => {
     broken((value) => {
       // An unknown field must not survive the boundary validation.
       const withExtra = { ...definition(value), extra: true };
-      value.scriptDefinition = withExtra as unknown as ScriptDefinitionRecord;
+      value.scriptDefinition = withExtra;
     }).some((error) => error.includes("Unknown script definition field")),
   );
   assert.ok(
