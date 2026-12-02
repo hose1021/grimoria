@@ -275,6 +275,9 @@ pub fn build_queue(state: &State) -> Vec<Value> {
         if role_id == "assassin" && model::used_flag(state, &actor, "assassin") {
             continue;
         }
+        if role_id == "courtier" && model::used_flag(state, &actor, "courtier") {
+            continue;
+        }
         if role_id == "zombuul" && someone_died_on_day(state, night.saturating_sub(1)) {
             continue;
         }
@@ -871,6 +874,21 @@ pub fn complete_step(
                         true,
                     );
                 }
+            }
+            "courtier" => {
+                if model::used_flag(state, actor, "courtier") {
+                    return Err(StepProblem::rejected(
+                        "error.29",
+                        "Способность уже использована.",
+                    ));
+                }
+                let Some(character) = character_given
+                    .as_ref()
+                    .and_then(|given| model::string(given, "character"))
+                else {
+                    return Err(StepProblem::rejected("error.39", "Выберите персонажа."));
+                };
+                super::courtier::resolve(state, actor, &character);
             }
             "assassin" => {
                 if model::used_flag(state, actor, "assassin") {

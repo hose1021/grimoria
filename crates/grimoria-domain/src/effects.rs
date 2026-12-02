@@ -439,6 +439,8 @@ fn state_effects(state: &State) -> Vec<EffectRecord> {
 struct PlayerRecord {
     id: Wtf16,
     role_id: String,
+    /// The role the player experiences: a Drunk is their shown character.
+    effective_role: String,
     alive: bool,
 }
 
@@ -449,11 +451,20 @@ fn players(state: &State) -> Vec<PlayerRecord> {
                 .iter()
                 .filter_map(|(id, value)| {
                     let fields = entries(value)?;
+                    let role_id = text(field(fields, "roleId"))
+                        .and_then(|role| role.to_utf8().ok())
+                        .unwrap_or_default();
+                    let effective_role = if role_id == "drunk" {
+                        text(field(fields, "shownRoleId"))
+                            .and_then(|role| role.to_utf8().ok())
+                            .unwrap_or_else(|| role_id.clone())
+                    } else {
+                        role_id.clone()
+                    };
                     Some(PlayerRecord {
                         id: id.clone(),
-                        role_id: text(field(fields, "roleId"))
-                            .and_then(|role| role.to_utf8().ok())
-                            .unwrap_or_default(),
+                        role_id,
+                        effective_role,
                         alive: !matches!(field(fields, "alive"), Some(Value::Bool(false))),
                     })
                 })
@@ -580,6 +591,17 @@ fn resolve_at(at: DeadAt, candidates: &[EffectRecord], players: &[PlayerRecord])
         }
         if let Some(target) = &effect.target_id {
             impaired.insert(target.clone());
+        }
+        if let Some(character) = effect
+            .character_id
+            .as_ref()
+            .and_then(|character| character.to_utf8().ok())
+        {
+            for player in players {
+                if player.effective_role == character {
+                    impaired.insert(player.id.clone());
+                }
+            }
         }
     }
     GraphResult::Ok(EffectGraph {
