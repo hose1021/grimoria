@@ -686,6 +686,21 @@ pub fn check_win(
     if super::mastermind::active(state) {
         return None;
     }
+    // Evil Twin r3101: "If the good player is executed, evil wins." The
+    // execution is resolved before its death, so the pair is read first; an
+    // execution of an already dead player still names its target.
+    let executed = model::execution_death(state, model::day_number(state))
+        .and_then(|death| model::string(death, "playerId"))
+        .or_else(|| {
+            model::get(state.value(), "day")
+                .and_then(|day| model::get(day, "execution"))
+                .and_then(|execution| model::string(execution, "playerId"))
+        });
+    if let Some(executed) = executed
+        && super::eviltwin::good_twin_executed(state, &executed)
+    {
+        return Some(set_winner(state, "evil", "evil-twin", context));
+    }
     let phase = model::phase(state);
     let at = state_at(state);
     let living = model::living_ids(state);
@@ -737,6 +752,14 @@ pub fn check_win(
             == Some(super::roles::Team::Demon)
     });
     if !demon_alive {
+        // Evil Twin r3101: "Good can't win if you both live." The separate
+        // two-alive evil win is not suspended.
+        if super::eviltwin::blocks_good_win(state) {
+            if living.len() <= 2 {
+                return Some(set_winner(state, "evil", "two-alive", context));
+            }
+            return None;
+        }
         return Some(set_winner(state, "good", "demon-dead", context));
     }
     if living.len() <= 2 {
@@ -777,6 +800,7 @@ pub fn set_winner(
             "Кукловод продлил игру, но в дополнительный день никого не казнили."
         }
         "klutz" => "Растяпа публично выбрал злого игрока, и его команда проигрывает.",
+        "evil-twin" => "Казнён добрый Близнец, и зло побеждает.",
         _ => "",
     };
     let winner = object(vec![

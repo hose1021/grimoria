@@ -141,6 +141,9 @@ fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
         // play)" (Pit-Hag r2998). The character is the host's separate answer,
         // so only the player is a target here.
         "pithag" => ("note", "one-any"),
+        // The twins only wake together on the first night to learn each other
+        // (Evil Twin r3101); the pair is the Storyteller's stored choice.
+        "eviltwin" => ("note", "none"),
         // Only a Demon kill inserts the Sage's death-triggered step (Sage
         // r3009); the pair of players is the host's answer.
         "sage" => ("one-of-two", "none"),
@@ -2687,6 +2690,17 @@ pub fn complete_step(
                         ("total", Value::Number(total as f64)),
                     ]),
                 )
+            }
+            // The twins learn each other; the typed record keeps the two
+            // players and their characters from the current ruleset on.
+            "eviltwin" => {
+                let (note_key, text, vars, shown) = super::eviltwin::note(state, actor.as_ref());
+                if crate::rulesets::records_evil_twin_shown(context.ruleset)
+                    && let Some(shown) = shown
+                {
+                    update_step_fields(state, key, vec![("given", shown)]);
+                }
+                (note_key, text, vars)
             }
             _ => (
                 Some("note.finished"),

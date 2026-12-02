@@ -11,6 +11,7 @@ pub mod day;
 pub mod death;
 pub mod dreamer;
 pub mod events;
+pub mod eviltwin;
 pub mod exorcist;
 pub mod fanggu;
 pub mod flowergirl;
