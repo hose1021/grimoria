@@ -46,7 +46,9 @@ mod tests {
     use crate::kernel::ExecutionContext;
     use crate::state::State;
     use crate::tb::model::{self, object, set, text_value};
-    use crate::tb::night::{complete_step, night_queue, start_night, update_step_fields, StepProblem};
+    use crate::tb::night::{
+        StepProblem, complete_step, night_queue, start_night, update_step_fields,
+    };
     use crate::tb::setup::tests_support::game;
     use grimoria_wire::{Value, Wtf16};
 
@@ -163,10 +165,7 @@ mod tests {
             state,
             context,
             &key,
-            &object(vec![(
-                "targetIds",
-                Value::Array(vec![text_value(target)]),
-            )]),
+            &object(vec![("targetIds", Value::Array(vec![text_value(target)]))]),
         )
     }
 
@@ -202,16 +201,15 @@ mod tests {
     fn a_dead_non_townsfolk_stays_dead_and_spends_the_ability() {
         let (mut state, mut context) = professor_night();
         let professor = Wtf16::from_utf8("1");
-        let tinker = Wtf16::from_utf8("3");
-        kill(&mut state, "3");
+        let po = Wtf16::from_utf8("5");
+        kill(&mut state, "5");
+        let before = night_queue(&state).len();
 
-        complete(&mut state, &mut context, "3").unwrap();
+        complete(&mut state, &mut context, "5").unwrap();
 
-        assert!(!model::is_alive(&state, &tinker));
+        assert!(!model::is_alive(&state, &po));
         assert!(model::used_flag(&state, &professor, "professor"));
-        assert!(!night_queue(&state)
-            .iter()
-            .any(|step| model::string(step, "actorId").as_ref() == Some(&tinker)));
+        assert_eq!(night_queue(&state).len(), before);
     }
 
     #[test]
@@ -241,13 +239,12 @@ mod tests {
             );
         });
 
+        let before = night_queue(&state).len();
         complete(&mut state, &mut context, "2").unwrap();
 
         assert!(!model::is_alive(&state, &chambermaid));
         assert!(model::used_flag(&state, &professor, "professor"));
-        assert!(!night_queue(&state)
-            .iter()
-            .any(|step| model::string(step, "actorId").as_ref() == Some(&chambermaid)));
+        assert_eq!(night_queue(&state).len(), before);
     }
 
     #[test]

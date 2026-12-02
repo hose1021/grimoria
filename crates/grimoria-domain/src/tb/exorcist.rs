@@ -143,11 +143,7 @@ mod tests {
         let queue = build_queue(&state);
         model::with_state_object(&mut state, |root| {
             let night = model::field_mut(root, "night").unwrap();
-            model::set(
-                night,
-                "queue",
-                Value::Array(queue.iter().cloned().collect()),
-            );
+            model::set(night, "queue", Value::Array(queue));
         });
         let context = ExecutionContext::new(
             Wtf16::from_utf8("cmd"),
@@ -205,7 +201,10 @@ mod tests {
         assert!(blocked.contains(&Wtf16::from_utf8("2")));
 
         let demon = step_for(&state, "imp");
-        assert!(!model::boolean(&demon, "done").unwrap_or(false), "the Demon step stays queued");
+        assert!(
+            !model::boolean(&demon, "done").unwrap_or(false),
+            "the Demon step stays queued"
+        );
         assert_eq!(
             model::string(&demon, "noteKey").and_then(|key| key.to_utf8().ok()),
             Some(BLOCKED_NOTE_KEY.to_string())

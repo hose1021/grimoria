@@ -131,8 +131,8 @@ mod tests {
         model::with_state_object(&mut state, |root| {
             if let Some(night) = model::field_mut(root, "night") {
                 model::set(night, "number", Value::Number(3.0));
-                if let Some(step) = model::array_mut(night, "queue")
-                    .and_then(|queue| queue.first_mut())
+                if let Some(step) =
+                    model::array_mut(night, "queue").and_then(|queue| queue.first_mut())
                 {
                     model::set(step, "done", Value::Bool(false));
                 }

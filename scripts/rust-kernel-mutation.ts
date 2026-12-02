@@ -212,12 +212,8 @@ export const MUTANTS: Mutant[] = [
     name: "demon registration lost",
     test: "tb::information::tests::the_fortune_teller_says_yes_for_the_imp",
     file: "crates/grimoria-domain/src/tb/registration.rs",
-    from: `    if model::player_role(state, id).as_deref() == Some("imp") {
-        return true;
-    }`,
-    to: `    if model::player_role(state, id).as_deref() == Some("imp") {
-        return false;
-    }`,
+    from: `        .is_some_and(|character| character.team == Team::Demon)`,
+    to: `        .is_some_and(|character| character.team == Team::Minion)`,
   },
   {
     name: "surrogate name lost",

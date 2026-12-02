@@ -46,7 +46,10 @@ impl TargetProblem {
 /// How many of the chosen players woke tonight to use their ability.
 pub fn count(state: &State, targets: &[Wtf16]) -> u32 {
     let woke = night::woke_tonight(state);
-    targets.iter().filter(|target| woke.contains(target)).count() as u32
+    targets
+        .iter()
+        .filter(|target| woke.contains(target))
+        .count() as u32
 }
 
 /// The printed choice: two players who register as alive, never the actor.
@@ -80,9 +83,8 @@ pub fn can_wake(state: &State, actor: &Wtf16) -> bool {
 /// 0, 1 or 2, so the host chooses among every possible value.
 pub fn info(state: &State, actor: Option<&Wtf16>, targets: &[Wtf16]) -> Info {
     let value = count(state, targets);
-    let impaired = actor.is_some_and(|id| {
-        crate::effects::is_impaired(state, id, crate::effects::state_at(state))
-    });
+    let impaired = actor
+        .is_some_and(|id| crate::effects::is_impaired(state, id, crate::effects::state_at(state)));
     Info::Number {
         value,
         possible: vec![0, 1, 2],
@@ -174,11 +176,7 @@ mod tests {
 
     #[test]
     fn no_wake_among_the_chosen_players_counts_zero() {
-        let state = state_with(vec![step(
-            "n2-1-chambermaid-1",
-            "chambermaid",
-            "1",
-        )]);
+        let state = state_with(vec![step("n2-1-chambermaid-1", "chambermaid", "1")]);
         assert_eq!(count(&state, &[id("2"), id("3")]), 0);
     }
 
@@ -214,10 +212,7 @@ mod tests {
             "actorIds",
             Value::Array(vec![Value::String(id("2"))]),
         );
-        let state = state_with(vec![
-            step("n2-1-chambermaid-1", "chambermaid", "1"),
-            system,
-        ]);
+        let state = state_with(vec![step("n2-1-chambermaid-1", "chambermaid", "1"), system]);
         assert_eq!(count(&state, &[id("2"), id("3")]), 0);
     }
 
@@ -269,11 +264,7 @@ mod tests {
 
     #[test]
     fn the_chambermaid_may_not_choose_herself() {
-        let state = state_with(vec![step(
-            "n2-1-chambermaid-1",
-            "chambermaid",
-            "1",
-        )]);
+        let state = state_with(vec![step("n2-1-chambermaid-1", "chambermaid", "1")]);
         assert_eq!(
             target_problem(&state, Some(&id("1")), &[id("1"), id("2")]),
             Some(TargetProblem::SelfTarget)
@@ -282,11 +273,7 @@ mod tests {
 
     #[test]
     fn a_dead_player_cannot_be_chosen() {
-        let mut state = state_with(vec![step(
-            "n2-1-chambermaid-1",
-            "chambermaid",
-            "1",
-        )]);
+        let mut state = state_with(vec![step("n2-1-chambermaid-1", "chambermaid", "1")]);
         model::with_player(&mut state, &id("3"), |player| {
             model::set(player, "alive", Value::Bool(false));
         });
@@ -298,11 +285,7 @@ mod tests {
 
     #[test]
     fn a_registered_dead_player_cannot_be_chosen() {
-        let mut state = state_with(vec![step(
-            "n2-1-chambermaid-1",
-            "chambermaid",
-            "1",
-        )]);
+        let mut state = state_with(vec![step("n2-1-chambermaid-1", "chambermaid", "1")]);
         model::with_player(&mut state, &id("3"), |player| {
             model::set(player, "registeredDead", Value::Bool(true));
         });
@@ -321,13 +304,9 @@ mod tests {
         ]);
         let mut context = context(&state);
         let options = object(vec![("targetIds", targets(&["2", "3"]))]);
-        let completed = night::complete_step(
-            &mut state,
-            &mut context,
-            "n2-1-chambermaid-1",
-            &options,
-        )
-        .expect("the step completes");
+        let completed =
+            night::complete_step(&mut state, &mut context, "n2-1-chambermaid-1", &options)
+                .expect("the step completes");
         assert_eq!(
             model::get(&completed, "given").and_then(|given| model::number(given, "value")),
             Some(2.0)
@@ -339,31 +318,21 @@ mod tests {
             Some("note.chambermaid")
         );
         assert_eq!(
-            model::get(&completed, "noteVars")
-                .and_then(|vars| model::number(vars, "count")),
+            model::get(&completed, "noteVars").and_then(|vars| model::number(vars, "count")),
             Some(2.0)
         );
     }
 
     #[test]
     fn the_completed_step_refuses_itself_and_the_dead() {
-        let mut state = state_with(vec![step(
-            "n2-1-chambermaid-1",
-            "chambermaid",
-            "1",
-        )]);
+        let mut state = state_with(vec![step("n2-1-chambermaid-1", "chambermaid", "1")]);
         model::with_player(&mut state, &id("3"), |player| {
             model::set(player, "alive", Value::Bool(false));
         });
         let mut context = context(&state);
         for (ids, code) in [(["1", "2"], "error.40"), (["2", "3"], "error.55")] {
             let options = object(vec![("targetIds", targets(&ids))]);
-            match night::complete_step(
-                &mut state,
-                &mut context,
-                "n2-1-chambermaid-1",
-                &options,
-            ) {
+            match night::complete_step(&mut state, &mut context, "n2-1-chambermaid-1", &options) {
                 Err(night::StepProblem::Rejected { error_code, .. }) => {
                     assert_eq!(error_code, code)
                 }

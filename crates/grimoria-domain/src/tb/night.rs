@@ -1157,6 +1157,7 @@ pub fn complete_step(
                     let number = model::night_number(state).max(1);
                     super::death::kill(state, context, actor, "gambler", "night", number);
                 }
+            }
             "professor" => {
                 if model::used_flag(state, actor, "professor") {
                     return Err(StepProblem::rejected(
@@ -1168,7 +1169,10 @@ pub fn complete_step(
                     return Err(StepProblem::rejected("error.36", "Выберите цель."));
                 };
                 if model::is_alive(state, target) {
-                    return Err(StepProblem::rejected("error.36", "Цель должна быть мертва."));
+                    return Err(StepProblem::rejected(
+                        "error.36",
+                        "Цель должна быть мертва.",
+                    ));
                 }
                 model::mark_used(state, actor, "professor");
                 let after_order = model::get(&step, "order")
