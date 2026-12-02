@@ -95,6 +95,7 @@ fn role_step_spec(role_id: &str) -> (&'static str, &'static str) {
         "devilsadvocate" => ("note", "one-any"),
         "assassin" => ("none", "one-any"),
         "professor" => ("none", "one-any"),
+        "shabaloth" => ("none", "two"),
         "imp" => ("none", "one-any"),
         "zombuul" => ("none", "one-any"),
         "gambler" => ("none", "player-character"),
@@ -899,6 +900,12 @@ pub fn complete_step(
     let registrations = parse_registrations(model::get(options, "registrations"));
     let redirect = parse_id(model::get(options, "redirectId"));
     let drunk_id = parse_id(model::get(options, "drunkId"));
+    // The Shabaloth's optional regurgitation. The command pipeline forwards
+    // `resurrectId` on the legacy completeStep path; completeNightStep carries
+    // it inside `given`, so both shapes are accepted.
+    let resurrect = parse_id(model::get(options, "resurrectId")).or_else(|| {
+        model::get(options, "given").and_then(|given| parse_id(model::get(given, "resurrectId")))
+    });
 
     if model::string_eq(&step, "kind", "system") {
         let system = model::string(&step, "system")
@@ -1438,6 +1445,56 @@ pub fn complete_step(
                 };
                 update_step_fields(state, key, vec![("note", text_value(&note))]);
             }
+            "shabaloth" => {
+                let after_order = model::get(&step, "order")
+                    .and_then(|value| match value {
+                        Value::Number(value) => Some(*value),
+                        _ => None,
+                    })
+                    .unwrap_or(f64::INFINITY);
+                let outcome = match super::shabaloth::resolve(
+                    state,
+                    context,
+                    actor,
+                    &targets,
+                    resurrect.as_ref(),
+                    after_order,
+                ) {
+                    Ok(outcome) => outcome,
+                    Err(problem) => {
+                        return Err(StepProblem::rejected(
+                            problem.error_code(),
+                            problem.reason(),
+                        ))
+                    }
+                };
+                let mut parts = Vec::new();
+                if let Some(target) = outcome.resurrected.as_ref() {
+                    parts.push(format!("Возвращён: {}.", model::name_of(state, target)));
+                }
+                if outcome.killed.is_empty() {
+                    if !outcome.impaired {
+                        parts.push("Смертей нет.".to_string());
+                    }
+                } else {
+                    parts.push(format!(
+                        "Погибли: {}.",
+                        outcome
+                            .killed
+                            .iter()
+                            .map(|target| model::name_of(state, target))
+                            .collect::<Vec<_>>()
+                            .join(", ")
+                    ));
+                }
+                if outcome.impaired {
+                    parts.insert(
+                        0,
+                        "Способность не сработала: Шабало отравлен или пьян.".to_string(),
+                    );
+                }
+                update_step_fields(state, key, vec![("note", text_value(&parts.join(" ")))]);
+            }
             "moonchild" => {
                 let Some(target) = targets.first().cloned() else {
                     return Err(StepProblem::rejected("error.39", "Выберите одну цель."));
@@ -1756,6 +1813,21 @@ pub fn complete_step(
                     Some("note.impKilled"),
                     format!("Погиб: {target_name}."),
                     object(vec![("name", Value::String(target_value.clone()))]),
+                ),
+            },
+            "shabaloth" => match super::lunatic::demon_report(state) {
+                Some((note_key, report, vars)) => {
+                    let note = model::string(&completed, "note")
+                        .and_then(|value| value.to_utf8().ok())
+                        .unwrap_or_else(|| "Шаг выполнен.".to_string());
+                    (note_key, format!("{report} {note}"), vars)
+                }
+                None => (
+                    Some("note.bmr.shabaloth"),
+                    model::string(&completed, "note")
+                        .and_then(|value| value.to_utf8().ok())
+                        .unwrap_or_else(|| "Шаг выполнен.".to_string()),
+                    Value::Null,
                 ),
             },
             // Every Demon learns the Lunatic's name and this night's targets,
