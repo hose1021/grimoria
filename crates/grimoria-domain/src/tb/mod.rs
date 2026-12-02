@@ -26,6 +26,7 @@ pub mod mastermind;
 pub mod mathematician;
 pub mod model;
 pub mod moonchild;
+pub mod mutant;
 pub mod night;
 pub mod oracle;
 pub mod philosopher;
