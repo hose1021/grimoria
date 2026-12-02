@@ -19,6 +19,7 @@ pub struct ScriptDefinition {
     pub source: String,
     pub author: String,
     pub manual_only: bool,
+    pub ruleset_revision: Option<String>,
     pub roles: Vec<String>,
 }
 
@@ -32,7 +33,7 @@ pub enum RoleState {
 pub fn role_state(id: &str) -> RoleState {
     match registry::lookup(id) {
         Some(Ok(_)) => RoleState::Registered,
-        Some(Err(_)) => RoleState::KnownUnregistered,
+        Some(Err(())) => RoleState::KnownUnregistered,
         None => RoleState::Unknown,
     }
 }
@@ -113,6 +114,7 @@ pub fn parse_script(value: &Value) -> Result<ScriptDefinition, ScriptError> {
         source: text(field(entries, "source")).unwrap_or_default(),
         author: text(field(entries, "author")).unwrap_or_default(),
         manual_only: matches!(field(entries, "manualOnly"), Some(Value::Bool(true))),
+        ruleset_revision: text(field(entries, "rulesetRevision")),
         roles,
     })
 }
@@ -143,22 +145,22 @@ impl ScriptDefinition {
                 ),
             ),
         ];
-        if !self.source.is_empty() {
+        fields.push((
+            grimoria_wire::Wtf16::from_utf8("source"),
+            Value::String(grimoria_wire::Wtf16::from_utf8(&self.source)),
+        ));
+        fields.push((
+            grimoria_wire::Wtf16::from_utf8("author"),
+            Value::String(grimoria_wire::Wtf16::from_utf8(&self.author)),
+        ));
+        fields.push((
+            grimoria_wire::Wtf16::from_utf8("manualOnly"),
+            Value::Bool(self.manual_only),
+        ));
+        if let Some(revision) = &self.ruleset_revision {
             fields.push((
-                grimoria_wire::Wtf16::from_utf8("source"),
-                Value::String(grimoria_wire::Wtf16::from_utf8(&self.source)),
-            ));
-        }
-        if !self.author.is_empty() {
-            fields.push((
-                grimoria_wire::Wtf16::from_utf8("author"),
-                Value::String(grimoria_wire::Wtf16::from_utf8(&self.author)),
-            ));
-        }
-        if self.manual_only {
-            fields.push((
-                grimoria_wire::Wtf16::from_utf8("manualOnly"),
-                Value::Bool(true),
+                grimoria_wire::Wtf16::from_utf8("rulesetRevision"),
+                Value::String(grimoria_wire::Wtf16::from_utf8(revision)),
             ));
         }
         Value::Object(fields)
@@ -191,7 +193,10 @@ pub fn compatibility(script: &ScriptDefinition) -> Compatibility {
                 unknown.push(role.clone());
                 Support::Unsupported
             }
-            RoleState::Unknown => Support::Unsupported,
+            RoleState::Unknown => {
+                unknown.push(role.clone());
+                Support::Unsupported
+            }
         };
         match support {
             Support::Verified => verified += 1,
@@ -206,7 +211,7 @@ pub fn compatibility(script: &ScriptDefinition) -> Compatibility {
     }
     Compatibility {
         level,
-        automatic: level != Support::Unsupported,
+        automatic: !script.manual_only && level != Support::Unsupported,
         verified,
         storyteller,
         unsupported,
@@ -244,6 +249,28 @@ mod tests {
         assert_eq!(verdict.level, Support::Unsupported);
         assert!(!verdict.automatic);
         assert_eq!(verdict.unknown, vec!["pukka".to_string()]);
+    }
+
+    #[test]
+    fn a_script_round_trip_keeps_the_certified_revision() {
+        let parsed = parse_script(
+            &Value::parse(
+                r#"{"id":"r","name":"R","edition":"custom","source":"file","manualOnly":false,"rulesetRevision":"rev-1","roles":[]}"#,
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        let again = parse_script(&parsed.to_value()).unwrap();
+        assert_eq!(again.ruleset_revision.as_deref(), Some("rev-1"));
+        assert!(!again.manual_only);
+    }
+
+    #[test]
+    fn a_manual_only_script_is_not_automatic() {
+        let mut parsed = script(&["imp", "poisoner"]);
+        parsed.manual_only = true;
+        let verdict = compatibility(&parsed);
+        assert!(!verdict.automatic);
     }
 
     #[test]
@@ -297,6 +324,11 @@ mod tests {
         ]);
         let patch = Value::Object(vec![
             (grimoria_wire::Wtf16::from_utf8("script"), script),
+            (grimoria_wire::Wtf16::from_utf8("count"), Value::Number(7.0)),
+            (
+                grimoria_wire::Wtf16::from_utf8("resetRoster"),
+                Value::Bool(true),
+            ),
             (grimoria_wire::Wtf16::from_utf8("roles"), bag_value),
             (grimoria_wire::Wtf16::from_utf8("bluffs"), bluffs_value),
         ]);

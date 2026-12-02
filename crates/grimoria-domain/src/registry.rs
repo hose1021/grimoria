@@ -493,12 +493,12 @@ pub fn is_official(id: &str) -> bool {
     official().iter().any(|character| character.id == id)
 }
 
-/// Three states: `Some(Ok(record))` registered, `Some(Err(false))` known
+/// Three states: `Some(Ok(record))` registered, `Some(Err(()))` known
 /// official but unregistered, `None` unknown.
-pub fn lookup(id: &str) -> Option<Result<&'static CharacterDefinition, bool>> {
+pub fn lookup(id: &str) -> Option<Result<&'static CharacterDefinition, ()>> {
     match character(id) {
         Some(record) => Some(Ok(record)),
-        None if is_official(id) => Some(Err(true)),
+        None if is_official(id) => Some(Err(())),
         None => None,
     }
 }
@@ -560,7 +560,7 @@ mod tests {
         assert_eq!(pukka.team, Some(Team::Demon));
         assert!(character("pukka").is_none());
         assert!(is_official("pukka"));
-        assert!(matches!(lookup("pukka"), Some(Err(true))));
+        assert!(matches!(lookup("pukka"), Some(Err(()))));
         assert!(matches!(lookup("imp"), Some(Ok(record)) if record.id == "imp"));
         assert!(lookup("notarole").is_none());
     }

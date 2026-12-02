@@ -62,9 +62,10 @@ Issue: #535
 
 ## Evidence
 
-- RED: on dev `75f5563`, `cargo test -p grimoria-domain --test script_gate` failed with
-  `left: Some("tb")` against `right: Some("gate-mixed")`; `bagUpdate`
-  ignored `patch.script` and left the default script.
+- RED: in a temporary worktree at dev `75f5563` (removed after the run), a
+  temporary `script_gate` test failed with `left: Some("tb")` against
+  `right: Some("gate-mixed")`; `bagUpdate` ignored `patch.script` and left the
+  default script.
 - GREEN: on this branch, `cargo test -p grimoria-domain --lib` passes 138
   tests, including `a_script_definition_sets_and_runs_without_code_changes`:
   a script definition with bag and bluffs is set through `bagUpdate`, the game

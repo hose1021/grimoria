@@ -346,6 +346,10 @@ function workspace(): string {
   cpSync(join(ROOT, "Cargo.lock"), join(dir, "Cargo.lock"));
   cpSync(join(ROOT, "rust-toolchain.toml"), join(dir, "rust-toolchain.toml"));
   cpSync(join(ROOT, "crates"), join(dir, "crates"), { recursive: true });
+  mkdirSync(join(dir, "docs/official"), { recursive: true });
+  for (const name of ["roles.json", "jinxes.json"]) {
+    cpSync(join(ROOT, "docs/official", name), join(dir, "docs/official", name));
+  }
   mkdirSync(join(dir, "src/core/engine"), { recursive: true });
   cpSync(join(ROOT, "src/core/engine/fixtures"), join(dir, "src/core/engine/fixtures"), {
     recursive: true,

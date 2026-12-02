@@ -1869,20 +1869,42 @@ fn apply_bag_update(
     let patch = field(entries(payload).unwrap_or(&[]), "patch")
         .cloned()
         .unwrap_or(Value::Null);
-    if let Some(script_value) = model::get(&patch, "script") {
-        match crate::script::parse_script(script_value) {
-            Ok(script) => {
-                model::with_state_object(state, |root| {
-                    model::set(root, "script", script.to_value());
-                    model::set(root, "scriptId", model::text_value(&script.id));
-                });
-            }
+    let parsed_script = match model::get(&patch, "script") {
+        Some(script_value) => match crate::script::parse_script(script_value) {
+            Ok(script) => Some(script),
             Err(error) => {
                 return CommandOutcome::Rejected {
                     reason: error.message,
                     error_code: Some(error.code),
                     errors: Value::Null,
                 };
+            }
+        },
+        None => None,
+    };
+    let script_roles = match &parsed_script {
+        Some(script) => script.roles.clone(),
+        None => model::script_roles(state),
+    };
+    for (name, code) in [
+        ("roles", "error.outside-script"),
+        ("bluffs", "error.bluffs-outside-script"),
+    ] {
+        if let Some(Value::Array(items)) = model::get(&patch, name) {
+            for item in items {
+                let Value::String(role) = item else {
+                    continue;
+                };
+                let Ok(role) = role.to_utf8() else {
+                    continue;
+                };
+                if !script_roles.iter().any(|known| known == &role) {
+                    return CommandOutcome::Rejected {
+                        reason: format!("Role not in script: {role}"),
+                        error_code: Some(code),
+                        errors: Value::Null,
+                    };
+                }
             }
         }
     }
@@ -1896,6 +1918,12 @@ fn apply_bag_update(
         || model::get(&patch, "count").is_some();
     if reset {
         super::setup::set_roster(state, count);
+    }
+    if let Some(script) = parsed_script {
+        model::with_state_object(state, |root| {
+            model::set(root, "script", script.to_value());
+            model::set(root, "scriptId", model::text_value(&script.id));
+        });
     }
     if let Some(roles) =
         model::get(&patch, "roles").filter(|value| matches!(value, Value::Array(_)))
