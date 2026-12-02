@@ -707,14 +707,12 @@ pub fn insert_death_step(state: &mut State, role_id: &str, actor: &Wtf16) {
         return;
     }
     let night = model::night_number(state).max(1);
-    let index = roles::OTHER_NIGHT
+    // The frozen definition governs the printed slot when it exists; the
+    // static table is only the legacy fallback.
+    let index = night_sequence(state, night)
         .iter()
-        .position(|role| *role == role_id)
-        .or_else(|| {
-            night_sequence(state, night)
-                .iter()
-                .position(|role| role.as_str() == role_id)
-        })
+        .position(|role| role.as_str() == role_id)
+        .or_else(|| roles::OTHER_NIGHT.iter().position(|role| *role == role_id))
         .unwrap_or_else(|| night_queue(state).len());
     let (info_kind, target_mode) = role_step_spec(role_id, night);
     let mut step = make_role_step(state, night, index, role_id, actor, info_kind, target_mode);
@@ -883,45 +881,6 @@ pub fn requeue_after_role_change(state: &mut State, actor: &Wtf16) {
     // ponytail: role-specific wake conditions (Ravenkeeper, Undertaker) are
     // not re-evaluated here; the role module gates its own step.
     let Some(index) = sequence.iter().position(|role| role == &role_id) else {
-        // A created character with only a first-night "start knowing" step
-        // learns at the moment of creation (INFO-006, Glossary r3168): its
-        // wake is added right after the step that created it.
-        if night <= 1 || crate::registry::night_position(&role_id, true).is_none() {
-            return;
-        }
-        let Some(current_order) = current_order else {
-            return;
-        };
-        if night_queue(state).iter().any(|step| {
-            model::string(step, "actorId").as_ref() == Some(actor)
-                && model::string_eq(step, "roleId", &role_id)
-                && !model::boolean(step, "done").unwrap_or(false)
-                && !model::boolean(step, "skipped").unwrap_or(false)
-        }) {
-            return;
-        }
-        let (info_kind, target_mode) = role_step_spec(&role_id, night);
-        let slot = night_queue(state).len();
-        let mut step = make_role_step(state, night, slot, &role_id, actor, info_kind, target_mode);
-        set(&mut step, "order", Value::Number(current_order + 0.1));
-        model::with_state_object(state, |root| {
-            if let Some(queue) = model::field_mut(root, "night")
-                .and_then(|night| model::field_mut(night, "queue"))
-                .and_then(|value| match value {
-                    Value::Array(items) => Some(items),
-                    _ => None,
-                })
-            {
-                let at = queue
-                    .iter()
-                    .position(|existing| {
-                        model::number(existing, "order")
-                            .is_some_and(|value| value > current_order + 0.1)
-                    })
-                    .unwrap_or(queue.len());
-                queue.insert(at, step);
-            }
-        });
         return;
     };
     let Some(current_order) = current_order else {
@@ -953,6 +912,51 @@ pub fn requeue_after_role_change(state: &mut State, actor: &Wtf16) {
                 .iter()
                 .position(|existing| {
                     model::number(existing, "order").is_some_and(|value| value > order)
+                })
+                .unwrap_or(queue.len());
+            queue.insert(at, step);
+        }
+    });
+}
+
+/// Adds the created first-night "start knowing" wake right after the step
+/// that created the character (INFO-006, Glossary r3168). The caller gates it
+/// on the frozen-definition ruleset.
+pub fn insert_created_first_night_step(state: &mut State, actor: &Wtf16, after_order: f64) {
+    if model::phase(state) != "night" || !model::is_alive(state, actor) {
+        return;
+    }
+    let Some(role_id) = model::player_role(state, actor) else {
+        return;
+    };
+    let night = model::night_number(state).max(1);
+    if night <= 1 || crate::script::night_position(state, &role_id, true).is_none() {
+        return;
+    }
+    if night_queue(state).iter().any(|step| {
+        model::string(step, "actorId").as_ref() == Some(actor)
+            && model::string_eq(step, "roleId", &role_id)
+            && !model::boolean(step, "done").unwrap_or(false)
+            && !model::boolean(step, "skipped").unwrap_or(false)
+    }) {
+        return;
+    }
+    let (info_kind, target_mode) = role_step_spec(&role_id, night);
+    let slot = night_queue(state).len();
+    let mut step = make_role_step(state, night, slot, &role_id, actor, info_kind, target_mode);
+    set(&mut step, "order", Value::Number(after_order + 0.1));
+    model::with_state_object(state, |root| {
+        if let Some(queue) = model::field_mut(root, "night")
+            .and_then(|night| model::field_mut(night, "queue"))
+            .and_then(|value| match value {
+                Value::Array(items) => Some(items),
+                _ => None,
+            })
+        {
+            let at = queue
+                .iter()
+                .position(|existing| {
+                    model::number(existing, "order").is_some_and(|value| value > after_order + 0.1)
                 })
                 .unwrap_or(queue.len());
             queue.insert(at, step);
@@ -1575,13 +1579,17 @@ pub fn complete_step(
                 else {
                     return Err(StepProblem::rejected("error.39", "Выберите персонажа."));
                 };
-                match super::philosopher::resolve(state, actor, &character) {
+                match super::philosopher::resolve(
+                    state,
+                    actor,
+                    &character,
+                    crate::rulesets::keeps_philosopher_drunk(context.ruleset),
+                ) {
                     Err(problem) => {
                         return Err(StepProblem::rejected(problem.error_code, problem.reason));
                     }
-                    Ok(super::philosopher::Outcome::Impaired)
-                    | Ok(super::philosopher::Outcome::Held) => {}
-                    Ok(super::philosopher::Outcome::Gained) => {
+                    Ok(super::philosopher::Outcome::Impaired) => {}
+                    Ok(super::philosopher::Outcome::Held | super::philosopher::Outcome::Gained) => {
                         let after_order = model::number(&step, "order");
                         if let Some(borrowed) = borrowed_wake_step(
                             state,
@@ -1749,7 +1757,7 @@ pub fn complete_step(
                                     ("noteVars", note_vars),
                                 ],
                             );
-                        } else {
+                        } else if crate::rulesets::warns_impaired_cerenovus(context.ruleset) {
                             // A drunk or poisoned Cerenovus still ends the step:
                             // warn instead of silently falling through.
                             update_step_fields(
@@ -1933,6 +1941,11 @@ pub fn complete_step(
                         "error.51",
                         "Смерти этой ночью можно выбрать только если создан Демон.",
                     ));
+                }
+                if !created_demon && crate::rulesets::requeues_created_first_night(context.ruleset)
+                {
+                    let after_order = model::number(&step, "order").unwrap_or(0.0);
+                    insert_created_first_night_step(state, target, after_order);
                 }
                 if created_demon {
                     // A created Demon does not also take its normal wake.
@@ -2257,6 +2270,7 @@ pub fn complete_step(
                             target,
                             redirect.as_ref(),
                             poison.as_ref(),
+                            crate::rulesets::chooses_vigormortis_poison(context.ruleset),
                         ) {
                             Ok(outcome) => outcome,
                             Err(super::vigormortis::PoisonChoice::Needed(options)) => {

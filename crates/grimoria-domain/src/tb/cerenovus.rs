@@ -152,7 +152,7 @@ mod tests {
         let context = ExecutionContext::new(
             w("cmd"),
             w("2026-12-02T00:00:00.000Z"),
-            w(crate::command::RULESET_VERSION),
+            w(crate::rulesets::FROZEN_DEFINITION),
             &w("fp"),
             &state,
         );
@@ -335,5 +335,27 @@ mod tests {
             other => panic!("unexpected {other:?}"),
         }
         assert!(model::array(state.value(), "effects").is_empty());
+    }
+    #[test]
+    fn the_old_ruleset_keeps_the_silent_finish() {
+        let (mut state, mut context) = night_state(2);
+        context.ruleset =
+            crate::rulesets::RulesetVersion::parse(crate::rulesets::STEP_CHOICE_LOG).unwrap();
+        effects::add_player_effect(
+            &mut state,
+            "poison",
+            &w("5"),
+            &w("1"),
+            at(AtPhase::Night, 2),
+            Some(at(AtPhase::Night, 3)),
+        );
+        let key = key(&state);
+        let completed =
+            complete_step(&mut state, &mut context, &key, &answer("2", "artist")).unwrap();
+
+        assert_eq!(
+            model::string(&completed, "noteKey").and_then(|value| value.to_utf8().ok()),
+            Some("note.finished".to_string())
+        );
     }
 }

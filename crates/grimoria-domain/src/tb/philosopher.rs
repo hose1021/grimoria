@@ -96,7 +96,12 @@ pub fn choice_problem(state: &State, actor: &Wtf16, character: &str) -> Option<P
 
 /// Records the choice. The once-per-game flag is spent even when impaired;
 /// only an unimpaired Philosopher actually gains the borrowed ability.
-pub fn resolve(state: &mut State, actor: &Wtf16, character: &str) -> Result<Outcome, Problem> {
+pub fn resolve(
+    state: &mut State,
+    actor: &Wtf16,
+    character: &str,
+    persistent_drunk: bool,
+) -> Result<Outcome, Problem> {
     if let Some(problem) = choice_problem(state, actor, character) {
         return Err(problem);
     }
@@ -104,6 +109,14 @@ pub fn resolve(state: &mut State, actor: &Wtf16, character: &str) -> Result<Outc
     if crate::effects::is_impaired(state, actor, crate::effects::state_at(state)) {
         return Ok(Outcome::Impaired);
     }
+    // The Philosopher gains the ability for every choice (Philosopher r2421).
+    model::with_player(state, actor, |player| {
+        let mut used = model::get(player, "used")
+            .cloned()
+            .unwrap_or_else(|| object(Vec::new()));
+        set(&mut used, "philosopherAbility", text_value(character));
+        set(player, "used", used);
+    });
     if in_play(state, character) {
         // The holder is drunk while the Philosopher lives and is not impaired
         // (Philosopher r2421). The effect has no expiry: the shared activity
@@ -116,23 +129,24 @@ pub fn resolve(state: &mut State, actor: &Wtf16, character: &str) -> Result<Outc
             set(player, "used", used);
         });
         let at = crate::effects::state_at(state);
+        let expires = if persistent_drunk {
+            None
+        } else {
+            Some(crate::effects::DeadAt {
+                phase: crate::effects::AtPhase::Night,
+                number: model::night_number(state).max(1) + 1,
+            })
+        };
         let holders: Vec<Wtf16> = model::ordered(state)
             .into_iter()
             .filter(|(_, player)| model::role_of(player).as_deref() == Some(character))
             .map(|(id, _)| id)
             .collect();
         for holder in holders {
-            crate::effects::add_player_effect(state, "drunk", actor, &holder, at, None);
+            crate::effects::add_player_effect(state, "drunk", actor, &holder, at, expires);
         }
         return Ok(Outcome::Held);
     }
-    model::with_player(state, actor, |player| {
-        let mut used = model::get(player, "used")
-            .cloned()
-            .unwrap_or_else(|| object(Vec::new()));
-        set(&mut used, "philosopherAbility", text_value(character));
-        set(player, "used", used);
-    });
     Ok(Outcome::Gained)
 }
 
@@ -213,7 +227,7 @@ mod tests {
         let mut context = ExecutionContext::new(
             w("cmd"),
             w("2026-12-02T00:00:00.000Z"),
-            w(crate::command::RULESET_VERSION),
+            w(crate::rulesets::FROZEN_DEFINITION),
             &w("fp"),
             &state,
         );
@@ -334,7 +348,11 @@ mod tests {
         borrow(&mut state, &mut context, "dreamer").unwrap();
 
         assert!(spent(&state, &w("1")));
-        assert_eq!(super::borrowed(&state, &w("1")), None);
+        assert_eq!(
+            super::borrowed(&state, &w("1")).as_deref(),
+            Some("dreamer"),
+            "the pinned text grants the ability even when it is in play"
+        );
         assert_eq!(super::held(&state, &w("1")).as_deref(), Some("dreamer"));
         assert!(crate::effects::is_impaired(
             &state,
@@ -413,5 +431,26 @@ mod tests {
             }
             other => panic!("expected a rejection, got {other:?}"),
         }
+    }
+    #[test]
+    fn the_old_ruleset_keeps_the_expiring_drunk() {
+        let (mut state, mut context) = night_state(1);
+        context.ruleset =
+            crate::rulesets::RulesetVersion::parse(crate::rulesets::STEP_CHOICE_LOG).unwrap();
+
+        borrow(&mut state, &mut context, "dreamer").unwrap();
+
+        assert_eq!(super::borrowed(&state, &w("1")).as_deref(), Some("dreamer"));
+        let effect = crate::tb::model::array(state.value(), "effects")
+            .iter()
+            .find(|effect| crate::tb::model::string_eq(effect, "kind", "drunk"))
+            .expect("the old ruleset still makes the holder drunk");
+        assert!(
+            !matches!(
+                crate::tb::model::get(effect, "expires"),
+                Some(Value::Null) | None
+            ),
+            "the old drunk expires at the next night"
+        );
     }
 }

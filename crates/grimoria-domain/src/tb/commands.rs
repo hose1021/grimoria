@@ -1669,16 +1669,23 @@ fn apply_complete_night_step(
     let key = text(field(fields, "key"))
         .and_then(|value| value.to_utf8().ok())
         .unwrap_or_default();
+    // Forward every accepted answer. The Vigormortis poison choice and the
+    // Pit-Hag deaths are read by the step; dropping them makes the required
+    // choice unanswerable.
     let mut options = Vec::new();
-    for name in ["targetIds", "redirectId", "registrations", "given"] {
-        if let Some(value) = field(fields, name) {
-            options.push((name, value.clone()));
+    for (name, value) in fields {
+        let Ok(name) = name.to_utf8() else {
+            continue;
+        };
+        if name == "key" {
+            continue;
         }
+        options.push((name, value.clone()));
     }
     let options = Value::Object(
         options
             .into_iter()
-            .map(|(name, value)| (model::key(name), value))
+            .map(|(name, value)| (model::key(&name), value))
             .collect(),
     );
     match super::night::complete_step(state, context, &key, &options) {

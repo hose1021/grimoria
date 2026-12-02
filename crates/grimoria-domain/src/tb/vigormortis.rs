@@ -121,6 +121,7 @@ pub fn resolve(
     target: &Wtf16,
     redirect: Option<&Wtf16>,
     poison: Option<&Wtf16>,
+    require_choice: bool,
 ) -> Result<Outcome, PoisonChoice> {
     let attack = death::resolve_attack(state, context, attacker, target, redirect);
     let victim = match &attack {
@@ -151,6 +152,7 @@ pub fn resolve(
                 poisoned: None,
             });
         }
+        (None, _) if !require_choice => candidates[0].clone(),
         (None, 1) => candidates[0].clone(),
         (None, _) => return Err(PoisonChoice::Needed(candidates)),
     };
@@ -241,7 +243,7 @@ mod tests {
         ExecutionContext::new(
             Wtf16::from_utf8("cmd"),
             Wtf16::from_utf8("2026-12-02T00:00:00.000Z"),
-            Wtf16::from_utf8(crate::command::RULESET_VERSION),
+            Wtf16::from_utf8(crate::rulesets::FROZEN_DEFINITION),
             &Wtf16::from_utf8("fp"),
             state,
         )
@@ -529,5 +531,81 @@ mod tests {
             &id("3"),
             crate::effects::state_at(&state)
         ));
+    }
+    fn command_status(value: &Value) -> Option<String> {
+        model::string(value, "status").and_then(|status| status.to_utf8().ok())
+    }
+
+    #[test]
+    fn the_poison_choice_reaches_the_command_boundary() {
+        let (mut state, _context) = vigormortis_night();
+        let key = model::string(&vigormortis_step(&state), "key")
+            .unwrap()
+            .to_utf8()
+            .unwrap();
+        let command = Value::parse(&format!(
+            r#"{{"id":"vm-poison-1","type":"completeNightStep","rulesetVersion":"tb-bmr-snv-2026-12-02","payload":{{"key":"{key}","targetIds":["2"],"poisonId":"5"}}}}"#
+        ))
+        .unwrap();
+        let inputs = crate::command::Inputs::parse(
+            r#"{"timestamp":"2026-12-02T00:00:00.000Z","seed":"seed","id":"vm-poison-1"}"#,
+        )
+        .unwrap();
+
+        let outcome = crate::apply(&mut state, &command, &inputs);
+
+        assert_eq!(
+            command_status(&outcome),
+            Some("allowed".to_string()),
+            "{outcome:?}"
+        );
+        assert_eq!(poison_effects(&state), [("1".to_string(), "5".to_string())]);
+    }
+
+    #[test]
+    fn an_invalid_poison_choice_is_rejected_without_a_poison() {
+        let (mut state, _context) = vigormortis_night();
+        let key = model::string(&vigormortis_step(&state), "key")
+            .unwrap()
+            .to_utf8()
+            .unwrap();
+        let command = Value::parse(&format!(
+            r#"{{"id":"vm-poison-2","type":"completeNightStep","rulesetVersion":"tb-bmr-snv-2026-12-02","payload":{{"key":"{key}","targetIds":["2"],"poisonId":"4"}}}}"#
+        ))
+        .unwrap();
+        let inputs = crate::command::Inputs::parse(
+            r#"{"timestamp":"2026-12-02T00:00:00.000Z","seed":"seed","id":"vm-poison-2"}"#,
+        )
+        .unwrap();
+
+        let outcome = crate::apply(&mut state, &command, &inputs);
+
+        assert_eq!(
+            command_status(&outcome),
+            Some("rejected".to_string()),
+            "{outcome:?}"
+        );
+        assert!(poison_effects(&state).is_empty());
+    }
+
+    #[test]
+    fn the_old_ruleset_keeps_the_clockwise_poison() {
+        let (mut state, mut context) = vigormortis_night();
+        context.ruleset =
+            crate::rulesets::RulesetVersion::parse(crate::rulesets::STEP_CHOICE_LOG).unwrap();
+        let key = model::string(&vigormortis_step(&state), "key")
+            .unwrap()
+            .to_utf8()
+            .unwrap();
+
+        complete_step(
+            &mut state,
+            &mut context,
+            &key,
+            &object(vec![("targetIds", Value::Array(vec![text_value("2")]))]),
+        )
+        .unwrap();
+
+        assert_eq!(poison_effects(&state), [("1".to_string(), "3".to_string())]);
     }
 }

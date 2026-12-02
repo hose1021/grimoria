@@ -122,8 +122,15 @@ mod tests {
     use crate::tb::night::{build_queue, complete_step, night_queue};
     use crate::tb::setup::tests_support::game;
 
-    const SCRIPT: [&str; 7] = [
-        "pithag", "imp", "chef", "sage", "mayor", "soldier", "fanggu",
+    const SCRIPT: [&str; 8] = [
+        "pithag",
+        "imp",
+        "chef",
+        "sage",
+        "mayor",
+        "soldier",
+        "fanggu",
+        "clockmaker",
     ];
 
     fn w(text: &str) -> Wtf16 {
@@ -174,7 +181,7 @@ mod tests {
         let context = ExecutionContext::new(
             w("cmd"),
             w("2026-12-02T00:00:00.000Z"),
-            w(crate::command::RULESET_VERSION),
+            w(crate::rulesets::FROZEN_DEFINITION),
             &w("fp"),
             &state,
         );
@@ -206,23 +213,16 @@ mod tests {
 
     #[test]
     fn a_created_first_night_role_wakes_at_once() {
-        let (mut state, _context) = night_state(2);
+        let (mut state, mut context) = night_state(2);
         let pit_hag = night_queue(&state)
             .into_iter()
             .find(|step| model::string_eq(step, "roleId", "pithag"))
             .expect("the Pit-Hag wakes on the second night");
         let order = model::number(&pit_hag, "order").expect("the step order");
+        let key = pithag_key(&state);
 
-        let outcome = resolve(&mut state, &w("1"), &w("3"), "clockmaker");
-        assert!(
-            matches!(
-                outcome,
-                Some(Outcome::Changed {
-                    created_demon: false
-                })
-            ),
-            "{outcome:?}"
-        );
+        complete_step(&mut state, &mut context, &key, &answer("3", "clockmaker"))
+            .expect("the Pit-Hag completes with a non-Demon character");
 
         let created = night_queue(&state)
             .into_iter()
@@ -344,6 +344,23 @@ mod tests {
                 .all(|step| model::boolean(step, "done").unwrap_or(false)
                     || model::boolean(step, "skipped").unwrap_or(false)),
             "the created Demon does not take a normal turn tonight"
+        );
+    }
+    #[test]
+    fn the_old_ruleset_does_not_requeue_the_created_wake() {
+        let (mut state, mut context) = night_state(2);
+        context.ruleset =
+            crate::rulesets::RulesetVersion::parse(crate::rulesets::STEP_CHOICE_LOG).unwrap();
+        let key = pithag_key(&state);
+
+        complete_step(&mut state, &mut context, &key, &answer("3", "clockmaker"))
+            .expect("the Pit-Hag completes");
+
+        assert!(
+            night_queue(&state)
+                .iter()
+                .all(|step| !model::string_eq(step, "roleId", "clockmaker")),
+            "the old ruleset never queued the created wake"
         );
     }
 }
