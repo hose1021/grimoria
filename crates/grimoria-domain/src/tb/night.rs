@@ -666,7 +666,7 @@ pub fn requeue_after_role_change(state: &mut State, actor: &Wtf16) {
         return;
     }
     if night_queue(state).iter().any(|step| {
-        model::string(&step, "actorId").as_ref() == Some(actor)
+        model::string(step, "actorId").as_ref() == Some(actor)
             && model::string_eq(step, "roleId", &role_id)
             && !model::boolean(step, "done").unwrap_or(false)
             && !model::boolean(step, "skipped").unwrap_or(false)
@@ -674,9 +674,7 @@ pub fn requeue_after_role_change(state: &mut State, actor: &Wtf16) {
         return;
     }
     let (info_kind, target_mode) = role_step_spec(&role_id, night);
-    let step = make_role_step(
-        state, night, index, &role_id, actor, info_kind, target_mode,
-    );
+    let step = make_role_step(state, night, index, &role_id, actor, info_kind, target_mode);
     let order = index as f64;
     model::with_state_object(state, |root| {
         if let Some(queue) = model::field_mut(root, "night")
@@ -1702,8 +1700,7 @@ pub fn complete_step(
                         "Выбранный игрок уже мёртв.".to_string()
                     }
                     super::moonchild::Outcome::Impaired => {
-                        "Способность не сработала: Дитя Луны отравлено или пьяно."
-                            .to_string()
+                        "Способность не сработала: Дитя Луны отравлено или пьяно.".to_string()
                     }
                 };
                 update_step_fields(state, key, vec![("note", text_value(&note))]);

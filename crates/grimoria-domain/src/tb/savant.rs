@@ -93,10 +93,7 @@ pub fn visit(
         return Err(Problem::new("error.1", "Игрок не найден."));
     };
     if !model::boolean(player, "alive").unwrap_or(false) || !has_ability(player) {
-        return Err(Problem::new(
-            "error.29",
-            "Этого персонажа нет среди живых.",
-        ));
+        return Err(Problem::new("error.29", "Этого персонажа нет среди живых."));
     }
 
     let day = model::day_number(state);
@@ -166,10 +163,7 @@ pub fn visit(
         ("secret", Value::Bool(true)),
     ]);
     model::add_log(state, log);
-    Ok(object(vec![
-        ("ok", Value::Bool(true)),
-        ("savant", record),
-    ]))
+    Ok(object(vec![("ok", Value::Bool(true)), ("savant", record)]))
 }
 
 /// The effective Savant, or a good character the Philosopher borrowed.
@@ -301,8 +295,8 @@ mod tests {
     fn the_savant_visits_once_per_day() {
         let (mut state, mut context) = savant_state(1);
         visit_ok(&mut state, &mut context, ["A", "B"], Truth::First);
-        let problem = visit(&mut state, &mut context, &w("1"), ["C", "D"], Truth::Second)
-            .unwrap_err();
+        let problem =
+            visit(&mut state, &mut context, &w("1"), ["C", "D"], Truth::Second).unwrap_err();
         assert_eq!(problem.error_code, "error.69");
 
         model::with_state_object(&mut state, |root| {
@@ -332,8 +326,7 @@ mod tests {
 
         for truth in [Truth::Both, Truth::Neither] {
             let (mut state, mut context) = savant_state(1);
-            let problem = visit(&mut state, &mut context, &w("1"), ["A", "B"], truth)
-                .unwrap_err();
+            let problem = visit(&mut state, &mut context, &w("1"), ["A", "B"], truth).unwrap_err();
             assert_eq!(problem.error_code, "error.71");
             assert!(matches!(
                 model::get(state.value(), "savant"),
@@ -345,7 +338,12 @@ mod tests {
     #[test]
     fn the_statements_are_stored_with_their_truth() {
         let (mut state, mut context) = savant_state(2);
-        visit_ok(&mut state, &mut context, [" first ", "second "], Truth::Second);
+        visit_ok(
+            &mut state,
+            &mut context,
+            [" first ", "second "],
+            Truth::Second,
+        );
 
         let savant = model::get(state.value(), "savant").unwrap();
         assert_eq!(model::integer(savant, "day"), Some(2));
@@ -361,8 +359,8 @@ mod tests {
     fn empty_or_identical_statements_are_rejected() {
         let (mut state, mut context) = savant_state(1);
         for statements in [["", "B"], ["A", "  "], ["A", "A"]] {
-            let problem = visit(&mut state, &mut context, &w("1"), statements, Truth::First)
-                .unwrap_err();
+            let problem =
+                visit(&mut state, &mut context, &w("1"), statements, Truth::First).unwrap_err();
             assert_eq!(problem.error_code, "error.70");
         }
         assert!(matches!(
@@ -374,8 +372,8 @@ mod tests {
     #[test]
     fn an_absent_savant_is_rejected() {
         let (mut state, mut context) = savant_state(1);
-        let problem = visit(&mut state, &mut context, &w("2"), ["A", "B"], Truth::First)
-            .unwrap_err();
+        let problem =
+            visit(&mut state, &mut context, &w("2"), ["A", "B"], Truth::First).unwrap_err();
         assert_eq!(problem.error_code, "error.29");
     }
 
@@ -383,8 +381,8 @@ mod tests {
     fn a_dead_savant_is_rejected() {
         let (mut state, mut context) = savant_state(1);
         kill(&mut state, &w("1"));
-        let problem = visit(&mut state, &mut context, &w("1"), ["A", "B"], Truth::First)
-            .unwrap_err();
+        let problem =
+            visit(&mut state, &mut context, &w("1"), ["A", "B"], Truth::First).unwrap_err();
         assert_eq!(problem.error_code, "error.29");
     }
 
@@ -401,8 +399,8 @@ mod tests {
     fn a_living_vortox_makes_both_statements_false() {
         let (mut state, mut context) = savant_state(1);
         make_vortox(&mut state);
-        let problem = visit(&mut state, &mut context, &w("1"), ["A", "B"], Truth::First)
-            .unwrap_err();
+        let problem =
+            visit(&mut state, &mut context, &w("1"), ["A", "B"], Truth::First).unwrap_err();
         assert_eq!(problem.error_code, "error.71");
 
         visit_ok(&mut state, &mut context, ["A", "B"], Truth::Neither);

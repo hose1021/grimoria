@@ -876,12 +876,7 @@ pub fn effect_active(
 }
 
 /// Whether a player is currently mad about a character.
-pub fn is_mad_about(
-    state: &State,
-    player_id: &Wtf16,
-    character_id: &Wtf16,
-    at: DeadAt,
-) -> bool {
+pub fn is_mad_about(state: &State, player_id: &Wtf16, character_id: &Wtf16, at: DeadAt) -> bool {
     active_effects(state, Some("madness"), at)
         .iter()
         .any(|effect| {
@@ -909,13 +904,9 @@ pub fn information_must_be_false(state: &State) -> bool {
     let GraphResult::Ok(graph) = effect_graph(state, at) else {
         return false;
     };
-    players(state)
-        .iter()
-        .any(|player| {
-            player.role_id == "vortox"
-                && player.alive
-                && !graph.impaired.contains(&player.id)
-        })
+    players(state).iter().any(|player| {
+        player.role_id == "vortox" && player.alive && !graph.impaired.contains(&player.id)
+    })
 }
 
 pub fn active_effects(state: &State, kind: Option<&str>, at: DeadAt) -> Vec<EffectRecord> {
@@ -1132,9 +1123,24 @@ mod tests {
         let state = state(
             r#"[{"id":"mad","kind":"madness","sourceId":"1","targetId":"3","characterId":"chef","day":2,"start":{"phase":"night","number":2},"active":true}]"#,
         );
-        assert!(is_mad_about(&state, &w("3"), &w("chef"), at(AtPhase::Night, 2)));
-        assert!(!is_mad_about(&state, &w("3"), &w("imp"), at(AtPhase::Night, 2)));
-        assert!(!is_mad_about(&state, &w("2"), &w("chef"), at(AtPhase::Night, 2)));
+        assert!(is_mad_about(
+            &state,
+            &w("3"),
+            &w("chef"),
+            at(AtPhase::Night, 2)
+        ));
+        assert!(!is_mad_about(
+            &state,
+            &w("3"),
+            &w("imp"),
+            at(AtPhase::Night, 2)
+        ));
+        assert!(!is_mad_about(
+            &state,
+            &w("2"),
+            &w("chef"),
+            at(AtPhase::Night, 2)
+        ));
     }
 
     #[test]
@@ -1142,24 +1148,27 @@ mod tests {
         let state = state(
             r#"[{"id":"snake","kind":"poison","sourceId":"1","targetId":"3","start":{"phase":"night","number":1},"permanent":true,"active":true},{"id":"suppress","kind":"poison","sourceId":"2","targetId":"1","start":{"phase":"night","number":1},"active":true},{"id":"dated","kind":"poison","sourceId":"1","targetId":"4","start":{"phase":"night","number":1},"expires":{"phase":"night","number":3},"permanent":true,"active":true}]"#,
         );
-        assert!(is_permanently_poisoned(&state, &w("3"), at(AtPhase::Night, 2)));
+        assert!(is_permanently_poisoned(
+            &state,
+            &w("3"),
+            at(AtPhase::Night, 2)
+        ));
         assert!(
             !is_permanently_poisoned(&state, &w("4"), at(AtPhase::Night, 2)),
             "a permanent marker does not remove the expiry"
         );
 
-        let mut created = state("[]");
-        let effect = add_permanent_poison(
-            &mut created,
-            &w("1"),
-            &w("3"),
-            at(AtPhase::Night, 2),
-        );
+        let mut created = self::state("[]");
+        let effect = add_permanent_poison(&mut created, &w("1"), &w("3"), at(AtPhase::Night, 2));
         let id = crate::tb::model::string(&effect, "id").unwrap();
         let stored = effect_by_id(&created, &id).unwrap();
         assert!(stored.permanent);
         assert!(stored.expires.is_none());
-        assert!(is_permanently_poisoned(&created, &w("3"), at(AtPhase::Night, 2)));
+        assert!(is_permanently_poisoned(
+            &created,
+            &w("3"),
+            at(AtPhase::Night, 2)
+        ));
     }
 
     #[test]
@@ -1174,7 +1183,10 @@ mod tests {
             r#"{"v":4,"phase":"day","day":{"number":2},"players":{"1":{"id":"1","roleId":"vortox","alive":true},"2":{"id":"2","roleId":"poisoner","alive":true}},"order":["1","2"],"effects":[{"id":"p","kind":"poison","sourceId":"2","targetId":"1","start":{"phase":"night","number":1},"active":true}]}"#,
         )
         .unwrap();
-        assert!(!information_must_be_false(&impaired), "an impaired Vortox says nothing");
+        assert!(
+            !information_must_be_false(&impaired),
+            "an impaired Vortox says nothing"
+        );
 
         let dead = State::parse(
             r#"{"v":4,"phase":"day","day":{"number":2},"players":{"1":{"id":"1","roleId":"vortox","alive":false},"2":{"id":"2","roleId":"poisoner","alive":true}},"order":["1","2"],"effects":[]}"#,

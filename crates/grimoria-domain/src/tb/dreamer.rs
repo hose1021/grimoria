@@ -109,10 +109,7 @@ pub fn note(
         format!("Сон о {name}: {good} или {evil}. Один из них — персонаж {name}.")
     };
     let vars = model::object(vec![
-        (
-            "target",
-            Value::String(model::name_value(state, target)),
-        ),
+        ("target", Value::String(model::name_value(state, target))),
         ("good", model::text_value(&pair.good)),
         ("evil", model::text_value(&pair.evil)),
     ]);
@@ -185,11 +182,7 @@ mod tests {
                     ("queue", Value::Array(Vec::new())),
                 ]),
             );
-            set(
-                root,
-                "day",
-                object(vec![("number", Value::Number(0.0))]),
-            );
+            set(root, "day", object(vec![("number", Value::Number(0.0))]));
             set(root, "deaths", Value::Array(Vec::new()));
             set(root, "executions", Value::Array(Vec::new()));
             set(root, "effects", Value::Array(Vec::new()));

@@ -127,19 +127,15 @@ pub fn choose(
 
 /// Resolves the stored choice at night. The target is never taken from the
 /// night step, and the choice-time alignments are the stored ones.
-pub fn resolve(
-    state: &mut State,
-    context: &mut ExecutionContext,
-    actor: &Wtf16,
-) -> Outcome {
+pub fn resolve(state: &mut State, context: &mut ExecutionContext, actor: &Wtf16) -> Outcome {
     let Some(target) = recorded_target(state, actor) else {
         return Outcome::NoChoice;
     };
     let target_good = used_bool(state, actor, "moonchildTargetEvil")
         .map(|evil| !evil)
         .unwrap_or_else(|| is_good(state, &target));
-    let moonchild_good = used_bool(state, actor, "moonchildGood")
-        .unwrap_or_else(|| is_good(state, actor));
+    let moonchild_good =
+        used_bool(state, actor, "moonchildGood").unwrap_or_else(|| is_good(state, actor));
     mark_resolved(state, actor);
     if is_impaired(state, actor, state_at(state)) {
         return Outcome::Impaired;
@@ -168,11 +164,7 @@ fn store_choice(
     model::with_player(state, actor, |player| {
         if let Some(used) = model::field_mut(player, "used") {
             model::set(used, "moonchildTarget", Value::String(target.clone()));
-            model::set(
-                used,
-                "moonchildTargetEvil",
-                Value::Bool(!target_good),
-            );
+            model::set(used, "moonchildTargetEvil", Value::Bool(!target_good));
             model::set(used, "moonchildGood", Value::Bool(moonchild_good));
         } else {
             model::set(
@@ -393,7 +385,10 @@ mod tests {
 
         assert_eq!(model::string(&choice, "targetId"), Some(id("2")));
         assert_eq!(recorded_target(&state, &id("1")), Some(id("2")));
-        assert_eq!(used_bool(&state, &id("1"), "moonchildTargetEvil"), Some(false));
+        assert_eq!(
+            used_bool(&state, &id("1"), "moonchildTargetEvil"),
+            Some(false)
+        );
         assert_eq!(used_bool(&state, &id("1"), "moonchildGood"), Some(true));
         let log = model::array(state.value(), "log").last().unwrap();
         assert!(!model::boolean(log, "secret").unwrap_or(true));
@@ -500,10 +495,7 @@ mod tests {
             &mut state,
             &mut context,
             &key,
-            &model::object(vec![(
-                "targetIds",
-                Value::Array(vec![text_value("3")]),
-            )]),
+            &model::object(vec![("targetIds", Value::Array(vec![text_value("3")]))]),
         )
         .unwrap_err();
 

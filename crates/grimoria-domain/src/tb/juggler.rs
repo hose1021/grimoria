@@ -108,7 +108,9 @@ pub fn correct(state: &State, actor: &Wtf16) -> u32 {
 /// once per game.
 pub fn wakes(state: &State, actor: &Wtf16, night: u32) -> bool {
     !model::used_flag(state, actor, "juggler")
-        && night.checked_sub(1).is_some_and(|day| day_of(state, actor) == Some(day))
+        && night
+            .checked_sub(1)
+            .is_some_and(|day| day_of(state, actor) == Some(day))
 }
 
 /// The Juggler's number. The stored count is used so the answer follows the
@@ -367,7 +369,11 @@ mod tests {
     #[test]
     fn the_count_is_fixed_on_the_guessing_day() {
         let (mut state, _) = juggler_state(1, 2);
-        record(&mut state, &[guess("2", "clockmaker"), guess("3", "clockmaker")]).unwrap();
+        record(
+            &mut state,
+            &[guess("2", "clockmaker"), guess("3", "clockmaker")],
+        )
+        .unwrap();
 
         model::with_player(&mut state, &w("2"), |player| {
             set(player, "roleId", text_value("sailor"));
@@ -379,7 +385,11 @@ mod tests {
     #[test]
     fn the_juggler_answers_once_on_the_night_after_the_guessing_day() {
         let (mut state, mut context) = juggler_state(1, 2);
-        record(&mut state, &[guess("2", "clockmaker"), guess("3", "dreamer")]).unwrap();
+        record(
+            &mut state,
+            &[guess("2", "clockmaker"), guess("3", "dreamer")],
+        )
+        .unwrap();
         model::set_text(&mut state, "phase", "night");
 
         start_night(&mut state, &mut context).unwrap();
@@ -395,8 +405,8 @@ mod tests {
             complete_step(&mut state, &mut context, &key, &Value::Object(Vec::new())).unwrap();
         assert!(model::boolean(&completed, "done").unwrap());
         assert_eq!(model::string(&completed, "noteKey"), Some(w(NOTE_KEY)));
-        let result = model::get(&completed, "result").unwrap();
-        assert_eq!(model::number(result, "value"), Some(2.0));
+        let vars = model::get(&completed, "noteVars").expect("the answer carries its value");
+        assert_eq!(model::number(vars, "value"), Some(2.0));
         assert!(model::used_flag(&state, &w("1"), "juggler"));
 
         // Once per game: rebuilding the same night's queue omits the step.
@@ -411,16 +421,20 @@ mod tests {
     fn no_step_before_the_guessing_day_or_before_a_record() {
         let (state, _) = juggler_state(1, 2);
         assert!(!wakes(&state, &w("1"), 2));
-        assert!(!build_queue(&state)
-            .iter()
-            .any(|step| model::string_eq(step, "roleId", "juggler")));
+        assert!(
+            !build_queue(&state)
+                .iter()
+                .any(|step| model::string_eq(step, "roleId", "juggler"))
+        );
 
         // A record from day 1 only answers on night 2, not on a later night.
         let (mut state, _) = juggler_state(1, 3);
         record(&mut state, &[guess("2", "clockmaker")]).unwrap();
-        assert!(!build_queue(&state)
-            .iter()
-            .any(|step| model::string_eq(step, "roleId", "juggler")));
+        assert!(
+            !build_queue(&state)
+                .iter()
+                .any(|step| model::string_eq(step, "roleId", "juggler"))
+        );
     }
 
     #[test]
@@ -447,7 +461,7 @@ mod tests {
         let key = juggler_key(&state);
         let completed =
             complete_step(&mut state, &mut context, &key, &Value::Object(Vec::new())).unwrap();
-        let result = model::get(&completed, "result").unwrap();
-        assert_eq!(model::number(result, "value"), Some(0.0));
+        let vars = model::get(&completed, "noteVars").expect("the answer carries its value");
+        assert_eq!(model::number(vars, "value"), Some(0.0));
     }
 }

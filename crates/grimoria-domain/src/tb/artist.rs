@@ -68,10 +68,7 @@ pub fn day_answer(
         return Err(Problem::new("error.8", "День уже завершён."));
     }
     let Some(artist) = living_holder(state) else {
-        return Err(Problem::new(
-            "error.29",
-            "Этого персонажа нет среди живых.",
-        ));
+        return Err(Problem::new("error.29", "Этого персонажа нет среди живых."));
     };
     if model::used_flag(state, &artist, "artist") {
         return Err(Problem::new("error.60", "Художник уже задал свой вопрос."));
@@ -212,7 +209,10 @@ mod tests {
         let record = artist_record(&state).expect("the question is stored");
         assert_eq!(model::integer(&record, "day"), Some(1));
         assert_eq!(model::string(&record, "playerId"), Some(w("1")));
-        assert_eq!(model::string(&record, "question"), Some(w("Is the Demon here?")));
+        assert_eq!(
+            model::string(&record, "question"),
+            Some(w("Is the Demon here?"))
+        );
         assert_eq!(model::string(&record, "answer"), Some(w("yes")));
         assert!(model::used_flag(&state, &w("1"), "artist"));
     }
@@ -280,13 +280,7 @@ mod tests {
             }
         ));
 
-        let record = super::day_answer(
-            &mut state,
-            &mut context,
-            "Does 2 + 2 = 4?",
-            "no",
-        )
-        .unwrap();
+        let record = super::day_answer(&mut state, &mut context, "Does 2 + 2 = 4?", "no").unwrap();
 
         // The ability is spent, but the engine records the Storyteller's
         // answer as given; it does not compute or enforce truth.

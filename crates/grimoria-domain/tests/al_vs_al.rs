@@ -73,12 +73,12 @@ fn the_verdict_is_unsupported_with_the_ten_unregistered_roles_visible() {
     assert_eq!(verdict.level, Support::Unsupported);
     assert!(!verdict.automatic);
     assert_eq!(verdict.unknown, UNREGISTERED);
-    // librarian, investigator, recluse, drunk, poisoner, spy, baron.
-    assert_eq!(verdict.verified, 7);
+    // librarian, investigator, recluse, drunk, poisoner, spy, baron, dreamer, savant.
+    assert_eq!(verdict.verified, 9);
     // chef, empath.
     assert_eq!(verdict.storyteller, 2);
-    // dreamer, savant, seamstress, sweetheart, barber plus the ten carousel roles.
-    assert_eq!(verdict.unsupported, 15);
+    // seamstress, sweetheart, barber plus the ten carousel roles.
+    assert_eq!(verdict.unsupported, 13);
 }
 
 #[test]

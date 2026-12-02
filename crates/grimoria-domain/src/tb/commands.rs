@@ -2059,6 +2059,207 @@ pub static GOSSIP_STATEMENT: CommandSpec = CommandSpec {
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
+fn validate_artist_question(payload: &Value) -> Result<(), PrepareFailure> {
+    required_string_field("artistQuestion", &["playerId", "question", "answer"], &[])(payload)
+}
+
+fn apply_artist_question(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let question = text(field(fields, "question"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    let answer = text(field(fields, "answer"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    match super::artist::day_answer(state, context, &question, &answer) {
+        Ok(result) => CommandOutcome::Allowed {
+            result,
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+pub static ARTIST_QUESTION: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::ArtistQuestion,
+    name: "artistQuestion",
+    undoable: true,
+    reset_history: false,
+    validate: validate_artist_question,
+    apply: apply_artist_question,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+fn validate_savant_visit(payload: &Value) -> Result<(), PrepareFailure> {
+    required_string_field("savantVisit", &["playerId", "truth"], &["statements"])(payload)
+}
+
+fn apply_savant_visit(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let player = text(field(fields, "playerId")).unwrap_or_default();
+    let truth_text = text(field(fields, "truth"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    let truth = match truth_text.as_str() {
+        "first" => super::savant::Truth::First,
+        "second" => super::savant::Truth::Second,
+        "both" => super::savant::Truth::Both,
+        "neither" => super::savant::Truth::Neither,
+        _ => {
+            return CommandOutcome::Rejected {
+                reason: "Ответ ведущего: first, second, both или neither.".to_string(),
+                error_code: Some("error.61"),
+                errors: Value::Null,
+            };
+        }
+    };
+    let statements: Vec<String> = match field(fields, "statements") {
+        Some(Value::Array(items)) => items
+            .iter()
+            .filter_map(|item| text(Some(item)))
+            .filter_map(|value| value.to_utf8().ok())
+            .collect(),
+        _ => Vec::new(),
+    };
+    if statements.len() != 2 {
+        return CommandOutcome::Rejected {
+            reason: "Нужны два утверждения.".to_string(),
+            error_code: Some("error.61"),
+            errors: Value::Null,
+        };
+    }
+    match super::savant::visit(
+        state,
+        context,
+        &player,
+        [statements[0].as_str(), statements[1].as_str()],
+        truth,
+    ) {
+        Ok(result) => CommandOutcome::Allowed {
+            result,
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+pub static SAVANT_VISIT: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::SavantVisit,
+    name: "savantVisit",
+    undoable: true,
+    reset_history: false,
+    validate: validate_savant_visit,
+    apply: apply_savant_visit,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+fn validate_juggler_guess(_payload: &Value) -> Result<(), PrepareFailure> {
+    Ok(())
+}
+
+fn apply_juggler_guess(
+    state: &mut State,
+    payload: &Value,
+    _context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let mut guesses = Vec::new();
+    if let Some(Value::Array(items)) = field(fields, "guesses") {
+        for item in items {
+            let item_fields = entries(item).unwrap_or(&[]);
+            let player = text(field(item_fields, "playerId")).unwrap_or_default();
+            let role = text(field(item_fields, "roleId")).unwrap_or_default();
+            guesses.push(super::juggler::Guess {
+                player_id: player,
+                role_id: role.to_utf8().unwrap_or_default(),
+            });
+        }
+    } else if let (Some(player), Some(role)) = (field(fields, "playerId"), field(fields, "roleId"))
+    {
+        guesses.push(super::juggler::Guess {
+            player_id: text(Some(player)).unwrap_or_default(),
+            role_id: text(Some(role))
+                .and_then(|value| value.to_utf8().ok())
+                .unwrap_or_default(),
+        });
+    }
+    match super::juggler::record(state, &guesses) {
+        Ok(result) => CommandOutcome::Allowed {
+            result,
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+pub static JUGGLER_GUESS: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::JugglerGuess,
+    name: "jugglerGuess",
+    undoable: true,
+    reset_history: false,
+    validate: validate_juggler_guess,
+    apply: apply_juggler_guess,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+fn validate_moonchild_choice(payload: &Value) -> Result<(), PrepareFailure> {
+    required_string_field("moonchildChoice", &["targetId"], &[])(payload)
+}
+
+fn apply_moonchild_choice(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let target = text(field(fields, "targetId")).unwrap_or_default();
+    match super::moonchild::choose(state, context, &target) {
+        Ok(result) => CommandOutcome::Allowed {
+            result,
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason().to_string(),
+            error_code: Some(problem.error_code()),
+            errors: Value::Null,
+        },
+    }
+}
+
+pub static MOONCHILD_CHOICE: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::MoonchildChoice,
+    name: "moonchildChoice",
+    undoable: true,
+    reset_history: false,
+    validate: validate_moonchild_choice,
+    apply: apply_moonchild_choice,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
 #[cfg(test)]
 mod tests {
     use super::*;
