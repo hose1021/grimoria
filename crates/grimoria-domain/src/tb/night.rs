@@ -113,6 +113,8 @@ fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
         "godfather" => ("note", "none"),
         "exorcist" => ("note", "one-any"),
         "courtier" => ("none", "one-character"),
+        // "Each night, choose an alive player" (Snake Charmer r2905).
+        "snakecharmer" => ("note", "one-any"),
         "chambermaid" => ("number", "two"),
         "lunatic" => ("note", "one-any"),
         "grandmother" => ("character", "one-any"),
@@ -1459,6 +1461,18 @@ pub fn complete_step(
                     return Err(StepProblem::rejected("error.39", "Выберите персонажа."));
                 };
                 super::courtier::resolve(state, &step, actor, &character);
+            }
+            "snakecharmer" => {
+                let Some(target) = targets.first() else {
+                    return Err(StepProblem::rejected("error.36", "Выберите цель."));
+                };
+                if !model::is_alive(state, target) {
+                    return Err(StepProblem::rejected(
+                        "error.55",
+                        "Нельзя выбрать мёртвого игрока.",
+                    ));
+                }
+                super::snakecharmer::resolve(state, actor, target);
             }
             "assassin" => {
                 if model::used_flag(state, actor, "assassin") {

@@ -37,6 +37,7 @@ pub mod savant;
 pub mod seamstress;
 pub mod setup;
 pub mod shabaloth;
+pub mod snakecharmer;
 pub mod sweetheart;
 pub mod tinker;
 pub mod towncrier;
