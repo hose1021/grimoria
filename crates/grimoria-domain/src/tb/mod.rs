@@ -33,3 +33,4 @@ pub mod savant;
 pub mod setup;
 pub mod shabaloth;
 pub mod tinker;
+pub mod towncrier;
