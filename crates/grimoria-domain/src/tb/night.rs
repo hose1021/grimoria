@@ -116,6 +116,8 @@ fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
         "courtier" => ("none", "one-character"),
         // "Each night, choose an alive player" (Snake Charmer r2905).
         "snakecharmer" => ("note", "one-any"),
+        // "Each night, choose a player & a good character" (Cerenovus r3048).
+        "cerenovus" => ("note", "one-any"),
         "chambermaid" => ("number", "two"),
         "lunatic" => ("note", "one-any"),
         "grandmother" => ("character", "one-any"),
@@ -1622,6 +1624,42 @@ pub fn complete_step(
                 }
                 super::snakecharmer::resolve(state, actor, target);
             }
+            // "They point at any player and at any Townsfolk or Outsider icon"
+            // (Cerenovus r3048): the character is the host's answer, optional
+            // and refused when it is not a good character of the script.
+            "cerenovus" => {
+                let character = character_answer(given.as_ref()).or_else(|| {
+                    model::string(options, "roleId")
+                        .or_else(|| model::string(options, "chosenRoleId"))
+                        .and_then(|value| value.to_utf8().ok())
+                });
+                if let Some(character) = character {
+                    let good = crate::registry::character(&character)
+                        .is_some_and(|definition| definition.team.is_good())
+                        && super::registration::character_in_script(state, &character);
+                    if !good {
+                        return Err(StepProblem::rejected(
+                            "error.2",
+                            "Выберите доброго персонажа из сценария.",
+                        ));
+                    }
+                    if let Some(target) = targets.first()
+                        && super::cerenovus::resolve(state, actor, target, &character)
+                    {
+                        let (note_key, note_text, note_vars) =
+                            super::cerenovus::note(state, target, &character);
+                        update_step_fields(
+                            state,
+                            key,
+                            vec![
+                                ("note", text_value(&note_text)),
+                                ("noteKey", note_key.map_or(Value::Null, text_value)),
+                                ("noteVars", note_vars),
+                            ],
+                        );
+                    }
+                }
+            }
             "assassin" => {
                 if model::used_flag(state, actor, "assassin") {
                     return Err(StepProblem::rejected(
@@ -2557,6 +2595,24 @@ pub fn complete_step(
                     Some("note.abilityFailed")
                 } else {
                     Some(super::pithag::NOTE_KEY)
+                };
+                (
+                    note_key,
+                    model::string(&completed, "note")
+                        .and_then(|value| value.to_utf8().ok())
+                        .unwrap_or_else(|| "Шаг выполнен.".to_string()),
+                    model::get(&completed, "noteVars")
+                        .cloned()
+                        .unwrap_or(Value::Null),
+                )
+            }
+            "cerenovus" => {
+                let key =
+                    model::string(&completed, "noteKey").and_then(|value| value.to_utf8().ok());
+                let note_key = if key.as_deref() == Some(super::cerenovus::NOTE_KEY) {
+                    Some(super::cerenovus::NOTE_KEY)
+                } else {
+                    Some("note.finished")
                 };
                 (
                     note_key,

@@ -2,6 +2,7 @@
 
 pub mod artist;
 pub mod barber;
+pub mod cerenovus;
 pub mod chambermaid;
 pub mod clockmaker;
 pub mod commands;
