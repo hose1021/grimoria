@@ -311,6 +311,12 @@ fn sailor_safe(state: &State, target: &Wtf16, at: crate::effects::DeadAt) -> boo
         && !is_impaired(state, target, at)
 }
 
+fn innkeeper_safe(state: &State, target: &Wtf16, at: crate::effects::DeadAt) -> bool {
+    crate::effects::active_effects(state, Some("safe"), at)
+        .iter()
+        .any(|effect| effect.target_id.as_ref() == Some(target))
+}
+
 fn tealady_protects(state: &State, target: &Wtf16, at: crate::effects::DeadAt) -> bool {
     let Some(tealady) = model::living_ids(state).into_iter().find(|id| {
         model::player_role(state, id).as_deref() == Some("tealady") && !is_impaired(state, id, at)
@@ -352,6 +358,9 @@ pub fn resolve_attack(
     }
     if tealady_protects(state, target, state_at(state)) {
         return Attack::NoDeath("Сосед Чайной Леди не может умереть.".to_string());
+    }
+    if innkeeper_safe(state, target, state_at(state)) {
+        return Attack::NoDeath("Гостинник защитил цель.".to_string());
     }
     if fool_survives(state, target, state_at(state)) {
         model::with_player(state, target, |player| {

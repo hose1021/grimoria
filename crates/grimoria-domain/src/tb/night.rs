@@ -91,6 +91,7 @@ fn role_step_spec(role_id: &str) -> (&'static str, &'static str) {
         "butler" => ("none", "one-other"),
         "poisoner" => ("none", "one-any"),
         "sailor" => ("note", "one-any"),
+        "innkeeper" => ("note", "two"),
         "imp" => ("none", "one-any"),
         "spy" => ("grimoire", "none"),
         "scarletwoman" => ("none", "none"),
@@ -762,6 +763,37 @@ pub fn complete_step(
                         model::night_number(state).max(1) + 1,
                         true,
                     );
+                }
+            }
+            "innkeeper" => {
+                if targets.len() != 2 {
+                    return Err(StepProblem::rejected("error.36", "Выберите двух игроков."));
+                }
+                if !crate::effects::is_impaired(state, actor, crate::effects::state_at(state)) {
+                    for target in &targets {
+                        add_effect(
+                            state,
+                            context,
+                            "safe",
+                            actor,
+                            target,
+                            "day",
+                            model::night_number(state).max(1),
+                            false,
+                        );
+                    }
+                    if let Some(drunk) = drunk_id.as_ref().filter(|id| targets.contains(id)) {
+                        add_effect(
+                            state,
+                            context,
+                            "drunk",
+                            actor,
+                            drunk,
+                            "night",
+                            model::night_number(state).max(1) + 1,
+                            true,
+                        );
+                    }
                 }
             }
             "monk" => {

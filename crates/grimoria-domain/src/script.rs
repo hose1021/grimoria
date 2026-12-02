@@ -267,6 +267,82 @@ mod tests {
     }
 
     #[test]
+    fn the_innkeeper_protects_two_and_makes_one_drunk() {
+        use crate::command::Inputs;
+        use grimoria_wire::Wtf16;
+
+        let mut state =
+            crate::tb::setup::create_game(7, &Wtf16::from_utf8("2026-11-28T00:00:00.000Z"));
+        let bag = Value::parse(
+            r#"{"id":"inn-s1","type":"bagUpdate","payload":{"patch":{"script":{"id":"inn-steps","name":"Inn","edition":"custom","source":"file","roles":["chef","empath","soldier","monk","innkeeper","poisoner","imp","washerwoman","librarian","investigator"]},"count":7,"resetRoster":true,"roles":["chef","empath","soldier","monk","innkeeper","poisoner","imp"],"bluffs":["washerwoman","librarian","investigator"]}}}"#,
+        )
+        .unwrap();
+        let inputs = |id: &str| {
+            Inputs::parse(&format!(
+                r#"{{"timestamp":"2026-11-28T00:00:00.000Z","seed":"seed","id":"{id}"}}"#
+            ))
+            .unwrap()
+        };
+        let _ = crate::apply(&mut state, &bag, &inputs("inn-s1"));
+        let start = Value::parse(r#"{"id":"inn-s2","type":"startGame","payload":{}}"#).unwrap();
+        let _ = crate::apply(&mut state, &start, &inputs("inn-s2"));
+        let mut context = crate::kernel::ExecutionContext::new(
+            Wtf16::from_utf8("inn-step"),
+            Wtf16::from_utf8("2026-11-28T00:00:00.000Z"),
+            Wtf16::from_utf8(crate::command::RULESET_VERSION),
+            &Wtf16::from_utf8("fp"),
+            &state,
+        );
+        crate::tb::model::with_state_object(&mut state, |root| {
+            if let Some(night) = crate::tb::model::field_mut(root, "night") {
+                crate::tb::model::set(night, "number", Value::Number(2.0));
+                crate::tb::model::set(night, "queue", Value::Array(Vec::new()));
+            }
+        });
+        crate::tb::model::set_text(&mut state, "phase", "night");
+        crate::tb::night::start_night(&mut state, &mut context).expect("night two starts");
+        let queue = crate::tb::night::night_queue(&state);
+        let step = queue
+            .iter()
+            .find(|step| crate::tb::model::string_eq(step, "roleId", "innkeeper"))
+            .expect("the innkeeper wakes");
+        let key = crate::tb::model::string(step, "key")
+            .and_then(|value| value.to_utf8().ok())
+            .expect("step key");
+        let actor = crate::tb::model::string(step, "actorId").expect("actor");
+        let targets: Vec<Wtf16> = crate::tb::model::order(&state)
+            .into_iter()
+            .filter(|id| id != &actor)
+            .take(2)
+            .collect();
+        let first_text = targets[0].to_utf8().expect("first");
+        let second_text = targets[1].to_utf8().expect("second");
+        let options = Value::parse(&format!(
+            r#"{{"targetIds":["{first_text}","{second_text}"],"drunkId":"{second_text}"}}"#
+        ))
+        .unwrap();
+        crate::tb::night::complete_step(&mut state, &mut context, &key, &options)
+            .expect("the step completes");
+        let effects = crate::tb::model::array(state.value(), "effects");
+        assert_eq!(
+            effects
+                .iter()
+                .filter(|effect| crate::tb::model::string_eq(effect, "kind", "safe"))
+                .count(),
+            2
+        );
+        assert!(effects.iter().any(|effect| {
+            crate::tb::model::string_eq(effect, "kind", "drunk")
+                && crate::tb::model::string(effect, "targetId") == Some(targets[1].clone())
+        }));
+        let imp = crate::tb::model::first_actor(&state, "imp").expect("imp");
+        assert!(matches!(
+            crate::tb::death::resolve_attack(&mut state, &mut context, &imp, &targets[0], None),
+            crate::tb::death::Attack::NoDeath(_)
+        ));
+    }
+
+    #[test]
     fn the_sailor_step_makes_the_chosen_player_drunk() {
         use crate::command::Inputs;
         use grimoria_wire::Wtf16;

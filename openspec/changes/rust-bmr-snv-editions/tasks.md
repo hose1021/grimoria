@@ -24,6 +24,7 @@ Issue: #535
 - [ ] 1.4 K1: extract the generic step engine from `tb/night.rs` into `kernel/steps.rs`; TB tests unchanged. The queue now derives from the script and registry for non-TB scripts; TB bytes stay on the legacy path (`a_mixed_game_builds_a_registry_ordered_night_queue`).
 - Death pipeline: the Fool survives its first Demon attack and its first execution (spent once); its support is now verified (`the_fool_survives_once_then_dies`, `the_fool_survives_an_execution_once`).
 - Sailor: a sober Sailor survives any attack and execution (`the_sailor_cannot_die`); each night the host chooses the Sailor or the target to be drunk until dusk, and the step requires that choice (`the_sailor_step_makes_the_chosen_player_drunk`). Support verified.
+- Innkeeper: two chosen players cannot die tonight and one of them is drunk until dusk; support verified (`the_innkeeper_protects_two_and_makes_one_drunk`).
 - Tea Lady: both good living neighbours cannot die by attack or execution; support verified (`the_tealady_protects_good_neighbours`).
 - Minstrel: a Minion execution makes every other player drunk until dusk tomorrow; support verified (`a_minion_execution_makes_everyone_else_drunk`).
 - Pacifist: a Storyteller decision spares a real-good execution only while a sober living Pacifist exists; support verified (`the_pacifist_spares_a_good_execution`).
