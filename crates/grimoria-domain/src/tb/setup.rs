@@ -469,6 +469,12 @@ pub fn set_roster(state: &mut State, count: u32) {
     let storage = model::get(state.value(), "storageError")
         .cloned()
         .unwrap_or(Value::Null);
+    let script = model::get(state.value(), "script")
+        .cloned()
+        .unwrap_or(Value::Null);
+    let script_id = model::get(state.value(), "scriptId")
+        .cloned()
+        .unwrap_or(Value::Null);
     let migrated = model::get(state.value(), "migratedFrom")
         .cloned()
         .unwrap_or(Value::Null);
@@ -488,6 +494,8 @@ pub fn set_roster(state: &mut State, count: u32) {
         ("applied", applied),
         ("journal", journal),
         ("storageError", storage),
+        ("script", script),
+        ("scriptId", script_id),
         ("migratedFrom", migrated),
     ] {
         model::set(&mut fresh, name, value);

@@ -262,6 +262,13 @@ export const MUTANTS: Mutant[] = [
     to: `        if false {`,
     replaceAll: true,
   },
+  {
+    name: "script patch discarded",
+    test: "script::tests::a_script_definition_sets_and_runs_without_code_changes",
+    file: "crates/grimoria-domain/src/tb/commands.rs",
+    from: `    if let Some(script) = parsed_script {`,
+    to: `    if let Some(script) = None::<crate::script::ScriptDefinition> {`,
+  },
 ];
 
 export type RunOutcome = {

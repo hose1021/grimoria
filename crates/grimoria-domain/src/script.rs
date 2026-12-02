@@ -252,6 +252,44 @@ mod tests {
     }
 
     #[test]
+    fn a_roster_reset_without_a_script_keeps_the_current_script() {
+        use crate::command::Inputs;
+        use grimoria_wire::Wtf16;
+
+        let at = Wtf16::from_utf8("2026-11-28T00:00:00.000Z");
+        let mut state = crate::tb::setup::create_game(7, &at);
+        let inputs = |id: &str| {
+            Inputs::parse(&format!(
+                r#"{{"timestamp":"2026-11-28T00:00:00.000Z","seed":"seed","id":"{id}"}}"#
+            ))
+            .expect("inputs")
+        };
+        let first = Value::parse(
+            r#"{"id":"keep-1","type":"bagUpdate","payload":{"patch":{"script":{"id":"keep-mixed","name":"Keep","edition":"custom","source":"file","roles":["washerwoman","investigator","fortuneteller","monk","soldier","poisoner","imp","librarian","ravenkeeper","virgin"]},"count":7,"resetRoster":true,"roles":["washerwoman","investigator","fortuneteller","monk","soldier","poisoner","imp"],"bluffs":["librarian","ravenkeeper","virgin"]}}}"#,
+        )
+        .unwrap();
+        let response = crate::apply(&mut state, &first, &inputs("keep-1"));
+        assert_eq!(
+            field_if_object(&response, "status").as_deref(),
+            Some("allowed")
+        );
+        let before = state.get("script").cloned();
+        let before_id = state.get("scriptId").cloned();
+
+        let second = Value::parse(
+            r#"{"id":"keep-2","type":"bagUpdate","payload":{"patch":{"count":8,"roles":["washerwoman","investigator","fortuneteller","monk","soldier","poisoner","imp","ravenkeeper"]}}}"#,
+        )
+        .unwrap();
+        let response = crate::apply(&mut state, &second, &inputs("keep-2"));
+        assert_eq!(
+            field_if_object(&response, "status").as_deref(),
+            Some("allowed")
+        );
+        assert_eq!(state.get("scriptId").cloned(), before_id);
+        assert_eq!(state.get("script").cloned(), before);
+    }
+
+    #[test]
     fn a_script_round_trip_keeps_the_certified_revision() {
         let parsed = parse_script(
             &Value::parse(

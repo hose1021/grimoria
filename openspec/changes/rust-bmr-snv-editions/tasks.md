@@ -72,3 +72,6 @@ Issue: #535
   deals and `setNotes` runs, with no code change.
 - Registry: 22 TB records plus the 181-entry official snapshot; three-state
   lookup and jinx snapshot tests pass.
+- Roster reset without a script: `a_roster_reset_without_a_script_keeps_the_current_script`
+  proves `set_roster` preserves `script` and `scriptId`.
+- Mutation gate: 30/30 killed, including the script-patch probe.
