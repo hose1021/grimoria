@@ -5419,12 +5419,12 @@ mod tests {
         let applied =
             Value::parse(&table.apply(HANDLE_VERSION, handle, &command_json, inputs_json)).unwrap();
         let result = field(entries(&applied).unwrap(), "result").unwrap();
-        let status = text(field(entries(result).unwrap(), "status"))
-            .and_then(|value| value.to_utf8().ok())
-            .unwrap_or_default();
-        if status != "rejected" {
-            panic!("status {status}: {}", result.to_wire()[..120].to_string());
-        }
+        assert_eq!(
+            text(field(entries(result).unwrap(), "status"))
+                .and_then(|value| value.to_utf8().ok())
+                .as_deref(),
+            Some("rejected")
+        );
         let after = table.export(HANDLE_VERSION, handle);
         assert_eq!(after, before);
     }
