@@ -147,15 +147,43 @@ mod tests {
             &key.to_utf8().unwrap(),
             &object(vec![(
                 "targetIds",
-                Value::Array(vec![Value::String(w("2")), Value::String(w("3"))]),
+                Value::Array(vec![Value::String(w("2")), Value::String(w("4"))]),
             )]),
         )
         .unwrap();
 
-        assert_eq!(model::player_role(&state, &w("2")).as_deref(), Some("imp"));
-        assert_eq!(model::player_role(&state, &w("3")).as_deref(), Some("chef"));
+        assert_eq!(
+            model::player_role(&state, &w("2")).as_deref(),
+            Some("soldier")
+        );
+        assert_eq!(model::player_role(&state, &w("4")).as_deref(), Some("chef"));
         assert_eq!(model::alignment_of_player(&state, &w("2")), Some("good"));
-        assert_eq!(model::alignment_of_player(&state, &w("3")), Some("evil"));
+        assert_eq!(model::alignment_of_player(&state, &w("4")), Some("good"));
+    }
+
+    #[test]
+    fn the_demon_may_not_swap_another_demon() {
+        let (mut state, mut context) = barber_state("night", 2);
+        kill(&mut state, &mut context, "night", 2);
+        let key = model::string(&barber_steps(&state)[0], "key").unwrap();
+
+        let rejected = complete_step(
+            &mut state,
+            &mut context,
+            &key.to_utf8().unwrap(),
+            &object(vec![(
+                "targetIds",
+                Value::Array(vec![Value::String(w("2")), Value::String(w("3"))]),
+            )]),
+        )
+        .unwrap_err();
+
+        match rejected {
+            crate::tb::night::StepProblem::Rejected { error_code, .. } => {
+                assert_eq!(error_code, "error.53");
+            }
+            other => panic!("unexpected {other:?}"),
+        }
     }
 
     #[test]

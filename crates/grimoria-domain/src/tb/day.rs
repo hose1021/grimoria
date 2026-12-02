@@ -817,8 +817,17 @@ pub fn execute_by_decision(
     player_id: &Wtf16,
     survives: bool,
 ) -> Result<Value, DayProblem> {
+    if model::phase(state) != "day" {
+        return Err(DayProblem::new("error.7", "Сейчас не день."));
+    }
     if day_value(state).is_some_and(|day| model::boolean(day, "ended").unwrap_or(false)) {
         return Err(DayProblem::new("error.8", "День уже завершён."));
+    }
+    if day_value(state)
+        .and_then(|day| model::get(day, "execution"))
+        .is_some_and(|execution| !matches!(execution, Value::Null))
+    {
+        return Err(DayProblem::new("error.8", "Казнь уже была сегодня."));
     }
     if survives && !pacifist_allows(state, player_id) {
         return Err(DayProblem::new(

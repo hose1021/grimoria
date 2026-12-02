@@ -42,11 +42,17 @@ fn holder(state: &State) -> Option<Wtf16> {
 }
 
 fn keeps_ability(state: &State, player_id: &Wtf16) -> bool {
-    model::array(state.value(), "deaths")
+    let retained = model::array(state.value(), "deaths")
         .iter()
         .rev()
         .find(|death| model::string(death, "playerId").as_ref() == Some(player_id))
-        .is_some_and(super::death::retains_ability)
+        .is_some_and(super::death::retains_ability);
+    if !retained {
+        return false;
+    }
+    model::ordered(state).into_iter().any(|(id, player)| {
+        model::role_of(&player).as_deref() == Some("vigormortis") && model::is_alive(state, &id)
+    })
 }
 
 /// The stored pair, or the pair inferred from the two characters. The pair is
@@ -261,7 +267,10 @@ mod tests {
                 set(
                     day,
                     "execution",
-                    object(vec![("playerId", text_value(seat))]),
+                    object(vec![
+                        ("playerId", text_value(seat)),
+                        ("cause", text_value("execution")),
+                    ]),
                 );
             }
         });

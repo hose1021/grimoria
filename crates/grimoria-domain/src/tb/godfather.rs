@@ -43,7 +43,12 @@ pub fn setup_shift(state: &State) -> i32 {
 /// The Outsider shift the setup applies: the recorded direction while the
 /// Godfather is in play, and nothing otherwise.
 pub fn setup_outsider_shift(state: &State) -> i32 {
-    if holder(state).is_some() {
+    // Before the deal the holder cannot be found by role; the bag and the
+    // script are the setup-time source (Godfather r2394).
+    if model::setup_roles(state)
+        .iter()
+        .any(|role| role == "godfather")
+    {
         setup_shift(state)
     } else {
         0

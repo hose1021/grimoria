@@ -869,10 +869,27 @@ pub fn effect_active(
     let Some(source) = players.iter().find(|player| &player.id == source_id) else {
         return false;
     };
-    if !source.alive {
+    if !source.alive && !retained_by_vigormortis(state, source_id) {
         return false;
     }
     !resolved.impaired.contains(source_id)
+}
+
+fn retained_by_vigormortis(state: &State, source_id: &Wtf16) -> bool {
+    let retained = crate::tb::model::array(state.value(), "deaths")
+        .iter()
+        .rev()
+        .find(|death| crate::tb::model::string(death, "playerId").as_ref() == Some(source_id))
+        .is_some_and(crate::tb::death::retains_ability);
+    if !retained {
+        return false;
+    }
+    crate::tb::model::ordered(state)
+        .into_iter()
+        .any(|(id, player)| {
+            crate::tb::model::role_of(&player).as_deref() == Some("vigormortis")
+                && crate::tb::model::is_alive(state, &id)
+        })
 }
 
 /// Whether a player is currently mad about a character.

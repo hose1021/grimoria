@@ -474,6 +474,18 @@ pub fn build_queue(state: &State) -> Vec<Value> {
             let Some(actor) = super::barber::died_recently(state, night) else {
                 continue;
             };
+            // The Demon makes the swap, so no step exists without a living
+            // Demon (Barber r1757).
+            let demon_alive = model::ordered(state).into_iter().any(|(id, player)| {
+                model::role_of(&player)
+                    .as_deref()
+                    .and_then(crate::registry::team_of)
+                    == Some(crate::registry::Team::Demon)
+                    && model::is_alive(state, &id)
+            });
+            if !demon_alive {
+                continue;
+            }
             if is_blocked(&actor) {
                 continue;
             }
@@ -1622,6 +1634,18 @@ pub fn complete_step(
             // stay with the seats, so the swap never moves a team.
             "barber" => {
                 if targets.len() == 2 {
+                    for target in &targets {
+                        if model::player_role(state, target)
+                            .as_deref()
+                            .and_then(crate::registry::team_of)
+                            == Some(crate::registry::Team::Demon)
+                        {
+                            return Err(StepProblem::rejected(
+                                "error.53",
+                                "Демон не может выбрать другого Демона.",
+                            ));
+                        }
+                    }
                     let _ = super::barber::swap(state, &targets[0], &targets[1]);
                 }
             }
@@ -3165,6 +3189,10 @@ pub fn end_night(state: &mut State, context: &mut ExecutionContext) -> Result<()
             error_code: "",
             reason: format!("Остались ночные шаги: {unfinished}."),
         });
+    }
+    if let Some(mutant) = living_with_role(state, "mutant") {
+        // The Mutant is mad about being an Outsider each day (Mutant r1755).
+        super::mutant::mark_mad(state, &mutant);
     }
     let night = model::night_number(state).max(1);
     let morning: Vec<Value> = model::array(state.value(), "deaths")

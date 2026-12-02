@@ -29,6 +29,11 @@ fn mark_jumped(state: &mut State) {
     });
 }
 
+fn fool_would_survive(state: &State, target: &Wtf16) -> bool {
+    model::player_role(state, target).as_deref() == Some("fool")
+        && !model::used_flag(state, target, "fool")
+}
+
 fn is_outsider(state: &State, target: &Wtf16) -> bool {
     model::player_role(state, target)
         .as_deref()
@@ -51,6 +56,7 @@ pub fn resolve(
         || !model::is_alive(state, target)
         || crate::effects::is_impaired(state, attacker, at)
         || death::attack_prevented(state, target, at)
+        || fool_would_survive(state, target)
     {
         return death::resolve_attack(state, context, attacker, target, None);
     }

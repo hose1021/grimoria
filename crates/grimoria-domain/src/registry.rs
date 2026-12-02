@@ -793,7 +793,7 @@ pub const CHARACTERS: &[CharacterDefinition] = &[
         first_night: Some(0),
         other_night: Some(0),
         setup: false,
-        support: Support::Verified,
+        support: Support::Unsupported,
         oldid: "r2421",
         capabilities: &[],
     },
@@ -985,7 +985,7 @@ pub const CHARACTERS: &[CharacterDefinition] = &[
         first_night: None,
         other_night: Some(8),
         setup: true,
-        support: Support::Verified,
+        support: Support::Unsupported,
         oldid: "r3015",
         capabilities: &[],
     },
@@ -1255,7 +1255,6 @@ mod tests {
             "klutz",
             "sage",
             "snakecharmer",
-            "philosopher",
             "barber",
             "pithag",
             "fanggu",
@@ -1264,7 +1263,6 @@ mod tests {
             "witch",
             "eviltwin",
             "nodashii",
-            "vigormortis",
             "vortox",
             "godfather",
         ];
@@ -1274,6 +1272,14 @@ mod tests {
                     character.support,
                     Support::Unsupported,
                     "{} has no Rust handler yet",
+                    character.id
+                );
+            }
+            if implemented.contains(&character.id) {
+                assert_eq!(
+                    character.support,
+                    Support::Verified,
+                    "{} is listed as implemented and must claim support",
                     character.id
                 );
             }

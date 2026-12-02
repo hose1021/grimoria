@@ -689,13 +689,10 @@ pub fn check_win(
     // Evil Twin r3101: "If the good player is executed, evil wins." The
     // execution is resolved before its death, so the pair is read first; an
     // execution of an already dead player still names its target.
-    let executed = model::execution_death(state, model::day_number(state))
-        .and_then(|death| model::string(death, "playerId"))
-        .or_else(|| {
-            model::get(state.value(), "day")
-                .and_then(|day| model::get(day, "execution"))
-                .and_then(|execution| model::string(execution, "playerId"))
-        });
+    let executed = model::get(state.value(), "day")
+        .and_then(|day| model::get(day, "execution"))
+        .filter(|execution| model::string_eq(execution, "cause", "execution"))
+        .and_then(|execution| model::string(execution, "playerId"));
     if let Some(executed) = executed
         && super::eviltwin::good_twin_executed(state, &executed)
     {
@@ -767,7 +764,9 @@ pub fn check_win(
 fn has_execution_today(state: &State) -> bool {
     model::get(state.value(), "day")
         .and_then(|day| model::get(day, "execution"))
-        .is_some_and(|execution| !matches!(execution, Value::Null))
+        .is_some_and(|execution| {
+            !matches!(execution, Value::Null) && model::string_eq(execution, "cause", "execution")
+        })
 }
 
 fn array_last(state: &State, field: &str) -> Option<Value> {

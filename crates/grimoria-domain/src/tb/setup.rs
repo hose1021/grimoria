@@ -108,6 +108,11 @@ pub fn setup_problems(state: &State) -> Vec<Problem> {
                 ),
             ));
         }
+    } else {
+        problems.push(Problem::new(
+            "composition",
+            "Состав мешка невозможен для выбранных ролей.",
+        ));
     }
     if roles.iter().any(|id| id == "drunk") {
         let mask = setup_object(state)
@@ -627,6 +632,28 @@ pub fn deal_game(
             set(player, "changedFrom", Value::Null);
             set(player, "deadAt", Value::Null);
             set(player, "notes", text_value(""));
+        });
+    }
+
+    // Pin the twin pair to player ids at deal (Evil Twin r3101): later
+    // character swaps must not break the win condition.
+    if let Some(evil) = ordered
+        .iter()
+        .find(|id| model::player_role(state, id).as_deref() == Some("eviltwin"))
+    {
+        let good = ordered
+            .iter()
+            .find(|id| {
+                *id != evil && model::team_of_player(state, id).is_some_and(|team| team.is_good())
+            })
+            .cloned();
+        model::with_state_object(state, |root| {
+            if let Some(setup) = model::field_mut(root, "setup") {
+                set(setup, "evilTwinPlayerId", Value::String(evil.clone()));
+                if let Some(good) = good {
+                    set(setup, "evilTwinGoodPlayerId", Value::String(good));
+                }
+            }
         });
     }
 
