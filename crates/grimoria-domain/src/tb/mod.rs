@@ -49,3 +49,4 @@ pub mod tinker;
 pub mod towncrier;
 pub mod vigormortis;
 pub mod vortox;
+pub mod witch;

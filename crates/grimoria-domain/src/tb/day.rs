@@ -156,6 +156,9 @@ pub fn nominate(
         ));
     }
 
+    // Captured before any Virgin death so the curse is still spent at the
+    // three-alive boundary (Witch r2682).
+    let curse = super::witch::active_curse(state, nominator);
     let virgin = model::player_role(state, nominee).as_deref() == Some("virgin")
         && !model::used_flag(state, nominee, "virgin")
         && registered_team(state, nominator, registrations) == Some("good");
@@ -200,6 +203,9 @@ pub fn nominate(
             "day",
             model::day_number(state),
         );
+        if let Some(curse) = curse.as_ref() {
+            super::witch::trigger_effect(state, context, nominator, curse);
+        }
         set_execution(state, context, nominator, "virgin", None, &death);
         let recorded = object(vec![
             ("playerId", Value::String(nominator.clone())),
@@ -251,7 +257,7 @@ pub fn nominate(
     }
 
     let living = model::living_ids(state).len();
-    let nomination = object(vec![
+    let mut nomination = object(vec![
         (
             "id",
             text_value(&format!(
@@ -310,6 +316,31 @@ pub fn nominate(
         Some(nominee),
         false,
     );
+    // The curse kills the nominator after the nomination is recorded, so the
+    // vote still runs. The threshold follows the new living count.
+    if let Some(curse) = curse.as_ref()
+        && super::witch::trigger_effect(state, context, nominator, curse).is_some()
+    {
+        let living_after = model::living_ids(state).len();
+        set(
+            &mut nomination,
+            "threshold",
+            Value::Number(f64::from(execution_threshold(living_after))),
+        );
+        update_nomination(state, nomination.clone());
+        death::check_win(state, false, context);
+        if model::get(state.value(), "winner")
+            .is_some_and(|winner| !matches!(winner, Value::Null))
+        {
+            model::with_state_object(state, |root| {
+                if let Some(day) = model::field_mut(root, "day") {
+                    set(day, "ended", Value::Bool(true));
+                    set(day, "open", Value::Bool(false));
+                    set(day, "activeNominationId", Value::Null);
+                }
+            });
+        }
+    }
     Ok(NominationResult {
         virgin_triggered: false,
         virgin_death: None,

@@ -14,7 +14,7 @@ pub const UNSUPPORTED_EFFECT_IDENTITY: &str = "UNSUPPORTED_EFFECT_IDENTITY";
 
 /// Role-specific retention is deliberately deferred to character migration.
 pub fn deferred_effect_semantics(effect: &EffectRecord) -> Option<&'static str> {
-    if effect.vigormortis || effect.kind == "witch" {
+    if effect.vigormortis {
         Some(DEFERRED_VIGORMORTIS_RETENTION)
     } else {
         None

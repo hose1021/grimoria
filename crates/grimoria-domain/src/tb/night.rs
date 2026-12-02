@@ -117,6 +117,9 @@ fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
         "godfather" if night > 1 => ("none", "one-any"),
         "godfather" => ("note", "none"),
         "exorcist" => ("note", "one-any"),
+        // "Each night, choose a player: if they nominate tomorrow, they die"
+        // (Witch r2682). Any seat may be cursed, dead or alive.
+        "witch" => ("note", "one-any"),
         "courtier" => ("none", "one-character"),
         // "Each night, choose an alive player" (Snake Charmer r2905).
         "snakecharmer" => ("note", "one-any"),
@@ -484,6 +487,10 @@ pub fn build_queue(state: &State) -> Vec<Value> {
         if role_id == "sage" {
             // The Sage knows nothing while alive; only a Demon kill inserts
             // the death-triggered step at her official slot.
+            continue;
+        }
+        // "If just 3 players live, you lose this ability" (Witch r2682).
+        if role_id == "witch" && living.len() <= 3 {
             continue;
         }
         let actor = match living_with_role(state, role_id) {
@@ -1671,6 +1678,11 @@ pub fn complete_step(
                             ],
                         );
                     }
+            // "Each night, choose a player: if they nominate tomorrow, they
+            // die" (Witch r2682). The curse is spent on the nomination.
+            "witch" => {
+                if let Some(target) = targets.first() {
+                    super::witch::curse(state, actor, target);
                 }
             }
             "assassin" => {
@@ -2586,6 +2598,7 @@ pub fn complete_step(
                     Value::Null,
                 ),
             },
+            "witch" => super::witch::note(state, targets.first(), impaired),
             "philosopher" => {
                 let character = actor
                     .as_ref()
