@@ -280,8 +280,10 @@ export const MUTANTS: Mutant[] = [
     name: "assassin bypass ignored",
     test: "script::tests::the_assassin_bypasses_protection_once",
     file: "crates/grimoria-domain/src/tb/death.rs",
-    from: `    if !bypass {`,
-    to: `    if true {`,
+from: `    if !bypass {
+        if protection_for(state, target, state_at(state)).is_some() {`,
+    to: `    if true {
+        if protection_for(state, target, state_at(state)).is_some() {`,
   },
   {
     name: "script patch discarded",
