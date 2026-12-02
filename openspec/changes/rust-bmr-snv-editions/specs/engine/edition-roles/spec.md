@@ -175,7 +175,7 @@ A script SHALL be a definition (id, name, role ids, source, author, manual-only
 flag, certified ruleset revision). A command SHALL accept and journal
 `patch.script`/`scriptId`, and replay SHALL restore it. The canonical parser
 SHALL dedupe, preserve order, accept `custom` mixed pools of registered roles
-and report unregistered roles as unsupported. Adding a supported script SHALL
+and report known official characters without a record as unsupported while rejecting unknown ids. Adding a supported script SHALL
 NOT require an engine, adapter or UI change.
 
 **Source**: Issue #481, ADR 0008
