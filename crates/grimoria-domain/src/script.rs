@@ -4,6 +4,7 @@ use grimoria_wire::Value;
 
 use crate::jinx::{self, JinxPair};
 use crate::registry::{self, Registry, Support};
+use crate::rulesets;
 
 #[derive(Clone, Debug)]
 pub struct ScriptError {
@@ -232,6 +233,146 @@ pub fn compatibility_with(registry: &Registry<'_>, script: &ScriptDefinition) ->
         unsupported,
         unknown,
         jinxes,
+    }
+}
+
+/// A role resolved against the registry. Live tables are not consulted again.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ResolvedRole {
+    pub id: String,
+    pub team: crate::registry::Team,
+    pub edition: crate::registry::Edition,
+    pub oldid: String,
+    pub first_night: Option<u32>,
+    pub other_night: Option<u32>,
+    pub setup: bool,
+    pub support: crate::registry::Support,
+}
+
+/// The frozen resolved script definition persisted with a game.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ResolvedScriptDefinition {
+    pub id: String,
+    pub name: String,
+    pub edition: String,
+    pub ruleset_revision: String,
+    pub roles: Vec<ResolvedRole>,
+    pub revision: u64,
+}
+
+pub fn resolve_script(script: &ScriptDefinition) -> ResolvedScriptDefinition {
+    let mut definition = ResolvedScriptDefinition {
+        id: script.id.clone(),
+        name: script.name.clone(),
+        edition: script.edition.clone(),
+        ruleset_revision: rulesets::CURRENT.to_string(),
+        roles: script
+            .roles
+            .iter()
+            .map(String::as_str)
+            .map(resolved_role)
+            .collect(),
+        revision: 0,
+    };
+    definition.revision = revision_of(&Value::Object(definition.body()));
+    definition
+}
+
+fn resolved_role(id: &str) -> ResolvedRole {
+    match registry::lookup(id) {
+        Some(Ok(record)) => ResolvedRole {
+            id: id.to_string(),
+            team: record.team,
+            edition: record.edition,
+            oldid: record.oldid.to_string(),
+            first_night: record.first_night,
+            other_night: record.other_night,
+            setup: record.setup,
+            support: record.support,
+        },
+        _ => {
+            let official = registry::official()
+                .iter()
+                .find(|character| character.id == id);
+            ResolvedRole {
+                id: id.to_string(),
+                team: official
+                    .and_then(|character| character.team)
+                    .unwrap_or(registry::Team::Townsfolk),
+                edition: official
+                    .and_then(|character| character.edition)
+                    .unwrap_or(registry::Edition::Carousel),
+                oldid: String::new(),
+                first_night: None,
+                other_night: None,
+                setup: official.is_some_and(|character| character.setup),
+                support: Support::Unsupported,
+            }
+        }
+    }
+}
+
+/// FNV-1a 64 over the canonical wire bytes.
+pub fn revision_of(value: &Value) -> u64 {
+    let mut hash = 0xcbf2_9ce4_8422_2325u64;
+    for byte in value.to_wire().as_bytes() {
+        hash ^= u64::from(*byte);
+        hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    hash
+}
+
+fn key(name: &str) -> grimoria_wire::Wtf16 {
+    grimoria_wire::Wtf16::from_utf8(name)
+}
+
+fn text_value(text: &str) -> Value {
+    Value::String(grimoria_wire::Wtf16::from_utf8(text))
+}
+
+fn night_value(position: Option<u32>) -> Value {
+    match position {
+        Some(position) => Value::Number(f64::from(position)),
+        None => Value::Null,
+    }
+}
+
+impl ResolvedRole {
+    fn to_value(&self) -> Value {
+        Value::Object(vec![
+            (key("id"), text_value(&self.id)),
+            (key("team"), text_value(self.team.as_str())),
+            (key("edition"), text_value(self.edition.as_str())),
+            (key("oldid"), text_value(&self.oldid)),
+            (key("firstNight"), night_value(self.first_night)),
+            (key("otherNight"), night_value(self.other_night)),
+            (key("setup"), Value::Bool(self.setup)),
+            (key("support"), text_value(self.support.as_str())),
+        ])
+    }
+}
+
+impl ResolvedScriptDefinition {
+    /// The canonical shape without the revision, which is its own hash.
+    fn body(&self) -> Vec<(grimoria_wire::Wtf16, Value)> {
+        vec![
+            (key("id"), text_value(&self.id)),
+            (key("name"), text_value(&self.name)),
+            (key("edition"), text_value(&self.edition)),
+            (key("rulesetRevision"), text_value(&self.ruleset_revision)),
+            (
+                key("roles"),
+                Value::Array(self.roles.iter().map(ResolvedRole::to_value).collect()),
+            ),
+        ]
+    }
+
+    pub fn to_value(&self) -> Value {
+        let mut entries = self.body();
+        // A decimal string keeps the full 64-bit hash exact; wire numbers are
+        // doubles.
+        entries.insert(4, (key("revision"), text_value(&self.revision.to_string())));
+        Value::Object(entries)
     }
 }
 

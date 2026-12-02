@@ -36,6 +36,9 @@ pub const ALL: [&str; 15] = [
     STEP_CHOICE_LOG,
 ];
 
+/// The current ruleset identity recorded by resolved script definitions.
+pub const CURRENT: &str = STEP_CHOICE_LOG;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct RulesetVersion {
     index: usize,
