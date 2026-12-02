@@ -65,18 +65,29 @@ mod tests {
     }
 
     fn professor_night() -> (State, ExecutionContext) {
-        let mut state = game(5, &ROLES);
-        let assign = |state: &mut State, id: &str, role: &str, team: &str| {
-            model::with_player(state, &Wtf16::from_utf8(id), |player| {
-                set(player, "roleId", text_value(role));
-                set(player, "team", text_value(team));
-            });
-        };
-        assign(&mut state, "1", "professor", "good");
-        assign(&mut state, "2", "chambermaid", "good");
-        assign(&mut state, "3", "tinker", "good");
-        assign(&mut state, "4", "gossip", "good");
-        assign(&mut state, "5", "po", "evil");
+        professor_night_with(&ROLES)
+    }
+
+    fn professor_night_with(roles: &[&str]) -> (State, ExecutionContext) {
+        let mut state = game(roles.len() as u32, roles);
+        for (index, role) in roles.iter().enumerate() {
+            let role = *role;
+            let team = if crate::registry::character(role)
+                .is_some_and(|character| character.team == crate::registry::Team::Demon)
+            {
+                "evil"
+            } else {
+                "good"
+            };
+            model::with_player(
+                &mut state,
+                &Wtf16::from_utf8(&(index + 1).to_string()),
+                |player| {
+                    set(player, "roleId", text_value(role));
+                    set(player, "team", text_value(team));
+                },
+            );
+        }
         model::with_state_object(&mut state, |root| {
             set(
                 root,
@@ -87,7 +98,7 @@ mod tests {
                     ("edition", text_value("bmr")),
                     (
                         "roles",
-                        Value::Array(ROLES.iter().map(|role| text_value(role)).collect()),
+                        Value::Array(roles.iter().map(|role| text_value(role)).collect()),
                     ),
                 ]),
             );
@@ -265,5 +276,62 @@ mod tests {
             other => panic!("expected a rejection, got {other:?}"),
         }
         assert!(model::is_alive(&state, &chambermaid));
+    }
+
+    #[test]
+    fn a_resurrected_first_night_townsfolk_wakes_after_the_professor() {
+        let (mut state, mut context) =
+            professor_night_with(&["professor", "washerwoman", "tinker", "gossip", "po"]);
+        let washerwoman = Wtf16::from_utf8("2");
+        kill(&mut state, "2");
+        let professor_order = order_of(&professor_step(&state));
+
+        complete(&mut state, &mut context, "2").unwrap();
+
+        assert!(model::is_alive(&state, &washerwoman));
+        let step = night_queue(&state)
+            .into_iter()
+            .find(|step| {
+                model::string_eq(step, "roleId", "washerwoman")
+                    && model::string(step, "actorId").as_ref() == Some(&washerwoman)
+            })
+            .expect("the revived Washerwoman wakes after the Professor");
+        assert!(!model::boolean(&step, "done").unwrap_or(true));
+        assert!(order_of(&step) > professor_order);
+        assert!(model::string_eq(&step, "infoKind", "one-of-two"));
+    }
+
+    #[test]
+    fn a_resurrected_exorcist_keeps_last_target_memory() {
+        let (mut state, mut context) =
+            professor_night_with(&["professor", "exorcist", "tinker", "gossip", "po"]);
+        let exorcist = Wtf16::from_utf8("2");
+        kill(&mut state, "2");
+        model::with_player(&mut state, &exorcist, |player| {
+            let mut used = model::get(player, "used")
+                .cloned()
+                .unwrap_or(Value::Object(Vec::new()));
+            model::set(
+                &mut used,
+                "exorcistTarget",
+                Value::String(Wtf16::from_utf8("4")),
+            );
+            model::set(&mut used, "exorcistTargetNight", Value::Number(1.0));
+            model::set(&mut used, "fool", Value::Bool(true));
+            model::set(player, "used", used);
+        });
+
+        complete(&mut state, &mut context, "2").unwrap();
+
+        assert!(model::is_alive(&state, &exorcist));
+        assert_eq!(
+            crate::tb::exorcist::previous_target(&state, &exorcist),
+            Some(Wtf16::from_utf8("4")),
+            "the resurrection keeps the Exorcist's last-target memory"
+        );
+        assert!(
+            !model::used_flag(&state, &exorcist, "fool"),
+            "the once-per-game flags are still reset"
+        );
     }
 }
