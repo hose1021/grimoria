@@ -105,21 +105,47 @@ fn living_with_role(state: &State, role_id: &str) -> Option<Wtf16> {
 pub fn build_queue(state: &State) -> Vec<Value> {
     let night = model::night_number(state).max(1);
     let first = night == 1;
-    let sequence: &[&str] = if first {
-        &roles::FIRST_NIGHT
+    let all_tb = model::script_roles(state).iter().all(|id| {
+        crate::registry::character(id)
+            .is_some_and(|character| character.edition == crate::registry::Edition::Tb)
+    });
+    let sequence: Vec<String> = if all_tb {
+        if first {
+            roles::FIRST_NIGHT
+                .iter()
+                .map(|role| (*role).to_string())
+                .collect()
+        } else {
+            roles::OTHER_NIGHT
+                .iter()
+                .map(|role| (*role).to_string())
+                .collect()
+        }
     } else {
-        &roles::OTHER_NIGHT
+        let mut ordered: Vec<(u32, String)> = Vec::new();
+        if first {
+            ordered.push((19, "minioninfo".to_string()));
+            ordered.push((23, "demoninfo".to_string()));
+        }
+        for role_id in model::script_roles(state) {
+            if let Some(position) = crate::registry::night_position(&role_id, first) {
+                ordered.push((position, role_id));
+            }
+        }
+        ordered.sort_by_key(|(position, _)| *position);
+        ordered.into_iter().map(|(_, role)| role).collect()
     };
     let size = model::order(state).len();
     let living = model::living_ids(state);
     let mut steps = Vec::new();
     for (index, role_id) in sequence.iter().enumerate() {
+        let role_id = role_id.as_str();
         // The Scarlet Woman is passive; her succession resolves when the Demon
         // dies, not as a nightly wake. The TypeScript queue omits this entry.
-        if *role_id == "scarletwoman" {
+        if role_id == "scarletwoman" {
             continue;
         }
-        if *role_id == "minioninfo" {
+        if role_id == "minioninfo" {
             if !first || size < 7 {
                 continue;
             }
@@ -156,7 +182,7 @@ pub fn build_queue(state: &State) -> Vec<Value> {
             steps.push(step);
             continue;
         }
-        if *role_id == "demoninfo" {
+        if role_id == "demoninfo" {
             if !first || size < 7 {
                 continue;
             }
@@ -186,10 +212,10 @@ pub fn build_queue(state: &State) -> Vec<Value> {
             steps.push(step);
             continue;
         }
-        if *role_id == "undertaker" && model::execution_death(state, night - 1).is_none() {
+        if role_id == "undertaker" && model::execution_death(state, night - 1).is_none() {
             continue;
         }
-        if *role_id == "ravenkeeper" {
+        if role_id == "ravenkeeper" {
             let died_tonight = model::ordered(state)
                 .into_iter()
                 .find(|(_, player)| {
@@ -215,7 +241,7 @@ pub fn build_queue(state: &State) -> Vec<Value> {
         };
         let (info_kind, target_mode) = role_step_spec(role_id);
         let mut step = make_role_step(state, night, index, role_id, &actor, info_kind, target_mode);
-        if *role_id == "undertaker" {
+        if role_id == "undertaker" {
             let latest = model::array(state.value(), "executions").last().cloned();
             let death = latest.as_ref().and_then(|execution| {
                 let id = model::string(execution, "deathId")?;

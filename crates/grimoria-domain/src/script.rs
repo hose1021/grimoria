@@ -267,6 +267,49 @@ mod tests {
     }
 
     #[test]
+    fn a_mixed_game_builds_a_registry_ordered_night_queue() {
+        use crate::command::Inputs;
+        use grimoria_wire::Wtf16;
+
+        let at = Wtf16::from_utf8("2026-11-28T00:00:00.000Z");
+        let mut state = crate::tb::setup::create_game(7, &at);
+        let inputs = |id: &str| {
+            Inputs::parse(&format!(
+                r#"{{"timestamp":"2026-11-28T00:00:00.000Z","seed":"seed","id":"{id}"}}"#
+            ))
+            .expect("inputs")
+        };
+        let bag = r#"{"id":"queue-1","type":"bagUpdate","payload":{"patch":{"script":{"id":"queue-mixed","name":"Queue","edition":"custom","source":"file","roles":["chef","empath","soldier","monk","virgin","poisoner","pukka","washerwoman","librarian","investigator"]},"count":7,"resetRoster":true,"roles":["chef","empath","soldier","monk","virgin","poisoner","pukka"],"bluffs":["washerwoman","librarian","investigator"]}}}"#;
+        let response = crate::apply(&mut state, &Value::parse(bag).unwrap(), &inputs("queue-1"));
+        assert_eq!(
+            field_if_object(&response, "status").as_deref(),
+            Some("allowed")
+        );
+        assert!(crate::tb::setup::setup_problems(&state).is_empty());
+        let start = Value::parse(r#"{"id":"queue-2","type":"startGame","payload":{}}"#).unwrap();
+        let started = crate::apply(&mut state, &start, &inputs("queue-2"));
+        assert_eq!(
+            field_if_object(&started, "status").as_deref(),
+            Some("allowed"),
+            "{}",
+            started.to_wire()
+        );
+        let queue = crate::tb::night::night_queue(&state);
+        assert!(
+            queue
+                .iter()
+                .any(|step| crate::tb::model::string_eq(step, "roleId", "pukka")),
+            "the BMR role has a step"
+        );
+        assert!(
+            queue
+                .iter()
+                .any(|step| crate::tb::model::string_eq(step, "roleId", "chef")),
+            "a TB role keeps its step"
+        );
+    }
+
+    #[test]
     fn a_mixed_bag_validates_through_the_registry() {
         use crate::command::Inputs;
         use grimoria_wire::Wtf16;
