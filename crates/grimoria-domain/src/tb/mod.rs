@@ -1,5 +1,6 @@
 //! Trouble Brewing implementation over the shared command kernel.
 
+pub mod chambermaid;
 pub mod commands;
 pub mod courtier;
 pub mod day;

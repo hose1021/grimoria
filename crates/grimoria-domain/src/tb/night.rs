@@ -98,6 +98,7 @@ fn role_step_spec(role_id: &str) -> (&'static str, &'static str) {
         "zombuul" => ("none", "one-any"),
         "gambler" => ("none", "player-character"),
         "courtier" => ("none", "one-character"),
+        "chambermaid" => ("number", "two"),
         "spy" => ("grimoire", "none"),
         "scarletwoman" => ("none", "none"),
         _ => ("none", "none"),
@@ -270,6 +271,11 @@ pub fn build_queue(state: &State) -> Vec<Value> {
             continue;
         };
         if is_blocked(&actor) {
+            continue;
+        }
+        // The Chambermaid does not wake when fewer than two other players can
+        // be chosen (Chambermaid r2966).
+        if role_id == "chambermaid" && !super::chambermaid::can_wake(state, &actor) {
             continue;
         }
         if role_id == "assassin" && model::used_flag(state, &actor, "assassin") {
@@ -761,6 +767,16 @@ pub fn complete_step(
             return Err(StepProblem::rejected("error.31", "Цель не найдена."));
         }
     }
+    // The Chambermaid chooses two players who register as alive, never herself
+    // (Chambermaid r2966).
+    if role.as_deref() == Some("chambermaid")
+        && let Some(problem) = super::chambermaid::target_problem(state, actor.as_ref(), &targets)
+    {
+        return Err(StepProblem::rejected(
+            problem.error_code(),
+            problem.reason(),
+        ));
+    }
 
     let character_given = if matches!(mode.as_str(), "one-character" | "player-character") {
         let Some(character) = character_answer(given.as_ref()) else {
@@ -774,7 +790,11 @@ pub fn complete_step(
         None
     };
 
-    let info = super::information::info_for_step(state, &step, &targets, &registrations);
+    let info = if role.as_deref() == Some("chambermaid") {
+        super::chambermaid::info(state, actor.as_ref(), &targets)
+    } else {
+        super::information::info_for_step(state, &step, &targets, &registrations)
+    };
     let strict_pair = crate::rulesets::validates_one_of_two_answer(context.ruleset);
     if strict_pair
         && given.as_ref().is_some_and(|given| {
@@ -822,6 +842,9 @@ pub fn complete_step(
     let result = info.to_value();
     if let (Some(role), Some(actor)) = (role.as_deref(), actor.as_ref()) {
         match role {
+            // An information step: the number is built above and writes no
+            // state beyond the completed step itself.
+            "chambermaid" => {}
             "poisoner" => {
                 if !crate::effects::is_impaired(state, actor, crate::effects::state_at(state))
                     && let Some(target) = targets.first()
@@ -1279,6 +1302,23 @@ pub fn complete_step(
                 format!("Защищён этой ночью: {target_name}."),
                 object(vec![("name", Value::String(target_value.clone()))]),
             ),
+            "chambermaid" => {
+                let mut count = f64::from(super::chambermaid::count(state, &targets));
+                if let Some(given) = model::get(&completed, "given") {
+                    let stored = match given {
+                        Value::Number(value) => Some(*value),
+                        _ => model::number(given, "value"),
+                    };
+                    if let Some(stored) = stored {
+                        count = stored;
+                    }
+                }
+                (
+                    Some("note.chambermaid"),
+                    format!("Проснулись этой ночью: {count}."),
+                    object(vec![("count", Value::Number(count))]),
+                )
+            }
             "butler" if !targets.is_empty() => (
                 Some("note.butlerMaster"),
                 format!("Завтра голосует только вместе с: {target_name}."),
