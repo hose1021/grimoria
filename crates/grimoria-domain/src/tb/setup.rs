@@ -43,7 +43,7 @@ fn roles_in_play(state: &State) -> Vec<String> {
 fn bag_counts(roles: &[String]) -> [u32; 4] {
     let mut counts = [0; 4];
     for id in roles {
-        match roles::team_of(id) {
+        match crate::registry::team_of(id) {
             Some(roles::Team::Townsfolk) => counts[0] += 1,
             Some(roles::Team::Outsider) => counts[1] += 1,
             Some(roles::Team::Minion) => counts[2] += 1,
@@ -80,7 +80,7 @@ pub fn setup_problems(state: &State) -> Vec<Problem> {
         problems.push(Problem::new("duplicate", "Одна роль выбрана дважды."));
     }
     for id in &roles {
-        if !roles::is_tb(id) {
+        if !crate::registry::is_registered(id) {
             problems.push(Problem::new("unknown", format!("Неизвестная роль: {id}.")));
         } else if !script.iter().any(|candidate| candidate == id) {
             problems.push(Problem::new(
@@ -114,7 +114,7 @@ pub fn setup_problems(state: &State) -> Vec<Problem> {
             .and_then(|value| value.to_utf8().ok());
         let valid = mask
             .as_deref()
-            .is_some_and(|id| roles::team_of(id) == Some(roles::Team::Townsfolk))
+            .is_some_and(|id| crate::registry::team_of(id) == Some(roles::Team::Townsfolk))
             && mask
                 .as_deref()
                 .is_some_and(|id| !roles.iter().any(|role| role == id));
@@ -215,7 +215,10 @@ fn pick_pair(state: &State, team: roles::Team, actor_role: &str) -> Option<Value
     let members: Vec<Wtf16> = players
         .iter()
         .filter(|(_, player)| {
-            model::role_of(player).as_deref().and_then(roles::team_of) == Some(team)
+            model::role_of(player)
+                .as_deref()
+                .and_then(crate::registry::team_of)
+                == Some(team)
         })
         .map(|(id, _)| id.clone())
         .collect();
@@ -256,7 +259,7 @@ pub fn auto_secrets(state: &mut State, only_missing: bool) {
                 model::role_of(player).as_deref() != Some("fortuneteller")
                     && model::role_of(player)
                         .as_deref()
-                        .and_then(roles::team_of)
+                        .and_then(crate::registry::team_of)
                         .is_some_and(roles::Team::is_good)
             })
             .map(|(id, _)| id.clone())
@@ -274,7 +277,9 @@ pub fn auto_secrets(state: &mut State, only_missing: bool) {
         let outsiders = model::ordered(state)
             .into_iter()
             .filter(|(_, player)| {
-                model::role_of(player).as_deref().and_then(roles::team_of)
+                model::role_of(player)
+                    .as_deref()
+                    .and_then(crate::registry::team_of)
                     == Some(roles::Team::Outsider)
             })
             .count();
@@ -543,7 +548,8 @@ pub fn deal_game(
             if !model::id_of(state, &player_id).is_some() {
                 return Err(format!("Место {player_id} не найдено."));
             }
-            if !roles::is_tb(&role) || !model::script_roles(state).contains(&role) {
+            if !crate::registry::is_registered(&role) || !model::script_roles(state).contains(&role)
+            {
                 return Err(format!("Роль не входит в сценарий: {role}"));
             }
         }
@@ -606,7 +612,7 @@ pub fn deal_game(
             Some(role) => text_value(role),
             None => Value::Null,
         };
-        let team = role.as_deref().and_then(roles::team_of);
+        let team = role.as_deref().and_then(crate::registry::team_of);
         with_player(state, id, |player| {
             set(player, "roleId", role_value);
             set(player, "shownRoleId", shown);

@@ -267,6 +267,36 @@ mod tests {
     }
 
     #[test]
+    fn a_mixed_bag_validates_through_the_registry() {
+        use crate::command::Inputs;
+        use grimoria_wire::Wtf16;
+
+        let at = Wtf16::from_utf8("2026-11-28T00:00:00.000Z");
+        let mut state = crate::tb::setup::create_game(7, &at);
+        let command = Value::parse(
+            r#"{"id":"mixed-1","type":"bagUpdate","payload":{"patch":{"script":{"id":"mixed-gate","name":"Mixed","edition":"custom","source":"file","roles":["washerwoman","investigator","fortuneteller","monk","soldier","poisoner","pukka","librarian","ravenkeeper","virgin"]},"count":7,"resetRoster":true,"roles":["washerwoman","investigator","fortuneteller","monk","soldier","poisoner","pukka"],"bluffs":["librarian","ravenkeeper","virgin"]}}}"#,
+        )
+        .unwrap();
+        let inputs = Inputs::parse(
+            r#"{"timestamp":"2026-11-28T00:00:00.000Z","seed":"seed","id":"mixed-1"}"#,
+        )
+        .unwrap();
+        let response = crate::apply(&mut state, &command, &inputs);
+        assert_eq!(
+            field_if_object(&response, "status").as_deref(),
+            Some("allowed")
+        );
+        assert!(
+            crate::tb::setup::setup_problems(&state).is_empty(),
+            "{:?}",
+            crate::tb::setup::setup_problems(&state)
+        );
+        let verdict = compatibility(&parse_script(state.get("script").unwrap()).unwrap());
+        assert_eq!(verdict.level, Support::Unsupported);
+        assert!(!verdict.automatic);
+    }
+
+    #[test]
     fn a_roster_reset_without_a_script_keeps_the_current_script() {
         use crate::command::Inputs;
         use grimoria_wire::Wtf16;
