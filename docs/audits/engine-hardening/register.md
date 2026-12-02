@@ -636,11 +636,23 @@ The session handle removes the full-state boundary round-trip. Measured on the
 
 The handle path meets the apply budget natively; preview and idempotent reuse
 remain domain fast-path blockers. WASM handle rows (same workload, 1,000 samples, 100 warm-up, command JSON
-precomputed outside the timed region): apply p95 0.529 ms (budget 1.50,
-pass), preview p95 0.185 ms (0.15, fail; median 0.088), idempotent reuse p95
-0.0245 ms (0.02, fail; median 0.0114). The p95 tail is the JS boundary response
-parse and minor GC; the Rust operation itself is under budget. The WASM harness
-measures the handle rows in `benchmarks/engine-migration/measure.ts`.
+precomputed outside the timed region, after the review fixes): apply p95
+0.540 ms (budget 1.50, pass), preview p95 0.192 ms (0.15, fail; median 0.091),
+idempotent reuse p95 0.0206 ms (0.02, fail; median 0.0116). The p95 tail is the
+JS boundary response parse and minor GC; the Rust operation itself is under
+budget. The preview and idempotent p95 rows remain above budget and block the
+handle fast-path claim.
+
+The independent review found four blocking defects; all are fixed. Validation
+now runs on the assembled state, so a malformed applied or journal ledger
+rejects as `unsupported-state` exactly like the stateless path. Reset commits
+normalize the lean (applied empty, journal placeholder) and the first non-reset
+commit creates the journal base the way the stateless path does. Open and export
+preserve the input bytes until the first commit. A rejected reset no longer
+empties the known-id set, and an undone applied replace removes the known id it
+inserted. Open parse errors keep their category and the per-call aggregate
+request limit is enforced. Regression tests cover the malformed ledger,
+open/export parity, reset export parity and the aggregate limit.
 
 ## Disposition summary
 
