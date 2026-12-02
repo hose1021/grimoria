@@ -139,7 +139,10 @@ pub fn first_night_note(state: &State) -> (String, Value) {
         text,
         object(vec![
             ("minions", Value::Number(f64::from(minions))),
-            ("bluffs", text_value(&bluffs.join(", "))),
+            (
+                "bluffs",
+                Value::Array(bluffs.iter().map(|id| text_value(id)).collect()),
+            ),
         ]),
     )
 }
@@ -277,7 +280,7 @@ fn report_note(state: &State, targets: &[Wtf16]) -> (Option<&'static str>, Strin
 }
 
 /// What the real Demon is told: the Lunatic's name and this night's targets.
-pub fn demon_report(state: &State) -> Option<(&'static str, String, Value)> {
+pub fn demon_report(state: &State) -> Option<(Option<&'static str>, String, Value)> {
     living(state)?;
     let targets = chosen_tonight(state);
     Some(report_note(state, &targets))
@@ -290,7 +293,7 @@ pub fn annotate_demon_step(state: &State, step: &mut Value) {
         return;
     };
     model::set(step, "note", text_value(&text));
-    model::set(step, "noteKey", text_value(key));
+    model::set(step, "noteKey", text_value(key.unwrap_or("note.finished")));
     model::set(step, "noteVars", vars);
 }
 

@@ -2016,6 +2016,45 @@ pub static BAG_UPDATE: CommandSpec = CommandSpec {
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
+fn validate_gossip_statement(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).unwrap_or(&[]);
+    match field(fields, "truth") {
+        Some(Value::Bool(_)) => Ok(()),
+        _ => Err(prepared_payload_error("truth", "gossipStatement", "boolean")),
+    }
+}
+
+fn apply_gossip_statement(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let truth = matches!(field(fields, "truth"), Some(Value::Bool(true)));
+    match super::day::gossip_statement(state, context, truth) {
+        Ok(result) => CommandOutcome::Allowed {
+            result,
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+pub static GOSSIP_STATEMENT: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::GossipStatement,
+    name: "gossipStatement",
+    undoable: true,
+    reset_history: false,
+    validate: validate_gossip_statement,
+    apply: apply_gossip_statement,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
 #[cfg(test)]
 mod tests {
     use super::*;

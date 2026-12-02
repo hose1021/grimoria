@@ -235,11 +235,9 @@ pub fn build_queue(state: &State) -> Vec<Value> {
                 Value::Array(vec![Value::String(demon.clone())]),
             );
             set(&mut step, "demonId", Value::String(demon.clone()));
-            set(
-                &mut step,
-                "lunaticId",
-                super::lunatic::living(state).map_or(Value::Null, Value::String),
-            );
+            if let Some(lunatic) = super::lunatic::living(state) {
+                set(&mut step, "lunaticId", Value::String(lunatic));
+            }
             set(
                 &mut step,
                 "bluffs",
@@ -1396,7 +1394,7 @@ pub fn complete_step(
                             key,
                             vec![
                                 ("note", text_value(&format!("{report} {note}"))),
-                                ("noteKey", text_value(note_key)),
+                                ("noteKey", text_value(note_key.unwrap_or("note.finished"))),
                                 ("noteVars", vars),
                             ],
                         );
@@ -1560,7 +1558,7 @@ pub fn complete_step(
             "lunatic" => super::lunatic::note(state, model::night_number(state).max(1), &targets),
             "imp" => match super::lunatic::demon_report(state) {
                 Some((note_key, report, vars)) => (
-                    Some(note_key),
+                    note_key,
                     format!("{report} Погиб: {target_name}."),
                     vars,
                 ),
