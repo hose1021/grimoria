@@ -541,6 +541,7 @@ mod tests {
             "a resolved Moonchild does not wake again"
         );
         assert_eq!(model::array(state.value(), "deaths").len(), deaths);
+        model::set_text(&mut state, "phase", "day");
         assert_eq!(
             choose(&mut state, &mut context, &id("3")).unwrap_err(),
             ChoiceProblem::NoMoonchild
