@@ -10,6 +10,7 @@ pub mod exorcist;
 pub mod gambler;
 pub mod gossip;
 pub mod information;
+pub mod lunatic;
 pub mod model;
 pub mod night;
 pub mod professor;

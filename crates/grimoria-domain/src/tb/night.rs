@@ -102,6 +102,7 @@ fn role_step_spec(role_id: &str) -> (&'static str, &'static str) {
         "exorcist" => ("note", "one-any"),
         "courtier" => ("none", "one-character"),
         "chambermaid" => ("number", "two"),
+        "lunatic" => ("note", "one-any"),
         "spy" => ("grimoire", "none"),
         "scarletwoman" => ("none", "none"),
         _ => ("none", "none"),
@@ -217,11 +218,12 @@ pub fn build_queue(state: &State) -> Vec<Value> {
             if !first || size < 7 {
                 continue;
             }
+            // The badge team check is edition-bound; resolve the real Demon
+            // through the registry so Bad Moon Rising Demons are found too.
             let demon = living.iter().find(|id| {
                 model::player_role(state, id)
                     .as_deref()
-                    .and_then(roles::team_of)
-                    == Some(Team::Demon)
+                    .is_some_and(super::lunatic::is_demon_role)
             });
             let Some(demon) = demon else {
                 continue;
@@ -233,6 +235,11 @@ pub fn build_queue(state: &State) -> Vec<Value> {
                 Value::Array(vec![Value::String(demon.clone())]),
             );
             set(&mut step, "demonId", Value::String(demon.clone()));
+            set(
+                &mut step,
+                "lunaticId",
+                super::lunatic::living(state).map_or(Value::Null, Value::String),
+            );
             set(
                 &mut step,
                 "bluffs",
@@ -297,8 +304,19 @@ pub fn build_queue(state: &State) -> Vec<Value> {
         if role_id == "zombuul" && someone_died_on_day(state, night.saturating_sub(1)) {
             continue;
         }
+        // A Lunatic who believes they are the Zombuul stays asleep after a day
+        // with a death, exactly like the real Zombuul (Lunatic r3112).
+        if role_id == "lunatic" && super::lunatic::skips_wake(state, night) {
+            continue;
+        }
         let (info_kind, target_mode) = role_step_spec(role_id);
         let mut step = make_role_step(state, night, index, role_id, &actor, info_kind, target_mode);
+        if role_id == "lunatic" {
+            super::lunatic::configure_step(state, night, &mut step);
+        }
+        if super::lunatic::is_demon_role(role_id) {
+            super::lunatic::annotate_demon_step(state, &mut step);
+        }
         if role_id == "undertaker" {
             let latest = model::array(state.value(), "executions").last().cloned();
             let death = latest.as_ref().and_then(|execution| {
@@ -777,7 +795,12 @@ pub fn complete_step(
                         .cloned()
                         .unwrap_or(Value::Array(Vec::new())),
                 ),
-                ("lunaticId", Value::Null),
+                (
+                    "lunaticId",
+                    model::get(&step, "lunaticId")
+                        .cloned()
+                        .unwrap_or(Value::Null),
+                ),
                 (
                     "actorIds",
                     model::get(&step, "actorIds")
@@ -823,11 +846,43 @@ pub fn complete_step(
         .unwrap_or_default();
     match mode.as_str() {
         "one-any" | "one-other" => {
-            if targets.len() != 1 {
-                return Err(StepProblem::rejected("error.39", "Выберите одну цель."));
+            // The first-night Lunatic points at as many players as there are
+            // Minions, so its step takes its bounds from `minTargets` and
+            // `maxTargets` instead of the generic one-target rule.
+            let (min, max) = if role.as_deref() == Some("lunatic") {
+                super::lunatic::bounds(&step)
+            } else {
+                (1, 1)
+            };
+            let duplicate = targets
+                .iter()
+                .enumerate()
+                .any(|(at, target)| targets[..at].contains(target));
+            if targets.len() < min || targets.len() > max || duplicate {
+                let (code, reason) = if max > 1 {
+                    ("error.41", "Выберите нужное число разных игроков.")
+                } else {
+                    ("error.39", "Выберите одну цель.")
+                };
+                return Err(StepProblem::rejected(code, reason));
             }
             if mode == "one-other" && Some(&targets[0]) == actor.as_ref() {
                 return Err(StepProblem::rejected("error.40", "Нельзя выбрать себя."));
+            }
+        }
+        "po" => {
+            // The Lunatic shown the Po chooses zero to one player; the printed
+            // Po charge is not modelled, and nothing dies either way.
+            let (min, max) = super::lunatic::bounds(&step);
+            let duplicate = targets
+                .iter()
+                .enumerate()
+                .any(|(at, target)| targets[..at].contains(target));
+            if targets.len() < min || targets.len() > max || duplicate {
+                return Err(StepProblem::rejected(
+                    "error.41",
+                    "Выберите нужное число разных игроков.",
+                ));
             }
         }
         "two" => {
@@ -937,6 +992,16 @@ pub fn complete_step(
             // An information step: the number is built above and writes no
             // state beyond the completed step itself.
             "chambermaid" => {}
+            // The fake attack has no effect. The choice is stored on the
+            // Lunatic's seat and copied onto the real Demon's queued step;
+            // the first night's Minion tips are not an attack and are not
+            // reported (Lunatic r3112).
+            "lunatic" => {
+                if model::night_number(state) > 1 {
+                    super::lunatic::record_choice(state, actor, &targets);
+                    super::lunatic::report_to_demon(state, &targets);
+                }
+            }
             "poisoner" => {
                 if !crate::effects::is_impaired(state, actor, crate::effects::state_at(state))
                     && let Some(target) = targets.first()
@@ -1323,6 +1388,19 @@ pub fn complete_step(
                         ));
                     }
                     update_step_fields(state, key, fields);
+                    // The real Demon still learns the Lunatic's targets even
+                    // when its own attack resolves or is prevented.
+                    if let Some((note_key, report, vars)) = super::lunatic::demon_report(state) {
+                        update_step_fields(
+                            state,
+                            key,
+                            vec![
+                                ("note", text_value(&format!("{report} {note}"))),
+                                ("noteKey", text_value(note_key)),
+                                ("noteVars", vars),
+                            ],
+                        );
+                    }
                     if let Some(redirect_id) = redirect.as_ref() {
                         let detail = if consequence == "prevented" {
                             note.clone()
@@ -1479,11 +1557,32 @@ pub fn complete_step(
                 format!("Завтра голосует только вместе с: {target_name}."),
                 object(vec![("name", Value::String(target_value.clone()))]),
             ),
-            "imp" => (
-                Some("note.impKilled"),
-                format!("Погиб: {target_name}."),
-                object(vec![("name", Value::String(target_value.clone()))]),
-            ),
+            "lunatic" => super::lunatic::note(state, model::night_number(state).max(1), &targets),
+            "imp" => match super::lunatic::demon_report(state) {
+                Some((note_key, report, vars)) => (
+                    Some(note_key),
+                    format!("{report} Погиб: {target_name}."),
+                    vars,
+                ),
+                None => (
+                    Some("note.impKilled"),
+                    format!("Погиб: {target_name}."),
+                    object(vec![("name", Value::String(target_value.clone()))]),
+                ),
+            },
+            // Every Demon learns the Lunatic's name and this night's targets,
+            // even before the Demon's own ability resolves.
+            other if super::lunatic::is_demon_role(other) => {
+                super::lunatic::demon_report(state).unwrap_or_else(|| {
+                    (
+                        Some("note.finished"),
+                        model::string(&completed, "note")
+                            .and_then(|value| value.to_utf8().ok())
+                            .unwrap_or_else(|| "Шаг выполнен.".to_string()),
+                        Value::Null,
+                    )
+                })
+            }
             "gossip" => (
                 Some("note.bmr.gossip"),
                 model::string(&completed, "note")
