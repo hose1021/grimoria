@@ -1678,6 +1678,8 @@ pub fn complete_step(
                             ],
                         );
                     }
+                }
+            }
             // "Each night, choose a player: if they nominate tomorrow, they
             // die" (Witch r2682). The curse is spent on the nomination.
             "witch" => {
