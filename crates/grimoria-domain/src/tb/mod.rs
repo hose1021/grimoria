@@ -1,6 +1,7 @@
 //! Trouble Brewing implementation over the shared command kernel.
 
 pub mod artist;
+pub mod barber;
 pub mod chambermaid;
 pub mod clockmaker;
 pub mod commands;

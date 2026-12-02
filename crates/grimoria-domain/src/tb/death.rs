@@ -132,6 +132,11 @@ pub fn kill_with(
     {
         super::night::insert_death_step(state, role, player_id);
     }
+    // Barber r1757: a sober death tonight queues the Demon's swap. A death
+    // during the day is picked up by the next night's queue.
+    if !zombuul_registers_death && phase == "night" {
+        super::barber::on_death(state, player_id);
+    }
     // Klutz r1758: the death is the trigger. The public choice is recorded as
     // soon as the player learns of it and completes this step.
     if !zombuul_registers_death && role_id.as_deref() == Some("klutz") {

@@ -119,6 +119,10 @@ fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
         "moonchild" => ("note", "none"),
         // "When you die, 1 player is drunk from now on" (Sweetheart r2704).
         "sweetheart" => ("note", "one-any"),
+        // "If you died today or tonight, the Demon may choose 2 players ...
+        // to swap characters" (Barber r1757). The dead Barber never wakes;
+        // the Demon makes the choice at the death-triggered step.
+        "barber" => ("note", "two"),
         // "not yourself" (Dreamer r2904), so the shared one-other mode
         // rejects the Dreamer's own seat before the pair is built.
         "dreamer" => ("note", "one-other"),
@@ -363,6 +367,24 @@ pub fn build_queue(state: &State) -> Vec<Value> {
             set(&mut step, "actorAlive", Value::Bool(false));
             set(&mut step, "deadTonight", Value::Bool(true));
             steps.push(step);
+            continue;
+        }
+        if role_id == "barber" {
+            // The Barber only wakes after their own sober death today or
+            // tonight (Barber r1757).
+            let Some(actor) = super::barber::died_recently(state, night) else {
+                continue;
+            };
+            if is_blocked(&actor) {
+                continue;
+            }
+            let (info_kind, target_mode) = role_step_spec(role_id, night);
+            let mut step =
+                make_role_step(state, night, index, role_id, &actor, info_kind, target_mode);
+            set(&mut step, "actorAlive", Value::Bool(false));
+            set(&mut step, "deadTonight", Value::Bool(true));
+            steps.push(step);
+            continue;
         }
         if role_id == "sage" {
             // The Sage knows nothing while alive; only a Demon kill inserts
@@ -1414,6 +1436,13 @@ pub fn complete_step(
                     && !crate::effects::is_impaired(state, actor, crate::effects::state_at(state))
                 {
                     super::sweetheart::mark_drunk(state, actor, target);
+                }
+            }
+            // Barber r1757: the Demon swaps two characters. The alignments
+            // stay with the seats, so the swap never moves a team.
+            "barber" => {
+                if targets.len() == 2 {
+                    let _ = super::barber::swap(state, &targets[0], &targets[1]);
                 }
             }
             "courtier" => {
