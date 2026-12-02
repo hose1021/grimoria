@@ -67,8 +67,8 @@ pub fn info(state: &State, actor: Option<&Wtf16>) -> Info {
     let value = distance(state);
     let seats = model::order(state).len() as u32;
     let possible: Vec<u32> = (0..=seats).collect();
-    let impaired = actor
-        .is_some_and(|id| effects::is_impaired(state, id, effects::state_at(state)));
+    let impaired =
+        actor.is_some_and(|id| effects::is_impaired(state, id, effects::state_at(state)));
     let vortox = effects::information_must_be_false(state);
     if !impaired && !vortox {
         return Info::Number {
@@ -81,8 +81,11 @@ pub fn info(state: &State, actor: Option<&Wtf16>) -> Info {
     if vortox {
         // `accept_given` admits every `legal` value, so the true distance must
         // leave both lists for a Vortox: `possible` is the offered false set.
-        let false_options: Vec<u32> =
-            possible.iter().copied().filter(|number| *number != value).collect();
+        let false_options: Vec<u32> = possible
+            .iter()
+            .copied()
+            .filter(|number| *number != value)
+            .collect();
         let legal = false_options.first().copied().unwrap_or(value);
         return Info::Number {
             value,
@@ -325,10 +328,7 @@ mod tests {
         let text = model::string(&completed, "note")
             .and_then(|value| value.to_utf8().ok())
             .unwrap();
-        assert_eq!(
-            text,
-            "Расстояние от Демона до ближайшего Приспешника: 1."
-        );
+        assert_eq!(text, "Расстояние от Демона до ближайшего Приспешника: 1.");
     }
 
     #[test]

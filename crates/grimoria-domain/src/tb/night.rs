@@ -2123,11 +2123,9 @@ pub fn complete_step(
                     ]),
                 )
             }
-            "clockmaker" => super::clockmaker::note(
-                state,
-                model::get(&completed, "given"),
-                impaired,
-            ),
+            "clockmaker" => {
+                super::clockmaker::note(state, model::get(&completed, "given"), impaired)
+            }
             "dreamer" => match targets.first() {
                 Some(target) => super::dreamer::note(state, target, impaired),
                 None => (

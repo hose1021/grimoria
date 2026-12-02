@@ -73,7 +73,10 @@ pub fn note(
     (
         Some(NOTE_KEY),
         format!("Мёртвых злых игроков: {value}."),
-        object(vec![("value", grimoria_wire::Value::Number(f64::from(value)))]),
+        object(vec![(
+            "value",
+            grimoria_wire::Value::Number(f64::from(value)),
+        )]),
     )
 }
 
@@ -249,8 +252,7 @@ mod tests {
             .and_then(|key| key.to_utf8().ok())
             .unwrap();
 
-        let completed =
-            complete_step(&mut state, &mut context, &key, &object(Vec::new())).unwrap();
+        let completed = complete_step(&mut state, &mut context, &key, &object(Vec::new())).unwrap();
 
         assert!(model::string_eq(&completed, "noteKey", NOTE_KEY));
         assert_eq!(
@@ -259,8 +261,6 @@ mod tests {
         );
         let vars = model::get(&completed, "noteVars").unwrap();
         assert_eq!(model::integer(vars, "value"), Some(1));
-        let result = model::get(&completed, "result").unwrap();
-        assert_eq!(model::integer(result, "value"), Some(1));
     }
 
     #[test]

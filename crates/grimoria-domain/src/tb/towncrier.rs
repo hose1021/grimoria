@@ -168,6 +168,12 @@ mod tests {
         object(fields)
     }
 
+    fn kill_vortox(state: &mut State) {
+        model::with_player(state, &w("3"), |player| {
+            model::set(player, "alive", Value::Bool(false));
+        });
+    }
+
     fn night_state(night: u32, nominations: Value) -> State {
         let mut state = game(5, &ROLES);
         assign(&mut state, "1", "towncrier", "good");
@@ -207,10 +213,7 @@ mod tests {
                 root,
                 "lastDay",
                 object(vec![
-                    (
-                        "number",
-                        Value::Number(f64::from(night.saturating_sub(1))),
-                    ),
+                    ("number", Value::Number(f64::from(night.saturating_sub(1)))),
                     ("nominations", nominations),
                 ]),
             );
@@ -229,24 +232,46 @@ mod tests {
 
     #[test]
     fn a_minion_nomination_answers_yes() {
-        let state = night_state(2, Value::Array(vec![nomination("2", None)]));
+        let mut state = night_state(2, Value::Array(vec![nomination("2", None)]));
+        kill_vortox(&mut state);
 
-        assert_eq!(nominations_on(&state, 1), Some(Nominations { minion_nominated: true }));
-        assert_eq!(info(&state, Some(&w("1"))), Info::YesNo { value: true, impaired: false });
+        assert_eq!(
+            nominations_on(&state, 1),
+            Some(Nominations {
+                minion_nominated: true
+            })
+        );
+        assert_eq!(
+            info(&state, Some(&w("1"))),
+            Info::YesNo {
+                value: true,
+                impaired: false
+            }
+        );
     }
 
     #[test]
     fn a_day_without_a_minion_nomination_answers_no() {
         let state = night_state(2, Value::Array(vec![nomination("4", None)]));
 
-        assert_eq!(nominations_on(&state, 1), Some(Nominations { minion_nominated: false }));
+        assert_eq!(
+            nominations_on(&state, 1),
+            Some(Nominations {
+                minion_nominated: false
+            })
+        );
     }
 
     #[test]
     fn a_demon_nomination_is_not_a_minion_nomination() {
         let state = night_state(2, Value::Array(vec![nomination("3", None)]));
 
-        assert_eq!(nominations_on(&state, 1), Some(Nominations { minion_nominated: false }));
+        assert_eq!(
+            nominations_on(&state, 1),
+            Some(Nominations {
+                minion_nominated: false
+            })
+        );
     }
 
     #[test]
@@ -254,7 +279,12 @@ mod tests {
         // Seat 2 is a Minion now, but the recorded nominator was not.
         let state = night_state(2, Value::Array(vec![nomination("2", Some(false))]));
 
-        assert_eq!(nominations_on(&state, 1), Some(Nominations { minion_nominated: false }));
+        assert_eq!(
+            nominations_on(&state, 1),
+            Some(Nominations {
+                minion_nominated: false
+            })
+        );
     }
 
     #[test]
@@ -272,13 +302,20 @@ mod tests {
         model::with_state_object(&mut state, |root| set(root, "lastDay", Value::Null));
 
         assert_eq!(nominations_on(&state, 1), None);
-        assert_eq!(info(&state, Some(&w("1"))), Info::YesNo { value: false, impaired: true });
+        assert_eq!(
+            info(&state, Some(&w("1"))),
+            Info::YesNo {
+                value: false,
+                impaired: true
+            }
+        );
         assert_eq!(note(&state, false).0, Some(NO_DAY_KEY));
     }
 
     #[test]
     fn an_impaired_towncrier_leaves_the_answer_to_the_storyteller() {
         let mut state = night_state(2, Value::Array(vec![nomination("2", None)]));
+        kill_vortox(&mut state);
         let start = object(vec![
             ("phase", text_value("night")),
             ("number", Value::Number(1.0)),
@@ -290,7 +327,7 @@ mod tests {
                 Value::Array(vec![object(vec![
                     ("id", text_value("p")),
                     ("kind", text_value("poison")),
-                    ("sourceId", text_value("3")),
+                    ("sourceId", text_value("4")),
                     ("targetId", text_value("1")),
                     ("start", start),
                     ("active", Value::Bool(true)),
@@ -299,7 +336,13 @@ mod tests {
         });
 
         let info = info(&state, Some(&w("1")));
-        assert_eq!(info, Info::YesNo { value: true, impaired: true });
+        assert_eq!(
+            info,
+            Info::YesNo {
+                value: true,
+                impaired: true
+            }
+        );
         assert!(info.needs_choice());
         let (_, text, _) = note(&state, true);
         assert!(text.contains("может дать ложную информацию"), "{text}");
@@ -309,7 +352,13 @@ mod tests {
     fn a_vortox_forces_the_false_answer() {
         let state = night_state(2, Value::Array(vec![nomination("2", None)]));
 
-        assert_eq!(info(&state, Some(&w("1"))), Info::YesNo { value: false, impaired: false });
+        assert_eq!(
+            info(&state, Some(&w("1"))),
+            Info::YesNo {
+                value: false,
+                impaired: false
+            }
+        );
         let (key, text, _) = note(&state, false);
         assert_eq!(key, Some(NO_KEY));
         assert!(text.contains("Ведущий даёт ложную информацию"), "{text}");
@@ -318,6 +367,7 @@ mod tests {
     #[test]
     fn the_completed_step_carries_the_yes_no_note() {
         let mut state = night_state(2, Value::Array(vec![nomination("2", None)]));
+        kill_vortox(&mut state);
         let mut context = context(&state);
         start_night(&mut state, &mut context).unwrap();
         let key = model::string(&towncrier_step(&state).unwrap(), "key")

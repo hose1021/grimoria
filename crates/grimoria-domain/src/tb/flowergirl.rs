@@ -264,7 +264,7 @@ mod tests {
 
     #[test]
     fn a_missing_ended_day_is_a_manual_answer() {
-        let state = night_state(2, Value::Null);
+        let mut state = night_state(2, Value::Null);
         model::with_state_object(&mut state, |root| set(root, "lastDay", Value::Null));
 
         assert_eq!(votes_on(&state, 1), None);
