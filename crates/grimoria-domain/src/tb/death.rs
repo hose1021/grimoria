@@ -126,13 +126,11 @@ pub fn kill_with(
         set(player, "voteToken", Value::Bool(true));
     });
     model::with_state_object(state, |root| model::push(root, "deaths", death.clone()));
-    if !zombuul_registers_death && phase == "night" {
-        match role_id.as_deref() {
-            Some(role @ ("ravenkeeper" | "sweetheart")) => {
-                super::night::insert_death_step(state, role, player_id);
-            }
-            _ => {}
-        }
+    if !zombuul_registers_death
+        && phase == "night"
+        && let Some(role @ ("ravenkeeper" | "sweetheart")) = role_id.as_deref()
+    {
+        super::night::insert_death_step(state, role, player_id);
     }
     // Klutz r1758: the death is the trigger. The public choice is recorded as
     // soon as the player learns of it and completes this step.

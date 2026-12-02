@@ -449,8 +449,8 @@ mod tests {
         assert_eq!(model::string(&choice, "targetId"), Some(id("2")));
         assert_eq!(chosen_target(&state, &id("1")), Some(id("2")));
         assert!(chosen(&state, &id("1")));
-        assert_eq!(used_flag(&state, &id("1"), "klutzTargetEvil"), false);
-        assert_eq!(used_flag(&state, &id("1"), "klutzGood"), true);
+        assert!(!used_flag(&state, &id("1"), "klutzTargetEvil"));
+        assert!(used_flag(&state, &id("1"), "klutzGood"));
         let log = model::array(state.value(), "log").last().unwrap();
         assert!(
             !model::boolean(log, "secret").unwrap_or(true),
