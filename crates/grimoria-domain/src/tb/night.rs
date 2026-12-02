@@ -111,6 +111,7 @@ fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
         // "Each night*, choose a player: they die" (Vortox r3017). The first
         // night is excluded by the registry's missing `first_night`.
         "vortox" => ("none", "one-any"),
+        "nodashii" => ("none", "one-any"),
         "gambler" => ("none", "player-character"),
         "gossip" => ("none", "one-any"),
         // The first night is information; every later wake takes a victim.
@@ -950,6 +951,9 @@ pub fn start_night(state: &mut State, context: &mut ExecutionContext) -> Result<
             set(setup, "ready", Value::Bool(true));
         }
     });
+    // The No Dashii's neighbours are poisoned from the first night on, even
+    // though the Demon only wakes from the second (No Dashii r3158).
+    super::nodashii::reconcile(state);
     add_setup_log(
         state,
         context,
@@ -1186,6 +1190,10 @@ pub fn complete_step(
     }
     let role = model::string(&step, "roleId").and_then(|value| value.to_utf8().ok());
     let actor = model::string(&step, "actorId");
+    // The day transition builds the queue without passing through
+    // `start_night`, so refresh the No Dashii's poison before the first
+    // ability of the night resolves (No Dashii r3158).
+    super::nodashii::reconcile(state);
     let targets = parse_ids(model::get(options, "targetIds"));
     let given = model::get(options, "given").cloned();
     let registrations = parse_registrations(model::get(options, "registrations"));
@@ -2157,7 +2165,7 @@ pub fn complete_step(
                     ],
                 );
             }
-            "imp" | "zombuul" | "fanggu" | "vortox" | "vigormortis" => {
+            "imp" | "zombuul" | "fanggu" | "vortox" | "vigormortis" | "nodashii" => {
                 if let Some(target) = targets.first() {
                     let (resolved, vigormortis) = if role == "vigormortis" {
                         let outcome = super::vigormortis::resolve(
@@ -2372,6 +2380,8 @@ pub fn complete_step(
                                 "Вортокс атакует"
                             } else if role == "vigormortis" {
                                 "Вигормортис атакует"
+                            } else if role == "nodashii" {
+                                "Но Даши атакует"
                             } else {
                                 "Имп атакует"
                             }),
@@ -2766,6 +2776,9 @@ pub fn complete_step(
     if let Some(index) = step_index(state, key) {
         completed = night_queue(state)[index].clone();
     }
+    // A death or character change during the step can move or end the No
+    // Dashii's poison (No Dashii r3158).
+    super::nodashii::reconcile(state);
     super::death::check_win(state, false, context);
     Ok(completed)
 }

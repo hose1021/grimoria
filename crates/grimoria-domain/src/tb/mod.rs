@@ -30,6 +30,7 @@ pub mod model;
 pub mod moonchild;
 pub mod mutant;
 pub mod night;
+pub mod nodashii;
 pub mod oracle;
 pub mod philosopher;
 pub mod pithag;
