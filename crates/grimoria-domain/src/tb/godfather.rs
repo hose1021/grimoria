@@ -291,16 +291,25 @@ mod tests {
     #[test]
     fn the_godfather_wakes_only_after_an_outsider_died_today() {
         let (armed, _) = night_state(2, &[("tinker", "day")]);
-        assert!(step(&armed).is_some(), "an Outsider execution arms the kill");
+        assert!(
+            step(&armed).is_some(),
+            "an Outsider execution arms the kill"
+        );
 
         let (no_death, _) = night_state(2, &[]);
         assert!(step(&no_death).is_none());
 
         let (townsfolk, _) = night_state(2, &[("chef", "day")]);
-        assert!(step(&townsfolk).is_none(), "a Townsfolk death does not arm it");
+        assert!(
+            step(&townsfolk).is_none(),
+            "a Townsfolk death does not arm it"
+        );
 
         let (at_night, _) = night_state(2, &[("tinker", "night")]);
-        assert!(step(&at_night).is_none(), "an Outsider death at night does not count");
+        assert!(
+            step(&at_night).is_none(),
+            "an Outsider death at night does not count"
+        );
     }
 
     #[test]

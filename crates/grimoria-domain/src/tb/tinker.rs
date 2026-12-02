@@ -307,8 +307,7 @@ mod tests {
         assert_eq!(model::string(&step, "targetMode"), Some(w("none")));
 
         let key = tinker_key(&state);
-        let completed =
-            complete_step(&mut state, &mut context, &key, &death_ids(&["3"])).unwrap();
+        let completed = complete_step(&mut state, &mut context, &key, &death_ids(&["3"])).unwrap();
 
         assert!(!model::is_alive(&state, &w("3")));
         assert!(model::boolean(&completed, "done").unwrap());
@@ -332,8 +331,8 @@ mod tests {
         start_night(&mut state, &mut context).unwrap();
         let key = tinker_key(&state);
 
-        let problem = complete_step(&mut state, &mut context, &key, &death_ids(&["4"]))
-            .unwrap_err();
+        let problem =
+            complete_step(&mut state, &mut context, &key, &death_ids(&["4"])).unwrap_err();
 
         match problem {
             StepProblem::Rejected { error_code, .. } => assert_eq!(error_code, "error.51"),
@@ -346,6 +345,10 @@ mod tests {
     fn the_step_is_built_outside_the_scripted_order() {
         let (state, _) = tinker_state(&BASE, "night", 2);
         let queue = build_queue(&state);
-        assert!(queue.iter().any(|step| model::string_eq(step, "roleId", "tinker")));
+        assert!(
+            queue
+                .iter()
+                .any(|step| model::string_eq(step, "roleId", "tinker"))
+        );
     }
 }

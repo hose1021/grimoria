@@ -76,10 +76,7 @@ pub fn arm(state: &mut State, context: &mut ExecutionContext) -> bool {
         object(vec![
             ("active", Value::Bool(true)),
             ("extraDay", Value::Bool(false)),
-            (
-                "triggerDay",
-                Value::Number(f64::from(trigger_day)),
-            ),
+            ("triggerDay", Value::Number(f64::from(trigger_day))),
             ("playerId", Value::String(player_id.clone())),
         ]),
     );
@@ -124,15 +121,17 @@ pub fn resolve_after_execution(
         return false;
     }
     let good = model::alignment_of_player(state, executed) != Some("evil");
-    death::set_winner(state, if good { "evil" } else { "good" }, "mastermind", context);
+    death::set_winner(
+        state,
+        if good { "evil" } else { "good" },
+        "mastermind",
+        context,
+    );
     true
 }
 
 /// No execution on the extra day: good wins.
-pub fn resolve_without_execution(
-    state: &mut State,
-    context: &mut ExecutionContext,
-) -> bool {
+pub fn resolve_without_execution(state: &mut State, context: &mut ExecutionContext) -> bool {
     if !extra_day(state) {
         return false;
     }
@@ -145,8 +144,8 @@ mod tests {
     use super::*;
     use crate::tb::day::{end_day, execute_by_decision};
     use crate::tb::model::{set, text_value};
-    use crate::tb::setup::tests_support::{finish_night_queue, game};
     use crate::tb::night::end_night;
+    use crate::tb::setup::tests_support::{finish_night_queue, game};
 
     fn context(state: &State) -> ExecutionContext {
         ExecutionContext::new(
@@ -172,7 +171,12 @@ mod tests {
         assign(&mut state, "1", "sailor", "good");
         assign(&mut state, "2", "gossip", "good");
         assign(&mut state, "3", "exorcist", "good");
-        assign(&mut state, "4", if mastermind { "mastermind" } else { "poisoner" }, "evil");
+        assign(
+            &mut state,
+            "4",
+            if mastermind { "mastermind" } else { "poisoner" },
+            "evil",
+        );
         assign(&mut state, "5", "po", "evil");
         model::set_text(&mut state, "phase", "day");
         model::with_state_object(&mut state, |root| {
@@ -225,7 +229,10 @@ mod tests {
         end_day(&mut state, &mut context).unwrap();
         finish_night_queue(&mut state);
         end_night(&mut state, &mut context).unwrap();
-        assert!(extra_day(&state), "the dawn after the night opens the extra day");
+        assert!(
+            extra_day(&state),
+            "the dawn after the night opens the extra day"
+        );
         (state, context)
     }
 
@@ -247,7 +254,11 @@ mod tests {
     fn a_demon_execution_is_suspended_while_the_mastermind_lives() {
         let (mut state, mut context) = prepared(true);
         execute_demon(&mut state, &mut context);
-        assert_eq!(winner(&state), (None, None), "the Demon execution does not end the game");
+        assert_eq!(
+            winner(&state),
+            (None, None),
+            "the Demon execution does not end the game"
+        );
         let record = model::get(state.value(), "mastermind").expect("the Mastermind armed");
         assert_eq!(model::boolean(record, "active"), Some(true));
         assert_eq!(model::boolean(record, "extraDay"), Some(false));
@@ -268,7 +279,10 @@ mod tests {
     #[test]
     fn the_extra_day_gives_good_the_win_after_an_evil_execution() {
         let (mut state, mut context) = reach_extra_day();
-        let evil = model::actors(&state, "mastermind").first().cloned().unwrap();
+        let evil = model::actors(&state, "mastermind")
+            .first()
+            .cloned()
+            .unwrap();
         execute_by_decision(&mut state, &mut context, &evil, false).unwrap();
         assert_eq!(
             winner(&state),

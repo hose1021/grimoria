@@ -1441,8 +1441,7 @@ pub fn complete_step(
                             format!("Погиб: {}.", model::name_of(state, target))
                         }
                         super::godfather::Outcome::Impaired => {
-                            "Способность не сработала: Крёстный Отец отравлен или пьян."
-                                .to_string()
+                            "Способность не сработала: Крёстный Отец отравлен или пьян.".to_string()
                         }
                         super::godfather::Outcome::NoDeath => "Смертей нет.".to_string(),
                     };
@@ -1464,9 +1463,7 @@ pub fn complete_step(
             }
             "tinker" => {
                 let deaths = super::tinker::deaths_on_step(state, context, actor, &death_ids)
-                    .map_err(|problem| {
-                        StepProblem::rejected(problem.error_code, problem.reason)
-                    })?;
+                    .map_err(|problem| StepProblem::rejected(problem.error_code, problem.reason))?;
                 let note = if deaths.is_empty() {
                     "Тинкер не погиб.".to_string()
                 } else {
@@ -1541,7 +1538,7 @@ pub fn complete_step(
                         return Err(StepProblem::rejected(
                             problem.error_code(),
                             problem.reason(),
-                        ))
+                        ));
                     }
                 };
                 let mut parts = Vec::new();
@@ -1989,8 +1986,8 @@ pub fn complete_step(
             ),
             // Every Demon learns the Lunatic's name and this night's targets,
             // even before the Demon's own ability resolves.
-            other if super::lunatic::is_demon_role(other) => super::lunatic::demon_report(state)
-                .unwrap_or_else(|| {
+            other if super::lunatic::is_demon_role(other) && other != "pukka" => {
+                super::lunatic::demon_report(state).unwrap_or_else(|| {
                     (
                         Some("note.finished"),
                         model::string(&completed, "note")
@@ -1998,7 +1995,8 @@ pub fn complete_step(
                             .unwrap_or_else(|| "Шаг выполнен.".to_string()),
                         Value::Null,
                     )
-                }),
+                })
+            }
             "tinker" => (
                 Some(super::tinker::NOTE_KEY),
                 model::string(&completed, "note")
@@ -2056,10 +2054,9 @@ pub fn complete_step(
             // The Pukka's branch above already chose the note and its key; the
             // suspended note is not the generic "finished" note.
             "pukka" => {
-                let suspended = model::string(&completed, "noteKey")
-                    .and_then(|value| value.to_utf8().ok())
-                    .as_deref()
-                    == Some("note.pukkaSuspended");
+                let suspended = actor.as_ref().is_some_and(|actor| {
+                    crate::effects::is_impaired(state, actor, crate::effects::state_at(state))
+                });
                 (
                     Some(if suspended {
                         "note.pukkaSuspended"

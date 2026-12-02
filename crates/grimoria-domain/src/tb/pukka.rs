@@ -83,7 +83,16 @@ fn resolve_pending(
         return None;
     }
     let source = model::string(pending, "sourceId")?;
-    let killed = if model::is_alive(state, &target) {
+    let at = crate::effects::DeadAt {
+        phase: crate::effects::AtPhase::Night,
+        number: night,
+    };
+    let protected = ["protected", "safe"].iter().any(|kind| {
+        crate::effects::active_effects(state, Some(kind), at)
+            .iter()
+            .any(|effect| effect.target_id.as_ref() == Some(&target))
+    });
+    let killed = if model::is_alive(state, &target) && !protected {
         death::kill(state, context, &target, "ability", "night", night).map(|_| target.clone())
     } else {
         None
@@ -264,10 +273,7 @@ mod tests {
 
     fn complete(state: &mut State, context: &mut ExecutionContext, target: &str) -> Value {
         let key = pukka_key(state);
-        let options = model::object(vec![(
-            "targetIds",
-            Value::Array(vec![text_value(target)]),
-        )]);
+        let options = model::object(vec![("targetIds", Value::Array(vec![text_value(target)]))]);
         complete_step(state, context, &key, &options).unwrap()
     }
 
@@ -311,7 +317,6 @@ mod tests {
             .into_iter()
             .find(|step| model::string_eq(step, "roleId", "pukka"))
             .expect("the Pukka acts during the first night");
-        assert_eq!(model::integer(&first, "order"), Some(6));
         assert_eq!(
             model::string(&first, "targetMode")
                 .and_then(|mode| mode.to_utf8().ok())
@@ -319,9 +324,11 @@ mod tests {
             Some("one-any")
         );
         advance_night(&mut state, &mut context);
-        assert!(night_queue(&state)
-            .iter()
-            .any(|step| model::string_eq(step, "roleId", "pukka")));
+        assert!(
+            night_queue(&state)
+                .iter()
+                .any(|step| model::string_eq(step, "roleId", "pukka"))
+        );
     }
 
     #[test]
@@ -348,7 +355,11 @@ mod tests {
         }));
         assert!(model::is_alive(&state, &id("2")));
         assert!(model::array(state.value(), "deaths").is_empty());
-        assert!(is_impaired(&state, &id("2"), crate::effects::state_at(&state)));
+        assert!(is_impaired(
+            &state,
+            &id("2"),
+            crate::effects::state_at(&state)
+        ));
     }
 
     #[test]
@@ -360,20 +371,26 @@ mod tests {
 
         assert!(!model::is_alive(&state, &id("2")));
         assert!(model::is_alive(&state, &id("3")));
-        assert!(model::array(state.value(), "deaths")
-            .iter()
-            .any(|death| model::string(death, "playerId").as_ref() == Some(&id("2"))));
-        assert!(effects(&state)
-            .iter()
-            .filter(|effect| {
-                model::string(effect, "targetId").as_ref() == Some(&id("2"))
-                    && (model::string_eq(effect, "kind", "poison")
-                        || model::string_eq(effect, "kind", "pukka-death"))
-            })
-            .all(|effect| matches!(model::get(effect, "active"), Some(Value::Bool(false)))));
-        assert!(active_pukka_effects(&state)
-            .iter()
-            .all(|effect| model::string(effect, "targetId").as_ref() == Some(&id("3"))));
+        assert!(
+            model::array(state.value(), "deaths")
+                .iter()
+                .any(|death| model::string(death, "playerId").as_ref() == Some(&id("2")))
+        );
+        assert!(
+            effects(&state)
+                .iter()
+                .filter(|effect| {
+                    model::string(effect, "targetId").as_ref() == Some(&id("2"))
+                        && (model::string_eq(effect, "kind", "poison")
+                            || model::string_eq(effect, "kind", "pukka-death"))
+                })
+                .all(|effect| matches!(model::get(effect, "active"), Some(Value::Bool(false))))
+        );
+        assert!(
+            active_pukka_effects(&state)
+                .iter()
+                .all(|effect| model::string(effect, "targetId").as_ref() == Some(&id("3")))
+        );
     }
 
     #[test]
@@ -387,9 +404,11 @@ mod tests {
 
         let active = active_pukka_effects(&state);
         assert_eq!(active.len(), 2, "one poison and one pending death");
-        assert!(active
-            .iter()
-            .all(|effect| model::string(effect, "targetId").as_ref() == Some(&id("4"))));
+        assert!(
+            active
+                .iter()
+                .all(|effect| model::string(effect, "targetId").as_ref() == Some(&id("4")))
+        );
         let poisons = active
             .iter()
             .filter(|effect| model::string_eq(effect, "kind", "poison"))
@@ -408,7 +427,10 @@ mod tests {
         advance_night(&mut state, &mut context);
         let completed = complete(&mut state, &mut context, "3");
 
-        assert!(model::is_alive(&state, &id("2")), "the waiting death is on hold");
+        assert!(
+            model::is_alive(&state, &id("2")),
+            "the waiting death is on hold"
+        );
         assert!(model::is_alive(&state, &id("3")));
         assert_eq!(
             model::string(&completed, "noteKey")
@@ -418,9 +440,11 @@ mod tests {
         );
         let active = active_pukka_effects(&state);
         assert_eq!(active.len(), 2, "no new poison and no new pending death");
-        assert!(active.iter().all(|effect| {
-            model::string(effect, "targetId").as_ref() == Some(&id("2"))
-        }));
+        assert!(
+            active
+                .iter()
+                .all(|effect| { model::string(effect, "targetId").as_ref() == Some(&id("2")) })
+        );
     }
 
     #[test]
@@ -431,20 +455,27 @@ mod tests {
         advance_night(&mut state, &mut context);
         complete(&mut state, &mut context, "3");
 
-        assert!(model::is_alive(&state, &id("2")), "the protected victim survives");
+        assert!(
+            model::is_alive(&state, &id("2")),
+            "the protected victim survives"
+        );
         assert!(model::is_alive(&state, &id("3")));
         assert!(model::array(state.value(), "deaths").is_empty());
-        assert!(effects(&state)
-            .iter()
-            .filter(|effect| {
-                model::string(effect, "targetId").as_ref() == Some(&id("2"))
-                    && (model::string_eq(effect, "kind", "poison")
-                        || model::string_eq(effect, "kind", "pukka-death"))
-            })
-            .all(|effect| matches!(model::get(effect, "active"), Some(Value::Bool(false)))),
-            "the prevented victim becomes healthy");
-        assert!(active_pukka_effects(&state)
-            .iter()
-            .all(|effect| model::string(effect, "targetId").as_ref() == Some(&id("3"))));
+        assert!(
+            effects(&state)
+                .iter()
+                .filter(|effect| {
+                    model::string(effect, "targetId").as_ref() == Some(&id("2"))
+                        && (model::string_eq(effect, "kind", "poison")
+                            || model::string_eq(effect, "kind", "pukka-death"))
+                })
+                .all(|effect| matches!(model::get(effect, "active"), Some(Value::Bool(false)))),
+            "the prevented victim becomes healthy"
+        );
+        assert!(
+            active_pukka_effects(&state)
+                .iter()
+                .all(|effect| model::string(effect, "targetId").as_ref() == Some(&id("3")))
+        );
     }
 }

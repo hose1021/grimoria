@@ -57,8 +57,7 @@ pub struct Outcome {
 /// The two players chosen on the immediately preceding night, if any.
 pub fn previous_targets(state: &State, actor: &Wtf16) -> Vec<Wtf16> {
     let night = model::night_number(state).max(1);
-    let Some(used) =
-        model::player(state, actor).and_then(|player| model::get(player, "used"))
+    let Some(used) = model::player(state, actor).and_then(|player| model::get(player, "used"))
     else {
         return Vec::new();
     };
@@ -82,7 +81,10 @@ pub fn resolve(
     let night = model::night_number(state).max(1);
     let mut resurrected = None;
     if let Some(target) = resurrect {
-        if !previous_targets(state, actor).iter().any(|chosen| chosen == target) {
+        if !previous_targets(state, actor)
+            .iter()
+            .any(|chosen| chosen == target)
+        {
             return Err(Rejection::NotPrevious);
         }
         if !death::resurrect(state, target) {
@@ -139,7 +141,13 @@ mod tests {
     use crate::tb::setup::tests_support::game;
     use grimoria_wire::{Value, Wtf16};
 
-    const ROLES: [&str; 5] = ["shabaloth", "chambermaid", "professor", "gossip", "moonchild"];
+    const ROLES: [&str; 5] = [
+        "shabaloth",
+        "chambermaid",
+        "professor",
+        "gossip",
+        "moonchild",
+    ];
 
     fn id(raw: &str) -> Wtf16 {
         Wtf16::from_utf8(raw)

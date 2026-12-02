@@ -706,7 +706,7 @@ mod tests {
         let at = Wtf16::from_utf8("2026-11-28T00:00:00.000Z");
         let mut state = crate::tb::setup::create_game(7, &at);
         let command = Value::parse(
-            r#"{"id":"mixed-1","type":"bagUpdate","payload":{"patch":{"script":{"id":"mixed-gate","name":"Mixed","edition":"custom","source":"file","roles":["washerwoman","investigator","fortuneteller","monk","soldier","poisoner","pukka","librarian","ravenkeeper","virgin"]},"count":7,"resetRoster":true,"roles":["washerwoman","investigator","fortuneteller","monk","soldier","poisoner","pukka"],"bluffs":["librarian","ravenkeeper","virgin"]}}}"#,
+            r#"{"id":"mixed-1","type":"bagUpdate","payload":{"patch":{"script":{"id":"mixed-gate","name":"Mixed","edition":"custom","source":"file","roles":["washerwoman","investigator","fortuneteller","monk","soldier","poisoner","artist","pukka","librarian","ravenkeeper","virgin"]},"count":7,"resetRoster":true,"roles":["washerwoman","investigator","fortuneteller","monk","soldier","poisoner","pukka"],"bluffs":["librarian","ravenkeeper","virgin"]}}}"#,
         )
         .unwrap();
         let inputs = Inputs::parse(

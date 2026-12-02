@@ -14,8 +14,8 @@ use grimoria_wire::{Value, Wtf16};
 use crate::kernel::ExecutionContext;
 use crate::state::State;
 
-use super::model::{self, object, text_value};
 use super::death;
+use super::model::{self, object, text_value};
 
 pub const NOTE_KEY: &str = "note.bmr.po";
 
@@ -280,7 +280,10 @@ mod tests {
             Some("po".to_string())
         );
         assert_eq!(
-            (model::number(&step, "minTargets"), model::number(&step, "maxTargets")),
+            (
+                model::number(&step, "minTargets"),
+                model::number(&step, "maxTargets")
+            ),
             (Some(0.0), Some(1.0))
         );
     }
@@ -301,7 +304,11 @@ mod tests {
 
         next_night(&mut state, &mut context, 3);
         let (min, max) = bounds(&state, &id("1"));
-        assert_eq!((min, max), (0, 1), "a player choice does not arm the rampage");
+        assert_eq!(
+            (min, max),
+            (0, 1),
+            "a player choice does not arm the rampage"
+        );
     }
 
     #[test]
@@ -310,7 +317,10 @@ mod tests {
 
         let completed = complete(&mut state, &mut context, &[]).unwrap();
 
-        assert!(chose_no_one(&state, &id("1")), "the no-one choice is recorded");
+        assert!(
+            chose_no_one(&state, &id("1")),
+            "the no-one choice is recorded"
+        );
         assert!(death_ids(&state).is_empty());
         assert_eq!(
             model::string(&completed, "noteKey").and_then(|key| key.to_utf8().ok()),
@@ -320,7 +330,10 @@ mod tests {
         next_night(&mut state, &mut context, 3);
         let step = po_step(&state);
         assert_eq!(
-            (model::number(&step, "minTargets"), model::number(&step, "maxTargets")),
+            (
+                model::number(&step, "minTargets"),
+                model::number(&step, "maxTargets")
+            ),
             (Some(3.0), Some(3.0))
         );
         let error = complete(&mut state, &mut context, &["2"]).unwrap_err();
@@ -346,6 +359,9 @@ mod tests {
         assert!(!model::is_alive(&state, &id("4")));
         assert!(!model::is_alive(&state, &id("2")));
         assert!(!model::is_alive(&state, &id("5")));
-        assert!(!chose_no_one(&state, &id("1")), "the rampage spends the charge");
+        assert!(
+            !chose_no_one(&state, &id("1")),
+            "the rampage spends the charge"
+        );
     }
 }
