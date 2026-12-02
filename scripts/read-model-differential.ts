@@ -177,10 +177,7 @@ for (const testCase of fixture.cases) {
   ) as { ok?: boolean; result?: unknown };
   assert.equal(response.ok, true, `${testCase.query}: WASM query failed`);
   const actual = response.result;
-  if (
-    !isDeepStrictEqual(actual, expected) ||
-    JSON.stringify(actual) !== JSON.stringify(expected)
-  ) {
+  if (!isDeepStrictEqual(actual, expected) || JSON.stringify(actual) !== JSON.stringify(expected)) {
     throw new Error(
       safeDifference(
         `${testCase.query}/${testCase.state}/${String(testCase.args.stepKey)}`,
