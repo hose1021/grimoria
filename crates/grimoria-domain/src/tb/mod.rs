@@ -15,6 +15,7 @@ pub mod goon;
 pub mod gossip;
 pub mod grandmother;
 pub mod information;
+pub mod juggler;
 pub mod lunatic;
 pub mod mastermind;
 pub mod model;

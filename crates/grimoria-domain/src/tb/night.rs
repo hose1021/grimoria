@@ -90,6 +90,7 @@ fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
         "monk" => ("none", "one-other"),
         "butler" => ("none", "one-other"),
         "poisoner" => ("none", "one-any"),
+        "juggler" => ("number", "none"),
         "sailor" => ("note", "one-any"),
         "innkeeper" => ("note", "two"),
         "devilsadvocate" => ("note", "one-any"),
@@ -338,6 +339,10 @@ pub fn build_queue(state: &State) -> Vec<Value> {
         }
         // The Gossip only wakes after a true statement for the previous day.
         if role_id == "gossip" && !super::gossip::wakes(state, night) {
+            continue;
+        }
+        // The Juggler answers once, on the night after their guessing day.
+        if role_id == "juggler" && !super::juggler::wakes(state, &actor, night) {
             continue;
         }
         // The Godfather learns the Outsiders on the first night and otherwise
@@ -1105,6 +1110,11 @@ pub fn complete_step(
         super::chambermaid::info(state, actor.as_ref(), &targets)
     } else if role.as_deref() == Some("grandmother") {
         super::grandmother::info(state, actor.as_ref(), targets.first())
+    } else if role.as_deref() == Some("juggler") {
+        actor
+            .as_ref()
+            .map(|actor| super::juggler::info(state, actor))
+            .unwrap_or(super::information::Info::None)
     } else {
         super::information::info_for_step(state, &step, &targets, &registrations)
     };
@@ -2062,6 +2072,34 @@ pub fn complete_step(
                         .and_then(|value| value.to_utf8().ok())
                         .unwrap_or_else(|| "Шаг выполнен.".to_string()),
                     Value::Null,
+                )
+            }
+            "juggler" => {
+                if let Some(actor) = actor.as_ref() {
+                    model::mark_used(state, actor, "juggler");
+                }
+                let total = actor
+                    .as_ref()
+                    .map_or(0, |actor| super::juggler::guesses(state, actor).len());
+                let mut value = actor
+                    .as_ref()
+                    .map_or(0, |actor| super::juggler::correct(state, actor));
+                if let Some(given) = model::get(&completed, "given") {
+                    let stored = match given {
+                        Value::Number(number) => Some(*number),
+                        _ => model::number(given, "value"),
+                    };
+                    if let Some(stored) = stored {
+                        value = stored.max(0.0) as u32;
+                    }
+                }
+                (
+                    Some(super::juggler::NOTE_KEY),
+                    format!("Жонглёр угадал верно: {value} из {total}."),
+                    object(vec![
+                        ("value", Value::Number(f64::from(value))),
+                        ("total", Value::Number(total as f64)),
+                    ]),
                 )
             }
             _ => (
