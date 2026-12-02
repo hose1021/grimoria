@@ -260,10 +260,10 @@ mod tests {
 
     #[test]
     fn an_unregistered_official_role_is_unsupported_not_unknown() {
-        let verdict = compatibility(&script(&["imp", "pukka"]));
+        let verdict = compatibility(&script(&["imp", "alchemist"]));
         assert_eq!(verdict.level, Support::Unsupported);
         assert!(!verdict.automatic);
-        assert_eq!(verdict.unknown, vec!["pukka".to_string()]);
+        assert_eq!(verdict.unknown, vec!["alchemist".to_string()]);
     }
 
     #[test]
@@ -359,7 +359,7 @@ mod tests {
 
         let unregistered = parse_script_with(
             &local,
-            &Value::parse(r#"{"id":"x","roles":["imp","pukka"]}"#).unwrap(),
+            &Value::parse(r#"{"id":"x","roles":["imp","alchemist"]}"#).unwrap(),
         )
         .unwrap();
         assert_eq!(

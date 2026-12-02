@@ -20,7 +20,7 @@ Issue: #535
 
 - [ ] 1.1 K0: add the edition-neutral registry and setup over the character table; keep the TB table as data.
 - [ ] 1.2 K0: accept any script in start, deal and import; unknown ids reject, known official but unregistered roles accept as unsupported, registered roles compute the verdict.
-- [ ] 1.3 K0: registry metadata records for the 25 BMR and 25 S&V characters. Behavior, setup and night handlers land in 2.1 and 3.1.
+- [x] 1.3 K0: registry metadata records for the 25 BMR and 25 S&V characters. Behavior, setup and night handlers land in 2.1 and 3.1.
 - [ ] 1.4 K1: extract the generic step engine from `tb/night.rs` into `kernel/steps.rs`; TB tests unchanged.
 - [ ] 1.5 K2: add `survives-execution`, `pukka-death`, `madness`, `witch`, retention and permanent impairment effects.
 - [ ] 1.6 K2: add the registered-dead player field and edition-neutral registration.
@@ -75,6 +75,7 @@ Issue: #535
 - Roster reset without a script: `a_roster_reset_without_a_script_keeps_the_current_script`
   proves `set_roster` preserves `script` and `scriptId`.
 - Mutation gate: 30/30 killed, including the script-patch probe.
+- Registry: 72 records (22 TB, 25 BMR, 25 S&V) with snapshot teams, support, setup flags and matrix oldids; `invariants` now accepts any registered role instead of the 72-id literal.
 - Registry gate: `a_test_character_is_added_through_the_registry_alone`
   builds a table-parameterized registry with one test record and a mixed TB/BMR
   script, and gets a verified automatic verdict; a known-unregistered official
