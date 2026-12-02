@@ -178,12 +178,12 @@ export const MUTANTS: Mutant[] = [
     name: "soldier protection bypass",
     test: "tb::death::tests::the_soldier_survives_a_demon_attack",
     file: "crates/grimoria-domain/src/tb/death.rs",
-    from: `    if soldier_safe(state, target, state_at(state)) {
-        return Attack::NoDeath("Солдат не может умереть от Демона.".to_string());
-    }`,
-    to: `    if false {
-        return Attack::NoDeath("Солдат не может умереть от Демона.".to_string());
-    }`,
+    from: `        if soldier_safe(state, target, state_at(state)) {
+            return Attack::NoDeath("Солдат не может умереть от Демона.".to_string());
+        }`,
+    to: `        if false {
+            return Attack::NoDeath("Солдат не может умереть от Демона.".to_string());
+        }`,
   },
   {
     name: "virgin never triggers",
