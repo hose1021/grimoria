@@ -10,7 +10,7 @@ full state.
 
 **Source**: Issue #535, ADR 0006 Amendment 1
 **Tests**: `crates/grimoria-wasm/tests/handle.rs`,
-`crates/grimoria-conformance`, `scripts/engine-handle.test.ts`
+`crates/grimoria-conformance`, `crates/grimoria-wasm/tests/handle.rs`
 
 #### Scenario: Command without a state body
 
@@ -34,8 +34,7 @@ call that releases it and SHALL return `closed: true|false` without failing for
 an unknown id.
 
 **Source**: Issue #535, ADR 0006 Amendment 1
-**Tests**: `crates/grimoria-wasm/tests/handle.rs`,
-`scripts/engine-handle.test.ts`
+**Tests**: `crates/grimoria-wasm/tests/handle.rs`
 
 #### Scenario: Export parity
 
@@ -55,7 +54,7 @@ native twin a process-wide table. The boundary SHALL NOT enforce store identity;
 the adapter SHALL keep one handle per store and close before reopening.
 
 **Source**: Issue #535, ADR 0006 Amendment 1
-**Tests**: `scripts/engine-handle.test.ts`
+**Tests**: `crates/grimoria-wasm/tests/handle.rs`
 
 #### Scenario: Adapter lifecycle
 
@@ -71,8 +70,7 @@ boundary categories, not engine error codes. `open_state` SHALL leave
 structural and unsupported-domain checks to each command.
 
 **Source**: Issue #535, ADR 0006 Amendment 1
-**Tests**: `crates/grimoria-wasm/tests/handle.rs`,
-`scripts/engine-handle.test.ts`
+**Tests**: `crates/grimoria-wasm/tests/handle.rs`
 
 #### Scenario: Unknown handle
 
@@ -94,8 +92,7 @@ handle response SHALL have no `state` key, and `export_state` bytes SHALL equal
 the stateless response `state` sub-object bytes.
 
 **Source**: Issue #535, ADR 0006 Amendment 1
-**Tests**: `crates/grimoria-wasm/tests/handle.rs`,
-`scripts/engine-handle.test.ts`
+**Tests**: `crates/grimoria-wasm/tests/handle.rs`
 
 #### Scenario: Failed command is atomic
 

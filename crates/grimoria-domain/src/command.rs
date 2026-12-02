@@ -813,21 +813,35 @@ fn commit_replayed(
         state.set("journal", ledger.journal_value());
         return response;
     }
-    if matches!(ledger.base, Value::Null) {
+    let base_undo = if matches!(ledger.base, Value::Null) {
+        let undo = (ledger.base.clone(), ledger.base_shape, ledger.base_len);
         let mut base = ledger.assemble(state);
         base.set("applied", Value::Object(ledger.applied.clone()));
         base.remove("journal");
         ledger.set_base(base.to_value());
-    }
+        Some(undo)
+    } else {
+        None
+    };
     let applied_undo = ledger.push_applied(prepared.id.clone(), applied);
     let coalesce = ledger.should_coalesce(prepared);
     let entries_undo = ledger.push_journal(journal_record(prepared), coalesce);
     if let Some(reason) = ledger.state_error(&candidate) {
+        if let Some((base, base_shape, base_len)) = &base_undo {
+            ledger.base = base.clone();
+            ledger.base_shape = *base_shape;
+            ledger.base_len = *base_len;
+        }
         ledger.undo_journal(entries_undo);
         ledger.undo_applied(applied_undo);
         return limit_response(prepared, reason);
     }
     if let Some(reason) = ledger.response_error(&response, &candidate) {
+        if let Some((base, base_shape, base_len)) = &base_undo {
+            ledger.base = base.clone();
+            ledger.base_shape = *base_shape;
+            ledger.base_len = *base_len;
+        }
         ledger.undo_journal(entries_undo);
         ledger.undo_applied(applied_undo);
         return limit_response(prepared, reason);
@@ -3334,7 +3348,10 @@ fn validation_for(slot: &mut HandleSlot) -> Validation {
     if let Some(cached) = &slot.validation {
         return cached.clone();
     }
-    let full = slot.ledger.assemble(&slot.lean);
+    let full = match &slot.original {
+        Some(original) => original.clone(),
+        None => slot.ledger.assemble(&slot.lean),
+    };
     let computed = if let Some(errors) = unsupported_state(&full) {
         Validation::Unsupported(errors)
     } else if let Some(effect_ids) = cycle_precondition(&full) {
@@ -3450,10 +3467,14 @@ fn validate_slot(slot: &mut HandleSlot, command: &Value, inputs: &Inputs) -> Val
         return command_rejection(command, &failure);
     }
     let kind = prepared.spec.kind;
+    let reset = prepared.spec.reset_history;
     let lead = &slot.lean;
     let lean_len = slot.lean_len;
     let ledger = &slot.ledger;
     let fits = |draft: &State| {
+        if reset {
+            return draft.to_json().len() <= MAX_STATE_BYTES;
+        }
         if matches!(kind, CommandKind::SetNotes) {
             let length = (lean_len as isize + notes_len_delta(lead, draft)) as usize;
             ledger.composed_len_from_lean(length) <= MAX_STATE_BYTES
@@ -3507,10 +3528,14 @@ fn preview_slot(slot: &mut HandleSlot, command: &Value, inputs: &Inputs) -> Valu
         return command_rejection(command, &failure);
     }
     let kind = prepared.spec.kind;
+    let reset = prepared.spec.reset_history;
     let lead = &slot.lean;
     let lean_len = slot.lean_len;
     let ledger = &slot.ledger;
     let fits = |draft: &State| {
+        if reset {
+            return draft.to_json().len() <= MAX_STATE_BYTES;
+        }
         if matches!(kind, CommandKind::SetNotes) {
             let length = (lean_len as isize + notes_len_delta(lead, draft)) as usize;
             ledger.composed_len_from_lean(length) <= MAX_STATE_BYTES
@@ -3595,7 +3620,10 @@ impl HandleTable {
         let Some(slot) = self.slots.get(&handle) else {
             return handle_failure("handle-unknown", "Unknown handle.");
         };
-        let state = slot.ledger.assemble(&slot.lean);
+        let state = match &slot.original {
+            Some(original) => original.clone(),
+            None => slot.ledger.assemble(&slot.lean),
+        };
         bounded_value(&object(vec![
             ("ok", Value::Bool(true)),
             ("state", state.to_value()),
@@ -5313,6 +5341,92 @@ mod tests {
                 .as_deref(),
             Some("unsupported-state")
         );
+    }
+
+    #[test]
+    fn a_handle_export_before_a_command_preserves_a_state_without_a_ledger() {
+        use crate::tb::setup::tests_support::game;
+
+        let mut bare = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+        bare.remove("journal");
+        bare.remove("applied");
+        let mut table = HandleTable::new();
+        let opened = Value::parse(&table.open(HANDLE_VERSION, &bare.to_json())).unwrap();
+        let handle = match field(entries(&opened).unwrap(), "handle") {
+            Some(Value::Number(value)) => *value as u64,
+            other => panic!("missing handle: {other:?}"),
+        };
+        let exported = Value::parse(&table.export(HANDLE_VERSION, handle)).unwrap();
+        let state = field(entries(&exported).unwrap(), "state").unwrap();
+        assert_eq!(state.to_wire(), bare.to_value().to_wire());
+    }
+
+    #[test]
+    fn a_handle_rejects_malformed_applied_and_journal_containers() {
+        use crate::tb::setup::tests_support::game;
+
+        let command_json = r#"{"id":"c1","type":"setNotes","payload":{"notes":"x"}}"#;
+        let inputs_json = r#"{"timestamp":"2026-11-28T00:00:00.000Z","seed":"seed","id":"c1"}"#;
+        for mutate in [
+            |state: &mut State| state.set("applied", Value::Array(Vec::new())),
+            |state: &mut State| state.set("journal", string("x")),
+            |state: &mut State| {
+                state.set(
+                    "journal",
+                    object(vec![("base", Value::Null), ("entries", object(Vec::new()))]),
+                )
+            },
+        ] {
+            let mut malformed = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+            mutate(&mut malformed);
+            let mut table = HandleTable::new();
+            let opened = Value::parse(&table.open(HANDLE_VERSION, &malformed.to_json())).unwrap();
+            let handle = match field(entries(&opened).unwrap(), "handle") {
+                Some(Value::Number(value)) => *value as u64,
+                other => panic!("missing handle: {other:?}"),
+            };
+            let applied =
+                Value::parse(&table.apply(HANDLE_VERSION, handle, command_json, inputs_json))
+                    .unwrap();
+            let result = field(entries(&applied).unwrap(), "result").unwrap();
+            assert_eq!(
+                text(field(entries(result).unwrap(), "errorCode"))
+                    .and_then(|value| value.to_utf8().ok())
+                    .as_deref(),
+                Some("unsupported-state")
+            );
+        }
+    }
+
+    #[test]
+    fn a_rejected_first_commit_restores_the_created_journal_base() {
+        use crate::tb::setup::tests_support::game;
+
+        let mut large = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+        large.set("notes", string(&"n".repeat(4_200_000)));
+        let mut table = HandleTable::new();
+        let opened = Value::parse(&table.open(HANDLE_VERSION, &large.to_json())).unwrap();
+        let handle = match field(entries(&opened).unwrap(), "handle") {
+            Some(Value::Number(value)) => *value as u64,
+            other => panic!("missing handle: {other:?}"),
+        };
+        let before = table.export(HANDLE_VERSION, handle);
+        let command_json = format!(
+            r#"{{"id":"big1","type":"setNotes","payload":{{"notes":"{}"}}}}"#,
+            "x".repeat(4_200_000)
+        );
+        let inputs_json = r#"{"timestamp":"2026-11-28T00:00:00.000Z","seed":"seed","id":"big1"}"#;
+        let applied =
+            Value::parse(&table.apply(HANDLE_VERSION, handle, &command_json, inputs_json)).unwrap();
+        let result = field(entries(&applied).unwrap(), "result").unwrap();
+        let status = text(field(entries(result).unwrap(), "status"))
+            .and_then(|value| value.to_utf8().ok())
+            .unwrap_or_default();
+        if status != "rejected" {
+            panic!("status {status}: {}", result.to_wire()[..120].to_string());
+        }
+        let after = table.export(HANDLE_VERSION, handle);
+        assert_eq!(after, before);
     }
 
     #[test]

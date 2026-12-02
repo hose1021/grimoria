@@ -657,16 +657,20 @@ idempotent 0.0095 ms and p95 apply 0.278 ms, preview 0.090 ms, idempotent
 0.0124 ms. All three pass the revised budgets. The p95 spread across runs
 (0.090-0.192 ms preview) is host scheduling and GC.
 
-The independent review found four blocking defects; all are fixed. Validation
-now runs on the assembled state, so a malformed applied or journal ledger
-rejects as `unsupported-state` exactly like the stateless path. Reset commits
-normalize the lean (applied empty, journal placeholder) and the first non-reset
-commit creates the journal base the way the stateless path does. Open and export
-preserve the input bytes until the first commit. A rejected reset no longer
-empties the known-id set, and an undone applied replace removes the known id it
-inserted. Open parse errors keep their category and the per-call aggregate
-request limit is enforced. Regression tests cover the malformed ledger,
-open/export parity, reset export parity and the aggregate limit.
+Two independent reviews found blocking defects; the second review found that
+the first fixes for validation and export were not effective. All are now fixed.
+Validation runs on the opened original state, so malformed applied/journal
+containers (`applied: []`, `journal: "x"`, non-array entries) reject as
+`unsupported-state` like the stateless path. Export returns the opened original
+byte-for-byte until the first commit, including states without a journal.
+Reset commits normalize the lean and the first non-reset commit creates the
+journal base; a rejected first commit restores the base. Preview and validate of
+reset-history commands use the plain state-size rule. A rejected reset preserves
+the known-id set, and an undone applied replace removes the id it inserted. Open
+parse errors keep their category and the per-call aggregate request limit is
+enforced. Regression tests cover each case. Open: the handle budget rows run on
+the same fresh-game workload as the stateless rows; a TS-glue differential
+script does not exist, so the Rust wasm tests are the differential evidence.
 
 ## Disposition summary
 
