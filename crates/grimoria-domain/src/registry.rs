@@ -541,7 +541,7 @@ pub const CHARACTERS: &[CharacterDefinition] = &[
         first_night: Some(2),
         other_night: Some(0),
         setup: false,
-        support: Support::Unsupported,
+        support: Support::Verified,
         oldid: "r1768",
         capabilities: &[],
     },
@@ -1216,7 +1216,7 @@ mod tests {
 
     #[test]
     fn only_implemented_characters_claim_support() {
-        let implemented = ["fool", "tealady", "minstrel", "pacifist"];
+        let implemented = ["fool", "tealady", "minstrel", "pacifist", "sailor"];
         for character in CHARACTERS {
             if character.edition != Edition::Tb && !implemented.contains(&character.id) {
                 assert_eq!(

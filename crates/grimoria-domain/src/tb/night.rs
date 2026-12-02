@@ -90,6 +90,7 @@ fn role_step_spec(role_id: &str) -> (&'static str, &'static str) {
         "monk" => ("none", "one-other"),
         "butler" => ("none", "one-other"),
         "poisoner" => ("none", "one-any"),
+        "sailor" => ("note", "one-any"),
         "imp" => ("none", "one-any"),
         "spy" => ("grimoire", "none"),
         "scarletwoman" => ("none", "none"),
@@ -560,6 +561,7 @@ pub fn complete_step(
     let given = model::get(options, "given").cloned();
     let registrations = parse_registrations(model::get(options, "registrations"));
     let redirect = parse_id(model::get(options, "redirectId"));
+    let drunk_id = parse_id(model::get(options, "drunkId"));
 
     if model::string_eq(&step, "kind", "system") {
         let system = model::string(&step, "system")
@@ -719,6 +721,43 @@ pub fn complete_step(
                         "poison",
                         actor,
                         target,
+                        "night",
+                        model::night_number(state).max(1) + 1,
+                        true,
+                    );
+                }
+            }
+            "sailor" => {
+                let Some(target) = targets.first() else {
+                    return Err(StepProblem::rejected("error.36", "Выберите цель."));
+                };
+                let Some(drunk) = drunk_id
+                    .as_ref()
+                    .filter(|id| *id == actor || *id == target)
+                    .cloned()
+                else {
+                    return Err(StepProblem::Choice {
+                        choice: object(vec![
+                            ("kind", text_value("sailor-drunk")),
+                            (
+                                "options",
+                                Value::Array(vec![
+                                    Value::String(actor.clone()),
+                                    Value::String(target.clone()),
+                                ]),
+                            ),
+                        ]),
+                        reason: "Выберите, кто пьян до заката: Моряк или цель.".to_string(),
+                        error_code: None,
+                    });
+                };
+                if !crate::effects::is_impaired(state, actor, crate::effects::state_at(state)) {
+                    add_effect(
+                        state,
+                        context,
+                        "drunk",
+                        actor,
+                        &drunk,
                         "night",
                         model::night_number(state).max(1) + 1,
                         true,
