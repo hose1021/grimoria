@@ -2,7 +2,7 @@
 
 use grimoria_wire::{Value, Wtf16};
 
-use crate::effects::is_impaired;
+use crate::effects::{is_impaired, state_at};
 use crate::kernel::ExecutionContext;
 use crate::state::State;
 
@@ -570,6 +570,65 @@ pub fn leader(state: &State) -> Leader {
     }
 }
 
+fn trigger_minstrel(state: &mut State, context: &mut ExecutionContext, dead: &Wtf16) {
+    if model::player_role(state, dead)
+        .as_deref()
+        .and_then(crate::registry::team_of)
+        != Some(Team::Minion)
+    {
+        return;
+    }
+    let at = state_at(state);
+    let Some(minstrel) = model::living_ids(state).into_iter().find(|id| {
+        model::player_role(state, id).as_deref() == Some("minstrel") && !is_impaired(state, id, at)
+    }) else {
+        return;
+    };
+    let day = model::day_number(state);
+    let expires = object(vec![
+        ("phase", text_value("night")),
+        ("number", Value::Number(f64::from(day + 2))),
+    ]);
+    let targets: Vec<Wtf16> = model::ordered(state)
+        .into_iter()
+        .map(|(id, _)| id)
+        .filter(|id| id != &minstrel)
+        .collect();
+    for target in targets {
+        let effect = object(vec![
+            (
+                "id",
+                text_value(&format!(
+                    "eff-{}-{}",
+                    model::array(state.value(), "effects").len() + 1,
+                    context.next_id_suffix(4)
+                )),
+            ),
+            ("kind", text_value("drunk")),
+            ("sourceId", Value::String(minstrel.clone())),
+            ("targetId", Value::String(target)),
+            (
+                "start",
+                object(vec![
+                    ("phase", text_value("day")),
+                    ("number", Value::Number(f64::from(day))),
+                ]),
+            ),
+            ("expires", expires.clone()),
+            ("active", Value::Bool(true)),
+        ]);
+        model::with_state_object(state, |root| model::push(root, "effects", effect));
+    }
+    add_day_log(
+        state,
+        context,
+        "ability",
+        "Менестрель: все пьяны",
+        "Приспешник казнён. Все остальные игроки пьяны до заката завтрашнего дня.",
+        Some(&minstrel),
+    );
+}
+
 fn finish_execution(
     state: &mut State,
     context: &mut ExecutionContext,
@@ -623,6 +682,7 @@ fn finish_execution(
         if role.as_deref().and_then(roles::team_of) == Some(Team::Demon) {
             death::resolve_demon_death(state, context, player_id, "execution", living_before);
         }
+        trigger_minstrel(state, context, player_id);
     }
     death::check_win(state, false, context);
     let death_value = death.clone().unwrap_or(Value::Null);
@@ -1037,6 +1097,53 @@ pub fn end_day(state: &mut State, context: &mut ExecutionContext) -> Result<Valu
 mod tests {
     use super::*;
     use crate::tb::setup::tests_support::{finish_night_queue, game, with_bluffs};
+
+    #[test]
+    fn a_minion_execution_makes_everyone_else_drunk() {
+        let mut state = game(5, &["minstrel", "chef", "empath", "poisoner", "imp"]);
+        let assign = |state: &mut State, id: &str, role: &str, team: &str| {
+            model::with_player(state, &Wtf16::from_utf8(id), |player| {
+                model::set(player, "roleId", text_value(role));
+                model::set(player, "team", text_value(team));
+            });
+        };
+        assign(&mut state, "1", "minstrel", "good");
+        assign(&mut state, "2", "chef", "good");
+        assign(&mut state, "3", "empath", "good");
+        assign(&mut state, "4", "poisoner", "evil");
+        assign(&mut state, "5", "imp", "evil");
+        model::set_text(&mut state, "phase", "day");
+        model::with_state_object(&mut state, |root| {
+            if let Some(day) = model::field_mut(root, "day") {
+                model::set(day, "number", Value::Number(1.0));
+            } else {
+                model::set(root, "day", object(vec![("number", Value::Number(1.0))]));
+            }
+        });
+        let mut context = ExecutionContext::new(
+            Wtf16::from_utf8("cmd"),
+            Wtf16::from_utf8("2026-11-30T00:00:00.000Z"),
+            Wtf16::from_utf8(crate::command::RULESET_VERSION),
+            &Wtf16::from_utf8("fp"),
+            &state,
+        );
+        trigger_minstrel(&mut state, &mut context, &Wtf16::from_utf8("4"));
+        let effects = model::array(state.value(), "effects");
+        assert_eq!(effects.len(), 4);
+        for effect in effects {
+            assert_eq!(
+                model::string(effect, "kind"),
+                Some(Wtf16::from_utf8("drunk"))
+            );
+            assert_ne!(
+                model::string(effect, "targetId"),
+                Some(Wtf16::from_utf8("1")),
+                "the Minstrel is not drunk"
+            );
+            let expires = model::get(effect, "expires").expect("expiry");
+            assert_eq!(model::integer(expires, "number"), Some(3));
+        }
+    }
 
     fn started(count: u32, bag: &[&str]) -> (State, ExecutionContext) {
         let mut state = game(count, bag);
