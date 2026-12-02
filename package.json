@@ -21,6 +21,7 @@
     "graph:cargo": "node scripts/check-cargo-graph.ts",
     "conformance:generated": "node scripts/generated-conformance.ts",
     "conformance:generated:ci": "node scripts/generated-conformance.ts --ci --steps 500",
+    "rollback:drill": "node scripts/rollback-drill.ts",
     "register:check": "node scripts/engine-hardening-register.ts",
     "rust:kernel-mutation": "node scripts/rust-kernel-mutation.ts",
     "bench:engine": "node --expose-gc scripts/engine-benchmark.ts",

@@ -29,12 +29,18 @@ import { RULESET_VERSION } from "../src/core/engine/command-versions.ts";
 import { canSkipStep, currentStep } from "../src/core/engine/night.ts";
 import { replay } from "../src/core/engine/replay.ts";
 import { presetBag } from "../src/core/model/presets.ts";
-import type { Command, GameState, GameJournal, NightStep } from "../src/core/model/types.ts";
+import type {
+  Command,
+  CommandResult,
+  GameState,
+  GameJournal,
+  NightStep,
+} from "../src/core/model/types.ts";
 import { safeDifference } from "./set-notes-diagnostics.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const DEFAULT_MODULE = "target/wire-node/grimoria_wasm.js";
-const INPUT_SEED = "generated-conformance";
+export const DEFAULT_MODULE = "target/wire-node/grimoria_wasm.js";
+export const INPUT_SEED = "generated-conformance";
 // A fixed instant and one minute per step keeps every command timestamp
 // deterministic without consulting the host clock.
 const START_AT = Date.UTC(2026, 11, 3, 0, 0, 0);
@@ -58,7 +64,7 @@ const SEEDS: readonly SeedSource[] = [
   { name: "bmr-night", path: "src/core/engine/fixtures/legacy-lunatic-bluffs-game.json" },
 ];
 
-interface WasmModule {
+export interface WasmModule {
   dispatch: (
     version: number,
     operation: string,
@@ -69,8 +75,8 @@ interface WasmModule {
   state_roundtrip: (state: string) => string;
 }
 
-type Random = () => number;
-type Intent = "legal" | "invalid" | "idempotent";
+export type Random = () => number;
+export type Intent = "legal" | "invalid" | "idempotent";
 
 interface Choice {
   kind: string;
@@ -84,7 +90,7 @@ interface PendingChoice {
   next: number;
 }
 
-interface Segment {
+export interface Segment {
   seed: string;
   ts: GameState;
   rust: unknown;
@@ -128,7 +134,7 @@ interface Options {
 // ---------------------------------------------------------------------------
 // Determinism
 
-function mulberry32(seed: number): Random {
+export function mulberry32(seed: number): Random {
   let value = seed >>> 0;
   return function random() {
     value = (value + 0x6d2b79f5) | 0;
@@ -138,20 +144,20 @@ function mulberry32(seed: number): Random {
   };
 }
 
-function clone<T>(value: T): T {
+export function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
 
-function digest(value: unknown): string {
+export function digest(value: unknown): string {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 24);
 }
 
-function atFor(step: number): string {
+export function atFor(step: number): string {
   return new Date(START_AT + step * 60_000).toISOString();
 }
 
 /** Exact wire comparison. On mismatch only paths and digests leave this call. */
-function compare(label: string, expected: unknown, actual: unknown): void {
+export function compare(label: string, expected: unknown, actual: unknown): void {
   if (JSON.stringify(expected) === JSON.stringify(actual)) return;
   throw new Error(safeDifference(label, expected, actual));
 }
@@ -167,7 +173,7 @@ function normaliseSeed(state: GameState): GameState {
   return state;
 }
 
-function loadSeeds(): { name: string; state: GameState }[] {
+export function loadSeeds(): { name: string; state: GameState }[] {
   return SEEDS.map((source) => {
     const raw = JSON.parse(readFileSync(resolve(ROOT, source.path), "utf8")) as {
       game?: GameState;
@@ -424,7 +430,7 @@ function invalidCommands(segment: Segment, step: number, random: Random): Comman
   });
 }
 
-function chooseCommand(
+export function chooseCommand(
   segment: Segment,
   step: number,
   random: Random,
@@ -614,7 +620,6 @@ function applyStep(
     );
   }
   segment.rust = rust.state;
-  const wasRetry = segment.pending !== null && command.id === segment.pending.command.id;
 
   if (injectDivergence && step === 2) {
     const corrupted = {
@@ -631,9 +636,39 @@ function applyStep(
     stats.injectedDetected += 1;
   }
 
+  recordTs(segment, command, intent, tsResult);
   if (tsResult.status === "allowed") {
     stats.allowed += 1;
     if (tsResult.idempotent) stats.idempotent += 1;
+    return;
+  }
+  if (tsResult.status === "requires-storyteller-choice") {
+    stats.choices += 1;
+    return;
+  }
+
+  stats.rejected += 1;
+  if (intent === "invalid") {
+    stats.invalidRejected += 1;
+    return;
+  }
+  throw new Error(
+    `step ${step}: legal ${command.type} was rejected (${tsResult.errorCode ?? "no-code"})`,
+  );
+}
+
+/**
+ * Advances the TypeScript segment's stream bookkeeping after a command, so a
+ * second harness can generate the same command stream from its own run.
+ */
+export function recordTs(
+  segment: Segment,
+  command: Command,
+  intent: Intent,
+  tsResult: CommandResult,
+): void {
+  const wasRetry = segment.pending !== null && command.id === segment.pending.command.id;
+  if (tsResult.status === "allowed") {
     if (wasRetry) segment.pending = null;
     if (intent !== "idempotent") {
       segment.lastAccepted = command;
@@ -642,7 +677,6 @@ function applyStep(
     return;
   }
   if (tsResult.status === "requires-storyteller-choice") {
-    stats.choices += 1;
     const choice = tsResult.choice as Choice;
     segment.pending = {
       command,
@@ -651,16 +685,7 @@ function applyStep(
     };
     return;
   }
-
-  stats.rejected += 1;
   if (wasRetry) segment.pending = null;
-  if (intent === "invalid") {
-    stats.invalidRejected += 1;
-    return;
-  }
-  throw new Error(
-    `step ${step}: legal ${command.type} was rejected (${tsResult.errorCode ?? "no-code"})`,
-  );
 }
 
 // ---------------------------------------------------------------------------
@@ -730,7 +755,7 @@ function parseOptions(argv: string[]): Options {
   };
 }
 
-function newSegment(seedName: string, state: GameState): Segment {
+export function newSegment(seedName: string, state: GameState): Segment {
   return {
     seed: seedName,
     ts: state,
