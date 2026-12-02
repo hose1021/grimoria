@@ -250,7 +250,10 @@ mod tests {
         let note = model::string(&completed, "note")
             .and_then(|value| value.to_utf8().ok())
             .unwrap();
-        assert!(note.contains("Анна"), "the note names the grandchild: {note}");
+        assert!(
+            note.contains("Анна"),
+            "the note names the grandchild: {note}"
+        );
     }
 
     #[test]
@@ -268,11 +271,11 @@ mod tests {
     #[test]
     fn the_grandmother_does_not_wake_after_the_first_night() {
         let (state, _) = night_state(2);
-        assert!(
-            night_queue(&state)
-                .iter()
-                .all(|step| !model::string_eq(step, "roleId", "grandmother"))
-        );
+        assert!(night_queue(&state).iter().all(|step| !model::string_eq(
+            step,
+            "roleId",
+            "grandmother"
+        )));
     }
 
     #[test]

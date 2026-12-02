@@ -206,7 +206,10 @@ mod tests {
             state,
             context,
             key,
-            &object(vec![("targetIds", Value::Array(vec![Value::String(w(target))]))]),
+            &object(vec![(
+                "targetIds",
+                Value::Array(vec![Value::String(w(target))]),
+            )]),
         )
         .unwrap()
     }
@@ -256,7 +259,10 @@ mod tests {
 
         let at = effects::state_at(&state);
         let goon = w("1");
-        assert!(!effects::is_impaired(&state, &w("3"), at), "the second chooser works");
+        assert!(
+            !effects::is_impaired(&state, &w("3"), at),
+            "the second chooser works"
+        );
         assert_eq!(model::alignment_of_player(&state, &goon), Some("evil"));
         assert!(
             effects::active_effects(&state, Some("protected"), at)
@@ -275,8 +281,15 @@ mod tests {
         choose(&mut state, &mut context, "n2-1-assassin-4", "1");
 
         let goon = w("1");
-        assert!(!model::is_alive(&state, &goon), "the Assassin's attack lands");
-        assert!(effects::is_impaired(&state, &w("4"), effects::state_at(&state)));
+        assert!(
+            !model::is_alive(&state, &goon),
+            "the Assassin's attack lands"
+        );
+        assert!(effects::is_impaired(
+            &state,
+            &w("4"),
+            effects::state_at(&state)
+        ));
         assert_eq!(model::alignment_of_player(&state, &goon), Some("evil"));
         assert_eq!(model::player_role(&state, &goon).as_deref(), Some("goon"));
     }
@@ -297,7 +310,10 @@ mod tests {
         .unwrap();
 
         let at = effects::state_at(&state);
-        assert!(effects::is_impaired(&state, &w("2"), at), "the Courtier is drunk");
+        assert!(
+            effects::is_impaired(&state, &w("2"), at),
+            "the Courtier is drunk"
+        );
         assert_eq!(model::alignment_of_player(&state, &w("1")), Some("evil"));
         assert!(
             model::array(state.value(), "effects")
@@ -325,7 +341,10 @@ mod tests {
         choose(&mut state, &mut context, "n3-1-monk-3", "1");
 
         let at = effects::state_at(&state);
-        assert!(effects::is_impaired(&state, &w("3"), at), "the next night triggers again");
+        assert!(
+            effects::is_impaired(&state, &w("3"), at),
+            "the next night triggers again"
+        );
         assert_eq!(
             model::alignment_of_player(&state, &w("1")),
             Some("good"),

@@ -714,6 +714,47 @@ pub fn effect_graph(state: &State, at: DeadAt) -> GraphResult {
 }
 
 /// Adds an effect scoped to a character (`characterId`) rather than a seat.
+pub fn add_player_effect(
+    state: &mut State,
+    kind: &str,
+    source_id: &Wtf16,
+    target_id: &Wtf16,
+    start: DeadAt,
+    expires: Option<DeadAt>,
+) -> Value {
+    use crate::tb::model;
+    let id = Wtf16::from_utf8(&format!(
+        "eff-{}-{}",
+        model::array(state.value(), "effects").len() + 1,
+        target_id.to_utf8().unwrap_or_default()
+    ));
+    let at = |at: DeadAt| {
+        model::object(vec![
+            (
+                "phase",
+                model::text_value(match at.phase {
+                    AtPhase::Night => "night",
+                    AtPhase::Day => "day",
+                }),
+            ),
+            ("number", Value::Number(f64::from(at.number))),
+        ])
+    };
+    let effect = model::object(vec![
+        ("id", Value::String(id)),
+        ("kind", model::text_value(kind)),
+        ("sourceId", Value::String(source_id.clone())),
+        ("targetId", Value::String(target_id.clone())),
+        ("start", at(start)),
+        ("expires", expires.map_or(Value::Null, at)),
+        ("active", Value::Bool(true)),
+    ]);
+    model::with_state_object(state, |root| {
+        model::push(root, "effects", effect.clone());
+    });
+    effect
+}
+
 pub fn add_character_effect(
     state: &mut State,
     kind: &str,

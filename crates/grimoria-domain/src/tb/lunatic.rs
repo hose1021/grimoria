@@ -100,10 +100,9 @@ pub fn bluffs(state: &State) -> Vec<String> {
         script
             .into_iter()
             .filter(|id| {
-                crate::registry::character(id)
-                    .is_some_and(|character| {
-                        matches!(character.team, Team::Townsfolk | Team::Outsider)
-                    })
+                crate::registry::character(id).is_some_and(|character| {
+                    matches!(character.team, Team::Townsfolk | Team::Outsider)
+                })
             })
             .collect()
     };
@@ -217,10 +216,7 @@ pub fn record_choice(state: &mut State, actor: &Wtf16, targets: &[Wtf16]) {
         model::set(
             &mut used,
             "lunaticTarget",
-            targets
-                .first()
-                .cloned()
-                .map_or(Value::Null, Value::String),
+            targets.first().cloned().map_or(Value::Null, Value::String),
         );
         model::set(
             &mut used,
@@ -246,9 +242,7 @@ fn chosen_tonight(state: &State) -> Vec<Wtf16> {
     if !stored.is_empty() {
         return model::string_ids(stored);
     }
-    model::string(used, "lunaticTarget")
-        .into_iter()
-        .collect()
+    model::string(used, "lunaticTarget").into_iter().collect()
 }
 
 fn report_note(state: &State, targets: &[Wtf16]) -> (Option<&'static str>, String, Value) {
@@ -506,9 +500,8 @@ mod tests {
         let bluffs = model::strings(model::array(vars, "bluffs").to_vec());
         assert_eq!(bluffs.len(), 3, "the Lunatic always learns three bluffs");
         assert!(bluffs.iter().all(|id| {
-            crate::registry::character(id).is_some_and(|character| {
-                matches!(character.team, Team::Townsfolk | Team::Outsider)
-            })
+            crate::registry::character(id)
+                .is_some_and(|character| matches!(character.team, Team::Townsfolk | Team::Outsider))
         }));
 
         let completed = choose(&mut state, &mut context, "lunatic", &["4"]).unwrap();
@@ -520,7 +513,8 @@ mod tests {
         let used = model::player(&state, &Wtf16::from_utf8("1"))
             .and_then(|player| model::get(player, "used"));
         assert!(
-            used.and_then(|used| model::get(used, "lunaticTarget")).is_none(),
+            used.and_then(|used| model::get(used, "lunaticTarget"))
+                .is_none(),
             "a first-night Minion tip is not an attack"
         );
         assert_eq!(
@@ -540,9 +534,13 @@ mod tests {
             model::string(&demoninfo, "lunaticId").and_then(|value| value.to_utf8().ok()),
             Some("1".to_string())
         );
-        let completed =
-            complete_step(&mut state, &mut context, &key_of(&demoninfo), &object(vec![]))
-                .expect("the Demon information completes");
+        let completed = complete_step(
+            &mut state,
+            &mut context,
+            &key_of(&demoninfo),
+            &object(vec![]),
+        )
+        .expect("the Demon information completes");
         let given = model::get(&completed, "given").expect("the step stores what was shown");
         assert_eq!(
             model::string(given, "lunaticId").and_then(|value| value.to_utf8().ok()),

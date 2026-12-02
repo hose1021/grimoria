@@ -340,4 +340,27 @@ mod tests {
             }
         }
     }
+
+    #[test]
+    fn a_consequence_only_step_is_not_a_wake() {
+        let state = state_with(vec![
+            step("n2-1-chef-2", "chef", "2"),
+            step("n2-2-gossip-3", "gossip", "3"),
+        ]);
+        assert_eq!(super::super::night::woke_tonight(&state), vec![id("2")]);
+    }
+
+    #[test]
+    fn a_blocked_step_is_not_a_wake() {
+        let mut state = state_with(vec![
+            step("n2-1-chef-2", "chef", "2"),
+            step("n2-2-empath-3", "empath", "3"),
+        ]);
+        model::with_state_object(&mut state, |root| {
+            if let Some(night) = model::field_mut(root, "night") {
+                model::set(night, "blocked", Value::Array(vec![Value::String(id("3"))]));
+            }
+        });
+        assert_eq!(super::super::night::woke_tonight(&state), vec![id("2")]);
+    }
 }

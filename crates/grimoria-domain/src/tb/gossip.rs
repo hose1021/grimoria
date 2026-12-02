@@ -175,10 +175,7 @@ mod tests {
             state,
             context,
             &step_key(&step),
-            &object(vec![(
-                "targetIds",
-                Value::Array(vec![text_value(target)]),
-            )]),
+            &object(vec![("targetIds", Value::Array(vec![text_value(target)]))]),
         )
         .unwrap();
     }
@@ -198,8 +195,7 @@ mod tests {
         let deaths = model::array(state.value(), "deaths");
         assert_eq!(deaths.len(), 1);
         assert_eq!(
-            model::string(&deaths[0], "cause")
-                .and_then(|cause| cause.to_utf8().ok()),
+            model::string(&deaths[0], "cause").and_then(|cause| cause.to_utf8().ok()),
             Some("gossip".to_string())
         );
     }

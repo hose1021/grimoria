@@ -261,7 +261,7 @@ mod tests {
         update_step_fields(&mut state, &key, vec![("done", Value::Bool(false))]);
         let error = complete(&mut state, &mut context, "2").unwrap_err();
         match error {
-            StepProblem::Rejected { error_code, .. } => assert_eq!(error_code, "error.29"),
+            StepProblem::Rejected { error_code, .. } => assert_eq!(error_code, "error.30"),
             other => panic!("expected a rejection, got {other:?}"),
         }
         assert!(model::is_alive(&state, &chambermaid));

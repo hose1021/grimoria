@@ -1,7 +1,7 @@
 //! Courtier: once per game at night, choose a character to be drunk for three
 //! nights and three days.
 
-use grimoria_wire::Wtf16;
+use grimoria_wire::{Value, Wtf16};
 
 use crate::effects::{self, AtPhase, DeadAt};
 use crate::state::State;
@@ -10,24 +10,29 @@ use super::model;
 
 /// Spends the Courtier's once-per-game and makes the chosen character drunk
 /// through the third night. An impaired Courtier still spends the ability.
-pub fn resolve(state: &mut State, actor: &Wtf16, character: &Wtf16) {
+pub fn resolve(state: &mut State, step: &Value, actor: &Wtf16, character: &Wtf16) {
     model::mark_used(state, actor, "courtier");
     let at = effects::state_at(state);
+    let role = character.to_utf8().unwrap_or_default();
+    if role == "goon" {
+        super::goon::trigger(state, step, &[], true);
+    }
     if effects::is_impaired(state, actor, at) {
         return;
     }
     let night = model::night_number(state).max(1);
-    effects::add_character_effect(
-        state,
-        "drunk",
-        actor,
-        character,
-        at,
-        Some(DeadAt {
-            phase: AtPhase::Night,
-            number: night + 3,
-        }),
-    );
+    let expires = Some(DeadAt {
+        phase: AtPhase::Night,
+        number: night + 3,
+    });
+    let targets: Vec<Wtf16> = model::ordered(state)
+        .into_iter()
+        .filter(|(_, player)| model::role_of(player).as_deref() == Some(role.as_str()))
+        .map(|(id, _)| id)
+        .collect();
+    for target in targets {
+        effects::add_player_effect(state, "drunk", actor, &target, at, expires);
+    }
 }
 
 #[cfg(test)]
@@ -144,7 +149,7 @@ mod tests {
             "n2-1-courtier-1",
             &object(vec![("given", given("chef"))]),
         ) {
-            Err(StepProblem::Rejected { error_code, .. }) => assert_eq!(error_code, "error.29"),
+            Err(StepProblem::Rejected { error_code, .. }) => assert_eq!(error_code, "error.30"),
             other => panic!("unexpected {other:?}"),
         }
     }

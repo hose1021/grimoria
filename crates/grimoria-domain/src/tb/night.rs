@@ -164,7 +164,15 @@ fn moonchild_step(state: &State, night: u32, index: usize) -> Option<Value> {
         return None;
     }
     let (info_kind, target_mode) = role_step_spec("moonchild");
-    let mut step = make_role_step(state, night, index, "moonchild", &actor, info_kind, target_mode);
+    let mut step = make_role_step(
+        state,
+        night,
+        index,
+        "moonchild",
+        &actor,
+        info_kind,
+        target_mode,
+    );
     set(&mut step, "actorAlive", Value::Bool(false));
     set(&mut step, "deadTonight", Value::Bool(true));
     if let Some(target) = super::moonchild::recorded_target(state, &actor) {
@@ -505,10 +513,46 @@ pub fn insert_resurrected_step(state: &mut State, actor: &Wtf16, after_order: f6
     if role_id == "grandmother" && night != 1 {
         return;
     }
-    let Some(index) = night_sequence(state, night)
-        .iter()
-        .position(|role| role == &role_id)
-    else {
+    let sequence = night_sequence(state, night);
+    let Some(index) = sequence.iter().position(|role| role == &role_id) else {
+        // A first-night-only character has no other-night position; the
+        // Professor wakes them as soon as he goes to sleep (Professor r1775).
+        let Some(_) = crate::registry::night_position(&role_id, true) else {
+            return;
+        };
+        let (info_kind, target_mode) = role_step_spec(&role_id);
+        let mut step = make_role_step(
+            state,
+            night,
+            sequence.len(),
+            &role_id,
+            actor,
+            info_kind,
+            target_mode,
+        );
+        model::set(&mut step, "order", Value::Number(after_order + 0.5));
+        model::with_state_object(state, |root| {
+            if let Some(queue) = model::field_mut(root, "night")
+                .and_then(|night| model::field_mut(night, "queue"))
+                .and_then(|value| match value {
+                    Value::Array(items) => Some(items),
+                    _ => None,
+                })
+            {
+                let at = queue
+                    .iter()
+                    .position(|existing| {
+                        model::get(existing, "order")
+                            .and_then(|value| match value {
+                                Value::Number(value) => Some(*value),
+                                _ => None,
+                            })
+                            .is_some_and(|value| value > after_order + 0.5)
+                    })
+                    .unwrap_or(queue.len());
+                queue.insert(at, step);
+            }
+        });
         return;
     };
     if index as f64 <= after_order {
@@ -619,12 +663,28 @@ pub fn night_queue(state: &State) -> Vec<Value> {
 
 /// The players who woke tonight to use an ability.
 pub fn woke_tonight(state: &State) -> Vec<Wtf16> {
+    // Roles printed as a choice or a consequence do not wake (Chambermaid
+    // r2966, wake-facts in the TypeScript reference).
+    const NOT_A_WAKE: &[&str] = &[
+        "gossip",
+        "tinker",
+        "moonchild",
+        "barber",
+        "sweetheart",
+        "klutz",
+    ];
     let blocked = model::get(state.value(), "night")
         .map(|night| model::string_ids(model::array(night, "blocked")))
         .unwrap_or_default();
     let mut woke: Vec<Wtf16> = Vec::new();
     for step in night_queue(state) {
         if model::boolean(&step, "skipped").unwrap_or(false) {
+            continue;
+        }
+        let role = model::string(&step, "roleId")
+            .and_then(|value| value.to_utf8().ok())
+            .unwrap_or_default();
+        if NOT_A_WAKE.contains(&role.as_str()) {
             continue;
         }
         let Some(actor) = model::string(&step, "actorId") else {
@@ -1154,7 +1214,7 @@ pub fn complete_step(
             "courtier" => {
                 if model::used_flag(state, actor, "courtier") {
                     return Err(StepProblem::rejected(
-                        "error.29",
+                        "error.30",
                         "Способность уже использована.",
                     ));
                 }
@@ -1164,7 +1224,7 @@ pub fn complete_step(
                 else {
                     return Err(StepProblem::rejected("error.39", "Выберите персонажа."));
                 };
-                super::courtier::resolve(state, actor, &character);
+                super::courtier::resolve(state, &step, actor, &character);
             }
             "assassin" => {
                 if model::used_flag(state, actor, "assassin") {
@@ -1346,7 +1406,7 @@ pub fn complete_step(
             "professor" => {
                 if model::used_flag(state, actor, "professor") {
                     return Err(StepProblem::rejected(
-                        "error.29",
+                        "error.30",
                         "Способность уже использована.",
                     ));
                 }
@@ -1385,25 +1445,23 @@ pub fn complete_step(
                 if !model::is_alive(state, &target) {
                     return Err(StepProblem::rejected("error.31", "Цель должна быть живой."));
                 }
-                let note =
-                    match super::moonchild::resolve(state, context, actor, &target) {
-                        super::moonchild::Outcome::Killed => {
-                            format!("Погиб: {}.", model::name_of(state, &target))
-                        }
-                        super::moonchild::Outcome::TargetEvil => {
-                            "Выбранный игрок был злым: ничего не происходит.".to_string()
-                        }
-                        super::moonchild::Outcome::MoonchildEvil => {
-                            "Дитя Луны было злым: ничего не происходит.".to_string()
-                        }
-                        super::moonchild::Outcome::TargetDead => {
-                            "Выбранный игрок уже мёртв.".to_string()
-                        }
-                        super::moonchild::Outcome::Impaired => {
-                            "Способность не сработала: Дитя Луны отравлено или пьяно."
-                                .to_string()
-                        }
-                    };
+                let note = match super::moonchild::resolve(state, context, actor, &target) {
+                    super::moonchild::Outcome::Killed => {
+                        format!("Погиб: {}.", model::name_of(state, &target))
+                    }
+                    super::moonchild::Outcome::TargetEvil => {
+                        "Выбранный игрок был злым: ничего не происходит.".to_string()
+                    }
+                    super::moonchild::Outcome::MoonchildEvil => {
+                        "Дитя Луны было злым: ничего не происходит.".to_string()
+                    }
+                    super::moonchild::Outcome::TargetDead => {
+                        "Выбранный игрок уже мёртв.".to_string()
+                    }
+                    super::moonchild::Outcome::Impaired => {
+                        "Способность не сработала: Дитя Луны отравлено или пьяно.".to_string()
+                    }
+                };
                 update_step_fields(state, key, vec![("note", text_value(&note))]);
             }
             "imp" | "zombuul" => {
@@ -1691,11 +1749,9 @@ pub fn complete_step(
             ),
             "lunatic" => super::lunatic::note(state, model::night_number(state).max(1), &targets),
             "imp" => match super::lunatic::demon_report(state) {
-                Some((note_key, report, vars)) => (
-                    note_key,
-                    format!("{report} Погиб: {target_name}."),
-                    vars,
-                ),
+                Some((note_key, report, vars)) => {
+                    (note_key, format!("{report} Погиб: {target_name}."), vars)
+                }
                 None => (
                     Some("note.impKilled"),
                     format!("Погиб: {target_name}."),
@@ -1704,8 +1760,8 @@ pub fn complete_step(
             },
             // Every Demon learns the Lunatic's name and this night's targets,
             // even before the Demon's own ability resolves.
-            other if super::lunatic::is_demon_role(other) => {
-                super::lunatic::demon_report(state).unwrap_or_else(|| {
+            other if super::lunatic::is_demon_role(other) => super::lunatic::demon_report(state)
+                .unwrap_or_else(|| {
                     (
                         Some("note.finished"),
                         model::string(&completed, "note")
@@ -1713,8 +1769,7 @@ pub fn complete_step(
                             .unwrap_or_else(|| "Шаг выполнен.".to_string()),
                         Value::Null,
                     )
-                })
-            }
+                }),
             "gossip" => (
                 Some("note.bmr.gossip"),
                 model::string(&completed, "note")
@@ -2865,5 +2920,12 @@ mod tests {
                 .as_deref(),
             Some("2")
         );
+    }
+
+    #[test]
+    fn the_gambler_may_guess_their_own_character() {
+        let (mut state, mut context) = character_state("gambler", "player-character");
+        gambler_guess(&mut state, &mut context, "1", "imp");
+        assert!(!model::is_alive(&state, &Wtf16::from_utf8("1")));
     }
 }

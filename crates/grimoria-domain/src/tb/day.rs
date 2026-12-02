@@ -1018,10 +1018,7 @@ pub fn gossip_statement(
         ("secret", Value::Bool(true)),
     ]);
     model::add_log(state, log);
-    Ok(object(vec![
-        ("ok", Value::Bool(true)),
-        ("gossip", record),
-    ]))
+    Ok(object(vec![("ok", Value::Bool(true)), ("gossip", record)]))
 }
 
 pub fn end_day(state: &mut State, context: &mut ExecutionContext) -> Result<Value, DayProblem> {

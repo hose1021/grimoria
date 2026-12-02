@@ -93,11 +93,7 @@ fn record(state: &mut State, actor: &Wtf16, target: &Wtf16, target_good: bool) {
         let used = object_with_choice(target, target_good);
         if let Some(existing) = model::field_mut(player, "used") {
             model::set(existing, "moonchildTarget", Value::String(target.clone()));
-            model::set(
-                existing,
-                "moonchildTargetEvil",
-                Value::Bool(!target_good),
-            );
+            model::set(existing, "moonchildTargetEvil", Value::Bool(!target_good));
         } else {
             model::set(player, "used", used);
         }
@@ -106,10 +102,7 @@ fn record(state: &mut State, actor: &Wtf16, target: &Wtf16, target_good: bool) {
 
 fn object_with_choice(target: &Wtf16, target_good: bool) -> Value {
     model::object(vec![
-        (
-            "moonchildTarget",
-            Value::String(target.clone()),
-        ),
+        ("moonchildTarget", Value::String(target.clone())),
         ("moonchildTargetEvil", Value::Bool(!target_good)),
     ])
 }

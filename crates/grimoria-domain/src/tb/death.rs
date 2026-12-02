@@ -158,19 +158,26 @@ pub fn is_registered_death(death: &Value) -> bool {
 /// Clears a player's ability-use state so the ability may be used again:
 /// every `used` flag and every impairment effect targeting the player.
 pub fn reset_ability(state: &mut State, player: &Wtf16) {
+    // Professor r1775 and Shabaloth r1790 restore the once-per-game abilities
+    // only; impairment and last-target memory stay untouched.
+    const RESTORED: &[&str] = &[
+        "professor",
+        "assassin",
+        "courtier",
+        "fool",
+        "zombuul",
+        "moonchildTarget",
+        "moonchildTargetEvil",
+        "moonchildResolved",
+    ];
     model::with_player(state, player, |player| {
-        model::set(player, "used", Value::Object(Vec::new()));
-    });
-    model::with_state_object(state, |root| {
-        if let Some(effects) = model::array_mut(root, "effects") {
-            for effect in effects.iter_mut() {
-                let impairment = model::string(effect, "kind")
-                    .and_then(|kind| kind.to_utf8().ok())
-                    .is_some_and(|kind| kind == "poison" || kind == "drunk");
-                if impairment && model::string(effect, "targetId").as_ref() == Some(player) {
-                    model::set(effect, "active", Value::Bool(false));
-                }
-            }
+        if let Some(used) = model::field_mut(player, "used")
+            && let Value::Object(entries) = used
+        {
+            entries.retain(|(key, _)| {
+                let name = key.to_utf8().unwrap_or_default();
+                !RESTORED.contains(&name.as_str())
+            });
         }
     });
 }
@@ -1100,7 +1107,7 @@ mod tests {
     }
 
     #[test]
-    fn resurrect_restores_a_dead_player_and_clears_ability_use() {
+    fn resurrect_restores_the_once_per_game_abilities_only() {
         let mut state = resurrection_state();
         let imp = Wtf16::from_utf8("1");
         assert!(resurrect(&mut state, &imp));
@@ -1108,9 +1115,11 @@ mod tests {
         let player = model::player(&state, &imp).unwrap();
         assert_eq!(model::boolean(player, "registeredDead"), Some(false));
         assert_eq!(model::get(player, "deadAt"), Some(&Value::Null));
-        assert_eq!(model::get(player, "used"), Some(&Value::Object(Vec::new())));
+        let used = model::get(player, "used").expect("used");
+        assert_eq!(model::boolean(used, "imp"), Some(true));
+        assert_eq!(model::get(used, "fool"), None);
         let effects = model::array(state.value(), "effects");
-        assert_eq!(model::boolean(&effects[0], "active"), Some(false));
+        assert_eq!(model::boolean(&effects[0], "active"), Some(true));
         assert_eq!(model::boolean(&effects[1], "active"), Some(true));
         assert_eq!(model::array(state.value(), "deaths").len(), 1);
         assert!(

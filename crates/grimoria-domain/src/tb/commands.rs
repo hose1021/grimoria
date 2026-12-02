@@ -2020,7 +2020,11 @@ fn validate_gossip_statement(payload: &Value) -> Result<(), PrepareFailure> {
     let fields = entries(payload).unwrap_or(&[]);
     match field(fields, "truth") {
         Some(Value::Bool(_)) => Ok(()),
-        _ => Err(prepared_payload_error("truth", "gossipStatement", "boolean")),
+        _ => Err(prepared_payload_error(
+            "truth",
+            "gossipStatement",
+            "boolean",
+        )),
     }
 }
 
