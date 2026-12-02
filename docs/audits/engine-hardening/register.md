@@ -622,6 +622,22 @@ row are unverified on this host; `node --expose-gc` is not the default. The
 10,000-entry row is measured; its 52.8 MB WASM allocation is reported under
 `BENCH-07`.
 
+## Handle path evidence (native, 2026-12-02)
+
+The session handle removes the full-state boundary round-trip. Measured on the
+112,492-byte ADR workload (500 applied records) with `engine-native-bench`
+`--op handle-*`, native parsed values, 300 iterations / 20 warm-up:
+
+| Row | Stateless native | Handle native | Budget |
+| --- | ---: | ---: | ---: |
+| apply p95 | 4.856 ms | 0.710 ms | 1.50 ms **PASS** |
+| preview p95 | 3.942 ms | 0.498 ms | 0.15 ms fail |
+| idempotent reuse p95 | 0.128 ms | 0.138 ms | 0.02 ms fail |
+
+The handle path meets the apply budget natively; preview and idempotent reuse
+remain domain fast-path blockers. WASM handle rows are not yet measured; the
+WASM harness still measures the stateless path.
+
 ## Disposition summary
 
 | Disposition | Count | Meaning |
