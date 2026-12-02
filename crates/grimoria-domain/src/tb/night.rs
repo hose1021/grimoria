@@ -189,7 +189,7 @@ fn night_sequence(state: &State, night: u32) -> Vec<String> {
         crate::registry::character(id)
             .is_some_and(|character| character.edition == crate::registry::Edition::Tb)
     });
-    if all_tb {
+    if all_tb && crate::script::frozen_definition(state).is_none() {
         let sequence: &[&str] = if first {
             &roles::FIRST_NIGHT
         } else {
@@ -203,7 +203,7 @@ fn night_sequence(state: &State, night: u32) -> Vec<String> {
         ordered.push((23, "demoninfo".to_string()));
     }
     for role_id in model::script_roles(state) {
-        if let Some(position) = crate::registry::night_position(&role_id, first) {
+        if let Some(position) = crate::script::night_position(state, &role_id, first) {
             ordered.push((position, role_id));
         }
     }
@@ -271,7 +271,7 @@ fn borrowed_wake_step(
         None => {
             if !chosen_now
                 || night == 1
-                || crate::registry::night_position(character, true).is_none()
+                || crate::script::night_position(state, character, true).is_none()
             {
                 return None;
             }
@@ -761,7 +761,7 @@ pub fn insert_resurrected_step(state: &mut State, actor: &Wtf16, after_order: f6
     let Some(index) = sequence.iter().position(|role| role == &role_id) else {
         // A first-night-only character has no other-night position; the
         // Professor wakes them as soon as he goes to sleep (Professor r1775).
-        let Some(_) = crate::registry::night_position(&role_id, true) else {
+        let Some(_) = crate::script::night_position(state, &role_id, true) else {
             return;
         };
         let (info_kind, target_mode) = role_step_spec(&role_id, night);

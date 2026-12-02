@@ -1,6 +1,6 @@
 //! Script definitions, compatibility verdicts and role resolution.
 
-use grimoria_wire::Value;
+use grimoria_wire::{Value, Wtf16};
 
 use crate::jinx::{self, JinxPair};
 use crate::registry::{self, Registry, Support};
@@ -261,11 +261,15 @@ pub struct ResolvedScriptDefinition {
 }
 
 pub fn resolve_script(script: &ScriptDefinition) -> ResolvedScriptDefinition {
+    resolve_script_with(script, rulesets::CURRENT)
+}
+
+pub fn resolve_script_with(script: &ScriptDefinition, version: &str) -> ResolvedScriptDefinition {
     let mut definition = ResolvedScriptDefinition {
         id: script.id.clone(),
         name: script.name.clone(),
         edition: script.edition.clone(),
-        ruleset_revision: rulesets::CURRENT.to_string(),
+        ruleset_revision: version.to_string(),
         roles: script
             .roles
             .iter()
@@ -373,6 +377,277 @@ impl ResolvedScriptDefinition {
         // doubles.
         entries.insert(4, (key("revision"), text_value(&self.revision.to_string())));
         Value::Object(entries)
+    }
+}
+
+impl ResolvedRole {
+    fn from_value(value: &Value) -> Result<Self, ScriptError> {
+        let Value::Object(entries) = value else {
+            return Err(frozen_error("a frozen role must be an object."));
+        };
+        reject_unknown(
+            entries,
+            &[
+                "id",
+                "team",
+                "edition",
+                "oldid",
+                "firstNight",
+                "otherNight",
+                "setup",
+                "support",
+            ],
+            "role",
+        )?;
+        let id =
+            text(field(entries, "id")).ok_or_else(|| frozen_error("a frozen role needs an id."))?;
+        if id.is_empty() {
+            return Err(frozen_error("a frozen role id is empty."));
+        }
+        let team = text(field(entries, "team"))
+            .and_then(|value| registry::Team::parse(&value))
+            .ok_or_else(|| frozen_error("a frozen role has an invalid team."))?;
+        let edition = text(field(entries, "edition"))
+            .and_then(|value| registry::Edition::parse(&value))
+            .ok_or_else(|| frozen_error("a frozen role has an invalid edition."))?;
+        let oldid = text(field(entries, "oldid"))
+            .ok_or_else(|| frozen_error("a frozen role needs an oldid."))?;
+        if !oldid.is_empty()
+            && !(oldid.starts_with('r')
+                && oldid[1..]
+                    .chars()
+                    .all(|character| character.is_ascii_digit()))
+        {
+            return Err(frozen_error("a frozen role oldid is invalid."));
+        }
+        let first_night = position(field(entries, "firstNight"))?;
+        let other_night = position(field(entries, "otherNight"))?;
+        let setup = match field(entries, "setup") {
+            Some(Value::Bool(value)) => *value,
+            _ => return Err(frozen_error("a frozen role setup flag must be a boolean.")),
+        };
+        let support = match text(field(entries, "support")).as_deref() {
+            Some("verified") => registry::Support::Verified,
+            Some("requires-storyteller-choice") => registry::Support::Storyteller,
+            Some("unsupported") => registry::Support::Unsupported,
+            _ => return Err(frozen_error("a frozen role support is invalid.")),
+        };
+        Ok(Self {
+            id,
+            team,
+            edition,
+            oldid,
+            first_night,
+            other_night,
+            setup,
+            support,
+        })
+    }
+}
+
+fn frozen_error(message: &str) -> ScriptError {
+    ScriptError {
+        code: "error.script",
+        message: message.to_string(),
+    }
+}
+
+fn position(value: Option<&Value>) -> Result<Option<u32>, ScriptError> {
+    match value {
+        None | Some(Value::Null) => Ok(None),
+        Some(Value::Number(number))
+            if number.fract() == 0.0 && *number >= 0.0 && *number <= f64::from(u32::MAX) =>
+        {
+            Ok(Some(*number as u32))
+        }
+        _ => Err(frozen_error(
+            "a frozen role night position must be a non-negative integer or null.",
+        )),
+    }
+}
+
+fn reject_unknown(
+    entries: &[(Wtf16, Value)],
+    allowed: &[&str],
+    what: &str,
+) -> Result<(), ScriptError> {
+    for (key, _) in entries {
+        let name = key.to_utf8().unwrap_or_default();
+        if !allowed.iter().any(|candidate| *candidate == name) {
+            return Err(frozen_error(&format!(
+                "the frozen {what} has an unknown field: {name}"
+            )));
+        }
+    }
+    Ok(())
+}
+
+impl ResolvedScriptDefinition {
+    /// Parses and validates a persisted definition. A malformed or
+    /// inconsistent definition rejects; it never falls back to live metadata.
+    pub fn from_value(value: &Value) -> Result<Self, ScriptError> {
+        let Value::Object(entries) = value else {
+            return Err(frozen_error("the frozen definition must be an object."));
+        };
+        reject_unknown(
+            entries,
+            &[
+                "id",
+                "name",
+                "edition",
+                "rulesetRevision",
+                "revision",
+                "roles",
+            ],
+            "definition",
+        )?;
+        let id = text(field(entries, "id"))
+            .ok_or_else(|| frozen_error("the frozen definition needs an id."))?;
+        let name = text(field(entries, "name"))
+            .ok_or_else(|| frozen_error("the frozen definition needs a name."))?;
+        let edition = text(field(entries, "edition"))
+            .ok_or_else(|| frozen_error("the frozen definition needs an edition."))?;
+        if !matches!(edition.as_str(), "tb" | "bmr" | "snv" | "custom") {
+            return Err(frozen_error("the frozen definition edition is invalid."));
+        }
+        let ruleset_revision = text(field(entries, "rulesetRevision"))
+            .ok_or_else(|| frozen_error("the frozen definition needs a ruleset revision."))?;
+        let version = rulesets::RulesetVersion::parse(&ruleset_revision)
+            .ok_or_else(|| frozen_error("the frozen definition ruleset revision is unknown."))?;
+        if !rulesets::freezes_script_definition(version) {
+            return Err(frozen_error(
+                "the frozen definition ruleset revision predates the contract.",
+            ));
+        }
+        let Some(Value::Array(role_values)) = field(entries, "roles") else {
+            return Err(frozen_error("the frozen definition needs a role list."));
+        };
+        if role_values.is_empty() {
+            return Err(frozen_error("the frozen definition has no roles."));
+        }
+        let mut roles = Vec::with_capacity(role_values.len());
+        for value in role_values {
+            roles.push(ResolvedRole::from_value(value)?);
+        }
+        let mut seen = std::collections::HashSet::with_capacity(roles.len());
+        for role in &roles {
+            if !seen.insert(role.id.clone()) {
+                return Err(frozen_error("the frozen definition repeats a role."));
+            }
+        }
+        let revision = text(field(entries, "revision"))
+            .and_then(|value| value.parse::<u64>().ok())
+            .ok_or_else(|| frozen_error("the frozen definition revision is invalid."))?;
+        let mut definition = Self {
+            id,
+            name,
+            edition,
+            ruleset_revision,
+            roles,
+            revision: 0,
+        };
+        let expected = revision_of(&Value::Object(definition.body()));
+        if revision != expected {
+            return Err(frozen_error(
+                "the frozen definition revision does not match its content.",
+            ));
+        }
+        definition.revision = revision;
+        Ok(definition)
+    }
+}
+
+/// The persisted definition, when the state carries one.
+pub fn frozen_definition(
+    state: &crate::state::State,
+) -> Option<Result<ResolvedScriptDefinition, ScriptError>> {
+    state
+        .get("scriptDefinition")
+        .map(ResolvedScriptDefinition::from_value)
+}
+
+/// Writes the resolved definition for a new game or a script change.
+pub fn set_frozen_definition(
+    state: &mut crate::state::State,
+    script: &ScriptDefinition,
+    version: &str,
+) {
+    state.set(
+        "scriptDefinition",
+        resolve_script_with(script, version).to_value(),
+    );
+}
+
+/// Validates a frozen definition against the saved script. A state without the
+/// field is legacy and unchanged.
+pub fn validate_frozen(state: &crate::state::State) -> Result<(), ScriptError> {
+    let Some(result) = frozen_definition(state) else {
+        return Ok(());
+    };
+    let definition = result?;
+    let script_value = state
+        .get("script")
+        .ok_or_else(|| frozen_error("a frozen definition needs a script."))?;
+    let script = parse_script(script_value)?;
+    if definition.id != script.id {
+        return Err(frozen_error(
+            "the frozen definition does not match the saved script id.",
+        ));
+    }
+    let ids: Vec<String> = definition
+        .roles
+        .iter()
+        .map(|role| role.id.clone())
+        .collect();
+    if ids != script.roles {
+        return Err(frozen_error(
+            "the frozen definition does not match the saved script roles.",
+        ));
+    }
+    Ok(())
+}
+
+/// Night position from the frozen definition when one exists, otherwise from
+/// the live registry. A malformed definition returns no position: live
+/// metadata is never substituted for frozen data.
+pub fn night_position(state: &crate::state::State, role_id: &str, first: bool) -> Option<u32> {
+    match frozen_definition(state) {
+        Some(Ok(definition)) => definition
+            .roles
+            .iter()
+            .find(|role| role.id == role_id)
+            .and_then(|role| {
+                if first {
+                    role.first_night
+                } else {
+                    role.other_night
+                }
+            }),
+        Some(Err(_)) => None,
+        None => crate::registry::night_position(role_id, first),
+    }
+}
+
+/// Team from the frozen definition when one exists, otherwise from the live
+/// registry.
+pub fn team_in(state: &crate::state::State, role_id: &str) -> Option<registry::Team> {
+    match frozen_definition(state) {
+        Some(Ok(definition)) => definition
+            .roles
+            .iter()
+            .find(|role| role.id == role_id)
+            .map(|role| role.team),
+        Some(Err(_)) => None,
+        None => crate::registry::team_of(role_id),
+    }
+}
+
+/// Whether the frozen definition lists the role, or the live registry knows it.
+pub fn role_is_known(state: &crate::state::State, role_id: &str) -> bool {
+    match frozen_definition(state) {
+        Some(Ok(definition)) => definition.roles.iter().any(|role| role.id == role_id),
+        Some(Err(_)) => false,
+        None => crate::registry::is_registered(role_id) || crate::registry::is_official(role_id),
     }
 }
 

@@ -1790,6 +1790,13 @@ fn apply_new_game(
         })
         .unwrap_or(8);
     *state = super::setup::create_game(count, &context.at);
+    if crate::rulesets::freezes_script_definition(context.ruleset)
+        && let Some(script) = state
+            .get("script")
+            .and_then(|value| crate::script::parse_script(value).ok())
+    {
+        crate::script::set_frozen_definition(state, &script, context.ruleset.as_str());
+    }
     CommandOutcome::Allowed {
         result: object(vec![("ok", Value::Bool(true))]),
         follow_up: Value::Null,
@@ -1836,7 +1843,12 @@ fn apply_import_game(
     else {
         return reject_with_code("error.import", "В сохранении нет игры.");
     };
-    *state = crate::state::State::from_value(game.clone()).expect("a validated game is an object");
+    let imported =
+        crate::state::State::from_value(game.clone()).expect("a validated game is an object");
+    if let Err(error) = crate::script::validate_frozen(&imported) {
+        return reject_with_code(error.code, &error.message);
+    }
+    *state = imported;
     CommandOutcome::Allowed {
         result: object(vec![("ok", Value::Bool(true))]),
         follow_up: Value::Null,
@@ -1864,7 +1876,7 @@ fn validate_bag_update(payload: &Value) -> Result<(), PrepareFailure> {
 fn apply_bag_update(
     state: &mut State,
     payload: &Value,
-    _context: &mut ExecutionContext,
+    context: &mut ExecutionContext,
 ) -> CommandOutcome {
     let patch = field(entries(payload).unwrap_or(&[]), "patch")
         .cloned()
@@ -1935,6 +1947,9 @@ fn apply_bag_update(
             model::set(root, "script", script.to_value());
             model::set(root, "scriptId", model::text_value(&script.id));
         });
+        if crate::rulesets::freezes_script_definition(context.ruleset) {
+            crate::script::set_frozen_definition(state, &script, context.ruleset.as_str());
+        }
     }
     if let Some(roles) =
         model::get(&patch, "roles").filter(|value| matches!(value, Value::Array(_)))

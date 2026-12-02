@@ -40,10 +40,10 @@ fn roles_in_play(state: &State) -> Vec<String> {
     model::setup_roles(state)
 }
 
-fn bag_counts(roles: &[String]) -> [u32; 4] {
+fn bag_counts(state: &State, roles: &[String]) -> [u32; 4] {
     let mut counts = [0; 4];
     for id in roles {
-        match crate::registry::team_of(id) {
+        match crate::script::team_in(state, id) {
             Some(roles::Team::Townsfolk) => counts[0] += 1,
             Some(roles::Team::Outsider) => counts[1] += 1,
             Some(roles::Team::Minion) => counts[2] += 1,
@@ -80,7 +80,7 @@ pub fn setup_problems(state: &State) -> Vec<Problem> {
         problems.push(Problem::new("duplicate", "Одна роль выбрана дважды."));
     }
     for id in &roles {
-        if !crate::registry::is_registered(id) {
+        if !crate::script::role_is_known(state, id) {
             problems.push(Problem::new("unknown", format!("Неизвестная роль: {id}.")));
         } else if !script.iter().any(|candidate| candidate == id) {
             problems.push(Problem::new(
@@ -91,7 +91,7 @@ pub fn setup_problems(state: &State) -> Vec<Problem> {
     }
     let godfather_shift = super::godfather::setup_outsider_shift(state);
     if let Some(required) = composition_for_shift(count, &roles, godfather_shift) {
-        let have = bag_counts(&roles);
+        let have = bag_counts(state, &roles);
         if required != have {
             problems.push(Problem::new(
                 "composition",

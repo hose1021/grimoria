@@ -17,8 +17,11 @@ pub const FIRST_NIGHT_TINKER: &str = "tb-bmr-snv-2026-11-21";
 pub const EVIL_TWIN_SHOWN: &str = "tb-bmr-snv-2026-11-21.1";
 pub const DEMON_ATTACK_SOURCE: &str = "tb-bmr-snv-2026-11-23";
 pub const STEP_CHOICE_LOG: &str = "tb-bmr-snv-2026-11-24";
+/// The first ruleset that persists the resolved script definition on a new
+/// game or a script change. Older journals keep their canonical bytes.
+pub const FROZEN_DEFINITION: &str = "tb-bmr-snv-2026-12-02";
 
-pub const ALL: [&str; 15] = [
+pub const ALL: [&str; 16] = [
     LEGACY,
     ANY_ROLE_ZERO,
     REPEATED_DEMON_WAKE,
@@ -34,6 +37,7 @@ pub const ALL: [&str; 15] = [
     EVIL_TWIN_SHOWN,
     DEMON_ATTACK_SOURCE,
     STEP_CHOICE_LOG,
+    FROZEN_DEFINITION,
 ];
 
 /// The current ruleset identity recorded by resolved script definitions.
@@ -112,6 +116,10 @@ pub fn records_step_choice(version: RulesetVersion) -> bool {
     version.index >= 14
 }
 
+pub fn freezes_script_definition(version: RulesetVersion) -> bool {
+    version.index >= 15
+}
+
 pub fn predicates_value(version: RulesetVersion) -> Value {
     let boolean = |value: bool| Value::Bool(value);
     Value::Object(vec![
@@ -188,7 +196,7 @@ mod tests {
 
     #[test]
     fn every_runtime_version_is_pinned_once() {
-        assert_eq!(ALL.len(), 15);
+        assert_eq!(ALL.len(), 16);
         for (index, version) in ALL.iter().enumerate() {
             let parsed = RulesetVersion::parse(version).unwrap();
             assert_eq!(parsed.index, index);
@@ -221,9 +229,15 @@ mod tests {
     #[test]
     fn the_current_version_is_the_last_identity() {
         assert_eq!(
-            RulesetVersion::parse(STEP_CHOICE_LOG).unwrap().index,
+            RulesetVersion::parse(FROZEN_DEFINITION).unwrap().index,
             ALL.len() - 1
         );
+        assert!(freezes_script_definition(
+            RulesetVersion::parse(FROZEN_DEFINITION).unwrap()
+        ));
+        assert!(!freezes_script_definition(
+            RulesetVersion::parse(STEP_CHOICE_LOG).unwrap()
+        ));
         assert!(ruleset_before_seat_order_is_restricted());
     }
 

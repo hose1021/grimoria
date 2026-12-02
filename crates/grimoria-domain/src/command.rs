@@ -31,7 +31,7 @@ pub const KERNEL_MAX_LENGTH: u32 = 64;
 pub const KERNEL_SWEEP_MAX_COUNT: u32 = 1_000_000;
 
 /// Every historical ruleset the TypeScript engine accepts.
-pub const SUPPORTED_RULESET_VERSIONS: [&str; 15] = crate::rulesets::ALL;
+pub const SUPPORTED_RULESET_VERSIONS: [&str; 16] = crate::rulesets::ALL;
 
 /// Host-supplied deterministic inputs. `seed` is reserved for later slices.
 #[derive(Clone, Debug, PartialEq, Eq)]
