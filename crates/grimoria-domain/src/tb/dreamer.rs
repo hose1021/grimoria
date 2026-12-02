@@ -44,8 +44,8 @@ pub struct Pair {
 /// (Vortox r3017). The Dreamer is a Townsfolk, so no actor check is needed.
 pub fn vortox_falsifies(state: &State) -> bool {
     model::ordered(state).into_iter().any(|(id, player)| {
-        model::role_of(player).as_deref() == Some("vortox")
-            && model::boolean(player, "alive").unwrap_or(false)
+        model::role_of(&player).as_deref() == Some("vortox")
+            && model::boolean(&player, "alive").unwrap_or(false)
             && !is_impaired(state, &id, state_at(state))
     })
 }
