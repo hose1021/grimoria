@@ -350,36 +350,49 @@ pub fn resolve_attack(
     target: &Wtf16,
     redirect: Option<&Wtf16>,
 ) -> Attack {
+    resolve_attack_with(state, context, attacker, target, redirect, false)
+}
+
+pub fn resolve_attack_with(
+    state: &mut State,
+    context: &mut ExecutionContext,
+    attacker: &Wtf16,
+    target: &Wtf16,
+    redirect: Option<&Wtf16>,
+    bypass: bool,
+) -> Attack {
     if is_impaired(state, attacker, state_at(state)) {
         return Attack::NoDeath("Демон отравлен или пьян: смерти нет.".to_string());
     }
     if !model::is_alive(state, target) {
         return Attack::NoDeath("Игрок уже мёртв: повторной смерти нет.".to_string());
     }
-    if protection_for(state, target, state_at(state)).is_some() {
-        return Attack::NoDeath("Цель защищена Монахом.".to_string());
-    }
-    if soldier_safe(state, target, state_at(state)) {
-        return Attack::NoDeath("Солдат не может умереть от Демона.".to_string());
-    }
-    if sailor_safe(state, target, state_at(state)) {
-        return Attack::NoDeath("Моряк не может умереть.".to_string());
-    }
-    if tealady_protects(state, target, state_at(state)) {
-        return Attack::NoDeath("Сосед Чайной Леди не может умереть.".to_string());
-    }
-    if innkeeper_safe(state, target, state_at(state)) {
-        return Attack::NoDeath("Гостинник защитил цель.".to_string());
-    }
-    if fool_survives(state, target, state_at(state)) {
-        model::with_player(state, target, |player| {
-            if let Some(used) = model::field_mut(player, "used") {
-                model::set(used, "fool", Value::Bool(true));
-            } else {
-                model::set(player, "used", object(vec![("fool", Value::Bool(true))]));
-            }
-        });
-        return Attack::NoDeath("Шут выживает в первый раз.".to_string());
+    if !bypass {
+        if protection_for(state, target, state_at(state)).is_some() {
+            return Attack::NoDeath("Цель защищена Монахом.".to_string());
+        }
+        if soldier_safe(state, target, state_at(state)) {
+            return Attack::NoDeath("Солдат не может умереть от Демона.".to_string());
+        }
+        if sailor_safe(state, target, state_at(state)) {
+            return Attack::NoDeath("Моряк не может умереть.".to_string());
+        }
+        if tealady_protects(state, target, state_at(state)) {
+            return Attack::NoDeath("Сосед Чайной Леди не может умереть.".to_string());
+        }
+        if innkeeper_safe(state, target, state_at(state)) {
+            return Attack::NoDeath("Гостинник защитил цель.".to_string());
+        }
+        if fool_survives(state, target, state_at(state)) {
+            model::with_player(state, target, |player| {
+                if let Some(used) = model::field_mut(player, "used") {
+                    model::set(used, "fool", Value::Bool(true));
+                } else {
+                    model::set(player, "used", object(vec![("fool", Value::Bool(true))]));
+                }
+            });
+            return Attack::NoDeath("Шут выживает в первый раз.".to_string());
+        }
     }
     if mayor_redirects(state, target, state_at(state)) && redirect.is_none() {
         return Attack::NeedsRedirect(

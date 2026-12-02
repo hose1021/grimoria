@@ -93,6 +93,7 @@ fn role_step_spec(role_id: &str) -> (&'static str, &'static str) {
         "sailor" => ("note", "one-any"),
         "innkeeper" => ("note", "two"),
         "devilsadvocate" => ("note", "one-any"),
+        "assassin" => ("none", "one-any"),
         "imp" => ("none", "one-any"),
         "spy" => ("grimoire", "none"),
         "scarletwoman" => ("none", "none"),
@@ -242,6 +243,9 @@ pub fn build_queue(state: &State) -> Vec<Value> {
         let Some(actor) = living_with_role(state, role_id) else {
             continue;
         };
+        if role_id == "assassin" && model::used_flag(state, &actor, "assassin") {
+            continue;
+        }
         let (info_kind, target_mode) = role_step_spec(role_id);
         let mut step = make_role_step(state, night, index, role_id, &actor, info_kind, target_mode);
         if role_id == "undertaker" {
@@ -765,6 +769,23 @@ pub fn complete_step(
                         true,
                     );
                 }
+            }
+            "assassin" => {
+                if model::used_flag(state, actor, "assassin") {
+                    return Err(StepProblem::rejected(
+                        "error.29",
+                        "Способность уже использована.",
+                    ));
+                }
+                let Some(target) = targets.first() else {
+                    return Err(StepProblem::rejected("error.36", "Выберите цель."));
+                };
+                if !model::is_alive(state, target) {
+                    return Err(StepProblem::rejected("error.36", "Цель должна быть жива."));
+                }
+                model::mark_used(state, actor, "assassin");
+                let _ =
+                    super::death::resolve_attack_with(state, context, actor, target, None, true);
             }
             "innkeeper" => {
                 if targets.len() != 2 {

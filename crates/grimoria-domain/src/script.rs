@@ -343,6 +343,63 @@ mod tests {
     }
 
     #[test]
+    fn the_assassin_bypasses_protection_once() {
+        use crate::command::Inputs;
+        use grimoria_wire::Wtf16;
+
+        let mut state =
+            crate::tb::setup::create_game(7, &Wtf16::from_utf8("2026-11-28T00:00:00.000Z"));
+        let bag = Value::parse(
+            r#"{"id":"assassin-s1","type":"bagUpdate","payload":{"patch":{"script":{"id":"assassin-steps","name":"Assassin","edition":"custom","source":"file","roles":["chef","empath","soldier","monk","virgin","assassin","imp","washerwoman","librarian","investigator"]},"count":7,"resetRoster":true,"roles":["chef","empath","soldier","monk","virgin","assassin","imp"],"bluffs":["washerwoman","librarian","investigator"]}}}"#,
+        )
+        .unwrap();
+        let inputs = |id: &str| {
+            Inputs::parse(&format!(
+                r#"{{"timestamp":"2026-11-28T00:00:00.000Z","seed":"seed","id":"{id}"}}"#
+            ))
+            .unwrap()
+        };
+        let _ = crate::apply(&mut state, &bag, &inputs("assassin-s1"));
+        let start =
+            Value::parse(r#"{"id":"assassin-s2","type":"startGame","payload":{}}"#).unwrap();
+        let _ = crate::apply(&mut state, &start, &inputs("assassin-s2"));
+        let mut context = crate::kernel::ExecutionContext::new(
+            Wtf16::from_utf8("assassin-step"),
+            Wtf16::from_utf8("2026-11-28T00:00:00.000Z"),
+            Wtf16::from_utf8(crate::command::RULESET_VERSION),
+            &Wtf16::from_utf8("fp"),
+            &state,
+        );
+        crate::tb::model::with_state_object(&mut state, |root| {
+            if let Some(night) = crate::tb::model::field_mut(root, "night") {
+                crate::tb::model::set(night, "number", Value::Number(2.0));
+                crate::tb::model::set(night, "queue", Value::Array(Vec::new()));
+            }
+        });
+        crate::tb::model::set_text(&mut state, "phase", "night");
+        crate::tb::night::start_night(&mut state, &mut context).expect("night two starts");
+        let queue = crate::tb::night::night_queue(&state);
+        let step = queue
+            .iter()
+            .find(|step| crate::tb::model::string_eq(step, "roleId", "assassin"))
+            .expect("the assassin wakes");
+        let key = crate::tb::model::string(step, "key")
+            .and_then(|value| value.to_utf8().ok())
+            .expect("step key");
+        let soldier = crate::tb::model::first_actor(&state, "soldier").expect("soldier");
+        let soldier_text = soldier.to_utf8().expect("soldier text");
+        let options = Value::parse(&format!(r#"{{"targetIds":["{soldier_text}"]}}"#)).unwrap();
+        crate::tb::night::complete_step(&mut state, &mut context, &key, &options)
+            .expect("the step completes");
+        assert!(!crate::tb::model::is_alive(&state, &soldier));
+        assert!(crate::tb::model::used_flag(
+            &state,
+            &crate::tb::model::first_actor(&state, "assassin").expect("assassin"),
+            "assassin"
+        ));
+    }
+
+    #[test]
     fn the_devil_advocate_protects_the_chosen_execution() {
         use crate::command::Inputs;
         use grimoria_wire::Wtf16;

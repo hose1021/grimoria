@@ -27,6 +27,7 @@ Issue: #535
 - Innkeeper: two chosen players cannot die tonight and one of them is drunk until dusk; support verified (`the_innkeeper_protects_two_and_makes_one_drunk`).
 - Tea Lady: both good living neighbours cannot die by attack or execution; support verified (`the_tealady_protects_good_neighbours`).
 - Minstrel: a Minion execution makes every other player drunk until dusk tomorrow; support verified (`a_minion_execution_makes_everyone_else_drunk`).
+- Assassin: once per game, kills a living target and bypasses Monk, Innkeeper, Tea Lady, Sailor, Soldier and Fool protection; support verified (`the_assassin_bypasses_protection_once`).
 - Devil Advocate: each night grants one living player a survives-execution effect for the next day; support verified (`the_devil_advocate_protects_the_chosen_execution`).
 - Pacifist: a Storyteller decision spares a real-good execution only while a sober living Pacifist exists; support verified (`the_pacifist_spares_a_good_execution`).
 - [ ] 1.5 K2: add `survives-execution`, `pukka-death`, `madness`, `witch`, retention and permanent impairment effects.
