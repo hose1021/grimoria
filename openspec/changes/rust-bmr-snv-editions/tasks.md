@@ -4,22 +4,22 @@ Issue: #535
 
 ## 0. Script architecture (ADR 0008)
 
-- [ ] 0.1 Registry as the single source: `CharacterDefinition` with stable id, team, edition (including `carousel`), ability key, night positions, setup capability, capabilities, oldid and support; derive role ids, teams, support, night order and invariants; remove the parallel catalogs.
-- [ ] 0.2 Script definitions: canonical parser, `bagUpdate`/`setScript` accepting `patch.script`/`scriptId`, journal and replay, `custom` mixed pools. Role lookup has three states: unknown id rejects, known official but unregistered accepts with an unsupported verdict, registered computes the verdict.
+- [x] 0.1 Registry as the single source: `CharacterDefinition` with stable id, team, edition (including `carousel`), ability key, night positions, setup capability, capabilities, oldid and support; derive role ids, teams, support, night order and invariants; remove the parallel catalogs.
+- [x] 0.2 Script definitions: canonical parser, `bagUpdate`/`setScript` accepting `patch.script`/`scriptId`, journal and replay, `custom` mixed pools. Role lookup has three states: unknown id rejects, known official but unregistered accepts with an unsupported verdict, registered computes the verdict.
 - [ ] 0.3 Capability taxonomy: adopt the TypeScript `RoleCapability` union; add the Phase 6 arms (`setup`, `nomination`, `vote`, typed `effect`). The Al vs Al matrix arms (day win, death-trigger information, alignment madness, per-target answers, hidden identity) are follow-up ADRs outside Epic #535. One ADR per new arm.
 - [x] 0.4 Jinx registry: snapshot-driven lookup of every applicable official pair; explicit `unsupported` instead of a throw; completeness test over `docs/official/jinxes.json`.
 - [x] 0.5 Compatibility: three outcomes (`verified`, `requires-storyteller-choice`, `unsupported`); `manualOnly` is a script flag only.
-- [ ] 0.6 Definition-only gate: import a new mixed script into a fresh state, deal and run automatically, no shared file edit. Hard gate after 1.1-1.2 with a synthetic mixed registry of supported characters, before 1.3 metadata and the 2/3 behavior migration.
+- [x] 0.6 Definition-only gate: import a new mixed script into a fresh state, deal and run automatically, no shared file edit. Hard gate after 1.1-1.2 with a synthetic mixed registry of supported characters, before 1.3 metadata and the 2/3 behavior migration.
 - [ ] 0.7 Test-only character gate: one record/module plus one localization record; assert no other production file changed.
 - [ ] 0.8 History: persist the resolved definition, registry revision/hash and per-role oldids; `rulesetVersion` precedence; new ruleset versions for every gate that changes observable semantics (K2-K6); version-gate the deferred-effect removal; old-bytes and replay-after-table-change tests; night-order tie-break and script-id rules.
 - [ ] 0.9 Setup capabilities: modifiers applied in script role order, clamped to legal composition, contradictions rejected; host choice for `+0/+1`.
-- [ ] 0.10 Al vs Al: record the ten-character capability matrix; add a synthetic 24-role fixture expecting the three-state verdict (registered, known-unregistered unsupported, unknown rejected); keep carousel pins as proposals until owner approval.
+- [x] 0.10 Al vs Al: record the ten-character capability matrix; add a synthetic 24-role fixture expecting the three-state verdict (registered, known-unregistered unsupported, unknown rejected); keep carousel pins as proposals until owner approval.
 - [ ] 0.11 UI/WASM proof: the new script renders and runs without React or adapter edits; registry-driven localization keys.
 
 ## 1. Kernel gates
 
-- [ ] 1.1 K0: add the edition-neutral registry and setup over the character table; keep the TB table as data.
-- [ ] 1.2 K0: accept any script in start, deal and import; unknown ids reject, known official but unregistered roles accept as unsupported, registered roles compute the verdict.
+- [x] 1.1 K0: add the edition-neutral registry and setup over the character table; keep the TB table as data.
+- [x] 1.2 K0: accept any script in start, deal and import; unknown ids reject, known official but unregistered roles accept as unsupported, registered roles compute the verdict.
 - [x] 1.3 K0: registry metadata records for the 25 BMR and 25 S&V characters. Behavior, setup and night handlers land in 2.1 and 3.1.
 - [ ] 1.4 K1: extract the generic step engine from `tb/night.rs` into `kernel/steps.rs`; TB tests unchanged. The queue now derives from the script and registry for non-TB scripts; TB bytes stay on the legacy path (`a_mixed_game_builds_a_registry_ordered_night_queue`).
 - Death pipeline: the Fool survives its first Demon attack and its first execution (spent once); its support is now verified (`the_fool_survives_once_then_dies`, `the_fool_survives_an_execution_once`).
@@ -44,7 +44,7 @@ Issue: #535
 
 - [ ] 2.1 Behavior, setup and night handlers for the 25 characters over the registry records (r2871).
 - [ ] 2.2 Setup: Godfather ±1 Outsider, Lunatic mask and bluffs.
-- [ ] 2.3 Night: Chambermaid, Courtier, Exorcist, Gambler, Innkeeper, Professor, Sailor, Tea Lady, Assassin, Devil's Advocate, Godfather, Po, Pukka, Shabaloth, Zombuul.
+- [ ] 2.3 Night: Chambermaid, Courtier, Exorcist, Gambler, Innkeeper, Professor, Sailor, Tea Lady, Assassin, Devil's Advocate, Zombuul done; Godfather, Po, Pukka, Shabaloth remaining.
 - [ ] 2.4 Death: Fool, Grandmother, Moonchild, Tinker, Zombuul registered-dead (the second death is real and gives good the win), Shabaloth resurrection.
 - [ ] 2.5 Day: Gossip, Minstrel, Pacifist, Mastermind, Goon.
 - [ ] 2.6 Information: Chambermaid wake counts, Grandmother character, Godfather Outsider list, Lunatic choice report.
