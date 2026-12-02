@@ -277,6 +277,19 @@ pub fn resolve_demon_death(
     Inheritance::None
 }
 
+fn fool_survives(state: &State, target: &Wtf16, at: crate::effects::DeadAt) -> bool {
+    if model::player_role(state, target).as_deref() != Some("fool") {
+        return false;
+    }
+    if is_impaired(state, target, at) {
+        return false;
+    }
+    let used = model::player(state, target)
+        .and_then(|player| model::get(&player, "used"))
+        .and_then(|used| model::get(used, "fool"));
+    !matches!(used, Some(Value::Bool(true)))
+}
+
 /// Resolves one Demon attack, including the Mayor redirect choice.
 pub fn resolve_attack(
     state: &mut State,
@@ -296,6 +309,16 @@ pub fn resolve_attack(
     }
     if soldier_safe(state, target, state_at(state)) {
         return Attack::NoDeath("Солдат не может умереть от Демона.".to_string());
+    }
+    if fool_survives(state, target, state_at(state)) {
+        model::with_player(state, target, |player| {
+            if let Some(used) = model::field_mut(player, "used") {
+                model::set(used, "fool", Value::Bool(true));
+            } else {
+                model::set(player, "used", object(vec![("fool", Value::Bool(true))]));
+            }
+        });
+        return Attack::NoDeath("Шут выживает в первый раз.".to_string());
     }
     if mayor_redirects(state, target, state_at(state)) && redirect.is_none() {
         return Attack::NeedsRedirect(
@@ -579,6 +602,63 @@ mod tests {
             other => panic!("unexpected {other:?}"),
         }
         assert!(!model::is_alive(&state, &target));
+    }
+
+    #[test]
+    fn the_fool_survives_once_then_dies() {
+        use crate::command::Inputs;
+        use grimoria_wire::Wtf16;
+
+        let mut state =
+            crate::tb::setup::create_game(7, &Wtf16::from_utf8("2026-11-28T00:00:00.000Z"));
+        let bag = Value::parse(
+            r#"{"id":"fool-1","type":"bagUpdate","payload":{"patch":{"script":{"id":"fool-mixed","name":"Fool","edition":"custom","source":"file","roles":["chef","empath","soldier","monk","fool","poisoner","imp","washerwoman","librarian","investigator"]},"count":7,"resetRoster":true,"roles":["chef","empath","soldier","monk","fool","poisoner","imp"],"bluffs":["washerwoman","librarian","investigator"]}}}"#,
+        )
+        .unwrap();
+        let inputs = |id: &str| {
+            Inputs::parse(&format!(
+                r#"{{"timestamp":"2026-11-28T00:00:00.000Z","seed":"seed","id":"{id}"}}"#
+            ))
+            .unwrap()
+        };
+        let response = crate::apply(&mut state, &bag, &inputs("fool-1"));
+        assert_eq!(
+            model::string(&response, "status")
+                .and_then(|value| value.to_utf8().ok())
+                .as_deref(),
+            Some("allowed"),
+            "{}",
+            response.to_wire()
+        );
+        let start = Value::parse(r#"{"id":"fool-2","type":"startGame","payload":{}}"#).unwrap();
+        let response = crate::apply(&mut state, &start, &inputs("fool-2"));
+        assert_eq!(
+            model::string(&response, "status")
+                .and_then(|value| value.to_utf8().ok())
+                .as_deref(),
+            Some("allowed"),
+            "{}",
+            response.to_wire()
+        );
+        let imp = find_role(&state, "imp");
+        let fool = find_role(&state, "fool");
+        let mut context = context(&state);
+        match resolve_attack(&mut state, &mut context, &imp, &fool, None) {
+            Attack::NoDeath(_) => {}
+            other => panic!("unexpected {other:?}"),
+        }
+        assert!(model::is_alive(&state, &fool));
+        model::with_state_object(&mut state, |root| {
+            if let Some(night) = model::field_mut(root, "night") {
+                model::set(night, "number", Value::Number(2.0));
+            }
+        });
+        model::set_text(&mut state, "phase", "night");
+        match resolve_attack(&mut state, &mut context, &imp, &fool, None) {
+            Attack::Death { player_id, .. } => assert_eq!(player_id, fool),
+            other => panic!("unexpected {other:?}"),
+        }
+        assert!(!model::is_alive(&state, &fool));
     }
 
     #[test]
