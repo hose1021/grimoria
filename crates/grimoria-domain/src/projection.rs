@@ -5,7 +5,7 @@
 //! real role, note, effect, bluff or the journal; only the fields named here
 //! reach the output.
 
-use grimoria_wire::{Value, Wtf16};
+use grimoria_wire::{Value, WireError, Wtf16};
 
 use crate::state::{State, entries, field, text};
 
@@ -255,4 +255,33 @@ pub fn revealed_seat(seats: &Value, session: &str, selection: Option<&Value>) ->
         return Value::Null;
     }
     current.clone()
+}
+
+/// Runs one projection by its TypeScript name.
+///
+/// `handoffSession` returns a JSON string, because the TypeScript function
+/// returns a string. The other three return their JSON value.
+pub fn projection_json(state_json: &str, name: &str, args_json: &str) -> String {
+    let state = match State::parse(state_json) {
+        Ok(state) => state,
+        Err(error) => return error.to_failure_json(),
+    };
+    let args = match Value::parse(args_json) {
+        Ok(args) => args,
+        Err(error) => return error.to_failure_json(),
+    };
+    match name {
+        "publicGameView" => public_projection(&state).to_wire(),
+        "projectSeats" => project_seats(&state).to_wire(),
+        "handoffSession" => Value::String(Wtf16::from_utf8(&handoff_session(&state))).to_wire(),
+        "revealedSeat" => {
+            let seats = get(&args, "seats").unwrap_or(&Value::Null);
+            let session = utf8(get(&args, "session")).unwrap_or_default();
+            revealed_seat(seats, &session, get(&args, "selection")).to_wire()
+        }
+        _ => WireError::ContractViolation {
+            message: format!("unknown projection: {name}"),
+        }
+        .to_failure_json(),
+    }
 }

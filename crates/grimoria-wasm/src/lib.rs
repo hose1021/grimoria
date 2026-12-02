@@ -6,7 +6,7 @@
 
 use wasm_bindgen::prelude::*;
 
-use grimoria_wire::{Operation, Request, Value, WIRE_VERSION, WireError};
+use grimoria_wire::{Operation, Request, Value, WIRE_VERSION, WireError, Wtf16};
 
 /// Version of the wire contract.
 #[wasm_bindgen]
@@ -129,6 +129,95 @@ pub fn handle_query(version: u32, handle: u64, name: &str, args_json: &str) -> S
         return exported;
     };
     grimoria_domain::query::query_json(&state.to_wire(), name, args_json)
+}
+
+/// Runs one projection by its TypeScript name against a full state.
+#[wasm_bindgen]
+pub fn projection_state(state_json: &str, name: &str, args_json: &str) -> String {
+    grimoria_domain::projection::projection_json(state_json, name, args_json)
+}
+
+/// Runs one projection against an open handle.
+#[wasm_bindgen]
+pub fn handle_projection(version: u32, handle: u64, name: &str, args_json: &str) -> String {
+    match state_for_handle(version, handle) {
+        Ok(state) => {
+            grimoria_domain::projection::projection_json(&state.to_json(), name, args_json)
+        }
+        Err(failure) => failure,
+    }
+}
+
+/// Returns the pretty `pg.game.v4` export text for a full state.
+#[wasm_bindgen]
+pub fn export_save_state(state_json: &str, exported_at: &str) -> String {
+    let state = match parse_state(state_json) {
+        Ok(state) => state,
+        Err(failure) => return failure,
+    };
+    grimoria_domain::save::export_save_text(&state, &Wtf16::from_utf8(exported_at))
+}
+
+/// Returns the pretty `pg.game.v4` export text for an open handle.
+#[wasm_bindgen]
+pub fn handle_export_save(version: u32, handle: u64, exported_at: &str) -> String {
+    match state_for_handle(version, handle) {
+        Ok(state) => {
+            grimoria_domain::save::export_save_text(&state, &Wtf16::from_utf8(exported_at))
+        }
+        Err(failure) => failure,
+    }
+}
+
+/// Imports a `pg.game.v4` save and returns `{ok, state}` or the TS failure.
+#[wasm_bindgen]
+pub fn import_save_state(save_json: &str, at: &str) -> String {
+    match grimoria_domain::save::import_save_text(save_json, &Wtf16::from_utf8(at)) {
+        Ok(state) => Value::Object(vec![
+            (Wtf16::from_utf8("ok"), Value::Bool(true)),
+            (Wtf16::from_utf8("state"), state.to_value()),
+        ])
+        .to_wire(),
+        Err(error) => error.to_value().to_wire(),
+    }
+}
+
+/// Imports a `pg.game.v4` save into a new handle, or returns the TS failure.
+#[wasm_bindgen]
+pub fn handle_import_save(version: u32, save_json: &str, at: &str) -> String {
+    match grimoria_domain::save::import_save_text(save_json, &Wtf16::from_utf8(at)) {
+        Ok(state) => HANDLES.with(|table| table.borrow_mut().open(version, &state.to_json())),
+        Err(error) => error.to_value().to_wire(),
+    }
+}
+
+fn parse_state(state_json: &str) -> Result<grimoria_domain::State, String> {
+    grimoria_domain::State::parse(state_json).map_err(|error| error.to_failure_json())
+}
+
+fn state_for_handle(version: u32, handle: u64) -> Result<grimoria_domain::State, String> {
+    let exported = HANDLES.with(|table| table.borrow().export(version, handle));
+    let value = Value::parse(&exported).map_err(|error| error.to_failure_json())?;
+    let Value::Object(fields) = &value else {
+        return Err(exported);
+    };
+    if !matches!(
+        fields
+            .iter()
+            .find(|(field, _)| field.to_utf8().as_deref() == Ok("ok"))
+            .map(|(_, value)| value),
+        Some(Value::Bool(true))
+    ) {
+        return Err(exported);
+    }
+    let Some(state) = fields
+        .iter()
+        .find(|(field, _)| field.to_utf8().as_deref() == Ok("state"))
+        .map(|(_, value)| value)
+    else {
+        return Err(exported);
+    };
+    parse_state(&state.to_wire())
 }
 
 /// Parses and re-serializes a request in wire order.
