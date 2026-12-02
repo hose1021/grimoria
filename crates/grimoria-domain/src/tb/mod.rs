@@ -17,6 +17,7 @@ pub mod mastermind;
 pub mod model;
 pub mod moonchild;
 pub mod night;
+pub mod po;
 pub mod professor;
 pub mod registration;
 pub mod roles;

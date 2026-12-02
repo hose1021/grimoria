@@ -96,6 +96,7 @@ fn role_step_spec(role_id: &str) -> (&'static str, &'static str) {
         "assassin" => ("none", "one-any"),
         "professor" => ("none", "one-any"),
         "shabaloth" => ("none", "two"),
+        "po" => ("none", "po"),
         "imp" => ("none", "one-any"),
         "zombuul" => ("none", "one-any"),
         "gambler" => ("none", "player-character"),
@@ -357,6 +358,9 @@ pub fn build_queue(state: &State) -> Vec<Value> {
         let mut step = make_role_step(state, night, index, role_id, &actor, info_kind, target_mode);
         if role_id == "lunatic" {
             super::lunatic::configure_step(state, night, &mut step);
+        }
+        if role_id == "po" {
+            super::po::configure_step(state, &actor, &mut step);
         }
         if super::lunatic::is_demon_role(role_id) {
             super::lunatic::annotate_demon_step(state, &mut step);
@@ -1010,8 +1014,9 @@ pub fn complete_step(
             }
         }
         "po" => {
-            // The Lunatic shown the Po chooses zero to one player; the printed
-            // Po charge is not modelled, and nothing dies either way.
+            // The printed Po chooses nobody or one player, then exactly three
+            // after a no-one night. The Lunatic shown the Po only pretends:
+            // its bounds stay zero to one and nothing dies either way.
             let (min, max) = super::lunatic::bounds(&step);
             let duplicate = targets
                 .iter()
@@ -1521,6 +1526,29 @@ pub fn complete_step(
                 };
                 update_step_fields(state, key, vec![("note", text_value(&note))]);
             }
+            "po" => {
+                // The Goon makes the Po drunk at the moment it is chosen, so
+                // targets chosen before the Goon still die (Po r3104).
+                let goon_index = goon
+                    .as_ref()
+                    .filter(|trigger| trigger.sole_impairment)
+                    .and_then(|_| {
+                        targets.iter().position(|target| {
+                            model::player_role(state, target).as_deref() == Some("goon")
+                        })
+                    });
+                let outcome = super::po::resolve(state, context, actor, &targets, goon_index);
+                let (note, vars) = super::po::note(state, &targets, outcome);
+                update_step_fields(
+                    state,
+                    key,
+                    vec![
+                        ("note", text_value(&note)),
+                        ("noteKey", text_value(super::po::NOTE_KEY)),
+                        ("noteVars", vars),
+                    ],
+                );
+            }
             "imp" | "zombuul" => {
                 if let Some(target) = targets.first() {
                     let attack = match super::death::resolve_attack(
@@ -1830,6 +1858,15 @@ pub fn complete_step(
                     Value::Null,
                 ),
             },
+            "po" => (
+                Some(super::po::NOTE_KEY),
+                model::string(&completed, "note")
+                    .and_then(|value| value.to_utf8().ok())
+                    .unwrap_or_else(|| "Шаг выполнен.".to_string()),
+                model::get(&completed, "noteVars")
+                    .cloned()
+                    .unwrap_or(Value::Null),
+            ),
             // Every Demon learns the Lunatic's name and this night's targets,
             // even before the Demon's own ability resolves.
             other if super::lunatic::is_demon_role(other) => super::lunatic::demon_report(state)
