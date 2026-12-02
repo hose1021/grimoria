@@ -5,6 +5,7 @@ pub mod courtier;
 pub mod day;
 pub mod death;
 pub mod events;
+pub mod gambler;
 pub mod information;
 pub mod model;
 pub mod night;

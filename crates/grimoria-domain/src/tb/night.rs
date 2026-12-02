@@ -1018,6 +1018,19 @@ pub fn complete_step(
                     }
                 }
             }
+            "gambler" => {
+                let character = character_given
+                    .as_ref()
+                    .and_then(|given| model::string(given, "character"))
+                    .and_then(|value| value.to_utf8().ok());
+                if let (Some(target), Some(character)) = (targets.first(), character)
+                    && super::gambler::judge(state, actor, target, &character)
+                        == super::gambler::Guess::Wrong
+                {
+                    let number = model::night_number(state).max(1);
+                    super::death::kill(state, context, actor, "gambler", "night", number);
+                }
+            }
             "imp" | "zombuul" => {
                 if let Some(target) = targets.first() {
                     let attack = match super::death::resolve_attack(
@@ -2144,6 +2157,124 @@ mod tests {
             Err(StepProblem::Rejected { error_code, .. }) => assert_eq!(error_code, "error.39"),
             other => panic!("unexpected {other:?}"),
         }
+    }
+
+    fn gambler_guess(
+        state: &mut State,
+        context: &mut ExecutionContext,
+        target: &str,
+        character: &str,
+    ) -> Value {
+        complete_step(
+            state,
+            context,
+            "n2-1-gambler-1",
+            &object(vec![
+                (
+                    "targetIds",
+                    Value::Array(vec![Value::String(Wtf16::from_utf8(target))]),
+                ),
+                ("given", given_character(character)),
+            ]),
+        )
+        .unwrap()
+    }
+
+    fn gambler_effect(kind: &str) -> Value {
+        object(vec![
+            ("id", text_value("eff-gambler")),
+            ("kind", text_value(kind)),
+            ("sourceId", text_value("2")),
+            ("targetId", text_value("1")),
+            (
+                "start",
+                object(vec![
+                    ("phase", text_value("night")),
+                    ("number", Value::Number(2.0)),
+                ]),
+            ),
+            (
+                "expires",
+                object(vec![
+                    ("phase", text_value("night")),
+                    ("number", Value::Number(3.0)),
+                ]),
+            ),
+            ("active", Value::Bool(true)),
+        ])
+    }
+
+    #[test]
+    fn a_correct_gambler_guess_keeps_the_gambler_alive() {
+        let (mut state, mut context) = character_state("gambler", "player-character");
+        let step = gambler_guess(&mut state, &mut context, "2", "imp");
+        let actor = Wtf16::from_utf8("1");
+        assert!(model::is_alive(&state, &actor));
+        assert!(model::array(state.value(), "deaths").is_empty());
+        assert!(model::boolean(&step, "done").unwrap());
+        assert_eq!(
+            model::string(&step, "noteKey").and_then(|value| value.to_utf8().ok()),
+            Some("note.finished".to_string())
+        );
+    }
+
+    #[test]
+    fn a_wrong_gambler_guess_kills_the_gambler() {
+        let (mut state, mut context) = character_state("gambler", "player-character");
+        gambler_guess(&mut state, &mut context, "2", "chef");
+        let actor = Wtf16::from_utf8("1");
+        assert!(!model::is_alive(&state, &actor));
+        let deaths = model::array(state.value(), "deaths");
+        assert_eq!(deaths.len(), 1);
+        assert_eq!(
+            model::string(&deaths[0], "playerId").and_then(|value| value.to_utf8().ok()),
+            Some("1".to_string())
+        );
+        assert_eq!(
+            model::string(&deaths[0], "cause").and_then(|value| value.to_utf8().ok()),
+            Some("gambler".to_string())
+        );
+        assert_eq!(model::integer(&deaths[0], "number"), Some(2));
+        assert!(
+            model::array(state.value(), "log")
+                .iter()
+                .any(|entry| model::boolean(entry, "secret").unwrap_or(false)
+                    && model::string_eq(entry, "roleId", "gambler"))
+        );
+    }
+
+    #[test]
+    fn a_poisoned_or_drunk_gambler_does_not_die_on_a_wrong_guess() {
+        for kind in ["poison", "drunk"] {
+            let (mut state, mut context) = character_state("gambler", "player-character");
+            model::with_state_object(&mut state, |root| {
+                model::push(root, "effects", gambler_effect(kind));
+            });
+            gambler_guess(&mut state, &mut context, "2", "chef");
+            assert!(
+                model::is_alive(&state, &Wtf16::from_utf8("1")),
+                "a {kind}ed Gambler has no ability"
+            );
+            assert!(model::array(state.value(), "deaths").is_empty());
+        }
+    }
+
+    #[test]
+    fn the_gambler_may_guess_a_dead_player() {
+        let (mut state, mut context) = character_state("gambler", "player-character");
+        model::with_player(&mut state, &Wtf16::from_utf8("2"), |player| {
+            model::set(player, "alive", Value::Bool(false));
+        });
+        gambler_guess(&mut state, &mut context, "2", "imp");
+        assert!(model::is_alive(&state, &Wtf16::from_utf8("1")));
+        assert!(model::array(state.value(), "deaths").is_empty());
+
+        let (mut state, mut context) = character_state("gambler", "player-character");
+        model::with_player(&mut state, &Wtf16::from_utf8("2"), |player| {
+            model::set(player, "alive", Value::Bool(false));
+        });
+        gambler_guess(&mut state, &mut context, "2", "chef");
+        assert!(!model::is_alive(&state, &Wtf16::from_utf8("1")));
     }
 
     #[test]
