@@ -80,7 +80,7 @@ fn make_role_step(
     ])
 }
 
-fn role_step_spec(role_id: &str) -> (&'static str, &'static str) {
+fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
     match role_id {
         "washerwoman" | "librarian" | "investigator" => ("one-of-two", "none"),
         "chef" | "empath" => ("number", "none"),
@@ -101,6 +101,9 @@ fn role_step_spec(role_id: &str) -> (&'static str, &'static str) {
         "zombuul" => ("none", "one-any"),
         "gambler" => ("none", "player-character"),
         "gossip" => ("none", "one-any"),
+        // The first night is information; every later wake takes a victim.
+        "godfather" if night > 1 => ("none", "one-any"),
+        "godfather" => ("note", "none"),
         "exorcist" => ("note", "one-any"),
         "courtier" => ("none", "one-character"),
         "chambermaid" => ("number", "two"),
@@ -165,7 +168,7 @@ fn moonchild_step(state: &State, night: u32, index: usize) -> Option<Value> {
     if blocked.contains(&actor) {
         return None;
     }
-    let (info_kind, target_mode) = role_step_spec("moonchild");
+    let (info_kind, target_mode) = role_step_spec("moonchild", night);
     let mut step = make_role_step(
         state,
         night,
@@ -337,6 +340,11 @@ pub fn build_queue(state: &State) -> Vec<Value> {
         if role_id == "gossip" && !super::gossip::wakes(state, night) {
             continue;
         }
+        // The Godfather learns the Outsiders on the first night and otherwise
+        // only wakes after an Outsider died during the day.
+        if role_id == "godfather" && !first && !super::godfather::wakes(state, night) {
+            continue;
+        }
         if role_id == "assassin" && model::used_flag(state, &actor, "assassin") {
             continue;
         }
@@ -354,7 +362,7 @@ pub fn build_queue(state: &State) -> Vec<Value> {
         if role_id == "lunatic" && super::lunatic::skips_wake(state, night) {
             continue;
         }
-        let (info_kind, target_mode) = role_step_spec(role_id);
+        let (info_kind, target_mode) = role_step_spec(role_id, night);
         let mut step = make_role_step(state, night, index, role_id, &actor, info_kind, target_mode);
         if role_id == "lunatic" {
             super::lunatic::configure_step(state, night, &mut step);
@@ -470,7 +478,7 @@ pub fn insert_death_step(state: &mut State, role_id: &str, actor: &Wtf16) {
                 .position(|role| role.as_str() == role_id)
         })
         .unwrap_or_else(|| night_queue(state).len());
-    let (info_kind, target_mode) = role_step_spec(role_id);
+    let (info_kind, target_mode) = role_step_spec(role_id, night);
     let mut step = make_role_step(state, night, index, role_id, actor, info_kind, target_mode);
     set(&mut step, "deadTonight", Value::Bool(true));
     if role_id == "moonchild"
@@ -525,7 +533,7 @@ pub fn insert_resurrected_step(state: &mut State, actor: &Wtf16, after_order: f6
         let Some(_) = crate::registry::night_position(&role_id, true) else {
             return;
         };
-        let (info_kind, target_mode) = role_step_spec(&role_id);
+        let (info_kind, target_mode) = role_step_spec(&role_id, night);
         let mut step = make_role_step(
             state,
             night,
@@ -584,7 +592,7 @@ pub fn insert_resurrected_step(state: &mut State, actor: &Wtf16, after_order: f6
     if reopened {
         return;
     }
-    let (info_kind, target_mode) = role_step_spec(&role_id);
+    let (info_kind, target_mode) = role_step_spec(&role_id, night);
     let step = make_role_step(state, night, index, &role_id, actor, info_kind, target_mode);
     let order = index as f64;
     model::with_state_object(state, |root| {
@@ -1402,6 +1410,21 @@ pub fn complete_step(
                 };
                 update_step_fields(state, key, vec![("note", text_value(&note))]);
             }
+            "godfather" => {
+                if let Some(target) = targets.first() {
+                    let note = match super::godfather::resolve(state, context, actor, target) {
+                        super::godfather::Outcome::Killed => {
+                            format!("Погиб: {}.", model::name_of(state, target))
+                        }
+                        super::godfather::Outcome::Impaired => {
+                            "Способность не сработала: Крёстный Отец отравлен или пьян."
+                                .to_string()
+                        }
+                        super::godfather::Outcome::NoDeath => "Смертей нет.".to_string(),
+                    };
+                    update_step_fields(state, key, vec![("note", text_value(&note))]);
+                }
+            }
             "gambler" => {
                 let character = character_given
                     .as_ref()
@@ -1881,6 +1904,22 @@ pub fn complete_step(
                 }),
             "gossip" => (
                 Some("note.bmr.gossip"),
+                model::string(&completed, "note")
+                    .and_then(|value| value.to_utf8().ok())
+                    .unwrap_or_else(|| "Шаг выполнен.".to_string()),
+                Value::Null,
+            ),
+            "godfather" if model::night_number(state) <= 1 => {
+                let outsiders = super::godfather::outsiders_in_play(state);
+                let labels = super::godfather::outsider_labels(state);
+                (
+                    Some("note.bmr.godfatherOutsiders"),
+                    format!("Изгои в игре: {labels}."),
+                    object(vec![("outsiders", text_value(&outsiders.join(", ")))]),
+                )
+            }
+            "godfather" => (
+                Some("note.bmr.godfather"),
                 model::string(&completed, "note")
                     .and_then(|value| value.to_utf8().ok())
                     .unwrap_or_else(|| "Шаг выполнен.".to_string()),
@@ -2732,7 +2771,7 @@ mod tests {
             model::get(&step, "given").and_then(|given| model::string(given, "character")),
             Some(Wtf16::from_utf8("chef"))
         );
-        assert_eq!(role_step_spec("courtier").1, "one-character");
+        assert_eq!(role_step_spec("courtier", 1).1, "one-character");
     }
 
     #[test]
@@ -2774,7 +2813,7 @@ mod tests {
             model::array(&step, "targetIds").first(),
             Some(&Value::String(Wtf16::from_utf8("2")))
         );
-        assert_eq!(role_step_spec("gambler").1, "player-character");
+        assert_eq!(role_step_spec("gambler", 1).1, "player-character");
     }
 
     #[test]
