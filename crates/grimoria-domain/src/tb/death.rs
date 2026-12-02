@@ -41,6 +41,9 @@ pub fn kill(
     if !model::boolean(&player, "alive").unwrap_or(false) {
         return None;
     }
+    if cause == "execution" && devil_advocate_protects(state, player_id, state_at(state)) {
+        return None;
+    }
     if sailor_safe(state, player_id, state_at(state)) {
         return None;
     }
@@ -309,6 +312,12 @@ fn fool_survives(state: &State, target: &Wtf16, at: crate::effects::DeadAt) -> b
 fn sailor_safe(state: &State, target: &Wtf16, at: crate::effects::DeadAt) -> bool {
     model::player_role(state, target).as_deref() == Some("sailor")
         && !is_impaired(state, target, at)
+}
+
+fn devil_advocate_protects(state: &State, target: &Wtf16, at: crate::effects::DeadAt) -> bool {
+    crate::effects::active_effects(state, Some("survives-execution"), at)
+        .iter()
+        .any(|effect| effect.target_id.as_ref() == Some(target))
 }
 
 fn innkeeper_safe(state: &State, target: &Wtf16, at: crate::effects::DeadAt) -> bool {

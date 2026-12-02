@@ -92,6 +92,7 @@ fn role_step_spec(role_id: &str) -> (&'static str, &'static str) {
         "poisoner" => ("none", "one-any"),
         "sailor" => ("note", "one-any"),
         "innkeeper" => ("note", "two"),
+        "devilsadvocate" => ("note", "one-any"),
         "imp" => ("none", "one-any"),
         "spy" => ("grimoire", "none"),
         "scarletwoman" => ("none", "none"),
@@ -794,6 +795,51 @@ pub fn complete_step(
                             true,
                         );
                     }
+                }
+            }
+            "devilsadvocate" => {
+                let Some(target) = targets.first() else {
+                    return Err(StepProblem::rejected("error.36", "Выберите цель."));
+                };
+                if !model::is_alive(state, target) {
+                    return Err(StepProblem::rejected("error.36", "Цель должна быть жива."));
+                }
+                let last = model::player(state, actor)
+                    .and_then(|player| model::get(player, "used"))
+                    .and_then(|used| model::get(used, "devilsadvocate"))
+                    .and_then(|value| match value {
+                        Value::String(text) => text.to_utf8().ok(),
+                        _ => None,
+                    });
+                let target_text = target.to_utf8().ok();
+                if last.as_ref() == target_text.as_ref() {
+                    return Err(StepProblem::rejected(
+                        "error.36",
+                        "Нельзя выбрать того же игрока, что прошлой ночью.",
+                    ));
+                }
+                model::with_player(state, actor, |player| {
+                    if let Some(used) = model::field_mut(player, "used") {
+                        model::set(used, "devilsadvocate", Value::String(target.clone()));
+                    } else {
+                        model::set(
+                            player,
+                            "used",
+                            object(vec![("devilsadvocate", Value::String(target.clone()))]),
+                        );
+                    }
+                });
+                if !crate::effects::is_impaired(state, actor, crate::effects::state_at(state)) {
+                    add_effect(
+                        state,
+                        context,
+                        "survives-execution",
+                        actor,
+                        target,
+                        "night",
+                        model::night_number(state).max(1) + 1,
+                        true,
+                    );
                 }
             }
             "monk" => {

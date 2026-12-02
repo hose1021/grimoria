@@ -343,6 +343,62 @@ mod tests {
     }
 
     #[test]
+    fn the_devil_advocate_protects_the_chosen_execution() {
+        use crate::command::Inputs;
+        use grimoria_wire::Wtf16;
+
+        let mut state =
+            crate::tb::setup::create_game(7, &Wtf16::from_utf8("2026-11-28T00:00:00.000Z"));
+        let bag = Value::parse(
+            r#"{"id":"da-s1","type":"bagUpdate","payload":{"patch":{"script":{"id":"da-steps","name":"DA","edition":"custom","source":"file","roles":["chef","empath","soldier","monk","virgin","devilsadvocate","imp","washerwoman","librarian","investigator"]},"count":7,"resetRoster":true,"roles":["chef","empath","soldier","monk","virgin","devilsadvocate","imp"],"bluffs":["washerwoman","librarian","investigator"]}}}"#,
+        )
+        .unwrap();
+        let inputs = |id: &str| {
+            Inputs::parse(&format!(
+                r#"{{"timestamp":"2026-11-28T00:00:00.000Z","seed":"seed","id":"{id}"}}"#
+            ))
+            .unwrap()
+        };
+        let _ = crate::apply(&mut state, &bag, &inputs("da-s1"));
+        let start = Value::parse(r#"{"id":"da-s2","type":"startGame","payload":{}}"#).unwrap();
+        let _ = crate::apply(&mut state, &start, &inputs("da-s2"));
+        let queue = crate::tb::night::night_queue(&state);
+        let step = queue
+            .iter()
+            .find(|step| crate::tb::model::string_eq(step, "roleId", "devilsadvocate"))
+            .expect("the Devil Advocate wakes");
+        let key = crate::tb::model::string(step, "key")
+            .and_then(|value| value.to_utf8().ok())
+            .expect("step key");
+        let actor = crate::tb::model::string(step, "actorId").expect("actor");
+        let target = crate::tb::model::order(&state)
+            .into_iter()
+            .find(|id| id != &actor)
+            .expect("target");
+        let target_text = target.to_utf8().expect("target text");
+        let mut context = crate::kernel::ExecutionContext::new(
+            Wtf16::from_utf8("da-step"),
+            Wtf16::from_utf8("2026-11-28T00:00:00.000Z"),
+            Wtf16::from_utf8(crate::command::RULESET_VERSION),
+            &Wtf16::from_utf8("fp"),
+            &state,
+        );
+        let options = Value::parse(&format!(r#"{{"targetIds":["{target_text}"]}}"#)).unwrap();
+        crate::tb::night::complete_step(&mut state, &mut context, &key, &options)
+            .expect("the step completes");
+        let effects = crate::tb::model::array(state.value(), "effects");
+        assert!(effects.iter().any(|effect| {
+            crate::tb::model::string_eq(effect, "kind", "survives-execution")
+                && crate::tb::model::string(effect, "targetId") == Some(target.clone())
+        }));
+        assert!(
+            crate::tb::death::kill(&mut state, &mut context, &target, "execution", "day", 1)
+                .is_none()
+        );
+        assert!(crate::tb::model::is_alive(&state, &target));
+    }
+
+    #[test]
     fn the_sailor_step_makes_the_chosen_player_drunk() {
         use crate::command::Inputs;
         use grimoria_wire::Wtf16;
