@@ -263,6 +263,27 @@ export const MUTANTS: Mutant[] = [
     replaceAll: true,
   },
   {
+    name: "fool protection dropped",
+    test: "tb::death::tests::the_fool_survives_once_then_dies",
+    file: "crates/grimoria-domain/src/tb/death.rs",
+    from: `    !matches!(used, Some(Value::Bool(true)))`,
+    to: `    false`,
+  },
+  {
+    name: "tea lady protection dropped",
+    test: "tb::death::tests::the_tealady_protects_good_neighbours",
+    file: "crates/grimoria-domain/src/tb/death.rs",
+    from: `            && model::team_of_player(state, id).is_some_and(super::roles::Team::is_good)`,
+    to: `            && false`,
+  },
+  {
+    name: "assassin bypass ignored",
+    test: "script::tests::the_assassin_bypasses_protection_once",
+    file: "crates/grimoria-domain/src/tb/death.rs",
+    from: `    if !bypass {`,
+    to: `    if true {`,
+  },
+  {
     name: "script patch discarded",
     test: "script::tests::a_script_definition_sets_and_runs_without_code_changes",
     file: "crates/grimoria-domain/src/tb/commands.rs",

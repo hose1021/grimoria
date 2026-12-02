@@ -82,7 +82,7 @@ Issue: #535
   lookup and jinx snapshot tests pass.
 - Roster reset without a script: `a_roster_reset_without_a_script_keeps_the_current_script`
   proves `set_roster` preserves `script` and `scriptId`.
-- Mutation gate: 30/30 killed, including the script-patch probe.
+- Mutation gate: 33/33 killed, including the script-patch, Fool, Tea Lady and Assassin-bypass probes.
 - Registry: 72 records (22 TB, 25 BMR, 25 S&V) with snapshot teams, setup flags and matrix oldids; `invariants` accepts any registered role instead of the 72-id literal. Non-TB records are `unsupported` until their handlers land.
 - Setup: bag counts, membership and team alignment resolve through the registry; a mixed TB+BMR bag validates (`a_mixed_bag_validates_through_the_registry`).
 - Registry gate: `a_test_character_is_added_through_the_registry_alone`
