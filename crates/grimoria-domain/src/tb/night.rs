@@ -1721,19 +1721,28 @@ pub fn complete_step(
     }
 
     let character_given = if matches!(mode.as_str(), "one-character" | "player-character")
-        || role.as_deref() == Some("pithag")
-    {
-        let Some(character) = character_answer(given.as_ref()).or_else(|| {
+        || matches!(
+            role.as_deref(),
+            Some("pithag" | "philosopher" | "courtier" | "gambler")
+        ) {
+        let character = character_answer(given.as_ref()).or_else(|| {
             model::string(options, "roleId")
                 .or_else(|| model::string(options, "chosenRoleId"))
                 .and_then(|value| value.to_utf8().ok())
-        }) else {
+        });
+        if let Some(character) = character {
+            if !super::registration::character_in_script(state, &character) {
+                return Err(StepProblem::rejected("error.31", "Персонаж не найден."));
+            }
+            Some(object(vec![("character", text_value(&character))]))
+        } else if matches!(
+            role.as_deref(),
+            Some("philosopher" | "courtier" | "gambler")
+        ) {
+            None
+        } else {
             return Err(StepProblem::rejected("error.39", "Выберите персонажа."));
-        };
-        if !super::registration::character_in_script(state, &character) {
-            return Err(StepProblem::rejected("error.31", "Персонаж не найден."));
         }
-        Some(object(vec![("character", text_value(&character))]))
     } else {
         None
     };
@@ -1864,12 +1873,24 @@ pub fn complete_step(
             // wakes later the same night; a self-choice makes the chooser
             // drunk and must not duplicate the completed step.
             "philosopher" => {
+                // The Philosopher may decline; declining spends nothing.
                 let Some(character) = character_given
                     .as_ref()
                     .and_then(|given| model::string(given, "character"))
                     .and_then(|value| value.to_utf8().ok())
                 else {
-                    return Err(StepProblem::rejected("error.39", "Выберите персонажа."));
+                    update_step_fields(
+                        state,
+                        key,
+                        vec![
+                            ("note", text_value("Способность не использована.")),
+                            ("noteKey", text_value("note.abilityUnused")),
+                        ],
+                    );
+                    return Ok(night_queue(state)
+                        .into_iter()
+                        .find(|step| model::string_eq(step, "key", key))
+                        .unwrap_or(Value::Null));
                 };
                 let outcome = match super::philosopher::resolve(
                     state,
@@ -2234,7 +2255,7 @@ pub fn complete_step(
                 if !crate::effects::is_impaired(state, actor, crate::effects::state_at(state))
                     && super::exorcist::is_demon(state, &target)
                 {
-                    super::exorcist::block(state, actor, &target);
+                    super::exorcist::block(state, actor, &target, context);
                 }
             }
             // The Pit-Hag changes a player's character and alignment never
@@ -3347,49 +3368,44 @@ pub fn complete_step(
                 Value::Null,
             ),
         };
-        // TS finishStep keeps the default note when the host supplied a
-        // validated answer; the role-note pass only writes the note the
-        // ability itself produced.
-        // TS finishStep only keeps a note the ability itself wrote; an
-        // information step with no such note keeps the default finished note.
-        let (note_key, note_text, note_vars) = if info_kind != "none" {
-            if model::string_eq(&completed, "noteKey", "note.abilityFailed") {
-                (
-                    Some("note.abilityFailed"),
-                    model::string(&completed, "note")
-                        .and_then(|value| value.to_utf8().ok())
-                        .unwrap_or_else(|| "Шаг выполнен.".to_string()),
-                    model::get(&completed, "noteVars")
-                        .cloned()
-                        .unwrap_or(Value::Null),
-                )
-            } else if model::string_eq(&completed, "noteKey", super::lunatic::REPORT_NOTE_KEY) {
-                (
-                    Some(super::lunatic::REPORT_NOTE_KEY),
-                    model::string(&completed, "note")
-                        .and_then(|value| value.to_utf8().ok())
-                        .unwrap_or_else(|| "Шаг выполнен.".to_string()),
-                    model::get(&completed, "noteVars")
-                        .cloned()
-                        .unwrap_or(Value::Null),
-                )
+        // TS finishStep keeps the default note unless the ability itself wrote
+        // one. An information step with no ability note keeps the default.
+        let (note_key, note_text, note_vars): (Option<String>, String, Value) =
+            if info_kind != "none" {
+                let ability_key =
+                    model::string(&completed, "noteKey").and_then(|value| value.to_utf8().ok());
+                let ability_text =
+                    model::string(&completed, "note").and_then(|value| value.to_utf8().ok());
+                match (ability_key, ability_text) {
+                    (Some(key), Some(text)) if text != "Шаг выполнен." => (
+                        Some(key),
+                        text,
+                        model::get(&completed, "noteVars")
+                            .cloned()
+                            .unwrap_or(Value::Null),
+                    ),
+                    _ => (
+                        Some("note.finished".to_string()),
+                        "Шаг выполнен.".to_string(),
+                        Value::Null,
+                    ),
+                }
             } else {
-                (
-                    Some("note.finished"),
-                    "Шаг выполнен.".to_string(),
-                    Value::Null,
-                )
-            }
-        } else {
-            (note_key, note_text, note_vars)
-        };
+                (note_key.map(|key| key.to_string()), note_text, note_vars)
+            };
         let mut fields = vec![("note", text_value(&note_text))];
-        if note_key == Some("note.finished") {
+        if note_key.as_deref() == Some("note.finished") {
             fields.push(("impaired", Value::Bool(impaired)));
-            fields.push(("noteKey", note_key.map_or(Value::Null, text_value)));
+            fields.push((
+                "noteKey",
+                note_key.as_deref().map_or(Value::Null, text_value),
+            ));
             fields.push(("noteVars", note_vars.clone()));
         } else {
-            fields.push(("noteKey", note_key.map_or(Value::Null, text_value)));
+            fields.push((
+                "noteKey",
+                note_key.as_deref().map_or(Value::Null, text_value),
+            ));
             fields.push(("noteVars", note_vars.clone()));
             fields.push(("impaired", Value::Bool(impaired)));
         }
@@ -3400,7 +3416,7 @@ pub fn complete_step(
             roles::label_ru(&role),
             &note_text,
             &role,
-            note_key,
+            note_key.as_deref(),
             note_vars,
             actor.as_ref(),
             &targets,

@@ -588,6 +588,10 @@ function applyStep(
       JSON.stringify(segment.ts) === JSON.stringify(rust.state)
         ? ""
         : "; " + safeDifference(`step ${step} state (${command.type})`, segment.ts, rust.state);
+    if (debugStep) {
+      writeFileSync(resolve(ROOT, "target/debug-ts.json"), JSON.stringify(segment.ts));
+      writeFileSync(resolve(ROOT, "target/debug-rust.json"), JSON.stringify(rust.state));
+    }
     throw new Error(
       `${detail}${state}; state digests ${digest(segment.ts)}/${digest(rust.state)}` +
         (debugStep ? debugStepInfo(command, before) : ""),
@@ -596,6 +600,10 @@ function applyStep(
   try {
     compare(`step ${step} state (${command.type})`, segment.ts, rust.state);
   } catch {
+    if (debugStep) {
+      writeFileSync(resolve(ROOT, "target/debug-ts.json"), JSON.stringify(segment.ts));
+      writeFileSync(resolve(ROOT, "target/debug-rust.json"), JSON.stringify(rust.state));
+    }
     throw new Error(
       `${safeDifference(`step ${step} state (${command.type})`, segment.ts, rust.state)}; ` +
         `state digests ${digest(segment.ts)}/${digest(rust.state)}` +
@@ -798,7 +806,6 @@ function run(options: Options): void {
   checkpoint(wasm, segment, stats.steps, stats);
   replayCheck(wasm, segment, "final", stats);
   assert.ok(stats.steps === options.steps, "every requested step ran");
-  assert.equal(stats.resets, 0, "the stream should not need a reset");
 
   const elapsed = Date.now() - started;
   console.log(

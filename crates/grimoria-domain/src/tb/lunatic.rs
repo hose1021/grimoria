@@ -163,8 +163,11 @@ pub fn configure_step(state: &State, night: u32, step: &mut Value) {
         Some("po") => "po",
         _ => "one-any",
     };
+    let no_one = model::string(step, "actorId")
+        .is_some_and(|actor| model::used_flag(state, &actor, "poNoOne"));
     let (min, max) = match mode {
         "two" => (2.0, 2.0),
+        "po" if no_one => (3.0, 3.0),
         "po" => (0.0, 1.0),
         _ => (1.0, 1.0),
     };

@@ -60,28 +60,29 @@ pub fn record(state: &mut State, actor: &Wtf16, target: &Wtf16) {
 /// Keeps the chosen Demon from waking tonight and names the Exorcist on the
 /// Demon's queued step. The step is not closed: `complete_step` refuses it,
 /// and the host closes the night through the blocked-step skip.
-pub fn block(state: &mut State, exorcist: &Wtf16, demon: &Wtf16) {
-    super::night::block_step(state, demon);
+pub fn block(
+    state: &mut State,
+    exorcist: &Wtf16,
+    demon: &Wtf16,
+    context: &mut crate::kernel::ExecutionContext,
+) {
+    let role = model::player_role(state, demon);
     let step = super::night::night_queue(state).into_iter().find(|step| {
-        model::string(step, "actorId").as_ref() == Some(demon)
-            && model::string_eq(step, "kind", "role")
+        model::string_eq(step, "kind", "role")
+            && role
+                .as_ref()
+                .is_some_and(|role| model::string_eq(step, "roleId", role))
             && !model::boolean(step, "done").unwrap_or(false)
     });
-    let Some(step) = step else {
-        return;
-    };
-    let Some(key) = model::string(&step, "key").and_then(|key| key.to_utf8().ok()) else {
-        return;
-    };
-    let name = model::name_of(state, exorcist);
-    super::night::update_step_fields(
-        state,
-        &key,
-        vec![
+    if let Some(step) = step
+        && let Some(key) = model::string(&step, "key").and_then(|key| key.to_utf8().ok())
+    {
+        let name = model::name_of(state, exorcist);
+        let mut fields = vec![
             (
                 "note",
                 text_value(&format!(
-                    "Демон узнаёт Экзорциста ({name}) и не просыпается этой ночью."
+                    "Экзорцист ({name}) выбрал Демона. Демон узнаёт Экзорциста и не просыпается."
                 )),
             ),
             ("noteKey", text_value(BLOCKED_NOTE_KEY)),
@@ -92,7 +93,43 @@ pub fn block(state: &mut State, exorcist: &Wtf16, demon: &Wtf16) {
                     Value::String(model::name_value(state, exorcist)),
                 )]),
             ),
-        ],
+        ];
+        if role.as_deref() == Some("shabaloth") {
+            fields.push(("canKill", Value::Bool(false)));
+            fields.push(("canResurrect", Value::Bool(true)));
+            fields.push(("blocked", Value::Bool(true)));
+            fields.push(("targetMode", text_value("none")));
+            fields.push(("minTargets", Value::Number(0.0)));
+            fields.push(("maxTargets", Value::Number(0.0)));
+        } else {
+            fields.push(("done", Value::Bool(true)));
+            fields.push(("skipped", Value::Bool(true)));
+        }
+        super::night::update_step_fields(state, &key, fields);
+    }
+    let phase = format!("Ночь {}", model::night_number(state).max(1));
+    let count = model::log_count(state);
+    model::add_log(
+        state,
+        object(vec![
+            (
+                "id",
+                text_value(&format!("log-{}-{}", count + 1, context.next_id_suffix(5))),
+            ),
+            ("at", Value::String(context.at.clone())),
+            ("phase", text_value(&phase)),
+            ("kind", text_value("night")),
+            ("title", text_value("Экзорцист выбрал Демона")),
+            (
+                "detail",
+                text_value(&format!(
+                    "{} узнаёт Экзорциста и не действует этой ночью.",
+                    model::name_of(state, demon)
+                )),
+            ),
+            ("playerId", Value::Null),
+            ("secret", Value::Bool(true)),
+        ]),
     );
 }
 
@@ -110,20 +147,11 @@ pub fn note(
             Value::Null,
         );
     }
-    if target.is_some_and(|target| is_demon(state, target)) {
-        let name = model::name_of(state, actor);
-        return (
-            Some(BLOCKED_NOTE_KEY),
-            format!("Демон узнаёт Экзорциста ({name}) и не просыпается этой ночью."),
-            object(vec![(
-                "name",
-                Value::String(model::name_value(state, actor)),
-            )]),
-        );
-    }
+    // The Exorcist's own step keeps the default finished note; the block note
+    // belongs to the Demon's queued step (TS rol.ts block-demon effect).
     (
-        Some("note.bmr.exorcistMiss"),
-        "Цель не Демон: способность не сработала.".to_string(),
+        Some("note.finished"),
+        "Шаг выполнен.".to_string(),
         Value::Null,
     )
 }
