@@ -668,9 +668,13 @@ journal base; a rejected first commit restores the base. Preview and validate of
 reset-history commands use the plain state-size rule. A rejected reset preserves
 the known-id set, and an undone applied replace removes the id it inserted. Open
 parse errors keep their category and the per-call aggregate request limit is
-enforced. Regression tests cover each case. Open: the handle budget rows run on
-the same fresh-game workload as the stateless rows; a TS-glue differential
-script does not exist, so the Rust wasm tests are the differential evidence.
+enforced. Regression tests cover export parity, malformed containers on apply, preview
+and validate, the final-state limit rollback and the aggregate limit. The
+rejected-reset known set and the reset preview rule are code-verified only. The
+independent review confirmed all four blocking defects resolved with no
+remaining blocking defect. Open: the handle budget rows run on the same
+fresh-game workload as the stateless rows; a TS-glue differential script does
+not exist, so the Rust wasm tests are the differential evidence.
 
 ## Disposition summary
 

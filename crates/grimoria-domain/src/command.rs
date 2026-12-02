@@ -5385,16 +5385,30 @@ mod tests {
                 Some(Value::Number(value)) => *value as u64,
                 other => panic!("missing handle: {other:?}"),
             };
-            let applied =
-                Value::parse(&table.apply(HANDLE_VERSION, handle, command_json, inputs_json))
-                    .unwrap();
-            let result = field(entries(&applied).unwrap(), "result").unwrap();
-            assert_eq!(
-                text(field(entries(result).unwrap(), "errorCode"))
-                    .and_then(|value| value.to_utf8().ok())
-                    .as_deref(),
-                Some("unsupported-state")
-            );
+            for (label, response) in [
+                (
+                    "apply",
+                    table.apply(HANDLE_VERSION, handle, command_json, inputs_json),
+                ),
+                (
+                    "preview",
+                    table.preview(HANDLE_VERSION, handle, command_json, inputs_json),
+                ),
+                (
+                    "validate",
+                    table.validate(HANDLE_VERSION, handle, command_json, inputs_json),
+                ),
+            ] {
+                let parsed = Value::parse(&response).unwrap();
+                let result = field(entries(&parsed).unwrap(), "result").unwrap_or(&parsed);
+                assert_eq!(
+                    text(field(entries(result).unwrap(), "errorCode"))
+                        .and_then(|value| value.to_utf8().ok())
+                        .as_deref(),
+                    Some("unsupported-state"),
+                    "{label}"
+                );
+            }
         }
     }
 
@@ -5424,6 +5438,12 @@ mod tests {
                 .and_then(|value| value.to_utf8().ok())
                 .as_deref(),
             Some("rejected")
+        );
+        assert_eq!(
+            text(field(entries(result).unwrap(), "errorCode"))
+                .and_then(|value| value.to_utf8().ok())
+                .as_deref(),
+            Some("limit")
         );
         let after = table.export(HANDLE_VERSION, handle);
         assert_eq!(after, before);
