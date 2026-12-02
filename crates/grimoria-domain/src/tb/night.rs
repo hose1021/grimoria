@@ -103,6 +103,7 @@ fn role_step_spec(role_id: &str) -> (&'static str, &'static str) {
         "courtier" => ("none", "one-character"),
         "chambermaid" => ("number", "two"),
         "lunatic" => ("note", "one-any"),
+        "grandmother" => ("character", "one-any"),
         "spy" => ("grimoire", "none"),
         "scarletwoman" => ("none", "none"),
         _ => ("none", "none"),
@@ -175,6 +176,11 @@ pub fn build_queue(state: &State) -> Vec<Value> {
         // The Scarlet Woman is passive; her succession resolves when the Demon
         // dies, not as a nightly wake. The TypeScript queue omits this entry.
         if role_id == "scarletwoman" {
+            continue;
+        }
+        // The Grandmother only learns her grandchild on the first night; her
+        // other-night reminder is the Demon-kill condition, not a wake.
+        if role_id == "grandmother" && !first {
             continue;
         }
         if role_id == "minioninfo" {
@@ -447,6 +453,9 @@ pub fn insert_resurrected_step(state: &mut State, actor: &Wtf16, after_order: f6
         return;
     };
     let night = model::night_number(state).max(1);
+    if role_id == "grandmother" && night != 1 {
+        return;
+    }
     let Some(index) = night_sequence(state, night)
         .iter()
         .position(|role| role == &role_id)
@@ -922,6 +931,12 @@ pub fn complete_step(
             problem.reason(),
         ));
     }
+    // The grandchild is a good Townsfolk or Outsider (Grandmother r2978).
+    if role.as_deref() == Some("grandmother")
+        && let Some((error_code, reason)) = super::grandmother::target_problem(state, &targets)
+    {
+        return Err(StepProblem::rejected(error_code, reason));
+    }
 
     let character_given = if matches!(mode.as_str(), "one-character" | "player-character") {
         let Some(character) = character_answer(given.as_ref()) else {
@@ -948,6 +963,8 @@ pub fn complete_step(
 
     let info = if role.as_deref() == Some("chambermaid") {
         super::chambermaid::info(state, actor.as_ref(), &targets)
+    } else if role.as_deref() == Some("grandmother") {
+        super::grandmother::info(state, actor.as_ref(), targets.first())
     } else {
         super::information::info_for_step(state, &step, &targets, &registrations)
     };
@@ -1009,6 +1026,11 @@ pub fn complete_step(
                 if model::night_number(state) > 1 {
                     super::lunatic::record_choice(state, actor, &targets);
                     super::lunatic::report_to_demon(state, &targets);
+                }
+            }
+            "grandmother" => {
+                if let Some(target) = targets.first() {
+                    super::grandmother::remember(state, target);
                 }
             }
             "poisoner" => {
@@ -1607,6 +1629,22 @@ pub fn complete_step(
                     .unwrap_or_else(|| "Шаг выполнен.".to_string()),
                 Value::Null,
             ),
+            "grandmother" => {
+                let character = targets
+                    .first()
+                    .and_then(|target| model::player_role(state, target))
+                    .unwrap_or_default();
+                let label = crate::registry::character(&character)
+                    .map_or(character.clone(), |character| character.name.to_string());
+                (
+                    Some("note.grandmother"),
+                    format!("Внук: {target_name} — {label}."),
+                    object(vec![
+                        ("name", Value::String(target_value.clone())),
+                        ("roleId", text_value(&character)),
+                    ]),
+                )
+            }
             "exorcist" => match actor.as_ref() {
                 Some(actor) => super::exorcist::note(state, actor, targets.first(), impaired),
                 None => (

@@ -553,6 +553,9 @@ pub fn resolve_attack_with(
             }
         });
     }
+    // "If the Demon kills them, you die too" (Grandmother r2978). Only the
+    // Demon's own attack, and only when the victim is the stored grandchild.
+    super::grandmother::on_demon_kill(state, context, attacker, &victim);
     let inheritance = if was_demon && !is_registered_death(&death) {
         resolve_demon_death(state, context, &victim, cause, living_before)
     } else {
