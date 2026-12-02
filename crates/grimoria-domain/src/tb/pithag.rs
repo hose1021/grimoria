@@ -288,6 +288,30 @@ mod tests {
             model::string(&completed, "noteKey").and_then(|value| value.to_utf8().ok()),
             Some(IN_PLAY_KEY.to_string())
         );
+        assert!(
+            crate::tb::night::night_queue(&state)
+                .iter()
+                .all(|step| model::string(step, "actorId").as_ref() != Some(&w("3"))),
+            "an in-play answer creates no wake"
+        );
+    }
+
+    #[test]
+    fn an_impaired_pit_hag_creates_no_wake() {
+        let (mut state, mut context) = night_state(2);
+        let at = crate::effects::state_at(&state);
+        crate::effects::add_player_effect(&mut state, "poison", &w("5"), &w("1"), at, None);
+        let key = pithag_key(&state);
+
+        complete_step(&mut state, &mut context, &key, &answer("3", "clockmaker"))
+            .expect("the step completes without effect");
+
+        assert!(
+            crate::tb::night::night_queue(&state)
+                .iter()
+                .all(|step| model::string(step, "actorId").as_ref() != Some(&w("3"))),
+            "an impaired answer creates no wake"
+        );
     }
 
     #[test]

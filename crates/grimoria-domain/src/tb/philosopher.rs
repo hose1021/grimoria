@@ -5,13 +5,13 @@
 //! `src/core/engine/sv.ts` (`philosopherAbilityStep`).
 //!
 //! "Once per game, at night, choose a good character: gain that ability. If
-//! this character is in play, they are drunk." A character not in play is
+//! this character is in play, they are drunk." The chosen character is always
 //! stored on the seat as `used.philosopherAbility`, and the night queue
 //! inserts the borrowed wake at that character's printed slot. A character in
-//! play instead makes its holder drunk for as long as the Philosopher lives
-//! and is not impaired; the Philosopher gains nothing. The choice is optional,
-//! so an unspent Philosopher may skip the step. A drunk or poisoned
-//! Philosopher spends the ability without effect.
+//! play additionally makes its holder drunk for as long as the Philosopher
+//! lives and is not impaired. The choice is optional, so an unspent
+//! Philosopher may skip the step. A drunk or poisoned Philosopher spends the
+//! ability without effect.
 
 use grimoria_wire::Wtf16;
 
@@ -345,7 +345,7 @@ mod tests {
     fn an_in_play_character_makes_its_holder_drunk_without_gaining() {
         let (mut state, mut context) = night_state(1);
 
-        borrow(&mut state, &mut context, "dreamer").unwrap();
+        let completed = borrow(&mut state, &mut context, "dreamer").unwrap();
 
         assert!(spent(&state, &w("1")));
         assert_eq!(
@@ -359,6 +359,12 @@ mod tests {
             &w("2"),
             crate::effects::state_at(&state)
         ));
+        let vars = crate::tb::model::get(&completed, "noteVars").expect("note variables");
+        assert_eq!(
+            crate::tb::model::string(vars, "drunk").and_then(|value| value.to_utf8().ok()),
+            Some("P2".to_string()),
+            "the note names the drunk holder"
+        );
     }
 
     #[test]

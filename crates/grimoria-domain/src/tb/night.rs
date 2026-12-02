@@ -930,7 +930,14 @@ pub fn insert_created_first_night_step(state: &mut State, actor: &Wtf16, after_o
         return;
     };
     let night = model::night_number(state).max(1);
-    if night <= 1 || crate::script::night_position(state, &role_id, true).is_none() {
+    if night <= 1
+        || crate::script::night_position(state, &role_id, true).is_none()
+        // A character with a slot tonight keeps it (or missed it); the helper
+        // is only for first-night-only abilities created mid-game (INFO-006).
+        || night_sequence(state, night)
+            .iter()
+            .any(|role| role == &role_id)
+    {
         return;
     }
     if night_queue(state).iter().any(|step| {
@@ -1568,7 +1575,7 @@ pub fn complete_step(
                 }
                 model::mark_used(state, actor, "seamstress");
             }
-            // "Once per game, at night, choose a good character not in play:
+            // "Once per game, at night, choose a good character:
             // gain that ability" (Philosopher r2421). The chosen ability is
             // stored on the seat and wakes later the same night.
             "philosopher" => {
@@ -1696,6 +1703,12 @@ pub fn complete_step(
                         }
                     }
                     let _ = super::barber::swap(state, &targets[0], &targets[1]);
+                    if crate::rulesets::requeues_created_first_night(context.ruleset) {
+                        let after_order = model::number(&step, "order").unwrap_or(0.0);
+                        for target in &targets {
+                            insert_created_first_night_step(state, target, after_order);
+                        }
+                    }
                 }
             }
             "courtier" => {
@@ -1724,6 +1737,11 @@ pub fn complete_step(
                     ));
                 }
                 super::snakecharmer::resolve(state, actor, target);
+                if crate::rulesets::requeues_created_first_night(context.ruleset) {
+                    let after_order = model::number(&step, "order").unwrap_or(0.0);
+                    insert_created_first_night_step(state, actor, after_order);
+                    insert_created_first_night_step(state, target, after_order);
+                }
             }
             // "They point at any player and at any Townsfolk or Outsider icon"
             // (Cerenovus r3048): the character is the host's answer, optional
@@ -1942,8 +1960,13 @@ pub fn complete_step(
                         "Смерти этой ночью можно выбрать только если создан Демон.",
                     ));
                 }
-                if !created_demon && crate::rulesets::requeues_created_first_night(context.ruleset)
-                {
+                let changed = matches!(
+                    outcome,
+                    super::pithag::Outcome::Changed {
+                        created_demon: false
+                    }
+                );
+                if changed && crate::rulesets::requeues_created_first_night(context.ruleset) {
                     let after_order = model::number(&step, "order").unwrap_or(0.0);
                     insert_created_first_night_step(state, target, after_order);
                 }
@@ -2749,14 +2772,37 @@ pub fn complete_step(
                         })
                 };
                 match (borrowed, held) {
+                    (Some(character), Some(drunk_character)) if !impaired => {
+                        let holder = model::ordered(state)
+                            .into_iter()
+                            .find(|(_, player)| {
+                                model::role_of(player).as_deref() == Some(drunk_character.as_str())
+                            })
+                            .map(|(id, _)| id);
+                        let text = match &holder {
+                            Some(holder) => format!(
+                                "Философ получает способность: {}. {} пьян.",
+                                label(&character),
+                                model::name_of(state, holder)
+                            ),
+                            None => format!(
+                                "Философ получает способность: {}. Владелец роли пьян.",
+                                label(&character)
+                            ),
+                        };
+                        let mut vars = object(vec![("role", text_value(&character))]);
+                        if let Some(holder) = holder {
+                            set(
+                                &mut vars,
+                                "drunk",
+                                Value::String(model::name_value(state, &holder)),
+                            );
+                        }
+                        (Some(super::philosopher::NOTE_KEY), text, vars)
+                    }
                     (Some(character), _) if !impaired => (
                         Some(super::philosopher::NOTE_KEY),
                         format!("Философ получает способность: {}.", label(&character)),
-                        object(vec![("role", text_value(&character))]),
-                    ),
-                    (_, Some(character)) if !impaired => (
-                        Some(super::philosopher::NOTE_KEY),
-                        format!("Философ делает пьяным: {}.", label(&character)),
                         object(vec![("role", text_value(&character))]),
                     ),
                     _ => (

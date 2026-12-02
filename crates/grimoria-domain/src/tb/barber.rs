@@ -102,7 +102,7 @@ mod tests {
         let context = ExecutionContext::new(
             Wtf16::from_utf8("cmd"),
             Wtf16::from_utf8("2026-12-02T00:00:00.000Z"),
-            Wtf16::from_utf8(crate::command::RULESET_VERSION),
+            Wtf16::from_utf8(crate::rulesets::FROZEN_DEFINITION),
             &Wtf16::from_utf8("fp"),
             &state,
         );
@@ -159,6 +159,21 @@ mod tests {
         assert_eq!(model::player_role(&state, &w("4")).as_deref(), Some("chef"));
         assert_eq!(model::alignment_of_player(&state, &w("2")), Some("good"));
         assert_eq!(model::alignment_of_player(&state, &w("4")), Some("good"));
+
+        // The seat that received a first-night-only character wakes at once
+        // under the frozen-definition ruleset (INFO-006, Barber r1757).
+        let barber_order = model::number(&barber_steps(&state)[0], "order").unwrap_or(0.0);
+        let created = crate::tb::night::night_queue(&state)
+            .into_iter()
+            .find(|step| {
+                model::string_eq(step, "roleId", "chef")
+                    && model::string(step, "actorId") == Some(w("4"))
+            })
+            .expect("the receiving seat wakes");
+        assert!(
+            model::number(&created, "order").is_some_and(|order| order > barber_order),
+            "the created wake follows the Barber step"
+        );
     }
 
     #[test]
