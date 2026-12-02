@@ -3414,7 +3414,7 @@ pub fn complete_step(
         // TS `finishStep` keeps the ability's own note; only a supplied host
         // answer leaves the default `note.finished` on an information step.
         let (note_key, note_text, note_vars): (Option<String>, String, Value) =
-            if info_kind != "none" && given.is_none() {
+            if info_kind != "none" && (given.is_none() || role == "philosopher") {
                 (note_key.map(|key| key.to_string()), note_text, note_vars)
             } else if info_kind != "none" {
                 let ability_key =
