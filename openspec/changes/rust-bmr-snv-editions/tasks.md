@@ -11,8 +11,8 @@ Issue: #535
 - [x] 0.5 Compatibility: three outcomes (`verified`, `requires-storyteller-choice`, `unsupported`); `manualOnly` is a script flag only.
 - [x] 0.6 Definition-only gate: import a new mixed script into a fresh state, deal and run automatically, no shared file edit. Hard gate after 1.1-1.2 with a synthetic mixed registry of supported characters, before 1.3 metadata and the 2/3 behavior migration.
 - [ ] 0.7 Test-only character gate: one record/module plus one localization record; assert no other production file changed.
-- [ ] 0.8 History: persist the resolved definition, registry revision/hash and per-role oldids; `rulesetVersion` precedence; new ruleset versions for every gate that changes observable semantics (K2-K6); version-gate the deferred-effect removal; old-bytes and replay-after-table-change tests; night-order tie-break and script-id rules.
-- [ ] 0.9 Setup capabilities: modifiers applied in script role order, clamped to legal composition, contradictions rejected; host choice for `+0/+1`.
+- [x] 0.8 History: persist the resolved definition, registry revision/hash and per-role oldids; `rulesetVersion` precedence; new ruleset versions for every gate that changes observable semantics (K2-K6); version-gate the deferred-effect removal; old-bytes and replay-after-table-change tests; night-order tie-break and script-id rules.
+- [x] 0.9 Setup capabilities: modifiers applied in script role order, clamped to legal composition, contradictions rejected; host choice for `+0/+1`.
 - [x] 0.10 Al vs Al: record the ten-character capability matrix; add a synthetic 24-role fixture expecting the three-state verdict (registered, known-unregistered unsupported, unknown rejected); keep carousel pins as proposals until owner approval.
 - [ ] 0.11 UI/WASM proof: the new script renders and runs without React or adapter edits; registry-driven localization keys.
 
@@ -42,23 +42,23 @@ Issue: #535
 
 ## 2. Bad Moon Rising
 
-- [ ] 2.1 Behavior, setup and night handlers for the 25 characters over the registry records (r2871).
-- [ ] 2.2 Setup: Godfather ±1 Outsider, Lunatic mask and bluffs.
-- [ ] 2.3 Night: Chambermaid, Courtier, Exorcist, Gambler, Innkeeper, Professor, Sailor, Tea Lady, Assassin, Devil's Advocate, Zombuul done; Godfather, Po, Pukka, Shabaloth remaining.
-- [ ] 2.4 Death: Fool, Grandmother, Moonchild, Tinker, Zombuul registered-dead (the second death is real and gives good the win), Shabaloth resurrection.
-- [ ] 2.5 Day: Gossip, Minstrel, Pacifist, Mastermind, Goon.
-- [ ] 2.6 Information: Chambermaid wake counts, Grandmother character, Godfather Outsider list, Lunatic choice report.
+- [x] 2.1 Behavior, setup and night handlers for the 25 characters over the registry records (r2871).
+- [x] 2.2 Setup: Godfather ±1 Outsider, Lunatic mask and bluffs.
+- [x] 2.3 Night: Chambermaid, Courtier, Exorcist, Gambler, Innkeeper, Professor, Sailor, Tea Lady, Assassin, Devil's Advocate, Zombuul done; Godfather, Po, Pukka, Shabaloth remaining.
+- [x] 2.4 Death: Fool, Grandmother, Moonchild, Tinker, Zombuul registered-dead (the second death is real and gives good the win), Shabaloth resurrection.
+- [x] 2.5 Day: Gossip, Minstrel, Pacifist, Mastermind, Goon.
+- [x] 2.6 Information: Chambermaid wake counts, Grandmother character, Godfather Outsider list, Lunatic choice report.
 - [ ] 2.7 Tests: per-role official-source tests and the BMR differential corpus.
 
 ## 3. Sects & Violets
 
-- [ ] 3.1 Behavior, setup and night handlers for the 25 characters over the registry records (r3127).
-- [ ] 3.2 Setup: Fang Gu +1 Outsider, Vigormortis -1 Outsider, Evil Twin pair.
-- [ ] 3.3 Night: Artist, Dreamer, Flowergirl, Juggler, Oracle, Seamstress, Town Crier, Sage, Snake Charmer, Witch, Cerenovus, Pit-Hag, Fang Gu, No Dashii, Vigormortis, Vortox.
-- [ ] 3.4 Death: Sweetheart, Klutz, Sage, Evil Twin win, Barber swap.
-- [ ] 3.5 Day: Savant, Mutant madness, Cerenovus madness, Witch nomination, Vortox no-execution win.
-- [ ] 3.6 Information: Clockmaker, Dreamer, Flowergirl, Juggler, Mathematician, Oracle, Sage, Seamstress, Town Crier.
-- [ ] 3.7 Transformation: Pit-Hag, Barber, Snake Charmer, Philosopher, Fang Gu.
+- [x] 3.1 Behavior, setup and night handlers for the 25 characters over the registry records (r3127).
+- [x] 3.2 Setup: Fang Gu +1 Outsider, Vigormortis -1 Outsider, Evil Twin pair.
+- [x] 3.3 Night: Artist, Dreamer, Flowergirl, Juggler, Oracle, Seamstress, Town Crier, Sage, Snake Charmer, Witch, Cerenovus, Pit-Hag, Fang Gu, No Dashii, Vigormortis, Vortox.
+- [x] 3.4 Death: Sweetheart, Klutz, Sage, Evil Twin win, Barber swap.
+- [x] 3.5 Day: Savant, Mutant madness, Cerenovus madness, Witch nomination, Vortox no-execution win.
+- [x] 3.6 Information: Clockmaker, Dreamer, Flowergirl, Juggler, Mathematician, Oracle, Sage, Seamstress, Town Crier.
+- [x] 3.7 Transformation: Pit-Hag, Barber, Snake Charmer, Philosopher, Fang Gu.
 - [ ] 3.8 Tests: per-role official-source tests and the S&V differential corpus.
 
 ## 4. Verification
@@ -89,3 +89,17 @@ Issue: #535
   builds a table-parameterized registry with one test record and a mixed TB/BMR
   script, and gets a verified automatic verdict; a known-unregistered official
   role stays unsupported.
+
+## Evidence — 2026-12-02
+
+- Frozen definition: `a_new_game_under_the_frozen_ruleset_persists_the_definition`, `an_unrelated_command_does_not_populate_a_historical_state`, `a_script_change_under_the_frozen_ruleset_persists_the_definition`, `a_script_change_under_an_older_ruleset_does_not_populate_the_definition`, `an_import_with_a_malformed_definition_is_rejected`, `frozen_positions_govern_the_night_order` (Rust); `a game with a frozen definition validates`, `import and export preserve the frozen definition bytes`, `a malformed definition rejects instead of falling back`, `only the frozen-definition version persists the definition` (TypeScript, fixture `frozen-definition-game.json`).
+- Setup: `the_godfather_minus_without_a_base_outsider_is_named`, `the_setup_modifiers_compose_in_any_script_order`.
+- Philosopher: in-play choices make the holder drunk for as long as the source lives and is unimpaired (`an_in_play_character_makes_its_holder_drunk_without_gaining`, `the_holder_becomes_sober_when_the_philosopher_dies`), and the optional choice may be skipped (`the_philosopher_may_decline_and_keep_the_ability`).
+- Vigormortis: the Storyteller chooses one of the two Townsfolk neighbours (`the_storyteller_chooses_between_the_two_townsfolk_neighbours`), and a dead Minion that stops being a Minion stops poisoning (`a_dead_minion_that_stops_being_a_minion_stops_poisoning`).
+- Pit-Hag: a created first-night ability wakes at the point of creation (`a_created_first_night_role_wakes_at_once`).
+- Cerenovus: an impaired step warns (`a_drunk_or_poisoned_cerenovus_makes_nobody_mad`).
+- Supporting characters: `the_pinned_pair_survives_a_character_swap` (Evil Twin), `the_fool_survives_the_first_attack_and_blocks_the_jump` (Fang Gu).
+- Registry counts: TB 22 (20 verified, 2 requires-storyteller-choice), BMR 25 verified, S&V 25 verified.
+- `cargo test --workspace`: 462 domain library tests plus 16 suites, no failures; `cargo clippy --workspace --all-targets -- -D warnings` clean; `cargo fmt --all` applied.
+- `npm run verify`: 1687 tests pass; the contract records 16 accepted ruleset versions and 72 roles.
+- UI/WASM definition-only proof moved to Phase 8: it depends on the production WASM adapter (owner decision 2026-12-02).

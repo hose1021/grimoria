@@ -4,13 +4,14 @@
 //! TypeScript reference: `src/core/roles/philosopher/role.ts` and
 //! `src/core/engine/sv.ts` (`philosopherAbilityStep`).
 //!
-//! "Once per game, at night, choose a good character not in play: gain that
-//! ability." The chosen character is stored on the seat as
-//! `used.philosopherAbility`; the Philosopher never becomes that character.
-//! The night queue then inserts the borrowed ability's wake at the chosen
-//! character's printed slot. A drunk or poisoned Philosopher spends the
-//! ability without gaining anything, and a chosen character already held by a
-//! seat is rejected.
+//! "Once per game, at night, choose a good character: gain that ability. If
+//! this character is in play, they are drunk." A character not in play is
+//! stored on the seat as `used.philosopherAbility`, and the night queue
+//! inserts the borrowed wake at that character's printed slot. A character in
+//! play instead makes its holder drunk for as long as the Philosopher lives
+//! and is not impaired; the Philosopher gains nothing. The choice is optional,
+//! so an unspent Philosopher may skip the step. A drunk or poisoned
+//! Philosopher spends the ability without effect.
 
 use grimoria_wire::Wtf16;
 
@@ -42,6 +43,8 @@ impl Problem {
 pub enum Outcome {
     /// The ability was gained and the borrowed wake may be queued.
     Gained,
+    /// The chosen character was in play, so its holder is drunk instead.
+    Held,
     /// The ability was spent but had no effect (drunk or poisoned).
     Impaired,
 }
@@ -51,6 +54,14 @@ pub fn borrowed(state: &State, actor: &Wtf16) -> Option<String> {
     model::player(state, actor)
         .and_then(|player| model::get(player, "used"))
         .and_then(|used| model::string(used, "philosopherAbility"))
+        .and_then(|value| value.to_utf8().ok())
+}
+
+/// The character made drunk by the Philosopher, if any.
+pub fn held(state: &State, actor: &Wtf16) -> Option<String> {
+    model::player(state, actor)
+        .and_then(|player| model::get(player, "used"))
+        .and_then(|used| model::string(used, "philosopherHeld"))
         .and_then(|value| value.to_utf8().ok())
 }
 
@@ -93,6 +104,28 @@ pub fn resolve(state: &mut State, actor: &Wtf16, character: &str) -> Result<Outc
     if crate::effects::is_impaired(state, actor, crate::effects::state_at(state)) {
         return Ok(Outcome::Impaired);
     }
+    if in_play(state, character) {
+        // The holder is drunk while the Philosopher lives and is not impaired
+        // (Philosopher r2421). The effect has no expiry: the shared activity
+        // check ends it when the source dies or becomes impaired.
+        model::with_player(state, actor, |player| {
+            let mut used = model::get(player, "used")
+                .cloned()
+                .unwrap_or_else(|| object(Vec::new()));
+            set(&mut used, "philosopherHeld", text_value(character));
+            set(player, "used", used);
+        });
+        let at = crate::effects::state_at(state);
+        let holders: Vec<Wtf16> = model::ordered(state)
+            .into_iter()
+            .filter(|(_, player)| model::role_of(player).as_deref() == Some(character))
+            .map(|(id, _)| id)
+            .collect();
+        for holder in holders {
+            crate::effects::add_player_effect(state, "drunk", actor, &holder, at, None);
+        }
+        return Ok(Outcome::Held);
+    }
     model::with_player(state, actor, |player| {
         let mut used = model::get(player, "used")
             .cloned()
@@ -100,24 +133,6 @@ pub fn resolve(state: &mut State, actor: &Wtf16, character: &str) -> Result<Outc
         set(&mut used, "philosopherAbility", text_value(character));
         set(player, "used", used);
     });
-    if in_play(state, character) {
-        // Philosopher r2421: a chosen in-play character's holder is drunk
-        // until dusk.
-        let at = crate::effects::state_at(state);
-        let night = model::night_number(state).max(1);
-        let expires = crate::effects::DeadAt {
-            phase: crate::effects::AtPhase::Night,
-            number: night + 1,
-        };
-        let holders: Vec<Wtf16> = model::ordered(state)
-            .into_iter()
-            .filter(|(_, player)| model::role_of(player).as_deref() == Some(character))
-            .map(|(id, _)| id)
-            .collect();
-        for holder in holders {
-            crate::effects::add_player_effect(state, "drunk", actor, &holder, at, Some(expires));
-        }
-    }
     Ok(Outcome::Gained)
 }
 
@@ -313,18 +328,50 @@ mod tests {
     }
 
     #[test]
-    fn an_in_play_character_is_gained_and_its_holder_is_drunk() {
+    fn an_in_play_character_makes_its_holder_drunk_without_gaining() {
         let (mut state, mut context) = night_state(1);
 
         borrow(&mut state, &mut context, "dreamer").unwrap();
 
         assert!(spent(&state, &w("1")));
-        assert_eq!(super::borrowed(&state, &w("1")).as_deref(), Some("dreamer"));
+        assert_eq!(super::borrowed(&state, &w("1")), None);
+        assert_eq!(super::held(&state, &w("1")).as_deref(), Some("dreamer"));
         assert!(crate::effects::is_impaired(
             &state,
             &w("2"),
             crate::effects::state_at(&state)
         ));
+    }
+
+    #[test]
+    fn the_holder_becomes_sober_when_the_philosopher_dies() {
+        let (mut state, mut context) = night_state(1);
+        borrow(&mut state, &mut context, "dreamer").unwrap();
+        assert!(crate::effects::is_impaired(
+            &state,
+            &w("2"),
+            crate::effects::state_at(&state)
+        ));
+
+        let _ = crate::tb::death::kill(&mut state, &mut context, &w("1"), "night", "night", 1);
+
+        assert!(!crate::effects::is_impaired(
+            &state,
+            &w("2"),
+            crate::effects::state_at(&state)
+        ));
+    }
+
+    #[test]
+    fn the_philosopher_may_decline_and_keep_the_ability() {
+        let (mut state, mut context) = night_state(1);
+        let (_, key) = philosopher_step(&state);
+
+        crate::tb::night::skip_step(&mut state, &mut context, &key, &w(""), false)
+            .expect("the optional choice may be skipped");
+
+        assert!(!spent(&state, &w("1")));
+        assert_eq!(super::borrowed(&state, &w("1")), None);
     }
 
     #[test]

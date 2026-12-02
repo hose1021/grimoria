@@ -525,6 +525,8 @@ export interface ScriptDefinitionRecord {
   name: string;
   edition: "tb" | "bmr" | "snv" | "custom";
   rulesetRevision: string;
+  /** FNV-1a revision of the registry metadata used to resolve the roles. */
+  registryRevision: string;
   /** Decimal content hash, kept exact as a string. */
   revision: string;
   roles: ScriptDefinitionRole[];

@@ -494,6 +494,14 @@ fn valid_source(effect: &EffectRecord, players: &[PlayerRecord]) -> bool {
     if source.role_id == "drunk" {
         return false;
     }
+    if let Some(minion_id) = crate::tb::model::string(&effect.raw, "minionId") {
+        let Some(minion) = players.iter().find(|player| player.id == minion_id) else {
+            return false;
+        };
+        if crate::registry::team_of(&minion.role_id) != Some(crate::registry::Team::Minion) {
+            return false;
+        }
+    }
     if effect.permanent {
         return true;
     }

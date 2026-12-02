@@ -108,6 +108,7 @@ fn to_value_has_the_canonical_field_order() {
             "name",
             "edition",
             "rulesetRevision",
+            "registryRevision",
             "revision",
             "roles"
         ]

@@ -273,4 +273,22 @@ mod tests {
         assert_eq!(base, [5, 1, 1, 1]);
         assert_eq!(fanggu, [4, 2, 1, 1]);
     }
+    #[test]
+    fn the_fool_survives_the_first_attack_and_blocks_the_jump() {
+        let (mut state, mut context) = fanggu_night();
+        model::with_player(&mut state, &id("2"), |player| {
+            set(player, "roleId", text_value("fool"));
+            set(player, "team", text_value("good"));
+        });
+
+        complete(&mut state, &mut context, "2").expect("the step completes");
+
+        assert!(model::is_alive(&state, &id("2")), "the Fool survives once");
+        assert!(model::is_alive(&state, &id("1")), "no jump happened");
+        assert_eq!(model::boolean(state.value(), "fangguJumped"), Some(false));
+        assert_eq!(
+            model::player_role(&state, &id("2")).as_deref(),
+            Some("fool")
+        );
+    }
 }

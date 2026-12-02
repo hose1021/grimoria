@@ -365,4 +365,29 @@ mod tests {
         assert!(winner.is_none());
         assert_eq!(winner_team(&state), None);
     }
+    #[test]
+    fn the_pinned_pair_survives_a_character_swap() {
+        let (mut state, mut context) = night_state();
+        model::with_state_object(&mut state, |root| {
+            if let Some(setup) = model::field_mut(root, "setup") {
+                set(setup, "evilTwinPlayerId", text_value("1"));
+                set(setup, "evilTwinGoodPlayerId", text_value("2"));
+            }
+        });
+        // A character swap changes both roles, never the stored players.
+        assert!(model::replace_role(&mut state, &id("2"), "artist"));
+
+        execute(&mut state, &mut context, "2");
+        let winner = crate::tb::death::check_win(&mut state, false, &mut context)
+            .expect("the good twin's execution wins");
+
+        assert_eq!(
+            model::string(&winner, "team").and_then(|team| team.to_utf8().ok()),
+            Some("evil".to_string())
+        );
+        assert_eq!(
+            model::string(&winner, "reason").and_then(|reason| reason.to_utf8().ok()),
+            Some("evil-twin".to_string())
+        );
+    }
 }

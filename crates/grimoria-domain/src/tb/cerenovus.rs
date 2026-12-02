@@ -287,7 +287,8 @@ mod tests {
         ));
         assert_eq!(
             model::string(&completed, "noteKey").and_then(|value| value.to_utf8().ok()),
-            Some("note.finished".to_string())
+            Some("note.abilityFailed".to_string()),
+            "the impaired step warns instead of silently finishing"
         );
         assert_eq!(
             model::array(state.value(), "effects")

@@ -256,6 +256,7 @@ pub struct ResolvedScriptDefinition {
     pub name: String,
     pub edition: String,
     pub ruleset_revision: String,
+    pub registry_revision: String,
     pub roles: Vec<ResolvedRole>,
     pub revision: u64,
 }
@@ -270,6 +271,7 @@ pub fn resolve_script_with(script: &ScriptDefinition, version: &str) -> Resolved
         name: script.name.clone(),
         edition: script.edition.clone(),
         ruleset_revision: version.to_string(),
+        registry_revision: registry::revision().to_string(),
         roles: script
             .roles
             .iter()
@@ -364,6 +366,7 @@ impl ResolvedScriptDefinition {
             (key("name"), text_value(&self.name)),
             (key("edition"), text_value(&self.edition)),
             (key("rulesetRevision"), text_value(&self.ruleset_revision)),
+            (key("registryRevision"), text_value(&self.registry_revision)),
             (
                 key("roles"),
                 Value::Array(self.roles.iter().map(ResolvedRole::to_value).collect()),
@@ -375,7 +378,7 @@ impl ResolvedScriptDefinition {
         let mut entries = self.body();
         // A decimal string keeps the full 64-bit hash exact; wire numbers are
         // doubles.
-        entries.insert(4, (key("revision"), text_value(&self.revision.to_string())));
+        entries.insert(5, (key("revision"), text_value(&self.revision.to_string())));
         Value::Object(entries)
     }
 }
@@ -496,6 +499,7 @@ impl ResolvedScriptDefinition {
                 "name",
                 "edition",
                 "rulesetRevision",
+                "registryRevision",
                 "revision",
                 "roles",
             ],
@@ -512,6 +516,9 @@ impl ResolvedScriptDefinition {
         }
         let ruleset_revision = text(field(entries, "rulesetRevision"))
             .ok_or_else(|| frozen_error("the frozen definition needs a ruleset revision."))?;
+        let registry_revision = text(field(entries, "registryRevision"))
+            .filter(|value| value.chars().all(|character| character.is_ascii_digit()))
+            .ok_or_else(|| frozen_error("the frozen definition needs a registry revision."))?;
         let version = rulesets::RulesetVersion::parse(&ruleset_revision)
             .ok_or_else(|| frozen_error("the frozen definition ruleset revision is unknown."))?;
         if !rulesets::freezes_script_definition(version) {
@@ -543,6 +550,7 @@ impl ResolvedScriptDefinition {
             name,
             edition,
             ruleset_revision,
+            registry_revision,
             roles,
             revision: 0,
         };

@@ -441,7 +441,8 @@
           "name": "Trouble Brewing",
           "edition": "tb",
           "rulesetRevision": "tb-bmr-snv-2026-12-02",
-          "revision": "3079630835378021126",
+          "registryRevision": "15293910635083955041",
+          "revision": "783859309667183703",
           "roles": [
             {
               "id": "washerwoman",
@@ -675,7 +676,8 @@
       "name": "Trouble Brewing",
       "edition": "tb",
       "rulesetRevision": "tb-bmr-snv-2026-12-02",
-      "revision": "3079630835378021126",
+      "registryRevision": "15293910635083955041",
+      "revision": "783859309667183703",
       "roles": [
         {
           "id": "washerwoman",

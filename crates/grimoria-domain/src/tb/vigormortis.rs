@@ -10,8 +10,8 @@
 //! graph only treats a poison as active while its source is alive, so killing
 //! or replacing the Vigormortis makes every poisoned neighbour healthy again.
 //! The printed rule lets the Storyteller pick the clockwise or the
-//! counter-clockwise Townsfolk; the engine deterministically takes the
-//! clockwise one and falls back to the other direction.
+//! counter-clockwise Townsfolk. The completion requires that choice whenever
+//! both neighbours exist; a single neighbour is poisoned automatically.
 
 use grimoria_wire::{Value, Wtf16};
 
@@ -70,12 +70,16 @@ pub fn retained_actor(state: &State, role_id: &str) -> Option<Wtf16> {
         .find(|id| retains_ability(state, id))
 }
 
-/// The nearest Townsfolk clockwise, then counter-clockwise. Outsiders,
-/// Minions and Travellers are skipped; the dead count (Vigormortis r3015).
-fn neighbour_townsfolk(state: &State, minion: &Wtf16) -> Option<Wtf16> {
+/// The nearest Townsfolk in each direction. Outsiders, Minions and
+/// Travellers are skipped; the dead count. The Storyteller picks one of these
+/// two (Vigormortis r3015).
+fn neighbours_townsfolk(state: &State, minion: &Wtf16) -> Vec<Wtf16> {
     let order = model::order(state);
-    let at = order.iter().position(|id| id == minion)?;
+    let Some(at) = order.iter().position(|id| id == minion) else {
+        return Vec::new();
+    };
     let len = order.len();
+    let mut found: Vec<Wtf16> = Vec::new();
     for direction in [1isize, -1] {
         for step in 1..len {
             let index = (at as isize + direction * step as isize).rem_euclid(len as isize) as usize;
@@ -88,50 +92,89 @@ fn neighbour_townsfolk(state: &State, minion: &Wtf16) -> Option<Wtf16> {
                 .and_then(roles::team_of)
                 == Some(roles::Team::Townsfolk)
             {
-                return Some(candidate.clone());
+                if !found.contains(candidate) {
+                    found.push(candidate.clone());
+                }
+                break;
             }
         }
     }
-    None
+    found
+}
+
+/// Why the poisoned neighbour still needs the Storyteller's choice.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum PoisonChoice {
+    /// Both Townsfolk neighbours exist; the host picks one.
+    Needed(Vec<Wtf16>),
+    /// The supplied neighbour is not one of the two.
+    Invalid,
 }
 
 /// Resolves the attack. A Minion that dies keeps its ability and poisons one
-/// Townsfolk neighbour; every other attack stays a normal Demon attack.
+/// Townsfolk neighbour chosen by the Storyteller; every other attack stays a
+/// normal Demon attack.
 pub fn resolve(
     state: &mut State,
     context: &mut ExecutionContext,
     attacker: &Wtf16,
     target: &Wtf16,
     redirect: Option<&Wtf16>,
-) -> Outcome {
+    poison: Option<&Wtf16>,
+) -> Result<Outcome, PoisonChoice> {
     let attack = death::resolve_attack(state, context, attacker, target, redirect);
     let victim = match &attack {
         death::Attack::Death { player_id, .. } => player_id.clone(),
         _ => {
-            return Outcome {
+            return Ok(Outcome {
                 attack,
                 retained: false,
                 poisoned: None,
-            };
+            });
         }
     };
     if !is_minion(state, &victim) || !death::mark_ability_retained(state, &victim) {
-        return Outcome {
+        return Ok(Outcome {
             attack,
             retained: false,
             poisoned: None,
-        };
+        });
     }
-    let poisoned = neighbour_townsfolk(state, &victim);
-    if let Some(poisoned) = &poisoned {
-        let at = effects::state_at(state);
-        effects::add_player_effect(state, "poison", attacker, poisoned, at, None);
-    }
-    Outcome {
+    let candidates = neighbours_townsfolk(state, &victim);
+    let selected = match (poison, candidates.len()) {
+        (Some(choice), _) if !candidates.contains(choice) => return Err(PoisonChoice::Invalid),
+        (Some(choice), _) => choice.clone(),
+        (None, 0) => {
+            return Ok(Outcome {
+                attack,
+                retained: true,
+                poisoned: None,
+            });
+        }
+        (None, 1) => candidates[0].clone(),
+        (None, _) => return Err(PoisonChoice::Needed(candidates)),
+    };
+    let at = effects::state_at(state);
+    let effect = effects::add_player_effect(state, "poison", attacker, &selected, at, None);
+    // The pin ends the poison if the dead Minion becomes a non-Minion
+    // (Vigormortis r3015); the activity check reads this link.
+    let mut effect = effect;
+    model::set(&mut effect, "minionId", Value::String(victim.clone()));
+    let effect_id = model::string(&effect, "id").unwrap_or_default();
+    model::with_state_object(state, |root| {
+        if let Some(Value::Array(effects)) = model::field_mut(root, "effects")
+            && let Some(stored) = effects
+                .iter_mut()
+                .find(|stored| model::string(stored, "id").as_ref() == Some(&effect_id))
+        {
+            *stored = effect;
+        }
+    });
+    Ok(Outcome {
         attack,
         retained: true,
-        poisoned,
-    }
+        poisoned: Some(selected),
+    })
 }
 
 /// The host note for the completed step.
@@ -297,7 +340,10 @@ mod tests {
             state,
             context,
             &key,
-            &object(vec![("targetIds", Value::Array(vec![text_value(target)]))]),
+            &object(vec![
+                ("targetIds", Value::Array(vec![text_value(target)])),
+                ("poisonId", text_value("3")),
+            ]),
         )
     }
 
@@ -417,5 +463,71 @@ mod tests {
         // With no Outsider token to remove, the Townsfolk count stays put.
         let zero = crate::tb::roles::composition_for(5, &["vigormortis".to_string()]).unwrap();
         assert_eq!(zero, [3, 0, 1, 1]);
+    }
+
+    #[test]
+    fn the_storyteller_chooses_between_the_two_townsfolk_neighbours() {
+        let (mut state, mut context) = vigormortis_night();
+        let key = model::string(&vigormortis_step(&state), "key")
+            .unwrap()
+            .to_utf8()
+            .unwrap();
+        let missing = complete_step(
+            &mut state,
+            &mut context,
+            &key,
+            &object(vec![("targetIds", Value::Array(vec![text_value("2")]))]),
+        );
+        match missing {
+            Err(StepProblem::Choice { choice, .. }) => {
+                let options = model::array(&choice, "options");
+                let ids: Vec<String> = options
+                    .iter()
+                    .filter_map(|value| match value {
+                        Value::String(text) => text.to_utf8().ok(),
+                        _ => None,
+                    })
+                    .collect();
+                assert_eq!(ids, ["3".to_string(), "5".to_string()]);
+            }
+            other => panic!("expected a poison choice, got {other:?}"),
+        }
+
+        let (mut state, mut context) = vigormortis_night();
+        let key = model::string(&vigormortis_step(&state), "key")
+            .unwrap()
+            .to_utf8()
+            .unwrap();
+        complete_step(
+            &mut state,
+            &mut context,
+            &key,
+            &object(vec![
+                ("targetIds", Value::Array(vec![text_value("2")])),
+                ("poisonId", text_value("5")),
+            ]),
+        )
+        .unwrap();
+        assert_eq!(poison_effects(&state), [("1".to_string(), "5".to_string())]);
+    }
+
+    #[test]
+    fn a_dead_minion_that_stops_being_a_minion_stops_poisoning() {
+        let (mut state, mut context) = vigormortis_night();
+        complete(&mut state, &mut context, "2").unwrap();
+        assert!(super::poisoned(
+            &state,
+            &id("3"),
+            crate::effects::state_at(&state)
+        ));
+
+        // The dead Witch becomes a Townsfolk: the poison ends (r3015).
+        model::replace_role(&mut state, &id("2"), "oracle");
+
+        assert!(!super::poisoned(
+            &state,
+            &id("3"),
+            crate::effects::state_at(&state)
+        ));
     }
 }

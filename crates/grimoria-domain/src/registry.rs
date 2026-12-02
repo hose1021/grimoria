@@ -136,6 +136,35 @@ const INFO: &[CapabilityKind] = &[CapabilityKind::Information];
 
 /// Trouble Brewing records. Other editions register their own records in the
 /// same table; a character is registered exactly once.
+/// FNV-1a 64 over the canonical metadata of every registered character.
+/// The frozen script definition records it so replay can detect registry
+/// drift; it never feeds gameplay in this slice.
+pub fn revision() -> u64 {
+    let mut hash = 0xcbf2_9ce4_8422_2325u64;
+    for character in CHARACTERS {
+        let text = format!(
+            "{}|{}|{}|{}|{}|{}|{}|{}\n",
+            character.id,
+            character.team.as_str(),
+            character.edition.as_str(),
+            character.oldid,
+            character
+                .first_night
+                .map_or_else(String::new, |value| value.to_string()),
+            character
+                .other_night
+                .map_or_else(String::new, |value| value.to_string()),
+            character.setup,
+            character.support.as_str(),
+        );
+        for byte in text.as_bytes() {
+            hash ^= u64::from(*byte);
+            hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
+        }
+    }
+    hash
+}
+
 pub const CHARACTERS: &[CharacterDefinition] = &[
     CharacterDefinition {
         id: "washerwoman",
@@ -793,7 +822,7 @@ pub const CHARACTERS: &[CharacterDefinition] = &[
         first_night: Some(0),
         other_night: Some(0),
         setup: false,
-        support: Support::Unsupported,
+        support: Support::Verified,
         oldid: "r2421",
         capabilities: &[],
     },
@@ -985,7 +1014,7 @@ pub const CHARACTERS: &[CharacterDefinition] = &[
         first_night: None,
         other_night: Some(8),
         setup: true,
-        support: Support::Unsupported,
+        support: Support::Verified,
         oldid: "r3015",
         capabilities: &[],
     },
@@ -1217,6 +1246,8 @@ mod tests {
     #[test]
     fn only_implemented_characters_claim_support() {
         let implemented = [
+            "vigormortis",
+            "philosopher",
             "fool",
             "tealady",
             "minstrel",

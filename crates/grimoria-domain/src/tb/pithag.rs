@@ -205,6 +205,37 @@ mod tests {
     }
 
     #[test]
+    fn a_created_first_night_role_wakes_at_once() {
+        let (mut state, _context) = night_state(2);
+        let pit_hag = night_queue(&state)
+            .into_iter()
+            .find(|step| model::string_eq(step, "roleId", "pithag"))
+            .expect("the Pit-Hag wakes on the second night");
+        let order = model::number(&pit_hag, "order").expect("the step order");
+
+        let outcome = resolve(&mut state, &w("1"), &w("3"), "clockmaker");
+        assert!(
+            matches!(
+                outcome,
+                Some(Outcome::Changed {
+                    created_demon: false
+                })
+            ),
+            "{outcome:?}"
+        );
+
+        let created = night_queue(&state)
+            .into_iter()
+            .find(|step| model::string_eq(step, "roleId", "clockmaker"))
+            .expect("the created first-night ability wakes");
+        assert!(!model::boolean(&created, "done").unwrap_or(false));
+        assert!(
+            model::number(&created, "order").is_some_and(|created| created > order),
+            "the created step follows the Pit-Hag step"
+        );
+    }
+
+    #[test]
     fn the_pit_hag_does_not_wake_on_the_first_night() {
         let (state, _) = night_state(1);
         assert!(

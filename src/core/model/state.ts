@@ -545,6 +545,7 @@ const DEFINITION_FIELDS: readonly string[] = [
   "name",
   "edition",
   "rulesetRevision",
+  "registryRevision",
   "revision",
   "roles",
 ];
@@ -595,6 +596,10 @@ function validateScriptDefinition(
       SUPPORTED_RULESET_VERSIONS.has(value.rulesetRevision) &&
       freezesScriptDefinition(value.rulesetRevision),
     "Invalid script definition ruleset revision.",
+  );
+  check(
+    isString(value.registryRevision) && /^[0-9]+$/.test(value.registryRevision),
+    "Invalid script definition registry revision.",
   );
   check(
     isString(value.revision) && /^[0-9]+$/.test(value.revision),

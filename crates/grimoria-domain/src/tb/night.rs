@@ -883,6 +883,45 @@ pub fn requeue_after_role_change(state: &mut State, actor: &Wtf16) {
     // ponytail: role-specific wake conditions (Ravenkeeper, Undertaker) are
     // not re-evaluated here; the role module gates its own step.
     let Some(index) = sequence.iter().position(|role| role == &role_id) else {
+        // A created character with only a first-night "start knowing" step
+        // learns at the moment of creation (INFO-006, Glossary r3168): its
+        // wake is added right after the step that created it.
+        if night <= 1 || crate::registry::night_position(&role_id, true).is_none() {
+            return;
+        }
+        let Some(current_order) = current_order else {
+            return;
+        };
+        if night_queue(state).iter().any(|step| {
+            model::string(step, "actorId").as_ref() == Some(actor)
+                && model::string_eq(step, "roleId", &role_id)
+                && !model::boolean(step, "done").unwrap_or(false)
+                && !model::boolean(step, "skipped").unwrap_or(false)
+        }) {
+            return;
+        }
+        let (info_kind, target_mode) = role_step_spec(&role_id, night);
+        let slot = night_queue(state).len();
+        let mut step = make_role_step(state, night, slot, &role_id, actor, info_kind, target_mode);
+        set(&mut step, "order", Value::Number(current_order + 0.1));
+        model::with_state_object(state, |root| {
+            if let Some(queue) = model::field_mut(root, "night")
+                .and_then(|night| model::field_mut(night, "queue"))
+                .and_then(|value| match value {
+                    Value::Array(items) => Some(items),
+                    _ => None,
+                })
+            {
+                let at = queue
+                    .iter()
+                    .position(|existing| {
+                        model::number(existing, "order")
+                            .is_some_and(|value| value > current_order + 0.1)
+                    })
+                    .unwrap_or(queue.len());
+                queue.insert(at, step);
+            }
+        });
         return;
     };
     let Some(current_order) = current_order else {
@@ -1210,6 +1249,7 @@ pub fn complete_step(
     let given = model::get(options, "given").cloned();
     let registrations = parse_registrations(model::get(options, "registrations"));
     let redirect = parse_id(model::get(options, "redirectId"));
+    let poison = parse_id(model::get(options, "poisonId"));
     let drunk_id = parse_id(model::get(options, "drunkId"));
     // The Shabaloth's optional regurgitation. The command pipeline forwards
     // `resurrectId` on the legacy completeStep path; completeNightStep carries
@@ -1539,7 +1579,8 @@ pub fn complete_step(
                     Err(problem) => {
                         return Err(StepProblem::rejected(problem.error_code, problem.reason));
                     }
-                    Ok(super::philosopher::Outcome::Impaired) => {}
+                    Ok(super::philosopher::Outcome::Impaired)
+                    | Ok(super::philosopher::Outcome::Held) => {}
                     Ok(super::philosopher::Outcome::Gained) => {
                         let after_order = model::number(&step, "order");
                         if let Some(borrowed) = borrowed_wake_step(
@@ -1695,20 +1736,37 @@ pub fn complete_step(
                             "Выберите доброго персонажа из сценария.",
                         ));
                     }
-                    if let Some(target) = targets.first()
-                        && super::cerenovus::resolve(state, actor, target, &character)
-                    {
-                        let (note_key, note_text, note_vars) =
-                            super::cerenovus::note(state, target, &character);
-                        update_step_fields(
-                            state,
-                            key,
-                            vec![
-                                ("note", text_value(&note_text)),
-                                ("noteKey", note_key.map_or(Value::Null, text_value)),
-                                ("noteVars", note_vars),
-                            ],
-                        );
+                    if let Some(target) = targets.first() {
+                        if super::cerenovus::resolve(state, actor, target, &character) {
+                            let (note_key, note_text, note_vars) =
+                                super::cerenovus::note(state, target, &character);
+                            update_step_fields(
+                                state,
+                                key,
+                                vec![
+                                    ("note", text_value(&note_text)),
+                                    ("noteKey", note_key.map_or(Value::Null, text_value)),
+                                    ("noteVars", note_vars),
+                                ],
+                            );
+                        } else {
+                            // A drunk or poisoned Cerenovus still ends the step:
+                            // warn instead of silently falling through.
+                            update_step_fields(
+                                state,
+                                key,
+                                vec![
+                                    (
+                                        "note",
+                                        text_value(
+                                            "Способность не сработала: Цереновус отравлен или пьян.",
+                                        ),
+                                    ),
+                                    ("noteKey", text_value("note.abilityFailed")),
+                                    ("noteVars", Value::Null),
+                                ],
+                            );
+                        }
                     }
                 }
             }
@@ -2192,13 +2250,41 @@ pub fn complete_step(
             "imp" | "zombuul" | "fanggu" | "vortox" | "vigormortis" | "nodashii" => {
                 if let Some(target) = targets.first() {
                     let (resolved, vigormortis) = if role == "vigormortis" {
-                        let outcome = super::vigormortis::resolve(
+                        let outcome = match super::vigormortis::resolve(
                             state,
                             context,
                             actor,
                             target,
                             redirect.as_ref(),
-                        );
+                            poison.as_ref(),
+                        ) {
+                            Ok(outcome) => outcome,
+                            Err(super::vigormortis::PoisonChoice::Needed(options)) => {
+                                return Err(StepProblem::Choice {
+                                    reason: "Выберите горожанина-соседа, который отравлен."
+                                        .to_string(),
+                                    error_code: None,
+                                    choice: object(vec![
+                                        ("kind", text_value("vigormortis-poison")),
+                                        (
+                                            "options",
+                                            Value::Array(
+                                                options
+                                                    .iter()
+                                                    .map(|id| Value::String(id.clone()))
+                                                    .collect(),
+                                            ),
+                                        ),
+                                    ]),
+                                });
+                            }
+                            Err(super::vigormortis::PoisonChoice::Invalid) => {
+                                return Err(StepProblem::rejected(
+                                    "error.37",
+                                    "Выберите одного из двух горожан-соседей погибшего миньона.",
+                                ));
+                            }
+                        };
                         (outcome.attack.clone(), Some(outcome))
                     } else if role == "fanggu" {
                         (super::fanggu::resolve(state, context, actor, target), None)
@@ -2636,19 +2722,29 @@ pub fn complete_step(
             },
             "witch" => super::witch::note(state, targets.first(), impaired),
             "philosopher" => {
-                let character = actor
+                let borrowed = actor
                     .as_ref()
                     .and_then(|actor| super::philosopher::borrowed(state, actor));
-                match character {
-                    Some(character) if !impaired => {
-                        let label = crate::registry::character(&character)
-                            .map_or(character.clone(), |definition| definition.name.to_string());
-                        (
-                            Some(super::philosopher::NOTE_KEY),
-                            format!("Философ получает способность: {label}."),
-                            object(vec![("role", text_value(&character))]),
-                        )
-                    }
+                let held = actor
+                    .as_ref()
+                    .and_then(|actor| super::philosopher::held(state, actor));
+                let label = |character: &str| {
+                    crate::registry::character(character)
+                        .map_or(character.to_string(), |definition| {
+                            definition.name.to_string()
+                        })
+                };
+                match (borrowed, held) {
+                    (Some(character), _) if !impaired => (
+                        Some(super::philosopher::NOTE_KEY),
+                        format!("Философ получает способность: {}.", label(&character)),
+                        object(vec![("role", text_value(&character))]),
+                    ),
+                    (_, Some(character)) if !impaired => (
+                        Some(super::philosopher::NOTE_KEY),
+                        format!("Философ делает пьяным: {}.", label(&character)),
+                        object(vec![("role", text_value(&character))]),
+                    ),
                     _ => (
                         Some("note.abilityFailed"),
                         "Способность не сработала: игрок отравлен или пьян.".to_string(),
@@ -2699,6 +2795,8 @@ pub fn complete_step(
                     model::string(&completed, "noteKey").and_then(|value| value.to_utf8().ok());
                 let note_key = if key.as_deref() == Some(super::cerenovus::NOTE_KEY) {
                     Some(super::cerenovus::NOTE_KEY)
+                } else if key.as_deref() == Some("note.abilityFailed") {
+                    Some("note.abilityFailed")
                 } else {
                     Some("note.finished")
                 };
@@ -3061,8 +3159,12 @@ pub fn skip_step(
         .unwrap_or_default();
     let blocked_actor = model::string(&step, "actorId")
         .is_some_and(|actor| blocked.iter().any(|blocked| blocked == &actor));
+    // The Philosopher's choice is optional: an unspent Philosopher may skip
+    // the step and keep the ability (Philosopher r2421).
+    let optional = model::string_eq(&step, "roleId", "philosopher");
     if !allow_living
         && !blocked_actor
+        && !optional
         && let Some(actor) = model::string(&step, "actorId")
         && model::is_alive(state, &actor)
     {

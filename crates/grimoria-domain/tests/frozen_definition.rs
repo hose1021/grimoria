@@ -51,7 +51,7 @@ fn freeze(state: &mut State, edit: impl FnOnce(&mut Value)) {
         entries.retain(|(key, _)| key.to_utf8().as_deref() != Ok("revision"));
         let revision = grimoria_domain::script::revision_of(&Value::Object(entries.clone()));
         entries.insert(
-            4,
+            5,
             (Wtf16::from_utf8("revision"), text(&revision.to_string())),
         );
     }
