@@ -6,9 +6,10 @@
 //!
 //! "Once per game, at night, choose a good character: gain that ability. If
 //! this character is in play, they are drunk." The chosen character is always
-//! stored on the seat as `used.philosopherAbility`, and the night queue
-//! inserts the borrowed wake at that character's printed slot. A character in
-//! play additionally makes its holder drunk for as long as the Philosopher
+//! stored on the seat as `used.philosopherAbility`. The night queue inserts
+//! the borrowed wake at the character's printed slot, or right after the
+//! Philosopher's step for a first-night-only ability chosen later. A character
+//! in play additionally makes its holder drunk for as long as the Philosopher
 //! lives and is not impaired. The choice is optional, so an unspent
 //! Philosopher may skip the step. A drunk or poisoned Philosopher spends the
 //! ability without effect.
@@ -342,7 +343,7 @@ mod tests {
     }
 
     #[test]
-    fn an_in_play_character_makes_its_holder_drunk_without_gaining() {
+    fn an_in_play_character_grants_the_ability_and_makes_its_holder_drunk() {
         let (mut state, mut context) = night_state(1);
 
         let completed = borrow(&mut state, &mut context, "dreamer").unwrap();
@@ -457,6 +458,37 @@ mod tests {
                 Some(Value::Null) | None
             ),
             "the old drunk expires at the next night"
+        );
+    }
+
+    #[test]
+    fn choosing_their_own_character_works_once_and_does_not_duplicate_the_step() {
+        let (mut state, mut context) = night_state(1);
+
+        let completed = borrow(&mut state, &mut context, "philosopher").unwrap();
+
+        assert_eq!(
+            super::borrowed(&state, &w("1")).as_deref(),
+            Some("philosopher")
+        );
+        assert!(
+            crate::effects::is_impaired(&state, &w("1"), crate::effects::state_at(&state)),
+            "the chooser becomes drunk"
+        );
+        assert_ne!(
+            crate::tb::model::string(&completed, "noteKey")
+                .and_then(|value| value.to_utf8().ok())
+                .as_deref(),
+            Some("note.abilityFailed"),
+            "the ability worked"
+        );
+        assert_eq!(
+            night_queue(&state)
+                .iter()
+                .filter(|step| crate::tb::model::string_eq(step, "roleId", "philosopher"))
+                .count(),
+            1,
+            "the self-copy must not duplicate the completed step"
         );
     }
 }

@@ -161,8 +161,9 @@ fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
         // "Choose 2 players (not yourself)" (Seamstress r1999); the answer is
         // yes when both register the same alignment.
         "seamstress" => ("yes-no", "two-other"),
-        // "Choose a good character not in play: gain that ability"
-        // (Philosopher r2421); the character arrives in `given.character`.
+        // "Choose a good character: gain that ability. If this character is
+        // in play, they are drunk" (Philosopher r2421); the character arrives
+        // in `given.character`.
         "philosopher" => ("note", "one-character"),
         "spy" => ("grimoire", "none"),
         "scarletwoman" => ("none", "none"),
@@ -284,8 +285,17 @@ fn borrowed_wake_step(
     Some(step)
 }
 
-/// Inserts a newly built step into the state's queue by its `order`.
+/// Inserts a newly built step into the state's queue by its `order`. A step
+/// whose key already exists is skipped, matching the TypeScript guard: a
+/// self-choice copy must not duplicate the step being completed.
 fn insert_queue_step(state: &mut State, step: Value) {
+    if let Some(key) = model::string(&step, "key")
+        && night_queue(state)
+            .iter()
+            .any(|existing| model::string(existing, "key").as_ref() == Some(&key))
+    {
+        return;
+    }
     let order = model::number(&step, "order").unwrap_or(f64::INFINITY);
     model::with_state_object(state, |root| {
         if let Some(queue) = model::field_mut(root, "night")
@@ -1575,9 +1585,11 @@ pub fn complete_step(
                 }
                 model::mark_used(state, actor, "seamstress");
             }
-            // "Once per game, at night, choose a good character:
-            // gain that ability" (Philosopher r2421). The chosen ability is
-            // stored on the seat and wakes later the same night.
+            // "Once per game, at night, choose a good character: gain that
+            // ability. If this character is in play, they are drunk"
+            // (Philosopher r2421). The chosen ability is stored on the seat and
+            // wakes later the same night; a self-choice makes the chooser
+            // drunk and must not duplicate the completed step.
             "philosopher" => {
                 let Some(character) = character_given
                     .as_ref()
@@ -1586,7 +1598,7 @@ pub fn complete_step(
                 else {
                     return Err(StepProblem::rejected("error.39", "Выберите персонажа."));
                 };
-                match super::philosopher::resolve(
+                let outcome = match super::philosopher::resolve(
                     state,
                     actor,
                     &character,
@@ -1595,19 +1607,32 @@ pub fn complete_step(
                     Err(problem) => {
                         return Err(StepProblem::rejected(problem.error_code, problem.reason));
                     }
-                    Ok(super::philosopher::Outcome::Impaired) => {}
-                    Ok(super::philosopher::Outcome::Held | super::philosopher::Outcome::Gained) => {
-                        let after_order = model::number(&step, "order");
-                        if let Some(borrowed) = borrowed_wake_step(
-                            state,
-                            model::night_number(state).max(1),
-                            actor,
-                            &character,
-                            true,
-                            after_order,
-                        ) {
-                            insert_queue_step(state, borrowed);
-                        }
+                    Ok(outcome) => outcome,
+                };
+                // A self-choice adds a drunk to the chooser, so the post-state
+                // impairment check cannot judge whether the ability worked.
+                update_step_fields(
+                    state,
+                    key,
+                    vec![(
+                        "abilityWorked",
+                        Value::Bool(!matches!(outcome, super::philosopher::Outcome::Impaired)),
+                    )],
+                );
+                if matches!(
+                    outcome,
+                    super::philosopher::Outcome::Held | super::philosopher::Outcome::Gained
+                ) {
+                    let after_order = model::number(&step, "order");
+                    if let Some(borrowed) = borrowed_wake_step(
+                        state,
+                        model::night_number(state).max(1),
+                        actor,
+                        &character,
+                        true,
+                        after_order,
+                    ) {
+                        insert_queue_step(state, borrowed);
                     }
                 }
             }
@@ -2759,6 +2784,7 @@ pub fn complete_step(
             },
             "witch" => super::witch::note(state, targets.first(), impaired),
             "philosopher" => {
+                let worked = model::boolean(&completed, "abilityWorked").unwrap_or(!impaired);
                 let borrowed = actor
                     .as_ref()
                     .and_then(|actor| super::philosopher::borrowed(state, actor));
@@ -2772,7 +2798,7 @@ pub fn complete_step(
                         })
                 };
                 match (borrowed, held) {
-                    (Some(character), Some(drunk_character)) if !impaired => {
+                    (Some(character), Some(drunk_character)) if worked => {
                         let holder = model::ordered(state)
                             .into_iter()
                             .find(|(_, player)| {
@@ -2800,7 +2826,7 @@ pub fn complete_step(
                         }
                         (Some(super::philosopher::NOTE_KEY), text, vars)
                     }
-                    (Some(character), _) if !impaired => (
+                    (Some(character), _) if worked => (
                         Some(super::philosopher::NOTE_KEY),
                         format!("Философ получает способность: {}.", label(&character)),
                         object(vec![("role", text_value(&character))]),
