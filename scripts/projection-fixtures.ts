@@ -238,7 +238,11 @@ const cases = Object.entries(BUILDERS).map(([id, build]) => {
   };
 });
 
-function outcome(value: unknown) {
+type Outcome =
+  | { ok: true; state: GameState }
+  | { ok: false; error: string; errorCode?: string };
+
+function outcome(value: unknown): Outcome {
   const imported = importGame(value);
   return imported.ok
     ? { ok: true, state: imported.state }
