@@ -80,9 +80,17 @@ pub fn kill(
         return Ok(Outcome::Protected);
     }
     // `death::kill` applies the normal protections it owns (Tea Lady, Sailor).
-    let Some(record) = death::kill(state, context, player_id, "ability", phase, number) else {
+    let Some(mut record) = death::kill(state, context, player_id, "ability", phase, number) else {
         return Ok(Outcome::Protected);
     };
+    death::annotate_death(
+        state,
+        &mut record,
+        &[
+            ("ability", model::text_value("tinker")),
+            ("bmr", model::text_value("tinker")),
+        ],
+    );
     death::check_win(state, false, context);
     Ok(Outcome::Died(record))
 }

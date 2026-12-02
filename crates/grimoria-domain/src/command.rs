@@ -513,8 +513,13 @@ fn validate_set_notes_payload(payload: &Value) -> Result<(), PrepareFailure> {
 
 /// Builds the shared payload-shape rejection for one command field.
 pub fn prepared_payload_error(field: &str, command: &str, expected: &str) -> PrepareFailure {
+    let code = if matches!(expected, "known fields" | "no fields") {
+        "command-payload-unknown-field"
+    } else {
+        "command-payload-type"
+    };
     PrepareFailure::new(
-        "command-payload",
+        code,
         format!("Unknown or wrong field '{field}' in {command}: expected {expected}."),
     )
 }

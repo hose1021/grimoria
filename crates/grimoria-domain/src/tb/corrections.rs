@@ -77,12 +77,14 @@ pub fn manual_correction(
             "Укажите причину ручной правки.",
         ));
     }
-    let mut record = change.clone();
-    if model::get(&record, "at").is_none() {
-        model::set(&mut record, "at", Value::String(context.at.clone()));
-    }
-    if model::get(&record, "reason").is_none() {
-        model::set(&mut record, "reason", text_value(&reason_raw));
+    let mut record = object(vec![
+        ("at", Value::String(context.at.clone())),
+        ("reason", text_value(&reason_raw)),
+    ]);
+    for (name, value) in view {
+        if let Ok(name) = name.to_utf8() {
+            model::set(&mut record, &name, value.clone());
+        }
     }
     let kind = text_of(field(view, "kind"));
     let player = field(view, "playerId")

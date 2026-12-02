@@ -127,6 +127,10 @@ fn is_demon_role(role: &str) -> bool {
     )
 }
 
+fn is_bmr_demon(role: &str) -> bool {
+    matches!(role, "po" | "pukka" | "shabaloth" | "zombuul")
+}
+
 fn goon_id(state: &State) -> Option<Wtf16> {
     model::ordered(state)
         .into_iter()
@@ -170,6 +174,52 @@ fn demon_blocked(state: &State, step: &Value, actor: Option<&Wtf16>) -> bool {
                 .any(|blocked| blocked == actor)
         })
         .unwrap_or(false)
+}
+
+const BMR_NIGHT_FIRST: [&str; 8] = [
+    "courtier",
+    "godfather",
+    "devilsadvocate",
+    "pukka",
+    "grandmother",
+    "chambermaid",
+    "professor",
+    "tinker",
+];
+
+const BMR_NIGHT_OTHER: [&str; 19] = [
+    "sailor",
+    "courtier",
+    "innkeeper",
+    "gambler",
+    "devilsadvocate",
+    "lunatic",
+    "exorcist",
+    "zombuul",
+    "pukka",
+    "shabaloth",
+    "po",
+    "assassin",
+    "godfather",
+    "gossip",
+    "professor",
+    "tinker",
+    "moonchild",
+    "grandmother",
+    "chambermaid",
+];
+
+fn bmr_restores_step(state: &State, player_id: &Wtf16) -> bool {
+    let Some(role) = model::player_role(state, player_id) else {
+        return false;
+    };
+    let night = model::night_number(state).max(1);
+    let sequence: &[&str] = if night == 1 {
+        &BMR_NIGHT_FIRST
+    } else {
+        &BMR_NIGHT_OTHER
+    };
+    sequence.contains(&role.as_str())
 }
 
 fn resurrect_with_log(
@@ -504,9 +554,10 @@ pub fn record_bmr_outcome(
     let after_order = model::number(&step, "order").unwrap_or(f64::INFINITY);
     let mut resurrected = None;
     if resurrect.is_some() && role == "shabaloth" {
-        resurrected = resurrect
-            .as_ref()
-            .and_then(|id| resurrect_with_log(state, context, id, Some(after_order)));
+        resurrected = resurrect.as_ref().and_then(|id| {
+            let restore = bmr_restores_step(state, id).then_some(after_order);
+            resurrect_with_log(state, context, id, restore)
+        });
     }
     let mut deaths = Vec::new();
     for id in &death_ids {
@@ -519,7 +570,17 @@ pub fn record_bmr_outcome(
             number,
             role == "assassin",
         );
-        if let Some(death) = death {
+        if let Some(mut death) = death {
+            super::death::annotate_death(
+                state,
+                &mut death,
+                &[
+                    ("demon", Value::Bool(is_bmr_demon(&role))),
+                    ("ability", text_value(&role)),
+                    ("bmr", Value::Bool(true)),
+                    ("bypassProtection", Value::Bool(role == "assassin")),
+                ],
+            );
             if is_demon_role(&role)
                 && let Some(actor) = actor.as_ref()
             {
@@ -529,9 +590,10 @@ pub fn record_bmr_outcome(
         }
     }
     if resurrect.is_some() && role != "shabaloth" {
-        resurrected = resurrect
-            .as_ref()
-            .and_then(|id| resurrect_with_log(state, context, id, Some(after_order)));
+        resurrected = resurrect.as_ref().and_then(|id| {
+            let restore = bmr_restores_step(state, id).then_some(after_order);
+            resurrect_with_log(state, context, id, restore)
+        });
     }
     if role == "shabaloth"
         && !chosen.is_empty()
@@ -687,9 +749,17 @@ pub fn record_sv_outcome(
             true,
         );
         if model::is_alive(state, old_demon)
-            && let Some(death) =
+            && let Some(mut death) =
                 super::death::kill(state, context, old_demon, "ability", phase, number)
         {
+            super::death::annotate_death(
+                state,
+                &mut death,
+                &[
+                    ("demon", Value::Bool(false)),
+                    ("ability", text_value("fanggu")),
+                ],
+            );
             deaths.push(death);
         }
         super::philosopher::reconcile_drunk(state);
@@ -700,7 +770,19 @@ pub fn record_sv_outcome(
                 log_prevents(state, context, id);
                 continue;
             }
-            if let Some(death) = super::death::kill(state, context, id, "ability", phase, number) {
+            if let Some(mut death) =
+                super::death::kill(state, context, id, "ability", phase, number)
+            {
+                let mut fields = vec![
+                    ("demon", Value::Bool(demon)),
+                    ("ability", text_value(&role)),
+                ];
+                if let Some(actor) = actor.as_ref()
+                    && crate::rulesets::records_attack_source(context.ruleset)
+                {
+                    fields.push(("attackerId", Value::String(actor.clone())));
+                }
+                super::death::annotate_death(state, &mut death, &fields);
                 deaths.push(death);
             }
         }

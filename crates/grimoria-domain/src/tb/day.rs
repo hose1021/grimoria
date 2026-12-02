@@ -1741,11 +1741,9 @@ pub fn apply_madness_penalty(
             set(stored, "decidedReason", text_value(text));
         }
     });
-    let name = model::name_of(state, player_id);
-    let name = if name.is_empty() {
-        player_id.to_utf8().unwrap_or_default()
-    } else {
-        name
+    let name = match model::player(state, player_id) {
+        Some(_) => model::name_of(state, player_id),
+        None => player_id.to_utf8().unwrap_or_default(),
     };
     let log = object(vec![
         (
@@ -1901,11 +1899,24 @@ pub fn execute_by_madness(
             context,
         );
     }
+    let seat_name = model::name_of(state, player_id);
+    let seat_name = if seat_name.is_empty() {
+        format!(
+            "Игрок {}",
+            model::integer(
+                model::player(state, player_id).unwrap_or(&Value::Null),
+                "seat"
+            )
+            .unwrap_or_default()
+        )
+    } else {
+        seat_name
+    };
     super::setup::add_setup_log(
         state,
         context,
         "execution",
-        &format!("Казнь: {}", model::name_of(state, player_id)),
+        &format!("Казнь: {seat_name}"),
         if death.is_some() {
             "Казнён и умер."
         } else {
@@ -1914,6 +1925,21 @@ pub fn execute_by_madness(
         Some(player_id),
         false,
     );
+    model::with_state_object(state, |root| {
+        if let Some(Value::Array(log)) = model::field_mut(root, "log")
+            && let Some(latest) = log.last_mut()
+        {
+            set(
+                latest,
+                "consequence",
+                text_value(if death.is_some() {
+                    "death"
+                } else {
+                    "prevented"
+                }),
+            );
+        }
+    });
     let execution = model::get(state.value(), "day")
         .and_then(|day| model::get(day, "execution"))
         .cloned()

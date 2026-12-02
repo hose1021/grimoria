@@ -175,6 +175,26 @@ pub fn kill_with(
     Some(death)
 }
 
+/// Appends the TS kill-option fields to a recorded death and to the stored
+/// record, preserving the reference engine's field order.
+pub fn annotate_death(state: &mut State, death: &mut Value, fields: &[(&str, Value)]) {
+    for (name, value) in fields {
+        model::set(death, name, value.clone());
+    }
+    let id = model::string(death, "id").unwrap_or_default();
+    model::with_state_object(state, |root| {
+        if let Some(Value::Array(deaths)) = model::field_mut(root, "deaths")
+            && let Some(stored) = deaths
+                .iter_mut()
+                .find(|stored| model::string(stored, "id").as_ref() == Some(&id))
+        {
+            for (name, value) in fields {
+                model::set(stored, name, value.clone());
+            }
+        }
+    });
+}
+
 /// A death the Storyteller announces without the player actually dying: the
 /// Zombuul's first death.
 pub fn is_registered_death(death: &Value) -> bool {

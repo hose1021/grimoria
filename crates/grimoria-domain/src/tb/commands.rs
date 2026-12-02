@@ -2963,7 +2963,7 @@ mod tests {
             text(field(entries(&result).unwrap(), "errorCode"))
                 .and_then(|value| value.to_utf8().ok())
                 .as_deref(),
-            Some("command-payload")
+            Some("command-payload-unknown-field")
         );
     }
 
@@ -3238,7 +3238,7 @@ mod ported_command_tests {
             r#"{"id":"win-2","type":"setWinner","payload":{"team":"neutral","reason":"x"}}"#,
         );
         assert_eq!(status(&result), "rejected");
-        assert_eq!(error_code(&result), "command-payload");
+        assert_eq!(error_code(&result), "command-payload-type");
     }
 
     #[test]
@@ -3266,6 +3266,6 @@ mod ported_command_tests {
             r#"{"id":"review-3","type":"setReviewOpen","payload":{"open":"yes"}}"#,
         );
         assert_eq!(status(&result), "rejected");
-        assert_eq!(error_code(&result), "command-payload");
+        assert_eq!(error_code(&result), "command-payload-type");
     }
 }
