@@ -216,6 +216,7 @@ mod tests {
             model::with_player(state, &id(seat), |player| {
                 set(player, "roleId", text_value(role));
                 set(player, "team", text_value(team));
+                set(player, "name", text_value(seat));
             });
         };
         assign(&mut state, "1", "vigormortis", "evil");

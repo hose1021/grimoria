@@ -28,6 +28,7 @@ pub fn alive(state: &State) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use super::{NOTE_KEY, WINNER};
     use crate::effects::{self, AtPhase, DeadAt};
     use crate::kernel::ExecutionContext;
     use crate::state::State;
