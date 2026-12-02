@@ -121,6 +121,7 @@ interface Options {
   injectDivergence: boolean;
   checkpointEvery: number;
   selfTest: boolean;
+  debugStep: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -533,6 +534,27 @@ function divergence(label: string, segment: Segment, expected: unknown, actual: 
   return new Error(`${detail}; state digests ${digest(segment.ts)}/${digest(segment.rust)}`);
 }
 
+function debugStepInfo(command: Command, before: string): string {
+  if (command.type !== "completeNightStep") return `; debug: type=${command.type}`;
+  const payload = (command.payload ?? {}) as Record<string, unknown>;
+  const key = String(payload.key ?? "");
+  let roleId: string | null = null;
+  let actorId: string | null = null;
+  try {
+    const pre = JSON.parse(before) as GameState;
+    const queued = pre.night.queue.find((candidate) => candidate.key === key);
+    roleId = queued?.roleId ?? null;
+    actorId = queued?.actorId ?? null;
+  } catch {
+    // The diagnostic stays partial if the pre-state cannot be parsed.
+  }
+  return (
+    `; debug: key=${key} roleId=${roleId} actorId=${actorId}` +
+    ` targets=${JSON.stringify(payload.targetIds ?? [])}` +
+    ` given=${JSON.stringify(payload.given ?? null)}`
+  );
+}
+
 function applyStep(
   wasm: WasmModule,
   segment: Segment,
@@ -541,6 +563,7 @@ function applyStep(
   intent: Intent,
   stats: Stats,
   injectDivergence: boolean,
+  debugStep: boolean,
 ): void {
   const before = JSON.stringify(segment.ts);
   if (before !== JSON.stringify(segment.rust)) {
@@ -565,14 +588,18 @@ function applyStep(
       JSON.stringify(segment.ts) === JSON.stringify(rust.state)
         ? ""
         : "; " + safeDifference(`step ${step} state (${command.type})`, segment.ts, rust.state);
-    throw new Error(`${detail}${state}; state digests ${digest(segment.ts)}/${digest(rust.state)}`);
+    throw new Error(
+      `${detail}${state}; state digests ${digest(segment.ts)}/${digest(rust.state)}` +
+        (debugStep ? debugStepInfo(command, before) : ""),
+    );
   }
   try {
     compare(`step ${step} state (${command.type})`, segment.ts, rust.state);
   } catch {
     throw new Error(
       `${safeDifference(`step ${step} state (${command.type})`, segment.ts, rust.state)}; ` +
-        `state digests ${digest(segment.ts)}/${digest(rust.state)}`,
+        `state digests ${digest(segment.ts)}/${digest(rust.state)}` +
+        (debugStep ? debugStepInfo(command, before) : ""),
     );
   }
   segment.rust = rust.state;
@@ -687,6 +714,7 @@ function parseOptions(argv: string[]): Options {
     injectDivergence: argv.includes("--inject-divergence"),
     checkpointEvery,
     selfTest: argv.includes("--self-test"),
+    debugStep: argv.includes("--debug-step"),
   };
 }
 
@@ -751,6 +779,7 @@ function run(options: Options): void {
       selected.intent,
       stats,
       options.injectDivergence,
+      options.debugStep,
     );
     stats.steps += 1;
     segment.steps += 1;

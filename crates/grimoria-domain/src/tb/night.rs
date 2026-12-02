@@ -3350,12 +3350,36 @@ pub fn complete_step(
         // TS finishStep keeps the default note when the host supplied a
         // validated answer; the role-note pass only writes the note the
         // ability itself produced.
-        let (note_key, note_text, note_vars) = if info_kind != "none" && given.is_some() {
-            (
-                Some("note.finished"),
-                "Шаг выполнен.".to_string(),
-                Value::Null,
-            )
+        // TS finishStep only keeps a note the ability itself wrote; an
+        // information step with no such note keeps the default finished note.
+        let (note_key, note_text, note_vars) = if info_kind != "none" {
+            if model::string_eq(&completed, "noteKey", "note.abilityFailed") {
+                (
+                    Some("note.abilityFailed"),
+                    model::string(&completed, "note")
+                        .and_then(|value| value.to_utf8().ok())
+                        .unwrap_or_else(|| "Шаг выполнен.".to_string()),
+                    model::get(&completed, "noteVars")
+                        .cloned()
+                        .unwrap_or(Value::Null),
+                )
+            } else if model::string_eq(&completed, "noteKey", super::lunatic::REPORT_NOTE_KEY) {
+                (
+                    Some(super::lunatic::REPORT_NOTE_KEY),
+                    model::string(&completed, "note")
+                        .and_then(|value| value.to_utf8().ok())
+                        .unwrap_or_else(|| "Шаг выполнен.".to_string()),
+                    model::get(&completed, "noteVars")
+                        .cloned()
+                        .unwrap_or(Value::Null),
+                )
+            } else {
+                (
+                    Some("note.finished"),
+                    "Шаг выполнен.".to_string(),
+                    Value::Null,
+                )
+            }
         } else {
             (note_key, note_text, note_vars)
         };
@@ -3405,11 +3429,7 @@ pub fn complete_step(
                 object(vec![
                     (
                         "id",
-                        text_value(&format!(
-                            "log-{}-{}",
-                            count + 1,
-                            context.next_id_suffix(5)
-                        )),
+                        text_value(&format!("log-{}-{}", count + 1, context.next_id_suffix(5))),
                     ),
                     ("at", Value::String(context.at.clone())),
                     ("phase", text_value(&phase)),
