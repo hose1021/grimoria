@@ -1140,6 +1140,8 @@ impl ReplayLedger {
         self.applied_depth = self.applied_depth.max(shape.max_depth);
         self.applied_collection = self.applied_collection.max(shape.max_collection);
         self.applied.push((id.clone(), entry));
+        self.applied_index
+            .insert(id.clone(), self.applied.len() - 1);
         self.applied_ids.insert(id.clone());
         if remember {
             self.known.insert(id);
@@ -1151,6 +1153,7 @@ impl ReplayLedger {
         match undo {
             AppliedUndo::Appended { inserted_known } => {
                 if let Some((id, _)) = self.applied.pop() {
+                    self.applied_index.remove(&id);
                     self.applied_ids.remove(&id);
                     if inserted_known {
                         self.known.remove(&id);
@@ -3223,8 +3226,7 @@ pub fn apply_result(state: &mut State, command_json: &str, inputs_json: &str) ->
     )
 }
 
-/// Version of the session handle surface, separate from the stateless wire.
-pub const HANDLE_VERSION: u32 = 1;
+pub use grimoria_wire::HANDLE_VERSION;
 
 /// One open session: the lean gameplay state plus its ledger.
 pub struct HandleSlot {
