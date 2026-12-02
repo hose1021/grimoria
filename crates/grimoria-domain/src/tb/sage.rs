@@ -112,18 +112,15 @@ pub fn accept(info: &Info, given: &Value) -> Result<(), String> {
 }
 
 /// The completed step's note: the two players the host actually showed.
-pub fn note(
-    state: &State,
-    step: &Value,
-    impaired: bool,
-) -> (Option<&'static str>, String, Value) {
+pub fn note(state: &State, step: &Value, impaired: bool) -> (Option<&'static str>, String, Value) {
     let actor = model::string(step, "actorId");
-    let pair = model::get(step, "given")
-        .and_then(pair_of)
-        .or_else(|| match info(state, actor.as_ref()) {
-            Info::Prepared { pair, .. } => pair[0].clone().zip(pair[1].clone()),
-            _ => None,
-        });
+    let pair =
+        model::get(step, "given")
+            .and_then(pair_of)
+            .or_else(|| match info(state, actor.as_ref()) {
+                Info::Prepared { pair, .. } => pair[0].clone().zip(pair[1].clone()),
+                _ => None,
+            });
     let drunk = actor
         .as_ref()
         .and_then(|id| model::player_role(state, id))
@@ -369,7 +366,10 @@ mod tests {
     fn an_execution_or_another_death_gives_no_sage_step() {
         let (mut state, mut context) = night_state(2);
         kill(&mut state, &mut context, "1", "execution", "day", 1);
-        assert!(sage_step(&state).is_none(), "the executed Sage learns nothing");
+        assert!(
+            sage_step(&state).is_none(),
+            "the executed Sage learns nothing"
+        );
 
         let (mut state, mut context) = night_state(2);
         kill(&mut state, &mut context, "1", "ability", "night", 2);
@@ -404,7 +404,9 @@ mod tests {
             );
         }
         assert!(
-            options.iter().any(|option| !option.split('|').any(|seat| seat == "4")),
+            options
+                .iter()
+                .any(|option| !option.split('|').any(|seat| seat == "4")),
             "the current holder is not required"
         );
     }
@@ -414,9 +416,9 @@ mod tests {
         let (mut state, mut context) = night_state(2);
         assign(&mut state, "3", "vortox", "evil");
         kill(&mut state, &mut context, "1", "demon", "night", 2);
-        let options = options(&info(&state, Some(&id("1"))));
-        assert!(!options.is_empty());
-        for option in &options {
+        let vortox_options = options(&info(&state, Some(&id("1"))));
+        assert!(!vortox_options.is_empty());
+        for option in &vortox_options {
             assert!(
                 !option.split('|').any(|seat| seat == "3"),
                 "the Vortox forbids naming the Demon: {option}"

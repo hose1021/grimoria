@@ -805,7 +805,7 @@ pub const CHARACTERS: &[CharacterDefinition] = &[
         first_night: None,
         other_night: Some(11),
         setup: false,
-        support: Support::Unsupported,
+        support: Support::Verified,
         oldid: "r3009",
         capabilities: &[],
     },
@@ -1253,6 +1253,7 @@ mod tests {
             "mathematician",
             "sweetheart",
             "klutz",
+            "sage",
         ];
         for character in CHARACTERS {
             if character.edition != Edition::Tb && !implemented.contains(&character.id) {
