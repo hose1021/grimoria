@@ -131,6 +131,10 @@ fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
         "dreamer" => ("note", "one-other"),
         // "Each night except the first, wake the Oracle" (Oracle r2909).
         "oracle" => ("number", "none"),
+        // "Each night*, choose a player & a character they become (if not in
+        // play)" (Pit-Hag r2998). The character is the host's separate answer,
+        // so only the player is a target here.
+        "pithag" => ("note", "one-any"),
         // Only a Demon kill inserts the Sage's death-triggered step (Sage
         // r3009); the pair of players is the host's answer.
         "sage" => ("one-of-two", "none"),
@@ -1128,6 +1132,7 @@ fn character_answer(value: Option<&Value>) -> Option<String> {
         Some(Value::String(value)) => value.to_utf8().ok(),
         Some(value) => model::string(value, "character")
             .or_else(|| model::string(value, "roleId"))
+            .or_else(|| model::string(value, "chosenRoleId"))
             .and_then(|value| value.to_utf8().ok()),
         None => None,
     }
@@ -1353,8 +1358,14 @@ pub fn complete_step(
         return Err(StepProblem::rejected(error_code, reason));
     }
 
-    let character_given = if matches!(mode.as_str(), "one-character" | "player-character") {
-        let Some(character) = character_answer(given.as_ref()) else {
+    let character_given = if matches!(mode.as_str(), "one-character" | "player-character")
+        || role.as_deref() == Some("pithag")
+    {
+        let Some(character) = character_answer(given.as_ref()).or_else(|| {
+            model::string(options, "roleId")
+                .or_else(|| model::string(options, "chosenRoleId"))
+                .and_then(|value| value.to_utf8().ok())
+        }) else {
             return Err(StepProblem::rejected("error.39", "Выберите персонажа."));
         };
         if !super::registration::character_in_script(state, &character) {
@@ -1742,6 +1753,65 @@ pub fn complete_step(
                 {
                     super::exorcist::block(state, actor, &target);
                 }
+            }
+            // The Pit-Hag changes a player's character and alignment never
+            // changes; a created Demon opens the arbitrary deaths (r2998).
+            "pithag" => {
+                let Some(target) = targets.first() else {
+                    return Err(StepProblem::rejected("error.39", "Выберите одну цель."));
+                };
+                let Some(character) = character_given
+                    .as_ref()
+                    .and_then(|given| model::string(given, "character"))
+                    .and_then(|value| value.to_utf8().ok())
+                else {
+                    return Err(StepProblem::rejected("error.39", "Выберите персонажа."));
+                };
+                // A recorded death needs a Demon, so reject a non-Demon answer
+                // before the transformation touches the state.
+                let demon_character = crate::registry::character(&character)
+                    .is_some_and(|role| role.team == Team::Demon);
+                if !death_ids.is_empty() && !demon_character {
+                    return Err(StepProblem::rejected(
+                        "error.51",
+                        "Смерти этой ночью можно выбрать только если создан Демон.",
+                    ));
+                }
+                let outcome = super::pithag::resolve(state, actor, target, &character);
+                let Some(outcome) = outcome else {
+                    return Err(StepProblem::rejected("error.31", "Персонаж не найден."));
+                };
+                let created_demon = matches!(
+                    outcome,
+                    super::pithag::Outcome::Changed {
+                        created_demon: true
+                    }
+                );
+                if !death_ids.is_empty() && !created_demon {
+                    return Err(StepProblem::rejected(
+                        "error.51",
+                        "Смерти этой ночью можно выбрать только если создан Демон.",
+                    ));
+                }
+                if created_demon {
+                    // A created Demon does not also take its normal wake.
+                    suppress_queued_step(state, target, &character);
+                    let night = model::night_number(state).max(1);
+                    for id in &death_ids {
+                        super::death::kill(state, context, id, "pithag", "night", night);
+                    }
+                }
+                let (note_key, note_text, note_vars) =
+                    super::pithag::note(state, target, &character, outcome);
+                update_step_fields(
+                    state,
+                    key,
+                    vec![
+                        ("note", text_value(&note_text)),
+                        ("noteKey", note_key.map_or(Value::Null, text_value)),
+                        ("noteVars", note_vars),
+                    ],
+                );
             }
             "monk" => {
                 if !crate::effects::is_impaired(state, actor, crate::effects::state_at(state))
@@ -2492,6 +2562,26 @@ pub fn complete_step(
                     Value::Null,
                 )
             }
+            "pithag" => {
+                let key =
+                    model::string(&completed, "noteKey").and_then(|value| value.to_utf8().ok());
+                let note_key = if key.as_deref() == Some(super::pithag::IN_PLAY_KEY) {
+                    Some(super::pithag::IN_PLAY_KEY)
+                } else if key.as_deref() == Some("note.abilityFailed") {
+                    Some("note.abilityFailed")
+                } else {
+                    Some(super::pithag::NOTE_KEY)
+                };
+                (
+                    note_key,
+                    model::string(&completed, "note")
+                        .and_then(|value| value.to_utf8().ok())
+                        .unwrap_or_else(|| "Шаг выполнен.".to_string()),
+                    model::get(&completed, "noteVars")
+                        .cloned()
+                        .unwrap_or(Value::Null),
+                )
+            }
             "juggler" => {
                 if let Some(actor) = actor.as_ref() {
                     model::mark_used(state, actor, "juggler");
@@ -2571,6 +2661,25 @@ pub fn complete_step(
     }
     super::death::check_win(state, false, context);
     Ok(completed)
+}
+
+/// Retires the queued wake of a character a role just created. The Pit-Hag's
+/// new Demon is resolved through the arbitrary deaths instead of a Demon turn.
+fn suppress_queued_step(state: &mut State, actor: &Wtf16, role_id: &str) {
+    let keys: Vec<String> = night_queue(state)
+        .iter()
+        .filter(|step| {
+            model::string(step, "actorId").as_ref() == Some(actor)
+                && model::string_eq(step, "roleId", role_id)
+                && !model::boolean(step, "done").unwrap_or(false)
+                && !model::boolean(step, "skipped").unwrap_or(false)
+        })
+        .filter_map(|step| model::string(step, "key"))
+        .filter_map(|key| key.to_utf8().ok())
+        .collect();
+    for key in keys {
+        update_step_fields(state, &key, vec![("skipped", Value::Bool(true))]);
+    }
 }
 
 pub(crate) fn update_step_fields(state: &mut State, key: &str, fields: Vec<(&str, Value)>) {

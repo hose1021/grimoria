@@ -29,6 +29,7 @@ pub mod moonchild;
 pub mod night;
 pub mod oracle;
 pub mod philosopher;
+pub mod pithag;
 pub mod po;
 pub mod professor;
 pub mod pukka;
