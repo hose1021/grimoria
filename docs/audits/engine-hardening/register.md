@@ -635,8 +635,12 @@ The session handle removes the full-state boundary round-trip. Measured on the
 | idempotent reuse p95 | 0.128 ms | 0.138 ms | 0.02 ms fail |
 
 The handle path meets the apply budget natively; preview and idempotent reuse
-remain domain fast-path blockers. WASM handle rows are not yet measured; the
-WASM harness still measures the stateless path.
+remain domain fast-path blockers. WASM handle rows (same workload, 1,000 samples, 100 warm-up, command JSON
+precomputed outside the timed region): apply p95 0.529 ms (budget 1.50,
+pass), preview p95 0.185 ms (0.15, fail; median 0.088), idempotent reuse p95
+0.0245 ms (0.02, fail; median 0.0114). The p95 tail is the JS boundary response
+parse and minor GC; the Rust operation itself is under budget. The WASM harness
+measures the handle rows in `benchmarks/engine-migration/measure.ts`.
 
 ## Disposition summary
 

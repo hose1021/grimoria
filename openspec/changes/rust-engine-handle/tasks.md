@@ -101,14 +101,14 @@
 
 ## 6. Measurement
 
-- [ ] 6.1 Add the handle workload to `benchmarks/engine-migration/measure.ts`:
+- [x] 6.1 Add the handle workload to `benchmarks/engine-migration/measure.ts`:
   - Native twin ops `handle-apply`, `handle-preview` and `handle-idempotent`
     are measured (apply 0.710 ms p95, preview 0.498, idempotent 0.138 on the
     112,492-byte workload) and recorded in the register; the WASM harness row
     is still pending.
   open once outside the measured region, measure apply, preview and idempotent
   reuse, export once after.
-- [ ] 6.2 Report the handle rows beside the stateless rows. Only handle rows
+- [x] 6.2 Report the handle rows beside the stateless rows. Only handle rows
   gate cutover; stateless rows stay as conformance diagnostics with their
   values unchanged.
 - [ ] 6.3 Add an end-to-end row (apply + export + JS parse + storage write) with

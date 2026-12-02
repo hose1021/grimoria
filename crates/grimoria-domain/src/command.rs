@@ -3414,8 +3414,12 @@ fn apply_slot(slot: &mut HandleSlot, command: &Value, inputs: &Inputs) -> Value 
     let response = commit_replayed(&mut slot.lean, &prepared, &mut slot.ledger);
     if result_status(&response) == Some("allowed".to_string()) {
         slot.revision += 1;
-        slot.validation = None;
         slot.lean_len = slot.lean.to_json().len();
+        // A graph-preserving command cannot change the cached unsupported,
+        // cycle or invariant result: notes are not read by those checks.
+        if prepared.spec.needs_effect_graph() {
+            slot.validation = None;
+        }
     }
     response
 }
@@ -5202,7 +5206,7 @@ mod tests {
     }
 
     #[test]
-    fn a_commit_invalidates_the_cached_validation() {
+    fn a_notes_commit_keeps_the_validated_cache() {
         use crate::tb::setup::tests_support::game;
 
         let base = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
@@ -5226,7 +5230,7 @@ mod tests {
         let response = apply_slot(&mut slot, &command, &inputs);
         assert_eq!(result_status(&response).as_deref(), Some("allowed"));
         assert_eq!(slot.revision, 1);
-        assert!(slot.validation.is_none());
+        assert!(matches!(slot.validation, Some(Validation::Ok)));
 
         let rejected = Value::parse(r#"{"id":"cache-2","type":"unknown","payload":{}}"#).unwrap();
         let rejected_inputs = Inputs::parse(
@@ -5239,7 +5243,7 @@ mod tests {
             Some("allowed")
         );
         assert_eq!(slot.revision, 1);
-        assert!(slot.validation.is_none());
+        assert!(matches!(slot.validation, Some(Validation::Ok)));
     }
 
     #[test]
