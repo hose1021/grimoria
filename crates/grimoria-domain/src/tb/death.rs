@@ -44,6 +44,9 @@ pub fn kill(
     if sailor_safe(state, player_id, state_at(state)) {
         return None;
     }
+    if tealady_protects(state, player_id, state_at(state)) {
+        return None;
+    }
     if cause == "execution" && fool_survives(state, player_id, state_at(state)) {
         model::with_player(state, player_id, |player| {
             if let Some(used) = model::field_mut(player, "used") {
@@ -308,6 +311,22 @@ fn sailor_safe(state: &State, target: &Wtf16, at: crate::effects::DeadAt) -> boo
         && !is_impaired(state, target, at)
 }
 
+fn tealady_protects(state: &State, target: &Wtf16, at: crate::effects::DeadAt) -> bool {
+    let Some(tealady) = model::living_ids(state).into_iter().find(|id| {
+        model::player_role(state, id).as_deref() == Some("tealady") && !is_impaired(state, id, at)
+    }) else {
+        return false;
+    };
+    let neighbours = crate::tb::registration::alive_neighbors(state, &tealady);
+    if !neighbours.iter().any(|id| id == target) {
+        return false;
+    }
+    neighbours.iter().all(|id| {
+        model::is_alive(state, id)
+            && model::team_of_player(state, id).is_some_and(super::roles::Team::is_good)
+    })
+}
+
 /// Resolves one Demon attack, including the Mayor redirect choice.
 pub fn resolve_attack(
     state: &mut State,
@@ -330,6 +349,9 @@ pub fn resolve_attack(
     }
     if sailor_safe(state, target, state_at(state)) {
         return Attack::NoDeath("Моряк не может умереть.".to_string());
+    }
+    if tealady_protects(state, target, state_at(state)) {
+        return Attack::NoDeath("Сосед Чайной Леди не может умереть.".to_string());
     }
     if fool_survives(state, target, state_at(state)) {
         model::with_player(state, target, |player| {
@@ -745,6 +767,34 @@ mod tests {
         assert!(model::is_alive(&state, &sailor));
         assert!(kill(&mut state, &mut context, &sailor, "execution", "day", 1).is_none());
         assert!(model::is_alive(&state, &sailor));
+    }
+
+    #[test]
+    fn the_tealady_protects_good_neighbours() {
+        use crate::tb::setup::tests_support::game;
+
+        let mut state = game(5, &["tealady", "chef", "imp", "empath", "soldier"]);
+        let assign = |state: &mut State, id: &str, role: &str, team: &str| {
+            model::with_player(state, &Wtf16::from_utf8(id), |player| {
+                model::set(player, "roleId", text_value(role));
+                model::set(player, "team", text_value(team));
+            });
+        };
+        assign(&mut state, "1", "tealady", "good");
+        assign(&mut state, "2", "chef", "good");
+        assign(&mut state, "3", "imp", "evil");
+        assign(&mut state, "4", "empath", "good");
+        assign(&mut state, "5", "soldier", "good");
+        let target = Wtf16::from_utf8("2");
+        let imp = Wtf16::from_utf8("3");
+        let mut context = context(&state);
+        assert!(matches!(
+            resolve_attack(&mut state, &mut context, &imp, &target, None),
+            Attack::NoDeath(_)
+        ));
+        assert!(model::is_alive(&state, &target));
+        assert!(kill(&mut state, &mut context, &target, "execution", "day", 1).is_none());
+        assert!(model::is_alive(&state, &target));
     }
 
     #[test]
