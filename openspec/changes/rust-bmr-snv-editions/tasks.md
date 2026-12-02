@@ -22,7 +22,7 @@ Issue: #535
 - [ ] 1.2 K0: accept any script in start, deal and import; unknown ids reject, known official but unregistered roles accept as unsupported, registered roles compute the verdict.
 - [x] 1.3 K0: registry metadata records for the 25 BMR and 25 S&V characters. Behavior, setup and night handlers land in 2.1 and 3.1.
 - [ ] 1.4 K1: extract the generic step engine from `tb/night.rs` into `kernel/steps.rs`; TB tests unchanged. The queue now derives from the script and registry for non-TB scripts; TB bytes stay on the legacy path (`a_mixed_game_builds_a_registry_ordered_night_queue`).
-- Death pipeline: the Fool survives its first Demon attack (spent once); the execution path is still pending, so its support stays unsupported (`the_fool_survives_once_then_dies`).
+- Death pipeline: the Fool survives its first Demon attack and its first execution (spent once); its support is now verified (`the_fool_survives_once_then_dies`, `the_fool_survives_an_execution_once`).
 - [ ] 1.5 K2: add `survives-execution`, `pukka-death`, `madness`, `witch`, retention and permanent impairment effects.
 - [ ] 1.6 K2: add the registered-dead player field and edition-neutral registration.
 - [ ] 1.7 K2: remove the `deferred_effect_semantics` placeholders behind a version gate; lifecycle and invariants keep accepting the new records.

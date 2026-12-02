@@ -41,6 +41,16 @@ pub fn kill(
     if !model::boolean(&player, "alive").unwrap_or(false) {
         return None;
     }
+    if cause == "execution" && fool_survives(state, player_id, state_at(state)) {
+        model::with_player(state, player_id, |player| {
+            if let Some(used) = model::field_mut(player, "used") {
+                model::set(used, "fool", Value::Bool(true));
+            } else {
+                model::set(player, "used", object(vec![("fool", Value::Bool(true))]));
+            }
+        });
+        return None;
+    }
     let living_before = model::living_ids(state).len();
     let impaired = is_impaired(state, player_id, state_at(state));
     let role_id = model::role_of(&player);
@@ -658,6 +668,34 @@ mod tests {
             Attack::Death { player_id, .. } => assert_eq!(player_id, fool),
             other => panic!("unexpected {other:?}"),
         }
+        assert!(!model::is_alive(&state, &fool));
+    }
+
+    #[test]
+    fn the_fool_survives_an_execution_once() {
+        use crate::command::Inputs;
+        use grimoria_wire::Wtf16;
+
+        let mut state =
+            crate::tb::setup::create_game(7, &Wtf16::from_utf8("2026-11-28T00:00:00.000Z"));
+        let bag = Value::parse(
+            r#"{"id":"fool-x1","type":"bagUpdate","payload":{"patch":{"script":{"id":"fool-mixed-x","name":"Fool","edition":"custom","source":"file","roles":["chef","empath","soldier","monk","fool","poisoner","imp","washerwoman","librarian","investigator"]},"count":7,"resetRoster":true,"roles":["chef","empath","soldier","monk","fool","poisoner","imp"],"bluffs":["washerwoman","librarian","investigator"]}}}"#,
+        )
+        .unwrap();
+        let inputs = |id: &str| {
+            Inputs::parse(&format!(
+                r#"{{"timestamp":"2026-11-28T00:00:00.000Z","seed":"seed","id":"{id}"}}"#
+            ))
+            .unwrap()
+        };
+        let _ = crate::apply(&mut state, &bag, &inputs("fool-x1"));
+        let start = Value::parse(r#"{"id":"fool-x2","type":"startGame","payload":{}}"#).unwrap();
+        let _ = crate::apply(&mut state, &start, &inputs("fool-x2"));
+        let fool = find_role(&state, "fool");
+        let mut context = context(&state);
+        assert!(kill(&mut state, &mut context, &fool, "execution", "day", 1).is_none());
+        assert!(model::is_alive(&state, &fool));
+        assert!(kill(&mut state, &mut context, &fool, "execution", "day", 1).is_some());
         assert!(!model::is_alive(&state, &fool));
     }
 
