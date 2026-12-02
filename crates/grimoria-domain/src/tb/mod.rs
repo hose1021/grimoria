@@ -24,3 +24,4 @@ pub mod registration;
 pub mod roles;
 pub mod setup;
 pub mod shabaloth;
+pub mod tinker;

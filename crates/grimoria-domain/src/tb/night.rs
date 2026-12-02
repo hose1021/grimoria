@@ -364,6 +364,9 @@ pub fn build_queue(state: &State) -> Vec<Value> {
         }
         let (info_kind, target_mode) = role_step_spec(role_id, night);
         let mut step = make_role_step(state, night, index, role_id, &actor, info_kind, target_mode);
+        if role_id == "tinker" {
+            set(&mut step, "noteKey", text_value(super::tinker::NOTE_KEY));
+        }
         if role_id == "lunatic" {
             super::lunatic::configure_step(state, night, &mut step);
         }
@@ -394,6 +397,20 @@ pub fn build_queue(state: &State) -> Vec<Value> {
                 );
             }
         }
+        steps.push(step);
+    }
+    // Tinker r1782: "You might die at any time." The role never wakes and has
+    // no printed first-night slot, so the host's open step is appended after
+    // the scripted roles (first-night start under FIRST_NIGHT_TINKER).
+    if first
+        && let Some(actor) = living_with_role(state, "tinker")
+        && !is_blocked(&actor)
+    {
+        // The TypeScript reference appends the first-night Tinker step at the
+        // sequence length, after every scripted role.
+        let index = sequence.len();
+        let mut step = make_role_step(state, night, index, "tinker", &actor, "none", "none");
+        set(&mut step, "noteKey", text_value(super::tinker::NOTE_KEY));
         steps.push(step);
     }
     if let Some(step) = moonchild_step(state, night, steps.len()) {
@@ -643,7 +660,12 @@ pub fn start_night(state: &mut State, context: &mut ExecutionContext) -> Result<
         model::remove(night_value, "woke");
         model::remove(night_value, "blocked");
     });
-    let queue = build_queue(state);
+    let mut queue = build_queue(state);
+    // Tinker r1782 permits the death at any time, so the first night has the
+    // step from `FIRST_NIGHT_TINKER` onward; older journals keep their queue.
+    if night == 1 && !crate::rulesets::builds_first_night_tinker(context.ruleset) {
+        queue.retain(|step| !model::string_eq(step, "roleId", "tinker"));
+    }
     model::with_state_object(state, |root| {
         let night_value = super::model::field_mut(root, "night").expect("night exists");
         set(night_value, "queue", Value::Array(queue));
@@ -918,6 +940,7 @@ pub fn complete_step(
     let resurrect = parse_id(model::get(options, "resurrectId")).or_else(|| {
         model::get(options, "given").and_then(|given| parse_id(model::get(given, "resurrectId")))
     });
+    let death_ids = parse_ids(model::get(options, "deathIds"));
 
     if model::string_eq(&step, "kind", "system") {
         let system = model::string(&step, "system")
@@ -1438,6 +1461,30 @@ pub fn complete_step(
                     super::death::kill(state, context, actor, "gambler", "night", number);
                 }
             }
+            "tinker" => {
+                let deaths = super::tinker::deaths_on_step(state, context, actor, &death_ids)
+                    .map_err(|problem| {
+                        StepProblem::rejected(problem.error_code, problem.reason)
+                    })?;
+                let note = if deaths.is_empty() {
+                    "Тинкер не погиб.".to_string()
+                } else {
+                    let names: Vec<String> = deaths
+                        .iter()
+                        .filter_map(|death| model::string(death, "playerId"))
+                        .map(|id| model::name_of(state, &id))
+                        .collect();
+                    format!("Погибли: {}.", names.join(", "))
+                };
+                update_step_fields(
+                    state,
+                    key,
+                    vec![
+                        ("note", text_value(&note)),
+                        ("noteKey", text_value(super::tinker::NOTE_KEY)),
+                    ],
+                );
+            }
             "professor" => {
                 if model::used_flag(state, actor, "professor") {
                     return Err(StepProblem::rejected(
@@ -1902,6 +1949,13 @@ pub fn complete_step(
                         Value::Null,
                     )
                 }),
+            "tinker" => (
+                Some(super::tinker::NOTE_KEY),
+                model::string(&completed, "note")
+                    .and_then(|value| value.to_utf8().ok())
+                    .unwrap_or_else(|| "Шаг выполнен.".to_string()),
+                Value::Null,
+            ),
             "gossip" => (
                 Some("note.bmr.gossip"),
                 model::string(&completed, "note")
