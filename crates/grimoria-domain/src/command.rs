@@ -3244,6 +3244,92 @@ impl Default for HandleTable {
     }
 }
 
+fn validate_slot(slot: &HandleSlot, command: &Value, inputs: &Inputs) -> Value {
+    let prepared = match prepare_envelope(command, inputs) {
+        Ok(prepared) => prepared,
+        Err(failure) => return command_rejection(command, &failure),
+    };
+    if let Some(errors) = unsupported_state(&slot.lean) {
+        return unsupported(&prepared, errors);
+    }
+    if let Some(effect_ids) = cycle_precondition(&slot.lean) {
+        return cyclic(&prepared, effect_ids);
+    }
+    if let Some(stored) = stored_in_ledger(&slot.ledger, &prepared.id) {
+        if !matches_stored(&stored, &prepared) {
+            return conflict(&prepared);
+        }
+        return object(vec![
+            ("status", string("allowed")),
+            ("id", Value::String(prepared.id.clone())),
+            ("type", string(prepared.type_name)),
+            ("idempotent", Value::Bool(true)),
+        ]);
+    }
+    if let Err(failure) = validate_payload(&prepared) {
+        return command_rejection(command, &failure);
+    }
+    match run_draft(&slot.lean, &prepared, &|draft| {
+        slot.ledger.draft_fits(draft)
+    }) {
+        Ok(draft) => object(vec![
+            ("status", string("allowed")),
+            ("id", Value::String(prepared.id.clone())),
+            ("type", string(prepared.type_name)),
+            ("result", draft.result),
+            ("followUp", draft.follow_up),
+        ]),
+        Err(outcome) => outcome_response(&prepared, outcome),
+    }
+}
+
+fn preview_slot(slot: &HandleSlot, command: &Value, inputs: &Inputs) -> Value {
+    let prepared = match prepare_envelope(command, inputs) {
+        Ok(prepared) => prepared,
+        Err(failure) => return command_rejection(command, &failure),
+    };
+    if let Some(errors) = unsupported_state(&slot.lean) {
+        return unsupported(&prepared, errors);
+    }
+    if let Some(effect_ids) = cycle_precondition(&slot.lean) {
+        return cyclic(&prepared, effect_ids);
+    }
+    if let Some(stored) = stored_in_ledger(&slot.ledger, &prepared.id) {
+        if !matches_stored(&stored, &prepared) {
+            return conflict(&prepared);
+        }
+        return object(vec![
+            ("status", string("allowed")),
+            ("id", Value::String(prepared.id.clone())),
+            ("type", string(prepared.type_name)),
+            ("idempotent", Value::Bool(true)),
+            ("at", Value::String(stored.at)),
+            ("events", Value::Array(Vec::new())),
+            ("changes", Value::Null),
+            ("future", future_of(&slot.lean, &stored.follow_up)),
+        ]);
+    }
+    if let Err(failure) = validate_payload(&prepared) {
+        return command_rejection(command, &failure);
+    }
+    match run_draft(&slot.lean, &prepared, &|draft| {
+        slot.ledger.draft_fits(draft)
+    }) {
+        Ok(draft) => object(vec![
+            ("status", string("allowed")),
+            ("id", Value::String(prepared.id.clone())),
+            ("type", string(prepared.type_name)),
+            ("at", Value::String(prepared.at_iso.clone())),
+            ("result", draft.result),
+            ("followUp", draft.follow_up.clone()),
+            ("events", Value::Array(draft.events)),
+            ("changes", draft.changes),
+            ("future", future_of(&draft.state, &draft.follow_up)),
+        ]),
+        Err(outcome) => outcome_response(&prepared, outcome),
+    }
+}
+
 impl HandleTable {
     pub fn new() -> Self {
         Self {
@@ -3295,6 +3381,54 @@ impl HandleTable {
             ("closed", Value::Bool(closed)),
         ])
         .to_wire()
+    }
+
+    pub fn validate(
+        &self,
+        version: u32,
+        handle: u64,
+        command_json: &str,
+        inputs_json: &str,
+    ) -> String {
+        if version != HANDLE_VERSION {
+            return handle_failure("handle-version", "Unsupported handle version.");
+        }
+        let Some(slot) = self.slots.get(&handle) else {
+            return handle_failure("handle-unknown", "Unknown handle.");
+        };
+        let inputs = match Inputs::parse(inputs_json) {
+            Ok(inputs) => inputs,
+            Err(error) => return error.to_failure_json(),
+        };
+        let command = match Value::parse(command_json) {
+            Ok(command) => command,
+            Err(error) => return error.to_failure_json(),
+        };
+        bounded(validate_slot(slot, &command, &inputs).to_wire())
+    }
+
+    pub fn preview(
+        &self,
+        version: u32,
+        handle: u64,
+        command_json: &str,
+        inputs_json: &str,
+    ) -> String {
+        if version != HANDLE_VERSION {
+            return handle_failure("handle-version", "Unsupported handle version.");
+        }
+        let Some(slot) = self.slots.get(&handle) else {
+            return handle_failure("handle-unknown", "Unknown handle.");
+        };
+        let inputs = match Inputs::parse(inputs_json) {
+            Ok(inputs) => inputs,
+            Err(error) => return error.to_failure_json(),
+        };
+        let command = match Value::parse(command_json) {
+            Ok(command) => command,
+            Err(error) => return error.to_failure_json(),
+        };
+        bounded(preview_slot(slot, &command, &inputs).to_wire())
     }
 
     pub fn apply(
@@ -4851,6 +4985,50 @@ mod tests {
         );
         let exported_again = Value::parse(&table.export(HANDLE_VERSION, handle)).unwrap();
         assert_eq!(exported_again.to_wire(), exported.to_wire());
+    }
+
+    #[test]
+    fn a_handle_preview_and_validate_match_the_stateless_path() {
+        use crate::tb::setup::tests_support::game;
+
+        let base = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+        let command_json = r#"{"id":"h2","type":"setNotes","payload":{"notes":"hello"}}"#;
+        let inputs_json = r#"{"timestamp":"2026-11-28T00:00:00.000Z","seed":"seed","id":"h2"}"#;
+        let command = Value::parse(command_json).unwrap();
+        let inputs = Inputs::parse(inputs_json).unwrap();
+
+        let mut table = HandleTable::new();
+        let opened = Value::parse(&table.open(HANDLE_VERSION, &base.to_json())).unwrap();
+        let handle = match field(entries(&opened).unwrap(), "handle") {
+            Some(Value::Number(value)) => *value as u64,
+            other => panic!("missing handle: {other:?}"),
+        };
+
+        let stateless_validate = validate(&base, &command, &inputs);
+        let handle_validate =
+            Value::parse(&table.validate(HANDLE_VERSION, handle, command_json, inputs_json))
+                .unwrap();
+        assert_eq!(handle_validate.to_wire(), stateless_validate.to_wire());
+
+        let stateless_preview = preview(&base, &command, &inputs);
+        let handle_preview =
+            Value::parse(&table.preview(HANDLE_VERSION, handle, command_json, inputs_json))
+                .unwrap();
+        assert_eq!(handle_preview.to_wire(), stateless_preview.to_wire());
+
+        let applied =
+            Value::parse(&table.apply(HANDLE_VERSION, handle, command_json, inputs_json)).unwrap();
+        let applied_fields = entries(&applied).unwrap();
+        assert!(field(applied_fields, "result").is_some());
+        assert!(field(applied_fields, "state").is_none());
+        let again_validate =
+            Value::parse(&table.validate(HANDLE_VERSION, handle, command_json, inputs_json))
+                .unwrap();
+        assert_eq!(result_field_bool(&again_validate, "idempotent"), Some(true));
+        let again_preview =
+            Value::parse(&table.preview(HANDLE_VERSION, handle, command_json, inputs_json))
+                .unwrap();
+        assert_eq!(result_field_bool(&again_preview, "idempotent"), Some(true));
     }
 
     #[test]
