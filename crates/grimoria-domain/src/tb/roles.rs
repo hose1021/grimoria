@@ -1,31 +1,9 @@
 //! Trouble Brewing role catalog and official night order.
 //!
-//! Data mirrors the pinned TypeScript oracle (`src/core/model/rules.ts`). Only
-//! Trouble Brewing roles are registered here; another edition is rejected by
-//! `team_of` returning `None`.
+//! The records live in the global registry; this module exposes the
+//! Trouble Brewing view.
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Team {
-    Townsfolk,
-    Outsider,
-    Minion,
-    Demon,
-}
-
-impl Team {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Townsfolk => "townsfolk",
-            Self::Outsider => "outsider",
-            Self::Minion => "minion",
-            Self::Demon => "demon",
-        }
-    }
-
-    pub fn is_good(self) -> bool {
-        matches!(self, Self::Townsfolk | Self::Outsider)
-    }
-}
+pub use crate::registry::Team;
 
 #[derive(Clone, Copy, Debug)]
 pub struct Role<'a> {
@@ -124,38 +102,17 @@ pub const OTHER_NIGHT: [&str; 10] = [
 ];
 
 pub fn role(id: &str) -> Option<Role<'_>> {
-    let (name, team, first, other, setup) = match id {
-        "washerwoman" => ("Washerwoman", Team::Townsfolk, Some(51), None, false),
-        "librarian" => ("Librarian", Team::Townsfolk, Some(52), None, false),
-        "investigator" => ("Investigator", Team::Townsfolk, Some(53), None, false),
-        "chef" => ("Chef", Team::Townsfolk, Some(54), None, false),
-        "empath" => ("Empath", Team::Townsfolk, Some(55), Some(75), false),
-        "fortuneteller" => ("Fortune Teller", Team::Townsfolk, Some(56), Some(76), false),
-        "undertaker" => ("Undertaker", Team::Townsfolk, None, Some(77), false),
-        "monk" => ("Monk", Team::Townsfolk, None, Some(23), false),
-        "ravenkeeper" => ("Ravenkeeper", Team::Townsfolk, None, Some(74), false),
-        "virgin" => ("Virgin", Team::Townsfolk, None, None, false),
-        "slayer" => ("Slayer", Team::Townsfolk, None, None, false),
-        "soldier" => ("Soldier", Team::Townsfolk, None, None, false),
-        "mayor" => ("Mayor", Team::Townsfolk, None, None, false),
-        "butler" => ("Butler", Team::Outsider, Some(57), Some(90), false),
-        "drunk" => ("Drunk", Team::Outsider, None, None, true),
-        "recluse" => ("Recluse", Team::Outsider, None, None, false),
-        "saint" => ("Saint", Team::Outsider, None, None, false),
-        "poisoner" => ("Poisoner", Team::Minion, Some(32), Some(16), false),
-        "spy" => ("Spy", Team::Minion, Some(71), Some(91), false),
-        "scarletwoman" => ("Scarlet Woman", Team::Minion, None, Some(32), false),
-        "baron" => ("Baron", Team::Minion, None, None, true),
-        "imp" => ("Imp", Team::Demon, None, Some(39), false),
-        _ => return None,
-    };
+    let character = crate::registry::character(id)?;
+    if character.edition != crate::registry::Edition::Tb {
+        return None;
+    }
     Some(Role {
-        id,
-        name,
-        team,
-        first_night: first,
-        other_night: other,
-        setup,
+        id: character.id,
+        name: character.name,
+        team: character.team,
+        first_night: character.first_night,
+        other_night: character.other_night,
+        setup: character.setup,
     })
 }
 

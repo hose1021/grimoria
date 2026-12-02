@@ -1869,6 +1869,23 @@ fn apply_bag_update(
     let patch = field(entries(payload).unwrap_or(&[]), "patch")
         .cloned()
         .unwrap_or(Value::Null);
+    if let Some(script_value) = model::get(&patch, "script") {
+        match crate::script::parse_script(script_value) {
+            Ok(script) => {
+                model::with_state_object(state, |root| {
+                    model::set(root, "script", script.to_value());
+                    model::set(root, "scriptId", model::text_value(&script.id));
+                });
+            }
+            Err(error) => {
+                return CommandOutcome::Rejected {
+                    reason: error.message,
+                    error_code: Some(error.code),
+                    errors: Value::Null,
+                };
+            }
+        }
+    }
     let count = model::get(&patch, "count")
         .and_then(|value| match value {
             Value::Number(value) => Some(*value as u32),

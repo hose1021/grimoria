@@ -1,0 +1,366 @@
+//! Script definitions, compatibility verdicts and role resolution.
+
+use grimoria_wire::Value;
+
+use crate::jinx::{self, JinxPair};
+use crate::registry::{self, Support};
+
+#[derive(Clone, Debug)]
+pub struct ScriptError {
+    pub code: &'static str,
+    pub message: String,
+}
+
+#[derive(Clone, Debug)]
+pub struct ScriptDefinition {
+    pub id: String,
+    pub name: String,
+    pub edition: String,
+    pub source: String,
+    pub author: String,
+    pub manual_only: bool,
+    pub roles: Vec<String>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RoleState {
+    Registered,
+    KnownUnregistered,
+    Unknown,
+}
+
+pub fn role_state(id: &str) -> RoleState {
+    match registry::lookup(id) {
+        Some(Ok(_)) => RoleState::Registered,
+        Some(Err(_)) => RoleState::KnownUnregistered,
+        None => RoleState::Unknown,
+    }
+}
+
+fn text(value: Option<&Value>) -> Option<String> {
+    match value {
+        Some(Value::String(text)) => text.to_utf8().ok(),
+        _ => None,
+    }
+}
+
+fn field<'a>(entries: &'a [(grimoria_wire::Wtf16, Value)], name: &str) -> Option<&'a Value> {
+    entries
+        .iter()
+        .find(|(key, _)| key.to_utf8().ok().as_deref() == Some(name))
+        .map(|(_, value)| value)
+}
+
+/// Parses a script definition. Unknown role ids reject; known official
+/// characters without a registry record are accepted and stay unsupported.
+pub fn parse_script(value: &Value) -> Result<ScriptDefinition, ScriptError> {
+    let Value::Object(entries) = value else {
+        return Err(ScriptError {
+            code: "error.script",
+            message: "The script must be an object.".to_string(),
+        });
+    };
+    let id = text(field(entries, "id")).ok_or_else(|| ScriptError {
+        code: "error.script",
+        message: "The script needs a stable id.".to_string(),
+    })?;
+    if id.trim().is_empty() || id.len() > 120 {
+        return Err(ScriptError {
+            code: "error.script",
+            message: "The script id is invalid.".to_string(),
+        });
+    }
+    let name = text(field(entries, "name")).unwrap_or_else(|| id.clone());
+    let edition = text(field(entries, "edition")).unwrap_or_else(|| "custom".to_string());
+    if !matches!(edition.as_str(), "tb" | "bmr" | "snv" | "custom") {
+        return Err(ScriptError {
+            code: "error.script",
+            message: format!("Unknown script edition: {edition}"),
+        });
+    }
+    let Some(Value::Array(role_values)) = field(entries, "roles") else {
+        return Err(ScriptError {
+            code: "error.roles",
+            message: "The script needs a role list.".to_string(),
+        });
+    };
+    let mut roles = Vec::with_capacity(role_values.len());
+    for role in role_values {
+        let Some(role_id) = text(Some(role)) else {
+            return Err(ScriptError {
+                code: "error.roles",
+                message: "Script roles must be strings.".to_string(),
+            });
+        };
+        match role_state(&role_id) {
+            RoleState::Unknown => {
+                return Err(ScriptError {
+                    code: "error.unknown",
+                    message: format!("Unknown role: {role_id}"),
+                });
+            }
+            RoleState::Registered | RoleState::KnownUnregistered => {
+                if !roles.contains(&role_id) {
+                    roles.push(role_id);
+                }
+            }
+        }
+    }
+    Ok(ScriptDefinition {
+        id,
+        name,
+        edition,
+        source: text(field(entries, "source")).unwrap_or_default(),
+        author: text(field(entries, "author")).unwrap_or_default(),
+        manual_only: matches!(field(entries, "manualOnly"), Some(Value::Bool(true))),
+        roles,
+    })
+}
+
+impl ScriptDefinition {
+    /// The normalized state shape; unknown fields are not preserved.
+    pub fn to_value(&self) -> Value {
+        let mut fields = vec![
+            (
+                grimoria_wire::Wtf16::from_utf8("id"),
+                Value::String(grimoria_wire::Wtf16::from_utf8(&self.id)),
+            ),
+            (
+                grimoria_wire::Wtf16::from_utf8("name"),
+                Value::String(grimoria_wire::Wtf16::from_utf8(&self.name)),
+            ),
+            (
+                grimoria_wire::Wtf16::from_utf8("edition"),
+                Value::String(grimoria_wire::Wtf16::from_utf8(&self.edition)),
+            ),
+            (
+                grimoria_wire::Wtf16::from_utf8("roles"),
+                Value::Array(
+                    self.roles
+                        .iter()
+                        .map(|role| Value::String(grimoria_wire::Wtf16::from_utf8(role)))
+                        .collect(),
+                ),
+            ),
+        ];
+        if !self.source.is_empty() {
+            fields.push((
+                grimoria_wire::Wtf16::from_utf8("source"),
+                Value::String(grimoria_wire::Wtf16::from_utf8(&self.source)),
+            ));
+        }
+        if !self.author.is_empty() {
+            fields.push((
+                grimoria_wire::Wtf16::from_utf8("author"),
+                Value::String(grimoria_wire::Wtf16::from_utf8(&self.author)),
+            ));
+        }
+        if self.manual_only {
+            fields.push((
+                grimoria_wire::Wtf16::from_utf8("manualOnly"),
+                Value::Bool(true),
+            ));
+        }
+        Value::Object(fields)
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Compatibility {
+    pub level: Support,
+    pub automatic: bool,
+    pub verified: usize,
+    pub storyteller: usize,
+    pub unsupported: usize,
+    pub unknown: Vec<String>,
+    pub jinxes: Vec<&'static JinxPair>,
+}
+
+/// The verdict from the weakest role and interaction. `manualOnly` is a script
+/// flag and does not change the level.
+pub fn compatibility(script: &ScriptDefinition) -> Compatibility {
+    let mut level = Support::Verified;
+    let mut verified = 0;
+    let mut storyteller = 0;
+    let mut unsupported = 0;
+    let mut unknown = Vec::new();
+    for role in &script.roles {
+        let support = match role_state(role) {
+            RoleState::Registered => registry::support_of(role).unwrap_or(Support::Unsupported),
+            RoleState::KnownUnregistered => {
+                unknown.push(role.clone());
+                Support::Unsupported
+            }
+            RoleState::Unknown => Support::Unsupported,
+        };
+        match support {
+            Support::Verified => verified += 1,
+            Support::Storyteller => storyteller += 1,
+            Support::Unsupported => unsupported += 1,
+        }
+        level = level.min(support);
+    }
+    let jinxes = jinx::script_jinxes(&script.roles);
+    if let Some(interaction) = jinx::script_status(&script.roles) {
+        level = level.min(interaction);
+    }
+    Compatibility {
+        level,
+        automatic: level != Support::Unsupported,
+        verified,
+        storyteller,
+        unsupported,
+        unknown,
+        jinxes,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use grimoria_wire::Value;
+
+    fn script(roles: &[&str]) -> ScriptDefinition {
+        let list = roles
+            .iter()
+            .map(|role| format!("\"{role}\""))
+            .collect::<Vec<_>>()
+            .join(",");
+        let text = format!(r#"{{"id":"test","name":"Test","edition":"custom","roles":[{list}]}}"#);
+        parse_script(&Value::parse(&text).unwrap()).unwrap()
+    }
+
+    #[test]
+    fn a_registered_pool_is_automatic() {
+        let verdict = compatibility(&script(&["imp", "poisoner", "washerwoman"]));
+        assert_eq!(verdict.level, Support::Verified);
+        assert!(verdict.automatic);
+        assert_eq!(verdict.verified, 3);
+    }
+
+    #[test]
+    fn an_unregistered_official_role_is_unsupported_not_unknown() {
+        let verdict = compatibility(&script(&["imp", "pukka"]));
+        assert_eq!(verdict.level, Support::Unsupported);
+        assert!(!verdict.automatic);
+        assert_eq!(verdict.unknown, vec!["pukka".to_string()]);
+    }
+
+    #[test]
+    fn an_unknown_role_rejects_the_parse() {
+        let error = parse_script(&Value::parse(r#"{"id":"x","roles":["notarole"]}"#).unwrap())
+            .expect_err("rejected");
+        assert_eq!(error.code, "error.unknown");
+    }
+
+    #[test]
+    fn roles_are_deduped_and_order_is_preserved() {
+        let parsed = script(&["imp", "poisoner", "imp"]);
+        assert_eq!(parsed.roles, vec!["imp", "poisoner"]);
+    }
+
+    #[test]
+    fn a_script_definition_sets_and_runs_without_code_changes() {
+        use crate::command::Inputs;
+        use grimoria_wire::Wtf16;
+
+        let at = Wtf16::from_utf8("2026-11-28T00:00:00.000Z");
+        let mut state = crate::tb::setup::create_game(7, &at);
+        let inputs = |id: &str| {
+            Inputs::parse(&format!(
+                r#"{{"timestamp":"2026-11-28T00:00:00.000Z","seed":"seed","id":"{id}"}}"#
+            ))
+            .expect("inputs")
+        };
+        let bag_value = Value::parse(
+            r#"["washerwoman","investigator","fortuneteller","monk","soldier","poisoner","imp"]"#,
+        )
+        .unwrap();
+        let bluffs_value = Value::parse(r#"["librarian","ravenkeeper","virgin"]"#).unwrap();
+        let mut script_roles = match &bag_value {
+            Value::Array(entries) => entries.clone(),
+            _ => Vec::new(),
+        };
+        if let Value::Array(entries) = &bluffs_value {
+            script_roles.extend(entries.iter().cloned());
+        }
+        let text = |value: &str| Value::String(grimoria_wire::Wtf16::from_utf8(value));
+        let script = Value::Object(vec![
+            (grimoria_wire::Wtf16::from_utf8("id"), text("gate-mixed")),
+            (grimoria_wire::Wtf16::from_utf8("name"), text("Gate")),
+            (grimoria_wire::Wtf16::from_utf8("edition"), text("custom")),
+            (grimoria_wire::Wtf16::from_utf8("source"), text("file")),
+            (
+                grimoria_wire::Wtf16::from_utf8("roles"),
+                Value::Array(script_roles),
+            ),
+        ]);
+        let patch = Value::Object(vec![
+            (grimoria_wire::Wtf16::from_utf8("script"), script),
+            (grimoria_wire::Wtf16::from_utf8("roles"), bag_value),
+            (grimoria_wire::Wtf16::from_utf8("bluffs"), bluffs_value),
+        ]);
+        let command = Value::Object(vec![
+            (grimoria_wire::Wtf16::from_utf8("id"), text("gate-1")),
+            (grimoria_wire::Wtf16::from_utf8("type"), text("bagUpdate")),
+            (
+                grimoria_wire::Wtf16::from_utf8("payload"),
+                Value::Object(vec![(grimoria_wire::Wtf16::from_utf8("patch"), patch)]),
+            ),
+        ]);
+        let response = crate::apply(&mut state, &command, &inputs("gate-1"));
+        assert_eq!(
+            field_if_object(&response, "status").as_deref(),
+            Some("allowed"),
+            "{}",
+            response.to_wire().len()
+        );
+        assert_eq!(
+            state.get("scriptId").and_then(|value| match value {
+                Value::String(value) => value.to_utf8().ok(),
+                _ => None,
+            }),
+            Some("gate-mixed".to_string())
+        );
+        let script = parse_script(state.get("script").expect("script")).unwrap();
+        assert_eq!(compatibility(&script).level, Support::Verified);
+
+        let start = Value::parse(r#"{"id":"gate-2","type":"startGame","payload":{}}"#).unwrap();
+        let started = crate::apply(&mut state, &start, &inputs("gate-2"));
+        assert_eq!(
+            field_if_object(&started, "status").as_deref(),
+            Some("allowed"),
+            "{}",
+            started.to_wire()
+        );
+        let notes = Value::parse(r#"{"id":"gate-3","type":"setNotes","payload":{"notes":"gate"}}"#)
+            .unwrap();
+        let applied = crate::apply(&mut state, &notes, &inputs("gate-3"));
+        assert_eq!(
+            field_if_object(&applied, "status").as_deref(),
+            Some("allowed")
+        );
+    }
+
+    fn field_if_object(value: &Value, name: &str) -> Option<String> {
+        let Value::Object(entries) = value else {
+            return None;
+        };
+        let field = entries
+            .iter()
+            .find(|(key, _)| key.to_utf8().ok().as_deref() == Some(name))
+            .map(|(_, value)| value)?;
+        match field {
+            Value::String(text) => text.to_utf8().ok(),
+            _ => None,
+        }
+    }
+
+    #[test]
+    fn an_unclassified_snapshot_pair_makes_the_script_unsupported() {
+        let verdict = compatibility(&script(&["alchemist", "spy"]));
+        assert_eq!(verdict.level, Support::Unsupported);
+        assert!(!verdict.automatic);
+        assert!(!verdict.jinxes.is_empty());
+    }
+}
