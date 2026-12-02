@@ -230,6 +230,25 @@ mod tests {
         (state, context)
     }
 
+    /// The same night with seat 5 turned into a living Goon. The Shabaloth's
+    /// queue is unaffected: the Moonchild seat never has its own wake.
+    fn goon_night() -> (State, ExecutionContext) {
+        let (mut state, context) = shabaloth_night();
+        model::with_player(&mut state, &id("5"), |player| {
+            set(player, "roleId", text_value("goon"));
+            set(player, "team", text_value("good"));
+        });
+        (state, context)
+    }
+
+    fn goon_drunk_active(state: &State, target: &Wtf16) -> bool {
+        model::array(state.value(), "effects").iter().any(|effect| {
+            model::string_eq(effect, "bmr", "goon")
+                && model::string(effect, "targetId").as_ref() == Some(target)
+                && model::boolean(effect, "active").unwrap_or(false)
+        })
+    }
+
     fn advance_to(state: &mut State, context: &mut ExecutionContext, night: u32) {
         model::with_state_object(state, |root| {
             let current = model::field_mut(root, "night").unwrap();
@@ -377,5 +396,34 @@ mod tests {
         }
         assert!(model::is_alive(&state, &id("5")));
         assert!(model::is_alive(&state, &id("4")));
+    }
+
+    #[test]
+    fn a_shabaloth_choosing_the_goon_second_kills_only_the_earlier_target() {
+        let (mut state, mut context) = goon_night();
+        let goon = id("5");
+
+        complete(&mut state, &mut context, &["2", "5"], None).unwrap();
+
+        assert!(!model::is_alive(&state, &id("2")));
+        assert!(
+            model::is_alive(&state, &goon),
+            "the Goon target is not attacked"
+        );
+        assert_eq!(model::alignment_of_player(&state, &goon), Some("evil"));
+        assert!(goon_drunk_active(&state, &id("1")));
+    }
+
+    #[test]
+    fn a_shabaloth_choosing_the_goon_first_kills_neither_target() {
+        let (mut state, mut context) = goon_night();
+        let goon = id("5");
+
+        complete(&mut state, &mut context, &["5", "2"], None).unwrap();
+
+        assert!(model::is_alive(&state, &goon));
+        assert!(model::is_alive(&state, &id("2")));
+        assert_eq!(model::alignment_of_player(&state, &goon), Some("evil"));
+        assert!(goon_drunk_active(&state, &id("1")));
     }
 }
