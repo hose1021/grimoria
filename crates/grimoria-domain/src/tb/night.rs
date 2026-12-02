@@ -96,6 +96,8 @@ fn role_step_spec(role_id: &str) -> (&'static str, &'static str) {
         "assassin" => ("none", "one-any"),
         "imp" => ("none", "one-any"),
         "zombuul" => ("none", "one-any"),
+        "gambler" => ("none", "player-character"),
+        "courtier" => ("none", "one-character"),
         "spy" => ("grimoire", "none"),
         "scarletwoman" => ("none", "none"),
         _ => ("none", "none"),
@@ -120,6 +122,15 @@ fn someone_died_on_day(state: &State, day: u32) -> bool {
 pub fn build_queue(state: &State) -> Vec<Value> {
     let night = model::night_number(state).max(1);
     let first = night == 1;
+    let blocked = model::get(state.value(), "night")
+        .map(|night| model::string_ids(model::array(night, "blocked")))
+        .unwrap_or_default();
+    let is_blocked = |id: &Wtf16| blocked.iter().any(|blocked| blocked == id);
+    let role_blocked = |role_id: &str| {
+        blocked
+            .iter()
+            .any(|id| id.to_utf8().as_deref() == Ok(role_id))
+    };
     let all_tb = model::script_roles(state).iter().all(|id| {
         crate::registry::character(id)
             .is_some_and(|character| character.edition == crate::registry::Edition::Tb)
@@ -155,6 +166,9 @@ pub fn build_queue(state: &State) -> Vec<Value> {
     let mut steps = Vec::new();
     for (index, role_id) in sequence.iter().enumerate() {
         let role_id = role_id.as_str();
+        if role_blocked(role_id) {
+            continue;
+        }
         // The Scarlet Woman is passive; her succession resolves when the Demon
         // dies, not as a nightly wake. The TypeScript queue omits this entry.
         if role_id == "scarletwoman" {
@@ -243,6 +257,9 @@ pub fn build_queue(state: &State) -> Vec<Value> {
                 })
                 .map(|(id, _)| id);
             if let Some(actor) = died_tonight {
+                if is_blocked(&actor) {
+                    continue;
+                }
                 let mut step =
                     make_role_step(state, night, index, role_id, &actor, "character", "one-any");
                 set(&mut step, "actorAlive", Value::Bool(false));
@@ -254,6 +271,9 @@ pub fn build_queue(state: &State) -> Vec<Value> {
         let Some(actor) = living_with_role(state, role_id) else {
             continue;
         };
+        if is_blocked(&actor) {
+            continue;
+        }
         if role_id == "assassin" && model::used_flag(state, &actor, "assassin") {
             continue;
         }
@@ -407,6 +427,8 @@ pub fn start_night(state: &mut State, context: &mut ExecutionContext) -> Result<
         set(night_value, "number", Value::Number(f64::from(night)));
         set(night_value, "demonChanged", Value::Bool(false));
         set(night_value, "currentIndex", Value::Number(0.0));
+        set(night_value, "woke", Value::Array(Vec::new()));
+        set(night_value, "blocked", Value::Array(Vec::new()));
     });
     let queue = build_queue(state);
     model::with_state_object(state, |root| {
@@ -437,6 +459,49 @@ pub fn night_queue(state: &State) -> Vec<Value> {
     model::get(state.value(), "night")
         .map(|night| model::array(night, "queue").to_vec())
         .unwrap_or_default()
+}
+
+/// Records that one player woke tonight, once per night.
+fn record_wake(state: &mut State, player: &Wtf16) {
+    model::with_state_object(state, |root| {
+        let Some(night) = model::field_mut(root, "night") else {
+            return;
+        };
+        let mut woke = model::string_ids(model::array(night, "woke"));
+        if !woke.contains(player) {
+            woke.push(player.clone());
+        }
+        set(
+            night,
+            "woke",
+            Value::Array(woke.into_iter().map(Value::String).collect()),
+        );
+    });
+}
+
+/// The players who woke tonight to use an ability.
+pub fn woke_tonight(state: &State) -> Vec<Wtf16> {
+    model::get(state.value(), "night")
+        .map(|night| model::string_ids(model::array(night, "woke")))
+        .unwrap_or_default()
+}
+
+/// Marks one player or role id as blocked for the current night.
+pub fn block_step(state: &mut State, id: &Wtf16) {
+    model::with_state_object(state, |root| {
+        let Some(night) = model::field_mut(root, "night") else {
+            return;
+        };
+        let mut blocked = model::string_ids(model::array(night, "blocked"));
+        if !blocked.contains(id) {
+            blocked.push(id.clone());
+        }
+        set(
+            night,
+            "blocked",
+            Value::Array(blocked.into_iter().map(Value::String).collect()),
+        );
+    });
 }
 
 pub fn current_step(state: &State) -> Option<Value> {
@@ -545,6 +610,17 @@ fn parse_ids(value: Option<&Value>) -> Vec<Wtf16> {
             })
             .collect(),
         _ => Vec::new(),
+    }
+}
+
+/// Reads a character id from a bare string or an answer object.
+fn character_answer(value: Option<&Value>) -> Option<String> {
+    match value {
+        Some(Value::String(value)) => value.to_utf8().ok(),
+        Some(value) => model::string(value, "character")
+            .or_else(|| model::string(value, "roleId"))
+            .and_then(|value| value.to_utf8().ok()),
+        None => None,
     }
 }
 
@@ -671,6 +747,16 @@ pub fn complete_step(
                 ));
             }
         }
+        "one-character" => {
+            if !targets.is_empty() {
+                return Err(StepProblem::rejected("error.39", "Шаг не берёт цель."));
+            }
+        }
+        "player-character" => {
+            if targets.len() != 1 {
+                return Err(StepProblem::rejected("error.39", "Выберите одну цель."));
+            }
+        }
         _ => {
             if !targets.is_empty() {
                 return Err(StepProblem::rejected("error.39", "Шаг не берёт цель."));
@@ -682,6 +768,18 @@ pub fn complete_step(
             return Err(StepProblem::rejected("error.31", "Цель не найдена."));
         }
     }
+
+    let character_given = if matches!(mode.as_str(), "one-character" | "player-character") {
+        let Some(character) = character_answer(given.as_ref()) else {
+            return Err(StepProblem::rejected("error.39", "Выберите персонажа."));
+        };
+        if !super::registration::character_in_script(state, &character) {
+            return Err(StepProblem::rejected("error.31", "Персонаж не найден."));
+        }
+        Some(object(vec![("character", text_value(&character))]))
+    } else {
+        None
+    };
 
     let info = super::information::info_for_step(state, &step, &targets, &registrations);
     let strict_pair = crate::rulesets::validates_one_of_two_answer(context.ruleset);
@@ -1009,6 +1107,7 @@ pub fn complete_step(
                     let (attack, note, consequence, _death, pending) = attack;
                     let completed = mark_step(state, context, key, &[], None, pending, false)
                         .ok_or_else(|| StepProblem::rejected("error.36", "Шаг не найден."))?;
+                    record_wake(state, actor);
                     let mut fields = vec![("result", attack.clone()), ("note", text_value(&note))];
                     if consequence == "death" {
                         fields.push(("noteKey", text_value("note.impKilled")));
@@ -1106,23 +1205,26 @@ pub fn complete_step(
         }
     }
 
-    let accepted = given
-        .as_ref()
-        .and_then(|value| {
-            super::information::accept_given(
-                &info,
-                Some(value),
-                crate::rulesets::validates_one_of_two_answer(context.ruleset),
-            )
-            .ok()
-        })
-        .or_else(|| {
-            if info.needs_choice() || matches!(info, super::information::Info::None) {
-                None
-            } else {
-                Some(result.clone())
-            }
-        });
+    let accepted = match character_given {
+        Some(given) => Some(given),
+        None => given
+            .as_ref()
+            .and_then(|value| {
+                super::information::accept_given(
+                    &info,
+                    Some(value),
+                    crate::rulesets::validates_one_of_two_answer(context.ruleset),
+                )
+                .ok()
+            })
+            .or_else(|| {
+                if info.needs_choice() || matches!(info, super::information::Info::None) {
+                    None
+                } else {
+                    Some(result.clone())
+                }
+            }),
+    };
     let completed = mark_step(
         state,
         context,
@@ -1134,6 +1236,9 @@ pub fn complete_step(
     );
     let mut completed =
         completed.ok_or_else(|| StepProblem::rejected("error.36", "Шаг не найден."))?;
+    if let Some(actor) = actor.as_ref() {
+        record_wake(state, actor);
+    }
     if let Some(role) = model::string(&completed, "roleId").and_then(|value| value.to_utf8().ok()) {
         let impaired = actor.as_ref().is_some_and(|id| {
             crate::effects::is_impaired(state, id, crate::effects::state_at(state))
@@ -1947,6 +2052,168 @@ mod tests {
             model::set(root, "deaths", Value::Array(vec![death(true)]));
         });
         assert!(queue_has(&state, "zombuul"));
+    }
+
+    fn character_state(role_id: &str, mode: &str) -> (State, ExecutionContext) {
+        let json = format!(
+            r#"{{"v":4,"phase":"night","night":{{"number":2,"queue":[{{"key":"n2-1-{role_id}-1","kind":"role","roleId":"{role_id}","actorId":"1","order":1,"targetMode":"{mode}","infoKind":"none","targetIds":[],"given":null,"result":null,"note":null,"pending":null,"done":false,"skipped":false,"completedAt":null}}],"blocked":[],"woke":[]}},"players":{{"1":{{"id":"1","alive":true,"roleId":"{role_id}"}},"2":{{"id":"2","alive":true,"roleId":"imp"}},"3":{{"id":"3","alive":true,"roleId":"chef"}},"4":{{"id":"4","alive":true,"roleId":"soldier"}}}},"order":["1","2","3","4"],"script":{{"roles":["{role_id}","imp","chef","soldier"]}},"effects":[],"deaths":[],"log":[]}}"#
+        );
+        let state = State::parse(&json).unwrap();
+        let context = ExecutionContext::new(
+            Wtf16::from_utf8("cmd"),
+            Wtf16::from_utf8("2026-11-30T00:00:00.000Z"),
+            Wtf16::from_utf8(crate::command::RULESET_VERSION),
+            &Wtf16::from_utf8("fp"),
+            &state,
+        );
+        (state, context)
+    }
+
+    fn given_character(character: &str) -> Value {
+        object(vec![("character", text_value(character))])
+    }
+
+    #[test]
+    fn a_one_character_step_stores_the_script_character() {
+        let (mut state, mut context) = character_state("courtier", "one-character");
+        let key = "n2-1-courtier-1";
+        let options = object(vec![("given", given_character("chef"))]);
+        let step = complete_step(&mut state, &mut context, key, &options).unwrap();
+        assert!(model::boolean(&step, "done").unwrap());
+        assert_eq!(
+            model::get(&step, "given")
+                .and_then(|given| model::string(given, "character")),
+            Some(Wtf16::from_utf8("chef"))
+        );
+        assert_eq!(role_step_spec("courtier").1, "one-character");
+    }
+
+    #[test]
+    fn a_character_outside_the_script_is_rejected() {
+        let (mut state, mut context) = character_state("courtier", "one-character");
+        let key = "n2-1-courtier-1";
+        for character in ["poisoner", "not-a-role"] {
+            let options = object(vec![("given", given_character(character))]);
+            match complete_step(&mut state, &mut context, key, &options) {
+                Err(StepProblem::Rejected { error_code, .. }) => {
+                    assert!(matches!(error_code, "error.31" | "error.39"), "{character}");
+                }
+                other => panic!("unexpected {other:?}"),
+            }
+        }
+        assert!(
+            model::get(&night_queue(&state)[0], "done")
+                .is_none_or(|done| !matches!(done, Value::Bool(true)))
+        );
+    }
+
+    #[test]
+    fn a_player_character_step_takes_a_player_and_a_character() {
+        let (mut state, mut context) = character_state("gambler", "player-character");
+        let key = "n2-1-gambler-1";
+        let options = object(vec![
+            (
+                "targetIds",
+                Value::Array(vec![Value::String(Wtf16::from_utf8("2"))]),
+            ),
+            ("given", given_character("imp")),
+        ]);
+        let step = complete_step(&mut state, &mut context, key, &options).unwrap();
+        assert_eq!(
+            model::get(&step, "given")
+                .and_then(|given| model::string(given, "character")),
+            Some(Wtf16::from_utf8("imp"))
+        );
+        assert_eq!(
+            model::array(&step, "targetIds").first(),
+            Some(&Value::String(Wtf16::from_utf8("2")))
+        );
+        assert_eq!(role_step_spec("gambler").1, "player-character");
+    }
+
+    #[test]
+    fn a_player_character_step_without_a_player_is_rejected() {
+        let (mut state, mut context) = character_state("gambler", "player-character");
+        let options = object(vec![("given", given_character("imp"))]);
+        match complete_step(&mut state, &mut context, "n2-1-gambler-1", &options) {
+            Err(StepProblem::Rejected { error_code, .. }) => assert_eq!(error_code, "error.39"),
+            other => panic!("unexpected {other:?}"),
+        }
+    }
+
+    #[test]
+    fn a_completed_ability_records_its_actor_in_the_wake_ledger() {
+        let (mut state, mut context) = character_state("courtier", "one-character");
+        complete_step(
+            &mut state,
+            &mut context,
+            "n2-1-courtier-1",
+            &object(vec![("given", given_character("chef"))]),
+        )
+        .unwrap();
+        assert_eq!(woke_tonight(&state), vec![Wtf16::from_utf8("1")]);
+    }
+
+    #[test]
+    fn recording_a_wake_twice_keeps_one_id() {
+        let (mut state, mut context) = character_state("courtier", "one-character");
+        model::with_state_object(&mut state, |root| {
+            let night = model::field_mut(root, "night").unwrap();
+            model::set(
+                night,
+                "woke",
+                Value::Array(vec![Value::String(Wtf16::from_utf8("1"))]),
+            );
+        });
+        complete_step(
+            &mut state,
+            &mut context,
+            "n2-1-courtier-1",
+            &object(vec![("given", given_character("chef"))]),
+        )
+        .unwrap();
+        assert_eq!(woke_tonight(&state), vec![Wtf16::from_utf8("1")]);
+    }
+
+    #[test]
+    fn a_blocked_role_is_absent_from_the_queue() {
+        let (mut state, _) = started(
+            7,
+            &[
+                "washerwoman",
+                "chef",
+                "empath",
+                "soldier",
+                "mayor",
+                "poisoner",
+                "imp",
+            ],
+        );
+        assert!(queue_has(&state, "chef"));
+        block_step(&mut state, &Wtf16::from_utf8("chef"));
+        assert!(!queue_has(&state, "chef"));
+        assert!(queue_has(&state, "empath"));
+        assert!(queue_has(&state, "poisoner"));
+    }
+
+    #[test]
+    fn a_blocked_player_is_absent_from_the_queue() {
+        let (mut state, _) = started(
+            7,
+            &[
+                "washerwoman",
+                "chef",
+                "empath",
+                "soldier",
+                "mayor",
+                "poisoner",
+                "imp",
+            ],
+        );
+        let chef = model::actors(&state, "chef")[0].clone();
+        block_step(&mut state, &chef);
+        assert!(!queue_has(&state, "chef"));
+        assert!(queue_has(&state, "empath"));
     }
 
     #[test]

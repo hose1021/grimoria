@@ -58,6 +58,8 @@ pub struct EffectRecord {
     pub kind: String,
     pub source_id: Option<Wtf16>,
     pub target_id: Option<Wtf16>,
+    /// A script role instead of a seat, for character-scoped effects.
+    pub character_id: Option<Wtf16>,
     pub start: Option<DeadAt>,
     pub expires: Option<DeadAt>,
     pub active: bool,
@@ -83,6 +85,7 @@ impl EffectRecord {
                 .unwrap_or_default(),
             source_id: text(field(fields, "sourceId")),
             target_id: text(field(fields, "targetId")),
+            character_id: text(field(fields, "characterId")),
             start: field(fields, "start").and_then(dead_at_value),
             expires: field(fields, "expires").and_then(dead_at_value),
             active: !matches!(field(fields, "active"), Some(Value::Bool(false))),
@@ -688,6 +691,48 @@ pub fn effect_graph(state: &State, at: DeadAt) -> GraphResult {
     resolve_at(at, &current, &players)
 }
 
+/// Adds an effect scoped to a character (`characterId`) rather than a seat.
+pub fn add_character_effect(
+    state: &mut State,
+    kind: &str,
+    source_id: &Wtf16,
+    character_id: &Wtf16,
+    start: DeadAt,
+    expires: Option<DeadAt>,
+) -> Value {
+    use crate::tb::model;
+    let id = Wtf16::from_utf8(&format!(
+        "eff-{}-{}",
+        model::array(state.value(), "effects").len() + 1,
+        character_id.to_utf8().unwrap_or_default()
+    ));
+    let at = |at: DeadAt| {
+        model::object(vec![
+            (
+                "phase",
+                model::text_value(match at.phase {
+                    AtPhase::Night => "night",
+                    AtPhase::Day => "day",
+                }),
+            ),
+            ("number", Value::Number(f64::from(at.number))),
+        ])
+    };
+    let effect = model::object(vec![
+        ("id", Value::String(id)),
+        ("kind", model::text_value(kind)),
+        ("sourceId", Value::String(source_id.clone())),
+        ("characterId", Value::String(character_id.clone())),
+        ("start", at(start)),
+        ("expires", expires.map_or(Value::Null, at)),
+        ("active", Value::Bool(true)),
+    ]);
+    model::with_state_object(state, |root| {
+        model::push(root, "effects", effect.clone())
+    });
+    effect
+}
+
 pub fn effect_by_id(state: &State, id: &Wtf16) -> Option<EffectRecord> {
     state_effects(state)
         .into_iter()
@@ -921,6 +966,48 @@ mod tests {
         .unwrap();
         let effect = EffectRecord::from_value(&value).unwrap();
         assert_eq!(effect.to_value().to_wire(), value.to_wire());
+    }
+
+    #[test]
+    fn character_effects_round_trip_their_scope() {
+        let value = Value::parse(
+            r#"{"id":"p","kind":"drunk","sourceId":"1","characterId":"chef","start":{"phase":"night","number":1},"expires":{"phase":"day","number":2},"active":true}"#,
+        )
+        .unwrap();
+        let effect = EffectRecord::from_value(&value).unwrap();
+        assert_eq!(effect.character_id, Some(w("chef")));
+        assert_eq!(effect.target_id, None);
+        assert_eq!(effect.to_value().to_wire(), value.to_wire());
+
+        let malformed = Value::parse(
+            r#"{"id":"m","kind":"drunk","sourceId":"1","characterId":7,"active":true}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            EffectRecord::from_value(&malformed).unwrap().character_id,
+            None,
+            "a non-string character scope is ignored, not an identity"
+        );
+    }
+
+    #[test]
+    fn add_character_effect_writes_the_scope_and_lifetime() {
+        let mut state = state("[]");
+        let value = add_character_effect(
+            &mut state,
+            "drunk",
+            &w("1"),
+            &w("chef"),
+            at(AtPhase::Night, 2),
+            Some(at(AtPhase::Day, 3)),
+        );
+        let id = crate::tb::model::string(&value, "id").unwrap();
+        let stored = effect_by_id(&state, &id).unwrap();
+        assert_eq!(stored.kind, "drunk");
+        assert_eq!(stored.character_id, Some(w("chef")));
+        assert_eq!(stored.start, Some(at(AtPhase::Night, 2)));
+        assert_eq!(stored.expires, Some(at(AtPhase::Day, 3)));
+        assert!(stored.active);
     }
 
     #[test]

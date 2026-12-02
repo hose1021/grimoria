@@ -113,6 +113,12 @@ pub fn registers_as(
     }
 }
 
+/// Whether a character is both in the current script and in the registry.
+pub fn character_in_script(state: &State, id: &str) -> bool {
+    crate::registry::character(id).is_some()
+        && model::script_roles(state).iter().any(|role| role == id)
+}
+
 /// The characters a seat may be shown as. An impaired actor may be shown any
 /// character; an impaired Spy or Recluse has no registration to offer.
 pub fn character_choices(state: &State, target_id: &Wtf16, actor_impaired: bool) -> Vec<String> {

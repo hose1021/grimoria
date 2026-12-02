@@ -142,6 +142,46 @@ pub fn is_registered_death(death: &Value) -> bool {
     model::boolean(death, "registeredDead").unwrap_or(false)
 }
 
+/// Clears a player's ability-use state so the ability may be used again:
+/// every `used` flag and every impairment effect targeting the player.
+pub fn reset_ability(state: &mut State, player: &Wtf16) {
+    model::with_player(state, player, |player| {
+        model::set(player, "used", Value::Object(Vec::new()));
+    });
+    model::with_state_object(state, |root| {
+        if let Some(effects) = model::array_mut(root, "effects") {
+            for effect in effects.iter_mut() {
+                let impairment = model::string(effect, "kind")
+                    .and_then(|kind| kind.to_utf8().ok())
+                    .is_some_and(|kind| kind == "poison" || kind == "drunk");
+                if impairment && model::string(effect, "targetId").as_ref() == Some(player) {
+                    model::set(effect, "active", Value::Bool(false));
+                }
+            }
+        }
+    });
+}
+
+/// Brings a dead (or registered-dead) player back to life. Death records stay
+/// in history; only the player's current state and ability use are reset.
+pub fn resurrect(state: &mut State, player: &Wtf16) -> bool {
+    let Some(target) = model::player(state, player) else {
+        return false;
+    };
+    let alive = model::boolean(target, "alive").unwrap_or(false);
+    let registered_dead = model::boolean(target, "registeredDead").unwrap_or(false);
+    if alive && !registered_dead {
+        return false;
+    }
+    model::with_player(state, player, |target| {
+        model::set(target, "alive", Value::Bool(true));
+        model::set(target, "registeredDead", Value::Bool(false));
+        model::set(target, "deadAt", Value::Null);
+    });
+    reset_ability(state, player);
+    true
+}
+
 fn minions(state: &State) -> Vec<Wtf16> {
     model::living_ids(state)
         .into_iter()
@@ -976,6 +1016,56 @@ mod tests {
             other => panic!("unexpected {other:?}"),
         }
         assert_eq!(model::player_role(&state, &scarlet).as_deref(), Some("imp"));
+    }
+
+    fn resurrection_state() -> State {
+        State::parse(
+            r#"{"v":4,"phase":"night","night":{"number":2},"players":{"1":{"id":"1","roleId":"imp","alive":false,"used":{"imp":true,"fool":true},"deadAt":{"phase":"night","number":1}},"2":{"id":"2","roleId":"chef","alive":true}},"order":["1","2"],"effects":[{"id":"e1","kind":"poison","sourceId":"2","targetId":"1","start":{"phase":"night","number":1},"active":true},{"id":"e2","kind":"poison","sourceId":"1","targetId":"2","start":{"phase":"night","number":1},"active":true}],"deaths":[{"id":"d1","playerId":"1","roleId":"imp"}]}"#,
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn resurrect_restores_a_dead_player_and_clears_ability_use() {
+        let mut state = resurrection_state();
+        let imp = Wtf16::from_utf8("1");
+        assert!(resurrect(&mut state, &imp));
+        assert!(model::is_alive(&state, &imp));
+        let player = model::player(&state, &imp).unwrap();
+        assert_eq!(model::boolean(player, "registeredDead"), Some(false));
+        assert_eq!(model::get(player, "deadAt"), Some(&Value::Null));
+        assert_eq!(model::get(player, "used"), Some(&Value::Object(Vec::new())));
+        let effects = model::array(state.value(), "effects");
+        assert_eq!(model::boolean(&effects[0], "active"), Some(false));
+        assert_eq!(model::boolean(&effects[1], "active"), Some(true));
+        assert_eq!(model::array(state.value(), "deaths").len(), 1);
+        assert!(
+            !resurrect(&mut state, &imp),
+            "an alive player is not resurrected again"
+        );
+    }
+
+    #[test]
+    fn resurrect_clears_a_registered_death() {
+        let mut state = resurrection_state();
+        let imp = Wtf16::from_utf8("1");
+        model::with_player(&mut state, &imp, |player| {
+            model::set(player, "alive", Value::Bool(true));
+            model::set(player, "registeredDead", Value::Bool(true));
+        });
+        assert!(resurrect(&mut state, &imp));
+        assert!(model::is_alive(&state, &imp));
+        assert_eq!(
+            model::player(&state, &imp)
+                .and_then(|player| model::boolean(player, "registeredDead")),
+            Some(false)
+        );
+    }
+
+    #[test]
+    fn resurrect_ignores_an_unknown_player() {
+        let mut state = resurrection_state();
+        assert!(!resurrect(&mut state, &Wtf16::from_utf8("9")));
     }
 
     fn zombuul_state() -> State {

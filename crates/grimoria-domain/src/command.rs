@@ -2737,28 +2737,14 @@ fn structural_state_errors(state: &State) -> Option<Vec<Wtf16>> {
 }
 
 fn unsupported_semantics_errors(state: &State) -> Option<Vec<Wtf16>> {
-    let Some(Value::Array(effects)) = state.get("effects") else {
+    if !matches!(state.get("effects"), Some(Value::Array(_))) {
         return None;
-    };
-    if let Some(id) = crate::effects::deferred_state_effect(state) {
-        let mut errors = vec![Wtf16::from_utf8(
-            "state.effects: deferred character semantics are unsupported",
-        )];
-        errors.push(id);
-        return Some(errors);
     }
-    let unsupported = effects.iter().any(|effect| {
-        let fields = entries(effect).unwrap_or(&[]);
-        text(field(fields, "kind"))
-            .and_then(|kind| kind.to_utf8().ok())
-            .as_deref()
-            == Some("pukka-death")
-    });
-    unsupported.then(|| {
-        vec![Wtf16::from_utf8(
-            "state.effects: Pukka effects are unsupported until the character migration",
-        )]
-    })
+    let id = crate::effects::deferred_state_effect(state)?;
+    Some(vec![
+        Wtf16::from_utf8("state.effects: deferred character semantics are unsupported"),
+        id,
+    ])
 }
 
 fn invariant_state_errors(state: &State) -> Vec<Wtf16> {
@@ -4671,6 +4657,15 @@ mod tests {
     fn effect_identity_validation_preserves_wtf16() {
         let state = State::parse(
             r#"{"v":4,"effects":[{"id":"\ud800","kind":"poison"},{"id":"\\uD800","kind":"poison"}]}"#,
+        )
+        .unwrap();
+        assert!(query_state_errors(&state).is_none());
+    }
+
+    #[test]
+    fn the_official_pukka_effect_kind_is_accepted() {
+        let state = State::parse(
+            r#"{"v":4,"effects":[{"id":"pukka-1","kind":"pukka-death","sourceId":"1","characterId":"goon","start":{"phase":"night","number":1},"active":true}]}"#,
         )
         .unwrap();
         assert!(query_state_errors(&state).is_none());
