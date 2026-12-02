@@ -7,8 +7,8 @@ Issue: #535
 - [ ] 0.1 Registry as the single source: `CharacterDefinition` with stable id, team, edition (including `carousel`), ability key, night positions, setup capability, capabilities, oldid and support; derive role ids, teams, support, night order and invariants; remove the parallel catalogs.
 - [ ] 0.2 Script definitions: canonical parser, `bagUpdate`/`setScript` accepting `patch.script`/`scriptId`, journal and replay, `custom` mixed pools. Role lookup has three states: unknown id rejects, known official but unregistered accepts with an unsupported verdict, registered computes the verdict.
 - [ ] 0.3 Capability taxonomy: adopt the TypeScript `RoleCapability` union; add the Phase 6 arms (`setup`, `nomination`, `vote`, typed `effect`). The Al vs Al matrix arms (day win, death-trigger information, alignment madness, per-target answers, hidden identity) are follow-up ADRs outside Epic #535. One ADR per new arm.
-- [ ] 0.4 Jinx registry: snapshot-driven lookup of every applicable official pair; explicit `unsupported` instead of a throw; completeness test over `docs/official/jinxes.json`.
-- [ ] 0.5 Compatibility: three outcomes (`verified`, `requires-storyteller-choice`, `unsupported`); `manualOnly` is a script flag only.
+- [x] 0.4 Jinx registry: snapshot-driven lookup of every applicable official pair; explicit `unsupported` instead of a throw; completeness test over `docs/official/jinxes.json`.
+- [x] 0.5 Compatibility: three outcomes (`verified`, `requires-storyteller-choice`, `unsupported`); `manualOnly` is a script flag only.
 - [ ] 0.6 Definition-only gate: import a new mixed script into a fresh state, deal and run automatically, no shared file edit. Hard gate after 1.1-1.2 with a synthetic mixed registry of supported characters, before 1.3 metadata and the 2/3 behavior migration.
 - [ ] 0.7 Test-only character gate: one record/module plus one localization record; assert no other production file changed.
 - [ ] 0.8 History: persist the resolved definition, registry revision/hash and per-role oldids; `rulesetVersion` precedence; new ruleset versions for every gate that changes observable semantics (K2-K6); version-gate the deferred-effect removal; old-bytes and replay-after-table-change tests; night-order tie-break and script-id rules.
@@ -59,3 +59,15 @@ Issue: #535
 - [ ] 4.2 Differential games (seeded) with structural, canonical and wire parity.
 - [ ] 4.3 Handle replay, undo and journal compatibility for both editions.
 - [ ] 4.4 Register rows for every shared gate and role group.
+
+## Evidence
+
+- RED: on dev `75f5563`, `cargo test -p grimoria-domain --test script_gate` failed with
+  `left: Some("tb")` against `right: Some("gate-mixed")`; `bagUpdate`
+  ignored `patch.script` and left the default script.
+- GREEN: on this branch, `cargo test -p grimoria-domain --lib` passes 138
+  tests, including `a_script_definition_sets_and_runs_without_code_changes`:
+  a script definition with bag and bluffs is set through `bagUpdate`, the game
+  deals and `setNotes` runs, with no code change.
+- Registry: 22 TB records plus the 181-entry official snapshot; three-state
+  lookup and jinx snapshot tests pass.
