@@ -92,6 +92,10 @@ fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
         "poisoner" => ("none", "one-any"),
         "juggler" => ("number", "none"),
         "clockmaker" => ("number", "none"),
+        // "Each night, you learn how many players' abilities worked
+        // abnormally since dawn" (Mathematician r3153); it reads the ledger
+        // and takes no target.
+        "mathematician" => ("number", "none"),
         "sailor" => ("note", "one-any"),
         "innkeeper" => ("note", "two"),
         "devilsadvocate" => ("note", "one-any"),
@@ -1215,6 +1219,8 @@ pub fn complete_step(
 
     let info = if role.as_deref() == Some("clockmaker") {
         super::clockmaker::info(state, actor.as_ref())
+    } else if role.as_deref() == Some("mathematician") {
+        super::mathematician::info(state, actor.as_ref())
     } else if role.as_deref() == Some("chambermaid") {
         super::chambermaid::info(state, actor.as_ref(), &targets)
     } else if role.as_deref() == Some("grandmother") {
@@ -2180,6 +2186,9 @@ pub fn complete_step(
             "clockmaker" => {
                 super::clockmaker::note(state, model::get(&completed, "given"), impaired)
             }
+            "mathematician" => {
+                super::mathematician::note(state, model::get(&completed, "given"), impaired)
+            }
             "dreamer" => match targets.first() {
                 Some(target) => super::dreamer::note(state, target, impaired),
                 None => (
@@ -2691,6 +2700,9 @@ pub fn end_night(state: &mut State, context: &mut ExecutionContext) -> Result<()
             model::set(day, "ended", Value::Bool(false));
             model::set(day, "open", Value::Bool(false));
         }
+        // Mathematician r3153: the ABNORMAL reminders cover the window since
+        // dawn, so every dawn closes them before the new day starts.
+        model::set(root, "abnormal", Value::Array(Vec::new()));
     });
     super::mastermind::activate_extra_day(state, night);
     let detail = if morning.is_empty() {
