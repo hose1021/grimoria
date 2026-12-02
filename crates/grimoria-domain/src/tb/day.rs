@@ -1398,8 +1398,10 @@ mod tests {
         let (mut state, mut context) = zombuul_day();
         let zombuul = Wtf16::from_utf8("1");
         let nominee = Wtf16::from_utf8("2");
-        let rejected =
-            nominate(&mut state, &mut context, &zombuul, &nominee, &Vec::new()).unwrap_err();
+        let rejected = match nominate(&mut state, &mut context, &zombuul, &nominee, &Vec::new()) {
+            Ok(_) => panic!("the registered-dead Zombuul nominated"),
+            Err(rejected) => rejected,
+        };
         assert_eq!(rejected.error_code, "error.10");
 
         nominate(

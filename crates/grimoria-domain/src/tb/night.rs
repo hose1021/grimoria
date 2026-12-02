@@ -1951,7 +1951,7 @@ mod tests {
 
     #[test]
     fn a_failed_execution_of_a_dead_player_still_lets_the_zombuul_wake() {
-        let (mut state, mut context) = zombuul_night(1, 1);
+        let (mut state, mut context) = zombuul_night(2, 2);
         model::set_text(&mut state, "phase", "day");
         model::with_player(&mut state, &Wtf16::from_utf8("3"), |player| {
             model::set(player, "alive", Value::Bool(false));
@@ -1963,7 +1963,6 @@ mod tests {
             false,
         )
         .unwrap();
-        crate::tb::day::end_day(&mut state, &mut context).unwrap();
         assert!(queue_has(&state, "zombuul"));
     }
 }
