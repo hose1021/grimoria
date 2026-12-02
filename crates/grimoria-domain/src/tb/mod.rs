@@ -10,6 +10,7 @@ pub mod death;
 pub mod dreamer;
 pub mod events;
 pub mod exorcist;
+pub mod flowergirl;
 pub mod gambler;
 pub mod godfather;
 pub mod goon;

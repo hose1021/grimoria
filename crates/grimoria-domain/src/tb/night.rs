@@ -118,6 +118,9 @@ fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
         "dreamer" => ("note", "one-other"),
         // "Each night except the first, wake the Oracle" (Oracle r2909).
         "oracle" => ("number", "none"),
+        // "Each night*, you learn if a Demon voted today" (Flowergirl r2907);
+        // the answer comes from the ended day, so the step takes no target.
+        "flowergirl" => ("yes-no", "none"),
         "spy" => ("grimoire", "none"),
         "scarletwoman" => ("none", "none"),
         _ => ("none", "none"),
@@ -1188,6 +1191,8 @@ pub fn complete_step(
             .unwrap_or(super::information::Info::None)
     } else if role.as_deref() == Some("oracle") {
         super::oracle::info(state, actor.as_ref(), &registrations)
+    } else if role.as_deref() == Some("flowergirl") {
+        super::flowergirl::info(state, actor.as_ref())
     } else {
         super::information::info_for_step(state, &step, &targets, &registrations)
     };
@@ -2126,6 +2131,7 @@ pub fn complete_step(
                 ),
             },
             "oracle" => super::oracle::note(state, &completed, &registrations),
+            "flowergirl" => super::flowergirl::note(state, impaired),
             "exorcist" => match actor.as_ref() {
                 Some(actor) => super::exorcist::note(state, actor, targets.first(), impaired),
                 None => (
