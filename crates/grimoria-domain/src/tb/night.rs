@@ -127,6 +127,9 @@ fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
         // today" (Town Crier r3145); the answer comes from the ended day, so
         // the step takes no target.
         "towncrier" => ("yes-no", "none"),
+        // "Choose 2 players (not yourself)" (Seamstress r1999); the answer is
+        // yes when both register the same alignment.
+        "seamstress" => ("yes-no", "two-other"),
         "spy" => ("grimoire", "none"),
         "scarletwoman" => ("none", "none"),
         _ => ("none", "none"),
@@ -372,6 +375,10 @@ pub fn build_queue(state: &State) -> Vec<Value> {
         }
         // The Juggler answers once, on the night after their guessing day.
         if role_id == "juggler" && !super::juggler::wakes(state, &actor, night) {
+            continue;
+        }
+        // "Once per game" (Seamstress r1999): a spent holder never wakes again.
+        if role_id == "seamstress" && super::seamstress::spent(state, &actor) {
             continue;
         }
         // The Godfather learns the Outsiders on the first night and otherwise
@@ -1132,12 +1139,17 @@ pub fn complete_step(
                 ));
             }
         }
-        "two" => {
+        "two" | "two-other" => {
             if targets.len() != 2 || targets[0] == targets[1] {
                 return Err(StepProblem::rejected(
                     "error.41",
                     "Выберите двух разных игроков.",
                 ));
+            }
+            if mode == "two-other"
+                && actor.as_ref().is_some_and(|actor| targets.contains(actor))
+            {
+                return Err(StepProblem::rejected("error.40", "Нельзя выбрать себя."));
             }
         }
         "one-character" => {
@@ -1218,6 +1230,8 @@ pub fn complete_step(
         super::oracle::info(state, actor.as_ref(), &registrations)
     } else if role.as_deref() == Some("flowergirl") {
         super::flowergirl::info(state, actor.as_ref())
+    } else if role.as_deref() == Some("seamstress") {
+        super::seamstress::info(state, actor.as_ref(), &targets, &registrations)
     } else {
         super::information::info_for_step(state, &step, &targets, &registrations)
     };
@@ -1271,6 +1285,16 @@ pub fn complete_step(
             // An information step: the number is built above and writes no
             // state beyond the completed step itself.
             "chambermaid" => {}
+            // The once-per-game flag is set when the answer resolves.
+            "seamstress" => {
+                if super::seamstress::spent(state, actor) {
+                    return Err(StepProblem::rejected(
+                        "error.30",
+                        "Способность уже использована.",
+                    ));
+                }
+                model::mark_used(state, actor, "seamstress");
+            }
             // The fake attack has no effect. The choice is stored on the
             // Lunatic's seat and copied onto the real Demon's queued step;
             // the first night's Minion tips are not an attack and are not
@@ -2167,6 +2191,13 @@ pub fn complete_step(
             "oracle" => super::oracle::note(state, &completed, &registrations),
             "flowergirl" => super::flowergirl::note(state, impaired),
             "towncrier" => super::towncrier::note(state, impaired),
+            "seamstress" => super::seamstress::note(
+                state,
+                &targets,
+                model::get(&completed, "given"),
+                impaired,
+                &registrations,
+            ),
             "exorcist" => match actor.as_ref() {
                 Some(actor) => super::exorcist::note(state, actor, targets.first(), impaired),
                 None => (

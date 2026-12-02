@@ -30,6 +30,7 @@ pub mod pukka;
 pub mod registration;
 pub mod roles;
 pub mod savant;
+pub mod seamstress;
 pub mod setup;
 pub mod shabaloth;
 pub mod sweetheart;
