@@ -116,6 +116,8 @@ fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
         // "not yourself" (Dreamer r2904), so the shared one-other mode
         // rejects the Dreamer's own seat before the pair is built.
         "dreamer" => ("note", "one-other"),
+        // "Each night except the first, wake the Oracle" (Oracle r2909).
+        "oracle" => ("number", "none"),
         "spy" => ("grimoire", "none"),
         "scarletwoman" => ("none", "none"),
         _ => ("none", "none"),
@@ -1184,6 +1186,8 @@ pub fn complete_step(
             .as_ref()
             .map(|actor| super::juggler::info(state, actor))
             .unwrap_or(super::information::Info::None)
+    } else if role.as_deref() == Some("oracle") {
+        super::oracle::info(state, actor.as_ref(), &registrations)
     } else {
         super::information::info_for_step(state, &step, &targets, &registrations)
     };
@@ -2121,6 +2125,7 @@ pub fn complete_step(
                     Value::Null,
                 ),
             },
+            "oracle" => super::oracle::note(state, &completed, &registrations),
             "exorcist" => match actor.as_ref() {
                 Some(actor) => super::exorcist::note(state, actor, targets.first(), impaired),
                 None => (

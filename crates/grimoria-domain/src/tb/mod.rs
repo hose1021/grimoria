@@ -22,6 +22,7 @@ pub mod mastermind;
 pub mod model;
 pub mod moonchild;
 pub mod night;
+pub mod oracle;
 pub mod po;
 pub mod professor;
 pub mod pukka;
