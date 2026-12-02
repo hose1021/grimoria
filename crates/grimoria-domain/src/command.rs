@@ -3346,7 +3346,7 @@ impl HandleTable {
         }
         let state = match State::parse(state_json) {
             Ok(state) => state,
-            Err(error) => return error.to_failure_json(),
+            Err(error) => return handle_failure("handle-limit", &error.to_string()),
         };
         if state.to_json().len() > MAX_FINAL_STATE_BYTES {
             return handle_failure("handle-limit", "State exceeds the accepted limit.");
@@ -4937,6 +4937,13 @@ mod tests {
         );
         assert_eq!(ledger.journal_len(), ledger.journal_value().to_wire().len());
     }
+    #[test]
+    fn a_handle_open_rejects_malformed_state() {
+        let mut table = HandleTable::new();
+        let response = Value::parse(&table.open(HANDLE_VERSION, "{")).unwrap();
+        assert_eq!(result_field_bool(&response, "ok"), Some(false));
+    }
+
     #[test]
     fn a_handle_round_trip_matches_the_stateless_path() {
         use crate::tb::setup::tests_support::game;
