@@ -31,6 +31,7 @@ pub mod professor;
 pub mod pukka;
 pub mod registration;
 pub mod roles;
+pub mod sage;
 pub mod savant;
 pub mod seamstress;
 pub mod setup;

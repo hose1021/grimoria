@@ -124,6 +124,9 @@ fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
         "dreamer" => ("note", "one-other"),
         // "Each night except the first, wake the Oracle" (Oracle r2909).
         "oracle" => ("number", "none"),
+        // Only a Demon kill inserts the Sage's death-triggered step (Sage
+        // r3009); the pair of players is the host's answer.
+        "sage" => ("one-of-two", "none"),
         // "Each night*, you learn if a Demon voted today" (Flowergirl r2907);
         // the answer comes from the ended day, so the step takes no target.
         "flowergirl" => ("yes-no", "none"),
@@ -360,6 +363,10 @@ pub fn build_queue(state: &State) -> Vec<Value> {
             set(&mut step, "actorAlive", Value::Bool(false));
             set(&mut step, "deadTonight", Value::Bool(true));
             steps.push(step);
+        }
+        if role_id == "sage" {
+            // The Sage knows nothing while alive; only a Demon kill inserts
+            // the death-triggered step at her official slot.
             continue;
         }
         let Some(actor) = living_with_role(state, role_id) else {
@@ -575,6 +582,11 @@ pub fn insert_resurrected_step(state: &mut State, actor: &Wtf16, after_order: f6
     let Some(role_id) = model::player_role(state, actor) else {
         return;
     };
+    // The Sage never wakes normally; a Demon kill already inserted her
+    // death-triggered step, and resurrection does not add another.
+    if role_id == "sage" {
+        return;
+    }
     let night = model::night_number(state).max(1);
     let sequence = night_sequence(state, night);
     let Some(index) = sequence.iter().position(|role| role == &role_id) else {
@@ -679,6 +691,11 @@ pub fn requeue_after_role_change(state: &mut State, actor: &Wtf16) {
     let Some(role_id) = model::player_role(state, actor) else {
         return;
     };
+    // A newly created living Sage has no normal wake; a later Demon kill
+    // inserts the death-triggered step.
+    if role_id == "sage" {
+        return;
+    }
     let night = model::night_number(state).max(1);
     let sequence = night_sequence(state, night);
     let current_order = current_step(state).and_then(|step| model::number(&step, "order"));
@@ -1232,6 +1249,14 @@ pub fn complete_step(
             .unwrap_or(super::information::Info::None)
     } else if role.as_deref() == Some("oracle") {
         super::oracle::info(state, actor.as_ref(), &registrations)
+    } else if role.as_deref() == Some("sage") {
+        // The pre-pair journal kept a free-text Sage answer; that answer is
+        // accepted as written (Sage r3009, `INFO_PAIR` ruleset).
+        if crate::rulesets::requires_info_pair(context.ruleset) {
+            super::sage::info(state, actor.as_ref())
+        } else {
+            super::information::Info::None
+        }
     } else if role.as_deref() == Some("flowergirl") {
         super::flowergirl::info(state, actor.as_ref())
     } else if role.as_deref() == Some("seamstress") {
@@ -1239,6 +1264,23 @@ pub fn complete_step(
     } else {
         super::information::info_for_step(state, &step, &targets, &registrations)
     };
+    // The Sage's pair is the host's answer; only a pair the current answer
+    // allows may complete the step (Sage r3009).
+    if role.as_deref() == Some("sage")
+        && crate::rulesets::requires_info_pair(context.ruleset)
+        && let Some(given) = given.as_ref()
+        && let Err(reason) = super::sage::accept(&info, given)
+    {
+        return Err(StepProblem::Choice {
+            choice: object(vec![
+                ("kind", text_value("info")),
+                ("options", Value::Array(info.options())),
+                ("context", info.to_value()),
+            ]),
+            reason,
+            error_code: Some("error.66"),
+        });
+    }
     let strict_pair = crate::rulesets::validates_one_of_two_answer(context.ruleset);
     if strict_pair
         && given.as_ref().is_some_and(|given| {
@@ -2192,6 +2234,7 @@ pub fn complete_step(
                 ),
             },
             "oracle" => super::oracle::note(state, &completed, &registrations),
+            "sage" => super::sage::note(state, &completed, impaired),
             "flowergirl" => super::flowergirl::note(state, impaired),
             "towncrier" => super::towncrier::note(state, impaired),
             "seamstress" => super::seamstress::note(

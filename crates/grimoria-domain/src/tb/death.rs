@@ -137,6 +137,16 @@ pub fn kill_with(
     if !zombuul_registers_death && role_id.as_deref() == Some("klutz") {
         super::night::insert_death_step(state, "klutz", player_id);
     }
+    // "If the Demon kills you, you learn that it is 1 of 2 players" (Sage
+    // r3009). Only the Demon's own attack carries this cause; execution and
+    // other ability deaths never wake the Sage.
+    if !zombuul_registers_death
+        && phase == "night"
+        && cause == "demon"
+        && model::effective_role(&player).as_deref() == Some("sage")
+    {
+        super::sage::on_demon_kill(state, player_id);
+    }
     let role_label = role_id
         .as_deref()
         .map(super::roles::label_ru)
