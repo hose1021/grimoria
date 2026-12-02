@@ -285,7 +285,7 @@ fn fool_survives(state: &State, target: &Wtf16, at: crate::effects::DeadAt) -> b
         return false;
     }
     let used = model::player(state, target)
-        .and_then(|player| model::get(&player, "used"))
+        .and_then(|player| model::get(player, "used"))
         .and_then(|used| model::get(used, "fool"));
     !matches!(used, Some(Value::Bool(true)))
 }
