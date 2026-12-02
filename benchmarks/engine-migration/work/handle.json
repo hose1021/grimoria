@@ -1,0 +1,506 @@
+{
+  "methodologyVersion": 1,
+  "mode": "current",
+  "measuredAt": "2026-12-02T02:08:29.809Z",
+  "environment": {
+    "node": "v26.13.0",
+    "platform": "win32",
+    "arch": "x64",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12700F",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "cargo": "cargo 1.98.1 (797e8a9bc 2026-08-05)",
+    "browser": null,
+    "cpuCount": 20
+  },
+  "source": {
+    "head": "7295d77a13e2871590f124eae27a9694517e5e24",
+    "baselineTag": "de6a17a8997f1dfa22ebbc50a36b4bd57640ad7c",
+    "branch": "feat/engine-handle-impl"
+  },
+  "fixture": {
+    "path": "src/core/engine/fixtures/legacy-setup-zero-game.json",
+    "sha256": "4dd66c2a31b95f92b495e0a4220e71faa9483ce5c51d781c8914da1419a20fb4",
+    "bytes": 35355
+  },
+  "metrics": {
+    "prepare": {
+      "typescript": null,
+      "rust": {
+        "iterations": 500,
+        "median": 0.019599999999996953,
+        "p95": 0.05109999999999104,
+        "mean": 0.027427999999999942,
+        "min": 0.013399999999990087,
+        "max": 1.7232000000000198
+      }
+    },
+    "validate": {
+      "typescript": null,
+      "rust": {
+        "iterations": 500,
+        "median": 0.2838999999999885,
+        "p95": 0.5169999999999959,
+        "mean": 0.3260456,
+        "min": 0.21469999999999345,
+        "max": 1.6644000000000005
+      }
+    },
+    "preview": {
+      "typescript": null,
+      "rust": {
+        "iterations": 500,
+        "median": 0.2557999999999083,
+        "p95": 0.46240000000000236,
+        "mean": 0.3098099999999987,
+        "min": 0.20409999999992579,
+        "max": 1.774500000000046
+      }
+    },
+    "apply": {
+      "typescript": null,
+      "rust": {
+        "iterations": 500,
+        "median": 3.861199999999826,
+        "p95": 7.041199999999662,
+        "mean": 3.9226809999999963,
+        "min": 0.6589999999999918,
+        "max": 8.207899999999881
+      },
+      "stateBytes": 112492,
+      "players": 7
+    },
+    "handle": {
+      "algorithm": "grimoria-state-handle-v1",
+      "apply": {
+        "iterations": 1000,
+        "median": 0.2788999999997941,
+        "p95": 0.539600000000064,
+        "mean": 0.34439099999999645,
+        "min": 0.21299999999973807,
+        "max": 2.322400000000016
+      },
+      "preview": {
+        "iterations": 1000,
+        "median": 0.0911999999998443,
+        "p95": 0.19200000000000728,
+        "mean": 0.11575789999999052,
+        "min": 0.07049999999981083,
+        "max": 1.5067999999996573
+      },
+      "idempotent": {
+        "iterations": 1000,
+        "median": 0.011600000000271393,
+        "p95": 0.020600000000285945,
+        "mean": 0.01595750000000953,
+        "min": 0.009999999999763531,
+        "max": 0.7130000000001928
+      },
+      "exportMs": 0.47859999999991487,
+      "stateBytes": 2921
+    },
+    "canonical": {
+      "typescriptLegacy": null,
+      "typescriptState": null,
+      "rustLegacy": {
+        "iterations": 200,
+        "median": 1.933799999999792,
+        "p95": 3.269800000000032,
+        "mean": 2.1558945000000107,
+        "min": 1.576100000000224,
+        "max": 4.142499999999927
+      },
+      "rustState": {
+        "iterations": 200,
+        "median": 1.1755000000002838,
+        "p95": 2.5810999999998785,
+        "mean": 1.3847710000000006,
+        "min": 0.9985999999998967,
+        "max": 3.134700000000066
+      },
+      "rustRoundtrip": {
+        "iterations": 100,
+        "median": 1.884200000000419,
+        "p95": 3.2619000000004235,
+        "mean": 2.15127899999994,
+        "min": 1.6012000000000626,
+        "max": 3.844699999999648
+      },
+      "legacyParity": true,
+      "stateParity": true,
+      "stateBytes": 112492
+    },
+    "effects": {
+      "fixture": {
+        "typescript": null,
+        "rust": {
+          "iterations": 300,
+          "median": 0.40269999999964057,
+          "p95": 0.8851999999997133,
+          "mean": 0.47668633333334887,
+          "min": 0.32489999999961583,
+          "max": 2.071100000000115
+        },
+        "parity": true
+      },
+      "chain": {
+        "effects": 500,
+        "typescript": null,
+        "rust": {
+          "iterations": 50,
+          "median": 10.6208000000006,
+          "p95": 11.868199999999888,
+          "mean": 10.768598000000038,
+          "min": 9.359699999999975,
+          "max": 12.39640000000054
+        },
+        "parity": true
+      }
+    },
+    "replay": {
+      "100": {
+        "entries": 100,
+        "inputJournalEntries": 100,
+        "typescript": null,
+        "typescriptPerEntry": null,
+        "rust": {
+          "iterations": 10,
+          "median": 34.36779999999999,
+          "p95": 36.47599999999966,
+          "mean": 33.961329999999904,
+          "min": 30.40219999999954,
+          "max": 36.47599999999966
+        },
+        "rustPerEntry": {
+          "iterations": 10,
+          "median": 0.3436779999999999,
+          "p95": 0.3647599999999966,
+          "mean": 0.33961329999999906,
+          "min": 0.3040219999999954,
+          "max": 0.3647599999999966
+        },
+        "rustRoundtrip": {
+          "iterations": 3,
+          "median": 0.5063000000000102,
+          "p95": 0.5501000000003842,
+          "mean": 0.5157666666667259,
+          "min": 0.4908999999997832,
+          "max": 0.5501000000003842
+        },
+        "parity": true,
+        "shapeParity": null,
+        "shape": {
+          "journalEntries": 1,
+          "appliedEntries": 100,
+          "stateBytes": 25975
+        },
+        "typescriptShape": null,
+        "wasmMemoryBytes": 2883584
+      },
+      "250": {
+        "entries": 250,
+        "inputJournalEntries": 250,
+        "typescript": null,
+        "typescriptPerEntry": null,
+        "rust": {
+          "iterations": 10,
+          "median": 82.32690000000002,
+          "p95": 87.70200000000023,
+          "mean": 82.42857999999997,
+          "min": 79.23189999999977,
+          "max": 87.70200000000023
+        },
+        "rustPerEntry": {
+          "iterations": 10,
+          "median": 0.3293076000000001,
+          "p95": 0.3508080000000009,
+          "mean": 0.3297143199999999,
+          "min": 0.3169275999999991,
+          "max": 0.3508080000000009
+        },
+        "rustRoundtrip": {
+          "iterations": 3,
+          "median": 1.6295000000000073,
+          "p95": 2.733799999999974,
+          "mean": 1.770733333333131,
+          "min": 0.9488999999994121,
+          "max": 2.733799999999974
+        },
+        "parity": true,
+        "shapeParity": null,
+        "shape": {
+          "journalEntries": 1,
+          "appliedEntries": 250,
+          "stateBytes": 55979
+        },
+        "typescriptShape": null,
+        "wasmMemoryBytes": 2883584
+      },
+      "500": {
+        "entries": 500,
+        "inputJournalEntries": 500,
+        "typescript": null,
+        "typescriptPerEntry": null,
+        "rust": {
+          "iterations": 10,
+          "median": 166.08529999999973,
+          "p95": 180.16300000000047,
+          "mean": 164.42771000000022,
+          "min": 154.57879999999932,
+          "max": 180.16300000000047
+        },
+        "rustPerEntry": {
+          "iterations": 10,
+          "median": 0.3321705999999995,
+          "p95": 0.3603260000000009,
+          "mean": 0.32885542000000045,
+          "min": 0.30915759999999864,
+          "max": 0.3603260000000009
+        },
+        "rustRoundtrip": {
+          "iterations": 3,
+          "median": 2.865899999999783,
+          "p95": 3.396099999999933,
+          "mean": 2.6800666666667894,
+          "min": 1.778200000000652,
+          "max": 3.396099999999933
+        },
+        "parity": true,
+        "shapeParity": null,
+        "shape": {
+          "journalEntries": 1,
+          "appliedEntries": 500,
+          "stateBytes": 105979
+        },
+        "typescriptShape": null,
+        "wasmMemoryBytes": 3932160
+      },
+      "1000": {
+        "entries": 1000,
+        "inputJournalEntries": 1000,
+        "typescript": null,
+        "typescriptPerEntry": null,
+        "rust": {
+          "iterations": 3,
+          "median": 346.8786,
+          "p95": 350.60839999999916,
+          "mean": 347.3005,
+          "min": 344.41450000000077,
+          "max": 350.60839999999916
+        },
+        "rustPerEntry": {
+          "iterations": 3,
+          "median": 0.3468786,
+          "p95": 0.35060839999999915,
+          "mean": 0.3473005,
+          "min": 0.3444145000000008,
+          "max": 0.35060839999999915
+        },
+        "rustRoundtrip": {
+          "iterations": 3,
+          "median": 3.993800000000192,
+          "p95": 5.081100000001243,
+          "mean": 4.242066666667597,
+          "min": 3.6513000000013562,
+          "max": 5.081100000001243
+        },
+        "parity": true,
+        "shapeParity": null,
+        "shape": {
+          "journalEntries": 1,
+          "appliedEntries": 1000,
+          "stateBytes": 205979
+        },
+        "typescriptShape": null,
+        "wasmMemoryBytes": 6160384
+      },
+      "2000": {
+        "entries": 2000,
+        "inputJournalEntries": 2000,
+        "typescript": null,
+        "typescriptPerEntry": null,
+        "rust": {
+          "iterations": 2,
+          "median": 710.3397999999997,
+          "p95": 710.3397999999997,
+          "mean": 700.50695,
+          "min": 690.6741000000002,
+          "max": 710.3397999999997
+        },
+        "rustPerEntry": {
+          "iterations": 2,
+          "median": 0.35516989999999987,
+          "p95": 0.35516989999999987,
+          "mean": 0.350253475,
+          "min": 0.3453370500000001,
+          "max": 0.35516989999999987
+        },
+        "rustRoundtrip": {
+          "iterations": 1,
+          "median": 8.721600000000763,
+          "p95": 8.721600000000763,
+          "mean": 8.721600000000763,
+          "min": 8.721600000000763,
+          "max": 8.721600000000763
+        },
+        "parity": true,
+        "shapeParity": null,
+        "shape": {
+          "journalEntries": 1,
+          "appliedEntries": 2000,
+          "stateBytes": 406983
+        },
+        "typescriptShape": null,
+        "wasmMemoryBytes": 10944512
+      },
+      "5000": {
+        "entries": 5000,
+        "inputJournalEntries": 5000,
+        "typescript": null,
+        "typescriptPerEntry": null,
+        "rust": {
+          "iterations": 1,
+          "median": 1756.2628000000004,
+          "p95": 1756.2628000000004,
+          "mean": 1756.2628000000004,
+          "min": 1756.2628000000004,
+          "max": 1756.2628000000004
+        },
+        "rustPerEntry": {
+          "iterations": 1,
+          "median": 0.3512525600000001,
+          "p95": 0.3512525600000001,
+          "mean": 0.3512525600000001,
+          "min": 0.3512525600000001,
+          "max": 0.3512525600000001
+        },
+        "rustRoundtrip": {
+          "iterations": 1,
+          "median": 20.299999999999272,
+          "p95": 20.299999999999272,
+          "mean": 20.299999999999272,
+          "min": 20.299999999999272,
+          "max": 20.299999999999272
+        },
+        "parity": true,
+        "shapeParity": null,
+        "shape": {
+          "journalEntries": 1,
+          "appliedEntries": 5000,
+          "stateBytes": 1009983
+        },
+        "typescriptShape": null,
+        "wasmMemoryBytes": 27197440
+      },
+      "10000": {
+        "entries": 10000,
+        "inputJournalEntries": 10000,
+        "typescript": null,
+        "typescriptPerEntry": null,
+        "rust": {
+          "iterations": 1,
+          "median": 3928.8997999999992,
+          "p95": 3928.8997999999992,
+          "mean": 3928.8997999999992,
+          "min": 3928.8997999999992,
+          "max": 3928.8997999999992
+        },
+        "rustPerEntry": {
+          "iterations": 1,
+          "median": 0.3928899799999999,
+          "p95": 0.3928899799999999,
+          "mean": 0.3928899799999999,
+          "min": 0.3928899799999999,
+          "max": 0.3928899799999999
+        },
+        "rustRoundtrip": {
+          "iterations": 1,
+          "median": 40.26219999999739,
+          "p95": 40.26219999999739,
+          "mean": 40.26219999999739,
+          "min": 40.26219999999739,
+          "max": 40.26219999999739
+        },
+        "parity": true,
+        "shapeParity": null,
+        "shape": {
+          "journalEntries": 1,
+          "appliedEntries": 10000,
+          "stateBytes": 2014983
+        },
+        "typescriptShape": null,
+        "wasmMemoryBytes": 52887552
+      }
+    }
+  },
+  "memory": {
+    "afterApplyBytes": 2293760,
+    "afterEffectsBytes": 2883584,
+    "afterReplayBytes": 52887552,
+    "rssBytes": 209809408,
+    "wasm": {
+      "liveMemoryObservable": false,
+      "allocatedAfterReplayBytes": 52887552,
+      "allocatedAfterGcBytes": 52887552,
+      "rssBeforeLoadBytes": 75206656,
+      "rssAfterLoadBytes": 77824000,
+      "rssAfterBytes": 215773184,
+      "rssDeltaBytes": 140566528,
+      "freshParseJournalAllocatedBytes": 24313856,
+      "freshReplay1000AllocatedBytes": 6160384,
+      "parseJournal": {
+        "iterations": 1,
+        "median": 49.03180000000066,
+        "p95": 49.03180000000066,
+        "mean": 49.03180000000066,
+        "min": 49.03180000000066,
+        "max": 49.03180000000066
+      },
+      "parseFinalAllocatedBytes": 46.85349999999744
+    }
+  },
+  "native": null,
+  "wasm": {
+    "initialLoadMs": 2.7988,
+    "freshLoad": {
+      "iterations": 10,
+      "median": 1.8299000000006345,
+      "p95": 2.1327999999994063,
+      "mean": 1.7428299999999581,
+      "min": 1.3840999999993073,
+      "max": 2.1327999999994063
+    },
+    "compile": {
+      "iterations": 20,
+      "median": 0.6213999999999942,
+      "p95": 1.0881999999983236,
+      "mean": 0.6502249999994092,
+      "min": 0.43260000000009313,
+      "max": 1.0881999999983236
+    },
+    "loadAndFirstCall": {
+      "iterations": 5,
+      "median": 1.4863000000004831,
+      "p95": 2.1525000000001455,
+      "mean": 1.6403200000000653,
+      "min": 1.1843000000008033,
+      "max": 2.1525000000001455
+    },
+    "wireVersion": 1,
+    "memoryBytes": 1179648,
+    "rssBytes": 290783232
+  },
+  "bundle": {
+    "glue": {
+      "bytes": 38597,
+      "gzipBytes": 3901,
+      "brotliBytes": 3330
+    },
+    "wasm": {
+      "bytes": 1055981,
+      "gzipBytes": 332325,
+      "brotliBytes": 244489
+    },
+    "js": null
+  },
+  "startup": null
+}

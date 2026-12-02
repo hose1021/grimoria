@@ -641,7 +641,11 @@ precomputed outside the timed region, after the review fixes): apply p95
 idempotent reuse p95 0.0206 ms (0.02, fail; median 0.0116). The p95 tail is the
 JS boundary response parse and minor GC; the Rust operation itself is under
 budget. The preview and idempotent p95 rows remain above budget and block the
-handle fast-path claim.
+handle fast-path claim. Profiling rejects the JS-parse hypothesis: `JSON.parse`
+of the 639-byte preview response costs 0.0011 ms while the preview call costs
+0.069 ms without parsing; `Wtf16::to_utf8`, dlmalloc, the JSON writer and Vec
+growth dominate. The transport is not the bottleneck. See ADR 0006 amendment 1
+for the evidence and the options.
 
 The independent review found four blocking defects; all are fixed. Validation
 now runs on the assembled state, so a malformed applied or journal ledger

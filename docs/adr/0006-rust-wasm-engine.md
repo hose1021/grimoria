@@ -330,3 +330,39 @@ The store's persistence cost (export, JS parse, storage write) is reported as
 an end-to-end row with no budget; the engine does not require an export per
 command. The adapter implementation belongs to Phase 8; Phase 5H records the
 decision and the measurement plan only.
+
+
+## Amendment 1: compact response transport (2026-12-02)
+
+- Status: proposed for owner review. No transport change is implemented.
+- Issue: [#535](https://github.com/hose1021/grimoria/issues/535)
+- Change: `openspec/changes/rust-engine-handle/`
+
+The Phase 5H handle rows do not meet two p95 budgets: preview 0.192 ms against
+0.15 ms and idempotent reuse 0.0206 ms against 0.02 ms (apply passes at 0.540 ms
+against 1.50 ms; medians are 0.091, 0.0116 and 0.279 ms). The owner authorised a
+compact typed response transport to close the gap.
+
+Profiling the WASM preview path with `node --cpu-prof` over 20,000 calls of one
+`setNotes` preview (response 639 bytes) gives this self-time ranking:
+`Wtf16::to_utf8`, `dlmalloc::malloc`, `Vec<u16>::extend_desugared`,
+`json::write_string`, `json::write_value_legacy`, `dlmalloc::free`. No
+`JSON.parse` frame appears. A direct split measurement confirms it:
+`JSON.parse` of the same 639-byte response costs 0.0011 ms, while the
+`handle_preview` call that produces it costs 0.069 ms without parsing. The JS
+boundary parse is about 1.6% of one preview, and the p95 tail is host GC and
+scheduling, not the response format.
+
+The reported JS parsing and GC bottleneck is therefore not confirmed. The cost is
+inside the Rust response builder: it materialises a JSON `Value` tree and escapes
+every string on each call. A typed or binary transport would still have to
+produce those bytes and would add an adapter decoder, a new ABI and a new
+verification surface without removing the dominant cost. It is rejected.
+
+Consequences for the gate: the two p95 rows stay recorded as failures. The
+measured production impact is bounded: 0.19 ms at p95 is one to two orders of
+magnitude below a frame and below every user-visible threshold; the medians meet
+the budgets. The options for the owner are (1) accept the two rows with this
+evidence, (2) fund a separate Rust serializer change that reuses one output
+buffer and writes branches directly, then re-measure, or (3) reduce the preview
+payload, which is rejected because the preview information is required.
