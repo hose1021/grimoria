@@ -3413,28 +3413,21 @@ pub fn complete_step(
         };
         // TS `finishStep` keeps the ability's own note; only a supplied host
         // answer leaves the default `note.finished` on an information step.
+        // Cerenovus and Pit-Hag write their note during completion, so their
+        // own note survives a supplied target.
+        let role_owned_note = matches!(role.as_str(), "philosopher" | "pithag" | "cerenovus");
         let (note_key, note_text, note_vars): (Option<String>, String, Value) =
-            if info_kind != "none" && (given.is_none() || role == "philosopher") {
+            if info_kind != "none" && (given.is_none() || role_owned_note) {
                 (note_key.map(|key| key.to_string()), note_text, note_vars)
             } else if info_kind != "none" {
-                let ability_key =
-                    model::string(&completed, "noteKey").and_then(|value| value.to_utf8().ok());
-                let ability_text =
-                    model::string(&completed, "note").and_then(|value| value.to_utf8().ok());
-                match (ability_key, ability_text) {
-                    (Some(key), Some(text)) if text != "Шаг выполнен." => (
-                        Some(key),
-                        text,
-                        model::get(&completed, "noteVars")
-                            .cloned()
-                            .unwrap_or(Value::Null),
-                    ),
-                    _ => (
-                        Some("note.finished".to_string()),
-                        "Шаг выполнен.".to_string(),
-                        Value::Null,
-                    ),
-                }
+                // A supplied host answer lives in `given`; the step keeps the
+                // default finished note. Reading the step's own note here would
+                // reuse the information prompt as if the ability wrote it.
+                (
+                    Some("note.finished".to_string()),
+                    "Шаг выполнен.".to_string(),
+                    Value::Null,
+                )
             } else {
                 (note_key.map(|key| key.to_string()), note_text, note_vars)
             };
