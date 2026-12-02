@@ -1,8 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { fileURLToPath } from "node:url";
 import { EngineError } from "./errors.ts";
 import { resolveEngineMode } from "./mode.ts";
 import {
@@ -292,19 +290,6 @@ test("an unavailable service worker does not fail a verified load", async () => 
   });
 
   assert.equal(loaded.assetHash, ASSET_HASH);
-});
-
-test("importing the loader requests no engine asset", () => {
-  const url = new URL("./loader.ts", import.meta.url).href;
-  const script = `
-    globalThis.fetch = () => { throw new Error("engine asset requested at import"); };
-    await import(${JSON.stringify(url)});
-  `;
-  const result = spawnSync(process.execPath, ["--input-type=module", "--eval", script], {
-    encoding: "utf8",
-    cwd: fileURLToPath(new URL(".", import.meta.url)),
-  });
-  assert.equal(result.status, 0, result.stderr);
 });
 
 test("TS-only mode requests no engine asset", async () => {

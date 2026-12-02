@@ -827,6 +827,11 @@
       "name": "reports an empty tree and rejects malformed input instead of undercounting"
     },
     {
+      "key": "scripts/engine-asset-import.test.ts::importing the loader requests no engine asset",
+      "file": "scripts/engine-asset-import.test.ts",
+      "name": "importing the loader requests no engine asset"
+    },
+    {
       "key": "scripts/engine-benchmark.test.ts::apply and preview workloads use disjoint command identities",
       "file": "scripts/engine-benchmark.test.ts",
       "name": "apply and preview workloads use disjoint command identities"
@@ -1835,11 +1840,6 @@
       "key": "src/application/engine/loader.test.ts::an unavailable service worker does not fail a verified load",
       "file": "src/application/engine/loader.test.ts",
       "name": "an unavailable service worker does not fail a verified load"
-    },
-    {
-      "key": "src/application/engine/loader.test.ts::importing the loader requests no engine asset",
-      "file": "src/application/engine/loader.test.ts",
-      "name": "importing the loader requests no engine asset"
     },
     {
       "key": "src/application/engine/loader.test.ts::TS-only mode requests no engine asset",

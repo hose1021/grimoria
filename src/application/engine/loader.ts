@@ -1,6 +1,7 @@
 // Loads the hashed engine asset described by `dist/engine/manifest.json`. The
-// runtime dependencies are injected so Node tests need no browser; the defaults
-// are the platform `fetch`, a runtime-selected dynamic import and SHA-256.
+// dependencies are injected, so this module holds no browser global: the entry
+// wiring supplies `fetch`, the glue import, SHA-256 and the service-worker
+// notification. Tests run it in Node without a DOM.
 //
 // Failure codes follow ADR 0006: load and transport failures are
 // `engine-init-failed`; an invalid or mismatched contract is
@@ -57,9 +58,9 @@ export interface EngineAssetCacheRequest {
 export type EngineAssetCache = (request: EngineAssetCacheRequest) => Promise<unknown> | unknown;
 
 export interface EngineAssetDependencies {
-  fetch?: EngineAssetFetch;
-  import?: (url: string) => Promise<unknown>;
-  digest?: (bytes: Uint8Array) => Promise<string> | string;
+  fetch: EngineAssetFetch;
+  import: (url: string) => Promise<unknown>;
+  digest: (bytes: Uint8Array) => Promise<string> | string;
   cache?: EngineAssetCache;
 }
 
@@ -73,6 +74,24 @@ function contractViolation(message: string): EngineError {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+const ENGINE_EXPORTS = [
+  "wire_version",
+  "handle_version",
+  "handle_open",
+  "handle_export",
+  "handle_close",
+  "handle_apply",
+  "handle_preview",
+  "handle_validate",
+  "handle_query",
+] as const;
+
+function isEngineModule(
+  value: Record<string, unknown>,
+): value is EngineModule & Record<string, unknown> {
+  return ENGINE_EXPORTS.every((name) => typeof value[name] === "function");
 }
 
 function isVersion(value: unknown): value is number {
@@ -96,48 +115,10 @@ function parseManifest(value: unknown): EngineAssetManifest {
 }
 
 function resolveUrl(base: string, reference: string): string {
-  let baseUrl: URL;
   try {
-    baseUrl = new URL(base);
-  } catch {
-    const location = globalThis.location;
-    if (!location) throw contractViolation(MANIFEST_MESSAGE);
-    baseUrl = new URL(base, location.href);
-  }
-  try {
-    return new URL(reference, baseUrl).href;
+    return new URL(reference, new URL(base)).href;
   } catch {
     throw contractViolation(MANIFEST_MESSAGE);
-  }
-}
-
-function hex(bytes: ArrayBuffer): string {
-  let text = "";
-  for (const byte of new Uint8Array(bytes)) text += byte.toString(16).padStart(2, "0");
-  return text;
-}
-
-async function digestBytes(bytes: Uint8Array): Promise<string> {
-  // Fetched asset bytes are ArrayBuffer-backed; the DOM type does not encode that.
-  return hex(await crypto.subtle.digest("SHA-256", bytes as BufferSource));
-}
-
-/**
- * Asks an active service worker to store the verified asset. A missing,
- * unregistered or throwing worker only loses offline use of the asset; the
- * already-verified load itself must not fail for it.
- */
-async function cacheWithServiceWorker(request: EngineAssetCacheRequest): Promise<void> {
-  const container = typeof navigator === "undefined" ? undefined : navigator.serviceWorker;
-  if (!container) return;
-  try {
-    const registration = await container.getRegistration();
-    const worker = registration?.active;
-    if (!worker) return;
-    const channel = new MessageChannel();
-    worker.postMessage({ type: "cache-engine", ...request }, [channel.port2]);
-  } catch {
-    // Best effort only.
   }
 }
 
@@ -196,12 +177,11 @@ function readVersion(module: Record<string, unknown>, name: string, message: str
  */
 export async function loadEngineAsset(
   manifestUrl: string,
-  dependencies: EngineAssetDependencies = {},
+  dependencies: EngineAssetDependencies,
 ): Promise<LoadedEngine> {
-  const fetchBytes = dependencies.fetch ?? ((url: string) => fetch(url));
-  const importModule =
-    dependencies.import ?? ((url: string) => import(/* @vite-ignore */ url) as Promise<unknown>);
-  const digest = dependencies.digest ?? digestBytes;
+  const fetchBytes = dependencies.fetch;
+  const importModule = dependencies.import;
+  const digest = dependencies.digest;
 
   const manifest = await loadManifest(manifestUrl, fetchBytes);
   const assetUrl = resolveUrl(manifestUrl, manifest.file);
@@ -223,6 +203,7 @@ export async function loadEngineAsset(
     throw new EngineError("engine-init-failed", INIT_FAILED_MESSAGE);
   }
   if (!isRecord(namespace)) throw contractViolation(GLUE_MESSAGE);
+  if (!isEngineModule(namespace)) throw contractViolation(GLUE_MESSAGE);
 
   const init = (namespace as EngineAssetInit).default;
   if (typeof init === "function") {
@@ -238,12 +219,13 @@ export async function loadEngineAsset(
   const handleVersion = readVersion(namespace, "handle_version", HANDLE_MESSAGE);
   if (handleVersion !== manifest.handleVersion) throw contractViolation(HANDLE_MESSAGE);
 
-  const cache = dependencies.cache ?? cacheWithServiceWorker;
-  try {
-    await cache({ manifestUrl, assetUrl, glueUrl, hash: assetHash });
-  } catch {
-    // A cache failure never turns a verified load into a load failure.
+  if (dependencies.cache) {
+    try {
+      await dependencies.cache({ manifestUrl, assetUrl, glueUrl, hash: assetHash });
+    } catch {
+      // A cache failure never turns a verified load into a load failure.
+    }
   }
 
-  return { module: namespace as unknown as EngineModule, assetHash };
+  return { module: namespace, assetHash };
 }
