@@ -32,10 +32,10 @@
 
 ## 6. Phase 7: EnginePort and read models
 
-- [ ] 6.1 Port the remaining 9 command discriminants so all 47 execute in Rust.
-- [ ] 6.2 Implement the 22 read-model queries through the handle surface.
-- [ ] 6.3 Port the 4 projections and the v4 import/export envelope.
-- [ ] 6.4 Prove TS-vs-Rust parity for every ported surface with committed fixtures.
+- [x] 6.1 Port the remaining 9 command discriminants so all 47 execute in Rust.
+- [x] 6.2 Implement the 22 read-model queries through the handle surface.
+- [x] 6.3 Port the 4 projections and the v4 import/export envelope.
+- [x] 6.4 Prove TS-vs-Rust parity for every ported surface with committed fixtures.
 
 ## 7. Phase 8: production adapter
 
@@ -53,6 +53,27 @@
 
 ## Evidence
 
+- Phase 7 commands: RED 25 tests failed `command-unknown`; GREEN `cargo test
+  --workspace` 559 passed. `node scripts/command-port-differential.ts
+  --module … --inject-divergence` passes 22 committed cases; every one of the
+  47 boundary command names resolves to a Rust spec.
+- Phase 7 queries: `node scripts/read-model-differential.ts --module …` passes
+  88 committed cases byte-for-byte over all 22 query names, including the BMR
+  and S&V information notes; handle and stateless results match.
+- Phase 7 projections and saves: `cargo test -p grimoria-domain --test
+  projection_save_parity` passes 6 tests; the 8 committed cases compare
+  `publicGameView`, `projectSeats`, `handoffSession`, `revealedSeat`,
+  `exportGame` bytes, `importGame` state and `journalIntegrity` with TypeScript;
+  privacy tests reject planted host and player secrets.
+- `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D
+  warnings` and `cargo test --workspace` pass; the wasm differential suite
+  passes wire 15/6, setNotes 53, commands 22, TB, effects 9367, queries 88 and
+  kernel 121 checks with injected-divergence detection.
+- `npm run verify` reaches `npm test`, where `scripts/archive-index.test.ts`
+  fails creating a symlink with `EPERM`; the same test fails on `dev`, so it is
+  a pre-existing Windows environment limit, not a regression. The remaining
+  verify stages (`build`, `fallback`, `offline`, type policy and every script
+  gate except that test) pass.
 - RED: the benchmark warmed on measured identities; the graph test accepted an
   extra edge through a renamed, target, dev, build, optional or workspace
   declaration; the boundary named no exact error or ruleset identity.
