@@ -996,6 +996,7 @@ struct ReplayLedger {
     known: HashSet<Wtf16>,
     applied_ids: HashSet<Wtf16>,
     applied_index: BTreeMap<Wtf16, usize>,
+    journal_index: BTreeMap<Wtf16, usize>,
 }
 
 impl ReplayLedger {
@@ -1017,6 +1018,7 @@ impl ReplayLedger {
             known: HashSet::new(),
             applied_ids: HashSet::new(),
             applied_index: BTreeMap::new(),
+            journal_index: BTreeMap::new(),
         };
         if let Value::Object(list) = applied {
             for (id, entry) in list {
@@ -1052,6 +1054,7 @@ impl ReplayLedger {
             known: HashSet::new(),
             applied_ids: HashSet::new(),
             applied_index: BTreeMap::new(),
+            journal_index: BTreeMap::new(),
         };
         if let Value::Object(list) = applied {
             for (id, entry) in list {
@@ -1112,6 +1115,12 @@ impl ReplayLedger {
         let mut ledger = Self::new(applied, base);
         ledger.entries = entries_list;
         ledger.recompute_entries();
+        ledger.journal_index.clear();
+        for (index, entry) in ledger.entries.iter().enumerate() {
+            if let Some(id) = journal_id(entry) {
+                ledger.journal_index.insert(id, index);
+            }
+        }
         let mut lean = state.clone();
         lean.set("applied", Value::Object(Vec::new()));
         lean.set(
@@ -1252,13 +1261,24 @@ impl ReplayLedger {
     fn push_journal(&mut self, entry: Value, coalesce: bool) -> EntriesUndo {
         let shape = entry.shape();
         let len = entry.to_wire().len();
-        if coalesce && let Some(last) = self.entries.last_mut() {
-            let old_len = last.to_wire().len();
-            let old_shape = last.shape();
+        if coalesce && !self.entries.is_empty() {
+            let index = self.entries.len() - 1;
+            let (old_len, old_shape) = {
+                let last = &self.entries[index];
+                (last.to_wire().len(), last.shape())
+            };
+            let old = std::mem::replace(&mut self.entries[index], entry);
             self.entries_body = self.entries_body - old_len + len;
-            let old = std::mem::replace(last, entry);
             if old_shape != shape {
                 self.recompute_entries();
+            }
+            if let Some(old_id) = journal_id(&old)
+                && journal_id(&self.entries[index]).as_ref() != Some(&old_id)
+            {
+                self.journal_index.remove(&old_id);
+            }
+            if let Some(new_id) = journal_id(&self.entries[index]) {
+                self.journal_index.insert(new_id, index);
             }
             return EntriesUndo::ReplacedLast(old);
         }
@@ -1270,17 +1290,32 @@ impl ReplayLedger {
         self.entries_depth = self.entries_depth.max(shape.max_depth);
         self.entries_collection = self.entries_collection.max(shape.max_collection);
         self.entries.push(entry);
+        let index = self.entries.len() - 1;
+        if let Some(id) = journal_id(&self.entries[index]) {
+            self.journal_index.insert(id, index);
+        }
         EntriesUndo::Appended
     }
 
     fn undo_journal(&mut self, undo: EntriesUndo) {
         match undo {
             EntriesUndo::Appended => {
-                self.entries.pop();
+                if let Some(entry) = self.entries.pop()
+                    && let Some(id) = journal_id(&entry)
+                {
+                    self.journal_index.remove(&id);
+                }
             }
             EntriesUndo::ReplacedLast(old) => {
-                if let Some(last) = self.entries.last_mut() {
-                    *last = old;
+                if !self.entries.is_empty() {
+                    let index = self.entries.len() - 1;
+                    if let Some(id) = journal_id(&self.entries[index]) {
+                        self.journal_index.remove(&id);
+                    }
+                    self.entries[index] = old;
+                    if let Some(id) = journal_id(&self.entries[index]) {
+                        self.journal_index.insert(id, index);
+                    }
                 }
             }
         }
@@ -1335,6 +1370,10 @@ impl ReplayLedger {
             .get("journal")
             .map_or(0, |value| value.to_wire().len());
         total - applied - journal + self.applied_len() + self.journal_len()
+    }
+
+    fn composed_len_from_lean(&self, lean_len: usize) -> usize {
+        lean_len.saturating_sub(28) + self.applied_len() + self.journal_len()
     }
 
     fn composed_shape(&self, lean: &State) -> ValueShape {
@@ -1642,6 +1681,20 @@ fn run_draft(
     prepared: &PreparedCommand,
     fits: &dyn Fn(&State) -> bool,
 ) -> Result<Draft, CommandOutcome> {
+    let lifecycle = if prepared.spec.needs_effect_graph() {
+        prepared.spec.lifecycle
+    } else {
+        crate::lifecycle::invariants_only
+    };
+    run_draft_with(state, prepared, fits, lifecycle)
+}
+
+fn run_draft_with(
+    state: &State,
+    prepared: &PreparedCommand,
+    fits: &dyn Fn(&State) -> bool,
+    lifecycle: fn(&State, &State) -> Result<(), crate::lifecycle::LifecycleFailure>,
+) -> Result<Draft, CommandOutcome> {
     let mut draft = state.clone();
     let mut context = ExecutionContext::new(
         prepared.id.clone(),
@@ -1655,11 +1708,6 @@ fn run_draft(
             CommandOutcome::Allowed { result, follow_up } => (result, follow_up),
             refused => return Err(refused),
         };
-    let lifecycle = if prepared.spec.needs_effect_graph() {
-        prepared.spec.lifecycle
-    } else {
-        crate::lifecycle::invariants_only
-    };
     if let Err(failure) = lifecycle(state, &draft) {
         return Err(CommandOutcome::Rejected {
             reason: failure.reason,
@@ -1749,13 +1797,12 @@ fn stored_in_ledger(ledger: &ReplayLedger, id: &Wtf16) -> Option<Stored> {
     if let Some(index) = ledger.applied_index.get(id) {
         return Some(stored_from_record(entries(&ledger.applied[*index].1)?));
     }
-    for entry in &ledger.entries {
-        let fields = entries(entry)?;
-        if text(field(fields, "id")).as_ref() == Some(id) {
-            return Some(stored_from_record(fields));
-        }
-    }
-    None
+    let index = *ledger.journal_index.get(id)?;
+    Some(stored_from_record(entries(&ledger.entries[index])?))
+}
+
+fn journal_id(entry: &Value) -> Option<Wtf16> {
+    text(field(entries(entry)?, "id"))
 }
 
 fn matches_stored(stored: &Stored, prepared: &PreparedCommand) -> bool {
@@ -3261,6 +3308,7 @@ pub use grimoria_wire::HANDLE_VERSION;
 /// One open session: the lean gameplay state plus its ledger.
 pub struct HandleSlot {
     lean: State,
+    lean_len: usize,
     ledger: ReplayLedger,
     revision: u64,
     validation: Option<Validation>,
@@ -3271,6 +3319,18 @@ enum Validation {
     Ok,
     Unsupported(Vec<Wtf16>),
     Cyclic(Vec<Wtf16>),
+    Invariants(Vec<Wtf16>),
+}
+
+fn invariant_response(prepared: &PreparedCommand, errors: Vec<Wtf16>) -> Value {
+    outcome_response(
+        prepared,
+        CommandOutcome::Rejected {
+            reason: crate::lifecycle::INVARIANT_REASON.to_string(),
+            error_code: Some(crate::lifecycle::INVARIANT_VIOLATION),
+            errors: Value::Array(errors.into_iter().map(Value::String).collect()),
+        },
+    )
 }
 
 fn validation_for(slot: &mut HandleSlot) -> Validation {
@@ -3282,7 +3342,12 @@ fn validation_for(slot: &mut HandleSlot) -> Validation {
     } else if let Some(effect_ids) = cycle_precondition(&slot.lean) {
         Validation::Cyclic(effect_ids)
     } else {
-        Validation::Ok
+        let errors = crate::invariants::check_invariants(&slot.lean);
+        if errors.is_empty() {
+            Validation::Ok
+        } else {
+            Validation::Invariants(errors)
+        }
     };
     slot.validation = Some(computed.clone());
     computed
@@ -3297,6 +3362,19 @@ pub struct HandleTable {
 impl Default for HandleTable {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+fn notes_len_delta(before: &State, after: &State) -> isize {
+    let before = before.get("notes");
+    let after = after.get("notes");
+    match (before, after) {
+        (Some(before), Some(after)) => {
+            after.to_wire().len() as isize - before.to_wire().len() as isize
+        }
+        (None, Some(after)) => 9 + after.to_wire().len() as isize,
+        (Some(before), None) => -9 - before.to_wire().len() as isize,
+        (None, None) => 0,
     }
 }
 
@@ -3319,6 +3397,7 @@ fn apply_slot(slot: &mut HandleSlot, command: &Value, inputs: &Inputs) -> Value 
     match validation_for(slot) {
         Validation::Unsupported(errors) => return unsupported(&prepared, errors),
         Validation::Cyclic(effect_ids) => return cyclic(&prepared, effect_ids),
+        Validation::Invariants(errors) => return invariant_response(&prepared, errors),
         Validation::Ok => {}
     }
     if let Some(stored) = stored_in_ledger(&slot.ledger, &prepared.id) {
@@ -3336,6 +3415,7 @@ fn apply_slot(slot: &mut HandleSlot, command: &Value, inputs: &Inputs) -> Value 
     if result_status(&response) == Some("allowed".to_string()) {
         slot.revision += 1;
         slot.validation = None;
+        slot.lean_len = slot.lean.to_json().len();
     }
     response
 }
@@ -3348,6 +3428,7 @@ fn validate_slot(slot: &mut HandleSlot, command: &Value, inputs: &Inputs) -> Val
     match validation_for(slot) {
         Validation::Unsupported(errors) => return unsupported(&prepared, errors),
         Validation::Cyclic(effect_ids) => return cyclic(&prepared, effect_ids),
+        Validation::Invariants(errors) => return invariant_response(&prepared, errors),
         Validation::Ok => {}
     }
     if let Some(stored) = stored_in_ledger(&slot.ledger, &prepared.id) {
@@ -3364,9 +3445,24 @@ fn validate_slot(slot: &mut HandleSlot, command: &Value, inputs: &Inputs) -> Val
     if let Err(failure) = validate_payload(&prepared) {
         return command_rejection(command, &failure);
     }
-    match run_draft(&slot.lean, &prepared, &|draft| {
-        slot.ledger.draft_fits(draft)
-    }) {
+    let kind = prepared.spec.kind;
+    let lead = &slot.lean;
+    let lean_len = slot.lean_len;
+    let ledger = &slot.ledger;
+    let fits = |draft: &State| {
+        if matches!(kind, CommandKind::SetNotes) {
+            let length = (lean_len as isize + notes_len_delta(lead, draft)) as usize;
+            ledger.composed_len_from_lean(length) <= MAX_STATE_BYTES
+        } else {
+            ledger.draft_fits(draft)
+        }
+    };
+    let lifecycle = if prepared.spec.needs_effect_graph() {
+        prepared.spec.lifecycle
+    } else {
+        no_lifecycle
+    };
+    match run_draft_with(&slot.lean, &prepared, &fits, lifecycle) {
         Ok(draft) => object(vec![
             ("status", string("allowed")),
             ("id", Value::String(prepared.id.clone())),
@@ -3386,6 +3482,7 @@ fn preview_slot(slot: &mut HandleSlot, command: &Value, inputs: &Inputs) -> Valu
     match validation_for(slot) {
         Validation::Unsupported(errors) => return unsupported(&prepared, errors),
         Validation::Cyclic(effect_ids) => return cyclic(&prepared, effect_ids),
+        Validation::Invariants(errors) => return invariant_response(&prepared, errors),
         Validation::Ok => {}
     }
     if let Some(stored) = stored_in_ledger(&slot.ledger, &prepared.id) {
@@ -3406,9 +3503,24 @@ fn preview_slot(slot: &mut HandleSlot, command: &Value, inputs: &Inputs) -> Valu
     if let Err(failure) = validate_payload(&prepared) {
         return command_rejection(command, &failure);
     }
-    match run_draft(&slot.lean, &prepared, &|draft| {
-        slot.ledger.draft_fits(draft)
-    }) {
+    let kind = prepared.spec.kind;
+    let lead = &slot.lean;
+    let lean_len = slot.lean_len;
+    let ledger = &slot.ledger;
+    let fits = |draft: &State| {
+        if matches!(kind, CommandKind::SetNotes) {
+            let length = (lean_len as isize + notes_len_delta(lead, draft)) as usize;
+            ledger.composed_len_from_lean(length) <= MAX_STATE_BYTES
+        } else {
+            ledger.draft_fits(draft)
+        }
+    };
+    let lifecycle = if prepared.spec.needs_effect_graph() {
+        prepared.spec.lifecycle
+    } else {
+        no_lifecycle
+    };
+    match run_draft_with(&slot.lean, &prepared, &fits, lifecycle) {
         Ok(draft) => object(vec![
             ("status", string("allowed")),
             ("id", Value::String(prepared.id.clone())),
@@ -3444,12 +3556,14 @@ impl HandleTable {
             return handle_failure("handle-limit", "State exceeds the accepted limit.");
         }
         let (lean, ledger) = ReplayLedger::for_open(&state);
+        let lean_len = lean.to_json().len();
         self.next += 1;
         let handle = self.next;
         self.slots.insert(
             handle,
             HandleSlot {
                 lean,
+                lean_len,
                 ledger,
                 revision: 0,
                 validation: None,
@@ -5049,6 +5163,45 @@ mod tests {
         assert_eq!(ledger.journal_len(), ledger.journal_value().to_wire().len());
     }
     #[test]
+    fn the_incremental_notes_length_matches_serialization() {
+        use crate::tb::setup::tests_support::game;
+
+        let base = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+        let inputs =
+            Inputs::parse(r#"{"timestamp":"2026-11-28T00:00:00.000Z","seed":"seed","id":"len"}"#)
+                .unwrap();
+        for (before, notes) in [
+            (None, "a"),
+            (Some("a"), "longer"),
+            (Some("ж"), "🙂"),
+            (Some(""), ""),
+        ] {
+            let mut state = base.clone();
+            match before {
+                Some(text_value) => state.set("notes", string(text_value)),
+                None => {
+                    state.remove("notes");
+                }
+            }
+            let (lean, _ledger) = ReplayLedger::for_open(&state);
+            let lean_len = lean.to_json().len();
+            let command = object(vec![
+                ("id", string("len")),
+                ("type", string("setNotes")),
+                ("payload", object(vec![("notes", string(notes))])),
+            ]);
+            let prepared = prepare_envelope(&command, &inputs).unwrap();
+            let draft = run_draft(&lean, &prepared, &|_| true).unwrap();
+            let incremental = lean_len as isize + notes_len_delta(&lean, &draft.state);
+            assert_eq!(
+                incremental,
+                draft.state.to_json().len() as isize,
+                "notes {notes:?}, before {before:?}"
+            );
+        }
+    }
+
+    #[test]
     fn a_commit_invalidates_the_cached_validation() {
         use crate::tb::setup::tests_support::game;
 
@@ -5056,6 +5209,7 @@ mod tests {
         let (lean, ledger) = ReplayLedger::for_open(&base);
         let mut slot = HandleSlot {
             lean,
+            lean_len: 0,
             ledger,
             revision: 0,
             validation: None,
