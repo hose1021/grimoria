@@ -57,10 +57,13 @@ deferred-effect removal is version-gated. Additive optional fields leave old
 canonical bytes unchanged. Night-order ties break by declared position, then
 script order.
 
-Proof gates, in order: 0.1-0.5 land; 1.1-1.3 add the registry and role tables;
-0.6 (definition-only) and 0.7 (test-only character) pass; only then the 50-role
-migration starts. 0.8-0.11 cover history, setup composition, the Al vs Al matrix
-and UI/WASM proof.
+Proof gates, in order: 0.1-0.5 land; 1.1-1.2 add the registry and script path;
+0.6 (definition-only) passes with a synthetic mixed registry of supported
+characters; 1.3 adds the 50 registry metadata records; 2.1/3.1 add the behavior,
+setup and night handlers; 0.7 (test-only character) and 0.8-0.11 (history,
+setup composition, Al vs Al matrix, UI/WASM proof) follow. Role lookup is
+three-state: an unknown id rejects; a known official character without a record
+accepts as unsupported; a registered character computes the verdict.
 
 Acceptance: a new script of supported characters needs only its definition; a
 new character needs its record/module, metadata, localization, pinned evidence

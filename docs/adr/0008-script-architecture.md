@@ -36,9 +36,11 @@ must not require engine, adapter or UI changes.
    definition holds id, name, role ids, source, author, manual-only flag and the
    certified ruleset revision. `bagUpdate` (or a dedicated `setScript`) accepts
    `patch.script`/`scriptId`, validates it with the canonical parser, journals it
-   and replays it. A `custom` mixed pool of registered role ids is accepted;
-   unregistered roles import as `unsupported`, not as a parse failure. Official
-   script JSON uses the same parser.
+   and replays it. Role lookup has three states: an unknown id rejects the
+   parse/command; a known official character without a registry record is
+   accepted and yields an `unsupported` verdict; a registered character yields
+   the computed verdict. A `custom` mixed pool of registered role ids is
+   accepted. Official script JSON uses the same parser.
 3. **Setup is capability-driven and deterministic.** Composition uses the
    standard player-count table. Each setup character contributes a modifier;
    modifiers apply in script role order, clamp to the legal composition and
@@ -51,7 +53,11 @@ must not require engine, adapter or UI changes.
    `execution`, plus the new shared arms the editions need: `setup`,
    `nomination`, `vote`, and a typed `effect` with enumerated decision arms
    (`kill`, `poison`, `madness`, `timed-effect`, `retention`, `permanent`), never
-   an open payload. A new kind requires an ADR. The kernel dispatches by kind.
+   an open payload. The Phase 6 arms are `setup`, `nomination`/`vote` budgets and
+   the typed effect extensions the BMR/S&V roles need. The Al vs Al matrix arms
+   (day-action win, death-trigger information, alignment madness, per-target
+   night answers, hidden identity/registration) are follow-up ADRs outside Epic
+   #535. A new kind requires an ADR. The kernel dispatches by kind.
 5. **Jinxes are a centralized, versioned, complete registry.** The committed
    date of `docs/official/jinxes.json` is the evidence revision. Every official
    pair whose two roles appear in a script is looked up in the snapshot, not in a
@@ -127,7 +133,11 @@ genuinely new mechanic with its own ADR.
 
 Proof gates:
 1. A definition-only test imports a new mixed script into a fresh state, deals
-   and runs automatically, with no shared file edit.
+   and runs automatically, with no shared file edit. It runs after the registry
+   and script path (tasks 1.1-1.2) with a synthetic mixed registry of supported
+   characters, before the 50-role behavior tables (tasks 1.3 metadata and
+   2.1/3.1 handlers). Task 1.3 adds registry metadata only; the behavior, setup
+   and night handlers belong to tasks 2.1 and 3.1.
 2. A test-only character is added through one record/module and one localization
    record; a diff check asserts no other production file changed.
 3. A script containing a manual-only character yields the matching compatibility

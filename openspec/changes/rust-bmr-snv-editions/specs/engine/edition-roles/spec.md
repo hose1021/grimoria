@@ -4,9 +4,9 @@
 
 The kernel SHALL resolve role identity, team, setup capability and night
 position from the global character registry. Starting, dealing and importing a
-game SHALL accept any script whose role ids are registered, including a mixed
-`custom` pool, and SHALL reject an unknown role id as unsupported rather than as
-a parse failure.
+game SHALL accept any script whose role ids resolve to registry records, accept
+known official characters without a record with an `unsupported` verdict, and
+reject an unknown id at the parser or command.
 
 **Source**: Bad Moon Rising r2871, Sects & Violets r3127, Setup r1361
 **Tests**: registry tests, differential setup fixtures
