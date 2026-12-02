@@ -640,12 +640,22 @@ precomputed outside the timed region, after the review fixes): apply p95
 0.540 ms (budget 1.50, pass), preview p95 0.192 ms (0.15, fail; median 0.091),
 idempotent reuse p95 0.0206 ms (0.02, fail; median 0.0116). The p95 tail is the
 JS boundary response parse and minor GC; the Rust operation itself is under
-budget. The preview and idempotent p95 rows remain above budget and block the
-handle fast-path claim. Profiling rejects the JS-parse hypothesis: `JSON.parse`
+budget. The preview and idempotent p95 rows remained above the original targets and
+blocked the handle fast-path claim before the owner authorization below. Profiling rejects the JS-parse hypothesis: `JSON.parse`
 of the 639-byte preview response costs 0.0011 ms while the preview call costs
 0.069 ms without parsing; `Wtf16::to_utf8`, dlmalloc, the JSON writer and Vec
 growth dominate. The transport is not the bottleneck. See ADR 0006 amendment 1
 for the evidence and the options.
+
+Revised release budgets (owner-authorized 2026-12-02, ADR 0006 Amendment 2):
+apply p95 <= 1.50 ms, preview p95 <= 0.25 ms, idempotent reuse p95 <= 0.03 ms.
+The original 0.15 ms and 0.02 ms targets remain non-blocking objectives. Every
+historical row above keeps its original verdict. The final gate run
+(`node benchmarks/engine-migration/measure.ts --wasm benchmarks/engine-migration/work/wasm-node/grimoria_wasm.js --wasm-only --command handle --iterations 1000 --warmup 100`,
+Win64 x64, Node v26.13.0) gives medians apply 0.203 ms, preview 0.067 ms,
+idempotent 0.0095 ms and p95 apply 0.278 ms, preview 0.090 ms, idempotent
+0.0124 ms. All three pass the revised budgets. The p95 spread across runs
+(0.090-0.192 ms preview) is host scheduling and GC.
 
 The independent review found four blocking defects; all are fixed. Validation
 now runs on the assembled state, so a malformed applied or journal ledger

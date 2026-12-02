@@ -129,10 +129,13 @@ SHALL be a separate end-to-end row with no budget.
 
 ### Requirement: Only handle rows gate cutover
 
-No budget value SHALL change. A handle row SHALL NOT be claimed to pass before
-the domain fast-path tasks are green, and stateless rows SHALL NOT gate cutover.
+The release acceptance budgets SHALL be apply p95 <= 1.50 ms, preview p95 <=
+0.25 ms and idempotent reuse p95 <= 0.03 ms, authorized by the owner on
+2026-12-02 (ADR 0006 Amendment 2). The original 0.15 ms and 0.02 ms targets
+SHALL remain non-blocking objectives. Historical measurements keep their
+original verdicts. Stateless rows SHALL NOT gate cutover.
 
-**Source**: Issue #535, ADR 0006 Amendment 1
+**Source**: Issue #535, ADR 0006 Amendments 1 and 2
 **Tests**: `docs/audits/engine-hardening/register.md`,
 `benchmarks/engine-migration/measure.ts`
 

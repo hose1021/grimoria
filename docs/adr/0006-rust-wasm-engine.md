@@ -366,3 +366,25 @@ the budgets. The options for the owner are (1) accept the two rows with this
 evidence, (2) fund a separate Rust serializer change that reuses one output
 buffer and writes branches directly, then re-measure, or (3) reduce the preview
 payload, which is rejected because the preview information is required.
+
+
+## Amendment 2: revised release budgets (2026-12-02)
+
+- Status: accepted by the owner on 2026-12-02.
+- Issue: [#535](https://github.com/hose1021/grimoria/issues/535)
+
+The owner reviewed Amendment 1 and authorized these release acceptance budgets:
+apply p95 1.50 ms (unchanged), preview p95 0.25 ms and idempotent reuse p95
+0.03 ms. The original preview 0.15 ms and idempotent 0.02 ms targets stay
+recorded as non-blocking optimization objectives and are not withdrawn.
+
+Rationale: profiling shows the preview cost is Rust-side serialization and
+allocation, not the transport or JS parsing. The measured handle rows are apply
+0.540 ms, preview 0.192 ms and idempotent 0.0206 ms at p95; all three are inside
+the revised budgets, the preview gap to the original target is 0.042 ms and its
+production effect is far below a frame. The owner deferred serializer redesign
+and further micro-optimization until functional parity across all 72 characters
+is achieved, unless profiling finds a material production regression.
+
+No historical result is rewritten. The measurements recorded against the
+original thresholds keep their original pass/fail verdicts.
