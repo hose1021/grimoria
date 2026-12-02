@@ -16,6 +16,7 @@ import {
   activeEffects,
   attackNeedsRedirect,
   bmrDrunkEffect,
+  bmrInfoForStep,
   butlerMaster,
   canSkipStep,
   characterChoices,
@@ -36,6 +37,8 @@ import {
   survivesExecutionAllowed,
   vigormortisPoisonChoices,
 } from "../src/core/engine/index.ts";
+import { svInfoForStep } from "../src/core/engine/sv.ts";
+import { systemPorts } from "../src/core/model/ports.ts";
 import type { GameState, NightStep } from "../src/core/model/types.ts";
 import { safeDifference } from "./set-notes-diagnostics.ts";
 
@@ -97,10 +100,43 @@ function expectedFor(query: string, state: GameState, input: Record<string, unkn
     case "evilTwinHolder":
       return evilTwinHolder(state);
     case "infoForStep":
-      return infoForStep(state, stepOf(state, input.stepKey), {
-        targetIds: input.targetIds as string[] | undefined,
-        registrations: input.registrations as Record<string, string> | undefined,
-      });
+      return infoForStep(
+        state,
+        stepOf(state, input.stepKey),
+        {
+          targetIds: input.targetIds as string[] | undefined,
+          registrations: input.registrations as Record<string, string> | undefined,
+        },
+        {
+          ...systemPorts,
+          rulesetVersion:
+            (input.rulesetVersion as string | undefined) ?? systemPorts.rulesetVersion,
+        },
+      );
+    case "bmrInfoForStep":
+      return bmrInfoForStep(
+        state,
+        stepOf(state, input.stepKey),
+        {
+          targetIds: input.targetIds as string[] | undefined,
+          registrations: input.registrations as Record<string, string> | undefined,
+        },
+        {
+          ...systemPorts,
+          rulesetVersion:
+            (input.rulesetVersion as string | undefined) ?? systemPorts.rulesetVersion,
+        },
+      );
+    case "svInfoForStep":
+      return svInfoForStep(
+        state,
+        stepOf(state, input.stepKey),
+        {
+          targetIds: input.targetIds as string[] | undefined,
+          registrations: input.registrations as Record<string, string> | undefined,
+        },
+        (input.rulesetVersion as string | undefined) ?? systemPorts.rulesetVersion,
+      );
     case "isImpaired":
       return isImpaired(state, String(input.playerId), input.at as never);
     case "madnessEffects":
@@ -141,12 +177,16 @@ for (const testCase of fixture.cases) {
   ) as { ok?: boolean; result?: unknown };
   assert.equal(response.ok, true, `${testCase.query}: WASM query failed`);
   const actual = response.result;
-  if (!isDeepStrictEqual(actual, expected)) {
-    throw new Error(safeDifference(`${testCase.query}/${testCase.state}`, expected, actual));
-  }
-  if (Array.isArray(expected) && JSON.stringify(actual) !== JSON.stringify(expected)) {
+  if (
+    !isDeepStrictEqual(actual, expected) ||
+    JSON.stringify(actual) !== JSON.stringify(expected)
+  ) {
     throw new Error(
-      safeDifference(`${testCase.query}/${testCase.state}: ordered bytes`, expected, actual),
+      safeDifference(
+        `${testCase.query}/${testCase.state}/${String(testCase.args.stepKey)}`,
+        expected,
+        actual,
+      ),
     );
   }
   compared += 1;

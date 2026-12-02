@@ -18,7 +18,9 @@
 //! | `demonChangePending` | none |
 //! | `executionThreshold` | `livingCount` (falls back to the living seats) |
 //! | `evilTwinHolder` | none |
-//! | `infoForStep` | `stepKey`, optional `targetIds`, optional `registrations` |
+//! | `infoForStep` | `stepKey`, optional `targetIds`, optional `registrations`, optional `rulesetVersion` |
+//! | `bmrInfoForStep` | same as `infoForStep`, forced through the BMR notes |
+//! | `svInfoForStep` | same as `infoForStep`, forced through the S&V branches |
 //! | `isImpaired` | `playerId`, optional `at` |
 //! | `madnessEffects` | optional `at` |
 //! | `madnessReviewsDue` | none |
@@ -94,6 +96,12 @@ pub fn run(state: &State, name: &str, args: &Value) -> Result<Value, String> {
         "executionThreshold" => Ok(execution_threshold(state, args)),
         "evilTwinHolder" => Ok(evil_twin_holder(state)),
         "infoForStep" => Ok(info_for_step(state, args)),
+        "bmrInfoForStep" => Ok(query_step(state, args).map_or_else(none_info, |step| {
+            bmr_info_for_step(state, &step, args, ruleset_arg(args))
+        })),
+        "svInfoForStep" => Ok(query_step(state, args).map_or_else(none_info, |step| {
+            sv_info_for_step(state, &step, args, ruleset_arg(args))
+        })),
         "isImpaired" => Ok(Value::Bool(is_impaired(state, args))),
         "madnessEffects" => Ok(madness_effects(state, args)),
         "madnessReviewsDue" => Ok(madness_reviews_due(state)),
@@ -703,61 +711,61 @@ fn vigormortis_poison_choices(state: &State, args: &Value) -> Value {
 // ---------------------------------------------------------------------------
 // Information
 
-fn info_for_step(state: &State, args: &Value) -> Value {
-    let Some(step) = query_step(state, args) else {
-        return model::object(vec![("kind", model::text_value("none"))]);
-    };
-    if model::boolean(&step, "bmr").unwrap_or(false) || model::boolean(&step, "sv").unwrap_or(false)
-    {
-        // The edition-specific note branches live in the TypeScript bmr/sv
-        // modules. The role-owned answers below are the shared subset.
+fn vtext(text: &str) -> Value {
+    model::text_value(text)
+}
+
+fn vnum(value: u32) -> Value {
+    Value::Number(f64::from(value))
+}
+
+fn vbool(value: bool) -> Value {
+    Value::Bool(value)
+}
+
+fn varr(values: Vec<Value>) -> Value {
+    Value::Array(values)
+}
+
+fn vobj(fields: Vec<(&str, Value)>) -> Value {
+    model::object(fields)
+}
+
+fn none_info() -> Value {
+    vobj(vec![("kind", vtext("none"))])
+}
+
+/// Applies the caller's impairment fact to an answer whose role-owned value
+/// does not depend on it (`moduleInfoForStep`'s `impairedOverride`).
+fn with_impaired(
+    info: crate::tb::information::Info,
+    impaired: bool,
+) -> crate::tb::information::Info {
+    use crate::tb::information::Info;
+    match info {
+        Info::Number {
+            value,
+            possible,
+            legal,
+            ..
+        } => Info::Number {
+            value,
+            possible,
+            legal,
+            impaired,
+        },
+        Info::YesNo { value, .. } => Info::YesNo { value, impaired },
+        other => other,
     }
-    let role = model::string(&step, "roleId").and_then(|value| value.to_utf8().ok());
-    if model::string(&step, "kind")
-        .and_then(|value| value.to_utf8().ok())
-        .as_deref()
-        == Some("system")
-    {
-        let system = model::string(&step, "system")
-            .and_then(|value| value.to_utf8().ok())
-            .unwrap_or_default();
-        return match system.as_str() {
-            "demoninfo" => model::object(vec![
-                ("kind", model::text_value("demon-info")),
-                (
-                    "bluffs",
-                    Value::Array(model::array(&step, "bluffs").to_vec()),
-                ),
-                (
-                    "lunaticId",
-                    model::string(&step, "lunaticId").map_or(Value::Null, Value::String),
-                ),
-            ]),
-            "minioninfo" => model::object(vec![
-                ("kind", model::text_value("minion-info")),
-                (
-                    "demonId",
-                    model::string(&step, "demonId").map_or(Value::Null, Value::String),
-                ),
-            ]),
-            _ => model::object(vec![
-                ("kind", model::text_value("note")),
-                (
-                    "text",
-                    model::text_value(
-                        &model::string(&step, "note")
-                            .and_then(|value| value.to_utf8().ok())
-                            .unwrap_or_default(),
-                    ),
-                ),
-            ]),
-        };
-    }
-    let actor = model::string(&step, "actorId");
-    let target_ids = arg_ids(args, "targetIds")
-        .unwrap_or_else(|| model::string_ids(model::array(&step, "targetIds")));
-    let registrations = arg_registrations(args).unwrap_or_else(|| {
-        model::get(&step, "registrations")
+}
+
+fn step_targets(step: &Value, args: &Value) -> Vec<Wtf16> {
+    arg_ids(args, "targetIds").unwrap_or_else(|| model::string_ids(model::array(step, "targetIds")))
+}
+
+fn step_registrations(step: &Value, args: &Value) -> Registrations {
+    arg_registrations(args).unwrap_or_else(|| {
+        model::get(step, "registrations")
             .and_then(|value| match value {
                 Value::Object(entries) => Some(
                     entries
@@ -773,11 +781,56 @@ fn info_for_step(state: &State, args: &Value) -> Value {
                 _ => None,
             })
             .unwrap_or_default()
-    });
-    let info = match role.as_deref() {
+    })
+}
+
+fn impaired_seat(state: &State, id: &Wtf16, at: DeadAt) -> bool {
+    model::player(state, id).is_some() && is_impaired_with_graph(&graph_at(state, at), id)
+}
+
+fn ruleset_arg(args: &Value) -> crate::rulesets::RulesetVersion {
+    match arg_string(args, "rulesetVersion") {
+        None => crate::rulesets::RulesetVersion::parse(crate::rulesets::CURRENT)
+            .expect("current ruleset is listed"),
+        Some(version) => crate::rulesets::RulesetVersion::parse(&version).unwrap_or_else(|| {
+            crate::rulesets::RulesetVersion::parse(crate::rulesets::LEGACY)
+                .expect("legacy ruleset is listed")
+        }),
+    }
+}
+
+const INFO_MODULE_ROLES: [&str; 17] = [
+    "chambermaid",
+    "chef",
+    "clockmaker",
+    "dreamer",
+    "empath",
+    "eviltwin",
+    "flowergirl",
+    "fortuneteller",
+    "investigator",
+    "librarian",
+    "mathematician",
+    "oracle",
+    "ravenkeeper",
+    "spy",
+    "towncrier",
+    "undertaker",
+    "washerwoman",
+];
+
+fn module_info(
+    state: &State,
+    step: &Value,
+    target_ids: &[Wtf16],
+    registrations: &Registrations,
+) -> crate::tb::information::Info {
+    let actor = model::string(step, "actorId");
+    let role = model::string(step, "roleId").and_then(|value| value.to_utf8().ok());
+    match role.as_deref() {
         Some("clockmaker") => crate::tb::clockmaker::info(state, actor.as_ref()),
         Some("mathematician") => crate::tb::mathematician::info(state, actor.as_ref()),
-        Some("chambermaid") => crate::tb::chambermaid::info(state, actor.as_ref(), &target_ids),
+        Some("chambermaid") => crate::tb::chambermaid::info(state, actor.as_ref(), target_ids),
         Some("grandmother") => {
             crate::tb::grandmother::info(state, actor.as_ref(), target_ids.first())
         }
@@ -786,15 +839,1218 @@ fn info_for_step(state: &State, args: &Value) -> Value {
             .as_ref()
             .map(|actor| crate::tb::juggler::info(state, actor))
             .unwrap_or(crate::tb::information::Info::None),
-        Some("oracle") => crate::tb::oracle::info(state, actor.as_ref(), &registrations),
+        Some("oracle") => crate::tb::oracle::info(state, actor.as_ref(), registrations),
         Some("sage") => crate::tb::sage::info(state, actor.as_ref()),
         Some("flowergirl") => crate::tb::flowergirl::info(state, actor.as_ref()),
         Some("seamstress") => {
-            crate::tb::seamstress::info(state, actor.as_ref(), &target_ids, &registrations)
+            crate::tb::seamstress::info(state, actor.as_ref(), target_ids, registrations)
         }
-        _ => crate::tb::information::info_for_step(state, &step, &target_ids, &registrations),
+        _ => crate::tb::information::info_for_step(state, step, target_ids, registrations),
+    }
+}
+
+fn info_for_step(state: &State, args: &Value) -> Value {
+    let Some(step) = query_step(state, args) else {
+        return none_info();
     };
-    info.to_value()
+    let version = ruleset_arg(args);
+    if model::boolean(&step, "bmr").unwrap_or(false) {
+        return bmr_info_for_step(state, &step, args, version);
+    }
+    if model::boolean(&step, "sv").unwrap_or(false) {
+        return sv_info_for_step(state, &step, args, version);
+    }
+    let role = model::string(&step, "roleId").and_then(|value| value.to_utf8().ok());
+    if model::string(&step, "kind")
+        .and_then(|value| value.to_utf8().ok())
+        .as_deref()
+        == Some("system")
+    {
+        let system = model::string(&step, "system")
+            .and_then(|value| value.to_utf8().ok())
+            .unwrap_or_default();
+        return match system.as_str() {
+            "demoninfo" => vobj(vec![
+                ("kind", vtext("demon-info")),
+                ("bluffs", varr(model::array(&step, "bluffs").to_vec())),
+                (
+                    "lunaticId",
+                    model::string(&step, "lunaticId").map_or(Value::Null, Value::String),
+                ),
+            ]),
+            "minioninfo" => vobj(vec![
+                ("kind", vtext("minion-info")),
+                (
+                    "demonId",
+                    model::string(&step, "demonId").map_or(Value::Null, Value::String),
+                ),
+            ]),
+            _ => vobj(vec![
+                ("kind", vtext("note")),
+                (
+                    "text",
+                    vtext(
+                        &model::string(&step, "note")
+                            .and_then(|value| value.to_utf8().ok())
+                            .unwrap_or_default(),
+                    ),
+                ),
+            ]),
+        };
+    }
+    let target_ids = step_targets(&step, args);
+    let registrations = step_registrations(&step, args);
+    let _ = role;
+    module_info(state, &step, &target_ids, &registrations).to_value()
+}
+
+// ---------------------------------------------------------------------------
+// Bad Moon Rising information (`bmrInfoForStep`)
+
+const BMR_DEMON_ROLES: [&str; 4] = ["po", "pukka", "shabaloth", "zombuul"];
+const NO_GOON_CHOICE: [&str; 4] = ["lunatic", "grandmother", "gossip", "moonchild"];
+
+fn bmr_goon_would_trigger(state: &State, step: &Value, targets: &[Wtf16]) -> bool {
+    if !model::string_eq(step, "kind", "role") {
+        return false;
+    }
+    let Some(role) = model::string(step, "roleId").and_then(|value| value.to_utf8().ok()) else {
+        return false;
+    };
+    if role == "goon" || NO_GOON_CHOICE.contains(&role.as_str()) {
+        return false;
+    }
+    let Some(_) = model::string(step, "actorId") else {
+        return false;
+    };
+    let goon = model::ordered(state)
+        .into_iter()
+        .find(|(_, player)| {
+            model::role_of(player).as_deref() == Some("goon")
+                && model::boolean(player, "alive").unwrap_or(false)
+        })
+        .map(|(id, _)| id);
+    let Some(goon) = goon else {
+        return false;
+    };
+    if !targets.contains(&goon) {
+        return false;
+    }
+    let at = night_at(state);
+    if impaired_seat(state, &goon, at) {
+        return false;
+    }
+    if model::array(state.value(), "effects").iter().any(|effect| {
+        model::string_eq(effect, "bmr", "goon")
+            && model::get(effect, "start").is_some_and(|start| {
+                model::string_eq(start, "phase", "night")
+                    && model::integer(start, "number") == Some(at.number)
+            })
+    }) {
+        return false;
+    }
+    true
+}
+
+fn outsider_characters(state: &State) -> Vec<String> {
+    let mut found = Vec::new();
+    for id in model::living_ids(state) {
+        let Some(role) = model::player_role(state, &id) else {
+            continue;
+        };
+        if role_team_id(&role).as_deref() == Some("outsider") && !found.contains(&role) {
+            found.push(role);
+        }
+    }
+    found
+}
+
+fn lunatic_bluff_ids(state: &State, version: crate::rulesets::RulesetVersion) -> Vec<String> {
+    let separate = match state
+        .get("setup")
+        .and_then(|setup| model::get(setup, "lunaticBluffs"))
+    {
+        Some(Value::Array(items)) => Some(model::strings(items.iter().cloned())),
+        _ => None,
+    };
+    let demon = match state.get("bluffs") {
+        Some(Value::Array(items)) => model::strings(items.iter().cloned()),
+        _ => setup_string_array(state, "bluffs"),
+    };
+    if version == crate::rulesets::RulesetVersion::parse(crate::rulesets::LEGACY).unwrap() {
+        return separate.unwrap_or(demon);
+    }
+    let separate = separate.unwrap_or_default();
+    let stored = if separate.is_empty() { demon } else { separate };
+    if !stored.is_empty() {
+        return stored;
+    }
+    let in_play = setup_string_array(state, "roles");
+    let good: Vec<String> = bmr_all()
+        .into_iter()
+        .filter(|id| is_good_role(id))
+        .collect();
+    let absent: Vec<String> = good
+        .iter()
+        .filter(|id| !in_play.contains(id))
+        .cloned()
+        .collect();
+    let pool = if absent.len() >= 3 { absent } else { good };
+    pool.into_iter().take(3).collect()
+}
+
+fn bmr_all() -> Vec<String> {
+    crate::registry::all()
+        .iter()
+        .filter(|character| character.edition == crate::registry::Edition::Bmr)
+        .filter(|character| {
+            matches!(
+                character.team,
+                Team::Townsfolk | Team::Outsider | Team::Minion | Team::Demon
+            )
+        })
+        .map(|character| character.id.to_string())
+        .collect()
+}
+
+fn bmr_info_for_step(
+    state: &State,
+    step: &Value,
+    args: &Value,
+    version: crate::rulesets::RulesetVersion,
+) -> Value {
+    let actor = model::string(step, "actorId");
+    let role = model::string(step, "roleId").and_then(|value| value.to_utf8().ok());
+    let at = night_at(state);
+    let target_ids = step_targets(step, args);
+    let impaired = actor.as_ref().is_some_and(|id| {
+        impaired_seat(state, id, at) || bmr_goon_would_trigger(state, step, &target_ids)
+    });
+    if role
+        .as_deref()
+        .is_some_and(|role| INFO_MODULE_ROLES.contains(&role))
+    {
+        let registrations = step_registrations(step, args);
+        let info = module_info(state, step, &target_ids, &registrations);
+        return with_impaired(info, impaired).to_value();
+    }
+    if role.as_deref() == Some("grandmother") {
+        let target = target_ids
+            .first()
+            .and_then(|id| model::player(state, id).cloned());
+        let options = if impaired {
+            varr(
+                model::ordered(state)
+                    .into_iter()
+                    .map(|(_, player)| {
+                        model::string(&player, "roleId").map_or(Value::Null, Value::String)
+                    })
+                    .collect(),
+            )
+        } else {
+            varr(Vec::new())
+        };
+        return vobj(vec![
+            ("kind", vtext("character")),
+            (
+                "roleId",
+                target
+                    .as_ref()
+                    .and_then(|player| model::string(player, "roleId"))
+                    .map_or(Value::Null, Value::String),
+            ),
+            (
+                "playerId",
+                target
+                    .as_ref()
+                    .and_then(|player| model::string(player, "id"))
+                    .map_or(Value::Null, Value::String),
+            ),
+            ("impaired", vbool(impaired)),
+            ("needsChoice", vbool(impaired)),
+            ("options", options),
+        ]);
+    }
+    if role.as_deref() == Some("godfather")
+        && model::string_eq(step, "kind", "role")
+        && model::get(state.value(), "night").and_then(|night| model::integer(night, "number"))
+            == Some(1)
+    {
+        let outsiders = outsider_characters(state);
+        let labels: Vec<String> = outsiders.iter().map(|id| role_label(id)).collect();
+        let joined = if labels.is_empty() {
+            "—".to_string()
+        } else {
+            labels.join(", ")
+        };
+        let ids = if outsiders.is_empty() {
+            "—".to_string()
+        } else {
+            outsiders.join(", ")
+        };
+        return vobj(vec![
+            ("kind", vtext("note")),
+            ("textKey", vtext("note.bmr.godfatherOutsiders")),
+            ("textVars", vobj(vec![("outsiders", vtext(&ids))])),
+            ("text", vtext(&format!("Изгои в игре: {joined}."))),
+        ]);
+    }
+    if role.as_deref() == Some("lunatic") {
+        if model::get(state.value(), "night").and_then(|night| model::integer(night, "number"))
+            == Some(1)
+        {
+            let bluff_ids = lunatic_bluff_ids(state, version);
+            let bluffs: Vec<String> = bluff_ids.iter().map(|id| role_label(id)).collect();
+            let minions = model::living_ids(state)
+                .into_iter()
+                .filter(|id| {
+                    model::player_role(state, id)
+                        .as_deref()
+                        .and_then(role_team_id)
+                        .as_deref()
+                        == Some("minion")
+                })
+                .count();
+            let joined = if bluffs.is_empty() {
+                "—".to_string()
+            } else {
+                bluffs.join(", ")
+            };
+            return vobj(vec![
+                ("kind", vtext("note")),
+                ("textKey", vtext("note.bmr.lunaticFirst")),
+                (
+                    "textVars",
+                    vobj(vec![
+                        ("minions", vnum(minions as u32)),
+                        ("bluffs", vtext(&bluff_ids.join(", "))),
+                    ]),
+                ),
+                (
+                    "text",
+                    vtext(&format!(
+                        "Покажите Безумцу {minions} указаний на Приспешников и 3 добрые роли (они могут быть и в игре): {joined}."
+                    )),
+                ),
+            ]);
+        }
+        return vobj(vec![
+            ("kind", vtext("note")),
+            ("textKey", vtext("note.bmr.lunatic")),
+            (
+                "text",
+                vtext("Безумец выбирает как Демон. Смертей нет; покажите выбор настоящему Демону."),
+            ),
+        ]);
+    }
+    if role
+        .as_deref()
+        .is_some_and(|role| BMR_DEMON_ROLES.contains(&role))
+    {
+        let lunatic = model::ordered(state).into_iter().find(|(_, player)| {
+            model::role_of(player).as_deref() == Some("lunatic")
+                && model::boolean(player, "alive").unwrap_or(false)
+        });
+        if let Some((_, lunatic)) = lunatic {
+            let used = model::get(&lunatic, "used");
+            let chose_tonight = used
+                .and_then(|used| model::number(used, "lunaticTargetNight"))
+                .is_some_and(|night| night == f64::from(night_at(state).number));
+            let target = if chose_tonight {
+                used.and_then(|used| model::string(used, "lunaticTarget"))
+                    .and_then(|id| model::player(state, &id).cloned())
+            } else {
+                None
+            };
+            let name = model::name_of(state, &model::string(&lunatic, "id").unwrap_or_default());
+            let target_name = target.as_ref().map(|player| {
+                model::name_of(state, &model::string(player, "id").unwrap_or_default())
+            });
+            let text = format!(
+                "Безумец: {name}{}. Сообщите это Демону.",
+                target_name
+                    .as_ref()
+                    .map(|target| format!("; выбрал {target}"))
+                    .unwrap_or_default()
+            );
+            let vars = match &target_name {
+                Some(target) => vobj(vec![("name", vtext(&name)), ("target", vtext(target))]),
+                None => vobj(vec![("name", vtext(&name))]),
+            };
+            return vobj(vec![
+                ("kind", vtext("note")),
+                (
+                    "textKey",
+                    vtext(if target_name.is_some() {
+                        "note.bmr.lunaticReport"
+                    } else {
+                        "note.bmr.lunaticReportNoTarget"
+                    }),
+                ),
+                ("textVars", vars),
+                ("text", vtext(&text)),
+            ]);
+        }
+    }
+    if role.as_deref() == Some("exorcist") {
+        if impaired {
+            return vobj(vec![
+                ("kind", vtext("note")),
+                ("textKey", vtext("note.abilityFailed")),
+                (
+                    "text",
+                    vtext("Способность не сработала: игрок отравлен или пьян."),
+                ),
+            ]);
+        }
+        let target = target_ids
+            .first()
+            .and_then(|id| model::player(state, id).cloned());
+        let demon = target
+            .as_ref()
+            .and_then(model::role_of)
+            .as_deref()
+            .and_then(role_team_id)
+            .as_deref()
+            == Some("demon");
+        if demon {
+            return vobj(vec![
+                ("kind", vtext("note")),
+                ("textKey", vtext("note.exorcistBlocked")),
+                (
+                    "text",
+                    vtext("Демон узнаёт Экзорциста и не просыпается этой ночью."),
+                ),
+            ]);
+        }
+        return vobj(vec![
+            ("kind", vtext("note")),
+            ("textKey", vtext("note.bmr.exorcistMiss")),
+            ("text", vtext("Цель не Демон: способность не сработала.")),
+        ]);
+    }
+    none_info()
+}
+
+// ---------------------------------------------------------------------------
+// Sects & Violets information (`svInfoForStep`)
+
+fn supported_roles() -> Vec<String> {
+    let mut roles: Vec<String> = crate::tb::roles::ALL
+        .iter()
+        .map(|id| (*id).to_string())
+        .collect();
+    roles.extend(bmr_all());
+    roles.extend(
+        crate::registry::all()
+            .iter()
+            .filter(|character| character.edition == crate::registry::Edition::Snv)
+            .filter(|character| {
+                matches!(
+                    character.team,
+                    Team::Townsfolk | Team::Outsider | Team::Minion | Team::Demon
+                )
+            })
+            .map(|character| character.id.to_string()),
+    );
+    roles
+}
+
+fn vortox_falsifies_role(state: &State, role: &str) -> bool {
+    if role_team_id(role).as_deref() != Some("townsfolk") {
+        return false;
+    }
+    vortox_falsifies(state)
+}
+
+fn character_choice_ids(state: &State, target: &Wtf16) -> Option<Vec<String>> {
+    let role_id = model::player_role(state, target)?;
+    let at = current_at(state);
+    if impaired_seat(state, target, at) {
+        return Some(vec![role_id]);
+    }
+    let all = || crate::tb::roles::ALL.iter().map(|id| (*id).to_string());
+    Some(match role_id.as_str() {
+        "recluse" => {
+            let mut values = vec![role_id.clone()];
+            values.extend(
+                all().filter(|id| is_minion(id) || role_team_id(id).as_deref() == Some("demon")),
+            );
+            values
+        }
+        "spy" => {
+            let mut values = vec![role_id.clone()];
+            values.extend(all().filter(|id| {
+                let team = role_team_id(id);
+                team.as_deref() == Some("townsfolk") || team.as_deref() == Some("outsider")
+            }));
+            values
+        }
+        _ => vec![role_id],
+    })
+}
+
+fn every_pair(ids: &[Wtf16]) -> Vec<String> {
+    let mut pairs = Vec::new();
+    for left in 0..ids.len() {
+        for right in (left + 1)..ids.len() {
+            let left = ids[left].to_utf8().unwrap_or_default();
+            let right = ids[right].to_utf8().unwrap_or_default();
+            pairs.push(format!("{left}|{right}"));
+        }
+    }
+    pairs
+}
+
+fn demon_killer_id(state: &State, player_id: &Wtf16) -> Option<String> {
+    let night = night_at(state).number;
+    model::array(state.value(), "deaths")
+        .iter()
+        .rev()
+        .find(|death| {
+            !model::boolean(death, "fake").unwrap_or(false)
+                && model::string(death, "playerId").as_ref() == Some(player_id)
+                && model::boolean(death, "demon").unwrap_or(false)
+                && ((model::string_eq(death, "phase", "night")
+                    && model::integer(death, "number") == Some(night))
+                    || (model::string_eq(death, "phase", "day")
+                        && model::integer(death, "number") == Some(night.saturating_sub(1))))
+        })
+        .and_then(|death| model::string(death, "attackerId"))
+        .and_then(|id| id.to_utf8().ok())
+}
+
+fn sage_registrants(state: &State, step: &Value) -> (Option<String>, Option<String>) {
+    let killer = model::string(step, "actorId").and_then(|actor| demon_killer_id(state, &actor));
+    let demon = killer
+        .as_ref()
+        .and_then(|id| {
+            let id = Wtf16::from_utf8(id);
+            model::player(state, &id).map(|_| id)
+        })
+        .or_else(|| {
+            model::ordered(state)
+                .into_iter()
+                .find(|(_, player)| {
+                    model::role_of(player)
+                        .as_deref()
+                        .and_then(role_team_id)
+                        .as_deref()
+                        == Some("demon")
+                })
+                .map(|(id, _)| id)
+        });
+    let at = current_at(state);
+    let recluse = model::ordered(state)
+        .into_iter()
+        .find(|(id, player)| {
+            model::role_of(player).as_deref() == Some("recluse") && !impaired_seat(state, id, at)
+        })
+        .map(|(id, _)| id);
+    (
+        demon.and_then(|id| id.to_utf8().ok()),
+        recluse.and_then(|id| id.to_utf8().ok()),
+    )
+}
+
+fn sv_evil_twin_pair(state: &State) -> Option<(Value, Value)> {
+    let good = setup_string(state, "evilTwinGoodPlayerId")
+        .map(|id| Wtf16::from_utf8(&id))
+        .and_then(|id| model::player(state, &id).cloned())?;
+    let evil = setup_string(state, "evilTwinPlayerId")
+        .map(|id| Wtf16::from_utf8(&id))
+        .and_then(|id| model::player(state, &id).cloned())?;
+    let good_id = model::string(&good, "id")?;
+    let evil_id = model::string(&evil, "id")?;
+    if good_id == evil_id {
+        return None;
+    }
+    if model::alignment_of_player(state, &good_id) != Some("good")
+        || model::alignment_of_player(state, &evil_id) != Some("evil")
+    {
+        return None;
+    }
+    let at = current_at(state);
+    let graph = graph_at(state, at);
+    let holder = model::ordered(state)
+        .into_iter()
+        .find(|(_, player)| model::role_of(player).as_deref() == Some("eviltwin"));
+    let (holder_id, holder_alive) = holder
+        .as_ref()
+        .map(|(id, player)| (id.clone(), model::boolean(player, "alive").unwrap_or(false)))?;
+    if !holder_alive && !minion_retains_ability(state, &holder_id, &graph) {
+        return None;
+    }
+    if holder_id != good_id && holder_id != evil_id {
+        return None;
+    }
+    if is_impaired_with_graph(&graph, &holder_id) {
+        return None;
+    }
+    Some((good, evil))
+}
+
+fn text_var_name(player: &Value) -> String {
+    model::string(player, "name")
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default()
+}
+
+fn sv_info_for_step(
+    state: &State,
+    step: &Value,
+    args: &Value,
+    version: crate::rulesets::RulesetVersion,
+) -> Value {
+    let actor = model::string(step, "actorId");
+    let role = model::string(step, "roleId").and_then(|value| value.to_utf8().ok());
+    let at = current_at(state);
+    let impaired = actor
+        .as_ref()
+        .is_some_and(|id| impaired_seat(state, id, at));
+    let target_ids = step_targets(step, args);
+    let target = target_ids
+        .first()
+        .and_then(|id| model::player(state, id).cloned());
+    let role = role.unwrap_or_default();
+    match role.as_str() {
+        "eviltwin" => {
+            let pair = sv_evil_twin_pair(state);
+            let (shown, twin) = match &pair {
+                Some((good, evil)) => {
+                    let evil_role = model::role_of(evil)
+                        .map_or(Value::Null, |role| Value::String(Wtf16::from_utf8(&role)));
+                    let good_role = model::role_of(good);
+                    let good_id = model::string(good, "id").map_or(Value::Null, Value::String);
+                    let twin = good_role.as_ref().map(|_| good.clone());
+                    (Some((evil, evil_role, good_id, good_role)), twin)
+                }
+                None => (None, None),
+            };
+            let actor_name = actor
+                .as_ref()
+                .and_then(|id| model::player(state, id))
+                .map(text_var_name)
+                .unwrap_or_else(|| "—".to_string());
+            let twin_name = twin.as_ref().map(text_var_name);
+            let twin_role = shown.as_ref().and_then(|(_, _, _, role)| role.clone());
+            let text = format!(
+                "Покажите Близнецам друг друга: {actor_name} и {}.",
+                twin_name
+                    .as_ref()
+                    .map(|name| format!(
+                        "{name} ({})",
+                        role_label(twin_role.as_deref().unwrap_or_default())
+                    ))
+                    .unwrap_or_else(|| "—".to_string())
+            );
+            let mut fields = vec![
+                ("kind", vtext("note")),
+                (
+                    "textKey",
+                    vtext(if twin_name.is_some() {
+                        "note.sv.evilTwin"
+                    } else {
+                        "note.sv.evilTwinMissing"
+                    }),
+                ),
+                (
+                    "textVars",
+                    match (&twin_name, &twin_role) {
+                        (Some(name), Some(role)) => vobj(vec![
+                            ("actor", vtext(&actor_name)),
+                            ("twin", vtext(name)),
+                            ("twinRole", vtext(role)),
+                        ]),
+                        _ => vobj(vec![("actor", vtext(&actor_name))]),
+                    },
+                ),
+                ("text", vtext(&text)),
+            ];
+            if crate::rulesets::records_evil_twin_shown(version)
+                && let Some((evil, evil_role, good_id, good_role)) = shown
+            {
+                fields.push((
+                    "shown",
+                    varr(vec![
+                        vobj(vec![
+                            (
+                                "playerId",
+                                model::string(evil, "id").map_or(Value::Null, Value::String),
+                            ),
+                            ("roleId", evil_role),
+                        ]),
+                        vobj(vec![
+                            ("playerId", good_id),
+                            (
+                                "roleId",
+                                good_role.map_or(Value::Null, |role| {
+                                    Value::String(Wtf16::from_utf8(&role))
+                                }),
+                            ),
+                        ]),
+                    ]),
+                ));
+            }
+            vobj(fields)
+        }
+        "clockmaker" | "oracle" => {
+            let seats = model::order(state).len() as u32;
+            let value = if role == "clockmaker" {
+                clockmaker_distance(state)
+            } else {
+                oracle_count(state)
+            };
+            let possible: Vec<u32> = (0..=seats).collect();
+            let vortox = vortox_falsifies_role(state, &role);
+            let falsified = impaired || vortox;
+            let options: Vec<Value> = if falsified {
+                possible
+                    .iter()
+                    .copied()
+                    .filter(|choice| !vortox || *choice != value)
+                    .map(vnum)
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            let (text_key, text) = if role == "clockmaker" {
+                (
+                    "note.sv.clockmaker",
+                    format!(
+                        "Расстояние от Демона до ближайшего Приспешника: {value}{}",
+                        if falsified {
+                            ". Ведущий может дать ложную информацию: выберите число."
+                        } else {
+                            "."
+                        }
+                    ),
+                )
+            } else {
+                (
+                    "note.sv.oracle",
+                    format!(
+                        "Мёртвых злых игроков: {value}{}",
+                        if falsified {
+                            ". Ведущий может дать ложную информацию: выберите число."
+                        } else {
+                            "."
+                        }
+                    ),
+                )
+            };
+            vobj(vec![
+                ("kind", vtext("number")),
+                ("value", vnum(value)),
+                ("impaired", vbool(impaired)),
+                ("needsChoice", vbool(falsified)),
+                ("options", varr(options)),
+                ("textKey", vtext(text_key)),
+                ("textVars", vobj(vec![("value", vnum(value))])),
+                ("falsifiedSuffix", vbool(vortox)),
+                ("mayBeFalseSuffix", vbool(impaired && !vortox)),
+                ("text", vtext(&text)),
+            ])
+        }
+        "dreamer" => {
+            let vortox = vortox_falsifies_role(state, &role);
+            let falsified = impaired || vortox;
+            let suffix = if falsified {
+                " Ведущий может дать ложную информацию: ни одна из ролей не обязана быть верной."
+            } else {
+                ""
+            };
+            if !crate::rulesets::requires_info_pair(version) {
+                let text = match &target {
+                    Some(target) => format!(
+                        "Сон о {}: покажите 1 добрую и 1 злую роль; одна из них — роль {}.{suffix}",
+                        text_var_name(target),
+                        text_var_name(target)
+                    ),
+                    None => "Выберите игрока: покажите 1 добрую и 1 злую роль.".to_string(),
+                };
+                return vobj(vec![
+                    ("kind", vtext("note")),
+                    ("impaired", vbool(impaired)),
+                    ("needsChoice", vbool(falsified)),
+                    (
+                        "textKey",
+                        vtext(if target.is_some() {
+                            "note.sv.dreamer"
+                        } else {
+                            "note.sv.dreamerChoose"
+                        }),
+                    ),
+                    (
+                        "textVars",
+                        match &target {
+                            Some(target) => vobj(vec![("target", vtext(&text_var_name(target)))]),
+                            None => vobj(Vec::new()),
+                        },
+                    ),
+                    ("falsifiedSuffix", vbool(vortox)),
+                    ("mayBeFalseSuffix", vbool(impaired && !vortox)),
+                    ("text", vtext(&text)),
+                ]);
+            }
+            let roles = supported_roles();
+            let good: Vec<String> = roles
+                .iter()
+                .filter(|id| {
+                    let team = role_team_id(id);
+                    team.as_deref() == Some("townsfolk") || team.as_deref() == Some("outsider")
+                })
+                .cloned()
+                .collect();
+            let evil: Vec<String> = roles
+                .iter()
+                .filter(|id| {
+                    let team = role_team_id(id);
+                    team.as_deref() == Some("minion") || team.as_deref() == Some("demon")
+                })
+                .cloned()
+                .collect();
+            let possible = target
+                .as_ref()
+                .and_then(|player| model::string(player, "id"))
+                .and_then(|id| character_choice_ids(state, &id))
+                .unwrap_or_default();
+            let true_role = target.as_ref().and_then(model::role_of);
+            let possible_good: Vec<&String> =
+                good.iter().filter(|id| possible.contains(id)).collect();
+            let possible_evil: Vec<&String> =
+                evil.iter().filter(|id| possible.contains(id)).collect();
+            let mut options = Vec::new();
+            if target.is_some() {
+                for good_role in &good {
+                    for evil_role in &evil {
+                        let legal = if vortox {
+                            true_role.as_deref() != Some(good_role.as_str())
+                                && true_role.as_deref() != Some(evil_role.as_str())
+                        } else if impaired {
+                            true
+                        } else {
+                            possible_good.contains(&good_role) || possible_evil.contains(&evil_role)
+                        };
+                        if legal {
+                            options.push(vtext(&format!("{good_role}|{evil_role}")));
+                        }
+                    }
+                }
+            }
+            let text = match &target {
+                Some(target) => format!(
+                    "Сон о {}: покажите 1 добрую и 1 злую роль; одна из них — роль {}. Выберите пару.{suffix}",
+                    text_var_name(target),
+                    text_var_name(target)
+                ),
+                None => "Выберите игрока: покажите 1 добрую и 1 злую роль.".to_string(),
+            };
+            vobj(vec![
+                ("kind", vtext("role-pair")),
+                ("needsChoice", vbool(true)),
+                ("options", varr(options)),
+                ("impaired", vbool(impaired)),
+                ("hostAnswer", vbool(true)),
+                (
+                    "textKey",
+                    vtext(if target.is_some() {
+                        "note.sv.dreamer"
+                    } else {
+                        "note.sv.dreamerChoose"
+                    }),
+                ),
+                (
+                    "textVars",
+                    match &target {
+                        Some(target) => vobj(vec![("target", vtext(&text_var_name(target)))]),
+                        None => vobj(Vec::new()),
+                    },
+                ),
+                ("falsifiedSuffix", vbool(vortox)),
+                ("mayBeFalseSuffix", vbool(impaired && !vortox)),
+                ("text", vtext(&text)),
+            ])
+        }
+        "seamstress" => {
+            let first = target_ids
+                .first()
+                .and_then(|id| model::player(state, id).cloned());
+            let second = target_ids
+                .get(1)
+                .and_then(|id| model::player(state, id).cloned());
+            let (Some(a), Some(b)) = (first, second) else {
+                return vobj(vec![
+                    ("kind", vtext("yes-no")),
+                    ("needsChoice", vbool(true)),
+                    ("options", varr(vec![vbool(true), vbool(false)])),
+                    ("textKey", vtext("note.sv.seamstressChoose")),
+                    ("text", vtext("Выберите двух игроков.")),
+                ]);
+            };
+            let a_id = model::string(&a, "id").unwrap_or_default();
+            let b_id = model::string(&b, "id").unwrap_or_default();
+            let same = model::alignment_of_player(state, &a_id)
+                == model::alignment_of_player(state, &b_id);
+            let vortox = vortox_falsifies_role(state, &role);
+            let falsified = impaired || vortox;
+            let options: Vec<Value> = if falsified {
+                [true, false]
+                    .into_iter()
+                    .filter(|choice| !vortox || *choice != same)
+                    .map(vbool)
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            let a_name = text_var_name(&a);
+            let b_name = text_var_name(&b);
+            let text = format!(
+                "{a_name} и {b_name}: {}{}",
+                if same {
+                    "на одной стороне."
+                } else {
+                    "на разных сторонах."
+                },
+                if falsified {
+                    " Ведущий может дать ложную информацию."
+                } else {
+                    ""
+                }
+            );
+            vobj(vec![
+                ("kind", vtext("yes-no")),
+                ("value", vbool(same)),
+                ("impaired", vbool(impaired)),
+                ("needsChoice", vbool(falsified)),
+                ("options", varr(options)),
+                (
+                    "textKey",
+                    vtext(if same {
+                        "note.sv.seamstressSame"
+                    } else {
+                        "note.sv.seamstressDifferent"
+                    }),
+                ),
+                (
+                    "textVars",
+                    vobj(vec![("a", vtext(&a_name)), ("b", vtext(&b_name))]),
+                ),
+                ("falsifiedSuffix", vbool(vortox)),
+                ("mayBeFalseSuffix", vbool(impaired && !vortox)),
+                ("text", vtext(&text)),
+            ])
+        }
+        "sage" => {
+            let vortox = vortox_falsifies_role(state, &role);
+            let drunk = actor
+                .as_ref()
+                .and_then(|id| model::player_role(state, id))
+                .as_deref()
+                == Some("drunk");
+            let falsified = impaired || vortox || drunk;
+            let suffix = if falsified {
+                " Ведущий может дать ложную информацию: ни один из них не обязан быть Демоном."
+            } else {
+                ""
+            };
+            if !crate::rulesets::requires_info_pair(version) {
+                return vobj(vec![
+                    ("kind", vtext("note")),
+                    ("impaired", vbool(impaired)),
+                    ("needsChoice", vbool(falsified)),
+                    ("textKey", vtext("note.sv.sage")),
+                    ("falsifiedSuffix", vbool(vortox)),
+                    ("mayBeFalseSuffix", vbool(drunk || (impaired && !vortox))),
+                    (
+                        "text",
+                        vtext(&format!(
+                            "Демон убил Мудреца. Покажите 2 игроков, один из которых — Демон.{suffix}"
+                        )),
+                    ),
+                ]);
+            }
+            let (demon_id, recluse_id) = sage_registrants(state, step);
+            let seats: Vec<Wtf16> = model::order(state);
+            let mut options = every_pair(&seats);
+            let candidates: Vec<String> = [demon_id.clone(), recluse_id.clone()]
+                .into_iter()
+                .flatten()
+                .collect();
+            if !candidates.is_empty() {
+                options.retain(|option| {
+                    let mut parts = option.split('|');
+                    let left = parts.next().unwrap_or_default();
+                    let right = parts.next().unwrap_or_default();
+                    if drunk {
+                        return true;
+                    }
+                    if vortox {
+                        return demon_id.as_deref() != Some(left)
+                            && demon_id.as_deref() != Some(right);
+                    }
+                    if impaired {
+                        return true;
+                    }
+                    candidates.iter().any(|id| id == left || id == right)
+                });
+            }
+            vobj(vec![
+                ("kind", vtext("player-pair")),
+                ("needsChoice", vbool(true)),
+                (
+                    "options",
+                    varr(options.into_iter().map(|pair| vtext(&pair)).collect()),
+                ),
+                ("impaired", vbool(impaired)),
+                ("hostAnswer", vbool(true)),
+                ("textKey", vtext("note.sv.sage")),
+                ("falsifiedSuffix", vbool(vortox)),
+                ("mayBeFalseSuffix", vbool(drunk || (impaired && !vortox))),
+                (
+                    "text",
+                    vtext(&format!(
+                        "Демон убил Мудреца. Покажите 2 игроков, один из которых — Демон. Выберите пару.{suffix}"
+                    )),
+                ),
+            ])
+        }
+        "sweetheart" => sv_note(
+            "note.sv.sweetheart",
+            "Выберите игрока: он пьян до конца игры.",
+        ),
+        "barber" => sv_note(
+            "note.sv.barber",
+            "Демон может выбрать двух игроков (не Демона) и поменять их роли.",
+        ),
+        "philosopher" => sv_note(
+            "note.sv.philosopher",
+            "Выберите добрую роль; Философ получает её способность, а её владелец пьян.",
+        ),
+        "cerenovus" => sv_note(
+            "note.sv.cerenovus",
+            "Выберите игрока и добрую роль: завтра он должен быть «помешан» на этой роли.",
+        ),
+        "pithag" => sv_note(
+            "note.sv.pithag",
+            "Выберите игрока и роль: если роли нет в игре, он становится ею. Новый Демон убивает по решению ведущего.",
+        ),
+        "snakecharmer" => sv_note(
+            "note.sv.snakecharmer",
+            "Если выбрали Демона, поменяйте роли и стороны; Демон становится отравлен.",
+        ),
+        "flowergirl" | "towncrier" => {
+            let night = night_at(state).number;
+            let available = if role == "flowergirl" {
+                crate::tb::flowergirl::votes_on(state, night.saturating_sub(1)).is_some()
+            } else {
+                crate::tb::towncrier::nominations_on(state, night.saturating_sub(1)).is_some()
+            };
+            if !available {
+                return vobj(vec![
+                    ("kind", vtext("yes-no")),
+                    ("impaired", vbool(impaired)),
+                    ("needsChoice", vbool(true)),
+                    ("hostAnswer", vbool(true)),
+                    ("options", varr(vec![vbool(true), vbool(false)])),
+                    ("textKey", vtext("note.sv.noDay")),
+                    (
+                        "text",
+                        vtext("Нет данных о прошедшем дне: ведущий отвечает вручную."),
+                    ),
+                ]);
+            }
+            let value = if role == "flowergirl" {
+                crate::tb::flowergirl::votes_on(state, night.saturating_sub(1))
+                    .is_some_and(|votes| votes.demon_voted)
+            } else {
+                crate::tb::towncrier::nominations_on(state, night.saturating_sub(1))
+                    .is_some_and(|nominations| nominations.minion_nominated)
+            };
+            let vortox = vortox_falsifies_role(state, &role);
+            let falsified = impaired || vortox;
+            let options: Vec<Value> = if falsified {
+                [true, false]
+                    .into_iter()
+                    .filter(|choice| !vortox || *choice != value)
+                    .map(vbool)
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            let text_key = match (role.as_str(), value) {
+                ("flowergirl", true) => "note.sv.flowergirlYes",
+                ("flowergirl", false) => "note.sv.flowergirlNo",
+                (_, true) => "note.sv.towncrierYes",
+                _ => "note.sv.towncrierNo",
+            };
+            let text = format!(
+                "{}{}{}",
+                if role == "flowergirl" {
+                    "Демон голосовал сегодня: "
+                } else {
+                    "Приспешник выдвигал сегодня: "
+                },
+                if value { "да." } else { "нет." },
+                if falsified {
+                    " Ведущий может дать ложную информацию."
+                } else {
+                    ""
+                }
+            );
+            vobj(vec![
+                ("kind", vtext("yes-no")),
+                ("value", vbool(value)),
+                ("impaired", vbool(impaired)),
+                ("needsChoice", vbool(falsified)),
+                ("options", varr(options)),
+                ("textKey", vtext(text_key)),
+                ("falsifiedSuffix", vbool(vortox)),
+                ("mayBeFalseSuffix", vbool(impaired && !vortox)),
+                ("text", vtext(&text)),
+            ])
+        }
+        "juggler" => {
+            let (value, total) = match actor.as_ref() {
+                Some(actor) => (
+                    crate::tb::juggler::correct(state, actor),
+                    crate::tb::juggler::guesses(state, actor).len() as u32,
+                ),
+                None => (0, 0),
+            };
+            let vortox = vortox_falsifies_role(state, &role);
+            let falsified = impaired || vortox;
+            let options: Vec<Value> = if falsified {
+                (0..=5)
+                    .filter(|choice| !vortox || *choice != value)
+                    .map(vnum)
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            let text = format!(
+                "Жонглёр угадал верно: {value} из {total}.{}",
+                if falsified {
+                    " Ведущий может дать ложную информацию: выберите число."
+                } else {
+                    ""
+                }
+            );
+            vobj(vec![
+                ("kind", vtext("number")),
+                ("value", vnum(value)),
+                ("impaired", vbool(impaired)),
+                ("needsChoice", vbool(falsified)),
+                ("options", varr(options)),
+                ("textKey", vtext("note.sv.juggler")),
+                (
+                    "textVars",
+                    vobj(vec![("value", vnum(value)), ("total", vnum(total))]),
+                ),
+                ("falsifiedSuffix", vbool(vortox)),
+                ("mayBeFalseSuffix", vbool(impaired && !vortox)),
+                ("text", vtext(&text)),
+            ])
+        }
+        "mathematician" => {
+            let seats = model::order(state).len() as u32;
+            let value = abnormal_count_ts(state);
+            let vortox = vortox_falsifies_role(state, &role);
+            let falsified = impaired || vortox;
+            let options: Vec<Value> = if falsified {
+                (0..=seats)
+                    .filter(|choice| !vortox || *choice != value)
+                    .map(vnum)
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            let text = format!(
+                "Способности сработали некорректно: {value}.{}",
+                if falsified {
+                    " Ведущий может дать ложное число: выберите число."
+                } else {
+                    ""
+                }
+            );
+            vobj(vec![
+                ("kind", vtext("number")),
+                ("value", vnum(value)),
+                ("impaired", vbool(impaired)),
+                ("needsChoice", vbool(falsified)),
+                ("options", varr(options)),
+                ("textKey", vtext("note.sv.mathematician")),
+                ("falsifiedSuffix", vbool(vortox)),
+                ("mayBeFalseSuffix", vbool(impaired && !vortox)),
+                ("text", vtext(&text)),
+            ])
+        }
+        _ => none_info(),
+    }
+}
+
+fn sv_note(key: &str, text: &str) -> Value {
+    vobj(vec![
+        ("kind", vtext("note")),
+        ("textKey", vtext(key)),
+        ("text", vtext(text)),
+    ])
+}
+
+fn clockmaker_distance(state: &State) -> u32 {
+    let order = model::order(state);
+    let Some(demon) = order.iter().position(|id| {
+        model::player_role(state, id)
+            .as_deref()
+            .and_then(role_team_id)
+            .as_deref()
+            == Some("demon")
+    }) else {
+        return 0;
+    };
+    let minions: Vec<usize> = order
+        .iter()
+        .enumerate()
+        .filter(|(_, id)| {
+            model::player_role(state, id)
+                .as_deref()
+                .and_then(role_team_id)
+                .as_deref()
+                == Some("minion")
+        })
+        .map(|(index, _)| index)
+        .collect();
+    if minions.is_empty() {
+        return 0;
+    }
+    minions
+        .into_iter()
+        .map(|seat| {
+            let raw = seat.abs_diff(demon);
+            raw.min(order.len() - raw)
+        })
+        .min()
+        .unwrap_or(0) as u32
+}
+
+fn abnormal_count_ts(state: &State) -> u32 {
+    let mut players: Vec<Wtf16> = Vec::new();
+    for mark in model::array(state.value(), "abnormal") {
+        if let Some(id) = model::string(mark, "playerId")
+            && !players.contains(&id)
+        {
+            players.push(id);
+        }
+    }
+    players.len() as u32
+}
+
+fn oracle_count(state: &State) -> u32 {
+    model::order(state)
+        .into_iter()
+        .filter(|id| !model::is_alive(state, id))
+        .filter(|id| model::alignment_of_player(state, id) == Some("evil"))
+        .count() as u32
 }
 
 // ---------------------------------------------------------------------------
@@ -2195,6 +3451,68 @@ mod tests {
                 .unwrap()
                 .to_wire(),
             "[]"
+        );
+    }
+
+    #[test]
+    fn bmr_notes_report_outsiders_and_exorcist_outcomes() {
+        let state = with_body(
+            r#""night":{"number":1,"queue":[
+                {"key":"godfather","kind":"role","roleId":"godfather","actorId":"1","bmr":true},
+                {"key":"exorcist","kind":"role","roleId":"exorcist","actorId":"1","targetIds":["3"],"bmr":true}
+            ],"currentIndex":0,"demonChanged":false},
+               "setup":{"count":5,"roles":["godfather","butler","imp"],"bluffs":[],"drunkShownId":null,"lunaticShownId":null,"godfatherOutsider":1,"herringId":null,"info":{},"ready":true}"#,
+        );
+        let state = transform_players(state, &[("1", "godfather"), ("2", "butler"), ("3", "imp")]);
+        assert_eq!(
+            run(
+                &state,
+                "bmrInfoForStep",
+                &args(r#"{"stepKey":"godfather"}"#)
+            )
+            .unwrap()
+            .to_wire(),
+            r#"{"kind":"note","textKey":"note.bmr.godfatherOutsiders","textVars":{"outsiders":"butler"},"text":"Изгои в игре: Дворецкий."}"#
+        );
+        assert_eq!(
+            run(&state, "bmrInfoForStep", &args(r#"{"stepKey":"exorcist"}"#))
+                .unwrap()
+                .to_wire(),
+            r#"{"kind":"note","textKey":"note.exorcistBlocked","text":"Демон узнаёт Экзорциста и не просыпается этой ночью."}"#
+        );
+    }
+
+    #[test]
+    fn sv_information_carries_the_ts_note_fields() {
+        let state = with_body(
+            r#""night":{"number":1,"queue":[
+                {"key":"clockmaker","kind":"role","roleId":"clockmaker","actorId":"1","sv":true},
+                {"key":"dreamer","kind":"role","roleId":"dreamer","actorId":"1","targetIds":["2"],"sv":true}
+            ],"currentIndex":0,"demonChanged":false}"#,
+        );
+        let state = transform_players(
+            state,
+            &[("1", "clockmaker"), ("2", "imp"), ("3", "poisoner")],
+        );
+        assert_eq!(
+            run(
+                &state,
+                "svInfoForStep",
+                &args(r#"{"stepKey":"clockmaker"}"#)
+            )
+            .unwrap()
+            .to_wire(),
+            r#"{"kind":"number","value":1,"impaired":false,"needsChoice":false,"options":[],"textKey":"note.sv.clockmaker","textVars":{"value":1},"falsifiedSuffix":false,"mayBeFalseSuffix":false,"text":"Расстояние от Демона до ближайшего Приспешника: 1."}"#
+        );
+        assert_eq!(
+            run(
+                &state,
+                "svInfoForStep",
+                &args(r#"{"stepKey":"dreamer","rulesetVersion":"tb-bmr-snv-2026-11-17.4"}"#)
+            )
+            .unwrap()
+            .to_wire(),
+            r#"{"kind":"note","impaired":false,"needsChoice":false,"textKey":"note.sv.dreamer","textVars":{"target":"P2"},"falsifiedSuffix":false,"mayBeFalseSuffix":false,"text":"Сон о P2: покажите 1 добрую и 1 злую роль; одна из них — роль P2."}"#
         );
     }
 
