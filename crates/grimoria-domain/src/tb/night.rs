@@ -97,6 +97,7 @@ fn role_step_spec(role_id: &str) -> (&'static str, &'static str) {
         "imp" => ("none", "one-any"),
         "zombuul" => ("none", "one-any"),
         "gambler" => ("none", "player-character"),
+        "exorcist" => ("note", "one-any"),
         "courtier" => ("none", "one-character"),
         "chambermaid" => ("number", "two"),
         "spy" => ("grimoire", "none"),
@@ -470,6 +471,9 @@ pub fn night_queue(state: &State) -> Vec<Value> {
 
 /// The players who woke tonight to use an ability.
 pub fn woke_tonight(state: &State) -> Vec<Wtf16> {
+    let blocked = model::get(state.value(), "night")
+        .map(|night| model::string_ids(model::array(night, "blocked")))
+        .unwrap_or_default();
     let mut woke: Vec<Wtf16> = Vec::new();
     for step in night_queue(state) {
         if model::boolean(&step, "skipped").unwrap_or(false) {
@@ -478,6 +482,9 @@ pub fn woke_tonight(state: &State) -> Vec<Wtf16> {
         let Some(actor) = model::string(&step, "actorId") else {
             continue;
         };
+        if blocked.contains(&actor) {
+            continue;
+        }
         if !woke.contains(&actor) {
             woke.push(actor);
         }
@@ -649,6 +656,17 @@ pub fn complete_step(
     let step = night_queue(state)[index].clone();
     if model::boolean(&step, "done").unwrap_or(false) {
         return Err(StepProblem::rejected("error.46", "Шаг уже выполнен."));
+    }
+    let blocked = model::get(state.value(), "night")
+        .map(|night| model::string_ids(model::array(night, "blocked")))
+        .unwrap_or_default();
+    if let Some(actor) = model::string(&step, "actorId")
+        && blocked.iter().any(|blocked| blocked == &actor)
+    {
+        return Err(StepProblem::rejected(
+            "error.52",
+            "Этот игрок не просыпается этой ночью: шаг заблокирован.",
+        ));
     }
     let role = model::string(&step, "roleId").and_then(|value| value.to_utf8().ok());
     let actor = model::string(&step, "actorId");
@@ -1006,6 +1024,23 @@ pub fn complete_step(
                     );
                 }
             }
+            "exorcist" => {
+                let Some(target) = targets.first().cloned() else {
+                    return Err(StepProblem::rejected("error.39", "Выберите одну цель."));
+                };
+                if super::exorcist::previous_target(state, actor).as_ref() == Some(&target) {
+                    return Err(StepProblem::rejected(
+                        "error.50",
+                        "Нельзя выбрать ту же цель, что в прошлую ночь.",
+                    ));
+                }
+                super::exorcist::record(state, actor, &target);
+                if !crate::effects::is_impaired(state, actor, crate::effects::state_at(state))
+                    && super::exorcist::is_demon(state, &target)
+                {
+                    super::exorcist::block(state, actor, &target);
+                }
+            }
             "monk" => {
                 if !crate::effects::is_impaired(state, actor, crate::effects::state_at(state))
                     && let Some(target) = targets.first()
@@ -1329,6 +1364,14 @@ pub fn complete_step(
                 format!("Погиб: {target_name}."),
                 object(vec![("name", Value::String(target_value.clone()))]),
             ),
+            "exorcist" => match actor.as_ref() {
+                Some(actor) => super::exorcist::note(state, actor, targets.first(), impaired),
+                None => (
+                    Some("note.bmr.exorcistMiss"),
+                    "Цель не Демон: способность не сработала.".to_string(),
+                    Value::Null,
+                ),
+            },
             _ => (
                 Some("note.finished"),
                 model::string(&completed, "note")
@@ -1607,7 +1650,13 @@ pub fn skip_step(
     if model::boolean(&step, "done").unwrap_or(false) {
         return Err(StepProblem::rejected("error.46", "Шаг уже выполнен."));
     }
+    let blocked = model::get(state.value(), "night")
+        .map(|night| model::string_ids(model::array(night, "blocked")))
+        .unwrap_or_default();
+    let blocked_actor = model::string(&step, "actorId")
+        .is_some_and(|actor| blocked.iter().any(|blocked| blocked == &actor));
     if !allow_living
+        && !blocked_actor
         && let Some(actor) = model::string(&step, "actorId")
         && model::is_alive(state, &actor)
     {
