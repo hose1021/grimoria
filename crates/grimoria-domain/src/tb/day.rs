@@ -699,6 +699,8 @@ fn finish_execution(
         trigger_minstrel(state, context, player_id);
     }
     death::check_win(state, false, context);
+    // Mastermind r2993: an execution on the extra day decides the game.
+    super::mastermind::resolve_after_execution(state, player_id, context);
     let death_value = death.clone().unwrap_or(Value::Null);
     let consequence = if death.is_some() {
         "death"
@@ -1024,6 +1026,12 @@ pub fn gossip_statement(
 pub fn end_day(state: &mut State, context: &mut ExecutionContext) -> Result<Value, DayProblem> {
     if model::phase(state) != "day" {
         return Err(DayProblem::new("error.7", "Сейчас не день."));
+    }
+    // Mastermind r2993: no execution on the extra day means good wins.
+    if super::mastermind::resolve_without_execution(state, context) {
+        return Ok(model::get(state.value(), "winner")
+            .cloned()
+            .unwrap_or(Value::Null));
     }
     let had_execution = day_value(state)
         .and_then(|day| model::get(day, "execution"))

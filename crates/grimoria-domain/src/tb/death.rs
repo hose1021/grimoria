@@ -610,6 +610,10 @@ pub fn check_win(
     if check_win_guard(state) {
         return None;
     }
+    // Mastermind r2993 suspends every win until the extra day resolves.
+    if super::mastermind::active(state) {
+        return None;
+    }
     let phase = model::phase(state);
     let at = state_at(state);
     let living = model::living_ids(state);
@@ -639,6 +643,10 @@ pub fn check_win(
         if mayor {
             return Some(set_winner(state, "good", "mayor", context));
         }
+    }
+    // A real Demon execution with a living Mastermind continues the game.
+    if super::mastermind::arm(state, context) {
+        return None;
     }
     let demon_alive = living.iter().any(|id| {
         model::player_role(state, id)
@@ -681,6 +689,10 @@ pub fn set_winner(
         "saint" => "Святой казнён, и его способность действовала.",
         "mayor" => "Мэр жив, в городе ровно три игрока и казни не было.",
         "two-alive" => "В живых осталось двое.",
+        "mastermind" => "Кукловод продлил игру на один день.",
+        "mastermind-no-execution" => {
+            "Кукловод продлил игру, но в дополнительный день никого не казнили."
+        }
         _ => "",
     };
     let winner = object(vec![

@@ -13,6 +13,7 @@ pub mod gossip;
 pub mod grandmother;
 pub mod information;
 pub mod lunatic;
+pub mod mastermind;
 pub mod model;
 pub mod moonchild;
 pub mod night;

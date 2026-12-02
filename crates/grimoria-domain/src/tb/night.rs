@@ -2241,6 +2241,7 @@ pub fn end_night(state: &mut State, context: &mut ExecutionContext) -> Result<()
             model::set(day, "open", Value::Bool(false));
         }
     });
+    super::mastermind::activate_extra_day(state, night);
     let detail = if morning.is_empty() {
         "Ночью никто не погиб.".to_string()
     } else {
