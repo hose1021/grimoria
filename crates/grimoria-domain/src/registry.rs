@@ -697,7 +697,7 @@ pub const CHARACTERS: &[CharacterDefinition] = &[
         first_night: None,
         other_night: Some(7),
         setup: false,
-        support: Support::Unsupported,
+        support: Support::Verified,
         oldid: "r3022",
         capabilities: &[],
     },
@@ -1225,6 +1225,7 @@ mod tests {
             "innkeeper",
             "devilsadvocate",
             "assassin",
+            "zombuul",
         ];
         for character in CHARACTERS {
             if character.edition != Edition::Tb && !implemented.contains(&character.id) {

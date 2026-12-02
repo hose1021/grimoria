@@ -88,7 +88,7 @@ fn nominator_allowed(state: &State, actor: &Wtf16) -> bool {
         return false;
     };
     if model::boolean(player, "alive").unwrap_or(false) {
-        return true;
+        return registration::registers_alive(state, actor);
     }
     model::boolean(player, "voteToken").unwrap_or(false)
 }
@@ -688,7 +688,10 @@ fn finish_execution(
         }
         model::push(root, "executions", recorded.clone());
     });
-    if death.is_some() {
+    let real_death = death
+        .as_ref()
+        .is_some_and(|death| !death::is_registered_death(death));
+    if real_death {
         let role = model::player_role(state, player_id);
         if role.as_deref().and_then(roles::team_of) == Some(Team::Demon) {
             death::resolve_demon_death(state, context, player_id, "execution", living_before);
@@ -932,7 +935,9 @@ pub fn use_slayer(
         model::day_number(state),
     );
     let mut inheritance = None;
-    if death.is_some()
+    if death
+        .as_ref()
+        .is_some_and(|death| !death::is_registered_death(death))
         && model::player_role(state, target)
             .as_deref()
             .and_then(super::roles::team_of)
@@ -1321,5 +1326,128 @@ mod tests {
         let result = nominate(&mut state, &mut context, &spy, &virgin, &registrations).unwrap();
         assert!(result.virgin_triggered);
         assert!(!model::is_alive(&state, &spy));
+    }
+
+    fn zombuul_day() -> (State, ExecutionContext) {
+        let mut state = game(5, &["zombuul", "chef", "empath", "soldier", "mayor"]);
+        let assign = |state: &mut State, id: &str, role: &str, team: &str| {
+            model::with_player(state, &Wtf16::from_utf8(id), |player| {
+                model::set(player, "roleId", text_value(role));
+                model::set(player, "team", text_value(team));
+            });
+        };
+        assign(&mut state, "1", "zombuul", "evil");
+        assign(&mut state, "2", "chef", "good");
+        assign(&mut state, "3", "empath", "good");
+        assign(&mut state, "4", "soldier", "good");
+        assign(&mut state, "5", "mayor", "good");
+        model::with_state_object(&mut state, |root| {
+            model::set(
+                root,
+                "script",
+                object(vec![
+                    ("id", text_value("bmr")),
+                    ("name", text_value("Blood on the Clocktower")),
+                    ("edition", text_value("bmr")),
+                    (
+                        "roles",
+                        Value::Array(
+                            ["zombuul", "chef", "empath", "soldier", "mayor"]
+                                .iter()
+                                .map(|role| text_value(role))
+                                .collect(),
+                        ),
+                    ),
+                ]),
+            );
+            model::set(root, "night", object(vec![("number", Value::Number(2.0))]));
+            model::set(
+                root,
+                "day",
+                object(vec![
+                    ("number", Value::Number(2.0)),
+                    ("morning", Value::Array(Vec::new())),
+                    ("nominations", Value::Array(Vec::new())),
+                    ("activeNominationId", Value::Null),
+                    ("execution", Value::Null),
+                    ("ended", Value::Bool(false)),
+                    ("open", Value::Bool(true)),
+                ]),
+            );
+            model::set(root, "deaths", Value::Array(Vec::new()));
+            model::set(root, "executions", Value::Array(Vec::new()));
+            model::set(root, "effects", Value::Array(Vec::new()));
+        });
+        model::set_text(&mut state, "phase", "day");
+        model::with_player(&mut state, &Wtf16::from_utf8("1"), |player| {
+            model::set(player, "registeredDead", Value::Bool(true));
+            model::set(player, "voteToken", Value::Bool(true));
+        });
+        let context = ExecutionContext::new(
+            Wtf16::from_utf8("cmd"),
+            Wtf16::from_utf8("2026-11-30T00:00:00.000Z"),
+            Wtf16::from_utf8(crate::command::RULESET_VERSION),
+            &Wtf16::from_utf8("fp"),
+            &state,
+        );
+        (state, context)
+    }
+
+    #[test]
+    fn a_registered_dead_zombuul_cannot_nominate_but_votes_once() {
+        let (mut state, mut context) = zombuul_day();
+        let zombuul = Wtf16::from_utf8("1");
+        let nominee = Wtf16::from_utf8("2");
+        let rejected =
+            nominate(&mut state, &mut context, &zombuul, &nominee, &Vec::new()).unwrap_err();
+        assert_eq!(rejected.error_code, "error.10");
+
+        nominate(
+            &mut state,
+            &mut context,
+            &Wtf16::from_utf8("3"),
+            &nominee,
+            &Vec::new(),
+        )
+        .unwrap();
+        let id = model::string(&nominations(&state)[0], "id")
+            .unwrap()
+            .to_utf8()
+            .unwrap_or_default();
+        let vote = record_votes(
+            &mut state,
+            &mut context,
+            &id,
+            &[zombuul.clone()],
+            &Vec::new(),
+        )
+        .unwrap();
+        assert_eq!(model::integer(&vote, "count"), Some(1));
+        assert_eq!(
+            model::boolean(model::player(&state, &zombuul).unwrap(), "voteToken"),
+            Some(false)
+        );
+
+        nominate(
+            &mut state,
+            &mut context,
+            &Wtf16::from_utf8("4"),
+            &Wtf16::from_utf8("5"),
+            &Vec::new(),
+        )
+        .unwrap();
+        let second_id = model::string(&nominations(&state)[1], "id")
+            .unwrap()
+            .to_utf8()
+            .unwrap_or_default();
+        let second = record_votes(
+            &mut state,
+            &mut context,
+            &second_id,
+            &[zombuul.clone()],
+            &Vec::new(),
+        )
+        .unwrap();
+        assert_eq!(model::integer(&second, "count"), Some(0));
     }
 }

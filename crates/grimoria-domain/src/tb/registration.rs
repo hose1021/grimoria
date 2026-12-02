@@ -150,13 +150,24 @@ pub fn character_choices(state: &State, target_id: &Wtf16, actor_impaired: bool)
     }
 }
 
+/// Whether a player registers as alive: still breathing and not the Zombuul's
+/// registered death.
+pub fn registers_alive(state: &State, id: &Wtf16) -> bool {
+    model::is_alive(state, id)
+        && !model::player(state, id)
+            .is_some_and(|player| model::boolean(player, "registeredDead").unwrap_or(false))
+}
+
 /// The two nearest living neighbours, clockwise then counter-clockwise.
 pub fn alive_neighbors(state: &State, id: &Wtf16) -> Vec<Wtf16> {
     let order = model::order(state);
     let Some(at) = order.iter().position(|candidate| candidate == id) else {
         return Vec::new();
     };
-    let living: Vec<Wtf16> = model::living_ids(state);
+    let living: Vec<Wtf16> = model::living_ids(state)
+        .into_iter()
+        .filter(|candidate| registers_alive(state, candidate))
+        .collect();
     let mut found = Vec::new();
     for direction in [-1isize, 1] {
         for step in 1..order.len() {

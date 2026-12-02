@@ -63,7 +63,10 @@ pub fn kill(
     let living_before = model::living_ids(state).len();
     let impaired = is_impaired(state, player_id, state_at(state));
     let role_id = model::role_of(&player);
-    let death = object(vec![
+    let registered_dead = model::boolean(&player, "registeredDead").unwrap_or(false);
+    let zombuul_registers_death =
+        role_id.as_deref() == Some("zombuul") && !impaired && !registered_dead;
+    let mut death = object(vec![
         (
             "id",
             text_value(&format!(
@@ -86,8 +89,15 @@ pub fn kill(
         ("impaired", Value::Bool(impaired)),
         ("livingBefore", Value::Number(living_before as f64)),
     ]);
+    if zombuul_registers_death {
+        set(&mut death, "registeredDead", Value::Bool(true));
+    }
     model::with_player(state, player_id, |player| {
-        set(player, "alive", Value::Bool(false));
+        if zombuul_registers_death {
+            set(player, "registeredDead", Value::Bool(true));
+        } else {
+            set(player, "alive", Value::Bool(false));
+        }
         set(
             player,
             "deadAt",
@@ -100,7 +110,7 @@ pub fn kill(
         set(player, "voteToken", Value::Bool(true));
     });
     model::with_state_object(state, |root| model::push(root, "deaths", death.clone()));
-    if phase == "night" && role_id.as_deref() == Some("ravenkeeper") {
+    if !zombuul_registers_death && phase == "night" && role_id.as_deref() == Some("ravenkeeper") {
         super::night::insert_death_step(state, "ravenkeeper", player_id);
     }
     let role_label = role_id
@@ -124,6 +134,12 @@ pub fn kill(
         }
     });
     Some(death)
+}
+
+/// A death the Storyteller announces without the player actually dying: the
+/// Zombuul's first death.
+pub fn is_registered_death(death: &Value) -> bool {
+    model::boolean(death, "registeredDead").unwrap_or(false)
 }
 
 fn minions(state: &State) -> Vec<Wtf16> {
@@ -242,6 +258,9 @@ pub fn resolve_demon_death(
     cause: &str,
     living_before: usize,
 ) -> Inheritance {
+    if model::player_role(state, victim).as_deref() == Some("zombuul") {
+        return Inheritance::None;
+    }
     let scarlet = model::living_ids(state).into_iter().find(|id| {
         model::player_role(state, id).as_deref() == Some("scarletwoman")
             && !is_impaired(state, id, state_at(state))
@@ -337,7 +356,7 @@ fn tealady_protects(state: &State, target: &Wtf16, at: crate::effects::DeadAt) -
         return false;
     }
     neighbours.iter().all(|id| {
-        model::is_alive(state, id)
+        crate::tb::registration::registers_alive(state, id)
             && model::team_of_player(state, id).is_some_and(super::roles::Team::is_good)
     })
 }
@@ -449,7 +468,11 @@ pub fn resolve_attack_with(
         .and_then(super::roles::team_of)
         == Some(super::roles::Team::Demon);
     let living_before = model::living_ids(state).len();
-    let cause = if self_kill { "imp-self-kill" } else { "demon" };
+    let cause = if self_kill && model::player_role(state, attacker).as_deref() == Some("imp") {
+        "imp-self-kill"
+    } else {
+        "demon"
+    };
     let Some(mut death) = kill(
         state,
         context,
@@ -476,7 +499,7 @@ pub fn resolve_attack_with(
             }
         });
     }
-    let inheritance = if was_demon {
+    let inheritance = if was_demon && !is_registered_death(&death) {
         resolve_demon_death(state, context, &victim, cause, living_before)
     } else {
         Inheritance::None
@@ -953,5 +976,129 @@ mod tests {
             other => panic!("unexpected {other:?}"),
         }
         assert_eq!(model::player_role(&state, &scarlet).as_deref(), Some("imp"));
+    }
+
+    fn zombuul_state() -> State {
+        let mut state = game(5, &["zombuul", "chef", "empath", "soldier", "mayor"]);
+        let assign = |state: &mut State, id: &str, role: &str, team: &str| {
+            model::with_player(state, &Wtf16::from_utf8(id), |player| {
+                model::set(player, "roleId", text_value(role));
+                model::set(player, "team", text_value(team));
+            });
+        };
+        assign(&mut state, "1", "zombuul", "evil");
+        assign(&mut state, "2", "chef", "good");
+        assign(&mut state, "3", "empath", "good");
+        assign(&mut state, "4", "soldier", "good");
+        assign(&mut state, "5", "mayor", "good");
+        model::with_state_object(&mut state, |root| {
+            model::set(root, "night", object(vec![("number", Value::Number(2.0))]));
+            model::set(root, "deaths", Value::Array(Vec::new()));
+            model::set(root, "executions", Value::Array(Vec::new()));
+            model::set(root, "effects", Value::Array(Vec::new()));
+        });
+        model::set_text(&mut state, "phase", "night");
+        state
+    }
+
+    fn is_registered_dead(state: &State, id: &Wtf16) -> bool {
+        model::player(state, id)
+            .and_then(|player| model::boolean(player, "registeredDead"))
+            .unwrap_or(false)
+    }
+
+    #[test]
+    fn the_first_zombuul_death_from_an_attack_is_only_registered() {
+        let mut state = zombuul_state();
+        let zombuul = Wtf16::from_utf8("1");
+        let mut context = context(&state);
+        let attack = resolve_attack(&mut state, &mut context, &zombuul, &zombuul, None);
+        assert!(matches!(attack, Attack::Death { .. }), "{attack:?}");
+        assert!(model::is_alive(&state, &zombuul));
+        assert!(is_registered_dead(&state, &zombuul));
+        let deaths = model::array(state.value(), "deaths");
+        assert_eq!(deaths.len(), 1);
+        assert!(is_registered_death(&deaths[0]));
+    }
+
+    #[test]
+    fn the_first_zombuul_execution_is_only_registered() {
+        let mut state = zombuul_state();
+        let zombuul = Wtf16::from_utf8("1");
+        let mut context = context(&state);
+        let death = kill(&mut state, &mut context, &zombuul, "execution", "day", 1);
+        assert!(death.as_ref().is_some_and(is_registered_death));
+        assert!(model::is_alive(&state, &zombuul));
+        assert!(is_registered_dead(&state, &zombuul));
+        assert_eq!(model::array(state.value(), "deaths").len(), 1);
+    }
+
+    #[test]
+    fn the_second_zombuul_death_is_real_and_good_wins() {
+        let mut state = zombuul_state();
+        let zombuul = Wtf16::from_utf8("1");
+        let mut context = context(&state);
+        assert!(
+            kill(&mut state, &mut context, &zombuul, "execution", "day", 1)
+                .as_ref()
+                .is_some_and(is_registered_death)
+        );
+        let second = kill(&mut state, &mut context, &zombuul, "execution", "day", 2);
+        assert!(second.as_ref().is_some_and(|death| !is_registered_death(death)));
+        assert!(!model::is_alive(&state, &zombuul));
+        let winner = check_win(&mut state, false, &mut context).unwrap();
+        assert_eq!(
+            model::string(&winner, "team")
+                .and_then(|value| value.to_utf8().ok())
+                .as_deref(),
+            Some("good")
+        );
+    }
+
+    #[test]
+    fn the_assassin_does_not_bypass_the_zombuul_replacement() {
+        let mut state = zombuul_state();
+        let zombuul = Wtf16::from_utf8("1");
+        let assassin = Wtf16::from_utf8("2");
+        let mut context = context(&state);
+        let attack = resolve_attack_with(&mut state, &mut context, &assassin, &zombuul, None, true);
+        assert!(matches!(attack, Attack::Death { .. }), "{attack:?}");
+        assert!(model::is_alive(&state, &zombuul));
+        assert!(is_registered_dead(&state, &zombuul));
+    }
+
+    #[test]
+    fn an_impaired_zombuul_dies_for_real() {
+        let mut state = zombuul_state();
+        let zombuul = Wtf16::from_utf8("1");
+        let source = Wtf16::from_utf8("2");
+        let effect = object(vec![
+            ("id", text_value("eff-1")),
+            ("kind", text_value("poison")),
+            ("sourceId", Value::String(source)),
+            ("targetId", Value::String(zombuul.clone())),
+            (
+                "start",
+                object(vec![
+                    ("phase", text_value("night")),
+                    ("number", Value::Number(1.0)),
+                ]),
+            ),
+            ("active", Value::Bool(true)),
+        ]);
+        model::with_state_object(&mut state, |root| {
+            model::set(root, "effects", Value::Array(vec![effect]));
+        });
+        let mut context = context(&state);
+        let death = kill(&mut state, &mut context, &zombuul, "execution", "day", 1);
+        assert!(death.as_ref().is_some_and(|death| !is_registered_death(death)));
+        assert!(!model::is_alive(&state, &zombuul));
+        let winner = check_win(&mut state, false, &mut context).unwrap();
+        assert_eq!(
+            model::string(&winner, "team")
+                .and_then(|value| value.to_utf8().ok())
+                .as_deref(),
+            Some("good")
+        );
     }
 }

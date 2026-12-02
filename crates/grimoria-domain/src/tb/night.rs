@@ -95,6 +95,7 @@ fn role_step_spec(role_id: &str) -> (&'static str, &'static str) {
         "devilsadvocate" => ("note", "one-any"),
         "assassin" => ("none", "one-any"),
         "imp" => ("none", "one-any"),
+        "zombuul" => ("none", "one-any"),
         "spy" => ("grimoire", "none"),
         "scarletwoman" => ("none", "none"),
         _ => ("none", "none"),
@@ -103,6 +104,16 @@ fn role_step_spec(role_id: &str) -> (&'static str, &'static str) {
 
 fn living_with_role(state: &State, role_id: &str) -> Option<Wtf16> {
     model::first_actor(state, role_id)
+}
+
+/// Whether anybody actually died during one day. A registered death (the
+/// Zombuul's first death) is announced but is not a death for the wake check.
+fn someone_died_on_day(state: &State, day: u32) -> bool {
+    model::array(state.value(), "deaths").iter().any(|death| {
+        model::string_eq(death, "phase", "day")
+            && model::integer(death, "number") == Some(day)
+            && !model::boolean(death, "registeredDead").unwrap_or(false)
+    })
 }
 
 /// Builds the queue for the current night number.
@@ -244,6 +255,9 @@ pub fn build_queue(state: &State) -> Vec<Value> {
             continue;
         };
         if role_id == "assassin" && model::used_flag(state, &actor, "assassin") {
+            continue;
+        }
+        if role_id == "zombuul" && someone_died_on_day(state, night.saturating_sub(1)) {
             continue;
         }
         let (info_kind, target_mode) = role_step_spec(role_id);
@@ -898,7 +912,7 @@ pub fn complete_step(
                     }
                 }
             }
-            "imp" => {
+            "imp" | "zombuul" => {
                 if let Some(target) = targets.first() {
                     let attack = match super::death::resolve_attack(
                         state,
@@ -1063,7 +1077,14 @@ pub fn complete_step(
                             text_value(&format!("Ночь {}", model::night_number(state).max(1))),
                         ),
                         ("kind", text_value("night")),
-                        ("title", text_value("Имп атакует")),
+                        (
+                            "title",
+                            text_value(if role == "zombuul" {
+                                "Зомбул атакует"
+                            } else {
+                                "Имп атакует"
+                            }),
+                        ),
                         ("detail", text_value(&note)),
                         ("playerId", Value::Null),
                         ("secret", Value::Bool(true)),
@@ -1825,5 +1846,124 @@ mod tests {
             other => panic!("unexpected {other:?}"),
         }
         assert!(model::is_alive(&state, &soldier));
+    }
+
+    fn zombuul_night(day: u32, night: u32) -> (State, ExecutionContext) {
+        let mut state = game(5, &["zombuul", "chef", "empath", "soldier", "mayor"]);
+        let assign = |state: &mut State, id: &str, role: &str, team: &str| {
+            model::with_player(state, &Wtf16::from_utf8(id), |player| {
+                model::set(player, "roleId", text_value(role));
+                model::set(player, "team", text_value(team));
+            });
+        };
+        assign(&mut state, "1", "zombuul", "evil");
+        assign(&mut state, "2", "chef", "good");
+        assign(&mut state, "3", "empath", "good");
+        assign(&mut state, "4", "soldier", "good");
+        assign(&mut state, "5", "mayor", "good");
+        model::with_state_object(&mut state, |root| {
+            model::set(
+                root,
+                "script",
+                object(vec![
+                    ("id", text_value("bmr")),
+                    ("name", text_value("Blood on the Clocktower")),
+                    ("edition", text_value("bmr")),
+                    (
+                        "roles",
+                        Value::Array(
+                            ["zombuul", "chef", "empath", "soldier", "mayor"]
+                                .iter()
+                                .map(|role| text_value(role))
+                                .collect(),
+                        ),
+                    ),
+                ]),
+            );
+            model::set(
+                root,
+                "night",
+                object(vec![
+                    ("number", Value::Number(f64::from(night))),
+                    ("queue", Value::Array(Vec::new())),
+                ]),
+            );
+            model::set(
+                root,
+                "day",
+                object(vec![
+                    ("number", Value::Number(f64::from(day))),
+                    ("morning", Value::Array(Vec::new())),
+                    ("nominations", Value::Array(Vec::new())),
+                    ("activeNominationId", Value::Null),
+                    ("execution", Value::Null),
+                    ("ended", Value::Bool(false)),
+                    ("open", Value::Bool(true)),
+                ]),
+            );
+            model::set(root, "deaths", Value::Array(Vec::new()));
+            model::set(root, "executions", Value::Array(Vec::new()));
+            model::set(root, "effects", Value::Array(Vec::new()));
+        });
+        model::set_text(&mut state, "phase", "night");
+        let context = ExecutionContext::new(
+            Wtf16::from_utf8("cmd"),
+            Wtf16::from_utf8("2026-11-30T00:00:00.000Z"),
+            Wtf16::from_utf8(crate::command::RULESET_VERSION),
+            &Wtf16::from_utf8("fp"),
+            &state,
+        );
+        (state, context)
+    }
+
+    fn queue_has(state: &State, role_id: &str) -> bool {
+        build_queue(state)
+            .iter()
+            .any(|step| model::string_eq(step, "roleId", role_id))
+    }
+
+    #[test]
+    fn the_zombuul_wakes_only_after_a_day_without_deaths() {
+        let (mut state, _) = zombuul_night(2, 2);
+        let death = |registered: bool| {
+            object(vec![
+                ("id", text_value("death-1")),
+                ("playerId", Value::String(Wtf16::from_utf8("3"))),
+                ("roleId", text_value("empath")),
+                ("cause", text_value("execution")),
+                ("phase", text_value("day")),
+                ("number", Value::Number(1.0)),
+                ("registeredDead", Value::Bool(registered)),
+            ])
+        };
+        assert!(queue_has(&state, "zombuul"));
+
+        model::with_state_object(&mut state, |root| {
+            model::set(root, "deaths", Value::Array(vec![death(false)]));
+        });
+        assert!(!queue_has(&state, "zombuul"));
+
+        model::with_state_object(&mut state, |root| {
+            model::set(root, "deaths", Value::Array(vec![death(true)]));
+        });
+        assert!(queue_has(&state, "zombuul"));
+    }
+
+    #[test]
+    fn a_failed_execution_of_a_dead_player_still_lets_the_zombuul_wake() {
+        let (mut state, mut context) = zombuul_night(1, 1);
+        model::set_text(&mut state, "phase", "day");
+        model::with_player(&mut state, &Wtf16::from_utf8("3"), |player| {
+            model::set(player, "alive", Value::Bool(false));
+        });
+        crate::tb::day::execute_by_decision(
+            &mut state,
+            &mut context,
+            &Wtf16::from_utf8("3"),
+            false,
+        )
+        .unwrap();
+        crate::tb::day::end_day(&mut state, &mut context).unwrap();
+        assert!(queue_has(&state, "zombuul"));
     }
 }
