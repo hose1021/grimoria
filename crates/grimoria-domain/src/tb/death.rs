@@ -41,6 +41,9 @@ pub fn kill(
     if !model::boolean(&player, "alive").unwrap_or(false) {
         return None;
     }
+    if sailor_safe(state, player_id, state_at(state)) {
+        return None;
+    }
     if cause == "execution" && fool_survives(state, player_id, state_at(state)) {
         model::with_player(state, player_id, |player| {
             if let Some(used) = model::field_mut(player, "used") {
@@ -300,6 +303,11 @@ fn fool_survives(state: &State, target: &Wtf16, at: crate::effects::DeadAt) -> b
     !matches!(used, Some(Value::Bool(true)))
 }
 
+fn sailor_safe(state: &State, target: &Wtf16, at: crate::effects::DeadAt) -> bool {
+    model::player_role(state, target).as_deref() == Some("sailor")
+        && !is_impaired(state, target, at)
+}
+
 /// Resolves one Demon attack, including the Mayor redirect choice.
 pub fn resolve_attack(
     state: &mut State,
@@ -319,6 +327,9 @@ pub fn resolve_attack(
     }
     if soldier_safe(state, target, state_at(state)) {
         return Attack::NoDeath("Солдат не может умереть от Демона.".to_string());
+    }
+    if sailor_safe(state, target, state_at(state)) {
+        return Attack::NoDeath("Моряк не может умереть.".to_string());
     }
     if fool_survives(state, target, state_at(state)) {
         model::with_player(state, target, |player| {
@@ -697,6 +708,43 @@ mod tests {
         assert!(model::is_alive(&state, &fool));
         assert!(kill(&mut state, &mut context, &fool, "execution", "day", 1).is_some());
         assert!(!model::is_alive(&state, &fool));
+    }
+
+    #[test]
+    fn the_sailor_cannot_die() {
+        use crate::command::Inputs;
+        use grimoria_wire::Wtf16;
+
+        let mut state =
+            crate::tb::setup::create_game(7, &Wtf16::from_utf8("2026-11-28T00:00:00.000Z"));
+        let bag = Value::parse(
+            r#"{"id":"sailor-1","type":"bagUpdate","payload":{"patch":{"script":{"id":"sailor-mixed","name":"Sailor","edition":"custom","source":"file","roles":["chef","empath","soldier","monk","sailor","poisoner","imp","washerwoman","librarian","investigator"]},"count":7,"resetRoster":true,"roles":["chef","empath","soldier","monk","sailor","poisoner","imp"],"bluffs":["washerwoman","librarian","investigator"]}}}"#,
+        )
+        .unwrap();
+        let inputs = |id: &str| {
+            Inputs::parse(&format!(
+                r#"{{"timestamp":"2026-11-28T00:00:00.000Z","seed":"seed","id":"{id}"}}"#
+            ))
+            .unwrap()
+        };
+        let _ = crate::apply(&mut state, &bag, &inputs("sailor-1"));
+        let start = Value::parse(r#"{"id":"sailor-2","type":"startGame","payload":{}}"#).unwrap();
+        let _ = crate::apply(&mut state, &start, &inputs("sailor-2"));
+        let imp = find_role(&state, "imp");
+        let sailor = find_role(&state, "sailor");
+        let mut context = context(&state);
+        assert!(matches!(
+            resolve_attack(&mut state, &mut context, &imp, &sailor, None),
+            Attack::NoDeath(_)
+        ));
+        assert!(model::is_alive(&state, &sailor));
+        assert!(matches!(
+            resolve_attack(&mut state, &mut context, &imp, &sailor, None),
+            Attack::NoDeath(_)
+        ));
+        assert!(model::is_alive(&state, &sailor));
+        assert!(kill(&mut state, &mut context, &sailor, "execution", "day", 1).is_none());
+        assert!(model::is_alive(&state, &sailor));
     }
 
     #[test]
