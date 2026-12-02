@@ -215,8 +215,32 @@ pub fn player_effective_role(state: &State, id: &Wtf16) -> Option<String> {
     player(state, id).and_then(effective_role)
 }
 
+/// The player's current alignment. A changed `team` (the Goon) wins over the
+/// character's printed team, matching `realTeamOf` in the reference engine.
+pub fn alignment_of_player(state: &State, id: &Wtf16) -> Option<&'static str> {
+    if let Some(player) = player(state, id)
+        && let Some(team) = string(player, "team").and_then(|value| value.to_utf8().ok())
+    {
+        match team.as_str() {
+            "good" => return Some("good"),
+            "evil" => return Some("evil"),
+            _ => {}
+        }
+    }
+    team_of_player(state, id).map(|team| if team.is_good() { "good" } else { "evil" })
+}
+
 pub fn team_of_player(state: &State, id: &Wtf16) -> Option<Team> {
-    player_role(state, id).as_deref().and_then(roles::team_of)
+    let role = player_role(state, id)?;
+    let printed = roles::team_of(&role).or_else(|| crate::registry::team_of(&role));
+    let stored = player(state, id)
+        .and_then(|player| string(player, "team"))
+        .and_then(|value| value.to_utf8().ok());
+    match (stored.as_deref(), printed) {
+        (Some("evil"), Some(team)) if team.is_good() => Some(Team::Minion),
+        (Some("good"), Some(team)) if !team.is_good() => Some(Team::Outsider),
+        _ => printed,
+    }
 }
 
 pub fn is_alive(state: &State, id: &Wtf16) -> bool {

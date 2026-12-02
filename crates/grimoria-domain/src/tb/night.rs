@@ -935,6 +935,17 @@ pub fn complete_step(
         None
     };
 
+    // The Goon makes its first chooser drunk before that ability resolves, so
+    // the chooser's information is already the drunk answer (Goon r2977).
+    let chose_goon_character = role.as_deref() == Some("courtier")
+        && character_given
+            .as_ref()
+            .and_then(|given| model::string(given, "character"))
+            .and_then(|character| character.to_utf8().ok())
+            .as_deref()
+            == Some("goon");
+    let goon = super::goon::trigger(state, &step, &targets, chose_goon_character);
+
     let info = if role.as_deref() == Some("chambermaid") {
         super::chambermaid::info(state, actor.as_ref(), &targets)
     } else {
@@ -1082,8 +1093,16 @@ pub fn complete_step(
                     return Err(StepProblem::rejected("error.36", "Цель должна быть жива."));
                 }
                 model::mark_used(state, actor, "assassin");
+                // The Goon's granted drunk is the Assassin's only impairment:
+                // the printed attack still lands (Goon r2977).
+                let suspended = if goon.as_ref().is_some_and(|trigger| trigger.sole_impairment) {
+                    super::goon::suspend_grant(state, actor)
+                } else {
+                    Vec::new()
+                };
                 let _ =
                     super::death::resolve_attack_with(state, context, actor, target, None, true);
+                super::goon::restore_grant(state, &suspended);
             }
             "innkeeper" => {
                 if targets.len() != 2 {
