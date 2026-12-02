@@ -103,7 +103,14 @@ fn to_value_has_the_canonical_field_order() {
 
     assert_eq!(
         keys(&value),
-        ["id", "name", "edition", "rulesetRevision", "revision", "roles"]
+        [
+            "id",
+            "name",
+            "edition",
+            "rulesetRevision",
+            "revision",
+            "roles"
+        ]
     );
     assert_eq!(
         field(&value, "rulesetRevision"),

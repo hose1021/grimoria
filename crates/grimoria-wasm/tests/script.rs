@@ -37,10 +37,7 @@ fn text(value: Option<&Value>) -> Option<String> {
 
 fn strings(value: &Value) -> Vec<String> {
     match value {
-        Value::Array(items) => items
-            .iter()
-            .filter_map(|item| text(Some(item)))
-            .collect(),
+        Value::Array(items) => items.iter().filter_map(|item| text(Some(item))).collect(),
         _ => Vec::new(),
     }
 }

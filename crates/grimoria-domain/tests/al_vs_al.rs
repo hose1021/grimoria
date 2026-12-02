@@ -91,7 +91,11 @@ fn the_carousel_characters_are_known_unregistered_not_unknown() {
         );
     }
     for role in ROLES {
-        assert_eq!(role_state(role), RoleState::Registered, "{role} is registered");
+        assert_eq!(
+            role_state(role),
+            RoleState::Registered,
+            "{role} is registered"
+        );
     }
     assert_eq!(role_state("notarole"), RoleState::Unknown);
 }

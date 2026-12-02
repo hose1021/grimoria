@@ -1420,7 +1420,7 @@ mod tests {
             &mut state,
             &mut context,
             &id,
-            &[zombuul.clone()],
+            std::slice::from_ref(&zombuul),
             &Vec::new(),
         )
         .unwrap();
@@ -1446,7 +1446,7 @@ mod tests {
             &mut state,
             &mut context,
             &second_id,
-            &[zombuul.clone()],
+            std::slice::from_ref(&zombuul),
             &Vec::new(),
         )
         .unwrap();

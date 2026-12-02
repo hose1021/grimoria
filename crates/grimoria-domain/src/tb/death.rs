@@ -1044,7 +1044,11 @@ mod tests {
                 .is_some_and(is_registered_death)
         );
         let second = kill(&mut state, &mut context, &zombuul, "execution", "day", 2);
-        assert!(second.as_ref().is_some_and(|death| !is_registered_death(death)));
+        assert!(
+            second
+                .as_ref()
+                .is_some_and(|death| !is_registered_death(death))
+        );
         assert!(!model::is_alive(&state, &zombuul));
         let winner = check_win(&mut state, false, &mut context).unwrap();
         assert_eq!(
@@ -1091,7 +1095,11 @@ mod tests {
         });
         let mut context = context(&state);
         let death = kill(&mut state, &mut context, &zombuul, "execution", "day", 1);
-        assert!(death.as_ref().is_some_and(|death| !is_registered_death(death)));
+        assert!(
+            death
+                .as_ref()
+                .is_some_and(|death| !is_registered_death(death))
+        );
         assert!(!model::is_alive(&state, &zombuul));
         let winner = check_win(&mut state, false, &mut context).unwrap();
         assert_eq!(
