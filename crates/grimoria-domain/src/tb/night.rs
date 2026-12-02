@@ -144,6 +144,9 @@ fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
         // "Choose 2 players (not yourself)" (Seamstress r1999); the answer is
         // yes when both register the same alignment.
         "seamstress" => ("yes-no", "two-other"),
+        // "Choose a good character not in play: gain that ability"
+        // (Philosopher r2421); the character arrives in `given.character`.
+        "philosopher" => ("note", "one-character"),
         "spy" => ("grimoire", "none"),
         "scarletwoman" => ("none", "none"),
         _ => ("none", "none"),
@@ -218,6 +221,96 @@ fn moonchild_step(state: &State, night: u32, index: usize) -> Option<Value> {
     set(&mut step, "actorAlive", Value::Bool(false));
     set(&mut step, "deadTonight", Value::Bool(true));
     Some(step)
+}
+
+/// Roles whose printed night slot is a death trigger, never a normal wake; a
+/// borrowed ability must not wake a living Philosopher for them.
+const NO_BORROWED_WAKE: [&str; 5] = [
+    "sage",
+    "sweetheart",
+    "moonchild",
+    "ravenkeeper",
+    "barber",
+];
+
+/// The printed slot of the borrowed ability's normal wake on this night.
+fn borrowed_wake_index(state: &State, night: u32, character: &str) -> Option<usize> {
+    if NO_BORROWED_WAKE.contains(&character) {
+        return None;
+    }
+    night_sequence(state, night)
+        .iter()
+        .position(|role| role.as_str() == character)
+}
+
+/// Builds the borrowed ability's wake for the current night. A first-night-only
+/// ability chosen on a later night resolves right after the Philosopher's own
+/// step (Philosopher r2421).
+fn borrowed_wake_step(
+    state: &State,
+    night: u32,
+    actor: &Wtf16,
+    character: &str,
+    chosen_now: bool,
+    after_order: Option<f64>,
+) -> Option<Value> {
+    let sequence = night_sequence(state, night);
+    let (slot, order) = match borrowed_wake_index(state, night, character) {
+        Some(index) => (index, index as f64),
+        None => {
+            if !chosen_now
+                || night == 1
+                || crate::registry::night_position(character, true).is_none()
+            {
+                return None;
+            }
+            (sequence.len(), after_order? + 0.1)
+        }
+    };
+    let (info_kind, target_mode) = role_step_spec(character, night);
+    let mut step = make_role_step(
+        state,
+        night,
+        slot,
+        character,
+        actor,
+        info_kind,
+        target_mode,
+    );
+    set(&mut step, "order", Value::Number(order));
+    Some(step)
+}
+
+/// Inserts a newly built step into the state's queue by its `order`.
+fn insert_queue_step(state: &mut State, step: Value) {
+    let order = model::number(&step, "order").unwrap_or(f64::INFINITY);
+    model::with_state_object(state, |root| {
+        if let Some(queue) = model::field_mut(root, "night")
+            .and_then(|night| model::field_mut(night, "queue"))
+            .and_then(|value| match value {
+                Value::Array(items) => Some(items),
+                _ => None,
+            })
+        {
+            let at = queue
+                .iter()
+                .position(|existing| {
+                    model::number(existing, "order").is_some_and(|value| value > order)
+                })
+                .unwrap_or(queue.len());
+            queue.insert(at, step);
+        }
+    });
+}
+
+/// Inserts a step into a freshly built queue by its `order`.
+fn insert_built_step(steps: &mut Vec<Value>, step: Value) {
+    let order = model::number(&step, "order").unwrap_or(f64::INFINITY);
+    let at = steps
+        .iter()
+        .position(|existing| model::number(existing, "order").is_some_and(|value| value > order))
+        .unwrap_or(steps.len());
+    steps.insert(at, step);
 }
 
 /// Builds the queue for the current night number.
@@ -417,6 +510,11 @@ pub fn build_queue(state: &State) -> Vec<Value> {
         if role_id == "seamstress" && super::seamstress::spent(state, &actor) {
             continue;
         }
+        // A spent Philosopher keeps the borrowed ability but never chooses
+        // again (Philosopher r2421).
+        if role_id == "philosopher" && super::philosopher::spent(state, &actor) {
+            continue;
+        }
         // The Godfather learns the Outsiders on the first night and otherwise
         // only wakes after an Outsider died during the day.
         if role_id == "godfather" && !first && !super::godfather::wakes(state, night) {
@@ -492,6 +590,27 @@ pub fn build_queue(state: &State) -> Vec<Value> {
     }
     if let Some(step) = moonchild_step(state, night, steps.len()) {
         steps.push(step);
+    }
+    // A previously chosen ability wakes again at its own printed slot
+    // (Philosopher r2421).
+    for (actor, player) in model::ordered(state) {
+        if !model::boolean(&player, "alive").unwrap_or(false)
+            || model::effective_role(&player).as_deref() != Some("philosopher")
+        {
+            continue;
+        }
+        let Some(character) = super::philosopher::borrowed(state, &actor) else {
+            continue;
+        };
+        if steps.iter().any(|step| {
+            model::string_eq(step, "roleId", &character)
+                && model::string(step, "actorId").as_ref() == Some(&actor)
+        }) {
+            continue;
+        }
+        if let Some(step) = borrowed_wake_step(state, night, &actor, &character, false, None) {
+            insert_built_step(&mut steps, step);
+        }
     }
     steps
 }
@@ -1365,6 +1484,37 @@ pub fn complete_step(
                     ));
                 }
                 model::mark_used(state, actor, "seamstress");
+            }
+            // "Once per game, at night, choose a good character not in play:
+            // gain that ability" (Philosopher r2421). The chosen ability is
+            // stored on the seat and wakes later the same night.
+            "philosopher" => {
+                let Some(character) = character_given
+                    .as_ref()
+                    .and_then(|given| model::string(given, "character"))
+                    .and_then(|value| value.to_utf8().ok())
+                else {
+                    return Err(StepProblem::rejected("error.39", "Выберите персонажа."));
+                };
+                match super::philosopher::resolve(state, actor, &character) {
+                    Err(problem) => {
+                        return Err(StepProblem::rejected(problem.error_code, problem.reason));
+                    }
+                    Ok(super::philosopher::Outcome::Impaired) => {}
+                    Ok(super::philosopher::Outcome::Gained) => {
+                        let after_order = model::number(&step, "order");
+                        if let Some(borrowed) = borrowed_wake_step(
+                            state,
+                            model::night_number(state).max(1),
+                            actor,
+                            &character,
+                            true,
+                            after_order,
+                        ) {
+                            insert_queue_step(state, borrowed);
+                        }
+                    }
+                }
             }
             // The fake attack has no effect. The choice is stored on the
             // Lunatic's seat and copied onto the real Demon's queued step;
@@ -2303,6 +2453,27 @@ pub fn complete_step(
                     Value::Null,
                 ),
             },
+            "philosopher" => {
+                let character = actor
+                    .as_ref()
+                    .and_then(|actor| super::philosopher::borrowed(state, actor));
+                match character {
+                    Some(character) if !impaired => {
+                        let label = crate::registry::character(&character)
+                            .map_or(character.clone(), |definition| definition.name.to_string());
+                        (
+                            Some(super::philosopher::NOTE_KEY),
+                            format!("Философ получает способность: {label}."),
+                            object(vec![("role", text_value(&character))]),
+                        )
+                    }
+                    _ => (
+                        Some("note.abilityFailed"),
+                        "Способность не сработала: игрок отравлен или пьян.".to_string(),
+                        Value::Null,
+                    ),
+                }
+            }
             // The Pukka's branch above already chose the note and its key; the
             // suspended note is not the generic "finished" note.
             "pukka" => {
