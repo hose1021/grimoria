@@ -134,6 +134,11 @@ pub fn kill_with(
             _ => {}
         }
     }
+    // Klutz r1758: the death is the trigger. The public choice is recorded as
+    // soon as the player learns of it and completes this step.
+    if !zombuul_registers_death && role_id.as_deref() == Some("klutz") {
+        super::night::insert_death_step(state, "klutz", player_id);
+    }
     let role_label = role_id
         .as_deref()
         .map(super::roles::label_ru)
@@ -644,6 +649,12 @@ pub fn check_win(
     if model::get(state.value(), "winner").is_some_and(|winner| !matches!(winner, Value::Null)) {
         return model::get(state.value(), "winner").cloned();
     }
+    // Klutz r1758: "When you learn that you died, publicly choose 1 alive
+    // player: if they are evil, your team loses." The recorded choice ends the
+    // game immediately and overrides the usual Demon and two-alive checks.
+    if let Some(team) = super::klutz::loss(state) {
+        return Some(set_winner(state, team, "klutz", context));
+    }
     if check_win_guard(state) {
         return None;
     }
@@ -730,6 +741,7 @@ pub fn set_winner(
         "mastermind-no-execution" => {
             "Кукловод продлил игру, но в дополнительный день никого не казнили."
         }
+        "klutz" => "Растяпа публично выбрал злого игрока, и его команда проигрывает.",
         _ => "",
     };
     let winner = object(vec![

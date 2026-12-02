@@ -18,6 +18,7 @@ pub mod gossip;
 pub mod grandmother;
 pub mod information;
 pub mod juggler;
+pub mod klutz;
 pub mod lunatic;
 pub mod mathematician;
 pub mod mastermind;
