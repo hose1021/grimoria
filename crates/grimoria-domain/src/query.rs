@@ -1013,7 +1013,7 @@ fn bmr_all() -> Vec<String> {
         .collect()
 }
 
-pub(crate) fn bmr_info_for_step(
+fn bmr_info_for_step(
     state: &State,
     step: &Value,
     args: &Value,
@@ -1396,7 +1396,7 @@ fn text_var_name(player: &Value) -> String {
         .unwrap_or_default()
 }
 
-pub(crate) fn sv_info_for_step(
+fn sv_info_for_step(
     state: &State,
     step: &Value,
     args: &Value,

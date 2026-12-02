@@ -19,6 +19,7 @@ use super::model::{self, object, text_value};
 
 pub const FIRST_NOTE_KEY: &str = "note.bmr.lunaticFirst";
 pub const REPORT_NOTE_KEY: &str = "note.bmr.lunaticReport";
+pub const NO_TARGET_NOTE_KEY: &str = "note.bmr.lunaticReportNoTarget";
 pub const CHOICE_NOTE_KEY: &str = "note.bmr.lunatic";
 
 /// The Demon the Lunatic believes they are. Setup validates it; a missing mask
@@ -171,6 +172,13 @@ pub fn configure_step(state: &State, night: u32, step: &mut Value) {
     model::set(step, "targetMode", text_value(mode));
     model::set(step, "minTargets", Value::Number(min));
     model::set(step, "maxTargets", Value::Number(max));
+    model::set(
+        step,
+        "note",
+        text_value(
+            "Безумец выбирает игрока, как если бы был Демоном. Никто не умирает; сообщите настоящему Демону.",
+        ),
+    );
     model::set(step, "noteKey", text_value(CHOICE_NOTE_KEY));
 }
 
@@ -186,20 +194,35 @@ pub fn bounds(step: &Value) -> (usize, usize) {
     (min, max.max(min))
 }
 
+fn display_name(state: &State, id: &Wtf16) -> String {
+    let name = model::name_of(state, id);
+    if name.is_empty() {
+        id.to_utf8().unwrap_or_default()
+    } else {
+        name
+    }
+}
+
 /// Remembers this night's fake attack on the Lunatic's seat. It is spent
 /// nothing: no death, no effect, but the real Demon is told the targets.
 pub fn record_choice(state: &mut State, actor: &Wtf16, targets: &[Wtf16]) {
-    // TS only persists the pretended Po's "no one" choice; the report itself
-    // lives on the Demon step written below.
-    if shown_demon(state).as_deref() != Some("po") || model::night_number(state) <= 1 {
-        return;
-    }
-    let empty = targets.is_empty();
+    let night = model::night_number(state);
+    let array = Value::Array(targets.iter().cloned().map(Value::String).collect());
     model::with_player(state, actor, |player| {
         let mut used = model::get(player, "used")
             .cloned()
             .unwrap_or_else(|| Value::Object(Vec::new()));
-        model::set(&mut used, "poNoOne", Value::Bool(empty));
+        model::set(&mut used, "lunaticTargets", array);
+        model::set(
+            &mut used,
+            "lunaticTarget",
+            targets.first().cloned().map_or(Value::Null, Value::String),
+        );
+        model::set(
+            &mut used,
+            "lunaticTargetNight",
+            Value::Number(f64::from(night)),
+        );
         model::set(player, "used", used);
     });
 }
@@ -226,32 +249,26 @@ fn report_note(state: &State, targets: &[Wtf16]) -> (Option<&'static str>, Strin
     let lunatic = living(state);
     let name = lunatic
         .as_ref()
-        .map(|id| model::name_of(state, id))
+        .map(|id| display_name(state, id))
         .unwrap_or_default();
+    if targets.is_empty() {
+        return (
+            Some(NO_TARGET_NOTE_KEY),
+            format!("Безумец: {name}. Сообщите это Демону."),
+            object(vec![("name", text_value(&name))]),
+        );
+    }
     let chosen = targets
         .iter()
-        .map(|id| model::name_of(state, id))
+        .map(|id| display_name(state, id))
         .collect::<Vec<_>>()
         .join(", ");
-    let target = if chosen.is_empty() {
-        "—".to_string()
-    } else {
-        chosen
-    };
-    let text = format!(
-        "Безумец: {name}{}. Сообщите это Демону.",
-        if targets.is_empty() {
-            String::new()
-        } else {
-            format!("; выбрал {target}")
-        }
-    );
     (
         Some(REPORT_NOTE_KEY),
-        text,
+        format!("Безумец: {name}; выбрал {chosen}. Сообщите это Демону."),
         object(vec![
             ("name", text_value(&name)),
-            ("target", text_value(&target)),
+            ("target", text_value(&chosen)),
         ]),
     )
 }
@@ -260,24 +277,18 @@ fn report_note(state: &State, targets: &[Wtf16]) -> (Option<&'static str>, Strin
 pub fn demon_report(state: &State) -> Option<(Option<&'static str>, String, Value)> {
     living(state)?;
     let targets = chosen_tonight(state);
-    if targets.is_empty()
-        && let Some(step) = super::night::night_queue(state).into_iter().find(|step| {
-            model::string_eq(step, "noteKey", REPORT_NOTE_KEY)
-                && model::string(step, "roleId")
-                    .and_then(|role| role.to_utf8().ok())
-                    .is_some_and(|role| is_demon_role(&role))
-        })
-        && let Some(text) = model::string(&step, "note").and_then(|note| note.to_utf8().ok())
-    {
-        return Some((
-            Some(REPORT_NOTE_KEY),
-            text,
-            model::get(&step, "noteVars")
-                .cloned()
-                .unwrap_or(Value::Null),
-        ));
-    }
     Some(report_note(state, &targets))
+}
+
+/// Writes the report onto a queued Demon step. The report lives there so the
+/// host reads it before the Demon acts, even when the Demon is blocked.
+pub fn annotate_demon_step(state: &State, step: &mut Value) {
+    let Some((key, text, vars)) = demon_report(state) else {
+        return;
+    };
+    model::set(step, "note", text_value(&text));
+    model::set(step, "noteKey", text_value(key.unwrap_or("note.finished")));
+    model::set(step, "noteVars", vars);
 }
 
 /// Copies the Lunatic's finished choice onto the real Demon's queued step.
