@@ -247,6 +247,26 @@
       "name": "wake state comes from the official reminders"
     },
     {
+      "key": "scripts/build-offline.test.ts::a cached engine asset is served before the network",
+      "file": "scripts/build-offline.test.ts",
+      "name": "a cached engine asset is served before the network"
+    },
+    {
+      "key": "scripts/build-offline.test.ts::a mismatched hash replies failure and caches nothing",
+      "file": "scripts/build-offline.test.ts",
+      "name": "a mismatched hash replies failure and caches nothing"
+    },
+    {
+      "key": "scripts/build-offline.test.ts::a verified hash fills the engine cache and replies success",
+      "file": "scripts/build-offline.test.ts",
+      "name": "a verified hash fills the engine cache and replies success"
+    },
+    {
+      "key": "scripts/build-offline.test.ts::the precache excludes every engine asset and keeps the shell",
+      "file": "scripts/build-offline.test.ts",
+      "name": "the precache excludes every engine asset and keeps the shell"
+    },
+    {
       "key": "scripts/check-acceptance.test.ts::a reviewed legacy identifier alias is accepted, an unreviewed one is not",
       "file": "scripts/check-acceptance.test.ts",
       "name": "a reviewed legacy identifier alias is accepted, an unreviewed one is not"
@@ -1747,6 +1767,16 @@
       "name": "the default timeout is 5000 ms and a late resolve cannot install the engine"
     },
     {
+      "key": "src/application/engine/loader.test.ts::a failed hash posts no engine cache request",
+      "file": "src/application/engine/loader.test.ts",
+      "name": "a failed hash posts no engine cache request"
+    },
+    {
+      "key": "src/application/engine/loader.test.ts::a failed version check posts no engine cache request",
+      "file": "src/application/engine/loader.test.ts",
+      "name": "a failed version check posts no engine cache request"
+    },
+    {
       "key": "src/application/engine/loader.test.ts::a handle version mismatch is a contract violation",
       "file": "src/application/engine/loader.test.ts",
       "name": "a handle version mismatch is a contract violation"
@@ -1782,6 +1812,11 @@
       "name": "a valid manifest, hash and module load the engine with its asset hash"
     },
     {
+      "key": "src/application/engine/loader.test.ts::a verified load posts one engine cache request with the verified URLs and hash",
+      "file": "src/application/engine/loader.test.ts",
+      "name": "a verified load posts one engine cache request with the verified URLs and hash"
+    },
+    {
       "key": "src/application/engine/loader.test.ts::a wasm hash mismatch is a contract violation and never imports the glue",
       "file": "src/application/engine/loader.test.ts",
       "name": "a wasm hash mismatch is a contract violation and never imports the glue"
@@ -1795,6 +1830,16 @@
       "key": "src/application/engine/loader.test.ts::an import rejection fails initialization",
       "file": "src/application/engine/loader.test.ts",
       "name": "an import rejection fails initialization"
+    },
+    {
+      "key": "src/application/engine/loader.test.ts::an unavailable service worker does not fail a verified load",
+      "file": "src/application/engine/loader.test.ts",
+      "name": "an unavailable service worker does not fail a verified load"
+    },
+    {
+      "key": "src/application/engine/loader.test.ts::importing the loader requests no engine asset",
+      "file": "src/application/engine/loader.test.ts",
+      "name": "importing the loader requests no engine asset"
     },
     {
       "key": "src/application/engine/loader.test.ts::TS-only mode requests no engine asset",

@@ -1,11 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { fileURLToPath } from "node:url";
 import { EngineError } from "./errors.ts";
 import { resolveEngineMode } from "./mode.ts";
 import {
   ENGINE_ASSET_CONTRACT_VERSION,
   loadEngineAsset,
+  type EngineAssetCacheRequest,
   type EngineAssetFetchResponse,
   type EngineAssetManifest,
 } from "./loader.ts";
@@ -223,6 +226,85 @@ test("a handle version mismatch is a contract violation", async () => {
       }),
     "engine-contract-violation",
   );
+});
+
+test("a verified load posts one engine cache request with the verified URLs and hash", async () => {
+  const requests: EngineAssetCacheRequest[] = [];
+  const loaded = await loadEngineAsset(MANIFEST_URL, {
+    fetch: fetchByUrl({ manifest: response(manifest()), asset: response(WASM_BYTES) }),
+    import: async () => fakeModule(),
+    digest: async () => ASSET_HASH,
+    cache: (request) => {
+      requests.push(request);
+    },
+  });
+
+  assert.equal(loaded.assetHash, ASSET_HASH);
+  assert.deepEqual(requests, [
+    {
+      manifestUrl: MANIFEST_URL,
+      assetUrl: "https://example.test/engine/grimoria-wasm-abc.wasm",
+      glueUrl: "https://example.test/engine/grimoria-wasm-abc.js",
+      hash: ASSET_HASH,
+    },
+  ]);
+});
+
+test("a failed hash posts no engine cache request", async () => {
+  const requests: EngineAssetCacheRequest[] = [];
+  await expectCode(
+    () =>
+      loadEngineAsset(MANIFEST_URL, {
+        fetch: fetchByUrl({ manifest: response(manifest()), asset: response(WASM_BYTES) }),
+        import: async () => fakeModule(),
+        digest: async () => "0".repeat(64),
+        cache: (request) => {
+          requests.push(request);
+        },
+      }),
+    "engine-contract-violation",
+  );
+  assert.deepEqual(requests, []);
+});
+
+test("a failed version check posts no engine cache request", async () => {
+  const requests: EngineAssetCacheRequest[] = [];
+  await expectCode(
+    () =>
+      loadEngineAsset(MANIFEST_URL, {
+        fetch: fetchByUrl({ manifest: response(manifest()), asset: response(WASM_BYTES) }),
+        import: async () => fakeModule({ wire_version: () => 2 }),
+        digest: async () => ASSET_HASH,
+        cache: (request) => {
+          requests.push(request);
+        },
+      }),
+    "engine-contract-violation",
+  );
+  assert.deepEqual(requests, []);
+});
+
+test("an unavailable service worker does not fail a verified load", async () => {
+  const loaded = await loadEngineAsset(MANIFEST_URL, {
+    fetch: fetchByUrl({ manifest: response(manifest()), asset: response(WASM_BYTES) }),
+    import: async () => fakeModule(),
+    digest: async () => ASSET_HASH,
+  });
+
+  assert.equal(loaded.assetHash, ASSET_HASH);
+});
+
+test("importing the loader requests no engine asset", () => {
+  const url = new URL("./loader.ts", import.meta.url).href;
+  const script = `
+    globalThis.fetch = () => { throw new Error("engine asset requested at import"); };
+    await import(${JSON.stringify(url)});
+  `;
+  const result = spawnSync(process.execPath, ["--input-type=module", "--eval", script], {
+    encoding: "utf8",
+    cwd: fileURLToPath(new URL(".", import.meta.url)),
+  });
+  assert.equal(result.status, 0, result.stderr);
 });
 
 test("TS-only mode requests no engine asset", async () => {

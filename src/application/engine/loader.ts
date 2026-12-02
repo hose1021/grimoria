@@ -46,10 +46,21 @@ export interface EngineAssetInit {
   default?: (input: { module_or_path: Uint8Array }) => unknown;
 }
 
+/** The verified asset identity the service worker stores for later offline use. */
+export interface EngineAssetCacheRequest {
+  manifestUrl: string;
+  assetUrl: string;
+  glueUrl: string;
+  hash: string;
+}
+
+export type EngineAssetCache = (request: EngineAssetCacheRequest) => Promise<unknown> | unknown;
+
 export interface EngineAssetDependencies {
   fetch?: EngineAssetFetch;
   import?: (url: string) => Promise<unknown>;
   digest?: (bytes: Uint8Array) => Promise<string> | string;
+  cache?: EngineAssetCache;
 }
 
 export interface EngineAssetBuildResult {
@@ -109,6 +120,25 @@ function hex(bytes: ArrayBuffer): string {
 async function digestBytes(bytes: Uint8Array): Promise<string> {
   // Fetched asset bytes are ArrayBuffer-backed; the DOM type does not encode that.
   return hex(await crypto.subtle.digest("SHA-256", bytes as BufferSource));
+}
+
+/**
+ * Asks an active service worker to store the verified asset. A missing,
+ * unregistered or throwing worker only loses offline use of the asset; the
+ * already-verified load itself must not fail for it.
+ */
+async function cacheWithServiceWorker(request: EngineAssetCacheRequest): Promise<void> {
+  const container = typeof navigator === "undefined" ? undefined : navigator.serviceWorker;
+  if (!container) return;
+  try {
+    const registration = await container.getRegistration();
+    const worker = registration?.active;
+    if (!worker) return;
+    const channel = new MessageChannel();
+    worker.postMessage({ type: "cache-engine", ...request }, [channel.port2]);
+  } catch {
+    // Best effort only.
+  }
 }
 
 async function loadManifest(
@@ -207,6 +237,13 @@ export async function loadEngineAsset(
   if (wireVersion !== manifest.wireVersion) throw contractViolation(WIRE_MESSAGE);
   const handleVersion = readVersion(namespace, "handle_version", HANDLE_MESSAGE);
   if (handleVersion !== manifest.handleVersion) throw contractViolation(HANDLE_MESSAGE);
+
+  const cache = dependencies.cache ?? cacheWithServiceWorker;
+  try {
+    await cache({ manifestUrl, assetUrl, glueUrl, hash: assetHash });
+  } catch {
+    // A cache failure never turns a verified load into a load failure.
+  }
 
   return { module: namespace as unknown as EngineModule, assetHash };
 }
