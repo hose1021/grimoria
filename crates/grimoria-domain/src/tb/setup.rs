@@ -109,10 +109,25 @@ pub fn setup_problems(state: &State) -> Vec<Problem> {
             ));
         }
     } else {
-        problems.push(Problem::new(
-            "composition",
-            "Состав мешка невозможен для выбранных ролей.",
-        ));
+        // The TypeScript oracle names the modifier that cannot apply: a
+        // Godfather minus-one at a base row with no Outsider (setup spec
+        // "Godfather minus"), and every other negative shift generically.
+        let base_outsiders = roles::composition(count).map_or(0, |value| value[1]);
+        if godfather_shift < 0 && base_outsiders == 0 && roles.iter().any(|id| id == "godfather") {
+            problems.push(Problem::new(
+                "godfather-minus",
+                format!(
+                    "Крёстный Отец не может убрать Изгоя: в базовом составе для {count} игроков их нет."
+                ),
+            ));
+        } else {
+            problems.push(Problem::new(
+                "composition-impossible",
+                format!(
+                    "Модификаторы состава невозможны: в базовом составе для {count} игроков не хватает ролей для выбранных сдвигов."
+                ),
+            ));
+        }
     }
     if roles.iter().any(|id| id == "drunk") {
         let mask = setup_object(state)
@@ -972,6 +987,69 @@ pub mod tests_support {
                 .iter()
                 .any(|problem| problem.code == "composition")
         );
+    }
+
+    #[test]
+    fn the_godfather_minus_without_a_base_outsider_is_named() {
+        let mut state = game(
+            7,
+            &[
+                "washerwoman",
+                "librarian",
+                "investigator",
+                "chef",
+                "empath",
+                "godfather",
+                "imp",
+            ],
+        );
+        with_state_object(&mut state, |root| {
+            if let Some(script) = model::field_mut(root, "script") {
+                let mut list = model::array(script, "roles").to_vec();
+                list.push(text_value("godfather"));
+                model::set(script, "roles", Value::Array(list));
+            }
+            if let Some(setup) = model::field_mut(root, "setup") {
+                model::set(setup, "godfatherOutsider", Value::Number(-1.0));
+            }
+        });
+        let problems = setup_problems(&state);
+        assert!(
+            problems
+                .iter()
+                .any(|problem| problem.code == "godfather-minus"),
+            "{problems:?}"
+        );
+    }
+
+    #[test]
+    fn the_setup_modifiers_compose_in_any_script_order() {
+        let ordered = roles::composition_for_shift(
+            9,
+            &[
+                "godfather".to_string(),
+                "fanggu".to_string(),
+                "vigormortis".to_string(),
+            ],
+            1,
+        )
+        .unwrap();
+        let reversed = roles::composition_for_shift(
+            9,
+            &[
+                "vigormortis".to_string(),
+                "fanggu".to_string(),
+                "godfather".to_string(),
+            ],
+            1,
+        )
+        .unwrap();
+        assert_eq!(ordered, reversed);
+        let base = roles::composition(9).unwrap();
+        // Godfather +1 and Fang Gu +1 with the Vigormortis -1: one extra
+        // Outsider and one fewer Townsfolk.
+        assert_eq!(ordered[1], base[1] + 1);
+        assert_eq!(ordered[0], base[0] - 1);
     }
 
     #[test]
