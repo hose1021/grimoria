@@ -55,7 +55,1155 @@
       ]
     },
     {
-      "id": "isBmrScript-5",
+      "id": "roleLabel-5",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "washerwoman"
+      },
+      "expected": "Прачка"
+    },
+    {
+      "id": "roleLabel-6",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "librarian"
+      },
+      "expected": "Библиотекарь"
+    },
+    {
+      "id": "roleLabel-7",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "investigator"
+      },
+      "expected": "Сыщик"
+    },
+    {
+      "id": "roleLabel-8",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "chef"
+      },
+      "expected": "Повар"
+    },
+    {
+      "id": "roleLabel-9",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "empath"
+      },
+      "expected": "Эмпат"
+    },
+    {
+      "id": "roleLabel-10",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "fortuneteller"
+      },
+      "expected": "Гадалка"
+    },
+    {
+      "id": "roleLabel-11",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "undertaker"
+      },
+      "expected": "Гробовщик"
+    },
+    {
+      "id": "roleLabel-12",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "monk"
+      },
+      "expected": "Монах"
+    },
+    {
+      "id": "roleLabel-13",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "ravenkeeper"
+      },
+      "expected": "Смотритель Воронов"
+    },
+    {
+      "id": "roleLabel-14",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "virgin"
+      },
+      "expected": "Девственница"
+    },
+    {
+      "id": "roleLabel-15",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "slayer"
+      },
+      "expected": "Истребитель"
+    },
+    {
+      "id": "roleLabel-16",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "soldier"
+      },
+      "expected": "Солдат"
+    },
+    {
+      "id": "roleLabel-17",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "mayor"
+      },
+      "expected": "Мэр"
+    },
+    {
+      "id": "roleLabel-18",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "butler"
+      },
+      "expected": "Дворецкий"
+    },
+    {
+      "id": "roleLabel-19",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "drunk"
+      },
+      "expected": "Пьяница"
+    },
+    {
+      "id": "roleLabel-20",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "recluse"
+      },
+      "expected": "Затворник"
+    },
+    {
+      "id": "roleLabel-21",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "saint"
+      },
+      "expected": "Святой"
+    },
+    {
+      "id": "roleLabel-22",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "poisoner"
+      },
+      "expected": "Отравитель"
+    },
+    {
+      "id": "roleLabel-23",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "spy"
+      },
+      "expected": "Шпион"
+    },
+    {
+      "id": "roleLabel-24",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "scarletwoman"
+      },
+      "expected": "Блудница"
+    },
+    {
+      "id": "roleLabel-25",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "baron"
+      },
+      "expected": "Барон"
+    },
+    {
+      "id": "roleLabel-26",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "imp"
+      },
+      "expected": "Чёрт"
+    },
+    {
+      "id": "roleLabel-27",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "chambermaid"
+      },
+      "expected": "Горничная"
+    },
+    {
+      "id": "roleLabel-28",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "courtier"
+      },
+      "expected": "Придворный"
+    },
+    {
+      "id": "roleLabel-29",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "exorcist"
+      },
+      "expected": "Экзорцист"
+    },
+    {
+      "id": "roleLabel-30",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "fool"
+      },
+      "expected": "Шут"
+    },
+    {
+      "id": "roleLabel-31",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "gambler"
+      },
+      "expected": "Азартный Игрок"
+    },
+    {
+      "id": "roleLabel-32",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "gossip"
+      },
+      "expected": "Сплетница"
+    },
+    {
+      "id": "roleLabel-33",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "grandmother"
+      },
+      "expected": "Бабушка"
+    },
+    {
+      "id": "roleLabel-34",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "innkeeper"
+      },
+      "expected": "Трактирщик"
+    },
+    {
+      "id": "roleLabel-35",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "minstrel"
+      },
+      "expected": "Менестрель"
+    },
+    {
+      "id": "roleLabel-36",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "pacifist"
+      },
+      "expected": "Пацифист"
+    },
+    {
+      "id": "roleLabel-37",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "professor"
+      },
+      "expected": "Профессор"
+    },
+    {
+      "id": "roleLabel-38",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "sailor"
+      },
+      "expected": "Моряк"
+    },
+    {
+      "id": "roleLabel-39",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "tealady"
+      },
+      "expected": "Травница"
+    },
+    {
+      "id": "roleLabel-40",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "goon"
+      },
+      "expected": "Наёмник"
+    },
+    {
+      "id": "roleLabel-41",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "lunatic"
+      },
+      "expected": "Безумец"
+    },
+    {
+      "id": "roleLabel-42",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "moonchild"
+      },
+      "expected": "Дитя Луны"
+    },
+    {
+      "id": "roleLabel-43",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "tinker"
+      },
+      "expected": "Механик"
+    },
+    {
+      "id": "roleLabel-44",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "assassin"
+      },
+      "expected": "Ассасин"
+    },
+    {
+      "id": "roleLabel-45",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "devilsadvocate"
+      },
+      "expected": "Адвокат Дьявола"
+    },
+    {
+      "id": "roleLabel-46",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "godfather"
+      },
+      "expected": "Крёстный Отец"
+    },
+    {
+      "id": "roleLabel-47",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "mastermind"
+      },
+      "expected": "Кукловод"
+    },
+    {
+      "id": "roleLabel-48",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "po"
+      },
+      "expected": "По"
+    },
+    {
+      "id": "roleLabel-49",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "pukka"
+      },
+      "expected": "Пукка"
+    },
+    {
+      "id": "roleLabel-50",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "shabaloth"
+      },
+      "expected": "Шабалот"
+    },
+    {
+      "id": "roleLabel-51",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "zombuul"
+      },
+      "expected": "Зомбул"
+    },
+    {
+      "id": "roleLabel-52",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "artist"
+      },
+      "expected": "Художник"
+    },
+    {
+      "id": "roleLabel-53",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "clockmaker"
+      },
+      "expected": "Часовщик"
+    },
+    {
+      "id": "roleLabel-54",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "dreamer"
+      },
+      "expected": "Сновидец"
+    },
+    {
+      "id": "roleLabel-55",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "flowergirl"
+      },
+      "expected": "Цветочница"
+    },
+    {
+      "id": "roleLabel-56",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "juggler"
+      },
+      "expected": "Жонглёр"
+    },
+    {
+      "id": "roleLabel-57",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "mathematician"
+      },
+      "expected": "Математик"
+    },
+    {
+      "id": "roleLabel-58",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "oracle"
+      },
+      "expected": "Оракул"
+    },
+    {
+      "id": "roleLabel-59",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "philosopher"
+      },
+      "expected": "Философ"
+    },
+    {
+      "id": "roleLabel-60",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "sage"
+      },
+      "expected": "Мудрец"
+    },
+    {
+      "id": "roleLabel-61",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "savant"
+      },
+      "expected": "Савант"
+    },
+    {
+      "id": "roleLabel-62",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "seamstress"
+      },
+      "expected": "Швея"
+    },
+    {
+      "id": "roleLabel-63",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "snakecharmer"
+      },
+      "expected": "Заклинатель Змей"
+    },
+    {
+      "id": "roleLabel-64",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "towncrier"
+      },
+      "expected": "Глашатай"
+    },
+    {
+      "id": "roleLabel-65",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "barber"
+      },
+      "expected": "Цирюльник"
+    },
+    {
+      "id": "roleLabel-66",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "klutz"
+      },
+      "expected": "Растяпа"
+    },
+    {
+      "id": "roleLabel-67",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "mutant"
+      },
+      "expected": "Уродец"
+    },
+    {
+      "id": "roleLabel-68",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "sweetheart"
+      },
+      "expected": "Душечка"
+    },
+    {
+      "id": "roleLabel-69",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "cerenovus"
+      },
+      "expected": "Цереновус"
+    },
+    {
+      "id": "roleLabel-70",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "eviltwin"
+      },
+      "expected": "Злой Близнец"
+    },
+    {
+      "id": "roleLabel-71",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "pithag"
+      },
+      "expected": "Яга"
+    },
+    {
+      "id": "roleLabel-72",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "witch"
+      },
+      "expected": "Ведьма"
+    },
+    {
+      "id": "roleLabel-73",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "fanggu"
+      },
+      "expected": "Фань Гу"
+    },
+    {
+      "id": "roleLabel-74",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "nodashii"
+      },
+      "expected": "Но Даши"
+    },
+    {
+      "id": "roleLabel-75",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "vigormortis"
+      },
+      "expected": "Вигормортис"
+    },
+    {
+      "id": "roleLabel-76",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "vortox"
+      },
+      "expected": "Вортокс"
+    },
+    {
+      "id": "roleLabel-77",
+      "name": "roleLabel",
+      "args": {
+        "roleId": "notarole"
+      },
+      "expected": "notarole"
+    },
+    {
+      "id": "roleLabel-78",
+      "name": "roleLabel",
+      "args": {
+        "roleId": ""
+      },
+      "expected": "—"
+    },
+    {
+      "id": "roleLabel-79",
+      "name": "roleLabel",
+      "args": {
+        "roleId": null
+      },
+      "expected": "—"
+    },
+    {
+      "id": "bagErrors-80",
+      "name": "bagErrors",
+      "args": {
+        "label": "tb-outside-bmr",
+        "count": 5,
+        "roles": [
+          "chef",
+          "empath",
+          "fortuneteller",
+          "poisoner",
+          "imp"
+        ],
+        "pool": [
+          "chambermaid",
+          "courtier",
+          "exorcist",
+          "fool",
+          "gambler",
+          "gossip",
+          "grandmother",
+          "innkeeper",
+          "minstrel",
+          "pacifist",
+          "professor",
+          "sailor",
+          "tealady",
+          "goon",
+          "lunatic",
+          "moonchild",
+          "tinker",
+          "assassin",
+          "devilsadvocate",
+          "godfather",
+          "mastermind",
+          "po",
+          "pukka",
+          "shabaloth",
+          "zombuul"
+        ]
+      },
+      "expected": [
+        {
+          "code": "outside-script",
+          "message": "Повар не входит в выбранный сценарий.",
+          "vars": {
+            "role": "chef"
+          }
+        },
+        {
+          "code": "outside-script",
+          "message": "Эмпат не входит в выбранный сценарий.",
+          "vars": {
+            "role": "empath"
+          }
+        },
+        {
+          "code": "outside-script",
+          "message": "Гадалка не входит в выбранный сценарий.",
+          "vars": {
+            "role": "fortuneteller"
+          }
+        },
+        {
+          "code": "outside-script",
+          "message": "Отравитель не входит в выбранный сценарий.",
+          "vars": {
+            "role": "poisoner"
+          }
+        },
+        {
+          "code": "outside-script",
+          "message": "Чёрт не входит в выбранный сценарий.",
+          "vars": {
+            "role": "imp"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bagErrors-81",
+      "name": "bagErrors",
+      "args": {
+        "label": "bmr-outside-tb",
+        "count": 5,
+        "roles": [
+          "chambermaid",
+          "innkeeper",
+          "fool",
+          "devilsadvocate",
+          "pukka"
+        ],
+        "pool": [
+          "washerwoman",
+          "librarian",
+          "investigator",
+          "chef",
+          "empath",
+          "fortuneteller",
+          "undertaker",
+          "monk",
+          "ravenkeeper",
+          "virgin",
+          "slayer",
+          "soldier",
+          "mayor",
+          "butler",
+          "drunk",
+          "recluse",
+          "saint",
+          "poisoner",
+          "spy",
+          "scarletwoman",
+          "baron",
+          "imp"
+        ]
+      },
+      "expected": [
+        {
+          "code": "outside-script",
+          "message": "Горничная не входит в выбранный сценарий.",
+          "vars": {
+            "role": "chambermaid"
+          }
+        },
+        {
+          "code": "outside-script",
+          "message": "Трактирщик не входит в выбранный сценарий.",
+          "vars": {
+            "role": "innkeeper"
+          }
+        },
+        {
+          "code": "outside-script",
+          "message": "Шут не входит в выбранный сценарий.",
+          "vars": {
+            "role": "fool"
+          }
+        },
+        {
+          "code": "outside-script",
+          "message": "Адвокат Дьявола не входит в выбранный сценарий.",
+          "vars": {
+            "role": "devilsadvocate"
+          }
+        },
+        {
+          "code": "outside-script",
+          "message": "Пукка не входит в выбранный сценарий.",
+          "vars": {
+            "role": "pukka"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bagErrors-82",
+      "name": "bagErrors",
+      "args": {
+        "label": "snv-outside-tb",
+        "count": 5,
+        "roles": [
+          "clockmaker",
+          "dreamer",
+          "seamstress",
+          "witch",
+          "nodashii"
+        ],
+        "pool": [
+          "washerwoman",
+          "librarian",
+          "investigator",
+          "chef",
+          "empath",
+          "fortuneteller",
+          "undertaker",
+          "monk",
+          "ravenkeeper",
+          "virgin",
+          "slayer",
+          "soldier",
+          "mayor",
+          "butler",
+          "drunk",
+          "recluse",
+          "saint",
+          "poisoner",
+          "spy",
+          "scarletwoman",
+          "baron",
+          "imp"
+        ]
+      },
+      "expected": [
+        {
+          "code": "outside-script",
+          "message": "Часовщик не входит в выбранный сценарий.",
+          "vars": {
+            "role": "clockmaker"
+          }
+        },
+        {
+          "code": "outside-script",
+          "message": "Сновидец не входит в выбранный сценарий.",
+          "vars": {
+            "role": "dreamer"
+          }
+        },
+        {
+          "code": "outside-script",
+          "message": "Швея не входит в выбранный сценарий.",
+          "vars": {
+            "role": "seamstress"
+          }
+        },
+        {
+          "code": "outside-script",
+          "message": "Ведьма не входит в выбранный сценарий.",
+          "vars": {
+            "role": "witch"
+          }
+        },
+        {
+          "code": "outside-script",
+          "message": "Но Даши не входит в выбранный сценарий.",
+          "vars": {
+            "role": "nodashii"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bagErrors-83",
+      "name": "bagErrors",
+      "args": {
+        "label": "tb-bluffs-team",
+        "count": 7,
+        "pool": [
+          "washerwoman",
+          "librarian",
+          "investigator",
+          "chef",
+          "empath",
+          "fortuneteller",
+          "undertaker",
+          "monk",
+          "ravenkeeper",
+          "virgin",
+          "slayer",
+          "soldier",
+          "mayor",
+          "butler",
+          "drunk",
+          "recluse",
+          "saint",
+          "poisoner",
+          "spy",
+          "scarletwoman",
+          "baron",
+          "imp"
+        ],
+        "roles": [
+          "chef",
+          "empath",
+          "fortuneteller",
+          "undertaker",
+          "washerwoman",
+          "poisoner",
+          "imp"
+        ],
+        "bluffs": [
+          "imp",
+          "poisoner",
+          "baron"
+        ]
+      },
+      "expected": [
+        {
+          "code": "bluffs-team",
+          "message": "Чёрт — не добрая роль.",
+          "vars": {
+            "role": "imp"
+          }
+        },
+        {
+          "code": "bluffs-inplay",
+          "message": "Чёрт уже в игре.",
+          "vars": {
+            "role": "imp"
+          }
+        },
+        {
+          "code": "bluffs-team",
+          "message": "Отравитель — не добрая роль.",
+          "vars": {
+            "role": "poisoner"
+          }
+        },
+        {
+          "code": "bluffs-inplay",
+          "message": "Отравитель уже в игре.",
+          "vars": {
+            "role": "poisoner"
+          }
+        },
+        {
+          "code": "bluffs-team",
+          "message": "Барон — не добрая роль.",
+          "vars": {
+            "role": "baron"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bagErrors-84",
+      "name": "bagErrors",
+      "args": {
+        "label": "tb-bluffs-inplay",
+        "count": 7,
+        "pool": [
+          "washerwoman",
+          "librarian",
+          "investigator",
+          "chef",
+          "empath",
+          "fortuneteller",
+          "undertaker",
+          "monk",
+          "ravenkeeper",
+          "virgin",
+          "slayer",
+          "soldier",
+          "mayor",
+          "butler",
+          "drunk",
+          "recluse",
+          "saint",
+          "poisoner",
+          "spy",
+          "scarletwoman",
+          "baron",
+          "imp"
+        ],
+        "roles": [
+          "chef",
+          "empath",
+          "fortuneteller",
+          "undertaker",
+          "washerwoman",
+          "poisoner",
+          "imp"
+        ],
+        "bluffs": [
+          "chef",
+          "empath",
+          "fortuneteller"
+        ]
+      },
+      "expected": [
+        {
+          "code": "bluffs-inplay",
+          "message": "Повар уже в игре.",
+          "vars": {
+            "role": "chef"
+          }
+        },
+        {
+          "code": "bluffs-inplay",
+          "message": "Эмпат уже в игре.",
+          "vars": {
+            "role": "empath"
+          }
+        },
+        {
+          "code": "bluffs-inplay",
+          "message": "Гадалка уже в игре.",
+          "vars": {
+            "role": "fortuneteller"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bagErrors-85",
+      "name": "bagErrors",
+      "args": {
+        "label": "tb-bluffs-drunk",
+        "count": 8,
+        "pool": [
+          "washerwoman",
+          "librarian",
+          "investigator",
+          "chef",
+          "empath",
+          "fortuneteller",
+          "undertaker",
+          "monk",
+          "ravenkeeper",
+          "virgin",
+          "slayer",
+          "soldier",
+          "mayor",
+          "butler",
+          "drunk",
+          "recluse",
+          "saint",
+          "poisoner",
+          "spy",
+          "scarletwoman",
+          "baron",
+          "imp"
+        ],
+        "roles": [
+          "chef",
+          "empath",
+          "fortuneteller",
+          "undertaker",
+          "washerwoman",
+          "butler",
+          "poisoner",
+          "imp"
+        ],
+        "bluffs": [
+          "chef",
+          "baron",
+          "imp"
+        ]
+      },
+      "expected": [
+        {
+          "code": "bluffs-inplay",
+          "message": "Повар уже в игре.",
+          "vars": {
+            "role": "chef"
+          }
+        },
+        {
+          "code": "bluffs-team",
+          "message": "Барон — не добрая роль.",
+          "vars": {
+            "role": "baron"
+          }
+        },
+        {
+          "code": "bluffs-team",
+          "message": "Чёрт — не добрая роль.",
+          "vars": {
+            "role": "imp"
+          }
+        },
+        {
+          "code": "bluffs-inplay",
+          "message": "Чёрт уже в игре.",
+          "vars": {
+            "role": "imp"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bagErrors-86",
+      "name": "bagErrors",
+      "args": {
+        "label": "bmr-bluffs-lunatic",
+        "count": 8,
+        "pool": [
+          "chambermaid",
+          "courtier",
+          "exorcist",
+          "fool",
+          "gambler",
+          "gossip",
+          "grandmother",
+          "innkeeper",
+          "minstrel",
+          "pacifist",
+          "professor",
+          "sailor",
+          "tealady",
+          "goon",
+          "lunatic",
+          "moonchild",
+          "tinker",
+          "assassin",
+          "devilsadvocate",
+          "godfather",
+          "mastermind",
+          "po",
+          "pukka",
+          "shabaloth",
+          "zombuul"
+        ],
+        "roles": [
+          "chambermaid",
+          "innkeeper",
+          "fool",
+          "grandmother",
+          "sailor",
+          "tinker",
+          "devilsadvocate",
+          "pukka"
+        ],
+        "bluffs": [
+          "pukka",
+          "goon",
+          "tinker"
+        ],
+        "lunaticShownId": "pukka"
+      },
+      "expected": [
+        {
+          "code": "lunatic-unused",
+          "message": "Показанный Демон Безумца задан, но Безумца нет в игре.",
+          "vars": {
+            "shown": "pukka"
+          }
+        },
+        {
+          "code": "bluffs-team",
+          "message": "Пукка — не добрая роль.",
+          "vars": {
+            "role": "pukka"
+          }
+        },
+        {
+          "code": "bluffs-inplay",
+          "message": "Пукка уже в игре.",
+          "vars": {
+            "role": "pukka"
+          }
+        },
+        {
+          "code": "bluffs-lunatic",
+          "message": "Пукка — маска Безумца. Если отдать её Демону как блеф, Демон получит подсказку о Безумце.",
+          "vars": {
+            "role": "pukka"
+          }
+        },
+        {
+          "code": "bluffs-inplay",
+          "message": "Механик уже в игре.",
+          "vars": {
+            "role": "tinker"
+          }
+        }
+      ]
+    },
+    {
+      "id": "isBmrScript-87",
       "name": "isBmrScript",
       "args": {
         "script": {
@@ -92,7 +1240,7 @@
       "expected": false
     },
     {
-      "id": "isSnvScript-6",
+      "id": "isSnvScript-88",
       "name": "isSnvScript",
       "args": {
         "script": {
@@ -129,7 +1277,7 @@
       "expected": false
     },
     {
-      "id": "isManualScript-7",
+      "id": "isManualScript-89",
       "name": "isManualScript",
       "args": {
         "script": {
@@ -166,7 +1314,7 @@
       "expected": false
     },
     {
-      "id": "isBmrScript-8",
+      "id": "isBmrScript-90",
       "name": "isBmrScript",
       "args": {
         "script": {
@@ -206,7 +1354,7 @@
       "expected": true
     },
     {
-      "id": "isSnvScript-9",
+      "id": "isSnvScript-91",
       "name": "isSnvScript",
       "args": {
         "script": {
@@ -246,7 +1394,7 @@
       "expected": false
     },
     {
-      "id": "isManualScript-10",
+      "id": "isManualScript-92",
       "name": "isManualScript",
       "args": {
         "script": {
@@ -286,7 +1434,7 @@
       "expected": false
     },
     {
-      "id": "isBmrScript-11",
+      "id": "isBmrScript-93",
       "name": "isBmrScript",
       "args": {
         "script": {
@@ -326,7 +1474,7 @@
       "expected": false
     },
     {
-      "id": "isSnvScript-12",
+      "id": "isSnvScript-94",
       "name": "isSnvScript",
       "args": {
         "script": {
@@ -366,7 +1514,7 @@
       "expected": true
     },
     {
-      "id": "isManualScript-13",
+      "id": "isManualScript-95",
       "name": "isManualScript",
       "args": {
         "script": {
@@ -406,7 +1554,7 @@
       "expected": false
     },
     {
-      "id": "isBmrScript-14",
+      "id": "isBmrScript-96",
       "name": "isBmrScript",
       "args": {
         "script": {
@@ -426,7 +1574,7 @@
       "expected": true
     },
     {
-      "id": "isSnvScript-15",
+      "id": "isSnvScript-97",
       "name": "isSnvScript",
       "args": {
         "script": {
@@ -446,7 +1594,7 @@
       "expected": true
     },
     {
-      "id": "isManualScript-16",
+      "id": "isManualScript-98",
       "name": "isManualScript",
       "args": {
         "script": {
@@ -466,7 +1614,7 @@
       "expected": false
     },
     {
-      "id": "isBmrScript-17",
+      "id": "isBmrScript-99",
       "name": "isBmrScript",
       "args": {
         "script": {
@@ -487,7 +1635,7 @@
       "expected": true
     },
     {
-      "id": "isSnvScript-18",
+      "id": "isSnvScript-100",
       "name": "isSnvScript",
       "args": {
         "script": {
@@ -508,7 +1656,7 @@
       "expected": true
     },
     {
-      "id": "isManualScript-19",
+      "id": "isManualScript-101",
       "name": "isManualScript",
       "args": {
         "script": {
@@ -529,7 +1677,7 @@
       "expected": true
     },
     {
-      "id": "isManualScript-20",
+      "id": "isManualScript-102",
       "name": "isManualScript",
       "args": {
         "script": null
@@ -537,7 +1685,7 @@
       "expected": false
     },
     {
-      "id": "isMixedEdition-21",
+      "id": "isMixedEdition-103",
       "name": "isMixedEdition",
       "args": {
         "roles": [
@@ -569,7 +1717,7 @@
       "expected": true
     },
     {
-      "id": "isMixedEdition-22",
+      "id": "isMixedEdition-104",
       "name": "isMixedEdition",
       "args": {
         "roles": [
@@ -600,7 +1748,7 @@
       "expected": false
     },
     {
-      "id": "isMixedEdition-23",
+      "id": "isMixedEdition-105",
       "name": "isMixedEdition",
       "args": {
         "roles": []
@@ -608,7 +1756,7 @@
       "expected": false
     },
     {
-      "id": "orderedScriptRoles-24",
+      "id": "orderedScriptRoles-106",
       "name": "orderedScriptRoles",
       "args": {
         "roles": [
@@ -650,7 +1798,7 @@
       ]
     },
     {
-      "id": "orderedScriptRoles-25",
+      "id": "orderedScriptRoles-107",
       "name": "orderedScriptRoles",
       "args": {
         "roles": [
@@ -693,7 +1841,7 @@
       ]
     },
     {
-      "id": "orderedScriptRoles-26",
+      "id": "orderedScriptRoles-108",
       "name": "orderedScriptRoles",
       "args": {
         "roles": [
@@ -737,7 +1885,7 @@
       ]
     },
     {
-      "id": "orderedScriptRoles-27",
+      "id": "orderedScriptRoles-109",
       "name": "orderedScriptRoles",
       "args": {
         "roles": [
@@ -792,7 +1940,7 @@
       ]
     },
     {
-      "id": "orderedScriptRoles-28",
+      "id": "orderedScriptRoles-110",
       "name": "orderedScriptRoles",
       "args": {
         "roles": [
@@ -837,7 +1985,7 @@
       ]
     },
     {
-      "id": "orderedScriptRoles-29",
+      "id": "orderedScriptRoles-111",
       "name": "orderedScriptRoles",
       "args": {
         "roles": [
@@ -892,7 +2040,7 @@
       ]
     },
     {
-      "id": "requiredBluffs-30",
+      "id": "requiredBluffs-112",
       "name": "requiredBluffs",
       "args": {
         "count": 5
@@ -900,7 +2048,7 @@
       "expected": 0
     },
     {
-      "id": "requiredBluffs-31",
+      "id": "requiredBluffs-113",
       "name": "requiredBluffs",
       "args": {
         "count": 6
@@ -908,7 +2056,7 @@
       "expected": 0
     },
     {
-      "id": "requiredBluffs-32",
+      "id": "requiredBluffs-114",
       "name": "requiredBluffs",
       "args": {
         "count": 7
@@ -916,7 +2064,7 @@
       "expected": 3
     },
     {
-      "id": "requiredBluffs-33",
+      "id": "requiredBluffs-115",
       "name": "requiredBluffs",
       "args": {
         "count": 10
@@ -924,7 +2072,7 @@
       "expected": 3
     },
     {
-      "id": "requiredBluffs-34",
+      "id": "requiredBluffs-116",
       "name": "requiredBluffs",
       "args": {
         "count": 15
@@ -932,7 +2080,7 @@
       "expected": 3
     },
     {
-      "id": "bluffCandidates-35",
+      "id": "bluffCandidates-117",
       "name": "bluffCandidates",
       "args": {
         "pool": [
@@ -987,7 +2135,7 @@
       ]
     },
     {
-      "id": "bluffCandidates-36",
+      "id": "bluffCandidates-118",
       "name": "bluffCandidates",
       "args": {
         "pool": [
@@ -1045,7 +2193,7 @@
       ]
     },
     {
-      "id": "bluffCandidates-37",
+      "id": "bluffCandidates-119",
       "name": "bluffCandidates",
       "args": {
         "pool": [
@@ -1100,7 +2248,7 @@
       ]
     },
     {
-      "id": "bluffCandidates-38",
+      "id": "bluffCandidates-120",
       "name": "bluffCandidates",
       "args": {
         "pool": [
@@ -1161,7 +2309,7 @@
       ]
     },
     {
-      "id": "bluffCandidates-39",
+      "id": "bluffCandidates-121",
       "name": "bluffCandidates",
       "args": {
         "pool": [
@@ -1219,7 +2367,7 @@
       ]
     },
     {
-      "id": "bluffCandidates-40",
+      "id": "bluffCandidates-122",
       "name": "bluffCandidates",
       "args": {
         "pool": [
@@ -1280,7 +2428,7 @@
       ]
     },
     {
-      "id": "bluffCandidates-41",
+      "id": "bluffCandidates-123",
       "name": "bluffCandidates",
       "args": {
         "pool": [
@@ -1338,7 +2486,7 @@
       ]
     },
     {
-      "id": "bluffCandidates-42",
+      "id": "bluffCandidates-124",
       "name": "bluffCandidates",
       "args": {
         "pool": [
@@ -1402,7 +2550,7 @@
       ]
     },
     {
-      "id": "bluffCandidates-43",
+      "id": "bluffCandidates-125",
       "name": "bluffCandidates",
       "args": {
         "pool": [
@@ -1460,7 +2608,7 @@
       ]
     },
     {
-      "id": "bluffCandidates-44",
+      "id": "bluffCandidates-126",
       "name": "bluffCandidates",
       "args": {
         "pool": [
@@ -1521,7 +2669,7 @@
       ]
     },
     {
-      "id": "bluffCandidates-45",
+      "id": "bluffCandidates-127",
       "name": "bluffCandidates",
       "args": {
         "pool": [
@@ -1579,7 +2727,7 @@
       ]
     },
     {
-      "id": "bluffCandidates-46",
+      "id": "bluffCandidates-128",
       "name": "bluffCandidates",
       "args": {
         "pool": [
@@ -1643,7 +2791,7 @@
       ]
     },
     {
-      "id": "swapCandidates-47",
+      "id": "swapCandidates-129",
       "name": "swapCandidates",
       "args": {
         "count": 8,
@@ -1696,7 +2844,7 @@
       ]
     },
     {
-      "id": "swapCandidates-48",
+      "id": "swapCandidates-130",
       "name": "swapCandidates",
       "args": {
         "count": 8,
@@ -1749,7 +2897,7 @@
       ]
     },
     {
-      "id": "swapCandidates-49",
+      "id": "swapCandidates-131",
       "name": "swapCandidates",
       "args": {
         "count": 8,
@@ -1802,7 +2950,7 @@
       ]
     },
     {
-      "id": "swapCandidates-50",
+      "id": "swapCandidates-132",
       "name": "swapCandidates",
       "args": {
         "count": 8,
@@ -1855,7 +3003,7 @@
       ]
     },
     {
-      "id": "swapCandidates-51",
+      "id": "swapCandidates-133",
       "name": "swapCandidates",
       "args": {
         "count": 8,
@@ -1908,7 +3056,7 @@
       ]
     },
     {
-      "id": "swapCandidates-52",
+      "id": "swapCandidates-134",
       "name": "swapCandidates",
       "args": {
         "count": 8,
@@ -1956,7 +3104,7 @@
       ]
     },
     {
-      "id": "swapCandidates-53",
+      "id": "swapCandidates-135",
       "name": "swapCandidates",
       "args": {
         "count": 8,
@@ -2003,7 +3151,7 @@
       ]
     },
     {
-      "id": "swapCandidates-54",
+      "id": "swapCandidates-136",
       "name": "swapCandidates",
       "args": {
         "count": 8,
@@ -2047,7 +3195,7 @@
       "expected": []
     },
     {
-      "id": "deriveBagExtras-55",
+      "id": "deriveBagExtras-137",
       "name": "deriveBagExtras",
       "args": {
         "count": 8,
@@ -2101,7 +3249,7 @@
       }
     },
     {
-      "id": "deriveBagExtras-56",
+      "id": "deriveBagExtras-138",
       "name": "deriveBagExtras",
       "args": {
         "count": 10,
@@ -2158,7 +3306,7 @@
       }
     },
     {
-      "id": "deriveBagExtras-57",
+      "id": "deriveBagExtras-139",
       "name": "deriveBagExtras",
       "args": {
         "count": 12,
@@ -2215,2866 +3363,22 @@
       }
     },
     {
-      "id": "presetBag-58",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 5,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "chef",
-          "empath",
-          "fortuneteller",
-          "poisoner",
-          "imp"
-        ],
-        "bluffs": [],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-59",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 5,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "empath",
-          "fortuneteller",
-          "monk",
-          "scarletwoman",
-          "imp"
-        ],
-        "bluffs": [],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-60",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 5,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "chef",
-          "undertaker",
-          "virgin",
-          "spy",
-          "imp"
-        ],
-        "bluffs": [],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-61",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 6,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "chef",
-          "empath",
-          "fortuneteller",
-          "butler",
-          "poisoner",
-          "imp"
-        ],
-        "bluffs": [],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-62",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 6,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "empath",
-          "fortuneteller",
-          "monk",
-          "recluse",
-          "scarletwoman",
-          "imp"
-        ],
-        "bluffs": [],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-63",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 6,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "chef",
-          "undertaker",
-          "virgin",
-          "drunk",
-          "spy",
-          "imp"
-        ],
-        "bluffs": [],
-        "drunkShownId": "washerwoman",
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-64",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 7,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "chef",
-          "empath",
-          "fortuneteller",
-          "undertaker",
-          "washerwoman",
-          "poisoner",
-          "imp"
-        ],
-        "bluffs": [
-          "librarian",
-          "investigator",
-          "monk"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-65",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 7,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "empath",
-          "fortuneteller",
-          "monk",
-          "soldier",
-          "ravenkeeper",
-          "scarletwoman",
-          "imp"
-        ],
-        "bluffs": [
-          "washerwoman",
-          "librarian",
-          "investigator"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-66",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 7,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "chef",
-          "undertaker",
-          "virgin",
-          "slayer",
-          "mayor",
-          "spy",
-          "imp"
-        ],
-        "bluffs": [
-          "washerwoman",
-          "librarian",
-          "investigator"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-67",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 8,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "chef",
-          "empath",
-          "fortuneteller",
-          "undertaker",
-          "washerwoman",
-          "butler",
-          "poisoner",
-          "imp"
-        ],
-        "bluffs": [
-          "librarian",
-          "investigator",
-          "monk"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-68",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 8,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "empath",
-          "fortuneteller",
-          "monk",
-          "soldier",
-          "ravenkeeper",
-          "recluse",
-          "scarletwoman",
-          "imp"
-        ],
-        "bluffs": [
-          "washerwoman",
-          "librarian",
-          "investigator"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-69",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 8,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "chef",
-          "undertaker",
-          "virgin",
-          "slayer",
-          "mayor",
-          "drunk",
-          "spy",
-          "imp"
-        ],
-        "bluffs": [
-          "librarian",
-          "investigator",
-          "empath"
-        ],
-        "drunkShownId": "washerwoman",
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-70",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 9,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "chef",
-          "empath",
-          "fortuneteller",
-          "undertaker",
-          "washerwoman",
-          "butler",
-          "recluse",
-          "poisoner",
-          "imp"
-        ],
-        "bluffs": [
-          "librarian",
-          "investigator",
-          "monk"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-71",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 9,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "empath",
-          "fortuneteller",
-          "monk",
-          "soldier",
-          "ravenkeeper",
-          "recluse",
-          "butler",
-          "scarletwoman",
-          "imp"
-        ],
-        "bluffs": [
-          "washerwoman",
-          "librarian",
-          "investigator"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-72",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 9,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "chef",
-          "undertaker",
-          "virgin",
-          "slayer",
-          "mayor",
-          "drunk",
-          "saint",
-          "spy",
-          "imp"
-        ],
-        "bluffs": [
-          "librarian",
-          "investigator",
-          "empath"
-        ],
-        "drunkShownId": "washerwoman",
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-73",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 10,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "chef",
-          "empath",
-          "fortuneteller",
-          "undertaker",
-          "washerwoman",
-          "monk",
-          "virgin",
-          "poisoner",
-          "scarletwoman",
-          "imp"
-        ],
-        "bluffs": [
-          "librarian",
-          "investigator",
-          "ravenkeeper"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-74",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 10,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "empath",
-          "fortuneteller",
-          "monk",
-          "soldier",
-          "ravenkeeper",
-          "chef",
-          "undertaker",
-          "scarletwoman",
-          "poisoner",
-          "imp"
-        ],
-        "bluffs": [
-          "washerwoman",
-          "librarian",
-          "investigator"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-75",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 10,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "chef",
-          "undertaker",
-          "virgin",
-          "slayer",
-          "mayor",
-          "ravenkeeper",
-          "empath",
-          "spy",
-          "poisoner",
-          "imp"
-        ],
-        "bluffs": [
-          "washerwoman",
-          "librarian",
-          "investigator"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-76",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 11,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "chef",
-          "empath",
-          "fortuneteller",
-          "undertaker",
-          "washerwoman",
-          "monk",
-          "virgin",
-          "butler",
-          "poisoner",
-          "scarletwoman",
-          "imp"
-        ],
-        "bluffs": [
-          "librarian",
-          "investigator",
-          "ravenkeeper"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-77",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 11,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "empath",
-          "fortuneteller",
-          "monk",
-          "soldier",
-          "ravenkeeper",
-          "chef",
-          "undertaker",
-          "recluse",
-          "scarletwoman",
-          "poisoner",
-          "imp"
-        ],
-        "bluffs": [
-          "washerwoman",
-          "librarian",
-          "investigator"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-78",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 11,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "chef",
-          "undertaker",
-          "virgin",
-          "slayer",
-          "mayor",
-          "ravenkeeper",
-          "empath",
-          "drunk",
-          "spy",
-          "poisoner",
-          "imp"
-        ],
-        "bluffs": [
-          "librarian",
-          "investigator",
-          "fortuneteller"
-        ],
-        "drunkShownId": "washerwoman",
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-79",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 12,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "chef",
-          "empath",
-          "fortuneteller",
-          "undertaker",
-          "washerwoman",
-          "monk",
-          "virgin",
-          "butler",
-          "recluse",
-          "poisoner",
-          "scarletwoman",
-          "imp"
-        ],
-        "bluffs": [
-          "librarian",
-          "investigator",
-          "ravenkeeper"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-80",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 12,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "empath",
-          "fortuneteller",
-          "monk",
-          "soldier",
-          "ravenkeeper",
-          "chef",
-          "undertaker",
-          "recluse",
-          "butler",
-          "scarletwoman",
-          "poisoner",
-          "imp"
-        ],
-        "bluffs": [
-          "washerwoman",
-          "librarian",
-          "investigator"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-81",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 12,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "chef",
-          "undertaker",
-          "virgin",
-          "slayer",
-          "mayor",
-          "ravenkeeper",
-          "empath",
-          "drunk",
-          "saint",
-          "spy",
-          "poisoner",
-          "imp"
-        ],
-        "bluffs": [
-          "librarian",
-          "investigator",
-          "fortuneteller"
-        ],
-        "drunkShownId": "washerwoman",
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-82",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 13,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "chef",
-          "empath",
-          "fortuneteller",
-          "undertaker",
-          "washerwoman",
-          "monk",
-          "virgin",
-          "slayer",
-          "ravenkeeper",
-          "poisoner",
-          "scarletwoman",
-          "spy",
-          "imp"
-        ],
-        "bluffs": [
-          "librarian",
-          "investigator",
-          "soldier"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-83",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 13,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "empath",
-          "fortuneteller",
-          "monk",
-          "soldier",
-          "ravenkeeper",
-          "chef",
-          "undertaker",
-          "slayer",
-          "librarian",
-          "scarletwoman",
-          "poisoner",
-          "spy",
-          "imp"
-        ],
-        "bluffs": [
-          "washerwoman",
-          "investigator",
-          "virgin"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-84",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 13,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "chef",
-          "undertaker",
-          "virgin",
-          "slayer",
-          "mayor",
-          "ravenkeeper",
-          "empath",
-          "librarian",
-          "fortuneteller",
-          "spy",
-          "poisoner",
-          "scarletwoman",
-          "imp"
-        ],
-        "bluffs": [
-          "washerwoman",
-          "investigator",
-          "monk"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-85",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 14,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "chef",
-          "empath",
-          "fortuneteller",
-          "undertaker",
-          "washerwoman",
-          "monk",
-          "virgin",
-          "slayer",
-          "ravenkeeper",
-          "butler",
-          "poisoner",
-          "scarletwoman",
-          "spy",
-          "imp"
-        ],
-        "bluffs": [
-          "librarian",
-          "investigator",
-          "soldier"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-86",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 14,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "empath",
-          "fortuneteller",
-          "monk",
-          "soldier",
-          "ravenkeeper",
-          "chef",
-          "undertaker",
-          "slayer",
-          "librarian",
-          "recluse",
-          "scarletwoman",
-          "poisoner",
-          "spy",
-          "imp"
-        ],
-        "bluffs": [
-          "washerwoman",
-          "investigator",
-          "virgin"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-87",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 14,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "chef",
-          "undertaker",
-          "virgin",
-          "slayer",
-          "mayor",
-          "ravenkeeper",
-          "empath",
-          "librarian",
-          "fortuneteller",
-          "drunk",
-          "spy",
-          "poisoner",
-          "scarletwoman",
-          "imp"
-        ],
-        "bluffs": [
-          "investigator",
-          "monk",
-          "soldier"
-        ],
-        "drunkShownId": "washerwoman",
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-88",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 15,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "chef",
-          "empath",
-          "fortuneteller",
-          "undertaker",
-          "washerwoman",
-          "monk",
-          "virgin",
-          "slayer",
-          "ravenkeeper",
-          "butler",
-          "recluse",
-          "poisoner",
-          "scarletwoman",
-          "spy",
-          "imp"
-        ],
-        "bluffs": [
-          "librarian",
-          "investigator",
-          "soldier"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-89",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 15,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "empath",
-          "fortuneteller",
-          "monk",
-          "soldier",
-          "ravenkeeper",
-          "chef",
-          "undertaker",
-          "slayer",
-          "librarian",
-          "recluse",
-          "butler",
-          "scarletwoman",
-          "poisoner",
-          "spy",
-          "imp"
-        ],
-        "bluffs": [
-          "washerwoman",
-          "investigator",
-          "virgin"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-90",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "tb",
-        "count": 15,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "chef",
-          "undertaker",
-          "virgin",
-          "slayer",
-          "mayor",
-          "ravenkeeper",
-          "empath",
-          "librarian",
-          "fortuneteller",
-          "drunk",
-          "saint",
-          "spy",
-          "poisoner",
-          "scarletwoman",
-          "imp"
-        ],
-        "bluffs": [
-          "investigator",
-          "monk",
-          "soldier"
-        ],
-        "drunkShownId": "washerwoman",
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-91",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 5,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "chambermaid",
-          "innkeeper",
-          "fool",
-          "devilsadvocate",
-          "pukka"
-        ],
-        "bluffs": [],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-92",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 5,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "chambermaid",
-          "gossip",
-          "gambler",
-          "assassin",
-          "shabaloth"
-        ],
-        "bluffs": [],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-93",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 5,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "gambler",
-          "gossip",
-          "lunatic",
-          "godfather",
-          "zombuul"
-        ],
-        "bluffs": [],
-        "drunkShownId": null,
-        "lunaticShownId": "zombuul",
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-94",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 6,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "chambermaid",
-          "innkeeper",
-          "fool",
-          "tinker",
-          "devilsadvocate",
-          "pukka"
-        ],
-        "bluffs": [],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-95",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 6,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "chambermaid",
-          "gossip",
-          "gambler",
-          "moonchild",
-          "assassin",
-          "shabaloth"
-        ],
-        "bluffs": [],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-96",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 6,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "gambler",
-          "gossip",
-          "lunatic",
-          "goon",
-          "godfather",
-          "zombuul"
-        ],
-        "bluffs": [],
-        "drunkShownId": null,
-        "lunaticShownId": "zombuul",
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-97",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 7,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "chambermaid",
-          "innkeeper",
-          "fool",
-          "grandmother",
-          "sailor",
-          "devilsadvocate",
-          "pukka"
-        ],
-        "bluffs": [
-          "courtier",
-          "exorcist",
-          "gambler"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-98",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 7,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "chambermaid",
-          "gossip",
-          "gambler",
-          "grandmother",
-          "courtier",
-          "assassin",
-          "shabaloth"
-        ],
-        "bluffs": [
-          "exorcist",
-          "fool",
-          "innkeeper"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-99",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 7,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "gambler",
-          "gossip",
-          "professor",
-          "tealady",
-          "lunatic",
-          "godfather",
-          "zombuul"
-        ],
-        "bluffs": [
-          "chambermaid",
-          "courtier",
-          "exorcist"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": "zombuul",
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-100",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 8,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "chambermaid",
-          "innkeeper",
-          "fool",
-          "grandmother",
-          "sailor",
-          "tinker",
-          "devilsadvocate",
-          "pukka"
-        ],
-        "bluffs": [
-          "courtier",
-          "exorcist",
-          "gambler"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-101",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 8,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "chambermaid",
-          "gossip",
-          "gambler",
-          "grandmother",
-          "courtier",
-          "moonchild",
-          "assassin",
-          "shabaloth"
-        ],
-        "bluffs": [
-          "exorcist",
-          "fool",
-          "innkeeper"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-102",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 8,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "gambler",
-          "gossip",
-          "professor",
-          "tealady",
-          "lunatic",
-          "goon",
-          "godfather",
-          "zombuul"
-        ],
-        "bluffs": [
-          "chambermaid",
-          "courtier",
-          "exorcist"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": "zombuul",
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-103",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 9,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "chambermaid",
-          "innkeeper",
-          "fool",
-          "grandmother",
-          "sailor",
-          "tinker",
-          "goon",
-          "devilsadvocate",
-          "pukka"
-        ],
-        "bluffs": [
-          "courtier",
-          "exorcist",
-          "gambler"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-104",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 9,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "chambermaid",
-          "gossip",
-          "gambler",
-          "grandmother",
-          "courtier",
-          "moonchild",
-          "tinker",
-          "assassin",
-          "shabaloth"
-        ],
-        "bluffs": [
-          "exorcist",
-          "fool",
-          "innkeeper"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-105",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 9,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "gambler",
-          "gossip",
-          "professor",
-          "tealady",
-          "lunatic",
-          "goon",
-          "tinker",
-          "godfather",
-          "zombuul"
-        ],
-        "bluffs": [
-          "chambermaid",
-          "courtier",
-          "exorcist"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": "zombuul",
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-106",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 10,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "chambermaid",
-          "innkeeper",
-          "fool",
-          "grandmother",
-          "sailor",
-          "exorcist",
-          "gossip",
-          "devilsadvocate",
-          "assassin",
-          "pukka"
-        ],
-        "bluffs": [
-          "courtier",
-          "gambler",
-          "minstrel"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-107",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 10,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "chambermaid",
-          "gossip",
-          "gambler",
-          "grandmother",
-          "courtier",
-          "professor",
-          "exorcist",
-          "assassin",
-          "mastermind",
-          "shabaloth"
-        ],
-        "bluffs": [
-          "fool",
-          "innkeeper",
-          "minstrel"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-108",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 10,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "gambler",
-          "gossip",
-          "professor",
-          "tealady",
-          "sailor",
-          "minstrel",
-          "lunatic",
-          "godfather",
-          "mastermind",
-          "zombuul"
-        ],
-        "bluffs": [
-          "chambermaid",
-          "courtier",
-          "exorcist"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": "zombuul",
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-109",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 11,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "chambermaid",
-          "innkeeper",
-          "fool",
-          "grandmother",
-          "sailor",
-          "exorcist",
-          "gossip",
-          "tinker",
-          "devilsadvocate",
-          "assassin",
-          "pukka"
-        ],
-        "bluffs": [
-          "courtier",
-          "gambler",
-          "minstrel"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-110",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 11,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "chambermaid",
-          "gossip",
-          "gambler",
-          "grandmother",
-          "courtier",
-          "professor",
-          "exorcist",
-          "moonchild",
-          "assassin",
-          "mastermind",
-          "shabaloth"
-        ],
-        "bluffs": [
-          "fool",
-          "innkeeper",
-          "minstrel"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-111",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 11,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "gambler",
-          "gossip",
-          "professor",
-          "tealady",
-          "sailor",
-          "minstrel",
-          "lunatic",
-          "goon",
-          "godfather",
-          "mastermind",
-          "zombuul"
-        ],
-        "bluffs": [
-          "chambermaid",
-          "courtier",
-          "exorcist"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": "zombuul",
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-112",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 12,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "chambermaid",
-          "innkeeper",
-          "fool",
-          "grandmother",
-          "sailor",
-          "exorcist",
-          "gossip",
-          "tinker",
-          "goon",
-          "devilsadvocate",
-          "assassin",
-          "pukka"
-        ],
-        "bluffs": [
-          "courtier",
-          "gambler",
-          "minstrel"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-113",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 12,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "chambermaid",
-          "gossip",
-          "gambler",
-          "grandmother",
-          "courtier",
-          "professor",
-          "exorcist",
-          "moonchild",
-          "tinker",
-          "assassin",
-          "mastermind",
-          "shabaloth"
-        ],
-        "bluffs": [
-          "fool",
-          "innkeeper",
-          "minstrel"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-114",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 12,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "gambler",
-          "gossip",
-          "professor",
-          "tealady",
-          "sailor",
-          "minstrel",
-          "lunatic",
-          "goon",
-          "tinker",
-          "godfather",
-          "mastermind",
-          "zombuul"
-        ],
-        "bluffs": [
-          "chambermaid",
-          "courtier",
-          "exorcist"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": "zombuul",
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-115",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 13,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "chambermaid",
-          "innkeeper",
-          "fool",
-          "grandmother",
-          "sailor",
-          "exorcist",
-          "gossip",
-          "courtier",
-          "tealady",
-          "devilsadvocate",
-          "assassin",
-          "mastermind",
-          "pukka"
-        ],
-        "bluffs": [
-          "gambler",
-          "minstrel",
-          "pacifist"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-116",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 13,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "chambermaid",
-          "gossip",
-          "gambler",
-          "grandmother",
-          "courtier",
-          "professor",
-          "exorcist",
-          "minstrel",
-          "innkeeper",
-          "assassin",
-          "mastermind",
-          "devilsadvocate",
-          "shabaloth"
-        ],
-        "bluffs": [
-          "fool",
-          "pacifist",
-          "sailor"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-117",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 13,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "gambler",
-          "gossip",
-          "professor",
-          "tealady",
-          "sailor",
-          "minstrel",
-          "courtier",
-          "chambermaid",
-          "lunatic",
-          "godfather",
-          "mastermind",
-          "assassin",
-          "zombuul"
-        ],
-        "bluffs": [
-          "exorcist",
-          "fool",
-          "grandmother"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": "zombuul",
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-118",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 14,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "chambermaid",
-          "innkeeper",
-          "fool",
-          "grandmother",
-          "sailor",
-          "exorcist",
-          "gossip",
-          "courtier",
-          "tealady",
-          "tinker",
-          "devilsadvocate",
-          "assassin",
-          "mastermind",
-          "pukka"
-        ],
-        "bluffs": [
-          "gambler",
-          "minstrel",
-          "pacifist"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-119",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 14,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "chambermaid",
-          "gossip",
-          "gambler",
-          "grandmother",
-          "courtier",
-          "professor",
-          "exorcist",
-          "minstrel",
-          "innkeeper",
-          "moonchild",
-          "assassin",
-          "mastermind",
-          "devilsadvocate",
-          "shabaloth"
-        ],
-        "bluffs": [
-          "fool",
-          "pacifist",
-          "sailor"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-120",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 14,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "gambler",
-          "gossip",
-          "professor",
-          "tealady",
-          "sailor",
-          "minstrel",
-          "courtier",
-          "chambermaid",
-          "lunatic",
-          "goon",
-          "godfather",
-          "mastermind",
-          "assassin",
-          "zombuul"
-        ],
-        "bluffs": [
-          "exorcist",
-          "fool",
-          "grandmother"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": "zombuul",
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-121",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 15,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "chambermaid",
-          "innkeeper",
-          "fool",
-          "grandmother",
-          "sailor",
-          "exorcist",
-          "gossip",
-          "courtier",
-          "tealady",
-          "tinker",
-          "goon",
-          "devilsadvocate",
-          "assassin",
-          "mastermind",
-          "pukka"
-        ],
-        "bluffs": [
-          "gambler",
-          "minstrel",
-          "pacifist"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-122",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 15,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "chambermaid",
-          "gossip",
-          "gambler",
-          "grandmother",
-          "courtier",
-          "professor",
-          "exorcist",
-          "minstrel",
-          "innkeeper",
-          "moonchild",
-          "tinker",
-          "assassin",
-          "mastermind",
-          "devilsadvocate",
-          "shabaloth"
-        ],
-        "bluffs": [
-          "fool",
-          "pacifist",
-          "sailor"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-123",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "bmr",
-        "count": 15,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "gambler",
-          "gossip",
-          "professor",
-          "tealady",
-          "sailor",
-          "minstrel",
-          "courtier",
-          "chambermaid",
-          "lunatic",
-          "goon",
-          "tinker",
-          "godfather",
-          "mastermind",
-          "assassin",
-          "zombuul"
-        ],
-        "bluffs": [
-          "exorcist",
-          "fool",
-          "grandmother"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": "zombuul",
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-124",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "snv",
-        "count": 5,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "clockmaker",
-          "dreamer",
-          "seamstress",
-          "witch",
-          "nodashii"
-        ],
-        "bluffs": [],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-125",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "snv",
-        "count": 5,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "dreamer",
-          "philosopher",
-          "mutant",
-          "cerenovus",
-          "fanggu"
-        ],
-        "bluffs": [],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-126",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "snv",
-        "count": 5,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "mathematician",
-          "flowergirl",
-          "towncrier",
-          "eviltwin",
-          "vortox"
-        ],
-        "bluffs": [],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": "mathematician",
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-127",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "snv",
-        "count": 6,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "clockmaker",
-          "dreamer",
-          "seamstress",
-          "barber",
-          "witch",
-          "nodashii"
-        ],
-        "bluffs": [],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-128",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "snv",
-        "count": 6,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "dreamer",
-          "philosopher",
-          "mutant",
-          "sweetheart",
-          "cerenovus",
-          "fanggu"
-        ],
-        "bluffs": [],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-129",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "snv",
-        "count": 6,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "mathematician",
-          "flowergirl",
-          "towncrier",
-          "klutz",
-          "eviltwin",
-          "vortox"
-        ],
-        "bluffs": [],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": "mathematician",
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-130",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "snv",
-        "count": 7,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "clockmaker",
-          "dreamer",
-          "seamstress",
-          "oracle",
-          "artist",
-          "witch",
-          "nodashii"
-        ],
-        "bluffs": [
-          "flowergirl",
-          "juggler",
-          "mathematician"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-131",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "snv",
-        "count": 7,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "dreamer",
-          "philosopher",
-          "snakecharmer",
-          "savant",
-          "mutant",
-          "cerenovus",
-          "fanggu"
-        ],
-        "bluffs": [
-          "artist",
-          "clockmaker",
-          "flowergirl"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-132",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "snv",
-        "count": 7,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "mathematician",
-          "flowergirl",
-          "towncrier",
-          "juggler",
-          "sage",
-          "eviltwin",
-          "vortox"
-        ],
-        "bluffs": [
-          "artist",
-          "clockmaker",
-          "dreamer"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": "mathematician",
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-133",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "snv",
-        "count": 8,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "clockmaker",
-          "dreamer",
-          "seamstress",
-          "oracle",
-          "artist",
-          "barber",
-          "witch",
-          "nodashii"
-        ],
-        "bluffs": [
-          "flowergirl",
-          "juggler",
-          "mathematician"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-134",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "snv",
-        "count": 8,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "dreamer",
-          "philosopher",
-          "snakecharmer",
-          "savant",
-          "mutant",
-          "sweetheart",
-          "cerenovus",
-          "fanggu"
-        ],
-        "bluffs": [
-          "artist",
-          "clockmaker",
-          "flowergirl"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-135",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "snv",
-        "count": 8,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "mathematician",
-          "flowergirl",
-          "towncrier",
-          "juggler",
-          "sage",
-          "klutz",
-          "eviltwin",
-          "vortox"
-        ],
-        "bluffs": [
-          "artist",
-          "clockmaker",
-          "dreamer"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": "mathematician",
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-136",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "snv",
-        "count": 9,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "clockmaker",
-          "dreamer",
-          "seamstress",
-          "oracle",
-          "artist",
-          "barber",
-          "sweetheart",
-          "witch",
-          "nodashii"
-        ],
-        "bluffs": [
-          "flowergirl",
-          "juggler",
-          "mathematician"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-137",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "snv",
-        "count": 9,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "dreamer",
-          "philosopher",
-          "snakecharmer",
-          "savant",
-          "mutant",
-          "sweetheart",
-          "barber",
-          "cerenovus",
-          "fanggu"
-        ],
-        "bluffs": [
-          "artist",
-          "clockmaker",
-          "flowergirl"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-138",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "snv",
-        "count": 9,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "mathematician",
-          "flowergirl",
-          "towncrier",
-          "juggler",
-          "sage",
-          "klutz",
-          "sweetheart",
-          "eviltwin",
-          "vortox"
-        ],
-        "bluffs": [
-          "artist",
-          "clockmaker",
-          "dreamer"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": "mathematician",
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-139",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "snv",
-        "count": 10,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "clockmaker",
-          "dreamer",
-          "seamstress",
-          "oracle",
-          "artist",
-          "flowergirl",
-          "towncrier",
-          "witch",
-          "cerenovus",
-          "nodashii"
-        ],
-        "bluffs": [
-          "juggler",
-          "mathematician",
-          "philosopher"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
       "id": "presetBag-140",
       "name": "presetBag",
       "args": {
-        "scriptId": "snv",
-        "count": 10,
-        "variant": 1
+        "scriptId": "tb",
+        "count": 5,
+        "variant": 0
       },
       "expected": {
         "roles": [
-          "dreamer",
-          "philosopher",
-          "snakecharmer",
-          "savant",
-          "artist",
-          "oracle",
-          "mutant",
-          "cerenovus",
-          "pithag",
-          "fanggu"
+          "chef",
+          "empath",
+          "fortuneteller",
+          "poisoner",
+          "imp"
         ],
-        "bluffs": [
-          "clockmaker",
-          "flowergirl",
-          "juggler"
-        ],
+        "bluffs": [],
         "drunkShownId": null,
         "lunaticShownId": null,
         "lunaticShownExplicit": false,
@@ -5089,34 +3393,25 @@
       "id": "presetBag-141",
       "name": "presetBag",
       "args": {
-        "scriptId": "snv",
-        "count": 10,
-        "variant": 2
+        "scriptId": "tb",
+        "count": 5,
+        "variant": 1
       },
       "expected": {
         "roles": [
-          "mathematician",
-          "flowergirl",
-          "towncrier",
-          "juggler",
-          "sage",
-          "dreamer",
-          "savant",
-          "eviltwin",
-          "witch",
-          "vortox"
+          "empath",
+          "fortuneteller",
+          "monk",
+          "scarletwoman",
+          "imp"
         ],
-        "bluffs": [
-          "artist",
-          "clockmaker",
-          "oracle"
-        ],
+        "bluffs": [],
         "drunkShownId": null,
         "lunaticShownId": null,
         "lunaticShownExplicit": false,
         "lunaticBluffs": [],
         "godfatherOutsider": 1,
-        "evilTwinGoodId": "mathematician",
+        "evilTwinGoodId": null,
         "valid": true,
         "errors": []
       }
@@ -5125,29 +3420,19 @@
       "id": "presetBag-142",
       "name": "presetBag",
       "args": {
-        "scriptId": "snv",
-        "count": 11,
-        "variant": 0
+        "scriptId": "tb",
+        "count": 5,
+        "variant": 2
       },
       "expected": {
         "roles": [
-          "clockmaker",
-          "dreamer",
-          "seamstress",
-          "oracle",
-          "artist",
-          "flowergirl",
-          "towncrier",
-          "barber",
-          "witch",
-          "cerenovus",
-          "nodashii"
+          "chef",
+          "undertaker",
+          "virgin",
+          "spy",
+          "imp"
         ],
-        "bluffs": [
-          "juggler",
-          "mathematician",
-          "philosopher"
-        ],
+        "bluffs": [],
         "drunkShownId": null,
         "lunaticShownId": null,
         "lunaticShownExplicit": false,
@@ -5162,29 +3447,20 @@
       "id": "presetBag-143",
       "name": "presetBag",
       "args": {
-        "scriptId": "snv",
-        "count": 11,
-        "variant": 1
+        "scriptId": "tb",
+        "count": 6,
+        "variant": 0
       },
       "expected": {
         "roles": [
-          "dreamer",
-          "philosopher",
-          "snakecharmer",
-          "savant",
-          "artist",
-          "oracle",
-          "mutant",
-          "sweetheart",
-          "cerenovus",
-          "pithag",
-          "fanggu"
+          "chef",
+          "empath",
+          "fortuneteller",
+          "butler",
+          "poisoner",
+          "imp"
         ],
-        "bluffs": [
-          "clockmaker",
-          "flowergirl",
-          "juggler"
-        ],
+        "bluffs": [],
         "drunkShownId": null,
         "lunaticShownId": null,
         "lunaticShownExplicit": false,
@@ -5199,35 +3475,26 @@
       "id": "presetBag-144",
       "name": "presetBag",
       "args": {
-        "scriptId": "snv",
-        "count": 11,
-        "variant": 2
+        "scriptId": "tb",
+        "count": 6,
+        "variant": 1
       },
       "expected": {
         "roles": [
-          "mathematician",
-          "flowergirl",
-          "towncrier",
-          "juggler",
-          "sage",
-          "dreamer",
-          "savant",
-          "klutz",
-          "eviltwin",
-          "witch",
-          "vortox"
+          "empath",
+          "fortuneteller",
+          "monk",
+          "recluse",
+          "scarletwoman",
+          "imp"
         ],
-        "bluffs": [
-          "artist",
-          "clockmaker",
-          "oracle"
-        ],
+        "bluffs": [],
         "drunkShownId": null,
         "lunaticShownId": null,
         "lunaticShownExplicit": false,
         "lunaticBluffs": [],
         "godfatherOutsider": 1,
-        "evilTwinGoodId": "mathematician",
+        "evilTwinGoodId": null,
         "valid": true,
         "errors": []
       }
@@ -5236,31 +3503,21 @@
       "id": "presetBag-145",
       "name": "presetBag",
       "args": {
-        "scriptId": "snv",
-        "count": 12,
-        "variant": 0
+        "scriptId": "tb",
+        "count": 6,
+        "variant": 2
       },
       "expected": {
         "roles": [
-          "clockmaker",
-          "dreamer",
-          "seamstress",
-          "oracle",
-          "artist",
-          "flowergirl",
-          "towncrier",
-          "barber",
-          "sweetheart",
-          "witch",
-          "cerenovus",
-          "nodashii"
+          "chef",
+          "undertaker",
+          "virgin",
+          "drunk",
+          "spy",
+          "imp"
         ],
-        "bluffs": [
-          "juggler",
-          "mathematician",
-          "philosopher"
-        ],
-        "drunkShownId": null,
+        "bluffs": [],
+        "drunkShownId": "washerwoman",
         "lunaticShownId": null,
         "lunaticShownExplicit": false,
         "lunaticBluffs": [],
@@ -5274,29 +3531,24 @@
       "id": "presetBag-146",
       "name": "presetBag",
       "args": {
-        "scriptId": "snv",
-        "count": 12,
-        "variant": 1
+        "scriptId": "tb",
+        "count": 7,
+        "variant": 0
       },
       "expected": {
         "roles": [
-          "dreamer",
-          "philosopher",
-          "snakecharmer",
-          "savant",
-          "artist",
-          "oracle",
-          "mutant",
-          "sweetheart",
-          "barber",
-          "cerenovus",
-          "pithag",
-          "fanggu"
+          "chef",
+          "empath",
+          "fortuneteller",
+          "undertaker",
+          "washerwoman",
+          "poisoner",
+          "imp"
         ],
         "bluffs": [
-          "clockmaker",
-          "flowergirl",
-          "juggler"
+          "librarian",
+          "investigator",
+          "monk"
         ],
         "drunkShownId": null,
         "lunaticShownId": null,
@@ -5312,6 +3564,2902 @@
       "id": "presetBag-147",
       "name": "presetBag",
       "args": {
+        "scriptId": "tb",
+        "count": 7,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "empath",
+          "fortuneteller",
+          "monk",
+          "soldier",
+          "ravenkeeper",
+          "scarletwoman",
+          "imp"
+        ],
+        "bluffs": [
+          "washerwoman",
+          "librarian",
+          "investigator"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-148",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "tb",
+        "count": 7,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "chef",
+          "undertaker",
+          "virgin",
+          "slayer",
+          "mayor",
+          "spy",
+          "imp"
+        ],
+        "bluffs": [
+          "washerwoman",
+          "librarian",
+          "investigator"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-149",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "tb",
+        "count": 8,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "chef",
+          "empath",
+          "fortuneteller",
+          "undertaker",
+          "washerwoman",
+          "butler",
+          "poisoner",
+          "imp"
+        ],
+        "bluffs": [
+          "librarian",
+          "investigator",
+          "monk"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-150",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "tb",
+        "count": 8,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "empath",
+          "fortuneteller",
+          "monk",
+          "soldier",
+          "ravenkeeper",
+          "recluse",
+          "scarletwoman",
+          "imp"
+        ],
+        "bluffs": [
+          "washerwoman",
+          "librarian",
+          "investigator"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-151",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "tb",
+        "count": 8,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "chef",
+          "undertaker",
+          "virgin",
+          "slayer",
+          "mayor",
+          "drunk",
+          "spy",
+          "imp"
+        ],
+        "bluffs": [
+          "librarian",
+          "investigator",
+          "empath"
+        ],
+        "drunkShownId": "washerwoman",
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-152",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "tb",
+        "count": 9,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "chef",
+          "empath",
+          "fortuneteller",
+          "undertaker",
+          "washerwoman",
+          "butler",
+          "recluse",
+          "poisoner",
+          "imp"
+        ],
+        "bluffs": [
+          "librarian",
+          "investigator",
+          "monk"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-153",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "tb",
+        "count": 9,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "empath",
+          "fortuneteller",
+          "monk",
+          "soldier",
+          "ravenkeeper",
+          "recluse",
+          "butler",
+          "scarletwoman",
+          "imp"
+        ],
+        "bluffs": [
+          "washerwoman",
+          "librarian",
+          "investigator"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-154",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "tb",
+        "count": 9,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "chef",
+          "undertaker",
+          "virgin",
+          "slayer",
+          "mayor",
+          "drunk",
+          "saint",
+          "spy",
+          "imp"
+        ],
+        "bluffs": [
+          "librarian",
+          "investigator",
+          "empath"
+        ],
+        "drunkShownId": "washerwoman",
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-155",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "tb",
+        "count": 10,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "chef",
+          "empath",
+          "fortuneteller",
+          "undertaker",
+          "washerwoman",
+          "monk",
+          "virgin",
+          "poisoner",
+          "scarletwoman",
+          "imp"
+        ],
+        "bluffs": [
+          "librarian",
+          "investigator",
+          "ravenkeeper"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-156",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "tb",
+        "count": 10,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "empath",
+          "fortuneteller",
+          "monk",
+          "soldier",
+          "ravenkeeper",
+          "chef",
+          "undertaker",
+          "scarletwoman",
+          "poisoner",
+          "imp"
+        ],
+        "bluffs": [
+          "washerwoman",
+          "librarian",
+          "investigator"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-157",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "tb",
+        "count": 10,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "chef",
+          "undertaker",
+          "virgin",
+          "slayer",
+          "mayor",
+          "ravenkeeper",
+          "empath",
+          "spy",
+          "poisoner",
+          "imp"
+        ],
+        "bluffs": [
+          "washerwoman",
+          "librarian",
+          "investigator"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-158",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "tb",
+        "count": 11,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "chef",
+          "empath",
+          "fortuneteller",
+          "undertaker",
+          "washerwoman",
+          "monk",
+          "virgin",
+          "butler",
+          "poisoner",
+          "scarletwoman",
+          "imp"
+        ],
+        "bluffs": [
+          "librarian",
+          "investigator",
+          "ravenkeeper"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-159",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "tb",
+        "count": 11,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "empath",
+          "fortuneteller",
+          "monk",
+          "soldier",
+          "ravenkeeper",
+          "chef",
+          "undertaker",
+          "recluse",
+          "scarletwoman",
+          "poisoner",
+          "imp"
+        ],
+        "bluffs": [
+          "washerwoman",
+          "librarian",
+          "investigator"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-160",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "tb",
+        "count": 11,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "chef",
+          "undertaker",
+          "virgin",
+          "slayer",
+          "mayor",
+          "ravenkeeper",
+          "empath",
+          "drunk",
+          "spy",
+          "poisoner",
+          "imp"
+        ],
+        "bluffs": [
+          "librarian",
+          "investigator",
+          "fortuneteller"
+        ],
+        "drunkShownId": "washerwoman",
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-161",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "tb",
+        "count": 12,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "chef",
+          "empath",
+          "fortuneteller",
+          "undertaker",
+          "washerwoman",
+          "monk",
+          "virgin",
+          "butler",
+          "recluse",
+          "poisoner",
+          "scarletwoman",
+          "imp"
+        ],
+        "bluffs": [
+          "librarian",
+          "investigator",
+          "ravenkeeper"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-162",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "tb",
+        "count": 12,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "empath",
+          "fortuneteller",
+          "monk",
+          "soldier",
+          "ravenkeeper",
+          "chef",
+          "undertaker",
+          "recluse",
+          "butler",
+          "scarletwoman",
+          "poisoner",
+          "imp"
+        ],
+        "bluffs": [
+          "washerwoman",
+          "librarian",
+          "investigator"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-163",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "tb",
+        "count": 12,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "chef",
+          "undertaker",
+          "virgin",
+          "slayer",
+          "mayor",
+          "ravenkeeper",
+          "empath",
+          "drunk",
+          "saint",
+          "spy",
+          "poisoner",
+          "imp"
+        ],
+        "bluffs": [
+          "librarian",
+          "investigator",
+          "fortuneteller"
+        ],
+        "drunkShownId": "washerwoman",
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-164",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "tb",
+        "count": 13,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "chef",
+          "empath",
+          "fortuneteller",
+          "undertaker",
+          "washerwoman",
+          "monk",
+          "virgin",
+          "slayer",
+          "ravenkeeper",
+          "poisoner",
+          "scarletwoman",
+          "spy",
+          "imp"
+        ],
+        "bluffs": [
+          "librarian",
+          "investigator",
+          "soldier"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-165",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "tb",
+        "count": 13,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "empath",
+          "fortuneteller",
+          "monk",
+          "soldier",
+          "ravenkeeper",
+          "chef",
+          "undertaker",
+          "slayer",
+          "librarian",
+          "scarletwoman",
+          "poisoner",
+          "spy",
+          "imp"
+        ],
+        "bluffs": [
+          "washerwoman",
+          "investigator",
+          "virgin"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-166",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "tb",
+        "count": 13,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "chef",
+          "undertaker",
+          "virgin",
+          "slayer",
+          "mayor",
+          "ravenkeeper",
+          "empath",
+          "librarian",
+          "fortuneteller",
+          "spy",
+          "poisoner",
+          "scarletwoman",
+          "imp"
+        ],
+        "bluffs": [
+          "washerwoman",
+          "investigator",
+          "monk"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-167",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "tb",
+        "count": 14,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "chef",
+          "empath",
+          "fortuneteller",
+          "undertaker",
+          "washerwoman",
+          "monk",
+          "virgin",
+          "slayer",
+          "ravenkeeper",
+          "butler",
+          "poisoner",
+          "scarletwoman",
+          "spy",
+          "imp"
+        ],
+        "bluffs": [
+          "librarian",
+          "investigator",
+          "soldier"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-168",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "tb",
+        "count": 14,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "empath",
+          "fortuneteller",
+          "monk",
+          "soldier",
+          "ravenkeeper",
+          "chef",
+          "undertaker",
+          "slayer",
+          "librarian",
+          "recluse",
+          "scarletwoman",
+          "poisoner",
+          "spy",
+          "imp"
+        ],
+        "bluffs": [
+          "washerwoman",
+          "investigator",
+          "virgin"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-169",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "tb",
+        "count": 14,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "chef",
+          "undertaker",
+          "virgin",
+          "slayer",
+          "mayor",
+          "ravenkeeper",
+          "empath",
+          "librarian",
+          "fortuneteller",
+          "drunk",
+          "spy",
+          "poisoner",
+          "scarletwoman",
+          "imp"
+        ],
+        "bluffs": [
+          "investigator",
+          "monk",
+          "soldier"
+        ],
+        "drunkShownId": "washerwoman",
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-170",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "tb",
+        "count": 15,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "chef",
+          "empath",
+          "fortuneteller",
+          "undertaker",
+          "washerwoman",
+          "monk",
+          "virgin",
+          "slayer",
+          "ravenkeeper",
+          "butler",
+          "recluse",
+          "poisoner",
+          "scarletwoman",
+          "spy",
+          "imp"
+        ],
+        "bluffs": [
+          "librarian",
+          "investigator",
+          "soldier"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-171",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "tb",
+        "count": 15,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "empath",
+          "fortuneteller",
+          "monk",
+          "soldier",
+          "ravenkeeper",
+          "chef",
+          "undertaker",
+          "slayer",
+          "librarian",
+          "recluse",
+          "butler",
+          "scarletwoman",
+          "poisoner",
+          "spy",
+          "imp"
+        ],
+        "bluffs": [
+          "washerwoman",
+          "investigator",
+          "virgin"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-172",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "tb",
+        "count": 15,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "chef",
+          "undertaker",
+          "virgin",
+          "slayer",
+          "mayor",
+          "ravenkeeper",
+          "empath",
+          "librarian",
+          "fortuneteller",
+          "drunk",
+          "saint",
+          "spy",
+          "poisoner",
+          "scarletwoman",
+          "imp"
+        ],
+        "bluffs": [
+          "investigator",
+          "monk",
+          "soldier"
+        ],
+        "drunkShownId": "washerwoman",
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-173",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 5,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "chambermaid",
+          "innkeeper",
+          "fool",
+          "devilsadvocate",
+          "pukka"
+        ],
+        "bluffs": [],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-174",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 5,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "chambermaid",
+          "gossip",
+          "gambler",
+          "assassin",
+          "shabaloth"
+        ],
+        "bluffs": [],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-175",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 5,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "gambler",
+          "gossip",
+          "lunatic",
+          "godfather",
+          "zombuul"
+        ],
+        "bluffs": [],
+        "drunkShownId": null,
+        "lunaticShownId": "zombuul",
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-176",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 6,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "chambermaid",
+          "innkeeper",
+          "fool",
+          "tinker",
+          "devilsadvocate",
+          "pukka"
+        ],
+        "bluffs": [],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-177",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 6,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "chambermaid",
+          "gossip",
+          "gambler",
+          "moonchild",
+          "assassin",
+          "shabaloth"
+        ],
+        "bluffs": [],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-178",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 6,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "gambler",
+          "gossip",
+          "lunatic",
+          "goon",
+          "godfather",
+          "zombuul"
+        ],
+        "bluffs": [],
+        "drunkShownId": null,
+        "lunaticShownId": "zombuul",
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-179",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 7,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "chambermaid",
+          "innkeeper",
+          "fool",
+          "grandmother",
+          "sailor",
+          "devilsadvocate",
+          "pukka"
+        ],
+        "bluffs": [
+          "courtier",
+          "exorcist",
+          "gambler"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-180",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 7,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "chambermaid",
+          "gossip",
+          "gambler",
+          "grandmother",
+          "courtier",
+          "assassin",
+          "shabaloth"
+        ],
+        "bluffs": [
+          "exorcist",
+          "fool",
+          "innkeeper"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-181",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 7,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "gambler",
+          "gossip",
+          "professor",
+          "tealady",
+          "lunatic",
+          "godfather",
+          "zombuul"
+        ],
+        "bluffs": [
+          "chambermaid",
+          "courtier",
+          "exorcist"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": "zombuul",
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-182",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 8,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "chambermaid",
+          "innkeeper",
+          "fool",
+          "grandmother",
+          "sailor",
+          "tinker",
+          "devilsadvocate",
+          "pukka"
+        ],
+        "bluffs": [
+          "courtier",
+          "exorcist",
+          "gambler"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-183",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 8,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "chambermaid",
+          "gossip",
+          "gambler",
+          "grandmother",
+          "courtier",
+          "moonchild",
+          "assassin",
+          "shabaloth"
+        ],
+        "bluffs": [
+          "exorcist",
+          "fool",
+          "innkeeper"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-184",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 8,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "gambler",
+          "gossip",
+          "professor",
+          "tealady",
+          "lunatic",
+          "goon",
+          "godfather",
+          "zombuul"
+        ],
+        "bluffs": [
+          "chambermaid",
+          "courtier",
+          "exorcist"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": "zombuul",
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-185",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 9,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "chambermaid",
+          "innkeeper",
+          "fool",
+          "grandmother",
+          "sailor",
+          "tinker",
+          "goon",
+          "devilsadvocate",
+          "pukka"
+        ],
+        "bluffs": [
+          "courtier",
+          "exorcist",
+          "gambler"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-186",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 9,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "chambermaid",
+          "gossip",
+          "gambler",
+          "grandmother",
+          "courtier",
+          "moonchild",
+          "tinker",
+          "assassin",
+          "shabaloth"
+        ],
+        "bluffs": [
+          "exorcist",
+          "fool",
+          "innkeeper"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-187",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 9,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "gambler",
+          "gossip",
+          "professor",
+          "tealady",
+          "lunatic",
+          "goon",
+          "tinker",
+          "godfather",
+          "zombuul"
+        ],
+        "bluffs": [
+          "chambermaid",
+          "courtier",
+          "exorcist"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": "zombuul",
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-188",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 10,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "chambermaid",
+          "innkeeper",
+          "fool",
+          "grandmother",
+          "sailor",
+          "exorcist",
+          "gossip",
+          "devilsadvocate",
+          "assassin",
+          "pukka"
+        ],
+        "bluffs": [
+          "courtier",
+          "gambler",
+          "minstrel"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-189",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 10,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "chambermaid",
+          "gossip",
+          "gambler",
+          "grandmother",
+          "courtier",
+          "professor",
+          "exorcist",
+          "assassin",
+          "mastermind",
+          "shabaloth"
+        ],
+        "bluffs": [
+          "fool",
+          "innkeeper",
+          "minstrel"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-190",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 10,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "gambler",
+          "gossip",
+          "professor",
+          "tealady",
+          "sailor",
+          "minstrel",
+          "lunatic",
+          "godfather",
+          "mastermind",
+          "zombuul"
+        ],
+        "bluffs": [
+          "chambermaid",
+          "courtier",
+          "exorcist"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": "zombuul",
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-191",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 11,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "chambermaid",
+          "innkeeper",
+          "fool",
+          "grandmother",
+          "sailor",
+          "exorcist",
+          "gossip",
+          "tinker",
+          "devilsadvocate",
+          "assassin",
+          "pukka"
+        ],
+        "bluffs": [
+          "courtier",
+          "gambler",
+          "minstrel"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-192",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 11,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "chambermaid",
+          "gossip",
+          "gambler",
+          "grandmother",
+          "courtier",
+          "professor",
+          "exorcist",
+          "moonchild",
+          "assassin",
+          "mastermind",
+          "shabaloth"
+        ],
+        "bluffs": [
+          "fool",
+          "innkeeper",
+          "minstrel"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-193",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 11,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "gambler",
+          "gossip",
+          "professor",
+          "tealady",
+          "sailor",
+          "minstrel",
+          "lunatic",
+          "goon",
+          "godfather",
+          "mastermind",
+          "zombuul"
+        ],
+        "bluffs": [
+          "chambermaid",
+          "courtier",
+          "exorcist"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": "zombuul",
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-194",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 12,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "chambermaid",
+          "innkeeper",
+          "fool",
+          "grandmother",
+          "sailor",
+          "exorcist",
+          "gossip",
+          "tinker",
+          "goon",
+          "devilsadvocate",
+          "assassin",
+          "pukka"
+        ],
+        "bluffs": [
+          "courtier",
+          "gambler",
+          "minstrel"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-195",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 12,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "chambermaid",
+          "gossip",
+          "gambler",
+          "grandmother",
+          "courtier",
+          "professor",
+          "exorcist",
+          "moonchild",
+          "tinker",
+          "assassin",
+          "mastermind",
+          "shabaloth"
+        ],
+        "bluffs": [
+          "fool",
+          "innkeeper",
+          "minstrel"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-196",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 12,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "gambler",
+          "gossip",
+          "professor",
+          "tealady",
+          "sailor",
+          "minstrel",
+          "lunatic",
+          "goon",
+          "tinker",
+          "godfather",
+          "mastermind",
+          "zombuul"
+        ],
+        "bluffs": [
+          "chambermaid",
+          "courtier",
+          "exorcist"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": "zombuul",
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-197",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 13,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "chambermaid",
+          "innkeeper",
+          "fool",
+          "grandmother",
+          "sailor",
+          "exorcist",
+          "gossip",
+          "courtier",
+          "tealady",
+          "devilsadvocate",
+          "assassin",
+          "mastermind",
+          "pukka"
+        ],
+        "bluffs": [
+          "gambler",
+          "minstrel",
+          "pacifist"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-198",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 13,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "chambermaid",
+          "gossip",
+          "gambler",
+          "grandmother",
+          "courtier",
+          "professor",
+          "exorcist",
+          "minstrel",
+          "innkeeper",
+          "assassin",
+          "mastermind",
+          "devilsadvocate",
+          "shabaloth"
+        ],
+        "bluffs": [
+          "fool",
+          "pacifist",
+          "sailor"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-199",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 13,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "gambler",
+          "gossip",
+          "professor",
+          "tealady",
+          "sailor",
+          "minstrel",
+          "courtier",
+          "chambermaid",
+          "lunatic",
+          "godfather",
+          "mastermind",
+          "assassin",
+          "zombuul"
+        ],
+        "bluffs": [
+          "exorcist",
+          "fool",
+          "grandmother"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": "zombuul",
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-200",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 14,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "chambermaid",
+          "innkeeper",
+          "fool",
+          "grandmother",
+          "sailor",
+          "exorcist",
+          "gossip",
+          "courtier",
+          "tealady",
+          "tinker",
+          "devilsadvocate",
+          "assassin",
+          "mastermind",
+          "pukka"
+        ],
+        "bluffs": [
+          "gambler",
+          "minstrel",
+          "pacifist"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-201",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 14,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "chambermaid",
+          "gossip",
+          "gambler",
+          "grandmother",
+          "courtier",
+          "professor",
+          "exorcist",
+          "minstrel",
+          "innkeeper",
+          "moonchild",
+          "assassin",
+          "mastermind",
+          "devilsadvocate",
+          "shabaloth"
+        ],
+        "bluffs": [
+          "fool",
+          "pacifist",
+          "sailor"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-202",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 14,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "gambler",
+          "gossip",
+          "professor",
+          "tealady",
+          "sailor",
+          "minstrel",
+          "courtier",
+          "chambermaid",
+          "lunatic",
+          "goon",
+          "godfather",
+          "mastermind",
+          "assassin",
+          "zombuul"
+        ],
+        "bluffs": [
+          "exorcist",
+          "fool",
+          "grandmother"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": "zombuul",
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-203",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 15,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "chambermaid",
+          "innkeeper",
+          "fool",
+          "grandmother",
+          "sailor",
+          "exorcist",
+          "gossip",
+          "courtier",
+          "tealady",
+          "tinker",
+          "goon",
+          "devilsadvocate",
+          "assassin",
+          "mastermind",
+          "pukka"
+        ],
+        "bluffs": [
+          "gambler",
+          "minstrel",
+          "pacifist"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-204",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 15,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "chambermaid",
+          "gossip",
+          "gambler",
+          "grandmother",
+          "courtier",
+          "professor",
+          "exorcist",
+          "minstrel",
+          "innkeeper",
+          "moonchild",
+          "tinker",
+          "assassin",
+          "mastermind",
+          "devilsadvocate",
+          "shabaloth"
+        ],
+        "bluffs": [
+          "fool",
+          "pacifist",
+          "sailor"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-205",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "bmr",
+        "count": 15,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "gambler",
+          "gossip",
+          "professor",
+          "tealady",
+          "sailor",
+          "minstrel",
+          "courtier",
+          "chambermaid",
+          "lunatic",
+          "goon",
+          "tinker",
+          "godfather",
+          "mastermind",
+          "assassin",
+          "zombuul"
+        ],
+        "bluffs": [
+          "exorcist",
+          "fool",
+          "grandmother"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": "zombuul",
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-206",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "snv",
+        "count": 5,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "clockmaker",
+          "dreamer",
+          "seamstress",
+          "witch",
+          "nodashii"
+        ],
+        "bluffs": [],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-207",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "snv",
+        "count": 5,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "dreamer",
+          "philosopher",
+          "mutant",
+          "cerenovus",
+          "fanggu"
+        ],
+        "bluffs": [],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-208",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "snv",
+        "count": 5,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "mathematician",
+          "flowergirl",
+          "towncrier",
+          "eviltwin",
+          "vortox"
+        ],
+        "bluffs": [],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": "mathematician",
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-209",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "snv",
+        "count": 6,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "clockmaker",
+          "dreamer",
+          "seamstress",
+          "barber",
+          "witch",
+          "nodashii"
+        ],
+        "bluffs": [],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-210",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "snv",
+        "count": 6,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "dreamer",
+          "philosopher",
+          "mutant",
+          "sweetheart",
+          "cerenovus",
+          "fanggu"
+        ],
+        "bluffs": [],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-211",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "snv",
+        "count": 6,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "mathematician",
+          "flowergirl",
+          "towncrier",
+          "klutz",
+          "eviltwin",
+          "vortox"
+        ],
+        "bluffs": [],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": "mathematician",
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-212",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "snv",
+        "count": 7,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "clockmaker",
+          "dreamer",
+          "seamstress",
+          "oracle",
+          "artist",
+          "witch",
+          "nodashii"
+        ],
+        "bluffs": [
+          "flowergirl",
+          "juggler",
+          "mathematician"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-213",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "snv",
+        "count": 7,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "dreamer",
+          "philosopher",
+          "snakecharmer",
+          "savant",
+          "mutant",
+          "cerenovus",
+          "fanggu"
+        ],
+        "bluffs": [
+          "artist",
+          "clockmaker",
+          "flowergirl"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-214",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "snv",
+        "count": 7,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "mathematician",
+          "flowergirl",
+          "towncrier",
+          "juggler",
+          "sage",
+          "eviltwin",
+          "vortox"
+        ],
+        "bluffs": [
+          "artist",
+          "clockmaker",
+          "dreamer"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": "mathematician",
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-215",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "snv",
+        "count": 8,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "clockmaker",
+          "dreamer",
+          "seamstress",
+          "oracle",
+          "artist",
+          "barber",
+          "witch",
+          "nodashii"
+        ],
+        "bluffs": [
+          "flowergirl",
+          "juggler",
+          "mathematician"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-216",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "snv",
+        "count": 8,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "dreamer",
+          "philosopher",
+          "snakecharmer",
+          "savant",
+          "mutant",
+          "sweetheart",
+          "cerenovus",
+          "fanggu"
+        ],
+        "bluffs": [
+          "artist",
+          "clockmaker",
+          "flowergirl"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-217",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "snv",
+        "count": 8,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "mathematician",
+          "flowergirl",
+          "towncrier",
+          "juggler",
+          "sage",
+          "klutz",
+          "eviltwin",
+          "vortox"
+        ],
+        "bluffs": [
+          "artist",
+          "clockmaker",
+          "dreamer"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": "mathematician",
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-218",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "snv",
+        "count": 9,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "clockmaker",
+          "dreamer",
+          "seamstress",
+          "oracle",
+          "artist",
+          "barber",
+          "sweetheart",
+          "witch",
+          "nodashii"
+        ],
+        "bluffs": [
+          "flowergirl",
+          "juggler",
+          "mathematician"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-219",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "snv",
+        "count": 9,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "dreamer",
+          "philosopher",
+          "snakecharmer",
+          "savant",
+          "mutant",
+          "sweetheart",
+          "barber",
+          "cerenovus",
+          "fanggu"
+        ],
+        "bluffs": [
+          "artist",
+          "clockmaker",
+          "flowergirl"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-220",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "snv",
+        "count": 9,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "mathematician",
+          "flowergirl",
+          "towncrier",
+          "juggler",
+          "sage",
+          "klutz",
+          "sweetheart",
+          "eviltwin",
+          "vortox"
+        ],
+        "bluffs": [
+          "artist",
+          "clockmaker",
+          "dreamer"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": "mathematician",
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-221",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "snv",
+        "count": 10,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "clockmaker",
+          "dreamer",
+          "seamstress",
+          "oracle",
+          "artist",
+          "flowergirl",
+          "towncrier",
+          "witch",
+          "cerenovus",
+          "nodashii"
+        ],
+        "bluffs": [
+          "juggler",
+          "mathematician",
+          "philosopher"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-222",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "snv",
+        "count": 10,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "dreamer",
+          "philosopher",
+          "snakecharmer",
+          "savant",
+          "artist",
+          "oracle",
+          "mutant",
+          "cerenovus",
+          "pithag",
+          "fanggu"
+        ],
+        "bluffs": [
+          "clockmaker",
+          "flowergirl",
+          "juggler"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-223",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "snv",
+        "count": 10,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "mathematician",
+          "flowergirl",
+          "towncrier",
+          "juggler",
+          "sage",
+          "dreamer",
+          "savant",
+          "eviltwin",
+          "witch",
+          "vortox"
+        ],
+        "bluffs": [
+          "artist",
+          "clockmaker",
+          "oracle"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": "mathematician",
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-224",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "snv",
+        "count": 11,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "clockmaker",
+          "dreamer",
+          "seamstress",
+          "oracle",
+          "artist",
+          "flowergirl",
+          "towncrier",
+          "barber",
+          "witch",
+          "cerenovus",
+          "nodashii"
+        ],
+        "bluffs": [
+          "juggler",
+          "mathematician",
+          "philosopher"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-225",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "snv",
+        "count": 11,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "dreamer",
+          "philosopher",
+          "snakecharmer",
+          "savant",
+          "artist",
+          "oracle",
+          "mutant",
+          "sweetheart",
+          "cerenovus",
+          "pithag",
+          "fanggu"
+        ],
+        "bluffs": [
+          "clockmaker",
+          "flowergirl",
+          "juggler"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-226",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "snv",
+        "count": 11,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "mathematician",
+          "flowergirl",
+          "towncrier",
+          "juggler",
+          "sage",
+          "dreamer",
+          "savant",
+          "klutz",
+          "eviltwin",
+          "witch",
+          "vortox"
+        ],
+        "bluffs": [
+          "artist",
+          "clockmaker",
+          "oracle"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": "mathematician",
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-227",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "snv",
+        "count": 12,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "clockmaker",
+          "dreamer",
+          "seamstress",
+          "oracle",
+          "artist",
+          "flowergirl",
+          "towncrier",
+          "barber",
+          "sweetheart",
+          "witch",
+          "cerenovus",
+          "nodashii"
+        ],
+        "bluffs": [
+          "juggler",
+          "mathematician",
+          "philosopher"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-228",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "snv",
+        "count": 12,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "dreamer",
+          "philosopher",
+          "snakecharmer",
+          "savant",
+          "artist",
+          "oracle",
+          "mutant",
+          "sweetheart",
+          "barber",
+          "cerenovus",
+          "pithag",
+          "fanggu"
+        ],
+        "bluffs": [
+          "clockmaker",
+          "flowergirl",
+          "juggler"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-229",
+      "name": "presetBag",
+      "args": {
         "scriptId": "snv",
         "count": 12,
         "variant": 2
@@ -5347,7 +6495,7 @@
       }
     },
     {
-      "id": "presetBag-148",
+      "id": "presetBag-230",
       "name": "presetBag",
       "args": {
         "scriptId": "snv",
@@ -5386,7 +6534,7 @@
       }
     },
     {
-      "id": "presetBag-149",
+      "id": "presetBag-231",
       "name": "presetBag",
       "args": {
         "scriptId": "snv",
@@ -5425,7 +6573,7 @@
       }
     },
     {
-      "id": "presetBag-150",
+      "id": "presetBag-232",
       "name": "presetBag",
       "args": {
         "scriptId": "snv",
@@ -5464,7 +6612,7 @@
       }
     },
     {
-      "id": "presetBag-151",
+      "id": "presetBag-233",
       "name": "presetBag",
       "args": {
         "scriptId": "snv",
@@ -5504,7 +6652,7 @@
       }
     },
     {
-      "id": "presetBag-152",
+      "id": "presetBag-234",
       "name": "presetBag",
       "args": {
         "scriptId": "snv",
@@ -5544,133 +6692,11 @@
       }
     },
     {
-      "id": "presetBag-153",
+      "id": "presetBag-235",
       "name": "presetBag",
       "args": {
         "scriptId": "snv",
         "count": 14,
-        "variant": 2
-      },
-      "expected": {
-        "roles": [
-          "mathematician",
-          "flowergirl",
-          "towncrier",
-          "juggler",
-          "sage",
-          "dreamer",
-          "savant",
-          "seamstress",
-          "philosopher",
-          "klutz",
-          "eviltwin",
-          "witch",
-          "cerenovus",
-          "vortox"
-        ],
-        "bluffs": [
-          "artist",
-          "clockmaker",
-          "oracle"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": "mathematician",
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-154",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "snv",
-        "count": 15,
-        "variant": 0
-      },
-      "expected": {
-        "roles": [
-          "clockmaker",
-          "dreamer",
-          "seamstress",
-          "oracle",
-          "artist",
-          "flowergirl",
-          "towncrier",
-          "sage",
-          "mathematician",
-          "barber",
-          "sweetheart",
-          "witch",
-          "cerenovus",
-          "eviltwin",
-          "nodashii"
-        ],
-        "bluffs": [
-          "juggler",
-          "philosopher",
-          "savant"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": "clockmaker",
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-155",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "snv",
-        "count": 15,
-        "variant": 1
-      },
-      "expected": {
-        "roles": [
-          "dreamer",
-          "philosopher",
-          "snakecharmer",
-          "savant",
-          "artist",
-          "oracle",
-          "clockmaker",
-          "seamstress",
-          "mutant",
-          "sweetheart",
-          "barber",
-          "cerenovus",
-          "pithag",
-          "witch",
-          "fanggu"
-        ],
-        "bluffs": [
-          "flowergirl",
-          "juggler",
-          "mathematician"
-        ],
-        "drunkShownId": null,
-        "lunaticShownId": null,
-        "lunaticShownExplicit": false,
-        "lunaticBluffs": [],
-        "godfatherOutsider": 1,
-        "evilTwinGoodId": null,
-        "valid": true,
-        "errors": []
-      }
-    },
-    {
-      "id": "presetBag-156",
-      "name": "presetBag",
-      "args": {
-        "scriptId": "snv",
-        "count": 15,
         "variant": 2
       },
       "expected": {
@@ -5685,6 +6711,128 @@
           "seamstress",
           "philosopher",
           "klutz",
+          "eviltwin",
+          "witch",
+          "cerenovus",
+          "vortox"
+        ],
+        "bluffs": [
+          "artist",
+          "clockmaker",
+          "oracle"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": "mathematician",
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-236",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "snv",
+        "count": 15,
+        "variant": 0
+      },
+      "expected": {
+        "roles": [
+          "clockmaker",
+          "dreamer",
+          "seamstress",
+          "oracle",
+          "artist",
+          "flowergirl",
+          "towncrier",
+          "sage",
+          "mathematician",
+          "barber",
+          "sweetheart",
+          "witch",
+          "cerenovus",
+          "eviltwin",
+          "nodashii"
+        ],
+        "bluffs": [
+          "juggler",
+          "philosopher",
+          "savant"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": "clockmaker",
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-237",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "snv",
+        "count": 15,
+        "variant": 1
+      },
+      "expected": {
+        "roles": [
+          "dreamer",
+          "philosopher",
+          "snakecharmer",
+          "savant",
+          "artist",
+          "oracle",
+          "clockmaker",
+          "seamstress",
+          "mutant",
+          "sweetheart",
+          "barber",
+          "cerenovus",
+          "pithag",
+          "witch",
+          "fanggu"
+        ],
+        "bluffs": [
+          "flowergirl",
+          "juggler",
+          "mathematician"
+        ],
+        "drunkShownId": null,
+        "lunaticShownId": null,
+        "lunaticShownExplicit": false,
+        "lunaticBluffs": [],
+        "godfatherOutsider": 1,
+        "evilTwinGoodId": null,
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "presetBag-238",
+      "name": "presetBag",
+      "args": {
+        "scriptId": "snv",
+        "count": 15,
+        "variant": 2
+      },
+      "expected": {
+        "roles": [
+          "mathematician",
+          "flowergirl",
+          "towncrier",
+          "juggler",
+          "sage",
+          "dreamer",
+          "savant",
+          "seamstress",
+          "philosopher",
+          "klutz",
           "sweetheart",
           "eviltwin",
           "witch",
@@ -5707,7 +6855,7 @@
       }
     },
     {
-      "id": "officialPreset-157",
+      "id": "officialPreset-239",
       "name": "officialPreset",
       "args": {
         "scriptId": "tb",
@@ -5740,7 +6888,7 @@
       }
     },
     {
-      "id": "officialPreset-158",
+      "id": "officialPreset-240",
       "name": "officialPreset",
       "args": {
         "scriptId": "bmr",
@@ -5777,7 +6925,7 @@
       }
     },
     {
-      "id": "officialPreset-159",
+      "id": "officialPreset-241",
       "name": "officialPreset",
       "args": {
         "scriptId": "snv",
@@ -5817,7 +6965,7 @@
       }
     },
     {
-      "id": "bagMechanics-160",
+      "id": "bagMechanics-242",
       "name": "bagMechanics",
       "args": {
         "roles": [
@@ -5848,7 +6996,7 @@
       }
     },
     {
-      "id": "bagMechanics-161",
+      "id": "bagMechanics-243",
       "name": "bagMechanics",
       "args": {
         "roles": [
@@ -5883,7 +7031,7 @@
       }
     },
     {
-      "id": "bagMechanics-162",
+      "id": "bagMechanics-244",
       "name": "bagMechanics",
       "args": {
         "roles": [
@@ -5914,7 +7062,7 @@
       }
     },
     {
-      "id": "bagMechanics-163",
+      "id": "bagMechanics-245",
       "name": "bagMechanics",
       "args": {
         "roles": [
@@ -5942,7 +7090,7 @@
       }
     },
     {
-      "id": "randomBag-164",
+      "id": "randomBag-246",
       "name": "randomBag",
       "args": {
         "label": "tb-5",
@@ -6010,7 +7158,7 @@
       }
     },
     {
-      "id": "randomBag-165",
+      "id": "randomBag-247",
       "name": "randomBag",
       "args": {
         "label": "tb-8",
@@ -6095,7 +7243,7 @@
       }
     },
     {
-      "id": "randomBag-166",
+      "id": "randomBag-248",
       "name": "randomBag",
       "args": {
         "label": "tb-10",
@@ -6181,7 +7329,7 @@
       }
     },
     {
-      "id": "randomBag-167",
+      "id": "randomBag-249",
       "name": "randomBag",
       "args": {
         "label": "tb-godfather-minus",
@@ -6269,7 +7417,7 @@
       }
     },
     {
-      "id": "randomBag-168",
+      "id": "randomBag-250",
       "name": "randomBag",
       "args": {
         "label": "bmr-7",
@@ -6360,7 +7508,7 @@
       }
     },
     {
-      "id": "randomBag-169",
+      "id": "randomBag-251",
       "name": "randomBag",
       "args": {
         "label": "bmr-12",
@@ -6452,7 +7600,7 @@
       }
     },
     {
-      "id": "randomBag-170",
+      "id": "randomBag-252",
       "name": "randomBag",
       "args": {
         "label": "snv-6",
@@ -6527,7 +7675,7 @@
       }
     },
     {
-      "id": "randomBag-171",
+      "id": "randomBag-253",
       "name": "randomBag",
       "args": {
         "label": "snv-13",
@@ -6620,7 +7768,7 @@
       }
     },
     {
-      "id": "swapBagRole-172",
+      "id": "swapBagRole-254",
       "name": "swapBagRole",
       "args": {
         "bag": {
@@ -6707,7 +7855,7 @@
       }
     },
     {
-      "id": "swapBagRole-173",
+      "id": "swapBagRole-255",
       "name": "swapBagRole",
       "args": {
         "bag": {
@@ -6794,7 +7942,7 @@
       }
     },
     {
-      "id": "swapBagRole-174",
+      "id": "swapBagRole-256",
       "name": "swapBagRole",
       "args": {
         "bag": {
@@ -6881,7 +8029,7 @@
       }
     },
     {
-      "id": "swapBagRole-175",
+      "id": "swapBagRole-257",
       "name": "swapBagRole",
       "args": {
         "bag": {
@@ -6968,7 +8116,7 @@
       }
     },
     {
-      "id": "swapBagRole-176",
+      "id": "swapBagRole-258",
       "name": "swapBagRole",
       "args": {
         "bag": {
@@ -7055,7 +8203,7 @@
       }
     },
     {
-      "id": "swapBagRole-177",
+      "id": "swapBagRole-259",
       "name": "swapBagRole",
       "args": {
         "bag": {
@@ -7144,7 +8292,7 @@
       }
     },
     {
-      "id": "swapBagRole-178",
+      "id": "swapBagRole-260",
       "name": "swapBagRole",
       "args": {
         "bag": {
@@ -7230,7 +8378,7 @@
       }
     },
     {
-      "id": "scriptSupport-179",
+      "id": "scriptSupport-261",
       "name": "scriptSupport",
       "args": {
         "label": "tb",
@@ -7295,7 +8443,7 @@
       }
     },
     {
-      "id": "scriptSupport-180",
+      "id": "scriptSupport-262",
       "name": "scriptSupport",
       "args": {
         "label": "bmr",
@@ -7366,7 +8514,7 @@
       }
     },
     {
-      "id": "scriptSupport-181",
+      "id": "scriptSupport-263",
       "name": "scriptSupport",
       "args": {
         "label": "snv",
@@ -7437,7 +8585,7 @@
       }
     },
     {
-      "id": "scriptSupport-182",
+      "id": "scriptSupport-264",
       "name": "scriptSupport",
       "args": {
         "label": "mixed",
@@ -7504,7 +8652,7 @@
       }
     },
     {
-      "id": "scriptSupport-183",
+      "id": "scriptSupport-265",
       "name": "scriptSupport",
       "args": {
         "label": "unknown",
@@ -7531,7 +8679,7 @@
       }
     },
     {
-      "id": "scriptSupport-184",
+      "id": "scriptSupport-266",
       "name": "scriptSupport",
       "args": {
         "label": "jinx",
@@ -7567,7 +8715,7 @@
       }
     },
     {
-      "id": "roleSupportEntries-185",
+      "id": "roleSupportEntries-267",
       "name": "roleSupportEntries",
       "args": {
         "label": "tb",
@@ -7710,7 +8858,7 @@
       ]
     },
     {
-      "id": "roleSupportEntries-186",
+      "id": "roleSupportEntries-268",
       "name": "roleSupportEntries",
       "args": {
         "label": "mixed",
@@ -7757,7 +8905,7 @@
       ]
     },
     {
-      "id": "roleSupportEntries-187",
+      "id": "roleSupportEntries-269",
       "name": "roleSupportEntries",
       "args": {
         "label": "unknown",
@@ -7774,7 +8922,7 @@
       ]
     },
     {
-      "id": "legalRegistrations-188",
+      "id": "legalRegistrations-270",
       "name": "legalRegistrations",
       "args": {
         "roleId": "spy"
@@ -7784,7 +8932,7 @@
       ]
     },
     {
-      "id": "legalRegistrations-189",
+      "id": "legalRegistrations-271",
       "name": "legalRegistrations",
       "args": {
         "roleId": "recluse"
@@ -7796,7 +8944,7 @@
       ]
     },
     {
-      "id": "legalRegistrations-190",
+      "id": "legalRegistrations-272",
       "name": "legalRegistrations",
       "args": {
         "roleId": "chef"
@@ -7804,7 +8952,7 @@
       "expected": []
     },
     {
-      "id": "legalRegistrations-191",
+      "id": "legalRegistrations-273",
       "name": "legalRegistrations",
       "args": {
         "roleId": null
@@ -7812,7 +8960,7 @@
       "expected": []
     },
     {
-      "id": "caseForStep-192",
+      "id": "caseForStep-274",
       "name": "caseForStep",
       "args": {
         "step": {
@@ -7825,7 +8973,7 @@
       "expected": "flowergirl-answer"
     },
     {
-      "id": "caseForStep-193",
+      "id": "caseForStep-275",
       "name": "caseForStep",
       "args": {
         "step": {
@@ -7838,7 +8986,7 @@
       "expected": "towncrier-answer"
     },
     {
-      "id": "caseForStep-194",
+      "id": "caseForStep-276",
       "name": "caseForStep",
       "args": {
         "step": {
@@ -7852,7 +9000,7 @@
       "expected": "information-pair"
     },
     {
-      "id": "caseForStep-195",
+      "id": "caseForStep-277",
       "name": "caseForStep",
       "args": {
         "step": {
@@ -7866,7 +9014,7 @@
       "expected": "false-information"
     },
     {
-      "id": "caseForStep-196",
+      "id": "caseForStep-278",
       "name": "caseForStep",
       "args": {
         "step": {
@@ -7882,7 +9030,7 @@
       "expected": "registration-ambiguity"
     },
     {
-      "id": "caseForStep-197",
+      "id": "caseForStep-279",
       "name": "caseForStep",
       "args": {
         "step": {
@@ -7898,7 +9046,7 @@
       "expected": "false-information"
     },
     {
-      "id": "caseForStep-198",
+      "id": "caseForStep-280",
       "name": "caseForStep",
       "args": {
         "step": {
@@ -7913,7 +9061,7 @@
       "expected": "false-information"
     },
     {
-      "id": "caseForStep-199",
+      "id": "caseForStep-281",
       "name": "caseForStep",
       "args": {
         "step": {
@@ -7926,7 +9074,7 @@
       "expected": "false-information"
     },
     {
-      "id": "describeRegistrations-200",
+      "id": "describeRegistrations-282",
       "name": "describeRegistrations",
       "args": {
         "state": {
@@ -7979,7 +9127,7 @@
       "expected": "Боря → good, Вера → evil"
     },
     {
-      "id": "describeRegistrations-201",
+      "id": "describeRegistrations-283",
       "name": "describeRegistrations",
       "args": {
         "state": {
@@ -8029,7 +9177,7 @@
       "expected": "—"
     },
     {
-      "id": "describeRegistrations-202",
+      "id": "describeRegistrations-284",
       "name": "describeRegistrations",
       "args": {
         "state": {
@@ -8079,7 +9227,7 @@
       "expected": "—"
     },
     {
-      "id": "registrationError-203",
+      "id": "registrationError-285",
       "name": "registrationError",
       "args": {
         "label": "spy-good",
@@ -8132,7 +9280,7 @@
       "expected": null
     },
     {
-      "id": "registrationError-204",
+      "id": "registrationError-286",
       "name": "registrationError",
       "args": {
         "label": "recluse-demon",
@@ -8185,7 +9333,7 @@
       "expected": null
     },
     {
-      "id": "registrationError-205",
+      "id": "registrationError-287",
       "name": "registrationError",
       "args": {
         "label": "chef",
@@ -8238,7 +9386,7 @@
       "expected": "Этот персонаж не меняет регистрацию."
     },
     {
-      "id": "registrationError-206",
+      "id": "registrationError-288",
       "name": "registrationError",
       "args": {
         "label": "unknown-player",
@@ -8291,7 +9439,7 @@
       "expected": "Нет такого игрока для регистрации."
     },
     {
-      "id": "registrationError-207",
+      "id": "registrationError-289",
       "name": "registrationError",
       "args": {
         "label": "bad-value",
@@ -8344,7 +9492,7 @@
       "expected": "Недопустимое значение регистрации."
     },
     {
-      "id": "registrationError-208",
+      "id": "registrationError-290",
       "name": "registrationError",
       "args": {
         "label": "empty",
@@ -8395,7 +9543,7 @@
       "expected": null
     },
     {
-      "id": "givenIsLegal-209",
+      "id": "givenIsLegal-291",
       "name": "givenIsLegal",
       "args": {
         "label": "null-info",
@@ -8449,7 +9597,7 @@
       "expected": true
     },
     {
-      "id": "givenIsLegal-210",
+      "id": "givenIsLegal-292",
       "name": "givenIsLegal",
       "args": {
         "label": "no-choice",
@@ -8504,7 +9652,7 @@
       "expected": true
     },
     {
-      "id": "givenIsLegal-211",
+      "id": "givenIsLegal-293",
       "name": "givenIsLegal",
       "args": {
         "label": "one-of-two-zero",
@@ -8565,7 +9713,7 @@
       "expected": true
     },
     {
-      "id": "givenIsLegal-212",
+      "id": "givenIsLegal-294",
       "name": "givenIsLegal",
       "args": {
         "label": "one-of-two-prepared",
@@ -8635,7 +9783,7 @@
       "expected": true
     },
     {
-      "id": "givenIsLegal-213",
+      "id": "givenIsLegal-295",
       "name": "givenIsLegal",
       "args": {
         "label": "one-of-two-prepared-wrong-role",
@@ -8702,7 +9850,7 @@
       "expected": false
     },
     {
-      "id": "givenIsLegal-214",
+      "id": "givenIsLegal-296",
       "name": "givenIsLegal",
       "args": {
         "label": "one-of-two-missing-pair",
@@ -8763,7 +9911,7 @@
       "expected": false
     },
     {
-      "id": "givenIsLegal-215",
+      "id": "givenIsLegal-297",
       "name": "givenIsLegal",
       "args": {
         "label": "role-pair",
@@ -8827,7 +9975,7 @@
       "expected": true
     },
     {
-      "id": "givenIsLegal-216",
+      "id": "givenIsLegal-298",
       "name": "givenIsLegal",
       "args": {
         "label": "number",
@@ -8889,7 +10037,7 @@
       "expected": true
     },
     {
-      "id": "givenIsLegal-217",
+      "id": "givenIsLegal-299",
       "name": "givenIsLegal",
       "args": {
         "label": "number-bad",
@@ -8951,7 +10099,7 @@
       "expected": false
     },
     {
-      "id": "givenIsLegal-218",
+      "id": "givenIsLegal-300",
       "name": "givenIsLegal",
       "args": {
         "label": "yes-no",
@@ -9012,7 +10160,7 @@
       "expected": true
     },
     {
-      "id": "givenIsLegal-219",
+      "id": "givenIsLegal-301",
       "name": "givenIsLegal",
       "args": {
         "label": "character",
@@ -9073,7 +10221,7 @@
       "expected": true
     },
     {
-      "id": "givenIsLegal-220",
+      "id": "givenIsLegal-302",
       "name": "givenIsLegal",
       "args": {
         "label": "free-form",
@@ -9131,7 +10279,7 @@
       "expected": true
     },
     {
-      "id": "givenIsLegal-221",
+      "id": "givenIsLegal-303",
       "name": "givenIsLegal",
       "args": {
         "label": "missing-given",
@@ -9187,6 +10335,426 @@
         }
       },
       "expected": false
+    },
+    {
+      "id": "hasAbility-304",
+      "name": "hasAbility",
+      "args": {
+        "label": "healthy",
+        "playerId": "p1",
+        "roleId": "chef"
+      },
+      "expected": true,
+      "state": {
+        "players": {
+          "p1": {
+            "id": "p1",
+            "roleId": "chef",
+            "alive": true
+          }
+        },
+        "effects": []
+      }
+    },
+    {
+      "id": "hasTrueAbility-305",
+      "name": "hasTrueAbility",
+      "args": {
+        "label": "healthy",
+        "playerId": "p1",
+        "roleId": "chef"
+      },
+      "expected": true,
+      "state": {
+        "players": {
+          "p1": {
+            "id": "p1",
+            "roleId": "chef",
+            "alive": true
+          }
+        },
+        "effects": []
+      }
+    },
+    {
+      "id": "hasAbility-306",
+      "name": "hasAbility",
+      "args": {
+        "label": "healthy",
+        "playerId": "p1",
+        "roleId": "spy"
+      },
+      "expected": false,
+      "state": {
+        "players": {
+          "p1": {
+            "id": "p1",
+            "roleId": "chef",
+            "alive": true
+          }
+        },
+        "effects": []
+      }
+    },
+    {
+      "id": "hasTrueAbility-307",
+      "name": "hasTrueAbility",
+      "args": {
+        "label": "healthy",
+        "playerId": "p1",
+        "roleId": "spy"
+      },
+      "expected": false,
+      "state": {
+        "players": {
+          "p1": {
+            "id": "p1",
+            "roleId": "chef",
+            "alive": true
+          }
+        },
+        "effects": []
+      }
+    },
+    {
+      "id": "hasAbility-308",
+      "name": "hasAbility",
+      "args": {
+        "label": "drunk",
+        "playerId": "p1",
+        "roleId": "empath"
+      },
+      "expected": true,
+      "state": {
+        "players": {
+          "p1": {
+            "id": "p1",
+            "roleId": "drunk",
+            "shownRoleId": "empath",
+            "alive": true
+          }
+        },
+        "effects": []
+      }
+    },
+    {
+      "id": "hasTrueAbility-309",
+      "name": "hasTrueAbility",
+      "args": {
+        "label": "drunk",
+        "playerId": "p1",
+        "roleId": "empath"
+      },
+      "expected": false,
+      "state": {
+        "players": {
+          "p1": {
+            "id": "p1",
+            "roleId": "drunk",
+            "shownRoleId": "empath",
+            "alive": true
+          }
+        },
+        "effects": []
+      }
+    },
+    {
+      "id": "hasAbility-310",
+      "name": "hasAbility",
+      "args": {
+        "label": "drunk",
+        "playerId": "p1",
+        "roleId": "drunk"
+      },
+      "expected": false,
+      "state": {
+        "players": {
+          "p1": {
+            "id": "p1",
+            "roleId": "drunk",
+            "shownRoleId": "empath",
+            "alive": true
+          }
+        },
+        "effects": []
+      }
+    },
+    {
+      "id": "hasTrueAbility-311",
+      "name": "hasTrueAbility",
+      "args": {
+        "label": "drunk",
+        "playerId": "p1",
+        "roleId": "drunk"
+      },
+      "expected": true,
+      "state": {
+        "players": {
+          "p1": {
+            "id": "p1",
+            "roleId": "drunk",
+            "shownRoleId": "empath",
+            "alive": true
+          }
+        },
+        "effects": []
+      }
+    },
+    {
+      "id": "hasAbility-312",
+      "name": "hasAbility",
+      "args": {
+        "label": "drunk",
+        "playerId": "p1",
+        "roleId": "chef"
+      },
+      "expected": false,
+      "state": {
+        "players": {
+          "p1": {
+            "id": "p1",
+            "roleId": "drunk",
+            "shownRoleId": "empath",
+            "alive": true
+          }
+        },
+        "effects": []
+      }
+    },
+    {
+      "id": "hasTrueAbility-313",
+      "name": "hasTrueAbility",
+      "args": {
+        "label": "drunk",
+        "playerId": "p1",
+        "roleId": "chef"
+      },
+      "expected": false,
+      "state": {
+        "players": {
+          "p1": {
+            "id": "p1",
+            "roleId": "drunk",
+            "shownRoleId": "empath",
+            "alive": true
+          }
+        },
+        "effects": []
+      }
+    },
+    {
+      "id": "hasAbility-314",
+      "name": "hasAbility",
+      "args": {
+        "label": "poisoned",
+        "playerId": "p1",
+        "roleId": "chef"
+      },
+      "expected": true,
+      "state": {
+        "players": {
+          "p1": {
+            "id": "p1",
+            "roleId": "chef",
+            "alive": true
+          }
+        },
+        "effects": [
+          {
+            "id": "poison-1",
+            "kind": "poisoned",
+            "targetId": "p1",
+            "active": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "hasTrueAbility-315",
+      "name": "hasTrueAbility",
+      "args": {
+        "label": "poisoned",
+        "playerId": "p1",
+        "roleId": "chef"
+      },
+      "expected": true,
+      "state": {
+        "players": {
+          "p1": {
+            "id": "p1",
+            "roleId": "chef",
+            "alive": true
+          }
+        },
+        "effects": [
+          {
+            "id": "poison-1",
+            "kind": "poisoned",
+            "targetId": "p1",
+            "active": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "hasAbility-316",
+      "name": "hasAbility",
+      "args": {
+        "label": "dead",
+        "playerId": "p1",
+        "roleId": "chef"
+      },
+      "expected": true,
+      "state": {
+        "players": {
+          "p1": {
+            "id": "p1",
+            "roleId": "chef",
+            "alive": false
+          }
+        },
+        "effects": []
+      }
+    },
+    {
+      "id": "hasTrueAbility-317",
+      "name": "hasTrueAbility",
+      "args": {
+        "label": "dead",
+        "playerId": "p1",
+        "roleId": "chef"
+      },
+      "expected": true,
+      "state": {
+        "players": {
+          "p1": {
+            "id": "p1",
+            "roleId": "chef",
+            "alive": false
+          }
+        },
+        "effects": []
+      }
+    },
+    {
+      "id": "hasAbility-318",
+      "name": "hasAbility",
+      "args": {
+        "label": "changed",
+        "playerId": "p1",
+        "roleId": "chef"
+      },
+      "expected": true,
+      "state": {
+        "players": {
+          "p1": {
+            "id": "p1",
+            "roleId": "spy",
+            "alive": true,
+            "used": {
+              "philosopherAbility": "chef"
+            }
+          }
+        },
+        "effects": []
+      }
+    },
+    {
+      "id": "hasTrueAbility-319",
+      "name": "hasTrueAbility",
+      "args": {
+        "label": "changed",
+        "playerId": "p1",
+        "roleId": "chef"
+      },
+      "expected": true,
+      "state": {
+        "players": {
+          "p1": {
+            "id": "p1",
+            "roleId": "spy",
+            "alive": true,
+            "used": {
+              "philosopherAbility": "chef"
+            }
+          }
+        },
+        "effects": []
+      }
+    },
+    {
+      "id": "hasAbility-320",
+      "name": "hasAbility",
+      "args": {
+        "label": "changed",
+        "playerId": "p1",
+        "roleId": "spy"
+      },
+      "expected": true,
+      "state": {
+        "players": {
+          "p1": {
+            "id": "p1",
+            "roleId": "spy",
+            "alive": true,
+            "used": {
+              "philosopherAbility": "chef"
+            }
+          }
+        },
+        "effects": []
+      }
+    },
+    {
+      "id": "hasTrueAbility-321",
+      "name": "hasTrueAbility",
+      "args": {
+        "label": "changed",
+        "playerId": "p1",
+        "roleId": "spy"
+      },
+      "expected": true,
+      "state": {
+        "players": {
+          "p1": {
+            "id": "p1",
+            "roleId": "spy",
+            "alive": true,
+            "used": {
+              "philosopherAbility": "chef"
+            }
+          }
+        },
+        "effects": []
+      }
+    },
+    {
+      "id": "hasAbility-322",
+      "name": "hasAbility",
+      "args": {
+        "label": "missing-player",
+        "playerId": "p1",
+        "roleId": "chef"
+      },
+      "expected": false,
+      "state": {
+        "players": {},
+        "effects": []
+      }
+    },
+    {
+      "id": "hasTrueAbility-323",
+      "name": "hasTrueAbility",
+      "args": {
+        "label": "missing-player",
+        "playerId": "p1",
+        "roleId": "chef"
+      },
+      "expected": false,
+      "state": {
+        "players": {},
+        "effects": []
+      }
     }
   ]
 }

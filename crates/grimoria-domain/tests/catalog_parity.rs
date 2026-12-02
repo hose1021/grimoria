@@ -45,8 +45,15 @@ fn catalog_matches_the_typescript_oracle_structurally_and_byte_wise() {
         let args = field(test_case, "args").expect("case args").to_wire();
         let expected = field(test_case, "expected").expect("case expected");
 
-        let response = Value::parse(&grimoria_domain::catalog::catalog_json(&name, &args))
-            .unwrap_or_else(|error| panic!("{id}: invalid response: {error}"));
+        let response = match field(test_case, "state") {
+            Some(state) => Value::parse(&grimoria_domain::catalog::ability_json(
+                &state.to_wire(),
+                &name,
+                &args,
+            )),
+            None => Value::parse(&grimoria_domain::catalog::catalog_json(&name, &args)),
+        }
+        .unwrap_or_else(|error| panic!("{id}: invalid response: {error}"));
         assert_eq!(
             field(&response, "ok"),
             Some(&Value::Bool(true)),

@@ -36,6 +36,7 @@ import {
   ALL_ROLES,
   BMR_ALL,
   SNV_ALL,
+  bagErrors,
   bluffCandidates,
   isBmrScript,
   isManualScript,
@@ -43,6 +44,7 @@ import {
   isSnvScript,
   randomBag,
   requiredBluffs,
+  roleLabel,
   swapBagRole,
   swapCandidates,
   type SwappableBag,
@@ -52,19 +54,31 @@ import {
   sectsAndVioletsScript,
   troubleBrewingScript,
 } from "../src/core/model/scripts.ts";
+import { hasAbility, hasTrueAbility } from "../src/core/model/state.ts";
 import { roleSupportEntries, scriptSupport } from "../src/core/model/support.ts";
 import type { GameState, RoleId, Script } from "../src/core/model/types.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-type Case = { id: string; name: string; args: Record<string, unknown>; expected: unknown };
+type Case = {
+  id: string;
+  name: string;
+  args: Record<string, unknown>;
+  expected: unknown;
+  state?: GameState | Record<string, unknown>;
+};
 
 const cases: Case[] = [];
 let nextId = 0;
 
-function add(name: string, args: Record<string, unknown>, expected: unknown) {
+function add(
+  name: string,
+  args: Record<string, unknown>,
+  expected: unknown,
+  state?: GameState | Record<string, unknown>,
+) {
   nextId += 1;
-  cases.push({ id: `${name}-${nextId}`, name, args, expected });
+  cases.push({ id: `${name}-${nextId}`, name, args, expected, ...(state ? { state } : {}) });
 }
 
 function recordedRng(seed: number): { next: () => number; used: number[] } {
@@ -124,6 +138,95 @@ add("COMMAND_STATUS", {}, COMMAND_STATUS);
 add("HOST_CHOICE_CASES", {}, HOST_CHOICE_CASES);
 add("HOST_CHOICE_REASONS", {}, HOST_CHOICE_REASONS);
 add("MADNESS_PENALTIES", {}, MADNESS_PENALTIES);
+
+for (const roleId of [...ALL_ROLES, ...BMR_ALL, ...SNV_ALL, "notarole", "", null]) {
+  add("roleLabel", { roleId }, roleLabel(roleId));
+}
+
+const bagErrorCases: Array<[string, Record<string, unknown>]> = [
+  [
+    "tb-outside-bmr",
+    {
+      count: 5,
+      roles: ["chef", "empath", "fortuneteller", "poisoner", "imp"],
+      pool: BMR_ALL,
+    },
+  ],
+  [
+    "bmr-outside-tb",
+    {
+      count: 5,
+      roles: ["chambermaid", "innkeeper", "fool", "devilsadvocate", "pukka"],
+      pool: ALL_ROLES,
+    },
+  ],
+  [
+    "snv-outside-tb",
+    {
+      count: 5,
+      roles: ["clockmaker", "dreamer", "seamstress", "witch", "nodashii"],
+      pool: ALL_ROLES,
+    },
+  ],
+  [
+    "tb-bluffs-team",
+    {
+      count: 7,
+      pool: ALL_ROLES,
+      roles: ["chef", "empath", "fortuneteller", "undertaker", "washerwoman", "poisoner", "imp"],
+      bluffs: ["imp", "poisoner", "baron"],
+    },
+  ],
+  [
+    "tb-bluffs-inplay",
+    {
+      count: 7,
+      pool: ALL_ROLES,
+      roles: ["chef", "empath", "fortuneteller", "undertaker", "washerwoman", "poisoner", "imp"],
+      bluffs: ["chef", "empath", "fortuneteller"],
+    },
+  ],
+  [
+    "tb-bluffs-drunk",
+    {
+      count: 8,
+      pool: ALL_ROLES,
+      roles: [
+        "chef",
+        "empath",
+        "fortuneteller",
+        "undertaker",
+        "washerwoman",
+        "butler",
+        "poisoner",
+        "imp",
+      ],
+      bluffs: ["chef", "baron", "imp"],
+    },
+  ],
+  [
+    "bmr-bluffs-lunatic",
+    {
+      count: 8,
+      pool: BMR_ALL,
+      roles: [
+        "chambermaid",
+        "innkeeper",
+        "fool",
+        "grandmother",
+        "sailor",
+        "tinker",
+        "devilsadvocate",
+        "pukka",
+      ],
+      bluffs: ["pukka", "goon", "tinker"],
+      lunaticShownId: "pukka",
+    },
+  ],
+];
+for (const [label, input] of bagErrorCases) {
+  add("bagErrors", { label, ...input }, bagErrors(input as never));
+}
 
 // --- Script predicates -----------------------------------------------------
 
@@ -460,6 +563,48 @@ for (const [label, info, given, version] of legalInfoCases) {
     { label, info, given, state: baseState, version },
     givenIsLegal(info as never, given as never, baseState, version),
   );
+}
+
+function abilityState(
+  players: Record<string, Record<string, unknown>>,
+  effects: Record<string, unknown>[] = [],
+): GameState {
+  return { players, effects } as unknown as GameState;
+}
+
+const abilityStates: Array<[string, GameState, string[]]> = [
+  ["healthy", abilityState({ p1: { id: "p1", roleId: "chef", alive: true } }), ["chef", "spy"]],
+  [
+    "drunk",
+    abilityState({
+      p1: { id: "p1", roleId: "drunk", shownRoleId: "empath", alive: true },
+    }),
+    ["empath", "drunk", "chef"],
+  ],
+  [
+    "poisoned",
+    abilityState({ p1: { id: "p1", roleId: "chef", alive: true } }, [
+      { id: "poison-1", kind: "poisoned", targetId: "p1", active: true },
+    ]),
+    ["chef"],
+  ],
+  ["dead", abilityState({ p1: { id: "p1", roleId: "chef", alive: false } }), ["chef"]],
+  [
+    "changed",
+    abilityState({
+      p1: { id: "p1", roleId: "spy", alive: true, used: { philosopherAbility: "chef" } },
+    }),
+    ["chef", "spy"],
+  ],
+  ["missing-player", abilityState({}), ["chef"]],
+];
+
+for (const [label, state, roleIds] of abilityStates) {
+  for (const roleId of roleIds) {
+    const player = state.players.p1;
+    add("hasAbility", { label, playerId: "p1", roleId }, hasAbility(player, roleId), state);
+    add("hasTrueAbility", { label, playerId: "p1", roleId }, hasTrueAbility(player, roleId), state);
+  }
 }
 
 const fixture = { source: "scripts/catalog-fixtures.ts", cases };

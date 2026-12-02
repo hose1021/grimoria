@@ -103,6 +103,18 @@ pub fn run(name: &str, args: &Value) -> Result<Value, String> {
         "legalRegistrations" => Ok(strings(&legal_registrations(
             arg_string(args, "roleId").as_deref(),
         ))),
+        "roleLabel" => Ok(Value::String(Wtf16::from_utf8(&role_label(
+            arg_string(args, "roleId").as_deref(),
+        )))),
+        "bagErrors" => Ok(Value::Array(bag_errors(
+            arg_number(args, "count").unwrap_or_default() as u32,
+            &arg_strings(args, "roles"),
+            &arg_strings(args, "bluffs"),
+            arg_string(args, "drunkShownId").as_deref(),
+            arg_string(args, "lunaticShownId").as_deref(),
+            &arg_strings(args, "pool"),
+            godfather_outsider(args)?,
+        ))),
         "caseForStep" => Ok(Value::String(Wtf16::from_utf8(&case_for_step(args)))),
         "describeRegistrations" => Ok(Value::String(Wtf16::from_utf8(&describe_registrations(
             args,
@@ -115,8 +127,59 @@ pub fn run(name: &str, args: &Value) -> Result<Value, String> {
     }
 }
 
+/// Evaluates a state-taking ability predicate: `hasAbility` or
+/// `hasTrueAbility`. Arguments carry `playerId` and `roleId`.
+pub fn ability_json(state_json: &str, name: &str, args_json: &str) -> String {
+    let state = match crate::State::parse(state_json) {
+        Ok(state) => state,
+        Err(error) => return error.to_failure_json(),
+    };
+    let args = if args_json.trim().is_empty() {
+        Value::Null
+    } else {
+        match Value::parse(args_json) {
+            Ok(args) => args,
+            Err(error) => return error.to_failure_json(),
+        }
+    };
+    match ability_predicate(&state, name, &args) {
+        Ok(result) => model::object(vec![
+            ("ok", Value::Bool(true)),
+            ("result", Value::Bool(result)),
+        ])
+        .to_wire(),
+        Err(message) => WireError::ContractViolation { message }.to_failure_json(),
+    }
+}
+
+fn ability_predicate(state: &crate::State, name: &str, args: &Value) -> Result<bool, String> {
+    let player_id =
+        arg_string(args, "playerId").ok_or_else(|| "playerId is required".to_string())?;
+    let role_id = arg_string(args, "roleId").ok_or_else(|| "roleId is required".to_string())?;
+    let Some(player) =
+        model::get(state.value(), "players").and_then(|players| model::get(players, &player_id))
+    else {
+        return Ok(false);
+    };
+    let printed = model::string(player, "roleId").and_then(|id| id.to_utf8().ok());
+    let effective = if printed.as_deref() == Some("drunk") {
+        model::string(player, "shownRoleId").and_then(|id| id.to_utf8().ok())
+    } else {
+        printed.clone()
+    };
+    let borrowed = model::get(player, "used")
+        .and_then(|used| model::string(used, "philosopherAbility"))
+        .and_then(|id| id.to_utf8().ok());
+    let matches_borrowed = borrowed.as_deref() == Some(role_id.as_str());
+    match name {
+        "hasAbility" => Ok(effective.as_deref() == Some(role_id.as_str()) || matches_borrowed),
+        "hasTrueAbility" => Ok(printed.as_deref() == Some(role_id.as_str()) || matches_borrowed),
+        other => Err(format!("unknown ability predicate: {other}")),
+    }
+}
+
 // ---------------------------------------------------------------------------
-// Constants
+// Dispatcher entry points stay above the helper definitions.
 
 const COMMAND_STATUS: [(&str, &str); 3] = [
     ("ALLOWED", "allowed"),
@@ -699,6 +762,7 @@ fn preset_bag(args: &Value) -> Option<Value> {
         drunk.as_deref(),
         lunatic.as_deref(),
         &pool,
+        1,
     );
     let mut fields = vec![("roles".to_string(), strings(&roles))];
     if let Value::Object(entries) = &extras {
@@ -723,6 +787,7 @@ fn bag_errors(
     drunk_shown: Option<&str>,
     lunatic_shown: Option<&str>,
     pool: &[String],
+    godfather_outsider: i32,
 ) -> Vec<Value> {
     let mut errors = Vec::new();
     let add = |errors: &mut Vec<Value>, code: &str, message: String, vars: Option<Value>| {
@@ -778,12 +843,12 @@ fn bag_errors(
             add(
                 &mut errors,
                 "outside-script",
-                format!("{id} не входит в выбранный сценарий."),
+                format!("{} не входит в выбранный сценарий.", role_label(Some(id))),
                 Some(model::object(vec![("role", model::text_value(id))])),
             );
         }
     }
-    let required = composition_for(count, roles, 1);
+    let required = composition_for(count, roles, godfather_outsider);
     let got = bag_counts(roles);
     if let Some(required) = required {
         let impossible = required.iter().any(|value| *value < 0);
@@ -931,14 +996,14 @@ fn bag_errors(
             add(
                 &mut errors,
                 "bluffs-team",
-                format!("{id} — не добрая роль."),
+                format!("{} — не добрая роль.", role_label(Some(id))),
                 Some(model::object(vec![("role", model::text_value(id))])),
             );
         } else if !pool.contains(id) {
             add(
                 &mut errors,
                 "bluffs-outside-script",
-                format!("{id} не входит в выбранный сценарий."),
+                format!("{} не входит в выбранный сценарий.", role_label(Some(id))),
                 Some(model::object(vec![("role", model::text_value(id))])),
             );
         }
@@ -946,7 +1011,7 @@ fn bag_errors(
             add(
                 &mut errors,
                 "bluffs-inplay",
-                format!("{id} уже в игре."),
+                format!("{} уже в игре.", role_label(Some(id))),
                 Some(model::object(vec![("role", model::text_value(id))])),
             );
         }
@@ -955,7 +1020,8 @@ fn bag_errors(
                 &mut errors,
                 "bluffs-drunk",
                 format!(
-                    "{id} — маска Пьяницы. Если отдать её Демону как блеф, Демон получит подсказку о Пьянице."
+                    "{} — маска Пьяницы. Если отдать её Демону как блеф, Демон получит подсказку о Пьянице.",
+                    role_label(Some(id))
                 ),
                 Some(model::object(vec![("role", model::text_value(id))])),
             );
@@ -965,7 +1031,8 @@ fn bag_errors(
                 &mut errors,
                 "bluffs-lunatic",
                 format!(
-                    "{id} — маска Безумца. Если отдать её Демону как блеф, Демон получит подсказку о Безумце."
+                    "{} — маска Безумца. Если отдать её Демону как блеф, Демон получит подсказку о Безумце.",
+                    role_label(Some(id))
                 ),
                 Some(model::object(vec![("role", model::text_value(id))])),
             );
@@ -1474,6 +1541,94 @@ const SUPPORT_STORYTELLER: &[&str] = &[
     "tinker",
     "vortox",
 ];
+
+const ROLE_NAMES_RU: &[(&str, &str)] = &[
+    ("washerwoman", "Прачка"),
+    ("librarian", "Библиотекарь"),
+    ("investigator", "Сыщик"),
+    ("chef", "Повар"),
+    ("empath", "Эмпат"),
+    ("fortuneteller", "Гадалка"),
+    ("undertaker", "Гробовщик"),
+    ("monk", "Монах"),
+    ("ravenkeeper", "Смотритель Воронов"),
+    ("virgin", "Девственница"),
+    ("slayer", "Истребитель"),
+    ("soldier", "Солдат"),
+    ("mayor", "Мэр"),
+    ("butler", "Дворецкий"),
+    ("drunk", "Пьяница"),
+    ("recluse", "Затворник"),
+    ("saint", "Святой"),
+    ("poisoner", "Отравитель"),
+    ("spy", "Шпион"),
+    ("scarletwoman", "Блудница"),
+    ("baron", "Барон"),
+    ("imp", "Чёрт"),
+    ("chambermaid", "Горничная"),
+    ("courtier", "Придворный"),
+    ("exorcist", "Экзорцист"),
+    ("fool", "Шут"),
+    ("gambler", "Азартный Игрок"),
+    ("gossip", "Сплетница"),
+    ("grandmother", "Бабушка"),
+    ("innkeeper", "Трактирщик"),
+    ("minstrel", "Менестрель"),
+    ("pacifist", "Пацифист"),
+    ("professor", "Профессор"),
+    ("sailor", "Моряк"),
+    ("tealady", "Травница"),
+    ("goon", "Наёмник"),
+    ("lunatic", "Безумец"),
+    ("moonchild", "Дитя Луны"),
+    ("tinker", "Механик"),
+    ("assassin", "Ассасин"),
+    ("devilsadvocate", "Адвокат Дьявола"),
+    ("godfather", "Крёстный Отец"),
+    ("mastermind", "Кукловод"),
+    ("po", "По"),
+    ("pukka", "Пукка"),
+    ("shabaloth", "Шабалот"),
+    ("zombuul", "Зомбул"),
+    ("artist", "Художник"),
+    ("clockmaker", "Часовщик"),
+    ("dreamer", "Сновидец"),
+    ("flowergirl", "Цветочница"),
+    ("juggler", "Жонглёр"),
+    ("mathematician", "Математик"),
+    ("oracle", "Оракул"),
+    ("philosopher", "Философ"),
+    ("sage", "Мудрец"),
+    ("savant", "Савант"),
+    ("seamstress", "Швея"),
+    ("snakecharmer", "Заклинатель Змей"),
+    ("towncrier", "Глашатай"),
+    ("barber", "Цирюльник"),
+    ("klutz", "Растяпа"),
+    ("mutant", "Уродец"),
+    ("sweetheart", "Душечка"),
+    ("cerenovus", "Цереновус"),
+    ("eviltwin", "Злой Близнец"),
+    ("pithag", "Яга"),
+    ("witch", "Ведьма"),
+    ("fanggu", "Фань Гу"),
+    ("nodashii", "Но Даши"),
+    ("vigormortis", "Вигормортис"),
+    ("vortox", "Вортокс"),
+];
+
+fn role_label(role_id: Option<&str>) -> String {
+    let Some(role_id) = role_id.filter(|id| !id.is_empty()) else {
+        return "—".to_string();
+    };
+    if let Some((_, label)) = ROLE_NAMES_RU.iter().find(|(id, _)| *id == role_id) {
+        return (*label).to_string();
+    }
+    registry::character(role_id).map_or_else(
+        || role_id.to_string(),
+        |character| character.name.to_string(),
+    )
+}
 
 fn support_level(role_id: &str) -> Support {
     if SUPPORT_VERIFIED.contains(&role_id) {

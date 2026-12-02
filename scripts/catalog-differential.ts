@@ -14,7 +14,13 @@ import { fileURLToPath } from "node:url";
 
 import { safeDifference } from "./set-notes-diagnostics.ts";
 
-type Case = { id: string; name: string; args: Record<string, unknown>; expected: unknown };
+type Case = {
+  id: string;
+  name: string;
+  args: Record<string, unknown>;
+  expected: unknown;
+  state?: Record<string, unknown>;
+};
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const args = process.argv.slice(2);
@@ -27,6 +33,7 @@ const generated = resolve(modulePath);
 writeFileSync(resolve(dirname(generated), "package.json"), '{"type":"commonjs"}\n');
 const wasm = createRequire(import.meta.url)(generated) as {
   catalog_state: (name: string, argsJson: string) => string;
+  ability_state: (stateJson: string, name: string, argsJson: string) => string;
 };
 
 const fixture = JSON.parse(
@@ -38,7 +45,13 @@ function wire(value: unknown): string {
 }
 
 function rustResult(testCase: Case): unknown {
-  const raw = wasm.catalog_state(testCase.name, wire(testCase.args));
+  const raw = testCase.state
+    ? wasm.ability_state(
+        JSON.stringify(testCase.state),
+        testCase.name,
+        JSON.stringify(testCase.args),
+      )
+    : wasm.catalog_state(testCase.name, JSON.stringify(testCase.args));
   const response = JSON.parse(raw) as { ok?: boolean; result?: unknown; message?: string };
   assert.equal(response.ok, true, `${testCase.id}: ${response.message ?? raw}`);
   return response.result;
