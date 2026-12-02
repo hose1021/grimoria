@@ -174,6 +174,9 @@ pub fn composition_for_shift(
     if has("godfather") {
         outsiders += godfather_shift;
     }
+    if has("fanggu") {
+        outsiders += 1;
+    }
     let shift = outsiders - base_outsiders;
     let townsfolk = i32::try_from(value[0]).ok()? - shift;
     value[0] = u32::try_from(townsfolk).ok()?;

@@ -84,14 +84,8 @@ mod tests {
             model::player_role(&state, &w("7")).as_deref(),
             Some("snakecharmer")
         );
-        assert_eq!(
-            model::alignment_of_player(&state, &w("6")),
-            Some("evil")
-        );
-        assert_eq!(
-            model::alignment_of_player(&state, &w("7")),
-            Some("good")
-        );
+        assert_eq!(model::alignment_of_player(&state, &w("6")), Some("evil"));
+        assert_eq!(model::alignment_of_player(&state, &w("7")), Some("good"));
     }
 
     #[test]
@@ -149,11 +143,7 @@ mod tests {
             r#"{"id":"d","kind":"drunk","sourceId":"7","targetId":"6","start":{"phase":"night","number":2},"expires":{"phase":"night","number":3},"active":true}"#,
         ] {
             let (mut state, mut context) = snakecharmer_state(&format!("[{effect}]"));
-            assert!(effects::is_impaired(
-                &state,
-                &w("6"),
-                at(AtPhase::Night, 2)
-            ));
+            assert!(effects::is_impaired(&state, &w("6"), at(AtPhase::Night, 2)));
 
             complete(&mut state, &mut context, &["7"]);
 

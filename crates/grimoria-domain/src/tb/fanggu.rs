@@ -60,15 +60,8 @@ pub fn resolve(
     }
     mark_jumped(state);
     let number = model::night_number(state).max(1);
-    let Some(death) = death::kill_with(
-        state,
-        context,
-        attacker,
-        "fanggu",
-        "night",
-        number,
-        true,
-    ) else {
+    let Some(death) = death::kill_with(state, context, attacker, "fanggu", "night", number, true)
+    else {
         return death::Attack::NoDeath("Смерти нет.".to_string());
     };
     death::Attack::Death {
@@ -199,10 +192,7 @@ mod tests {
             state,
             context,
             &key,
-            &object(vec![(
-                "targetIds",
-                Value::Array(vec![text_value(target)]),
-            )]),
+            &object(vec![("targetIds", Value::Array(vec![text_value(target)]))]),
         )
     }
 
@@ -243,7 +233,10 @@ mod tests {
 
         complete(&mut state, &mut context, "3").unwrap();
 
-        assert!(!model::is_alive(&state, &id("3")), "the second Outsider dies");
+        assert!(
+            !model::is_alive(&state, &id("3")),
+            "the second Outsider dies"
+        );
         assert!(model::is_alive(&state, &id("2")), "the new Fang Gu lives");
         assert_eq!(
             model::player_role(&state, &id("2")).as_deref(),
@@ -270,8 +263,7 @@ mod tests {
     #[test]
     fn the_setup_adds_one_outsider() {
         let base = crate::tb::roles::composition_for(8, &[]).unwrap();
-        let fanggu =
-            crate::tb::roles::composition_for(8, &["fanggu".to_string()]).unwrap();
+        let fanggu = crate::tb::roles::composition_for(8, &["fanggu".to_string()]).unwrap();
         assert_eq!(base, [5, 1, 1, 1]);
         assert_eq!(fanggu, [4, 2, 1, 1]);
     }

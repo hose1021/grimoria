@@ -229,13 +229,7 @@ fn moonchild_step(state: &State, night: u32, index: usize) -> Option<Value> {
 
 /// Roles whose printed night slot is a death trigger, never a normal wake; a
 /// borrowed ability must not wake a living Philosopher for them.
-const NO_BORROWED_WAKE: [&str; 5] = [
-    "sage",
-    "sweetheart",
-    "moonchild",
-    "ravenkeeper",
-    "barber",
-];
+const NO_BORROWED_WAKE: [&str; 5] = ["sage", "sweetheart", "moonchild", "ravenkeeper", "barber"];
 
 /// The printed slot of the borrowed ability's normal wake on this night.
 fn borrowed_wake_index(state: &State, night: u32, character: &str) -> Option<usize> {
@@ -272,15 +266,7 @@ fn borrowed_wake_step(
         }
     };
     let (info_kind, target_mode) = role_step_spec(character, night);
-    let mut step = make_role_step(
-        state,
-        night,
-        slot,
-        character,
-        actor,
-        info_kind,
-        target_mode,
-    );
+    let mut step = make_role_step(state, night, slot, character, actor, info_kind, target_mode);
     set(&mut step, "order", Value::Number(order));
     Some(step)
 }

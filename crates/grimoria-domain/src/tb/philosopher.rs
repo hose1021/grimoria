@@ -80,12 +80,6 @@ pub fn choice_problem(state: &State, actor: &Wtf16, character: &str) -> Option<P
     if !definition.team.is_good() {
         return Some(Problem::new("error.2", "Выберите доброго персонажа."));
     }
-    if in_play(state, character) {
-        return Some(Problem::new(
-            "error.29",
-            "Этот персонаж уже в игре: Философ выбирает персонажа вне игры.",
-        ));
-    }
     None
 }
 
@@ -106,6 +100,24 @@ pub fn resolve(state: &mut State, actor: &Wtf16, character: &str) -> Result<Outc
         set(&mut used, "philosopherAbility", text_value(character));
         set(player, "used", used);
     });
+    if in_play(state, character) {
+        // Philosopher r2421: a chosen in-play character's holder is drunk
+        // until dusk.
+        let at = crate::effects::state_at(state);
+        let night = model::night_number(state).max(1);
+        let expires = crate::effects::DeadAt {
+            phase: crate::effects::AtPhase::Night,
+            number: night + 1,
+        };
+        let holders: Vec<Wtf16> = model::ordered(state)
+            .into_iter()
+            .filter(|(_, player)| model::role_of(player).as_deref() == Some(character))
+            .map(|(id, _)| id)
+            .collect();
+        for holder in holders {
+            crate::effects::add_player_effect(state, "drunk", actor, &holder, at, Some(expires));
+        }
+    }
     Ok(Outcome::Gained)
 }
 
@@ -250,11 +262,13 @@ mod tests {
 
         let completed = borrow(&mut state, &mut context, "clockmaker").unwrap();
 
-        assert_eq!(super::borrowed(&state, &w("1")), Some("clockmaker".to_string()));
+        assert_eq!(
+            super::borrowed(&state, &w("1")),
+            Some("clockmaker".to_string())
+        );
         assert!(spent(&state, &w("1")));
         assert_eq!(
-            model::get(&completed, "given")
-                .and_then(|given| model::string(given, "character")),
+            model::get(&completed, "given").and_then(|given| model::string(given, "character")),
             Some(w("clockmaker"))
         );
     }
@@ -281,7 +295,8 @@ mod tests {
             .find(|step| model::string_eq(step, "roleId", "dreamer"))
             .expect("the Dreamer wakes");
         assert!(
-            model::number(borrowed, "order").unwrap() > model::number(philosopher, "order").unwrap(),
+            model::number(borrowed, "order").unwrap()
+                > model::number(philosopher, "order").unwrap(),
             "the borrowed wake follows the Philosopher"
         );
         assert!(
@@ -298,23 +313,18 @@ mod tests {
     }
 
     #[test]
-    fn an_in_play_character_is_rejected_without_spending() {
+    fn an_in_play_character_is_gained_and_its_holder_is_drunk() {
         let (mut state, mut context) = night_state(1);
 
-        let problem = borrow(&mut state, &mut context, "dreamer").unwrap_err();
+        borrow(&mut state, &mut context, "dreamer").unwrap();
 
-        match problem {
-            crate::tb::night::StepProblem::Rejected { error_code, .. } => {
-                assert_eq!(error_code, "error.29");
-            }
-            other => panic!("expected a rejection, got {other:?}"),
-        }
-        assert!(!spent(&state, &w("1")));
-        assert_eq!(super::borrowed(&state, &w("1")), None);
-        assert!(night_queue(&state).iter().all(|step| {
-            !(model::string_eq(step, "roleId", "dreamer")
-                && model::string(step, "actorId").as_ref() == Some(&w("1")))
-        }));
+        assert!(spent(&state, &w("1")));
+        assert_eq!(super::borrowed(&state, &w("1")).as_deref(), Some("dreamer"));
+        assert!(crate::effects::is_impaired(
+            &state,
+            &w("2"),
+            crate::effects::state_at(&state)
+        ));
     }
 
     #[test]

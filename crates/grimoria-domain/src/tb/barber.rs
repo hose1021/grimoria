@@ -43,14 +43,12 @@ fn died_recently_as_barber(state: &State, id: &Wtf16, night: u32) -> bool {
 /// The dead Barber whose sober death happened this night or the preceding day.
 /// A player who died before becoming the Barber has no matching death record.
 pub fn died_recently(state: &State, night: u32) -> Option<Wtf16> {
-    model::ordered(state)
-        .into_iter()
-        .find_map(|(id, player)| {
-            (!model::boolean(&player, "alive").unwrap_or(false)
-                && holds_ability(&player)
-                && died_recently_as_barber(state, &id, night))
-            .then_some(id)
-        })
+    model::ordered(state).into_iter().find_map(|(id, player)| {
+        (!model::boolean(&player, "alive").unwrap_or(false)
+            && holds_ability(&player)
+            && died_recently_as_barber(state, &id, night))
+        .then_some(id)
+    })
 }
 
 /// Queues the death-triggered swap after a night death. A death during the day
@@ -182,7 +180,10 @@ mod tests {
     fn a_day_death_queues_the_swap_for_the_next_night() {
         let (mut state, mut context) = barber_state("day", 1);
         kill(&mut state, &mut context, "day", 1);
-        assert!(barber_steps(&state).is_empty(), "no night wake during the day");
+        assert!(
+            barber_steps(&state).is_empty(),
+            "no night wake during the day"
+        );
 
         model::with_state_object(&mut state, |root| {
             if let Some(night) = model::field_mut(root, "night") {
