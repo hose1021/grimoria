@@ -97,6 +97,7 @@ fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
         "professor" => ("none", "one-any"),
         "shabaloth" => ("none", "two"),
         "po" => ("none", "po"),
+        "pukka" => ("none", "one-any"),
         "imp" => ("none", "one-any"),
         "zombuul" => ("none", "one-any"),
         "gambler" => ("none", "player-character"),
@@ -1570,6 +1571,55 @@ pub fn complete_step(
                 }
                 update_step_fields(state, key, vec![("note", text_value(&parts.join(" ")))]);
             }
+            "pukka" => {
+                let Some(target) = targets.first().cloned() else {
+                    return Err(StepProblem::rejected("error.39", "Выберите одну цель."));
+                };
+                let target_name = model::name_of(state, &target);
+                let outcome = super::pukka::resolve(state, context, actor, &target);
+                let (note, note_key, result) = match &outcome {
+                    super::pukka::Outcome::Poisoned {
+                        killed: Some(killed),
+                    } => (
+                        format!(
+                            "Отравлен: {target_name}. Погиб: {}.",
+                            model::name_of(state, killed)
+                        ),
+                        "note.bmr.pukka",
+                        object(vec![
+                            ("poisonedId", Value::String(target.clone())),
+                            ("killedId", Value::String(killed.clone())),
+                        ]),
+                    ),
+                    super::pukka::Outcome::Poisoned { killed: None } => (
+                        format!("Отравлен: {target_name}."),
+                        "note.bmr.pukka",
+                        object(vec![
+                            ("poisonedId", Value::String(target.clone())),
+                            ("killedId", Value::Null),
+                        ]),
+                    ),
+                    super::pukka::Outcome::Suspended => (
+                        "Способность не сработала: Пукка отравлен или пьян. Яд на прежней цели приостановлен."
+                            .to_string(),
+                        "note.pukkaSuspended",
+                        object(vec![
+                            ("poisonedId", Value::Null),
+                            ("suspended", Value::Bool(true)),
+                        ]),
+                    ),
+                };
+                update_step_fields(
+                    state,
+                    key,
+                    vec![
+                        ("note", text_value(&note)),
+                        ("noteKey", text_value(note_key)),
+                        ("noteVars", Value::Null),
+                        ("result", result),
+                    ],
+                );
+            }
             "moonchild" => {
                 let Some(target) = targets.first().cloned() else {
                     return Err(StepProblem::rejected("error.39", "Выберите одну цель."));
@@ -2003,6 +2053,25 @@ pub fn complete_step(
                     Value::Null,
                 ),
             },
+            // The Pukka's branch above already chose the note and its key; the
+            // suspended note is not the generic "finished" note.
+            "pukka" => {
+                let suspended = model::string(&completed, "noteKey")
+                    .and_then(|value| value.to_utf8().ok())
+                    .as_deref()
+                    == Some("note.pukkaSuspended");
+                (
+                    Some(if suspended {
+                        "note.pukkaSuspended"
+                    } else {
+                        "note.bmr.pukka"
+                    }),
+                    model::string(&completed, "note")
+                        .and_then(|value| value.to_utf8().ok())
+                        .unwrap_or_else(|| "Шаг выполнен.".to_string()),
+                    Value::Null,
+                )
+            }
             _ => (
                 Some("note.finished"),
                 model::string(&completed, "note")

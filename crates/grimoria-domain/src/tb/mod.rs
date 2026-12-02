@@ -20,6 +20,7 @@ pub mod moonchild;
 pub mod night;
 pub mod po;
 pub mod professor;
+pub mod pukka;
 pub mod registration;
 pub mod roles;
 pub mod setup;
