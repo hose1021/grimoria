@@ -241,6 +241,16 @@ mod tests {
 
     const ROLES: [&str; 5] = ["juggler", "clockmaker", "dreamer", "nodashii", "fanggu"];
 
+    fn kill_nodashii(state: &mut State) {
+        for (id, player) in model::ordered(state) {
+            if model::role_of(&player).as_deref() == Some("nodashii") {
+                model::with_player(state, &id, |player| {
+                    set(player, "alive", Value::Bool(false));
+                });
+            }
+        }
+    }
+
     fn w(raw: &str) -> Wtf16 {
         Wtf16::from_utf8(raw)
     }
@@ -391,6 +401,7 @@ mod tests {
     #[test]
     fn the_juggler_answers_once_on_the_night_after_the_guessing_day() {
         let (mut state, mut context) = juggler_state(1, 2);
+        kill_nodashii(&mut state);
         record(
             &mut state,
             &[guess("2", "clockmaker"), guess("3", "dreamer")],
@@ -459,6 +470,7 @@ mod tests {
     #[test]
     fn zero_guesses_still_answer_zero() {
         let (mut state, mut context) = juggler_state(1, 2);
+        kill_nodashii(&mut state);
         // The day's end persists a zero-guess record when none was made.
         remember_day(&mut state);
         assert_eq!(day_of(&state, &w("1")), Some(1));

@@ -47,9 +47,7 @@ pub fn is_mad(state: &State, actor: &Wtf16) -> bool {
 /// reconciliation keeps one requirement per Mutant. A dead or changed holder
 /// gets no token; the kernel already treats a dead source as inactive.
 pub fn mark_mad(state: &mut State, actor: &Wtf16) -> Option<Value> {
-    if model::player_role(state, actor).as_deref() != Some(ROLE)
-        || !model::is_alive(state, actor)
-    {
+    if model::player_role(state, actor).as_deref() != Some(ROLE) || !model::is_alive(state, actor) {
         return None;
     }
     let outsider = Wtf16::from_utf8(OUTSIDER);

@@ -150,19 +150,12 @@ mod tests {
             .expect("the Vortox wakes")
     }
 
-    fn complete(
-        state: &mut State,
-        context: &mut ExecutionContext,
-        target: &str,
-    ) -> Value {
+    fn complete(state: &mut State, context: &mut ExecutionContext, target: &str) -> Value {
         let key = model::string(&vortox_step(state), "key")
             .unwrap()
             .to_utf8()
             .unwrap();
-        let options = object(vec![(
-            "targetIds",
-            Value::Array(vec![text_value(target)]),
-        )]);
+        let options = object(vec![("targetIds", Value::Array(vec![text_value(target)]))]);
         complete_step(state, context, &key, &options).unwrap()
     }
 

@@ -36,8 +36,7 @@ pub fn resolve(state: &mut State, actor: &Wtf16, target: &Wtf16, character: &str
         phase: crate::effects::AtPhase::Day,
         number: at.number + 1,
     };
-    let mut effect =
-        effects::add_player_effect(state, "madness", actor, target, at, Some(expires));
+    let mut effect = effects::add_player_effect(state, "madness", actor, target, at, Some(expires));
     let character_value = Wtf16::from_utf8(character);
     model::set(
         &mut effect,
@@ -88,7 +87,7 @@ mod tests {
     use crate::effects::{AtPhase, DeadAt};
     use crate::kernel::ExecutionContext;
     use crate::tb::model::{self, object, text_value};
-    use crate::tb::night::{build_queue, complete_step, night_queue, StepProblem};
+    use crate::tb::night::{StepProblem, build_queue, complete_step, night_queue};
     use crate::tb::setup::tests_support::game;
 
     const SCRIPT: [&str; 6] = ["cerenovus", "imp", "chef", "artist", "sage", "oracle"];

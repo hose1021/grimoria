@@ -329,8 +329,7 @@ pub fn nominate(
         );
         update_nomination(state, nomination.clone());
         death::check_win(state, false, context);
-        if model::get(state.value(), "winner")
-            .is_some_and(|winner| !matches!(winner, Value::Null))
+        if model::get(state.value(), "winner").is_some_and(|winner| !matches!(winner, Value::Null))
         {
             model::with_state_object(state, |root| {
                 if let Some(day) = model::field_mut(root, "day") {

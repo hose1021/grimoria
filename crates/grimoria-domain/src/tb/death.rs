@@ -728,11 +728,7 @@ pub fn check_win(
     // Vortox r3017: "Each day, if no-one is executed, evil wins." An execution
     // that was survived still counts, and a dead or impaired Vortox says
     // nothing.
-    if end_of_day
-        && phase == "day"
-        && !has_execution_today(state)
-        && super::vortox::alive(state)
-    {
+    if end_of_day && phase == "day" && !has_execution_today(state) && super::vortox::alive(state) {
         return Some(set_winner(state, super::vortox::WINNER, "vortox", context));
     }
     if end_of_day && phase == "day" && !has_execution_today(state) && living.len() == 3 {

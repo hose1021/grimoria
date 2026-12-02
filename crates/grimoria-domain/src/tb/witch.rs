@@ -318,7 +318,10 @@ mod tests {
         nominate(&mut state, &mut context, &w("2"), &w("3"), &Vec::new())
             .expect("the cursed player may still nominate");
 
-        assert!(!model::is_alive(&state, &w("2")), "the cursed nominator dies");
+        assert!(
+            !model::is_alive(&state, &w("2")),
+            "the cursed nominator dies"
+        );
         assert_eq!(nominations(&state).len(), 1, "the nomination still counts");
         assert!(
             !witch_effects(&state)

@@ -281,10 +281,7 @@ mod tests {
             state,
             context,
             &key,
-            &object(vec![(
-                "targetIds",
-                Value::Array(vec![text_value(target)]),
-            )]),
+            &object(vec![("targetIds", Value::Array(vec![text_value(target)]))]),
         )
     }
 

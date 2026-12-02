@@ -146,18 +146,16 @@ pub fn note(
                     ("playerId", Value::String(pair.evil.clone())),
                     (
                         "roleId",
-                        model::player_role(state, &pair.evil).map_or(Value::Null, |role| {
-                            text_value(&role)
-                        }),
+                        model::player_role(state, &pair.evil)
+                            .map_or(Value::Null, |role| text_value(&role)),
                     ),
                 ]),
                 object(vec![
                     ("playerId", Value::String(pair.good.clone())),
                     (
                         "roleId",
-                        model::player_role(state, &pair.good).map_or(Value::Null, |role| {
-                            text_value(&role)
-                        }),
+                        model::player_role(state, &pair.good)
+                            .map_or(Value::Null, |role| text_value(&role)),
                     ),
                 ]),
             ]),
@@ -293,7 +291,13 @@ mod tests {
         assert!(text.contains("P1"), "{text}");
         assert!(text.contains("P2"), "{text}");
         assert!(text.contains("Clockmaker"), "{text}");
-        assert_eq!(pair(&state), Some(Pair { good: id("2"), evil: id("1") }));
+        assert_eq!(
+            pair(&state),
+            Some(Pair {
+                good: id("2"),
+                evil: id("1")
+            })
+        );
     }
 
     #[test]

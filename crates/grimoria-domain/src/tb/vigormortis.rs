@@ -78,8 +78,7 @@ fn neighbour_townsfolk(state: &State, minion: &Wtf16) -> Option<Wtf16> {
     let len = order.len();
     for direction in [1isize, -1] {
         for step in 1..len {
-            let index =
-                (at as isize + direction * step as isize).rem_euclid(len as isize) as usize;
+            let index = (at as isize + direction * step as isize).rem_euclid(len as isize) as usize;
             let candidate = &order[index];
             if candidate == minion {
                 continue;
@@ -139,9 +138,7 @@ pub fn resolve(
 pub fn note_text(state: &State, outcome: &Outcome) -> String {
     match &outcome.attack {
         death::Attack::NoDeath(reason) => reason.clone(),
-        death::Attack::NeedsRedirect(_) => {
-            "Выберите, кто умирает вместо Мэра.".to_string()
-        }
+        death::Attack::NeedsRedirect(_) => "Выберите, кто умирает вместо Мэра.".to_string(),
         death::Attack::Death { player_id, .. } => {
             let victim = model::name_of(state, player_id);
             match &outcome.poisoned {
@@ -164,10 +161,7 @@ pub fn note_vars(state: &State, outcome: &Outcome) -> Value {
         return Value::Null;
     };
     model::object(vec![
-        (
-            "name",
-            Value::String(model::name_value(state, player_id)),
-        ),
+        ("name", Value::String(model::name_value(state, player_id))),
         (
             "poisoned",
             outcome.poisoned.as_ref().map_or(Value::Null, |id| {
@@ -189,7 +183,7 @@ mod tests {
     use crate::kernel::ExecutionContext;
     use crate::state::State;
     use crate::tb::model::{self, object, set, text_value};
-    use crate::tb::night::{complete_step, night_queue, start_night, StepProblem};
+    use crate::tb::night::{StepProblem, complete_step, night_queue, start_night};
     use crate::tb::setup::tests_support::game;
     use grimoria_wire::{Value, Wtf16};
 
@@ -385,7 +379,9 @@ mod tests {
         complete(&mut state, &mut context, "4").unwrap();
 
         assert!(!model::is_alive(&state, &id("4")), "the Dreamer dies");
-        assert!(!crate::tb::death::retains_ability(&latest_death(&state, "4")));
+        assert!(!crate::tb::death::retains_ability(&latest_death(
+            &state, "4"
+        )));
         assert!(poison_effects(&state).is_empty(), "nobody is poisoned");
     }
 
