@@ -92,6 +92,45 @@ pub fn handle_validate(version: u32, handle: u64, command_json: &str, inputs_jso
     })
 }
 
+/// Runs one TS-shaped read-model query against a full state.
+///
+/// `name` is the exact camelCase engine query name; see
+/// `grimoria_domain::query` for the argument names each query accepts.
+#[wasm_bindgen]
+pub fn query_state(state_json: &str, name: &str, args_json: &str) -> String {
+    grimoria_domain::query::query_json(state_json, name, args_json)
+}
+
+/// Runs one TS-shaped read-model query against an open handle.
+#[wasm_bindgen]
+pub fn handle_query(version: u32, handle: u64, name: &str, args_json: &str) -> String {
+    let exported = HANDLES.with(|table| table.borrow().export(version, handle));
+    let value = match Value::parse(&exported) {
+        Ok(value) => value,
+        Err(error) => return error.to_failure_json(),
+    };
+    let Value::Object(fields) = &value else {
+        return exported;
+    };
+    if !matches!(
+        fields
+            .iter()
+            .find(|(field, _)| field.to_utf8().as_deref() == Ok("ok"))
+            .map(|(_, value)| value),
+        Some(Value::Bool(true))
+    ) {
+        return exported;
+    }
+    let Some(state) = fields
+        .iter()
+        .find(|(field, _)| field.to_utf8().as_deref() == Ok("state"))
+        .map(|(_, value)| value)
+    else {
+        return exported;
+    };
+    grimoria_domain::query::query_json(&state.to_wire(), name, args_json)
+}
+
 /// Parses and re-serializes a request in wire order.
 #[wasm_bindgen]
 pub fn wire_bytes(input: &str) -> Result<String, String> {
@@ -552,6 +591,31 @@ mod tests {
         assert!(rejected.contains("unsupported wireVersion 2"));
         let unknown = dispatch(WIRE_VERSION, "no_such_operation", "{}", command, inputs);
         assert!(unknown.contains("unknown operation: no_such_operation"));
+    }
+
+    #[test]
+    fn a_handle_query_matches_the_stateless_query() {
+        let state = include_str!("../../../src/core/engine/fixtures/legacy-setup-zero-game.json");
+        let opened = handle_open(handle_version(), state);
+        let Value::Object(fields) = Value::parse(&opened).expect("open parses") else {
+            panic!("open must be an object");
+        };
+        let handle = fields
+            .iter()
+            .find(|(key, _)| key.to_utf8().as_deref() == Ok("handle"))
+            .and_then(|(_, value)| match value {
+                Value::Number(handle) => Some(*handle as u64),
+                _ => None,
+            })
+            .expect("handle exists");
+        let via_handle = handle_query(handle_version(), handle, "stepProgress", "{}");
+        let stateless = query_state(state, "stepProgress", "{}");
+        assert_eq!(via_handle, stateless);
+        let unknown = query_state(state, "noSuchQuery", "{}");
+        assert!(unknown.contains("unknown query: noSuchQuery"));
+        let missing = handle_query(handle_version(), handle + 100, "stepProgress", "{}");
+        assert!(missing.contains("handle-unknown"));
+        handle_close(handle_version(), handle);
     }
 
     #[test]

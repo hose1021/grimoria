@@ -6,6 +6,7 @@ pub mod invariants;
 pub mod jinx;
 pub mod kernel;
 pub mod lifecycle;
+pub mod query;
 pub mod registry;
 pub mod rulesets;
 pub mod script;
