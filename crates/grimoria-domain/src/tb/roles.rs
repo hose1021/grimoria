@@ -157,6 +157,30 @@ pub fn composition(count: u32) -> Option<[u32; 4]> {
         .map(|(_, composition)| *composition)
 }
 
+/// Composition after the setup characters in the bag shift Outsiders. The
+/// Godfather direction is the Storyteller's setup choice.
+pub fn composition_for_shift(
+    count: u32,
+    roles: &[String],
+    godfather_shift: i32,
+) -> Option<[u32; 4]> {
+    let mut value = composition(count)?;
+    let has = |id: &str| roles.iter().any(|role| role == id);
+    let base_outsiders = i32::try_from(value[1]).ok()?;
+    let mut outsiders = base_outsiders;
+    if has("baron") {
+        outsiders += 2;
+    }
+    if has("godfather") {
+        outsiders += godfather_shift;
+    }
+    let shift = outsiders - base_outsiders;
+    let townsfolk = i32::try_from(value[0]).ok()? - shift;
+    value[0] = u32::try_from(townsfolk).ok()?;
+    value[1] = u32::try_from(outsiders).ok()?;
+    Some(value)
+}
+
 /// Composition after the setup characters in the bag shift Outsiders.
 pub fn composition_for(count: u32, roles: &[String]) -> Option<[u32; 4]> {
     let mut value = composition(count)?;
