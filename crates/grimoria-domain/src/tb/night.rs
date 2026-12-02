@@ -111,6 +111,9 @@ fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
         "lunatic" => ("note", "one-any"),
         "grandmother" => ("character", "one-any"),
         "moonchild" => ("none", "one-any"),
+        // "not yourself" (Dreamer r2904), so the shared one-other mode
+        // rejects the Dreamer's own seat before the pair is built.
+        "dreamer" => ("note", "one-other"),
         "spy" => ("grimoire", "none"),
         "scarletwoman" => ("none", "none"),
         _ => ("none", "none"),
@@ -2055,6 +2058,14 @@ pub fn complete_step(
                     ]),
                 )
             }
+            "dreamer" => match targets.first() {
+                Some(target) => super::dreamer::note(state, target, impaired),
+                None => (
+                    Some(super::dreamer::NOTE_KEY),
+                    "Сон: цель не выбрана.".to_string(),
+                    Value::Null,
+                ),
+            },
             "exorcist" => match actor.as_ref() {
                 Some(actor) => super::exorcist::note(state, actor, targets.first(), impaired),
                 None => (

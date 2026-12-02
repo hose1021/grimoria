@@ -6,6 +6,7 @@ pub mod commands;
 pub mod courtier;
 pub mod day;
 pub mod death;
+pub mod dreamer;
 pub mod events;
 pub mod exorcist;
 pub mod gambler;
