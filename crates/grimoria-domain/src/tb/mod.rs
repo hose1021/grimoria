@@ -8,6 +8,7 @@ pub mod death;
 pub mod events;
 pub mod exorcist;
 pub mod gambler;
+pub mod gossip;
 pub mod information;
 pub mod model;
 pub mod night;

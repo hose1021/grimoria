@@ -98,6 +98,7 @@ fn role_step_spec(role_id: &str) -> (&'static str, &'static str) {
         "imp" => ("none", "one-any"),
         "zombuul" => ("none", "one-any"),
         "gambler" => ("none", "player-character"),
+        "gossip" => ("none", "one-any"),
         "exorcist" => ("note", "one-any"),
         "courtier" => ("none", "one-character"),
         "chambermaid" => ("number", "two"),
@@ -278,6 +279,10 @@ pub fn build_queue(state: &State) -> Vec<Value> {
         // The Chambermaid does not wake when fewer than two other players can
         // be chosen (Chambermaid r2966).
         if role_id == "chambermaid" && !super::chambermaid::can_wake(state, &actor) {
+            continue;
+        }
+        // The Gossip only wakes after a true statement for the previous day.
+        if role_id == "gossip" && !super::gossip::wakes(state, night) {
             continue;
         }
         if role_id == "assassin" && model::used_flag(state, &actor, "assassin") {
@@ -1145,6 +1150,17 @@ pub fn complete_step(
                     }
                 }
             }
+            "gossip" => {
+                let Some(target) = targets.first() else {
+                    return Err(StepProblem::rejected("error.36", "Выберите цель."));
+                };
+                let note = if super::gossip::resolve(state, context, actor, target) {
+                    format!("Погиб: {}.", model::name_of(state, target))
+                } else {
+                    "Способность Сплетницы не сработала.".to_string()
+                };
+                update_step_fields(state, key, vec![("note", text_value(&note))]);
+            }
             "gambler" => {
                 let character = character_given
                     .as_ref()
@@ -1467,6 +1483,13 @@ pub fn complete_step(
                 Some("note.impKilled"),
                 format!("Погиб: {target_name}."),
                 object(vec![("name", Value::String(target_value.clone()))]),
+            ),
+            "gossip" => (
+                Some("note.bmr.gossip"),
+                model::string(&completed, "note")
+                    .and_then(|value| value.to_utf8().ok())
+                    .unwrap_or_else(|| "Шаг выполнен.".to_string()),
+                Value::Null,
             ),
             "exorcist" => match actor.as_ref() {
                 Some(actor) => super::exorcist::note(state, actor, targets.first(), impaired),

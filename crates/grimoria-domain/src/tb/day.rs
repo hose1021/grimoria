@@ -963,6 +963,67 @@ pub fn use_slayer(
     ]))
 }
 
+/// Records today's public Gossip statement and whether it was true. The
+/// statement is judged now; its consequence waits for the night.
+pub fn gossip_statement(
+    state: &mut State,
+    context: &mut ExecutionContext,
+    truth: bool,
+) -> Result<Value, DayProblem> {
+    if model::phase(state) != "day" {
+        return Err(DayProblem::new("error.7", "Сейчас не день."));
+    }
+    let Some(day) = day_value(state) else {
+        return Err(DayProblem::new("error.7", "Сейчас не день."));
+    };
+    if model::boolean(day, "ended").unwrap_or(false) {
+        return Err(DayProblem::new("error.8", "День уже завершён."));
+    }
+    let Some(gossip) = super::gossip::living_holder(state) else {
+        return Err(DayProblem::new("error.29", "Сплетницы нет в игре."));
+    };
+    let number = model::day_number(state);
+    if super::gossip::statement_day(state) == Some(number) {
+        return Err(DayProblem::new(
+            "error.29",
+            "Заявление уже записано на этот день.",
+        ));
+    }
+    let record = object(vec![
+        ("day", Value::Number(f64::from(number))),
+        ("truth", Value::Bool(truth)),
+        ("playerId", Value::String(gossip)),
+    ]);
+    model::with_state_object(state, |root| set(root, "gossip", record.clone()));
+    let detail = if truth {
+        "Заявление истинно. Ночью ведущий разрешает последствие."
+    } else {
+        "Заявление ложно. Ночью ведущий разрешает последствие."
+    };
+    let log = object(vec![
+        (
+            "id",
+            text_value(&format!(
+                "log-{}-{}",
+                model::log_count(state) + 1,
+                context.next_id_suffix(5)
+            )),
+        ),
+        ("at", Value::String(context.at.clone())),
+        ("phase", text_value(&format!("День {}", number.max(1)))),
+        ("kind", text_value("ability")),
+        ("title", text_value("Сплетница делает заявление")),
+        ("detail", text_value(detail)),
+        ("playerId", Value::Null),
+        ("secret", Value::Bool(true)),
+    ]);
+    model::add_log(state, log);
+    Ok(object(vec![
+        ("ok", Value::Bool(true)),
+        ("gossip", record),
+    ]))
+}
+
 pub fn end_day(state: &mut State, context: &mut ExecutionContext) -> Result<Value, DayProblem> {
     if model::phase(state) != "day" {
         return Err(DayProblem::new("error.7", "Сейчас не день."));
