@@ -541,9 +541,6 @@ pub fn insert_resurrected_step(state: &mut State, actor: &Wtf16, after_order: f6
         return;
     };
     let night = model::night_number(state).max(1);
-    if role_id == "grandmother" && night != 1 {
-        return;
-    }
     let sequence = night_sequence(state, night);
     let Some(index) = sequence.iter().position(|role| role == &role_id) else {
         // A first-night-only character has no other-night position; the
@@ -1525,6 +1522,19 @@ pub fn complete_step(
                         _ => None,
                     })
                     .unwrap_or(f64::INFINITY);
+                let goon_index = goon
+                    .as_ref()
+                    .filter(|trigger| trigger.sole_impairment)
+                    .and_then(|_| {
+                        targets.iter().position(|target| {
+                            model::player_role(state, target).as_deref() == Some("goon")
+                        })
+                    });
+                let suspended = if goon_index.is_some() {
+                    super::goon::suspend_grant(state, actor)
+                } else {
+                    Vec::new()
+                };
                 let outcome = match super::shabaloth::resolve(
                     state,
                     context,
@@ -1532,6 +1542,7 @@ pub fn complete_step(
                     &targets,
                     resurrect.as_ref(),
                     after_order,
+                    goon_index,
                 ) {
                     Ok(outcome) => outcome,
                     Err(problem) => {
@@ -1566,6 +1577,7 @@ pub fn complete_step(
                         "Способность не сработала: Шабало отравлен или пьян.".to_string(),
                     );
                 }
+                super::goon::restore_grant(state, &suspended);
                 update_step_fields(state, key, vec![("note", text_value(&parts.join(" ")))]);
             }
             "pukka" => {

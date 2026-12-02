@@ -291,7 +291,10 @@ mod tests {
         // The ability is spent, but the engine records the Storyteller's
         // answer as given; it does not compute or enforce truth.
         assert!(model::used_flag(&state, &w("1"), "artist"));
-        assert_eq!(model::string(&record, "answer"), Some(w("no")));
+        assert_eq!(
+            model::get(&record, "artist").and_then(|artist| model::string(artist, "answer")),
+            Some(w("no"))
+        );
         assert_eq!(
             model::string(&artist_record(&state).unwrap(), "answer"),
             Some(w("no"))

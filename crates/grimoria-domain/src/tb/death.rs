@@ -63,7 +63,10 @@ pub fn kill_with(
     if !bypass && tealady_protects(state, player_id, state_at(state)) {
         return None;
     }
-    if cause == "execution" && !bypass && fool_survives(state, player_id, state_at(state)) {
+    if !bypass && innkeeper_safe(state, player_id, state_at(state)) {
+        return None;
+    }
+    if !bypass && fool_survives(state, player_id, state_at(state)) {
         model::with_player(state, player_id, |player| {
             if let Some(used) = model::field_mut(player, "used") {
                 model::set(used, "fool", Value::Bool(true));

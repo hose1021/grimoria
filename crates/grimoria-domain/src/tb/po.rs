@@ -353,12 +353,12 @@ mod tests {
 
         assert_eq!(
             death_ids(&state),
-            vec![id("4"), id("2"), id("5")],
-            "the deaths follow the chosen order"
+            vec![id("4"), id("2")],
+            "the deaths follow the chosen order; the Fool survives its first"
         );
         assert!(!model::is_alive(&state, &id("4")));
         assert!(!model::is_alive(&state, &id("2")));
-        assert!(!model::is_alive(&state, &id("5")));
+        assert!(model::is_alive(&state, &id("5")));
         assert!(
             !chose_no_one(&state, &id("1")),
             "the rampage spends the charge"

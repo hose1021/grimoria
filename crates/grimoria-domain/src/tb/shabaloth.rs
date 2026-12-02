@@ -77,6 +77,7 @@ pub fn resolve(
     targets: &[Wtf16],
     resurrect: Option<&Wtf16>,
     after_order: f64,
+    blocked_from: Option<usize>,
 ) -> Result<Outcome, Rejection> {
     let night = model::night_number(state).max(1);
     let mut resurrected = None;
@@ -95,15 +96,23 @@ pub fn resolve(
     }
 
     let impaired = crate::effects::is_impaired(state, actor, crate::effects::state_at(state));
+    let end = blocked_from.unwrap_or(targets.len()).min(targets.len());
     let mut killed = Vec::new();
-    if !impaired {
-        for target in targets {
-            if let death::Attack::Death { player_id, .. } =
-                death::resolve_attack(state, context, actor, target, None)
-            {
-                killed.push(player_id);
-            }
+    if impaired && blocked_from.is_none() {
+        return Ok(Outcome {
+            killed,
+            resurrected,
+            impaired: true,
+        });
+    }
+    for target in &targets[..end] {
+        if let death::Attack::Death { player_id, .. } =
+            death::resolve_attack(state, context, actor, target, None)
+        {
+            killed.push(player_id);
         }
+    }
+    if !killed.is_empty() || end == targets.len() {
         remember(state, actor, targets, night);
     }
     Ok(Outcome {

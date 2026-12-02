@@ -1,5 +1,6 @@
 //! Trouble Brewing implementation over the shared command kernel.
 
+pub mod artist;
 pub mod chambermaid;
 pub mod commands;
 pub mod courtier;
@@ -22,6 +23,7 @@ pub mod po;
 pub mod professor;
 pub mod pukka;
 pub mod registration;
+pub mod savant;
 pub mod roles;
 pub mod setup;
 pub mod shabaloth;
