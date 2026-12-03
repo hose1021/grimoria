@@ -20,9 +20,12 @@ import { createSystemPorts } from "../infrastructure/platform/system-ports.ts";
 import { createLocalPreferences } from "../infrastructure/preferences/local-preferences.ts";
 import type { DispatchResult } from "../core/commands/result.ts";
 import type { Command, GameState, Player } from "../core/model/types.ts";
+import type { DomainOutcome } from "../core/commands/result.ts";
 import { resolveEngineMode } from "../application/engine/mode.ts";
 import { tsEnginePort } from "../application/engine/port.ts";
 import { createWasmEnginePort } from "../application/engine/wasm-port.ts";
+import { ENGINE_TIMEOUT_MS, type LoadedEngine } from "../application/engine/lifecycle.ts";
+import { EngineError } from "../application/engine/errors.ts";
 import { loadEngineInBrowser } from "./engine-asset.ts";
 
 export const KEY = STORAGE_KEY;
@@ -37,9 +40,31 @@ function storedEngine(): string | null {
   }
 }
 
+function loadWithinTimeout(): Promise<LoadedEngine> {
+  const { promise, resolve, reject } = Promise.withResolvers<LoadedEngine>();
+  const timer = setTimeout(
+    () =>
+      reject(
+        new EngineError("engine-init-failed", "The engine could not be initialized. Timed out."),
+      ),
+    ENGINE_TIMEOUT_MS,
+  );
+  loadEngineInBrowser().then(
+    (loaded) => {
+      clearTimeout(timer);
+      resolve(loaded);
+    },
+    (error: unknown) => {
+      clearTimeout(timer);
+      reject(error);
+    },
+  );
+  return promise;
+}
+
 const engineMode = resolveEngineMode(storedEngine());
 const engine =
-  engineMode === "wasm" ? createWasmEnginePort((await loadEngineInBrowser()).module) : tsEnginePort;
+  engineMode === "wasm" ? createWasmEnginePort((await loadWithinTimeout()).module) : tsEnginePort;
 
 export const notes = createNotesDraft((): GameState => state);
 
@@ -81,6 +106,21 @@ export function dispatch(command: Omit<Command, "id"> & { id?: string }): Dispat
 
 export function nextCommandId(): string {
   return game.nextCommandId();
+}
+
+export function preview(command: Omit<Command, "id"> & { id?: string }): DomainOutcome {
+  const input = toCommandInput({ ...command, id: command.id ?? game.nextCommandId() });
+  const prepared = game.prepare(input);
+  if (!prepared.ok)
+    return {
+      status: "rejected",
+      id: input.id ?? null,
+      type: input.type,
+      reason: prepared.reason,
+      errorCode: prepared.errorCode,
+      errors: null,
+    };
+  return game.preview(prepared.command);
 }
 
 export function save(): boolean {

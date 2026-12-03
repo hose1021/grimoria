@@ -2,9 +2,11 @@
 
 Date: 2026-12-03. Epic: [#535](https://github.com/hose1021/grimoria/issues/535).
 
-Status: **cutover prepared**. The owner approved revised release budgets (ADR
-0006 Amendment 3) and authorized release preparation. The selection gate is
-open in code; production cutover and merge still require explicit owner
+Status: **cutover prepared, one gate open**. The owner approved revised release
+budgets (ADR 0006 Amendment 3) and authorized release preparation. The
+selection gate is open in code and previews route through the selected engine.
+The preserved first-contentful-paint budget is not met by the sequential WASM
+boot (see below); production cutover and merge still require explicit owner
 authorization. TypeScript remains the default when no `pg.engine` preference is
 stored.
 
@@ -38,7 +40,7 @@ stored.
 | Browser dual-run in CI | PASS locally; the browser CI job now installs the pinned Rust toolchain and runs `PG_ENGINE_PARITY=1` |
 | No silent TypeScript fallback | PASS: a stored `wasm` selection loads the hashed asset and throws on failure; there is no fallback |
 | Performance budgets (rev. 3) | PASS on the release asset |
-| WASM startup, mobile viewport | Measured; absolute verdict pending the pinned CI runner (see below) |
+| WASM startup, mobile viewport | ready p95 164.7 ms PASS; FCP p95 160.0 ms exceeds the preserved 100 ms budget |
 
 ## Performance budgets (Intel i7-12700F, Node 26.13.0, ADR 0006 rev. 3)
 
@@ -71,30 +73,38 @@ The former 1.5x retained-heap row is retired as a release gate
 | --- | --- |
 | live heap delta for 100 open handles | 113 KB |
 | allocated WASM linear memory after 100 handles | 51.78 MB |
-| peak RSS during the workload | 250.9 MB |
+| RSS after the workload | 250.9 MB |
 | growth in three repeated 100-handle open/export/close cycles | 0, 0, 0 |
 | retained upper bound vs the 100-state TS heap | 3.83x (informational) |
 
 Linear memory is a high-water mark and never shrinks; zero growth across
-repeated cycles is the allocator-reuse proof. A leak or unbounded growth would
-fail the repeated-cycle row. The adapter owns one handle per store, closes
-before reopening after import, and never persists a handle id; the Rust test
-`a_handle_lifecycle_releases_every_closed_handle` covers 300 cycles plus a
+repeated cycles is the allocator-reuse proof. The row fails on steady growth:
+the total must stay below 16 MB and the final cycle within 2 MB of the first.
+The adapter opens a handle per operation and closes it in a `finally`; the
+store holds no handle, persists no handle id and reopens after import. The Rust
+test `a_handle_lifecycle_releases_every_closed_handle` covers 300 cycles plus a
 rejected apply.
 
 ## WASM startup and mobile behavior
 
-`engine-startup` cold-loads the built page 10 times in a 390x844 mobile context.
-Each load fetches the manifest and the hashed wasm, verifies the digest, opens a
-session and exports the state; the zero-step export matches TypeScript. On the
-Windows development host: ready p95 319.8 ms, first-contentful-paint p95
-144.0 ms. A JS-only probe on the same host measures ready 326.5-344.2 ms and FCP
-140-164 ms, so the absolute budgets (250/100 ms) are not reachable on that host
-for either engine; WASM adds 0-16 ms. The browser CI job runs the same focused
-check on the pinned Linux runner, where the recorded reference (126.9/45.9 ms)
-was measured; its verdict is the release evidence.
+`engine-startup` loads the built page with `pg.engine=wasm` on a 390x844
+mobile context: one warm-up page is discarded, then five measured pages. Each
+load fetches the manifest and the hashed wasm, verifies the digest and mounts
+the shell only after the engine is ready, so `ready` is the sequential
+production boot. Measured p95:
 
-## Rollback
+| Host | ready | first-contentful-paint |
+| --- | ---: | ---: |
+| Windows development host | 164.7 ms | 160.0 ms |
+| GitHub runner (parallel probe, before the sequential rewrite) | 220.6 ms | 124.0 ms |
+
+The ready budget (250 ms) passes. First contentful paint exceeds the preserved
+100 ms budget because nothing paints until the engine load finishes. This is
+the one open performance gate; it needs an owner decision: accept a revised
+WASM-boot FCP budget, or fund an early-paint shell/lazy store so the first paint
+does not wait for the engine. The JS-only reference (66.5 ms) stays recorded.
+
+## Rollback## Rollback
 
 A `pg.game.v4` save crosses engines mid-game and both continuations equal a
 single-engine baseline. No schema change is introduced; the retained v0.14.0
@@ -103,9 +113,9 @@ back to TypeScript.
 
 ## Open blockers
 
-1. Owner authorization for production cutover and the release merge.
-2. The release PR CI must pass, including the new browser dual-run and
-   `engine-startup` check on the pinned runner.
+1. Owner decision on the preserved first-contentful-paint budget (accept a
+   revised WASM-boot budget or fund an early-paint shell).
+2. Owner authorization for production cutover and the release merge.
 
 OpenSpec: `rust-wasm-engine-migration` tasks 6.1-6.4, 7.1-7.4, 8.1-8.4 are
 complete; this package is the release acceptance record.

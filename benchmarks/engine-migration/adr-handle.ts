@@ -616,7 +616,7 @@ function main(): Record<string, unknown> {
       const after = wasmLoaded.memory?.buffer.byteLength ?? 0;
       cycleGrowth.push(Math.max(0, after - before));
     }
-    const peakRssBytes = process.memoryUsage().rss;
+    const rssAfterWorkloadBytes = process.memoryUsage().rss;
     retained = {
       scope: "100 parsed states",
       baselineHeapDeltaBytes: baselineHeap,
@@ -627,7 +627,7 @@ function main(): Record<string, unknown> {
       handleRetainedUpperBoundBytes: handleRetained,
       ratioToBaseline: ratio,
       lifecycleCycleGrowthBytes: cycleGrowth,
-      peakRssBytes,
+      rssAfterWorkloadBytes,
     };
     memoryRows.push({
       metric: "retained memory / 100 states (informational)",
@@ -659,8 +659,13 @@ function main(): Record<string, unknown> {
       p95: cycleGrowth[cycleGrowth.length - 1] ?? null,
       budget: 8 * MB,
       unit: "bytes",
-      verdict: (cycleGrowth[cycleGrowth.length - 1] ?? Number.POSITIVE_INFINITY) <= 8 * MB ? "PASS" : "FAIL",
-      note: `cycle growth ${cycleGrowth.map((bytes) => `${(bytes / MB).toFixed(1)} MB`).join(", ")}; a plateau below 8 MB per 100 cycles proves allocator reuse, unbounded growth fails`,
+      verdict:
+        cycleGrowth.reduce((total, bytes) => total + bytes, 0) <= 16 * MB &&
+        (cycleGrowth[cycleGrowth.length - 1] ?? Number.POSITIVE_INFINITY) <=
+          (cycleGrowth[0] ?? 0) + 2 * MB
+          ? "PASS"
+          : "FAIL",
+      note: `cycle growth ${cycleGrowth.map((bytes) => `${(bytes / MB).toFixed(1)} MB`).join(", ")}; total ≤ 16 MB and the final cycle within 2 MB of the first prove allocator reuse; steady or unbounded growth fails`,
     });
   }
 

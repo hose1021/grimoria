@@ -9,7 +9,6 @@ import type * as rules from "../src/core/model/rules.ts";
 import type * as model from "../src/core/model/state.ts";
 import type * as store from "../src/entry/store.ts";
 import type { GameState } from "../src/core/model/types.ts";
-import type { ParityResult } from "../src/test-support/engine-parity.ts";
 
 declare global {
   interface Window {
@@ -22,8 +21,6 @@ declare global {
       parity: typeof import("../src/test-support/engine-parity.ts");
     }>;
     __dialogProbe?: () => void;
-    /** The WASM engine load the startup check begins before the document boots. */
-    __engineStartup?: Promise<ParityResult>;
     __pgSetItem?: typeof Storage.prototype.setItem;
     __parityHeight?: number;
     /** Fixture-only skip: the engine's skip, or a direct mark of a mandatory step. */

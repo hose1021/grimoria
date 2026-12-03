@@ -1,7 +1,6 @@
 // Composition root. It is the only module that imports the remaining DOM
 // screens and wires them into the UI shell; `src/ui` sees ports only.
 import * as store from "./store.ts";
-import { previewOnState } from "../application/dispatch/preview.ts";
 import {
   allRoles,
   currentLang,
@@ -141,8 +140,7 @@ async function boot(): Promise<void> {
       dispatch: (command) => store.dispatch(command),
       // A fresh id per preview pins the timestamp apply reuses; a content id
       // would make a later identical command idempotent instead of applying.
-      preview: (command) =>
-        toPreviewOutcome(previewOnState(store.state, command, store.nextCommandId())),
+      preview: (command) => toPreviewOutcome(store.preview(command)),
       claimSeat: (playerId, name) =>
         store.dispatch({ type: "claimSeat", payload: { playerId, name } }),
       setOrder: (order) => store.dispatch({ type: "setOrder", payload: { order } }),
