@@ -2188,7 +2188,7 @@ fn apply_bag_update(
         let value = Value::Array(
             selected
                 .into_iter()
-                .map(|id| model::text_value(&id))
+                .map(|id| model::text_value(id.as_str()))
                 .collect(),
         );
         model::with_state_object(state, |root| {
