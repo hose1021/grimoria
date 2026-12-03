@@ -1872,9 +1872,9 @@
       "name": "an unknown selection is rejected and never falls back to ts"
     },
     {
-      "key": "src/application/engine/mode.test.ts::wasm is denied with a stable engine-unavailable message",
+      "key": "src/application/engine/mode.test.ts::wasm resolves after the owner-approved cutover",
       "file": "src/application/engine/mode.test.ts",
-      "name": "wasm is denied with a stable engine-unavailable message"
+      "name": "wasm resolves after the owner-approved cutover"
     },
     {
       "key": "src/application/engine/session.test.ts::a handle-version failure response keeps its stable code",
@@ -9042,16 +9042,6 @@
       "name": "the Witch wakes only while more than three players live (SNV-WITCH-01)"
     },
     {
-      "key": "src/entry/engine.test.ts::an absent or ts selection resolves to the TypeScript engine port",
-      "file": "src/entry/engine.test.ts",
-      "name": "an absent or ts selection resolves to the TypeScript engine port"
-    },
-    {
-      "key": "src/entry/engine.test.ts::the wasm selection stays denied and never returns a port",
-      "file": "src/entry/engine.test.ts",
-      "name": "the wasm selection stays denied and never returns a port"
-    },
-    {
       "key": "src/entry/notes-lifecycle.test.ts::a hidden or departing page commits a pending note once and can retry a failed write",
       "file": "src/entry/notes-lifecycle.test.ts",
       "name": "a hidden or departing page commits a pending note once and can retry a failed write"
@@ -10087,6 +10077,11 @@
       "key": "scripts/browser-check.ts::engine-parity",
       "file": "scripts/browser-check.ts",
       "name": "engine-parity"
+    },
+    {
+      "key": "scripts/browser-check.ts::engine-startup",
+      "file": "scripts/browser-check.ts",
+      "name": "engine-startup"
     },
     {
       "key": "scripts/browser-check.ts::evil-twin-introduction",

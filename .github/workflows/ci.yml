@@ -179,6 +179,11 @@ jobs:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/playwright/node_modules/playwright/index.mjs
           PG_ENGINE_PARITY: "1"
         run: node scripts/browser-check.ts
+      - name: Measure the WASM startup budgets
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/playwright/node_modules/playwright/index.mjs
+          PG_ENGINE_PARITY: "1"
+        run: node scripts/browser-check.ts engine-startup
 
   scenarios:
     name: Full-game scenarios

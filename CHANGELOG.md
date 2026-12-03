@@ -13,6 +13,12 @@ All notable changes to Grimoria are recorded here. The format follows
 - Derive the Rust execution seed from the legacy fingerprint and WTF-16 canonical state, add ECMAScript id-suffix parity, choice and follow-up outcome contracts, generic versioned WASM dispatch, direct kernel parity vectors and an honest mutation gate that separates killed, survived, non-compiling and infrastructure-failed mutants (#535).
 - Register the 22 Trouble Brewing characters in Rust with composition, bag and bluff validation, Storyteller secret preparation, random and explicit distribution, seat claims, the first-night start, the official first/other-night queues, information answers and Storyteller choices, Spy/Recluse registration, Poisoner/Monk/Butler effects, Imp attacks and succession, Mayor redirection, Virgin/Slayer/Ravenkeeper/Undertaker abilities, nominations, votes, executions, the Trouble Brewing win order, generic domain events, the complete Trouble Brewing command surface and an 18-command TypeScript/WASM differential (#535).
 
+### Changed
+
+- Cut over production selection to the Rust/WASM engine: a stored `pg.engine=wasm` loads the hash-verified asset and uses the handle adapter with no TypeScript fallback, and Pages deploys the engine asset (#535).
+- Revise the ADR 0006 release budgets in Amendment 3 and prove every gate on the release asset: apply 0.286 ms, preview 0.151 ms, reuse 0.0146 ms, export total 0.562 ms, import 4.260 ms, 18-entry handle replay 13.18 ms, 1,000-entry handle replay 161.3 ms, WASM 414.4 KB brotli, startup bundle 618.5 KB and 51.78 MB linear memory for 100 handles (#535).
+- Run the Rust/WASM browser dual-run, the mobile WASM startup measurement and a 300-cycle handle lifecycle regression in CI (#535).
+
 ## [0.14.0] - 2026-11-28
 
 ### Changed

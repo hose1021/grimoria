@@ -39,9 +39,7 @@ function storedEngine(): string | null {
 
 const engineMode = resolveEngineMode(storedEngine());
 const engine =
-  engineMode === "wasm"
-    ? createWasmEnginePort((await loadEngineInBrowser()).module)
-    : tsEnginePort;
+  engineMode === "wasm" ? createWasmEnginePort((await loadEngineInBrowser()).module) : tsEnginePort;
 
 export const notes = createNotesDraft((): GameState => state);
 

@@ -6635,10 +6635,7 @@ async function engineStartup() {
       `first-contentful-paint p95 ${paintP95.toFixed(1)} ms, ${wasmAsset} on every load.`,
   );
   assert.ok(readyP95 <= 250, `ready p95 ${readyP95.toFixed(1)} ms exceeds 250 ms`);
-  assert.ok(
-    paintP95 <= 100,
-    `first-contentful-paint p95 ${paintP95.toFixed(1)} ms exceeds 100 ms`,
-  );
+  assert.ok(paintP95 <= 100, `first-contentful-paint p95 ${paintP95.toFixed(1)} ms exceeds 100 ms`);
 }
 
 async function fullChecks() {

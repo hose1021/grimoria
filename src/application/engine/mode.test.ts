@@ -1,11 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { EngineError } from "./errors.ts";
-import {
-  UNKNOWN_SELECTION_MESSAGE,
-  WASM_SELECTION_APPROVED,
-  resolveEngineMode,
-} from "./mode.ts";
+import { UNKNOWN_SELECTION_MESSAGE, WASM_SELECTION_APPROVED, resolveEngineMode } from "./mode.ts";
 
 function unavailable(run: () => unknown) {
   assert.throws(run, (error: unknown) => {

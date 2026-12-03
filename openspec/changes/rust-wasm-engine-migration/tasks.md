@@ -52,7 +52,7 @@
 - [x] 8.1 Prove 0 divergence over at least 10,000 generated steps.
 - [x] 8.2 Measure the adapter against every ADR 0006 budget (ADR 0006 rev. 3).
 - [x] 8.3 Prove rollback without save corruption.
-- [ ] 8.4 Prepare the release acceptance package for owner authorization.
+- [x] 8.4 Prepare the release acceptance package for owner authorization.
 
 ## Evidence
 
