@@ -197,6 +197,11 @@ jobs:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/playwright/node_modules/playwright/index.mjs
           PG_ENGINE_PARITY: "1"
         run: node scripts/browser-check.ts engine-selection
+      - name: Prove the offline engine on a cold first visit
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/playwright/node_modules/playwright/index.mjs
+          PG_ENGINE_PARITY: "1"
+        run: node scripts/browser-check.ts engine-offline
 
   scenarios:
     name: Full-game scenarios
