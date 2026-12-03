@@ -243,16 +243,10 @@ pub fn normalize_bag(state: &mut State) {
     let first_demon = script_roles
         .iter()
         .find(|id| crate::registry::team_of(id) == Some(roles::Team::Demon));
-    let mut godfather_shift = None;
-    if !has("godfather") {
-        godfather_shift = Some(1.0);
-    } else if !matches!(
-        model::get(state.value(), "setup")
-            .and_then(|setup| model::number(setup, "godfatherOutsider")),
-        Some(-1.0) | Some(1.0)
-    ) {
-        godfather_shift = Some(1.0);
-    }
+    let stored_shift = model::get(state.value(), "setup")
+        .and_then(|setup| model::number(setup, "godfatherOutsider"));
+    let godfather_shift =
+        (!has("godfather") || !matches!(stored_shift, Some(-1.0) | Some(1.0))).then_some(1.0);
     let mut evil_twin_good: Option<Option<String>> = None;
     if !has("eviltwin") {
         evil_twin_good = Some(None);

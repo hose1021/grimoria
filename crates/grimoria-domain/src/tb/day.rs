@@ -923,7 +923,7 @@ pub fn use_slayer(
         return Err(DayProblem::new("error.7", "Сейчас не день."));
     }
     let effective = model::player(state, slayer)
-        .and_then(|player| model::effective_role(&player))
+        .and_then(model::effective_role)
         .unwrap_or_default();
     if effective != "slayer" && model::player_role(state, slayer).as_deref() != Some("slayer") {
         return Err(DayProblem::new("error.17", "Этот игрок не Истребитель."));

@@ -162,9 +162,7 @@ fn is_protected(state: &State, id: &Wtf16) -> bool {
 mod tests {
     use super::*;
     use crate::tb::model::{self, object, set, text_value};
-    use crate::tb::night::{
-        StepProblem, build_queue, complete_step, night_queue, start_night, woke_tonight,
-    };
+    use crate::tb::night::{build_queue, complete_step, night_queue, start_night, woke_tonight};
     use crate::tb::setup::tests_support::{finish_night_queue, game};
 
     const BASE: [&str; 5] = ["chambermaid", "gossip", "tinker", "sailor", "po"];

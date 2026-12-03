@@ -118,8 +118,8 @@ pub fn partner_missing(state: &State) -> bool {
     if good == evil {
         return true;
     }
-    if model::alignment_of_player(state, &good).as_deref() != Some("good")
-        || model::alignment_of_player(state, &evil).as_deref() != Some("evil")
+    if model::alignment_of_player(state, &good) != Some("good")
+        || model::alignment_of_player(state, &evil) != Some("evil")
     {
         return true;
     }
