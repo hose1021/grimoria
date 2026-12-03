@@ -101,9 +101,9 @@ The static boot splash paints before the module graph runs, so first contentful
 paint no longer waits for the 1.74 MB engine asset; the splash is removed when
 the shell mounts. The preserved budgets (ready ≤ 250 ms, FCP ≤ 100 ms) now pass
 on both the local host and, for ready, on the runner. The runner re-run after
-the splash confirms the FCP value.
+the splash records both budgets on the release CI.
 
-## Rollback## Rollback## Rollback
+## Rollback
 
 A `pg.game.v4` save crosses engines mid-game and both continuations equal a
 single-engine baseline. No schema change is introduced; the retained v0.14.0
