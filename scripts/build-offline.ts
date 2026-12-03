@@ -261,21 +261,25 @@ self.addEventListener("fetch", (event) => {
       }
       // The engine cache is populated only by a verified selection message.
       if (event.request.url.startsWith(ENGINE_PREFIX)) {
-        // The manifest names the current asset, so it is revalidated while
-        // online; a cached copy would pin the first release forever. The
-        // hashed wasm and glue are immutable and stay cache-first.
-        if (new URL(event.request.url).pathname === new URL(ENGINE_MANIFEST).pathname) {
-          try {
-            const fresh = await fetch(event.request);
-            if (fresh.ok) {
-              await (await caches.open(ENGINE_CACHE)).put(event.request, fresh.clone());
-              return fresh;
-            }
-          } catch {
-            // Offline: serve the last verified manifest below.
-          }
-        }
         const engine = await (await caches.open(ENGINE_CACHE)).match(event.request, { ignoreSearch: true });
+        // The manifest names the current asset, so it must not pin the first
+        // release. Stale-while-revalidate keeps the boot on the cached copy and
+        // refreshes it in the background, so a deploy lands on the next load
+        // without adding network latency to this one. The hashed wasm and glue
+        // are immutable and stay cache-first.
+        if (
+          engine &&
+          new URL(event.request.url).pathname === new URL(ENGINE_MANIFEST).pathname
+        ) {
+          event.waitUntil((async () => {
+            try {
+              const fresh = await fetch(event.request);
+              if (fresh.ok) await (await caches.open(ENGINE_CACHE)).put(event.request, fresh);
+            } catch {
+              // Offline: the cached manifest above is the answer.
+            }
+          })());
+        }
         if (engine) return engine;
       }
     } catch {

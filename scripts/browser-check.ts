@@ -277,7 +277,9 @@ await new Promise<void>((done) =>
 const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}${BASE}`;
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
-await context.addInitScript(() => {
+await context.addInitScript((pinTypeScript: boolean) => {
+  // The init script is serialized, so the flag travels as an argument.
+  (globalThis as { pgPinTypeScript?: boolean }).pgPinTypeScript = pinTypeScript;
   try {
     sessionStorage.setItem(
       "pg-test-loads",
@@ -286,11 +288,11 @@ await context.addInitScript(() => {
   } catch {
     /* storage can be unavailable during teardown */
   }
-  // The production default is the WASM engine, but this harness runs checks
-  // without building that asset. The shared context pins the TypeScript
-  // rollback; the three engine checks select WASM on their own contexts.
+  // The production default is the WASM engine. Only a run without the engine
+  // asset (PG_ENGINE_PARITY=0) pins the TypeScript rollback.
   try {
-    localStorage.setItem("pg.engine", "ts");
+    if ((globalThis as { pgPinTypeScript?: boolean }).pgPinTypeScript)
+      localStorage.setItem("pg.engine", "ts");
   } catch {
     /* storage can be unavailable before the document runs */
   }
@@ -308,7 +310,7 @@ await context.addInitScript(() => {
     step.skipped = true;
     return true;
   };
-});
+}, !engineParityReady);
 const page = await context.newPage();
 const errors: string[] = [];
 const failed: string[] = [];

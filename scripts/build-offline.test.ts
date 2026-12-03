@@ -231,7 +231,7 @@ test("a cached engine asset is served before the network", async () => {
   }
 });
 
-test("the engine manifest is revalidated online so a deploy reaches returning users", async () => {
+test("the cached engine manifest is refreshed in the background so a deploy reaches returning users", async () => {
   const root = await fixture();
   try {
     const source = await build(root);
@@ -248,22 +248,27 @@ test("the engine manifest is revalidated online so a deploy reaches returning us
     network.set(manifestUrl, next);
 
     let response: Promise<Response> | undefined;
+    const background: Promise<unknown>[] = [];
     handlers.get("fetch")!({
       request: new Request(manifestUrl),
       clientId: "",
       respondWith: (promise: Promise<Response>) => {
         response = promise;
       },
-      waitUntil() {},
+      waitUntil: (promise: Promise<unknown>) => {
+        background.push(promise);
+      },
     });
     const served = await response!;
     assert.equal(served.status, 200);
-    assert.deepEqual(new Uint8Array(await served.arrayBuffer()), next);
+    // The boot keeps the cached manifest: no network wait on the ready path.
+    assert.equal(new TextDecoder().decode(await served.arrayBuffer()), '{"file":"first.wasm"}');
+    await Promise.all(background);
     const engine = store(`pg-engine:${SCOPE}`);
     assert.equal(
       new TextDecoder().decode(engine.get(manifestUrl)?.bytes ?? new Uint8Array()),
       '{"file":"second.wasm"}',
-      "the revalidated manifest replaced the cached copy",
+      "the background refresh did not store the deployed manifest",
     );
   } finally {
     await rm(root, { recursive: true, force: true });

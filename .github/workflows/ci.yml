@@ -114,6 +114,8 @@ jobs:
         run: node scripts/kernel-parity.ts --module target/wire-node/grimoria_wasm.js
       - name: Verify kernel parity detects injected divergence
         run: node scripts/kernel-parity.ts --module target/wire-node/grimoria_wasm.js --inject-divergence
+      - name: Prove the cross-engine rollback drill
+        run: node --test scripts/rollback-drill.test.ts
 
   lint:
     name: Lint and format
@@ -146,9 +148,10 @@ jobs:
         with:
           node-version: 26
       - run: node --test "src/**/*.test.ts"
-      # Rollback, offline-cache and asset-import proofs skip the Rust build and
-      # the browser; they must not rest on a manual run.
-      - run: node --test scripts/rollback-drill.test.ts scripts/build-offline.test.ts scripts/engine-asset-import.test.ts scripts/generated-conformance.test.ts
+      # The offline-cache, asset-import and conformance self-test proofs skip the
+      # Rust build and the browser; they must not rest on a manual run. The
+      # rollback drill needs the WASM bindings and runs in the wasm32 job.
+      - run: node --test scripts/build-offline.test.ts scripts/engine-asset-import.test.ts scripts/generated-conformance.test.ts
       - run: node scripts/check-acceptance.ts
 
   browser:
