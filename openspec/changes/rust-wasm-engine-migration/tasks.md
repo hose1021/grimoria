@@ -42,9 +42,9 @@
 
 ## 7. Phase 8: production adapter
 
-- [ ] 7.1 Add the WASM adapter with the 5 s init timeout, version and asset check.
-- [ ] 7.2 Add the `pg.engine` selection flag with explicit failure and no fallback.
-- [ ] 7.3 Prove browser dual-run and the UI/WASM definition-only path.
+- [x] 7.1 Add the WASM adapter with the 5 s init timeout, version and asset check.
+- [x] 7.2 Add the `pg.engine` selection flag with explicit failure and no fallback; WASM is the default and `ts` is the rollback.
+- [x] 7.3 Prove browser dual-run and the UI/WASM definition-only path.
 - [x] 7.4 Add offline precache of the hashed asset and failure containment.
 
 ## 8. Phase 9: cutover evidence
@@ -107,3 +107,12 @@
   open/export/close cycles.
 - Startup bundle: entry JS/CSS 204,998 B + wasm/glue 428,359 B brotli =
   633,357 B (618.5 KB) against the 800 KB gate.
+- Phase 7 cutover: `resolveEngineMode` defaults an absent preference to `wasm`
+  and keeps `ts` as the rollback (`mode.test.ts`); the store loads the verified
+  asset within the 5 s timeout; a blocked or stalled asset fails closed
+  (`engine-selection`). Browser dual-run passes 120 steps byte-equal.
+- Definition-only: `mixed-script` configures, deals, renders, starts and plays a
+  data-only mixed script through the production WASM adapter with no React or
+  adapter edit. The proof found a mixed queue-order defect; the Rust
+  `normalize_mixed_steps` now mirrors the TS shared-nightsheet rank, proven by
+  `a_mixed_script_orders_the_queue_by_the_shared_nightsheet` and the browser check.

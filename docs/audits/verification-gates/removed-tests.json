@@ -34,6 +34,8 @@
     "src/core/engine/persistence-corpus.test.ts::the corpus covers all fifteen accepted ruleset identities": "Renamed to \"the corpus covers every accepted ruleset identity\": the accepted ruleset contract now has sixteen versions (the frozen-definition version is unreleased).",
     "src/application/engine/mode.test.ts::wasm is denied with a stable engine-unavailable message": "Renamed to \"wasm resolves after the owner-approved cutover\": ADR 0006 Amendment 3 budgets passed and the owner approved the production selection (#535).",
     "src/entry/engine.test.ts::an absent or ts selection resolves to the TypeScript engine port": "Removed with the sync selection shim: the production composition root in src/entry/store.ts now reads pg.engine and injects the selected port; the TypeScript default is covered by src/application/engine/mode.test.ts (#535).",
-    "src/entry/engine.test.ts::the wasm selection stays denied and never returns a port": "Removed with the sync selection shim: the cutover is proven end to end by the browser engine-selection check, including fail-closed behavior when the engine asset is blocked (#535)."
+    "src/entry/engine.test.ts::the wasm selection stays denied and never returns a port": "Removed with the sync selection shim: the cutover is proven end to end by the browser engine-selection check, including fail-closed behavior when the engine asset is blocked (#535).",
+    "src/application/engine/mode.test.ts::an absent pg.engine selection defaults to the TypeScript engine": "Renamed to \"an absent pg.engine selection defaults to the Rust/WASM engine\": the owner made Rust/WASM the production default and kept explicit ts as the rollback (#535).",
+    "src/application/engine/mode.test.ts::an explicit ts selection stays on the TypeScript engine": "Renamed to \"an explicit ts selection is the rollback path\": the explicit preference is now the temporary rollback mechanism (#535)."
   }
 }

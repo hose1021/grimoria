@@ -1857,14 +1857,14 @@
       "name": "TS-only mode requests no engine asset"
     },
     {
-      "key": "src/application/engine/mode.test.ts::an absent pg.engine selection defaults to the TypeScript engine",
+      "key": "src/application/engine/mode.test.ts::an absent pg.engine selection defaults to the Rust/WASM engine",
       "file": "src/application/engine/mode.test.ts",
-      "name": "an absent pg.engine selection defaults to the TypeScript engine"
+      "name": "an absent pg.engine selection defaults to the Rust/WASM engine"
     },
     {
-      "key": "src/application/engine/mode.test.ts::an explicit ts selection stays on the TypeScript engine",
+      "key": "src/application/engine/mode.test.ts::an explicit ts selection is the rollback path",
       "file": "src/application/engine/mode.test.ts",
-      "name": "an explicit ts selection stays on the TypeScript engine"
+      "name": "an explicit ts selection is the rollback path"
     },
     {
       "key": "src/application/engine/mode.test.ts::an unknown selection is rejected and never falls back to ts",

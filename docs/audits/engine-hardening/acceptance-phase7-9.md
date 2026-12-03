@@ -2,7 +2,8 @@
 
 Date: 2026-12-03. Epic: [#535](https://github.com/hose1021/grimoria/issues/535).
 
-Status: **cutover prepared, all release gates pass**. The owner approved revised
+Status: **cutover prepared, all release gates pass**. Rust/WASM is the
+production default; an explicit `pg.engine=ts` is the temporary rollback. The owner approved revised
 release budgets (ADR 0006 Amendment 3) and authorized release preparation. The
 selection gate is open in code, previews route through the selected engine, and
 a static brand splash paints before the engine load. Production cutover and
@@ -37,7 +38,8 @@ default when no `pg.engine` preference is stored.
 | Projections byte-equal, no secrets | PASS |
 | Save/journal compatibility and rollback | PASS (save crossings, replay parity) |
 | Browser dual-run in CI | PASS locally; the browser CI job now installs the pinned Rust toolchain and runs `PG_ENGINE_PARITY=1` |
-| No silent TypeScript fallback | PASS: a stored `wasm` selection loads the hashed asset and throws on failure; there is no fallback |
+| No silent TypeScript fallback | PASS: WASM is the default; an explicit `ts` is the rollback; a failed asset load throws and does not fall back |
+| Definition-only mixed script through WASM | PASS: the `mixed-script` browser check configures, deals, renders, starts and plays a data-only mixed script through the production adapter, with no React or adapter edit |
 | Performance budgets (rev. 3) | PASS on the release asset |
 | WASM startup, mobile viewport | PASS: ready p95 248.3 ms, FCP p95 52.0 ms |
 

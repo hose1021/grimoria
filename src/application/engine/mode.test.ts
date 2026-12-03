@@ -11,12 +11,12 @@ function unavailable(run: () => unknown) {
   });
 }
 
-test("an absent pg.engine selection defaults to the TypeScript engine", () => {
-  assert.equal(resolveEngineMode(undefined), "ts");
-  assert.equal(resolveEngineMode(null), "ts");
+test("an absent pg.engine selection defaults to the Rust/WASM engine", () => {
+  assert.equal(resolveEngineMode(undefined), "wasm");
+  assert.equal(resolveEngineMode(null), "wasm");
 });
 
-test("an explicit ts selection stays on the TypeScript engine", () => {
+test("an explicit ts selection is the rollback path", () => {
   assert.equal(resolveEngineMode("ts"), "ts");
 });
 
