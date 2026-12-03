@@ -1931,6 +1931,11 @@ async function savedCustomBagRestoresPool() {
 
 async function mixedScriptDiagnostics() {
   await page.setViewportSize({ width: 390, height: 844 });
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith(`${BASE}engine/`) || path.endsWith(".wasm")) requests.push(path);
+  });
   await route("/bag");
   const unsupported = await page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
@@ -2047,6 +2052,15 @@ async function mixedScriptDiagnostics() {
     };
   });
   assert.equal(started.status, "allowed", JSON.stringify(started));
+  const played = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    return store.dispatch({ type: "setNotes", payload: { notes: "mixed-wasm-proof" } });
+  });
+  assert.equal(played.status, "allowed", JSON.stringify(played));
+  const engineLoaded = await page.evaluate(() =>
+    performance.getEntriesByType("resource").some((entry) => /\/engine\/.*\.wasm/.test(entry.name)),
+  );
+  assert.ok(engineLoaded, "the mixed script ran without the production WASM asset");
   assert.deepEqual(started.roles, [
     "minioninfo",
     "demoninfo",
@@ -6515,6 +6529,13 @@ async function engineParity() {
   const requests: string[] = [];
   const cold = await browser.newContext({ viewport: { width: 390, height: 844 } });
   try {
+    await cold.addInitScript(() => {
+      try {
+        localStorage.setItem("pg.engine", "ts");
+      } catch {
+        /* storage can be unavailable before the document runs */
+      }
+    });
     const tab = await cold.newPage();
     tab.on("request", (request) => requests.push(new URL(request.url()).pathname));
     await tab.goto(url);
@@ -6747,6 +6768,17 @@ async function engineSelection() {
   }
 }
 
+// Routing and PWA checks are engine-agnostic; they pin the TypeScript rollback so
+// the cold context does not need the engine asset on every base.
+const useTypeScriptEngine = (target: BrowserContext) =>
+  target.addInitScript(() => {
+    try {
+      localStorage.setItem("pg.engine", "ts");
+    } catch {
+      /* storage can be unavailable before the document runs */
+    }
+  });
+
 async function fullChecks() {
   phaseStarted = Date.now();
   await page.goto(url);
@@ -6840,6 +6872,7 @@ async function fullChecks() {
   const matrix = async (target: string, cases: { final?: string; path: string }[]) => {
     for (const testCase of cases) {
       const cold = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      await useTypeScriptEngine(cold);
       const tab = await cold.newPage();
       const fallbacks = [];
       tab.on("response", (response) => {
@@ -6871,6 +6904,7 @@ async function fullChecks() {
   // A path outside the project base is not stored and never bounces elsewhere.
   {
     const cold = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await useTypeScriptEngine(cold);
     const tab = await cold.newPage();
     await tab.goto(new URL("/outside", url).href);
     await tab.waitForSelector("#screen > *", { timeout: 15000 });
@@ -8122,6 +8156,8 @@ async function fullChecks() {
   });
   assert.equal(mixedSeeded.ok, true, JSON.stringify(mixedSeeded));
   await route("/table");
+  assert.equal(mixedSeeded.ok, true, JSON.stringify(mixedSeeded));
+  await route("/table");
   assert.equal(await page.locator(".manual-warning").count(), 1, "manual warning on the deal card");
   await page.locator('[data-act="start-night"]').click();
   await page.waitForSelector('[data-table-dock][data-phase="night"]');
@@ -8908,6 +8944,8 @@ async function fullChecks() {
     await page.evaluate(async () => (await window.PG_MODULES()).store.state.day.execution?.cause),
     "virgin",
   );
+  await page.reload();
+  await page.waitForSelector(".host");
   await page.reload();
   await page.waitForSelector(".host");
   assert.equal(
@@ -10633,6 +10671,7 @@ async function fullChecks() {
       await tab.locator('[data-act="use"]').click();
       await tab.waitForSelector(".secrets");
       await record("secrets", "secrets");
+      await fillPhoneSecrets(tab);
       await fillPhoneSecrets(tab);
       await tab.waitForSelector('[data-act="start"]:not([disabled])');
       await tab.locator('[data-act="start"]').click();
