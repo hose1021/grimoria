@@ -127,7 +127,7 @@ export interface Page {
 }
 
 export interface BrowserContext {
-  addInitScript(pageFunction: () => void): Promise<void>;
+  addInitScript<A>(pageFunction: (arg: A) => void, arg?: A): Promise<void>;
   close(): Promise<void>;
   newPage(): Promise<Page>;
   on(event: "page", listener: (page: Page) => void): void;

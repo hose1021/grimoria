@@ -126,7 +126,9 @@ async function gameEndChronicle() {
   await page.screenshot({ path: join(screenshots, "over-chronicle-390.png") });
 }
 
-const focusedName = process.env.PG_BROWSER_CHECK;
+// The environment names a focused check; the positional form is the one the
+// startup gate documents (`node scripts/browser-check.ts engine-startup`).
+const focusedName = process.env.PG_BROWSER_CHECK ?? process.argv[2];
 const focusedChecks: Record<string, () => Promise<void>> = {
   "reference-reading": referenceReading,
   "language-retry": languageRetry,
@@ -181,6 +183,7 @@ const focusedChecks: Record<string, () => Promise<void>> = {
   "adjudication-persistence": adjudicationPersistence,
   "game-end-chronicle": gameEndChronicle,
   "engine-parity": engineParity,
+  "engine-startup": engineStartup,
 };
 if (focusedName && !focusedChecks[focusedName]) {
   throw new Error("Unknown browser check: " + focusedName);
@@ -188,7 +191,9 @@ if (focusedName && !focusedChecks[focusedName]) {
 // CI sets PG_ENGINE_PARITY=1 so the browser job proves the WASM engine; local
 // runs stay opt-in. `npm run engine:build` writes the same asset to dist/engine.
 const engineParityRequested =
-  process.env.PG_ENGINE_PARITY === "1" || focusedName === "engine-parity";
+  process.env.PG_ENGINE_PARITY === "1" ||
+  focusedName === "engine-parity" ||
+  focusedName === "engine-startup";
 
 // The harness drives the built artifact, not the source tree. Build once with
 // the subpath base (and again at the root base for the fallback matrix), then
@@ -6535,6 +6540,104 @@ async function engineParity() {
   assert.equal(result.tsDigest, result.wasmDigest, "TypeScript and WASM state bytes differ");
   console.log(
     `Engine parity: ${stream.steps.length} steps, TS ${result.tsDigest}, WASM ${result.wasmDigest}.`,
+  );
+}
+
+// Cold loads of the built page on a mobile viewport. The harness starts the
+// same verified engine load the parity check uses before the document boots,
+// so ready includes the WASM fetch, hash check, glue import, init and session
+// open instead of a JS-only boot. Each load must fetch the hashed asset and
+// agree on the state bytes, or the check fails.
+async function engineStartup() {
+  assert.equal(
+    engineParityReady,
+    true,
+    `engine asset missing at ${join(dist, "engine", "manifest.json")}`,
+  );
+  const initialState = loadSeeds()[0]!.state;
+  const samples = 10;
+  const ready: number[] = [];
+  const paints: number[] = [];
+  let wasmAsset = "";
+  for (let index = 0; index < samples; index += 1) {
+    const mobile = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    try {
+      const requested: string[] = [];
+      await mobile.addInitScript((state) => {
+        if (location.protocol !== "http:" && location.protocol !== "https:") return;
+        window.PG_MODULES = () => import(String("/pocket/test-entry.js"));
+        window.__engineStartup = (async () => {
+          const { parity } = await window.PG_MODULES();
+          return parity.runParity({ state, steps: [] });
+        })();
+      }, initialState);
+      const tab = await mobile.newPage();
+      tab.on("request", (request) => requested.push(new URL(request.url()).pathname));
+      tab.on("pageerror", (error) => errors.push(error.message));
+      await tab.goto(url);
+      await tab.waitForSelector("#screen > *", { timeout: 15000 });
+      const measured = await tab.evaluate(async () => {
+        const engine = await window.__engineStartup!;
+        const ready = performance.now();
+        const { promise: painted, resolve: paint } = Promise.withResolvers<number>();
+        const read = () => {
+          const entry = performance.getEntriesByName("first-contentful-paint")[0];
+          if (entry) paint(entry.startTime);
+          else requestAnimationFrame(read);
+        };
+        read();
+        return { ready, paint: await painted, engine };
+      });
+      assert.equal(
+        measured.engine.ok,
+        true,
+        `load ${index + 1}: the WASM engine did not initialize: ${measured.engine.detail ?? ""}`,
+      );
+      assert.equal(
+        measured.engine.wasmDigest,
+        measured.engine.tsDigest,
+        `load ${index + 1}: the WASM engine state differs from TypeScript`,
+      );
+      const wasmRequests = requested.filter((path) => path.endsWith(".wasm"));
+      assert.equal(
+        wasmRequests.length,
+        1,
+        `load ${index + 1}: expected one hashed WASM request, got ${wasmRequests.join(", ") || "none"}`,
+      );
+      assert.equal(
+        requested.filter((path) => path === `${BASE}engine/manifest.json`).length,
+        1,
+        `load ${index + 1}: the engine manifest was not fetched`,
+      );
+      assert.ok(
+        Number.isFinite(measured.paint),
+        `load ${index + 1}: no first-contentful-paint entry`,
+      );
+      wasmAsset = wasmRequests[0]!;
+      ready.push(measured.ready);
+      paints.push(measured.paint);
+    } finally {
+      await mobile.close();
+    }
+  }
+  const p95 = (values: number[]) => {
+    const sorted = [...values].sort((left, right) => left - right);
+    return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))]!;
+  };
+  const readyP95 = p95(ready);
+  const paintP95 = p95(paints);
+  console.log(
+    `Engine startup: ${samples} cold loads, ready p95 ${readyP95.toFixed(1)} ms, ` +
+      `first-contentful-paint p95 ${paintP95.toFixed(1)} ms, ${wasmAsset} on every load.`,
+  );
+  assert.ok(readyP95 <= 250, `ready p95 ${readyP95.toFixed(1)} ms exceeds 250 ms`);
+  assert.ok(
+    paintP95 <= 100,
+    `first-contentful-paint p95 ${paintP95.toFixed(1)} ms exceeds 100 ms`,
   );
 }
 
