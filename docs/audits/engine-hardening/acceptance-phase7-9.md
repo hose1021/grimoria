@@ -70,4 +70,5 @@ the retained v0.14.0 tag remains the rollback target.
    the Rust/wasm-bindgen toolchain.
 
 OpenSpec: `rust-wasm-engine-migration` tasks 6.1-6.4, 7.1-7.4, 8.1 and 8.3 are
-complete; 8.2 (budgets) and 8.4 (release acceptance) remain open.
+complete; 8.2 (budgets) remains open, and 8.4 is prepared by this package and
+awaits owner acceptance.
