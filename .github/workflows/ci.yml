@@ -184,6 +184,11 @@ jobs:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/playwright/node_modules/playwright/index.mjs
           PG_ENGINE_PARITY: "1"
         run: node scripts/browser-check.ts engine-startup
+      - name: Prove the production WASM selection
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/playwright/node_modules/playwright/index.mjs
+          PG_ENGINE_PARITY: "1"
+        run: node scripts/browser-check.ts engine-selection
 
   scenarios:
     name: Full-game scenarios
