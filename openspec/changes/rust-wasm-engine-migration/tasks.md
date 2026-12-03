@@ -36,13 +36,16 @@
 - [x] 6.2 Implement the 22 read-model queries through the handle surface.
 - [x] 6.3 Port the 4 projections and the v4 import/export envelope.
 - [x] 6.4 Prove TS-vs-Rust parity for every ported surface with committed fixtures.
+- [x] 6.5 Port the setup/catalog helpers: script predicates, bag/bluff/swap helpers,
+  presets, support entries, host-choice constants and helpers, ability predicates and
+  role labels, with committed differential cases.
 
 ## 7. Phase 8: production adapter
 
 - [ ] 7.1 Add the WASM adapter with the 5 s init timeout, version and asset check.
 - [ ] 7.2 Add the `pg.engine` selection flag with explicit failure and no fallback.
 - [ ] 7.3 Prove browser dual-run and the UI/WASM definition-only path.
-- [ ] 7.4 Add offline precache of the hashed asset and failure containment.
+- [x] 7.4 Add offline precache of the hashed asset and failure containment.
 
 ## 8. Phase 9: cutover evidence
 
@@ -60,6 +63,8 @@
   corruption mode detected every injected change.
 - Rollback test: RED `ERR_MODULE_NOT_FOUND`; GREEN `node --test
   scripts/rollback-drill.test.ts` 1/1.
+- Catalog: `node scripts/catalog-differential.ts --module … --inject-divergence`
+  passes 323 cases; `cargo test --workspace` passes; clippy and fmt are clean.
 - Phase 7 commands: RED 25 tests failed `command-unknown`; GREEN `cargo test
   --workspace` 559 passed. `node scripts/command-port-differential.ts
   --module … --inject-divergence` passes 22 committed cases; every one of the

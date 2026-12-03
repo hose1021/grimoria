@@ -159,6 +159,27 @@ prove both mixed continuations equal a single-engine baseline byte-for-byte.
 
 - **WHEN** a save is exported by one engine and imported by the other mid-game
 - **THEN** the following steps, journal and replay match the single-engine run
+### Requirement: The setup and catalog surface is parity-tested
+
+The script predicates, bag, bluff and swap helpers, presets, support entries,
+host-choice constants, ability predicates and role labels SHALL execute in Rust
+and SHALL be compared with the TypeScript oracle over committed cases. A
+mismatch in a value, a label or an ordered list SHALL fail the catalog
+differential; the TypeScript oracle remains the source of the compared
+expectations until cutover.
+
+**Source**: Issue #535
+**Tests**: `scripts/catalog-differential.ts`, `crates/grimoria-domain/tests/catalog_parity.rs`, `src/core/model/rules.test.ts`
+
+#### Scenario: Preset bag
+
+- **WHEN** a committed preset is built for any edition
+- **THEN** the Rust bag, counts and support entries equal the TypeScript result
+
+#### Scenario: Unknown role label
+
+- **WHEN** a role id outside the catalog is labelled
+- **THEN** both engines return the documented fallback
 
 ### Requirement: The Phase 7 engine surface is exercised by parity gates
 
@@ -207,3 +228,62 @@ digests only; no game state, names, roles, notes or secrets.
 
 - **WHEN** a differential run fails in CI
 - **THEN** the uploaded artifact contains no state body or secret
+
+### Requirement: The engine asset is hash-verified before use
+
+The production artifact SHALL ship `dist/engine/` with a manifest naming the
+content-addressed wasm, the glue module, the contract/wire/handle versions and
+the wasm SHA-256. The loader SHALL fetch and verify the manifest, the SHA-256
+and the imported module versions before returning a module. A hash or version
+mismatch SHALL fail with `engine-contract-violation`; a missing or
+transport-failed asset SHALL fail with `engine-init-failed`. There SHALL be no
+fallback and no partial module.
+
+**Source**: Issue #535; ADR 0006
+**Tests**: `src/application/engine/loader.test.ts`
+
+#### Scenario: Hash mismatch
+
+- **WHEN** the fetched wasm does not match the manifest hash
+- **THEN** the load fails with `engine-contract-violation` and the glue is never
+  imported
+
+#### Scenario: Absent asset
+
+- **WHEN** the manifest or wasm cannot be fetched
+- **THEN** the load fails with `engine-init-failed` and no fallback engine runs
+
+### Requirement: Engine assets are cached only after a verified selection
+
+A TypeScript-only install SHALL neither request nor precache any `engine/**`
+file, and the engine bytes SHALL not enter the static cache id. Only a verified
+selected engine SHALL post one `cache-engine` message; the worker SHALL
+re-check the hash, store the manifest, wasm and glue in a dedicated
+scope-bound cache, reply with success or failure, and never cache a mismatch.
+`/engine/` requests SHALL be served cache-first from that cache.
+
+**Source**: Issue #535; ADR 0006
+**Tests**: `src/application/engine/loader.test.ts`, `scripts/build-offline.test.ts`, `scripts/engine-asset-import.test.ts`
+
+#### Scenario: TypeScript-only install
+
+- **WHEN** the app is installed and no WASM engine is selected
+- **THEN** no `engine/**` request is made and the precache list contains no
+  engine asset
+
+#### Scenario: Cache on selection
+
+- **WHEN** a selected WASM engine passes the hash and version checks
+- **THEN** exactly one `cache-engine` message is posted and the worker stores the
+  manifest, wasm and glue in the engine cache
+
+#### Scenario: Mismatched cache request
+
+- **WHEN** the worker receives `cache-engine` with a hash that does not match
+- **THEN** it replies with failure and caches nothing
+
+#### Scenario: Offline reload
+
+- **WHEN** a selected engine was cached and the network is unavailable
+- **THEN** `/engine/` requests are served from the engine cache and the load
+  succeeds; a missing or corrupt cached asset fails explicitly with no fallback
