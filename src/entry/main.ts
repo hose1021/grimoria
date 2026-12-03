@@ -193,6 +193,7 @@ async function boot(): Promise<void> {
   const screen = document.getElementById("screen");
   if (!screen) throw new Error("The application root is missing.");
   mountShell(screen, ports, route);
+  document.getElementById("boot-splash")?.remove();
 
   window.addEventListener("pageshow", (event) => {
     if (needsRestoredHandoff(event.persisted, current())) go("/player");

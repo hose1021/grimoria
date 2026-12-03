@@ -18,6 +18,7 @@ All notable changes to Grimoria are recorded here. The format follows
 - Cut over production selection to the Rust/WASM engine: a stored `pg.engine=wasm` loads the hash-verified asset and uses the handle adapter with no TypeScript fallback, and Pages deploys the engine asset (#535).
 - Revise the ADR 0006 release budgets in Amendment 3 and prove every gate on the release asset: apply 0.286 ms, preview 0.151 ms, reuse 0.0146 ms, export total 0.562 ms, import 4.260 ms, 18-entry handle replay 13.18 ms, 1,000-entry handle replay 161.3 ms, WASM 414.4 KB brotli, startup bundle 618.5 KB and 51.78 MB linear memory for 100 handles (#535).
 - Run the Rust/WASM browser dual-run, the mobile WASM startup measurement and a 300-cycle handle lifecycle regression in CI (#535).
+- Paint a brand boot splash before the engine load, so the first paint does not wait for the WASM asset (#535).
 
 ## [0.14.0] - 2026-11-28
 

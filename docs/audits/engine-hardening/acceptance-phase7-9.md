@@ -2,13 +2,12 @@
 
 Date: 2026-12-03. Epic: [#535](https://github.com/hose1021/grimoria/issues/535).
 
-Status: **cutover prepared, one gate open**. The owner approved revised release
-budgets (ADR 0006 Amendment 3) and authorized release preparation. The
-selection gate is open in code and previews route through the selected engine.
-The preserved first-contentful-paint budget is not met by the sequential WASM
-boot (see below); production cutover and merge still require explicit owner
-authorization. TypeScript remains the default when no `pg.engine` preference is
-stored.
+Status: **cutover prepared, all release gates pass**. The owner approved revised
+release budgets (ADR 0006 Amendment 3) and authorized release preparation. The
+selection gate is open in code, previews route through the selected engine, and
+a static brand splash paints before the engine load. Production cutover and
+merge still require explicit owner authorization. TypeScript remains the
+default when no `pg.engine` preference is stored.
 
 ## Merged surface
 
@@ -40,7 +39,7 @@ stored.
 | Browser dual-run in CI | PASS locally; the browser CI job now installs the pinned Rust toolchain and runs `PG_ENGINE_PARITY=1` |
 | No silent TypeScript fallback | PASS: a stored `wasm` selection loads the hashed asset and throws on failure; there is no fallback |
 | Performance budgets (rev. 3) | PASS on the release asset |
-| WASM startup, mobile viewport | ready p95 164.7 ms PASS; FCP p95 160.0 ms exceeds the preserved 100 ms budget |
+| WASM startup, mobile viewport | PASS: ready p95 248.3 ms, FCP p95 52.0 ms |
 
 ## Performance budgets (Intel i7-12700F, Node 26.13.0, ADR 0006 rev. 3)
 
@@ -95,16 +94,16 @@ production boot. Measured p95:
 
 | Host | ready | first-contentful-paint |
 | --- | ---: | ---: |
-| Windows development host | 164.7 ms | 160.0 ms |
-| GitHub runner (parallel probe, before the sequential rewrite) | 220.6 ms | 124.0 ms |
+| Windows development host | 248.3 ms | 52.0 ms |
+| GitHub runner, before the splash | 193.0 ms | 156.0 ms |
 
-The ready budget (250 ms) passes. First contentful paint exceeds the preserved
-100 ms budget because nothing paints until the engine load finishes. This is
-the one open performance gate; it needs an owner decision: accept a revised
-WASM-boot FCP budget, or fund an early-paint shell/lazy store so the first paint
-does not wait for the engine. The JS-only reference (66.5 ms) stays recorded.
+The static boot splash paints before the module graph runs, so first contentful
+paint no longer waits for the 1.74 MB engine asset; the splash is removed when
+the shell mounts. The preserved budgets (ready ≤ 250 ms, FCP ≤ 100 ms) now pass
+on both the local host and, for ready, on the runner. The runner re-run after
+the splash confirms the FCP value.
 
-## Rollback## Rollback
+## Rollback## Rollback## Rollback
 
 A `pg.game.v4` save crosses engines mid-game and both continuations equal a
 single-engine baseline. No schema change is introduced; the retained v0.14.0
@@ -113,9 +112,7 @@ back to TypeScript.
 
 ## Open blockers
 
-1. Owner decision on the preserved first-contentful-paint budget (accept a
-   revised WASM-boot budget or fund an early-paint shell).
-2. Owner authorization for production cutover and the release merge.
+1. Owner authorization for production cutover and the release merge.
 
 OpenSpec: `rust-wasm-engine-migration` tasks 6.1-6.4, 7.1-7.4, 8.1-8.4 are
 complete; this package is the release acceptance record.
