@@ -159,6 +159,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
+      - name: Install pinned Rust and target
+        run: |
+          rustup toolchain install 1.98.1 --profile minimal --target wasm32-unknown-unknown
+          rustup default 1.98.1
+      - name: Install the matching wasm-bindgen
+        run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
       - run: npm ci
       - name: Install Playwright and Chromium
         run: |
@@ -171,6 +177,7 @@ jobs:
       - name: Run browser regression checks
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/playwright/node_modules/playwright/index.mjs
+          PG_ENGINE_PARITY: "1"
         run: node scripts/browser-check.ts
 
   scenarios:

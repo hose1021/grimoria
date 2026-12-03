@@ -185,8 +185,8 @@ const focusedChecks: Record<string, () => Promise<void>> = {
 if (focusedName && !focusedChecks[focusedName]) {
   throw new Error("Unknown browser check: " + focusedName);
 }
-// Rust and wasm-bindgen are not part of the default browser job; the proof is
-// opt-in. `npm run engine:build` writes the same asset to dist/engine.
+// CI sets PG_ENGINE_PARITY=1 so the browser job proves the WASM engine; local
+// runs stay opt-in. `npm run engine:build` writes the same asset to dist/engine.
 const engineParityRequested =
   process.env.PG_ENGINE_PARITY === "1" || focusedName === "engine-parity";
 
