@@ -52,6 +52,7 @@ function harness(source: string, network: Map<string, Uint8Array>) {
   const handlers = new Map<string, (event: Record<string, unknown>) => void>();
   const stores = new Map<string, Map<string, { bytes: Uint8Array; status: number }>>();
   const fetched: string[] = [];
+  const writes: { op: string; url: string; before: string[] }[] = [];
   const store = (name: string) => {
     const existing = stores.get(name);
     if (existing) return existing;
@@ -61,10 +62,12 @@ function harness(source: string, network: Map<string, Uint8Array>) {
   };
   const cache = (name: string): CacheStore => ({
     async put(request, response) {
-      store(name).set(key(request), {
-        bytes: new Uint8Array(await response.arrayBuffer()),
-        status: response.status,
-      });
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      // Record the cache state a concurrent reader could observe right before
+      // this write, so a test can prove the manifest never names an asset that
+      // is not beside it yet.
+      writes.push({ op: "put", url: key(request), before: [...store(name).keys()] });
+      store(name).set(key(request), { bytes, status: response.status });
     },
     async match(request) {
       const hit = store(name).get(key(request));
@@ -75,6 +78,7 @@ function harness(source: string, network: Map<string, Uint8Array>) {
       return [...store(name).keys()].map((url) => ({ url }));
     },
     async delete(request) {
+      writes.push({ op: "delete", url: key(request), before: [...store(name).keys()] });
       return store(name).delete(key(request));
     },
   });
@@ -107,7 +111,7 @@ function harness(source: string, network: Map<string, Uint8Array>) {
     TextDecoder,
   };
   vm.runInNewContext(source, context);
-  return { handlers, stores, fetched, store };
+  return { handlers, stores, fetched, store, writes };
 }
 
 test("the precache excludes every engine asset and keeps the shell", async () => {
@@ -258,10 +262,11 @@ test("a deploy is fetched, verified and stored as one set before the manifest is
       [SCOPE + "engine/grimoria-first.wasm", first],
       [SCOPE + "engine/grimoria-first.js", new TextEncoder().encode("first-glue")],
     ]);
-    const { handlers, store } = await messageHarness(source, firstHash, network, {
+    const { handlers, store, writes } = await messageHarness(source, firstHash, network, {
       asset: SCOPE + "engine/grimoria-first.wasm",
       glue: SCOPE + "engine/grimoria-first.js",
     });
+    writes.length = 0;
 
     // A deploy publishes a new manifest with a new hashed asset set.
     const second = new TextEncoder().encode("second-wasm");
@@ -302,6 +307,33 @@ test("a deploy is fetched, verified and stored as one set before the manifest is
     );
     await Promise.all(background);
 
+    // The manifest must be the last write of the set: writing it earlier
+    // would expose a manifest whose wasm and glue are not stored yet. No prune
+    // may run before the complete set exists.
+    const engineWrites = writes.filter((write) => write.url.startsWith(SCOPE + "engine/"));
+    const manifestWrites = engineWrites.filter((write) => write.url === manifestUrl);
+    assert.ok(manifestWrites.length >= 1, "the refreshed manifest was never written");
+    const lastPut = engineWrites.filter((write) => write.op === "put").at(-1);
+    assert.equal(lastPut?.url, manifestUrl, "the manifest was not the last engine write");
+    const firstManifest = engineWrites.findIndex((write) => write.url === manifestUrl);
+    const prune = engineWrites.findIndex((write) => write.op === "delete");
+    if (prune >= 0) {
+      assert.ok(prune > firstManifest, "the engine cache was pruned before the new set was stored");
+      // Nothing from the new set may be deleted by the prune.
+      assert.ok(
+        !engineWrites.slice(prune).some((write) => write.url.includes("second")),
+        "the prune deleted part of the new set",
+      );
+    }
+    // At the moment the manifest is written, its own assets are already there.
+    assert.ok(
+      manifestWrites[0]!.before.some((url) => url.endsWith("grimoria-second.wasm")),
+      "the manifest was written before its wasm",
+    );
+    assert.ok(
+      manifestWrites[0]!.before.some((url) => url.endsWith("grimoria-second.js")),
+      "the manifest was written before its glue",
+    );
     const engine = store("pg-engine:" + SCOPE);
     assert.deepEqual([...engine.keys()].sort(), [
       SCOPE + "engine/grimoria-second.js",
