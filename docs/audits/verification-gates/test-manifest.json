@@ -252,6 +252,16 @@
       "name": "a cached engine asset is served before the network"
     },
     {
+      "key": "scripts/build-offline.test.ts::a deploy is fetched, verified and stored as one set before the manifest is served",
+      "file": "scripts/build-offline.test.ts",
+      "name": "a deploy is fetched, verified and stored as one set before the manifest is served"
+    },
+    {
+      "key": "scripts/build-offline.test.ts::a failed deploy fetch keeps the previous engine set intact",
+      "file": "scripts/build-offline.test.ts",
+      "name": "a failed deploy fetch keeps the previous engine set intact"
+    },
+    {
       "key": "scripts/build-offline.test.ts::a mismatched hash replies failure and caches nothing",
       "file": "scripts/build-offline.test.ts",
       "name": "a mismatched hash replies failure and caches nothing"
@@ -270,11 +280,6 @@
       "key": "scripts/build-offline.test.ts::an offline engine manifest falls back to the cached copy",
       "file": "scripts/build-offline.test.ts",
       "name": "an offline engine manifest falls back to the cached copy"
-    },
-    {
-      "key": "scripts/build-offline.test.ts::the cached engine manifest is refreshed in the background so a deploy reaches returning users",
-      "file": "scripts/build-offline.test.ts",
-      "name": "the cached engine manifest is refreshed in the background so a deploy reaches returning users"
     },
     {
       "key": "scripts/build-offline.test.ts::the precache excludes every engine asset and keeps the shell",
@@ -10087,6 +10092,11 @@
       "key": "scripts/browser-check.ts::drunk-slayer",
       "file": "scripts/browser-check.ts",
       "name": "drunk-slayer"
+    },
+    {
+      "key": "scripts/browser-check.ts::engine-offline",
+      "file": "scripts/browser-check.ts",
+      "name": "engine-offline"
     },
     {
       "key": "scripts/browser-check.ts::engine-parity",

@@ -185,6 +185,7 @@ const focusedChecks: Record<string, () => Promise<void>> = {
   "engine-parity": engineParity,
   "engine-startup": engineStartup,
   "engine-selection": engineSelection,
+  "engine-offline": engineOffline,
 };
 if (focusedName && !focusedChecks[focusedName]) {
   throw new Error("Unknown browser check: " + focusedName);
@@ -198,7 +199,8 @@ const engineParityRequested =
     !focusedName ||
     focusedName === "engine-parity" ||
     focusedName === "engine-startup" ||
-    focusedName === "engine-selection");
+    focusedName === "engine-selection" ||
+    focusedName === "engine-offline");
 
 // The harness drives the built artifact, not the source tree. Build once with
 // the subpath base (and again at the root base for the fallback matrix), then
@@ -6668,6 +6670,80 @@ async function engineStartup() {
 // real store, which awaits the hashed asset before the shell mounts; the
 // TypeScript engine is not on that path, so an aborted asset must leave the
 // screen empty instead of rendering the table.
+async function engineOffline() {
+  assert.equal(
+    engineParityReady,
+    true,
+    `engine asset missing at ${join(dist, "engine", "manifest.json")}`,
+  );
+  const selectWasm = (target: BrowserContext) =>
+    target.addInitScript(() => {
+      try {
+        localStorage.setItem("pg.engine", "wasm");
+      } catch {
+        /* storage can be unavailable before the document runs */
+      }
+    });
+
+  // A brand-new profile: nothing is precached and no worker is registered yet.
+  const cold = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    await selectWasm(cold);
+    const tab = await cold.newPage();
+    const errors: string[] = [];
+    tab.on("pageerror", (error) => errors.push(error.message));
+    await tab.goto(url);
+    await tab.waitForSelector("#screen > *", { timeout: 15000 });
+    // The worker registers after the boot (prepareOffline), and the cache
+    // request waits for it; assert the verified set actually reached the cache
+    // instead of relying on a later online reload.
+    // Poll explicitly: the worker registers after the boot and the cache
+    // request waits for it, so the set appears a moment later.
+    let cached = { cache: null as string | null, entries: 0 };
+    for (let attempt = 0; attempt < 60; attempt += 1) {
+      cached = await tab.evaluate(async () => {
+        const names = await caches.keys();
+        const engine = names.find((name) => name.startsWith("pg-engine:"));
+        return {
+          cache: engine ?? null,
+          entries: engine ? (await (await caches.open(engine)).keys()).length : 0,
+        };
+      });
+      if (cached.entries >= 3) break;
+      await tab.waitForTimeout(500);
+    }
+    assert.ok(cached.cache, "the first visit never created an engine cache");
+    assert.ok(
+      cached.entries >= 3,
+      `the first visit cached ${cached.entries} engine entries; the manifest, wasm and glue are expected`,
+    );
+
+    // Reopen fully offline with no intervening online load: the cold-visit fix
+    // is what makes this work, so a regression to the old cache request fails.
+    await cold.setOffline(true);
+    await tab.reload();
+    await tab.waitForSelector("#screen > *", { timeout: 15000 });
+    assert.deepEqual(errors, [], "the offline reload raised an uncaught error");
+    assert.equal(
+      await tab.locator("#boot-splash").count(),
+      0,
+      "the offline reload kept the splash instead of mounting the shell",
+    );
+    assert.equal(
+      await tab.locator('#screen > p[role="alert"]').count(),
+      0,
+      "the offline reload reported an engine failure from the cached copy",
+    );
+    await cold.setOffline(false);
+    console.log(
+      `Engine offline: first visit cached ${cached.entries} engine entries; ` +
+        "the next load ran offline from that cache.",
+    );
+  } finally {
+    await cold.close();
+  }
+}
+
 async function engineSelection() {
   assert.equal(
     engineParityReady,

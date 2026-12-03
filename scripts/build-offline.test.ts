@@ -104,6 +104,7 @@ function harness(source: string, network: Map<string, Uint8Array>) {
     Response,
     Request,
     URL,
+    TextDecoder,
   };
   vm.runInNewContext(source, context);
   return { handlers, stores, fetched, store };
@@ -130,7 +131,12 @@ test("the precache excludes every engine asset and keeps the shell", async () =>
   }
 });
 
-async function messageHarness(source: string, hash: string, network: Map<string, Uint8Array>) {
+async function messageHarness(
+  source: string,
+  hash: string,
+  network: Map<string, Uint8Array>,
+  urls: { asset?: string; glue?: string } = {},
+) {
   const run = harness(source, network);
   const replies: unknown[] = [];
   let pending: Promise<void> = Promise.resolve();
@@ -138,8 +144,8 @@ async function messageHarness(source: string, hash: string, network: Map<string,
     data: {
       type: "cache-engine",
       manifestUrl: `${SCOPE}engine/manifest.json`,
-      assetUrl: `${SCOPE}engine/grimoria.wasm`,
-      glueUrl: `${SCOPE}engine/grimoria.js`,
+      assetUrl: urls.asset ?? `${SCOPE}engine/grimoria.wasm`,
+      glueUrl: urls.glue ?? `${SCOPE}engine/grimoria.js`,
       hash,
     },
     ports: [{ postMessage: (value: unknown) => replies.push(value) }],
@@ -231,21 +237,45 @@ test("a cached engine asset is served before the network", async () => {
   }
 });
 
-test("the cached engine manifest is refreshed in the background so a deploy reaches returning users", async () => {
+test("a deploy is fetched, verified and stored as one set before the manifest is served", async () => {
   const root = await fixture();
   try {
     const source = await build(root);
-    const wasm = new TextEncoder().encode("wasm-bytes");
-    const hash = createHash("sha256").update(wasm).digest("hex");
-    const manifestUrl = `${SCOPE}engine/manifest.json`;
+    const first = new TextEncoder().encode("first-wasm");
+    const firstHash = createHash("sha256").update(first).digest("hex");
+    const manifestUrl = SCOPE + "engine/manifest.json";
     const network = new Map<string, Uint8Array>([
-      [manifestUrl, new TextEncoder().encode('{"file":"first.wasm"}')],
-      [`${SCOPE}engine/grimoria.wasm`, wasm],
-      [`${SCOPE}engine/grimoria.js`, new TextEncoder().encode("glue")],
+      [
+        manifestUrl,
+        new TextEncoder().encode(
+          JSON.stringify({
+            file: "grimoria-first.wasm",
+            glue: "grimoria-first.js",
+            assetHash: firstHash,
+          }),
+        ),
+      ],
+      [SCOPE + "engine/grimoria-first.wasm", first],
+      [SCOPE + "engine/grimoria-first.js", new TextEncoder().encode("first-glue")],
     ]);
-    const { handlers, store } = await messageHarness(source, hash, network);
-    const next = new TextEncoder().encode('{"file":"second.wasm"}');
-    network.set(manifestUrl, next);
+    const { handlers, store } = await messageHarness(source, firstHash, network, {
+      asset: SCOPE + "engine/grimoria-first.wasm",
+      glue: SCOPE + "engine/grimoria-first.js",
+    });
+
+    // A deploy publishes a new manifest with a new hashed asset set.
+    const second = new TextEncoder().encode("second-wasm");
+    const secondHash = createHash("sha256").update(second).digest("hex");
+    const secondManifest = new TextEncoder().encode(
+      JSON.stringify({
+        file: "grimoria-second.wasm",
+        glue: "grimoria-second.js",
+        assetHash: secondHash,
+      }),
+    );
+    network.set(manifestUrl, secondManifest);
+    network.set(SCOPE + "engine/grimoria-second.wasm", second);
+    network.set(SCOPE + "engine/grimoria-second.js", new TextEncoder().encode("second-glue"));
 
     let response: Promise<Response> | undefined;
     const background: Promise<unknown>[] = [];
@@ -261,15 +291,93 @@ test("the cached engine manifest is refreshed in the background so a deploy reac
     });
     const served = await response!;
     assert.equal(served.status, 200);
-    // The boot keeps the cached manifest: no network wait on the ready path.
-    assert.equal(new TextDecoder().decode(await served.arrayBuffer()), '{"file":"first.wasm"}');
-    await Promise.all(background);
-    const engine = store(`pg-engine:${SCOPE}`);
+    // The boot keeps the cached manifest, so its own wasm is still present.
     assert.equal(
-      new TextDecoder().decode(engine.get(manifestUrl)?.bytes ?? new Uint8Array()),
-      '{"file":"second.wasm"}',
-      "the background refresh did not store the deployed manifest",
+      new TextDecoder().decode(await served.arrayBuffer()),
+      JSON.stringify({
+        file: "grimoria-first.wasm",
+        glue: "grimoria-first.js",
+        assetHash: firstHash,
+      }),
     );
+    await Promise.all(background);
+
+    const engine = store("pg-engine:" + SCOPE);
+    assert.deepEqual([...engine.keys()].sort(), [
+      SCOPE + "engine/grimoria-second.js",
+      SCOPE + "engine/grimoria-second.wasm",
+      manifestUrl,
+    ]);
+    // The refreshed manifest names exactly the asset set beside it.
+    assert.equal(
+      new TextDecoder().decode(engine.get(manifestUrl)!.bytes),
+      new TextDecoder().decode(secondManifest),
+    );
+    assert.deepEqual(engine.get(SCOPE + "engine/grimoria-second.wasm")!.bytes, second);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("a failed deploy fetch keeps the previous engine set intact", async () => {
+  const root = await fixture();
+  try {
+    const source = await build(root);
+    const first = new TextEncoder().encode("first-wasm");
+    const firstHash = createHash("sha256").update(first).digest("hex");
+    const manifestUrl = SCOPE + "engine/manifest.json";
+    const firstManifest = JSON.stringify({
+      file: "grimoria-first.wasm",
+      glue: "grimoria-first.js",
+      assetHash: firstHash,
+    });
+    const network = new Map<string, Uint8Array>([
+      [manifestUrl, new TextEncoder().encode(firstManifest)],
+      [SCOPE + "engine/grimoria-first.wasm", first],
+      [SCOPE + "engine/grimoria-first.js", new TextEncoder().encode("first-glue")],
+    ]);
+    const { handlers, store } = await messageHarness(source, firstHash, network, {
+      asset: SCOPE + "engine/grimoria-first.wasm",
+      glue: SCOPE + "engine/grimoria-first.js",
+    });
+
+    // The deployed manifest exists but its glue 404s.
+    const second = new TextEncoder().encode("second-wasm");
+    const secondHash = createHash("sha256").update(second).digest("hex");
+    network.set(
+      manifestUrl,
+      new TextEncoder().encode(
+        JSON.stringify({
+          file: "grimoria-second.wasm",
+          glue: "grimoria-second.js",
+          assetHash: secondHash,
+        }),
+      ),
+    );
+    network.set(SCOPE + "engine/grimoria-second.wasm", second);
+
+    let response: Promise<Response> | undefined;
+    const background: Promise<unknown>[] = [];
+    handlers.get("fetch")!({
+      request: new Request(manifestUrl),
+      clientId: "",
+      respondWith: (promise: Promise<Response>) => {
+        response = promise;
+      },
+      waitUntil: (promise: Promise<unknown>) => {
+        background.push(promise);
+      },
+    });
+    await response!;
+    await Promise.all(background);
+
+    const engine = store("pg-engine:" + SCOPE);
+    assert.deepEqual([...engine.keys()].sort(), [
+      SCOPE + "engine/grimoria-first.js",
+      SCOPE + "engine/grimoria-first.wasm",
+      manifestUrl,
+    ]);
+    assert.equal(new TextDecoder().decode(engine.get(manifestUrl)!.bytes), firstManifest);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

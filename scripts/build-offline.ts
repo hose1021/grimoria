@@ -187,27 +187,53 @@ async function sha256Hex(bytes) {
   return text;
 }
 
-async function storeEngine(manifestUrl, assetUrl, glueUrl, hash) {
+async function storeEngine(manifestUrl, assetUrl, glueUrl, hash, manifestBytes) {
   const response = await fetch(assetUrl, { cache: "no-store" });
   if (!response.ok) throw new Error("engine asset unavailable");
   const bytes = await response.arrayBuffer();
   if ((await sha256Hex(bytes)) !== hash) throw new Error("engine asset hash mismatch");
+  const glue = await fetch(glueUrl, { cache: "no-store" });
+  if (!glue.ok) throw new Error("engine asset unavailable");
+  // A manifest names one asset set, so it is written last: a reader never sees
+  // a manifest whose wasm and glue are absent. Nothing is pruned until the
+  // complete set is stored, so a failed fetch leaves the previous release
+  // usable offline.
   const cache = await caches.open(ENGINE_CACHE);
-  // A new asset set retires the files of the previous one, so the engine cache
-  // keeps one release instead of one set per deploy.
+  await cache.put(assetUrl, new Response(bytes, { headers: response.headers }));
+  await cache.put(glueUrl, glue);
+  await cache.put(
+    manifestUrl,
+    new Response(manifestBytes, { headers: { "content-type": "application/json" } }),
+  );
   const keep = new Set([manifestUrl, assetUrl, glueUrl]);
   await Promise.all(
     (await cache.keys()).map((request) =>
       keep.has(request.url) ? undefined : cache.delete(request),
     ),
   );
-  await cache.put(assetUrl, new Response(bytes, { headers: response.headers }));
-  // The manifest and glue are only stored after the wasm hash matched.
-  for (const url of [manifestUrl, glueUrl]) {
-    const part = await fetch(url, { cache: "no-store" });
-    if (!part.ok) throw new Error("engine asset unavailable");
-    await cache.put(url, part);
+}
+
+// The manifest names the current asset, so a deploy must reach returning
+// users. The refresh stores the whole new set through the same path as a
+// selection, and a partial or invalid response changes nothing.
+async function refreshEngine(manifestUrl) {
+  const response = await fetch(manifestUrl, { cache: "no-store" });
+  if (!response.ok) return false;
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  const manifest = JSON.parse(new TextDecoder().decode(bytes));
+  if (
+    typeof manifest.file !== "string" ||
+    typeof manifest.glue !== "string" ||
+    typeof manifest.assetHash !== "string" ||
+    !/^[0-9a-f]{64}$/.test(manifest.assetHash)
+  ) {
+    return false;
   }
+  const base = new URL(manifestUrl);
+  const assetUrl = new URL(manifest.file, base).href;
+  const glueUrl = new URL(manifest.glue, base).href;
+  await storeEngine(manifestUrl, assetUrl, glueUrl, manifest.assetHash, bytes);
+  return true;
 }
 
 self.addEventListener("activate", (event) => event.waitUntil(activate()));
@@ -230,7 +256,16 @@ self.addEventListener("message", (event) => {
     event.waitUntil((async () => {
       let ok = false;
       try {
-        await storeEngine(data.manifestUrl, data.assetUrl, data.glueUrl, data.hash);
+        const manifest = await fetch(data.manifestUrl, { cache: "no-store" });
+        if (!manifest.ok) throw new Error("engine manifest unavailable");
+        const manifestBytes = new Uint8Array(await manifest.arrayBuffer());
+        await storeEngine(
+          data.manifestUrl,
+          data.assetUrl,
+          data.glueUrl,
+          data.hash,
+          manifestBytes,
+        );
         ok = true;
       } catch {
         // A failed fetch or mismatched hash leaves the cache untouched.
@@ -271,14 +306,11 @@ self.addEventListener("fetch", (event) => {
           engine &&
           new URL(event.request.url).pathname === new URL(ENGINE_MANIFEST).pathname
         ) {
-          event.waitUntil((async () => {
-            try {
-              const fresh = await fetch(event.request);
-              if (fresh.ok) await (await caches.open(ENGINE_CACHE)).put(event.request, fresh);
-            } catch {
-              // Offline: the cached manifest above is the answer.
-            }
-          })());
+          event.waitUntil(
+            refreshEngine(event.request.url).catch(() => {
+              // Offline or an invalid manifest: the cached copy stays.
+            }),
+          );
         }
         if (engine) return engine;
       }
