@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { promisify } from "node:util";
 import assert from "node:assert/strict";
-import type { Page, PageDialog, PageResponse, Playwright } from "./playwright.ts";
+import type { BrowserContext, Page, PageDialog, PageResponse, Playwright } from "./playwright.ts";
 import type { AddressInfo } from "node:net";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { createDistServer } from "./serve-dist.ts";
@@ -184,6 +184,7 @@ const focusedChecks: Record<string, () => Promise<void>> = {
   "game-end-chronicle": gameEndChronicle,
   "engine-parity": engineParity,
   "engine-startup": engineStartup,
+  "engine-selection": engineSelection,
 };
 if (focusedName && !focusedChecks[focusedName]) {
   throw new Error("Unknown browser check: " + focusedName);
@@ -193,7 +194,8 @@ if (focusedName && !focusedChecks[focusedName]) {
 const engineParityRequested =
   process.env.PG_ENGINE_PARITY === "1" ||
   focusedName === "engine-parity" ||
-  focusedName === "engine-startup";
+  focusedName === "engine-startup" ||
+  focusedName === "engine-selection";
 
 // The harness drives the built artifact, not the source tree. Build once with
 // the subpath base (and again at the root base for the fallback matrix), then
@@ -6636,6 +6638,98 @@ async function engineStartup() {
   );
   assert.ok(readyP95 <= 250, `ready p95 ${readyP95.toFixed(1)} ms exceeds 250 ms`);
   assert.ok(paintP95 <= 100, `first-contentful-paint p95 ${paintP95.toFixed(1)} ms exceeds 100 ms`);
+}
+
+// Exercises the production composition root. `pg.engine=wasm` is read by the
+// real store, which awaits the hashed asset before the shell mounts; the
+// TypeScript engine is not on that path, so an aborted asset must leave the
+// screen empty instead of rendering the table.
+async function engineSelection() {
+  assert.equal(
+    engineParityReady,
+    true,
+    `engine asset missing at ${join(dist, "engine", "manifest.json")}`,
+  );
+
+  const selectWasm = (target: BrowserContext) =>
+    target.addInitScript(() => {
+      try {
+        localStorage.setItem("pg.engine", "wasm");
+      } catch {
+        /* storage can be unavailable before the document runs */
+      }
+    });
+
+  const selected = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    await selectWasm(selected);
+    const tab = await selected.newPage();
+    const requested: string[] = [];
+    const bootErrors: string[] = [];
+    tab.on("request", (request) => requested.push(new URL(request.url()).pathname));
+    tab.on("pageerror", (error) => bootErrors.push(error.message));
+    await tab.goto(url);
+    await tab.waitForSelector("#screen > *", { timeout: 15000 });
+    const manifest = requested.filter((path) => path === `${BASE}engine/manifest.json`);
+    assert.equal(
+      manifest.length,
+      1,
+      `the selected engine manifest was not requested: ${requested.join(", ") || "none"}`,
+    );
+    const wasm = requested.filter(
+      (path) => path.startsWith(`${BASE}engine/`) && path.endsWith(".wasm"),
+    );
+    assert.equal(
+      wasm.length,
+      1,
+      `the hashed engine asset was not requested: ${requested.join(", ") || "none"}`,
+    );
+    assert.deepEqual(bootErrors, [], "the WASM selection booted with an uncaught error");
+    console.log(
+      `Engine selection: ${manifest[0]} + ${wasm[0]} fetched, screen rendered, no boot error.`,
+    );
+  } finally {
+    await selected.close();
+  }
+
+  const blocked = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    await selectWasm(blocked);
+    const aborted: string[] = [];
+    await blocked.route("**/engine/**", (route) => {
+      aborted.push(new URL(route.request().url()).pathname);
+      return route.abort();
+    });
+    const tab = await blocked.newPage();
+    const failure: string[] = [];
+    tab.on("pageerror", (error) => failure.push(error.message));
+    tab.on("console", (message) => {
+      if (message.type() === "error") failure.push(message.text());
+    });
+    await tab.goto(url);
+    await tab.waitForLoadState("networkidle");
+    await tab.waitForTimeout(750);
+    assert.ok(
+      aborted.includes(`${BASE}engine/manifest.json`),
+      `the selected engine manifest was not requested: ${aborted.join(", ") || "none"}`,
+    );
+    assert.equal(
+      await tab.locator("#screen > *").count(),
+      0,
+      "the aborted engine load rendered the table instead of failing",
+    );
+    const surfaced = failure.filter((message) => /engine/i.test(message));
+    assert.ok(
+      surfaced.length > 0,
+      `the boot failure was silent: ${failure.join(" | ") || "no error"}`,
+    );
+    console.log(
+      `Engine selection aborted: ${aborted[0]} blocked, screen stayed empty, ` +
+        `boot error: ${surfaced[0]}`,
+    );
+  } finally {
+    await blocked.close();
+  }
 }
 
 async function fullChecks() {

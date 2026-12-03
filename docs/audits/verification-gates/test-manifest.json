@@ -10079,6 +10079,11 @@
       "name": "engine-parity"
     },
     {
+      "key": "scripts/browser-check.ts::engine-selection",
+      "file": "scripts/browser-check.ts",
+      "name": "engine-selection"
+    },
+    {
       "key": "scripts/browser-check.ts::engine-startup",
       "file": "scripts/browser-check.ts",
       "name": "engine-startup"
