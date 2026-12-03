@@ -7,8 +7,7 @@ production default; an explicit `pg.engine=ts` is the temporary rollback. The ow
 release budgets (ADR 0006 Amendment 3) and authorized release preparation. The
 selection gate is open in code, previews route through the selected engine, and
 a static brand splash paints before the engine load. Production cutover and
-merge still require explicit owner authorization. TypeScript remains the
-default when no `pg.engine` preference is stored.
+merge still require explicit owner authorization.
 
 ## Merged surface
 
