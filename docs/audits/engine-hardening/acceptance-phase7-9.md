@@ -95,7 +95,7 @@ production boot. Measured p95:
 | Host | ready | first-contentful-paint |
 | --- | ---: | ---: |
 | Windows development host | 248.3 ms | 52.0 ms |
-| GitHub runner, before the splash | 193.0 ms | 156.0 ms |
+| GitHub release CI runner, final | 210.2 ms | 60.0 ms |
 
 The static boot splash paints before the module graph runs, so first contentful
 paint no longer waits for the 1.74 MB engine asset; the splash is removed when
