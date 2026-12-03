@@ -100,6 +100,7 @@ const STATIC_CACHE = CACHE + ":" + SCOPE;
 // scope-bound cache so static activation never deletes it.
 const ENGINE_CACHE = "pg-engine:" + SCOPE;
 const ENGINE_PREFIX = SCOPE + "engine/";
+const ENGINE_MANIFEST = SCOPE + "engine/manifest.json";
 const HELD_PREFIX = "pg-window-chunks:" + SCOPE + ":";
 const ACTIVE_MARKER = SCOPE + ".pg-active-cache";
 const members = (key) => key.slice(HELD_PREFIX.length).split(",");
@@ -192,6 +193,14 @@ async function storeEngine(manifestUrl, assetUrl, glueUrl, hash) {
   const bytes = await response.arrayBuffer();
   if ((await sha256Hex(bytes)) !== hash) throw new Error("engine asset hash mismatch");
   const cache = await caches.open(ENGINE_CACHE);
+  // A new asset set retires the files of the previous one, so the engine cache
+  // keeps one release instead of one set per deploy.
+  const keep = new Set([manifestUrl, assetUrl, glueUrl]);
+  await Promise.all(
+    (await cache.keys()).map((request) =>
+      keep.has(request.url) ? undefined : cache.delete(request),
+    ),
+  );
   await cache.put(assetUrl, new Response(bytes, { headers: response.headers }));
   // The manifest and glue are only stored after the wasm hash matched.
   for (const url of [manifestUrl, glueUrl]) {
@@ -252,6 +261,20 @@ self.addEventListener("fetch", (event) => {
       }
       // The engine cache is populated only by a verified selection message.
       if (event.request.url.startsWith(ENGINE_PREFIX)) {
+        // The manifest names the current asset, so it is revalidated while
+        // online; a cached copy would pin the first release forever. The
+        // hashed wasm and glue are immutable and stay cache-first.
+        if (new URL(event.request.url).pathname === new URL(ENGINE_MANIFEST).pathname) {
+          try {
+            const fresh = await fetch(event.request);
+            if (fresh.ok) {
+              await (await caches.open(ENGINE_CACHE)).put(event.request, fresh.clone());
+              return fresh;
+            }
+          } catch {
+            // Offline: serve the last verified manifest below.
+          }
+        }
         const engine = await (await caches.open(ENGINE_CACHE)).match(event.request, { ignoreSearch: true });
         if (engine) return engine;
       }

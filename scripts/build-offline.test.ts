@@ -230,3 +230,124 @@ test("a cached engine asset is served before the network", async () => {
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test("the engine manifest is revalidated online so a deploy reaches returning users", async () => {
+  const root = await fixture();
+  try {
+    const source = await build(root);
+    const wasm = new TextEncoder().encode("wasm-bytes");
+    const hash = createHash("sha256").update(wasm).digest("hex");
+    const manifestUrl = `${SCOPE}engine/manifest.json`;
+    const network = new Map<string, Uint8Array>([
+      [manifestUrl, new TextEncoder().encode('{"file":"first.wasm"}')],
+      [`${SCOPE}engine/grimoria.wasm`, wasm],
+      [`${SCOPE}engine/grimoria.js`, new TextEncoder().encode("glue")],
+    ]);
+    const { handlers, store } = await messageHarness(source, hash, network);
+    const next = new TextEncoder().encode('{"file":"second.wasm"}');
+    network.set(manifestUrl, next);
+
+    let response: Promise<Response> | undefined;
+    handlers.get("fetch")!({
+      request: new Request(manifestUrl),
+      clientId: "",
+      respondWith: (promise: Promise<Response>) => {
+        response = promise;
+      },
+      waitUntil() {},
+    });
+    const served = await response!;
+    assert.equal(served.status, 200);
+    assert.deepEqual(new Uint8Array(await served.arrayBuffer()), next);
+    const engine = store(`pg-engine:${SCOPE}`);
+    assert.equal(
+      new TextDecoder().decode(engine.get(manifestUrl)?.bytes ?? new Uint8Array()),
+      '{"file":"second.wasm"}',
+      "the revalidated manifest replaced the cached copy",
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("an offline engine manifest falls back to the cached copy", async () => {
+  const root = await fixture();
+  try {
+    const source = await build(root);
+    const wasm = new TextEncoder().encode("wasm-bytes");
+    const hash = createHash("sha256").update(wasm).digest("hex");
+    const manifestUrl = `${SCOPE}engine/manifest.json`;
+    const network = new Map<string, Uint8Array>([
+      [manifestUrl, new TextEncoder().encode('{"file":"first.wasm"}')],
+      [`${SCOPE}engine/grimoria.wasm`, wasm],
+      [`${SCOPE}engine/grimoria.js`, new TextEncoder().encode("glue")],
+    ]);
+    const { handlers } = await messageHarness(source, hash, network);
+    network.delete(manifestUrl);
+
+    let response: Promise<Response> | undefined;
+    handlers.get("fetch")!({
+      request: new Request(manifestUrl),
+      clientId: "",
+      respondWith: (promise: Promise<Response>) => {
+        response = promise;
+      },
+      waitUntil() {},
+    });
+    const served = await response!;
+    assert.equal(served.status, 200);
+    assert.equal(new TextDecoder().decode(await served.arrayBuffer()), '{"file":"first.wasm"}');
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("a new engine asset set retires the previous release from the cache", async () => {
+  const root = await fixture();
+  try {
+    const source = await build(root);
+    const first = new TextEncoder().encode("first-wasm");
+    const second = new TextEncoder().encode("second-wasm");
+    const firstHash = createHash("sha256").update(first).digest("hex");
+    const secondHash = createHash("sha256").update(second).digest("hex");
+    const network = new Map<string, Uint8Array>([
+      [`${SCOPE}engine/manifest.json`, new TextEncoder().encode("{}")],
+      [`${SCOPE}engine/grimoria.wasm`, first],
+      [`${SCOPE}engine/grimoria.js`, new TextEncoder().encode("glue")],
+    ]);
+    const { handlers, store } = await messageHarness(source, firstHash, network);
+    // A second release ships a new hashed file name, so the old one is stale.
+    network.set(`${SCOPE}engine/grimoria-new.wasm`, second);
+    network.set(`${SCOPE}engine/manifest.json`, new TextEncoder().encode('{"file":"new"}'));
+
+    const reply: unknown[] = [];
+    let pending: Promise<void> = Promise.resolve();
+    handlers.get("message")!({
+      data: {
+        type: "cache-engine",
+        manifestUrl: `${SCOPE}engine/manifest.json`,
+        assetUrl: `${SCOPE}engine/grimoria-new.wasm`,
+        glueUrl: `${SCOPE}engine/grimoria.js`,
+        hash: secondHash,
+      },
+      ports: [{ postMessage: (value: unknown) => reply.push(value) }],
+      waitUntil: (promise: Promise<void>) => {
+        pending = promise;
+      },
+    });
+    await pending;
+    assert.equal(repliedOk(reply[0]), true);
+    const engine = store(`pg-engine:${SCOPE}`);
+    assert.deepEqual([...engine.keys()].sort(), [
+      `${SCOPE}engine/grimoria-new.wasm`,
+      `${SCOPE}engine/grimoria.js`,
+      `${SCOPE}engine/manifest.json`,
+    ]);
+    assert.ok(
+      ![...engine.keys()].some((url) => url.endsWith("grimoria.wasm")),
+      "the retired asset stayed cached",
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

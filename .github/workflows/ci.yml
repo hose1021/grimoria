@@ -146,6 +146,9 @@ jobs:
         with:
           node-version: 26
       - run: node --test "src/**/*.test.ts"
+      # Rollback, offline-cache and asset-import proofs skip the Rust build and
+      # the browser; they must not rest on a manual run.
+      - run: node --test scripts/rollback-drill.test.ts scripts/build-offline.test.ts scripts/engine-asset-import.test.ts scripts/generated-conformance.test.ts
       - run: node scripts/check-acceptance.ts
 
   browser:

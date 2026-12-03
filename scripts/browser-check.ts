@@ -189,13 +189,16 @@ const focusedChecks: Record<string, () => Promise<void>> = {
 if (focusedName && !focusedChecks[focusedName]) {
   throw new Error("Unknown browser check: " + focusedName);
 }
-// CI sets PG_ENGINE_PARITY=1 so the browser job proves the WASM engine; local
-// runs stay opt-in. `npm run engine:build` writes the same asset to dist/engine.
+// The production default is the WASM engine, so the harness always builds the
+// engine asset; `PG_ENGINE_PARITY=0` is the explicit opt-out for a machine
+// without a Rust toolchain. `npm run engine:build` writes the same asset.
 const engineParityRequested =
-  process.env.PG_ENGINE_PARITY === "1" ||
-  focusedName === "engine-parity" ||
-  focusedName === "engine-startup" ||
-  focusedName === "engine-selection";
+  process.env.PG_ENGINE_PARITY !== "0" &&
+  (process.env.PG_ENGINE_PARITY === "1" ||
+    !focusedName ||
+    focusedName === "engine-parity" ||
+    focusedName === "engine-startup" ||
+    focusedName === "engine-selection");
 
 // The harness drives the built artifact, not the source tree. Build once with
 // the subpath base (and again at the root base for the fallback matrix), then
@@ -282,6 +285,14 @@ await context.addInitScript(() => {
     );
   } catch {
     /* storage can be unavailable during teardown */
+  }
+  // The production default is the WASM engine, but this harness runs checks
+  // without building that asset. The shared context pins the TypeScript
+  // rollback; the three engine checks select WASM on their own contexts.
+  try {
+    localStorage.setItem("pg.engine", "ts");
+  } catch {
+    /* storage can be unavailable before the document runs */
   }
   // Test-mode entry: the page resolves this specifier at runtime, so the
   // harness never bundles it.
@@ -6724,19 +6735,37 @@ async function engineSelection() {
       aborted.includes(`${BASE}engine/manifest.json`),
       `the selected engine manifest was not requested: ${aborted.join(", ") || "none"}`,
     );
+    // A failed load must say so: the splash is removed, an alert names the
+    // engine failure and a retry button reloads. Rendering the table would be
+    // the silent TypeScript fallback, and a frozen splash hides the cause.
     assert.equal(
-      await tab.locator("#screen > *").count(),
+      await tab.locator("#boot-splash").count(),
       0,
-      "the aborted engine load rendered the table instead of failing",
+      "the failed boot kept the splash up instead of reporting the failure",
     );
-    const surfaced = failure.filter((message) => /engine/i.test(message));
+    const alert = tab.locator('#screen > p[role="alert"]');
+    assert.equal(
+      await alert.count(),
+      1,
+      "the aborted engine load did not report the failure to the user",
+    );
+    const message = (await alert.textContent())?.trim() ?? "";
     assert.ok(
-      surfaced.length > 0,
-      `the boot failure was silent: ${failure.join(" | ") || "no error"}`,
+      message.length > 0 && message !== "Grimoria",
+      `the failure message is empty or still the splash: ${message}`,
+    );
+    assert.equal(
+      await tab.locator("#screen > button").count(),
+      1,
+      "the failed boot offered no retry",
+    );
+    assert.equal(
+      await tab.locator("[data-table-stage]").count(),
+      0,
+      "the aborted engine load fell back to the TypeScript table",
     );
     console.log(
-      `Engine selection aborted: ${aborted[0]} blocked, screen stayed empty, ` +
-        `boot error: ${surfaced[0]}`,
+      `Engine selection aborted: ${aborted[0]} blocked, the failure screen rendered with a retry.`,
     );
   } finally {
     await blocked.close();
@@ -6749,20 +6778,28 @@ async function engineSelection() {
     const tab = await stalled.newPage();
     const failure: string[] = [];
     tab.on("pageerror", (error) => failure.push(error.message));
+    tab.on("console", (message) => {
+      if (message.type() === "error") failure.push(message.text());
+    });
     const started = Date.now();
     await tab.goto(url);
     await tab.waitForTimeout(6000);
     assert.equal(
-      await tab.locator("#screen > *").count(),
+      await tab.locator("#boot-splash").count(),
       0,
-      "a stalled engine load rendered the table instead of failing",
+      "a stalled engine load kept the splash instead of failing",
+    );
+    assert.equal(
+      await tab.locator('#screen > p[role="alert"]').count(),
+      1,
+      "a stalled engine load did not report the failure",
     );
     assert.ok(
       failure.some((message) => /Timed out/i.test(message)),
       `the stalled boot did not time out: ${failure.join(" | ") || "no error"}`,
     );
     assert.ok(Date.now() - started < 8000, "the boot timeout exceeded 5 s by more than 3 s");
-    console.log("Engine selection stalled: the boot timed out and the screen stayed empty.");
+    console.log("Engine selection stalled: the boot timed out and the failure screen rendered.");
   } finally {
     await stalled.close();
   }
