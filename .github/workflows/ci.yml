@@ -165,6 +165,8 @@ jobs:
           rustup default 1.98.1
       - name: Install the matching wasm-bindgen
         run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
+      - name: Fetch the locked Rust dependencies for the offline asset build
+        run: cargo fetch --locked
       - run: npm ci
       - name: Install Playwright and Chromium
         run: |
