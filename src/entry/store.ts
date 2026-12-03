@@ -20,10 +20,28 @@ import { createSystemPorts } from "../infrastructure/platform/system-ports.ts";
 import { createLocalPreferences } from "../infrastructure/preferences/local-preferences.ts";
 import type { DispatchResult } from "../core/commands/result.ts";
 import type { Command, GameState, Player } from "../core/model/types.ts";
+import { resolveEngineMode } from "../application/engine/mode.ts";
+import { tsEnginePort } from "../application/engine/port.ts";
+import { createWasmEnginePort } from "../application/engine/wasm-port.ts";
+import { loadEngineInBrowser } from "./engine-asset.ts";
 
 export const KEY = STORAGE_KEY;
 
 export type ImportResult = { ok: true } | { ok: false; error: string; errorCode?: string };
+
+function storedEngine(): string | null {
+  try {
+    return localStorage.getItem("pg.engine");
+  } catch {
+    return null;
+  }
+}
+
+const engineMode = resolveEngineMode(storedEngine());
+const engine =
+  engineMode === "wasm"
+    ? createWasmEnginePort((await loadEngineInBrowser()).module)
+    : tsEnginePort;
 
 export const notes = createNotesDraft((): GameState => state);
 
@@ -32,6 +50,7 @@ const game = createGameStore({
   storage: createLocalGameStorage(),
   preferences: createLocalPreferences(),
   ...createSystemPorts(),
+  engine,
 });
 
 export const state = game.state;

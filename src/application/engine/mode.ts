@@ -1,14 +1,12 @@
 // Resolves the stored `pg.engine` preference. The TypeScript engine stays the
-// default and the only approved production engine until the selection gate is
-// opened deliberately; there is no fallback from a denied selection.
+// default; the owner approved the WASM selection on 2026-12-03 after the
+// revised ADR 0006 release budgets passed. There is no fallback from a denied
+// selection.
 
 import { EngineError } from "./errors.ts";
 
-/**
- * Cutover gate. Both compatibility and every ADR budget must pass before this
- * becomes true; see `docs/audits/engine-hardening/register.md` WD-01.
- */
-export const WASM_SELECTION_APPROVED = false;
+/** Cutover approved by the owner on 2026-12-03 after the ADR 0006 rev. 3 gates. */
+export const WASM_SELECTION_APPROVED = true;
 
 export type EngineMode = "ts" | "wasm";
 

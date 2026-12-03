@@ -4,7 +4,6 @@ import { EngineError } from "./errors.ts";
 import {
   UNKNOWN_SELECTION_MESSAGE,
   WASM_SELECTION_APPROVED,
-  WASM_SELECTION_MESSAGE,
   resolveEngineMode,
 } from "./mode.ts";
 
@@ -25,17 +24,9 @@ test("an explicit ts selection stays on the TypeScript engine", () => {
   assert.equal(resolveEngineMode("ts"), "ts");
 });
 
-test("wasm is denied with a stable engine-unavailable message", () => {
-  assert.equal(WASM_SELECTION_APPROVED, false);
-  assert.throws(
-    () => resolveEngineMode("wasm"),
-    (error: unknown) => {
-      assert.ok(error instanceof EngineError);
-      assert.equal(error.code, "engine-unavailable");
-      assert.equal(error.message, WASM_SELECTION_MESSAGE);
-      return true;
-    },
-  );
+test("wasm resolves after the owner-approved cutover", () => {
+  assert.equal(WASM_SELECTION_APPROVED, true);
+  assert.equal(resolveEngineMode("wasm"), "wasm");
 });
 
 test("an unknown selection is rejected and never falls back to ts", () => {
