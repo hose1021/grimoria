@@ -6,6 +6,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-03
+
 ### Added
 
 - Add the versioned Rust wire contract with ECMAScript-compatible canonical JSON, WTF-16 lone-surrogate preservation, portable native/WASM fixtures and an explicit external dependency allowlist (#535).
