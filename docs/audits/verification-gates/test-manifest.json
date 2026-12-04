@@ -1782,6 +1782,11 @@
       "name": "an import with a failed write leaves the game unchanged"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::an imported own __proto__ key stays data and never changes the prototype",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "an imported own __proto__ key stays data and never changes the prototype"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::an invalid legacy save is backed up and the fresh game can be saved",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "an invalid legacy save is backed up and the fresh game can be saved"
@@ -1835,6 +1840,11 @@
       "key": "src/application/store/create-game-store.test.ts::redo restores the undone id without losing a coalesced accepted id",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "redo restores the undone id without losing a coalesced accepted id"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::replaceState keeps an own __proto__ key as data",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "replaceState keeps an own __proto__ key as data"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::storage denying reads cannot overwrite an unread save even if writes are available",

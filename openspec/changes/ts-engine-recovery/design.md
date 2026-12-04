@@ -31,9 +31,9 @@ The corpus manifest drops the migration-only `rustReplay` field and the
 
 ## Excluded behavior changes
 
-- `importGame` journal-integrity rejection: it would reject hand-edited saves
-  that the released engine accepts. It needs its own issue and a compatibility
-  decision.
+- `importGame` journal-integrity rejection and the corrupt-v3-to-v2 fallback:
+  both would change imported or loaded behavior that the released engine
+  accepts. They belong to issue #572.
 - Frozen `scriptDefinition` persistence: it adds a ruleset version and a state
   field, which the deferred architecture issue owns.
 
