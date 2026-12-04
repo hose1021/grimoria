@@ -6,6 +6,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-04
+
 ### Changed
 
 - Show the waking role's ability in the dock hint, keep a role-specific check prompt when the role defines one, and cover the hint at the phone layout (#583).
