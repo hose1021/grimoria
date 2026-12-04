@@ -264,6 +264,10 @@ export function createGameStore(ports: StorePorts): GameStore {
         errors: [{ code: imported.errorCode ?? "import-failed", message: imported.error }],
       };
     }
+    const integrity = journalIntegrity(imported.state);
+    if (integrity) {
+      return { ok: false, errors: [{ code: "journal-integrity", message: integrity }] };
+    }
     return validatedFromUnknown(imported.state, validateState);
   }
 

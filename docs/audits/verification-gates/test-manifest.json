@@ -1372,6 +1372,11 @@
       "name": "a history reset clears the applied ledger of the previous game"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a journal-invalid v3 save falls through to a valid v2 save",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a journal-invalid v3 save falls through to a valid v2 save"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a later successful write clears the saved status",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a later successful write clears the saved status"
@@ -1555,6 +1560,11 @@
       "key": "src/application/store/create-game-store.test.ts::legacy run undo restores the loaded undo floor",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "legacy run undo restores the loaded undo floor"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::loading a stored state its journal does not reproduce backs up the save",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "loading a stored state its journal does not reproduce backs up the save"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::one dispatch executes one command draft and an idempotent retry executes none",

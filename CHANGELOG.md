@@ -12,6 +12,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- Reject a stored game whose journal does not reproduce its state, and fall through from an invalid v3 save to a valid v2 save (#572).
 - Keep prototype-named command ids, such as `__proto__`, as own ledger data instead of writing through the object prototype (#535).
 
 ### Removed

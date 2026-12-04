@@ -1144,8 +1144,10 @@ test("a newer save from another window is adopted and clears history", () => {
   game.dispatch(prepared.command);
   assert.equal(game.canUndo(), true);
 
-  const newer = JSON.parse(JSON.stringify(game.getSnapshot().state)) as Record<string, unknown>;
-  newer.notes = "newer window";
+  const notes = game.prepare({ type: "setNotes", payload: { notes: "newer window" } });
+  if (!notes.ok) throw new Error(notes.reason);
+  assert.equal(game.dispatch(notes.command).status, "allowed");
+  const newer = JSON.parse(storage.readRaw() as string) as Record<string, unknown>;
   newer.revision = 9;
   storage.values.set(KEY, JSON.stringify(newer));
   storage.emit();
@@ -1663,10 +1665,68 @@ test("a damaged legacy save remains recoverable when a duplicate backup cannot f
   assert.equal(JSON.parse(storage.readRaw()!).setup.count, 5);
 });
 
+const forgedNotes = {
+  id: "forged-notes",
+  type: "setNotes",
+  payload: { notes: "forged" },
+  at: "2026-11-28T00:00:00.000Z",
+};
+const forgedEntry = {
+  ...forgedNotes,
+  rulesetVersion: RULESET_VERSION,
+  fingerprint: fingerprintOf(forgedNotes as Parameters<typeof fingerprintOf>[0], RULESET_VERSION),
+  undoable: true,
+};
+
 const malformedSaves: { name: string; patch: Record<string, unknown> }[] = [
   { name: "a malformed effect collection", patch: { effects: {} } },
   { name: "an invalid journal base", patch: { journal: { base: {}, entries: [] } } },
+  {
+    name: "a journal with entries and no base",
+    patch: { journal: { base: null, entries: [forgedEntry] } },
+  },
+  {
+    name: "a journal that does not reproduce its state",
+    patch: { notes: "tampered", journal: { base: createGame(7), entries: [forgedEntry] } },
+  },
 ];
+
+test("loading a stored state its journal does not reproduce backs up the save", () => {
+  const first = store();
+  assert.equal(
+    first.game.dispatch(command(first.game, { type: "setNotes", payload: { notes: "recorded" } }))
+      .status,
+    "allowed",
+  );
+  const edited = JSON.parse(first.storage.readRaw() as string) as Record<string, unknown>;
+  edited.notes = "edited on disk";
+  const corrupt = JSON.stringify(edited);
+  first.storage.values.set(KEY, corrupt);
+  const writes = first.storage.writes;
+
+  const { game, storage } = store(first.storage);
+  assert.equal(game.loadStatus.ok, false);
+  assert.equal(storage.backupText, corrupt);
+  assert.equal(storage.readRaw(), corrupt);
+  assert.equal(storage.writes, writes);
+});
+
+test("a journal-invalid v3 save falls through to a valid v2 save", () => {
+  const v3 = JSON.stringify({
+    ...createGame(7),
+    v: 3,
+    notes: "v3 edited",
+    journal: { base: null, entries: [forgedEntry] },
+  });
+  const v2 = JSON.stringify({ ...createGame(7), v: 2, notes: "v2 table" });
+  const storage = memoryStorage(null, { "pg.game.v3": v3, "pg.game.v2": v2 });
+  const { game } = store(storage);
+  assert.equal(game.state.notes, "v2 table");
+  assert.equal(game.loadStatus.ok, true);
+  assert.equal(game.loadStatus.failedFallbackKey, "pg.game.v3");
+  assert.equal(storage.values.get("pg.game.v3"), v3);
+  assert.equal(storage.values.get("pg.game.v2"), v2);
+});
 
 for (const { name, patch } of malformedSaves) {
   test(`importing ${name} leaves the current game and disk unchanged`, () => {
