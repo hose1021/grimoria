@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 import { PINS, freezeFailures } from "./archive-freeze.ts";
@@ -45,7 +46,8 @@ function head(root: string): string {
 }
 
 test("the real archive freeze resolves at the pinned commit and tag", () => {
-  assert.deepEqual(freezeFailures(process.cwd()), []);
+  const root = fileURLToPath(new URL("../", import.meta.url));
+  assert.deepEqual(freezeFailures(root), []);
 });
 
 test("an unreachable commit and a tag moved to another commit fail", () => {
@@ -74,6 +76,29 @@ test("a lightweight tag fails because its target can move", () => {
     const failures = freezeFailures(root, { ...PINS, ...EMPTY, commit: head(root) });
     assert.ok(
       failures.some((failure) => failure.includes("not annotated")),
+      failures.join("\n"),
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a retrievable file whose digest changed fails", () => {
+  const root = repository();
+  try {
+    writeFileSync(join(root, "pinned.json"), "{}\n");
+    git(root, ["add", "pinned.json"]);
+    git(root, ["commit", "--quiet", "-m", "content"]);
+    git(root, ["tag", "-d", PINS.tag]);
+    git(root, ["tag", "-a", PINS.tag, "-m", "frozen", "HEAD"]);
+    const failures = freezeFailures(root, {
+      ...PINS,
+      commit: head(root),
+      files: { "pinned.json": "0".repeat(64) },
+      tree: { entries: 0, sha256: "" },
+    });
+    assert.ok(
+      failures.some((failure) => failure.includes("pinned.json no longer matches its digest")),
       failures.join("\n"),
     );
   } finally {
