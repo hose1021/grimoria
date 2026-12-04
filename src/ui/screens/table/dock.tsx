@@ -123,7 +123,9 @@ export function TableDock({ view }: { view: TableView }) {
     state.phase === "night" && heir
       ? t("pendingHeirText")
       : state.phase === "night" && step
-        ? stepAbility || guide?.check || guide?.host || ""
+        ? guide?.roleCheck
+          ? guide.check
+          : stepAbility || guide?.check || guide?.host || ""
         : state.phase === "day" && target
           ? t("ui.executionTargetHint")
           : "";
