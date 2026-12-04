@@ -199,8 +199,8 @@ function applyEffect(
 ): unknown {
   switch (effect.kind) {
     case "kill":
-      // The ability name and the edition marker are engine bookkeeping, so
-      // they come from the module, not from the role's intent.
+      // The ability name and the edition marker are engine bookkeeping: the
+      // name comes from the module, the edition from the character registry.
       kill(
         state,
         effect.playerId,
