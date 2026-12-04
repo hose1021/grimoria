@@ -741,6 +741,32 @@ async function stepRoleAbility() {
     (await page.locator("[data-dock-hint]").innerText()).includes(ability),
     "the dock hint names the Sailor's ability",
   );
+  // A role-specific guide check wins over the ability itself, so the hint must
+  // name the check, not repeat the Poisoner's ability text.
+  await seed(7);
+  await route("/table");
+  await page.waitForSelector("[data-dock-hint]");
+  for (let i = 0; i < 6 && (await currentRole()) !== "poisoner"; i++) {
+    await page.locator('[data-act="complete"]').click();
+    await settled();
+    const confirm = page.locator('[data-act="step-confirm"]');
+    if (await confirm.count()) {
+      await confirm.click();
+      await settled();
+    }
+  }
+  assert.equal(await currentRole(), "poisoner", "the Poisoner step is current");
+  const poisonerAbility = await page.evaluate(
+    () => window.PG?.roles?.find((role) => role.id === "poisoner")?.ability || "",
+  );
+  assert.ok(poisonerAbility, "the catalog states the Poisoner's ability");
+  const poisonerHint = await page.locator("[data-dock-hint]").innerText();
+  assert.ok(poisonerHint.trim(), "the Poisoner step's dock hint is not empty");
+  assert.equal(
+    poisonerHint.includes(poisonerAbility),
+    false,
+    "the role-specific guide check beats the Poisoner's ability",
+  );
   await seed(7);
   await route("/table");
 }
