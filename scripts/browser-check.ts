@@ -741,6 +741,8 @@ async function stepRoleAbility() {
     (await page.locator("[data-dock-hint]").innerText()).includes(ability),
     "the dock hint names the Sailor's ability",
   );
+  await seed(7);
+  await route("/table");
 }
 
 // Fixture setup, not a host action: advance the current night step even when the
