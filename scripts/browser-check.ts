@@ -161,6 +161,7 @@ const focusedChecks: Record<string, () => Promise<void>> = {
   "klutz-day": klutzDayChoice,
   "step-action": stepActionOpensReadyStep,
   "mandatory-skip": mandatoryStepHasNoSkip,
+  "step-role-ability": stepRoleAbility,
   "execute-stale": executionConfirmRejectsStaleSelection,
   "table-handoff-replacement": tableHandoffReplacement,
   "storefront-welcome": storefrontWelcomeAt390,
@@ -658,6 +659,44 @@ async function mandatoryStepHasNoSkip() {
     };
   });
   assert.deepEqual(next, { role: "po", min: 3, max: 3 }, "the next Po step takes three targets");
+}
+
+// A role wake's dock hint is the character's ability; a system step keeps the
+// generic guide text.
+async function stepRoleAbility() {
+  await seed(7);
+  await route("/table");
+  await page.waitForSelector("[data-dock-hint]");
+  const { ability, abilities } = await page.evaluate(() => ({
+    ability: window.PG?.roles?.find((role) => role.id === "poisoner")?.ability || "",
+    abilities: (window.PG?.roles ?? []).map((role) => role.ability || ""),
+  }));
+  assert.ok(ability, "the catalog states the Poisoner's ability");
+  const systemHint = await page.locator("[data-dock-hint]").innerText();
+  assert.equal(
+    abilities.some((text) => text && systemHint.includes(text)),
+    false,
+    "a system step's dock hint is not a role ability",
+  );
+  const currentRole = () =>
+    page.evaluate(async () => {
+      const { engine, store } = await window.PG_MODULES();
+      return engine.currentStep(store.state)?.roleId ?? null;
+    });
+  for (let i = 0; i < 8 && (await currentRole()) !== "poisoner"; i++) {
+    await page.locator('[data-act="complete"]').click();
+    await settled();
+    const confirm = page.locator('[data-act="step-confirm"]');
+    if (await confirm.count()) {
+      await confirm.click();
+      await settled();
+    }
+  }
+  assert.equal(await currentRole(), "poisoner", "the Poisoner step is current");
+  assert.ok(
+    (await page.locator("[data-dock-hint]").innerText()).includes(ability),
+    "the dock hint names the Poisoner's ability",
+  );
 }
 
 // Fixture setup, not a host action: advance the current night step even when the
@@ -7292,6 +7331,7 @@ async function fullChecks() {
   await seed(7);
   await route("/table");
   phase("table surface");
+  await stepRoleAbility();
 
   // The dock action must never open a sheet that cannot confirm. A targeting
   // step with no target names the missing input and stays disabled until the
