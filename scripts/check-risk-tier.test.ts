@@ -32,6 +32,11 @@ test("the diff decides the tier from its highest-risk path", () => {
   );
   assert.equal(classify(["src/core/engine/commands.ts"]), "R3");
   assert.equal(classify(["scripts/verification/gates.ts"]), "R3");
+  assert.equal(
+    classify(["src/application/AGENTS.md"]),
+    "R0",
+    "a nested AGENTS.md is scoped documentation",
+  );
 });
 
 const body = (risk: string, extra = "- `npm run verify` pass.") =>
