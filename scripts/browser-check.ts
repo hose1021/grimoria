@@ -876,8 +876,15 @@ async function privateRevealPlacards() {
   await openPicker();
   await page.screenshot({ path: join(screenshots, "reveal-picker-390.png") });
   await page.locator("select[data-reveal-placard]").selectOption("you-are");
-  await page.locator("select[data-reveal-role]").selectOption("chef");
-  await page.locator("select[data-reveal-player]").selectOption("2");
+  for (const role of ["chef", "empath"]) {
+    await page.locator("select[data-reveal-role]").selectOption(role);
+    await page.locator('[data-act="reveal-add-role"]').click();
+  }
+  for (const player of ["2", "3"]) {
+    await page.locator("select[data-reveal-player]").selectOption(player);
+    await page.locator('[data-act="reveal-add-player"]').click();
+  }
+  await page.locator("select[data-reveal-recipient]").selectOption("1");
   await page.locator('[data-act="reveal-show"]').click();
   await page.locator("[data-player-card]").waitFor();
   assert.equal(
@@ -886,19 +893,36 @@ async function privateRevealPlacards() {
     "the card shows the chosen placard",
   );
   assert.equal(
-    await page.locator('[data-reveal-part="role"] [data-role-token="chef"]').count(),
-    1,
-    "the card shows the chosen role",
+    await page.locator('[data-reveal-part="role"]').count(),
+    2,
+    "the card holds every chosen character token",
   );
+  for (const role of ["chef", "empath"]) {
+    assert.equal(
+      await page.locator(`[data-reveal-part="role"] [data-role-token="${role}"]`).count(),
+      1,
+      "the chosen role " + role + " is present",
+    );
+  }
   assert.match(
-    await page.locator('[data-reveal-part="role"]').innerText(),
+    await page.locator('[data-reveal-part="role"]').first().innerText(),
     /Повар/,
     "the chosen role is named",
   );
+  assert.equal(
+    await page.locator('[data-reveal-part="player"]').count(),
+    2,
+    "the card holds every chosen player reference",
+  );
   assert.match(
-    await page.locator('[data-reveal-part="player"]').innerText(),
+    await page.locator('[data-reveal-part="player"]').first().innerText(),
     /Player 2/,
     "the chosen player is named",
+  );
+  assert.match(
+    await page.locator("[data-reveal-recipient]").innerText(),
+    /Alice/,
+    "the card names the chosen recipient",
   );
   assert.equal(
     await page.locator("[data-console]").isVisible(),
@@ -914,6 +938,7 @@ async function privateRevealPlacards() {
   assert.equal(await page.locator("[data-console]").isVisible(), true, "the console returns");
 
   await openPicker();
+  await page.locator("select[data-reveal-recipient]").selectOption("");
   await page.locator("select[data-reveal-placard]").selectOption("this-demon");
   await page.locator('[data-act="reveal-show"]').click();
   await page.locator("[data-player-card]").waitFor();
@@ -936,6 +961,11 @@ async function privateRevealPlacards() {
     await page.locator('[data-reveal-part="alignment"]').count(),
     0,
     "an unchosen alignment part is absent",
+  );
+  assert.equal(
+    await page.locator("[data-reveal-recipient]").count(),
+    0,
+    "an unchosen recipient is absent",
   );
   await page.locator('[data-act="hide-card"]').click();
   await page.locator("[data-player-card]").waitFor({ state: "detached" });

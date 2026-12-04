@@ -1,6 +1,6 @@
 // One private reveal is an ordered sequence shown to one recipient. A manual
 // placard is a conversation aid that writes no state; a rule-driven reveal
-// names the night step that produced it, so the saved game rebuilds it.
+// names the night step that produces it, and that step is its only record.
 import type { Alignment, RoleId } from "./types.ts";
 
 export type PlacardId =

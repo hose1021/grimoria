@@ -31,8 +31,14 @@ export function RevealParts({
   ports: ViewPorts;
 }) {
   const t = ports.strings.t;
+  const recipient = reveal.recipientId ? playerById(state, reveal.recipientId) : null;
   return (
     <div className="grid justify-items-center gap-2" data-reveal-card>
+      {recipient ? (
+        <p className="m-0 text-[12px] text-ink-2" data-reveal-recipient>
+          {t("reveal.recipient")}: {displayName(recipient, t)}
+        </p>
+      ) : null}
       {reveal.parts.map((part, index) => {
         if (part.kind === "placard") {
           return (
@@ -113,19 +119,23 @@ export function RevealPicker({ view }: { view: TableView }) {
   const { state, ports, actions } = view;
   const t = ports.strings.t;
   const [placard, setPlacard] = useState<PlacardId | "">("");
-  const [roleId, setRoleId] = useState("");
-  const [playerId, setPlayerId] = useState("");
   const [alignment, setAlignment] = useState<Alignment | "">("");
+  const [roleIds, setRoleIds] = useState<string[]>([]);
+  const [playerIds, setPlayerIds] = useState<string[]>([]);
+  const [rolePick, setRolePick] = useState("");
+  const [playerPick, setPlayerPick] = useState("");
   const [recipientId, setRecipientId] = useState(() => tableProjection(state).step?.actorId ?? "");
 
   const players = orderedPlayers(state);
   const roles = [...ports.roles.all()].sort((a, b) => a.name.localeCompare(b.name));
 
+  // The placard and the alignment lead, then every character token and player
+  // reference the host added, in the order the host added them.
   const parts: RevealPart[] = [];
   if (placard) parts.push({ kind: "placard", placard });
   if (alignment) parts.push({ kind: "alignment", alignment });
-  if (roleId) parts.push({ kind: "role", roleId });
-  if (playerId) parts.push({ kind: "player", playerId });
+  for (const id of roleIds) parts.push({ kind: "role", roleId: id });
+  for (const id of playerIds) parts.push({ kind: "player", playerId: id });
 
   return (
     <ShellDialog
@@ -151,38 +161,125 @@ export function RevealPicker({ view }: { view: TableView }) {
             ))}
           </select>
         </label>
-        <label className={FIELD_BOX}>
+        <div className={FIELD_BOX}>
           <span className="label">{t("reveal.role")}</span>
-          <select
-            className="field min-h-11"
-            data-reveal-role
-            value={roleId}
-            onChange={(event) => setRoleId(event.target.value)}
-          >
-            <option value="">—</option>
-            {roles.map((role) => (
-              <option key={role.id} value={role.id}>
-                {role.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={FIELD_BOX}>
+          <div className="grid grid-cols-[minmax(0,1fr)_44px] gap-2">
+            <select
+              className="field min-h-11"
+              data-reveal-role
+              aria-label={t("reveal.role")}
+              value={rolePick}
+              onChange={(event) => setRolePick(event.target.value)}
+            >
+              <option value="">—</option>
+              {roles.map((role) => (
+                <option key={role.id} value={role.id}>
+                  {role.name}
+                </option>
+              ))}
+            </select>
+            <button
+              className="btn min-h-11 !justify-center !px-0"
+              type="button"
+              data-act="reveal-add-role"
+              aria-label={t("reveal.role")}
+              disabled={!rolePick}
+              onClick={() => {
+                setRoleIds((previous) => [...previous, rolePick]);
+                setRolePick("");
+              }}
+            >
+              +
+            </button>
+          </div>
+          {roleIds.length ? (
+            <ul className="m-0 grid list-none gap-1 p-0">
+              {roleIds.map((id, index) => (
+                <li
+                  key={`${id}:${index}`}
+                  className="flex min-h-11 items-center justify-between gap-2 rounded-sm border border-edge bg-crypt-3 px-2 text-[12px]"
+                  data-reveal-pick-role={id}
+                >
+                  <span className="truncate">{ports.roles.byId(id)?.name ?? id}</span>
+                  <button
+                    className="btn min-h-11 min-w-11 !justify-center !px-2"
+                    type="button"
+                    data-act="reveal-remove-role"
+                    aria-label={t("close")}
+                    onClick={() =>
+                      setRoleIds((previous) => previous.filter((_, position) => position !== index))
+                    }
+                  >
+                    ×
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+        <div className={FIELD_BOX}>
           <span className="label">{t("reveal.player")}</span>
-          <select
-            className="field min-h-11"
-            data-reveal-player
-            value={playerId}
-            onChange={(event) => setPlayerId(event.target.value)}
-          >
-            <option value="">—</option>
-            {players.map((player) => (
-              <option key={player.id} value={player.id}>
-                {player.seat} · {displayName(player, t)}
-              </option>
-            ))}
-          </select>
-        </label>
+          <div className="grid grid-cols-[minmax(0,1fr)_44px] gap-2">
+            <select
+              className="field min-h-11"
+              data-reveal-player
+              aria-label={t("reveal.player")}
+              value={playerPick}
+              onChange={(event) => setPlayerPick(event.target.value)}
+            >
+              <option value="">—</option>
+              {players.map((player) => (
+                <option key={player.id} value={player.id}>
+                  {player.seat} · {displayName(player, t)}
+                </option>
+              ))}
+            </select>
+            <button
+              className="btn min-h-11 !justify-center !px-0"
+              type="button"
+              data-act="reveal-add-player"
+              aria-label={t("reveal.player")}
+              disabled={!playerPick}
+              onClick={() => {
+                setPlayerIds((previous) => [...previous, playerPick]);
+                setPlayerPick("");
+              }}
+            >
+              +
+            </button>
+          </div>
+          {playerIds.length ? (
+            <ul className="m-0 grid list-none gap-1 p-0">
+              {playerIds.map((id, index) => {
+                const player = playerById(state, id);
+                return (
+                  <li
+                    key={`${id}:${index}`}
+                    className="flex min-h-11 items-center justify-between gap-2 rounded-sm border border-edge bg-crypt-3 px-2 text-[12px]"
+                    data-reveal-pick-player={id}
+                  >
+                    <span className="truncate">
+                      {player ? `${player.seat} · ${displayName(player, t)}` : id}
+                    </span>
+                    <button
+                      className="btn min-h-11 min-w-11 !justify-center !px-2"
+                      type="button"
+                      data-act="reveal-remove-player"
+                      aria-label={t("close")}
+                      onClick={() =>
+                        setPlayerIds((previous) =>
+                          previous.filter((_, position) => position !== index),
+                        )
+                      }
+                    >
+                      ×
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
+        </div>
         <label className={FIELD_BOX}>
           <span className="label">{t("reveal.recipient")}</span>
           <select
