@@ -29,6 +29,18 @@ Risk:
 
 ## Verification
 
+Evidence:
+
+- `<command that passed>`
+- Not run: `<command>` (`<reason>`)
+
+For an R2 gameplay fix also add:
+
+- Source: `<pinned wiki URL with oldid>`
+- Rule: `<stable rule id>`
+- RED: `<command that failed before the change>`
+- GREEN: `<command that passed after it>`
+
 | Check | Result |
 | --- | --- |
 | Typecheck | |

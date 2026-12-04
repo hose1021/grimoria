@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { checkRisk, classify } from "./check-risk-tier.ts";
 import { parseChangedFiles } from "./changed-files.ts";
@@ -179,4 +180,14 @@ test("a changed-file list may be NUL or newline separated", () => {
   assert.deepEqual(parseChangedFiles("a.ts\0b.ts\0"), ["a.ts", "b.ts"]);
   assert.deepEqual(parseChangedFiles('src/has"quote.ts\0'), ['src/has"quote.ts']);
   assert.deepEqual(parseChangedFiles(""), []);
+});
+
+test("the shipped pull request template satisfies the R0 evidence check", () => {
+  const template = readFileSync(
+    new URL("../.github/pull_request_template.md", import.meta.url),
+    "utf8",
+  );
+  const body = template.replace("Issue: #N", "Issue: #551").replace(/^Risk:$/m, "Risk: R0");
+  const result = checkRisk(body, ["docs/x.md"]);
+  assert.equal(result.ok, true, result.errors.join("\n"));
 });

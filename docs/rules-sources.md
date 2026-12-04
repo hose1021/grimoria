@@ -509,5 +509,3 @@ preserve unrelated edits, and never commit the ignored snapshots or digest.
 `docs/official/` holds the manifest and official JSON (`roles`, `nightsheet`,
 `jinxes`). `node scripts/fetch-official.ts --check` reports pin drift and never
 rewrites a pin; drift needs a rules review, not an automatic bump.
-`docs/improvement-research.md` and `docs/improvement-implementation.md` are dated
-snapshots, advisory only.

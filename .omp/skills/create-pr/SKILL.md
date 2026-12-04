@@ -101,9 +101,10 @@ Section content:
   developer perspective; remove and preserve lines where relevant.
 - **Rules check** — the pinned wiki `oldid` and rule ID for every rule touched,
   or `not applicable`.
-- **Verification** — the commands that prove the PR, in the table. Report only
-  executed checks; name RED and GREEN for a behavior change. Never weaken or
-  delete a test to reach green.
+- **Verification** — an `Evidence:` block of bullets (the risk check reads
+  them), then the table. Report only executed checks; for an R2 gameplay fix
+  add the pinned source, the rule id and `RED:`/`GREEN:` bullets. Never weaken
+  or delete a test to reach green.
 - **Review** — reviewer, reviewed commit, findings, verdict.
 - **Impact** — measured file, documentation, CI and performance deltas.
 - **Remaining work** — real blockers and deferred work, or `None`.

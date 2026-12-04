@@ -51,8 +51,6 @@ This section is historical evidence from an earlier dev tree. The 0.8.0 audits a
 | `npm test` | 1435/1435 pass |
 | `npm run verify` | pass (typecheck, lint, format, tests, build, fallback, offline, source policy, provenance 82, acceptance 72 roles / 52 files, version, ownership) |
 | `npm run verification:mutation` | 10/10 critical mutations detected |
-| `node scripts/openspec-check.ts` | pass, 27 specs / 19 active changes |
-| `openspec validate --changes --strict` | 19/19 pass |
 | `VERIFICATION_BASE_REF=origin/dev gates --scope=all` | pass, 0 findings; 172 engine rules |
 | Atomic coverage | 260 verified, 12 partial (host-choice), 251 `ROLE_LEVEL_ONLY` of 523; 272 atomic entries |
 | Browser suite | 51 cases, full pass on `1ed5568`, including `adjudication-persistence`, `pithag-deaths`, `tinker-first-night`, `journal-pairs` |
@@ -74,7 +72,7 @@ Browser evidence uses the built production artifact and the real `/table` route.
 - PR #440 CI green: the Juggler wake moved to a `night-step` capability.
 - PR #441 CI green: Philosopher, Seamstress and Witch wakes moved to `night-step` capabilities.
 - PR #443 CI green: `death-step` capability and `deathStepOf`; Klutz migrated.
-- PR #444 CI green: Barber, Sage and Sweetheart death steps migrated; 1435 tests, OpenSpec 19.
+- PR #444 CI green: Barber, Sage and Sweetheart death steps migrated; 1435 tests.
 - #423 fixed the scenario harness half-sent 404 when a fresh build lacks `404.html`.
 
 ## Confirmed defects closed on `dev` (`3a385b4` and later)

@@ -96,7 +96,7 @@ disappear silently.
 
 The gate cannot prove that a test asserts the rule it names; mutation probes and
 review are that control. Sentence-level equivalence exists only for the reviewed
-atomic entries. A listed contract test may not exercise its contract (A-10).
+atomic entries. A listed contract test may not exercise its contract (the retired audit A-10).
 Role/topic candidates remain visible in the matrix for that review.
 
 ## Files

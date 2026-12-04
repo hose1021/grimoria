@@ -42,13 +42,17 @@ asserting tests; `docs/rules-shared.md` holds shared rule identifiers.
 ## Commands
 
 `package.json` is the canonical command list. PR gates: `npm run verify` and
-`node scripts/check-risk-tier.ts <pr-body> <changed-files>` (CI runs the risk
-check on the PR body). Only what the scripts cannot express:
+`node scripts/check-risk-tier.ts <pr-body> <changed-files> --base <ref>`
+(CI runs the risk check on the PR body; `--base` proves the release-metadata
+exemption). Only what the scripts cannot express:
 
 - oxlint and oxfmt only; no ESLint or Prettier.
 - `scripts/` is strict TypeScript run by Node; no `.js`, `.mjs`, `.cjs` or `.jsx`.
 - `sw.js` and `404.html` are generated into `dist/` and never committed.
 - Node 26 LTS, `node:test` + `node:assert/strict`; tests import `.ts` paths.
+- Relative imports use the existing `.ts` extension; core and application
+  modules import no browser global or Node runtime; role names and abilities
+  come from the catalog, never hardcoded.
 
 ## Architecture
 
@@ -68,10 +72,25 @@ through ports. Durable decisions are ADRs in [docs/adr/](docs/adr/); start with
   moves on every publish.
 - Privacy: public and player projections only; never expose roles, notes, shown
   roles or secrets in the public projection.
-- UI: components hold no game state; screens read snapshots; reuse Radix
-  primitives; keep `ru`, `en`, `az` keys in parity and escape user text.
+- Store: a rejection or Storyteller-choice outcome must not mutate or persist;
+  a failed write restores the pre-command state and revision before publishing
+  the failure.
+- Storage: handle unavailable storage and quota errors through the existing
+  result and fallback contracts; keep preferences separate from the game save;
+  preserve revision handling and backup recovery; inject the clock, id and
+  random sources at boot, never inside domain logic.
+- Offline: cache URLs stay relative; never auto-activate a new worker during an
+  active game (activation follows an explicit Update and a successful save);
+  keep `.nojekyll` and relative asset paths for the Pages subpath.
+- UI: components hold no game state; screens read snapshots and show rejected
+  or Storyteller-choice outcomes instead of defaults; the private handoff uses
+  `shownRoleId` and the sheet stays read-only; reuse Radix primitives; keep
+  `ru`, `en`, `az` keys in parity and escape user text. Add a focused browser
+  check for a UI regression.
 - CSS: one stylesheet (`css/app.css`), `@theme` tokens and Tailwind utilities.
-  Tokens in that file are the design truth; there is no second design document.
+  Add a visual value to `@theme` before using it; preserve visible focus, the
+  44px touch target, contrast and reduced motion. Tokens in that file are the
+  design truth; there is no second design document.
 
 ## Boundaries
 

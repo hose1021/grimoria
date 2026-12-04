@@ -192,6 +192,11 @@
       "name": "the diff decides the tier from its highest-risk path"
     },
     {
+      "key": "scripts/check-risk-tier.test.ts::the shipped pull request template satisfies the R0 evidence check",
+      "file": "scripts/check-risk-tier.test.ts",
+      "name": "the shipped pull request template satisfies the R0 evidence check"
+    },
+    {
       "key": "scripts/check-toolchain.test.ts::a format script that still calls prettier is reported",
       "file": "scripts/check-toolchain.test.ts",
       "name": "a format script that still calls prettier is reported"

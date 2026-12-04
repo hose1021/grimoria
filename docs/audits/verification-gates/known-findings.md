@@ -49,7 +49,7 @@ uncovered UI contracts. The fixes, by issue, are:
 | #324 | `/secrets` ticks and options agree with `secretsErrors` | `secrets-contract.test.ts`, browser `secrets-checks` |
 | #325 | The correction dialog changes the shown role and deactivates an effect | browser `corrections` |
 | #326 | The role catalogs keep their mechanical terms | `role-catalog.test.ts` |
-| #327 | The dead-execution requirement matches States r1039 | `day-and-win/spec.md`, F-013 |
+| #327 | The dead-execution requirement matches States r1039 | `engine.test.ts` executes a dead player without a second death |
 | #328 | A mid-game seat reorder is refused and the seat screen locks | `lifecycle.test.ts`, browser `seat-lock` |
 | #330 | The notes field commits after a pause, not per keystroke | browser `notes-debounce` |
 | #331 | A drunk and poisoned seat shows both states; duplicate projections are deleted | `table.test.ts`, `read-models.test.ts` |
@@ -89,3 +89,11 @@ issues are the source of truth.
 - **#574** — in a mixed script the Mayor redirect is not offered on an S&V Demon
   attack; the host corrects it manually until the redirect decision exists.
 
+### Capability exceptions carried from #211
+
+- Ten roles keep shared mechanics rather than a role-owned capability: Drunk,
+  Fool, Goon, Mastermind, Mayor, Minstrel, Scarlet Woman, Soldier, Tea Lady and
+  Virgin.
+- Artist and Savant are queued on the `day-action` input and rejection shape.
+- The Mutant madness review moves with the Cerenovus, not alone.
+- Tracked by #574.

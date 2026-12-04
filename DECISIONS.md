@@ -80,4 +80,6 @@ Each entry is a dated heading followed by exactly four bullets: `Date`, `Decisio
 - Consequence: one instruction file without nested duplicates, fewer workflow
   documents, a `Specifications` job that runs the evidence check, and no
   replacement specification framework. Historical documents remain in git
-  history and must not be recreated under another directory.
+  history and must not be recreated under another directory. R3 no longer binds
+  a runtime path to a documentation package: the PR evidence, the verification
+  gates and the independent review carry that obligation.
