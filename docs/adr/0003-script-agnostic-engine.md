@@ -97,10 +97,10 @@ released editions. The composition branch is selected by the **script's
 certified shape**, not by a scenario id.
 
 `isBmrScript`, `isSnvScript` and every other execution gate read the script's
-characters only. The `edition` field is metadata for display and import; when a
-label disagrees with the roles, the roles decide. A script edited to say
-`edition: "snv"` while holding only Trouble Brewing characters therefore keeps
-its Trouble Brewing queue instead of waking nobody.
+characters only. The `edition` field is display and import metadata, never an
+execution input; when a label disagrees with the characters, the characters
+decide. A definition labelled `edition: "snv"` whose characters are all Trouble
+Brewing keeps its Trouble Brewing queue instead of waking nobody.
 
 Completion was already per step (`step.bmr`, `step.sv` and the shared path), so
 a mixed queue routes each BMR or S&V role to the existing completion adapter and

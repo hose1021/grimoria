@@ -53,8 +53,10 @@ const REASONS: Record<SupportLevel, string> = {
 const KNOWN_CHARACTERS = new Set(KNOWN_CHARACTER_IDS);
 
 export function roleSupport(id: RoleId): SupportVerdict {
-  const level = ROLE_SUPPORT[id];
-  if (level) return { level, status: "implemented", reason: REASONS[level] };
+  if (Object.hasOwn(ROLE_SUPPORT, id)) {
+    const level = ROLE_SUPPORT[id]!;
+    return { level, status: "implemented", reason: REASONS[level] };
+  }
   if (KNOWN_CHARACTERS.has(id))
     return {
       level: "unsupported",
@@ -91,11 +93,13 @@ const DETAIL_KEYS: Partial<Record<RoleId, string>> = {
 
 export function roleSupportEntries(roles: readonly RoleId[] = []): RoleSupportEntry[] {
   return roles.map((roleId) => {
-    const level = ROLE_SUPPORT[roleId] ?? "unsupported";
+    const level = Object.hasOwn(ROLE_SUPPORT, roleId) ? ROLE_SUPPORT[roleId]! : "unsupported";
     return {
       roleId,
       status: UI_STATUS[level],
-      detail: DETAIL_KEYS[roleId] ?? "roleSupport.detail." + level,
+      detail: Object.hasOwn(DETAIL_KEYS, roleId)
+        ? DETAIL_KEYS[roleId]!
+        : "roleSupport.detail." + level,
     };
   });
 }
@@ -122,7 +126,7 @@ export function scriptSupport(roles: readonly RoleId[]): ScriptSupport {
   };
   const levels: Partial<Record<RoleId, SupportLevel>> = {};
   for (const id of unique) {
-    const level = ROLE_SUPPORT[id] ?? "unsupported";
+    const level = Object.hasOwn(ROLE_SUPPORT, id) ? ROLE_SUPPORT[id]! : "unsupported";
     levels[id] = level;
     counts[level] += 1;
   }
@@ -139,8 +143,10 @@ export function scriptSupport(roles: readonly RoleId[]): ScriptSupport {
     level,
     counts,
     roles: levels,
-    knownUnsupported: unique.filter((id) => !ROLE_SUPPORT[id] && KNOWN_CHARACTERS.has(id)),
-    unknown: unique.filter((id) => !ROLE_SUPPORT[id] && !KNOWN_CHARACTERS.has(id)),
+    knownUnsupported: unique.filter(
+      (id) => !Object.hasOwn(ROLE_SUPPORT, id) && KNOWN_CHARACTERS.has(id),
+    ),
+    unknown: unique.filter((id) => !Object.hasOwn(ROLE_SUPPORT, id) && !KNOWN_CHARACTERS.has(id)),
     jinxes,
   };
 }

@@ -7277,6 +7277,11 @@
       "name": "the known roster module equals the official ids in snapshot order"
     },
     {
+      "key": "src/core/model/support.test.ts::the status split ignores the object prototype",
+      "file": "src/core/model/support.test.ts",
+      "name": "the status split ignores the object prototype"
+    },
+    {
       "key": "src/core/model/support.test.ts::the three support levels name exactly the roles the matrix records",
       "file": "src/core/model/support.test.ts",
       "name": "the three support levels name exactly the roles the matrix records"

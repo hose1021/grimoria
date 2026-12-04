@@ -131,6 +131,19 @@ test("an unknown character is an explicit unsupported result, not a silent fallb
   assert.equal(roleSupport("artist").level, "requires-storyteller-choice");
 });
 
+test("the status split ignores the object prototype", () => {
+  for (const id of ["constructor", "__proto__", "toString"]) {
+    const verdict = roleSupport(id);
+    assert.equal(verdict.level, "unsupported", id);
+    assert.equal(verdict.status, "unknown", id);
+    assert.equal(verdict.reason, "unknown character", id);
+  }
+  const support = scriptSupport(["__proto__"]);
+  assert.equal(support.level, "unsupported");
+  assert.deepEqual(support.unknown, ["__proto__"]);
+  assert.deepEqual(support.knownUnsupported, []);
+});
+
 test("an official character this build does not implement is known-unsupported", () => {
   const kazali = roleSupport("kazali");
   assert.equal(kazali.level, "unsupported");
