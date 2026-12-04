@@ -132,6 +132,7 @@ const focusedChecks: Record<string, () => Promise<void>> = {
   "player-voting": playerBubbleVoting,
   "player-card": playerCardHasNoCountdown,
   "seat-lock": seatOrderIsFixedAfterStart,
+  "minion-intro": minionIntroHighlight,
   "drunk-slayer": drunkSlayerFromTable,
   "queue-panel": queuePanelReachable,
   "notes-debounce": notesDebounce,
@@ -1060,6 +1061,23 @@ async function seatOrderIsFixedAfterStart() {
     }
     await page.setViewportSize({ width: 390, height: 844 });
   }
+}
+
+// The night-one Minion introduction marks every Minion seat, and only then.
+async function minionIntroHighlight() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seed(7);
+  await route("/table");
+  const marked = page.locator('[data-seat-minion-intro="true"]');
+  assert.equal(await marked.count(), 1, "the Minion introduction marks the Minion seat");
+  assert.match(
+    (await marked.first().getAttribute("aria-label")) ?? "",
+    /приспешники|minions|qulluqçular/i,
+    "the highlighted seat names the Minion introduction",
+  );
+  await completeStep();
+  await settled();
+  assert.equal(await marked.count(), 0, "the next step clears the Minion highlight");
 }
 
 // Night 2 of a 5-player Mayor game, with the Poisoner's step waiting. Night 1
@@ -7377,6 +7395,9 @@ async function fullChecks() {
     );
     await page.setViewportSize({ width: 1440, height: 900 });
   }
+
+  // The Minion introduction marks the Minion seats only while it is current.
+  await minionIntroHighlight();
 
   await seed(7);
   await route("/table");
