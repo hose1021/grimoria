@@ -1066,18 +1066,57 @@ async function seatOrderIsFixedAfterStart() {
 // The night-one Minion introduction marks every Minion seat, and only then.
 async function minionIntroHighlight() {
   await page.setViewportSize({ width: 390, height: 844 });
+
+  const assertMarkedMinions = async (label: string, count: number) => {
+    const { marked, minions } = await page.evaluate(async () => {
+      const { rules, store } = await window.PG_MODULES();
+      const state = store.state;
+      return {
+        marked: Array.from(document.querySelectorAll("[data-seat-minion-intro]"), (node) => ({
+          id: node.getAttribute("data-seat-open"),
+          mark: node.getAttribute("data-seat-minion-intro"),
+        })),
+        minions: state.order.filter((id) => {
+          const roleId = state.players[id].roleId;
+          return Boolean(roleId && rules.roleTeam(roleId) === "minion");
+        }),
+      };
+    });
+    assert.equal(minions.length, count, `the ${label} bag has ${count} Minions`);
+    assert.deepEqual(
+      marked.map((seat) => seat.mark),
+      minions.map(() => "true"),
+      `every marked seat carries data-seat-minion-intro="true": ${label}`,
+    );
+    assert.deepEqual(
+      marked.map((seat) => seat.id).sort(),
+      [...minions].sort(),
+      `the marked seats are exactly the Minions: ${label}`,
+    );
+  };
+
   await seed(7);
   await route("/table");
-  const marked = page.locator('[data-seat-minion-intro="true"]');
-  assert.equal(await marked.count(), 1, "the Minion introduction marks the Minion seat");
+  await assertMarkedMinions("one-Minion", 1);
   assert.match(
-    (await marked.first().getAttribute("aria-label")) ?? "",
+    (await page.locator('[data-seat-minion-intro="true"]').first().getAttribute("aria-label")) ??
+      "",
     /приспешники|minions|qulluqçular/i,
     "the highlighted seat names the Minion introduction",
   );
   await completeStep();
   await settled();
-  assert.equal(await marked.count(), 0, "the next step clears the Minion highlight");
+  assert.equal(
+    await page.locator("[data-seat-minion-intro]").count(),
+    0,
+    "the next step clears the Minion highlight",
+  );
+
+  await seed(12);
+  await route("/table");
+  await assertMarkedMinions("two-Minion", 2);
+
+  await page.setViewportSize({ width: 1440, height: 900 });
 }
 
 // Night 2 of a 5-player Mayor game, with the Poisoner's step waiting. Night 1
