@@ -23,20 +23,14 @@ const R3 = [
   "scripts/verification/",
   "scripts/rule-registry.ts",
   "scripts/check-risk-tier.ts",
-  "scripts/openspec-check.ts",
   "scripts/check-acceptance.ts",
-  "scripts/archive-index.ts",
   "scripts/sync-rules-matrix.ts",
   "scripts/check-official.ts",
   "scripts/check-types-policy.ts",
-  "scripts/check-risk-artifacts.ts",
   "contracts/",
   "tsconfig",
   "rules/",
   ".github/",
-  "openspec/changes/",
-  "openspec/config.yaml",
-  "openspec/specs/workflow/",
   "AGENTS.md",
   "docs/official/",
   "docs/audits/",
@@ -47,7 +41,6 @@ const R3 = [
   "src/application/store/",
   "src/entry/store.ts",
   "scripts/rule-traceability.ts",
-  "scripts/openspec-reconcile.ts",
   "fixtures/conformance/",
   "scripts/build-",
   "scripts/fetch-official.ts",
@@ -55,15 +48,7 @@ const R3 = [
 ];
 const R2 = ["src/core/roles/", "src/application/"];
 const R1 = ["src/ui/", "css/"];
-const R0 = [
-  "README.md",
-  "CHANGELOG.md",
-  "DECISIONS.md",
-  "PRODUCT.md",
-  "DESIGN.md",
-  "docs/",
-  "openspec/specs/",
-];
+const R0 = ["README.md", "CHANGELOG.md", "DECISIONS.md", "docs/"];
 
 function matches(path: string, prefixes: readonly string[]): boolean {
   return prefixes.some((prefix) => path === prefix || path.startsWith(prefix));

@@ -71,3 +71,21 @@ node scripts/verification/render-matrix.ts
 The verified scope is an integrity gate: it checks the trace and the cited
 tests, not the absence of defects. The findings scope adds the register and the
 regression suite, and it is the release gate.
+
+## Carried open items
+
+The OpenSpec retirement moved the remaining open work here; the linked GitHub
+issues are the source of truth.
+
+- **#573** — the nomination picker still offers a registered-dead player. The
+  browser case and the owner threshold decision are pending.
+- **#574** — script-agnostic composition: a mixed supported pool has no
+  automatic queue, abilities or win checks; Al vs Al characters, Travellers,
+  Fabled and Loric stay unsupported until decided; a jinx reports `verified`
+  only with a joint behavior and an asserting test.
+- **#574** — the queued `day-action` input/rejection shape is the prerequisite
+  for moving Artist and Savant onto capabilities, and the madness review moves
+  with the Cerenovus.
+- **#574** — in a mixed script the Mayor redirect is not offered on an S&V Demon
+  attack; the host corrects it manually until the redirect decision exists.
+

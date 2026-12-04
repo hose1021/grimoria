@@ -8,16 +8,12 @@ test("the diff decides the tier from its highest-risk path", () => {
   assert.equal(classify(["docs/official/roles.json"]), "R3");
   assert.equal(classify(["package.json"]), "R3");
   assert.equal(classify(["AGENTS.md"]), "R3");
-  assert.equal(classify(["openspec/config.yaml"]), "R3");
   assert.equal(classify(["scripts/check-acceptance.ts"]), "R3");
-  assert.equal(classify(["scripts/archive-index.ts"]), "R3");
   assert.equal(classify(["scripts/sync-rules-matrix.ts"]), "R3");
   assert.equal(classify(["src/application/store/create-game-store.ts"]), "R3");
   assert.equal(classify(["scripts/rule-traceability.ts"]), "R3");
-  assert.equal(classify(["scripts/openspec-reconcile.ts"]), "R3");
   assert.equal(classify(["fixtures/conformance/engine-contract.json"]), "R3");
   assert.equal(classify(["scripts/check-types-policy.ts"]), "R3");
-  assert.equal(classify(["scripts/check-risk-artifacts.ts"]), "R3");
   assert.equal(classify(["src/infrastructure/storage/local-game-storage.ts"]), "R3");
   assert.equal(classify(["docs/x.md"]), "R0");
   assert.equal(classify(["README.md"]), "R0");
@@ -36,16 +32,6 @@ test("the diff decides the tier from its highest-risk path", () => {
   );
   assert.equal(classify(["src/core/engine/commands.ts"]), "R3");
   assert.equal(classify(["scripts/verification/gates.ts"]), "R3");
-  assert.equal(classify(["openspec/specs/workflow/verification-gates/spec.md"]), "R3");
-  assert.equal(classify(["openspec/config.yaml"]), "R3");
-  assert.equal(classify(["openspec/changes/sample/proposal.md"]), "R3");
-  assert.equal(classify(["openspec/specs/game/setup/spec.md"]), "R0");
-  assert.equal(classify(["openspec/specs/app/ui-shell/spec.md"]), "R0");
-  assert.equal(
-    classify(["src/core/roles/sailor/role.ts", "openspec/specs/game/setup/spec.md"]),
-    "R2",
-    "a product spec delta does not raise a localized fix to R3",
-  );
 });
 
 const body = (risk: string, extra = "- `npm run verify` pass.") =>
@@ -175,7 +161,7 @@ test("cited evidence must resolve to a real test file and a registry rule", () =
   );
 });
 
-test("a proven release metadata diff is R0 without an OpenSpec package", () => {
+test("a proven release metadata diff is R0 without extra artifacts", () => {
   const paths = ["VERSION", "package.json", "CHANGELOG.md", "RELEASE_STATE.md"];
   const release = body("R0", "- `node scripts/check-version.ts` passed.");
   assert.equal(checkRisk(release, paths).ok, false, "the file names alone keep the package tier");

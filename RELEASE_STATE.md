@@ -1,29 +1,36 @@
 # Release state
 
-Canonical handoff for epic #200, release candidate 0.14.0. Updated 2026-11-28.
+Canonical handoff for the owner-controlled release. Updated 2026-12-04.
 
-## Current state — 0.14.0 release candidate
+## Current state
 
-- Released `main`: `a8f31dc` (0.13.0, PR #514). Owner-only; do not merge, tag or publish automatically.
-- Integration `dev`: `1915343`, after the OpenSpec reconciliation (#519, PR #526), the documentation inventory (#520), the archive-gate fix (PR #527) and the release-metadata policy (PR #528).
-- The release-metadata policy is operational: a proven metadata-only range is R0 and needs no OpenSpec package.
-- Release candidate is prepared on `release-0.14.0`, based on `dev` `1915343`; `VERSION`, `package.json` and `CHANGELOG.md` agree on 0.14.0. The candidate must pass required PR CI on its exact HEAD; no release/merge/tag has occurred as part of preparation.
-- Release PR: `dev` to `main` after the preparation PR merges; its CI runs on the exact release head.
-- This is a minor release: the JSON rule registry becomes the only rule metadata, the risk-tier workflow and archive gates replace duplicated process documents, and the storyteller workspace is redesigned. The 72 TB/BMR/S&V roles, storage, journal, privacy and offline contracts are unchanged.
-- #200 and #223 stay OPEN until integrated `main` acceptance, production Pages smoke, privacy/offline/replay evidence and an explicit owner closure decision. This 0.14.0 release is not 1.0.0 and does not imply unrestricted automatic play.
+- Released `main`: `de6a17a` (0.14.0, PR #530). Owner-only; do not merge, tag
+  or publish automatically.
+- Integration `dev`: `d16657a9`, the TypeScript engine recovery (#571). The
+  Rust/WASM migration is discontinued; epic #535 is closed as not planned.
+- The 0.15.0 Rust candidate (PR #569) never merged. Its tree stays on
+  `archive/rust-wasm-migration` (`350b8ad6`).
+- Workflow: OpenSpec is retired (#551). GitHub issues and pull requests are the
+  source of truth; `scripts/check-risk-tier.ts` enforces the PR evidence and
+  risk tier in the Specifications job. The OpenSpec archive is frozen at tag
+  `openspec-archive-2026-12-04` (`d16657a9`).
+- `VERSION`, `package.json` and the newest released `CHANGELOG.md` heading agree
+  on 0.14.0. No unreleased capability is pending.
+- #200 and #223 stay OPEN until integrated `main` acceptance, production Pages
+  smoke, privacy/offline/replay evidence and an explicit owner closure decision.
 
 ## Release checklist (owner-controlled)
 
-- [x] OpenSpec reconciliation (#526) and the documentation inventory (#520) merged on `dev`.
-- [x] Archive-gate fix PR #527 merged into `dev`.
-- [x] Release-metadata policy PR #528 merged; the semantic R0 exemption is operational.
-- [x] Version files and changelog prepared for 0.14.0; checks pass on the candidate.
-- [ ] Preparation PR #529 merged into `dev`.
-- [ ] `npm run release:preflight -- origin/main` passes before the release PR.
-- [ ] Exact-head release PR CI, specifications, provenance, verification gates, full-game and Playwright browser checks pass.
-- [ ] Owner reviews and merges the 0.14.0 PR into main.
-- [ ] Post-merge Pages deployment and production smoke, locale, offline update, privacy, replay and pg.game.v4 verified on final main SHA.
-- [ ] Tag/GitHub Release only by owner action; #223 and then #200 close only with explicit acceptance.
+- [x] Recovery PR #571 merged; integrated `dev` passes `npm run verify`.
+- [x] OpenSpec retirement merged; the `Specifications` job runs the risk and
+  evidence check.
+- [ ] Exact-head release PR CI, verification gates, full-game and Playwright
+  browser checks pass.
+- [ ] Owner reviews and merges the release PR into `main`.
+- [ ] Post-merge Pages deployment and production smoke, locale, offline update,
+  privacy, replay and `pg.game.v4` verified on the final `main` SHA.
+- [ ] Tag and GitHub Release only by owner action; #223 and then #200 close only
+  with explicit acceptance.
 
 ## Historical baselines (do not treat as current)
 
