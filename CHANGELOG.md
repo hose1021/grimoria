@@ -8,6 +8,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Changed
 
+- Highlight the Minion seats at the table during the night-one Minion introduction step (#582).
 - Give every character record its support level, and derive the level lists and `ROLE_SUPPORT` from the records (#570).
 - Drop the duplicated edition from the role modules; the night sequence and the engine's BMR bookkeeping read the registry edition (#570).
 - Derive the six edition night sequences from the official night order and the registry edition, so a new character needs no night-list edit (#570).
