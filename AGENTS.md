@@ -44,7 +44,8 @@ asserting tests; `docs/rules-shared.md` holds shared rule identifiers.
 `package.json` is the canonical command list. PR gates: `npm run verify` and
 `node scripts/check-risk-tier.ts <pr-body> <changed-files> --base <ref>`
 (CI runs the risk check on the PR body; `--base` proves the release-metadata
-exemption). Only what the scripts cannot express:
+exemption). `npm run release:preflight` checks the frozen archive commit, tag
+and digests; `npm run reference` regenerates the shipped reference dataset. Only what the scripts cannot express:
 
 - oxlint and oxfmt only; no ESLint or Prettier.
 - `scripts/` is strict TypeScript run by Node; no `.js`, `.mjs`, `.cjs` or `.jsx`.

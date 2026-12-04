@@ -89,6 +89,12 @@ issues are the source of truth.
 - **#574** — in a mixed script the Mayor redirect is not offered on an S&V Demon
   attack; the host corrects it manually until the redirect decision exists.
 
+The Russian reference file lags the English dataset in free example and
+behavior text; the page keys on rule ids, status, timing, pinned source and
+interactions, and `scripts/build-reference.test.ts` pins that contract. Filling
+the remaining translated examples is ordinary localization work, not a
+retirement gap.
+
 ### Capability exceptions carried from #211
 
 - Ten roles keep shared mechanics rather than a role-owned capability: Drunk,

@@ -2,6 +2,26 @@
   "version": 1,
   "tests": [
     {
+      "key": "scripts/archive-freeze.test.ts::a lightweight tag fails because its target can move",
+      "file": "scripts/archive-freeze.test.ts",
+      "name": "a lightweight tag fails because its target can move"
+    },
+    {
+      "key": "scripts/archive-freeze.test.ts::a missing archived file or a changed file list fails",
+      "file": "scripts/archive-freeze.test.ts",
+      "name": "a missing archived file or a changed file list fails"
+    },
+    {
+      "key": "scripts/archive-freeze.test.ts::an unreachable commit and a tag moved to another commit fail",
+      "file": "scripts/archive-freeze.test.ts",
+      "name": "an unreachable commit and a tag moved to another commit fail"
+    },
+    {
+      "key": "scripts/archive-freeze.test.ts::the real archive freeze resolves at the pinned commit and tag",
+      "file": "scripts/archive-freeze.test.ts",
+      "name": "the real archive freeze resolves at the pinned commit and tag"
+    },
+    {
       "key": "scripts/build-official-roles.test.ts::a missing How to Run fails the build",
       "file": "scripts/build-official-roles.test.ts",
       "name": "a missing How to Run fails the build"
@@ -45,6 +65,16 @@
       "key": "scripts/build-official-roles.test.ts::wake state comes from the official reminders",
       "file": "scripts/build-official-roles.test.ts",
       "name": "wake state comes from the official reminders"
+    },
+    {
+      "key": "scripts/build-reference.test.ts::a rule row added to the matrix regenerates into the runtime dataset",
+      "file": "scripts/build-reference.test.ts",
+      "name": "a rule row added to the matrix regenerates into the runtime dataset"
+    },
+    {
+      "key": "scripts/build-reference.test.ts::the shipped reference dataset keeps the machine contract of a fresh build",
+      "file": "scripts/build-reference.test.ts",
+      "name": "the shipped reference dataset keeps the machine contract of a fresh build"
     },
     {
       "key": "scripts/check-acceptance.test.ts::a reviewed legacy identifier alias is accepted, an unreviewed one is not",

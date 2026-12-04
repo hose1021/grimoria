@@ -24,6 +24,8 @@ Canonical handoff for the owner-controlled release. Updated 2026-12-04.
 - [x] Recovery PR #571 merged; integrated `dev` passes `npm run verify`.
 - [x] OpenSpec retirement merged; the `Specifications` job runs the risk and
   evidence check.
+- [ ] `npm run release:preflight` passes: the frozen archive commit, tag and
+  digests resolve from git objects.
 - [ ] Exact-head release PR CI, verification gates, full-game and Playwright
   browser checks pass.
 - [ ] Owner reviews and merges the release PR into `main`.
@@ -60,7 +62,7 @@ Browser evidence uses the built production artifact and the real `/table` route.
 
 - PR #424 CI green: Mayor, Pacifist, madness and Slayer decisions applied through `/table`, replay, undo/redo, reload, replay again.
 - PR #425 and #428 CI green: 35 reviewed atomic mappings, each with a named test assertion.
-- PR #426 records the independent TB/BMR/S&V acceptance report (`docs/audits/per-script-acceptance-2026-11-20.md`).
+- PR #426 recorded the independent TB/BMR/S&V acceptance report; it is retained in git history.
 - PR #427 CI green: Clockmaker and Oracle answers moved to information capabilities with byte-identical stored records.
 - PR #430 CI green: the first-night Tinker death now has replay, undo, redo, reload and post-reload replay proof.
 - PR #431 CI green: the Mathematician answer moved to an information capability; 1402 tests at that point.
