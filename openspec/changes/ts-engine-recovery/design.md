@@ -3,9 +3,11 @@
 ## Baseline recovery, not a revert chain
 
 `origin/main` (`de6a17a`, tag `v0.14.0`) is the last released TypeScript tree.
-The tree just before the migration (`447f692`) is content-identical to it, so the
-28 migration commits changed content only by adding Rust, the WASM adapter and
-their documentation. Reverting each commit would replay thirty conflict-prone
+The tree just before the migration (`447f692`) is content-identical to it, so
+the 25 migration commits changed content by adding the Rust crates, the WASM
+adapter and their documentation, plus four TypeScript changes: the own-property
+hardening, the released-save corpus, imported-journal rejection and frozen
+script definitions. Reverting each commit would replay 25 conflict-prone
 patches; restoring the released tree produces the same bytes in one commit.
 
 The recovery branch keeps `origin/dev` as its parent and replaces the tree with

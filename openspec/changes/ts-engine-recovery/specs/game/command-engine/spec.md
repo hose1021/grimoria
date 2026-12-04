@@ -12,10 +12,11 @@ TypeScript engine.
 **Source**: Owner decision 2026-12-04, epic #535; `docs/adr/0005-runtime-boundaries.md`
 **Tests**: `scripts/engine-boundary.test.ts`, `src/application/store/create-game-store.test.ts`
 
-#### Scenario: Production build
+#### Scenario: One engine in the source and the build
 
-- **WHEN** the production build completes
-- **THEN** it ships no WASM engine asset and no engine-selection preference
+- **WHEN** the source tree and the package scripts are checked
+- **THEN** no Cargo manifest, WASM asset, engine-selection preference or engine
+  build script exists
 
 #### Scenario: Released save
 

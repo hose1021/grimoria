@@ -742,6 +742,11 @@
       "name": "reports an empty tree and rejects malformed input instead of undercounting"
     },
     {
+      "key": "scripts/engine-boundary.test.ts::no second engine remains in the source or the build",
+      "file": "scripts/engine-boundary.test.ts",
+      "name": "no second engine remains in the source or the build"
+    },
+    {
       "key": "scripts/engine-boundary.test.ts::the boundary records its invariants and the conformance pilot status",
       "file": "scripts/engine-boundary.test.ts",
       "name": "the boundary records its invariants and the conformance pilot status"
@@ -3227,6 +3232,11 @@
       "name": "preview reports consequences and delayed effects without mutating"
     },
     {
+      "key": "src/core/engine/commands.test.ts::prototype-named command ids are own ledger data (F-05)",
+      "file": "src/core/engine/commands.test.ts",
+      "name": "prototype-named command ids are own ledger data (F-05)"
+    },
+    {
       "key": "src/core/engine/commands.test.ts::record-only command identities keep the saved state linear",
       "file": "src/core/engine/commands.test.ts",
       "name": "record-only command identities keep the saved state linear"
@@ -5255,6 +5265,26 @@
       "key": "src/core/engine/model-based.test.ts::a legal Trouble Brewing game keeps state invariants through several full days",
       "file": "src/core/engine/model-based.test.ts",
       "name": "a legal Trouble Brewing game keeps state invariants through several full days"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::every committed released save has exact provenance and a valid ledger",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "every committed released save has exact provenance and a valid ledger"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::every committed released save replays to its canonical state",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "every committed released save replays to its canonical state"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::the 18-entry legacy journal is present and replays",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "the 18-entry legacy journal is present and replays"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::the corpus covers every accepted ruleset identity",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "the corpus covers every accepted ruleset identity"
     },
     {
       "key": "src/core/engine/setup.test.ts::a bluff shuffle with too few eligible roles rejects without changing either list (BMR-LUNATIC-01)",
