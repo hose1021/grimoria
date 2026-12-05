@@ -9639,6 +9639,11 @@
       "name": "step-action"
     },
     {
+      "key": "scripts/browser-check.ts::step-reveal",
+      "file": "scripts/browser-check.ts",
+      "name": "step-reveal"
+    },
+    {
       "key": "scripts/browser-check.ts::step-role-ability",
       "file": "scripts/browser-check.ts",
       "name": "step-role-ability"
