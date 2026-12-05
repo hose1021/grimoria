@@ -109,6 +109,34 @@ async function bluffsCard() {
   assert.deepEqual(dayCard.ids, nightCard.ids, "the bluffs card survives into the day phase");
   assert.deepEqual(dayCard.names, nightBluffs, "the day card names the same bluffs");
 
+  // The card is a private handoff, not a live read: a changed bluffs list
+  // published while the recipient holds it is replaced by the covered surface
+  // instead of redrawing under their eyes.
+  await page.locator('[data-act="menu"]').click();
+  await page.locator('[data-act="bluffs-card"]').click();
+  await page.waitForSelector("[data-bluffs-card]");
+  const changed = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const next = structuredClone(store.state);
+    next.bluffs = ["soldier", "monk", "butler"];
+    const replaced = store.replaceState(next);
+    return { ok: replaced.ok, bluffs: next.bluffs };
+  });
+  assert.equal(changed.ok, true, "a changed bluffs list is an accepted save");
+  await page.locator("[data-handoff-covered]").waitFor();
+  assert.equal(
+    await page.locator("[data-bluffs-card]").count(),
+    0,
+    "a changed bluffs list replaces the open card instead of redrawing it",
+  );
+  assert.equal(
+    await page.locator("[data-bluffs-empty]").count(),
+    0,
+    "the live list never reaches the open card",
+  );
+  await page.locator('[data-act="hide-card"]').click();
+  await page.waitForSelector("[data-console]");
+
   // A 5–6 player game deals no bluffs: the card says so instead of rendering empty.
   const five = await page.evaluate(async () => {
     const { model, engine, store } = await window.PG_MODULES();

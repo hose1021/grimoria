@@ -810,10 +810,10 @@ function RosterDialog({ view }: { view: TableView }) {
 }
 
 /**
- * The demon's three bluff tokens, and nothing else. It reads the same list the
- * first-night demon info card shows: the dealt bluffs, falling back to the
- * setup selection of an older save. A game that deals no bluffs says so
- * instead of rendering an empty card.
+ * The demon's three bluff tokens, and nothing else. It renders the list the
+ * handoff froze when the card opened (`Overlays` receives the handed-out
+ * state), falling back to the setup selection of an older save. A game that
+ * dealt no bluffs says so instead of rendering an empty card.
  */
 function BluffsCard({ view }: { view: TableView }) {
   const { state, ports, actions } = view;

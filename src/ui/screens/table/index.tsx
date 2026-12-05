@@ -70,7 +70,11 @@ export function TableScreen() {
   }, [resetOverlay]);
   const overlay = drafts.overlay;
   const isHandoff =
-    overlay === "player" || overlay === "info" || overlay === "grimoire" || overlay === "reveal";
+    overlay === "player" ||
+    overlay === "info" ||
+    overlay === "grimoire" ||
+    overlay === "reveal" ||
+    overlay === "bluffs";
   // Replace the private view before React commits replacement content. Once
   // covered, even restoring the original game cannot reopen it on the device.
   if (
@@ -253,8 +257,7 @@ export function TableScreen() {
       openHandoff("grimoire", tableProjection(state).step?.key ?? null);
     },
     openBluffs: () => {
-      captureFocus();
-      drafts.setOverlay("bluffs");
+      openHandoff("bluffs", null);
     },
     openReveal: () => {
       captureFocus();
@@ -326,7 +329,7 @@ export function TableScreen() {
 
   const view: TableView = { state, viewVersion: snapshot.viewVersion, ports, drafts, actions };
   const t = ports.strings.t;
-  const privacy = isHandoff || overlay === "covered" || overlay === "bluffs";
+  const privacy = isHandoff || overlay === "covered";
   const rejectionWarning = rejection ? (
     <div className={`${ALERT} ${ALERT_BAD}`} role="alert" data-rejection>
       <b>{t("ui.rejectedTitle")}</b>
