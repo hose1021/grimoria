@@ -11480,7 +11480,6 @@ async function fullChecks() {
   await timed("game-end-chronicle", gameEndChronicle);
   await timed("reveal-placards", privateRevealPlacards);
   await timed("step-reveal", stepRevealThroughTable);
-  await timed("game-end-chronicle", gameEndChronicle);
   await timed("bluffs-card", bluffsCard);
   if (errors.length) console.log("FAILED RESPONSES: " + failed.join(" | "));
   assert.deepEqual(errors, [], `console: ${errors.join(" | ")}; failed: ${failed.join(" | ")}`);
