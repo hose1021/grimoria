@@ -99,9 +99,13 @@ import {
   seatName,
 } from "../model/state.ts";
 
-import { nightAt, addLog, insertStepInto, setStepNote } from "./context.ts";
+import { nightAt, addLog, insertStepInto, setStepNote, stepKey } from "./context.ts";
 import { lifecycleGuard } from "./lifecycle.ts";
-import { recordsStepChoice, rejectsMandatorySkip } from "./command-versions.ts";
+import {
+  queuesChangeReveals,
+  recordsStepChoice,
+  rejectsMandatorySkip,
+} from "./command-versions.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { systemPorts } from "../model/ports.ts";
 import { applyRoleAbility } from "./ability.ts";
@@ -132,6 +136,8 @@ import { minionRetainsAbility } from "./retention.ts";
 import { informationOf, nightResolverFor, nightStepFor } from "../roles/night-step.ts";
 import { roleModule } from "../roles/registry.ts";
 
+export { stepKey };
+
 // Steps kept when their owner dies: the dead actor may still complete them.
 const DEATH_TRIGGERED: Record<string, true> = {
   ravenkeeper: true,
@@ -142,17 +148,6 @@ const DEATH_TRIGGERED: Record<string, true> = {
   sage: true,
   klutz: true,
 };
-
-export function stepKey(
-  state: GameState,
-  sequenceIndex: number,
-  roleId: RoleId | null,
-  actorId: string | null,
-): string {
-  return ["n" + nightAt(state).number, sequenceIndex, roleId || "system", actorId || "all"].join(
-    "-",
-  );
-}
 
 /** The target count a step takes; mirrors the bounds the completion check enforces. */
 export interface TargetBounds {
@@ -370,6 +365,10 @@ function mixedStepRank(step: NightStep, night: number): number {
     // printed slot; keep that rank instead of naming the Demon here.
     return Number(step.order) || 1000;
   }
+  if (step.system === "youare" || step.system === "rolechange") {
+    // The change placed its reveal right after the step that caused it.
+    return Number(step.order) || 1000;
+  }
   const rank = step.roleId ? nightOrderRank(step.roleId, night) : -1;
   if (rank >= 0) return rank;
   const edition = step.bmr ? 1 : step.sv ? 2 : 0;
@@ -496,13 +495,35 @@ function appendTbConditionalSteps(
     // Demon's action, so it is woken after the Imp step and does not act again.
     const dayWake = demonChangeCause === "day";
     const order = dayWake ? impOrder - 0.5 : impOrder + 0.5;
+    const demon = queuesChangeReveals(ports.rulesetVersion)
+      ? orderedPlayers(state).find(
+          (player) => player.alive && roleTeam(player.roleId || "") === "demon",
+        )
+      : null;
+    const demonName = demon && demon.roleId ? roleLabel(demon.roleId) : null;
     insertStepByOrder(
       state,
       makeSystemStep(state, order, "demonchange", {
-        note: dayWake
-          ? "Демон сменился. Разбудите нового Демона, покажите жетон «Ты — Демон», затем жетон Чёрта. Новый Демон действует этой ночью."
-          : "Демон сменился. Разбудите нового Демона и покажите жетон Чёрта. Новый Демон не действует этой ночью повторно.",
+        note: demonName
+          ? dayWake
+            ? "Демон сменился. Разбудите нового Демона, покажите жетон «Ты — Демон», затем жетон " +
+              demonName +
+              ". Новый Демон действует этой ночью."
+            : "Демон сменился. Разбудите нового Демона и покажите жетон " +
+              demonName +
+              ". Новый Демон не действует этой ночью повторно."
+          : dayWake
+            ? "Демон сменился. Разбудите нового Демона, покажите жетон «Ты — Демон», затем жетон Чёрта. Новый Демон действует этой ночью."
+            : "Демон сменился. Разбудите нового Демона и покажите жетон Чёрта. Новый Демон не действует этой ночью повторно.",
         noteKey: dayWake ? "note.demonChangedDay" : "note.demonChanged",
+        ...(demon && demon.roleId
+          ? {
+              actorId: demon.id,
+              actorName: demon.name,
+              actorAlive: demon.alive,
+              noteVars: { demon: demon.roleId },
+            }
+          : {}),
       }),
     );
   }

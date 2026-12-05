@@ -42,7 +42,15 @@ import {
   realTeamOf,
 } from "../model/state.ts";
 
-import { addLog, currentAt, dayAt, insertStepInto, nightAt, setStepNote } from "./context.ts";
+import {
+  addLog,
+  currentAt,
+  dayAt,
+  insertRevealStep,
+  insertStepInto,
+  nightAt,
+  setStepNote,
+} from "./context.ts";
 import { lifecycleGuard } from "./lifecycle.ts";
 import { systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
@@ -65,6 +73,7 @@ import { informationFacts } from "./information-facts.ts";
 import { demonKillerId, stillWakes } from "../roles/sv-common.ts";
 import {
   marksPithagDeathsOnAnyStep,
+  queuesChangeReveals,
   recordsAttackSource,
   recordsEvilTwinShown,
   requiresInfoPair,
@@ -632,6 +641,7 @@ export function replaceCharacter(
     currentKey?: string | null;
     suppressWake?: boolean;
     cause?: "pithag";
+    version?: string | undefined;
   } = {},
 ): SvStepResult {
   const player = playerById(state, playerId);
@@ -672,6 +682,9 @@ export function replaceCharacter(
     options.currentKey ?? null,
     options.suppressWake === true,
   );
+  if (queuesChangeReveals(options.version)) {
+    insertRevealStep(state, "rolechange", player, (options.order || 0) + 0.05);
+  }
   reconcileNoDashiiPoison(state);
   reconcileVigormortisPoison(state);
   reconcilePhilosopherDrunk(state);
@@ -687,7 +700,13 @@ function swapCharacters(
   state: GameState,
   first: Player,
   second: Player,
-  options: { order?: number; currentKey?: string | null; alignments?: boolean } = {},
+  options: {
+    order?: number;
+    currentKey?: string | null;
+    alignments?: boolean;
+    reveal?: "youare" | "rolechange";
+    version?: string | undefined;
+  } = {},
 ) {
   const firstRole = first.roleId;
   const secondRole = second.roleId;
@@ -709,6 +728,11 @@ function swapCharacters(
   }
   requeueForCharacter(state, first, options.order || 0, options.currentKey ?? null);
   requeueForCharacter(state, second, options.order || 0, options.currentKey ?? null);
+  if (options.reveal && queuesChangeReveals(options.version)) {
+    const order = options.order || 0;
+    insertRevealStep(state, options.reveal, first, order + 0.05);
+    insertRevealStep(state, options.reveal, second, order + 0.1);
+  }
   reconcileNoDashiiPoison(state);
   reconcileVigormortisPoison(state);
   reconcilePhilosopherDrunk(state);
@@ -1625,6 +1649,7 @@ export function completeSvStep(
       currentKey: step.key,
       suppressWake: createsDemon,
       cause: "pithag",
+      version: ports.rulesetVersion,
     });
     if (createsDemon) step.canKill = true;
     if (decision.roleId === "eviltwin") {
@@ -1676,6 +1701,8 @@ export function completeSvStep(
       order,
       currentKey: step.key,
       alignments: decision.alignments,
+      reveal: "youare",
+      version: ports.rulesetVersion,
     });
     if (!decision.poisoned) {
       setStepNote(
@@ -1729,7 +1756,12 @@ export function completeSvStep(
     if (demonTargets.length > 1) {
       return { ok: false, errorCode: "error.53", error: "Нельзя выбрать другого Демона." };
     }
-    swapCharacters(state, first, second, { order, currentKey: step.key });
+    swapCharacters(state, first, second, {
+      order,
+      currentKey: step.key,
+      reveal: "rolechange",
+      version: ports.rulesetVersion,
+    });
     setStepNote(
       step,
       "note.characterSwap",
@@ -1882,6 +1914,9 @@ export function recordSvOutcome(
       target.shownRoleId = "fanggu";
       target.team = "evil";
       target.used = target.used || {};
+      if (queuesChangeReveals(ports.rulesetVersion)) {
+        insertRevealStep(state, "youare", target, (step.order || 0) + 0.05);
+      }
       addLog(
         state,
         {

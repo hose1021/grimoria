@@ -1451,11 +1451,25 @@ test("the Snake Charmer swaps characters and alignments with the chosen Demon (S
   assert.equal(demonStep.actorId, "6");
   assert.equal(
     state.night.queue.filter(
-      (candidate) => candidate.actorId === "7" && !candidate.done && !candidate.skipped,
+      (candidate) =>
+        candidate.actorId === "7" &&
+        !candidate.done &&
+        !candidate.skipped &&
+        candidate.system !== "youare" &&
+        candidate.system !== "rolechange",
     ).length,
     0,
     "the new Snake Charmer does not wake again this night",
   );
+  for (const actorId of ["6", "7"]) {
+    assert.equal(
+      state.night.queue.filter(
+        (candidate) => candidate.system === "youare" && candidate.actorId === actorId,
+      ).length,
+      1,
+      "the swap shows " + actorId + " the YOU ARE reveal",
+    );
+  }
   assert.deepEqual(validateState(state), []);
 });
 
@@ -1490,7 +1504,12 @@ test("a Snake Charmer swap replays and undoes with its poison and the new Demon 
   assert.equal(rebuiltDemon.actorId, "6");
   assert.equal(
     replayed.state.night.queue.filter(
-      (candidate) => candidate.actorId === "7" && !candidate.done && !candidate.skipped,
+      (candidate) =>
+        candidate.actorId === "7" &&
+        !candidate.done &&
+        !candidate.skipped &&
+        candidate.system !== "youare" &&
+        candidate.system !== "rolechange",
     ).length,
     0,
     "the new Snake Charmer does not wake again",
@@ -7582,5 +7601,128 @@ test("a Demon the Pit-Hag makes does not wake tonight, and the host marks the ni
   assert.deepEqual(
     state.deaths.map((death) => [death.playerId, death.cause, death.demon, death.ability]),
     [["2", "ability", false, "pithag"]],
+  );
+});
+
+// ---------------------------------------------------------------------------
+// Reveal steps: a character or alignment change queues a private handoff
+
+function assertReveals(state: GameState, system: string, after: NightStep): NightStep[] {
+  const reveals = state.night.queue.filter((candidate) => candidate.system === system);
+  assert.ok(
+    reveals.length > 0,
+    "no " + system + " reveal in " + JSON.stringify(svQueueRoles(state)),
+  );
+  assert.equal(
+    new Set(reveals.map((reveal) => reveal.key)).size,
+    reveals.length,
+    "every reveal has its own step key",
+  );
+  for (const reveal of reveals) {
+    assert.ok(
+      (reveal.order ?? 0) > (after.order ?? 0),
+      "the reveal follows the step that caused it",
+    );
+  }
+  return reveals;
+}
+
+test("a Snake Charmer swap queues a YOU ARE reveal for the new Snake Charmer and the new Demon (SNV-SNAKECHARMER-01)", () => {
+  const state = svCharmerGame();
+  startNight(state);
+  svSkipRemaining(state);
+  svToNextNight(state);
+  const step = svSkipTo(state, "snakecharmer");
+  const result = runStep(state, "reveal-charmer-swap", { key: step.key, targetIds: ["8"] });
+  assert.equal(result.status, "allowed", JSON.stringify(result));
+  assert.equal(state.players["3"].roleId, "nodashii", "the Snake Charmer becomes the Demon");
+  assert.equal(state.players["8"].roleId, "snakecharmer", "the Demon becomes the Snake Charmer");
+
+  const reveals = assertReveals(state, "youare", step);
+  assert.equal(reveals.length, 2);
+  assert.deepEqual(reveals.map((reveal) => reveal.actorId).sort(), ["3", "8"]);
+});
+
+test("a Barber swap queues a role reveal for each player and a Pit-Hag change one for its target (SNV-BARBER-01, SNV-PITHAG-01)", () => {
+  const barberState = make(
+    { 1: "clockmaker", 2: "barber", 6: "pithag", 8: "fanggu" },
+    { count: 8 },
+  );
+  laterNight(barberState);
+  kill(
+    barberState,
+    "2",
+    "ability",
+    { phase: "night", number: 2 },
+    { demon: true, ability: "fanggu" },
+  );
+  appendConditionalSteps(barberState);
+  const barber = stepFor(barberState, "barber");
+  const swapped = runStep(barberState, "reveal-barber-swap", {
+    key: barber.key,
+    targetIds: ["1", "3"],
+  });
+  assert.equal(swapped.status, "allowed", JSON.stringify(swapped));
+
+  const barberReveals = assertReveals(barberState, "rolechange", barber);
+  assert.equal(barberReveals.length, 2);
+  assert.deepEqual(barberReveals.map((reveal) => reveal.actorId).sort(), ["1", "3"]);
+
+  const pithagState = make({ 1: "clockmaker", 6: "pithag", 7: "fanggu" }, { count: 7 });
+  laterNight(pithagState);
+  const pithag = stepFor(pithagState, "pithag");
+  const target = "2";
+  const roleId = SNV.minion.find((id) => !rolesInPlay(pithagState).includes(id))!;
+  assert.ok(roleId, "an absent Minion role exists");
+  const changed = runStep(pithagState, "reveal-pithag-change", {
+    key: pithag.key,
+    targetIds: [target],
+    roleId,
+  });
+  assert.equal(changed.status, "allowed", JSON.stringify(changed));
+  assert.equal(pithagState.players[target].roleId, roleId);
+
+  const pithagReveals = assertReveals(pithagState, "rolechange", pithag);
+  assert.equal(pithagReveals.length, 1);
+  assert.equal(pithagReveals[0].actorId, target);
+});
+
+test("a Fang Gu jump queues a YOU ARE reveal for the Outsider who becomes the Fang Gu (SNV-FANGGU-01)", () => {
+  const state = make({ 1: "klutz", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
+  const fanggu = reachFangGuNight(state);
+  const result = runStep(state, "reveal-fanggu-jump", {
+    key: fanggu.key,
+    targetIds: ["1"],
+    deathIds: ["1"],
+  });
+  assert.equal(result.status, "allowed", JSON.stringify(result));
+  assert.equal(state.players["1"].roleId, "fanggu");
+  assert.equal(state.players["8"].alive, false);
+
+  const reveals = assertReveals(state, "youare", fanggu);
+  assert.equal(reveals.length, 1);
+  assert.equal(reveals[0].actorId, "1");
+});
+
+test("a game recorded with an older ruleset version adds no reveal steps (SNV-SNAKECHARMER-01)", () => {
+  const state = svCharmerGame();
+  startNight(state);
+  svSkipRemaining(state);
+  svToNextNight(state);
+  const step = svSkipTo(state, "snakecharmer");
+  const result = applyCommand(state, {
+    id: "legacy-reveal-charmer-swap",
+    type: "completeNightStep",
+    rulesetVersion: ANY_STEP_RESURRECTS_RULESET_VERSION,
+    payload: { key: step.key, targetIds: ["8"] },
+  });
+  assert.equal(result.status, "allowed", JSON.stringify(result));
+  assert.equal(state.players["3"].roleId, "nodashii", "the older game still swaps");
+  assert.equal(
+    state.night.queue.some(
+      (candidate) => candidate.system === "youare" || candidate.system === "rolechange",
+    ),
+    false,
+    "the older ruleset queues no reveal",
   );
 });
