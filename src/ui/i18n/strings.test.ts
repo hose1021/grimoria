@@ -334,7 +334,7 @@ test("madness review guidance is translated in ru, en and az", () => {
 });
 
 // The pinned text gives each madness source its own window. The copy must name
-// it, and the per-day review must say a recorded decision can be revised.
+// it, and the per-day review must say the app records a decision.
 const WINDOW_KEYS = ["ui.madnessReviewHint", "ui.madnessCerenovus", "ui.madnessMutant"];
 
 test("the madness copy names the decision window for both sources (Cerenovus r3048, Mutant r1755)", () => {
@@ -355,6 +355,65 @@ test("the madness copy names the decision window for both sources (Cerenovus r30
         t(key, { name: "A", role: "B" }),
         /\{\w+\}/,
         `${lang}:${key} placeholders`,
+      );
+    }
+  }
+  setUiLang("ru");
+});
+
+// Mutant r1755 makes convincing the group a prohibition, not a duty, and a
+// night execution neither uses that day's one execution nor costs the next
+// day's. Cerenovus r3048 keeps its next-day-and-night window, where a daytime
+// execution does use that day's one execution.
+const MUST_CONVINCE = /must convince|должен убедить|inandırmalıdır/i;
+const NOT_REQUIRED = /not required|не обязан|borclu deyil/i;
+const ONE_EXECUTION = /that day's one execution|единственн\S* казн\S* этого дня|yeganə edam/i;
+
+test("the Mutant copy makes madness a prohibition and frees the next day's execution", () => {
+  for (const lang of ["en", "ru", "az"]) {
+    setUiLang(lang);
+    const mutant = t("ui.madnessMutant", { name: "A" });
+    const cerenovus = t("ui.madnessCerenovus", { name: "A", role: "Clockmaker" });
+    assert.doesNotMatch(mutant, MUST_CONVINCE, `${lang}: the Mutant owes no convincing`);
+    assert.match(mutant, NOT_REQUIRED, `${lang}: the Mutant copy says nothing is required`);
+    assert.match(mutant, /night|ноч\S*|gecə/i, `${lang}: the Mutant execution can happen at night`);
+    assert.match(
+      mutant,
+      /next day|следующ\S* день|növbəti gün/i,
+      `${lang}: the next day stays free`,
+    );
+    assert.doesNotMatch(
+      mutant,
+      ONE_EXECUTION,
+      `${lang}: a Mutant execution does not spend the day's one execution`,
+    );
+    assert.match(
+      cerenovus,
+      ONE_EXECUTION,
+      `${lang}: a daytime Cerenovus execution uses the day's one execution`,
+    );
+  }
+  setUiLang("ru");
+});
+
+// The engine records one decision per day and only upgrades a `none` decision
+// to an execution on the same day; every other revision fails with error.65.
+const ONE_DECISION = /one decision|одно решение|bir qərar/i;
+const SAME_DAY = /same day|тот же день|həmin gün/i;
+const OPEN_WINDOW_REVISION = /while the window is open|пока окно открыто|pəncərə açıq olduqca/i;
+const DECISION_KEYS = ["ui.madnessReviewHint", "ui.madnessPending", "ui.madnessNightActive"];
+
+test("the madness decision copy names the one-decision and same-day upgrade contract", () => {
+  for (const lang of ["en", "ru", "az"]) {
+    setUiLang(lang);
+    for (const key of DECISION_KEYS) {
+      const text = t(key);
+      assert.match(text, ONE_DECISION, `${lang}:${key} records one decision per day`);
+      assert.match(text, SAME_DAY, `${lang}:${key} allows the same-day upgrade`);
+      assert.doesNotMatch(
+        text,
+        OPEN_WINDOW_REVISION,
+        `${lang}:${key} does not promise free revision while the window is open`,
       );
     }
   }
