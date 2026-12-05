@@ -7,6 +7,7 @@
 // one private artifact per run, so a concurrent check cannot swap its assets.
 import { execFile } from "node:child_process";
 import { mkdtemp, readdir, rm } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -58,38 +59,43 @@ function execute(file: string, shots: string, artifact: string): Promise<Result>
 }
 
 // PG_SCENARIO_DIST serves a prepared artifact instead of building one, which
-// the offline or repeat runs need.
+// a repeated run reuses.
 let artifacts: string | null = null;
-if (!process.env.PG_SCENARIO_DIST) {
-  artifacts = await mkdtemp(join(tmpdir(), "pg-scenarios-dist-"));
-  const dist = join(artifacts, "dist");
-  const env = { ...process.env, BASE_PATH: SCENARIO_BASE_PATH };
-  await run(
-    process.execPath,
-    [join(root, "node_modules/vite/bin/vite.js"), "build", "--mode", "test", "--outDir", dist],
-    { cwd: root, env },
-  );
-  await Promise.all([
-    run(process.execPath, [join(root, "scripts/build-fallback.ts"), "--root", dist], {
+let keepShots = false;
+const workers = workerCount(process.env.PG_SCENARIO_WORKERS);
+const shots = await mkdtemp(join(tmpdir(), "pg-scenarios-"));
+
+try {
+  if (!process.env.PG_SCENARIO_DIST) {
+    artifacts = await mkdtemp(join(tmpdir(), "pg-scenarios-dist-"));
+    const dist = join(artifacts, "dist");
+    const env = { ...process.env, BASE_PATH: SCENARIO_BASE_PATH };
+    await run(
+      process.execPath,
+      [join(root, "node_modules/vite/bin/vite.js"), "build", "--mode", "test", "--outDir", dist],
+      { cwd: root, env },
+    );
+    // The fallback document is a build input for the worker's precache list,
+    // so these run in order rather than in parallel.
+    await run(process.execPath, [join(root, "scripts/build-fallback.ts"), "--root", dist], {
       cwd: root,
       env,
-    }),
-    run(
+    });
+    await run(
       process.execPath,
       [join(root, "scripts/build-offline.ts"), "--root", dist, "--out", join(dist, "sw.js")],
       { cwd: root, env },
-    ),
-  ]);
-}
+    );
+  }
 
-const workers = workerCount(process.env.PG_SCENARIO_WORKERS);
-const shots = await mkdtemp(join(tmpdir(), "pg-scenarios-"));
-const artifact = process.env.PG_SCENARIO_DIST || join(artifacts!, "dist");
-console.log(
-  `Scenarios: ${files.length}, workers: ${Math.min(workers, files.length) || 0}${process.env.PG_SCENARIO_WORKERS ? ` (PG_SCENARIO_WORKERS=${process.env.PG_SCENARIO_WORKERS})` : ""}, artifact: ${artifact}`,
-);
+  const artifact = resolve(process.env.PG_SCENARIO_DIST || join(artifacts!, "dist"));
+  if (!existsSync(join(artifact, "index.html"))) {
+    throw new Error(`the scenario artifact has no index.html: ${artifact}`);
+  }
+  console.log(
+    `Scenarios: ${files.length}, workers: ${Math.min(workers, files.length) || 0}${process.env.PG_SCENARIO_WORKERS ? ` (PG_SCENARIO_WORKERS=${process.env.PG_SCENARIO_WORKERS})` : ""}, artifact: ${artifact}`,
+  );
 
-try {
   const results = await mapLimit(files, workers, async (file) => {
     const result = await execute(file, shots, artifact);
     console.log(`${result.ok ? "PASS" : "FAIL"} ${result.file} (${result.ms} ms)`);
@@ -103,12 +109,12 @@ try {
   const failed = results.filter((result) => !result.ok);
   console.log(`\n${results.length - failed.length}/${results.length} scenarios passed.`);
   if (failed.length) {
+    keepShots = true;
     console.log(`Failed: ${failed.map((result) => result.file).join(", ")}`);
     console.log(`Failure captures: ${shots}`);
     process.exitCode = 1;
-  } else {
-    await rm(shots, { recursive: true, force: true });
   }
 } finally {
+  if (!keepShots) await rm(shots, { recursive: true, force: true });
   if (artifacts) await rm(artifacts, { recursive: true, force: true });
 }

@@ -64,7 +64,7 @@ export async function bootScenario({
     },
     async screenshot(name: string) {
       await page.screenshot({
-        path: shotPath(process.env.PG_SCENARIO_SHOTS, join(root, "dist"), name),
+        path: shotPath(process.env.PG_SCENARIO_SHOTS, dist, name),
         fullPage: true,
       });
     },
