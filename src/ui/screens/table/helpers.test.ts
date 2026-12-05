@@ -16,7 +16,7 @@ import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "../../../core/engine/comman
 import { createGame } from "../../../core/model/state.ts";
 import type { GameState, NightStep, Player, Role } from "../../../core/model/types.ts";
 import { setUiLang, t as catalogT } from "../../i18n/strings.ts";
-import type { PreviewOutcome } from "../../ports.ts";
+import type { HistoryOutcome, PreviewOutcome } from "../../ports.ts";
 import {
   applyGiven,
   blockerActionText,
@@ -38,6 +38,7 @@ import {
   overlayOutlivesWin,
   redirectChoiceValue,
   rejectionOf,
+  rejectionOfHistory,
   rejectionText,
   shownCardText,
   stepBlockers,
@@ -503,6 +504,37 @@ test("rejectionOf reports the engine reason for a rejected or Storyteller-choice
   assert.deepEqual(rejectionOf(choice), { text: "Выберите информацию.", code: null });
   assert.equal(rejectionOf({ status: "allowed" }), null);
   assert.equal(rejectionOf(null), null);
+});
+
+test("a failed undo or redo carries its store reason into the rejection banner", () => {
+  const failure: HistoryOutcome = {
+    ok: false,
+    errorCode: "journal-dependency",
+    error: "Запись журнала не воспроизводится.",
+  };
+  assert.deepEqual(rejectionOfHistory(failure), {
+    text: "Запись журнала не воспроизводится.",
+    code: "journal-dependency",
+  });
+  assert.equal(rejectionOfHistory({ ok: true }), null);
+
+  setUiLang("en");
+  const masked = rejectionOfHistory({
+    ok: false,
+    errorCode: "nothing-to-undo",
+    error: "Nothing to undo.",
+  });
+  assert.equal(rejectionText(masked, catalogT), catalogT("ui.nothingToUndo"));
+  const refusedSave = rejectionText(
+    rejectionOfHistory({
+      ok: false,
+      errorCode: "persist-failed",
+      error: "Could not save the game.",
+    }),
+    catalogT,
+  );
+  assert.equal(refusedSave, catalogT("ui.undoSaveFailed"));
+  setUiLang("ru");
 });
 
 test("consequencesOf separates targets, applied state, deaths and revivals", () => {
