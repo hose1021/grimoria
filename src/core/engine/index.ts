@@ -108,6 +108,7 @@ export {
   activeMadness,
   madnessReviewsDue,
   MADNESS_PENALTIES,
+  DEMON_ROLES,
 } from "./sv.ts";
 export {
   HOST_CHOICE_CASES,
