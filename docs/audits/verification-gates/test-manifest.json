@@ -9329,6 +9329,11 @@
       "name": "bag-edit-races"
     },
     {
+      "key": "scripts/browser-check.ts::bluffs-card",
+      "file": "scripts/browser-check.ts",
+      "name": "bluffs-card"
+    },
+    {
       "key": "scripts/browser-check.ts::cerenovus-privacy",
       "file": "scripts/browser-check.ts",
       "name": "cerenovus-privacy"

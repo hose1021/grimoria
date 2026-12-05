@@ -252,6 +252,10 @@ export function TableScreen() {
     openGrimoire: () => {
       openHandoff("grimoire", tableProjection(state).step?.key ?? null);
     },
+    openBluffs: () => {
+      captureFocus();
+      drafts.setOverlay("bluffs");
+    },
     openReveal: () => {
       captureFocus();
       drafts.setOverlay("revealPick");
@@ -322,7 +326,7 @@ export function TableScreen() {
 
   const view: TableView = { state, viewVersion: snapshot.viewVersion, ports, drafts, actions };
   const t = ports.strings.t;
-  const privacy = isHandoff || overlay === "covered";
+  const privacy = isHandoff || overlay === "covered" || overlay === "bluffs";
   const rejectionWarning = rejection ? (
     <div className={`${ALERT} ${ALERT_BAD}`} role="alert" data-rejection>
       <b>{t("ui.rejectedTitle")}</b>
