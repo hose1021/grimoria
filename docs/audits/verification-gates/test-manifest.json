@@ -1462,6 +1462,11 @@
       "name": "a repeated record-only command stays idempotent after journal coalescing"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a replayable save adopted from another window keeps its history read-only",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a replayable save adopted from another window keeps its history read-only"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a reset command clears the legacy undo snapshot",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a reset command clears the legacy undo snapshot"
