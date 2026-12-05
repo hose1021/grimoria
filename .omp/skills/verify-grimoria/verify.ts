@@ -11,13 +11,17 @@
 // GRIMORIA_EVIDENCE_DIR sets the proof root (default $TMPDIR/grimoria-verify).
 // Every invocation writes one run directory there and never deletes it.
 import { execFile, spawnSync } from "node:child_process";
-import { copyFile, mkdir, readdir, rm, writeFile } from "node:fs/promises";
+import { copyFile, cp, mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+
+// The project-subpath build the scenario kit serves. Kept local so this skill
+// works on any dev tree, including one without the base-path export (#615).
+const SCENARIO_BASE_PATH = "/pocket/";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../../..");
@@ -59,7 +63,12 @@ function playwrightModule(): string | null {
   }
 }
 
-export async function step(name: string, command: string, args: string[]): Promise<StepResult> {
+export async function step(
+  name: string,
+  command: string,
+  args: string[],
+  env: NodeJS.ProcessEnv = {},
+): Promise<StepResult> {
   const started = Date.now();
   const shown = [command, ...args].map((part) => (/[\s"]/.test(part) ? JSON.stringify(part) : part));
   const logPath = join(runDir, `${String(results.length + 1).padStart(2, "0")}-${name}.log`);
@@ -71,8 +80,8 @@ export async function step(name: string, command: string, args: string[]): Promi
       cwd: root,
       timeout: 30 * 60 * 1000,
       maxBuffer: 64 * 1024 * 1024,
-      // The scenario runner builds its own artifact, so no BASE_PATH leaks in.
-      env: { ...process.env, TMPDIR: runTmp, PG_SCENARIO_DIST: "" },
+      // A scenario build writes its own temp tree; never inherit a BASE_PATH.
+      env: { ...process.env, TMPDIR: runTmp, PG_SCENARIO_DIST: "", ...env },
     });
     output += stdout + (stderr ? `\n[stderr]\n${stderr}` : "");
   } catch (error) {
@@ -109,8 +118,28 @@ async function collectScreenshots(): Promise<void> {
   }
 }
 
+/**
+ * Copies failure captures out of the temp tree. The scenario runner keeps its
+ * failure screenshots inside TMPDIR on failure; that tree is deleted on success
+ * only, but a failing run must still show its captures at a stable path.
+ */
+async function collectFailureCaptures(): Promise<string[]> {
+  if (!existsSync(runTmp)) return [];
+  const target = join(runDir, "captures");
+  const saved: string[] = [];
+  for (const entry of await readdir(runTmp)) {
+    if (!entry.startsWith("pg-scenarios-")) continue;
+    const source = join(runTmp, entry);
+    await cp(source, join(target, entry), { recursive: true });
+    saved.push(join(target, entry));
+  }
+  return saved;
+}
+
 async function finish(level: string): Promise<number> {
   const failed = results.filter((result) => !result.ok);
+  // A failing step's leftovers are evidence, so copy them out before cleanup.
+  const captures = failed.length ? await collectFailureCaptures() : [];
   const git = (args: string[]) =>
     spawnSync("git", args, { cwd: root, encoding: "utf8" }).stdout.trim();
   await writeFile(
@@ -124,25 +153,37 @@ async function finish(level: string): Promise<number> {
         finishedAt: new Date().toISOString(),
         results,
         failed: failed.map((result) => result.name),
+        captures,
       },
       null,
       2,
     ) + "\n",
   );
-  await rm(runTmp, { recursive: true, force: true });
+  // Only a green run discards its temp tree. A failure keeps it at the recorded
+  // path, and the copies above keep the images readable either way.
+  if (!failed.length) await rm(runTmp, { recursive: true, force: true });
   console.log(`\n${results.length - failed.length}/${results.length} steps passed.`);
   console.log(`Evidence: ${runDir}`);
   if (failed.length) {
     console.log(`Failed: ${failed.map((result) => result.name).join(", ")}`);
+    if (captures.length) console.log(`Failure captures: ${captures.join(", ")}`);
     return 1;
   }
   return 0;
 }
 
 function chromiumBuilds(): string[] {
-  const cache = join(process.env.HOME || "", "Library", "Caches", "ms-playwright");
-  if (!existsSync(cache)) return [];
-  return readdirSync(cache).filter((entry) => entry.startsWith("chromium-"));
+  const bases = [
+    process.env.PLAYWRIGHT_BROWSERS_PATH,
+    join(process.env.HOME || "", "Library", "Caches", "ms-playwright"),
+    join(process.env.HOME || "", ".cache", "ms-playwright"),
+  ].filter((path): path is string => Boolean(path));
+  for (const cache of bases) {
+    if (!existsSync(cache)) continue;
+    const builds = readdirSync(cache).filter((entry) => entry.startsWith("chromium-"));
+    if (builds.length) return builds.map((build) => join(cache, build));
+  }
+  return [];
 }
 
 async function doctor(): Promise<number> {
@@ -250,6 +291,42 @@ async function main(): Promise<number> {
       join(root, "scripts/verification/gates.ts"),
       "--scope=all",
     ]);
+    // `npm run verify` leaves a root-base dist; the scenarios need the
+    // project-subpath test build. Build it into dist/, which every dev tree
+    // already serves, so this level works without a sibling PR.
+    const scenarioDist = join(root, "dist");
+    const scenarioEnv = { ...process.env, BASE_PATH: SCENARIO_BASE_PATH };
+    await step(
+      "scenario-build",
+      process.execPath,
+      [
+        join(root, "node_modules/vite/bin/vite.js"),
+        "build",
+        "--mode",
+        "test",
+        "--outDir",
+        scenarioDist,
+      ],
+      scenarioEnv,
+    );
+    await step(
+      "scenario-fallback",
+      process.execPath,
+      [join(root, "scripts/build-fallback.ts"), "--root", scenarioDist],
+      scenarioEnv,
+    );
+    await step(
+      "scenario-offline",
+      process.execPath,
+      [
+        join(root, "scripts/build-offline.ts"),
+        "--root",
+        scenarioDist,
+        "--out",
+        join(scenarioDist, "sw.js"),
+      ],
+      scenarioEnv,
+    );
     await step("scenarios", process.execPath, [join(root, "scripts/run-scenarios.ts")]);
     await step("browser-full", process.execPath, [join(root, "scripts/browser-check.ts")]);
     await step("version", process.execPath, [join(root, "scripts/check-version.ts")]);

@@ -9,7 +9,7 @@ description: >
   Playwright suite, version and release preflight). Use when asked to verify,
   prove, reproduce or smoke-test a Grimoria change, to confirm a UI fix at
   390 px, to check a PR before review, or to validate a release candidate.
-arguments: doctor | focused <check>... | pr [check]... | release
+argument-hint: doctor | focused <check>... | pr [check]... | release
 ---
 
 # Verify Grimoria
@@ -101,23 +101,38 @@ node .omp/skills/verify-grimoria/verify.ts release
 
 Runs `npm run verify`, `gates.ts --scope=all`, all full-game scenarios, the full
 Playwright suite, `check-version.ts` and `release:preflight`. Use it only on a
-release candidate whose release metadata already matches `VERSION`.
+release candidate whose release metadata already matches `VERSION`. It builds
+its own `/pocket/` test artifact for the scenarios, so it does not depend on the
+root-base `dist/` that `npm run verify` leaves behind.
 
-Every level is isolated by construction: its own temp build, its own Chromium
-download cache, a dynamic port per server, its own browser context per check,
-and its own evidence directory. Two runs can proceed in parallel.
+Isolation: each run owns its temp tree, its evidence directory and a dynamic port
+per server; two `focused` or `pr` runs can proceed in parallel. The Chromium
+download cache and `npm run verify`'s `dist/` are shared, so do not run two
+`release` runs at once.
 
 ## Evidence
 
 - **Per run.** `evidence.json` records HEAD, branch, each command, its exit
-  code, its duration and its log path. A failing step's log holds the real
-  assertion message.
+  code, its duration, its log path and any failure captures. A passing check
+  prints only `PASS <name>`; a failing one prints the assertion message, so read
+  the log for the reason and `evidence.json` for the verdict.
 - **Screenshots.** Copied from the run's `tmp/pocket-grimoire-check/` into
   `screenshots/` before the temp build is deleted, so they outlive the process.
   A case that takes no screenshot contributes none; that is not a failure.
+- **Failure captures.** When a step fails, its temp tree is kept and the scenario
+  run's capture directories are copied to `captures/`, so a failing run still
+  has its images at a stable path.
 - **Proof standard.** A pass is the check's own assertions against the built
-  artifact, never a claim in a PR body. Cite the run directory and the HEAD it
-  recorded. A run against an uncommitted tree reports the working HEAD; say so.
+  artifact, never a claim in a PR body. Cite the run directory, the step name and
+  the HEAD `evidence.json` recorded. A run against an uncommitted tree reports
+  the working HEAD; say so.
+
+`pr` is a fast subset, not the PR gate. The gate is `npm run verify`
+(`AGENTS.md`); `pr` covers typecheck, lint, format, unit tests, the verified
+semantic gate, the manifest and the named cases, and it omits the rule registry,
+the type-policy check, the script test suite, the official checks and the
+role-ownership ledger. Run `release`, or `npm run verify`, before a PR claims a
+green gate.
 
 Report a step that could not run as not run. Never as a pass.
 

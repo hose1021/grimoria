@@ -35,7 +35,8 @@ Preconditions:
 - **Spy registration.** Record the absent role with a pair that includes the
   Spy. The checkmark becomes `✓`, because the Spy may register as that role.
 - **Proof.** `node .omp/skills/verify-grimoria/verify.ts focused secrets-checks`
-  passes, and the log holds the `○` to `✓` transitions.
+  passes and `evidence.json` records `browser-secrets-checks` with exit code 0.
+  The check's own assertions are the proof; a pass prints only its name.
 
 ## Gotchas
 
