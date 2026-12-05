@@ -36,7 +36,9 @@ Preconditions:
   present and `[data-act="use"]` is absent. Dispatching `setOrder` is rejected
   and `store.state.order` is unchanged.
 - **Proof.** `node .omp/skills/verify-grimoria/verify.ts focused seat-lock`
-  passes, and the log holds `the engine refuses a mid-game reorder`.
+  passes and `evidence.json` records `browser-seat-lock` with exit code 0. A
+  passing check prints only its name; the assertion text appears in the log only
+  when it fails.
 
 ## Gotchas
 
