@@ -12,7 +12,7 @@ export interface TestDeclaration {
 }
 
 interface Scanned {
-  /** `1` for a character that runs, `0` inside a string or template. */
+  /** `1` for a character that runs; `0` for comment, string, template and regex text. */
   code: Uint8Array;
   /** The same length as the input, with comments replaced by spaces. */
   commentFree: string;
@@ -21,6 +21,13 @@ interface Scanned {
 // A `/` after these tokens starts a regex literal, not a division. Without this
 // distinction an apostrophe inside a regex such as `/that day's one/` opens a
 // phantom string and every later declaration reads as text.
+//
+// This is a heuristic, not a parser. It is right where an expression can start
+// and wrong in two known places: a statement-position regex after `)` or a new
+// line (`if (ok) /it's fine/.test(x)`), and JSX closing text such as `</span>`,
+// which the `>` entry reads as a regex start inside a template. Both only mask
+// characters as non-code, never manufacture a declaration, so a missed test is
+// reported by `test-index.ts --check` as removed rather than silently accepted.
 const REGEX_AFTER_CHAR: Record<string, true> = {
   "(": true,
   ",": true,
@@ -57,6 +64,7 @@ const REGEX_AFTER_WORD: Record<string, true> = {
   else: true,
   yield: true,
   await: true,
+  throw: true,
 };
 
 function startsRegex(previous: string): boolean {

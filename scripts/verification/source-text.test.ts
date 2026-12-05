@@ -59,6 +59,20 @@ test("testDeclarations keeps indexing after a regex literal holds an apostrophe"
   );
   assert.equal(stripComments("const r = /a\\/b/;"), "const r = /a\\/b/;");
   assert.equal(stripComments("const half = total / count;"), "const half = total / count;");
+  // A `/` inside a character class does not close the literal.
+  assert.equal(stripComments("const cls = /[/']x/;"), "const cls = /[/']x/;");
+  // `throw` is a statement keyword, so its regex is recognized.
+  assert.deepEqual(
+    testDeclarations(`throw /it's fatal/;\ntest("after throw", () => {});`).map((e) => e.name),
+    ["after throw"],
+  );
+  // Known ceiling: a regex in statement position after `)` is read as a
+  // division, so its quote opens a string and the later test is not indexed.
+  // The manifest check then reports that test as removed, so it fails loudly.
+  assert.deepEqual(
+    testDeclarations(`if (ok) /it's fine/.test(x);\ntest("after", () => {});`).map((e) => e.name),
+    [],
+  );
 });
 
 test("testDeclarations ignores a commented-out declaration", () => {
