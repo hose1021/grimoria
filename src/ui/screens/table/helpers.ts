@@ -194,12 +194,18 @@ const HISTORY_REASON_KEYS: Record<string, string> = {
   "nothing-to-undo": "ui.nothingToUndo",
   "nothing-to-redo": "ui.nothingToRedo",
   "persist-failed": "ui.undoSaveFailed",
+  "journal-dependency": "journal-dependency",
 };
+
+/** The catalog key for every history outcome, shared by the banner and dock. */
+export function historyReasonKey(code: string): string {
+  return HISTORY_REASON_KEYS[code] ?? code;
+}
 
 /** A failed undo or redo kept the state; its reason is the rejection banner. */
 export function rejectionOfHistory(result: HistoryOutcome): Rejection | null {
   if (result.ok) return null;
-  return { text: result.error, code: HISTORY_REASON_KEYS[result.errorCode] ?? result.errorCode };
+  return { text: result.error, code: historyReasonKey(result.errorCode) };
 }
 
 /**

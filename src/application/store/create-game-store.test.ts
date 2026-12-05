@@ -1179,6 +1179,19 @@ test("the store works without browser globals", () => {
   assert.equal(game.getSnapshot().state.v, 4);
 });
 
+test("a replayable save adopted from another window keeps its history read-only", () => {
+  const storage = memoryStorage();
+  const first = createGameStore(ports(storage));
+  const second = createGameStore(ports(storage));
+  const original = [...first.getSnapshot().state.order];
+  assert.equal(first.dispatch(orderCommand(first, [...original].reverse())).status, "allowed");
+  storage.emit();
+
+  assert.deepEqual(second.getSnapshot().state.order, first.getSnapshot().state.order);
+  assert.equal(second.canUndo(), false, "adopted commands are another window's history");
+  assert.equal(second.undoBlockedReason(), "journal-dependency");
+});
+
 test("a newer save from another window is adopted and clears history", () => {
   const storage = memoryStorage();
   const { game } = store(storage);

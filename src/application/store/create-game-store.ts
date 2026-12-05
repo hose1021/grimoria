@@ -469,7 +469,9 @@ export function createGameStore(ports: StorePorts): GameStore {
     cleanSnapshot = serialize(state);
     needsRepairSave = loadedStateNeedsSaving();
     savedRevision = next.revision;
-    undoFloor = undoFloorFor(state);
+    // A save adopted from another window is that window's history: only the
+    // initial load may undo a replayable journal.
+    undoFloor = state.journal?.entries?.length || 0;
     legacyUndo = null;
     redoStack.length = 0;
     publish();

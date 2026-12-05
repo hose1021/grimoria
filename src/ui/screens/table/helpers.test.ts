@@ -30,6 +30,7 @@ import {
   displayName,
   executionDraftKey,
   givenLabelKey,
+  historyReasonKey,
   infoText,
   jugglerGuessingDay,
   logConsequence,
@@ -517,6 +518,19 @@ test("a failed undo or redo carries its store reason into the rejection banner",
     code: "journal-dependency",
   });
   assert.equal(rejectionOfHistory({ ok: true }), null);
+  for (const code of [
+    "nothing-to-undo",
+    "nothing-to-redo",
+    "persist-failed",
+    "journal-dependency",
+  ]) {
+    assert.ok(historyReasonKey(code).length > 0, code + " names a catalog key");
+  }
+  assert.equal(
+    historyReasonKey("journal-dependency"),
+    "journal-dependency",
+    "the dock and the banner use the same key",
+  );
 
   setUiLang("en");
   const masked = rejectionOfHistory({

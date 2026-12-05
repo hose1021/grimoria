@@ -17,6 +17,7 @@ import {
   rejectionOf,
   roleNameOf,
   stepTitle,
+  historyReasonKey,
 } from "./helpers.ts";
 import { Countdown } from "./countdown.tsx";
 import { HeirChoice } from "./cards.tsx";
@@ -163,8 +164,8 @@ export function TableDock({ view }: { view: TableView }) {
   const redoable = ports.history.canRedo();
   const undoTitle = undoable
     ? t("undo")
-    : t(ports.history.undoBlockedReason() ?? "ui.nothingToUndo");
-  const redoTitle = redoable ? t("redo") : t("ui.nothingToRedo");
+    : t(historyReasonKey(ports.history.undoBlockedReason() ?? "nothing-to-undo"));
+  const redoTitle = redoable ? t("redo") : t(historyReasonKey("nothing-to-redo"));
 
   return (
     <footer
