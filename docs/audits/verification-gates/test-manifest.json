@@ -8672,6 +8672,11 @@
       "name": "madness review guidance is translated in ru, en and az"
     },
     {
+      "key": "src/ui/i18n/strings.test.ts::storyteller guidance rows stay semantically equal in ru, en and az",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "storyteller guidance rows stay semantically equal in ru, en and az"
+    },
+    {
       "key": "src/ui/i18n/strings.test.ts::storyteller step guidance is semantically translated in ru, en and az",
       "file": "src/ui/i18n/strings.test.ts",
       "name": "storyteller step guidance is semantically translated in ru, en and az"
@@ -8682,9 +8687,29 @@
       "name": "table action labels are translated in ru, en and az"
     },
     {
+      "key": "src/ui/i18n/strings.test.ts::the audit win reasons and host copy are translated in ru, en and az",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "the audit win reasons and host copy are translated in ru, en and az"
+    },
+    {
       "key": "src/ui/i18n/strings.test.ts::the madness copy names the decision window for both sources (Cerenovus r3048, Mutant r1755)",
       "file": "src/ui/i18n/strings.test.ts",
       "name": "the madness copy names the decision window for both sources (Cerenovus r3048, Mutant r1755)"
+    },
+    {
+      "key": "src/ui/i18n/strings.test.ts::the madness decision copy names the one-decision and same-day upgrade contract",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "the madness decision copy names the one-decision and same-day upgrade contract"
+    },
+    {
+      "key": "src/ui/i18n/strings.test.ts::the Mutant copy makes madness a prohibition and frees the next day's execution",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "the Mutant copy makes madness a prohibition and frees the next day's execution"
+    },
+    {
+      "key": "src/ui/i18n/strings.test.ts::the Russian guide and error copy do not drift from the pinned rules",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "the Russian guide and error copy do not drift from the pinned rules"
     },
     {
       "key": "src/ui/i18n/strings.test.ts::translated messages copy player names literally and only expand placeholders from the template",
