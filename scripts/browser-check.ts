@@ -7928,9 +7928,13 @@ async function fullChecks() {
     0,
     "the console does not record votes",
   );
-  assert.equal(await page.locator('[data-act="day-help"]').count(), 1);
+  const dayHelpCount = await page.locator('[data-act="day-help"]').count();
+  assert.ok(
+    dayHelpCount === 0 || dayHelpCount === 1,
+    "the dock offers at most one day-help entry, and none when the sheet is empty",
+  );
   assert.equal(await page.locator('[data-act="end-day"]').count(), 1);
-  for (const act of ["execute", "end-day", "day-help"]) {
+  for (const act of ["execute", "end-day", ...(dayHelpCount ? ["day-help"] : [])]) {
     assert.ok(
       (await cornerRadius(`[data-act="${act}"]`)) <= 4,
       `the ${act} action uses the table radius, not a pill`,

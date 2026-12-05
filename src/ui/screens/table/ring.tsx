@@ -59,7 +59,7 @@ export function TableRing({ view, dismissedDawn, onDismissDawn }: TableRingProps
   return (
     <div
       ref={tableRef}
-      className="relative mx-auto h-full min-h-[400px] w-full max-w-[560px] min-[620px]:aspect-[1.42] min-[620px]:h-full min-[620px]:min-h-[320px] min-[620px]:w-auto min-[620px]:max-w-none"
+      className="relative isolate mx-auto h-full min-h-[400px] w-full max-w-[560px] min-[620px]:aspect-[1.42] min-[620px]:h-full min-[620px]:min-h-[320px] min-[620px]:w-auto min-[620px]:max-w-none"
       data-game-table
       aria-label={t("table")}
       role="group"
