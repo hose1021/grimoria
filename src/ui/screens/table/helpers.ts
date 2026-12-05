@@ -1,6 +1,6 @@
 // Pure view helpers for the storyteller console. No DOM, no store access:
 // they take the state and the two catalog lookups the screen already has.
-import type { PreviewEffect, PreviewOutcome, PreviewResult } from "../../ports.ts";
+import type { HistoryOutcome, PreviewEffect, PreviewOutcome, PreviewResult } from "../../ports.ts";
 import {
   hasAbility,
   hasTrueAbility,
@@ -188,6 +188,18 @@ export function rejectionOf(result: PreviewOutcome | null | undefined): Rejectio
     return { text: result.reason || "", code: result.errorCode ?? null };
   }
   return null;
+}
+
+const HISTORY_REASON_KEYS: Record<string, string> = {
+  "nothing-to-undo": "ui.nothingToUndo",
+  "nothing-to-redo": "ui.nothingToRedo",
+  "persist-failed": "ui.undoSaveFailed",
+};
+
+/** A failed undo or redo kept the state; its reason is the rejection banner. */
+export function rejectionOfHistory(result: HistoryOutcome): Rejection | null {
+  if (result.ok) return null;
+  return { text: result.error, code: HISTORY_REASON_KEYS[result.errorCode] ?? result.errorCode };
 }
 
 /**
