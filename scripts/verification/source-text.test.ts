@@ -44,6 +44,23 @@ test("testDeclarations captures plain and only declarations as running", () => {
   );
 });
 
+test("testDeclarations keeps indexing after a regex literal holds an apostrophe", () => {
+  const declarations = testDeclarations(`
+    import test from "node:test";
+    const ONE = /that day's one execution/;
+    test("before the literal", () => {});
+    const ALSO = /не обязан's/;
+    test("after the literal", () => {});
+  `);
+  assert.deepEqual(
+    declarations.map((entry) => entry.name),
+    ["before the literal", "after the literal"],
+    "an apostrophe inside a regex is not a string boundary",
+  );
+  assert.equal(stripComments("const r = /a\\/b/;"), "const r = /a\\/b/;");
+  assert.equal(stripComments("const half = total / count;"), "const half = total / count;");
+});
+
 test("testDeclarations ignores a commented-out declaration", () => {
   const declarations = testDeclarations(`
     // test("removed evidence", () => {});
