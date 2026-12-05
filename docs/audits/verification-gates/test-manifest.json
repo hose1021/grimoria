@@ -2797,6 +2797,21 @@
       "name": "two Outsider deaths in one day still give the Godfather one night kill (ROLE-GODFATHER-005)"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::a journal recorded under either current identity replays deterministically",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "a journal recorded under either current identity replays deterministically"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::both current ruleset identities enable every shared feature predicate",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "both current ruleset identities enable every shared feature predicate"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the outcome rule is the only new behavior the reveal identity does not have",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the outcome rule is the only new behavior the reveal identity does not have"
+    },
+    {
       "key": "src/core/engine/commands.test.ts::a bag update that resizes the roster keeps the journal base and replays",
       "file": "src/core/engine/commands.test.ts",
       "name": "a bag update that resizes the roster keeps the journal base and replays"
