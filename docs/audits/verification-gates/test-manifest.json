@@ -1172,6 +1172,11 @@
       "name": "a madness told on the current night waits for the next day in the projection"
     },
     {
+      "key": "src/application/read-models/table.test.ts::a protected Sects & Violets target keeps the death clearable",
+      "file": "src/application/read-models/table.test.ts",
+      "name": "a protected Sects & Violets target keeps the death clearable"
+    },
+    {
       "key": "src/application/read-models/table.test.ts::a registered-dead Zombuul is not offered as a nominator",
       "file": "src/application/read-models/table.test.ts",
       "name": "a registered-dead Zombuul is not offered as a nominator"
@@ -1192,6 +1197,11 @@
       "name": "a seat projection reports its impairment, protection and butler master"
     },
     {
+      "key": "src/application/read-models/table.test.ts::a Sects & Violets Demon outcome offers only its chosen living target",
+      "file": "src/application/read-models/table.test.ts",
+      "name": "a Sects & Violets Demon outcome offers only its chosen living target"
+    },
+    {
       "key": "src/application/read-models/table.test.ts::a step projection asks for the mayor redirect only on an Imp attack",
       "file": "src/application/read-models/table.test.ts",
       "name": "a step projection asks for the mayor redirect only on an Imp attack"
@@ -1200,6 +1210,11 @@
       "key": "src/application/read-models/table.test.ts::a step projection with registrations equals the engine's registered answer",
       "file": "src/application/read-models/table.test.ts",
       "name": "a step projection with registrations equals the engine's registered answer"
+    },
+    {
+      "key": "src/application/read-models/table.test.ts::an impaired Sects & Violets Demon cannot pre-mark a death",
+      "file": "src/application/read-models/table.test.ts",
+      "name": "an impaired Sects & Violets Demon cannot pre-mark a death"
     },
     {
       "key": "src/application/read-models/table.test.ts::seatProjection keeps a drunk and a poisoned state apart (UI-074)",
@@ -9275,6 +9290,21 @@
       "key": "src/ui/screens/table/helpers.test.ts::winReasonKey separates an executed Demon from a night death",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "winReasonKey separates an executed Demon from a night death"
+    },
+    {
+      "key": "src/ui/screens/table/step-context.test.ts::a death draft from the previous target is dropped after the target changes",
+      "file": "src/ui/screens/table/step-context.test.ts",
+      "name": "a death draft from the previous target is dropped after the target changes"
+    },
+    {
+      "key": "src/ui/screens/table/step-context.test.ts::a mandatory Demon death cannot be cleared by an empty stale draft",
+      "file": "src/ui/screens/table/step-context.test.ts",
+      "name": "a mandatory Demon death cannot be cleared by an empty stale draft"
+    },
+    {
+      "key": "src/ui/screens/table/step-context.test.ts::a protected target keeps an intentionally cleared death draft",
+      "file": "src/ui/screens/table/step-context.test.ts",
+      "name": "a protected target keeps an intentionally cleared death draft"
     },
     {
       "key": "src/ui/screens/table/step-context.verification.test.ts::a healthy information step has no given blocker",

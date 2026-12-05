@@ -56,7 +56,17 @@ export function stepContext(
   const registrations = drafts.registrations.get(draftKey) || {};
   const selected = drafts.targets.get(draftKey) || [];
   const derived = stepProjection(state, step, { targetIds: selected, registrations });
-  const deaths = drafts.bmrDeaths.get(draftKey) ?? derived.defaultDeaths;
+  // A stored death list is stale after the target changes, so it must match
+  // the outcome's legal choices and counts or the projection wins.
+  const storedDeaths = drafts.bmrDeaths.get(draftKey);
+  const validStoredDeaths =
+    storedDeaths !== undefined &&
+    storedDeaths.length >= derived.minDeaths &&
+    storedDeaths.length <= derived.maxDeaths &&
+    new Set(storedDeaths).size === storedDeaths.length &&
+    (derived.deathChoices === null ||
+      storedDeaths.every((id) => derived.deathChoices!.includes(id)));
+  const deaths = validStoredDeaths ? storedDeaths : derived.defaultDeaths;
   const info = derived.info;
   const given = drafts.givens.get(draftKey);
   const { min: minTargets, max: maxTargets } = targetBounds(step);

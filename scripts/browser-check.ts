@@ -322,14 +322,17 @@ async function svDemonOutcomePrefill() {
     .locator('[data-bmr-death][data-id="2"]')
     .evaluate((element) => element.className.includes("!bg-selected"));
   assert.equal(marked, true, "the chosen target is pre-marked as the night's death");
+  assert.equal(
+    await page.locator('[data-bmr-death][data-id="3"]').count(),
+    0,
+    "an unchosen seat is not offered as a death",
+  );
   await page.locator('[data-bmr-death][data-id="2"]').click();
   await settled();
-  const cleared = await page
+  const stillMarked = await page
     .locator('[data-bmr-death][data-id="2"]')
     .evaluate((element) => element.className.includes("!bg-selected"));
-  assert.equal(cleared, false, "the Storyteller can clear the pre-marked death");
-  await page.locator('[data-bmr-death][data-id="2"]').click();
-  await settled();
+  assert.equal(stillMarked, true, "the mandatory chosen death cannot be cleared");
   await page.locator('[data-act="step-confirm"]').click();
   await settled();
   const after = await page.evaluate(async () => {
