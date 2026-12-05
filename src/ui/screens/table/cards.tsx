@@ -469,7 +469,12 @@ function StepCard({
         </Warn>
       ) : null}
 
-      <BmrOutcome view={view} step={step} draftKey={draftKey} />
+      <BmrOutcome
+        view={view}
+        step={step}
+        draftKey={draftKey}
+        defaultDeaths={derived.defaultDeaths}
+      />
     </section>
   );
 }
@@ -757,16 +762,18 @@ function BmrOutcome({
   view,
   step,
   draftKey,
+  defaultDeaths,
 }: {
   view: TableView;
   step: NightStep;
   draftKey: string;
+  defaultDeaths: string[];
 }) {
   const { state, drafts, ports } = view;
   const t = ports.strings.t;
   if (!step.bmr && !step.sv) return null;
   const dead = orderedPlayers(state).filter((player) => !player.alive);
-  const deaths = drafts.bmrDeaths.get(draftKey) || [];
+  const deaths = drafts.bmrDeaths.get(draftKey) ?? defaultDeaths;
   const chosenDeath = drafts.bmrResurrect.get(draftKey) || "";
   const poisonChoices = step.roleId === "vigormortis" ? poisonChoicesProjection(state, deaths) : [];
   const key = step.key;

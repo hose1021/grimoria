@@ -9,6 +9,7 @@ import {
   characterChoices,
   currentStep,
   demonChangePending,
+  DEMON_ROLES,
   executionThreshold,
   evilTwinHolder,
   infoForStep,
@@ -169,6 +170,8 @@ export interface StepProjection {
   effects: Effect[];
   needsRedirect: boolean;
   actorImpaired: boolean;
+  /** The deaths the outcome control starts with. */
+  defaultDeaths: string[];
 }
 
 export function stepProjection(
@@ -190,6 +193,10 @@ export function stepProjection(
     ),
     needsRedirect: mayorRedirectNeeded(state, step, targetIds[0] || ""),
     actorImpaired: step.actorId ? isImpaired(state, step.actorId) : false,
+    // A Sects & Violets Demon kills the player it chose (Fang Gu r2974), so its
+    // outcome starts with that death marked.
+    defaultDeaths:
+      step.sv && DEMON_ROLES.has(step.roleId || "") && targetIds.length ? [targetIds[0]!] : [],
   };
 }
 
