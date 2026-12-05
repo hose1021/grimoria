@@ -60,23 +60,19 @@ export function nominatorChoices(state: GameState): Player[] {
   return livingPlayers(state).filter(registersAlive);
 }
 
-// Only the Mathematician's wake reads the abnormal ledger (Mathematician
-// r3153). The panel is offered while a holder exists or the script can create
-// one: the Pit-Hag and the Philosopher both name a character, the Professor
-// resurrects one. An inert mark is busywork, so no consumer means no panel.
-const CREATES_CHARACTER: readonly RoleId[] = ["pithag", "philosopher", "professor"];
-
+// Only an actual Mathematician wake reads the abnormal ledger
+// (Mathematician r3153). A script declaring the Mathematician, the Pit-Hag,
+// the Philosopher or the Professor does not consume anything by itself; a
+// queued Mathematician step covers a holder created mid-night before that
+// step resolves. An inert mark is busywork, so no consumer means no panel.
 export function abnormalLedgerConsumer(state: GameState): boolean {
-  const players = orderedPlayers(state);
-  if (players.some((player) => hasAbility(player, "mathematician") && player.alive)) return true;
-  const scriptRoles: readonly RoleId[] = Array.isArray(state.script?.roles)
-    ? state.script.roles
-    : [];
-  const canCreate =
-    scriptRoles.includes("mathematician") ||
-    scriptRoles.some((roleId) => CREATES_CHARACTER.includes(roleId));
-  // A borrowed copy is the Philosopher's ability, which `hasAbility` reads above.
-  return canCreate && !state.winner && scriptRoles.length > 0;
+  const queued = state.night.queue.some(
+    (step) => !step.done && !step.skipped && step.roleId === "mathematician",
+  );
+  if (queued) return true;
+  return orderedPlayers(state).some(
+    (player) => player.alive && hasAbility(player, "mathematician"),
+  );
 }
 
 export interface TableProjection {

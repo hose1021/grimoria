@@ -15641,7 +15641,7 @@
       "engineTests": [
         {
           "file": "src/application/read-models/table.test.ts",
-          "name": "the abnormal panel is offered only while the script can consume its ledger (SNV-MATHEMATICIAN-01)"
+          "name": "the abnormal panel is offered only while a Mathematician wake can consume its ledger (SNV-MATHEMATICIAN-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -15701,7 +15701,7 @@
       "engineTests": [
         {
           "file": "src/application/read-models/table.test.ts",
-          "name": "the abnormal panel is offered only while the script can consume its ledger (SNV-MATHEMATICIAN-01)"
+          "name": "the abnormal panel is offered only while a Mathematician wake can consume its ledger (SNV-MATHEMATICIAN-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -15823,7 +15823,7 @@
       "engineTests": [
         {
           "file": "src/application/read-models/table.test.ts",
-          "name": "the abnormal panel is offered only while the script can consume its ledger (SNV-MATHEMATICIAN-01)"
+          "name": "the abnormal panel is offered only while a Mathematician wake can consume its ledger (SNV-MATHEMATICIAN-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -15886,7 +15886,7 @@
       "engineTests": [
         {
           "file": "src/application/read-models/table.test.ts",
-          "name": "the abnormal panel is offered only while the script can consume its ledger (SNV-MATHEMATICIAN-01)"
+          "name": "the abnormal panel is offered only while a Mathematician wake can consume its ledger (SNV-MATHEMATICIAN-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -33258,7 +33258,7 @@
         },
         {
           "file": "src/application/read-models/table.test.ts",
-          "name": "the abnormal panel is offered only while the script can consume its ledger (SNV-MATHEMATICIAN-01)"
+          "name": "the abnormal panel is offered only while a Mathematician wake can consume its ledger (SNV-MATHEMATICIAN-01)"
         }
       ],
       "source": "registry"

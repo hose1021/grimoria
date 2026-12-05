@@ -658,55 +658,73 @@ test("the Savant projection offers only the legal truth patterns", () => {
   assert.equal(savantProjection(state)?.visitedToday, true);
 });
 
-test("the abnormal panel is offered only while the script can consume its ledger (SNV-MATHEMATICIAN-01)", () => {
-  const snvWithout = scene();
-  snvWithout.script = {
+test("the abnormal panel is offered only while a Mathematician wake can consume its ledger (SNV-MATHEMATICIAN-01)", () => {
+  const scriptContainsCreators = scene();
+  scriptContainsCreators.script = {
     id: "snv",
     name: "Sects & Violets",
     edition: "snv",
-    roles: ["clockmaker", "cerenovus", "dreamer", "savant", "mutant", "fanggu"],
+    roles: [
+      "mathematician",
+      "pithag",
+      "philosopher",
+      "professor",
+      "clockmaker",
+      "cerenovus",
+      "dreamer",
+      "savant",
+      "mutant",
+      "fanggu",
+    ],
   };
   assert.equal(
-    abnormalLedgerConsumer(snvWithout),
+    abnormalLedgerConsumer(scriptContainsCreators),
     false,
-    "no Mathematician, Pit-Hag, Philosopher or Professor in the script: no consumer",
-  );
-  snvWithout.script.roles = [...snvWithout.script.roles, "mathematician"];
-  assert.equal(
-    abnormalLedgerConsumer(snvWithout),
-    true,
-    "the script can create a Mathematician: the panel is offered",
+    "a script naming the Mathematician, Pit-Hag, Philosopher or Professor has no active consumer",
   );
 
   const holder = scene();
-  // A mixed script whose declaration does not name the Mathematician: only the
-  // seat that holds the ability can consume the ledger.
-  holder.script = {
-    id: "mixed",
-    name: "Mixed",
-    edition: "custom",
-    roles: ["clockmaker", "cerenovus", "dreamer", "savant", "mutant", "fanggu"],
-  };
   holder.players["2"].roleId = "mathematician";
   assert.equal(abnormalLedgerConsumer(holder), true, "a living Mathematician reads the ledger");
   holder.players["2"].alive = false;
   assert.equal(
     abnormalLedgerConsumer(holder),
     false,
-    "the only holder is dead and the script names no creator, so marks would be inert",
+    "a dead Mathematician cannot read the ledger, even when the script names creators",
   );
 
-  const creator = scene();
-  creator.script = {
-    id: "snv",
-    name: "Sects & Violets",
-    edition: "snv",
-    roles: ["clockmaker", "pithag", "dreamer", "savant", "mutant", "fanggu"],
-  };
+  const borrowed = scene();
+  borrowed.players["2"].used.philosopherAbility = "mathematician";
   assert.equal(
-    abnormalLedgerConsumer(creator),
+    abnormalLedgerConsumer(borrowed),
     true,
-    "a Pit-Hag can create the only consumer, so the panel stays offered",
+    "a Philosopher-borrowed Mathematician ability reads the ledger",
+  );
+
+  const queued = scene();
+  queued.night.queue.push({
+    key: "queued-mathematician",
+    kind: "role",
+    roleId: "mathematician",
+    done: false,
+  });
+  assert.equal(
+    abnormalLedgerConsumer(queued),
+    true,
+    "an unfinished Mathematician step covers a holder created mid-night",
+  );
+
+  const finished = scene();
+  finished.night.queue.push({
+    key: "finished-mathematician",
+    kind: "role",
+    roleId: "mathematician",
+    done: true,
+  });
+  assert.equal(
+    abnormalLedgerConsumer(finished),
+    false,
+    "an already resolved Mathematician step is not a consumer",
   );
 });
 
