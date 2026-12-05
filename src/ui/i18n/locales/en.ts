@@ -526,12 +526,16 @@ export default {
   "ui.noActiveEffects": "No active effects affect this step.",
   "ui.madnessReviewTitle": "Madness review",
   "ui.madnessReviewHint":
-    "The Storyteller judges whether the player tried to convince the group. The app cannot assess the table conversation.",
-  "ui.madnessCerenovus": "{name} must convince the group they are {role}.",
-  "ui.madnessMutant": "{name} must convince the group they are an Outsider.",
+    "The Storyteller judges whether the player tried to convince the group. The app cannot assess the table conversation. The app records one decision per day; you can revise it while the window is open.",
+  "ui.madnessCerenovus":
+    "{name} must convince the group they are {role}. The window is the next day and that night; the penalty is that day's one execution.",
+  "ui.madnessMutant":
+    "{name} must convince the group they are an Outsider. The window is any time while {name} lives, even at night; the penalty is that day's one execution.",
   "ui.chooseTwinPartner": "Choose the other Twin",
-  "ui.madnessPending": "Review this madness before ending the day.",
-  "ui.madnessNightActive": "Active: you may execute at night if the player broke madness.",
+  "ui.madnessPending":
+    "Review this madness before ending the day. You can change the decision until the window closes.",
+  "ui.madnessNightActive":
+    "Active: you may execute at night if the player broke madness. The decision can still change.",
   "ui.madnessTransitionBlock": "Review every active madness effect before ending the day.",
   "ui.madnessReviewedExecute": "Reviewed: the player was executed for breaking madness.",
   "ui.madnessReviewedNone": "Reviewed: no penalty. You can change this if new evidence comes up.",

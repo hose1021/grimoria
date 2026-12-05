@@ -525,12 +525,16 @@ export default {
   "ui.noActiveEffects": "Bu addıma təsir edən effekt yoxdur.",
   "ui.madnessReviewTitle": "Dəlilik yoxlaması",
   "ui.madnessReviewHint":
-    "Oyunçunun qrupu inandırmağa çalışıb-çalışmadığını aparıcı qiymətləndirir. Tətbiq masa arxasındakı söhbəti qiymətləndirə bilməz.",
-  "ui.madnessCerenovus": "{name} qrupu onun {role} olduğuna inandırmalıdır.",
-  "ui.madnessMutant": "{name} qrupu onun Kənar oyunçu olduğuna inandırmalıdır.",
+    "Oyunçunun qrupu inandırmağa çalışıb-çalışmadığını aparıcı qiymətləndirir. Tətbiq masa arxasındakı söhbəti qiymətləndirə bilməz. Tətbiq gündə bir qərar yazır; pəncərə açıq olduqca qərarı dəyişə bilərsiniz.",
+  "ui.madnessCerenovus":
+    "{name} qrupu onun {role} olduğuna inandırmalıdır. Pəncərə növbəti gündüz və həmin gecədir; cəza həmin günün yeganə edamıdır.",
+  "ui.madnessMutant":
+    "{name} qrupu onun Kənar oyunçu olduğuna inandırmalıdır. Pəncərə {name} sağ olduqca istənilən vaxtdır, gecə də daxil; cəza həmin günün yeganə edamıdır.",
   "ui.chooseTwinPartner": "Digər Əkizi seçin",
-  "ui.madnessPending": "Gecəyə keçməzdən əvvəl bu dəliliyi yoxlayın.",
-  "ui.madnessNightActive": "Dəlilik davam edir: oyunçu pozursa, gecə edam edə bilərsiniz.",
+  "ui.madnessPending":
+    "Gecəyə keçməzdən əvvəl bu dəliliyi yoxlayın. Pəncərə bağlanana qədər qərarı dəyişə bilərsiniz.",
+  "ui.madnessNightActive":
+    "Dəlilik davam edir: oyunçu pozursa, gecə edam edə bilərsiniz. Qərarı hələ də dəyişə bilərsiniz.",
   "ui.madnessTransitionBlock": "Günü bitirməzdən əvvəl bütün aktiv dəlilik effektlərini yoxlayın.",
   "ui.madnessReviewedExecute": "Yoxlanıldı: oyunçu dəliliyi pozduğuna görə edam edildi.",
   "ui.madnessReviewedNone":

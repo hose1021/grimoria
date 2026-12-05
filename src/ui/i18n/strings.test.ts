@@ -299,6 +299,7 @@ const MADNESS_KEYS = [
   "ui.madnessCerenovus",
   "ui.madnessMutant",
   "ui.madnessPending",
+  "ui.madnessNightActive",
   "ui.madnessTransitionBlock",
   "ui.madnessReviewedExecute",
   "ui.madnessReviewedNone",
@@ -327,6 +328,34 @@ test("madness review guidance is translated in ru, en and az", () => {
       const text = t(key, { name: "A", role: "Clockmaker" });
       assert.ok(text && text !== key, `${lang}:${key} is translated`);
       assert.doesNotMatch(text, /\{\w+\}/, `${lang}:${key} leaves no placeholder`);
+    }
+  }
+  setUiLang("ru");
+});
+
+// The pinned text gives each madness source its own window. The copy must name
+// it, and the per-day review must say a recorded decision can be revised.
+const WINDOW_KEYS = ["ui.madnessReviewHint", "ui.madnessCerenovus", "ui.madnessMutant"];
+
+test("the madness copy names the decision window for both sources (Cerenovus r3048, Mutant r1755)", () => {
+  for (const lang of ["en", "ru", "az"]) {
+    setUiLang(lang);
+    const cerenovus = t("ui.madnessCerenovus", { name: "A", role: "Clockmaker" });
+    const mutant = t("ui.madnessMutant", { name: "A" });
+    assert.match(cerenovus, /day|день|gün/i, `${lang}: the Cerenovus window names the day`);
+    assert.match(cerenovus, /night|ночь|gecə/i, `${lang}: the Cerenovus window names the night`);
+    assert.match(mutant, /night|ночь|gecə/i, `${lang}: the Mutant window allows night`);
+    assert.match(
+      t("ui.madnessReviewHint"),
+      /decision|решени|qərar/i,
+      `${lang}: the review says the app records a decision`,
+    );
+    for (const key of WINDOW_KEYS) {
+      assert.doesNotMatch(
+        t(key, { name: "A", role: "B" }),
+        /\{\w+\}/,
+        `${lang}:${key} placeholders`,
+      );
     }
   }
   setUiLang("ru");
