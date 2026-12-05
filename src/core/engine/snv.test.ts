@@ -7641,6 +7641,15 @@ test("a Snake Charmer swap queues a YOU ARE reveal for the new Snake Charmer and
   const reveals = assertReveals(state, "youare", step);
   assert.equal(reveals.length, 2);
   assert.deepEqual(reveals.map((reveal) => reveal.actorId).sort(), ["3", "8"]);
+
+  const completion = runStep(state, "reveal-charmer-complete", {
+    key: reveals.find((reveal) => reveal.actorId === "3")!.key,
+  });
+  assert.equal(completion.status, "allowed", JSON.stringify(completion));
+  const line = state.log.at(-1)!;
+  assert.equal(line.secret, true, "the reveal stays private");
+  assert.equal(line.title, "Смена роли", "the reveal is not logged as a Demon introduction");
+  assert.equal(line.detail, "Игрок увидел новую роль.");
 });
 
 test("a Barber swap queues a role reveal for each player and a Pit-Hag change one for its target (SNV-BARBER-01, SNV-PITHAG-01)", () => {

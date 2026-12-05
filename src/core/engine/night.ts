@@ -1096,6 +1096,22 @@ export function completeSystemStep(
     );
     return { ok: true, step };
   }
+  if (step.system === "youare" || step.system === "rolechange") {
+    step.done = true;
+    step.completedAt = nowIso(ports);
+    step.given = { kind: "note", text: step.note || "Роль показана." };
+    addLog(
+      state,
+      {
+        secret: true,
+        kind: "night",
+        title: "Смена роли",
+        detail: step.note || "Игрок увидел новую роль.",
+      },
+      ports,
+    );
+    return { ok: true, step };
+  }
   step.done = true;
   step.completedAt = nowIso(ports);
   if (step.system === "minioninfo") {

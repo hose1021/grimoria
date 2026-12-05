@@ -11373,6 +11373,7 @@ async function fullChecks() {
   await timed("vortox-label", vortoxFalseInformationLabel);
   await timed("cerenovus-privacy", cerenovusMadnessStaysPrivate);
   await timed("adjudication-persistence", adjudicationPersistence);
+  await timed("game-end-chronicle", gameEndChronicle);
   await timed("reveal-placards", privateRevealPlacards);
   await timed("step-reveal", stepRevealThroughTable);
   await timed("game-end-chronicle", gameEndChronicle);
