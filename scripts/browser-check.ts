@@ -1237,8 +1237,13 @@ async function stepRevealThroughTable() {
   await page.locator('[data-act="step-confirm"]').waitFor();
   await page.locator('[data-act="show-step-reveal"]').first().click();
   await page.locator("[data-player-card]").waitFor();
+  assert.equal(
+    await page.locator('[data-reveal-placard="you-are"]').count(),
+    2,
+    "the Snake Charmer sequence repeats the YOU ARE placard",
+  );
   assert.match(
-    await page.locator('[data-reveal-placard="you-are"]').innerText(),
+    await page.locator('[data-reveal-placard="you-are"]').first().innerText(),
     /Ваша роль|You are the|Sizin rolunuz/i,
     "the reveal step opens the you-are placard",
   );

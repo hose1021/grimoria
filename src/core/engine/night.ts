@@ -406,6 +406,9 @@ export function pruneDeadSteps(state: GameState, ports: CommandExecutionContext)
   for (const step of state.night.queue) {
     if (step.done || step.skipped) continue;
     if (!step.actorId) continue;
+    // Barber r1757 and Pit-Hag r2998 wake the changed player without an alive
+    // restriction, so death must not prune that legal handoff.
+    if (step.system === "youare" || step.system === "rolechange") continue;
     if (DEATH_TRIGGERED[step.roleId || ""]) continue;
     const actor = playerById(state, step.actorId);
     if (!actor || actor.alive) continue;
@@ -605,6 +608,8 @@ export function completeStep(
   if (
     actor &&
     !actor.alive &&
+    step.system !== "youare" &&
+    step.system !== "rolechange" &&
     !DEATH_TRIGGERED[step.roleId || ""] &&
     !minionRetainsAbility(state, actor.id)
   ) {
@@ -1207,6 +1212,9 @@ export function endNight(state: GameState, ports: CommandExecutionContext = syst
 export function canSkipStep(state: GameState, step: NightStep): boolean {
   if (step.done || step.skipped) return false;
   if (step.optional) return true;
+  // A system handoff names an actor only to address the reveal; it never
+  // becomes a mandatory wake the host cannot skip.
+  if (step.system) return true;
   if (!step.actorId) return true;
   if (DEATH_TRIGGERED[step.roleId || ""]) return true;
   const actor = playerById(state, step.actorId);

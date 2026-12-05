@@ -5467,6 +5467,11 @@
       "name": "a Klutz poisoned at death cannot lose even after recovering (SNV-KLUTZ-02)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a legal reveal for a dead player survives pruning and completes (SNV-BARBER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a legal reveal for a dead player survives pruning and completes (SNV-BARBER-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a living Vortox forbids the true Clockmaker distance (SNV-CLOCKMAKER-02)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a living Vortox forbids the true Clockmaker distance (SNV-CLOCKMAKER-02)"
@@ -5912,6 +5917,11 @@
       "name": "an unknown target character offers no pair and the engine refuses a fabricated one (SNV-DREAMER-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::both swap reveals precede an ability queued by the same change (SNV-BARBER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "both swap reveals precede an ability queued by the same change (SNV-BARBER-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::both twins alive still block a good win after they swap",
       "file": "src/core/engine/snv.test.ts",
       "name": "both twins alive still block a good win after they swap"
@@ -5935,6 +5945,11 @@
       "key": "src/core/engine/snv.test.ts::ending the day is blocked until active madness has a Storyteller review",
       "file": "src/core/engine/snv.test.ts",
       "name": "ending the day is blocked until active madness has a Storyteller review"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::every change reveal follows its source's pinned YOU ARE sequence (SNV-SNAKECHARMER-01, SNV-FANGGU-01, SNV-BARBER-01, SNV-PITHAG-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "every change reveal follows its source's pinned YOU ARE sequence (SNV-SNAKECHARMER-01, SNV-FANGGU-01, SNV-BARBER-01, SNV-PITHAG-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::executing the good Evil Twin wins the game for evil (SNV-EVILTWIN-01)",

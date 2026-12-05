@@ -64,6 +64,7 @@ import { reconcileNoDashiiPoison } from "./index.ts";
 import { minionRetainsAbility } from "./retention.ts";
 import { parseScript, sectsAndVioletsScript } from "../model/scripts.ts";
 import type { Command, GameState, NightStep, RoleId, Role } from "../model/types.ts";
+import { stepReveal } from "../model/reveal.ts";
 import type { InfoResult } from "./index.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { systemPorts } from "../model/ports.ts";
@@ -7711,6 +7712,192 @@ test("a Fang Gu jump queues a YOU ARE reveal for the Outsider who becomes the Fa
   const reveals = assertReveals(state, "youare", fanggu);
   assert.equal(reveals.length, 1);
   assert.equal(reveals[0].actorId, "1");
+});
+
+test("every change reveal follows its source's pinned YOU ARE sequence (SNV-SNAKECHARMER-01, SNV-FANGGU-01, SNV-BARBER-01, SNV-PITHAG-01)", () => {
+  const charmerState = svCharmerGame();
+  startNight(charmerState);
+  svSkipRemaining(charmerState);
+  svToNextNight(charmerState);
+  const charmer = svSkipTo(charmerState, "snakecharmer");
+  assert.equal(
+    runStep(charmerState, "reveal-sequence-charmer", {
+      key: charmer.key,
+      targetIds: ["8"],
+    }).status,
+    "allowed",
+  );
+  const demonReveal = charmerState.night.queue.find(
+    (candidate) =>
+      candidate.system === "youare" &&
+      candidate.actorId === "3" &&
+      (candidate.order || 0) > (charmer.order || 0),
+  );
+  assert.ok(demonReveal, "the new Demon has a reveal");
+  assert.deepEqual(
+    stepReveal(charmerState, demonReveal)!.parts,
+    [
+      { kind: "placard", placard: "you-are" },
+      { kind: "alignment", alignment: "evil" },
+      { kind: "placard", placard: "you-are" },
+      { kind: "role", roleId: "nodashii" },
+    ],
+    "Snake Charmer r2905: YOU ARE, thumbs-down, YOU ARE, the Demon token",
+  );
+  const charmerReveal = charmerState.night.queue.find(
+    (candidate) => candidate.system === "youare" && candidate.actorId === "8",
+  );
+  assert.ok(charmerReveal, "the new Snake Charmer has a reveal");
+  assert.deepEqual(
+    stepReveal(charmerState, charmerReveal)!.parts,
+    [
+      { kind: "placard", placard: "you-are" },
+      { kind: "alignment", alignment: "good" },
+      { kind: "placard", placard: "you-are" },
+      { kind: "role", roleId: "snakecharmer" },
+    ],
+    "Snake Charmer r2905: YOU ARE, thumbs-up, YOU ARE, the Snake Charmer token",
+  );
+
+  const fangState = make({ 1: "klutz", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
+  const fang = reachFangGuNight(fangState);
+  assert.equal(
+    runStep(fangState, "reveal-sequence-fanggu", {
+      key: fang.key,
+      targetIds: ["1"],
+      deathIds: ["1"],
+    }).status,
+    "allowed",
+  );
+  const fangReveal = fangState.night.queue.find(
+    (candidate) => candidate.system === "youare" && candidate.actorId === "1",
+  );
+  assert.ok(fangReveal, "the new Fang Gu has a reveal");
+  assert.deepEqual(
+    stepReveal(fangState, fangReveal)!.parts,
+    [
+      { kind: "placard", placard: "you-are" },
+      { kind: "role", roleId: "fanggu" },
+      { kind: "placard", placard: "you-are" },
+      { kind: "alignment", alignment: "evil" },
+    ],
+    "Fang Gu r2974: YOU ARE, the Fang Gu token, YOU ARE, thumbs-down",
+  );
+
+  const barberState = make(
+    { 1: "clockmaker", 2: "barber", 6: "pithag", 8: "fanggu" },
+    { count: 8 },
+  );
+  laterNight(barberState);
+  kill(
+    barberState,
+    "2",
+    "ability",
+    { phase: "night", number: 2 },
+    { demon: true, ability: "fanggu" },
+  );
+  appendConditionalSteps(barberState);
+  const barber = stepFor(barberState, "barber");
+  assert.equal(
+    runStep(barberState, "reveal-sequence-barber", {
+      key: barber.key,
+      targetIds: ["1", "3"],
+    }).status,
+    "allowed",
+  );
+  const barberReveal = barberState.night.queue.find(
+    (candidate) => candidate.system === "rolechange" && candidate.actorId === "1",
+  );
+  assert.ok(barberReveal, "the swapped player has a reveal");
+  assert.deepEqual(
+    stepReveal(barberState, barberReveal)!.parts,
+    [
+      { kind: "placard", placard: "you-are" },
+      { kind: "role", roleId: barberState.players["1"].roleId },
+    ],
+    "Barber r1757: YOU ARE, the new character token",
+  );
+
+  const pithagState = make({ 1: "clockmaker", 6: "pithag", 7: "fanggu" }, { count: 7 });
+  laterNight(pithagState);
+  const pithag = stepFor(pithagState, "pithag");
+  const roleId = SNV.minion.find((id) => !rolesInPlay(pithagState).includes(id))!;
+  assert.equal(
+    runStep(pithagState, "reveal-sequence-pithag", {
+      key: pithag.key,
+      targetIds: ["2"],
+      roleId,
+    }).status,
+    "allowed",
+  );
+  const pithagReveal = pithagState.night.queue.find(
+    (candidate) => candidate.system === "rolechange" && candidate.actorId === "2",
+  );
+  assert.ok(pithagReveal, "the Pit-Hag target has a reveal");
+  assert.deepEqual(
+    stepReveal(pithagState, pithagReveal)!.parts,
+    [
+      { kind: "placard", placard: "you-are" },
+      { kind: "role", roleId },
+    ],
+    "Pit-Hag r2998: YOU ARE, the new character token",
+  );
+});
+
+test("both swap reveals precede an ability queued by the same change (SNV-BARBER-01)", () => {
+  const state = make(
+    { 1: "clockmaker", 2: "barber", 3: "dreamer", 6: "pithag", 8: "fanggu" },
+    { count: 8 },
+  );
+  laterNight(state);
+  kill(state, "2", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
+  appendConditionalSteps(state);
+  const barber = stepFor(state, "barber");
+  assert.equal(
+    runStep(state, "reveal-order-barber", { key: barber.key, targetIds: ["1", "3"] }).status,
+    "allowed",
+  );
+  const reveals = state.night.queue.filter((candidate) => candidate.system === "rolechange");
+  assert.equal(reveals.length, 2, "each swapped player has a reveal");
+  const queued = state.night.queue.find(
+    (candidate) => candidate.roleId === "clockmaker" && !candidate.done && !candidate.skipped,
+  );
+  assert.ok(queued, "the swapped-in Clockmaker wakes for its first-night information");
+  assert.equal(queued.actorId, "3", "seat 3 gained the Clockmaker");
+  const lastReveal = Math.max(...reveals.map((reveal) => state.night.queue.indexOf(reveal)));
+  assert.ok(
+    lastReveal < state.night.queue.indexOf(queued),
+    "the reveal precedes the ability the same change queues",
+  );
+});
+
+test("a legal reveal for a dead player survives pruning and completes (SNV-BARBER-01)", () => {
+  const state = make(
+    { 1: "clockmaker", 2: "barber", 3: "dreamer", 6: "pithag", 8: "fanggu" },
+    { count: 8 },
+  );
+  laterNight(state);
+  kill(state, "2", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
+  appendConditionalSteps(state);
+  const barber = stepFor(state, "barber");
+  kill(state, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
+  assert.equal(
+    runStep(state, "reveal-dead-barber", { key: barber.key, targetIds: ["1", "3"] }).status,
+    "allowed",
+  );
+  const reveal = state.night.queue.find(
+    (candidate) => candidate.system === "rolechange" && candidate.actorId === "1",
+  );
+  assert.ok(reveal, "the dead swapped player keeps a reveal");
+  assert.equal(reveal.actorAlive, false);
+  assert.equal(reveal.skipped, false, "pruning leaves the legal handoff open");
+  assert.equal(
+    runStep(state, "reveal-dead-complete", { key: reveal.key }).status,
+    "allowed",
+    "a dead player can still learn the new character",
+  );
+  assert.equal(state.night.queue.find((candidate) => candidate.key === reveal.key)!.done, true);
+  assert.equal(state.log.at(-1)!.title, "Смена роли");
 });
 
 test("a game recorded with an older ruleset version adds no reveal steps (SNV-SNAKECHARMER-01)", () => {

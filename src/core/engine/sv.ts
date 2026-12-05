@@ -589,6 +589,8 @@ function requeueForCharacter(
 ) {
   for (const step of state.night.queue) {
     if (step.done || step.skipped || step.key === currentKey) continue;
+    // A reveal or other system handoff is not the old character's wake.
+    if (step.system) continue;
     if (step.actorId !== player.id) continue;
     step.done = true;
     step.skipped = true;
@@ -675,6 +677,11 @@ export function replaceCharacter(
     state.setup.evilTwinGoodPlayerId = null;
     state.setup.evilTwinPlayerId = null;
   }
+  // The reveal precedes the new character's ability: a character created
+  // mid-night may wake right after the step that created it (INFO-006).
+  if (queuesChangeReveals(options.version)) {
+    insertRevealStep(state, "rolechange", player, (options.order || 0) + 0.05);
+  }
   requeueForCharacter(
     state,
     player,
@@ -682,9 +689,6 @@ export function replaceCharacter(
     options.currentKey ?? null,
     options.suppressWake === true,
   );
-  if (queuesChangeReveals(options.version)) {
-    insertRevealStep(state, "rolechange", player, (options.order || 0) + 0.05);
-  }
   reconcileNoDashiiPoison(state);
   reconcileVigormortisPoison(state);
   reconcilePhilosopherDrunk(state);
@@ -726,13 +730,15 @@ function swapCharacters(
     if (roleId !== "philosopher") delete player.used.philosopherAbility;
     else delete player.used.philosopher;
   }
-  requeueForCharacter(state, first, options.order || 0, options.currentKey ?? null);
-  requeueForCharacter(state, second, options.order || 0, options.currentKey ?? null);
+  // Both reveals precede the newly queued abilities: a swapped-in character
+  // with only a first-night step wakes at order + 0.1 (INFO-006).
   if (options.reveal && queuesChangeReveals(options.version)) {
     const order = options.order || 0;
     insertRevealStep(state, options.reveal, first, order + 0.05);
     insertRevealStep(state, options.reveal, second, order + 0.1);
   }
+  requeueForCharacter(state, first, options.order || 0, options.currentKey ?? null);
+  requeueForCharacter(state, second, options.order || 0, options.currentKey ?? null);
   reconcileNoDashiiPoison(state);
   reconcileVigormortisPoison(state);
   reconcilePhilosopherDrunk(state);
