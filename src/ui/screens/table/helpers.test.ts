@@ -141,10 +141,11 @@ test("applyGiven keeps an unknown choice kind unchanged", () => {
 test("the day-help count names the role forms plus the host actions the sheet shows", () => {
   const game = createGame(5);
   game.players["1"].roleId = "slayer";
+  game.players["2"].roleId = "mathematician";
   game.phase = "day";
   assert.deepEqual(dayHelpForms(game), ["slayer"]);
-  // The abnormal mark is always available in the day phase, so the empty
-  // forms list still counts one host action rather than a zero.
+  // The abnormal mark is offered while a Mathematician wake can consume the
+  // ledger, so the empty forms list still counts one host action.
   assert.deepEqual(dayHostActions(game), ["abnormal"]);
   assert.equal(dayHelpFormCount(game), 2);
   game.players["1"].used.slayer = true;

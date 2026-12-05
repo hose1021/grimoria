@@ -5777,12 +5777,12 @@ async function madnessExecutionFromTable() {
       "artist",
       "savant",
       "seamstress",
-      "dreamer",
+      "mathematician",
       "oracle",
       "cerenovus",
       "vortox",
     ];
-    game.setup.bluffs = ["clockmaker", "mathematician", "sage"];
+    game.setup.bluffs = ["clockmaker", "sage", "dreamer"];
     const dealt = engine.dealGame(game, {
       assignment: Object.fromEntries(
         game.setup.roles.map((role, index) => [String(index + 1), role]),
@@ -5939,6 +5939,10 @@ async function abnormalLedgerNeedsAWake() {
   await seedAbnormalTable(false);
   await route("/table");
   await openTableMenu();
+  const noConsumerSheet = page.locator('[data-menu] [data-act="day-help"]');
+  if (await noConsumerSheet.count()) {
+    await noConsumerSheet.click();
+  }
   assert.equal(
     await page.locator("[data-abnormal-panel]").count(),
     0,
@@ -5956,6 +5960,7 @@ async function abnormalLedgerNeedsAWake() {
   await seedAbnormalTable(true);
   await route("/table");
   await openTableMenu();
+  await page.locator('[data-menu] [data-act="day-help"]').click();
   await page.locator("[data-abnormal-panel]").waitFor();
   assert.equal(
     await page.locator('[data-act="record-abnormal"]').count(),
