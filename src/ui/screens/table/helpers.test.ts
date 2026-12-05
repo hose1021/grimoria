@@ -151,6 +151,13 @@ test("the day-help count names the role forms plus the host actions the sheet sh
   assert.deepEqual(dayHelpForms(game), []);
   game.day.ended = true;
   assert.equal(dayHelpFormCount(game), 1);
+  // The night sheet hides the role forms, so the dock counts only the host
+  // actions even when a death-triggered form still exists.
+  game.mastermind = { active: true };
+  game.phase = "night";
+  assert.deepEqual(dayHelpForms(game), ["mastermind"]);
+  assert.deepEqual(dayHostActions(game), ["abnormal"]);
+  assert.equal(dayHelpFormCount(game), 1);
 });
 
 test("the day-help sheet offers a borrowed ability and hides a Drunk's shown one (SNV-PHILOSOPHER-02)", () => {

@@ -1,7 +1,6 @@
 // The phase cards: night, day, deal/setup and the over/review card. Each card
 // reads the published state and the draft hook; it keeps no state of its own.
 import {
-  abnormalLedgerConsumer,
   artistProjection,
   madnessReviewProjection,
   nominatorChoices,
@@ -31,6 +30,7 @@ import {
   canMarkStepDeaths,
   causeText,
   dayHelpForms,
+  dayHostActions,
   dayTinker,
   displayName,
   givenLabelKey,
@@ -1141,20 +1141,18 @@ export function DayActionsPanel({ view }: { view: TableView }) {
   const [madnessReasons, setMadnessReasons] = useState<Record<string, string>>({});
   const [abnormalPlayer, setAbnormalPlayer] = useState("");
   const [abnormalReason, setAbnormalReason] = useState("");
+  // One projection decides which sections exist, so the dock count and the
+  // sheet cannot disagree about an action that is offered here.
+  const hostActions = dayHostActions(state);
+  if (!hostActions.length) return null;
   const madnessReviews = madnessReviewProjection(state);
   const night = state.phase === "night";
   const abnormalMarks = state.abnormal || [];
-  const canAbnormal =
-    !state.winner &&
-    (state.phase === "day" || state.phase === "night") &&
-    abnormalLedgerConsumer(state);
   const day = state.day;
-  const manual = isManualScript(state.script);
-  const tinker = dayTinker(state);
-  if (!madnessReviews.length && !manual && !tinker && !canAbnormal) return null;
+  const tinker = hostActions.includes("tinker") ? dayTinker(state) : null;
   return (
     <>
-      {canAbnormal ? (
+      {hostActions.includes("abnormal") ? (
         <div className="grid gap-1.5 rounded-sm border border-edge p-2.5" data-abnormal-panel>
           <span className="label">{t("ui.abnormalTitle")}</span>
           <p className={`${MUTED} m-0`}>{t("ui.abnormalHint")}</p>
@@ -1210,7 +1208,7 @@ export function DayActionsPanel({ view }: { view: TableView }) {
           ))}
         </div>
       ) : null}
-      {tinker ? (
+      {hostActions.includes("tinker") && tinker ? (
         <div className="grid gap-1.5 rounded-sm border border-edge p-2.5" data-tinker-day>
           <span className="label">{t("ui.tinkerDay")}</span>
           <p className={`${MUTED} m-0`}>{t("ui.tinkerDayHint")}</p>
@@ -1224,7 +1222,7 @@ export function DayActionsPanel({ view }: { view: TableView }) {
           </button>
         </div>
       ) : null}
-      {madnessReviews.length ? (
+      {hostActions.includes("madness") ? (
         <div
           className={`${SECTION} grid gap-2 border border-edge-2 border-l-2 border-l-accent p-2.5`}
           data-madness-review
@@ -1327,7 +1325,7 @@ export function DayActionsPanel({ view }: { view: TableView }) {
           })}
         </div>
       ) : null}
-      {manual ? (
+      {hostActions.includes("winner") ? (
         <div className="grid gap-1.5 rounded-sm border border-edge p-2.5">
           <span className="label">{t("manualWinner")}</span>
           <div className={INLINE}>

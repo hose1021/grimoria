@@ -9541,7 +9541,7 @@ async function fullChecks() {
     });
     store.replaceState(next);
   });
-  await page.locator('[data-act="menu"]').click();
+  await openDayHelp();
   await page.waitForSelector('[data-madness-review] [data-madness-status="pending"]');
   assert.match(
     (await page.locator("[data-preview-reason]").textContent()) ?? "",

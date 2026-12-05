@@ -16,6 +16,7 @@ import {
 } from "../../../core/model/rules.ts";
 import type { GameState, NightStep, Player, Role } from "../../../core/model/types.ts";
 import {
+  abnormalLedgerConsumer,
   artistProjection,
   madnessReviewProjection,
   savantProjection,
@@ -423,7 +424,12 @@ type DayHostAction = "madness" | "abnormal" | "tinker" | "winner";
 export function dayHostActions(state: GameState): DayHostAction[] {
   const actions: DayHostAction[] = [];
   if (madnessReviewProjection(state).length) actions.push("madness");
-  if (!state.winner && (state.phase === "day" || state.phase === "night")) actions.push("abnormal");
+  if (
+    !state.winner &&
+    (state.phase === "day" || state.phase === "night") &&
+    abnormalLedgerConsumer(state)
+  )
+    actions.push("abnormal");
   if (dayTinker(state)) actions.push("tinker");
   if (isManualScript(state.script)) actions.push("winner");
   return actions;

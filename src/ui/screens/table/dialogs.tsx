@@ -14,6 +14,7 @@ import { DialogClose } from "../../components/dialog.tsx";
 import { ShellDialog } from "./dialog-shell.tsx";
 import {
   blockerText,
+  dayHelpFormCount,
   defaultCorrectionValue,
   displayName,
   guideForStep,
@@ -848,6 +849,7 @@ function BluffsCard({ view }: { view: TableView }) {
 function MenuDialog({ view }: { view: TableView }) {
   const { state, ports, drafts, actions } = view;
   const t = ports.strings.t;
+  const helpCount = dayHelpFormCount(state);
   return (
     <ShellDialog open onClose={actions.closeOverlay} title={t("tableMenu")} closeLabel={t("close")}>
       <div className="grid max-h-[68dvh] gap-2 overflow-y-auto" data-menu>
@@ -875,14 +877,16 @@ function MenuDialog({ view }: { view: TableView }) {
         <SidePanel view={view} />
         {state.phase === "night" || state.phase === "day" ? <QueuePanel view={view} /> : null}
         <DayPanel view={view} />
-        <button
-          className="btn min-h-11 !justify-center"
-          type="button"
-          data-act="day-help"
-          onClick={() => drafts.setOverlay("day")}
-        >
-          {t("ui.dayHelp")}
-        </button>
+        {helpCount && (state.phase === "day" || state.phase === "night") ? (
+          <button
+            className="btn min-h-11 !justify-center"
+            type="button"
+            data-act="day-help"
+            onClick={() => drafts.setOverlay("day")}
+          >
+            {t("ui.dayHelp")} · {helpCount}
+          </button>
+        ) : null}
       </div>
     </ShellDialog>
   );
