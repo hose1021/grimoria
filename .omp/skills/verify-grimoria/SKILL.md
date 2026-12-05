@@ -1,0 +1,154 @@
+---
+name: verify-grimoria
+description: >
+  Project-local verification for Grimoria, the Blood on the Clocktower
+  Storyteller app. Drive the real built artifact at http://127.0.0.1:<port>/pocket/
+  and prove a change at three levels: focused (one browser case), PR (typecheck,
+  lint, unit tests, semantic gates, the browser cases the change touches) and
+  release (npm run verify, the full gates, all full-game scenarios, the full
+  Playwright suite, version and release preflight). Use when asked to verify,
+  prove, reproduce or smoke-test a Grimoria change, to confirm a UI fix at
+  390 px, to check a PR before review, or to validate a release candidate.
+arguments: doctor | focused <check>... | pr [check]... | release
+---
+
+# Verify Grimoria
+
+Grimoria has no dev server contract to remember and no second harness to learn.
+The repository already owns the browser checks, the full-game scenarios, the
+build and the semantic gates. This skill runs those in an isolated run and keeps
+the proof.
+
+**Never invent a check.** If a proof needs a selector or a step the repository
+does not already exercise, add the case to `scripts/browser-check.ts` in a
+normal PR, then reference it here. The map in `features/` names the entry points;
+it never replaces the assertions.
+
+## Launch
+
+Nothing to start by hand. Each level boots the app itself:
+
+- The browser checks build their own `BASE_PATH=/pocket/` artifact into a private
+  temp directory and serve it with `scripts/serve-dist.ts` on a dynamic port.
+- The scenario runner builds one artifact per run and passes it to each scenario.
+- `scripts/serve-dist.ts` is also a CLI for a manual look:
+
+  ```sh
+  BASE_PATH=/pocket/ node node_modules/vite/bin/vite.js build --mode test
+  BASE_PATH=/pocket/ node scripts/build-fallback.ts --root dist
+  BASE_PATH=/pocket/ node scripts/build-offline.ts --root dist --out dist/sw.js
+  node scripts/serve-dist.ts --root dist --prefix /pocket/ --port 8010
+  ```
+
+  Then open `http://127.0.0.1:8010/pocket/`. Teardown is `Ctrl-C`; the port is
+  the only state.
+
+Playwright is external to the repository. The helper resolves it from the
+repo's own `node_modules`, or from `PLAYWRIGHT_MODULE` when set.
+
+## Doctor
+
+```sh
+node .omp/skills/verify-grimoria/verify.ts doctor
+```
+
+Read-only. It answers "is this checkout worth driving?": Node 26+, installed
+dependencies, a resolvable Playwright ESM entry, a downloaded Chromium, and
+whether `dist/` is a project-subpath build. A `FAIL` line blocks; `INFO` does
+not, because every level builds its own artifact. Run it first whenever a check
+fails for an environmental reason.
+
+## Drive
+
+Pick the level the question needs. Each writes logs, screenshots and
+`evidence.json` to `$TMPDIR/grimoria-verify/<timestamp>-<pid>/` (override with
+`GRIMORIA_EVIDENCE_DIR`) and prints the directory. Cleanup removes only the
+run's temp build; the evidence survives.
+
+### Focused: one browser case
+
+The cheapest proof of a UI change. Use the case that already covers the surface.
+
+```sh
+node .omp/skills/verify-grimoria/verify.ts focused bluffs-card
+node .omp/skills/verify-grimoria/verify.ts focused sv-demon-prefill abnormal-ledger
+```
+
+Each name must be a key of `focusedChecks` in `scripts/browser-check.ts`. List
+them with:
+
+```sh
+node -e 'const t=require("fs").readFileSync("scripts/browser-check.ts","utf8");
+const b=t.slice(t.indexOf("const focusedChecks"), t.indexOf("if (focusedName && !focusedChecks"));
+console.log([...b.matchAll(/^\s*"?([A-Za-z0-9_-]+)"?:\s*[A-Za-z]/gm)].map(m=>m[1]).join("\n"))'
+```
+
+### PR: the checks a reviewer reruns
+
+```sh
+node .omp/skills/verify-grimoria/verify.ts pr bluffs-card
+```
+
+Runs typecheck, lint, format, `npm test`, the verified semantic gate and the
+manifest check, then each named browser case. Omit the case names for a code
+change that touches no UI surface.
+
+### Release: the candidate gate
+
+```sh
+node .omp/skills/verify-grimoria/verify.ts release
+```
+
+Runs `npm run verify`, `gates.ts --scope=all`, all full-game scenarios, the full
+Playwright suite, `check-version.ts` and `release:preflight`. Use it only on a
+release candidate whose release metadata already matches `VERSION`.
+
+Every level is isolated by construction: its own temp build, its own Chromium
+download cache, a dynamic port per server, its own browser context per check,
+and its own evidence directory. Two runs can proceed in parallel.
+
+## Evidence
+
+- **Per run.** `evidence.json` records HEAD, branch, each command, its exit
+  code, its duration and its log path. A failing step's log holds the real
+  assertion message.
+- **Screenshots.** Copied from the run's `tmp/pocket-grimoire-check/` into
+  `screenshots/` before the temp build is deleted, so they outlive the process.
+  A case that takes no screenshot contributes none; that is not a failure.
+- **Proof standard.** A pass is the check's own assertions against the built
+  artifact, never a claim in a PR body. Cite the run directory and the HEAD it
+  recorded. A run against an uncommitted tree reports the working HEAD; say so.
+
+Report a step that could not run as not run. Never as a pass.
+
+## Cleanup
+
+Levels clean up after themselves. To reclaim older evidence:
+
+```sh
+ls "$TMPDIR/grimoria-verify"
+rm -rf "$TMPDIR/grimoria-verify/<old-run>"   # only after the proof is cited
+```
+
+Never kill the app by process name; there is no long-lived process to kill
+except a manual `serve-dist.ts` you started, which `Ctrl-C` ends.
+
+## Features
+
+- [Setup and bag](./features/setup-and-bag.md) covers building a script, seat
+  count and dealing.
+- [Seats and roles](./features/seats-and-roles.md) covers the seat ring, role
+  assignment and the locked order after the game starts.
+- [Secrets and obligations](./features/secrets-and-obligations.md) covers the
+  Storyteller secret setup and its obligation checkmarks.
+- [Night console](./features/night-console.md) covers playing a night step by
+  step and the private handoffs.
+- [Day, vote and result](./features/day-vote-result.md) covers dawn, nomination,
+  voting, execution and the game-end chronicle.
+
+## Related
+
+- `scripts/browser-check.ts` owns every browser assertion.
+- `scripts/scenarios/` owns the full-game rule scenarios.
+- `scripts/verification/gates.ts` owns the semantic trace.
+- `AGENTS.md` "Done checklist" names the checks a change must report.
