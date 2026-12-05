@@ -26,6 +26,7 @@ import {
   consequencesOf,
   dayHelpFormCount,
   dayHelpForms,
+  dayHostActions,
   defaultCorrectionValue,
   displayName,
   executionDraftKey,
@@ -137,15 +138,19 @@ test("applyGiven keeps an unknown choice kind unchanged", () => {
   assert.equal(applyGiven(null, "x", "number"), null);
 });
 
-test("the day-help count names the role forms the sheet can show", () => {
+test("the day-help count names the role forms plus the host actions the sheet shows", () => {
   const game = createGame(5);
   game.players["1"].roleId = "slayer";
   game.phase = "day";
   assert.deepEqual(dayHelpForms(game), ["slayer"]);
+  // The abnormal mark is always available in the day phase, so the empty
+  // forms list still counts one host action rather than a zero.
+  assert.deepEqual(dayHostActions(game), ["abnormal"]);
+  assert.equal(dayHelpFormCount(game), 2);
   game.players["1"].used.slayer = true;
   assert.deepEqual(dayHelpForms(game), []);
   game.day.ended = true;
-  assert.equal(dayHelpFormCount(game), 0);
+  assert.equal(dayHelpFormCount(game), 1);
 });
 
 test("the day-help sheet offers a borrowed ability and hides a Drunk's shown one (SNV-PHILOSOPHER-02)", () => {

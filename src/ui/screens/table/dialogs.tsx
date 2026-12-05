@@ -77,7 +77,12 @@ export function Overlays({ view }: { view: TableView }) {
           title={view.ports.strings.t("ui.dayHelp")}
           closeLabel={view.ports.strings.t("close")}
         >
-          <DayCard view={view} roleFormsOnly />
+          {/* The one placement rule: the day-help sheet is the single entry
+              point for a host action, and the table menu keeps a plain link
+              to this sheet. Day forms render only in the day phase; the host
+              actions render in both. */}
+          {view.state.phase === "day" ? <DayCard view={view} sheet /> : null}
+          <DayActionsPanel view={view} />
         </ShellDialog>
       );
     case "correction":
@@ -841,7 +846,7 @@ function BluffsCard({ view }: { view: TableView }) {
 }
 
 function MenuDialog({ view }: { view: TableView }) {
-  const { state, ports, actions } = view;
+  const { state, ports, drafts, actions } = view;
   const t = ports.strings.t;
   return (
     <ShellDialog open onClose={actions.closeOverlay} title={t("tableMenu")} closeLabel={t("close")}>
@@ -870,7 +875,14 @@ function MenuDialog({ view }: { view: TableView }) {
         <SidePanel view={view} />
         {state.phase === "night" || state.phase === "day" ? <QueuePanel view={view} /> : null}
         <DayPanel view={view} />
-        <DayActionsPanel view={view} />
+        <button
+          className="btn min-h-11 !justify-center"
+          type="button"
+          data-act="day-help"
+          onClick={() => drafts.setOverlay("day")}
+        >
+          {t("ui.dayHelp")}
+        </button>
       </div>
     </ShellDialog>
   );

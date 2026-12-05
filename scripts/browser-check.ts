@@ -757,6 +757,18 @@ async function openTableMenu(target: Page = page) {
   await target.locator('[data-act="menu"]:visible').click();
   await target.waitForSelector("[data-menu]");
 }
+// The day-help sheet owns the host actions. Open it from the dock when the
+// table is showing, otherwise from the menu's plain link to the sheet.
+async function openDayHelp(target: Page = page) {
+  const dock = target.locator('footer [data-act="day-help"]');
+  if (await dock.count()) {
+    await dock.click();
+  } else {
+    await openTableMenu(target);
+    await target.locator('[data-menu] [data-act="day-help"]').click();
+  }
+  await target.locator('[role="dialog"]').waitFor();
+}
 // Execution is a two-step control: arm from the dock, confirm in the sheet.
 async function executeNow(target: Page = page) {
   await target.locator('[data-act="execute"]').click();
@@ -5801,7 +5813,15 @@ async function madnessExecutionFromTable() {
   });
   assert.equal(seeded.ok, true, JSON.stringify(seeded));
   await route("/table");
-  await openTableMenu();
+  // The dock counts every entry the sheet holds: the Artist and Savant forms
+  // plus the madness review and the abnormal mark.
+  assert.match(
+    await page.locator('footer [data-act="day-help"]').innerText(),
+    /·\s*4\b/,
+    "the dock counts the role forms and the host actions the sheet holds",
+  );
+  await openDayHelp();
+  assert.equal(await page.locator("[data-abnormal-panel]").count(), 1);
   const review = page.locator('[data-madness-player="2"]');
   await review
     .locator('[data-madness-reason="2"]')
@@ -5827,6 +5847,26 @@ async function madnessExecutionFromTable() {
     execution.executionAt,
     execution.commandAt,
     "madness execution uses the command timestamp",
+  );
+  // #589: the abnormal ability mark is a host action of the same sheet.
+  await page.locator("[data-abnormal-player]").selectOption("3");
+  await page.locator("[data-abnormal-reason]").fill("The Clockmaker's information was false.");
+  await page.locator('[data-act="record-abnormal"]').click();
+  await page.waitForFunction(
+    async () => ((await window.PG_MODULES()).store.state.abnormal || []).length === 1,
+  );
+  const abnormal = await page.evaluate(async () => {
+    const { state } = (await window.PG_MODULES()).store;
+    return {
+      mark: state.abnormal?.[0]?.playerId,
+      reason: state.abnormal?.[0]?.reason,
+      logged: state.log.some((entry) => entry.title === "Отметка аномальной способности"),
+    };
+  });
+  assert.deepEqual(
+    abnormal,
+    { mark: "3", reason: "The Clockmaker's information was false.", logged: true },
+    "the abnormal mark is recorded from the day-help sheet and read back from the state",
   );
   await overflow();
   await page.screenshot({ path: join(screenshots, "madness-execution-390.png") });
@@ -6206,7 +6246,7 @@ async function adjudicationPersistence() {
   });
   assert.equal(madnessSeed.ok, true, JSON.stringify(madnessSeed));
   await route("/table");
-  await openTableMenu();
+  await openDayHelp();
   const review = page.locator('[data-madness-player="2"]');
   await review
     .locator('[data-madness-reason="2"]')
@@ -7085,7 +7125,7 @@ async function cerenovusMadnessStaysPrivate() {
   await page.screenshot({ path: join(screenshots, "cerenovus-privacy-390.png") });
 
   await route("/table");
-  await openTableMenu();
+  await openDayHelp();
   const review = page.locator('[data-madness-player="2"]');
   await review.waitFor();
   assert.equal(await review.getAttribute("data-madness-status"), "pending");
@@ -8699,7 +8739,7 @@ async function fullChecks() {
   });
   await notesInputStaysCompact();
   await page.locator('[data-act="close"]:visible').first().click();
-  await page.locator('[data-act="menu"]').click();
+  await openDayHelp();
   assert.equal(
     await page.locator("[data-winner-team]").count(),
     1,
