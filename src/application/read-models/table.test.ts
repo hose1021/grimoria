@@ -24,6 +24,7 @@ import type { CommandInput } from "../../core/commands/contracts.ts";
 import type { Command, Effect, GameState, NightStep } from "../../core/model/types.ts";
 import { previewOnState } from "../dispatch/preview.ts";
 import {
+  abnormalLedgerConsumer,
   artistProjection,
   mayorRedirectNeeded,
   madnessReviewProjection,
@@ -655,6 +656,64 @@ test("the Savant projection offers only the legal truth patterns", () => {
     truth: "neither",
   };
   assert.equal(savantProjection(state)?.visitedToday, true);
+});
+
+test("the abnormal panel is offered only while the script can consume its ledger (SNV-MATHEMATICIAN-01)", () => {
+  const snvWithout = scene();
+  snvWithout.script = {
+    id: "snv",
+    name: "Sects & Violets",
+    edition: "snv",
+    roles: ["clockmaker", "cerenovus", "dreamer", "savant", "mutant", "fanggu"],
+  };
+  assert.equal(
+    abnormalLedgerConsumer(snvWithout),
+    false,
+    "no Mathematician, Pit-Hag, Philosopher or Professor in the script: no consumer",
+  );
+  snvWithout.script.roles = [...snvWithout.script.roles, "mathematician"];
+  assert.equal(
+    abnormalLedgerConsumer(snvWithout),
+    true,
+    "the script can create a Mathematician: the panel is offered",
+  );
+
+  const holder = scene();
+  // A mixed script whose declaration does not name the Mathematician: only the
+  // seat that holds the ability can consume the ledger.
+  holder.script = {
+    id: "mixed",
+    name: "Mixed",
+    edition: "custom",
+    roles: ["clockmaker", "cerenovus", "dreamer", "savant", "mutant", "fanggu"],
+  };
+  holder.players["2"].roleId = "mathematician";
+  assert.equal(abnormalLedgerConsumer(holder), true, "a living Mathematician reads the ledger");
+  holder.players["2"].alive = false;
+  assert.equal(
+    abnormalLedgerConsumer(holder),
+    false,
+    "the only holder is dead and the script names no creator, so marks would be inert",
+  );
+
+  const creator = scene();
+  creator.script = {
+    id: "snv",
+    name: "Sects & Violets",
+    edition: "snv",
+    roles: ["clockmaker", "pithag", "dreamer", "savant", "mutant", "fanggu"],
+  };
+  assert.equal(
+    abnormalLedgerConsumer(creator),
+    true,
+    "a Pit-Hag can create the only consumer, so the panel stays offered",
+  );
+});
+
+test("the abnormal panel is not offered in a manual script without a consumer", () => {
+  const manual = scene();
+  manual.script = { id: "custom", name: "Custom", edition: "custom", roles: [] };
+  assert.equal(abnormalLedgerConsumer(manual), false);
 });
 
 test("a registered-dead Zombuul is not offered as a nominator", () => {
