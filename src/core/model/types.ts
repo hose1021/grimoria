@@ -1,3 +1,5 @@
+import type { PrivateReveal } from "./reveal.ts";
+
 export type Phase = "setup" | "deal" | "seat" | "night" | "day" | "over";
 
 export type CommandType =
@@ -286,6 +288,8 @@ export interface NightStep {
   previousTarget?: string;
   given?: Record<string, unknown> | null;
   result?: Record<string, unknown> | null;
+  /** The private card this step offers to one recipient, if any. */
+  reveal?: PrivateReveal | null;
   [key: string]: unknown;
 }
 

@@ -1,4 +1,5 @@
 import type { DeadAt, GameState, LogEntry, NightStep, Player, RoleId } from "../model/types.ts";
+import type { PrivateReveal, RevealPart } from "../model/reveal.ts";
 
 type LogInput = {
   kind?: string;
@@ -103,6 +104,51 @@ export function setStepNote(
   step.noteKey = key;
   step.noteVars = vars;
   step.note = fallback;
+}
+
+/**
+ * A private card is its own night step: the queue holds one step per
+ * recipient, so replay, undo and a reload keep it without a second store. The
+ * reveal names the step it rides and never repeats the rule that produced it.
+ */
+export function appendRevealStep(
+  state: GameState,
+  originKey: string,
+  order: number,
+  recipientId: string | null,
+  parts: readonly RevealPart[],
+): NightStep {
+  const key = originKey + "-reveal-" + (recipientId ?? "none");
+  const reveal: PrivateReveal = {
+    recipientId,
+    source: { kind: "step", stepKey: key },
+    parts,
+  };
+  const step: NightStep = {
+    key,
+    kind: "system",
+    system: "reveal",
+    roleId: null,
+    actorId: null,
+    actorIds: [],
+    order,
+    targetMode: "none",
+    infoKind: "none",
+    targetIds: [],
+    given: null,
+    result: null,
+    note: "Покажите эту карту игроку.",
+    noteKey: "reveal.title",
+    pending: null,
+    done: false,
+    skipped: false,
+    completedAt: null,
+    reveal,
+  };
+  if (!state.night.queue.some((candidate) => candidate.key === key)) {
+    insertStepInto(state.night.queue, step);
+  }
+  return step;
 }
 
 export function actorForRole(

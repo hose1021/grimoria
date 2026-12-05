@@ -309,6 +309,20 @@ function StepCard({
         {guideRow(t("check"), guide.check)}
       </details>
 
+      {step.reveal ? (
+        <button
+          className="btn btn--accent mt-3 min-h-11 w-full !justify-center"
+          type="button"
+          data-act="show-reveal"
+          data-reveal-step={step.key}
+          onClick={() => {
+            if (step.reveal) actions.showReveal(step.reveal);
+          }}
+        >
+          {t("reveal.show")}
+        </button>
+      ) : null}
+
       {step.targetMode !== "none" && selected.length ? (
         <div className="mt-3 rounded-sm border border-edge bg-crypt-3 p-2.5" data-chosen-target>
           <div className="flex items-center justify-between gap-2">

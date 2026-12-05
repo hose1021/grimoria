@@ -6526,6 +6526,8 @@ test("a Snake Charmer who becomes the Demon on the first night does not wake as 
     "minioninfo",
     "demoninfo",
     "snakecharmer",
+    "reveal",
+    "reveal",
     "cerenovus",
     "clockmaker",
   ]);
@@ -7398,6 +7400,8 @@ test("a Snake Charmer who chooses the Demon swaps characters and alignments with
     ]),
     [
       ["n2-1-snakecharmer-3", true, false, "note.characterSwapPoisoned"],
+      ["n2-1-snakecharmer-3-reveal-3", false, false, "reveal.title"],
+      ["n2-1-snakecharmer-3-reveal-8", false, false, "reveal.title"],
       ["n2-4-pithag-7", false, false, null],
       ["n2-6-nodashii-8", true, true, "note.characterChanged"],
       ["n2-6-nodashii-3", false, false, null],
@@ -7406,6 +7410,68 @@ test("a Snake Charmer who chooses the Demon swaps characters and alignments with
       ["n2-15-oracle-2", false, false, null],
     ],
   );
+});
+
+test("a Snake Charmer hit queues both YOU ARE cards and keeps them through save, replay and reload (SNV-SNAKECHARMER-01)", () => {
+  const state = svCharmerGame();
+  startNight(state);
+  svSkipRemaining(state);
+  svToNextNight(state);
+  const step = svSkipTo(state, "snakecharmer");
+  const before = clone(state);
+  assert.equal(
+    applyCommand(state, {
+      id: "sc-reveal-hit",
+      type: "completeNightStep",
+      payload: { key: step.key, targetIds: ["8"] },
+    }).status,
+    "allowed",
+  );
+  const cards = state.night.queue.filter((candidate) => candidate.reveal);
+  assert.equal(cards.length, 2, "one card per changed player");
+  assert.deepEqual(cards[0]!.reveal, {
+    recipientId: "3",
+    source: { kind: "step", stepKey: cards[0]!.key },
+    parts: [
+      { kind: "placard", placard: "you-are" },
+      { kind: "alignment", alignment: "evil" },
+      { kind: "role", roleId: "nodashii" },
+    ],
+  });
+  assert.deepEqual(cards[1]!.reveal, {
+    recipientId: "8",
+    source: { kind: "step", stepKey: cards[1]!.key },
+    parts: [
+      { kind: "placard", placard: "you-are" },
+      { kind: "alignment", alignment: "good" },
+      { kind: "role", roleId: "snakecharmer" },
+    ],
+  });
+  assert.equal(
+    cards.some((candidate) => JSON.stringify(candidate.reveal).includes("poison")),
+    false,
+    "the permanent poison never reaches a card",
+  );
+
+  const replayed = replay({ base: clone(before), entries: state.journal.entries });
+  assert.equal(replayed.ok, true, JSON.stringify(replayed));
+  if (replayed.ok) {
+    assert.deepEqual(
+      replayed.state.night.queue.filter((candidate) => candidate.reveal).map((s) => s.reveal),
+      cards.map((candidate) => candidate.reveal),
+      "replay rebuilds both cards",
+    );
+  }
+
+  const restored = importGame(exportGame(state));
+  assert.equal(restored.ok, true, JSON.stringify(restored));
+  if (restored.ok) {
+    assert.deepEqual(
+      restored.state.night.queue.filter((candidate) => candidate.reveal).map((s) => s.reveal),
+      cards.map((candidate) => candidate.reveal),
+      "a saved step keeps its card",
+    );
+  }
 });
 
 test("a Snake Charmer who chooses a player who is not the Demon, or who is poisoned, changes nothing, and a dead player is refused (SNV-SNAKECHARMER-01)", () => {

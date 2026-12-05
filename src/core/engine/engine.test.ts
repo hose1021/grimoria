@@ -7497,6 +7497,12 @@ test("a daytime Scarlet Woman succession reveals the new Demon before its Imp st
     "the YOU ARE reveal precedes the Imp step",
   );
   assert.equal(change.noteKey, "note.demonChangedDay");
+  assert.deepEqual(change.noteVars, { role: "imp" }, "the note names the actual Demon");
+  assert.equal(
+    (change.note || "").includes("Чёрт"),
+    true,
+    "the token is the catalog label of the Demon role",
+  );
 
   assert.equal(completeStep(state, change.key, {}).ok, true);
   const attack = completeStep(state, imp.key, { targetIds: ["1"] });

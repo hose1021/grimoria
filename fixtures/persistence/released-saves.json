@@ -61,15 +61,7 @@
       "path": "src/core/engine/fixtures/legacy-demon-wake-game.json",
       "blob": "f0b93806619c6c967bc279020ca1e9612811a1c7",
       "firstRelease": "v0.2.0",
-      "releases": [
-        "v0.2.0",
-        "v0.3.0",
-        "v0.5.0",
-        "v0.11.0",
-        "v0.12.0",
-        "v0.13.0",
-        "v0.14.0"
-      ],
+      "releases": ["v0.2.0", "v0.3.0", "v0.5.0", "v0.11.0", "v0.12.0", "v0.13.0", "v0.14.0"],
       "script": "tb"
     },
     {
@@ -77,15 +69,7 @@
       "path": "src/core/engine/fixtures/legacy-night-resurrection-game.json",
       "blob": "f2138c7f0ab9f60ce60f360797bbe40640c619ea",
       "firstRelease": "v0.2.0",
-      "releases": [
-        "v0.2.0",
-        "v0.3.0",
-        "v0.5.0",
-        "v0.11.0",
-        "v0.12.0",
-        "v0.13.0",
-        "v0.14.0"
-      ],
+      "releases": ["v0.2.0", "v0.3.0", "v0.5.0", "v0.11.0", "v0.12.0", "v0.13.0", "v0.14.0"],
       "script": "bmr"
     },
     {
@@ -93,15 +77,7 @@
       "path": "src/core/engine/fixtures/legacy-tinker-night-game.json",
       "blob": "90d82d481e268cb846e1cb48015513e9d4bb9b20",
       "firstRelease": "v0.2.0",
-      "releases": [
-        "v0.2.0",
-        "v0.3.0",
-        "v0.5.0",
-        "v0.11.0",
-        "v0.12.0",
-        "v0.13.0",
-        "v0.14.0"
-      ],
+      "releases": ["v0.2.0", "v0.3.0", "v0.5.0", "v0.11.0", "v0.12.0", "v0.13.0", "v0.14.0"],
       "script": "bmr"
     },
     {
@@ -109,13 +85,7 @@
       "path": "src/core/engine/fixtures/legacy-dreamer-sage-game.json",
       "blob": "8eddb3e7c29ca3fb4b5565b739f8c9dd25b2880f",
       "firstRelease": "v0.5.0",
-      "releases": [
-        "v0.5.0",
-        "v0.11.0",
-        "v0.12.0",
-        "v0.13.0",
-        "v0.14.0"
-      ],
+      "releases": ["v0.5.0", "v0.11.0", "v0.12.0", "v0.13.0", "v0.14.0"],
       "script": "snv"
     },
     {
@@ -123,13 +93,7 @@
       "path": "src/core/engine/fixtures/legacy-seat-order-game.json",
       "blob": "12796ca6ab21bee1fe521af23ce3a9efd7d7da4f",
       "firstRelease": "v0.5.0",
-      "releases": [
-        "v0.5.0",
-        "v0.11.0",
-        "v0.12.0",
-        "v0.13.0",
-        "v0.14.0"
-      ],
+      "releases": ["v0.5.0", "v0.11.0", "v0.12.0", "v0.13.0", "v0.14.0"],
       "script": "tb"
     }
   ],
@@ -139,7 +103,7 @@
     "bmr": 4,
     "snv": 1,
     "releasedRulesetVersions": 7,
-    "rulesetVersionsRequired": 15
+    "rulesetVersionsRequired": 16
   },
   "rulesetVersions": "fixtures/persistence/ruleset-versions.json"
 }

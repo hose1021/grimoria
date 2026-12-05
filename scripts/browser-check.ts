@@ -166,6 +166,7 @@ const focusedChecks: Record<string, () => Promise<void>> = {
   "execute-stale": executionConfirmRejectsStaleSelection,
   "table-handoff-replacement": tableHandoffReplacement,
   "reveal-placards": privateRevealPlacards,
+  "step-reveal": stepRevealCards,
   "storefront-welcome": storefrontWelcomeAt390,
   "heir-reload": heirChoiceSurvivesReload,
   "vortox-label": vortoxFalseInformationLabel,
@@ -790,6 +791,79 @@ async function advanceFixtureStep(target: Page = page) {
     store.replaceState(next);
   });
   await settled(target);
+}
+
+// Issue #594: a Snake Charmer hit queues one card per changed player. The
+// button on each reveal step opens the shared handoff at 390 px, and neither
+// card shows the poison.
+async function stepRevealCards() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seedSnakeCharmerNight();
+  await route("/table");
+  const currentRole = () =>
+    page.evaluate(async () => {
+      const { engine, store } = await window.PG_MODULES();
+      return engine.currentStep(store.state)?.roleId ?? null;
+    });
+  assert.equal(await currentRole(), "snakecharmer");
+  await page.locator('[data-target][data-id="7"]').click();
+  await settled();
+  await completeStep();
+  await settled();
+
+  const openCard = async () => {
+    await page.locator('[data-act="complete"]').click();
+    await page.locator("[data-step-sheet]").waitFor();
+    await page.locator('[data-act="show-reveal"]').click();
+    await page.locator("[data-reveal-card]").waitFor();
+  };
+  const closeCard = async () => {
+    await page.keyboard.press("Escape");
+    await page.locator("[data-reveal-card]").waitFor({ state: "detached" });
+  };
+  const finishRevealStep = async () => {
+    await completeStep();
+    await settled();
+  };
+
+  await openCard();
+  assert.equal(
+    await page.locator('[data-reveal-placard="you-are"]').innerText(),
+    "Ваша роль",
+    "the new Demon sees the YOU ARE placard",
+  );
+  assert.equal(
+    await page.locator('[data-reveal-alignment="evil"]').count(),
+    1,
+    "the new Demon sees the thumbs-down",
+  );
+  assert.equal(
+    await page.locator('[data-reveal-part="role"] [data-role-token="fanggu"]').count(),
+    1,
+    "the new Demon sees its own token",
+  );
+  const demonText = await page.locator("[data-reveal-card]").innerText();
+  assert.equal(/отрав/i.test(demonText), false, "the poison stays off the Demon card");
+  await page.screenshot({ path: join(screenshots, "step-reveal-demon-390.png") });
+  await closeCard();
+  await finishRevealStep();
+
+  await openCard();
+  assert.equal(
+    await page.locator('[data-reveal-alignment="good"]').count(),
+    1,
+    "the new Snake Charmer sees the thumbs-up",
+  );
+  assert.equal(
+    await page.locator('[data-reveal-part="role"] [data-role-token="snakecharmer"]').count(),
+    1,
+    "the new Snake Charmer sees its token",
+  );
+  const charmerText = await page.locator("[data-reveal-card]").innerText();
+  assert.equal(/отрав/i.test(charmerText), false, "the poison stays off the Snake Charmer card");
+  await page.screenshot({ path: join(screenshots, "step-reveal-charmer-390.png") });
+  await closeCard();
+  await finishRevealStep();
 }
 
 async function tableHandoffReplacement() {

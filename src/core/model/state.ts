@@ -20,6 +20,7 @@ import {
   isTbRole,
   roleTeam,
 } from "./rules.ts";
+import { PLACARDS } from "./reveal.ts";
 import { troubleBrewingScript } from "./scripts.ts";
 import { scriptRunsAutomatically } from "./script-definition.ts";
 import { effectGraph } from "./effect-graph.ts";
@@ -835,6 +836,21 @@ function validateStateStructure(value: unknown): string[] {
       "Invalid Evil Twin player.",
     );
   }
+  const validRevealPart = (part: unknown): boolean => {
+    if (!object(part)) return false;
+    switch (part.kind) {
+      case "placard":
+        return isString(part.placard) && PLACARDS.includes(part.placard as never);
+      case "role":
+        return inScript(part.roleId);
+      case "player":
+        return ref(part.playerId);
+      case "alignment":
+        return part.alignment === "good" || part.alignment === "evil";
+      default:
+        return false;
+    }
+  };
   const night = value.night;
   if (!object(night)) errors.push("Missing night.");
   else {
@@ -857,6 +873,26 @@ function validateStateStructure(value: unknown): string[] {
         keys.add(step.key);
         check(step.actorId == null || ref(step.actorId), "Unknown night actor.");
         check(step.roleId == null || inScript(step.roleId), "Unknown night role.");
+        if (step.reveal != null) {
+          const reveal = object(step.reveal) ? step.reveal : null;
+          check(reveal !== null, "Invalid reveal.");
+          if (reveal) {
+            check(
+              reveal.recipientId == null || ref(reveal.recipientId),
+              "Unknown reveal recipient.",
+            );
+            const source = object(reveal.source) ? reveal.source : null;
+            check(
+              source !== null &&
+                (source.kind === "manual" || (source.kind === "step" && isString(source.stepKey))),
+              "Invalid reveal source.",
+            );
+            check(
+              Array.isArray(reveal.parts) && reveal.parts.every(validRevealPart),
+              "Invalid reveal parts.",
+            );
+          }
+        }
       }
     }
   }

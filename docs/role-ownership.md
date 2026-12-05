@@ -90,7 +90,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `seamstress` | snv | capability:night-step | night.ts×1, sv.ts×2 | SNV-SEAMSTRESS-01 (verified, r1999) | capability + engine reference |
 | `shabaloth` | bmr | capability:night-step | bmr.ts×6 | BMR-SHABALOTH-01 (verified, r1790) | capability + engine reference |
 | `slayer` | tb | capability:day-action | day.ts×2 | TB-SLAYER-01 (verified, r3122) | capability + engine reference |
-| `snakecharmer` | snv | capability:night-step, capability:transformation | sv.ts×4 | SNV-SNAKECHARMER-01 (verified, r2905) | capability + engine reference |
+| `snakecharmer` | snv | capability:night-step, capability:transformation | sv.ts×5 | SNV-SNAKECHARMER-01 (verified, r2905) | capability + engine reference |
 | `soldier` | tb | — | effects.ts×3 | TB-SOLDIER-01 (verified, r3121) | engine branch |
 | `spy` | tb | capability:night-step, capability:information, capability:adjudication | day.ts×2, setup.ts×2, information-facts.ts×4 | TB-SPY-01 (verified, r3118) | capability + engine reference |
 | `sweetheart` | snv | capability:night-step, capability:death-step | sv.ts×4 | SNV-SWEETHEART-01 (verified, r2704)<br>SNV-SWEETHEART-02 (verified, r2704) | capability + engine reference |

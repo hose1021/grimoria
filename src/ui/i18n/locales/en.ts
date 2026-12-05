@@ -668,6 +668,7 @@ export default {
   "system.minioninfo": "Minion introduction",
   "system.demoninfo": "Demon introduction",
   "system.demonchange": "Demon changed",
+  "system.reveal": "Show information",
   infoPairResult: "One of these players is {role}: {pair}.",
   numberResult: "Number: {value}.",
   answerResult: "Answer: {value}.",
@@ -1221,9 +1222,9 @@ export default {
   "note.skipped": "Skipped: {reason}",
   "note.skippedNone": "Skipped",
   "note.demonChanged":
-    "The Demon changed. Wake the new Demon and show the Devil token. The new Demon does not act again tonight.",
+    "The Demon changed. Wake the new Demon and show the {role} token. The new Demon does not act again tonight.",
   "note.demonChangedDay":
-    "The Demon changed. Wake the new Demon, show the YOU ARE token, then the Imp token. The new Demon acts tonight.",
+    "The Demon changed. Wake the new Demon, show the YOU ARE token, then the {role} token. The new Demon acts tonight.",
   "note.roleChangedDemon": "The role changed before the step: it is now the Demon.",
 
   "ui.blockRole": "Choose the character the ability names.",

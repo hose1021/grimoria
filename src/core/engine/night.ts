@@ -101,7 +101,7 @@ import {
 
 import { nightAt, addLog, insertStepInto, setStepNote } from "./context.ts";
 import { lifecycleGuard } from "./lifecycle.ts";
-import { recordsStepChoice, rejectsMandatorySkip } from "./command-versions.ts";
+import { recordsStepChoice, rejectsMandatorySkip, showsStepReveal } from "./command-versions.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { systemPorts } from "../model/ports.ts";
 import { applyRoleAbility } from "./ability.ts";
@@ -496,13 +496,22 @@ function appendTbConditionalSteps(
     // Demon's action, so it is woken after the Imp step and does not act again.
     const dayWake = demonChangeCause === "day";
     const order = dayWake ? impOrder - 0.5 : impOrder + 0.5;
+    const demon = orderedPlayers(state).find((player) => roleTeam(player.roleId || "") === "demon");
+    const demonRole = demon && demon.roleId ? demon.roleId : null;
+    const named = showsStepReveal(ports.rulesetVersion) && demonRole;
+    const token = named ? roleLabel(demonRole) : "Чёрта";
     insertStepByOrder(
       state,
       makeSystemStep(state, order, "demonchange", {
         note: dayWake
-          ? "Демон сменился. Разбудите нового Демона, покажите жетон «Ты — Демон», затем жетон Чёрта. Новый Демон действует этой ночью."
-          : "Демон сменился. Разбудите нового Демона и покажите жетон Чёрта. Новый Демон не действует этой ночью повторно.",
+          ? "Демон сменился. Разбудите нового Демона, покажите жетон «Ты — Демон», затем жетон " +
+            token +
+            ". Новый Демон действует этой ночью."
+          : "Демон сменился. Разбудите нового Демона и покажите жетон " +
+            token +
+            ". Новый Демон не действует этой ночью повторно.",
         noteKey: dayWake ? "note.demonChangedDay" : "note.demonChanged",
+        ...(named ? { noteVars: { role: demonRole } } : {}),
       }),
     );
   }
@@ -1070,6 +1079,22 @@ export function completeSystemStep(
         kind: "night",
         title: "Смена Демона",
         detail: step.note || "Демон сменился.",
+      },
+      ports,
+    );
+    return { ok: true, step };
+  }
+  if (step.system === "reveal") {
+    step.done = true;
+    step.completedAt = nowIso(ports);
+    step.given = { kind: "note", text: step.note || "" };
+    addLog(
+      state,
+      {
+        secret: true,
+        kind: "night",
+        title: "Показ карты",
+        detail: step.note || "Карта показана.",
       },
       ports,
     );

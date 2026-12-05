@@ -6,6 +6,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Give a night step an optional private reveal card and show the Snake Charmer's two YOU ARE cards to the new Demon and the new Snake Charmer, and name the actual Demon token in the Demon-change note (#594).
+
 ## [0.15.0] - 2026-12-04
 
 ### Changed

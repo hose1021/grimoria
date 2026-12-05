@@ -5682,6 +5682,11 @@
       "name": "a skipped Seamstress keeps the once-per-game ability for the next night (SNV-SEAMSTRESS-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a Snake Charmer hit queues both YOU ARE cards and keeps them through save, replay and reload (SNV-SNAKECHARMER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Snake Charmer hit queues both YOU ARE cards and keeps them through save, replay and reload (SNV-SNAKECHARMER-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a Snake Charmer swap replays and undoes with its poison and the new Demon wake (SNV-SNAKECHARMER-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Snake Charmer swap replays and undoes with its poison and the new Demon wake (SNV-SNAKECHARMER-01)"
@@ -9567,6 +9572,11 @@
       "key": "scripts/browser-check.ts::step-action",
       "file": "scripts/browser-check.ts",
       "name": "step-action"
+    },
+    {
+      "key": "scripts/browser-check.ts::step-reveal",
+      "file": "scripts/browser-check.ts",
+      "name": "step-reveal"
     },
     {
       "key": "scripts/browser-check.ts::step-role-ability",

@@ -42,7 +42,15 @@ import {
   realTeamOf,
 } from "../model/state.ts";
 
-import { addLog, currentAt, dayAt, insertStepInto, nightAt, setStepNote } from "./context.ts";
+import {
+  addLog,
+  appendRevealStep,
+  currentAt,
+  dayAt,
+  insertStepInto,
+  nightAt,
+  setStepNote,
+} from "./context.ts";
 import { lifecycleGuard } from "./lifecycle.ts";
 import { systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
@@ -68,6 +76,7 @@ import {
   recordsAttackSource,
   recordsEvilTwinShown,
   requiresInfoPair,
+  showsStepReveal,
 } from "./command-versions.ts";
 
 const DEMON_ROLES = new Set(["fanggu", "nodashii", "vigormortis", "vortox"]);
@@ -1677,6 +1686,22 @@ export function completeSvStep(
       currentKey: step.key,
       alignments: decision.alignments,
     });
+    // Snake Charmer r2905 §How to Run: the new Demon sees YOU ARE, a
+    // thumbs-down and its own token; the new Snake Charmer sees YOU ARE, a
+    // thumbs-up and the Snake Charmer token. The poison is never shown.
+    const demonRole = actor.roleId;
+    if (demonRole && showsStepReveal(ports.rulesetVersion)) {
+      appendRevealStep(state, step.key, order + 0.001, actor.id, [
+        { kind: "placard", placard: "you-are" },
+        { kind: "alignment", alignment: "evil" },
+        { kind: "role", roleId: demonRole },
+      ]);
+      appendRevealStep(state, step.key, order + 0.002, other.id, [
+        { kind: "placard", placard: "you-are" },
+        { kind: "alignment", alignment: "good" },
+        { kind: "role", roleId: "snakecharmer" },
+      ]);
+    }
     if (!decision.poisoned) {
       setStepNote(
         step,
