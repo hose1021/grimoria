@@ -706,7 +706,7 @@ export function moonchildChoice(
   );
   if (!moonchild) return { ok: false, errorCode: "error.29", error: "Дитя Луны не может выбрать." };
   const target = playerById(state, targetId);
-  if (!target || !target.alive)
+  if (!target || !registersAlive(target))
     return { ok: false, errorCode: "error.31", error: "Цель должна быть живой." };
   moonchild.used = moonchild.used || {};
   moonchild.used.moonchildTarget = target.id;

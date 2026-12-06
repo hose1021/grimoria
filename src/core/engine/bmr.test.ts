@@ -1702,6 +1702,58 @@ test("the Moonchild picks a living player after dying", () => {
   assert.equal(state.players["4"].used.moonchildTarget, "1");
 });
 
+test("the Moonchild cannot choose a registered-dead Zombuul (BMR-MOONCHILD-01)", () => {
+  const setup = () => {
+    const state = make(
+      {
+        1: "chambermaid",
+        2: "courtier",
+        3: "sailor",
+        4: "moonchild",
+        5: "devilsadvocate",
+        6: "zombuul",
+        7: "fool",
+      },
+      { count: 9 },
+    );
+    state.players["4"].alive = false;
+    state.phase = "day";
+    state.day = {
+      number: 1,
+      morning: [],
+      nominations: [],
+      activeNominationId: null,
+      execution: null,
+      ended: false,
+      open: true,
+    };
+    return state;
+  };
+
+  const state = setup();
+  state.players["6"].alive = true;
+  state.players["6"].registeredDead = true;
+  const rejected = moonchildChoice(state, "6");
+  assert.equal(rejected.ok, false);
+  assert.equal(rejected.errorCode, "error.31");
+  assert.equal(
+    state.players["4"].used && state.players["4"].used.moonchildTarget,
+    undefined,
+    "a rejected choice records nothing",
+  );
+
+  state.players["3"].alive = false;
+  assert.equal(moonchildChoice(state, "3").ok, false, "a physically dead target still rejects");
+
+  assert.equal(moonchildChoice(state, "1").ok, true);
+  assert.equal(state.players["4"].used.moonchildTarget, "1");
+  assert.equal(state.players["4"].used.moonchildTargetEvil, false);
+
+  const evil = setup();
+  assert.equal(moonchildChoice(evil, "5").ok, true);
+  assert.equal(evil.players["4"].used.moonchildTargetEvil, true);
+});
+
 test("the Exorcist stops the chosen Demon's wake", () => {
   const state = make(
     {
