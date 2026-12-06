@@ -856,6 +856,7 @@ function BmrOutcome({
                 key={player.id}
                 className={`${TARGET} ${deaths.includes(player.id) ? TARGET_ON : ""}`}
                 type="button"
+                aria-pressed={deaths.includes(player.id)}
                 data-bmr-death={key}
                 data-id={player.id}
                 onClick={() => {
