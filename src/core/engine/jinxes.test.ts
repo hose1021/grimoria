@@ -140,7 +140,7 @@ test("the Lunatic's different attack becomes a Mathematician abnormality (JINX-L
   assert.equal(answer.value, 1, "the Lunatic is marked once");
 });
 
-test("a mixed Lunatic card names the real Imp and sits before its wake (JINX-LUNATIC-10)", () => {
+test("a mixed Lunatic card names the real Imp and sits before its wake (BMR-LUNATIC-01)", () => {
   // The card must not depend on the BMR Demon set: a certified mixed script
   // with a Trouble Brewing Demon is a supported composition.
   const state = mixed(

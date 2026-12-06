@@ -502,7 +502,8 @@ export function keepDemonAsleep(
     }
     setStepNote(demonStep, note.key, note.vars || null, note.text);
     // The Demon does not wake, so the Lunatic card addressed to that wake is
-    // removed with it; only the Exorcist reveal below is shown.
+    // removed with it. The Exorcist card is inserted after this call and does
+    // not carry a demonKey, so it stays.
     for (let index = state.night.queue.length - 1; index >= 0; index -= 1) {
       const candidate = state.night.queue[index]!;
       if (candidate.system === "lunatic" && candidate.demonKey === demonStep.key) {

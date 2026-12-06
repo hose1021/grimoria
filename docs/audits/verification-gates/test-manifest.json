@@ -4892,9 +4892,9 @@
       "name": "a Mayor redirect compares the Demon's choice, not the death (JINX-LUNATIC-06)"
     },
     {
-      "key": "src/core/engine/jinxes.test.ts::a mixed Lunatic card names the real Imp and sits before its wake (JINX-LUNATIC-10)",
+      "key": "src/core/engine/jinxes.test.ts::a mixed Lunatic card names the real Imp and sits before its wake (BMR-LUNATIC-01)",
       "file": "src/core/engine/jinxes.test.ts",
-      "name": "a mixed Lunatic card names the real Imp and sits before its wake (JINX-LUNATIC-10)"
+      "name": "a mixed Lunatic card names the real Imp and sits before its wake (BMR-LUNATIC-01)"
     },
     {
       "key": "src/core/engine/jinxes.test.ts::a pre-change Imp attack journal keeps its death record and adds no Sage step (JINX-SAGE-07)",
