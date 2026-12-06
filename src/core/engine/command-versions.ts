@@ -101,7 +101,7 @@ export const SV_DEMON_DEATH_RULESET_VERSION = "tb-bmr-snv-2026-12-05.1";
  * it keeps the Minion-tip target bounds, so its recorded completion still
  * replays as written.
  */
-export const LUNATIC_FIRST_PRETEND_RULESET_VERSION = "tb-bmr-snv-2026-12-06";
+export const LUNATIC_FIRST_PRETEND_RULESET_VERSION = "tb-bmr-snv-2026-12-06.9";
 export const RULESET_VERSION = LUNATIC_FIRST_PRETEND_RULESET_VERSION;
 export const SUPPORTED_RULESET_VERSIONS = new Set([
   LEGACY_RULESET_VERSION,
