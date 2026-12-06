@@ -223,6 +223,8 @@ export default {
     "Once per game, take the Artist aside. Ask for a yes/no question and record the honest answer.",
   artistQuestion: "The Artist's question",
   artistAnswer: "The answer given",
+  artistVortox:
+    "A living, unimpaired Vortox is in play: the Artist's answer must be false. The honest answer is not legal.",
   answerYes: "Yes",
   answerNo: "No",
   answerUnknown: "I don't know",
@@ -1188,7 +1190,8 @@ export default {
   "note.sv.seamstressDifferent": "{a} and {b}: on different sides.",
   "note.sv.sage": "The Demon killed the Sage. Show 2 players, one of whom is the Demon.",
   "note.sv.sweetheart": "Choose a player: they are drunk until the end of the game.",
-  "note.sv.barber": "The Demon may choose two players (not the Demon) and swap their characters.",
+  "note.sv.barber":
+    "The Demon may choose two players, itself included, and swap their characters, but may not choose another Demon.",
   "note.sv.philosopher":
     "Choose a good character; the Philosopher gains that ability and its owner is drunk.",
   "note.sv.cerenovus":
