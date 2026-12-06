@@ -1,11 +1,4 @@
-import type {
-  DeadAt,
-  GameState,
-  NightStep,
-  Player,
-  RevealPartType,
-  RoleId,
-} from "../model/types.ts";
+import type { DeadAt, GameState, NightStep, Player, RoleId } from "../model/types.ts";
 
 import type { AbilityNote } from "../roles/ability.ts";
 import type { TargetMode } from "../roles/types.ts";
@@ -508,15 +501,27 @@ export function keepDemonAsleep(
       demonStep.skipped = true;
     }
     setStepNote(demonStep, note.key, note.vars || null, note.text);
-    // The Demon does not wake, so the Lunatic card frozen on its step is not
-    // shown tonight; only the Exorcist reveal below is addressed to it.
-    if (demonStep.revealParts?.length) delete demonStep.revealParts;
+    // The Demon does not wake, so the Lunatic card addressed to that wake is
+    // removed with it; only the Exorcist reveal below is shown.
+    for (let index = state.night.queue.length - 1; index >= 0; index -= 1) {
+      const candidate = state.night.queue[index]!;
+      if (candidate.system === "lunatic" && candidate.demonKey === demonStep.key) {
+        state.night.queue.splice(index, 1);
+      }
+    }
   }
   addLog(state, { secret: true, kind: "night", title: log.title, detail: log.detail }, ports);
   // Exorcist r2973: "wake the Demon. Show them the THIS CHARACTER SELECTED YOU
   // info token and the Exorcist token, then point at the Exorcist player."
   if (queuesTokenReveals(ports.rulesetVersion) && step.actorId) {
-    insertRevealStep(state, "exorcist", demon, (step.order || 0) + 0.05, [String(step.actorId)]);
+    insertRevealStep(
+      state,
+      "exorcist",
+      demon,
+      (step.order || 0) + 0.05,
+      [String(step.actorId)],
+      ports.rulesetVersion,
+    );
   }
   if (demon.roleId === "pukka") {
     const pending =
@@ -565,8 +570,22 @@ export function completeBmrStep(
     // Godfather r2394: "Show them the character tokens of all Outsiders in
     // play." The card appears once the step resolves, so it always follows it.
     // A bag with no Outsider has nothing to show and gets no empty card.
-    if (queuesTokenReveals(ports.rulesetVersion) && livingCharactersOf(state, "outsider").length) {
-      insertRevealStep(state, "godfather", actor, (Number(step.order) || 0) + 0.05);
+    // A drunk or poisoned Godfather has no working ability (States r1039), so
+    // the engine must not freeze the true list for them: the Storyteller shows
+    // the card by hand, as the note already says.
+    if (
+      queuesTokenReveals(ports.rulesetVersion) &&
+      !isImpaired(state, actor.id, at) &&
+      livingCharactersOf(state, "outsider").length
+    ) {
+      insertRevealStep(
+        state,
+        "godfather",
+        actor,
+        (Number(step.order) || 0) + 0.05,
+        [],
+        ports.rulesetVersion,
+      );
     }
     return;
   }
@@ -752,16 +771,19 @@ function reportLunaticChoice(
   demonStep.noteVars = vars;
   demonStep.note = text;
   // Lunatic r3112: "Wake the real Demon, point at the Lunatic, show the Lunatic
-  // token, and point at the players that the Lunatic chose." The card belongs
-  // to the Demon's own wake, so it is frozen there and disappears with that
-  // wake if the Exorcist blocks it.
-  if (queuesTokenReveals(ports.rulesetVersion)) {
-    const parts: RevealPartType[] = [
-      { kind: "player", playerId: lunatic.id },
-      { kind: "role", roleId: "lunatic" },
-      ...chosen.map((player) => ({ kind: "player", playerId: player.id }) as RevealPartType),
-    ];
-    demonStep.revealParts = parts;
+  // token, and point at the players that the Lunatic chose." The card is its own
+  // reveal step just before the wake, so a blocked or pruned wake cannot leave
+  // a card behind, and a role step never carries a reveal payload.
+  if (queuesTokenReveals(ports.rulesetVersion) && !demonStep.blocked) {
+    const card = insertRevealStep(
+      state,
+      "lunatic",
+      demon,
+      (Number(demonStep.order) || 0) - 0.05,
+      [lunatic.id, ...chosen.map((player) => player.id)],
+      ports.rulesetVersion,
+    );
+    card.demonKey = demonStep.key;
   }
 }
 

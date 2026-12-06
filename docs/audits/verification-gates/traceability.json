@@ -11596,6 +11596,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a drunk or poisoned Godfather is not shown the true Outsider list (BMR-GODFATHER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "a Godfather bag with no Outsider queues no empty card (BMR-GODFATHER-01)"
         },
         {
@@ -32140,6 +32144,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Godfather bag with no Outsider queues no empty card (BMR-GODFATHER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a drunk or poisoned Godfather is not shown the true Outsider list (BMR-GODFATHER-01)"
         }
       ],
       "source": "registry"

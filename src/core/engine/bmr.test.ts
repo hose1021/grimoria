@@ -9154,6 +9154,15 @@ test("the Exorcist block queues the Demon a card naming the Exorcist (BMR-EXORCI
     ],
     "Exorcist r2973: THIS CHARACTER SELECTED YOU, the Exorcist token, the Exorcist's seat",
   );
+  assert.ok(
+    state.night.queue.indexOf(card) > state.night.queue.indexOf(exorcist),
+    "the card follows the Exorcist step in the actual queue",
+  );
+  assert.ok(
+    state.night.queue.indexOf(card) <
+      state.night.queue.indexOf(state.night.queue.find((c) => c.roleId === "po")!),
+    "the card sits before the blocked Demon's own step",
+  );
 });
 
 test("a Demon the Exorcist did not choose gets no card (BMR-EXORCIST-01)", () => {
@@ -9225,32 +9234,56 @@ test("a Godfather bag with no Outsider queues no empty card (BMR-GODFATHER-01)",
   );
 });
 
+test("a drunk or poisoned Godfather is not shown the true Outsider list (BMR-GODFATHER-01)", () => {
+  const state = godfatherGame();
+  startNight(state);
+  state.effects.push({
+    id: "fixture-poison-godfather",
+    kind: "poison",
+    sourceId: "3",
+    targetId: "1",
+    start: { phase: "night", number: 1 },
+    expires: { phase: "night", number: 2 },
+    active: true,
+  });
+  const step = state.night.queue.find((candidate) => candidate.roleId === "godfather")!;
+  assert.equal(completeStep(state, step.key).ok, true);
+  assert.equal(
+    state.night.queue.some((candidate) => candidate.system === "godfather"),
+    false,
+    "an impaired Godfather gets no card holding the true list",
+  );
+  assert.equal(step.noteKey, "note.bmr.godfatherOutsiders", "the note stays the host's script");
+});
+
 test("the Lunatic's pick is frozen on the real Demon's step, so an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)", () => {
   const state = make({ 1: "lunatic", 4: "exorcist", 6: "po" }, { count: 9, lunaticShownId: "po" });
   nextNight(state);
   const lunatic = state.night.queue.find((step) => step.roleId === "lunatic")!;
   assert.equal(completeStep(state, lunatic.key, { targetIds: ["3"] }).ok, true);
 
-  // The card belongs to the Demon's wake, so it is frozen there rather than
-  // queued as a separate step that could precede the Exorcist.
-  assert.equal(
-    state.night.queue.some((candidate) => candidate.system === "lunatic"),
-    false,
-    "the card is not a separate queue entry",
-  );
+  // The card is its own reveal step just before the Demon's wake, so no role
+  // step carries a payload and a blocked wake removes the card with it.
   const demon = state.night.queue.find((step) => step.roleId === "po")!;
-  assert.ok(
-    state.night.queue.indexOf(demon) > state.night.queue.indexOf(lunatic),
-    "the Demon's step follows the Lunatic's report",
-  );
+  const card = state.night.queue.find((step) => step.system === "lunatic")!;
+  assert.ok(card, "the real Demon gets a card");
+  assert.equal(demon.revealParts, undefined, "the Demon's role step carries no reveal payload");
   assert.deepEqual(
-    stepReveal(state, demon)!.parts,
+    stepReveal(state, card)!.parts,
     [
       { kind: "player", playerId: "1" },
       { kind: "role", roleId: "lunatic" },
       { kind: "player", playerId: "3" },
     ],
     "Lunatic r3112: point at the Lunatic, show the Lunatic token, point at the picks",
+  );
+  assert.ok(
+    state.night.queue.indexOf(card) > state.night.queue.indexOf(lunatic),
+    "the card follows the Lunatic's report",
+  );
+  assert.ok(
+    state.night.queue.indexOf(card) < state.night.queue.indexOf(demon),
+    "the card sits before the Demon's wake",
   );
 
   const exorcist = state.night.queue.find((step) => step.roleId === "exorcist")!;
@@ -9260,8 +9293,8 @@ test("the Lunatic's pick is frozen on the real Demon's step, so an Exorcist bloc
   );
   assert.equal(completeStep(state, exorcist.key, { targetIds: ["6"] }).ok, true);
   assert.equal(
-    demon.revealParts,
-    undefined,
+    state.night.queue.some((candidate) => candidate.system === "lunatic"),
+    false,
     "a blocked Demon does not wake, so the Lunatic card is gone",
   );
   assert.ok(

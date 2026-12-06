@@ -8232,6 +8232,15 @@ test("the Evil Twin pair queues one card for each twin naming the other (SNV-EVI
     ],
     "Evil Twin r3101: point at the Good Twin, then show the Good Twin's token",
   );
+  for (const card of cards) {
+    assert.ok(
+      state.night.queue.indexOf(card) > state.night.queue.indexOf(step),
+      "each card follows the Evil Twin step in the actual queue",
+    );
+  }
+  const first = Math.min(...cards.map((card) => state.night.queue.indexOf(card)));
+  const second = Math.max(...cards.map((card) => state.night.queue.indexOf(card)));
+  assert.ok(second > first, "the two cards keep their own order");
 });
 
 test("an unpaired Evil Twin offers no card (SNV-EVILTWIN-01)", () => {

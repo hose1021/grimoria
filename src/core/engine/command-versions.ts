@@ -385,3 +385,13 @@ export function queuesChangeReveals(version: string | undefined): boolean {
 export function queuesTokenReveals(version: string | undefined): boolean {
   return version == null || version === TOKEN_REVEALS_RULESET_VERSION;
 }
+
+/**
+ * Whether a command recorded under this version freezes a reveal's parts on
+ * the step. The change-reveal identities that predate it queued their steps
+ * without the field, so replay must not add one and break journal equality. A
+ * direct call without a version uses the current rule.
+ */
+export function freezesRevealParts(version: string | undefined): boolean {
+  return version == null || version === TOKEN_REVEALS_RULESET_VERSION;
+}

@@ -24,6 +24,7 @@ import {
   resurrectsOnAnyStep,
   validatesOneOfTwoAnswer,
   validatesSvDemonDeath,
+  freezesRevealParts,
 } from "./command-versions.ts";
 
 const CURRENT_IDENTITIES = [
@@ -76,6 +77,43 @@ test("the outcome rule is the only new behavior the reveal identity does not hav
   assert.equal(queuesChangeReveals(STEP_CHOICE_LOG_RULESET_VERSION), false);
   assert.equal(queuesTokenReveals(STEP_CHOICE_LOG_RULESET_VERSION), false);
   assert.equal(validatesSvDemonDeath(STEP_CHOICE_LOG_RULESET_VERSION), false);
+});
+
+test("the freeze rule is the only behavior the token identity adds", () => {
+  assert.equal(freezesRevealParts(undefined), true, "a direct call uses the current rule");
+  assert.equal(freezesRevealParts(TOKEN_REVEALS_RULESET_VERSION), true);
+  assert.equal(freezesRevealParts(REVEAL_STEPS_RULESET_VERSION), false);
+  assert.equal(freezesRevealParts(SV_DEMON_DEATH_RULESET_VERSION), false);
+});
+
+test("a change-reveal journal recorded before the freeze rule replays without the field", () => {
+  // A journal recorded under an older identity queued its reveals with no
+  // frozen payload. Replay must rebuild exactly that shape, or journal
+  // integrity refuses the save and undo is disabled.
+  for (const version of [REVEAL_STEPS_RULESET_VERSION, SV_DEMON_DEATH_RULESET_VERSION]) {
+    const state = createGame(8);
+    const result = applyCommand(
+      state,
+      {
+        id: "legacy-freeze-" + version,
+        type: "manualCorrection",
+        payload: {
+          change: { kind: "role", playerId: "1", value: "soldier", reason: "version matrix" },
+        },
+        rulesetVersion: version,
+      },
+      undefined,
+    );
+    assert.equal(result.status, "allowed", version + ": " + JSON.stringify(result));
+    const replayed = replay(state.journal);
+    assert.equal(replayed.ok, true, version + ": " + (replayed.ok ? "" : replayed.error));
+    if (!replayed.ok) continue;
+    assert.deepEqual(
+      canonicalState(replayed.state),
+      canonicalState(state),
+      version + " replays to its canonical state, with no frozen payload added",
+    );
+  }
 });
 
 test("a journal recorded under either current identity replays deterministically", () => {

@@ -1927,6 +1927,11 @@
       "name": "a drunk or poisoned Demon records no host-marked deaths (BMR6)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::a drunk or poisoned Godfather is not shown the true Outsider list (BMR-GODFATHER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a drunk or poisoned Godfather is not shown the true Outsider list (BMR-GODFATHER-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a drunk or poisoned Goon grants nothing",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a drunk or poisoned Goon grants nothing"
@@ -2902,6 +2907,11 @@
       "name": "two Outsider deaths in one day still give the Godfather one night kill (ROLE-GODFATHER-005)"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::a change-reveal journal recorded before the freeze rule replays without the field",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "a change-reveal journal recorded before the freeze rule replays without the field"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::a journal recorded under either current identity replays deterministically",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "a journal recorded under either current identity replays deterministically"
@@ -2910,6 +2920,11 @@
       "key": "src/core/engine/command-versions.test.ts::every current ruleset identity enables every shared feature predicate",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "every current ruleset identity enables every shared feature predicate"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the freeze rule is the only behavior the token identity adds",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the freeze rule is the only behavior the token identity adds"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::the outcome rule is the only new behavior the reveal identity does not have",

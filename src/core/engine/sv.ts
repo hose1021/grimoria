@@ -682,7 +682,7 @@ export function replaceCharacter(
   // The reveal precedes the new character's ability: a character created
   // mid-night may wake right after the step that created it (INFO-006).
   if (queuesChangeReveals(options.version)) {
-    insertRevealStep(state, "rolechange", player, (options.order || 0) + 0.05);
+    insertRevealStep(state, "rolechange", player, (options.order || 0) + 0.05, [], options.version);
   }
   requeueForCharacter(
     state,
@@ -736,8 +736,8 @@ function swapCharacters(
   // with only a first-night step wakes at order + 0.1 (INFO-006).
   if (options.reveal && queuesChangeReveals(options.version)) {
     const order = options.order || 0;
-    insertRevealStep(state, options.reveal, first, order + 0.05);
-    insertRevealStep(state, options.reveal, second, order + 0.1);
+    insertRevealStep(state, options.reveal, first, order + 0.05, [], options.version);
+    insertRevealStep(state, options.reveal, second, order + 0.1, [], options.version);
   }
   requeueForCharacter(state, first, options.order || 0, options.currentKey ?? null);
   requeueForCharacter(state, second, options.order || 0, options.currentKey ?? null);
@@ -1842,8 +1842,22 @@ export function completeSvStep(
     // correction path and offers no card.
     const pair = evilTwinPair(state);
     if (pair && queuesTokenReveals(ports.rulesetVersion)) {
-      insertRevealStep(state, "eviltwin", pair.good, order + 0.05, [pair.evil.id]);
-      insertRevealStep(state, "eviltwin", pair.evil, order + 0.1, [pair.good.id]);
+      insertRevealStep(
+        state,
+        "eviltwin",
+        pair.good,
+        order + 0.05,
+        [pair.evil.id],
+        ports.rulesetVersion,
+      );
+      insertRevealStep(
+        state,
+        "eviltwin",
+        pair.evil,
+        order + 0.1,
+        [pair.good.id],
+        ports.rulesetVersion,
+      );
     }
   }
   if (step.roleId === "mathematician") state.abnormal = [];
@@ -1973,7 +1987,14 @@ export function recordSvOutcome(
       target.team = "evil";
       target.used = target.used || {};
       if (queuesChangeReveals(ports.rulesetVersion)) {
-        insertRevealStep(state, "youare", target, (step.order || 0) + 0.05);
+        insertRevealStep(
+          state,
+          "youare",
+          target,
+          (step.order || 0) + 0.05,
+          [],
+          ports.rulesetVersion,
+        );
       }
       addLog(
         state,

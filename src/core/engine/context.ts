@@ -29,6 +29,7 @@ import { idSuffix } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import type { RevealStepKind } from "../model/reveal.ts";
 import { revealPartsFor } from "../model/reveal.ts";
+import { freezesRevealParts } from "./command-versions.ts";
 
 export function nightAt(state: GameState): DeadAt {
   return { phase: "night", number: Math.max(1, state.night.number || 1) };
@@ -52,6 +53,7 @@ export function revealStep(
   player: Player,
   order: number,
   targetIds: readonly string[] = [],
+  version?: string,
 ): NightStep {
   const step: NightStep = {
     key: stepKey(state, order, kind, player.id),
@@ -75,9 +77,12 @@ export function revealStep(
     completedAt: null,
   };
   // The card is frozen here, at the moment its source resolved, so a later
-  // correction cannot rewrite what the recipient was shown.
-  const parts = revealPartsFor(state, step, player);
-  if (parts) step.revealParts = parts;
+  // correction cannot rewrite what the recipient was shown. A journal recorded
+  // before this field existed must replay without it.
+  if (freezesRevealParts(version)) {
+    const parts = revealPartsFor(state, step, player);
+    if (parts) step.revealParts = parts;
+  }
   return step;
 }
 
@@ -88,8 +93,9 @@ export function insertRevealStep(
   player: Player,
   order: number,
   targetIds: readonly string[] = [],
+  version?: string,
 ): NightStep {
-  const step = revealStep(state, kind, player, order, targetIds);
+  const step = revealStep(state, kind, player, order, targetIds, version);
   insertStepInto(state.night.queue, step);
   return step;
 }

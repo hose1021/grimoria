@@ -313,7 +313,15 @@ function applyEffect(
       // wakes the mad player; the Mutant's own ability card needs no card.
       if (module.id === "cerenovus" && queuesTokenReveals(ports.rulesetVersion)) {
         const target = playerById(state, effect.playerId);
-        if (target) insertRevealStep(state, "cerenovus", target, (step.order || 0) + 0.05);
+        if (target)
+          insertRevealStep(
+            state,
+            "cerenovus",
+            target,
+            (step.order || 0) + 0.05,
+            [],
+            ports.rulesetVersion,
+          );
       }
       return null;
     }
