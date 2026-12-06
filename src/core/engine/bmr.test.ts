@@ -176,10 +176,18 @@ function finishNight(state: GameState): void {
     }
     const drunkId =
       (step.roleId === "sailor" || step.roleId === "innkeeper") && ids.length ? ids[0] : undefined;
+    // The Gambler must name a character. Guessing the target's real character
+    // keeps the fixture's advance of the night harmless, as it was before the
+    // guess became mandatory (BMR-GAMBLER-01).
+    const roleId =
+      step.roleId === "gambler"
+        ? state.players[ids[0]!]?.roleId || (step.roleChoices || [])[0]
+        : undefined;
     const result: Record<string, unknown> = completeStep(state, step.key, {
       targetIds: ids,
       given,
       ...(drunkId ? { drunkId } : {}),
+      ...(roleId ? { roleId } : {}),
     });
     if (!result.ok) {
       assert.equal(result.needsChoice, true, JSON.stringify(result));
@@ -5368,31 +5376,16 @@ test("a Pukka who is drunk on the first night poisons nobody (BMR-PUKKA-03)", ()
   assert.equal(isImpaired(state, "2"), false);
 });
 
-test("a Gambler who names no character keeps their life and the step is completed (BMR-GAMBLER-01)", () => {
+test("a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)", () => {
   const { state, step } = gamblerSecondNight();
-  const logged = state.log.length;
-  assert.equal(completeStep(state, step.key, { targetIds: ["2"] }).ok, true);
+  const before = canonicalState(state);
+  const rejected = completeStep(state, step.key, { targetIds: ["2"] });
+  assert.equal(rejected.ok, false, "a target without a guessed character is rejected");
+  assert.equal(rejectionCode(rejected), "error.gambler-guess");
+  assert.equal(step.done, false, "the step stays open");
   assert.equal(state.players["1"].alive, true);
   assert.deepEqual(state.deaths, []);
-  assert.deepEqual(recordOf(step), {
-    ...OPEN_STEP,
-    key: "n2-3-gambler-1",
-    order: 3,
-    roleId: "gambler",
-    actorId: "1",
-    actorName: "P1",
-    note: "Шаг выполнен.",
-    noteKey: "note.finished",
-    noteVars: null,
-    targetIds: ["2"],
-    done: true,
-    impaired: false,
-    roleChoices: state.script!.roles,
-  });
-  assert.deepEqual(
-    state.log.slice(logged).map((line) => [line.kind, line.title, line.detail]),
-    [["night", roleLabel("gambler"), "Шаг выполнен."]],
-  );
+  assert.deepEqual(canonicalState(state), before, "a rejected guess changes nothing");
 });
 
 test("a wrong Gambler guess leaves the death on the step's log and no result on the step (BMR-GAMBLER-01)", () => {
