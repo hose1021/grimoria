@@ -119,6 +119,11 @@ test("the merged identity enables every #629 rule and the released identity enab
       false,
       predicate.name + " must be off for tb-bmr-snv-2026-12-05.1",
     );
+    assert.equal(
+      predicate(REVEAL_STEPS_RULESET_VERSION),
+      false,
+      predicate.name + " must be off for tb-bmr-snv-2026-12-05",
+    );
   }
 });
 
