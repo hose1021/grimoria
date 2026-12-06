@@ -250,6 +250,7 @@ export function moduleInfoForStep(
       impaired,
       at,
       version: ports.rulesetVersion,
+      rulesetVersion: ports.rulesetVersion,
     }),
   );
   const shape = nightStepFor(module, at.number)?.infoKind ?? "none";

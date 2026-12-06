@@ -5,16 +5,29 @@ import { revealStep } from "./context.ts";
 import { revealPartsFor } from "../model/reveal.ts";
 import { createGame, playerById } from "../model/state.ts";
 import {
+  ATTACK_ORDER_RULESET_VERSION,
+  BMR_KILLING_OUTCOME_RULESET_VERSION,
+  CHAMBERMAID_DECLINED_WAKE_RULESET_VERSION,
+  GAMBLER_GUESS_RULESET_VERSION,
+  INNKEEPER_NOTE_RULESET_VERSION,
+  LUNATIC_FIRST_PRETEND_RULESET_VERSION,
+  MERGED_629_RULESET_VERSION,
+  MOONCHILD_REGISTERED_DEAD_RULESET_VERSION,
+  RESURRECTED_KNOWING_RULESET_VERSION,
   REVEAL_STEPS_RULESET_VERSION,
   RULESET_VERSION,
   STEP_CHOICE_LOG_RULESET_VERSION,
   SUPPORTED_RULESET_VERSIONS,
   SV_COMMAND_CONTRACTS_RULESET_VERSION,
   SV_DEMON_DEATH_RULESET_VERSION,
+  FULL_RULESET_VERSION,
   TOKEN_REVEALS_RULESET_VERSION,
+  TEALADY_GOOD_NEIGHBOURS_RULESET_VERSION,
   answersZeroForAnyRole,
   buildsFirstNightTinker,
+  countsDeclinedWake,
   enforcesSvCommandContracts,
+  lunaticFirstNightPretend,
   marksAnyDeathOnTinkerStep,
   marksPithagDeathsOnAnyStep,
   queuesChangeReveals,
@@ -25,14 +38,26 @@ import {
   recordsStepChoice,
   refusesKlutzChoiceAtNight,
   rejectsMandatorySkip,
+  rejectsRegisteredDeadChoice,
   repeatsDemonWake,
+  requiresBmrKillingOutcome,
+  requiresGamblerGuess,
   requiresInfoPair,
   requiresSweetheartDeathChoice,
+  requiresTwoGoodNeighbours,
+  resolvesDeathsInChosenOrder,
   restrictsSeatOrder,
   resurrectsOnAnyStep,
   validatesOneOfTwoAnswer,
   validatesSvDemonDeath,
   freezesRevealParts,
+  queuesCreatedDemonWake,
+  readsRegisteredLife,
+  refusesDeadDemonInBarberPair,
+  requiresSourceCharacter,
+  requiresWorkingLedgerClear,
+  wakesResurrectedKnowing,
+  writesTrueInnkeeperNote,
 } from "./command-versions.ts";
 
 const CURRENT_IDENTITIES = [
@@ -40,6 +65,30 @@ const CURRENT_IDENTITIES = [
   SV_DEMON_DEATH_RULESET_VERSION,
   SV_COMMAND_CONTRACTS_RULESET_VERSION,
   TOKEN_REVEALS_RULESET_VERSION,
+  CHAMBERMAID_DECLINED_WAKE_RULESET_VERSION,
+  TEALADY_GOOD_NEIGHBOURS_RULESET_VERSION,
+  ATTACK_ORDER_RULESET_VERSION,
+  MOONCHILD_REGISTERED_DEAD_RULESET_VERSION,
+  GAMBLER_GUESS_RULESET_VERSION,
+  INNKEEPER_NOTE_RULESET_VERSION,
+  RESURRECTED_KNOWING_RULESET_VERSION,
+  LUNATIC_FIRST_PRETEND_RULESET_VERSION,
+  BMR_KILLING_OUTCOME_RULESET_VERSION,
+  FULL_RULESET_VERSION,
+];
+
+// The nine #629 rules, each gated by its own identity. The merged identity
+// turns all of them on; the last released identity turns none of them on.
+const MERGED_FEATURES = [
+  requiresTwoGoodNeighbours,
+  countsDeclinedWake,
+  resolvesDeathsInChosenOrder,
+  rejectsRegisteredDeadChoice,
+  requiresGamblerGuess,
+  writesTrueInnkeeperNote,
+  wakesResurrectedKnowing,
+  lunaticFirstNightPretend,
+  requiresBmrKillingOutcome,
 ];
 
 const SHARED_FEATURES = [
@@ -76,12 +125,39 @@ test("every current ruleset identity enables every shared feature predicate", ()
   assert.equal(queuesTokenReveals(REVEAL_STEPS_RULESET_VERSION), false);
   assert.equal(queuesTokenReveals(SV_DEMON_DEATH_RULESET_VERSION), false);
   assert.equal(queuesTokenReveals(TOKEN_REVEALS_RULESET_VERSION), true);
+  assert.notEqual(REVEAL_STEPS_RULESET_VERSION, SV_DEMON_DEATH_RULESET_VERSION);
+  assert.notEqual(SV_DEMON_DEATH_RULESET_VERSION, BMR_KILLING_OUTCOME_RULESET_VERSION);
+  assert.notEqual(BMR_KILLING_OUTCOME_RULESET_VERSION, MERGED_629_RULESET_VERSION);
+  assert.notEqual(MERGED_629_RULESET_VERSION, FULL_RULESET_VERSION);
+});
+
+test("the merged identity enables every #629 rule and the released identity enables none", () => {
+  for (const predicate of MERGED_FEATURES) {
+    assert.equal(
+      predicate(MERGED_629_RULESET_VERSION),
+      true,
+      predicate.name + " must be on for the merged identity",
+    );
+    assert.equal(
+      predicate(SV_DEMON_DEATH_RULESET_VERSION),
+      false,
+      predicate.name + " must be off for tb-bmr-snv-2026-12-05.1",
+    );
+    assert.equal(
+      predicate(REVEAL_STEPS_RULESET_VERSION),
+      false,
+      predicate.name + " must be off for tb-bmr-snv-2026-12-05",
+    );
+  }
 });
 
 test("the outcome rule is the only new behavior the reveal identity does not have", () => {
   assert.equal(validatesSvDemonDeath(REVEAL_STEPS_RULESET_VERSION), false);
   assert.equal(validatesSvDemonDeath(SV_DEMON_DEATH_RULESET_VERSION), true);
   assert.equal(validatesSvDemonDeath(TOKEN_REVEALS_RULESET_VERSION), true);
+  assert.equal(requiresBmrKillingOutcome(SV_DEMON_DEATH_RULESET_VERSION), false);
+  assert.equal(requiresBmrKillingOutcome(BMR_KILLING_OUTCOME_RULESET_VERSION), true);
+  assert.equal(requiresBmrKillingOutcome(undefined), true, "a direct call uses the current rule");
   assert.equal(validatesSvDemonDeath(undefined), true, "a direct call uses the current rule");
   assert.equal(queuesChangeReveals(STEP_CHOICE_LOG_RULESET_VERSION), false);
   assert.equal(queuesTokenReveals(STEP_CHOICE_LOG_RULESET_VERSION), false);
@@ -89,8 +165,7 @@ test("the outcome rule is the only new behavior the reveal identity does not hav
 });
 
 test("the command-contract identity is the only one that enforces the four audited contracts", () => {
-  assert.equal(RULESET_VERSION, SV_COMMAND_CONTRACTS_RULESET_VERSION);
-  assert.equal(SUPPORTED_RULESET_VERSIONS.has(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
+  assert.equal(RULESET_VERSION, FULL_RULESET_VERSION);
   assert.equal(enforcesSvCommandContracts(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
   assert.equal(enforcesSvCommandContracts(undefined), true, "a direct call uses the current rule");
   assert.equal(requiresSweetheartDeathChoice(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
@@ -137,7 +212,7 @@ test("the reveal writer freezes a card only under the identity that introduced t
 });
 
 test("the split identities compose: a new game gets both fixes, each older journal keeps one", () => {
-  assert.equal(RULESET_VERSION, SV_COMMAND_CONTRACTS_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, FULL_RULESET_VERSION);
   assert.notEqual(TOKEN_REVEALS_RULESET_VERSION, SV_COMMAND_CONTRACTS_RULESET_VERSION);
   for (const version of [undefined, SV_COMMAND_CONTRACTS_RULESET_VERSION]) {
     assert.equal(queuesTokenReveals(version), true, "token reveals for " + version);
@@ -173,6 +248,45 @@ test("a journal recorded under either current identity replays deterministically
       canonicalState(replayed.state),
       canonicalState(state),
       version + " replays to its canonical state",
+    );
+  }
+});
+
+test("the full identity turns on every merged fix, and the released identities turn them off", () => {
+  assert.equal(RULESET_VERSION, FULL_RULESET_VERSION);
+  const everyFix = [
+    ...MERGED_FEATURES,
+    enforcesSvCommandContracts,
+    requiresSweetheartDeathChoice,
+    refusesKlutzChoiceAtNight,
+    refusesDeadDemonInBarberPair,
+    requiresSourceCharacter,
+    queuesCreatedDemonWake,
+    readsRegisteredLife,
+    requiresWorkingLedgerClear,
+    queuesTokenReveals,
+    freezesRevealParts,
+  ];
+  for (const predicate of everyFix) {
+    assert.equal(
+      predicate(FULL_RULESET_VERSION),
+      true,
+      predicate.name + " must be on for tb-bmr-snv-2026-12-06.12",
+    );
+    assert.equal(
+      predicate(undefined),
+      true,
+      predicate.name + " must be on for a direct call",
+    );
+    assert.equal(
+      predicate(REVEAL_STEPS_RULESET_VERSION),
+      false,
+      predicate.name + " must be off for tb-bmr-snv-2026-12-05",
+    );
+    assert.equal(
+      predicate(SV_DEMON_DEATH_RULESET_VERSION),
+      false,
+      predicate.name + " must be off for tb-bmr-snv-2026-12-05.1",
     );
   }
 });

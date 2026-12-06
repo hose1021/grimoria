@@ -979,6 +979,7 @@ export function svInfoForStep(
             registrations: {},
             impaired,
             at: currentAt(state),
+            rulesetVersion: version,
             twins: pair ? { goodId: pair.good.id, evilId: pair.evil.id } : null,
           }),
         )
@@ -1019,6 +1020,7 @@ export function svInfoForStep(
             registrations: {},
             impaired,
             at: currentAt(state),
+            rulesetVersion: version,
           }),
         )
       : null;
@@ -1058,6 +1060,7 @@ export function svInfoForStep(
             impaired,
             at: currentAt(state),
             version,
+            rulesetVersion: version,
           }),
         )
       : null;
@@ -1123,6 +1126,7 @@ export function svInfoForStep(
             registrations: {},
             impaired,
             at: currentAt(state),
+            rulesetVersion: version,
           }),
         )
       : null;
@@ -1312,6 +1316,7 @@ export function svInfoForStep(
           registrations: {},
           impaired,
           at: currentAt(state),
+          rulesetVersion: version,
         })
       : null;
     const decision = declared && facts ? resolveInformationCapability(declared, facts) : null;
@@ -1398,6 +1403,7 @@ export function svInfoForStep(
             registrations: {},
             impaired,
             at: currentAt(state),
+            rulesetVersion: version,
           }),
         )
       : null;
@@ -2021,7 +2027,7 @@ export function recordSvOutcome(
         target &&
         target.alive &&
         !protectionFor(state, target.id, at) &&
-        !bmrCannotDie(state, target.id, at, { cause: "ability", demonAttack: true })
+        !bmrCannotDie(state, target.id, at, { cause: "ability", demonAttack: true }, ports)
       ) {
         return {
           ok: false,
@@ -2044,7 +2050,7 @@ export function recordSvOutcome(
       !isImpaired(state, oldDemon.id, at) &&
       !fangguJumpUsed(state) &&
       !protectionFor(state, target.id, at) &&
-      !bmrCannotDie(state, target.id, at, { cause: "ability" })
+      !bmrCannotDie(state, target.id, at, { cause: "ability" }, ports)
     ) {
       jumped = true;
       state.fangguJumped = true;

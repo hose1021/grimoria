@@ -1,7 +1,7 @@
 import type { DeadAt, GameState, NightStep, Player, RoleId } from "../model/types.ts";
 
 import type { AbilityNote } from "../roles/ability.ts";
-import type { TargetMode } from "../roles/types.ts";
+import type { NightStepSpec, TargetMode } from "../roles/types.ts";
 
 type StepSpec = {
   target?: TargetMode;
@@ -13,6 +13,9 @@ type StepSpec = {
   canResurrect?: boolean;
   noteKey?: string | null;
   targetIds?: string[];
+  requiresRoleChoice?: boolean;
+  /** Whether a first-night Lunatic step is the shown Demon's pretend attack. */
+  pretend?: boolean;
 };
 type BmrOptions = {
   targetIds?: string[];
@@ -43,7 +46,7 @@ import {
 } from "../model/state.ts";
 
 import { applyRoleAbility } from "./ability.ts";
-import { moduleInfoForStep } from "./information.ts";
+import { moduleInfoForStep, type InfoResult } from "./information.ts";
 import {
   addLog,
   currentAt,
@@ -53,11 +56,10 @@ import {
   setStepNote,
 } from "./context.ts";
 import { lifecycleGuard } from "./lifecycle.ts";
-import { idSuffix } from "../model/ports.ts";
+import { idSuffix, systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
-import { systemPorts } from "../model/ports.ts";
 import { kill, checkWin } from "./death.ts";
-import { isImpaired } from "./effects.ts";
+import { bmrCannotDie, isImpaired, mayorRedirects, protectionFor } from "./effects.ts";
 import { pukkaPendings, resolvePukkaDeath } from "./pukka.ts";
 import {
   firstNightStepOf,
@@ -69,10 +71,14 @@ import { roleModule } from "../roles/registry.ts";
 import {
   buildsFirstNightTinker,
   LEGACY_RULESET_VERSION,
+  lunaticFirstNightPretend,
   marksAnyDeathOnTinkerStep,
   queuesTokenReveals,
   recordsStepChoice,
+  resolvesDeathsInChosenOrder,
+  requiresGamblerGuess,
   resurrectsOnAnyStep,
+  wakesResurrectedKnowing,
 } from "./command-versions.ts";
 
 const DEMON_ROLES = new Set(["po", "pukka", "shabaloth", "zombuul"]);
@@ -104,6 +110,15 @@ const RESTORED_ON_RESURRECTION = [
   "moonchildResolved",
 ];
 
+// A "start knowing" ability wakes the resurrected player at once, not at its
+// printed slot (Professor r3298, Shabaloth r3265). Both Bad Moon Rising roles
+// whose ability begins "You start knowing" are here; the Lunatic's first-night
+// note is its bluff report, not a start-knowing ability.
+const START_KNOWING: Record<string, true> = {
+  grandmother: true,
+  godfather: true,
+};
+
 // Roles whose deaths are recorded through the outcome panel; their ability must
 // work for a death to land (Goon r2977, Godfather r2394, Po r3104).
 const IMPAIRABLE_DEATH: Record<string, true> = {
@@ -122,6 +137,62 @@ const ALIVE_TARGET_ROLES: Record<string, true> = {
   sailor: true,
   devilsadvocate: true,
 };
+
+// Roles whose printed night ability kills a player the host marks on the step's
+// outcome: "choose a player: they die" (Gossip r3302, Godfather r3279, Zombuul
+// r3263, Shabaloth r3265, Po r3266). The Assassin and the Moonchild resolve
+// their own kill, and the Pukka's death is the ability's own pending.
+const OUTCOME_KILL_ROLES: Record<string, true> = {
+  gossip: true,
+  godfather: true,
+  zombuul: true,
+  shabaloth: true,
+  po: true,
+};
+
+export function bmrKillableTargets(
+  state: GameState,
+  step: NightStep,
+  at: DeadAt = currentAt(state),
+  targetIds: string[] | undefined = step.targetIds,
+): string[] {
+  const roleId = String(step.roleId || "");
+  if (!step.bmr || !step.canKill || !OUTCOME_KILL_ROLES[roleId]) return [];
+  // An Exorcist-blocked Demon does not wake (Exorcist r3131).
+  if (step.blocked) return [];
+  const actor = step.actorId ? playerById(state, step.actorId) : null;
+  if (!actor || !actor.alive || isImpaired(state, actor.id, at)) return [];
+  const chosen = Array.isArray(targetIds) ? [...new Set(targetIds.map(String))] : [];
+  // The Goon makes its chooser drunk as soon as it is chosen, but targets
+  // chosen before it still die (Po r3104).
+  const goonIndex = step.goonImpaired ? chosen.indexOf(String(step.goonId)) : -1;
+  const demon = DEMON_ROLES.has(roleId);
+  return chosen.filter((id, index) => {
+    if (goonIndex >= 0 && index >= goonIndex) return false;
+    const target = playerById(state, id);
+    if (!target || !target.alive) return false;
+    if (protectionFor(state, id, at)) return false;
+    if (bmrCannotDie(state, id, at, { cause: "ability", demonAttack: demon })) return false;
+    // The Mayor's death is a Storyteller redirect, not an ability outcome.
+    return !mayorRedirects(state, id, at);
+  });
+}
+
+/**
+ * The chosen, living, unprotected player a working killing ability must have
+ * killed but whose death is not recorded. `null` means the empty outcome is
+ * lawful: nobody was chosen, the ability was blocked or impaired, the target is
+ * already dead, protected, or the Mayor redirect leaves the death to the host.
+ */
+export function unrecordedBmrDeath(
+  state: GameState,
+  step: NightStep,
+  deathIds: string[] = [],
+  at: DeadAt = currentAt(state),
+): string | null {
+  const recorded = new Set(deathIds.map(String));
+  return bmrKillableTargets(state, step, at).find((id) => !recorded.has(id)) ?? null;
+}
 
 function livingLunatic(state: GameState): Player | null {
   return (
@@ -181,6 +252,8 @@ function makeBmrStep(
           : 1;
   const specExtra: Record<string, unknown> = {};
   if (Array.isArray(spec.targetIds)) specExtra.targetIds = spec.targetIds.slice();
+  if (spec.requiresRoleChoice) specExtra.requiresRoleChoice = true;
+  if (spec.pretend !== undefined) specExtra.pretend = spec.pretend;
   if (roleId === "courtier" || roleId === "gambler") {
     specExtra.roleChoices = (state.script && state.script.roles ? state.script.roles : []).slice();
   }
@@ -289,6 +362,38 @@ function demonInfoStep(state: GameState, index: number): NightStep | null {
   };
 }
 
+/**
+ * The first-night Lunatic step. The Lunatic always learns the Minion tips and
+ * three bluffs, but when the Demon they were shown acts on the first night, the
+ * step is also that Demon's pretend attack (Lunatic r3112: "During the first
+ * night, wake the Lunatic and act as if they are the Demon"; Pukka r3249:
+ * "Unlike other Demons, the Pukka acts during the first night", issue #629).
+ * A journal recorded before `LUNATIC_FIRST_PRETEND_RULESET_VERSION` keeps the
+ * Minion-tip bounds, so its recorded completion still replays as written.
+ */
+function lunaticFirstNightPlan(
+  state: GameState,
+  ports: CommandExecutionContext,
+): { minions: number; pretend: boolean } {
+  const minions = livingPlayers(state).filter(
+    (player) => roleTeam(player.roleId || "") === "minion",
+  ).length;
+  if (!lunaticFirstNightPretend(ports.rulesetVersion)) return { minions, pretend: false };
+  return { minions, pretend: lunaticFirstNightPretendRule(state) };
+}
+
+/**
+ * Whether this first-night Lunatic step is the pretend attack rather than only
+ * the Minion tips: the shown Demon wakes tonight (Lunatic r3112, Pukka r3249).
+ * The queue stamps the rule on the step, so a completion and a replay read the
+ * same decision instead of recomputing it.
+ */
+function lunaticFirstNightPretendRule(state: GameState, step?: NightStep): boolean {
+  if (step && typeof step.pretend === "boolean") return step.pretend;
+  const mask = state.setup.lunaticShownId;
+  return Boolean(mask && firstNightStepOf(roleModule(mask)));
+}
+
 export function buildBmrNightQueue(
   state: GameState,
   ports: CommandExecutionContext = systemPorts,
@@ -296,6 +401,7 @@ export function buildBmrNightQueue(
   const night = nightAt(state).number;
   const sequence = nightSequence(night, "bmr");
   const steps: NightStep[] = [];
+  const firstNight = night === 1 ? lunaticFirstNightPlan(state, ports) : null;
   sequence.forEach((roleId, index) => {
     if (roleId === "info") {
       // Official order: Minion info, then the Lunatic, then Demon info. The
@@ -323,6 +429,10 @@ export function buildBmrNightQueue(
       : (livingPlayers(state).find((player) => effectiveRoleId(player) === roleId) ?? null);
     if (!actor) return;
     const spec: StepSpec = { ...declaration };
+    // A journal recorded before `GAMBLER_GUESS_RULESET_VERSION` carries a
+    // Gambler step without the mandatory-guess marker, so replay must not add
+    // one and break equality (Gambler r3073, issue #629).
+    if (!requiresGamblerGuess(ports.rulesetVersion)) spec.requiresRoleChoice = false;
     if (DEMON_ROLES.has(roleId) && bmrDemonHasLunatic(state)) spec.infoKind = "note";
     if (roleId === "po") {
       const three = Boolean(actor.used && actor.used.poNoOne);
@@ -352,20 +462,28 @@ export function buildBmrNightQueue(
     }
     // The first-night Lunatic step is the Minion tips: the Storyteller points
     // at any players (Lunatic r3112), so the picks are the step targets.
-    const lunaticMinions =
-      roleId === "lunatic" && night === 1
-        ? livingPlayers(state).filter((player) => roleTeam(player.roleId || "") === "minion").length
-        : 0;
+    const lunaticMinions = roleId === "lunatic" && night === 1 ? firstNight!.minions : 0;
     if (lunaticMinions > 0) {
       spec.target = "one-any";
       spec.minTargets = lunaticMinions;
       spec.maxTargets = lunaticMinions;
     }
-    const step = makeBmrStep(state, index, roleId, actor, spec);
+    if (roleId === "lunatic" && firstNight?.pretend) {
+      // When the shown Demon acts on the first night, the Lunatic acts as it
+      // does (Lunatic r3112, Pukka r3249). The Minion tip is host narration in
+      // the same note; the pick itself is the pretend attack.
+      spec.target = "one-any";
+      spec.minTargets = 1;
+      spec.maxTargets = 1;
+    }
+    const step = makeBmrStep(state, index, roleId, actor, {
+      ...spec,
+      ...(roleId === "lunatic" && night === 1 && firstNight!.pretend ? { pretend: true } : {}),
+    });
     if (roleId === "lunatic" && night === 1) {
       // "Learn three bluffs and the appropriate number of Minions, but this
       // information may be wrong" (Lunatic r3112). The bluffs may be in play.
-      const minions = lunaticMinions;
+      const minions = firstNight!.minions;
       const bluffIds = lunaticBluffIds(state, ports);
       const bluffs = bluffIds.map((id) => roleLabel(id));
       setStepNote(
@@ -380,13 +498,8 @@ export function buildBmrNightQueue(
       );
     }
     if (roleId === "godfather" && night === 1) {
-      const outsiders = livingCharactersOf(state, "outsider");
-      setStepNote(
-        step,
-        "note.bmr.godfatherOutsiders",
-        { outsiders: outsiders.join(", ") || "—" },
-        "Изгои в игре: " + (outsiders.map(roleLabel).join(", ") || "—") + ".",
-      );
+      const note = godfatherOutsidersNote(state);
+      setStepNote(step, note.textKey, note.textVars, note.text);
     }
     steps.push(step);
   });
@@ -406,6 +519,31 @@ export function buildBmrNightQueue(
     if (demon) insertStepInto(steps, demon);
   }
   return steps;
+}
+
+/** The Outsider character tokens in play, without naming their seats. */
+function outsiderCharacters(state: GameState): string[] {
+  return [
+    ...new Set(
+      livingPlayers(state)
+        .filter((player) => roleTeam(player.roleId || "") === "outsider")
+        .map((player) => player.roleId!),
+    ),
+  ];
+}
+
+/**
+ * The Godfather's start-knowing note (Godfather r3279: "You start knowing
+ * which Outsiders are in play"). Built once for the first-night step and every
+ * restored step, so a returning Godfather learns the list again.
+ */
+function godfatherOutsidersNote(state: GameState) {
+  const outsiders = outsiderCharacters(state);
+  return {
+    textKey: "note.bmr.godfatherOutsiders",
+    textVars: { outsiders: outsiders.join(", ") || "—" },
+    text: "Изгои в игре: " + (outsiders.map(roleLabel).join(", ") || "—") + ".",
+  };
 }
 
 export function appendBmrConditionalSteps(
@@ -560,11 +698,13 @@ export function completeBmrStep(
   }
   if (role === "lunatic" && actor) {
     // The first night is not a night where the pretended Po chose no one
-    // (Po r3104), and the Lunatic's own choice is only a report. First-night
-    // targets are the Minion tips and are never reported as an attack.
+    // (Po r3104), and the Lunatic's own choice is only a report. A shown Demon
+    // that acts on the first night makes the first-night pick its pretend
+    // attack (Lunatic r3112, Pukka r3249); every first-night pick is reported.
     if (state.setup.lunaticShownId === "po" && at.number > 1)
       actor.used.poNoOne = targets.length === 0;
-    if (at.number > 1) reportLunaticChoice(state, step, actor, targets, ports);
+    if (targets[0] && (at.number > 1 || lunaticFirstNightPretendRule(state, step)))
+      reportLunaticChoice(state, step, actor, targets, ports);
     return;
   }
   if (role === "godfather" && actor && step.kind === "role" && at.number === 1) {
@@ -758,8 +898,11 @@ function reportLunaticChoice(
     ". Сообщите это Демону.";
   // The report lives on the Lunatic step too: the Demon may not wake tonight
   // (a Zombuul after a death today, an Exorcist block), so a report attached
-  // only to the Demon step would be lost (Lunatic r3112).
-  setStepNote(step, "note.bmr.lunaticReport", vars, text);
+  // only to the Demon step would be lost (Lunatic r3112). A first-night step
+  // keeps its Minion and bluff note: the Demon always wakes then, and the
+  // Lunatic is not shown its own report.
+  if (step.noteKey !== "note.bmr.lunaticFirst")
+    setStepNote(step, "note.bmr.lunaticReport", vars, text);
   const demonStep = state.night.queue.find(
     (candidate) =>
       candidate.kind === "role" &&
@@ -916,7 +1059,7 @@ export function bmrInfoForStep(
   step: NightStep,
   options: BmrInfoOptions = {},
   ports: CommandExecutionContext = systemPorts,
-) {
+): InfoResult {
   const actor = step.actorId ? playerById(state, step.actorId) : null;
   const role = step.roleId;
   const at = nightAt(state);
@@ -946,14 +1089,12 @@ export function bmrInfoForStep(
       options: impaired ? orderedPlayers(state).map((player) => player.roleId) : [],
     };
   }
-  if (role === "godfather" && step.kind === "role" && state.night.number === 1) {
-    const outsiders = livingCharactersOf(state, "outsider");
-    return {
-      kind: "note",
-      textKey: "note.bmr.godfatherOutsiders",
-      textVars: { outsiders: outsiders.join(", ") || "—" },
-      text: "Изгои в игре: " + (outsiders.map(roleLabel).join(", ") || "—") + ".",
-    };
+  if (
+    role === "godfather" &&
+    step.kind === "role" &&
+    (state.night.number === 1 || step.noteKey === "note.bmr.godfatherOutsiders")
+  ) {
+    return { kind: "note", ...godfatherOutsidersNote(state) };
   }
   if (role === "lunatic") {
     if (state.night.number === 1) {
@@ -1233,7 +1374,18 @@ export function recordBmrOutcome(
     resurrected = resurrectPlayer(state, resurrectId, { afterOrder: step.order || 0 }, ports);
   }
   const deaths = [];
-  for (const id of deathIds) {
+  // "They point at any two players, one at a time. In the order chosen, each
+  // chosen player dies" (Shabaloth r3265, Po r3266). The outcome carries which
+  // of the chosen players die; the order is always the order they were chosen
+  // in, so a Tea Lady picked first stops protecting her neighbour for the
+  // later death even when the host marks the deaths in another order. A step
+  // that records a death without chosen targets (the Tinker) keeps its list.
+  // A command recorded before this rule keeps the order its outcome marked.
+  const orderedDeaths =
+    chosenTargets.length && resolvesDeathsInChosenOrder(ports.rulesetVersion)
+      ? chosenTargets.filter((id) => deathIds.includes(id))
+      : deathIds;
+  for (const id of orderedDeaths) {
     const death = kill(
       state,
       id,
@@ -1308,6 +1460,17 @@ export function bmrTargetError(
 }
 
 /**
+ * The Professor's printed target restriction, "choose a dead player" (r3298).
+ * A player is dead to the Professor as soon as they do not register alive, so
+ * a Zombuul that faked its first death is a legal choice that resurrects
+ * nobody. The table and the night flow share this predicate so they cannot
+ * drift.
+ */
+export function professorTargetLegal(player: Player | null | undefined): boolean {
+  return !registersAlive(player);
+}
+
+/**
  * Brings a dead player back. The resurrected player regains every ability,
  * including a used once-per-game one, and wakes later tonight if their step is
  * still to come (Shabaloth r1790: "The regurgitated player regains their
@@ -1329,7 +1492,7 @@ export function resurrectPlayer(
   if (player.used) {
     for (const flag of RESTORED_ON_RESURRECTION) delete player.used[flag];
   }
-  restoreResurrectedSteps(state, player, afterOrder);
+  restoreResurrectedSteps(state, player, afterOrder, ports);
   addLog(
     state,
     {
@@ -1347,10 +1510,18 @@ export function resurrectPlayer(
 
 /**
  * Re-opens the resurrected player's wake when it is still to come tonight. A
- * "first night only" or "start knowing" ability (the Grandmother) wakes at once
- * to use the ability again; a step that already passed does not.
+ * "first night only" or "start knowing" ability wakes at once, as soon as the
+ * reviving step goes to sleep (Professor r3298: "they immediately wake to use
+ * it again, as soon as the Professor goes to sleep"); a step that already
+ * passed does not, and every other role keeps its printed slot (Shabaloth
+ * r3265: "They wake later tonight if they normally would").
  */
-function restoreResurrectedSteps(state: GameState, player: Player, afterOrder: number) {
+function restoreResurrectedSteps(
+  state: GameState,
+  player: Player,
+  afterOrder: number,
+  ports: CommandExecutionContext,
+) {
   const roleId = player.roleId;
   if (!roleId) return;
   const night = nightAt(state).number;
@@ -1374,20 +1545,71 @@ function restoreResurrectedSteps(state: GameState, player: Player, afterOrder: n
     pruned.noteVars = null;
     return;
   }
-  if (queue.some((step) => step.kind === "role" && step.actorId === player.id)) return;
-  const declared = roleModule(roleId);
-  const declaration =
-    night === 1 || roleId === "grandmother"
-      ? firstNightStepOf(declared)
-      : otherNightStepOf(declared);
-  if (!declaration) return;
-  if (declaration.actor) {
-    const holder = declaration.actor(state, night);
-    if (holder?.id !== player.id) return;
-  } else if (!player.alive) {
+  if (!wakesResurrectedKnowing(ports.rulesetVersion)) {
+    // A journal recorded before the wake change kept the revived player's step
+    // at the printed slot, so replay must place it there again.
+    if (queue.some((step) => step.kind === "role" && step.actorId === player.id)) return;
+    const declared = roleModule(roleId);
+    const declaration =
+      night === 1 || roleId === "grandmother"
+        ? firstNightStepOf(declared)
+        : otherNightStepOf(declared);
+    if (!declaration) return;
+    if (declaration.actor) {
+      const holder = declaration.actor(state, night);
+      if (holder?.id !== player.id) return;
+    } else if (!player.alive) {
+      return;
+    }
+    insertStepInto(queue, makeBmrStep(state, slot, roleId, player, { ...declaration }));
     return;
   }
-  insertStepInto(queue, makeBmrStep(state, slot, roleId, player, { ...declaration }));
+  if (queue.some((step) => step.kind === "role" && step.actorId === player.id)) {
+    // A start-knowing role prints a second sentence too: the Godfather also
+    // kills when an Outsider died today (Godfather r3279). That printed step
+    // may already be queued, so the information is added beside it rather than
+    // skipped. Every other role keeps the guard: its normal wake is not
+    // duplicated.
+    if (START_KNOWING[roleId] !== true) return;
+  }
+  const declared = roleModule(roleId);
+  const startKnowing = START_KNOWING[roleId] === true;
+  const declaration =
+    night === 1 || startKnowing ? firstNightStepOf(declared) : otherNightStepOf(declared);
+  if (!declaration) return;
+
+  const restore = (spec: NightStepSpec, order: number) => {
+    if (
+      queue.some(
+        (step) =>
+          step.kind === "role" &&
+          step.actorId === player.id &&
+          step.roleId === roleId &&
+          step.infoKind === (spec.infoKind || "none") &&
+          step.targetMode === (spec.target || "none"),
+      )
+    )
+      return;
+    if (spec.actor) {
+      const holder = spec.actor(state, night);
+      if (holder?.id !== player.id) return;
+    } else if (!player.alive) {
+      return;
+    }
+    const step = makeBmrStep(state, order, roleId, player, { ...spec });
+    if (roleId === "godfather" && (spec.infoKind || "none") === "note") {
+      const note = godfatherOutsidersNote(state);
+      setStepNote(step, note.textKey, note.textVars, note.text);
+    }
+    insertStepInto(queue, step);
+  };
+  restore(declaration, startKnowing ? afterOrder + 0.1 : slot);
+  if (startKnowing && night !== 1) {
+    const printed = otherNightStepOf(declared);
+    // Only a printed wake that qualifies for this holder tonight is restored;
+    // the Grandmother's death note declares no actor and never is.
+    if (printed?.actor) restore(printed, slot);
+  }
 }
 
 export function bmrDemonHasLunatic(state: GameState): boolean {

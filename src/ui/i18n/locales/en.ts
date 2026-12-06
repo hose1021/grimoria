@@ -809,6 +809,7 @@ export default {
   "error.professor-dead-only": "The Professor chooses a dead player.",
   "error.drunk-recipient": "Only one of the chosen players becomes drunk.",
   "error.drunk-required": "Choose which of the chosen players is drunk.",
+  "error.gambler-guess": "Choose the character the Gambler guesses.",
   "error.68": "It is daytime: finish the day first.",
   "error.mathematician-self": "The Mathematician does not detect their own abnormal ability.",
   "error.bag-count": "The player count must be 5 to 15.",
@@ -1151,6 +1152,7 @@ export default {
     "Choose two players: they are safe tonight. Decide which one is drunk until dusk.",
   "note.bmr.sailorChoice": "Chose: {target}. Drunk until dusk: {drunk}.",
   "note.bmr.innkeeperChoice": "Protected: {targets}. Drunk until dusk: {drunk}.",
+  "note.bmr.innkeeperSelfDrunk": "No protection. Chose: {targets}. Drunk until dusk: {drunk}.",
   "note.bmr.courtierChoice": "Chose the character: {role}. Drunk until dusk: {players}.",
   "note.bmr.courtierFailed": "Chose the character: {role}. The ability failed.",
   "note.bmr.gambler":

@@ -25,6 +25,7 @@ import { checkWin, kill, resolveAttack, resolveDemonDeath } from "./death.ts";
 import { givenBy, isImpaired, SAFE_EFFECT, SURVIVES_EXECUTION_EFFECT } from "./effects.ts";
 import { keepDemonAsleep } from "./bmr.ts";
 import { delayPukkaDeath, poisonPukkaPlayer, pukkaPendings, resolvePukkaDeath } from "./pukka.ts";
+import { writesTrueInnkeeperNote } from "./command-versions.ts";
 
 /** The host's answers for one step. The command path has validated them. */
 export interface HostAnswers {
@@ -80,6 +81,7 @@ export function applyRoleAbility(
     drunkId: answers.drunkId ?? null,
     impaired: isImpaired(state, actorId, at),
     at: { phase: "night", number: at.number },
+    truthfulNote: writesTrueInnkeeperNote(ports.rulesetVersion),
     pendings: pukkaPendings(state, actorId).map((effect): PendingDeathFact => ({
       id: effect.id,
       playerId: effect.targetId == null ? null : String(effect.targetId),

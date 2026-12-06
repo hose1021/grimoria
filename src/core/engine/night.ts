@@ -109,6 +109,7 @@ import {
   requiresSweetheartDeathChoice,
   requiresWorkingLedgerClear,
   enforcesSvCommandContracts,
+  requiresGamblerGuess,
 } from "./command-versions.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { systemPorts } from "../model/ports.ts";
@@ -126,6 +127,7 @@ import {
   applyBmrGoonTrigger,
   buildBmrNightQueue,
   completeBmrStep,
+  professorTargetLegal,
 } from "./bmr.ts";
 import {
   appendSvConditionalSteps,
@@ -706,6 +708,22 @@ export function completeStep(
       return { ok: false, errorCode: "error.55", error: "Нельзя выбрать мёртвого игрока." };
     }
   }
+  // A step whose printed ability names a character as well as a player cannot
+  // complete on a target alone; the generic field comes from the role module.
+  // A journal recorded before `GAMBLER_GUESS_RULESET_VERSION` kept its
+  // target-only completion, so the gate leaves it replayable.
+  if (
+    step.bmr &&
+    step.requiresRoleChoice &&
+    !options.roleId &&
+    requiresGamblerGuess(ports.rulesetVersion)
+  ) {
+    return {
+      ok: false,
+      errorCode: "error.gambler-guess",
+      error: "Выберите персонажа, которого называет Игрок.",
+    };
+  }
   if (step.previousTarget && targets.includes(step.previousTarget)) {
     return {
       ok: false,
@@ -744,7 +762,9 @@ export function completeStep(
   if (step.bmr) {
     if (step.roleId === "professor" && targets[0]) {
       const target = playerById(state, targets[0]);
-      if (target && target.alive) {
+      // Professor r3298: "choose a dead player". A registered-dead Zombuul is
+      // dead to every ability, so it is a legal choice that resurrects nobody.
+      if (target && !professorTargetLegal(target)) {
         return {
           ok: false,
           errorCode: "error.professor-dead-only",
@@ -806,7 +826,12 @@ export function completeStep(
       }
       state.setup.grandmotherId = grandchild.id;
     }
-    if (step.roleId === "lunatic" && actor && targets[0]! && nightAt(state).number > 1) {
+    if (
+      step.roleId === "lunatic" &&
+      actor &&
+      targets[0]! &&
+      (nightAt(state).number > 1 || step.pretend === true)
+    ) {
       actor.used = actor.used || {};
       actor.used.lunaticTarget = targets[0]!;
       actor.used.lunaticTargetNight = nightAt(state).number;

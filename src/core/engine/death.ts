@@ -77,11 +77,17 @@ export function kill(
     // Keep the real cause so the Innkeeper (any ability) and the Devil's
     // Advocate (execution) still resolve. The Soldier is safe from the Demon
     // only, so it reads a separate attribution rather than the cause alone.
-    const prevented = bmrCannotDie(state, playerId, at, {
-      cause,
-      demonAttack: cause === "demon" || extra.demon === true,
-      bypassProtection: extra.bypassProtection === true,
-    });
+    const prevented = bmrCannotDie(
+      state,
+      playerId,
+      at,
+      {
+        cause,
+        demonAttack: cause === "demon" || extra.demon === true,
+        bypassProtection: extra.bypassProtection === true,
+      },
+      ports,
+    );
     if (prevented) {
       if (prevented === "fool") {
         player.used = player.used || {};

@@ -27,6 +27,17 @@ All notable changes to Grimoria are recorded here. The format follows
 - Make the healthy Sweetheart's death choice mandatory, and record the Klutz's public choice only after the death is announced; older journals keep the skip and the night choice (#630).
 - Refuse the Klutz's public choice from the night step as well, so the host cannot set the winner before the death is announced: the step stays skippable and an older journal keeps its night completion (#630).
 - Hold the Barber and the Pit-Hag to their pinned rules: a Barber pair that holds a dead Demon is refused with no character moved, and a Demon the Pit-Hag creates takes its own optional wake, so the host may skip it or decide that no one dies; older journals keep the old pair acceptance and the old suppression (#630).
+- The Tea Lady protects only when both of her registered-alive neighbours exist and are good, so a lone good neighbour or a registered-dead Zombuul no longer grants protection (#629).
+- Count an optional night role that woke and declined its ability as having woken, so the Chambermaid learns 1 after an Assassin shakes their head no (#629).
+- Resolve a Shabaloth's or Po's deaths in the order the host chose the players, so a Tea Lady chosen before her neighbour no longer protects the neighbour after her own death (#629).
+- Let the Moonchild choose only a player who registers as alive, so a Zombuul after its first death cannot be picked (#629).
+- Require the Gambler's guessed character, so a target without a guess is rejected and changes nothing (#629).
+- Describe the Innkeeper's real outcome when they make themself drunk: the step note no longer claims a protection that does not exist (#629).
+- Wake a player resurrected by the Professor or regurgitated by the Shabaloth as soon as the reviving step ends when their ability is "you start knowing", and let a returned Godfather learn the Outsiders in play again (#629).
+- Give a Godfather regurgitated on a night when an Outsider died that day both the Outsider list and the revenge kill, on distinct step keys (#629).
+- A Bad Moon Rising night step whose ability kills (Shabaloth, Po, Zombuul, Gossip, Godfather) is refused while a chosen, living, unprotected target has no recorded death, so a lawful night death can no longer be lost (#629).
+- The console prefills a killing step's lawful deaths, so choosing a target and pressing Open step completes the step while a protected target's empty outcome stays clearable (#629).
+- Let the Professor choose a registered-dead Zombuul: the dead-only check now reads registration like every other ability, so the choice is legal, the once-per-game is spent and nobody is raised or revealed (#629).
 - Keep a registered-dead player out of the day nomination picker, with a browser case that proves the Zombuul seat never charges and a living seat does (#573).
 - Undo and redo the journal that arrived with a save when replaying it rebuilds the loaded state, explain a disabled history button, and show a rejected undo or redo in the console banner (#593).
 

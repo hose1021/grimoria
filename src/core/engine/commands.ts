@@ -71,7 +71,7 @@ import {
 import { autoSecrets, claimSeat, dealGame } from "./setup.ts";
 import { lifecycleGuard } from "./lifecycle.ts";
 import { manualCorrection } from "./corrections.ts";
-import { recordBmrOutcome, resurrectPlayer } from "./bmr.ts";
+import { recordBmrOutcome, resurrectPlayer, unrecordedBmrDeath } from "./bmr.ts";
 import { resolveSuspendedPukkaDeaths } from "./pukka.ts";
 import { DEMON_ROLES, recordAbnormal, recordKlutzChoice, recordSvOutcome } from "./sv.ts";
 import { chooseDemonHeir, setWinner } from "./death.ts";
@@ -101,7 +101,11 @@ import {
 } from "./setup-commands.ts";
 
 export { RULESET_VERSION, SUPPORTED_RULESET_VERSIONS } from "./command-versions.ts";
-import { SUPPORTED_RULESET_VERSIONS, enforcesSvCommandContracts } from "./command-versions.ts";
+import {
+  SUPPORTED_RULESET_VERSIONS,
+  enforcesSvCommandContracts,
+  requiresBmrKillingOutcome,
+} from "./command-versions.ts";
 export const COMMAND_STATUS = {
   ALLOWED: "allowed",
   REJECTED: "rejected",
@@ -217,6 +221,19 @@ function completeNightStep(
   if (payload.given != null) options.given = payload.given;
   const result = completeStep(state, payload.key, options, ports);
   if (!result || result.ok === false) return result;
+  if (step.bmr) {
+    const deathIds = payload.deathIds || [];
+    if (requiresBmrKillingOutcome(ports.rulesetVersion)) {
+      const missing = unrecordedBmrDeath(state, step, deathIds);
+      if (missing) {
+        return {
+          ok: false,
+          errorCode: "error.51",
+          error: "Способность убивает выбранную цель: отметьте смерть.",
+        };
+      }
+    }
+  }
   if (step.bmr || step.sv) {
     const deathIds = payload.deathIds || [];
     // A Sects & Violets Demon step reaches its own validator even with no

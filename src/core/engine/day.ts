@@ -39,7 +39,11 @@ import type { Juggler } from "../model/types.ts";
 import { systemPorts } from "../model/ports.ts";
 import { effectActive, isImpaired, butlerMaster } from "./effects.ts";
 import { appendConditionalSteps, buildNightQueue } from "./night.ts";
-import { enforcesSvCommandContracts, repeatsDemonWake } from "./command-versions.ts";
+import {
+  enforcesSvCommandContracts,
+  rejectsRegisteredDeadChoice,
+  repeatsDemonWake,
+} from "./command-versions.ts";
 import {
   MADNESS_PENALTIES,
   activeMadness,
@@ -706,7 +710,10 @@ export function moonchildChoice(
   );
   if (!moonchild) return { ok: false, errorCode: "error.29", error: "Дитя Луны не может выбрать." };
   const target = playerById(state, targetId);
-  if (!target || !target.alive)
+  const targetAlive = rejectsRegisteredDeadChoice(ports.rulesetVersion)
+    ? registersAlive(target)
+    : Boolean(target && target.alive);
+  if (!target || !targetAlive)
     return { ok: false, errorCode: "error.31", error: "Цель должна быть живой." };
   moonchild.used = moonchild.used || {};
   moonchild.used.moonchildTarget = target.id;

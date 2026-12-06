@@ -804,6 +804,7 @@ export default {
   "error.professor-dead-only": "Professor ölmüş oyunçu seçir.",
   "error.drunk-recipient": "Seçilmiş oyunçulardan yalnız biri sərxoş olur.",
   "error.drunk-required": "Seçilmiş oyunçulardan hansının sərxoş olduğunu seçin.",
+  "error.gambler-guess": "Qumarbazın təxmin etdiyi personajı seçin.",
   "error.68": "İndi gündüzdür: əvvəlcə günü bitirin.",
   "error.mathematician-self": "Riyaziyyatçı öz anormal qabiliyyətini aşkar etmir.",
   "error.bag-count": "Oyunçu sayı 5 ilə 15 arasında olmalıdır.",
@@ -1141,6 +1142,8 @@ export default {
     "İki oyunçu seçin: bu gecə təhlükəsizdirlər. Hansının gün batana qədər sərxoş olduğunu qərar verin.",
   "note.bmr.sailorChoice": "Seçim: {target}. Gün batana qədər sərxoş: {drunk}.",
   "note.bmr.innkeeperChoice": "Qorunanlar: {targets}. Gün batana qədər sərxoş: {drunk}.",
+  "note.bmr.innkeeperSelfDrunk":
+    "Qoruma yoxdur. Seçildi: {targets}. Gün batana qədər sərxoş: {drunk}.",
   "note.bmr.courtierChoice": "Seçilən personaj: {role}. Gün batana qədər sərxoş: {players}.",
   "note.bmr.courtierFailed": "Seçilən personaj: {role}. Qabiliyyət işləmədi.",
   "note.bmr.gambler": "Oyunçu seçin və rolunu soruşun. Cavab yanlışdırsa, Qumarbaz ölür.",

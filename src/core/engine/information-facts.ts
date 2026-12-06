@@ -11,7 +11,9 @@ import { aliveNeighbors } from "./context.ts";
 import { readsRegisteredLife } from "./command-versions.ts";
 import { isImpaired } from "./effects.ts";
 import type { InformationContext } from "../roles/ability.ts";
-import { wokeTonight } from "../roles/wake-facts.ts";
+import { CURRENT_WAKE_RULES, wokeTonight } from "../roles/wake-facts.ts";
+import type { WakeRules } from "../roles/wake-facts.ts";
+import { countsDeclinedWake } from "./command-versions.ts";
 
 export type Registrations = Record<string, string>;
 
@@ -175,9 +177,19 @@ export function informationFacts(
     twins?: InformationContext["twins"];
     /** The ruleset the command was recorded under. */
     version?: string | undefined;
+    /**
+     * The recorded ruleset version, when a command supplies one. The wake set
+     * reads a declined optional step from it, so an old journal's Chambermaid
+     * answer replays exactly as recorded.
+     */
+    rulesetVersion?: string | undefined;
   },
 ): InformationContext {
   const { registrations } = query;
+  const wakeRules: WakeRules =
+    query.rulesetVersion === undefined
+      ? CURRENT_WAKE_RULES
+      : { countsDeclined: countsDeclinedWake(query.rulesetVersion) };
   return {
     actorId: query.actorId,
     infoKind: query.infoKind,
@@ -190,7 +202,7 @@ export function informationFacts(
         ? registersAlive(playerById(state, playerId))
         : Boolean(playerById(state, playerId)?.alive),
     abnormalCount: abnormalCount(state),
-    wokeTonight: (playerId: string) => wokeTonight(state, playerId),
+    wokeTonight: (playerId: string) => wokeTonight(state, playerId, wakeRules),
     aliveNeighborIds: (playerId) => aliveNeighbors(state, playerId),
     registeredTeamOf: (playerId) => alignmentOf(state, playerById(state, playerId), registrations),
     // Recluse r3007 and Spy r3118: a sober and healthy Recluse might register
