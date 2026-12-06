@@ -3594,6 +3594,52 @@ test("the Vigormortis retention ends when the Vigormortis dies (SNV-VIGORMORTIS-
   assert.equal(poison.active, false, "the poison ends with the Vigormortis");
 });
 
+test("a completeStep command cannot close a working Demon's night without a death (SNV-FANGGU-05)", () => {
+  const state = make({ 1: "clockmaker", 2: "oracle", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  const step = stepFor(state, "fanggu");
+  const rejected = applyCommand(state, {
+    id: "legacy-demon-empty",
+    type: "completeStep",
+    payload: { key: step.key, options: { targetIds: ["2"] } },
+  });
+  assert.equal(rejected.status, "rejected", JSON.stringify(rejected));
+  assert.equal("errorCode" in rejected ? rejected.errorCode : null, "error.51");
+  assert.equal(state.players["2"].alive, true, "no death was recorded");
+  const allowed = applyCommand(state, {
+    id: "app-demon-death",
+    type: "completeNightStep",
+    payload: { key: step.key, targetIds: ["2"], deathIds: ["2"] },
+  });
+  assert.equal(allowed.status, "allowed", JSON.stringify(allowed));
+  assert.equal(state.players["2"].alive, false, "the app path records the death");
+});
+
+test("a new Vigormortis does not revive another holder's kill (SNV-VIGORMORTIS-02)", () => {
+  const state = make(
+    { 1: "clockmaker", 2: "cerenovus", 3: "sage", 8: "vigormortis" },
+    { count: 8 },
+  );
+  laterNight(state);
+  const step = stepFor(state, "vigormortis");
+  completeStep(state, step.key, { targetIds: ["2"] });
+  recordSvOutcome(state, step.key, { deathIds: ["2"] });
+  const death = state.deaths.find((entry) => entry.playerId === "2")!;
+  assert.equal(death.killerBinding, true, "the new death binds its killer");
+  assert.equal(minionRetainsAbility(state, "2"), true, "the killer keeps the ability");
+  // The killer loses the character, and another character becomes a Vigormortis.
+  replaceCharacter(state, "8", "vortox");
+  replaceCharacter(state, "3", "vigormortis");
+  assert.equal(
+    minionRetainsAbility(state, "2"),
+    false,
+    "the old kill does not follow a new holder",
+  );
+  reconcileVigormortisPoison(state);
+  const poison = state.effects.find((effect) => effect.vigormortis === true)!;
+  assert.equal(poison.active, false, "the poisoned neighbour is healthy again");
+});
+
 test("executing the Vigormortis ends its poison while another Demon lives (SNV-VIGORMORTIS-02)", () => {
   const state = make({ 1: "clockmaker", 2: "cerenovus", 8: "vigormortis" }, { count: 8 });
   laterNight(state);
@@ -7134,6 +7180,7 @@ test("a Sects & Violets Demon's step changes nothing but the step, and the host'
             demon: true,
             ability: demon,
             attackerId: "8",
+            ...(demon === "vigormortis" ? { killerBinding: true } : {}),
           },
         ],
       },

@@ -44,7 +44,7 @@ import { currentAt } from "./context.ts";
 import { defaultRuntime, hashString } from "./runtime.ts";
 import type { Runtime } from "./runtime.ts";
 
-import { completeStep, endNight, skipStep, startNight } from "./night.ts";
+import { completeStep, endNight, skipStep, startNight, svDemonOutcomeMissing } from "./night.ts";
 import {
   applyMadnessPenalty,
   artistQuestion,
@@ -279,13 +279,19 @@ interface CommandSpec<K extends keyof CommandPayloads> {
 const COMMANDS = {
   startNight: { apply: (state, _payload, ports) => startNight(state, ports) },
   completeStep: {
-    apply: (state, payload, ports) =>
-      completeStep(
+    apply: (state, payload, ports) => {
+      const result = completeStep(
         state,
         payload.key,
         payload.options as Parameters<typeof completeStep>[2],
         ports,
-      ),
+      );
+      const step = state.night.queue.find((candidate) => candidate.key === payload.key);
+      if (step && svDemonOutcomeMissing(state, ports.rulesetVersion) === step.roleId) {
+        return { ok: false, errorCode: "error.51", error: "Демон убивает выбранную цель." };
+      }
+      return result;
+    },
   },
   completeNightStep: { apply: (state, payload, ports) => completeNightStep(state, payload, ports) },
   endNight: { apply: (state, _payload, ports) => endNight(state, ports) },

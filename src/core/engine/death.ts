@@ -64,6 +64,8 @@ export function kill(
     bmr?: string | boolean;
     /** The player whose attack caused this death; Sage r3009 names it. */
     attackerId?: string;
+    /** The death binds the Vigormortis retention to the named attacker. */
+    killerBinding?: boolean;
   } = {},
   ports: CommandExecutionContext = systemPorts,
 ): Death | null {

@@ -138,13 +138,13 @@ test("the Tinker, the Po and the Shabaloth resolve on the night-step capability,
 test("the four Sects & Violets Demons resolve on the night-step capability, not in the step completion", () => {
   const facts = roleModules();
   // The Demon set, the outcome of the step where the host marks the death,
-  // and the shared mechanics each Demon keeps: the Fang Gu's once-per-game
-  // jump, the No Dashii's and the Vigormortis's poison, and the Vortox's
-  // false information and win at dusk.
+  // the killer-binding flag on that death, and the shared mechanics each Demon
+  // keeps: the Fang Gu's once-per-game jump, the No Dashii's and the
+  // Vigormortis's poison, and the Vortox's false information and win at dusk.
   const expected = {
     fanggu: ["sv.ts×5"],
     nodashii: ["sv.ts×3"],
-    vigormortis: ["sv.ts×2"],
+    vigormortis: ["sv.ts×3"],
     vortox: ["death.ts×2", "sv.ts×2"],
   };
   for (const [id, locations] of Object.entries(expected)) {

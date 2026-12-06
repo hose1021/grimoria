@@ -57,7 +57,7 @@ import { systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { checkWin, evilTwinPair, kill, setWinner } from "./death.ts";
 import { activeEffects, bmrCannotDie, isImpaired, protectionFor, soldierSafe } from "./effects.ts";
-import { vigormortisActive } from "./retention.ts";
+import { vigormortisRetainsFor } from "./retention.ts";
 import {
   deathStepOf,
   firstNightStepOf,
@@ -937,7 +937,6 @@ export function reconcileNoDashiiPoison(state: GameState) {
 // exists and the dead source is still a Minion (r3015). Recompute after
 // deaths, character changes and source loss.
 export function reconcileVigormortisPoison(state: GameState) {
-  const active = vigormortisActive(state);
   for (const effect of state.effects) {
     if (effect.vigormortis !== true) continue;
     const source = effect.sourceId == null ? null : playerById(state, effect.sourceId);
@@ -945,8 +944,8 @@ export function reconcileVigormortisPoison(state: GameState) {
     // impairment: a drunk or poisoned dead Minion's ability does nothing, so
     // the neighbour is healthy until the Minion is sober and healthy again.
     const shouldBeActive = Boolean(
-      active &&
       source &&
+      vigormortisRetainsFor(state, source.id) &&
       roleTeam(source.roleId || "") === "minion" &&
       !isImpaired(state, source.id, currentAt(state)),
     );
@@ -2091,6 +2090,9 @@ export function recordSvOutcome(
           ability: step.roleId || "",
           ...(step.actorId && recordsAttackSource(ports.rulesetVersion)
             ? { attackerId: step.actorId }
+            : {}),
+          ...(step.roleId === "vigormortis" && enforcesSvCommandContracts(ports.rulesetVersion)
+            ? { killerBinding: true }
             : {}),
         },
         ports,

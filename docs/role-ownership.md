@@ -98,7 +98,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `tinker` | bmr | capability:night-step | day.ts×2, bmr.ts×4 | BMR-TINKER-01 (host-choice, r3282) | capability + engine reference |
 | `towncrier` | snv | capability:night-step, capability:information | sv.ts×1, host-choice.ts×1 | SNV-TOWNCRIER-01 (verified, r3360) | capability + engine reference |
 | `undertaker` | tb | capability:night-step, capability:information | — | TB-UNDERTAKER-01 (verified, r3202) | capability |
-| `vigormortis` | snv | capability:night-step | sv.ts×2 | SNV-VIGORMORTIS-01 (verified, r3318)<br>SNV-VIGORMORTIS-02 (verified, r3318)<br>SNV-VIGORMORTIS-03 (verified, r3318)<br>SNV-VIGORMORTIS-04 (verified, r3318)<br>SNV-VIGORMORTIS-05 (verified, r3318) | capability + engine reference |
+| `vigormortis` | snv | capability:night-step | sv.ts×3 | SNV-VIGORMORTIS-01 (verified, r3318)<br>SNV-VIGORMORTIS-02 (verified, r3318)<br>SNV-VIGORMORTIS-03 (verified, r3318)<br>SNV-VIGORMORTIS-04 (verified, r3318)<br>SNV-VIGORMORTIS-05 (verified, r3318) | capability + engine reference |
 | `virgin` | tb | — | day.ts×5 | TB-VIRGIN-01 (verified, r3211) | engine branch |
 | `vortox` | snv | capability:night-step | death.ts×2, sv.ts×2 | SNV-VORTOX-01 (verified, r3316)<br>SNV-VORTOX-02 (host-choice, r3316)<br>SNV-VORTOX-03 (verified, r3316) | capability + engine reference |
 | `washerwoman` | tb | capability:night-step, capability:information | setup.ts×3 | TB-WASHERWOMAN-01 (verified, r2630) | capability + engine reference |

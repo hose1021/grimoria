@@ -5487,6 +5487,11 @@
       "name": "a completeNightStep that settles the Klutz choice at night is refused (SNV-KLUTZ-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a completeStep command cannot close a working Demon's night without a death (SNV-FANGGU-05)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a completeStep command cannot close a working Demon's night without a death (SNV-FANGGU-05)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a custom all-Sects-and-Violets script is accepted and a mixed one is rejected",
       "file": "src/core/engine/snv.test.ts",
       "name": "a custom all-Sects-and-Violets script is accepted and a mixed one is rejected"
@@ -5695,6 +5700,11 @@
       "key": "src/core/engine/snv.test.ts::a Mutant can be executed on the first night (Mutant r1755)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Mutant can be executed on the first night (Mutant r1755)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a new Vigormortis does not revive another holder's kill (SNV-VIGORMORTIS-02)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a new Vigormortis does not revive another holder's kill (SNV-VIGORMORTIS-02)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a night madness execution of the good twin wins for evil (SNV-EVILTWIN-01)",

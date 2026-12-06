@@ -107,12 +107,13 @@ import {
   rejectsMandatorySkip,
   requiresSweetheartDeathChoice,
   requiresWorkingLedgerClear,
+  validatesSvDemonDeath,
 } from "./command-versions.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { systemPorts } from "../model/ports.ts";
 import { applyRoleAbility } from "./ability.ts";
 import type { AttackResult } from "./ability.ts";
-import { isImpaired } from "./effects.ts";
+import { isImpaired, mayorRedirects, protectionFor, soldierSafe } from "./effects.ts";
 
 import { infoForStep } from "./information.ts";
 import { characterChoices } from "./information-facts.ts";
@@ -1150,6 +1151,40 @@ export function completeSystemStep(
 
 // ---------------------------------------------------------------------------
 // Information
+
+// A done Sects & Violets Demon step must leave the chosen living, unprotected
+// target dead unless the ability could not kill. The legacy completeStep
+// command records no death, so its handler runs this check.
+export function svDemonOutcomeMissing(state: GameState, version?: string): RoleId | null {
+  if (!validatesSvDemonDeath(version)) return null;
+  const night = nightAt(state).number;
+  for (const step of state.night.queue) {
+    if (!step.sv || !step.done || step.skipped || step.arbitraryDeaths) continue;
+    if (roleTeam(step.roleId || "") !== "demon") continue;
+    const actor = step.actorId ? playerById(state, step.actorId) : null;
+    if (!actor || !actor.alive || isImpaired(state, actor.id)) continue;
+    const targetId = Array.isArray(step.targetIds) ? step.targetIds[0] : null;
+    const target = targetId ? playerById(state, String(targetId)) : null;
+    if (!target || !target.alive) continue;
+    if (protectionFor(state, target.id) || soldierSafe(state, target.id)) continue;
+    const died = state.deaths.some(
+      (death) =>
+        !death.fake &&
+        death.playerId === target.id &&
+        death.phase === "night" &&
+        death.number === night,
+    );
+    // A working Mayor may redirect the attack to another player.
+    if (!died && mayorRedirects(state, target.id)) {
+      const redirected = state.deaths.some(
+        (death) => !death.fake && death.phase === "night" && death.number === night,
+      );
+      if (redirected) continue;
+    }
+    if (!died) return step.roleId || null;
+  }
+  return null;
+}
 
 export function endNight(state: GameState, ports: CommandExecutionContext = systemPorts) {
   const guard = lifecycleGuard(state, "endNight");
