@@ -2022,6 +2022,11 @@
       "name": "a Minstrel killed at night ends everyone's drunkenness (BMR-MINSTREL-01)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::a Moonchild choice recorded before the registered-dead rule keeps the Zombuul (BMR-MOONCHILD-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Moonchild choice recorded before the registered-dead rule keeps the Zombuul (BMR-MOONCHILD-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a Moonchild poisoned at night does not kill a sober choice (BMR-MOONCHILD-01, BMR-PUKKA-04)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a Moonchild poisoned at night does not kill a sober choice (BMR-MOONCHILD-01, BMR-PUKKA-04)"
@@ -5160,6 +5165,11 @@
       "key": "src/core/engine/model-based.test.ts::a legal Trouble Brewing game keeps state invariants through several full days",
       "file": "src/core/engine/model-based.test.ts",
       "name": "a legal Trouble Brewing game keeps state invariants through several full days"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::a Moonchild choice recorded before the registered-dead rule still replays",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "a Moonchild choice recorded before the registered-dead rule still replays"
     },
     {
       "key": "src/core/engine/persistence-corpus.test.ts::every committed released save has exact provenance and a valid ledger",

@@ -126,3 +126,27 @@ test("the 18-entry legacy journal is present and replays", () => {
   assert.equal(result.ok, true, result.ok ? "" : result.error);
   if (result.ok) assert.deepEqual(canonicalState(result.state), canonicalState(game));
 });
+
+test("a Moonchild choice recorded before the registered-dead rule still replays", () => {
+  // Recorded at tb-bmr-snv-2026-12-05.1: the Moonchild asked for the Zombuul
+  // after its first death, so the target is alive but registers dead. The old
+  // check accepted it; the rule from tb-bmr-snv-2026-12-06.5 refuses it, so the
+  // gate must keep the recorded acceptance and its stored choice (Moonchild
+  // r3281, issue #629).
+  const game = gameOf(
+    JSON.parse(
+      readFileSync(
+        ROOT + "src/core/engine/fixtures/legacy-moonchild-registered-dead-game.json",
+        "utf8",
+      ),
+    ),
+  );
+  assert.equal(game.players["6"].alive, true);
+  assert.equal(game.players["6"].registeredDead, true);
+  assert.equal(game.players["4"].used?.moonchildTarget, "6");
+  const result = replay(game.journal);
+  assert.equal(result.ok, true, result.ok ? "" : result.error);
+  if (!result.ok) return;
+  assert.deepEqual(canonicalState(result.state), canonicalState(game));
+  assert.equal(result.state.players["4"].used?.moonchildTarget, "6");
+});
