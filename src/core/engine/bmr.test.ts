@@ -53,7 +53,7 @@ import {
 } from "./index.ts";
 import { badMoonRisingScript } from "../model/scripts.ts";
 import { systemPorts } from "../model/ports.ts";
-import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "./command-versions.ts";
+import { ANY_STEP_RESURRECTS_RULESET_VERSION, RULESET_VERSION } from "./command-versions.ts";
 import type {
   AllowedResult,
   DomainEvent,
@@ -4699,6 +4699,33 @@ test("the Chambermaid counts an unused optional wake but not a skipped mandatory
     info.value,
     1,
     "the declined Assassin woke; the Sailor's unresolved mandatory wake is not counted",
+  );
+});
+
+test("a command sent now counts the declined Assassin wake for the Chambermaid (BMR-CHAMBERMAID-01)", () => {
+  const state = assassinNightTwo();
+  const sailor = state.night.queue.find(
+    (step) => step.roleId === "sailor" && !step.done && !step.skipped,
+  );
+  assert.ok(sailor?.actorId, "the Sailor has a mandatory wake");
+  assert.equal(completeStep(state, sailor.key, { targetIds: ["1"], drunkId: "1" }).ok, true);
+  const assassin = assassinStep(state);
+  assert.ok(assassin?.actorId, "the Assassin wakes on the second night");
+  assert.equal(skipStep(state, assassin.key, "declined").ok, true);
+  const chambermaid = state.night.queue.find((step) => step.roleId === "chambermaid");
+  assert.ok(chambermaid, "the Chambermaid wakes");
+  const result = applyCommand(state, {
+    id: "chambermaid-declined-wake",
+    type: "completeNightStep",
+    payload: { key: chambermaid.key, targetIds: [assassin.actorId, sailor.actorId] },
+    rulesetVersion: RULESET_VERSION,
+  });
+  assert.equal(result.status, "allowed", JSON.stringify(result));
+  const stored = state.night.queue.find((step) => step.key === chambermaid.key)!;
+  assert.deepEqual(
+    stored.given,
+    { kind: "number", value: 2, impaired: false, needsChoice: false, options: [] },
+    "the live command counts both the Sailor and the declined Assassin",
   );
 });
 
