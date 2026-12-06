@@ -70,8 +70,8 @@ run's temp build; the evidence survives.
 The cheapest proof of a UI change. Use the case that already covers the surface.
 
 ```sh
-node .omp/skills/verify-grimoria/verify.ts focused bluffs-card
-node .omp/skills/verify-grimoria/verify.ts focused sv-demon-prefill abnormal-ledger
+node .omp/skills/verify-grimoria/verify.ts focused reveal-placards
+node .omp/skills/verify-grimoria/verify.ts focused reference-reading adjudication-persistence
 ```
 
 Each name must be a key of `focusedChecks` in `scripts/browser-check.ts`. List
@@ -86,7 +86,7 @@ console.log([...b.matchAll(/^\s*"?([A-Za-z0-9_-]+)"?:\s*[A-Za-z]/gm)].map(m=>m[1
 ### PR: the checks a reviewer reruns
 
 ```sh
-node .omp/skills/verify-grimoria/verify.ts pr bluffs-card
+node .omp/skills/verify-grimoria/verify.ts pr reveal-placards
 ```
 
 Runs typecheck, lint, format, `npm test`, the verified semantic gate and the
@@ -101,21 +101,28 @@ node .omp/skills/verify-grimoria/verify.ts release
 
 Runs `npm run verify`, `gates.ts --scope=all`, all full-game scenarios, the full
 Playwright suite, `check-version.ts` and `release:preflight`. Use it only on a
-release candidate whose release metadata already matches `VERSION`. It builds
-its own `/pocket/` test artifact for the scenarios, so it does not depend on the
-root-base `dist/` that `npm run verify` leaves behind.
+release candidate whose release metadata already matches `VERSION`. The scenario
+runner builds its own `/pocket/` artifact, so the root-base `dist/` that
+`npm run verify` leaves behind is not reused.
 
 Isolation: each run owns its temp tree, its evidence directory and a dynamic port
-per server; two `focused` or `pr` runs can proceed in parallel. The Chromium
-download cache and `npm run verify`'s `dist/` are shared, so do not run two
-`release` runs at once.
+per server. Every step starts from an environment with `PG_BROWSER_CHECK`,
+`PG_SKIP_BUILD`, `PG_SCENARIO_DIST` and `BASE_PATH` removed, so a shell export
+cannot narrow a release to one check or point it at a stale artifact. Two
+`focused` runs can proceed in parallel; the Chromium download cache and
+`npm run verify`'s `dist/` are shared, so do not run two `release` runs at once.
 
 ## Evidence
 
-- **Per run.** `evidence.json` records HEAD, branch, each command, its exit
-  code, its duration, its log path and any failure captures. A passing check
-  prints only `PASS <name>`; a failing one prints the assertion message, so read
-  the log for the reason and `evidence.json` for the verdict.
+- **Provenance.** Before the first step, `evidence.json` records the start HEAD,
+  branch and whether `git status --porcelain` was clean. After the last step it
+  records the end HEAD and tree. The `proof` field is `exact-head` only when both
+  match and the tree was clean all along, `dirty-tree` for uncommitted work, and
+  `unstable` when HEAD or the tree changed during the run, which fails the level.
+- **Mode.** Each result records the mode it actually ran, `full` or
+  `focused:<name>`, so a log cannot claim a suite it did not execute. A passing
+  check prints only `PASS <name>`; a failing one prints the assertion message, so
+  read the log for the reason and `evidence.json` for the verdict.
 - **Screenshots.** Copied from the run's `tmp/pocket-grimoire-check/` into
   `screenshots/` before the temp build is deleted, so they outlive the process.
   A case that takes no screenshot contributes none; that is not a failure.
@@ -123,9 +130,9 @@ download cache and `npm run verify`'s `dist/` are shared, so do not run two
   run's capture directories are copied to `captures/`, so a failing run still
   has its images at a stable path.
 - **Proof standard.** A pass is the check's own assertions against the built
-  artifact, never a claim in a PR body. Cite the run directory, the step name and
-  the HEAD `evidence.json` recorded. A run against an uncommitted tree reports
-  the working HEAD; say so.
+  artifact, never a claim in a PR body. Cite the run directory, the step name, its
+  mode and the HEAD `evidence.json` recorded. Only an `exact-head` run proves a
+  commit; a `dirty-tree` run proves the working tree alone.
 
 `pr` is a fast subset, not the PR gate. The gate is `npm run verify`
 (`AGENTS.md`); `pr` covers typecheck, lint, format, unit tests, the verified
@@ -160,6 +167,27 @@ except a manual `serve-dist.ts` you started, which `Ctrl-C` ends.
   step and the private handoffs.
 - [Day, vote and result](./features/day-vote-result.md) covers dawn, nomination,
   voting, execution and the game-end chronicle.
+
+## Maintaining this helper
+
+`verify.ts` exports `planSteps`, `baseEnv`, `readTree` and `proofOf`.
+`scripts/verification/verify-grimoria.test.ts` pins the plan against a hostile
+inherited environment and the provenance labels. The helper sits in the
+typecheck, lint and format paths, so `npm run verify` covers it.
+
+## Adjacent guarantees
+
+This skill runs the repository's checks. It does not own them. Point a review at
+the existing owner of each behavior:
+
+- Persistence, replay and undo: `src/entry/store.test.ts` and
+  `adjudicationPersistence` in `scripts/browser-check.ts`.
+- Offline and the service worker: `src/entry/offline.test.ts`,
+  `src/infrastructure/offline/offline-worker.test.ts` and
+  `scripts/serve-dist.test.ts`.
+- Privacy of roles, notes and secrets: `privateRevealPlacards`,
+  `cerenovusMadnessStaysPrivate` and `vortoxFalseInformationLabel` in
+  `scripts/browser-check.ts`, plus `src/application/read-models/`.
 
 ## Related
 

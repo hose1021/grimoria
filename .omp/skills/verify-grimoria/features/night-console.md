@@ -38,18 +38,14 @@ Preconditions:
 - **Private handoff.** Open the demon info card with `[data-act="show-info"]`;
   `[data-info-bluffs]` holds exactly the bluffs. Close with
   `[data-act="hide-card"]`.
-- **Reveal step.** After a Snake Charmer hit, a `youare` step is current. Click
-  `[data-act="show-step-reveal"]`; `[data-player-card]` shows the placard and the
-  token, and closing it changes no state.
-- **Proof.** `node .omp/skills/verify-grimoria/verify.ts focused step-reveal
-  mandatory-skip queue-panel` passes.
+- **Proof.** `node .omp/skills/verify-grimoria/verify.ts focused mandatory-skip
+  queue-panel` passes, and `evidence.json` records both steps with exit code 0.
 
 ## Gotchas
 
 - The private card is read-only and frozen; editing the game while it is open
   replaces the covered surface instead of redrawing it.
-- A reveal step is legal for a dead player and must not be pruned; a case that
-  skips it tests the wrong path.
+- A reveal step is not part of this surface yet; it lands with #594 and #595.
 - The dock count includes host actions from the day-help sheet, so a count is
   not a role-form count.
 - Reveal steps exist only at ruleset versions that queue them; an older journal

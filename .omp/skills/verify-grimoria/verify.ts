@@ -4,8 +4,8 @@
 // log as proof, and copies the browser screenshots beside them before cleanup.
 //
 //   node .omp/skills/verify-grimoria/verify.ts doctor
-//   node .omp/skills/verify-grimoria/verify.ts focused bluffs-card step-reveal
-//   node .omp/skills/verify-grimoria/verify.ts pr bluffs-card
+//   node .omp/skills/verify-grimoria/verify.ts focused reference-reading step-action
+//   node .omp/skills/verify-grimoria/verify.ts pr reveal-placards
 //   node .omp/skills/verify-grimoria/verify.ts release
 //
 // GRIMORIA_EVIDENCE_DIR sets the proof root (default $TMPDIR/grimoria-verify).
@@ -16,27 +16,55 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
-
-// The project-subpath build the scenario kit serves. Kept local so this skill
-// works on any dev tree, including one without the base-path export (#615).
-const SCENARIO_BASE_PATH = "/pocket/";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../../..");
+const scripts = join(root, "scripts");
 const run = promisify(execFile);
 const evidenceRoot = process.env.GRIMORIA_EVIDENCE_DIR || join(tmpdir(), "grimoria-verify");
 const runId = new Date().toISOString().replace(/[:.]/g, "-") + "-" + process.pid.toString(36);
 const runDir = join(evidenceRoot, runId);
-// Children inherit TMPDIR, so a per-run value keeps the browser-check build, its
-// screenshots and the scenario artifact out of a concurrent run's way.
+// Children resolve tmpdir() from these, so a per-run value keeps the browser
+// build, its screenshots and the scenario artifact out of a concurrent run's way.
 const runTmp = join(runDir, "tmp");
 const shotsDir = join(runTmp, "pocket-grimoire-check");
+
+/**
+ * Variables a shell can export to narrow a step or point it at a stale
+ * artifact. Every child starts without them, so a hostile environment cannot
+ * turn a release into one focused check or a shared build.
+ */
+const INHERITED_SELECTORS = ["PG_BROWSER_CHECK", "PG_SKIP_BUILD", "PG_SCENARIO_DIST", "BASE_PATH"];
+
+export interface TreeState {
+  head: string;
+  branch: string;
+  dirty: boolean;
+  status: string;
+}
+
+export type Proof = "exact-head" | "dirty-tree" | "unstable";
+
+export interface PlannedStep {
+  name: string;
+  command: string;
+  args: string[];
+  mode: string;
+  env: NodeJS.ProcessEnv;
+}
+
+export interface PlanContext {
+  tmp: string;
+  inherited: NodeJS.ProcessEnv;
+  playwright: string | null;
+}
 
 interface StepResult {
   name: string;
   command: string;
+  mode: string;
   ms: number;
   ok: boolean;
   exitCode: number | null;
@@ -44,6 +72,104 @@ interface StepResult {
 }
 
 const results: StepResult[] = [];
+
+// npm is a .cmd shim on Windows, which execFile cannot start without a shell.
+// The CLI script beside node runs everywhere and keeps arguments unquoted.
+const npmCli = join(dirname(process.execPath), "node_modules", "npm", "bin", "npm-cli.js");
+const npmInvocation = existsSync(npmCli) ? [process.execPath, npmCli] : ["npm"];
+
+/** The start or end state of the tree the run proves. */
+export function readTree(): TreeState {
+  const git = (args: string[]) =>
+    spawnSync("git", args, { cwd: root, encoding: "utf8" }).stdout.trim();
+  const status = git(["status", "--porcelain"]);
+  return {
+    head: git(["rev-parse", "HEAD"]),
+    branch: git(["branch", "--show-current"]),
+    dirty: status.length > 0,
+    status,
+  };
+}
+
+/**
+ * A run proves the start commit only when HEAD and the tree stayed the same.
+ * Uncommitted work can pass every check, but it is not exact-HEAD proof.
+ */
+export function proofOf(start: TreeState, end: TreeState): Proof {
+  if (start.head !== end.head || start.status !== end.status) return "unstable";
+  return start.dirty ? "dirty-tree" : "exact-head";
+}
+
+/** A child environment with no inherited selector and a private temp root. */
+export function baseEnv(
+  inherited: NodeJS.ProcessEnv,
+  tmp: string,
+  extra: NodeJS.ProcessEnv = {},
+): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { ...inherited };
+  for (const name of INHERITED_SELECTORS) delete env[name];
+  env.TMPDIR = tmp;
+  env.TEMP = tmp;
+  env.TMP = tmp;
+  return Object.assign(env, extra);
+}
+
+/**
+ * The steps one level runs, with the environment and the browser mode each one
+ * actually gets. Kept pure so the hostile-environment regression can read it.
+ */
+export function planSteps(level: string, wanted: string[], ctx: PlanContext): PlannedStep[] {
+  const shared: NodeJS.ProcessEnv = {};
+  if (ctx.playwright) shared.PLAYWRIGHT_MODULE = ctx.playwright;
+  if (ctx.inherited.PG_SCENARIO_WORKERS)
+    shared.PG_SCENARIO_WORKERS = ctx.inherited.PG_SCENARIO_WORKERS;
+  const env = (extra: NodeJS.ProcessEnv = {}) =>
+    baseEnv(ctx.inherited, ctx.tmp, { ...shared, ...extra });
+  const npm = (script: string): PlannedStep => ({
+    name: script.replace(/:/g, "-"),
+    command: npmInvocation[0],
+    args: [...npmInvocation.slice(1), "run", script],
+    mode: "full",
+    env: env(),
+  });
+  const local = (name: string, file: string, args: string[], mode = "full"): PlannedStep => ({
+    name,
+    command: process.execPath,
+    args: [join(scripts, file), ...args],
+    mode,
+    env: env(),
+  });
+  const browser = (check: string | null): PlannedStep => ({
+    name: check ? `browser-${check}` : "browser-full",
+    command: process.execPath,
+    args: [join(scripts, "browser-check.ts")],
+    mode: check ? `focused:${check}` : "full",
+    env: env(check ? { PG_BROWSER_CHECK: check } : {}),
+  });
+
+  if (level === "focused") return wanted.map((check) => browser(check));
+
+  if (level === "pr") {
+    return [
+      npm("typecheck"),
+      npm("lint"),
+      npm("format:check"),
+      npm("test"),
+      local("semantic-verified", "verification/gates.ts", ["--scope=verified"]),
+      local("manifest-current", "verification/test-index.ts", ["--check"]),
+      ...wanted.map((check) => browser(check)),
+    ];
+  }
+
+  return [
+    npm("verify"),
+    local("semantic-all", "verification/gates.ts", ["--scope=all"]),
+    local("scenarios", "run-scenarios.ts", [], "self-built-artifact"),
+    browser(null),
+    local("version", "check-version.ts", []),
+    npm("release:preflight"),
+  ];
+}
 
 /**
  * Resolves the Playwright ESM entry the harness imports. The harness turns
@@ -63,25 +189,24 @@ function playwrightModule(): string | null {
   }
 }
 
-export async function step(
-  name: string,
-  command: string,
-  args: string[],
-  env: NodeJS.ProcessEnv = {},
-): Promise<StepResult> {
+export async function step(planned: PlannedStep): Promise<StepResult> {
   const started = Date.now();
-  const shown = [command, ...args].map((part) => (/[\s"]/.test(part) ? JSON.stringify(part) : part));
-  const logPath = join(runDir, `${String(results.length + 1).padStart(2, "0")}-${name}.log`);
-  let output = `$ ${shown.join(" ")}\nstarted ${new Date().toISOString()}\n\n`;
+  const shown = [planned.command, ...planned.args].map((part) =>
+    /[\s"]/.test(part) ? JSON.stringify(part) : part,
+  );
+  const logPath = join(
+    runDir,
+    `${String(results.length + 1).padStart(2, "0")}-${planned.name}.log`,
+  );
+  let output = `$ ${shown.join(" ")}\nstarted ${new Date().toISOString()}\nmode ${planned.mode}\n\n`;
   let ok = true;
   let exitCode: number | null = 0;
   try {
-    const { stdout, stderr } = await run(command, args, {
+    const { stdout, stderr } = await run(planned.command, planned.args, {
       cwd: root,
       timeout: 30 * 60 * 1000,
       maxBuffer: 64 * 1024 * 1024,
-      // A scenario build writes its own temp tree; never inherit a BASE_PATH.
-      env: { ...process.env, TMPDIR: runTmp, PG_SCENARIO_DIST: "", ...env },
+      env: planned.env,
     });
     output += stdout + (stderr ? `\n[stderr]\n${stderr}` : "");
   } catch (error) {
@@ -91,8 +216,9 @@ export async function step(
     output += (failed.stdout || "") + (failed.stderr ? `\n[stderr]\n${failed.stderr}` : "");
   }
   const result: StepResult = {
-    name,
+    name: planned.name,
     command: shown.join(" "),
+    mode: planned.mode,
     ms: Date.now() - started,
     ok,
     exitCode,
@@ -100,12 +226,10 @@ export async function step(
   };
   await writeFile(logPath, output);
   results.push(result);
-  console.log(`${ok ? "PASS" : "FAIL"} ${name} (${result.ms} ms) -> ${logPath}`);
+  console.log(
+    `${ok ? "PASS" : "FAIL"} ${planned.name} (${result.ms} ms, ${planned.mode}) -> ${logPath}`,
+  );
   return result;
-}
-
-async function npm(script: string): Promise<StepResult> {
-  return step(script.replace(/:/g, "-"), "npm", ["run", script]);
 }
 
 /** Copies this run's screenshots beside its logs so cleanup cannot eat them. */
@@ -136,20 +260,21 @@ async function collectFailureCaptures(): Promise<string[]> {
   return saved;
 }
 
-async function finish(level: string): Promise<number> {
+async function finish(level: string, start: TreeState): Promise<number> {
+  const end = readTree();
+  const proof = proofOf(start, end);
   const failed = results.filter((result) => !result.ok);
   // A failing step's leftovers are evidence, so copy them out before cleanup.
   const captures = failed.length ? await collectFailureCaptures() : [];
-  const git = (args: string[]) =>
-    spawnSync("git", args, { cwd: root, encoding: "utf8" }).stdout.trim();
   await writeFile(
     join(runDir, "evidence.json"),
     JSON.stringify(
       {
         level,
         run: runId,
-        head: git(["rev-parse", "HEAD"]),
-        branch: git(["branch", "--show-current"]),
+        proof,
+        start: { head: start.head, branch: start.branch, dirty: start.dirty },
+        end: { head: end.head, dirty: end.dirty },
         finishedAt: new Date().toISOString(),
         results,
         failed: failed.map((result) => result.name),
@@ -164,9 +289,16 @@ async function finish(level: string): Promise<number> {
   if (!failed.length) await rm(runTmp, { recursive: true, force: true });
   console.log(`\n${results.length - failed.length}/${results.length} steps passed.`);
   console.log(`Evidence: ${runDir}`);
+  console.log(
+    `Proof: ${proof} at ${start.head.slice(0, 12)}${start.dirty ? " (dirty tree)" : " (clean tree)"}`,
+  );
   if (failed.length) {
     console.log(`Failed: ${failed.map((result) => result.name).join(", ")}`);
     if (captures.length) console.log(`Failure captures: ${captures.join(", ")}`);
+    return 1;
+  }
+  if (proof === "unstable") {
+    console.log("HEAD or the worktree changed during the run; this run is not a proof.");
     return 1;
   }
   return 0;
@@ -175,6 +307,7 @@ async function finish(level: string): Promise<number> {
 function chromiumBuilds(): string[] {
   const bases = [
     process.env.PLAYWRIGHT_BROWSERS_PATH,
+    process.env.LOCALAPPDATA ? join(process.env.LOCALAPPDATA, "ms-playwright") : "",
     join(process.env.HOME || "", "Library", "Caches", "ms-playwright"),
     join(process.env.HOME || "", ".cache", "ms-playwright"),
   ].filter((path): path is string => Boolean(path));
@@ -239,112 +372,36 @@ async function main(): Promise<number> {
   const [level = "doctor", ...wanted] = process.argv.slice(2).filter((a) => !a.startsWith("-"));
 
   if (level === "doctor") return doctor();
+  if (level !== "focused" && level !== "pr" && level !== "release") {
+    console.error(`Unknown level: ${level}. Use doctor, focused, pr or release.`);
+    return 2;
+  }
+  if (level === "focused" && !wanted.length) {
+    console.error("focused needs at least one browser check name; see SKILL.md.");
+    return 2;
+  }
 
+  const start = readTree();
   await mkdir(runTmp, { recursive: true });
   const playwright = playwrightModule();
   if (!playwright) {
     console.error("Playwright is not resolvable. Run `doctor` and set PLAYWRIGHT_MODULE.");
     return 2;
   }
-  process.env.PLAYWRIGHT_MODULE = playwright;
-  process.env.PG_SCENARIO_WORKERS ||= "3";
-
-  if (level === "focused") {
-    if (!wanted.length) {
-      console.error("focused needs at least one browser check name; see SKILL.md.");
-      return 2;
-    }
-    for (const name of wanted) {
-      process.env.PG_BROWSER_CHECK = name;
-      await step(`browser-${name}`, process.execPath, [join(root, "scripts/browser-check.ts")]);
-      delete process.env.PG_BROWSER_CHECK;
-    }
-    await collectScreenshots();
-    return finish(level);
-  }
-
-  if (level === "pr") {
-    await npm("typecheck");
-    await npm("lint");
-    await npm("format:check");
-    await step("unit", "npm", ["test"]);
-    await step("semantic-verified", process.execPath, [
-      join(root, "scripts/verification/gates.ts"),
-      "--scope=verified",
-    ]);
-    await step("manifest-current", process.execPath, [
-      join(root, "scripts/verification/test-index.ts"),
-      "--check",
-    ]);
-    for (const name of wanted) {
-      process.env.PG_BROWSER_CHECK = name;
-      await step(`browser-${name}`, process.execPath, [join(root, "scripts/browser-check.ts")]);
-      delete process.env.PG_BROWSER_CHECK;
-    }
-    await collectScreenshots();
-    return finish(level);
-  }
-
-  if (level === "release") {
-    await npm("verify");
-    await step("semantic-all", process.execPath, [
-      join(root, "scripts/verification/gates.ts"),
-      "--scope=all",
-    ]);
-    // `npm run verify` leaves a root-base dist; the scenarios need the
-    // project-subpath test build. Build it into dist/, which every dev tree
-    // already serves, so this level works without a sibling PR.
-    const scenarioDist = join(root, "dist");
-    const scenarioEnv = { ...process.env, BASE_PATH: SCENARIO_BASE_PATH };
-    await step(
-      "scenario-build",
-      process.execPath,
-      [
-        join(root, "node_modules/vite/bin/vite.js"),
-        "build",
-        "--mode",
-        "test",
-        "--outDir",
-        scenarioDist,
-      ],
-      scenarioEnv,
-    );
-    await step(
-      "scenario-fallback",
-      process.execPath,
-      [join(root, "scripts/build-fallback.ts"), "--root", scenarioDist],
-      scenarioEnv,
-    );
-    await step(
-      "scenario-offline",
-      process.execPath,
-      [
-        join(root, "scripts/build-offline.ts"),
-        "--root",
-        scenarioDist,
-        "--out",
-        join(scenarioDist, "sw.js"),
-      ],
-      scenarioEnv,
-    );
-    await step("scenarios", process.execPath, [join(root, "scripts/run-scenarios.ts")]);
-    await step("browser-full", process.execPath, [join(root, "scripts/browser-check.ts")]);
-    await step("version", process.execPath, [join(root, "scripts/check-version.ts")]);
-    await npm("release:preflight");
-    await collectScreenshots();
-    return finish(level);
-  }
-
-  console.error(`Unknown level: ${level}. Use doctor, focused, pr or release.`);
-  return 2;
+  const planned = planSteps(level, wanted, { tmp: runTmp, inherited: process.env, playwright });
+  for (const one of planned) await step(one);
+  await collectScreenshots();
+  return finish(level, start);
 }
 
-main().then(
-  (code) => {
-    process.exitCode = code;
-  },
-  (error: unknown) => {
-    console.error(error);
-    process.exitCode = 1;
-  },
-);
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  main().then(
+    (code) => {
+      process.exitCode = code;
+    },
+    (error: unknown) => {
+      console.error(error);
+      process.exitCode = 1;
+    },
+  );
+}
