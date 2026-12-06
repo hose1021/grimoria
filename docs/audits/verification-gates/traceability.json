@@ -19268,6 +19268,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Po resolves its three deaths in the order the host chose the players (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's choice of a player is recorded with its death, and a Po who chooses the Goon is drunk (BMR-PO-01, BMR-GOON-01)"
         },
         {
@@ -19322,6 +19326,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Po may hit three players only after a night with no choice (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Po resolves its three deaths in the order the host chose the players (BMR-PO-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -19382,6 +19390,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Po resolves its three deaths in the order the host chose the players (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's choice of a player is recorded with its death, and a Po who chooses the Goon is drunk (BMR-PO-01, BMR-GOON-01)"
         },
         {
@@ -19436,6 +19448,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Po may hit three players only after a night with no choice (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Po resolves its three deaths in the order the host chose the players (BMR-PO-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -19496,6 +19512,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Po resolves its three deaths in the order the host chose the players (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's choice of a player is recorded with its death, and a Po who chooses the Goon is drunk (BMR-PO-01, BMR-GOON-01)"
         },
         {
@@ -19553,6 +19573,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Po resolves its three deaths in the order the host chose the players (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's choice of a player is recorded with its death, and a Po who chooses the Goon is drunk (BMR-PO-01, BMR-GOON-01)"
         },
         {
@@ -19607,6 +19631,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Po may hit three players only after a night with no choice (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Po resolves its three deaths in the order the host chose the players (BMR-PO-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -22768,6 +22796,10 @@
           "name": "the Shabaloth records its two players with last night's, and a poisoned or Goon-drunk Shabaloth records nothing (BMR-SHABALOTH-01, BMR-GOON-01)"
         },
         {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Shabaloth resolves its two deaths in the order the host chose the players (BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "a journal recorded while any night step resurrected replays and undoes as written (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
@@ -22837,6 +22869,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Shabaloth records its two players with last night's, and a poisoned or Goon-drunk Shabaloth records nothing (BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Shabaloth resolves its two deaths in the order the host chose the players (BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/engine/engine.test.ts",
@@ -22910,6 +22946,10 @@
           "name": "the Shabaloth records its two players with last night's, and a poisoned or Goon-drunk Shabaloth records nothing (BMR-SHABALOTH-01, BMR-GOON-01)"
         },
         {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Shabaloth resolves its two deaths in the order the host chose the players (BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "a journal recorded while any night step resurrected replays and undoes as written (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
@@ -22979,6 +23019,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Shabaloth records its two players with last night's, and a poisoned or Goon-drunk Shabaloth records nothing (BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Shabaloth resolves its two deaths in the order the host chose the players (BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/engine/engine.test.ts",
@@ -23052,6 +23096,10 @@
           "name": "the Shabaloth records its two players with last night's, and a poisoned or Goon-drunk Shabaloth records nothing (BMR-SHABALOTH-01, BMR-GOON-01)"
         },
         {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Shabaloth resolves its two deaths in the order the host chose the players (BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "a journal recorded while any night step resurrected replays and undoes as written (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
@@ -23123,6 +23171,10 @@
           "name": "the Shabaloth records its two players with last night's, and a poisoned or Goon-drunk Shabaloth records nothing (BMR-SHABALOTH-01, BMR-GOON-01)"
         },
         {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Shabaloth resolves its two deaths in the order the host chose the players (BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "a journal recorded while any night step resurrected replays and undoes as written (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
@@ -23192,6 +23244,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Shabaloth records its two players with last night's, and a poisoned or Goon-drunk Shabaloth records nothing (BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Shabaloth resolves its two deaths in the order the host chose the players (BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/engine/engine.test.ts",
@@ -32161,6 +32217,10 @@
           "name": "the Po's choice of a player is recorded with its death, and a Po who chooses the Goon is drunk (BMR-PO-01, BMR-GOON-01)"
         },
         {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Po resolves its three deaths in the order the host chose the players (BMR-PO-01)"
+        },
+        {
           "file": "src/core/roles/po/role.test.ts",
           "name": "an impaired Po's choice is recorded the same way: the next night still takes three players (BMR-PO-01)"
         },
@@ -32440,6 +32500,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Shabaloth kills two players and can regurgitate a target from last night (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Shabaloth resolves its two deaths in the order the host chose the players (BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
