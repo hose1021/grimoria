@@ -376,6 +376,51 @@ test("a protected Sects & Violets target keeps the death clearable", () => {
   assert.equal(derived.minDeaths, 0, "protection makes an empty night legal");
 });
 
+test("a Bad Moon Rising killing step prefills only its lawful deaths (BMR-SHABALOTH-01)", () => {
+  const state = svDemonState();
+  state.players["1"]!.roleId = "shabaloth";
+  state.players["1"]!.shownRoleId = "shabaloth";
+  const step: NightStep = {
+    ...svDemonStep("1"),
+    key: "n2-9-shabaloth-1",
+    roleId: "shabaloth",
+    sv: false,
+    bmr: true,
+    canKill: true,
+    targetMode: "two",
+    minTargets: 2,
+    maxTargets: 2,
+  };
+  const prefill = stepProjection(state, step, { targetIds: ["2", "3"] });
+  assert.deepEqual(prefill.defaultDeaths, ["2", "3"], "both chosen living targets prefill");
+  assert.equal(prefill.minDeaths, 0, "a cleared or protected draft stays legal");
+  assert.equal(prefill.deathChoices, null, "the other outcome controls stay available");
+
+  state.effects.push({
+    id: "projection-protected-3",
+    kind: "protected",
+    sourceId: "1",
+    targetId: "3",
+    start: { phase: "night", number: 2 },
+    expires: { phase: "night", number: 3 },
+    active: true,
+  });
+  const protectedTarget = stepProjection(state, step, { targetIds: ["2", "3"] });
+  assert.deepEqual(protectedTarget.defaultDeaths, ["2"], "a protected target prefills nothing");
+
+  state.effects.push({
+    id: "projection-poison-1",
+    kind: "poison",
+    sourceId: "2",
+    targetId: "1",
+    start: { phase: "night", number: 2 },
+    expires: { phase: "night", number: 3 },
+    active: true,
+  });
+  const impaired = stepProjection(state, step, { targetIds: ["2", "3"] });
+  assert.deepEqual(impaired.defaultDeaths, [], "an impaired actor prefills nothing");
+});
+
 test("a seat projection reports its impairment, protection and butler master", () => {
   const game = scene();
   const baseline = seatProjection(game, "1");

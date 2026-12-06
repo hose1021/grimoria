@@ -1237,6 +1237,11 @@
       "name": "the public snapshot matches the legacy projection"
     },
     {
+      "key": "src/application/read-models/table.test.ts::a Bad Moon Rising killing step prefills only its lawful deaths (BMR-SHABALOTH-01)",
+      "file": "src/application/read-models/table.test.ts",
+      "name": "a Bad Moon Rising killing step prefills only its lawful deaths (BMR-SHABALOTH-01)"
+    },
+    {
       "key": "src/application/read-models/table.test.ts::a madness told on the current night waits for the next day in the projection",
       "file": "src/application/read-models/table.test.ts",
       "name": "a madness told on the current night waits for the next day in the projection"
@@ -9475,6 +9480,11 @@
       "key": "src/ui/screens/table/helpers.test.ts::winReasonKey separates an executed Demon from a night death",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "winReasonKey separates an executed Demon from a night death"
+    },
+    {
+      "key": "src/ui/screens/table/step-context.test.ts::a Bad Moon Rising killing step sends its prefilled death and keeps a cleared draft",
+      "file": "src/ui/screens/table/step-context.test.ts",
+      "name": "a Bad Moon Rising killing step sends its prefilled death and keeps a cleared draft"
     },
     {
       "key": "src/ui/screens/table/step-context.test.ts::a death draft from the previous target is dropped after the target changes",

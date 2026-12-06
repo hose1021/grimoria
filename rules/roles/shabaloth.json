@@ -10,6 +10,10 @@
       "requirement": "Each night*, choose 2 players: they die. A dead player you chose last night might be regurgitated.",
       "assertingTests": [
         {
+          "file": "src/application/read-models/table.test.ts",
+          "name": "a Bad Moon Rising killing step prefills only its lawful deaths (BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/application/store/create-game-store.test.ts",
           "name": "a game whose older ruleset brought a player back on the Tinker's step refuses that now, and undo replays its journal (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },

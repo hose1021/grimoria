@@ -126,6 +126,34 @@ const OUTCOME_KILL_ROLES: Record<string, true> = {
   po: true,
 };
 
+export function bmrKillableTargets(
+  state: GameState,
+  step: NightStep,
+  at: DeadAt = currentAt(state),
+  targetIds: string[] | undefined = step.targetIds,
+): string[] {
+  const roleId = String(step.roleId || "");
+  if (!step.bmr || !step.canKill || !OUTCOME_KILL_ROLES[roleId]) return [];
+  // An Exorcist-blocked Demon does not wake (Exorcist r3131).
+  if (step.blocked) return [];
+  const actor = step.actorId ? playerById(state, step.actorId) : null;
+  if (!actor || !actor.alive || isImpaired(state, actor.id, at)) return [];
+  const chosen = Array.isArray(targetIds) ? [...new Set(targetIds.map(String))] : [];
+  // The Goon makes its chooser drunk as soon as it is chosen, but targets
+  // chosen before it still die (Po r3104).
+  const goonIndex = step.goonImpaired ? chosen.indexOf(String(step.goonId)) : -1;
+  const demon = DEMON_ROLES.has(roleId);
+  return chosen.filter((id, index) => {
+    if (goonIndex >= 0 && index >= goonIndex) return false;
+    const target = playerById(state, id);
+    if (!target || !target.alive) return false;
+    if (protectionFor(state, id, at)) return false;
+    if (bmrCannotDie(state, id, at, { cause: "ability", demonAttack: demon })) return false;
+    // The Mayor's death is a Storyteller redirect, not an ability outcome.
+    return !mayorRedirects(state, id, at);
+  });
+}
+
 /**
  * The chosen, living, unprotected player a working killing ability must have
  * killed but whose death is not recorded. `null` means the empty outcome is
@@ -138,30 +166,8 @@ export function unrecordedBmrDeath(
   deathIds: string[] = [],
   at: DeadAt = currentAt(state),
 ): string | null {
-  const roleId = String(step.roleId || "");
-  if (!step.bmr || !step.canKill || !OUTCOME_KILL_ROLES[roleId]) return null;
-  // An Exorcist-blocked Demon does not wake (Exorcist r3131).
-  if (step.blocked) return null;
-  const actor = step.actorId ? playerById(state, step.actorId) : null;
-  if (!actor || !actor.alive || isImpaired(state, actor.id, at)) return null;
-  const chosen = Array.isArray(step.targetIds) ? step.targetIds.map(String) : [];
   const recorded = new Set(deathIds.map(String));
-  // The Goon makes its chooser drunk as soon as it is chosen, but targets
-  // chosen before it still die (Po r3104).
-  const goonIndex = step.goonImpaired ? chosen.indexOf(String(step.goonId)) : -1;
-  const demon = DEMON_ROLES.has(roleId);
-  return (
-    chosen.find((id, index) => {
-      if (goonIndex >= 0 && index >= goonIndex) return false;
-      if (recorded.has(id)) return false;
-      const target = playerById(state, id);
-      if (!target || !target.alive) return false;
-      if (protectionFor(state, id, at)) return false;
-      if (bmrCannotDie(state, id, at, { cause: "ability", demonAttack: demon })) return false;
-      // The Mayor's death is a Storyteller redirect, not an ability outcome.
-      return !mayorRedirects(state, id, at);
-    }) ?? null
-  );
+  return bmrKillableTargets(state, step, at).find((id) => !recorded.has(id)) ?? null;
 }
 
 function livingLunatic(state: GameState): Player | null {
