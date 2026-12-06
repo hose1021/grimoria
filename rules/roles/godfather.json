@@ -25,19 +25,23 @@
       "assertingTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "the Godfather kills only after an Outsider died today (BMR-GODFATHER-02)"
+          "name": "a night Outsider death does not wake the Godfather (ROLE-GODFATHER-004)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "a night Outsider death does not wake the Godfather (ROLE-GODFATHER-004)"
+          "name": "a saved Outsider execution does not wake the Godfather (ROLE-GODFATHER-006)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Godfather kills only after an Outsider died today (BMR-GODFATHER-02)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "two Outsider deaths in one day still give the Godfather one night kill (ROLE-GODFATHER-005)"
         },
         {
-          "file": "src/core/engine/bmr.test.ts",
-          "name": "a saved Outsider execution does not wake the Godfather (ROLE-GODFATHER-006)"
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Godfather after a daytime Outsider death cannot complete without the death (BMR-GODFATHER-02)"
         }
       ]
     },

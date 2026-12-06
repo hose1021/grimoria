@@ -6,6 +6,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- A Bad Moon Rising night step whose ability kills (Shabaloth, Po, Zombuul, Gossip, Godfather) is refused while a chosen, living, unprotected target has no recorded death, so a lawful night death can no longer be lost (#629).
+
 ### Changed
 
 - Move every host action (the madness review, the abnormal ability mark, the Tinker's daytime death and the manual winner) into the day-help sheet; the table menu links to the sheet and the dock counts its entries (#589).

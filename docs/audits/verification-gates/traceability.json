@@ -11405,6 +11405,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "two Outsider deaths in one day still give the Godfather one night kill (ROLE-GODFATHER-005)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Godfather after a daytime Outsider death cannot complete without the death (BMR-GODFATHER-02)"
         }
       ],
       "engineLevels": [
@@ -11448,6 +11452,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "two Outsider deaths in one day still give the Godfather one night kill (ROLE-GODFATHER-005)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Godfather after a daytime Outsider death cannot complete without the death (BMR-GODFATHER-02)"
         }
       ],
       "engineLevels": [
@@ -11491,6 +11499,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "two Outsider deaths in one day still give the Godfather one night kill (ROLE-GODFATHER-005)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Godfather after a daytime Outsider death cannot complete without the death (BMR-GODFATHER-02)"
         }
       ],
       "engineLevels": [
@@ -11534,6 +11546,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "two Outsider deaths in one day still give the Godfather one night kill (ROLE-GODFATHER-005)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Godfather after a daytime Outsider death cannot complete without the death (BMR-GODFATHER-02)"
         }
       ],
       "engineLevels": [
@@ -11883,6 +11899,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Gossip statement schedules a night death only when it was true (BMR-GOSSIP-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Gossip after a true statement cannot complete without the scheduled death (BMR-GOSSIP-01)"
         }
       ],
       "engineLevels": [
@@ -11919,6 +11939,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Gossip statement schedules a night death only when it was true (BMR-GOSSIP-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Gossip after a true statement cannot complete without the scheduled death (BMR-GOSSIP-01)"
         }
       ],
       "engineLevels": [
@@ -11955,6 +11979,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Gossip statement schedules a night death only when it was true (BMR-GOSSIP-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Gossip after a true statement cannot complete without the scheduled death (BMR-GOSSIP-01)"
         }
       ],
       "engineLevels": [
@@ -11991,6 +12019,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Gossip statement schedules a night death only when it was true (BMR-GOSSIP-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Gossip after a true statement cannot complete without the scheduled death (BMR-GOSSIP-01)"
         }
       ],
       "engineLevels": [
@@ -12027,6 +12059,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Gossip statement schedules a night death only when it was true (BMR-GOSSIP-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Gossip after a true statement cannot complete without the scheduled death (BMR-GOSSIP-01)"
         }
       ],
       "engineLevels": [
@@ -12063,6 +12099,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Gossip statement schedules a night death only when it was true (BMR-GOSSIP-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Gossip after a true statement cannot complete without the scheduled death (BMR-GOSSIP-01)"
         }
       ],
       "engineLevels": [
@@ -12099,6 +12139,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Gossip statement schedules a night death only when it was true (BMR-GOSSIP-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Gossip after a true statement cannot complete without the scheduled death (BMR-GOSSIP-01)"
         }
       ],
       "engineLevels": [
@@ -19279,6 +19323,18 @@
           "name": "the Po's no-one is a recorded decision and a skip is refused (BMR-PO-01)"
         },
         {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a charged Po cannot complete with three targets and no recorded death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Po cannot complete after choosing a player without recording the death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "the Po's printed choose-nobody stays a lawful empty outcome (BMR-PO-01)"
+        },
+        {
           "file": "src/core/roles/po/role.test.ts",
           "name": "an impaired Po's choice is recorded the same way: the next night still takes three players (BMR-PO-01)"
         }
@@ -19334,6 +19390,18 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's no-one is a recorded decision and a skip is refused (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a charged Po cannot complete with three targets and no recorded death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Po cannot complete after choosing a player without recording the death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "the Po's printed choose-nobody stays a lawful empty outcome (BMR-PO-01)"
         },
         {
           "file": "src/core/roles/po/role.test.ts",
@@ -19393,6 +19461,18 @@
           "name": "the Po's no-one is a recorded decision and a skip is refused (BMR-PO-01)"
         },
         {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a charged Po cannot complete with three targets and no recorded death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Po cannot complete after choosing a player without recording the death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "the Po's printed choose-nobody stays a lawful empty outcome (BMR-PO-01)"
+        },
+        {
           "file": "src/core/roles/po/role.test.ts",
           "name": "an impaired Po's choice is recorded the same way: the next night still takes three players (BMR-PO-01)"
         }
@@ -19448,6 +19528,18 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's no-one is a recorded decision and a skip is refused (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a charged Po cannot complete with three targets and no recorded death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Po cannot complete after choosing a player without recording the death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "the Po's printed choose-nobody stays a lawful empty outcome (BMR-PO-01)"
         },
         {
           "file": "src/core/roles/po/role.test.ts",
@@ -19507,6 +19599,18 @@
           "name": "the Po's no-one is a recorded decision and a skip is refused (BMR-PO-01)"
         },
         {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a charged Po cannot complete with three targets and no recorded death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Po cannot complete after choosing a player without recording the death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "the Po's printed choose-nobody stays a lawful empty outcome (BMR-PO-01)"
+        },
+        {
           "file": "src/core/roles/po/role.test.ts",
           "name": "an impaired Po's choice is recorded the same way: the next night still takes three players (BMR-PO-01)"
         }
@@ -19564,6 +19668,18 @@
           "name": "the Po's no-one is a recorded decision and a skip is refused (BMR-PO-01)"
         },
         {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a charged Po cannot complete with three targets and no recorded death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Po cannot complete after choosing a player without recording the death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "the Po's printed choose-nobody stays a lawful empty outcome (BMR-PO-01)"
+        },
+        {
           "file": "src/core/roles/po/role.test.ts",
           "name": "an impaired Po's choice is recorded the same way: the next night still takes three players (BMR-PO-01)"
         }
@@ -19619,6 +19735,18 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's no-one is a recorded decision and a skip is refused (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a charged Po cannot complete with three targets and no recorded death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Po cannot complete after choosing a player without recording the death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "the Po's printed choose-nobody stays a lawful empty outcome (BMR-PO-01)"
         },
         {
           "file": "src/core/roles/po/role.test.ts",
@@ -22776,6 +22904,18 @@
           "name": "a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
         {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Shabaloth cannot complete with two living unprotected targets and no recorded death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "an impaired killing ability completes with no death (BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/core/roles/shabaloth/role.test.ts",
           "name": "a healthy Shabaloth records its two players, in the host's order (BMR-SHABALOTH-01)"
         }
@@ -22845,6 +22985,18 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Shabaloth cannot complete with two living unprotected targets and no recorded death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "an impaired killing ability completes with no death (BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/roles/shabaloth/role.test.ts",
@@ -22918,6 +23070,18 @@
           "name": "a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
         {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Shabaloth cannot complete with two living unprotected targets and no recorded death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "an impaired killing ability completes with no death (BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/core/roles/shabaloth/role.test.ts",
           "name": "a healthy Shabaloth records its two players, in the host's order (BMR-SHABALOTH-01)"
         }
@@ -22987,6 +23151,18 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Shabaloth cannot complete with two living unprotected targets and no recorded death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "an impaired killing ability completes with no death (BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/roles/shabaloth/role.test.ts",
@@ -23060,6 +23236,18 @@
           "name": "a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
         {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Shabaloth cannot complete with two living unprotected targets and no recorded death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "an impaired killing ability completes with no death (BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/core/roles/shabaloth/role.test.ts",
           "name": "a healthy Shabaloth records its two players, in the host's order (BMR-SHABALOTH-01)"
         }
@@ -23131,6 +23319,18 @@
           "name": "a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
         {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Shabaloth cannot complete with two living unprotected targets and no recorded death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "an impaired killing ability completes with no death (BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/core/roles/shabaloth/role.test.ts",
           "name": "a healthy Shabaloth records its two players, in the host's order (BMR-SHABALOTH-01)"
         }
@@ -23200,6 +23400,18 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Shabaloth cannot complete with two living unprotected targets and no recorded death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "an impaired killing ability completes with no death (BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/roles/shabaloth/role.test.ts",
@@ -27889,6 +28101,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Zombuul's first death is recorded and keeps it from waking that night (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a woken Zombuul cannot complete without the death it chose (BMR-ZOMBUUL-01)"
         }
       ],
       "engineLevels": [
@@ -27949,6 +28165,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Zombuul's first death is recorded and keeps it from waking that night (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a woken Zombuul cannot complete without the death it chose (BMR-ZOMBUUL-01)"
         }
       ],
       "engineLevels": [
@@ -28009,6 +28229,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Zombuul's first death is recorded and keeps it from waking that night (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a woken Zombuul cannot complete without the death it chose (BMR-ZOMBUUL-01)"
         }
       ],
       "engineLevels": [
@@ -28074,6 +28298,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Zombuul's first death is recorded and keeps it from waking that night (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a woken Zombuul cannot complete without the death it chose (BMR-ZOMBUUL-01)"
         }
       ],
       "engineLevels": [
@@ -28134,6 +28362,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Zombuul's first death is recorded and keeps it from waking that night (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a woken Zombuul cannot complete without the death it chose (BMR-ZOMBUUL-01)"
         }
       ],
       "engineLevels": [
@@ -28194,6 +28426,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Zombuul's first death is recorded and keeps it from waking that night (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a woken Zombuul cannot complete without the death it chose (BMR-ZOMBUUL-01)"
         }
       ],
       "engineLevels": [
@@ -28254,6 +28490,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Zombuul's first death is recorded and keeps it from waking that night (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a woken Zombuul cannot complete without the death it chose (BMR-ZOMBUUL-01)"
         }
       ],
       "engineLevels": [
@@ -31860,19 +32100,23 @@
       "citations": [
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "the Godfather kills only after an Outsider died today (BMR-GODFATHER-02)"
+          "name": "a night Outsider death does not wake the Godfather (ROLE-GODFATHER-004)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "a night Outsider death does not wake the Godfather (ROLE-GODFATHER-004)"
+          "name": "a saved Outsider execution does not wake the Godfather (ROLE-GODFATHER-006)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Godfather kills only after an Outsider died today (BMR-GODFATHER-02)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "two Outsider deaths in one day still give the Godfather one night kill (ROLE-GODFATHER-005)"
         },
         {
-          "file": "src/core/engine/bmr.test.ts",
-          "name": "a saved Outsider execution does not wake the Godfather (ROLE-GODFATHER-006)"
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Godfather after a daytime Outsider death cannot complete without the death (BMR-GODFATHER-02)"
         }
       ],
       "source": "registry"
@@ -31924,6 +32168,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Gossip statement schedules a night death only when it was true (BMR-GOSSIP-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Gossip after a true statement cannot complete without the scheduled death (BMR-GOSSIP-01)"
         }
       ],
       "source": "registry"
@@ -32146,11 +32394,15 @@
       "citations": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a multi-target night step rejects the same player twice (BMR-INNKEEPER-01, BMR-SHABALOTH-01, BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Po may hit three players only after a night with no choice (BMR-PO-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "a multi-target night step rejects the same player twice (BMR-INNKEEPER-01, BMR-SHABALOTH-01, BMR-PO-01)"
+          "name": "the Po's choice of a player is recorded with its death, and a Po who chooses the Goon is drunk (BMR-PO-01, BMR-GOON-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -32158,15 +32410,23 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "the Po's choice of a player is recorded with its death, and a Po who chooses the Goon is drunk (BMR-PO-01, BMR-GOON-01)"
+          "name": "the Po's no-one is a recorded decision and a skip is refused (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a charged Po cannot complete with three targets and no recorded death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Po cannot complete after choosing a player without recording the death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "the Po's printed choose-nobody stays a lawful empty outcome (BMR-PO-01)"
         },
         {
           "file": "src/core/roles/po/role.test.ts",
           "name": "an impaired Po's choice is recorded the same way: the next night still takes three players (BMR-PO-01)"
-        },
-        {
-          "file": "src/core/engine/bmr.test.ts",
-          "name": "the Po's no-one is a recorded decision and a skip is refused (BMR-PO-01)"
         }
       ],
       "source": "registry"
@@ -32431,11 +32691,11 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "a multi-target night step rejects the same player twice (BMR-INNKEEPER-01, BMR-SHABALOTH-01, BMR-PO-01)"
+          "name": "a Shabaloth blocked after prior choices still regurgitates last night's target (BMR-EXORCIST-01, BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "a Shabaloth blocked after prior choices still regurgitates last night's target (BMR-EXORCIST-01, BMR-SHABALOTH-01)"
+          "name": "a multi-target night step rejects the same player twice (BMR-INNKEEPER-01, BMR-SHABALOTH-01, BMR-PO-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -32452,6 +32712,18 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Shabaloth cannot complete with two living unprotected targets and no recorded death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "an impaired killing ability completes with no death (BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/roles/shabaloth/role.test.ts",
@@ -32546,11 +32818,15 @@
       "citations": [
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "the Zombuul survives its first death but registers as dead (BMR-ZOMBUUL-01)"
+          "name": "a registered-dead Zombuul still wakes and kills (BMR-ZOMBUUL-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "a registered-dead Zombuul still wakes and kills (BMR-ZOMBUUL-01)"
+          "name": "executing a corpse leaves the Zombuul free to attack (ROLE-ZOMBUUL-006)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Zombuul survives its first death but registers as dead (BMR-ZOMBUUL-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -32558,15 +32834,15 @@
         },
         {
           "file": "src/core/engine/engine.test.ts",
-          "name": "the Zombuul's first death is recorded and keeps it from waking that night (BMR-ZOMBUUL-01)"
-        },
-        {
-          "file": "src/core/engine/engine.test.ts",
           "name": "a registered-dead Zombuul is not a Tea Lady neighbour but still counts as alive (BMR-TEALADY-01, BMR-ZOMBUUL-01)"
         },
         {
-          "file": "src/core/engine/bmr.test.ts",
-          "name": "executing a corpse leaves the Zombuul free to attack (ROLE-ZOMBUUL-006)"
+          "file": "src/core/engine/engine.test.ts",
+          "name": "the Zombuul's first death is recorded and keeps it from waking that night (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a woken Zombuul cannot complete without the death it chose (BMR-ZOMBUUL-01)"
         }
       ],
       "source": "registry"
