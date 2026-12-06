@@ -5,9 +5,10 @@
 import type { DeadAt, GameState, Player, RoleId } from "../model/types.ts";
 
 import { ALL_ROLES, roleTeam } from "../model/rules.ts";
-import { playerById, realTeamOf, executionDeathForDay } from "../model/state.ts";
+import { playerById, realTeamOf, executionDeathForDay, registersAlive } from "../model/state.ts";
 
 import { aliveNeighbors } from "./context.ts";
+import { readsRegisteredLife } from "./command-versions.ts";
 import { isImpaired } from "./effects.ts";
 import type { InformationContext } from "../roles/ability.ts";
 import { wokeTonight } from "../roles/wake-facts.ts";
@@ -172,6 +173,8 @@ export function informationFacts(
     at: DeadAt;
     /** The validated Evil Twin pair, when the caller's engine path has one. */
     twins?: InformationContext["twins"];
+    /** The ruleset the command was recorded under. */
+    version?: string | undefined;
   },
 ): InformationContext {
   const { registrations } = query;
@@ -182,7 +185,10 @@ export function informationFacts(
     impaired: query.impaired,
     at: query.at,
     seatIds: state.order.slice(),
-    isAlive: (playerId) => Boolean(playerById(state, playerId)?.alive),
+    isAlive: (playerId) =>
+      readsRegisteredLife(query.version)
+        ? registersAlive(playerById(state, playerId))
+        : Boolean(playerById(state, playerId)?.alive),
     abnormalCount: abnormalCount(state),
     wokeTonight: (playerId: string) => wokeTonight(state, playerId),
     aliveNeighborIds: (playerId) => aliveNeighbors(state, playerId),

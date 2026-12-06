@@ -18,6 +18,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 - Keep the Russian reference translations when the generator syncs a changed source pin, so a re-pin updates the revision without replacing translated rule prose with English (#627).
 - End a Witch's curse and a Cerenovus's madness when their source no longer holds the character, while a drunk source still only suspends it and a Vigormortis-retained Minion keeps it; older journals read the old predicate so they replay as written (#630).
+- Remove the ABNORMAL reminders only after a working Mathematician's wake: a drunk or poisoned holder's completed, skipped or pruned step no longer wipes the ledger the healthy Philosopher copy still reads, and an older journal keeps the unconditional clear (#630).
+- Read the Zombuul's registered death in the Snake Charmer's target, the Oracle's count and the Klutz's public choice, so the secretly-alive Zombuul cannot be chosen as an alive player and does count as a dead evil one; an older journal keeps the physical-life reading (#630).
 - Hold the Sects & Violets command to the pinned rule: a working Demon cannot close its night with an empty outcome for a living, unprotected target, a Savant visits the Storyteller once per day, a Juggler guesses only on the holder's first day, and the Cerenovus needs a player and a good character (#630).
 - Make the healthy Sweetheart's death choice mandatory, and record the Klutz's public choice only after the death is announced; older journals keep the skip and the night choice (#630).
 - Refuse the Klutz's public choice from the night step as well, so the host cannot set the winner before the death is announced: the step stays skippable and an older journal keeps its night completion (#630).

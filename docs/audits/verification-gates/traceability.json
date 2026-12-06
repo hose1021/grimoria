@@ -14596,6 +14596,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz cannot choose a Zombuul that registers dead (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)"
         },
         {
@@ -14613,6 +14617,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz public choice resolves the game as soon as the Klutz learns of the death (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz still chooses an ordinary living player (SNV-KLUTZ-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14669,6 +14677,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz cannot choose a Zombuul that registers dead (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)"
         },
         {
@@ -14686,6 +14698,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz public choice resolves the game as soon as the Klutz learns of the death (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz still chooses an ordinary living player (SNV-KLUTZ-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14737,6 +14753,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz cannot choose a Zombuul that registers dead (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)"
         },
         {
@@ -14754,6 +14774,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz public choice resolves the game as soon as the Klutz learns of the death (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz still chooses an ordinary living player (SNV-KLUTZ-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14805,6 +14829,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz cannot choose a Zombuul that registers dead (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)"
         },
         {
@@ -14822,6 +14850,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz public choice resolves the game as soon as the Klutz learns of the death (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz still chooses an ordinary living player (SNV-KLUTZ-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14873,6 +14905,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz cannot choose a Zombuul that registers dead (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)"
         },
         {
@@ -14890,6 +14926,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz public choice resolves the game as soon as the Klutz learns of the death (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz still chooses an ordinary living player (SNV-KLUTZ-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14946,6 +14986,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz cannot choose a Zombuul that registers dead (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)"
         },
         {
@@ -14963,6 +15007,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz public choice resolves the game as soon as the Klutz learns of the death (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz still chooses an ordinary living player (SNV-KLUTZ-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -16033,6 +16081,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a working Mathematician's completed step still clears the abnormal ledger (SNV-MATHEMATICIAN-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "an information step stores its answer and the shared note, and the Mathematician's step clears the abnormal ledger (SNV-CLOCKMAKER-01, SNV-EVILTWIN-01, SNV-DREAMER-01, SNV-MATHEMATICIAN-01, SNV-FLOWERGIRL-01, SNV-TOWNCRIER-01, SNV-ORACLE-01)"
         },
         {
@@ -16090,6 +16142,10 @@
         {
           "file": "src/application/read-models/table.test.ts",
           "name": "the abnormal panel is offered only while a Mathematician wake can consume its ledger (SNV-MATHEMATICIAN-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a working Mathematician's completed step still clears the abnormal ledger (SNV-MATHEMATICIAN-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -16215,6 +16271,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a working Mathematician's completed step still clears the abnormal ledger (SNV-MATHEMATICIAN-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "an information step stores its answer and the shared note, and the Mathematician's step clears the abnormal ledger (SNV-CLOCKMAKER-01, SNV-EVILTWIN-01, SNV-DREAMER-01, SNV-MATHEMATICIAN-01, SNV-FLOWERGIRL-01, SNV-TOWNCRIER-01, SNV-ORACLE-01)"
         },
         {
@@ -16275,6 +16335,26 @@
         {
           "file": "src/application/read-models/table.test.ts",
           "name": "the abnormal panel is offered only while a Mathematician wake can consume its ledger (SNV-MATHEMATICIAN-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a drunk Mathematician's completed step leaves the ledger for the healthy borrower (SNV-MATHEMATICIAN-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Mathematician step recorded before the ledger gate still clears an impaired holder's marks (SNV-MATHEMATICIAN-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a poisoned Mathematician's completed step leaves the abnormal ledger (SNV-MATHEMATICIAN-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a skipped or pruned Mathematician step no longer clears the abnormal ledger (SNV-MATHEMATICIAN-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a working Mathematician's completed step still clears the abnormal ledger (SNV-MATHEMATICIAN-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -18395,11 +18475,23 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "an Oracle step recorded before the registration gate still counts a registered-dead Zombuul as alive (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Clockmaker and the Evil Twin wake on the first night only, the Dreamer and the Mathematician every night, and the Flowergirl, the Town Crier and the Oracle from the second (SNV-CLOCKMAKER-01, SNV-EVILTWIN-01, SNV-DREAMER-01, SNV-MATHEMATICIAN-01, SNV-FLOWERGIRL-01, SNV-TOWNCRIER-01, SNV-ORACLE-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Oracle counts an evil Zombuul that registers dead as dead (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Oracle counts dead evil players, not death events (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Oracle still counts an ordinary living evil player as alive (SNV-ORACLE-01)"
         },
         {
           "file": "src/core/roles/oracle/role.test.ts",
@@ -18438,11 +18530,23 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "an Oracle step recorded before the registration gate still counts a registered-dead Zombuul as alive (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Clockmaker and the Evil Twin wake on the first night only, the Dreamer and the Mathematician every night, and the Flowergirl, the Town Crier and the Oracle from the second (SNV-CLOCKMAKER-01, SNV-EVILTWIN-01, SNV-DREAMER-01, SNV-MATHEMATICIAN-01, SNV-FLOWERGIRL-01, SNV-TOWNCRIER-01, SNV-ORACLE-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Oracle counts an evil Zombuul that registers dead as dead (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Oracle counts dead evil players, not death events (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Oracle still counts an ordinary living evil player as alive (SNV-ORACLE-01)"
         },
         {
           "file": "src/core/roles/oracle/role.test.ts",
@@ -18481,11 +18585,23 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "an Oracle step recorded before the registration gate still counts a registered-dead Zombuul as alive (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Clockmaker and the Evil Twin wake on the first night only, the Dreamer and the Mathematician every night, and the Flowergirl, the Town Crier and the Oracle from the second (SNV-CLOCKMAKER-01, SNV-EVILTWIN-01, SNV-DREAMER-01, SNV-MATHEMATICIAN-01, SNV-FLOWERGIRL-01, SNV-TOWNCRIER-01, SNV-ORACLE-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Oracle counts an evil Zombuul that registers dead as dead (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Oracle counts dead evil players, not death events (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Oracle still counts an ordinary living evil player as alive (SNV-ORACLE-01)"
         },
         {
           "file": "src/core/roles/oracle/role.test.ts",
@@ -18524,11 +18640,23 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "an Oracle step recorded before the registration gate still counts a registered-dead Zombuul as alive (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Clockmaker and the Evil Twin wake on the first night only, the Dreamer and the Mathematician every night, and the Flowergirl, the Town Crier and the Oracle from the second (SNV-CLOCKMAKER-01, SNV-EVILTWIN-01, SNV-DREAMER-01, SNV-MATHEMATICIAN-01, SNV-FLOWERGIRL-01, SNV-TOWNCRIER-01, SNV-ORACLE-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Oracle counts an evil Zombuul that registers dead as dead (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Oracle counts dead evil players, not death events (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Oracle still counts an ordinary living evil player as alive (SNV-ORACLE-01)"
         },
         {
           "file": "src/core/roles/oracle/role.test.ts",
@@ -18567,11 +18695,23 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "an Oracle step recorded before the registration gate still counts a registered-dead Zombuul as alive (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Clockmaker and the Evil Twin wake on the first night only, the Dreamer and the Mathematician every night, and the Flowergirl, the Town Crier and the Oracle from the second (SNV-CLOCKMAKER-01, SNV-EVILTWIN-01, SNV-DREAMER-01, SNV-MATHEMATICIAN-01, SNV-FLOWERGIRL-01, SNV-TOWNCRIER-01, SNV-ORACLE-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Oracle counts an evil Zombuul that registers dead as dead (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Oracle counts dead evil players, not death events (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Oracle still counts an ordinary living evil player as alive (SNV-ORACLE-01)"
         },
         {
           "file": "src/core/roles/oracle/role.test.ts",
@@ -24036,7 +24176,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer cannot choose a Zombuul that registers dead (SNV-SNAKECHARMER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Snake Charmer has a step on every night choosing one player, and the Pit-Hag from the second night with every character (SNV-SNAKECHARMER-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer still chooses an ordinary living player (SNV-SNAKECHARMER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -24104,7 +24252,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer cannot choose a Zombuul that registers dead (SNV-SNAKECHARMER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Snake Charmer has a step on every night choosing one player, and the Pit-Hag from the second night with every character (SNV-SNAKECHARMER-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer still chooses an ordinary living player (SNV-SNAKECHARMER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -24172,7 +24328,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer cannot choose a Zombuul that registers dead (SNV-SNAKECHARMER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Snake Charmer has a step on every night choosing one player, and the Pit-Hag from the second night with every character (SNV-SNAKECHARMER-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer still chooses an ordinary living player (SNV-SNAKECHARMER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -24240,7 +24404,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer cannot choose a Zombuul that registers dead (SNV-SNAKECHARMER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Snake Charmer has a step on every night choosing one player, and the Pit-Hag from the second night with every character (SNV-SNAKECHARMER-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer still chooses an ordinary living player (SNV-SNAKECHARMER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -24308,7 +24480,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer cannot choose a Zombuul that registers dead (SNV-SNAKECHARMER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Snake Charmer has a step on every night choosing one player, and the Pit-Hag from the second night with every character (SNV-SNAKECHARMER-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer still chooses an ordinary living player (SNV-SNAKECHARMER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -24376,7 +24556,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer cannot choose a Zombuul that registers dead (SNV-SNAKECHARMER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Snake Charmer has a step on every night choosing one player, and the Pit-Hag from the second night with every character (SNV-SNAKECHARMER-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer still chooses an ordinary living player (SNV-SNAKECHARMER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -24444,7 +24632,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer cannot choose a Zombuul that registers dead (SNV-SNAKECHARMER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Snake Charmer has a step on every night choosing one player, and the Pit-Hag from the second night with every character (SNV-SNAKECHARMER-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer still chooses an ordinary living player (SNV-SNAKECHARMER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -33912,6 +34108,14 @@
       "citations": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz cannot choose a Zombuul that registers dead (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz still chooses an ordinary living player (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz loses the game when the public choice is evil (SNV-KLUTZ-01)"
         },
         {
@@ -33970,6 +34174,10 @@
       "citations": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a working Mathematician's completed step still clears the abnormal ledger (SNV-MATHEMATICIAN-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "an information step stores its answer and the shared note, and the Mathematician's step clears the abnormal ledger (SNV-CLOCKMAKER-01, SNV-EVILTWIN-01, SNV-DREAMER-01, SNV-MATHEMATICIAN-01, SNV-FLOWERGIRL-01, SNV-TOWNCRIER-01, SNV-ORACLE-01)"
         },
         {
@@ -34005,6 +34213,22 @@
       "level": "host-choice",
       "revision": "r3365",
       "citations": [
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a drunk Mathematician's completed step leaves the ledger for the healthy borrower (SNV-MATHEMATICIAN-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a poisoned Mathematician's completed step leaves the abnormal ledger (SNV-MATHEMATICIAN-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a skipped or pruned Mathematician step no longer clears the abnormal ledger (SNV-MATHEMATICIAN-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Mathematician step recorded before the ledger gate still clears an impaired holder's marks (SNV-MATHEMATICIAN-02)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Mathematician requires a host number when impaired or under a Vortox (SNV-MATHEMATICIAN-02)"
@@ -34176,6 +34400,18 @@
       "level": "verified",
       "revision": "r3358",
       "citations": [
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Oracle counts an evil Zombuul that registers dead as dead (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Oracle still counts an ordinary living evil player as alive (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an Oracle step recorded before the registration gate still counts a registered-dead Zombuul as alive (SNV-ORACLE-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Oracle counts dead evil players, not death events (SNV-ORACLE-01)"
@@ -34430,6 +34666,14 @@
       "level": "verified",
       "revision": "r3367",
       "citations": [
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer cannot choose a Zombuul that registers dead (SNV-SNAKECHARMER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer still chooses an ordinary living player (SNV-SNAKECHARMER-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Snake Charmer swaps characters and alignments with the chosen Demon (SNV-SNAKECHARMER-01)"

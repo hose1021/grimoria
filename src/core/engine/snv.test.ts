@@ -24,6 +24,7 @@ import {
   validateState,
 } from "../model/state.ts";
 import {
+  abnormalCount,
   applyCommand,
   appendConditionalSteps,
   tinkerDeath,
@@ -50,6 +51,7 @@ import {
   openNominations,
   previewCommand,
   reconcileVigormortisPoison,
+  pruneDeadSteps,
   recordKlutzChoice,
   recordSvOutcome,
   recordVotes,
@@ -9065,4 +9067,300 @@ test("a queued reveal step survives journal replay, undo, redo and a reloaded sa
 
   const reloaded = createGameStore(revealStorePorts(storage));
   assert.deepEqual(revealKeys(reloaded.state), live, "a reloaded save shows the reveals again");
+});
+
+// Mathematician r3365: "Remove all ABNORMAL reminders" belongs to the wake of
+// a working Mathematician, and States r1039: "A drunk or poisoned player has
+// no ability". The Philosopher's borrowed step wakes in the original's slot,
+// so the drunk original resolves first and used to wipe the ledger the
+// healthy borrower still had to read.
+test("a drunk Mathematician's completed step leaves the ledger for the healthy borrower (SNV-MATHEMATICIAN-02)", () => {
+  const state = make({ 1: "mathematician", 2: "philosopher", 7: "fanggu" }, { count: 7 });
+  startNight(state);
+  state.effects.push({
+    id: "drunk-mathematician",
+    kind: "drunk",
+    sourceId: "7",
+    targetId: "1",
+    start: { phase: "night", number: 1 },
+    expires: null,
+    active: true,
+  });
+  const borrow = completeStep(state, stepFor(state, "philosopher").key, {
+    roleId: "mathematician",
+  });
+  assert.equal(borrow.ok, true, JSON.stringify(borrow));
+  const original = state.night.queue.find(
+    (candidate) => candidate.roleId === "mathematician" && candidate.actorId === "1",
+  )!;
+  const borrower = state.night.queue.find(
+    (candidate) => candidate.roleId === "mathematician" && candidate.actorId === "2",
+  )!;
+  assert.ok(original && borrower, "both holders have a step");
+  assert.equal(
+    applyCommand(state, {
+      id: "abnormal-borrowed",
+      type: "recordAbnormal",
+      payload: { playerId: "3", reason: "The Clockmaker's ability failed." },
+    }).status,
+    "allowed",
+  );
+  assert.equal(isImpaired(state, "1"), true, "the original holds the drunk token");
+  assert.equal(isImpaired(state, "2"), false, "the borrower is healthy");
+
+  const finished = completeStep(state, original.key, { given: { kind: "number", value: 0 } });
+  assert.equal(finished.ok, true, JSON.stringify(finished));
+  assert.equal(abnormalCount(state), 1, "a drunk holder removes no reminder");
+  assert.equal(infoForStep(state, borrower, {}).value, 1, "the healthy borrower counts the mark");
+});
+
+test("a poisoned Mathematician's completed step leaves the abnormal ledger (SNV-MATHEMATICIAN-02)", () => {
+  const state = make({ 1: "mathematician", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
+  startNight(state);
+  state.effects.push({
+    id: "poison-mathematician",
+    kind: "poison",
+    sourceId: "8",
+    targetId: "1",
+    start: { phase: "night", number: 1 },
+    expires: null,
+    active: true,
+  });
+  assert.equal(
+    applyCommand(state, {
+      id: "abnormal-poisoned",
+      type: "recordAbnormal",
+      payload: { playerId: "3", reason: "The Oracle woke twice." },
+    }).status,
+    "allowed",
+  );
+  const finished = completeStep(state, stepFor(state, "mathematician").key, {
+    given: { kind: "number", value: 0 },
+  });
+  assert.equal(finished.ok, true, JSON.stringify(finished));
+  assert.equal(abnormalCount(state), 1, "a poisoned holder removes no reminder");
+});
+
+test("a working Mathematician's completed step still clears the abnormal ledger (SNV-MATHEMATICIAN-01)", () => {
+  const state = make({ 1: "mathematician", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
+  startNight(state);
+  assert.equal(
+    applyCommand(state, {
+      id: "abnormal-working",
+      type: "recordAbnormal",
+      payload: { playerId: "3", reason: "The Oracle woke twice." },
+    }).status,
+    "allowed",
+  );
+  const finished = completeStep(state, stepFor(state, "mathematician").key, {});
+  assert.equal(finished.ok, true, JSON.stringify(finished));
+  assert.deepEqual(state.abnormal, [], "the reminders are removed after the wake");
+});
+
+test("a skipped or pruned Mathematician step no longer clears the abnormal ledger (SNV-MATHEMATICIAN-02)", () => {
+  const skipped = make({ 1: "mathematician", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
+  laterNight(skipped);
+  assert.equal(
+    applyCommand(skipped, {
+      id: "abnormal-skipped",
+      type: "recordAbnormal",
+      payload: { playerId: "3", reason: "The Oracle woke twice." },
+    }).status,
+    "allowed",
+  );
+  const step = stepFor(skipped, "mathematician");
+  kill(skipped, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
+  assert.equal(skipStep(skipped, step.key, "fixture").ok, true);
+  assert.equal(abnormalCount(skipped), 1, "a skipped step removes no reminder");
+
+  const pruned = make({ 1: "mathematician", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
+  laterNight(pruned);
+  assert.equal(
+    applyCommand(pruned, {
+      id: "abnormal-pruned",
+      type: "recordAbnormal",
+      payload: { playerId: "3", reason: "The Oracle woke twice." },
+    }).status,
+    "allowed",
+  );
+  const prunedStep = stepFor(pruned, "mathematician");
+  kill(pruned, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
+  pruneDeadSteps(pruned, systemPorts);
+  assert.equal(prunedStep.skipped, true, "the dead actor's step is pruned");
+  assert.equal(abnormalCount(pruned), 1, "a pruned step removes no reminder");
+});
+
+// Zombuul r3263: "counts as a dead player in almost every way" and is "not an
+// alive neighbor for the Tea Lady". Snake Charmer r3367, Oracle r3358 and
+// Klutz r3335 read the registration, as the Bad Moon Rising checks do.
+// The shipped S&V bag carries no Zombuul, so the registration fixture deals a
+// custom script with one.
+const ZOMBUUL_BAG = [
+  "snakecharmer",
+  "oracle",
+  "artist",
+  "clockmaker",
+  "sage",
+  "klutz",
+  "cerenovus",
+  "zombuul",
+];
+const ZOMBUUL_ASSIGNMENT = {
+  1: "snakecharmer",
+  2: "oracle",
+  3: "artist",
+  4: "clockmaker",
+  5: "sage",
+  6: "klutz",
+  7: "cerenovus",
+  8: "zombuul",
+};
+
+function zombuulGame(): GameState {
+  const state = createGame(8);
+  let index = 0;
+  const run = (type: string, payload: Record<string, unknown>): void => {
+    const result = applyCommand(state, { id: "zombuul-" + ++index, type, payload } as Command);
+    assert.equal(result.status, "allowed", JSON.stringify(result));
+  };
+  run("bagUpdate", {
+    patch: {
+      script: {
+        id: "zombuul-registration",
+        name: "Zombuul registration",
+        edition: "custom",
+        roles: [...ZOMBUUL_BAG, "tealady", "pacifist", "exorcist"],
+      },
+      count: 8,
+      resetRoster: true,
+      roles: ZOMBUUL_BAG,
+      bluffs: ["tealady", "pacifist", "exorcist"],
+    },
+  });
+  run("startGame", { options: { assignment: ZOMBUUL_ASSIGNMENT } });
+  return state;
+}
+
+function zombuulRegistersDead(state: GameState): void {
+  state.players["8"].registeredDead = true;
+  state.players["8"].used = { zombuul: true };
+}
+
+test("the Snake Charmer cannot choose a Zombuul that registers dead (SNV-SNAKECHARMER-01)", () => {
+  const state = zombuulGame();
+  startNight(state);
+  zombuulRegistersDead(state);
+  const refused = completeStep(state, stepFor(state, "snakecharmer").key, { targetIds: ["8"] });
+  assert.equal(refused.ok, false);
+  assert.equal(refused.errorCode, "error.55");
+});
+
+test("the Snake Charmer still chooses an ordinary living player (SNV-SNAKECHARMER-01)", () => {
+  const state = zombuulGame();
+  startNight(state);
+  const chosen = completeStep(state, stepFor(state, "snakecharmer").key, { targetIds: ["2"] });
+  assert.equal(chosen.ok, true, JSON.stringify(chosen));
+});
+
+test("the Oracle counts an evil Zombuul that registers dead as dead (SNV-ORACLE-01)", () => {
+  const state = zombuulGame();
+  laterNight(state);
+  zombuulRegistersDead(state);
+  assert.equal(state.players["8"].alive, true, "the Zombuul is physically alive");
+  assert.equal(infoForStep(state, stepFor(state, "oracle"), {}).value, 1);
+});
+
+test("the Oracle still counts an ordinary living evil player as alive (SNV-ORACLE-01)", () => {
+  const state = zombuulGame();
+  laterNight(state);
+  assert.equal(infoForStep(state, stepFor(state, "oracle"), {}).value, 0);
+});
+
+test("the Klutz cannot choose a Zombuul that registers dead (SNV-KLUTZ-01)", () => {
+  const state = zombuulGame();
+  laterNight(state);
+  zombuulRegistersDead(state);
+  kill(state, "6", "ability", { phase: "night", number: 2 }, { demon: true, ability: "zombuul" });
+  appendConditionalSteps(state);
+  klutzChoiceOwedAtDawn(state);
+  const refused = recordKlutzChoice(state, "8");
+  assert.equal(refused.ok, false);
+  assert.equal(refused.errorCode, "error.55");
+});
+
+test("the Klutz still chooses an ordinary living player (SNV-KLUTZ-01)", () => {
+  const state = zombuulGame();
+  laterNight(state);
+  kill(state, "6", "ability", { phase: "night", number: 2 }, { demon: true, ability: "zombuul" });
+  appendConditionalSteps(state);
+  klutzChoiceOwedAtDawn(state);
+  const chosen = recordKlutzChoice(state, "2");
+  assert.equal(chosen.ok, true, JSON.stringify(chosen));
+  assert.equal(state.players["6"].used.klutz, true, "the choice is spent");
+});
+
+test("a Mathematician step recorded before the ledger gate still clears an impaired holder's marks (SNV-MATHEMATICIAN-02)", () => {
+  const state = make({ 1: "mathematician", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  state.effects.push({
+    id: "legacy-mathematician-poison",
+    kind: "poison",
+    sourceId: "8",
+    targetId: "1",
+    start: { phase: "night", number: 2 },
+    expires: null,
+    active: true,
+  });
+  assert.equal(
+    applyCommand(state, {
+      id: "legacy-mathematician-mark",
+      type: "recordAbnormal",
+      payload: { playerId: "3", reason: "The Oracle woke twice." },
+    }).status,
+    "allowed",
+  );
+  const step = stepFor(state, "mathematician");
+  const result = applyCommand(state, {
+    id: "legacy-mathematician-step",
+    type: "completeNightStep",
+    payload: { key: step.key, given: { kind: "number", value: 0 } },
+    rulesetVersion: SV_DEMON_DEATH_RULESET_VERSION,
+  });
+  assert.equal(result.status, "allowed", JSON.stringify(result));
+  assert.equal(abnormalCount(state), 0, "the old journal still removes the reminders");
+  const replayed = replay(state.journal);
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+});
+
+test("an Oracle step recorded before the registration gate still counts a registered-dead Zombuul as alive (SNV-ORACLE-01)", () => {
+  const state = zombuulGame();
+  laterNight(state);
+  zombuulRegistersDead(state);
+  const step = stepFor(state, "oracle");
+  const legacyPorts = { ...systemPorts, rulesetVersion: SV_DEMON_DEATH_RULESET_VERSION };
+  assert.equal(
+    infoForStep(state, step, {}, legacyPorts).value,
+    0,
+    "the old ruleset reads the Zombuul as alive",
+  );
+  assert.equal(
+    infoForStep(state, step, {}).value,
+    1,
+    "the current ruleset reads the registered death",
+  );
+  const base = clone(state);
+  delete (base as Partial<GameState>).journal;
+  state.journal = { base, entries: [] };
+  state.applied = {};
+  const result = applyCommand(state, {
+    id: "legacy-oracle-step",
+    type: "completeNightStep",
+    payload: { key: step.key },
+    rulesetVersion: SV_DEMON_DEATH_RULESET_VERSION,
+  });
+  assert.equal(result.status, "allowed", JSON.stringify(result));
+  const replayed = replay(state.journal);
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
 });

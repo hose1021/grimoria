@@ -40,6 +40,7 @@ import {
   orderedPlayers,
   playerById,
   realTeamOf,
+  registersAlive,
 } from "../model/state.ts";
 
 import {
@@ -76,15 +77,22 @@ import {
   marksPithagDeathsOnAnyStep,
   queuesChangeReveals,
   queuesCreatedDemonWake,
+  readsRegisteredLife,
   recordsAttackSource,
   recordsEvilTwinShown,
   refusesDeadDemonInBarberPair,
   requiresInfoPair,
   refusesKlutzChoiceAtNight,
+  requiresWorkingLedgerClear,
   validatesSvDemonDeath,
 } from "./command-versions.ts";
 
 const DEMON_ROLES = new Set(["fanggu", "nodashii", "vigormortis", "vortox"]);
+
+/** Whether an ability that chooses an alive player must refuse this one. */
+function targetIsDead(target: Player, version: string | undefined): boolean {
+  return readsRegisteredLife(version) ? !registersAlive(target) : !target.alive;
+}
 
 // The Fang Gu's ONCE reminder stays in the centre for the whole game, even
 // after the Demon changes character (wiki r2974). Older saves recorded it only
@@ -1053,6 +1061,7 @@ export function svInfoForStep(
             registrations: {},
             impaired,
             at: currentAt(state),
+            version,
           }),
         )
       : null;
@@ -1500,7 +1509,7 @@ export function recordKlutzChoice(
   );
   if (!klutz) return { ok: false, errorCode: "error.29", error: "Растяпа не может выбрать." };
   const target = playerById(state, targetId);
-  if (!target || !target.alive) {
+  if (!target || targetIsDead(target, ports.rulesetVersion)) {
     return { ok: false, errorCode: "error.55", error: "Нельзя выбрать мёртвого игрока." };
   }
   const step =
@@ -1722,8 +1731,9 @@ export function completeSvStep(
 
   if (step.roleId === "snakecharmer") {
     const target = targets[0] ? playerById(state, targets[0]) : null;
-    // Snake Charmer r2905: "choose an alive player".
-    if (target && !target.alive) {
+    // Snake Charmer r3367: "choose an alive player". A Zombuul registers dead
+    // (Zombuul r3263: "counts as a dead player in almost every way").
+    if (target && targetIsDead(target, ports.rulesetVersion)) {
       return { ok: false, errorCode: "error.55", error: "Нельзя выбрать мёртвого игрока." };
     }
     if (!target || !target.roleId) return { ok: true };
@@ -1839,7 +1849,7 @@ export function completeSvStep(
     // The public choice is made when the Klutz learns of the death, so a new
     // choice must be a living player. A choice recorded at the death stands
     // even if that player dies before the queued step resolves.
-    if (!recordedId && !target.alive) {
+    if (!recordedId && targetIsDead(target, ports.rulesetVersion)) {
       return { ok: false, errorCode: "error.55", error: "Нельзя выбрать мёртвого игрока." };
     }
     resolveKlutzChoice(state, actor, step, target, ports);
@@ -1887,7 +1897,14 @@ export function completeSvStep(
       onDeath: true,
     });
   }
-  if (step.roleId === "mathematician") state.abnormal = [];
+  if (step.roleId === "mathematician") {
+    // Mathematician r3365 removes the reminders at its wake, and States r1039
+    // gives a drunk or poisoned player no ability, so only a working holder's
+    // completed wake removes them.
+    if (!requiresWorkingLedgerClear(ports.rulesetVersion) || !isImpaired(state, actor.id, at)) {
+      state.abnormal = [];
+    }
+  }
   return { ok: true };
 }
 

@@ -249,6 +249,7 @@ export function moduleInfoForStep(
       registrations: options.registrations || step.registrations || {},
       impaired,
       at,
+      version: ports.rulesetVersion,
     }),
   );
   const shape = nightStepFor(module, at.number)?.infoKind ?? "none";

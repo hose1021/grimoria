@@ -5437,11 +5437,6 @@
       "name": "a borrowed death-triggered ability wakes after the Philosopher dies"
     },
     {
-      "key": "src/core/engine/snv.test.ts::a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired",
-      "file": "src/core/engine/snv.test.ts",
-      "name": "a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired"
-    },
-    {
       "key": "src/core/engine/snv.test.ts::a Cerenovus madness execution can happen during the following night",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Cerenovus madness execution can happen during the following night"
@@ -5455,11 +5450,6 @@
       "key": "src/core/engine/snv.test.ts::a Cerenovus token cannot be executed on the night it is created",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Cerenovus token cannot be executed on the night it is created"
-    },
-    {
-      "key": "src/core/engine/snv.test.ts::a Cerenovus whose character is swapped away no longer owns the madness",
-      "file": "src/core/engine/snv.test.ts",
-      "name": "a Cerenovus whose character is swapped away no longer owns the madness"
     },
     {
       "key": "src/core/engine/snv.test.ts::a character change keeps the player's drunk and poison (STATUS-009)",
@@ -5535,6 +5525,11 @@
       "key": "src/core/engine/snv.test.ts::a drunk Klutz cannot lose the game for their team",
       "file": "src/core/engine/snv.test.ts",
       "name": "a drunk Klutz cannot lose the game for their team"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a drunk Mathematician's completed step leaves the ledger for the healthy borrower (SNV-MATHEMATICIAN-02)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a drunk Mathematician's completed step leaves the ledger for the healthy borrower (SNV-MATHEMATICIAN-02)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a drunk Sects and Violets Demon kills nobody (SNV-FANGGU-04)",
@@ -5682,6 +5677,11 @@
       "name": "a madness execution can happen during the night"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a Mathematician step recorded before the ledger gate still clears an impaired holder's marks (SNV-MATHEMATICIAN-02)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Mathematician step recorded before the ledger gate still clears an impaired holder's marks (SNV-MATHEMATICIAN-02)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a Mutant can be executed on the first night (Mutant r1755)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Mutant can be executed on the first night (Mutant r1755)"
@@ -5705,11 +5705,6 @@
       "key": "src/core/engine/snv.test.ts::a no-penalty madness review can be upgraded to execution later that day",
       "file": "src/core/engine/snv.test.ts",
       "name": "a no-penalty madness review can be upgraded to execution later that day"
-    },
-    {
-      "key": "src/core/engine/snv.test.ts::a nomination recorded before the source-character gate keeps the old curse (SNV-WITCH-01)",
-      "file": "src/core/engine/snv.test.ts",
-      "name": "a nomination recorded before the source-character gate keeps the old curse (SNV-WITCH-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a Philosopher who borrowed the Artist can ask the private question (SNV-ARTIST-01)",
@@ -5852,6 +5847,11 @@
       "name": "a poisoned Mathematician still counts zero when its only mark is its own (SNV-MATHEMATICIAN-04)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a poisoned Mathematician's completed step leaves the abnormal ledger (SNV-MATHEMATICIAN-02)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a poisoned Mathematician's completed step leaves the abnormal ledger (SNV-MATHEMATICIAN-02)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a poisoned Sects & Violets Demon's step completes without a failure note, and its outcome refuses the death (SNV-FANGGU-04)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a poisoned Sects & Violets Demon's step completes without a failure note, and its outcome refuses the death (SNV-FANGGU-04)"
@@ -5937,6 +5937,11 @@
       "name": "a seven-player Vigormortis bag is legal with no Outsider to remove"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a skipped or pruned Mathematician step no longer clears the abnormal ledger (SNV-MATHEMATICIAN-02)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a skipped or pruned Mathematician step no longer clears the abnormal ledger (SNV-MATHEMATICIAN-02)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a skipped Seamstress keeps the once-per-game ability for the next night (SNV-SEAMSTRESS-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a skipped Seamstress keeps the once-per-game ability for the next night (SNV-SEAMSTRESS-01)"
@@ -6017,14 +6022,9 @@
       "name": "a Vortox falsifies the information of a Clockmaker created mid-game (INFO-006, SNV-CLOCKMAKER-02)"
     },
     {
-      "key": "src/core/engine/snv.test.ts::a Witch who becomes drunk loses the curse while impaired and regains it when healthy",
+      "key": "src/core/engine/snv.test.ts::a working Mathematician's completed step still clears the abnormal ledger (SNV-MATHEMATICIAN-01)",
       "file": "src/core/engine/snv.test.ts",
-      "name": "a Witch who becomes drunk loses the curse while impaired and regains it when healthy"
-    },
-    {
-      "key": "src/core/engine/snv.test.ts::a Witch whose character is swapped away no longer curses, and the cursed player nominates safely",
-      "file": "src/core/engine/snv.test.ts",
-      "name": "a Witch whose character is swapped away no longer curses, and the cursed player nominates safely"
+      "name": "a working Mathematician's completed step still clears the abnormal ledger (SNV-MATHEMATICIAN-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::an already dead chosen target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)",
@@ -6160,6 +6160,11 @@
       "key": "src/core/engine/snv.test.ts::an old-version false Dreamer answer stays free text and a current note is rejected (SNV-DREAMER-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "an old-version false Dreamer answer stays free text and a current note is rejected (SNV-DREAMER-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::an Oracle step recorded before the registration gate still counts a registered-dead Zombuul as alive (SNV-ORACLE-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "an Oracle step recorded before the registration gate still counts a registered-dead Zombuul as alive (SNV-ORACLE-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::an Sects and Violets game deals, validates and builds the first night",
@@ -6512,6 +6517,11 @@
       "name": "the Juggler's answer counts the guesses from the guessing day (SNV-JUGGLER-02)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::the Klutz cannot choose a Zombuul that registers dead (SNV-KLUTZ-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Klutz cannot choose a Zombuul that registers dead (SNV-KLUTZ-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::the Klutz choosing a non-evil player does not lose, and a dead choice is rejected",
       "file": "src/core/engine/snv.test.ts",
       "name": "the Klutz choosing a non-evil player does not lose, and a dead choice is rejected"
@@ -6540,6 +6550,11 @@
       "key": "src/core/engine/snv.test.ts::the Klutz public choice resolves the game as soon as the Klutz learns of the death (SNV-KLUTZ-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "the Klutz public choice resolves the game as soon as the Klutz learns of the death (SNV-KLUTZ-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::the Klutz still chooses an ordinary living player (SNV-KLUTZ-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Klutz still chooses an ordinary living player (SNV-KLUTZ-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::the living Mutant needs a new madness review each day",
@@ -6612,9 +6627,19 @@
       "name": "the Oracle counts a dead player whose team is opposite the printed token (SNV-ORACLE-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::the Oracle counts an evil Zombuul that registers dead as dead (SNV-ORACLE-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Oracle counts an evil Zombuul that registers dead as dead (SNV-ORACLE-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::the Oracle counts dead evil players, not death events (SNV-ORACLE-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "the Oracle counts dead evil players, not death events (SNV-ORACLE-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::the Oracle still counts an ordinary living evil player as alive (SNV-ORACLE-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Oracle still counts an ordinary living evil player as alive (SNV-ORACLE-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)",
@@ -6712,6 +6737,11 @@
       "name": "the Snake Charmer cannot choose a dead player"
     },
     {
+      "key": "src/core/engine/snv.test.ts::the Snake Charmer cannot choose a Zombuul that registers dead (SNV-SNAKECHARMER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Snake Charmer cannot choose a Zombuul that registers dead (SNV-SNAKECHARMER-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::the Snake Charmer has a step on every night choosing one player, and the Pit-Hag from the second night with every character (SNV-SNAKECHARMER-01, SNV-PITHAG-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "the Snake Charmer has a step on every night choosing one player, and the Pit-Hag from the second night with every character (SNV-SNAKECHARMER-01, SNV-PITHAG-01)"
@@ -6720,6 +6750,11 @@
       "key": "src/core/engine/snv.test.ts::the Snake Charmer leaves a non-Demon target unchanged",
       "file": "src/core/engine/snv.test.ts",
       "name": "the Snake Charmer leaves a non-Demon target unchanged"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::the Snake Charmer still chooses an ordinary living player (SNV-SNAKECHARMER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Snake Charmer still chooses an ordinary living player (SNV-SNAKECHARMER-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::the Snake Charmer swaps characters and alignments with the chosen Demon (SNV-SNAKECHARMER-01)",

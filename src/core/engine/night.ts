@@ -106,6 +106,7 @@ import {
   recordsStepChoice,
   rejectsMandatorySkip,
   requiresSweetheartDeathChoice,
+  requiresWorkingLedgerClear,
 } from "./command-versions.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { systemPorts } from "../model/ports.ts";
@@ -417,7 +418,8 @@ export function pruneDeadSteps(state: GameState, ports: CommandExecutionContext)
     if (minionRetainsAbility(state, actor.id)) continue;
     step.done = true;
     step.skipped = true;
-    if (step.roleId === "mathematician") state.abnormal = [];
+    if (step.roleId === "mathematician" && !requiresWorkingLedgerClear(ports.rulesetVersion))
+      state.abnormal = [];
     setStepNote(step, "note.actorDied", null, "Игрок погиб до своего шага.");
     addLog(
       state,
@@ -1255,7 +1257,8 @@ export function skipStep(
   const note = String(reason || "").trim();
   step.skipped = true;
   step.done = true;
-  if (step.roleId === "mathematician") state.abnormal = [];
+  if (step.roleId === "mathematician" && !requiresWorkingLedgerClear(ports.rulesetVersion))
+    state.abnormal = [];
   if (note) {
     setStepNote(step, "note.skipped", { reason: note }, "Пропущено: " + note);
   } else {

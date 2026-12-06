@@ -434,3 +434,29 @@ export function requiresSourceCharacter(version: string | undefined): boolean {
 export function queuesCreatedDemonWake(version: string | undefined): boolean {
   return version == null || version === SV_COMMAND_CONTRACTS_RULESET_VERSION;
 }
+
+/**
+ * The first version whose Snake Charmer, Oracle and Klutz checks read the
+ * registered death instead of physical life (Zombuul r3263: "counts as a dead
+ * player in almost every way"). A command recorded before it keeps the old
+ * reading, so its journal replays unchanged.
+ */
+export const SV_REGISTERED_LIFE_RULESET_VERSION = "tb-bmr-snv-2026-12-06";
+
+/** Whether a command recorded under this version reads the registered death. */
+export function readsRegisteredLife(version: string | undefined): boolean {
+  return version == null || version === SV_REGISTERED_LIFE_RULESET_VERSION;
+}
+
+/**
+ * The first version whose completed Mathematician wake removes the ABNORMAL
+ * reminders only while the holder's ability works (Mathematician r3365,
+ * States r1039). A command recorded before it keeps the old unconditional
+ * clear, so its journal replays unchanged.
+ */
+export const WORKING_MATHEMATICIAN_LEDGER_RULESET_VERSION = "tb-bmr-snv-2026-12-06";
+
+/** Whether only a working holder's completed wake removes the reminders. */
+export function requiresWorkingLedgerClear(version: string | undefined): boolean {
+  return version == null || version === WORKING_MATHEMATICIAN_LEDGER_RULESET_VERSION;
+}
