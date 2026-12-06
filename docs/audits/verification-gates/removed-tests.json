@@ -234,6 +234,7 @@
     "scripts/check-official.test.ts::an absent localOnly snapshot does not fail": "Replaced for #627 by 'a localOnly marker on a committed snapshot fails': committed snapshots may not carry the marker.",
     "scripts/check-official.test.ts::a present localOnly snapshot is still verified": "Replaced for #627 by 'a present localOnly snapshot fails on the marker and the hash': the marker itself is now a failure.",
     "scripts/fetch-official.test.ts::sync writes one localOnly snapshot per pin": "Renamed for #627 to 'sync writes one committed snapshot per pin without a localOnly marker': the fetcher always writes committed entries.",
-    "src/core/engine/snv.test.ts::a Cerenovus who names no character makes nobody mad, and one who names an evil character is refused (SNV-CERENOVUS-01)": "#630: replaced by 'the Cerenovus command needs a player and a good character, and refuses an evil one (SNV-CERENOVUS-01)': Cerenovus r3329 requires a player and a good character, so an incomplete choice no longer closes the step."
+    "src/core/engine/snv.test.ts::a Cerenovus who names no character makes nobody mad, and one who names an evil character is refused (SNV-CERENOVUS-01)": "#630: replaced by 'the Cerenovus command needs a player and a good character, and refuses an evil one (SNV-CERENOVUS-01)': Cerenovus r3329 requires a player and a good character, so an incomplete choice no longer closes the step.",
+    "src/core/engine/snv.test.ts::a recorded Klutz choice finishes the queued step and a dead target does not strand it (SNV-KLUTZ-01)": "Replaced by the day-phase test that records the same claim after the announcement, because the Klutz choice moved out of the night (#630)."
   }
 }

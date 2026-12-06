@@ -793,6 +793,7 @@ export default {
   "error.78": "It is not night.",
   "error.79": "Manual mode is only available for a mixed-edition script.",
   "error.80": "A living player's mandatory night step cannot be skipped.",
+  "error.81": "The death is not announced yet: the Klutz's choice is recorded on the day.",
   "error.73": "This madness was given tonight: decide on the next day or the night after it.",
 
   "error.62": "The player has no active madness.",

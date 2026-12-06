@@ -386,3 +386,21 @@ export function queuesChangeReveals(version: string | undefined): boolean {
 export function enforcesSvCommandContracts(version: string | undefined): boolean {
   return version == null || version === SV_COMMAND_CONTRACTS_RULESET_VERSION;
 }
+
+/**
+ * Whether the Sweetheart's death choice is mandatory while the ability works,
+ * so the night cannot close without the drunk (Sweetheart r3338). A command
+ * recorded before it keeps the old skip so its journal replays.
+ */
+export function requiresSweetheartDeathChoice(version: string | undefined): boolean {
+  return version == null || version === SV_COMMAND_CONTRACTS_RULESET_VERSION;
+}
+
+/**
+ * Whether the Klutz records the public choice only after the death is
+ * announced, never during the night that hid it (Klutz r3335). A command
+ * recorded before it keeps its night choice so its journal replays.
+ */
+export function refusesKlutzChoiceAtNight(version: string | undefined): boolean {
+  return version == null || version === SV_COMMAND_CONTRACTS_RULESET_VERSION;
+}

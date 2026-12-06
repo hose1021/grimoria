@@ -18,6 +18,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 - Keep the Russian reference translations when the generator syncs a changed source pin, so a re-pin updates the revision without replacing translated rule prose with English (#627).
 - Hold the Sects & Violets command to the pinned rule: a working Demon cannot close its night with an empty outcome for a living, unprotected target, a Savant visits the Storyteller once per day, a Juggler guesses only on the holder's first day, and the Cerenovus needs a player and a good character (#630).
+- Make the healthy Sweetheart's death choice mandatory, and record the Klutz's public choice only after the death is announced; older journals keep the skip and the night choice (#630).
 - Keep a registered-dead player out of the day nomination picker, with a browser case that proves the Zombuul seat never charges and a living seat does (#573).
 - Undo and redo the journal that arrived with a save when replaying it rebuilds the loaded state, explain a disabled history button, and show a rejected undo or redo in the console banner (#593).
 

@@ -19,7 +19,19 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a recorded Klutz choice finishes the queued step and a dead target does not strand it (SNV-KLUTZ-01)"
+          "name": "the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz public choice is refused while the death is still unannounced (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the night ends after a skipped Klutz step and the day choice then decides the game (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ-01)"
         }
       ]
     },

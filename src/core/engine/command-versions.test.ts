@@ -19,9 +19,11 @@ import {
   recordsDemonAttackSource,
   recordsEvilTwinShown,
   recordsStepChoice,
+  refusesKlutzChoiceAtNight,
   rejectsMandatorySkip,
   repeatsDemonWake,
   requiresInfoPair,
+  requiresSweetheartDeathChoice,
   restrictsSeatOrder,
   resurrectsOnAnyStep,
   validatesOneOfTwoAnswer,
@@ -80,12 +82,22 @@ test("the command-contract identity is the only one that enforces the four audit
   assert.equal(SUPPORTED_RULESET_VERSIONS.has(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
   assert.equal(enforcesSvCommandContracts(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
   assert.equal(enforcesSvCommandContracts(undefined), true, "a direct call uses the current rule");
+  assert.equal(requiresSweetheartDeathChoice(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
+  assert.equal(
+    requiresSweetheartDeathChoice(undefined),
+    true,
+    "a direct call uses the current rule",
+  );
+  assert.equal(refusesKlutzChoiceAtNight(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
+  assert.equal(refusesKlutzChoiceAtNight(undefined), true, "a direct call uses the current rule");
   for (const version of [
     REVEAL_STEPS_RULESET_VERSION,
     SV_DEMON_DEATH_RULESET_VERSION,
     STEP_CHOICE_LOG_RULESET_VERSION,
   ]) {
     assert.equal(enforcesSvCommandContracts(version), false, version);
+    assert.equal(requiresSweetheartDeathChoice(version), false, version);
+    assert.equal(refusesKlutzChoiceAtNight(version), false, version);
   }
 });
 

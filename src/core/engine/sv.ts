@@ -78,6 +78,7 @@ import {
   recordsAttackSource,
   recordsEvilTwinShown,
   requiresInfoPair,
+  refusesKlutzChoiceAtNight,
   validatesSvDemonDeath,
 } from "./command-versions.ts";
 
@@ -1410,7 +1411,7 @@ export function svInfoForStep(
 // States r1039: an ability that triggers while drunk or poisoned is wasted,
 // even if the player becomes healthy later. The death record stores the
 // trigger-time fact; the live effect graph is only a fallback.
-function failedAtDeath(state: GameState, playerId: string): boolean {
+export function failedAtDeath(state: GameState, playerId: string): boolean {
   const death = [...state.deaths].reverse().find((entry) => entry.playerId === playerId);
   return typeof death?.impaired === "boolean"
     ? death.impaired
@@ -1467,6 +1468,15 @@ export function recordKlutzChoice(
 ): SvStepResult {
   const guard = lifecycleGuard(state, "recordKlutzChoice");
   if (guard) return guard;
+  // Klutz r3335: the player chooses when the death is announced, so the night
+  // that hid the death cannot decide the game before dawn.
+  if (refusesKlutzChoiceAtNight(ports.rulesetVersion) && state.phase === "night") {
+    return {
+      ok: false,
+      errorCode: "error.81",
+      error: "Смерть ещё не объявлена: выбор Растяпы записывается днём.",
+    };
+  }
   const klutz = orderedPlayers(state).find(
     (player) => hasAbility(player, "klutz") && !player.alive && !(player.used && player.used.klutz),
   );

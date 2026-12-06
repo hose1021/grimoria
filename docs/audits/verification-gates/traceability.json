@@ -5327,10 +5327,6 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Cerenovus who names no character makes nobody mad, and one who names an evil character is refused (SNV-CERENOVUS-01)"
-        },
-        {
-          "file": "src/core/engine/snv.test.ts",
           "name": "a dead Cerenovus ends the madness (SNV-CERENOVUS-01)"
         },
         {
@@ -5363,6 +5359,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus command needs a player and a good character, and refuses an evil one (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus has a step on every night, choosing one player and a good character (SNV-CERENOVUS-01)"
         },
         {
@@ -5376,6 +5376,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus needs a good character before it records madness"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus records madness for a full public choice and accepts it without effect while impaired (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5440,10 +5444,6 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Cerenovus who names no character makes nobody mad, and one who names an evil character is refused (SNV-CERENOVUS-01)"
-        },
-        {
-          "file": "src/core/engine/snv.test.ts",
           "name": "a dead Cerenovus ends the madness (SNV-CERENOVUS-01)"
         },
         {
@@ -5476,6 +5476,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus command needs a player and a good character, and refuses an evil one (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus has a step on every night, choosing one player and a good character (SNV-CERENOVUS-01)"
         },
         {
@@ -5489,6 +5493,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus needs a good character before it records madness"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus records madness for a full public choice and accepts it without effect while impaired (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5553,10 +5561,6 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Cerenovus who names no character makes nobody mad, and one who names an evil character is refused (SNV-CERENOVUS-01)"
-        },
-        {
-          "file": "src/core/engine/snv.test.ts",
           "name": "a dead Cerenovus ends the madness (SNV-CERENOVUS-01)"
         },
         {
@@ -5589,6 +5593,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus command needs a player and a good character, and refuses an evil one (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus has a step on every night, choosing one player and a good character (SNV-CERENOVUS-01)"
         },
         {
@@ -5602,6 +5610,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus needs a good character before it records madness"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus records madness for a full public choice and accepts it without effect while impaired (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5666,10 +5678,6 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Cerenovus who names no character makes nobody mad, and one who names an evil character is refused (SNV-CERENOVUS-01)"
-        },
-        {
-          "file": "src/core/engine/snv.test.ts",
           "name": "a dead Cerenovus ends the madness (SNV-CERENOVUS-01)"
         },
         {
@@ -5702,6 +5710,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus command needs a player and a good character, and refuses an evil one (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus has a step on every night, choosing one player and a good character (SNV-CERENOVUS-01)"
         },
         {
@@ -5715,6 +5727,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus needs a good character before it records madness"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus records madness for a full public choice and accepts it without effect while impaired (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5779,10 +5795,6 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Cerenovus who names no character makes nobody mad, and one who names an evil character is refused (SNV-CERENOVUS-01)"
-        },
-        {
-          "file": "src/core/engine/snv.test.ts",
           "name": "a dead Cerenovus ends the madness (SNV-CERENOVUS-01)"
         },
         {
@@ -5815,6 +5827,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus command needs a player and a good character, and refuses an evil one (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus has a step on every night, choosing one player and a good character (SNV-CERENOVUS-01)"
         },
         {
@@ -5828,6 +5844,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus needs a good character before it records madness"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus records madness for a full public choice and accepts it without effect while impaired (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5892,10 +5912,6 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Cerenovus who names no character makes nobody mad, and one who names an evil character is refused (SNV-CERENOVUS-01)"
-        },
-        {
-          "file": "src/core/engine/snv.test.ts",
           "name": "a dead Cerenovus ends the madness (SNV-CERENOVUS-01)"
         },
         {
@@ -5928,6 +5944,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus command needs a player and a good character, and refuses an evil one (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus has a step on every night, choosing one player and a good character (SNV-CERENOVUS-01)"
         },
         {
@@ -5941,6 +5961,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus needs a good character before it records madness"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus records madness for a full public choice and accepts it without effect while impaired (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -6005,10 +6029,6 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Cerenovus who names no character makes nobody mad, and one who names an evil character is refused (SNV-CERENOVUS-01)"
-        },
-        {
-          "file": "src/core/engine/snv.test.ts",
           "name": "a dead Cerenovus ends the madness (SNV-CERENOVUS-01)"
         },
         {
@@ -6041,6 +6061,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus command needs a player and a good character, and refuses an evil one (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus has a step on every night, choosing one player and a good character (SNV-CERENOVUS-01)"
         },
         {
@@ -6054,6 +6078,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus needs a good character before it records madness"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus records madness for a full public choice and accepts it without effect while impaired (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14060,6 +14088,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "each Juggler holder keeps a separate guess ledger (SNV-JUGGLER-01)"
         },
         {
@@ -14069,6 +14101,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Juggler may guess zero times and still learns zero (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
         }
       ],
       "engineLevels": [
@@ -14106,6 +14142,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "each Juggler holder keeps a separate guess ledger (SNV-JUGGLER-01)"
         },
         {
@@ -14119,6 +14159,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Juggler's answer counts the guesses from the guessing day (SNV-JUGGLER-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
         }
       ],
       "engineLevels": [
@@ -14155,6 +14199,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "each Juggler holder keeps a separate guess ledger (SNV-JUGGLER-01)"
         },
         {
@@ -14164,6 +14212,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Juggler may guess zero times and still learns zero (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
         }
       ],
       "engineLevels": [
@@ -14200,6 +14252,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "each Juggler holder keeps a separate guess ledger (SNV-JUGGLER-01)"
         },
         {
@@ -14209,6 +14265,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Juggler may guess zero times and still learns zero (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
         }
       ],
       "engineLevels": [
@@ -14245,6 +14305,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "each Juggler holder keeps a separate guess ledger (SNV-JUGGLER-01)"
         },
         {
@@ -14254,6 +14318,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Juggler may guess zero times and still learns zero (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
         }
       ],
       "engineLevels": [
@@ -14290,6 +14358,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "each Juggler holder keeps a separate guess ledger (SNV-JUGGLER-01)"
         },
         {
@@ -14299,6 +14371,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Juggler may guess zero times and still learns zero (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
         }
       ],
       "engineLevels": [
@@ -14336,11 +14412,15 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Klutz poisoned at death cannot lose even after recovering (SNV-KLUTZ-02)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a recorded Klutz choice finishes the queued step and a dead target does not strand it (SNV-KLUTZ-01)"
+          "name": "the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14348,7 +14428,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz public choice is refused while the death is still unannounced (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz public choice resolves the game as soon as the Klutz learns of the death (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the night ends after a skipped Klutz step and the day choice then decides the game (SNV-KLUTZ-01)"
         }
       ],
       "engineLevels": [
@@ -14385,11 +14473,15 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Klutz poisoned at death cannot lose even after recovering (SNV-KLUTZ-02)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a recorded Klutz choice finishes the queued step and a dead target does not strand it (SNV-KLUTZ-01)"
+          "name": "the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14397,7 +14489,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz public choice is refused while the death is still unannounced (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz public choice resolves the game as soon as the Klutz learns of the death (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the night ends after a skipped Klutz step and the day choice then decides the game (SNV-KLUTZ-01)"
         }
       ],
       "engineLevels": [
@@ -14433,7 +14533,11 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a recorded Klutz choice finishes the queued step and a dead target does not strand it (SNV-KLUTZ-01)"
+          "name": "a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14441,7 +14545,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz public choice is refused while the death is still unannounced (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz public choice resolves the game as soon as the Klutz learns of the death (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the night ends after a skipped Klutz step and the day choice then decides the game (SNV-KLUTZ-01)"
         }
       ],
       "engineLevels": [
@@ -14477,7 +14589,11 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a recorded Klutz choice finishes the queued step and a dead target does not strand it (SNV-KLUTZ-01)"
+          "name": "a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14485,7 +14601,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz public choice is refused while the death is still unannounced (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz public choice resolves the game as soon as the Klutz learns of the death (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the night ends after a skipped Klutz step and the day choice then decides the game (SNV-KLUTZ-01)"
         }
       ],
       "engineLevels": [
@@ -14521,7 +14645,11 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a recorded Klutz choice finishes the queued step and a dead target does not strand it (SNV-KLUTZ-01)"
+          "name": "a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14529,7 +14657,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz public choice is refused while the death is still unannounced (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz public choice resolves the game as soon as the Klutz learns of the death (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the night ends after a skipped Klutz step and the day choice then decides the game (SNV-KLUTZ-01)"
         }
       ],
       "engineLevels": [
@@ -14566,11 +14702,15 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Klutz poisoned at death cannot lose even after recovering (SNV-KLUTZ-02)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a recorded Klutz choice finishes the queued step and a dead target does not strand it (SNV-KLUTZ-01)"
+          "name": "the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14578,7 +14718,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz public choice is refused while the death is still unannounced (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz public choice resolves the game as soon as the Klutz learns of the death (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the night ends after a skipped Klutz step and the day choice then decides the game (SNV-KLUTZ-01)"
         }
       ],
       "engineLevels": [
@@ -21942,6 +22090,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "one Savant holder cannot visit twice in a day after another holder visits (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Savant information stays one true and one false unless impaired (SNV-SAVANT-02)"
         },
         {
@@ -22037,6 +22189,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "one Savant holder cannot visit twice in a day after another holder visits (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Savant information stays one true and one false unless impaired (SNV-SAVANT-02)"
         },
         {
@@ -22091,6 +22247,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a real Savant and a borrowed Savant each visit once a day (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "one Savant holder cannot visit twice in a day after another holder visits (SNV-SAVANT-04)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -22217,6 +22377,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a real Savant and a borrowed Savant each visit once a day (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "one Savant holder cannot visit twice in a day after another holder visits (SNV-SAVANT-04)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -24538,6 +24702,14 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a healthy Sweetheart's death choice cannot be skipped (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Sweetheart gate keeps its skip (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Sweetheart drunk starts at the death, not at the Sweetheart night slot (SNV-SWEETHEART-01)"
         },
         {
@@ -24582,6 +24754,14 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a healthy Sweetheart's death choice cannot be skipped (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Sweetheart gate keeps its skip (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Sweetheart drunk starts at the death, not at the Sweetheart night slot (SNV-SWEETHEART-01)"
         },
         {
@@ -24624,6 +24804,14 @@
         "SNV-SWEETHEART-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a healthy Sweetheart's death choice cannot be skipped (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Sweetheart gate keeps its skip (SNV-SWEETHEART-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Sweetheart drunk starts at the death, not at the Sweetheart night slot (SNV-SWEETHEART-01)"
@@ -24671,7 +24859,19 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a healthy Sweetheart's death choice cannot be skipped (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Sweetheart gate keeps its skip (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Sweetheart poisoned at death makes nobody drunk even after recovering (SNV-SWEETHEART-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Sweetheart whose ability failed at death may be skipped with no drunk (SNV-SWEETHEART-02)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -26941,11 +27141,23 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Demon's empty public outcome recorded under the earlier ruleset keeps its outcome and replays (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a living Vortox forbids the true Clockmaker distance (SNV-CLOCKMAKER-02)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a living Vortox leaves a character-change note truthful (SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag step that creates a Demon may record no death or arbitrary deaths (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a protected target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -26973,11 +27185,23 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "an already dead chosen target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "an impaired Clockmaker under a living Vortox is offered only false numbers (SNV-CLOCKMAKER-02)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "an impaired Demon keeps an empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "an impaired information role demands the host's answer"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Demon's public command refuses an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -32689,7 +32913,11 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Cerenovus who names no character makes nobody mad, and one who names an evil character is refused (SNV-CERENOVUS-01)"
+          "name": "the Cerenovus command needs a player and a good character, and refuses an evil one (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus records madness for a full public choice and accepts it without effect while impaired (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -33112,6 +33340,30 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a protected, impaired or already dead target keeps a Sects & Violets Demon's outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Demon's public command refuses an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a protected target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an impaired Demon keeps an empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an already dead chosen target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag step that creates a Demon may record no death or arbitrary deaths (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Demon's empty public outcome recorded under the earlier ruleset keeps its outcome and replays (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
         }
       ],
       "source": "registry"
@@ -33175,6 +33427,14 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Juggler command has limits (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
         }
       ],
       "source": "registry"
@@ -33208,7 +33468,19 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a recorded Klutz choice finishes the queued step and a dead target does not strand it (SNV-KLUTZ-01)"
+          "name": "the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz public choice is refused while the death is still unannounced (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the night ends after a skipped Klutz step and the day choice then decides the game (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ-01)"
         }
       ],
       "source": "registry"
@@ -33406,6 +33678,30 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a protected, impaired or already dead target keeps a Sects & Violets Demon's outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Demon's public command refuses an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a protected target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an impaired Demon keeps an empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an already dead chosen target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag step that creates a Demon may record no death or arbitrary deaths (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Demon's empty public outcome recorded under the earlier ruleset keeps its outcome and replays (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
         }
       ],
       "source": "registry"
@@ -33627,6 +33923,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a real Savant and a borrowed Savant each visit once a day (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "one Savant holder cannot visit twice in a day after another holder visits (SNV-SAVANT-04)"
         }
       ],
       "source": "registry"
@@ -33702,6 +34002,14 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Sweetheart drunk starts at the death, not at the Sweetheart night slot (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a healthy Sweetheart's death choice cannot be skipped (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Sweetheart gate keeps its skip (SNV-SWEETHEART-01)"
         }
       ],
       "source": "registry"
@@ -33715,6 +34023,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Sweetheart poisoned at death makes nobody drunk even after recovering (SNV-SWEETHEART-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Sweetheart whose ability failed at death may be skipped with no drunk (SNV-SWEETHEART-02)"
         }
       ],
       "source": "registry"
@@ -33853,6 +34165,30 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a protected, impaired or already dead target keeps a Sects & Violets Demon's outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Demon's public command refuses an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a protected target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an impaired Demon keeps an empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an already dead chosen target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag step that creates a Demon may record no death or arbitrary deaths (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Demon's empty public outcome recorded under the earlier ruleset keeps its outcome and replays (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
         }
       ],
       "source": "registry"
@@ -33932,6 +34268,30 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a protected, impaired or already dead target keeps a Sects & Violets Demon's outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Demon's public command refuses an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a protected target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an impaired Demon keeps an empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an already dead chosen target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag step that creates a Demon may record no death or arbitrary deaths (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Demon's empty public outcome recorded under the earlier ruleset keeps its outcome and replays (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
         }
       ],
       "source": "registry"

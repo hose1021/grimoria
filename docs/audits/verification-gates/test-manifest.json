@@ -5567,9 +5567,24 @@
       "name": "a good-to-evil change reveals evil and an evil-to-good change reveals good (SNV-SNAKECHARMER-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a healthy Sweetheart's death choice cannot be skipped (SNV-SWEETHEART-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a healthy Sweetheart's death choice cannot be skipped (SNV-SWEETHEART-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a host answer to the Dreamer and the Sage changes no game state and stays private (SNV-DREAMER-01, SNV-SAGE-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a host answer to the Dreamer and the Sage changes no game state and stays private (SNV-DREAMER-01, SNV-SAGE-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a journal recorded before the Sweetheart gate keeps its skip (SNV-SWEETHEART-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a journal recorded before the Sweetheart gate keeps its skip (SNV-SWEETHEART-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a Juggler poisoned on the guessing day is healthy at the night answer (SNV-JUGGLER-01)",
@@ -5817,11 +5832,6 @@
       "name": "a real Savant and a borrowed Savant each visit once a day (SNV-SAVANT-04)"
     },
     {
-      "key": "src/core/engine/snv.test.ts::a recorded Klutz choice finishes the queued step and a dead target does not strand it (SNV-KLUTZ-01)",
-      "file": "src/core/engine/snv.test.ts",
-      "name": "a recorded Klutz choice finishes the queued step and a dead target does not strand it (SNV-KLUTZ-01)"
-    },
-    {
       "key": "src/core/engine/snv.test.ts::a replacement clears the borrowed ability and the drunk",
       "file": "src/core/engine/snv.test.ts",
       "name": "a replacement clears the borrowed ability and the drunk"
@@ -5935,6 +5945,11 @@
       "key": "src/core/engine/snv.test.ts::a Sweetheart poisoned at death makes nobody drunk even after recovering (SNV-SWEETHEART-02)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Sweetheart poisoned at death makes nobody drunk even after recovering (SNV-SWEETHEART-02)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a Sweetheart whose ability failed at death may be skipped with no drunk (SNV-SWEETHEART-02)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Sweetheart whose ability failed at death may be skipped with no drunk (SNV-SWEETHEART-02)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a Townsfolk information step demands the host's answer while the Vortox lives (SNV-VORTOX-02)",
@@ -6432,9 +6447,19 @@
       "name": "the Klutz choosing a non-evil player does not lose, and a dead choice is rejected"
     },
     {
+      "key": "src/core/engine/snv.test.ts::the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::the Klutz loses the game when the public choice is evil (SNV-KLUTZ-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "the Klutz loses the game when the public choice is evil (SNV-KLUTZ-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::the Klutz public choice is refused while the death is still unannounced (SNV-KLUTZ-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Klutz public choice is refused while the death is still unannounced (SNV-KLUTZ-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::the Klutz public choice resolves the game as soon as the Klutz learns of the death (SNV-KLUTZ-01)",
@@ -6485,6 +6510,11 @@
       "key": "src/core/engine/snv.test.ts::the new Fang Gu's death wins for good and a jump queues no Demon information (SNV-FANGGU-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "the new Fang Gu's death wins for good and a jump queues no Demon information (SNV-FANGGU-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::the night ends after a skipped Klutz step and the day choice then decides the game (SNV-KLUTZ-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the night ends after a skipped Klutz step and the day choice then decides the game (SNV-KLUTZ-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::the No Dashii poison ends when the No Dashii dies (SNV-NODASHII-02)",

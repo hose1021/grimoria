@@ -105,6 +105,7 @@ import {
   queuesChangeReveals,
   recordsStepChoice,
   rejectsMandatorySkip,
+  requiresSweetheartDeathChoice,
 } from "./command-versions.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { systemPorts } from "../model/ports.ts";
@@ -127,6 +128,7 @@ import {
   appendSvConditionalSteps,
   buildSvNightQueue,
   completeSvStep,
+  failedAtDeath,
   reconcileVigormortisPoison,
   recordJinxAbnormalities,
   sageTruePairKeys,
@@ -1207,7 +1209,8 @@ export function endNight(state: GameState, ports: CommandExecutionContext = syst
 /**
  * Whether the host may leave a step unrecorded. A living actor's mandatory
  * wake must resolve or be refused by its own ability, so only optional steps,
- * steps without a living actor and the death-triggered wakes can be skipped.
+ * steps without a living actor, the death-triggered wakes and a Sweetheart
+ * whose ability failed at the death can be skipped.
  */
 export function canSkipStep(state: GameState, step: NightStep): boolean {
   if (step.done || step.skipped) return false;
@@ -1216,7 +1219,12 @@ export function canSkipStep(state: GameState, step: NightStep): boolean {
   // becomes a mandatory wake the host cannot skip.
   if (step.system) return true;
   if (!step.actorId) return true;
-  if (DEATH_TRIGGERED[step.roleId || ""]) return true;
+  if (DEATH_TRIGGERED[step.roleId || ""]) {
+    // Sweetheart r3338: the death choice is owed while the ability works, so
+    // only an ability that failed at the death leaves nothing to record.
+    if (step.roleId === "sweetheart" && !failedAtDeath(state, step.actorId)) return false;
+    return true;
+  }
   const actor = playerById(state, step.actorId);
   return !actor || !actor.alive;
 }
@@ -1232,7 +1240,12 @@ export function skipStep(
   const step = state.night.queue.find((candidate) => candidate.key === key);
   if (!step) return { ok: false, errorCode: "error.36", error: "Шаг не найден." };
   if (step.done) return { ok: false, errorCode: "error.46", error: "Шаг уже выполнен." };
-  if (!canSkipStep(state, step) && rejectsMandatorySkip(ports.rulesetVersion)) {
+  const mandatory = !canSkipStep(state, step);
+  const gated =
+    step.roleId === "sweetheart"
+      ? requiresSweetheartDeathChoice(ports.rulesetVersion)
+      : rejectsMandatorySkip(ports.rulesetVersion);
+  if (mandatory && gated) {
     return {
       ok: false,
       errorCode: "error.80",
