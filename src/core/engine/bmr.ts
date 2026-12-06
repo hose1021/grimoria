@@ -77,6 +77,7 @@ import {
   recordsStepChoice,
   resolvesDeathsInChosenOrder,
   requiresGamblerGuess,
+  requiresBmrKillingOutcome,
   resurrectsOnAnyStep,
   wakesResurrectedKnowing,
 } from "./command-versions.ts";
@@ -150,6 +151,17 @@ const OUTCOME_KILL_ROLES: Record<string, true> = {
   po: true,
 };
 
+/** The state as it stands after the earlier deaths of this same step fall. */
+function withDeaths(state: GameState, deadIds: readonly string[]): GameState {
+  if (!deadIds.length) return state;
+  const players = { ...state.players };
+  for (const id of deadIds) {
+    const player = players[id];
+    if (player) players[id] = { ...player, alive: false };
+  }
+  return { ...state, players };
+}
+
 export function bmrKillableTargets(
   state: GameState,
   step: NightStep,
@@ -167,15 +179,22 @@ export function bmrKillableTargets(
   // chosen before it still die (Po r3104).
   const goonIndex = step.goonImpaired ? chosen.indexOf(String(step.goonId)) : -1;
   const demon = DEMON_ROLES.has(roleId);
-  return chosen.filter((id, index) => {
-    if (goonIndex >= 0 && index >= goonIndex) return false;
-    const target = playerById(state, id);
-    if (!target || !target.alive) return false;
-    if (protectionFor(state, id, at)) return false;
-    if (bmrCannotDie(state, id, at, { cause: "ability", demonAttack: demon })) return false;
+  const kills: string[] = [];
+  chosen.forEach((id, index) => {
+    if (goonIndex >= 0 && index >= goonIndex) return;
+    // The ability resolves the chosen targets in order: a protection whose
+    // source dies on an earlier target is gone for the next one (Tea Lady
+    // r3132: "your alive neighbours ... cannot die"; States r1039).
+    const view = withDeaths(state, kills);
+    const target = playerById(view, id);
+    if (!target || !target.alive) return;
+    if (protectionFor(view, id, at)) return;
+    if (bmrCannotDie(view, id, at, { cause: "ability", demonAttack: demon })) return;
     // The Mayor's death is a Storyteller redirect, not an ability outcome.
-    return !mayorRedirects(state, id, at);
+    if (mayorRedirects(view, id, at)) return;
+    kills.push(id);
   });
+  return kills;
 }
 
 /**
@@ -1380,9 +1399,11 @@ export function recordBmrOutcome(
   // in, so a Tea Lady picked first stops protecting her neighbour for the
   // later death even when the host marks the deaths in another order. A step
   // that records a death without chosen targets (the Tinker) keeps its list.
-  // A command recorded before this rule keeps the order its outcome marked.
+  // A command recorded before either rule keeps the order its outcome marked.
   const orderedDeaths =
-    chosenTargets.length && resolvesDeathsInChosenOrder(ports.rulesetVersion)
+    chosenTargets.length &&
+    (resolvesDeathsInChosenOrder(ports.rulesetVersion) ||
+      requiresBmrKillingOutcome(ports.rulesetVersion))
       ? chosenTargets.filter((id) => deathIds.includes(id))
       : deathIds;
   for (const id of orderedDeaths) {

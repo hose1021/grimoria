@@ -300,6 +300,51 @@ test("a protected target is recorded as a prevented death, not refused (BMR-SHAB
   );
 });
 
+test("a Shabaloth resolves its two chosen deaths in order: a dying Tea Lady stops protecting her neighbour (BMR-SHABALOTH-01, BMR-TEALADY-01)", () => {
+  const state = make({ 1: "shabaloth", 2: "chambermaid", 3: "tealady", 4: "sailor" });
+  nextNight(state);
+  const step = stepOf(state, "shabaloth");
+  const before = canonicalState(state);
+  // The Tea Lady is chosen first, so her death removes the protection from
+  // her good neighbour before that neighbour's own death resolves.
+  const missing = applyCommand(state, {
+    id: "shabaloth-tea-only",
+    type: "completeNightStep",
+    payload: { key: step.key, targetIds: ["3", "2"], deathIds: ["3"] },
+  });
+  assert.equal(missing.status, "rejected", JSON.stringify(missing));
+  assert.equal(missing.errorCode, "error.51");
+  assert.equal(step.done, false, "the refused step stays open");
+  assert.deepEqual(canonicalState(state), before, "and changes neither the state nor the log");
+
+  const both = applyCommand(state, {
+    id: "shabaloth-tea-both",
+    type: "completeNightStep",
+    payload: { key: step.key, targetIds: ["3", "2"], deathIds: ["2", "3"] },
+  });
+  assert.equal(both.status, "allowed", JSON.stringify(both));
+  assert.equal(state.players["3"].alive, false, "the Tea Lady dies");
+  assert.equal(state.players["2"].alive, false, "and her unprotected neighbour dies with her");
+});
+
+test("a Tea Lady chosen second protects her neighbour chosen first (BMR-SHABALOTH-01, BMR-TEALADY-01)", () => {
+  const state = make({ 1: "shabaloth", 2: "chambermaid", 3: "tealady", 4: "sailor" });
+  nextNight(state);
+  const step = stepOf(state, "shabaloth");
+  const allowed = applyCommand(state, {
+    id: "shabaloth-neighbour-first",
+    type: "completeNightStep",
+    payload: { key: step.key, targetIds: ["2", "3"], deathIds: ["2", "3"] },
+  });
+  assert.equal(allowed.status, "allowed", JSON.stringify(allowed));
+  assert.equal(
+    state.players["2"].alive,
+    true,
+    "the neighbour was protected when his death resolved",
+  );
+  assert.equal(state.players["3"].alive, false, "the Tea Lady is not protected by her own ability");
+});
+
 test("a Tea Lady neighbour and an Innkeeper target stay lawful empty outcomes when the host marks them (BMR-SHABALOTH-01)", () => {
   const state = make({ 1: "shabaloth", 2: "sailor", 3: "tealady", 4: "courtier" });
   nextNight(state);
