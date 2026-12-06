@@ -3615,6 +3615,20 @@ test("a completeStep command cannot close a working Demon's night without a deat
   assert.equal(state.players["2"].alive, false, "the app path records the death");
 });
 
+test("a completeStep recorded under the previous ruleset keeps its empty Demon outcome (SNV-FANGGU-05)", () => {
+  const state = make({ 1: "clockmaker", 2: "oracle", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  const step = stepFor(state, "fanggu");
+  const legacy = applyCommand(state, {
+    id: "legacy-demon-complete",
+    type: "completeStep",
+    payload: { key: step.key, options: { targetIds: ["2"] } },
+    rulesetVersion: SV_DEMON_DEATH_RULESET_VERSION,
+  });
+  assert.equal(legacy.status, "allowed", JSON.stringify(legacy));
+  assert.equal(state.players["2"].alive, true, "the old journal recorded no death");
+});
+
 test("a new Vigormortis does not revive another holder's kill (SNV-VIGORMORTIS-02)", () => {
   const state = make(
     { 1: "clockmaker", 2: "cerenovus", 3: "sage", 8: "vigormortis" },

@@ -45,6 +45,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a new Vigormortis does not revive another holder's kill (SNV-VIGORMORTIS-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a drunk Vigormortis releases its poison at the next conditional step (SNV-VIGORMORTIS-02)"
         },
         {

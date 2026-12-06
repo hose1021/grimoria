@@ -27077,6 +27077,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a new Vigormortis does not revive another holder's kill (SNV-VIGORMORTIS-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a transformed dead Minion loses its retained night step (SNV-VIGORMORTIS-06)"
         },
         {
@@ -27195,6 +27199,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a new Vigormortis does not revive another holder's kill (SNV-VIGORMORTIS-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a transformed dead Minion loses its retained night step (SNV-VIGORMORTIS-06)"
         },
         {
@@ -27251,6 +27259,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a drunk Vigormortis releases its poison at the next conditional step (SNV-VIGORMORTIS-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a new Vigormortis does not revive another holder's kill (SNV-VIGORMORTIS-02)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -34818,6 +34830,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "executing the Vigormortis ends its poison while another Demon lives (SNV-VIGORMORTIS-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a new Vigormortis does not revive another holder's kill (SNV-VIGORMORTIS-02)"
         },
         {
           "file": "src/core/engine/snv.test.ts",

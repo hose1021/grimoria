@@ -5492,6 +5492,11 @@
       "name": "a completeStep command cannot close a working Demon's night without a death (SNV-FANGGU-05)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a completeStep recorded under the previous ruleset keeps its empty Demon outcome (SNV-FANGGU-05)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a completeStep recorded under the previous ruleset keeps its empty Demon outcome (SNV-FANGGU-05)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a custom all-Sects-and-Violets script is accepted and a mixed one is rejected",
       "file": "src/core/engine/snv.test.ts",
       "name": "a custom all-Sects-and-Violets script is accepted and a mixed one is rejected"

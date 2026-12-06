@@ -107,7 +107,7 @@ import {
   rejectsMandatorySkip,
   requiresSweetheartDeathChoice,
   requiresWorkingLedgerClear,
-  validatesSvDemonDeath,
+  enforcesSvCommandContracts,
 } from "./command-versions.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { systemPorts } from "../model/ports.ts";
@@ -1156,7 +1156,7 @@ export function completeSystemStep(
 // target dead unless the ability could not kill. The legacy completeStep
 // command records no death, so its handler runs this check.
 export function svDemonOutcomeMissing(state: GameState, version?: string): RoleId | null {
-  if (!validatesSvDemonDeath(version)) return null;
+  if (!enforcesSvCommandContracts(version)) return null;
   const night = nightAt(state).number;
   for (const step of state.night.queue) {
     if (!step.sv || !step.done || step.skipped || step.arbitraryDeaths) continue;
