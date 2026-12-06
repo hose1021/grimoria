@@ -292,6 +292,26 @@ test("a Professor's old journal still wakes the Grandmother at her printed slot"
   assert.equal(again.infoKind, "character", "still the start-knowing declaration");
 });
 
+test("a first night recorded before the pretend fix still replays its Minion tips", () => {
+  // Recorded at tb-bmr-snv-2026-12-05.1, 11 players, the Lunatic shown the
+  // Pukka: the Lunatic step carries the old 2-target Minion tip and no pretend
+  // pick. The new ruleset would give it one pretend target, so replay must
+  // keep the queue this journal was built with (Lunatic r3112, Pukka r3249).
+  const file = ROOT + "src/core/engine/fixtures/legacy-lunatic-pretend-game.json";
+  const game = gameOf(JSON.parse(readFileSync(file, "utf8")));
+  const lunatic = game.night.queue.find((step) => step.roleId === "lunatic")!;
+  assert.equal(game.setup.lunaticShownId, "pukka");
+  assert.equal(lunatic.minTargets, 2, "the recorded step is the two Minion tips");
+  assert.equal(lunatic.pretend, undefined, "the old journal has no pretend flag");
+  const result = replay(game.journal);
+  assert.equal(result.ok, true, result.ok ? "" : result.error);
+  if (!result.ok) return;
+  assert.deepEqual(canonicalState(result.state), canonicalState(game));
+  const again = result.state.night.queue.find((step) => step.roleId === "lunatic")!;
+  assert.deepEqual(again.targetIds, ["3", "4"], "the recorded tips still complete");
+  assert.equal(again.pretend, undefined, "replay never adds the flag");
+});
+
 test("the 18-entry legacy journal is present and replays", () => {
   const game = gameOf(
     JSON.parse(readFileSync(ROOT + "src/core/engine/fixtures/legacy-setup-zero-game.json", "utf8")),

@@ -15222,7 +15222,15 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic's target is reported to the real Demon (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/persistence-corpus.test.ts",
+          "name": "a first night recorded before the pretend fix still replays its Minion tips"
         },
         {
           "file": "src/core/engine/setup.test.ts",
@@ -15269,7 +15277,15 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic's target is reported to the real Demon (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/persistence-corpus.test.ts",
+          "name": "a first night recorded before the pretend fix still replays its Minion tips"
         },
         {
           "file": "src/core/engine/setup.test.ts",
@@ -15316,7 +15332,15 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic's target is reported to the real Demon (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/persistence-corpus.test.ts",
+          "name": "a first night recorded before the pretend fix still replays its Minion tips"
         },
         {
           "file": "src/core/engine/setup.test.ts",
@@ -15363,7 +15387,15 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic's target is reported to the real Demon (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/persistence-corpus.test.ts",
+          "name": "a first night recorded before the pretend fix still replays its Minion tips"
         },
         {
           "file": "src/core/engine/setup.test.ts",
@@ -15410,7 +15442,15 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic's target is reported to the real Demon (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/persistence-corpus.test.ts",
+          "name": "a first night recorded before the pretend fix still replays its Minion tips"
         },
         {
           "file": "src/core/engine/setup.test.ts",
@@ -15457,7 +15497,15 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic's target is reported to the real Demon (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/persistence-corpus.test.ts",
+          "name": "a first night recorded before the pretend fix still replays its Minion tips"
         },
         {
           "file": "src/core/engine/setup.test.ts",
@@ -32301,6 +32349,14 @@
       "level": "verified",
       "revision": "r3112",
       "citations": [
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/persistence-corpus.test.ts",
+          "name": "a first night recorded before the pretend fix still replays its Minion tips"
+        },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic's target is reported to the real Demon (BMR-LUNATIC-01)"
