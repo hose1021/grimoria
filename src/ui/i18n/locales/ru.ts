@@ -1285,6 +1285,7 @@ export default {
   referenceAnyPlayer: "Любой игрок",
   referenceOneOther: "Другой игрок",
   referenceTwoPlayers: "Два игрока",
+  referenceThreePlayers: "Три игрока",
   referenceOneOrNobody: "Один игрок или никто",
   referenceNoTarget: "Без выбора цели",
   referenceHowToRun: "Как проводить способность",

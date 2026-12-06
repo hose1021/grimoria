@@ -1275,6 +1275,7 @@ export default {
   referenceAnyPlayer: "İstənilən oyunçu",
   referenceOneOther: "Başqa oyunçu",
   referenceTwoPlayers: "İki oyunçu",
+  referenceThreePlayers: "Üç oyunçu",
   referenceOneOrNobody: "Bir oyunçu və ya heç kim",
   referenceNoTarget: "Hədəf seçimi yoxdur",
   referenceHowToRun: "Qabiliyyəti necə aparmaq olar",

@@ -1290,6 +1290,7 @@ export default {
   referenceAnyPlayer: "Any player",
   referenceOneOther: "Another player",
   referenceTwoPlayers: "Two players",
+  referenceThreePlayers: "Three players",
   referenceOneOrNobody: "One player or nobody",
   referenceNoTarget: "No target",
   referenceHowToRun: "How to run",

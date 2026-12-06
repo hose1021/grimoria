@@ -1036,6 +1036,20 @@ async function mandatoryStepHasNoSkip() {
     };
   });
   assert.deepEqual(next, { role: "po", min: 3, max: 3 }, "the next Po step takes three targets");
+  await seedPoNight2(true);
+  await route("/table");
+  await page.locator('[data-act="table-rule"]').click();
+  const rulePane = page.locator("[data-table-rule-sheet]");
+  await rulePane.waitFor();
+  const lang = await page.locator("html").getAttribute("lang");
+  const three = lang === "ru" ? "Три игрока" : lang === "az" ? "Üç oyunçu" : "Three players";
+  assert.deepEqual(
+    (await rulePane.locator("dd").allTextContents()).slice(-1),
+    [three],
+    "the quick rule reports three targets on the charged Po's 390px layout",
+  );
+  await page.keyboard.press("Escape");
+  await rulePane.waitFor({ state: "hidden" });
 }
 
 // A Bad Moon Rising role wake shows the character's ability: its guide check
@@ -2010,8 +2024,8 @@ async function seedImpAttackNight2() {
 }
 
 // Night 2 of an 8-player Bad Moon Rising game with the Po's step waiting.
-async function seedPoNight2() {
-  const result = await page.evaluate(async () => {
+async function seedPoNight2(charged = false) {
+  const result = await page.evaluate(async (charged) => {
     const { model, engine, store, rules } = await window.PG_MODULES();
     const assignment = {
       1: "chambermaid",
@@ -2049,6 +2063,7 @@ async function seedPoNight2() {
     }
     const night = engine.endNight(game);
     if (!night.ok) return night;
+    if (charged) game.players["6"].used.poNoOne = true;
     const day = engine.endDay(game);
     if (!day.ok) return day;
     const second = engine.startNight(game);
@@ -2061,7 +2076,7 @@ async function seedPoNight2() {
     store.replaceState(game);
     dispatchEvent(new PopStateEvent("popstate"));
     return { ok: true };
-  });
+  }, charged);
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.equal(
     await page.evaluate(async () => {

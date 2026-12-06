@@ -60,9 +60,11 @@ export function TableRuleButton({ role, step }: { role: Role; step?: NightStep }
           ? "referenceEachNight"
           : null;
   const target =
-    step?.targetMode && Object.hasOwn(TARGET_KEYS, step.targetMode)
-      ? TARGET_KEYS[step.targetMode]
-      : null;
+    step?.targetMode === "po" && step.minTargets === 3 && step.maxTargets === 3
+      ? "referenceThreePlayers"
+      : step?.targetMode && Object.hasOwn(TARGET_KEYS, step.targetMode)
+        ? TARGET_KEYS[step.targetMode]
+        : null;
   const sourceUrl = source?.roleId === role.id ? source.url : null;
 
   return (
