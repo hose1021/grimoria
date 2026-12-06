@@ -120,6 +120,13 @@ jobs:
           # already ships Chrome and the shared libraries Chromium needs, and the
           # browser-only install passed every check, so never depend on apt here.
           "$RUNNER_TEMP/playwright/node_modules/.bin/playwright" install chromium
+      - name: Build the scenario artifact
+        env:
+          BASE_PATH: /pocket/
+        run: |
+          node node_modules/vite/bin/vite.js build --mode test
+          node scripts/build-fallback.ts --root dist
+          node scripts/build-offline.ts --root dist --out dist/sw.js
       - name: Run full-game scenarios
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/playwright/node_modules/playwright/index.mjs
