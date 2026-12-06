@@ -64,6 +64,7 @@ import {
   LEGACY_RULESET_VERSION,
   marksAnyDeathOnTinkerStep,
   recordsStepChoice,
+  requiresGamblerGuess,
   resurrectsOnAnyStep,
 } from "./command-versions.ts";
 
@@ -316,6 +317,10 @@ export function buildBmrNightQueue(
       : (livingPlayers(state).find((player) => effectiveRoleId(player) === roleId) ?? null);
     if (!actor) return;
     const spec: StepSpec = { ...declaration };
+    // A journal recorded before `GAMBLER_GUESS_RULESET_VERSION` carries a
+    // Gambler step without the mandatory-guess marker, so replay must not add
+    // one and break equality (Gambler r3073, issue #629).
+    if (!requiresGamblerGuess(ports.rulesetVersion)) spec.requiresRoleChoice = false;
     if (DEMON_ROLES.has(roleId) && bmrDemonHasLunatic(state)) spec.infoKind = "note";
     if (roleId === "po") {
       const three = Boolean(actor.used && actor.used.poNoOne);

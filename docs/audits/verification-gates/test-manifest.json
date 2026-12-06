@@ -1952,6 +1952,11 @@
       "name": "a functioning Sailor or Innkeeper requires the host's drunk choice (BMR23)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::a Gambler command sent at the current ruleset version needs the guess (BMR-GAMBLER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Gambler command sent at the current ruleset version needs the guess (BMR-GAMBLER-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)"
@@ -5155,6 +5160,11 @@
       "key": "src/core/engine/model-based.test.ts::a legal Trouble Brewing game keeps state invariants through several full days",
       "file": "src/core/engine/model-based.test.ts",
       "name": "a legal Trouble Brewing game keeps state invariants through several full days"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::an old Gambler step recorded without a character still replays",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "an old Gambler step recorded without a character still replays"
     },
     {
       "key": "src/core/engine/persistence-corpus.test.ts::every committed released save has exact provenance and a valid ledger",

@@ -105,6 +105,7 @@ import {
   queuesChangeReveals,
   recordsStepChoice,
   rejectsMandatorySkip,
+  requiresGamblerGuess,
 } from "./command-versions.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { systemPorts } from "../model/ports.ts";
@@ -684,7 +685,14 @@ export function completeStep(
   }
   // A step whose printed ability names a character as well as a player cannot
   // complete on a target alone; the generic field comes from the role module.
-  if (step.bmr && step.requiresRoleChoice && !options.roleId) {
+  // A journal recorded before `GAMBLER_GUESS_RULESET_VERSION` kept its
+  // target-only completion, so the gate leaves it replayable.
+  if (
+    step.bmr &&
+    step.requiresRoleChoice &&
+    !options.roleId &&
+    requiresGamblerGuess(ports.rulesetVersion)
+  ) {
     return {
       ok: false,
       errorCode: "error.gambler-guess",

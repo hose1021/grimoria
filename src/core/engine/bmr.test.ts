@@ -53,7 +53,7 @@ import {
 } from "./index.ts";
 import { badMoonRisingScript } from "../model/scripts.ts";
 import { systemPorts } from "../model/ports.ts";
-import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "./command-versions.ts";
+import { ANY_STEP_RESURRECTS_RULESET_VERSION, RULESET_VERSION } from "./command-versions.ts";
 import type {
   AllowedResult,
   DomainEvent,
@@ -5387,6 +5387,21 @@ test("a Gambler who names no character is rejected and spends nothing (BMR-GAMBL
   assert.equal(state.players["1"].alive, true);
   assert.deepEqual(state.deaths, []);
   assert.deepEqual(canonicalState(state), before, "a rejected guess changes nothing");
+});
+
+test("a Gambler command sent at the current ruleset version needs the guess (BMR-GAMBLER-01)", () => {
+  // The mandatory guess arrives with `GAMBLER_GUESS_RULESET_VERSION`; a command
+  // recorded under it, or sent without one, is rejected on a target alone
+  // (Gambler r3073, issue #629). A journal recorded before it keeps the old
+  // target-only completion, which the persistence corpus proves.
+  const { state, step } = gamblerSecondNight();
+  assert.equal(step.requiresRoleChoice, true, "the new queue stamps the marker");
+  const ports: CommandExecutionContext = { ...systemPorts, rulesetVersion: RULESET_VERSION };
+  const rejected = completeStep(state, step.key, { targetIds: ["2"] }, ports);
+  assert.equal(rejected.ok, false);
+  assert.equal(rejectionCode(rejected), "error.gambler-guess");
+  assert.equal(step.done, false);
+  assert.deepEqual(state.deaths, []);
 });
 
 test("a wrong Gambler guess leaves the death on the step's log and no result on the step (BMR-GAMBLER-01)", () => {
