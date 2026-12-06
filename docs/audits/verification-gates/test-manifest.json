@@ -1862,6 +1862,11 @@
       "name": "a chooser who was already drunk still triggers the Goon"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::a command sent now wakes the resurrected Grandmother right after the Professor (BMR-PROFESSOR-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a command sent now wakes the resurrected Grandmother right after the Professor (BMR-PROFESSOR-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a completed night step records the actor and the chosen players on the log line (Issue #491)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a completed night step records the actor and the chosen players on the log line (Issue #491)"
@@ -5170,6 +5175,11 @@
       "key": "src/core/engine/model-based.test.ts::a legal Trouble Brewing game keeps state invariants through several full days",
       "file": "src/core/engine/model-based.test.ts",
       "name": "a legal Trouble Brewing game keeps state invariants through several full days"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::a Professor's old journal still wakes the Grandmother at her printed slot",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "a Professor's old journal still wakes the Grandmother at her printed slot"
     },
     {
       "key": "src/core/engine/persistence-corpus.test.ts::every committed released save has exact provenance and a valid ledger",

@@ -64,6 +64,7 @@ import {
   marksAnyDeathOnTinkerStep,
   recordsStepChoice,
   resurrectsOnAnyStep,
+  wakesResurrectedKnowing,
 } from "./command-versions.ts";
 
 const DEMON_ROLES = new Set(["po", "pukka", "shabaloth", "zombuul"]);
@@ -1283,7 +1284,7 @@ export function resurrectPlayer(
   if (player.used) {
     for (const flag of RESTORED_ON_RESURRECTION) delete player.used[flag];
   }
-  restoreResurrectedSteps(state, player, afterOrder);
+  restoreResurrectedSteps(state, player, afterOrder, ports);
   addLog(
     state,
     {
@@ -1307,7 +1308,12 @@ export function resurrectPlayer(
  * passed does not, and every other role keeps its printed slot (Shabaloth
  * r3265: "They wake later tonight if they normally would").
  */
-function restoreResurrectedSteps(state: GameState, player: Player, afterOrder: number) {
+function restoreResurrectedSteps(
+  state: GameState,
+  player: Player,
+  afterOrder: number,
+  ports: CommandExecutionContext,
+) {
   const roleId = player.roleId;
   if (!roleId) return;
   const night = nightAt(state).number;
@@ -1329,6 +1335,25 @@ function restoreResurrectedSteps(state: GameState, player: Player, afterOrder: n
     pruned.note = null;
     pruned.noteKey = null;
     pruned.noteVars = null;
+    return;
+  }
+  if (!wakesResurrectedKnowing(ports.rulesetVersion)) {
+    // A journal recorded before the wake change kept the revived player's step
+    // at the printed slot, so replay must place it there again.
+    if (queue.some((step) => step.kind === "role" && step.actorId === player.id)) return;
+    const declared = roleModule(roleId);
+    const declaration =
+      night === 1 || roleId === "grandmother"
+        ? firstNightStepOf(declared)
+        : otherNightStepOf(declared);
+    if (!declaration) return;
+    if (declaration.actor) {
+      const holder = declaration.actor(state, night);
+      if (holder?.id !== player.id) return;
+    } else if (!player.alive) {
+      return;
+    }
+    insertStepInto(queue, makeBmrStep(state, slot, roleId, player, { ...declaration }));
     return;
   }
   if (queue.some((step) => step.kind === "role" && step.actorId === player.id)) {

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { canonicalState, applyCommand, replay } from "./index.ts";
 import { createGame } from "../model/state.ts";
 import {
+  RESURRECTED_KNOWING_RULESET_VERSION,
   REVEAL_STEPS_RULESET_VERSION,
   STEP_CHOICE_LOG_RULESET_VERSION,
   SV_DEMON_DEATH_RULESET_VERSION,
@@ -24,7 +25,11 @@ import {
   validatesSvDemonDeath,
 } from "./command-versions.ts";
 
-const CURRENT_IDENTITIES = [REVEAL_STEPS_RULESET_VERSION, SV_DEMON_DEATH_RULESET_VERSION];
+const CURRENT_IDENTITIES = [
+  REVEAL_STEPS_RULESET_VERSION,
+  SV_DEMON_DEATH_RULESET_VERSION,
+  RESURRECTED_KNOWING_RULESET_VERSION,
+];
 
 const SHARED_FEATURES = [
   requiresInfoPair,

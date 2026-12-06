@@ -92,7 +92,16 @@ export const REVEAL_STEPS_RULESET_VERSION = "tb-bmr-snv-2026-12-05";
  * r2974). Older journals keep the deaths they recorded.
  */
 export const SV_DEMON_DEATH_RULESET_VERSION = "tb-bmr-snv-2026-12-05.1";
-export const RULESET_VERSION = SV_DEMON_DEATH_RULESET_VERSION;
+/**
+ * The first version that wakes a resurrected "you start knowing" player at
+ * once, right after the reviving step, instead of at the role's printed slot
+ * (Professor r3298: "they immediately wake to use it again, as soon as the
+ * Professor goes to sleep"; Shabaloth r3265: "They wake later tonight if they
+ * normally would", issue #629). A journal recorded before it keeps the printed
+ * slot, so its queued step replays where it was saved.
+ */
+export const RESURRECTED_KNOWING_RULESET_VERSION = "tb-bmr-snv-2026-12-06.8";
+export const RULESET_VERSION = RESURRECTED_KNOWING_RULESET_VERSION;
 export const SUPPORTED_RULESET_VERSIONS = new Set([
   LEGACY_RULESET_VERSION,
   ANY_ROLE_ZERO_RULESET_VERSION,
@@ -113,6 +122,7 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   STEP_CHOICE_LOG_RULESET_VERSION,
   REVEAL_STEPS_RULESET_VERSION,
   SV_DEMON_DEATH_RULESET_VERSION,
+  RESURRECTED_KNOWING_RULESET_VERSION,
 ]);
 
 /** Whether a command recorded under this version answers a zero held for any role. */
@@ -137,7 +147,8 @@ export function requiresInfoPair(version: string | undefined): boolean {
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
     version === REVEAL_STEPS_RULESET_VERSION ||
-    version === SV_DEMON_DEATH_RULESET_VERSION
+    version === SV_DEMON_DEATH_RULESET_VERSION ||
+    version === RESURRECTED_KNOWING_RULESET_VERSION
   );
 }
 
@@ -157,7 +168,8 @@ export function recordsAttackSource(version: string | undefined): boolean {
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
     version === REVEAL_STEPS_RULESET_VERSION ||
-    version === SV_DEMON_DEATH_RULESET_VERSION
+    version === SV_DEMON_DEATH_RULESET_VERSION ||
+    version === RESURRECTED_KNOWING_RULESET_VERSION
   );
 }
 
@@ -172,7 +184,8 @@ export function recordsDemonAttackSource(version: string | undefined): boolean {
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
     version === REVEAL_STEPS_RULESET_VERSION ||
-    version === SV_DEMON_DEATH_RULESET_VERSION
+    version === SV_DEMON_DEATH_RULESET_VERSION ||
+    version === RESURRECTED_KNOWING_RULESET_VERSION
   );
 }
 
@@ -185,7 +198,8 @@ export function recordsStepChoice(version: string | undefined): boolean {
     version == null ||
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
     version === REVEAL_STEPS_RULESET_VERSION ||
-    version === SV_DEMON_DEATH_RULESET_VERSION
+    version === SV_DEMON_DEATH_RULESET_VERSION ||
+    version === RESURRECTED_KNOWING_RULESET_VERSION
   );
 }
 
@@ -196,7 +210,11 @@ export function recordsStepChoice(version: string | undefined): boolean {
  * version uses the new rule; older journals keep what they recorded.
  */
 export function validatesSvDemonDeath(version: string | undefined): boolean {
-  return version == null || version === SV_DEMON_DEATH_RULESET_VERSION;
+  return (
+    version == null ||
+    version === SV_DEMON_DEATH_RULESET_VERSION ||
+    version === RESURRECTED_KNOWING_RULESET_VERSION
+  );
 }
 
 /**
@@ -270,7 +288,8 @@ export function rejectsMandatorySkip(version: string | undefined): boolean {
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
     version === REVEAL_STEPS_RULESET_VERSION ||
-    version === SV_DEMON_DEATH_RULESET_VERSION
+    version === SV_DEMON_DEATH_RULESET_VERSION ||
+    version === RESURRECTED_KNOWING_RULESET_VERSION
   );
 }
 
@@ -289,7 +308,8 @@ export function restrictsSeatOrder(version: string | undefined): boolean {
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
     version === REVEAL_STEPS_RULESET_VERSION ||
-    version === SV_DEMON_DEATH_RULESET_VERSION
+    version === SV_DEMON_DEATH_RULESET_VERSION ||
+    version === RESURRECTED_KNOWING_RULESET_VERSION
   );
 }
 
@@ -307,7 +327,8 @@ export function buildsFirstNightTinker(version: string | undefined): boolean {
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
     version === REVEAL_STEPS_RULESET_VERSION ||
-    version === SV_DEMON_DEATH_RULESET_VERSION
+    version === SV_DEMON_DEATH_RULESET_VERSION ||
+    version === RESURRECTED_KNOWING_RULESET_VERSION
   );
 }
 
@@ -325,7 +346,8 @@ export function validatesOneOfTwoAnswer(version: string | undefined): boolean {
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
     version === REVEAL_STEPS_RULESET_VERSION ||
-    version === SV_DEMON_DEATH_RULESET_VERSION
+    version === SV_DEMON_DEATH_RULESET_VERSION ||
+    version === RESURRECTED_KNOWING_RULESET_VERSION
   );
 }
 
@@ -342,11 +364,27 @@ export function recordsEvilTwinShown(version: string | undefined): boolean {
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
     version === REVEAL_STEPS_RULESET_VERSION ||
-    version === SV_DEMON_DEATH_RULESET_VERSION
+    version === SV_DEMON_DEATH_RULESET_VERSION ||
+    version === RESURRECTED_KNOWING_RULESET_VERSION
   );
 }
 
 /** Whether a command recorded under this version queues the change reveals. */
 export function queuesChangeReveals(version: string | undefined): boolean {
-  return version === REVEAL_STEPS_RULESET_VERSION || version === SV_DEMON_DEATH_RULESET_VERSION;
+  return (
+    version === REVEAL_STEPS_RULESET_VERSION ||
+    version === SV_DEMON_DEATH_RULESET_VERSION ||
+    version === RESURRECTED_KNOWING_RULESET_VERSION
+  );
+}
+
+/**
+ * Whether a command recorded under this version wakes a resurrected "you start
+ * knowing" player at once, right after the reviving step. A direct call without
+ * a version uses the new rule; every recorded version before
+ * `RESURRECTED_KNOWING_RULESET_VERSION` keeps the printed slot so its journal
+ * replays as written.
+ */
+export function wakesResurrectedKnowing(version: string | undefined): boolean {
+  return version == null || version === RESURRECTED_KNOWING_RULESET_VERSION;
 }

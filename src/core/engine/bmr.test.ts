@@ -53,7 +53,7 @@ import {
 } from "./index.ts";
 import { badMoonRisingScript } from "../model/scripts.ts";
 import { systemPorts } from "../model/ports.ts";
-import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "./command-versions.ts";
+import { ANY_STEP_RESURRECTS_RULESET_VERSION, RULESET_VERSION } from "./command-versions.ts";
 import type {
   AllowedResult,
   DomainEvent,
@@ -4559,6 +4559,45 @@ test("a Professor's start-knowing resurrected player wakes right after the Profe
   assert.ok(grandmother, "the Grandmother's start-knowing step is restored");
   assert.equal(grandmother.actorId, "2");
   assert.equal(grandmother.infoKind, "character", "it is the start-knowing declaration");
+  assert.equal(grandmother.order, professor.order! + 0.1);
+  const later = state.night.queue.filter(
+    (step) => !step.done && !step.skipped && step.order! > professor.order!,
+  );
+  assert.equal(later[0]?.key, grandmother.key, "ahead of every later open step");
+});
+
+test("a command sent now wakes the resurrected Grandmother right after the Professor (BMR-PROFESSOR-01)", () => {
+  const state = make(
+    {
+      1: "professor",
+      2: "grandmother",
+      3: "chambermaid",
+      4: "sailor",
+      5: "gossip",
+      6: "po",
+    },
+    { count: 8 },
+  );
+  state.players["2"].alive = false;
+  nextNight(state);
+  const professor = state.night.queue.find((step) => step.roleId === "professor")!;
+  const done = applyCommand(state, {
+    id: "now-professor-complete",
+    type: "completeStep",
+    payload: { key: professor.key, options: { targetIds: ["2"] } },
+    rulesetVersion: RULESET_VERSION,
+  });
+  assert.equal(done.status, "allowed", JSON.stringify(done));
+  const outcome = applyCommand(state, {
+    id: "now-professor-outcome",
+    type: "recordBmrOutcome",
+    payload: { stepKey: professor.key, options: { resurrectId: "2" } },
+    rulesetVersion: RULESET_VERSION,
+  });
+  assert.equal(outcome.status, "allowed", JSON.stringify(outcome));
+  const grandmother = state.night.queue.find((step) => step.roleId === "grandmother")!;
+  assert.equal(grandmother.actorId, "2");
+  assert.equal(grandmother.infoKind, "character", "the start-knowing declaration");
   assert.equal(grandmother.order, professor.order! + 0.1);
   const later = state.night.queue.filter(
     (step) => !step.done && !step.skipped && step.order! > professor.order!,
