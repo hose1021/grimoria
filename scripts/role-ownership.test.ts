@@ -106,8 +106,9 @@ test("the Devil's Advocate and the Exorcist resolve on the night-step capability
   const exorcist = facts.find((candidate) => candidate.id === "exorcist");
   assert.ok(exorcist);
   assert.deepEqual(exorcist.declares, ["capability:night-step"]);
-  // The step builder's "different to last night" and the note of the step.
-  assert.deepEqual(engineLocations("exorcist"), ["bmr.ts×2"]);
+  // The step builder's "different to last night", the note of the step and
+  // the reveal card that names the Exorcist seat to the blocked Demon.
+  assert.deepEqual(engineLocations("exorcist"), ["bmr.ts×3"]);
   assert.equal(ownerOf(exorcist, engineLocations("exorcist")), "capability + engine reference");
 });
 
@@ -161,9 +162,14 @@ test("the Cerenovus resolves on the night-step capability, not in the step compl
   assert.ok(cerenovus);
   assert.deepEqual(cerenovus.declares, ["capability:night-step"]);
   // The madness review in effects.ts and day.ts, the source-character check in
-  // effects.ts, and in sv.ts the list of good characters on the step, the
-  // console note and the command check of the character named.
-  assert.deepEqual(engineLocations("cerenovus"), ["effects.ts×2", "day.ts×1", "sv.ts×3"]);
+  // effects.ts, the madness reveal in ability.ts, and in sv.ts the list of good
+  // characters on the step, the console note and the command check.
+  assert.deepEqual(engineLocations("cerenovus"), [
+    "effects.ts×2",
+    "day.ts×1",
+    "sv.ts×3",
+    "ability.ts×2",
+  ]);
   assert.equal(ownerOf(cerenovus, engineLocations("cerenovus")), "capability + engine reference");
 });
 
@@ -183,7 +189,7 @@ test("the Sects & Violets information roles declare their step on the night-step
     },
     eviltwin: {
       declares: ["capability:night-step", "capability:information"],
-      locations: ["model/state.ts×1", "death.ts×2", "setup.ts×3", "sv.ts×4", "corrections.ts×1"],
+      locations: ["model/state.ts×1", "death.ts×2", "setup.ts×3", "sv.ts×7", "corrections.ts×1"],
     },
     flowergirl: {
       declares: ["capability:night-step", "capability:information"],

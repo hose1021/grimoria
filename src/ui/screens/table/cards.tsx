@@ -261,7 +261,7 @@ function StepCard({
             data-act="show-step-reveal"
             onClick={() => actions.showReveal(reveal)}
           >
-            {t("reveal.showYouAre")}
+            {t("reveal.show")}
           </button>
           <span className="truncate text-[12px] text-muted">
             {displayName(reveal.recipientId ? playerById(state, reveal.recipientId) : null, t)}

@@ -74,9 +74,14 @@ import type { CommandExecutionContext } from "../model/ports.ts";
 import { systemPorts } from "../model/ports.ts";
 import type { PrivateReveal } from "../model/reveal.ts";
 import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "./command-versions.ts";
+import {
+  REVEAL_STEPS_RULESET_VERSION,
+  SV_DEMON_DEATH_RULESET_VERSION,
+  TOKEN_REVEALS_RULESET_VERSION,
+} from "./command-versions.ts";
 import { FIRST_NIGHT_TINKER_RULESET_VERSION } from "./command-versions.ts";
 import { OPEN_PITHAG_STEP_RULESET_VERSION } from "./command-versions.ts";
-import { SV_DEMON_DEATH_RULESET_VERSION } from "./command-versions.ts";
+import { RULESET_VERSION } from "./command-versions.ts";
 import { STEP_CHOICE_LOG_RULESET_VERSION } from "./command-versions.ts";
 import { abnormalLedgerConsumer } from "../../application/read-models/table.ts";
 
@@ -87,7 +92,7 @@ const FIXTURE_PORTS: CommandExecutionContext = {
   rulesetVersion: ANY_STEP_RESURRECTS_RULESET_VERSION,
 };
 
-type MakeOptions = { count?: number };
+type MakeOptions = { count?: number; evilTwinGoodId?: RoleId };
 
 // completeStep returns several structural shapes; this view names the fields
 // the tests read after an ok/needsChoice assertion.
@@ -123,6 +128,7 @@ function make(assignment: Record<string, RoleId>, options: MakeOptions = {}): Ga
   }
   state.setup.roles = roles;
   state.setup.bluffs = SNV_ALL.filter((id) => !roles.includes(id)).slice(0, count >= 7 ? 3 : 0);
+  if (options.evilTwinGoodId) state.setup.evilTwinGoodId = options.evilTwinGoodId;
   state.setup.evilTwinGoodId = roles.includes("eviltwin")
     ? roles.find((id) => roleTeam(id) === "townsfolk" || roleTeam(id) === "outsider")!
     : null;
@@ -8961,6 +8967,194 @@ test("a game recorded with an older ruleset version adds no reveal steps (SNV-SN
   );
 });
 
+test("a Snake Charmer swap recorded before the token identity replays without a frozen card (SNV-SNAKECHARMER-01)", () => {
+  // The card is frozen only under the identity that introduced the field. An
+  // older journal must rebuild exactly the shape it recorded, or journal
+  // integrity refuses the save and undo disables itself.
+  for (const version of [
+    REVEAL_STEPS_RULESET_VERSION,
+    SV_DEMON_DEATH_RULESET_VERSION,
+    TOKEN_REVEALS_RULESET_VERSION,
+  ]) {
+    const state = svCharmerGame();
+    startNight(state);
+    svSkipRemaining(state);
+    svToNextNight(state);
+    const step = svSkipTo(state, "snakecharmer");
+    const result = applyCommand(state, {
+      id: "swap-card-freeze-" + version,
+      type: "completeNightStep",
+      rulesetVersion: version,
+      payload: { key: step.key, targetIds: ["8"] },
+    });
+    assert.equal(result.status, "allowed", version + ": " + JSON.stringify(result));
+    const cards = state.night.queue.filter((candidate) => candidate.system === "youare");
+    assert.equal(cards.length, 2, version + " reveals both swapped players");
+    const expected = version === TOKEN_REVEALS_RULESET_VERSION;
+    for (const card of cards) {
+      assert.equal(
+        Boolean(card.revealParts?.length),
+        expected,
+        version + " freezes the card only under the token identity",
+      );
+    }
+    const replayed = replay(state.journal);
+    assert.equal(replayed.ok, true, version + ": " + (replayed.ok ? "" : replayed.error));
+    if (!replayed.ok) continue;
+    assert.deepEqual(
+      canonicalState(replayed.state),
+      canonicalState(state),
+      version + " replays to its canonical state",
+    );
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Token reveals: the Cerenovus madness and the Evil Twin pair (#598, #599)
+
+function cerenovusGame(): GameState {
+  return make(
+    {
+      1: "clockmaker",
+      2: "oracle",
+      3: "towncrier",
+      4: "klutz",
+      5: "cerenovus",
+      6: "sweetheart",
+      7: "nodashii",
+      8: "dreamer",
+    },
+    { count: 9 },
+  );
+}
+
+test("the Cerenovus queues a madness card naming the character it forbade (SNV-CERENOVUS-01)", () => {
+  const state = cerenovusGame();
+  laterNight(state);
+  const step = stepFor(state, "cerenovus");
+  assert.equal(
+    runStep(state, "reveal-cerenovus", { key: step.key, targetIds: ["3"], roleId: "artist" })
+      .status,
+    "allowed",
+  );
+  const card = state.night.queue.find((candidate) => candidate.system === "cerenovus");
+  assert.ok(card, "the mad player gets a card");
+  assert.equal(card.actorId, "3", "the card goes to the chosen player");
+  assert.ok((card.order ?? 0) > (step.order ?? 0), "the card follows the Cerenovus step");
+  assert.deepEqual(
+    stepReveal(state, card)!.parts,
+    [
+      { kind: "placard", placard: "selected-you" },
+      { kind: "role", roleId: "cerenovus" },
+      { kind: "role", roleId: "artist" },
+    ],
+    "Cerenovus r3048: THIS CHARACTER SELECTED YOU, the Cerenovus token, the character",
+  );
+  assert.equal(
+    state.night.queue.filter((candidate) => candidate.system === "cerenovus").length,
+    1,
+    "one card per madness",
+  );
+  assert.equal(
+    JSON.stringify(publicGameView(state)).includes("madness"),
+    false,
+    "the card exposes no madness to a public view",
+  );
+});
+
+test("a poisoned Cerenovus makes nobody mad and queues no card (SNV-CERENOVUS-01)", () => {
+  const state = cerenovusGame();
+  laterNight(state);
+  const step = stepFor(state, "cerenovus");
+  state.effects.push({
+    id: "fixture-poison-cerenovus",
+    kind: "poison",
+    sourceId: "7",
+    targetId: "5",
+    start: { phase: "night", number: 2 },
+    expires: { phase: "night", number: 3 },
+    active: true,
+  });
+  assert.equal(
+    runStep(state, "reveal-cerenovus-poisoned", {
+      key: step.key,
+      targetIds: ["3"],
+      roleId: "artist",
+    }).status,
+    "allowed",
+  );
+  assert.equal(
+    state.night.queue.some((candidate) => candidate.system === "cerenovus"),
+    false,
+    "a failed ability reveals nothing",
+  );
+});
+
+function evilTwinGame(): GameState {
+  // Seven seats hold the one Outsider the composition needs; the deal pairs
+  // the Evil Twin with the Good Twin the host names.
+  const state = make(
+    { 1: "clockmaker", 2: "oracle", 3: "eviltwin", 4: "fanggu" },
+    { count: 7, evilTwinGoodId: "clockmaker" },
+  );
+  return state;
+}
+
+test("the Evil Twin pair queues one card for each twin naming the other (SNV-EVILTWIN-01)", () => {
+  const state = evilTwinGame();
+  startNight(state);
+  const step = stepFor(state, "eviltwin");
+  const good = state.setup.evilTwinGoodPlayerId;
+  const evil = state.setup.evilTwinPlayerId;
+  assert.ok(good && evil, "the deal names the pair");
+  assert.equal(runStep(state, "reveal-eviltwin", { key: step.key }).status, "allowed");
+
+  const cards = state.night.queue.filter((candidate) => candidate.system === "eviltwin");
+  assert.equal(cards.length, 2, "each twin gets a card");
+  assert.deepEqual(cards.map((card) => card.actorId).sort(), [good, evil].sort());
+  const toGood = cards.find((card) => card.actorId === good)!;
+  const toEvil = cards.find((card) => card.actorId === evil)!;
+  assert.deepEqual(
+    stepReveal(state, toGood)!.parts,
+    [
+      { kind: "player", playerId: evil },
+      { kind: "role", roleId: state.players[evil].roleId },
+    ],
+    "Evil Twin r3101: point at the Evil Twin, then show the Evil Twin token",
+  );
+  assert.deepEqual(
+    stepReveal(state, toEvil)!.parts,
+    [
+      { kind: "player", playerId: good },
+      { kind: "role", roleId: state.players[good].roleId },
+    ],
+    "Evil Twin r3101: point at the Good Twin, then show the Good Twin's token",
+  );
+  for (const card of cards) {
+    assert.ok(
+      state.night.queue.indexOf(card) > state.night.queue.indexOf(step),
+      "each card follows the Evil Twin step in the actual queue",
+    );
+  }
+  const first = Math.min(...cards.map((card) => state.night.queue.indexOf(card)));
+  const second = Math.max(...cards.map((card) => state.night.queue.indexOf(card)));
+  assert.ok(second > first, "the two cards keep their own order");
+});
+
+test("an unpaired Evil Twin offers no card (SNV-EVILTWIN-01)", () => {
+  const state = evilTwinGame();
+  startNight(state);
+  const step = stepFor(state, "eviltwin");
+  state.setup.evilTwinGoodPlayerId = null;
+  state.setup.evilTwinPlayerId = null;
+  assert.equal(runStep(state, "reveal-eviltwin-unpaired", { key: step.key }).status, "allowed");
+  assert.equal(
+    state.night.queue.some((candidate) => candidate.system === "eviltwin"),
+    false,
+    "a missing partner keeps the correction path and shows no card",
+  );
+});
+
 // ---------------------------------------------------------------------------
 // Reveal privacy and persistence (#616)
 
@@ -9427,4 +9621,125 @@ test("an Oracle step recorded before the registration gate still counts a regist
   const replayed = replay(state.journal);
   assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
   if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+});
+
+test("a Cerenovus target who dies keeps the legal card (SNV-CERENOVUS-01)", () => {
+  const state = cerenovusGame();
+  laterNight(state);
+  const step = stepFor(state, "cerenovus");
+  assert.equal(
+    runStep(state, "reveal-cerenovus-dead", { key: step.key, targetIds: ["3"], roleId: "artist" })
+      .status,
+    "allowed",
+  );
+  const card = state.night.queue.find((candidate) => candidate.system === "cerenovus")!;
+  assert.ok(card, "the card exists");
+  // The chosen player dies between the choice and the card. The rules still
+  // tell the Storyteller to show them what they must be mad about, so the
+  // handoff is not an ability wake and must survive the death sweep.
+  kill(state, "3", "ability", { phase: "night", number: 2 }, { ability: "nodashii" });
+  pruneDeadSteps(state, { ...systemPorts, rulesetVersion: RULESET_VERSION });
+  assert.equal(card.skipped, false, "death does not remove a legal information handoff");
+  assert.equal(card.done, false);
+  assert.equal(
+    runStep(state, "reveal-cerenovus-dead-complete", { key: card.key }).status,
+    "allowed",
+    "a dead recipient can still be shown the card",
+  );
+});
+
+test("a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)", () => {
+  const state = cerenovusGame();
+  laterNight(state);
+  const step = stepFor(state, "cerenovus");
+  assert.equal(
+    runStep(state, "reveal-cerenovus-freeze", { key: step.key, targetIds: ["3"], roleId: "artist" })
+      .status,
+    "allowed",
+  );
+  const card = state.night.queue.find((candidate) => candidate.system === "cerenovus")!;
+  const before = JSON.parse(JSON.stringify(stepReveal(state, card)!.parts));
+  assert.deepEqual(before, [
+    { kind: "placard", placard: "selected-you" },
+    { kind: "role", roleId: "cerenovus" },
+    { kind: "role", roleId: "artist" },
+  ]);
+
+  // The Storyteller corrects the madness to another character.
+  for (const effect of state.effects) {
+    if (effect.kind === "madness" && effect.targetId === "3") effect.roleId = "sage";
+  }
+  assert.deepEqual(
+    stepReveal(state, card)!.parts,
+    before,
+    "the opened card keeps the parts it was created with",
+  );
+  assert.deepEqual(card.revealParts, before, "the step stores the frozen payload");
+});
+
+test("a token reveal survives replay, undo, redo, export and a reloaded save (SNV-CERENOVUS-01)", () => {
+  const storage = revealStorage();
+  const game = createGameStore(revealStorePorts(storage));
+  const state = cerenovusGame();
+  laterNight(state);
+  assert.equal(game.replaceState(state).ok, true);
+  const step = game.state.night.queue.find((candidate) => candidate.roleId === "cerenovus")!;
+
+  const prepared = game.prepare({
+    type: "completeNightStep",
+    payload: { key: step.key, targetIds: ["3"], roleId: "artist" },
+  });
+  assert.equal(prepared.ok, true, prepared.ok ? "" : prepared.reason);
+  if (!prepared.ok) return;
+  assert.equal(
+    game.state.night.queue.some((c) => c.system === "cerenovus"),
+    false,
+    "preview mutates nothing",
+  );
+  assert.equal(game.dispatch(prepared.command).status, "allowed");
+
+  const cardKeys = () =>
+    game.state.night.queue
+      .filter((c) => c.system === "cerenovus")
+      .map((c) => c.key)
+      .sort();
+  const partsOf = () => {
+    const card = game.state.night.queue.find((c) => c.system === "cerenovus")!;
+    return game.state.night.queue.length ? stepReveal(game.state, card)!.parts : null;
+  };
+  const live = cardKeys();
+  assert.equal(live.length, 1, "the step queues one card");
+  const frozen = JSON.parse(JSON.stringify(partsOf()));
+
+  const replayed = replay(game.state.journal);
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (!replayed.ok) return;
+  assert.deepEqual(
+    replayed.state.night.queue
+      .filter((c) => c.system === "cerenovus")
+      .map((c) => c.key)
+      .sort(),
+    live,
+    "replay rebuilds the card",
+  );
+
+  assert.equal(game.undo().ok, true);
+  assert.deepEqual(cardKeys(), [], "undo removes the card");
+  assert.equal(game.redo().ok, true);
+  assert.deepEqual(cardKeys(), live, "redo restores the card");
+  assert.deepEqual(JSON.parse(JSON.stringify(partsOf())), frozen, "redo restores the same payload");
+
+  const exported = exportGame(game.state);
+  const reloaded = createGameStore(revealStorePorts(revealStorage()));
+  const imported = importGame(exported);
+  assert.equal(imported.ok, true, imported.ok ? "" : imported.error);
+  if (!imported.ok) return;
+  assert.equal(reloaded.replaceState(imported.state).ok, true);
+  const kept = reloaded.state.night.queue.find((c) => c.system === "cerenovus");
+  assert.ok(kept, "an exported save carries the card");
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(stepReveal(reloaded.state, kept)!.parts)),
+    frozen,
+    "a reloaded save shows the same frozen payload",
+  );
 });

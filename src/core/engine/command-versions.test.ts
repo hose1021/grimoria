@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { canonicalState, applyCommand, replay } from "./index.ts";
-import { createGame } from "../model/state.ts";
+import { revealStep } from "./context.ts";
+import { revealPartsFor } from "../model/reveal.ts";
+import { createGame, playerById } from "../model/state.ts";
 import {
   REVEAL_STEPS_RULESET_VERSION,
   RULESET_VERSION,
@@ -9,12 +11,14 @@ import {
   SUPPORTED_RULESET_VERSIONS,
   SV_COMMAND_CONTRACTS_RULESET_VERSION,
   SV_DEMON_DEATH_RULESET_VERSION,
+  TOKEN_REVEALS_RULESET_VERSION,
   answersZeroForAnyRole,
   buildsFirstNightTinker,
   enforcesSvCommandContracts,
   marksAnyDeathOnTinkerStep,
   marksPithagDeathsOnAnyStep,
   queuesChangeReveals,
+  queuesTokenReveals,
   recordsAttackSource,
   recordsDemonAttackSource,
   recordsEvilTwinShown,
@@ -28,12 +32,14 @@ import {
   resurrectsOnAnyStep,
   validatesOneOfTwoAnswer,
   validatesSvDemonDeath,
+  freezesRevealParts,
 } from "./command-versions.ts";
 
 const CURRENT_IDENTITIES = [
   REVEAL_STEPS_RULESET_VERSION,
   SV_DEMON_DEATH_RULESET_VERSION,
   SV_COMMAND_CONTRACTS_RULESET_VERSION,
+  TOKEN_REVEALS_RULESET_VERSION,
 ];
 
 const SHARED_FEATURES = [
@@ -57,7 +63,7 @@ const RETIRED_FEATURES = [
   answersZeroForAnyRole,
 ];
 
-test("both current ruleset identities enable every shared feature predicate", () => {
+test("every current ruleset identity enables every shared feature predicate", () => {
   for (const version of CURRENT_IDENTITIES) {
     for (const predicate of SHARED_FEATURES) {
       assert.equal(predicate(version), true, version + " must enable " + predicate.name);
@@ -66,14 +72,19 @@ test("both current ruleset identities enable every shared feature predicate", ()
       assert.equal(predicate(version), false, version + " must not enable " + predicate.name);
     }
   }
-  assert.notEqual(REVEAL_STEPS_RULESET_VERSION, SV_DEMON_DEATH_RULESET_VERSION);
+  assert.equal(new Set(CURRENT_IDENTITIES).size, CURRENT_IDENTITIES.length);
+  assert.equal(queuesTokenReveals(REVEAL_STEPS_RULESET_VERSION), false);
+  assert.equal(queuesTokenReveals(SV_DEMON_DEATH_RULESET_VERSION), false);
+  assert.equal(queuesTokenReveals(TOKEN_REVEALS_RULESET_VERSION), true);
 });
 
 test("the outcome rule is the only new behavior the reveal identity does not have", () => {
   assert.equal(validatesSvDemonDeath(REVEAL_STEPS_RULESET_VERSION), false);
   assert.equal(validatesSvDemonDeath(SV_DEMON_DEATH_RULESET_VERSION), true);
+  assert.equal(validatesSvDemonDeath(TOKEN_REVEALS_RULESET_VERSION), true);
   assert.equal(validatesSvDemonDeath(undefined), true, "a direct call uses the current rule");
   assert.equal(queuesChangeReveals(STEP_CHOICE_LOG_RULESET_VERSION), false);
+  assert.equal(queuesTokenReveals(STEP_CHOICE_LOG_RULESET_VERSION), false);
   assert.equal(validatesSvDemonDeath(STEP_CHOICE_LOG_RULESET_VERSION), false);
 });
 
@@ -98,6 +109,30 @@ test("the command-contract identity is the only one that enforces the four audit
     assert.equal(enforcesSvCommandContracts(version), false, version);
     assert.equal(requiresSweetheartDeathChoice(version), false, version);
     assert.equal(refusesKlutzChoiceAtNight(version), false, version);
+  }
+});
+
+test("the freeze rule is the only behavior the token identity adds", () => {
+  assert.equal(freezesRevealParts(undefined), true, "a direct call uses the current rule");
+  assert.equal(freezesRevealParts(TOKEN_REVEALS_RULESET_VERSION), true);
+  assert.equal(freezesRevealParts(REVEAL_STEPS_RULESET_VERSION), false);
+  assert.equal(freezesRevealParts(SV_DEMON_DEATH_RULESET_VERSION), false);
+});
+
+test("the reveal writer freezes a card only under the identity that introduced the field", () => {
+  // `manualCorrection` queues no reveal, so the payload has to be proven at the
+  // writer: the same call under an older identity must not add the field, and
+  // the card must still derive from the state at the table.
+  const state = createGame(8);
+  state.players["1"]!.roleId = "soldier";
+  state.players["1"]!.team = "good";
+  const player = playerById(state, "1")!;
+  const frozen = revealStep(state, "youare", player, 1.05, [], TOKEN_REVEALS_RULESET_VERSION);
+  assert.ok(frozen.revealParts?.length, "the current identity freezes the card");
+  for (const version of [REVEAL_STEPS_RULESET_VERSION, SV_DEMON_DEATH_RULESET_VERSION]) {
+    const legacy = revealStep(state, "youare", player, 1.05, [], version);
+    assert.equal(legacy.revealParts, undefined, version + " records no frozen payload");
+    assert.ok(revealPartsFor(state, legacy, player)?.length, version + " still derives the card");
   }
 });
 

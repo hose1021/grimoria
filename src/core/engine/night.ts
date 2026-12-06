@@ -100,6 +100,7 @@ import {
 } from "../model/state.ts";
 
 import { nightAt, addLog, insertStepInto, setStepNote, stepKey } from "./context.ts";
+import { isChangeReveal, isRevealStep } from "../model/reveal.ts";
 import { lifecycleGuard } from "./lifecycle.ts";
 import {
   queuesChangeReveals,
@@ -332,7 +333,13 @@ export function buildMixedNightQueue(
     ...buildTbNightQueue(state),
     ...buildBmrNightQueue(state, ports),
     ...buildSvNightQueue(state),
-  ].filter((step) => step.kind !== "system");
+  ].filter(
+    // The introduction pair is rebuilt below at its official position. Every
+    // other system step is a rule-driven reveal with its own pinned placement,
+    // so dropping it would silently remove a card the rules require.
+    (step) =>
+      step.kind !== "system" || (step.system !== "minioninfo" && step.system !== "demoninfo"),
+  );
   return normalizeMixedQueue([...buildMixedSystemSteps(state, night), ...steps], night);
 }
 
@@ -369,8 +376,9 @@ function mixedStepRank(step: NightStep, night: number): number {
     // printed slot; keep that rank instead of naming the Demon here.
     return Number(step.order) || 1000;
   }
-  if (step.system === "youare" || step.system === "rolechange") {
-    // The change placed its reveal right after the step that caused it.
+  if (isRevealStep(step)) {
+    // The reveal placed itself right after the step that caused it; keep that
+    // rank instead of naming the character here.
     return Number(step.order) || 1000;
   }
   const rank = step.roleId ? nightOrderRank(step.roleId, night) : -1;
@@ -407,18 +415,21 @@ export function insertStepByOrder(state: GameState, step: NightStep) {
 }
 
 export function pruneDeadSteps(state: GameState, ports: CommandExecutionContext) {
+  const pruned = new Set<string>();
   for (const step of state.night.queue) {
     if (step.done || step.skipped) continue;
     if (!step.actorId) continue;
     // Barber r3341 and Pit-Hag r3326 wake the changed player without an alive
-    // restriction, so death must not prune that legal handoff.
-    if (step.system === "youare" || step.system === "rolechange") continue;
+    // restriction, so death must not prune that legal handoff. A reveal is an
+    // information handoff, so every reveal kind survives the death sweep.
+    if (isRevealStep(step)) continue;
     if (DEATH_TRIGGERED[step.roleId || ""]) continue;
     const actor = playerById(state, step.actorId);
     if (!actor || actor.alive) continue;
     if (minionRetainsAbility(state, actor.id)) continue;
     step.done = true;
     step.skipped = true;
+    pruned.add(step.key);
     if (step.roleId === "mathematician" && !requiresWorkingLedgerClear(ports.rulesetVersion))
       state.abnormal = [];
     setStepNote(step, "note.actorDied", null, "Игрок погиб до своего шага.");
@@ -432,6 +443,15 @@ export function pruneDeadSteps(state: GameState, ports: CommandExecutionContext)
       },
       ports,
     );
+  }
+  if (!pruned.size) return;
+  // A Lunatic card names the wake it belongs to (Lunatic r3112), so a wake
+  // removed by death cannot leave a card addressed to a seat that never wakes.
+  for (let index = state.night.queue.length - 1; index >= 0; index -= 1) {
+    const card = state.night.queue[index]!;
+    if (card.demonKey && pruned.has(card.demonKey) && !card.done && !card.skipped) {
+      state.night.queue.splice(index, 1);
+    }
   }
 }
 
@@ -613,8 +633,7 @@ export function completeStep(
   if (
     actor &&
     !actor.alive &&
-    step.system !== "youare" &&
-    step.system !== "rolechange" &&
+    !isRevealStep(step) &&
     !DEATH_TRIGGERED[step.roleId || ""] &&
     !minionRetainsAbility(state, actor.id)
   ) {
@@ -1106,7 +1125,7 @@ export function completeSystemStep(
     );
     return { ok: true, step };
   }
-  if (step.system === "youare" || step.system === "rolechange") {
+  if (isRevealStep(step)) {
     step.done = true;
     step.completedAt = nowIso(ports);
     step.given = { kind: "note", text: step.note || "Роль показана." };
@@ -1115,8 +1134,9 @@ export function completeSystemStep(
       {
         secret: true,
         kind: "night",
-        title: "Смена роли",
-        detail: step.note || "Игрок увидел новую роль.",
+        title: isChangeReveal(step) ? "Смена роли" : "Личная карточка",
+        detail:
+          step.note || (isChangeReveal(step) ? "Игрок увидел новую роль." : "Карточка показана."),
       },
       ports,
     );

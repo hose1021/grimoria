@@ -93,13 +93,20 @@ export const REVEAL_STEPS_RULESET_VERSION = "tb-bmr-snv-2026-12-05";
  */
 export const SV_DEMON_DEATH_RULESET_VERSION = "tb-bmr-snv-2026-12-05.1";
 /**
+ * The first version that queues a private reveal for the Exorcist block, the
+ * Cerenovus madness, the Godfather's first-night Outsiders, the Evil Twin pair
+ * and the Lunatic's pick (issues #596, #597, #598, #599). Older journals added
+ * no such step, so replay must not insert one and break equality.
+ */
+export const TOKEN_REVEALS_RULESET_VERSION = "tb-bmr-snv-2026-12-06";
+/**
  * The first version whose Sects & Violets command surface enforces the four
  * audited contracts: a working Demon cannot close a step with an empty night,
  * a Savant visits the Storyteller once per day, a Juggler guesses only on the
  * holder's first day, and the Cerenovus needs a player and a good character.
- * A command recorded before it keeps the outcome it was recorded with.
+ * It is the later identity, so it also includes the token reveals above.
  */
-export const SV_COMMAND_CONTRACTS_RULESET_VERSION = "tb-bmr-snv-2026-12-06";
+export const SV_COMMAND_CONTRACTS_RULESET_VERSION = "tb-bmr-snv-2026-12-06.1";
 export const RULESET_VERSION = SV_COMMAND_CONTRACTS_RULESET_VERSION;
 export const SUPPORTED_RULESET_VERSIONS = new Set([
   LEGACY_RULESET_VERSION,
@@ -122,6 +129,7 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   REVEAL_STEPS_RULESET_VERSION,
   SV_DEMON_DEATH_RULESET_VERSION,
   SV_COMMAND_CONTRACTS_RULESET_VERSION,
+  TOKEN_REVEALS_RULESET_VERSION,
 ]);
 
 /** Whether a command recorded under this version answers a zero held for any role. */
@@ -147,7 +155,8 @@ export function requiresInfoPair(version: string | undefined): boolean {
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
     version === REVEAL_STEPS_RULESET_VERSION ||
     version === SV_DEMON_DEATH_RULESET_VERSION ||
-    version === SV_COMMAND_CONTRACTS_RULESET_VERSION
+    version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
+    version === TOKEN_REVEALS_RULESET_VERSION
   );
 }
 
@@ -168,7 +177,8 @@ export function recordsAttackSource(version: string | undefined): boolean {
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
     version === REVEAL_STEPS_RULESET_VERSION ||
     version === SV_DEMON_DEATH_RULESET_VERSION ||
-    version === SV_COMMAND_CONTRACTS_RULESET_VERSION
+    version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
+    version === TOKEN_REVEALS_RULESET_VERSION
   );
 }
 
@@ -184,7 +194,8 @@ export function recordsDemonAttackSource(version: string | undefined): boolean {
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
     version === REVEAL_STEPS_RULESET_VERSION ||
     version === SV_DEMON_DEATH_RULESET_VERSION ||
-    version === SV_COMMAND_CONTRACTS_RULESET_VERSION
+    version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
+    version === TOKEN_REVEALS_RULESET_VERSION
   );
 }
 
@@ -198,7 +209,8 @@ export function recordsStepChoice(version: string | undefined): boolean {
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
     version === REVEAL_STEPS_RULESET_VERSION ||
     version === SV_DEMON_DEATH_RULESET_VERSION ||
-    version === SV_COMMAND_CONTRACTS_RULESET_VERSION
+    version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
+    version === TOKEN_REVEALS_RULESET_VERSION
   );
 }
 
@@ -212,7 +224,8 @@ export function validatesSvDemonDeath(version: string | undefined): boolean {
   return (
     version == null ||
     version === SV_DEMON_DEATH_RULESET_VERSION ||
-    version === SV_COMMAND_CONTRACTS_RULESET_VERSION
+    version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
+    version === TOKEN_REVEALS_RULESET_VERSION
   );
 }
 
@@ -288,7 +301,8 @@ export function rejectsMandatorySkip(version: string | undefined): boolean {
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
     version === REVEAL_STEPS_RULESET_VERSION ||
     version === SV_DEMON_DEATH_RULESET_VERSION ||
-    version === SV_COMMAND_CONTRACTS_RULESET_VERSION
+    version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
+    version === TOKEN_REVEALS_RULESET_VERSION
   );
 }
 
@@ -308,7 +322,8 @@ export function restrictsSeatOrder(version: string | undefined): boolean {
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
     version === REVEAL_STEPS_RULESET_VERSION ||
     version === SV_DEMON_DEATH_RULESET_VERSION ||
-    version === SV_COMMAND_CONTRACTS_RULESET_VERSION
+    version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
+    version === TOKEN_REVEALS_RULESET_VERSION
   );
 }
 
@@ -327,7 +342,8 @@ export function buildsFirstNightTinker(version: string | undefined): boolean {
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
     version === REVEAL_STEPS_RULESET_VERSION ||
     version === SV_DEMON_DEATH_RULESET_VERSION ||
-    version === SV_COMMAND_CONTRACTS_RULESET_VERSION
+    version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
+    version === TOKEN_REVEALS_RULESET_VERSION
   );
 }
 
@@ -346,7 +362,8 @@ export function validatesOneOfTwoAnswer(version: string | undefined): boolean {
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
     version === REVEAL_STEPS_RULESET_VERSION ||
     version === SV_DEMON_DEATH_RULESET_VERSION ||
-    version === SV_COMMAND_CONTRACTS_RULESET_VERSION
+    version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
+    version === TOKEN_REVEALS_RULESET_VERSION
   );
 }
 
@@ -364,7 +381,8 @@ export function recordsEvilTwinShown(version: string | undefined): boolean {
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
     version === REVEAL_STEPS_RULESET_VERSION ||
     version === SV_DEMON_DEATH_RULESET_VERSION ||
-    version === SV_COMMAND_CONTRACTS_RULESET_VERSION
+    version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
+    version === TOKEN_REVEALS_RULESET_VERSION
   );
 }
 
@@ -373,7 +391,8 @@ export function queuesChangeReveals(version: string | undefined): boolean {
   return (
     version === REVEAL_STEPS_RULESET_VERSION ||
     version === SV_DEMON_DEATH_RULESET_VERSION ||
-    version === SV_COMMAND_CONTRACTS_RULESET_VERSION
+    version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
+    version === TOKEN_REVEALS_RULESET_VERSION
   );
 }
 
@@ -441,7 +460,7 @@ export function queuesCreatedDemonWake(version: string | undefined): boolean {
  * player in almost every way"). A command recorded before it keeps the old
  * reading, so its journal replays unchanged.
  */
-export const SV_REGISTERED_LIFE_RULESET_VERSION = "tb-bmr-snv-2026-12-06";
+export const SV_REGISTERED_LIFE_RULESET_VERSION = "tb-bmr-snv-2026-12-06.1";
 
 /** Whether a command recorded under this version reads the registered death. */
 export function readsRegisteredLife(version: string | undefined): boolean {
@@ -454,9 +473,37 @@ export function readsRegisteredLife(version: string | undefined): boolean {
  * States r1039). A command recorded before it keeps the old unconditional
  * clear, so its journal replays unchanged.
  */
-export const WORKING_MATHEMATICIAN_LEDGER_RULESET_VERSION = "tb-bmr-snv-2026-12-06";
+export const WORKING_MATHEMATICIAN_LEDGER_RULESET_VERSION = "tb-bmr-snv-2026-12-06.1";
 
 /** Whether only a working holder's completed wake removes the reminders. */
 export function requiresWorkingLedgerClear(version: string | undefined): boolean {
   return version == null || version === WORKING_MATHEMATICIAN_LEDGER_RULESET_VERSION;
+}
+
+/**
+ * Whether a command recorded under this version queues the separate token
+ * reveals: the Exorcist block, the Cerenovus madness, the Godfather Outsiders,
+ * the Evil Twin pair and the Lunatic pick. A direct call without a version uses
+ * the new rule; older journals keep their queue so they replay as written.
+ */
+export function queuesTokenReveals(version: string | undefined): boolean {
+  return (
+    version == null ||
+    version === TOKEN_REVEALS_RULESET_VERSION ||
+    version === SV_COMMAND_CONTRACTS_RULESET_VERSION
+  );
+}
+
+/**
+ * Whether a command recorded under this version freezes a reveal's parts on
+ * the step. The change-reveal identities that predate it queued their steps
+ * without the field, so replay must not add one and break journal equality. A
+ * direct call without a version uses the current rule.
+ */
+export function freezesRevealParts(version: string | undefined): boolean {
+  return (
+    version == null ||
+    version === TOKEN_REVEALS_RULESET_VERSION ||
+    version === SV_COMMAND_CONTRACTS_RULESET_VERSION
+  );
 }
