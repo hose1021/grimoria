@@ -5230,6 +5230,7 @@ test("the Pukka has a step on every night and the Gambler from the second night 
       actorId: "1",
       actorName: "P1",
       noteKey: "note.bmr.gambler",
+      requiresRoleChoice: true,
       roleChoices: state.script!.roles,
     });
   }

@@ -682,9 +682,9 @@ export function completeStep(
       return { ok: false, errorCode: "error.55", error: "Нельзя выбрать мёртвого игрока." };
     }
   }
-  // The Gambler's ability is "choose a player & guess their character"
-  // (Gambler r3304). A target without a named character is not a completion.
-  if (step.bmr && step.roleId === "gambler" && !options.roleId) {
+  // A step whose printed ability names a character as well as a player cannot
+  // complete on a target alone; the generic field comes from the role module.
+  if (step.bmr && step.requiresRoleChoice && !options.roleId) {
     return {
       ok: false,
       errorCode: "error.gambler-guess",

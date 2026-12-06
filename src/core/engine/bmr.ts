@@ -13,6 +13,7 @@ type StepSpec = {
   canResurrect?: boolean;
   noteKey?: string | null;
   targetIds?: string[];
+  requiresRoleChoice?: boolean;
 };
 type BmrOptions = {
   targetIds?: string[];
@@ -172,6 +173,7 @@ function makeBmrStep(
           : 1;
   const specExtra: Record<string, unknown> = {};
   if (Array.isArray(spec.targetIds)) specExtra.targetIds = spec.targetIds.slice();
+  if (spec.requiresRoleChoice) specExtra.requiresRoleChoice = true;
   if (roleId === "courtier" || roleId === "gambler") {
     specExtra.roleChoices = (state.script && state.script.roles ? state.script.roles : []).slice();
   }
