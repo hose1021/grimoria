@@ -546,6 +546,17 @@ test("the Artist Vortox warning is translated in ru, en and az", () => {
     const text = t("artistVortox");
     assert.ok(text && text !== "artistVortox", `${lang}: the warning is translated`);
     assert.match(text, /false|ложн|yalan/i, `${lang}: the answer is named false`);
+    assert.match(text, /sober|трезв|ayıq/i, `${lang}: the Vortox must be sober`);
+    assert.match(
+      text,
+      /unpoisoned|неотравлен|zəhərlənməmiş/i,
+      `${lang}: the Vortox cannot be poisoned`,
+    );
+    assert.doesNotMatch(
+      t("artistHint"),
+      /honest|честн|dürüst/i,
+      `${lang}: the general hint is neutral`,
+    );
   }
   setUiLang("ru");
 });
