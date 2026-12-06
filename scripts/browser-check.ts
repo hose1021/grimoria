@@ -12244,6 +12244,31 @@ async function legacyPhoneAcceptance() {
       null,
       { timeout: 3000 },
     );
+    for (const [recipient, partner, role] of [
+      ["5", "6", "eviltwin"],
+      ["6", "5", "artist"],
+    ] as const) {
+      await page.locator('[data-act="complete"]').click();
+      await page.locator('[data-act="show-step-reveal"]').click();
+      const card = page.locator("[data-player-card]");
+      await card.waitFor();
+      assert.match(
+        await card.locator("[data-reveal-recipient]").innerText(),
+        new RegExp("Player " + recipient),
+      );
+      assert.match(
+        await card.locator('[data-reveal-part="player"]').innerText(),
+        new RegExp("Player " + partner),
+      );
+      assert.equal(
+        await card.locator('[data-reveal-part="role"] [data-role-token="' + role + '"]').count(),
+        1,
+      );
+      await page.locator('[data-act="hide-card"]').click();
+      await card.waitFor({ state: "detached" });
+      await page.locator('[data-act="complete"]').click();
+      await page.locator('[data-act="step-confirm"]').click();
+    }
     await page.locator('[data-act="end-night"]').click();
     await page.waitForFunction(
       async () => (await window.PG_MODULES()).store.state.phase === "day",
@@ -12253,7 +12278,7 @@ async function legacyPhoneAcceptance() {
     assert.equal(
       await page.locator('[data-table-dock][data-phase="day"]').count(),
       1,
-      width + "px: the night ends after the Storyteller chooses the partner",
+      width + "px: the night ends after both private introductions",
     );
     await overflow();
     await page.screenshot({ path: join(screenshots, `retained-twin-${width}.png`) });
