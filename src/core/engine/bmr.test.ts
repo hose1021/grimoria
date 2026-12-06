@@ -4605,6 +4605,55 @@ test("a regurgitated Godfather learns the Outsiders in play again (BMR-GODFATHER
   }
 });
 
+test("a returned Godfather keeps the Outsiders note beside the day's revenge kill (BMR-GODFATHER-01)", () => {
+  // Godfather r3279 prints two sentences on one role: "You start knowing which
+  // Outsiders are in play" and "If 1 died today, choose a player tonight: they
+  // die." A Godfather regurgitated on the night an Outsider died today must get
+  // both steps, the list first and the kill after it.
+  const state = make(
+    {
+      1: "shabaloth",
+      2: "godfather",
+      3: "chambermaid",
+      4: "sailor",
+      5: "gossip",
+    },
+    { count: 9 },
+  );
+  nextNight(state); // night 2
+  const first = state.night.queue.find((candidate) => candidate.roleId === "shabaloth")!;
+  assert.equal(completeStep(state, first.key, { targetIds: ["2", "3"] }).ok, true);
+  assert.equal(recordBmrOutcome(state, first.key, { deathIds: ["2"] }).ok, true);
+  assert.equal(state.players["2"].alive, false);
+  finishNight(state);
+  assert.equal(endNight(state).ok, true);
+  const outsider = state.order.find(
+    (id) => state.players[id].alive && roleTeam(state.players[id].roleId || "") === "outsider",
+  );
+  assert.ok(outsider, "an Outsider is in play");
+  assert.ok(kill(state, outsider, "execution", { phase: "day", number: state.day.number }));
+  assert.equal(endDay(state).ok, true); // night 3, an Outsider died today
+  const second = state.night.queue.find((candidate) => candidate.roleId === "shabaloth")!;
+  assert.equal(completeStep(state, second.key, { targetIds: ["3", "4"] }).ok, true);
+  const outcome = recordBmrOutcome(state, second.key, { resurrectId: "2" });
+  assert.equal(outcome.ok, true, JSON.stringify(outcome));
+  const godfatherSteps = state.night.queue
+    .filter((step) => step.roleId === "godfather")
+    .sort((a, b) => (a.order || 0) - (b.order || 0));
+  assert.equal(godfatherSteps.length, 2, "the list and the revenge kill");
+  const [list, revenge] = godfatherSteps;
+  assert.equal(bmrInfoForStep(state, list!).textKey, "note.bmr.godfatherOutsiders");
+  assert.equal(list!.noteKey, "note.bmr.godfatherOutsiders");
+  assert.ok(list!.order! < revenge!.order!, "the list comes before the kill");
+  assert.notEqual(list!.key, revenge!.key);
+  assert.equal(revenge!.targetMode, "one-any");
+  assert.equal(revenge!.minTargets, 1);
+  assert.equal(revenge!.maxTargets, 1);
+  assert.equal(revenge!.canKill, true);
+  const chambermaid = state.night.queue.filter((step) => step.roleId === "chambermaid");
+  assert.equal(chambermaid.length, 1, "no other role gains a step");
+});
+
 test("the Shabaloth regurgitates before its new kills, so protection is active (BMR11)", () => {
   const state = make(
     {

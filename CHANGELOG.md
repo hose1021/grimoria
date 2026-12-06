@@ -19,6 +19,7 @@ All notable changes to Grimoria are recorded here. The format follows
 - Keep a registered-dead player out of the day nomination picker, with a browser case that proves the Zombuul seat never charges and a living seat does (#573).
 - Undo and redo the journal that arrived with a save when replaying it rebuilds the loaded state, explain a disabled history button, and show a rejected undo or redo in the console banner (#593).
 - Wake a player resurrected by the Professor or regurgitated by the Shabaloth as soon as the reviving step ends when their ability is "you start knowing", and let a returned Godfather learn the Outsiders in play again (#629).
+- Give a Godfather regurgitated on a night when an Outsider died that day both the Outsider list and the revenge kill, on distinct step keys (#629).
 
 ## [0.15.0] - 2026-12-04
 

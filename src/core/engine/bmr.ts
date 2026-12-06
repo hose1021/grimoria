@@ -1,7 +1,7 @@
 import type { DeadAt, GameState, NightStep, Player, RoleId } from "../model/types.ts";
 
 import type { AbilityNote } from "../roles/ability.ts";
-import type { TargetMode } from "../roles/types.ts";
+import type { NightStepSpec, TargetMode } from "../roles/types.ts";
 
 type StepSpec = {
   target?: TargetMode;
@@ -1331,26 +1331,52 @@ function restoreResurrectedSteps(state: GameState, player: Player, afterOrder: n
     pruned.noteVars = null;
     return;
   }
-  if (queue.some((step) => step.kind === "role" && step.actorId === player.id)) return;
+  if (queue.some((step) => step.kind === "role" && step.actorId === player.id)) {
+    // A start-knowing role prints a second sentence too: the Godfather also
+    // kills when an Outsider died today (Godfather r3279). That printed step
+    // may already be queued, so the information is added beside it rather than
+    // skipped. Every other role keeps the guard: its normal wake is not
+    // duplicated.
+    if (START_KNOWING[roleId] !== true) return;
+  }
   const declared = roleModule(roleId);
   const startKnowing = START_KNOWING[roleId] === true;
   const declaration =
     night === 1 || startKnowing ? firstNightStepOf(declared) : otherNightStepOf(declared);
   if (!declaration) return;
-  if (declaration.actor) {
-    const holder = declaration.actor(state, night);
-    if (holder?.id !== player.id) return;
-  } else if (!player.alive) {
-    return;
+
+  const restore = (spec: NightStepSpec, order: number) => {
+    if (
+      queue.some(
+        (step) =>
+          step.kind === "role" &&
+          step.actorId === player.id &&
+          step.roleId === roleId &&
+          step.infoKind === (spec.infoKind || "none") &&
+          step.targetMode === (spec.target || "none"),
+      )
+    )
+      return;
+    if (spec.actor) {
+      const holder = spec.actor(state, night);
+      if (holder?.id !== player.id) return;
+    } else if (!player.alive) {
+      return;
+    }
+    const step = makeBmrStep(state, order, roleId, player, { ...spec });
+    if (roleId === "godfather" && (spec.infoKind || "none") === "note") {
+      const note = godfatherOutsidersNote(state);
+      setStepNote(step, note.textKey, note.textVars, note.text);
+    }
+    insertStepInto(queue, step);
+  };
+  restore(declaration, startKnowing ? afterOrder + 0.1 : slot);
+  if (startKnowing && night !== 1) {
+    const printed = otherNightStepOf(declared);
+    // Only a printed wake that qualifies for this holder tonight is restored;
+    // the Grandmother's death note declares no actor and never is.
+    if (printed?.actor) restore(printed, slot);
   }
-  const step = makeBmrStep(state, startKnowing ? afterOrder + 0.1 : slot, roleId, player, {
-    ...declaration,
-  });
-  if (roleId === "godfather") {
-    const note = godfatherOutsidersNote(state);
-    setStepNote(step, note.textKey, note.textVars, note.text);
-  }
-  insertStepInto(queue, step);
 }
 
 export function bmrDemonHasLunatic(state: GameState): boolean {

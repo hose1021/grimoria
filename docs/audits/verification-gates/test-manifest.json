@@ -2162,6 +2162,11 @@
       "name": "a resurrected player regains a used once-per-game ability (BMR10)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::a returned Godfather keeps the Outsiders note beside the day's revenge kill (BMR-GODFATHER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a returned Godfather keeps the Outsiders note beside the day's revenge kill (BMR-GODFATHER-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a Sailor choosing the Goon completes without an effect cycle (BMR-SAILOR-02)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a Sailor choosing the Goon completes without an effect cycle (BMR-SAILOR-02)"
