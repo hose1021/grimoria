@@ -85,7 +85,7 @@ test("a working Shabaloth cannot complete with two living unprotected targets an
   const state = make({ 1: "shabaloth", 2: "chambermaid", 3: "sailor", 4: "courtier" });
   nextNight(state);
   const step = stepOf(state, "shabaloth");
-  const targets = livingTargets(state, ["1"]).slice(0, 2);
+  const targets = livingTargets(state, ["1", "3"]).slice(0, 2);
   assert.equal(targets.length, 2);
   const before = canonicalState(state);
   const refused = applyCommand(state, {
@@ -103,13 +103,43 @@ test("a working Shabaloth cannot complete with two living unprotected targets an
     "the night cannot close over the unrecorded killing step",
   );
 
-  const allowed = applyCommand(state, {
-    id: "shabaloth-deaths",
+  const partial = applyCommand(state, {
+    id: "shabaloth-one-death",
     type: "completeNightStep",
     payload: { key: step.key, targetIds: targets, deathIds: [targets[0]!] },
   });
+  assert.equal(partial.status, "rejected", JSON.stringify(partial));
+  assert.equal(step.done, false, "the second chosen target is still required");
+
+  const allowed = applyCommand(state, {
+    id: "shabaloth-deaths",
+    type: "completeNightStep",
+    payload: { key: step.key, targetIds: targets, deathIds: targets },
+  });
   assert.equal(allowed.status, "allowed", JSON.stringify(allowed));
-  assert.equal(state.players[targets[0]!].alive, false);
+  assert.deepEqual(
+    targets.filter((id) => state.players[id]!.alive),
+    [],
+    "both chosen targets die",
+  );
+});
+
+test("a working Shabaloth cannot complete with two living targets and only one recorded death (BMR-SHABALOTH-01)", () => {
+  const state = make({ 1: "shabaloth", 2: "chambermaid", 3: "sailor", 4: "courtier" });
+  nextNight(state);
+  const step = stepOf(state, "shabaloth");
+  const targets = livingTargets(state, ["1", "3"]).slice(0, 2);
+  assert.equal(targets.length, 2);
+  const before = canonicalState(state);
+  const refused = applyCommand(state, {
+    id: "shabaloth-partial",
+    type: "completeNightStep",
+    payload: { key: step.key, targetIds: targets, deathIds: [targets[0]!] },
+  });
+  assert.equal(refused.status, "rejected", JSON.stringify(refused));
+  assert.equal(refused.errorCode, "error.51");
+  assert.equal(step.done, false, "the refused step stays open");
+  assert.deepEqual(canonicalState(state), before, "and changes nothing");
 });
 
 test("a working Po cannot complete after choosing a player without recording the death (BMR-PO-01)", () => {
@@ -252,15 +282,16 @@ test("a protected target is recorded as a prevented death, not refused (BMR-SHAB
   nextNight(state);
   const step = stepOf(state, "shabaloth");
   const fool = "2";
-  const other = livingTargets(state, ["1", fool])[0]!;
+  const other = livingTargets(state, ["1", fool, "3"])[0]!;
   const before = canonicalState(state);
   const allowed = applyCommand(state, {
     id: "shabaloth-fool",
     type: "completeNightStep",
-    payload: { key: step.key, targetIds: [fool, other], deathIds: [fool] },
+    payload: { key: step.key, targetIds: [fool, other], deathIds: [fool, other] },
   });
   assert.equal(allowed.status, "allowed", JSON.stringify(allowed));
   assert.notDeepEqual(canonicalState(state), before);
+  assert.equal(state.players[other].alive, false, "the unprotected target dies");
   assert.equal(state.players[fool].alive, true, "the Fool's first death is prevented");
   assert.equal(state.players[fool].used?.fool, true, "and its ability is spent");
   assert.ok(
@@ -358,27 +389,28 @@ test("a Mayor target is the Storyteller's redirect, not a lost outcome (BMR-SHAB
   const state = make({ 1: "shabaloth", 2: "mayor", 3: "sailor", 4: "courtier" });
   nextNight(state);
   const step = stepOf(state, "shabaloth");
-  const other = livingTargets(state, ["1", "2"])[0]!;
+  const other = livingTargets(state, ["1", "2", "3"])[0]!;
   const allowed = applyCommand(state, {
     id: "shabaloth-mayor",
     type: "completeNightStep",
-    payload: { key: step.key, targetIds: ["2", other] },
+    payload: { key: step.key, targetIds: ["2", other], deathIds: [other] },
   });
   assert.equal(allowed.status, "allowed", JSON.stringify(allowed));
-  assert.equal(state.players["2"].alive, true);
+  assert.equal(state.players["2"].alive, true, "the Mayor redirect is not a required death");
+  assert.equal(state.players[other].alive, false);
 });
 
 test("a Soldier chosen by a Demon is lawful while the ability works (BMR-SHABALOTH-01)", () => {
   const state = make({ 1: "shabaloth", 2: "soldier", 3: "sailor", 4: "courtier" });
   nextNight(state);
   const step = stepOf(state, "shabaloth");
-  const other = livingTargets(state, ["1", "2"])[0]!;
+  const other = livingTargets(state, ["1", "2", "3"])[0]!;
   const allowed = applyCommand(state, {
     id: "shabaloth-soldier",
     type: "completeNightStep",
-    payload: { key: step.key, targetIds: ["2", other] },
+    payload: { key: step.key, targetIds: ["2", other], deathIds: [other] },
   });
   assert.equal(allowed.status, "allowed", "the Soldier is safe: " + JSON.stringify(allowed));
   assert.equal(state.players["2"].alive, true);
-  assert.equal(state.players[other].alive, true, "the other target was not marked");
+  assert.equal(state.players[other].alive, false, "the Soldier's safety is not a lost outcome");
 });

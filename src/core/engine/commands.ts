@@ -219,11 +219,7 @@ function completeNightStep(
   if (!result || result.ok === false) return result;
   if (step.bmr) {
     const deathIds = payload.deathIds || [];
-    if (
-      !deathIds.length &&
-      !payload.resurrectId &&
-      requiresBmrKillingOutcome(ports.rulesetVersion)
-    ) {
+    if (requiresBmrKillingOutcome(ports.rulesetVersion)) {
       const missing = unrecordedBmrDeath(state, step, deathIds);
       if (missing) {
         return {

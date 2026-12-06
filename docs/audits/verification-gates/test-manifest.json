@@ -5062,6 +5062,11 @@
       "name": "a working Po cannot complete after choosing a player without recording the death (BMR-PO-01)"
     },
     {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a working Shabaloth cannot complete with two living targets and only one recorded death (BMR-SHABALOTH-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a working Shabaloth cannot complete with two living targets and only one recorded death (BMR-SHABALOTH-01)"
+    },
+    {
       "key": "src/core/engine/mandatory-outcome.test.ts::a working Shabaloth cannot complete with two living unprotected targets and no recorded death (BMR-SHABALOTH-01)",
       "file": "src/core/engine/mandatory-outcome.test.ts",
       "name": "a working Shabaloth cannot complete with two living unprotected targets and no recorded death (BMR-SHABALOTH-01)"
@@ -5230,6 +5235,11 @@
       "key": "src/core/engine/model-based.test.ts::a legal Trouble Brewing game keeps state invariants through several full days",
       "file": "src/core/engine/model-based.test.ts",
       "name": "a legal Trouble Brewing game keeps state invariants through several full days"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::a Shabaloth journal with one killing death for two targets still replays before #645",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "a Shabaloth journal with one killing death for two targets still replays before #645"
     },
     {
       "key": "src/core/engine/persistence-corpus.test.ts::every committed released save has exact provenance and a valid ledger",

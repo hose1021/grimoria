@@ -98,7 +98,7 @@ export const SV_DEMON_DEATH_RULESET_VERSION = "tb-bmr-snv-2026-12-05.1";
  * (Shabaloth r3265, Po r3266, Zombuul r3263, Gossip r3302, Godfather r3279).
  * Older journals keep the empty outcome they recorded.
  */
-export const BMR_KILLING_OUTCOME_RULESET_VERSION = "tb-bmr-snv-2026-12-05.2";
+export const BMR_KILLING_OUTCOME_RULESET_VERSION = "tb-bmr-snv-2026-12-06.10";
 export const RULESET_VERSION = BMR_KILLING_OUTCOME_RULESET_VERSION;
 export const SUPPORTED_RULESET_VERSIONS = new Set([
   LEGACY_RULESET_VERSION,
