@@ -12,6 +12,14 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Godfather learns the Outsiders in play on the first night (BMR-GODFATHER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a regurgitated Godfather learns the Outsiders in play again (BMR-GODFATHER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a returned Godfather keeps the Outsiders note beside the day's revenge kill (BMR-GODFATHER-01)"
         }
       ]
     },

@@ -53,10 +53,10 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `fool` | bmr | — | effects.ts×1, death.ts×1, bmr.ts×1 | BMR-FOOL-01 (verified, r3288) | engine branch |
 | `fortuneteller` | tb | capability:night-step, capability:information | setup.ts×3, information.ts×1 | TB-FORTUNETELLER-01 (verified, r3200) | capability + engine reference |
 | `gambler` | bmr | capability:night-step | bmr.ts×1 | BMR-GAMBLER-01 (verified, r3304)<br>BMR-GAMBLER-02 (verified, r3304) | capability + engine reference |
-| `godfather` | bmr | capability:night-step | bmr.ts×2 | BMR-GODFATHER-01 (verified, r3279)<br>BMR-GODFATHER-02 (verified, r3279)<br>BMR-GODFATHER-03 (verified, r3279) | capability + engine reference |
+| `godfather` | bmr | capability:night-step | bmr.ts×3 | BMR-GODFATHER-01 (verified, r3279)<br>BMR-GODFATHER-02 (verified, r3279)<br>BMR-GODFATHER-03 (verified, r3279) | capability + engine reference |
 | `goon` | bmr | — | effects.ts×1, bmr.ts×6, sv.ts×1 | BMR-GOON-01 (verified, r3286) | engine branch |
 | `gossip` | bmr | capability:night-step | day.ts×1 | BMR-GOSSIP-01 (verified, r3302) | capability + engine reference |
-| `grandmother` | bmr | capability:night-step | night.ts×1, bmr.ts×11 | BMR-GRANDMOTHER-01 (verified, r3313)<br>BMR-GRANDMOTHER-02 (verified, r3313) | capability + engine reference |
+| `grandmother` | bmr | capability:night-step | night.ts×1, bmr.ts×10 | BMR-GRANDMOTHER-01 (verified, r3313)<br>BMR-GRANDMOTHER-02 (verified, r3313) | capability + engine reference |
 | `imp` | tb | capability:night-step, capability:death-trigger | death.ts×2, night.ts×1, becoming.ts×1 | TB-IMP-01 (verified, r3242) | capability + engine reference |
 | `innkeeper` | bmr | capability:night-step | effects.ts×2, night.ts×1 | BMR-INNKEEPER-01 (verified, r3305) | capability + engine reference |
 | `investigator` | tb | capability:night-step, capability:information | setup.ts×2 | TB-INVESTIGATOR-01 (verified, r3194) | capability + engine reference |

@@ -271,6 +271,27 @@ test("an old Innkeeper note recorded before the truth fix still replays", () => 
   assert.equal(again.note, step.note);
 });
 
+test("a Professor's old journal still wakes the Grandmother at her printed slot", () => {
+  // Recorded at tb-bmr-snv-2026-12-05.1: the Professor brings the dead
+  // Grandmother back on night 2, and her start-knowing step stays at her
+  // printed slot. The new ruleset would wake her right after the Professor, so
+  // replay must keep the queue this journal was built with (Professor r3298).
+  const file = ROOT + "src/core/engine/fixtures/legacy-resurrected-knowing-game.json";
+  const game = gameOf(JSON.parse(readFileSync(file, "utf8")));
+  const recorded = game.night.queue.find((step) => step.roleId === "grandmother")!;
+  assert.equal(recorded.order, 17, "the Grandmother's printed slot on every other night");
+  assert.equal(recorded.actorId, "2");
+  assert.equal(game.players["2"].alive, true, "the recorded resurrection landed");
+  const result = replay(game.journal);
+  assert.equal(result.ok, true, result.ok ? "" : result.error);
+  if (!result.ok) return;
+  assert.deepEqual(canonicalState(result.state), canonicalState(game));
+  const again = result.state.night.queue.find((step) => step.roleId === "grandmother")!;
+  assert.equal(again.order, 17, "replay keeps the printed slot");
+  assert.equal(again.actorId, "2");
+  assert.equal(again.infoKind, "character", "still the start-knowing declaration");
+});
+
 test("the 18-entry legacy journal is present and replays", () => {
   const game = gameOf(
     JSON.parse(readFileSync(ROOT + "src/core/engine/fixtures/legacy-setup-zero-game.json", "utf8")),

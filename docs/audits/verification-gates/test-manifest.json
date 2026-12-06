@@ -1863,6 +1863,7 @@
     },
     {
 <<<<<<< HEAD
+<<<<<<< HEAD
       "key": "src/core/engine/bmr.test.ts::a command sent at the current ruleset version lets the attack kill a Tea Lady's lone neighbour (BMR-TEALADY-01)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a command sent at the current ruleset version lets the attack kill a Tea Lady's lone neighbour (BMR-TEALADY-01)"
@@ -1871,6 +1872,11 @@
       "file": "src/core/engine/bmr.test.ts",
       "name": "a command sent now resolves the Shabaloth's deaths in the chosen order (BMR-SHABALOTH-01)"
 >>>>>>> fix/629-attack-death-order
+=======
+      "key": "src/core/engine/bmr.test.ts::a command sent now wakes the resurrected Grandmother right after the Professor (BMR-PROFESSOR-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a command sent now wakes the resurrected Grandmother right after the Professor (BMR-PROFESSOR-01)"
+>>>>>>> fix/629-resurrected-start-knowing
     },
     {
       "key": "src/core/engine/bmr.test.ts::a completed night step records the actor and the chosen players on the log line (Issue #491)",
@@ -2098,6 +2104,11 @@
       "name": "a Professor who chooses a non-Townsfolk spends the ability (BMR-PROFESSOR-01)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::a Professor's start-knowing resurrected player wakes right after the Professor (BMR-PROFESSOR-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Professor's start-knowing resurrected player wakes right after the Professor (BMR-PROFESSOR-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a protected Pukka victim chosen twice becomes healthy",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a protected Pukka victim chosen twice becomes healthy"
@@ -2143,6 +2154,11 @@
       "name": "a registered-dead Zombuul still wakes and kills (BMR-ZOMBUUL-01)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::a regurgitated Godfather learns the Outsiders in play again (BMR-GODFATHER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a regurgitated Godfather learns the Outsiders in play again (BMR-GODFATHER-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a regurgitated Moonchild chooses again on the next death (BMR-MOONCHILD-03)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a regurgitated Moonchild chooses again on the next death (BMR-MOONCHILD-03)"
@@ -2171,6 +2187,11 @@
       "key": "src/core/engine/bmr.test.ts::a resurrected player regains a used once-per-game ability (BMR10)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a resurrected player regains a used once-per-game ability (BMR10)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a returned Godfather keeps the Outsiders note beside the day's revenge kill (BMR-GODFATHER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a returned Godfather keeps the Outsiders note beside the day's revenge kill (BMR-GODFATHER-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::a Sailor choosing the Goon completes without an effect cycle (BMR-SAILOR-02)",
@@ -5227,6 +5248,7 @@
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
       "key": "src/core/engine/persistence-corpus.test.ts::a Tea Lady night recorded before the good-neighbours fix still replays its prevention",
       "file": "src/core/engine/persistence-corpus.test.ts",
       "name": "a Tea Lady night recorded before the good-neighbours fix still replays its prevention"
@@ -5250,6 +5272,11 @@
       "file": "src/core/engine/persistence-corpus.test.ts",
       "name": "an old Innkeeper note recorded before the truth fix still replays"
 >>>>>>> fix/629-innkeeper-note-truth
+=======
+      "key": "src/core/engine/persistence-corpus.test.ts::a Professor's old journal still wakes the Grandmother at her printed slot",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "a Professor's old journal still wakes the Grandmother at her printed slot"
+>>>>>>> fix/629-resurrected-start-knowing
     },
     {
       "key": "src/core/engine/persistence-corpus.test.ts::every committed released save has exact provenance and a valid ledger",
