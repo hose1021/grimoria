@@ -76,6 +76,7 @@ import type { PrivateReveal } from "../model/reveal.ts";
 import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "./command-versions.ts";
 import {
   REVEAL_STEPS_RULESET_VERSION,
+  FULL_RULESET_VERSION,
   SV_DEMON_DEATH_RULESET_VERSION,
   TOKEN_REVEALS_RULESET_VERSION,
 } from "./command-versions.ts";
@@ -83,7 +84,10 @@ import { FIRST_NIGHT_TINKER_RULESET_VERSION } from "./command-versions.ts";
 import { OPEN_PITHAG_STEP_RULESET_VERSION } from "./command-versions.ts";
 import { RULESET_VERSION } from "./command-versions.ts";
 import { STEP_CHOICE_LOG_RULESET_VERSION } from "./command-versions.ts";
-import { abnormalLedgerConsumer } from "../../application/read-models/table.ts";
+import {
+  abnormalLedgerConsumer,
+  daySweetheartProjection,
+} from "../../application/read-models/table.ts";
 
 // A fixture skips a step as the recorded ruleset did, so its journal, notes and
 // log ids stay the ones the expectations name.
@@ -6026,6 +6030,7 @@ test("a Philosopher who borrowed the Klutz still makes the public choice after d
 
 test("the Sweetheart drunk starts at the death, not at the Sweetheart night slot (SNV-SWEETHEART-01)", () => {
   const state = make({ 1: "sweetheart", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
+  const legacy = { ...systemPorts, rulesetVersion: FULL_RULESET_VERSION };
   laterNight(state);
   state.phase = "day";
   state.day = {
@@ -6037,15 +6042,15 @@ test("the Sweetheart drunk starts at the death, not at the Sweetheart night slot
     ended: false,
     open: true,
   };
-  assert.equal(executeByDecision(state, "1").ok, true);
+  assert.equal(executeByDecision(state, "1", {}, legacy).ok, true);
   assert.equal(state.players["1"].alive, false, "the Sweetheart was executed");
   state.phase = "night";
   state.night.number = 3;
   state.night.queue = [];
-  appendConditionalSteps(state);
+  appendConditionalSteps(state, legacy);
   const step = state.night.queue.find((candidate) => candidate.roleId === "sweetheart");
   assert.ok(step, "the dead Sweetheart has a step");
-  assert.equal(completeStep(state, step.key, { targetIds: ["2"] }).ok, true);
+  assert.equal(completeStep(state, step.key, { targetIds: ["2"] }, legacy).ok, true);
   const drunk = state.effects.find((effect) => effect.kind === "drunk" && effect.targetId === "2")!;
   assert.ok(drunk, "the chosen player is drunk");
   assert.equal(drunk.start.phase, "day", "the drunk starts at the death");
@@ -9446,6 +9451,56 @@ test("a skipped or pruned Mathematician step no longer clears the abnormal ledge
   pruneDeadSteps(pruned, systemPorts);
   assert.equal(prunedStep.skipped, true, "the dead actor's step is pruned");
   assert.equal(abnormalCount(pruned), 1, "a pruned step removes no reminder");
+});
+
+test("a daytime Sweetheart choice is required before the Demon wakes (SNV-SWEETHEART-01)", () => {
+  const state = make({ 1: "sweetheart", 7: "fanggu" }, { count: 7 });
+  startNight(state);
+  for (let i = 0; i < 40 && currentStep(state); i++) svSkipFixtureStep(state, currentStep(state)!);
+  assert.equal(endNight(state).ok, true);
+  const run = (id: string, type: Command["type"], payload: object) =>
+    applyCommand(state, { id, type, payload } as Command);
+  assert.equal(run("exec", "executeByDecision", { playerId: "1" }).status, "allowed");
+  const death = state.deaths.find((d) => d.playerId === "1" && d.phase === "day")!;
+  assert.ok(death);
+  const before = canonicalState(state);
+  assert.equal(run("early-night", "endDay", {}).status, "rejected");
+  assert.deepEqual(canonicalState(state), before);
+  const key = "day-sweetheart:" + death.id;
+  assert.equal(daySweetheartProjection(state)?.key, key);
+  assert.ok(!JSON.stringify(publicGameView(state)).includes(key), "the role choice is private");
+  assert.equal(
+    run("bad-choice", "completeStep", { key, options: { targetIds: ["7", "2"] } }).status,
+    "rejected",
+  );
+  assert.deepEqual(canonicalState(state), before);
+  assert.equal(
+    run("choice", "completeStep", { key, options: { targetIds: ["7"] } }).status,
+    "allowed",
+  );
+  assert.equal(isImpaired(state, "7"), true);
+  assert.equal(daySweetheartProjection(state), null);
+  assert.equal(
+    run("second-choice", "completeStep", { key, options: { targetIds: ["2"] } }).status,
+    "rejected",
+  );
+  assert.equal(isImpaired(state, "2"), false);
+  assert.equal(run("night", "endDay", {}).status, "allowed");
+  assert.equal(isImpaired(state, "7"), true);
+  assert.equal(
+    state.night.queue.some((x) => x.roleId === "sweetheart" && x.actorId === "1"),
+    false,
+  );
+  const demon = state.night.queue.find((x) => x.roleId === "fanggu")!;
+  assert.equal(
+    run("demon", "completeNightStep", { key: demon.key, targetIds: ["2"], deathIds: [] }).status,
+    "allowed",
+  );
+  assert.equal(state.players["2"].alive, true);
+  assert.ok(state.journal);
+  const replayed = replay(state.journal);
+  assert.ok(replayed.ok, JSON.stringify(replayed));
+  if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
 });
 
 // Zombuul r3263: "counts as a dead player in almost every way" and is "not an

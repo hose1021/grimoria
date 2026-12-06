@@ -3492,9 +3492,9 @@
       "name": "the Pukka's new poison lands before the old victim dies, and undo restores both (BMR-PUKKA-01, BMR-PUKKA-02)"
     },
     {
-      "key": "src/core/engine/draft-saves.test.ts::a new game uses the full .12 identity",
+      "key": "src/core/engine/draft-saves.test.ts::a new game uses .14 without changing the full .12 identity",
       "file": "src/core/engine/draft-saves.test.ts",
-      "name": "a new game uses the full .12 identity"
+      "name": "a new game uses .14 without changing the full .12 identity"
     },
     {
       "key": "src/core/engine/draft-saves.test.ts::both draft identities are kept apart: .12-06 is the token reveal, .11 is the #630 contracts",
@@ -5880,6 +5880,11 @@
       "key": "src/core/engine/snv.test.ts::a custom all-Sects-and-Violets script is accepted and a mixed one is rejected",
       "file": "src/core/engine/snv.test.ts",
       "name": "a custom all-Sects-and-Violets script is accepted and a mixed one is rejected"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a daytime Sweetheart choice is required before the Demon wakes (SNV-SWEETHEART-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a daytime Sweetheart choice is required before the Demon wakes (SNV-SWEETHEART-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a dead Barber's optional swap may be skipped (SNV-BARBER-01)",
@@ -10512,6 +10517,11 @@
       "key": "scripts/browser-check.ts::sv-demon-prefill",
       "file": "scripts/browser-check.ts",
       "name": "sv-demon-prefill"
+    },
+    {
+      "key": "scripts/browser-check.ts::sweetheart-day",
+      "file": "scripts/browser-check.ts",
+      "name": "sweetheart-day"
     },
     {
       "key": "scripts/browser-check.ts::table surface",

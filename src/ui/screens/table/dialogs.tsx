@@ -4,6 +4,7 @@
 // shell for the focus trap and Escape handling.
 import { useRef, useState } from "react";
 import {
+  daySweetheartProjection,
   seatProjection,
   stepProjection,
   tableProjection,
@@ -937,7 +938,11 @@ function ExecutionConfirm({ view }: { view: TableView }) {
               });
               if (result.status === "allowed") {
                 drafts.setExecuteTarget("");
-                actions.closeOverlay();
+                if (daySweetheartProjection(ports.game.getSnapshot().state)) {
+                  drafts.setOverlay("day");
+                } else {
+                  actions.closeOverlay();
+                }
               }
             }}
           >
