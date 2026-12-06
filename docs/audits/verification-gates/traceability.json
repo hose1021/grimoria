@@ -11356,6 +11356,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a regurgitated Godfather learns the Outsiders in play again (BMR-GODFATHER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Godfather learns the Outsiders in play on the first night (BMR-GODFATHER-01)"
         }
       ],
@@ -19994,6 +19998,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Professor's start-knowing resurrected player wakes right after the Professor (BMR-PROFESSOR-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "a regurgitated start-knowing player wakes to use the ability again (BMR10)"
         },
         {
@@ -20090,6 +20098,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Professor's start-knowing resurrected player wakes right after the Professor (BMR-PROFESSOR-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "a regurgitated start-knowing player wakes to use the ability again (BMR10)"
         },
         {
@@ -20148,6 +20160,10 @@
         {
           "file": "src/application/store/create-game-store.test.ts",
           "name": "a game whose older ruleset brought a player back on the Tinker's step refuses that now, and undo replays its journal (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Professor's start-knowing resurrected player wakes right after the Professor (BMR-PROFESSOR-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -31848,6 +31864,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Godfather learns the Outsiders in play on the first night (BMR-GODFATHER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a regurgitated Godfather learns the Outsiders in play again (BMR-GODFATHER-01)"
         }
       ],
       "source": "registry"
@@ -32200,6 +32220,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a regurgitated start-knowing player wakes to use the ability again (BMR10)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Professor's start-knowing resurrected player wakes right after the Professor (BMR-PROFESSOR-01)"
         }
       ],
       "source": "registry"
