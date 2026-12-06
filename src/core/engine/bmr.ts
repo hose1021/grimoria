@@ -42,7 +42,7 @@ import {
 } from "../model/state.ts";
 
 import { applyRoleAbility } from "./ability.ts";
-import { moduleInfoForStep } from "./information.ts";
+import { moduleInfoForStep, type InfoResult } from "./information.ts";
 import { addLog, nightAt, currentAt, insertStepInto, setStepNote } from "./context.ts";
 import { lifecycleGuard } from "./lifecycle.ts";
 import { idSuffix } from "../model/ports.ts";
@@ -94,6 +94,15 @@ const RESTORED_ON_RESURRECTION = [
   "moonchildTargetEvil",
   "moonchildResolved",
 ];
+
+// A "start knowing" ability wakes the resurrected player at once, not at its
+// printed slot (Professor r3298, Shabaloth r3265). Both Bad Moon Rising roles
+// whose ability begins "You start knowing" are here; the Lunatic's first-night
+// note is its bluff report, not a start-knowing ability.
+const START_KNOWING: Record<string, true> = {
+  grandmother: true,
+  godfather: true,
+};
 
 // Roles whose deaths are recorded through the outcome panel; their ability must
 // work for a death to land (Goon r2977, Godfather r2394, Po r3104).
@@ -371,13 +380,8 @@ export function buildBmrNightQueue(
       );
     }
     if (roleId === "godfather" && night === 1) {
-      const outsiders = outsiderCharacters(state);
-      setStepNote(
-        step,
-        "note.bmr.godfatherOutsiders",
-        { outsiders: outsiders.join(", ") || "—" },
-        "Изгои в игре: " + (outsiders.map(roleLabel).join(", ") || "—") + ".",
-      );
+      const note = godfatherOutsidersNote(state);
+      setStepNote(step, note.textKey, note.textVars, note.text);
     }
     steps.push(step);
   });
@@ -408,6 +412,20 @@ function outsiderCharacters(state: GameState): string[] {
         .map((player) => player.roleId!),
     ),
   ];
+}
+
+/**
+ * The Godfather's start-knowing note (Godfather r3279: "You start knowing
+ * which Outsiders are in play"). Built once for the first-night step and every
+ * restored step, so a returning Godfather learns the list again.
+ */
+function godfatherOutsidersNote(state: GameState) {
+  const outsiders = outsiderCharacters(state);
+  return {
+    textKey: "note.bmr.godfatherOutsiders",
+    textVars: { outsiders: outsiders.join(", ") || "—" },
+    text: "Изгои в игре: " + (outsiders.map(roleLabel).join(", ") || "—") + ".",
+  };
 }
 
 export function appendBmrConditionalSteps(
@@ -854,7 +872,7 @@ export function bmrInfoForStep(
   step: NightStep,
   options: BmrInfoOptions = {},
   ports: CommandExecutionContext = systemPorts,
-) {
+): InfoResult {
   const actor = step.actorId ? playerById(state, step.actorId) : null;
   const role = step.roleId;
   const at = nightAt(state);
@@ -884,14 +902,12 @@ export function bmrInfoForStep(
       options: impaired ? orderedPlayers(state).map((player) => player.roleId) : [],
     };
   }
-  if (role === "godfather" && step.kind === "role" && state.night.number === 1) {
-    const outsiders = outsiderCharacters(state);
-    return {
-      kind: "note",
-      textKey: "note.bmr.godfatherOutsiders",
-      textVars: { outsiders: outsiders.join(", ") || "—" },
-      text: "Изгои в игре: " + (outsiders.map(roleLabel).join(", ") || "—") + ".",
-    };
+  if (
+    role === "godfather" &&
+    step.kind === "role" &&
+    (state.night.number === 1 || step.noteKey === "note.bmr.godfatherOutsiders")
+  ) {
+    return { kind: "note", ...godfatherOutsidersNote(state) };
   }
   if (role === "lunatic") {
     if (state.night.number === 1) {
@@ -1285,8 +1301,11 @@ export function resurrectPlayer(
 
 /**
  * Re-opens the resurrected player's wake when it is still to come tonight. A
- * "first night only" or "start knowing" ability (the Grandmother) wakes at once
- * to use the ability again; a step that already passed does not.
+ * "first night only" or "start knowing" ability wakes at once, as soon as the
+ * reviving step goes to sleep (Professor r3298: "they immediately wake to use
+ * it again, as soon as the Professor goes to sleep"); a step that already
+ * passed does not, and every other role keeps its printed slot (Shabaloth
+ * r3265: "They wake later tonight if they normally would").
  */
 function restoreResurrectedSteps(state: GameState, player: Player, afterOrder: number) {
   const roleId = player.roleId;
@@ -1314,10 +1333,9 @@ function restoreResurrectedSteps(state: GameState, player: Player, afterOrder: n
   }
   if (queue.some((step) => step.kind === "role" && step.actorId === player.id)) return;
   const declared = roleModule(roleId);
+  const startKnowing = START_KNOWING[roleId] === true;
   const declaration =
-    night === 1 || roleId === "grandmother"
-      ? firstNightStepOf(declared)
-      : otherNightStepOf(declared);
+    night === 1 || startKnowing ? firstNightStepOf(declared) : otherNightStepOf(declared);
   if (!declaration) return;
   if (declaration.actor) {
     const holder = declaration.actor(state, night);
@@ -1325,7 +1343,14 @@ function restoreResurrectedSteps(state: GameState, player: Player, afterOrder: n
   } else if (!player.alive) {
     return;
   }
-  insertStepInto(queue, makeBmrStep(state, slot, roleId, player, { ...declaration }));
+  const step = makeBmrStep(state, startKnowing ? afterOrder + 0.1 : slot, roleId, player, {
+    ...declaration,
+  });
+  if (roleId === "godfather") {
+    const note = godfatherOutsidersNote(state);
+    setStepNote(step, note.textKey, note.textVars, note.text);
+  }
+  insertStepInto(queue, step);
 }
 
 export function bmrDemonHasLunatic(state: GameState): boolean {

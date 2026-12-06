@@ -32,6 +32,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a regurgitated start-knowing player wakes to use the ability again (BMR10)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Professor's start-knowing resurrected player wakes right after the Professor (BMR-PROFESSOR-01)"
         }
       ]
     },

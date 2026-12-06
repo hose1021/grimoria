@@ -2077,6 +2077,11 @@
       "name": "a Professor who chooses a non-Townsfolk spends the ability (BMR-PROFESSOR-01)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::a Professor's start-knowing resurrected player wakes right after the Professor (BMR-PROFESSOR-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Professor's start-knowing resurrected player wakes right after the Professor (BMR-PROFESSOR-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a protected Pukka victim chosen twice becomes healthy",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a protected Pukka victim chosen twice becomes healthy"
@@ -2120,6 +2125,11 @@
       "key": "src/core/engine/bmr.test.ts::a registered-dead Zombuul still wakes and kills (BMR-ZOMBUUL-01)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a registered-dead Zombuul still wakes and kills (BMR-ZOMBUUL-01)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a regurgitated Godfather learns the Outsiders in play again (BMR-GODFATHER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a regurgitated Godfather learns the Outsiders in play again (BMR-GODFATHER-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::a regurgitated Moonchild chooses again on the next death (BMR-MOONCHILD-03)",
