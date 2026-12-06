@@ -7253,6 +7253,15 @@ async function artistVortoxWarning() {
     0,
     "an impaired Artist with no Vortox in play is not told to lie",
   );
+  // The harness runs every case in one page, so this case must hand the table
+  // back with no sheet open or the next case clicks through an overlay.
+  await page.keyboard.press("Escape");
+  await settled();
+  assert.equal(
+    await page.locator("[data-shell-overlay]").count(),
+    0,
+    "the case leaves no sheet open for the next case",
+  );
 }
 
 // Cerenovus: the madness role, the source and every note/effect stay out of
