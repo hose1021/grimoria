@@ -116,6 +116,27 @@ test("the corpus covers every accepted ruleset identity", () => {
   );
 });
 
+test("an old Innkeeper note recorded before the truth fix still replays", () => {
+  // Recorded at tb-bmr-snv-2026-12-05.1: the Innkeeper chose themself and
+  // recorded the old note that claimed a protection. Replay must keep that
+  // noteKey and text byte-identical, and the state must not be rewritten
+  // (Innkeeper r3305, issue #629).
+  const file = ROOT + "src/core/engine/fixtures/legacy-innkeeper-note-game.json";
+  const game = gameOf(JSON.parse(readFileSync(file, "utf8")));
+  const step = game.night.queue.find((candidate) => candidate.roleId === "innkeeper")!;
+  assert.equal(step.done, true);
+  assert.equal(step.noteKey, "note.bmr.innkeeperChoice");
+  assert.equal(step.note, "Защищены: P1, P2. Пьян до заката: P1.");
+  assert.deepEqual(step.noteVars, { targets: "P1, P2", drunk: "P1" });
+  const result = replay(game.journal);
+  assert.equal(result.ok, true, result.ok ? "" : result.error);
+  if (!result.ok) return;
+  assert.deepEqual(canonicalState(result.state), canonicalState(game));
+  const again = result.state.night.queue.find((candidate) => candidate.roleId === "innkeeper")!;
+  assert.equal(again.noteKey, "note.bmr.innkeeperChoice", "replay never rewrites the note");
+  assert.equal(again.note, step.note);
+});
+
 test("the 18-entry legacy journal is present and replays", () => {
   const game = gameOf(
     JSON.parse(readFileSync(ROOT + "src/core/engine/fixtures/legacy-setup-zero-game.json", "utf8")),

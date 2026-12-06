@@ -53,7 +53,7 @@ import {
 } from "./index.ts";
 import { badMoonRisingScript } from "../model/scripts.ts";
 import { systemPorts } from "../model/ports.ts";
-import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "./command-versions.ts";
+import { ANY_STEP_RESURRECTS_RULESET_VERSION, RULESET_VERSION } from "./command-versions.ts";
 import type {
   AllowedResult,
   DomainEvent,
@@ -5846,6 +5846,30 @@ test("the Innkeeper's two players are safe tonight, one is drunk until dusk and 
     ],
     draws: ["id:4", "id:4", "id:4", "clock", "id:5", "clock"],
   });
+});
+
+test("an Innkeeper command sent at the current ruleset version writes the true note (BMR-INNKEEPER-01)", () => {
+  // The truthful note arrives with `INNKEEPER_NOTE_RULESET_VERSION`; a command
+  // recorded under it, or sent without one, says there is no protection when
+  // the Innkeeper made themself drunk (Innkeeper r3305, issue #629). A journal
+  // recorded before it keeps the note it recorded, which the persistence
+  // corpus proves.
+  const state = sailorAndInnkeeper();
+  startNight(state);
+  skipRemaining(state);
+  endNightToNext(state);
+  const step = roleStepOf(state, "innkeeper");
+  const { ports } = recordingPorts();
+  const result = completeStep(
+    state,
+    step.key,
+    { targetIds: ["2", "6"], drunkId: "2" },
+    { ...ports, rulesetVersion: RULESET_VERSION },
+  );
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.equal(step.noteKey, "note.bmr.innkeeperSelfDrunk");
+  assert.equal(step.note, "Защиты нет. Выбраны: P2, P6. Пьян до заката: P2.");
+  assert.deepEqual(step.noteVars, { targets: "P2, P6", drunk: "P2" });
 });
 
 test("a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)", () => {

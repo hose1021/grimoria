@@ -2327,6 +2327,11 @@
       "name": "an Innkeeper choosing the Goon completes without an effect cycle"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::an Innkeeper command sent at the current ruleset version writes the true note (BMR-INNKEEPER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "an Innkeeper command sent at the current ruleset version writes the true note (BMR-INNKEEPER-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::an Innkeeper killed after choosing ends the target's drunkenness (BMR-INNKEEPER-01)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "an Innkeeper killed after choosing ends the target's drunkenness (BMR-INNKEEPER-01)"
@@ -5160,6 +5165,11 @@
       "key": "src/core/engine/model-based.test.ts::a legal Trouble Brewing game keeps state invariants through several full days",
       "file": "src/core/engine/model-based.test.ts",
       "name": "a legal Trouble Brewing game keeps state invariants through several full days"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::an old Innkeeper note recorded before the truth fix still replays",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "an old Innkeeper note recorded before the truth fix still replays"
     },
     {
       "key": "src/core/engine/persistence-corpus.test.ts::every committed released save has exact provenance and a valid ledger",
