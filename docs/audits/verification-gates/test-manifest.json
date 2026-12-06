@@ -1862,9 +1862,15 @@
       "name": "a chooser who was already drunk still triggers the Goon"
     },
     {
+<<<<<<< HEAD
       "key": "src/core/engine/bmr.test.ts::a command sent at the current ruleset version lets the attack kill a Tea Lady's lone neighbour (BMR-TEALADY-01)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a command sent at the current ruleset version lets the attack kill a Tea Lady's lone neighbour (BMR-TEALADY-01)"
+=======
+      "key": "src/core/engine/bmr.test.ts::a command sent now resolves the Shabaloth's deaths in the chosen order (BMR-SHABALOTH-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a command sent now resolves the Shabaloth's deaths in the chosen order (BMR-SHABALOTH-01)"
+>>>>>>> fix/629-attack-death-order
     },
     {
       "key": "src/core/engine/bmr.test.ts::a completed night step records the actor and the chosen players on the log line (Issue #491)",
@@ -2722,6 +2728,11 @@
       "name": "the Po may hit three players only after a night with no choice (BMR-PO-01)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::the Po resolves its three deaths in the order the host chose the players (BMR-PO-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Po resolves its three deaths in the order the host chose the players (BMR-PO-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::the Po's choice of a player is recorded with its death, and a Po who chooses the Goon is drunk (BMR-PO-01, BMR-GOON-01)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "the Po's choice of a player is recorded with its death, and a Po who chooses the Goon is drunk (BMR-PO-01, BMR-GOON-01)"
@@ -2845,6 +2856,11 @@
       "key": "src/core/engine/bmr.test.ts::the Shabaloth regurgitates before its new kills, so protection is active (BMR11)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "the Shabaloth regurgitates before its new kills, so protection is active (BMR11)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::the Shabaloth resolves its two deaths in the order the host chose the players (BMR-SHABALOTH-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Shabaloth resolves its two deaths in the order the host chose the players (BMR-SHABALOTH-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::the Storyteller picks any players as the Lunatic's first-night Minions",
@@ -5182,9 +5198,15 @@
       "name": "a legal Trouble Brewing game keeps state invariants through several full days"
     },
     {
+<<<<<<< HEAD
       "key": "src/core/engine/persistence-corpus.test.ts::a Tea Lady night recorded before the good-neighbours fix still replays its prevention",
       "file": "src/core/engine/persistence-corpus.test.ts",
       "name": "a Tea Lady night recorded before the good-neighbours fix still replays its prevention"
+=======
+      "key": "src/core/engine/persistence-corpus.test.ts::a Shabaloth night recorded before the attack-order fix still replays its marked death order",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "a Shabaloth night recorded before the attack-order fix still replays its marked death order"
+>>>>>>> fix/629-attack-death-order
     },
     {
       "key": "src/core/engine/persistence-corpus.test.ts::every committed released save has exact provenance and a valid ledger",

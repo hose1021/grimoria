@@ -63,6 +63,7 @@ import {
   LEGACY_RULESET_VERSION,
   marksAnyDeathOnTinkerStep,
   recordsStepChoice,
+  resolvesDeathsInChosenOrder,
   resurrectsOnAnyStep,
 } from "./command-versions.ts";
 
@@ -1171,7 +1172,18 @@ export function recordBmrOutcome(
     resurrected = resurrectPlayer(state, resurrectId, { afterOrder: step.order || 0 }, ports);
   }
   const deaths = [];
-  for (const id of deathIds) {
+  // "They point at any two players, one at a time. In the order chosen, each
+  // chosen player dies" (Shabaloth r3265, Po r3266). The outcome carries which
+  // of the chosen players die; the order is always the order they were chosen
+  // in, so a Tea Lady picked first stops protecting her neighbour for the
+  // later death even when the host marks the deaths in another order. A step
+  // that records a death without chosen targets (the Tinker) keeps its list.
+  // A command recorded before this rule keeps the order its outcome marked.
+  const orderedDeaths =
+    chosenTargets.length && resolvesDeathsInChosenOrder(ports.rulesetVersion)
+      ? chosenTargets.filter((id) => deathIds.includes(id))
+      : deathIds;
+  for (const id of orderedDeaths) {
     const death = kill(
       state,
       id,
