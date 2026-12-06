@@ -13278,6 +13278,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "an impaired Sailor or Innkeeper makes nobody drunk or protected (BMR-SAILOR-01, BMR-INNKEEPER-01)"
         },
         {
@@ -13335,6 +13339,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a poisoned Sailor or Innkeeper gives no effect and still ends the last choice (BMR-SAILOR-01, BMR-INNKEEPER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -13398,6 +13406,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "an impaired Sailor or Innkeeper makes nobody drunk or protected (BMR-SAILOR-01, BMR-INNKEEPER-01)"
         },
         {
@@ -13455,6 +13467,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a poisoned Sailor or Innkeeper gives no effect and still ends the last choice (BMR-SAILOR-01, BMR-INNKEEPER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -13518,6 +13534,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "an impaired Sailor or Innkeeper makes nobody drunk or protected (BMR-SAILOR-01, BMR-INNKEEPER-01)"
         },
         {
@@ -13575,6 +13595,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a poisoned Sailor or Innkeeper gives no effect and still ends the last choice (BMR-SAILOR-01, BMR-INNKEEPER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -13638,6 +13662,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "an impaired Sailor or Innkeeper makes nobody drunk or protected (BMR-SAILOR-01, BMR-INNKEEPER-01)"
         },
         {
@@ -13695,6 +13723,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a poisoned Sailor or Innkeeper gives no effect and still ends the last choice (BMR-SAILOR-01, BMR-INNKEEPER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -32223,6 +32255,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Innkeeper's two players are safe tonight, one is drunk until dusk and the next choice ends them (BMR-INNKEEPER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)"
         },
         {
           "file": "src/core/roles/innkeeper/role.test.ts",

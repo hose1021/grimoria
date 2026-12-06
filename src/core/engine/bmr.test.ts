@@ -42,8 +42,6 @@ import {
   setupErrors,
   skipStep,
   startNight,
-} from "./index.ts";
-import {
   applyCommand,
   canonicalState,
   createRuntime,
@@ -59,7 +57,6 @@ import {
   RULESET_VERSION,
   SV_DEMON_DEATH_RULESET_VERSION,
 } from "./command-versions.ts";
-import { ANY_STEP_RESURRECTS_RULESET_VERSION, RULESET_VERSION } from "./command-versions.ts";
 import type {
   AllowedResult,
   DomainEvent,
@@ -6098,8 +6095,8 @@ test("the Innkeeper's two players are safe tonight, one is drunk until dusk and 
       targetMode: "two",
       minTargets: 2,
       maxTargets: 2,
-      note: "Защищены: P2, P6. Пьян до заката: P2.",
-      noteKey: "note.bmr.innkeeperChoice",
+      note: "Защиты нет. Выбраны: P2, P6. Пьян до заката: P2.",
+      noteKey: "note.bmr.innkeeperSelfDrunk",
       targetIds: ["2", "6"],
       done: true,
       impaired: true,
@@ -6172,18 +6169,70 @@ test("the Innkeeper's two players are safe tonight, one is drunk until dusk and 
         phase: "Ночь 3",
         kind: "night",
         title: "Трактирщик",
-        detail: "Защищены: P2, P6. Пьян до заката: P2.",
+        detail: "Защиты нет. Выбраны: P2, P6. Пьян до заката: P2.",
         playerId: null,
         secret: true,
         roleId: "innkeeper",
         phaseCode: "night",
         phaseNumber: 3,
-        noteKey: "note.bmr.innkeeperChoice",
+        noteKey: "note.bmr.innkeeperSelfDrunk",
         noteVars: { targets: "P2, P6", drunk: "P2" },
       },
     ],
     draws: ["id:4", "id:4", "id:4", "clock", "id:5", "clock"],
   });
+});
+
+test("an Innkeeper command sent at the current ruleset version writes the true note (BMR-INNKEEPER-01)", () => {
+  // The truthful note arrives with `INNKEEPER_NOTE_RULESET_VERSION`; a command
+  // recorded under it, or sent without one, says there is no protection when
+  // the Innkeeper made themself drunk (Innkeeper r3305, issue #629). A journal
+  // recorded before it keeps the note it recorded, which the persistence
+  // corpus proves.
+  const state = sailorAndInnkeeper();
+  startNight(state);
+  skipRemaining(state);
+  endNightToNext(state);
+  const step = roleStepOf(state, "innkeeper");
+  const { ports } = recordingPorts();
+  const result = completeStep(
+    state,
+    step.key,
+    { targetIds: ["2", "6"], drunkId: "2" },
+    { ...ports, rulesetVersion: RULESET_VERSION },
+  );
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.equal(step.noteKey, "note.bmr.innkeeperSelfDrunk");
+  assert.equal(step.note, "Защиты нет. Выбраны: P2, P6. Пьян до заката: P2.");
+  assert.deepEqual(step.noteVars, { targets: "P2, P6", drunk: "P2" });
+});
+
+test("a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)", () => {
+  // Innkeeper r3305: "An Innkeeper that chooses themself might become drunk,
+  // which means they have no ability and may die tonight, and the other player
+  // they chose to protect isn't safe either."
+  const state = sailorAndInnkeeper();
+  startNight(state);
+  skipRemaining(state);
+  endNightToNext(state);
+  const run = runRoleStep(state, "innkeeper", { targetIds: ["2", "6"], drunkId: "2" });
+  assert.equal(run.ok, true);
+  assert.equal(run.step.impaired, true);
+  assert.equal(run.step.noteKey, "note.bmr.innkeeperSelfDrunk");
+  assert.equal(run.step.note, "Защиты нет. Выбраны: P2, P6. Пьян до заката: P2.");
+  assert.deepEqual(run.step.noteVars, { targets: "P2, P6", drunk: "P2" });
+  assert.doesNotMatch(String(run.step.note), /Защищены/);
+  assert.match(String(run.step.note), /P2/);
+  assert.match(String(run.step.note), /P6/);
+  const safe = state.effects.filter(
+    (effect) =>
+      effect.kind === "protected" && effect.bmr === "innkeeper" && effect.sourceId === "2",
+  );
+  assert.deepEqual(
+    safe.map((effect) => effectActive(state, effect, { phase: "night", number: 2 })),
+    [false, false],
+    "the drunk Innkeeper protects nobody",
+  );
 });
 
 test("a poisoned Sailor or Innkeeper gives no effect and still ends the last choice (BMR-SAILOR-01, BMR-INNKEEPER-01)", () => {

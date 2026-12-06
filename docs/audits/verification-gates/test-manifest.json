@@ -2188,6 +2188,11 @@
       "name": "a saved Outsider execution does not wake the Godfather (ROLE-GODFATHER-006)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a self-drunk Innkeeper protects nobody until they sober up (ROLE-INNKEEPER-005)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a self-drunk Innkeeper protects nobody until they sober up (ROLE-INNKEEPER-005)"
@@ -2356,6 +2361,11 @@
       "key": "src/core/engine/bmr.test.ts::an Innkeeper choosing the Goon completes without an effect cycle",
       "file": "src/core/engine/bmr.test.ts",
       "name": "an Innkeeper choosing the Goon completes without an effect cycle"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::an Innkeeper command sent at the current ruleset version writes the true note (BMR-INNKEEPER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "an Innkeeper command sent at the current ruleset version writes the true note (BMR-INNKEEPER-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::an Innkeeper killed after choosing ends the target's drunkenness (BMR-INNKEEPER-01)",
@@ -5216,6 +5226,7 @@
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
       "key": "src/core/engine/persistence-corpus.test.ts::a Tea Lady night recorded before the good-neighbours fix still replays its prevention",
       "file": "src/core/engine/persistence-corpus.test.ts",
       "name": "a Tea Lady night recorded before the good-neighbours fix still replays its prevention"
@@ -5234,6 +5245,11 @@
       "file": "src/core/engine/persistence-corpus.test.ts",
       "name": "an old Gambler step recorded without a character still replays"
 >>>>>>> fix/629-gambler-guess-required
+=======
+      "key": "src/core/engine/persistence-corpus.test.ts::an old Innkeeper note recorded before the truth fix still replays",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "an old Innkeeper note recorded before the truth fix still replays"
+>>>>>>> fix/629-innkeeper-note-truth
     },
     {
       "key": "src/core/engine/persistence-corpus.test.ts::every committed released save has exact provenance and a valid ledger",
