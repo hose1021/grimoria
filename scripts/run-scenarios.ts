@@ -25,6 +25,16 @@ const files = (await readdir(dir))
   .filter((name) => !only.length || only.some((wanted) => name.includes(wanted)))
   .sort();
 
+// A filter that matches nothing would pass 0/0 and prove no rule at all.
+if (!files.length) {
+  console.error(
+    only.length
+      ? `No scenario matches ${only.join(", ")}; nothing would run.`
+      : "No scenario file found; nothing would run.",
+  );
+  process.exit(2);
+}
+
 interface Result {
   file: string;
   ms: number;
