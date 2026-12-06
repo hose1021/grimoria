@@ -32,6 +32,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a completeNightStep that settles the Klutz choice at night is refused (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz night step stays skippable and the public choice then decides on the day (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Klutz step recorded under the previous ruleset keeps its night completion (SNV-KLUTZ-01)"
         }
       ]
     },

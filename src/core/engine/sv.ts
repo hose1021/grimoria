@@ -1799,6 +1799,15 @@ export function completeSvStep(
   }
 
   if (step.roleId === "klutz") {
+    // Klutz r3335: the choice happens when the death is announced, so the
+    // step the death queued cannot settle the game before dawn.
+    if (refusesKlutzChoiceAtNight(ports.rulesetVersion) && state.phase === "night") {
+      return {
+        ok: false,
+        errorCode: "error.81",
+        error: "Смерть ещё не объявлена: выбор Растяпы записывается днём.",
+      };
+    }
     const recordedId = typeof actor.used.klutzTarget === "string" ? actor.used.klutzTarget : null;
     const targetId = targets[0] || recordedId;
     const target = targetId ? playerById(state, targetId) : null;

@@ -5467,6 +5467,11 @@
       "name": "a character the Philosopher chose while absent is created later and its holder is drunk (SNV-PHILOSOPHER-01, SNV-PITHAG-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a completeNightStep that settles the Klutz choice at night is refused (SNV-KLUTZ-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a completeNightStep that settles the Klutz choice at night is refused (SNV-KLUTZ-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a custom all-Sects-and-Violets script is accepted and a mixed one is rejected",
       "file": "src/core/engine/snv.test.ts",
       "name": "a custom all-Sects-and-Violets script is accepted and a mixed one is rejected"
@@ -5600,6 +5605,11 @@
       "key": "src/core/engine/snv.test.ts::a Klutz poisoned at death cannot lose even after recovering (SNV-KLUTZ-02)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Klutz poisoned at death cannot lose even after recovering (SNV-KLUTZ-02)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a Klutz step recorded under the previous ruleset keeps its night completion (SNV-KLUTZ-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Klutz step recorded under the previous ruleset keeps its night completion (SNV-KLUTZ-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)",
@@ -6455,6 +6465,11 @@
       "key": "src/core/engine/snv.test.ts::the Klutz loses the game when the public choice is evil (SNV-KLUTZ-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "the Klutz loses the game when the public choice is evil (SNV-KLUTZ-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::the Klutz night step stays skippable and the public choice then decides on the day (SNV-KLUTZ-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Klutz night step stays skippable and the public choice then decides on the day (SNV-KLUTZ-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::the Klutz public choice is refused while the death is still unannounced (SNV-KLUTZ-01)",

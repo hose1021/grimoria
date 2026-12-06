@@ -4422,14 +4422,25 @@ test("the Juggler command has limits (SNV-JUGGLER-01)", () => {
   assert.equal(jugglerGuess(limited, "2", "clockmaker").ok, false, "the first day is over");
 });
 
+// The Klutz step queues only the debt: the choice is recorded once the death
+// is announced, so the fixture skips it and closes the night. Every claim below
+// then reads the public day path the Storyteller actually uses.
+function klutzChoiceOwedAtDawn(state: GameState): void {
+  const step = state.night.queue.find((candidate) => candidate.roleId === "klutz");
+  assert.ok(step, "the dead Klutz has a step");
+  assert.equal(skipStep(state, step.key, "announce at dawn").ok, true);
+  finishNight(state);
+  assert.equal(endNight(state).ok, true, "the death-triggered step may stay skipped");
+  assert.equal(state.phase, "day");
+}
+
 test("the Klutz loses the game when the public choice is evil (SNV-KLUTZ-01)", () => {
   const state = make({ 1: "klutz", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
   laterNight(state);
   kill(state, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
   appendConditionalSteps(state);
-  const step = state.night.queue.find((candidate) => candidate.roleId === "klutz");
-  assert.ok(step, "the dead Klutz has a step");
-  const result = completeStep(state, step.key, { targetIds: ["7"] });
+  klutzChoiceOwedAtDawn(state);
+  const result = recordKlutzChoice(state, "7");
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.equal(state.winner && state.winner.team, "evil");
   assert.equal(state.winner && state.winner!.reason, "klutz");
@@ -4441,8 +4452,8 @@ test("an evil Klutz choosing an evil player loses for evil", () => {
   kill(evil, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
   evil.players["1"].team = "evil";
   appendConditionalSteps(evil);
-  const evilStep = evil.night.queue.find((candidate) => candidate.roleId === "klutz")!;
-  assert.equal(completeStep(evil, evilStep.key, { targetIds: ["7"] }).ok, true);
+  klutzChoiceOwedAtDawn(evil);
+  assert.equal(recordKlutzChoice(evil, "7").ok, true);
   assert.equal(evil.winner && evil.winner.team, "good", "the evil Klutz's team is the loser");
   assert.equal(evil.winner && evil.winner.reason, "klutz");
 
@@ -4451,8 +4462,8 @@ test("an evil Klutz choosing an evil player loses for evil", () => {
   kill(good, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
   good.players["1"].team = "evil";
   appendConditionalSteps(good);
-  const goodStep = good.night.queue.find((candidate) => candidate.roleId === "klutz")!;
-  assert.equal(completeStep(good, goodStep.key, { targetIds: ["2"] }).ok, true);
+  klutzChoiceOwedAtDawn(good);
+  assert.equal(recordKlutzChoice(good, "2").ok, true);
   assert.equal(good.winner, null, "a non-evil target does not lose");
 });
 
@@ -4461,16 +4472,16 @@ test("the Klutz choosing a non-evil player does not lose, and a dead choice is r
   laterNight(same);
   kill(same, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
   appendConditionalSteps(same);
-  const sameStep = same.night.queue.find((candidate) => candidate.roleId === "klutz")!;
-  assert.equal(completeStep(same, sameStep.key, { targetIds: ["2"] }).ok, true);
+  klutzChoiceOwedAtDawn(same);
+  assert.equal(recordKlutzChoice(same, "2").ok, true);
   assert.equal(same.winner, null, "a non-evil target does not lose");
 
   const dead = make({ 1: "klutz", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
   laterNight(dead);
   kill(dead, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
   appendConditionalSteps(dead);
-  const deadStep = dead.night.queue.find((candidate) => candidate.roleId === "klutz")!;
-  const rejected = stepOutcome(completeStep(dead, deadStep.key, { targetIds: ["1"] }));
+  klutzChoiceOwedAtDawn(dead);
+  const rejected = recordKlutzChoice(dead, "1");
   assert.equal(rejected.ok, false);
   assert.equal(rejected.errorCode, "error.55");
   assert.equal(dead.winner, null);
@@ -4490,14 +4501,16 @@ test("a drunk Klutz cannot lose the game for their team", () => {
   });
   kill(state, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
   appendConditionalSteps(state);
-  const step = state.night.queue.find((candidate) => candidate.roleId === "klutz");
-  assert.ok(step, "the dead Klutz has a step");
   assert.equal(isImpaired(state, "1"), true, "the Klutz is drunk");
-  const result = completeStep(state, step.key, { targetIds: ["8"] });
+  klutzChoiceOwedAtDawn(state);
+  const result = recordKlutzChoice(state, "8");
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.equal(state.winner, null, "an impaired Klutz does not decide the game");
   assert.equal(state.players["1"].used.klutz, true, "the choice is still spent");
-  assert.match(step.note || "", /не сработала/, "the step states the ability failed");
+  const noted = state.log
+    .filter((entry) => entry.kind === "ability" && entry.playerId === "1")
+    .pop();
+  assert.match(noted ? noted.detail : "", /не сработала/, "the choice states the ability failed");
 });
 
 test("a Klutz poisoned at death cannot lose even after recovering (SNV-KLUTZ-02)", () => {
@@ -4515,8 +4528,8 @@ test("a Klutz poisoned at death cannot lose even after recovering (SNV-KLUTZ-02)
   kill(state, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
   state.effects = state.effects.filter((effect) => effect.id !== "klutz-death-poison");
   appendConditionalSteps(state);
-  const step = state.night.queue.find((candidate) => candidate.roleId === "klutz")!;
-  assert.equal(completeStep(state, step.key, { targetIds: ["8"] }).ok, true);
+  klutzChoiceOwedAtDawn(state);
+  assert.equal(recordKlutzChoice(state, "8").ok, true);
   assert.equal(state.winner, null, "the ability triggered while poisoned is wasted");
 });
 
@@ -4830,6 +4843,72 @@ test("the night ends after a skipped Klutz step and the day choice then decides 
   assert.equal(state.winner && state.winner.reason, "klutz");
   assert.equal(state.players["1"].used.klutz, true, "the late record is stored");
   assert.equal(state.players["1"].used.klutzTarget, "8");
+});
+
+test("a completeNightStep that settles the Klutz choice at night is refused (SNV-KLUTZ-01)", () => {
+  const state = make({ 1: "klutz", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  kill(state, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
+  appendConditionalSteps(state);
+  const step = state.night.queue.find((candidate) => candidate.roleId === "klutz")!;
+  assert.ok(step, "the dead Klutz has a step");
+  const result = runStep(state, "klutz-night-completion", { key: step.key, targetIds: ["8"] });
+  assert.equal(result.status, "rejected", "the night is not the announcement");
+  assert.equal(result.errorCode, "error.81");
+  assert.equal(state.winner, null, "no winner is set before the announcement");
+  assert.equal(state.players["1"].used.klutzTarget, undefined, "no public choice is recorded");
+  assert.equal(state.players["1"].used.klutz, undefined, "the once-per-game is not spent");
+  assert.equal(step.done, false, "the step stays open");
+  assert.equal(step.skipped, false, "the refused completion does not skip the step");
+});
+
+test("the Klutz night step stays skippable and the public choice then decides on the day (SNV-KLUTZ-01)", () => {
+  const state = make({ 1: "klutz", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  kill(state, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
+  appendConditionalSteps(state);
+  const step = state.night.queue.find((candidate) => candidate.roleId === "klutz")!;
+  const skipped = applyCommand(state, {
+    id: "klutz-skip-night",
+    type: "skipStep",
+    payload: { key: step.key, reason: "announce at dawn" },
+  });
+  assert.equal(skipped.status, "allowed", "the death-triggered step stays skippable at night");
+  finishNight(state);
+  const nightEnd = applyCommand(state, { id: "klutz-night-end", type: "endNight" });
+  assert.equal(nightEnd.status, "allowed", JSON.stringify(nightEnd));
+  assert.equal(state.phase, "day");
+  const recorded = applyCommand(state, {
+    id: "klutz-day-choice",
+    type: "recordKlutzChoice",
+    payload: { targetId: "8" },
+  });
+  assert.equal(recorded.status, "allowed", JSON.stringify(recorded));
+  assert.equal(state.winner && state.winner.team, "evil", "an evil choice loses on the day");
+  assert.equal(state.winner && state.winner.reason, "klutz");
+  assert.equal(state.players["1"].used.klutzTarget, "8");
+});
+
+test("a Klutz step recorded under the previous ruleset keeps its night completion (SNV-KLUTZ-01)", () => {
+  const state = make({ 1: "klutz", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  kill(state, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
+  appendConditionalSteps(state);
+  const step = state.night.queue.find((candidate) => candidate.roleId === "klutz")!;
+  const result = applyCommand(state, {
+    id: "legacy-klutz-step",
+    type: "completeNightStep",
+    payload: { key: step.key, targetIds: ["8"] },
+    rulesetVersion: SV_DEMON_DEATH_RULESET_VERSION,
+  });
+  assert.equal(result.status, "allowed", JSON.stringify(result));
+  assert.equal(state.winner && state.winner.reason, "klutz");
+  const replayed = replay(state.journal);
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (replayed.ok) {
+    assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+    assert.equal(replayed.state.winner && replayed.state.winner.reason, "klutz");
+  }
 });
 
 test("a journal recorded before the Sweetheart gate keeps its skip (SNV-SWEETHEART-01)", () => {
@@ -5563,7 +5642,8 @@ test("a Philosopher who borrowed the Klutz still makes the public choice after d
     (candidate) => candidate.roleId === "klutz" && candidate.actorId === "1",
   );
   assert.ok(step, "the borrowed Klutz ability wakes after the Philosopher dies");
-  assert.equal(completeStep(state, step.key, { targetIds: ["7"] }).ok, true);
+  klutzChoiceOwedAtDawn(state);
+  assert.equal(recordKlutzChoice(state, "7").ok, true);
   assert.equal(state.winner && state.winner.reason, "klutz");
   assert.equal(state.winner && state.winner.team, "evil");
 });
