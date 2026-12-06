@@ -84,7 +84,7 @@ const FIXTURE_PORTS: CommandExecutionContext = {
   rulesetVersion: ANY_STEP_RESURRECTS_RULESET_VERSION,
 };
 
-type MakeOptions = { count?: number };
+type MakeOptions = { count?: number; evilTwinGoodId?: RoleId };
 
 // completeStep returns several structural shapes; this view names the fields
 // the tests read after an ok/needsChoice assertion.
@@ -120,6 +120,7 @@ function make(assignment: Record<string, RoleId>, options: MakeOptions = {}): Ga
   }
   state.setup.roles = roles;
   state.setup.bluffs = SNV_ALL.filter((id) => !roles.includes(id)).slice(0, count >= 7 ? 3 : 0);
+  if (options.evilTwinGoodId) state.setup.evilTwinGoodId = options.evilTwinGoodId;
   state.setup.evilTwinGoodId = roles.includes("eviltwin")
     ? roles.find((id) => roleTeam(id) === "townsfolk" || roleTeam(id) === "outsider")!
     : null;
@@ -8105,6 +8106,144 @@ test("a game recorded with an older ruleset version adds no reveal steps (SNV-SN
     ),
     false,
     "the older ruleset queues no reveal",
+  );
+});
+
+// ---------------------------------------------------------------------------
+// Token reveals: the Cerenovus madness and the Evil Twin pair (#598, #599)
+
+function cerenovusGame(): GameState {
+  // Nine seats hold the two Outsiders this fixture needs.
+  return make(
+    {
+      1: "clockmaker",
+      2: "oracle",
+      3: "towncrier",
+      4: "klutz",
+      5: "cerenovus",
+      6: "sweetheart",
+      7: "nodashii",
+      8: "dreamer",
+    },
+    { count: 9 },
+  );
+}
+
+test("the Cerenovus queues a madness card naming the character it forbade (SNV-CERENOVUS-01)", () => {
+  const state = cerenovusGame();
+  laterNight(state);
+  const step = stepFor(state, "cerenovus");
+  assert.equal(
+    runStep(state, "reveal-cerenovus", { key: step.key, targetIds: ["3"], roleId: "artist" })
+      .status,
+    "allowed",
+  );
+  const card = state.night.queue.find((candidate) => candidate.system === "cerenovus");
+  assert.ok(card, "the mad player gets a card");
+  assert.equal(card.actorId, "3", "the card goes to the chosen player");
+  assert.ok((card.order ?? 0) > (step.order ?? 0), "the card follows the Cerenovus step");
+  assert.deepEqual(
+    stepReveal(state, card)!.parts,
+    [
+      { kind: "placard", placard: "selected-you" },
+      { kind: "role", roleId: "cerenovus" },
+      { kind: "role", roleId: "artist" },
+    ],
+    "Cerenovus r3048: THIS CHARACTER SELECTED YOU, the Cerenovus token, the character",
+  );
+  assert.equal(
+    state.night.queue.filter((candidate) => candidate.system === "cerenovus").length,
+    1,
+    "one card per madness",
+  );
+  assert.equal(
+    JSON.stringify(publicGameView(state)).includes("madness"),
+    false,
+    "the card exposes no madness to a public view",
+  );
+});
+
+test("a poisoned Cerenovus makes nobody mad and queues no card (SNV-CERENOVUS-01)", () => {
+  const state = cerenovusGame();
+  laterNight(state);
+  const step = stepFor(state, "cerenovus");
+  state.effects.push({
+    id: "fixture-poison-cerenovus",
+    kind: "poison",
+    sourceId: "7",
+    targetId: "5",
+    start: { phase: "night", number: 2 },
+    expires: { phase: "night", number: 3 },
+    active: true,
+  });
+  assert.equal(
+    runStep(state, "reveal-cerenovus-poisoned", {
+      key: step.key,
+      targetIds: ["3"],
+      roleId: "artist",
+    }).status,
+    "allowed",
+  );
+  assert.equal(
+    state.night.queue.some((candidate) => candidate.system === "cerenovus"),
+    false,
+    "a failed ability reveals nothing",
+  );
+});
+
+function evilTwinGame(): GameState {
+  // Seven seats hold the one Outsider the composition needs; the deal pairs
+  // the Evil Twin with the Good Twin the host names.
+  const state = make(
+    { 1: "clockmaker", 2: "oracle", 3: "eviltwin", 4: "fanggu" },
+    { count: 7, evilTwinGoodId: "clockmaker" },
+  );
+  return state;
+}
+
+test("the Evil Twin pair queues one card for each twin naming the other (SNV-EVILTWIN-01)", () => {
+  const state = evilTwinGame();
+  startNight(state);
+  const step = stepFor(state, "eviltwin");
+  const good = state.setup.evilTwinGoodPlayerId;
+  const evil = state.setup.evilTwinPlayerId;
+  assert.ok(good && evil, "the deal names the pair");
+  assert.equal(runStep(state, "reveal-eviltwin", { key: step.key }).status, "allowed");
+
+  const cards = state.night.queue.filter((candidate) => candidate.system === "eviltwin");
+  assert.equal(cards.length, 2, "each twin gets a card");
+  assert.deepEqual(cards.map((card) => card.actorId).sort(), [good, evil].sort());
+  const toGood = cards.find((card) => card.actorId === good)!;
+  const toEvil = cards.find((card) => card.actorId === evil)!;
+  assert.deepEqual(
+    stepReveal(state, toGood)!.parts,
+    [
+      { kind: "player", playerId: evil },
+      { kind: "role", roleId: state.players[evil].roleId },
+    ],
+    "Evil Twin r3101: point at the Evil Twin, then show the Evil Twin token",
+  );
+  assert.deepEqual(
+    stepReveal(state, toEvil)!.parts,
+    [
+      { kind: "player", playerId: good },
+      { kind: "role", roleId: state.players[good].roleId },
+    ],
+    "Evil Twin r3101: point at the Good Twin, then show the Good Twin's token",
+  );
+});
+
+test("an unpaired Evil Twin offers no card (SNV-EVILTWIN-01)", () => {
+  const state = evilTwinGame();
+  startNight(state);
+  const step = stepFor(state, "eviltwin");
+  state.setup.evilTwinGoodPlayerId = null;
+  state.setup.evilTwinPlayerId = null;
+  assert.equal(runStep(state, "reveal-eviltwin-unpaired", { key: step.key }).status, "allowed");
+  assert.equal(
+    state.night.queue.some((candidate) => candidate.system === "eviltwin"),
+    false,
+    "a missing partner keeps the correction path and shows no card",
   );
 });
 

@@ -1902,6 +1902,11 @@
       "name": "a Demon killed at night does not arm the Mastermind (ROLE-MASTERMIND-007)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::a Demon the Exorcist did not choose gets no card (BMR-EXORCIST-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Demon the Exorcist did not choose gets no card (BMR-EXORCIST-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a Devil's Advocate who left play and returned is not bound by the old target",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a Devil's Advocate who left play and returned is not bound by the old target"
@@ -2482,6 +2487,11 @@
       "name": "the Devil's Advocate's choice gets tomorrow's execution protection, and the next choice ends it (BMR-DEVILSADVOCATE-01)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::the Exorcist block queues the Demon a card naming the Exorcist (BMR-EXORCIST-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Exorcist block queues the Demon a card naming the Exorcist (BMR-EXORCIST-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::the Exorcist cannot choose the same target on consecutive nights",
       "file": "src/core/engine/bmr.test.ts",
       "name": "the Exorcist cannot choose the same target on consecutive nights"
@@ -2557,6 +2567,11 @@
       "name": "the Godfather learns the Outsiders in play on the first night (BMR-GODFATHER-01)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::the Godfather's first-night step queues a card with the in-play Outsider tokens (BMR-GODFATHER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Godfather's first-night step queues a card with the in-play Outsider tokens (BMR-GODFATHER-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::the Goon drinks its first chooser until dusk and takes their alignment (BMR-GOON-01)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "the Goon drinks its first chooser until dusk and takes their alignment (BMR-GOON-01)"
@@ -2625,6 +2640,11 @@
       "key": "src/core/engine/bmr.test.ts::the Lunatic wears a Demon mask and the real Demon learns its choice",
       "file": "src/core/engine/bmr.test.ts",
       "name": "the Lunatic wears a Demon mask and the real Demon learns its choice"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::the Lunatic's pick queues the real Demon a card naming the Lunatic and the picks (BMR-LUNATIC-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Lunatic's pick queues the real Demon a card naming the Lunatic and the picks (BMR-LUNATIC-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::the Lunatic's simulated choice does not trigger the Goon",
@@ -2882,9 +2902,9 @@
       "name": "a journal recorded under either current identity replays deterministically"
     },
     {
-      "key": "src/core/engine/command-versions.test.ts::both current ruleset identities enable every shared feature predicate",
+      "key": "src/core/engine/command-versions.test.ts::every current ruleset identity enables every shared feature predicate",
       "file": "src/core/engine/command-versions.test.ts",
-      "name": "both current ruleset identities enable every shared feature predicate"
+      "name": "every current ruleset identity enables every shared feature predicate"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::the outcome rule is the only new behavior the reveal identity does not have",
@@ -5762,6 +5782,11 @@
       "name": "a poisoned Cerenovus makes nobody mad and gets the shared note, not a failure note (SNV-CERENOVUS-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a poisoned Cerenovus makes nobody mad and queues no card (SNV-CERENOVUS-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a poisoned Cerenovus makes nobody mad and queues no card (SNV-CERENOVUS-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a poisoned Cerenovus suspends the madness and it resumes when healthy (SNV-CERENOVUS-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a poisoned Cerenovus suspends the madness and it resumes when healthy (SNV-CERENOVUS-01)"
@@ -6072,6 +6097,11 @@
       "name": "an unknown target character offers no pair and the engine refuses a fabricated one (SNV-DREAMER-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::an unpaired Evil Twin offers no card (SNV-EVILTWIN-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "an unpaired Evil Twin offers no card (SNV-EVILTWIN-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::both swap reveals precede an ability queued by the same change (SNV-BARBER-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "both swap reveals precede an ability queued by the same change (SNV-BARBER-01)"
@@ -6237,6 +6267,11 @@
       "name": "the Cerenovus needs a good character before it records madness"
     },
     {
+      "key": "src/core/engine/snv.test.ts::the Cerenovus queues a madness card naming the character it forbade (SNV-CERENOVUS-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Cerenovus queues a madness card naming the character it forbade (SNV-CERENOVUS-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::the Clockmaker and the Evil Twin wake on the first night only, the Dreamer and the Mathematician every night, and the Flowergirl, the Town Crier and the Oracle from the second (SNV-CLOCKMAKER-01, SNV-EVILTWIN-01, SNV-DREAMER-01, SNV-MATHEMATICIAN-01, SNV-FLOWERGIRL-01, SNV-TOWNCRIER-01, SNV-ORACLE-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "the Clockmaker and the Evil Twin wake on the first night only, the Dreamer and the Mathematician every night, and the Flowergirl, the Town Crier and the Oracle from the second (SNV-CLOCKMAKER-01, SNV-EVILTWIN-01, SNV-DREAMER-01, SNV-MATHEMATICIAN-01, SNV-FLOWERGIRL-01, SNV-TOWNCRIER-01, SNV-ORACLE-01)"
@@ -6285,6 +6320,11 @@
       "key": "src/core/engine/snv.test.ts::the Evil Twin introduction survives preview, apply, replay, undo and export (SNV-EVILTWIN-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "the Evil Twin introduction survives preview, apply, replay, undo and export (SNV-EVILTWIN-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::the Evil Twin pair queues one card for each twin naming the other (SNV-EVILTWIN-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Evil Twin pair queues one card for each twin naming the other (SNV-EVILTWIN-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::the Evil Twin setup requires a good twin",
@@ -9867,6 +9907,11 @@
       "key": "scripts/browser-check.ts::tinker-night",
       "file": "scripts/browser-check.ts",
       "name": "tinker-night"
+    },
+    {
+      "key": "scripts/browser-check.ts::token-reveal",
+      "file": "scripts/browser-check.ts",
+      "name": "token-reveal"
     },
     {
       "key": "scripts/browser-check.ts::verification-contracts",

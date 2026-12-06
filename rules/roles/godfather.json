@@ -12,6 +12,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Godfather learns the Outsiders in play on the first night (BMR-GODFATHER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Godfather's first-night step queues a card with the in-play Outsider tokens (BMR-GODFATHER-01)"
         }
       ]
     },

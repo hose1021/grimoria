@@ -84,6 +84,14 @@
         {
           "file": "src/core/roles/cerenovus/role.test.ts",
           "name": "a healthy Cerenovus makes the chosen player mad about the character until the next dawn (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus queues a madness card naming the character it forbade (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a poisoned Cerenovus makes nobody mad and queues no card (SNV-CERENOVUS-01)"
         }
       ]
     }

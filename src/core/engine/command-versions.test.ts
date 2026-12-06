@@ -6,11 +6,13 @@ import {
   REVEAL_STEPS_RULESET_VERSION,
   STEP_CHOICE_LOG_RULESET_VERSION,
   SV_DEMON_DEATH_RULESET_VERSION,
+  TOKEN_REVEALS_RULESET_VERSION,
   answersZeroForAnyRole,
   buildsFirstNightTinker,
   marksAnyDeathOnTinkerStep,
   marksPithagDeathsOnAnyStep,
   queuesChangeReveals,
+  queuesTokenReveals,
   recordsAttackSource,
   recordsDemonAttackSource,
   recordsEvilTwinShown,
@@ -24,7 +26,11 @@ import {
   validatesSvDemonDeath,
 } from "./command-versions.ts";
 
-const CURRENT_IDENTITIES = [REVEAL_STEPS_RULESET_VERSION, SV_DEMON_DEATH_RULESET_VERSION];
+const CURRENT_IDENTITIES = [
+  REVEAL_STEPS_RULESET_VERSION,
+  SV_DEMON_DEATH_RULESET_VERSION,
+  TOKEN_REVEALS_RULESET_VERSION,
+];
 
 const SHARED_FEATURES = [
   requiresInfoPair,
@@ -47,7 +53,7 @@ const RETIRED_FEATURES = [
   answersZeroForAnyRole,
 ];
 
-test("both current ruleset identities enable every shared feature predicate", () => {
+test("every current ruleset identity enables every shared feature predicate", () => {
   for (const version of CURRENT_IDENTITIES) {
     for (const predicate of SHARED_FEATURES) {
       assert.equal(predicate(version), true, version + " must enable " + predicate.name);
@@ -56,14 +62,19 @@ test("both current ruleset identities enable every shared feature predicate", ()
       assert.equal(predicate(version), false, version + " must not enable " + predicate.name);
     }
   }
-  assert.notEqual(REVEAL_STEPS_RULESET_VERSION, SV_DEMON_DEATH_RULESET_VERSION);
+  assert.equal(new Set(CURRENT_IDENTITIES).size, CURRENT_IDENTITIES.length);
+  assert.equal(queuesTokenReveals(REVEAL_STEPS_RULESET_VERSION), false);
+  assert.equal(queuesTokenReveals(SV_DEMON_DEATH_RULESET_VERSION), false);
+  assert.equal(queuesTokenReveals(TOKEN_REVEALS_RULESET_VERSION), true);
 });
 
 test("the outcome rule is the only new behavior the reveal identity does not have", () => {
   assert.equal(validatesSvDemonDeath(REVEAL_STEPS_RULESET_VERSION), false);
   assert.equal(validatesSvDemonDeath(SV_DEMON_DEATH_RULESET_VERSION), true);
+  assert.equal(validatesSvDemonDeath(TOKEN_REVEALS_RULESET_VERSION), true);
   assert.equal(validatesSvDemonDeath(undefined), true, "a direct call uses the current rule");
   assert.equal(queuesChangeReveals(STEP_CHOICE_LOG_RULESET_VERSION), false);
+  assert.equal(queuesTokenReveals(STEP_CHOICE_LOG_RULESET_VERSION), false);
   assert.equal(validatesSvDemonDeath(STEP_CHOICE_LOG_RULESET_VERSION), false);
 });
 

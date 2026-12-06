@@ -100,6 +100,7 @@ import {
 } from "../model/state.ts";
 
 import { nightAt, addLog, insertStepInto, setStepNote, stepKey } from "./context.ts";
+import { isChangeReveal, isRevealStep } from "../model/reveal.ts";
 import { lifecycleGuard } from "./lifecycle.ts";
 import {
   queuesChangeReveals,
@@ -365,8 +366,9 @@ function mixedStepRank(step: NightStep, night: number): number {
     // printed slot; keep that rank instead of naming the Demon here.
     return Number(step.order) || 1000;
   }
-  if (step.system === "youare" || step.system === "rolechange") {
-    // The change placed its reveal right after the step that caused it.
+  if (isRevealStep(step)) {
+    // The reveal placed itself right after the step that caused it; keep that
+    // rank instead of naming the character here.
     return Number(step.order) || 1000;
   }
   const rank = step.roleId ? nightOrderRank(step.roleId, night) : -1;
@@ -407,8 +409,9 @@ export function pruneDeadSteps(state: GameState, ports: CommandExecutionContext)
     if (step.done || step.skipped) continue;
     if (!step.actorId) continue;
     // Barber r3341 and Pit-Hag r3326 wake the changed player without an alive
-    // restriction, so death must not prune that legal handoff.
-    if (step.system === "youare" || step.system === "rolechange") continue;
+    // restriction, so death must not prune that legal handoff. A reveal is an
+    // information handoff, so every reveal kind survives the death sweep.
+    if (isRevealStep(step)) continue;
     if (DEATH_TRIGGERED[step.roleId || ""]) continue;
     const actor = playerById(state, step.actorId);
     if (!actor || actor.alive) continue;
@@ -608,8 +611,7 @@ export function completeStep(
   if (
     actor &&
     !actor.alive &&
-    step.system !== "youare" &&
-    step.system !== "rolechange" &&
+    !isRevealStep(step) &&
     !DEATH_TRIGGERED[step.roleId || ""] &&
     !minionRetainsAbility(state, actor.id)
   ) {
@@ -1101,7 +1103,7 @@ export function completeSystemStep(
     );
     return { ok: true, step };
   }
-  if (step.system === "youare" || step.system === "rolechange") {
+  if (isRevealStep(step)) {
     step.done = true;
     step.completedAt = nowIso(ports);
     step.given = { kind: "note", text: step.note || "Роль показана." };
@@ -1110,8 +1112,9 @@ export function completeSystemStep(
       {
         secret: true,
         kind: "night",
-        title: "Смена роли",
-        detail: step.note || "Игрок увидел новую роль.",
+        title: isChangeReveal(step) ? "Смена роли" : "Личная карточка",
+        detail:
+          step.note || (isChangeReveal(step) ? "Игрок увидел новую роль." : "Карточка показана."),
       },
       ports,
     );

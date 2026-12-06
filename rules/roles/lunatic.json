@@ -20,6 +20,10 @@
         {
           "file": "src/core/engine/setup.test.ts",
           "name": "unchosen Lunatic bluffs follow the Demon selection through first-night information and replay (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic's pick queues the real Demon a card naming the Lunatic and the picks (BMR-LUNATIC-01)"
         }
       ]
     }

@@ -74,6 +74,7 @@ import { demonKillerId, stillWakes } from "../roles/sv-common.ts";
 import {
   marksPithagDeathsOnAnyStep,
   queuesChangeReveals,
+  queuesTokenReveals,
   recordsAttackSource,
   recordsEvilTwinShown,
   requiresInfoPair,
@@ -1833,6 +1834,17 @@ export function completeSvStep(
       active: true,
       onDeath: true,
     });
+  }
+  if (step.roleId === "eviltwin") {
+    // Evil Twin r3101: "Point at the Evil Twin, then show the Evil Twin token
+    // to the Good Twin. Point at the Good Twin, then show the Good Twin's
+    // character token to the Evil Twin." A missing partner keeps the
+    // correction path and offers no card.
+    const pair = evilTwinPair(state);
+    if (pair && queuesTokenReveals(ports.rulesetVersion)) {
+      insertRevealStep(state, "eviltwin", pair.good, order + 0.05, [pair.evil.id]);
+      insertRevealStep(state, "eviltwin", pair.evil, order + 0.1, [pair.good.id]);
+    }
   }
   if (step.roleId === "mathematician") state.abnormal = [];
   return { ok: true };

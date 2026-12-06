@@ -34,6 +34,7 @@ import { BMR_ALL, isGoodRole, roleTeam, nightSequence, roleLabel } from "../mode
 
 import {
   effectiveRoleId,
+  livingCharactersOf,
   livingPlayers,
   orderedPlayers,
   playerById,
@@ -43,7 +44,15 @@ import {
 
 import { applyRoleAbility } from "./ability.ts";
 import { moduleInfoForStep } from "./information.ts";
-import { addLog, nightAt, currentAt, insertStepInto, setStepNote } from "./context.ts";
+import {
+  addLog,
+  currentAt,
+  insertRevealStep,
+  insertStepInto,
+  nightAt,
+  revealStep,
+  setStepNote,
+} from "./context.ts";
 import { lifecycleGuard } from "./lifecycle.ts";
 import { idSuffix } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
@@ -62,6 +71,7 @@ import {
   buildsFirstNightTinker,
   LEGACY_RULESET_VERSION,
   marksAnyDeathOnTinkerStep,
+  queuesTokenReveals,
   recordsStepChoice,
   resurrectsOnAnyStep,
 } from "./command-versions.ts";
@@ -371,13 +381,18 @@ export function buildBmrNightQueue(
       );
     }
     if (roleId === "godfather" && night === 1) {
-      const outsiders = outsiderCharacters(state);
+      const outsiders = livingCharactersOf(state, "outsider");
       setStepNote(
         step,
         "note.bmr.godfatherOutsiders",
         { outsiders: outsiders.join(", ") || "—" },
         "Изгои в игре: " + (outsiders.map(roleLabel).join(", ") || "—") + ".",
       );
+      // Godfather r2394: "Show them the character tokens of all Outsiders in
+      // play." The card and the note read one list.
+      if (queuesTokenReveals(ports.rulesetVersion) && actor) {
+        steps.push(revealStep(state, "godfather", actor, index + 0.05));
+      }
     }
     steps.push(step);
   });
@@ -397,17 +412,6 @@ export function buildBmrNightQueue(
     if (demon) insertStepInto(steps, demon);
   }
   return steps;
-}
-
-/** The Outsider character tokens in play, without naming their seats. */
-function outsiderCharacters(state: GameState): string[] {
-  return [
-    ...new Set(
-      livingPlayers(state)
-        .filter((player) => roleTeam(player.roleId || "") === "outsider")
-        .map((player) => player.roleId!),
-    ),
-  ];
 }
 
 export function appendBmrConditionalSteps(
@@ -505,6 +509,11 @@ export function keepDemonAsleep(
     setStepNote(demonStep, note.key, note.vars || null, note.text);
   }
   addLog(state, { secret: true, kind: "night", title: log.title, detail: log.detail }, ports);
+  // Exorcist r2973: "wake the Demon. Show them the THIS CHARACTER SELECTED YOU
+  // info token and the Exorcist token, then point at the Exorcist player."
+  if (queuesTokenReveals(ports.rulesetVersion) && step.actorId) {
+    insertRevealStep(state, "exorcist", demon, (step.order || 0) + 0.05, [String(step.actorId)]);
+  }
   if (demon.roleId === "pukka") {
     const pending =
       pukkaPendings(state, demon.id).find((candidate) => !candidate.resumeOnHealthy) || null;
@@ -545,7 +554,7 @@ export function completeBmrStep(
     // targets are the Minion tips and are never reported as an attack.
     if (state.setup.lunaticShownId === "po" && at.number > 1)
       actor.used.poNoOne = targets.length === 0;
-    if (at.number > 1) reportLunaticChoice(state, step, actor, targets);
+    if (at.number > 1) reportLunaticChoice(state, step, actor, targets, ports);
     return;
   }
   if (role === "courtier" && actor) {
@@ -692,12 +701,13 @@ export function completeBmrStep(
   }
 }
 
-/** Records the Lunatic's choice on its own step and on the real Demon's. */
+/** Records the Lunatic's choice on its own step, on the real Demon's, and its card. */
 function reportLunaticChoice(
   state: GameState,
   step: NightStep,
   lunatic: Player,
   targets: string[],
+  ports: CommandExecutionContext,
 ) {
   const demon = orderedPlayers(state).find((player) => roleTeam(player.roleId || "") === "demon");
   if (!demon) return;
@@ -728,6 +738,16 @@ function reportLunaticChoice(
   demonStep.noteKey = "note.bmr.lunaticReport";
   demonStep.noteVars = vars;
   demonStep.note = text;
+  // Lunatic r3112: "Wake the real Demon, point at the Lunatic, show the Lunatic
+  // token, and point at the players that the Lunatic chose." The card comes
+  // just before the Demon acts. A Demon that does not wake tonight keeps only
+  // the note, so the card cannot promise a wake that never happens.
+  if (queuesTokenReveals(ports.rulesetVersion) && !demonStep.blocked) {
+    insertRevealStep(state, "lunatic", demon, (Number(demonStep.order) || 0) - 0.05, [
+      lunatic.id,
+      ...chosen.map((player) => player.id),
+    ]);
+  }
 }
 
 // The Goon's trigger resolves before the chooser's ability and is granted as a
@@ -885,7 +905,7 @@ export function bmrInfoForStep(
     };
   }
   if (role === "godfather" && step.kind === "role" && state.night.number === 1) {
-    const outsiders = outsiderCharacters(state);
+    const outsiders = livingCharactersOf(state, "outsider");
     return {
       kind: "note",
       textKey: "note.bmr.godfatherOutsiders",

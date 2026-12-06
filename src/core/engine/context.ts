@@ -44,14 +44,15 @@ export function stepKey(
   );
 }
 
-/** Adds a rule-driven private reveal step that shows the player a handoff. */
-export function insertRevealStep(
+/** Builds a rule-driven private reveal step without inserting it. */
+export function revealStep(
   state: GameState,
   kind: RevealStepKind,
   player: Player,
   order: number,
+  targetIds: readonly string[] = [],
 ): NightStep {
-  const step: NightStep = {
+  return {
     key: stepKey(state, order, kind, player.id),
     kind: "system",
     system: kind,
@@ -63,7 +64,7 @@ export function insertRevealStep(
     order,
     targetMode: "none",
     infoKind: "none",
-    targetIds: [],
+    targetIds: targetIds.map(String),
     given: null,
     result: null,
     note: null,
@@ -72,6 +73,17 @@ export function insertRevealStep(
     skipped: false,
     completedAt: null,
   };
+}
+
+/** Adds a rule-driven private reveal step that shows the player a handoff. */
+export function insertRevealStep(
+  state: GameState,
+  kind: RevealStepKind,
+  player: Player,
+  order: number,
+  targetIds: readonly string[] = [],
+): NightStep {
+  const step = revealStep(state, kind, player, order, targetIds);
   insertStepInto(state.night.queue, step);
   return step;
 }
