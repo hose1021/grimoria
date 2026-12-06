@@ -15,7 +15,7 @@ import { setupErrors, secretsErrors } from "./setup.ts";
 import { systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 
-import { isRevealStep } from "../model/reveal.ts";
+import { isRevealStep, type RevealStepKind } from "../model/reveal.ts";
 import { queuesMidgameTwinReveals } from "./command-versions.ts";
 import { evilTwinPair } from "./death.ts";
 
@@ -25,11 +25,15 @@ import { reconcileNoDashiiPoison, reconcilePhilosopherDrunk } from "./sv.ts";
 // presentation when its regular wake is still pending; otherwise put the
 // introduction before the next ordinary action, after any already queued
 // private handoffs (such as the Pit-Hag's change-of-character card).
-function queueCorrectedTwinIntroductions(state: GameState, version: string | undefined): void {
+function queueCorrectedTwinIntroductions(
+  state: GameState,
+  role: RevealStepKind,
+  version: string | undefined,
+): void {
   const open = (step: GameState["night"]["queue"][number]) => !step.done && !step.skipped;
-  state.night.queue = state.night.queue.filter((step) => step.system !== "eviltwin" || !open(step));
+  state.night.queue = state.night.queue.filter((step) => step.system !== role || !open(step));
   const pair = evilTwinPair(state);
-  if (!pair || state.night.queue.some((step) => step.roleId === "eviltwin" && open(step))) return;
+  if (!pair || state.night.queue.some((step) => step.roleId === role && open(step))) return;
 
   const next = state.night.queue.findIndex((step) => open(step) && !isRevealStep(step));
   const after = next < 0 ? state.night.queue.length : next;
@@ -38,8 +42,8 @@ function queueCorrectedTwinIntroductions(state: GameState, version: string | und
   const gap = following === undefined ? 0.3 : following - previous;
   const first = previous + gap / 3;
   const second = previous + (2 * gap) / 3;
-  insertRevealStep(state, "eviltwin", pair.good, first, [pair.evil.id], version);
-  insertRevealStep(state, "eviltwin", pair.evil, second, [pair.good.id], version);
+  insertRevealStep(state, role, pair.good, first, [pair.evil.id], version);
+  insertRevealStep(state, role, pair.evil, second, [pair.good.id], version);
 }
 
 function applyManualCorrection(state: GameState, change: unknown, ports: CommandExecutionContext) {
@@ -150,7 +154,7 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
       state.setup.evilTwinGoodId = goodRole;
     }
     if (changed && state.phase === "night" && queuesMidgameTwinReveals(ports.rulesetVersion)) {
-      queueCorrectedTwinIntroductions(state, ports.rulesetVersion);
+      queueCorrectedTwinIntroductions(state, player.roleId, ports.rulesetVersion);
     }
     addLog(
       state,
