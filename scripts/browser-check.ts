@@ -380,6 +380,7 @@ export const browserCases: BrowserCase[] = [
   { name: "role-corrections", run: currentScriptRoleCorrections, focused: true },
   { name: "madness-execution", run: madnessExecutionFromTable, focused: true },
   { name: "abnormal-ledger", run: abnormalLedgerNeedsAWake, focused: true },
+  { name: "sweetheart-day", run: sweetheartChoiceAtExecution, focused: true },
   { name: "player-voting", run: playerBubbleVoting, focused: true },
   { name: "player-card", run: playerCardHasNoCountdown, focused: true },
   { name: "seat-lock", run: seatOrderIsFixedAfterStart, focused: true },
@@ -410,6 +411,7 @@ export const browserCases: BrowserCase[] = [
   { name: "tinker-night", run: tinkerNightDeathNeedsTheAbility, focused: true },
   { name: "night-resurrection", run: nightResurrectionNeedsTheAbility, focused: true },
   { name: "notes-4000", run: notesInputStaysCompact, focused: true },
+  { name: "moonchild-day", run: moonchildAnnouncementDay, focused: true },
   { name: "klutz-day", run: klutzDayChoice, focused: true },
   { name: "step-action", run: stepActionOpensReadyStep, focused: true },
   { name: "mandatory-skip", run: mandatoryStepHasNoSkip, focused: true },
@@ -418,9 +420,14 @@ export const browserCases: BrowserCase[] = [
   { name: "table-handoff-replacement", run: tableHandoffReplacement, focused: true },
   { name: "reveal-placards", run: privateRevealPlacards, focused: true },
   { name: "step-reveal", run: stepRevealThroughTable, focused: true },
+  { name: "token-reveal", run: tokenRevealThroughTable, focused: true },
+  { name: "godfather-card", run: godfatherCardThroughTable, focused: true },
+  { name: "evil-twin-card", run: evilTwinCardsThroughTable, focused: true },
+  { name: "lunatic-card", run: lunaticCardThroughTable, focused: true },
   { name: "storefront-welcome", run: storefrontWelcomeAt390, focused: true },
   { name: "heir-reload", run: heirChoiceSurvivesReload, focused: true },
   { name: "vortox-label", run: vortoxFalseInformationLabel, focused: true },
+  { name: "artist-vortox", run: artistVortoxWarning, focused: true },
   { name: "sv-demon-prefill", run: svDemonOutcomePrefill, focused: true },
   { name: "cerenovus-privacy", run: cerenovusMadnessStaysPrivate, focused: true },
   { name: "adjudication-persistence", run: adjudicationPersistence, focused: true },
@@ -873,12 +880,50 @@ async function stepActionOpensReadyStep() {
   await route("/table");
   await page.locator('[data-target][data-id="1"]').click();
   await settled();
+  const target = page.locator('[data-target][data-id="1"]');
+  assert.equal(await target.getAttribute("aria-pressed"), "true", "the choice is selected");
+  const initialUrl = page.url();
+  const hubRule = page.locator('[data-act="table-rule"]');
+  await hubRule.click();
+  const rulePane = page.locator("[data-table-rule-sheet]");
+  await rulePane.waitFor();
+  const ruleDialog = page.locator('[role="dialog"]:has([data-table-rule-sheet])');
+  const bounds = await ruleDialog.boundingBox();
+  assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= 390);
+  assert.ok(bounds.y + bounds.height >= 843, "the quick reference is a bottom sheet");
+  await rulePane.locator('a[href*="oldid="]').waitFor();
+  assert.equal(
+    await rulePane.locator('a[href*="/reference/"]').getAttribute("target"),
+    "_blank",
+    "reading the full reference leaves the table open",
+  );
+  await ruleDialog.locator('[data-act="close"]').click();
+  await rulePane.waitFor({ state: "hidden" });
+  assert.equal(page.url(), initialUrl, "the reference does not navigate");
+  assert.equal(await target.getAttribute("aria-pressed"), "true", "closing keeps the choice");
+  await page.waitForFunction(
+    (selector) => Boolean(document.activeElement?.matches(selector)),
+    '[data-act="table-rule"]',
+    { timeout: 3000 },
+  );
+
   const action = page.locator('[data-act="complete"]');
   assert.equal(await action.isEnabled(), true, "a ready step enables the dock action");
   await action.click();
   const confirm = page.locator('[data-act="step-confirm"]');
   await confirm.waitFor();
   assert.equal(await confirm.isEnabled(), true, "a ready step opens a confirmable sheet");
+  const nestedRule = page.locator('[data-step-sheet] [data-act="table-rule"]');
+  await nestedRule.click();
+  await rulePane.waitFor();
+  await page.keyboard.press("Escape");
+  await rulePane.waitFor({ state: "hidden" });
+  assert.equal(await confirm.isEnabled(), true, "Escape closes only the rule, not the step");
+  await page.waitForFunction(
+    (selector) => Boolean(document.activeElement?.matches(selector)),
+    '[data-step-sheet] [data-act="table-rule"]',
+    { timeout: 3000 },
+  );
   await settled();
   const previewKeys = () =>
     page.evaluate(async () => {
@@ -998,6 +1043,20 @@ async function mandatoryStepHasNoSkip() {
     };
   });
   assert.deepEqual(next, { role: "po", min: 3, max: 3 }, "the next Po step takes three targets");
+  await seedPoNight2(true);
+  await route("/table");
+  await page.locator('[data-act="table-rule"]').click();
+  const rulePane = page.locator("[data-table-rule-sheet]");
+  await rulePane.waitFor();
+  const lang = await page.locator("html").getAttribute("lang");
+  const three = lang === "ru" ? "Три игрока" : lang === "az" ? "Üç oyunçu" : "Three players";
+  assert.deepEqual(
+    (await rulePane.locator("dd").allTextContents()).slice(-1),
+    [three],
+    "the quick rule reports three targets on the charged Po's 390px layout",
+  );
+  await page.keyboard.press("Escape");
+  await rulePane.waitFor({ state: "hidden" });
 }
 
 // A Bad Moon Rising role wake shows the character's ability: its guide check
@@ -1500,6 +1559,592 @@ async function stepRevealThroughTable() {
   await page.locator("[data-player-card]").waitFor({ state: "detached" });
 }
 
+// The Cerenovus and the Exorcist address a card to one player: the mad target
+// learns the character they must be mad about, and the blocked Demon learns who
+// blocked it. Both open from the step that wrote them and expose nothing else.
+async function tokenRevealThroughTable() {
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  const seeded = await page.evaluate(async () => {
+    const { model, engine, store, rules } = await window.PG_MODULES();
+    // Eight seats: the Fang Gu adds an Outsider, so the bag holds four
+    // Townsfolk, two Outsiders, the Cerenovus and the Demon (Fang Gu r2974).
+    const roles = [
+      "clockmaker",
+      "dreamer",
+      "artist",
+      "towncrier",
+      "klutz",
+      "sweetheart",
+      "cerenovus",
+      "fanggu",
+    ];
+    const game = model.createGame(8);
+    game.scriptId = "snv";
+    game.script = {
+      ...game.script,
+      id: "snv",
+      name: "Sects & Violets",
+      edition: "snv",
+      roles: [...rules.SNV_ALL],
+    };
+    game.setup.count = 8;
+    game.setup.roles = [...roles];
+    game.setup.bluffs = ["oracle", "sage", "savant"];
+    game.order.forEach((id) => {
+      game.players[id].name = "Player " + id;
+      game.players[id].claimed = true;
+    });
+    const dealt = engine.dealGame(game, {
+      assignment: {
+        "1": "clockmaker",
+        "2": "dreamer",
+        "3": "towncrier",
+        "4": "klutz",
+        "5": "sweetheart",
+        "6": "artist",
+        "7": "cerenovus",
+        "8": "fanggu",
+      },
+    });
+    if (!dealt.ok) return dealt;
+    engine.autoSecrets(game);
+    game.phase = "seat";
+    if (!engine.startNight(game).ok) return { ok: false, error: "night 1 did not start" };
+    while (engine.currentStep(game) && engine.currentStep(game)!.roleId !== "cerenovus") {
+      window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
+    }
+    if (engine.currentStep(game)?.roleId !== "cerenovus") {
+      return { ok: false, error: "the Cerenovus does not wake" };
+    }
+    const errors = model.validateState(game);
+    if (errors.length) return { ok: false, errors };
+    store.replaceState(game);
+    dispatchEvent(new PopStateEvent("popstate"));
+    return { ok: true };
+  });
+  assert.equal(seeded.ok, true, JSON.stringify(seeded));
+  await settled();
+  await route("/table");
+
+  // The Cerenovus picks seat 3 and a character; the card names that character.
+  await page.locator('[data-target][data-id="3"]').click();
+  await settled();
+  await page.locator('[data-act="complete"]').click();
+  await page.locator("[data-bmr-role]").selectOption("artist");
+  await settled();
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  await page.waitForFunction(
+    async () => {
+      const { store } = await window.PG_MODULES();
+      const current = store.state.night.queue.find((step) => !step.done && !step.skipped);
+      return current?.system === "cerenovus" && current.actorId === "3";
+    },
+    undefined,
+    { timeout: 5000 },
+  );
+  await settled();
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="step-confirm"]').waitFor();
+  await page.locator('[data-act="show-step-reveal"]').first().click();
+  await page.locator("[data-player-card]").waitFor();
+  assert.equal(
+    await page.locator('[data-reveal-placard="selected-you"]').count(),
+    1,
+    "the Cerenovus card opens the THIS CHARACTER SELECTED YOU placard",
+  );
+  assert.equal(
+    await page.locator('[data-reveal-part="role"] [data-role-token="cerenovus"]').count(),
+    1,
+    "the card shows the Cerenovus token",
+  );
+  assert.equal(
+    await page.locator('[data-reveal-part="role"]').count(),
+    2,
+    "the card shows the Cerenovus token and the forbidden character",
+  );
+  assert.match(
+    await page.locator("[data-reveal-recipient]").innerText(),
+    /Player 3/,
+    "the card names the mad player",
+  );
+  await page.screenshot({ path: join(screenshots, "cerenovus-card-390.png") });
+  await page.locator('[data-act="hide-card"]').click();
+  await page.locator("[data-player-card]").waitFor({ state: "detached" });
+
+  // The Exorcist block is a different game: the Demon learns the Exorcist.
+  const blocked = await page.evaluate(async () => {
+    const { model, engine, store, rules } = await window.PG_MODULES();
+    const roles = ["exorcist", "chambermaid", "sailor", "courtier", "devilsadvocate", "po"];
+    const game = model.createGame(7);
+    game.scriptId = "bmr";
+    game.script = {
+      ...game.script,
+      id: "bmr",
+      name: "Bad Moon Rising",
+      edition: "bmr",
+      roles: [...rules.BMR_ALL],
+    };
+    game.setup.count = 7;
+    game.setup.roles = [...roles, "grandmother"];
+    game.setup.bluffs = ["innkeeper", "gambler", "gossip"];
+    game.order.forEach((id) => {
+      game.players[id].name = "Player " + id;
+      game.players[id].claimed = true;
+    });
+    const dealt = engine.dealGame(game, {
+      assignment: {
+        "1": "chambermaid",
+        "2": "courtier",
+        "3": "sailor",
+        "4": "exorcist",
+        "5": "devilsadvocate",
+        "6": "po",
+        "7": "grandmother",
+      },
+    });
+    if (!dealt.ok) return dealt;
+    engine.autoSecrets(game);
+    game.phase = "seat";
+    if (!engine.startNight(game).ok) return { ok: false, error: "night 1 did not start" };
+    while (engine.currentStep(game)) {
+      window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
+    }
+    if (!engine.endNight(game).ok || !engine.endDay(game).ok) {
+      return { ok: false, error: "day 1 did not end" };
+    }
+    if (!engine.startNight(game).ok) return { ok: false, error: "night 2 did not start" };
+    while (engine.currentStep(game) && engine.currentStep(game)!.roleId !== "exorcist") {
+      window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
+    }
+    if (engine.currentStep(game)?.roleId !== "exorcist") {
+      return { ok: false, error: "the Exorcist does not wake" };
+    }
+    const errors = model.validateState(game);
+    if (errors.length) return { ok: false, errors };
+    store.replaceState(game);
+    dispatchEvent(new PopStateEvent("popstate"));
+    return { ok: true };
+  });
+  assert.equal(blocked.ok, true, JSON.stringify(blocked));
+  await settled();
+  await route("/table");
+
+  await page.locator('[data-target][data-id="6"]').click();
+  await settled();
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  await page.waitForFunction(
+    async () => {
+      const { store } = await window.PG_MODULES();
+      const current = store.state.night.queue.find((step) => !step.done && !step.skipped);
+      return current?.system === "exorcist" && current.actorId === "6";
+    },
+    undefined,
+    { timeout: 5000 },
+  );
+  await settled();
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="step-confirm"]').waitFor();
+  await page.locator('[data-act="show-step-reveal"]').first().click();
+  await page.locator("[data-player-card]").waitFor();
+  assert.equal(
+    await page.locator('[data-reveal-placard="selected-you"]').count(),
+    1,
+    "the blocked Demon opens the THIS CHARACTER SELECTED YOU placard",
+  );
+  assert.equal(
+    await page.locator('[data-reveal-part="role"] [data-role-token="exorcist"]').count(),
+    1,
+    "the card shows the Exorcist token",
+  );
+  assert.equal(
+    await page.locator('[data-reveal-part="player"]').count(),
+    1,
+    "the card points at one player",
+  );
+  assert.match(
+    await page.locator("[data-reveal-recipient]").innerText(),
+    /Player 6/,
+    "the card goes to the Demon",
+  );
+  await page.screenshot({ path: join(screenshots, "exorcist-card-390.png") });
+  await page.locator('[data-act="hide-card"]').click();
+  await page.locator("[data-player-card]").waitFor({ state: "detached" });
+}
+
+// Three rule-driven reveals the pinned pages address to one player: the
+// Godfather's in-play Outsider tokens (r2394), the Twin pair (r3101) and the
+// Lunatic's pick (r3112). Each opens from the step that produced it and stops
+// at the end of that step's own form.
+async function godfatherCardThroughTable() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seeded = await page.evaluate(async () => {
+    const { model, engine, store, rules } = await window.PG_MODULES();
+    const roles = [
+      "godfather",
+      "chambermaid",
+      "sailor",
+      "gambler",
+      "courtier",
+      "moonchild",
+      "tinker",
+      "po",
+    ];
+    const game = model.createGame(8);
+    game.scriptId = "bmr";
+    game.script = {
+      ...game.script,
+      id: "bmr",
+      name: "Bad Moon Rising",
+      edition: "bmr",
+      roles: [...rules.BMR_ALL],
+    };
+    game.setup.count = 8;
+    game.setup.roles = [...roles];
+    game.setup.bluffs = ["innkeeper", "gossip", "fool"];
+    game.order.forEach((id) => {
+      game.players[id].name = "Player " + id;
+      game.players[id].claimed = true;
+    });
+    const dealt = engine.dealGame(game, {
+      assignment: {
+        "1": "godfather",
+        "2": "chambermaid",
+        "3": "sailor",
+        "4": "gambler",
+        "5": "courtier",
+        "6": "moonchild",
+        "7": "tinker",
+        "8": "po",
+      },
+    });
+    if (!dealt.ok) return dealt;
+    engine.autoSecrets(game);
+    game.phase = "seat";
+    if (!engine.startNight(game).ok) return { ok: false, error: "night 1 did not start" };
+    while (engine.currentStep(game) && engine.currentStep(game)!.roleId !== "godfather") {
+      window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
+    }
+    if (engine.currentStep(game)?.roleId !== "godfather") {
+      return { ok: false, error: "the Godfather does not wake" };
+    }
+    const errors = model.validateState(game);
+    if (errors.length) return { ok: false, errors };
+    store.replaceState(game);
+    dispatchEvent(new PopStateEvent("popstate"));
+    return { ok: true };
+  });
+  assert.equal(seeded.ok, true, JSON.stringify(seeded));
+  await settled();
+  await route("/table");
+
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  await page.waitForFunction(
+    async () => {
+      const { store } = await window.PG_MODULES();
+      const current = store.state.night.queue.find((step) => !step.done && !step.skipped);
+      return current?.system === "godfather";
+    },
+    undefined,
+    { timeout: 5000 },
+  );
+  await settled();
+  const outsiders = await page.evaluate(async () => {
+    const { store, model } = await window.PG_MODULES();
+    const { state } = store;
+    return state.order
+      .filter((id) => model.realTeamOf(state.players[id]) === "good")
+      .filter((id) => {
+        const role = state.players[id].roleId;
+        return role === "moonchild" || role === "tinker";
+      })
+      .map((id) => state.players[id].roleId)
+      .sort();
+  });
+
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="step-confirm"]').waitFor();
+  await page.locator('[data-act="show-step-reveal"]').first().click();
+  await page.locator("[data-player-card]").waitFor();
+  const tokens = await page
+    .locator('[data-reveal-part="role"] [data-role-token]')
+    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-role-token")).sort());
+  assert.deepEqual(tokens, outsiders, "the card shows exactly the in-play Outsider tokens");
+  assert.equal(
+    await page.locator('[data-reveal-part="placard"]').count(),
+    0,
+    "the Godfather card carries tokens only",
+  );
+  assert.match(await page.locator("[data-reveal-recipient]").innerText(), /Player 1/);
+  await page.screenshot({ path: join(screenshots, "godfather-card-390.png") });
+  await page.locator('[data-act="hide-card"]').click();
+  await page.locator("[data-player-card]").waitFor({ state: "detached" });
+}
+
+async function evilTwinCardsThroughTable() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seeded = await page.evaluate(async () => {
+    const { model, engine, store, rules } = await window.PG_MODULES();
+    const roles = [
+      "clockmaker",
+      "dreamer",
+      "artist",
+      "snakecharmer",
+      "klutz",
+      "sweetheart",
+      "eviltwin",
+      "fanggu",
+    ];
+    const game = model.createGame(8);
+    game.scriptId = "snv";
+    game.script = {
+      ...game.script,
+      id: "snv",
+      name: "Sects & Violets",
+      edition: "snv",
+      roles: [...rules.SNV_ALL],
+    };
+    game.setup.count = 8;
+    game.setup.roles = [...roles];
+    game.setup.bluffs = ["juggler", "savant", "mutant"];
+    game.setup.evilTwinGoodId = "clockmaker";
+    game.order.forEach((id) => {
+      game.players[id].name = "Player " + id;
+      game.players[id].claimed = true;
+    });
+    const dealt = engine.dealGame(game, {
+      assignment: {
+        "1": "clockmaker",
+        "2": "dreamer",
+        "3": "artist",
+        "4": "snakecharmer",
+        "5": "klutz",
+        "6": "sweetheart",
+        "7": "eviltwin",
+        "8": "fanggu",
+      },
+    });
+    if (!dealt.ok) return dealt;
+    engine.autoSecrets(game);
+    game.phase = "seat";
+    if (!engine.startNight(game).ok) return { ok: false, error: "night 1 did not start" };
+    while (engine.currentStep(game) && engine.currentStep(game)!.roleId !== "eviltwin") {
+      window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
+    }
+    if (engine.currentStep(game)?.roleId !== "eviltwin") {
+      return { ok: false, error: "the Evil Twin does not wake" };
+    }
+    const errors = model.validateState(game);
+    if (errors.length) return { ok: false, errors };
+    store.replaceState(game);
+    dispatchEvent(new PopStateEvent("popstate"));
+    return { ok: true, pair: [game.setup.evilTwinGoodPlayerId, game.setup.evilTwinPlayerId] };
+  });
+  assert.equal(seeded.ok, true, JSON.stringify(seeded));
+  await settled();
+  await route("/table");
+
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  await page.waitForFunction(
+    async () => {
+      const { store } = await window.PG_MODULES();
+      const current = store.state.night.queue.find((step) => !step.done && !step.skipped);
+      return current?.system === "eviltwin";
+    },
+    undefined,
+    { timeout: 5000 },
+  );
+  await settled();
+  assert.equal(
+    await page.evaluate(async () => {
+      const { store } = await window.PG_MODULES();
+      return store.state.night.queue.filter((step) => step.system === "eviltwin").length;
+    }),
+    2,
+    "each twin has a card",
+  );
+
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="step-confirm"]').waitFor();
+  await page.locator('[data-act="show-step-reveal"]').first().click();
+  await page.locator("[data-player-card]").waitFor();
+  assert.equal(
+    await page.locator('[data-reveal-part="player"]').count(),
+    1,
+    "a twin card points at the other twin",
+  );
+  assert.equal(
+    await page.locator('[data-reveal-part="role"] [data-role-token]').count(),
+    1,
+    "a twin card shows the other twin's character",
+  );
+  await page.screenshot({ path: join(screenshots, "evil-twin-card-390.png") });
+  await page.locator('[data-act="hide-card"]').click();
+  await page.locator("[data-player-card]").waitFor({ state: "detached" });
+}
+
+async function lunaticCardThroughTable() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seeded = await page.evaluate(async () => {
+    const { model, engine, store, rules } = await window.PG_MODULES();
+    // Nine seats: five Townsfolk, two Outsiders, the Devil's Advocate and the
+    // Zombuul. The Lunatic is shown the Zombuul, so both steps take one target
+    // through the ordinary seat control (Lunatic r3112).
+    const roles = [
+      "lunatic",
+      "chambermaid",
+      "sailor",
+      "courtier",
+      "exorcist",
+      "gambler",
+      "moonchild",
+      "devilsadvocate",
+      "zombuul",
+    ];
+    const game = model.createGame(9);
+    game.scriptId = "bmr";
+    game.script = {
+      ...game.script,
+      id: "bmr",
+      name: "Bad Moon Rising",
+      edition: "bmr",
+      roles: [...rules.BMR_ALL],
+    };
+    game.setup.count = 9;
+    game.setup.roles = [...roles];
+    game.setup.bluffs = ["innkeeper", "gossip", "fool"];
+    game.setup.lunaticShownId = "zombuul";
+    game.order.forEach((id) => {
+      game.players[id].name = "Player " + id;
+      game.players[id].claimed = true;
+    });
+    const dealt = engine.dealGame(game, {
+      assignment: {
+        "1": "lunatic",
+        "2": "chambermaid",
+        "3": "sailor",
+        "4": "courtier",
+        "5": "exorcist",
+        "6": "gambler",
+        "7": "moonchild",
+        "8": "devilsadvocate",
+        "9": "zombuul",
+      },
+    });
+    if (!dealt.ok) return dealt;
+    engine.autoSecrets(game);
+    game.phase = "seat";
+    if (!engine.startNight(game).ok) return { ok: false, error: "night 1 did not start" };
+    while (engine.currentStep(game)) {
+      window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
+    }
+    if (!engine.endNight(game).ok || !engine.endDay(game).ok) {
+      return { ok: false, error: "day 1 did not end" };
+    }
+    if (!engine.startNight(game).ok) return { ok: false, error: "night 2 did not start" };
+    while (engine.currentStep(game) && engine.currentStep(game)!.roleId !== "lunatic") {
+      window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
+    }
+    if (engine.currentStep(game)?.roleId !== "lunatic") {
+      return { ok: false, error: "the Lunatic does not wake" };
+    }
+    const errors = model.validateState(game);
+    if (errors.length) return { ok: false, errors };
+    store.replaceState(game);
+    dispatchEvent(new PopStateEvent("popstate"));
+    return { ok: true };
+  });
+  assert.equal(seeded.ok, true, JSON.stringify(seeded));
+  await settled();
+  await route("/table");
+
+  // The Lunatic picks seat 3 through the same command the dock sends; the
+  // confirmation form is exercised by the other reveal cases.
+  await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const current = store.state.night.queue.find((step) => !step.done && !step.skipped)!;
+    const result = store.dispatch({
+      id: "browser-lunatic-pick",
+      type: "completeNightStep",
+      payload: { key: current.key, targetIds: ["3"] },
+    });
+    if (result.status !== "allowed") throw new Error(JSON.stringify(result));
+  });
+  await settled();
+  // The Exorcist acts before the Demon's wake. Choosing a seat that is not the
+  // Demon leaves the wake, and its Lunatic card, intact.
+  await page.waitForFunction(
+    async () => {
+      const { store } = await window.PG_MODULES();
+      const current = store.state.night.queue.find((step) => !step.done && !step.skipped);
+      return current?.roleId === "exorcist";
+    },
+    undefined,
+    { timeout: 5000 },
+  );
+  await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const current = store.state.night.queue.find((step) => !step.done && !step.skipped)!;
+    const result = store.dispatch({
+      id: "browser-exorcist-miss",
+      type: "completeNightStep",
+      payload: { key: current.key, targetIds: ["2"] },
+    });
+    if (result.status !== "allowed") throw new Error(JSON.stringify(result));
+  });
+  await settled();
+  await page.waitForFunction(
+    async () => {
+      const { store } = await window.PG_MODULES();
+      const current = store.state.night.queue.find((step) => !step.done && !step.skipped);
+      return current?.system === "lunatic" && Boolean(current.revealParts?.length);
+    },
+    undefined,
+    { timeout: 5000 },
+  );
+  await settled();
+  const position = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const queue = store.state.night.queue;
+    const card = queue.find((step) => step.system === "lunatic");
+    const demon = queue.find((step) => step.roleId === "zombuul");
+    return {
+      cardAfterDemonStep: Boolean(card && demon && queue.indexOf(card) < queue.indexOf(demon)),
+      demonCarriesParts: Boolean(demon && demon.revealParts?.length),
+    };
+  });
+  assert.equal(position.cardAfterDemonStep, true, "the card sits before the Demon's wake");
+  assert.equal(position.demonCarriesParts, false, "the Demon's role step carries no payload");
+
+  // The card is its own step; the dock opens its sheet and the sheet carries
+  // the handoff button.
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="step-confirm"]').waitFor();
+  await page.locator('[data-act="show-step-reveal"]').first().click();
+  await page.locator("[data-player-card]").waitFor();
+  assert.equal(
+    await page.locator('[data-reveal-part="role"] [data-role-token="lunatic"]').count(),
+    1,
+    "the card shows the Lunatic token to the real Demon",
+  );
+  assert.equal(
+    await page.locator('[data-reveal-part="player"]').count(),
+    2,
+    "the card points at the Lunatic and at the pick",
+  );
+  assert.match(await page.locator("[data-reveal-recipient]").innerText(), /Player 9/);
+  await page.screenshot({ path: join(screenshots, "lunatic-card-390.png") });
+  await page.locator('[data-act="hide-card"]').click();
+  await page.locator("[data-player-card]").waitFor({ state: "detached" });
+}
+
 // A confirmation opened for one player must not execute that player when the
 // day already recorded another execution behind the sheet.
 async function executionConfirmRejectsStaleSelection() {
@@ -1509,8 +2154,16 @@ async function executionConfirmRejectsStaleSelection() {
   await finishNight();
   await page.locator('[data-act="dawn-dismiss"]').click();
   await page.locator('[data-seat-open="2"]').click();
-  await page.waitForSelector("[data-player-sheet]");
-  await page.locator('[data-act="player-execute"]').click();
+  const playerSheet = page.locator("[data-player-sheet]");
+  await playerSheet.waitFor();
+  await playerSheet.locator('[data-act="table-rule"]').click();
+  const rulePane = page.locator("[data-table-rule-sheet]");
+  await rulePane.waitFor();
+  await page.keyboard.press("Escape");
+  await rulePane.waitFor({ state: "hidden" });
+  await playerSheet.waitFor();
+  assert.equal(await playerSheet.isVisible(), true, "closing the rule returns to the player");
+  await playerSheet.locator('[data-act="player-execute"]').click();
   const execute = page.locator('[data-table-dock] [data-act="execute"]');
   assert.equal(await execute.isEnabled(), true, "the selected player arms execution");
   await execute.click();
@@ -1964,8 +2617,8 @@ async function seedImpAttackNight2() {
 }
 
 // Night 2 of an 8-player Bad Moon Rising game with the Po's step waiting.
-async function seedPoNight2() {
-  const result = await page.evaluate(async () => {
+async function seedPoNight2(charged = false) {
+  const result = await page.evaluate(async (charged) => {
     const { model, engine, store, rules } = await window.PG_MODULES();
     const assignment = {
       1: "chambermaid",
@@ -2003,6 +2656,7 @@ async function seedPoNight2() {
     }
     const night = engine.endNight(game);
     if (!night.ok) return night;
+    if (charged) game.players["6"].used.poNoOne = true;
     const day = engine.endDay(game);
     if (!day.ok) return day;
     const second = engine.startNight(game);
@@ -2015,7 +2669,7 @@ async function seedPoNight2() {
     store.replaceState(game);
     dispatchEvent(new PopStateEvent("popstate"));
     return { ok: true };
-  });
+  }, charged);
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.equal(
     await page.evaluate(async () => {
@@ -2391,6 +3045,15 @@ async function finishNight() {
     const complete = page.locator('[data-act="complete"]');
     assert.equal(await complete.isEnabled(), true, "night step should be completable");
     await complete.click();
+    const roleChoice = page.locator('[data-bmr-decision="role"] select:visible');
+    if (await roleChoice.count()) {
+      const value = await roleChoice
+        .locator("option")
+        .evaluateAll((options) =>
+          options.map((option) => (option as HTMLOptionElement).value).find(Boolean),
+        );
+      if (value) await roleChoice.selectOption(value);
+    }
     const given = page.locator("select[data-given]:visible");
     if (await given.count()) {
       const value = await given
@@ -4510,7 +5173,7 @@ async function pukkaChoosesGoonWhileSelfPoisoned() {
       const step = state.night.queue.find((entry) => entry.roleId === "pukka");
       return {
         night: state.night.number,
-        current: engine.currentStep(state)?.roleId ?? null,
+        current: engine.currentStep(state)?.roleId ?? engine.currentStep(state)?.system ?? null,
         pukkaImpaired: engine.isImpaired(state, "1"),
         done: step?.done ?? false,
         goonTeam: state.players["2"].team,
@@ -4548,16 +5211,40 @@ async function pukkaChoosesGoonWhileSelfPoisoned() {
     await read(),
     {
       night: 3,
-      current: "professor",
+      current: "goonalignment",
       pukkaImpaired: true,
       done: true,
       goonTeam: "evil",
       goonDrunk: 1,
     },
-    "the Pukka is drunk, the Goon turns evil and the night moves on",
+    "the Pukka is drunk and the Goon receives a dedicated handoff before the next wake",
   );
   await overflow();
   await page.screenshot({ path: join(screenshots, "pukka-goon-done-390.png") });
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="show-step-reveal"]').click();
+  const card = page.locator("[data-player-card]");
+  await card.waitFor();
+  assert.match(await card.locator("[data-reveal-recipient]").innerText(), /Player 2/);
+  assert.equal(
+    await card.locator('[data-reveal-part="alignment"][data-reveal-alignment="evil"]').count(),
+    1,
+  );
+  assert.equal(
+    await card.locator('[data-reveal-part="role"], [data-reveal-part="player"]').count(),
+    0,
+  );
+  assert.doesNotMatch(
+    await card.innerText(),
+    /Player 1|Pukka|Пукка/i,
+    "the chooser is not on the card",
+  );
+  await page.locator('[data-act="hide-card"]').click();
+  await card.waitFor({ state: "detached" });
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  assert.equal((await read()).current, "professor", "the next wake follows the private handoff");
 }
 
 // Issue #200, Goon r2977 §How to Run: when the Goon's alignment changes, wake
@@ -5966,66 +6653,70 @@ async function madnessExecutionFromTable() {
 // wake. A standard Sects & Violets script that names the Pit-Hag, the
 // Philosopher and the Professor still offers no mark while nobody holds the
 // ability; a living holder offers it.
-async function seedAbnormalTable(withMathematician: boolean) {
-  const seeded = await page.evaluate(async (mathematician) => {
-    const { model, engine, store, rules } = await window.PG_MODULES();
-    const game = model.createGame(10);
-    game.script = {
-      id: "snv",
-      name: "Sects & Violets",
-      edition: "snv",
-      source: "official",
-      roles: rules.SNV_ALL.slice(),
-    };
-    game.scriptId = "snv";
-    game.setup.roles = [
-      "clockmaker",
-      "dreamer",
-      "savant",
-      "oracle",
-      "sage",
-      "artist",
-      "mutant",
-      "cerenovus",
-      "pithag",
-      "fanggu",
-    ];
-    if (mathematician) game.setup.roles[5] = "mathematician";
-    game.setup.bluffs = ["sweetheart", "barber", "seamstress"];
-    const dealt = engine.dealGame(game, {
-      assignment: Object.fromEntries(
-        game.setup.roles.map((role, index) => [String(index + 1), role]),
-      ),
-    });
-    if (!dealt.ok) return dealt;
-    game.order.forEach((id) => {
-      game.players[id].name = "Player " + id;
-      game.players[id].claimed = true;
-    });
-    game.phase = "seat";
-    const started = engine.startNight(game);
-    if (!started.ok) return started;
-    while (engine.currentStep(game)) {
-      window.fixtureSkip(
-        engine,
-        game,
-        engine.currentStep(game)!.key,
-        "Unrelated wake in the browser fixture",
-      );
-    }
-    const ended = engine.endNight(game);
-    if (!ended.ok) return ended;
-    const errors = model.validateState(game);
-    if (errors.length) return { ok: false, errors };
-    return store.replaceState(game);
-  }, withMathematician);
+async function seedSnvDayTable(mathematician: boolean, sweetheart = false) {
+  const seeded = await page.evaluate(
+    async ({ mathematician, sweetheart }) => {
+      const { model, engine, store, rules } = await window.PG_MODULES();
+      const game = model.createGame(10);
+      game.script = {
+        id: "snv",
+        name: "Sects & Violets",
+        edition: "snv",
+        source: "official",
+        roles: rules.SNV_ALL.slice(),
+      };
+      game.scriptId = "snv";
+      game.setup.roles = [
+        "clockmaker",
+        "dreamer",
+        "savant",
+        "oracle",
+        "sage",
+        "artist",
+        "mutant",
+        "cerenovus",
+        "pithag",
+        "fanggu",
+      ];
+      if (mathematician) game.setup.roles[5] = "mathematician";
+      if (sweetheart) game.setup.roles[6] = "sweetheart";
+      game.setup.bluffs = [sweetheart ? "mutant" : "sweetheart", "barber", "seamstress"];
+      const dealt = engine.dealGame(game, {
+        assignment: Object.fromEntries(
+          game.setup.roles.map((role, index) => [String(index + 1), role]),
+        ),
+      });
+      if (!dealt.ok) return dealt;
+      game.order.forEach((id) => {
+        game.players[id].name = "Player " + id;
+        game.players[id].claimed = true;
+      });
+      game.phase = "seat";
+      const started = engine.startNight(game);
+      if (!started.ok) return started;
+      while (engine.currentStep(game)) {
+        window.fixtureSkip(
+          engine,
+          game,
+          engine.currentStep(game)!.key,
+          "Unrelated wake in the browser fixture",
+        );
+      }
+      const ended = engine.endNight(game);
+      if (!ended.ok) return ended;
+      const errors = model.validateState(game);
+      if (errors.length) return { ok: false, errors };
+      return store.replaceState(game);
+    },
+    { mathematician, sweetheart },
+  );
   assert.equal(seeded.ok, true, JSON.stringify(seeded));
   await settled();
 }
 
 async function abnormalLedgerNeedsAWake() {
   await page.setViewportSize({ width: 390, height: 844 });
-  await seedAbnormalTable(false);
+  await seedSnvDayTable(false);
   await route("/table");
   await openTableMenu();
   const noConsumerSheet = page.locator('[data-menu] [data-act="day-help"]');
@@ -6046,7 +6737,7 @@ async function abnormalLedgerNeedsAWake() {
   await page.keyboard.press("Escape");
   await settled();
 
-  await seedAbnormalTable(true);
+  await seedSnvDayTable(true);
   await route("/table");
   await openTableMenu();
   await page.locator('[data-menu] [data-act="day-help"]').click();
@@ -6058,6 +6749,95 @@ async function abnormalLedgerNeedsAWake() {
   );
   await page.screenshot({ path: join(screenshots, "abnormal-ledger-holder-390.png") });
   await page.keyboard.press("Escape");
+}
+
+async function moonchildAnnouncementDay() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seeded = await page.evaluate(async () => {
+    const { model, engine, store, rules } = await window.PG_MODULES();
+    const roles = [
+      "moonchild",
+      "courtier",
+      "sailor",
+      "chambermaid",
+      "fool",
+      "professor",
+      "devilsadvocate",
+      "po",
+    ];
+    const game = model.createGame(roles.length);
+    game.scriptId = "bmr";
+    game.script = {
+      ...game.script,
+      id: "bmr",
+      name: "Bad Moon Rising",
+      edition: "bmr",
+      roles: [...rules.BMR_ALL],
+    };
+    game.setup.roles = [...roles];
+    game.setup.bluffs = ["innkeeper", "gossip", "tinker"];
+    const dealt = engine.dealGame(game, {
+      assignment: Object.fromEntries(roles.map((role, index) => [String(index + 1), role])),
+    });
+    if (!dealt.ok) return dealt;
+    engine.autoSecrets(game);
+    game.order.forEach((id) => {
+      game.players[id].name = "Player " + id;
+      game.players[id].claimed = true;
+    });
+    game.phase = "seat";
+    const started = engine.startNight(game);
+    if (!started.ok) return started;
+    for (const step of game.night.queue) {
+      if (!step.done && !step.skipped)
+        window.fixtureSkip(engine, game, step.key, "Browser fixture");
+    }
+    const dawn = engine.endNight(game);
+    if (!dawn.ok) return dawn;
+    return store.replaceState(game);
+  });
+  assert.equal(seeded.ok, true, JSON.stringify(seeded));
+  await route("/table");
+  await page.locator('[data-seat-open="1"]').click();
+  await page.waitForSelector("[data-player-sheet]");
+  await page.locator('[data-act="player-execute"]').click();
+  await executeNow();
+  await openDayHelp();
+  const sheet = page.locator('[role="dialog"]');
+  const choice = sheet.locator("[data-moonchild-target]");
+  await choice.selectOption("2");
+  await sheet.locator('[data-act="moonchild-choice"]').click();
+  await page.waitForFunction(async () => {
+    const { state } = (await window.PG_MODULES()).store;
+    return state.players["1"].used.moonchildTarget === "2";
+  });
+  await choice.waitFor({ state: "hidden" });
+  await page.keyboard.press("Escape");
+}
+
+async function sweetheartChoiceAtExecution() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seedSnvDayTable(false, true);
+  await route("/table");
+  await page.locator('[data-seat-open="7"]').click();
+  await page.waitForSelector("[data-player-sheet]");
+  await page.locator('[data-act="player-execute"]').click();
+  await executeNow();
+  const choice = page.locator("[data-day-sweetheart]");
+  await choice.waitFor();
+  assert.equal(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.phase),
+    "day",
+  );
+  await choice.locator("[data-day-sweetheart-target]").selectOption("10");
+  await choice.locator('[data-act="day-sweetheart-choice"]').click();
+  await choice.waitFor({ state: "hidden" });
+  await page.keyboard.press("Escape");
+  await page.locator('[data-act="end-day"]').click();
+  await page.waitForFunction(async () => {
+    const { engine, store } = await window.PG_MODULES();
+    return store.state.phase === "night" && engine.isImpaired(store.state, "10");
+  });
 }
 
 // #216/#222: the four residual Storyteller choices — the Mayor's redirect, the
@@ -7111,6 +7891,156 @@ async function vortoxFalseInformationLabel() {
   }
   await overflow();
   await page.screenshot({ path: join(screenshots, "vortox-false-label-390.png") });
+}
+
+// Vortox r3316: "Anytime a Townsfolk player gets information from their
+// ability, they get false information. Even if they are drunk or poisoned, it
+// must be false." The Artist panel says so before the Storyteller answers,
+// while a living, unimpaired Vortox is in play, and stays silent otherwise.
+async function artistVortoxWarning() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seed = async (
+    variant: "healthy" | "dead-vortox" | "impaired-vortox" | "impaired-artist" | "artist-alone",
+  ) => {
+    const result = await page.evaluate(async (variant) => {
+      const { model, engine, store, rules } = await window.PG_MODULES();
+      const assignment: Record<string, string> = {
+        1: "artist",
+        2: "clockmaker",
+        3: "cerenovus",
+        4: "vortox",
+        5: "mutant",
+        6: "savant",
+        7: "dreamer",
+        8: "oracle",
+      };
+      const game = model.createGame(Object.keys(assignment).length);
+      game.script = {
+        id: "snv",
+        name: "Sects & Violets",
+        edition: "snv",
+        source: "official",
+        roles: rules.SNV_ALL.slice(),
+      };
+      game.scriptId = "snv";
+      game.setup.roles = Object.values(assignment);
+      game.setup.bluffs = ["sage", "mathematician", "seamstress"];
+      const dealt = engine.dealGame(game, { assignment });
+      if (!dealt.ok) return dealt;
+      game.order.forEach((id) => {
+        game.players[id].name = "Player " + id;
+        game.players[id].claimed = true;
+      });
+      game.phase = "seat";
+      const started = engine.startNight(game);
+      if (!started.ok) return started;
+      while (engine.currentStep(game)) {
+        window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
+      }
+      const night = engine.endNight(game);
+      if (!night.ok) return night;
+      if (variant === "dead-vortox") game.players["4"].alive = false;
+      if (variant === "impaired-vortox")
+        game.effects.push({
+          id: "warning-check-vortox-drunk",
+          kind: "drunk",
+          sourceId: "5",
+          targetId: "4",
+          start: { phase: "day", number: 1 },
+          expires: null,
+          active: true,
+        });
+      if (variant === "impaired-artist" || variant === "artist-alone")
+        game.effects.push({
+          id: "warning-check-artist-drunk",
+          kind: "drunk",
+          sourceId: "5",
+          targetId: "1",
+          start: { phase: "day", number: 1 },
+          expires: null,
+          active: true,
+        });
+      if (variant === "artist-alone") game.players["4"].roleId = "mutant";
+      return store.replaceState(game);
+    }, variant);
+    assert.equal(result.ok, true, variant + ": " + JSON.stringify(result));
+    await settled();
+    await route("/table");
+    await page.keyboard.press("Escape");
+    await settled();
+    await page.locator('[data-act="day-help"]').click();
+    await page.locator("[data-artist-panel]").waitFor();
+  };
+
+  await seed("healthy");
+  const warn = page.locator("[data-artist-vortox]");
+  assert.equal(await warn.count(), 1, "a living, unimpaired Vortox warns the Storyteller");
+  assert.match(
+    (await warn.textContent()) ?? "",
+    /ложн|false|yalan/i,
+    "the warning names the answer as false information",
+  );
+  const order = await page.evaluate(() => {
+    const panel = document.querySelector("[data-artist-panel]");
+    if (!panel) return null;
+    const warning = panel.querySelector("[data-artist-vortox]");
+    const answer = panel.querySelector("[data-artist-answer]");
+    return Boolean(
+      warning &&
+      answer &&
+      warning.compareDocumentPosition(answer) & Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+  assert.equal(order, true, "the warning comes before the answer choice");
+  const answers = await page
+    .locator("[data-artist-answer] option")
+    .evaluateAll((nodes) => nodes.map((node) => (node as HTMLOptionElement).value));
+  assert.deepEqual(
+    answers,
+    ["yes", "no", "unknown"],
+    "no automatic truth check narrows the answer options",
+  );
+  const height = await page.locator("[data-artist-panel]").boundingBox();
+  assert.ok(height && height.width <= 390, "the panel fits at 390px");
+  await overflow();
+  await page.screenshot({ path: join(screenshots, "artist-vortox-warning-390.png") });
+
+  await seed("dead-vortox");
+  assert.equal(
+    await page.locator("[data-artist-vortox]").count(),
+    0,
+    "a dead Vortox forces nothing",
+  );
+
+  await seed("impaired-vortox");
+  assert.equal(
+    await page.locator("[data-artist-vortox]").count(),
+    0,
+    "an impaired Vortox forces nothing",
+  );
+
+  await seed("impaired-artist");
+  assert.equal(
+    await page.locator("[data-artist-vortox]").count(),
+    1,
+    "a drunk or poisoned Townsfolk still gets false information under a Vortox",
+  );
+
+  await seed("artist-alone");
+  assert.equal(
+    await page.locator("[data-artist-vortox]").count(),
+    0,
+    "an impaired Artist with no Vortox in play is not told to lie",
+  );
+  // The harness runs every case in one page, so this case must hand the table
+  // back with no sheet open or the next case clicks through an overlay.
+  await page.keyboard.press("Escape");
+  await settled();
+  assert.equal(
+    await page.locator("[data-shell-overlay]").count(),
+    0,
+    "the case leaves no sheet open for the next case",
+  );
 }
 
 // Cerenovus: the madness role, the source and every note/effect stay out of
@@ -9618,14 +10548,15 @@ async function legacyConsoleDialogs() {
   );
   await page.locator('[data-act="close"]:visible').first().click();
 
-  // Finish the seven-player game, including the review gate.
+  // The review owns no rule of its own; a Mutant madness needs no character
+  // source, so the existing game stays untouched.
   await page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
     const next = structuredClone(store.state);
     next.effects.push({
-      id: "browser-cerenovus-review",
+      id: "browser-madness-review",
       kind: "madness",
-      madness: "cerenovus",
+      madness: "mutant",
       roleId: "clockmaker",
       sourceId: "6",
       targetId: "2",
@@ -9648,7 +10579,7 @@ async function legacyConsoleDialogs() {
   assert.equal(
     await page.evaluate(async () => {
       const { store } = await window.PG_MODULES();
-      return store.state.effects.find((effect) => effect.id === "browser-cerenovus-review")
+      return store.state.effects.find((effect) => effect.id === "browser-madness-review")
         ?.decidedPenalty;
     }),
     "none",
@@ -10454,6 +11385,74 @@ async function legacyRoutesAndSheet() {
     sheetGame,
     "the native sheet never writes the saved game",
   );
+
+  // Every role row opens its own advice. The dialog leads with the main tip,
+  // previews the rest, keeps the nested wiki bullets and closes on Escape.
+  await sheetRoute("/sheet/en");
+  await page.waitForSelector(".sheet-page");
+  await page.locator('[data-scenario="tb"]').click();
+  await page.waitForFunction(
+    () =>
+      document.querySelectorAll(".sheet-role").length >= 22 &&
+      document.querySelector('[data-role-tips="chef"]') !== null,
+  );
+  assert.equal(
+    await page.locator('[data-role-tips="chef"]').innerText(),
+    "TIPS",
+    "the control is labelled in the current locale",
+  );
+  await page.locator('[data-role-tips="chef"]').click();
+  await page.waitForSelector('[data-tips-dialog="chef"]');
+  const chefTips = await page.evaluate(() => {
+    const dialog = document.querySelector<HTMLElement>('[data-tips-dialog="chef"]');
+    if (!dialog) return null;
+    return {
+      main: dialog.firstElementChild?.textContent ?? "",
+      preview: dialog.querySelectorAll(":scope > div > ul > li").length,
+      bluff: dialog.querySelector("h3")?.textContent ?? "",
+      more: Array.from(dialog.querySelectorAll("button")).map((b) => b.textContent),
+      source: dialog.lastElementChild?.textContent ?? "",
+    };
+  });
+  assert.ok(chefTips && chefTips.main.length > 20, "the dialog leads with the main tip");
+  assert.equal(chefTips.preview, 3, "three tips show before the control expands them");
+  assert.match(chefTips.bluff, /Bluffing/, "the bluff section is named");
+  assert.match(chefTips.more.join(" "), /Show all/, "the expand control names the remainder");
+  assert.match(chefTips.source, /wiki/i, "the dialog marks the text as wiki advice");
+  await page.locator('[data-tips-dialog="chef"] button:has-text("Show all")').first().click();
+  assert.equal(
+    await page.locator('[data-tips-dialog="chef"] > div > ul > li').count(),
+    8,
+    "expanding shows every remaining Chef tip",
+  );
+  await page.keyboard.press("Escape");
+  await page.waitForSelector('[data-tips-dialog="chef"]', { state: "detached" });
+
+  await page.locator('[data-scenario="snv"]').click();
+  await page.waitForSelector('[data-role-id="philosopher"]');
+  await page.locator('[data-role-tips="philosopher"]').scrollIntoViewIfNeeded();
+  await page.locator('[data-role-tips="philosopher"]').click();
+  await page.waitForSelector('[data-tips-dialog="philosopher"]');
+  assert.ok(
+    (await page.locator('[data-tips-dialog="philosopher"] li li').count()) > 5,
+    "the nested wiki bullets survive into the dialog",
+  );
+  await page.keyboard.press("Escape");
+  await page.waitForSelector('[data-tips-dialog="philosopher"]', { state: "detached" });
+
+  await sheetRoute("/sheet/ru");
+  await page.waitForSelector(".sheet-page");
+  await page.locator('[data-scenario="tb"]').click();
+  await page.waitForSelector('[data-role-id="chef"]');
+  await page.locator('[data-role-tips="chef"]').click();
+  await page.waitForSelector('[data-tips-dialog="chef"]');
+  assert.match(
+    (await page.locator('[data-tips-dialog="chef"] p').first().textContent()) ?? "",
+    /[А-Яа-я]/,
+    "the Russian sheet shows the Russian advice",
+  );
+  await page.keyboard.press("Escape");
+  await page.waitForSelector('[data-tips-dialog="chef"]', { state: "detached" });
 
   await sheetRoute("/sheet/en");
   await page.waitForSelector(".sheet-page");
@@ -11644,6 +12643,31 @@ async function legacyPhoneAcceptance() {
       null,
       { timeout: 3000 },
     );
+    for (const [recipient, partner, role] of [
+      ["5", "6", "eviltwin"],
+      ["6", "5", "artist"],
+    ] as const) {
+      await page.locator('[data-act="complete"]').click();
+      await page.locator('[data-act="show-step-reveal"]').click();
+      const card = page.locator("[data-player-card]");
+      await card.waitFor();
+      assert.match(
+        await card.locator("[data-reveal-recipient]").innerText(),
+        new RegExp("Player " + recipient),
+      );
+      assert.match(
+        await card.locator('[data-reveal-part="player"]').innerText(),
+        new RegExp("Player " + partner),
+      );
+      assert.equal(
+        await card.locator('[data-reveal-part="role"] [data-role-token="' + role + '"]').count(),
+        1,
+      );
+      await page.locator('[data-act="hide-card"]').click();
+      await card.waitFor({ state: "detached" });
+      await page.locator('[data-act="complete"]').click();
+      await page.locator('[data-act="step-confirm"]').click();
+    }
     await page.locator('[data-act="end-night"]').click();
     await page.waitForFunction(
       async () => (await window.PG_MODULES()).store.state.phase === "day",
@@ -11653,7 +12677,7 @@ async function legacyPhoneAcceptance() {
     assert.equal(
       await page.locator('[data-table-dock][data-phase="day"]').count(),
       1,
-      width + "px: the night ends after the Storyteller chooses the partner",
+      width + "px: the night ends after both private introductions",
     );
     await overflow();
     await page.screenshot({ path: join(screenshots, `retained-twin-${width}.png`) });

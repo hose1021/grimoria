@@ -4,6 +4,7 @@
 // shell for the focus trap and Escape handling.
 import { useRef, useState } from "react";
 import {
+  daySweetheartProjection,
   seatProjection,
   stepProjection,
   tableProjection,
@@ -12,6 +13,7 @@ import { hasAbility, orderedPlayers, playerById, realTeamOf } from "../../../cor
 import { roleTeam } from "../../../core/model/rules.ts";
 import { DialogClose } from "../../components/dialog.tsx";
 import { ShellDialog } from "./dialog-shell.tsx";
+import { TableRuleButton } from "./rule-sheet.tsx";
 import {
   blockerText,
   dayHelpFormCount,
@@ -487,6 +489,7 @@ function PlayerSheet({ view }: { view: TableView }) {
         {role?.ability ? (
           <p className="m-0 text-[12px] leading-[1.5] text-muted">{role.ability}</p>
         ) : null}
+        {role ? <TableRuleButton key={player.id + ":" + role.id} role={role} /> : null}
         {state.phase === "day" && !state.day.ended && !state.winner ? (
           <PlayerVoteControls
             key={`${player.id}:${state.day.number}`}
@@ -937,7 +940,11 @@ function ExecutionConfirm({ view }: { view: TableView }) {
               });
               if (result.status === "allowed") {
                 drafts.setExecuteTarget("");
-                actions.closeOverlay();
+                if (daySweetheartProjection(ports.game.getSnapshot().state)) {
+                  drafts.setOverlay("day");
+                } else {
+                  actions.closeOverlay();
+                }
               }
             }}
           >

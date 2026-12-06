@@ -4,6 +4,7 @@ import {
   activeEffects,
   attackNeedsRedirect,
   bmrDrunkEffect,
+  bmrKillableTargets,
   butlerMaster,
   bmrCannotDie,
   canSkipStep,
@@ -18,7 +19,9 @@ import {
   isImpaired,
   madnessEffects,
   madnessReviewsDue,
+  pendingDaySweetheart,
   protectionFor,
+  professorTargetLegal,
   savantTruthChoices,
   secretsErrors,
   setupErrors,
@@ -26,6 +29,7 @@ import {
   stepProgress,
   survivesExecutionAllowed,
   vigormortisPoisonChoices,
+  pendingMoonchild,
 } from "../../core/engine/index.ts";
 import {
   hasAbility,
@@ -43,6 +47,7 @@ import type {
   SavantTruth,
 } from "../../core/model/types.ts";
 import type { InfoResult } from "../../core/engine/index.ts";
+import { vortoxFalsifies } from "../../core/engine/sv.ts";
 
 export interface SetupProblem {
   code: string;
@@ -58,6 +63,15 @@ export function progressProjection(state: GameState): { done: number; total: num
 /** Living players a nomination may start from; a registered-dead Zombuul cannot nominate. */
 export function nominatorChoices(state: GameState): Player[] {
   return livingPlayers(state).filter(registersAlive);
+}
+
+/**
+ * The Professor's seat rule (r3298): a seat is disabled while its player
+ * registers alive. A living Zombuul that registered its first death is a legal
+ * choice the engine spends without resurrecting anyone.
+ */
+export function professorSeatDisabled(player: Player): boolean {
+  return !professorTargetLegal(player);
 }
 
 // Only an actual Mathematician wake reads the abnormal ledger
@@ -102,6 +116,8 @@ export function tableProjection(state: GameState): TableProjection {
 export interface ArtistProjection {
   playerId: string;
   used: boolean;
+  /** A living, unimpaired Vortox in play forces a false answer (Vortox r3316). */
+  falseAnswer: boolean;
 }
 
 /** The living Artist, a Drunk shown the Artist, or a Philosopher who borrowed it. */
@@ -118,7 +134,12 @@ export function artistProjection(state: GameState): ArtistProjection | null {
   const player = orderedPlayers(state).find(
     (candidate) => candidate.alive && hasAbility(candidate, "artist"),
   );
-  return player ? { playerId: player.id, used: Boolean(player.used.artist) } : null;
+  if (!player) return null;
+  return {
+    playerId: player.id,
+    used: Boolean(player.used.artist),
+    falseAnswer: vortoxFalsifies(state, "artist"),
+  };
 }
 
 export interface SavantProjection {
@@ -214,7 +235,11 @@ export function stepProjection(
   const chosen = svDemon ? [...new Set(targetIds.map(String))] : [];
   const target = chosen[0] ? playerById(state, chosen[0]) : null;
   const at = currentAt(state);
-  const defaultDeaths = target && target.alive && !actorImpaired ? [target.id] : [];
+  const defaultDeaths = step.bmr
+    ? bmrKillableTargets(state, step, at, targetIds)
+    : target && target.alive && !actorImpaired
+      ? [target.id]
+      : [];
   const mandatory =
     svDemon &&
     defaultDeaths.length === 1 &&
@@ -332,4 +357,16 @@ export function setupProjection(state: GameState): { errors: SetupProblem[] } {
 
 export function secretsProjection(state: GameState): { errors: SetupProblem[] } {
   return { errors: secretsErrors(state) };
+}
+
+/** Private Storyteller choice triggered by a working daytime death. */
+export function daySweetheartProjection(state: GameState) {
+  const pending = pendingDaySweetheart(state);
+  return pending
+    ? { key: pending.key, actor: pending.actor, choices: orderedPlayers(state) }
+    : null;
+}
+
+export function moonchildProjection(state: GameState): Player | null {
+  return pendingMoonchild(state);
 }

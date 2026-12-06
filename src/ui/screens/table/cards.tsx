@@ -2,7 +2,9 @@
 // reads the published state and the draft hook; it keeps no state of its own.
 import {
   artistProjection,
+  daySweetheartProjection,
   madnessReviewProjection,
+  moonchildProjection,
   nominatorChoices,
   poisonChoicesProjection,
   resurrectChoices,
@@ -20,6 +22,7 @@ import {
   livingPlayers,
   orderedPlayers,
   playerById,
+  registersAlive,
 } from "../../../core/model/state.ts";
 import { stepReveal } from "../../../core/model/reveal.ts";
 import { ALL_ROLES, isManualScript } from "../../../core/model/rules.ts";
@@ -47,6 +50,7 @@ import {
 } from "./helpers.ts";
 import type { StepInfo } from "./helpers.ts";
 import { GameLog } from "./log.tsx";
+import { TableRuleButton } from "./rule-sheet.tsx";
 import { Warn } from "./parts.tsx";
 import { stepContext } from "./step-context.ts";
 import { writeStepDraft } from "./step-draft.ts";
@@ -241,6 +245,7 @@ function StepCard({
             {step.targetMode !== "none" ? ` · ${t("chooseTarget")}` : ""}
           </small>
         </div>
+        {role ? <TableRuleButton key={step.key} role={role} step={step} /> : null}
         {actor ? (
           <span className="shrink-0 rounded-sm border border-success/40 bg-success/10 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-[.06em] text-success">
             {t("ui.activeSeat")}
@@ -261,7 +266,7 @@ function StepCard({
             data-act="show-step-reveal"
             onClick={() => actions.showReveal(reveal)}
           >
-            {t("reveal.showYouAre")}
+            {t("reveal.show")}
           </button>
           <span className="truncate text-[12px] text-muted">
             {displayName(reveal.recipientId ? playerById(state, reveal.recipientId) : null, t)}
@@ -856,6 +861,7 @@ function BmrOutcome({
                 key={player.id}
                 className={`${TARGET} ${deaths.includes(player.id) ? TARGET_ON : ""}`}
                 type="button"
+                aria-pressed={deaths.includes(player.id)}
                 data-bmr-death={key}
                 data-id={player.id}
                 onClick={() => {
@@ -1117,13 +1123,14 @@ export function DayCard({ view, sheet = false }: { view: TableView; sheet?: bool
 
       {forms.includes("slayer") && slayer ? <SlayerPanel view={view} slayerId={slayer.id} /> : null}
       {forms.includes("artist") && artist ? (
-        <ArtistPanel view={view} artistId={artist.playerId} />
+        <ArtistPanel view={view} artistId={artist.playerId} falseAnswer={artist.falseAnswer} />
       ) : null}
       {forms.includes("savant") && savant ? <SavantPanel view={view} savant={savant} /> : null}
       {forms.includes("gossip") ? <GossipPanel view={view} /> : null}
       {forms.includes("juggler") ? <JugglerPanel view={view} /> : null}
       {forms.includes("moonchild") ? <MoonchildPanel view={view} /> : null}
       {forms.includes("klutz") ? <KlutzPanel view={view} /> : null}
+      {forms.includes("sweetheart") ? <DaySweetheartChoice view={view} /> : null}
       {forms.includes("mastermind") ? mastermindPanel(view) : null}
     </section>
   );
@@ -1427,7 +1434,15 @@ const TRUTH_LABEL: Record<SavantTruth, string> = {
   neither: "savantTruthNeither",
 };
 
-export function ArtistPanel({ view, artistId }: { view: TableView; artistId: string }) {
+export function ArtistPanel({
+  view,
+  artistId,
+  falseAnswer,
+}: {
+  view: TableView;
+  artistId: string;
+  falseAnswer: boolean;
+}) {
   const { ports, actions } = view;
   const t = ports.strings.t;
   const [question, setQuestion] = useState("");
@@ -1436,6 +1451,13 @@ export function ArtistPanel({ view, artistId }: { view: TableView; artistId: str
     <div className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5" data-artist-panel>
       <span className="label">{t("artist")}</span>
       <p className={MUTED}>{t("artistHint")}</p>
+      {/* Vortox r3316: while a living, unimpaired Vortox is in play the honest
+          answer is illegal, so the Storyteller is told before answering. */}
+      {falseAnswer ? (
+        <p className={ALERT} data-artist-vortox>
+          {t("artistVortox")}
+        </p>
+      ) : null}
       <label className="grid gap-1 text-[13px]">
         {t("artistQuestion")}
         <input
@@ -1693,6 +1715,56 @@ function JugglerPanel({ view }: { view: TableView }) {
   );
 }
 
+function DaySweetheartChoice({ view }: { view: TableView }) {
+  const { state, actions, ports } = view;
+  const t = ports.strings.t;
+  const [target, setTarget] = useState("");
+  const choice = daySweetheartProjection(state);
+  if (!choice) return null;
+  return (
+    <section
+      className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5"
+      data-day-sweetheart
+    >
+      <span className="label">{t("role.sweetheart")}</span>
+      <p className={MUTED}>
+        {displayName(choice.actor, t)}: {t("error.sweetheart-before-night")}
+      </p>
+      <label className="grid gap-1.5">
+        {t("chooseTarget")}
+        <select
+          className="field"
+          data-day-sweetheart-target
+          value={target}
+          onChange={(e) => setTarget(e.target.value)}
+        >
+          <option value="">{t("chooseTarget")}</option>
+          {choice.choices.map((player) => (
+            <option key={player.id} value={player.id}>
+              {player.seat} · {displayName(player, t)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button
+        className="btn"
+        type="button"
+        data-act="day-sweetheart-choice"
+        disabled={!target}
+        onClick={() => {
+          const result = actions.run({
+            type: "completeStep",
+            payload: { key: choice.key, options: { targetIds: [target] } },
+          });
+          if (result.status === "allowed") setTarget("");
+        }}
+      >
+        {t("recordChoice")}
+      </button>
+    </section>
+  );
+}
+
 function KlutzPanel({ view }: { view: TableView }) {
   const { state, drafts, ports, actions } = view;
   const t = ports.strings.t;
@@ -1745,15 +1817,7 @@ function KlutzPanel({ view }: { view: TableView }) {
 function MoonchildPanel({ view }: { view: TableView }) {
   const { state, drafts, ports, actions } = view;
   const t = ports.strings.t;
-  const moonchild =
-    state.phase === "day"
-      ? orderedPlayers(state).find(
-          (player) =>
-            hasTrueAbility(player, "moonchild") &&
-            !player.alive &&
-            !(player.used && player.used.moonchildTarget),
-        )
-      : null;
+  const moonchild = moonchildProjection(state);
   if (!moonchild) return null;
   return (
     <div className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5">
@@ -1769,11 +1833,13 @@ function MoonchildPanel({ view }: { view: TableView }) {
           onChange={(event) => drafts.setMoonchildTarget(event.target.value)}
         >
           <option value="">{t("chooseTarget")}</option>
-          {livingPlayers(state).map((player) => (
-            <option key={player.id} value={player.id}>
-              {player.seat} · {displayName(player, t)}
-            </option>
-          ))}
+          {orderedPlayers(state)
+            .filter(registersAlive)
+            .map((player) => (
+              <option key={player.id} value={player.id}>
+                {player.seat} · {displayName(player, t)}
+              </option>
+            ))}
         </select>
         <button
           className="btn"

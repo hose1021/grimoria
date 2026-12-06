@@ -4,34 +4,19 @@ Canonical handoff for the owner-controlled release. Updated 2026-12-06.
 
 ## Current state
 
-- Released `main`: `37e5e18f` (0.15.0, PR #602). Owner-only; do not merge, tag
-  or publish automatically.
-- Release candidate 0.16.0: integration `dev` at `364db1b1`, prepared on
-  `release-0.16.0` against `main`. It is a minor release: a private reveal card
-  for character and alignment changes, the demon bluff card, the day-help
-  sheet, reload-aware undo of the loaded journal, the latest pinned rule
-  sources, and the S&V outcome, abnormal-mark and nomination-picker fixes.
-- `VERSION`, `package.json` and the newest released `CHANGELOG.md` heading agree
-  on 0.16.0 at this release candidate.
-- The #629 acceptance findings are not fixed by this release; their reviewed
-  fixes stay open as separate pull requests.
-- #200 and #223 stay OPEN until integrated `main` acceptance, production Pages
-  smoke, privacy/offline/replay evidence and an explicit owner closure decision.
+- Published `main`: `37e5e18f` (0.15.0, PR #602). No merge, tag or publication is part of candidate preparation.
+- Candidate 0.16.0: `release-0.16.0` (PR #639), cut from `dev` at `2f8934d07152ed34ea77a5d17b7b9accd600fb7b` after #656. Candidate and dev trees differ only in release metadata.
+- Scope: private cards and mobile table aids; character tips; refreshed rule reference; audited Bad Moon Rising and Sects & Violets fixes, including the Goon alignment card and the Moonchild announcement-day choice.
+- Saves stay on `pg.game.v4`. New commands use ruleset `tb-bmr-snv-2026-12-06.18`. Published saves and supported older command identities retain their recorded semantics. The incompatible, unpublished experimental .11 journal is rejected without modifying the file.
+- #200 and #223 remain open pending integrated main acceptance, Pages smoke, privacy/offline/replay evidence and the owner's decision.
 
 ## Release checklist (owner-controlled)
 
-- [x] Release metadata prepared on `release-0.16.0`; `VERSION`, `package.json`,
-  `CHANGELOG.md` and `RELEASE_STATE.md` agree on 0.16.0.
-- [x] The release candidate passes `npm run verify`.
-- [x] `npm run release:preflight` passes: the frozen archive commit, tag and
-  digests resolve from git objects.
-- [ ] Exact-head release PR CI, verification gates, full-game and Playwright
-  browser checks pass.
-- [ ] Owner reviews and merges the release PR into `main`.
-- [ ] Post-merge Pages deployment and production smoke, locale, offline update,
-  privacy, replay and `pg.game.v4` verified on the final `main` SHA.
-- [ ] Tag and GitHub Release only by owner action; #223 and then #200 close only
-  with explicit acceptance.
+- [x] Prepare the metadata-only delta from the integrated dev tree.
+- [ ] Verify the exact candidate: local preflight, GitHub CI and independent review.
+- [ ] Owner authorizes and merges the release PR into `main`.
+- [ ] Check production Pages, locale, offline update, privacy, replay and `pg.game.v4` on the final main SHA.
+- [ ] Tag and publish only by owner authorization. Close #223 and #200 only after acceptance.
 
 ## Historical baselines (do not treat as current)
 
