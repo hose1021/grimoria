@@ -107,10 +107,13 @@ runner builds its own `/pocket/` artifact, so the root-base `dist/` that
 
 Isolation: each run owns its temp tree, its evidence directory and a dynamic port
 per server. Every step starts from an environment with `PG_BROWSER_CHECK`,
-`PG_SKIP_BUILD`, `PG_SCENARIO_DIST` and `BASE_PATH` removed, so a shell export
-cannot narrow a release to one check or point it at a stale artifact. Two
-`focused` runs can proceed in parallel; the Chromium download cache and
-`npm run verify`'s `dist/` are shared, so do not run two `release` runs at once.
+`PG_SKIP_BUILD`, `PG_SCENARIO_DIST`, `BASE_PATH` and `VERIFICATION_BASE_REF`
+removed, so a shell export cannot narrow a release to one check, point it at a
+stale artifact, or skip the coverage-removal comparison. The semantic gate
+compares against `git merge-base HEAD origin/dev`, then `origin/main`, then
+`HEAD^`. Two `focused` runs can proceed in parallel; the Chromium download cache
+and `npm run verify`'s `dist/` are shared, so do not run two `release` runs at
+once.
 
 ## Evidence
 

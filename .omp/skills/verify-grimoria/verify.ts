@@ -36,7 +36,13 @@ const shotsDir = join(runTmp, "pocket-grimoire-check");
  * artifact. Every child starts without them, so a hostile environment cannot
  * turn a release into one focused check or a shared build.
  */
-const INHERITED_SELECTORS = ["PG_BROWSER_CHECK", "PG_SKIP_BUILD", "PG_SCENARIO_DIST", "BASE_PATH"];
+const INHERITED_SELECTORS = [
+  "PG_BROWSER_CHECK",
+  "PG_SKIP_BUILD",
+  "PG_SCENARIO_DIST",
+  "BASE_PATH",
+  "VERIFICATION_BASE_REF",
+];
 
 export interface TreeState {
   head: string;
@@ -59,6 +65,8 @@ export interface PlanContext {
   tmp: string;
   inherited: NodeJS.ProcessEnv;
   playwright: string | null;
+  /** The commit the semantic gate compares removed coverage against. */
+  base: string;
 }
 
 interface StepResult {
@@ -119,7 +127,7 @@ export function baseEnv(
  * actually gets. Kept pure so the hostile-environment regression can read it.
  */
 export function planSteps(level: string, wanted: string[], ctx: PlanContext): PlannedStep[] {
-  const shared: NodeJS.ProcessEnv = {};
+  const shared: NodeJS.ProcessEnv = { VERIFICATION_BASE_REF: ctx.base };
   if (ctx.playwright) shared.PLAYWRIGHT_MODULE = ctx.playwright;
   if (ctx.inherited.PG_SCENARIO_WORKERS)
     shared.PG_SCENARIO_WORKERS = ctx.inherited.PG_SCENARIO_WORKERS;
@@ -178,6 +186,16 @@ export function planSteps(level: string, wanted: string[], ctx: PlanContext): Pl
     local("version", "check-version.ts", []),
     npm("release:preflight"),
   ];
+}
+
+/** The commit the semantic gate compares against, from the branch's own base. */
+function verificationBase(): string {
+  for (const ref of ["origin/dev", "origin/main"]) {
+    const result = spawnSync("git", ["merge-base", "HEAD", ref], { cwd: root, encoding: "utf8" });
+    const base = result.status === 0 ? result.stdout.trim() : "";
+    if (base) return base;
+  }
+  return "HEAD^";
 }
 
 /**
@@ -397,7 +415,12 @@ async function main(): Promise<number> {
     console.error("Playwright is not resolvable. Run `doctor` and set PLAYWRIGHT_MODULE.");
     return 2;
   }
-  const planned = planSteps(level, wanted, { tmp: runTmp, inherited: process.env, playwright });
+  const planned = planSteps(level, wanted, {
+    tmp: runTmp,
+    inherited: process.env,
+    playwright,
+    base: verificationBase(),
+  });
   for (const one of planned) await step(one);
   await collectScreenshots();
   return finish(level, start);

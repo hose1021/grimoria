@@ -7,8 +7,14 @@ const HOSTILE: NodeJS.ProcessEnv = {
   PG_SKIP_BUILD: "1",
   PG_SCENARIO_DIST: "/stale/dist",
   BASE_PATH: "/pocket/",
+  VERIFICATION_BASE_REF: "HEAD",
 };
-const context = { tmp: "/run/tmp", inherited: HOSTILE, playwright: "/playwright/index.mjs" };
+const context = {
+  tmp: "/run/tmp",
+  inherited: HOSTILE,
+  playwright: "/playwright/index.mjs",
+  base: "base-sha",
+};
 
 test("a release plan clears inherited selectors and keeps the full suite", () => {
   const steps = planSteps("release", [], context);
@@ -26,6 +32,8 @@ test("a release plan clears inherited selectors and keeps the full suite", () =>
     steps.some((step) => step.name === "helper-tests"),
     "the release level runs the helper self-tests",
   );
+  const gate = steps.find((step) => step.name === "semantic-all");
+  assert.equal(gate?.env.VERIFICATION_BASE_REF, "base-sha");
   for (const step of steps) assert.equal(step.env.TEMP, context.tmp);
 });
 
