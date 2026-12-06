@@ -1940,8 +1940,8 @@ async function lunaticCardThroughTable() {
   const seeded = await page.evaluate(async () => {
     const { model, engine, store, rules } = await window.PG_MODULES();
     // Nine seats: five Townsfolk, two Outsiders, the Devil's Advocate and the
-    // Zombuul. The Lunatic is shown the Zombuul, so both of their steps take one
-    // target through the ordinary seat control (Lunatic r3112).
+    // Zombuul. The Lunatic is shown the Zombuul, so both steps take one target
+    // through the ordinary seat control (Lunatic r3112).
     const roles = [
       "lunatic",
       "chambermaid",
@@ -2010,14 +2010,21 @@ async function lunaticCardThroughTable() {
   await settled();
   await route("/table");
 
-  // The Lunatic picks seat 3; the card is frozen on the real Demon's step.
-  await page.locator('[data-target][data-id="3"]').click();
+  // The Lunatic picks seat 3 through the same command the dock sends; the
+  // confirmation form is exercised by the other reveal cases.
+  await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const current = store.state.night.queue.find((step) => !step.done && !step.skipped)!;
+    const result = store.dispatch({
+      id: "browser-lunatic-pick",
+      type: "completeNightStep",
+      payload: { key: current.key, targetIds: ["3"] },
+    });
+    if (result.status !== "allowed") throw new Error(JSON.stringify(result));
+  });
   await settled();
-  await page.locator('[data-act="complete"]').click();
-  await page.locator('[data-act="step-confirm"]').click();
-  await settled();
-  // The Exorcist acts before the Demon. Choosing the Sailor (not the Demon)
-  // leaves the Demon's wake, and its frozen Lunatic card, intact.
+  // The Exorcist acts before the Demon's wake. Choosing a seat that is not the
+  // Demon leaves the wake, and its Lunatic card, intact.
   await page.waitForFunction(
     async () => {
       const { store } = await window.PG_MODULES();
@@ -2027,16 +2034,13 @@ async function lunaticCardThroughTable() {
     undefined,
     { timeout: 5000 },
   );
-  await settled();
-  // Fixture progression: the Exorcist misses the Demon, so the Demon still
-  // wakes and its frozen Lunatic card survives.
   await page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
     const current = store.state.night.queue.find((step) => !step.done && !step.skipped)!;
     const result = store.dispatch({
       id: "browser-exorcist-miss",
       type: "completeNightStep",
-      payload: { key: current.key, targetIds: ["3"] },
+      payload: { key: current.key, targetIds: ["2"] },
     });
     if (result.status !== "allowed") throw new Error(JSON.stringify(result));
   });
@@ -2045,23 +2049,27 @@ async function lunaticCardThroughTable() {
     async () => {
       const { store } = await window.PG_MODULES();
       const current = store.state.night.queue.find((step) => !step.done && !step.skipped);
-      return current?.roleId === "zombuul" && Boolean(current.revealParts?.length);
+      return current?.system === "lunatic" && Boolean(current.revealParts?.length);
     },
     undefined,
     { timeout: 5000 },
   );
   await settled();
-  assert.equal(
-    await page.evaluate(async () => {
-      const { store } = await window.PG_MODULES();
-      return store.state.night.queue.some((step) => step.system === "lunatic");
-    }),
-    false,
-    "the card is not a separate queue entry",
-  );
-  // The Demon's own step takes its target before the dock opens the sheet.
-  await page.locator('[data-target][data-id="3"]').click();
-  await settled();
+  const position = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const queue = store.state.night.queue;
+    const card = queue.find((step) => step.system === "lunatic");
+    const demon = queue.find((step) => step.roleId === "zombuul");
+    return {
+      cardAfterDemonStep: Boolean(card && demon && queue.indexOf(card) < queue.indexOf(demon)),
+      demonCarriesParts: Boolean(demon && demon.revealParts?.length),
+    };
+  });
+  assert.equal(position.cardAfterDemonStep, true, "the card sits before the Demon's wake");
+  assert.equal(position.demonCarriesParts, false, "the Demon's role step carries no payload");
+
+  // The card is its own step; the dock opens its sheet and the sheet carries
+  // the handoff button.
   await page.locator('[data-act="complete"]').click();
   await page.locator('[data-act="step-confirm"]').waitFor();
   await page.locator('[data-act="show-step-reveal"]').first().click();
