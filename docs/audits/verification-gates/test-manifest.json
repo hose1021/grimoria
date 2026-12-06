@@ -1962,6 +1962,11 @@
       "name": "a Gambler who names no character keeps their life and the step is completed (BMR-GAMBLER-01)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::a Godfather bag with no Outsider queues no empty card (BMR-GODFATHER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Godfather bag with no Outsider queues no empty card (BMR-GODFATHER-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a good but drunk or poisoned Tea Lady neighbour is still protected",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a good but drunk or poisoned Tea Lady neighbour is still protected"
@@ -2567,9 +2572,9 @@
       "name": "the Godfather learns the Outsiders in play on the first night (BMR-GODFATHER-01)"
     },
     {
-      "key": "src/core/engine/bmr.test.ts::the Godfather's first-night step queues a card with the in-play Outsider tokens (BMR-GODFATHER-01)",
+      "key": "src/core/engine/bmr.test.ts::the Godfather's card appears when its first-night step resolves, naming the in-play Outsider tokens (BMR-GODFATHER-01)",
       "file": "src/core/engine/bmr.test.ts",
-      "name": "the Godfather's first-night step queues a card with the in-play Outsider tokens (BMR-GODFATHER-01)"
+      "name": "the Godfather's card appears when its first-night step resolves, naming the in-play Outsider tokens (BMR-GODFATHER-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::the Goon drinks its first chooser until dusk and takes their alignment (BMR-GOON-01)",
@@ -2642,9 +2647,9 @@
       "name": "the Lunatic wears a Demon mask and the real Demon learns its choice"
     },
     {
-      "key": "src/core/engine/bmr.test.ts::the Lunatic's pick queues the real Demon a card naming the Lunatic and the picks (BMR-LUNATIC-01)",
+      "key": "src/core/engine/bmr.test.ts::the Lunatic's pick is frozen on the real Demon's step, so an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)",
       "file": "src/core/engine/bmr.test.ts",
-      "name": "the Lunatic's pick queues the real Demon a card naming the Lunatic and the picks (BMR-LUNATIC-01)"
+      "name": "the Lunatic's pick is frozen on the real Demon's step, so an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::the Lunatic's simulated choice does not trigger the Goon",
@@ -5077,6 +5082,11 @@
       "name": "manual-only mode is rejected for a same-edition script (SYS-SCRIPTS-10)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::a certified mixed pool keeps the Godfather card and places it after its step (MIXED-REVEAL-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a certified mixed pool keeps the Godfather card and places it after its step (MIXED-REVEAL-01)"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::a certified mixed script composes one official queue across TB, BMR and S&V (MIXED-QUEUE-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a certified mixed script composes one official queue across TB, BMR and S&V (MIXED-QUEUE-01)"
@@ -5115,6 +5125,11 @@
       "key": "src/core/engine/mixed.test.ts::a mixed non-Demon ability respects the Innkeeper's protection (MIXED-PROTECTION-04)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a mixed non-Demon ability respects the Innkeeper's protection (MIXED-PROTECTION-04)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a mixed pool normalizes the reveal rank against the official night order (MIXED-REVEAL-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a mixed pool normalizes the reveal rank against the official night order (MIXED-REVEAL-02)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::a mixed S&V Demon respects the BMR Fool's first death (MIXED-PROTECTION-03)",
@@ -5447,9 +5462,19 @@
       "name": "a borrowed death-triggered ability wakes after the Philosopher dies"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a Cerenovus madness execution can happen during the following night",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Cerenovus madness execution can happen during the following night"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a Cerenovus target who dies keeps the legal card (SNV-CERENOVUS-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Cerenovus target who dies keeps the legal card (SNV-CERENOVUS-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a Cerenovus the Vigormortis killed keeps waking and makes a player mad (SNV-CERENOVUS-01, SNV-VIGORMORTIS-01)",
@@ -5940,6 +5965,11 @@
       "key": "src/core/engine/snv.test.ts::a Sweetheart poisoned at death makes nobody drunk even after recovering (SNV-SWEETHEART-02)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Sweetheart poisoned at death makes nobody drunk even after recovering (SNV-SWEETHEART-02)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a token reveal survives replay, undo, redo, export and a reloaded save (SNV-CERENOVUS-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a token reveal survives replay, undo, redo, export and a reloaded save (SNV-CERENOVUS-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a Townsfolk information step demands the host's answer while the Vortox lives (SNV-VORTOX-02)",
@@ -9639,6 +9669,11 @@
       "name": "drunk-slayer"
     },
     {
+      "key": "scripts/browser-check.ts::evil-twin-card",
+      "file": "scripts/browser-check.ts",
+      "name": "evil-twin-card"
+    },
+    {
       "key": "scripts/browser-check.ts::evil-twin-introduction",
       "file": "scripts/browser-check.ts",
       "name": "evil-twin-introduction"
@@ -9662,6 +9697,11 @@
       "key": "scripts/browser-check.ts::game-end-chronicle",
       "file": "scripts/browser-check.ts",
       "name": "game-end-chronicle"
+    },
+    {
+      "key": "scripts/browser-check.ts::godfather-card",
+      "file": "scripts/browser-check.ts",
+      "name": "godfather-card"
     },
     {
       "key": "scripts/browser-check.ts::goon-alignment",
@@ -9702,6 +9742,11 @@
       "key": "scripts/browser-check.ts::load and identity",
       "file": "scripts/browser-check.ts",
       "name": "load and identity"
+    },
+    {
+      "key": "scripts/browser-check.ts::lunatic-card",
+      "file": "scripts/browser-check.ts",
+      "name": "lunatic-card"
     },
     {
       "key": "scripts/browser-check.ts::lunatic-setup",

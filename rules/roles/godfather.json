@@ -15,7 +15,11 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "the Godfather's first-night step queues a card with the in-play Outsider tokens (BMR-GODFATHER-01)"
+          "name": "the Godfather's card appears when its first-night step resolves, naming the in-play Outsider tokens (BMR-GODFATHER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Godfather bag with no Outsider queues no empty card (BMR-GODFATHER-01)"
         }
       ]
     },

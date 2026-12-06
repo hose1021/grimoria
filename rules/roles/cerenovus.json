@@ -92,6 +92,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a poisoned Cerenovus makes nobody mad and queues no card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus target who dies keeps the legal card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a token reveal survives replay, undo, redo, export and a reloaded save (SNV-CERENOVUS-01)"
         }
       ]
     }

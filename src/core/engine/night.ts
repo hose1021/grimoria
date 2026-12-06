@@ -329,7 +329,13 @@ export function buildMixedNightQueue(
     ...buildTbNightQueue(state),
     ...buildBmrNightQueue(state, ports),
     ...buildSvNightQueue(state),
-  ].filter((step) => step.kind !== "system");
+  ].filter(
+    // The introduction pair is rebuilt below at its official position. Every
+    // other system step is a rule-driven reveal with its own pinned placement,
+    // so dropping it would silently remove a card the rules require.
+    (step) =>
+      step.kind !== "system" || (step.system !== "minioninfo" && step.system !== "demoninfo"),
+  );
   return normalizeMixedQueue([...buildMixedSystemSteps(state, night), ...steps], night);
 }
 
@@ -410,7 +416,8 @@ export function pruneDeadSteps(state: GameState, ports: CommandExecutionContext)
     if (!step.actorId) continue;
     // Barber r3341 and Pit-Hag r3326 wake the changed player without an alive
     // restriction, so death must not prune that legal handoff. A reveal is an
-    // information handoff, so every reveal kind survives the death sweep.
+    // information handoff, so every reveal kind survives the death sweep; a
+    // role step is not a reveal even when it carries a card.
     if (isRevealStep(step)) continue;
     if (DEATH_TRIGGERED[step.roleId || ""]) continue;
     const actor = playerById(state, step.actorId);

@@ -250,6 +250,12 @@ export interface PendingStep {
   [key: string]: unknown;
 }
 
+export type RevealPartType =
+  | { readonly kind: "placard"; readonly placard: string }
+  | { readonly kind: "role"; readonly roleId: RoleId }
+  | { readonly kind: "player"; readonly playerId: string }
+  | { readonly kind: "alignment"; readonly alignment: string };
+
 export interface NightStep {
   key: string;
   kind: string;
@@ -286,6 +292,12 @@ export interface NightStep {
   previousTarget?: string;
   given?: Record<string, unknown> | null;
   result?: Record<string, unknown> | null;
+  /**
+   * The frozen parts a rule-driven reveal shows. Written once when the
+   * originating step resolves, so a later correction cannot rewrite a card the
+   * Storyteller already opened.
+   */
+  revealParts?: RevealPartType[];
   [key: string]: unknown;
 }
 

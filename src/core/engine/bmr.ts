@@ -1,4 +1,11 @@
-import type { DeadAt, GameState, NightStep, Player, RoleId } from "../model/types.ts";
+import type {
+  DeadAt,
+  GameState,
+  NightStep,
+  Player,
+  RevealPartType,
+  RoleId,
+} from "../model/types.ts";
 
 import type { AbilityNote } from "../roles/ability.ts";
 import type { TargetMode } from "../roles/types.ts";
@@ -50,7 +57,6 @@ import {
   insertRevealStep,
   insertStepInto,
   nightAt,
-  revealStep,
   setStepNote,
 } from "./context.ts";
 import { lifecycleGuard } from "./lifecycle.ts";
@@ -388,11 +394,6 @@ export function buildBmrNightQueue(
         { outsiders: outsiders.join(", ") || "—" },
         "Изгои в игре: " + (outsiders.map(roleLabel).join(", ") || "—") + ".",
       );
-      // Godfather r2394: "Show them the character tokens of all Outsiders in
-      // play." The card and the note read one list.
-      if (queuesTokenReveals(ports.rulesetVersion) && actor) {
-        steps.push(revealStep(state, "godfather", actor, index + 0.05));
-      }
     }
     steps.push(step);
   });
@@ -507,6 +508,9 @@ export function keepDemonAsleep(
       demonStep.skipped = true;
     }
     setStepNote(demonStep, note.key, note.vars || null, note.text);
+    // The Demon does not wake, so the Lunatic card frozen on its step is not
+    // shown tonight; only the Exorcist reveal below is addressed to it.
+    if (demonStep.revealParts?.length) delete demonStep.revealParts;
   }
   addLog(state, { secret: true, kind: "night", title: log.title, detail: log.detail }, ports);
   // Exorcist r2973: "wake the Demon. Show them the THIS CHARACTER SELECTED YOU
@@ -555,6 +559,15 @@ export function completeBmrStep(
     if (state.setup.lunaticShownId === "po" && at.number > 1)
       actor.used.poNoOne = targets.length === 0;
     if (at.number > 1) reportLunaticChoice(state, step, actor, targets, ports);
+    return;
+  }
+  if (role === "godfather" && actor && step.kind === "role" && at.number === 1) {
+    // Godfather r2394: "Show them the character tokens of all Outsiders in
+    // play." The card appears once the step resolves, so it always follows it.
+    // A bag with no Outsider has nothing to show and gets no empty card.
+    if (queuesTokenReveals(ports.rulesetVersion) && livingCharactersOf(state, "outsider").length) {
+      insertRevealStep(state, "godfather", actor, (Number(step.order) || 0) + 0.05);
+    }
     return;
   }
   if (role === "courtier" && actor) {
@@ -739,14 +752,16 @@ function reportLunaticChoice(
   demonStep.noteVars = vars;
   demonStep.note = text;
   // Lunatic r3112: "Wake the real Demon, point at the Lunatic, show the Lunatic
-  // token, and point at the players that the Lunatic chose." The card comes
-  // just before the Demon acts. A Demon that does not wake tonight keeps only
-  // the note, so the card cannot promise a wake that never happens.
-  if (queuesTokenReveals(ports.rulesetVersion) && !demonStep.blocked) {
-    insertRevealStep(state, "lunatic", demon, (Number(demonStep.order) || 0) - 0.05, [
-      lunatic.id,
-      ...chosen.map((player) => player.id),
-    ]);
+  // token, and point at the players that the Lunatic chose." The card belongs
+  // to the Demon's own wake, so it is frozen there and disappears with that
+  // wake if the Exorcist blocks it.
+  if (queuesTokenReveals(ports.rulesetVersion)) {
+    const parts: RevealPartType[] = [
+      { kind: "player", playerId: lunatic.id },
+      { kind: "role", roleId: "lunatic" },
+      ...chosen.map((player) => ({ kind: "player", playerId: player.id }) as RevealPartType),
+    ];
+    demonStep.revealParts = parts;
   }
 }
 

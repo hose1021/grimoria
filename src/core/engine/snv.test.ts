@@ -74,7 +74,8 @@ import type { PrivateReveal } from "../model/reveal.ts";
 import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "./command-versions.ts";
 import { FIRST_NIGHT_TINKER_RULESET_VERSION } from "./command-versions.ts";
 import { OPEN_PITHAG_STEP_RULESET_VERSION } from "./command-versions.ts";
-import { STEP_CHOICE_LOG_RULESET_VERSION } from "./command-versions.ts";
+import { RULESET_VERSION, STEP_CHOICE_LOG_RULESET_VERSION } from "./command-versions.ts";
+import { pruneDeadSteps } from "./night.ts";
 import { abnormalLedgerConsumer } from "../../application/read-models/table.ts";
 
 // A fixture skips a step as the recorded ruleset did, so its journal, notes and
@@ -8417,4 +8418,125 @@ test("a queued reveal step survives journal replay, undo, redo and a reloaded sa
 
   const reloaded = createGameStore(revealStorePorts(storage));
   assert.deepEqual(revealKeys(reloaded.state), live, "a reloaded save shows the reveals again");
+});
+
+test("a Cerenovus target who dies keeps the legal card (SNV-CERENOVUS-01)", () => {
+  const state = cerenovusGame();
+  laterNight(state);
+  const step = stepFor(state, "cerenovus");
+  assert.equal(
+    runStep(state, "reveal-cerenovus-dead", { key: step.key, targetIds: ["3"], roleId: "artist" })
+      .status,
+    "allowed",
+  );
+  const card = state.night.queue.find((candidate) => candidate.system === "cerenovus")!;
+  assert.ok(card, "the card exists");
+  // The chosen player dies between the choice and the card. The rules still
+  // tell the Storyteller to show them what they must be mad about, so the
+  // handoff is not an ability wake and must survive the death sweep.
+  kill(state, "3", "ability", { phase: "night", number: 2 }, { ability: "nodashii" });
+  pruneDeadSteps(state, { ...systemPorts, rulesetVersion: RULESET_VERSION });
+  assert.equal(card.skipped, false, "death does not remove a legal information handoff");
+  assert.equal(card.done, false);
+  assert.equal(
+    runStep(state, "reveal-cerenovus-dead-complete", { key: card.key }).status,
+    "allowed",
+    "a dead recipient can still be shown the card",
+  );
+});
+
+test("a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)", () => {
+  const state = cerenovusGame();
+  laterNight(state);
+  const step = stepFor(state, "cerenovus");
+  assert.equal(
+    runStep(state, "reveal-cerenovus-freeze", { key: step.key, targetIds: ["3"], roleId: "artist" })
+      .status,
+    "allowed",
+  );
+  const card = state.night.queue.find((candidate) => candidate.system === "cerenovus")!;
+  const before = JSON.parse(JSON.stringify(stepReveal(state, card)!.parts));
+  assert.deepEqual(before, [
+    { kind: "placard", placard: "selected-you" },
+    { kind: "role", roleId: "cerenovus" },
+    { kind: "role", roleId: "artist" },
+  ]);
+
+  // The Storyteller corrects the madness to another character.
+  for (const effect of state.effects) {
+    if (effect.kind === "madness" && effect.targetId === "3") effect.roleId = "sage";
+  }
+  assert.deepEqual(
+    stepReveal(state, card)!.parts,
+    before,
+    "the opened card keeps the parts it was created with",
+  );
+  assert.deepEqual(card.revealParts, before, "the step stores the frozen payload");
+});
+
+test("a token reveal survives replay, undo, redo, export and a reloaded save (SNV-CERENOVUS-01)", () => {
+  const storage = revealStorage();
+  const game = createGameStore(revealStorePorts(storage));
+  const state = cerenovusGame();
+  laterNight(state);
+  assert.equal(game.replaceState(state).ok, true);
+  const step = game.state.night.queue.find((candidate) => candidate.roleId === "cerenovus")!;
+
+  const prepared = game.prepare({
+    type: "completeNightStep",
+    payload: { key: step.key, targetIds: ["3"], roleId: "artist" },
+  });
+  assert.equal(prepared.ok, true, prepared.ok ? "" : prepared.reason);
+  if (!prepared.ok) return;
+  assert.equal(
+    game.state.night.queue.some((c) => c.system === "cerenovus"),
+    false,
+    "preview mutates nothing",
+  );
+  assert.equal(game.dispatch(prepared.command).status, "allowed");
+
+  const cardKeys = () =>
+    game.state.night.queue
+      .filter((c) => c.system === "cerenovus")
+      .map((c) => c.key)
+      .sort();
+  const partsOf = () => {
+    const card = game.state.night.queue.find((c) => c.system === "cerenovus")!;
+    return game.state.night.queue.length ? stepReveal(game.state, card)!.parts : null;
+  };
+  const live = cardKeys();
+  assert.equal(live.length, 1, "the step queues one card");
+  const frozen = JSON.parse(JSON.stringify(partsOf()));
+
+  const replayed = replay(game.state.journal);
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (!replayed.ok) return;
+  assert.deepEqual(
+    replayed.state.night.queue
+      .filter((c) => c.system === "cerenovus")
+      .map((c) => c.key)
+      .sort(),
+    live,
+    "replay rebuilds the card",
+  );
+
+  assert.equal(game.undo().ok, true);
+  assert.deepEqual(cardKeys(), [], "undo removes the card");
+  assert.equal(game.redo().ok, true);
+  assert.deepEqual(cardKeys(), live, "redo restores the card");
+  assert.deepEqual(JSON.parse(JSON.stringify(partsOf())), frozen, "redo restores the same payload");
+
+  const exported = exportGame(game.state);
+  const reloaded = createGameStore(revealStorePorts(revealStorage()));
+  const imported = importGame(exported);
+  assert.equal(imported.ok, true, imported.ok ? "" : imported.error);
+  if (!imported.ok) return;
+  assert.equal(reloaded.replaceState(imported.state).ok, true);
+  const kept = reloaded.state.night.queue.find((c) => c.system === "cerenovus");
+  assert.ok(kept, "an exported save carries the card");
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(stepReveal(reloaded.state, kept)!.parts)),
+    frozen,
+    "a reloaded save shows the same frozen payload",
+  );
 });

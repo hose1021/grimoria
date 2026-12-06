@@ -23,7 +23,7 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "the Lunatic's pick queues the real Demon a card naming the Lunatic and the picks (BMR-LUNATIC-01)"
+          "name": "the Lunatic's pick is frozen on the real Demon's step, so an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
         }
       ]
     }

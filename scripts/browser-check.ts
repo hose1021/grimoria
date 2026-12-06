@@ -419,6 +419,9 @@ export const browserCases: BrowserCase[] = [
   { name: "reveal-placards", run: privateRevealPlacards, focused: true },
   { name: "step-reveal", run: stepRevealThroughTable, focused: true },
   { name: "token-reveal", run: tokenRevealThroughTable, focused: true },
+  { name: "godfather-card", run: godfatherCardThroughTable, focused: true },
+  { name: "evil-twin-card", run: evilTwinCardsThroughTable, focused: true },
+  { name: "lunatic-card", run: lunaticCardThroughTable, focused: true },
   { name: "storefront-welcome", run: storefrontWelcomeAt390, focused: true },
   { name: "heir-reload", run: heirChoiceSurvivesReload, focused: true },
   { name: "vortox-label", run: vortoxFalseInformationLabel, focused: true },
@@ -1713,6 +1716,368 @@ async function tokenRevealThroughTable() {
     "the card goes to the Demon",
   );
   await page.screenshot({ path: join(screenshots, "exorcist-card-390.png") });
+  await page.locator('[data-act="hide-card"]').click();
+  await page.locator("[data-player-card]").waitFor({ state: "detached" });
+}
+
+// Three rule-driven reveals the pinned pages address to one player: the
+// Godfather's in-play Outsider tokens (r2394), the Twin pair (r3101) and the
+// Lunatic's pick (r3112). Each opens from the step that produced it and stops
+// at the end of that step's own form.
+async function godfatherCardThroughTable() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seeded = await page.evaluate(async () => {
+    const { model, engine, store, rules } = await window.PG_MODULES();
+    const roles = [
+      "godfather",
+      "chambermaid",
+      "sailor",
+      "gambler",
+      "courtier",
+      "moonchild",
+      "tinker",
+      "po",
+    ];
+    const game = model.createGame(8);
+    game.scriptId = "bmr";
+    game.script = {
+      ...game.script,
+      id: "bmr",
+      name: "Bad Moon Rising",
+      edition: "bmr",
+      roles: [...rules.BMR_ALL],
+    };
+    game.setup.count = 8;
+    game.setup.roles = [...roles];
+    game.setup.bluffs = ["innkeeper", "gossip", "fool"];
+    game.order.forEach((id) => {
+      game.players[id].name = "Player " + id;
+      game.players[id].claimed = true;
+    });
+    const dealt = engine.dealGame(game, {
+      assignment: {
+        "1": "godfather",
+        "2": "chambermaid",
+        "3": "sailor",
+        "4": "gambler",
+        "5": "courtier",
+        "6": "moonchild",
+        "7": "tinker",
+        "8": "po",
+      },
+    });
+    if (!dealt.ok) return dealt;
+    engine.autoSecrets(game);
+    game.phase = "seat";
+    if (!engine.startNight(game).ok) return { ok: false, error: "night 1 did not start" };
+    while (engine.currentStep(game) && engine.currentStep(game)!.roleId !== "godfather") {
+      window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
+    }
+    if (engine.currentStep(game)?.roleId !== "godfather") {
+      return { ok: false, error: "the Godfather does not wake" };
+    }
+    const errors = model.validateState(game);
+    if (errors.length) return { ok: false, errors };
+    store.replaceState(game);
+    dispatchEvent(new PopStateEvent("popstate"));
+    return { ok: true };
+  });
+  assert.equal(seeded.ok, true, JSON.stringify(seeded));
+  await settled();
+  await route("/table");
+
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  await page.waitForFunction(
+    async () => {
+      const { store } = await window.PG_MODULES();
+      const current = store.state.night.queue.find((step) => !step.done && !step.skipped);
+      return current?.system === "godfather";
+    },
+    undefined,
+    { timeout: 5000 },
+  );
+  await settled();
+  const outsiders = await page.evaluate(async () => {
+    const { store, model } = await window.PG_MODULES();
+    const { state } = store;
+    return state.order
+      .filter((id) => model.realTeamOf(state.players[id]) === "good")
+      .filter((id) => {
+        const role = state.players[id].roleId;
+        return role === "moonchild" || role === "tinker";
+      })
+      .map((id) => state.players[id].roleId)
+      .sort();
+  });
+
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="step-confirm"]').waitFor();
+  await page.locator('[data-act="show-step-reveal"]').first().click();
+  await page.locator("[data-player-card]").waitFor();
+  const tokens = await page
+    .locator('[data-reveal-part="role"] [data-role-token]')
+    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-role-token")).sort());
+  assert.deepEqual(tokens, outsiders, "the card shows exactly the in-play Outsider tokens");
+  assert.equal(
+    await page.locator('[data-reveal-part="placard"]').count(),
+    0,
+    "the Godfather card carries tokens only",
+  );
+  assert.match(await page.locator("[data-reveal-recipient]").innerText(), /Player 1/);
+  await page.screenshot({ path: join(screenshots, "godfather-card-390.png") });
+  await page.locator('[data-act="hide-card"]').click();
+  await page.locator("[data-player-card]").waitFor({ state: "detached" });
+}
+
+async function evilTwinCardsThroughTable() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seeded = await page.evaluate(async () => {
+    const { model, engine, store, rules } = await window.PG_MODULES();
+    const roles = [
+      "clockmaker",
+      "dreamer",
+      "artist",
+      "snakecharmer",
+      "klutz",
+      "sweetheart",
+      "eviltwin",
+      "fanggu",
+    ];
+    const game = model.createGame(8);
+    game.scriptId = "snv";
+    game.script = {
+      ...game.script,
+      id: "snv",
+      name: "Sects & Violets",
+      edition: "snv",
+      roles: [...rules.SNV_ALL],
+    };
+    game.setup.count = 8;
+    game.setup.roles = [...roles];
+    game.setup.bluffs = ["juggler", "savant", "mutant"];
+    game.setup.evilTwinGoodId = "clockmaker";
+    game.order.forEach((id) => {
+      game.players[id].name = "Player " + id;
+      game.players[id].claimed = true;
+    });
+    const dealt = engine.dealGame(game, {
+      assignment: {
+        "1": "clockmaker",
+        "2": "dreamer",
+        "3": "artist",
+        "4": "snakecharmer",
+        "5": "klutz",
+        "6": "sweetheart",
+        "7": "eviltwin",
+        "8": "fanggu",
+      },
+    });
+    if (!dealt.ok) return dealt;
+    engine.autoSecrets(game);
+    game.phase = "seat";
+    if (!engine.startNight(game).ok) return { ok: false, error: "night 1 did not start" };
+    while (engine.currentStep(game) && engine.currentStep(game)!.roleId !== "eviltwin") {
+      window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
+    }
+    if (engine.currentStep(game)?.roleId !== "eviltwin") {
+      return { ok: false, error: "the Evil Twin does not wake" };
+    }
+    const errors = model.validateState(game);
+    if (errors.length) return { ok: false, errors };
+    store.replaceState(game);
+    dispatchEvent(new PopStateEvent("popstate"));
+    return { ok: true, pair: [game.setup.evilTwinGoodPlayerId, game.setup.evilTwinPlayerId] };
+  });
+  assert.equal(seeded.ok, true, JSON.stringify(seeded));
+  await settled();
+  await route("/table");
+
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  await page.waitForFunction(
+    async () => {
+      const { store } = await window.PG_MODULES();
+      const current = store.state.night.queue.find((step) => !step.done && !step.skipped);
+      return current?.system === "eviltwin";
+    },
+    undefined,
+    { timeout: 5000 },
+  );
+  await settled();
+  assert.equal(
+    await page.evaluate(async () => {
+      const { store } = await window.PG_MODULES();
+      return store.state.night.queue.filter((step) => step.system === "eviltwin").length;
+    }),
+    2,
+    "each twin has a card",
+  );
+
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="step-confirm"]').waitFor();
+  await page.locator('[data-act="show-step-reveal"]').first().click();
+  await page.locator("[data-player-card]").waitFor();
+  assert.equal(
+    await page.locator('[data-reveal-part="player"]').count(),
+    1,
+    "a twin card points at the other twin",
+  );
+  assert.equal(
+    await page.locator('[data-reveal-part="role"] [data-role-token]').count(),
+    1,
+    "a twin card shows the other twin's character",
+  );
+  await page.screenshot({ path: join(screenshots, "evil-twin-card-390.png") });
+  await page.locator('[data-act="hide-card"]').click();
+  await page.locator("[data-player-card]").waitFor({ state: "detached" });
+}
+
+async function lunaticCardThroughTable() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seeded = await page.evaluate(async () => {
+    const { model, engine, store, rules } = await window.PG_MODULES();
+    // Nine seats: five Townsfolk, two Outsiders, the Devil's Advocate and the
+    // Zombuul. The Lunatic is shown the Zombuul, so both of their steps take one
+    // target through the ordinary seat control (Lunatic r3112).
+    const roles = [
+      "lunatic",
+      "chambermaid",
+      "sailor",
+      "courtier",
+      "exorcist",
+      "gambler",
+      "moonchild",
+      "devilsadvocate",
+      "zombuul",
+    ];
+    const game = model.createGame(9);
+    game.scriptId = "bmr";
+    game.script = {
+      ...game.script,
+      id: "bmr",
+      name: "Bad Moon Rising",
+      edition: "bmr",
+      roles: [...rules.BMR_ALL],
+    };
+    game.setup.count = 9;
+    game.setup.roles = [...roles];
+    game.setup.bluffs = ["innkeeper", "gossip", "fool"];
+    game.setup.lunaticShownId = "zombuul";
+    game.order.forEach((id) => {
+      game.players[id].name = "Player " + id;
+      game.players[id].claimed = true;
+    });
+    const dealt = engine.dealGame(game, {
+      assignment: {
+        "1": "lunatic",
+        "2": "chambermaid",
+        "3": "sailor",
+        "4": "courtier",
+        "5": "exorcist",
+        "6": "gambler",
+        "7": "moonchild",
+        "8": "devilsadvocate",
+        "9": "zombuul",
+      },
+    });
+    if (!dealt.ok) return dealt;
+    engine.autoSecrets(game);
+    game.phase = "seat";
+    if (!engine.startNight(game).ok) return { ok: false, error: "night 1 did not start" };
+    while (engine.currentStep(game)) {
+      window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
+    }
+    if (!engine.endNight(game).ok || !engine.endDay(game).ok) {
+      return { ok: false, error: "day 1 did not end" };
+    }
+    if (!engine.startNight(game).ok) return { ok: false, error: "night 2 did not start" };
+    while (engine.currentStep(game) && engine.currentStep(game)!.roleId !== "lunatic") {
+      window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
+    }
+    if (engine.currentStep(game)?.roleId !== "lunatic") {
+      return { ok: false, error: "the Lunatic does not wake" };
+    }
+    const errors = model.validateState(game);
+    if (errors.length) return { ok: false, errors };
+    store.replaceState(game);
+    dispatchEvent(new PopStateEvent("popstate"));
+    return { ok: true };
+  });
+  assert.equal(seeded.ok, true, JSON.stringify(seeded));
+  await settled();
+  await route("/table");
+
+  // The Lunatic picks seat 3; the card is frozen on the real Demon's step.
+  await page.locator('[data-target][data-id="3"]').click();
+  await settled();
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  // The Exorcist acts before the Demon. Choosing the Sailor (not the Demon)
+  // leaves the Demon's wake, and its frozen Lunatic card, intact.
+  await page.waitForFunction(
+    async () => {
+      const { store } = await window.PG_MODULES();
+      const current = store.state.night.queue.find((step) => !step.done && !step.skipped);
+      return current?.roleId === "exorcist";
+    },
+    undefined,
+    { timeout: 5000 },
+  );
+  await settled();
+  // Fixture progression: the Exorcist misses the Demon, so the Demon still
+  // wakes and its frozen Lunatic card survives.
+  await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const current = store.state.night.queue.find((step) => !step.done && !step.skipped)!;
+    const result = store.dispatch({
+      id: "browser-exorcist-miss",
+      type: "completeNightStep",
+      payload: { key: current.key, targetIds: ["3"] },
+    });
+    if (result.status !== "allowed") throw new Error(JSON.stringify(result));
+  });
+  await settled();
+  await page.waitForFunction(
+    async () => {
+      const { store } = await window.PG_MODULES();
+      const current = store.state.night.queue.find((step) => !step.done && !step.skipped);
+      return current?.roleId === "zombuul" && Boolean(current.revealParts?.length);
+    },
+    undefined,
+    { timeout: 5000 },
+  );
+  await settled();
+  assert.equal(
+    await page.evaluate(async () => {
+      const { store } = await window.PG_MODULES();
+      return store.state.night.queue.some((step) => step.system === "lunatic");
+    }),
+    false,
+    "the card is not a separate queue entry",
+  );
+  // The Demon's own step takes its target before the dock opens the sheet.
+  await page.locator('[data-target][data-id="3"]').click();
+  await settled();
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="step-confirm"]').waitFor();
+  await page.locator('[data-act="show-step-reveal"]').first().click();
+  await page.locator("[data-player-card]").waitFor();
+  assert.equal(
+    await page.locator('[data-reveal-part="role"] [data-role-token="lunatic"]').count(),
+    1,
+    "the card shows the Lunatic token to the real Demon",
+  );
+  assert.equal(
+    await page.locator('[data-reveal-part="player"]').count(),
+    2,
+    "the card points at the Lunatic and at the pick",
+  );
+  assert.match(await page.locator("[data-reveal-recipient]").innerText(), /Player 9/);
+  await page.screenshot({ path: join(screenshots, "lunatic-card-390.png") });
   await page.locator('[data-act="hide-card"]').click();
   await page.locator("[data-player-card]").waitFor({ state: "detached" });
 }

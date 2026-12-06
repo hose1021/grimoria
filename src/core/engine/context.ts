@@ -28,6 +28,7 @@ import {
 import { idSuffix } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import type { RevealStepKind } from "../model/reveal.ts";
+import { revealPartsFor } from "../model/reveal.ts";
 
 export function nightAt(state: GameState): DeadAt {
   return { phase: "night", number: Math.max(1, state.night.number || 1) };
@@ -52,7 +53,7 @@ export function revealStep(
   order: number,
   targetIds: readonly string[] = [],
 ): NightStep {
-  return {
+  const step: NightStep = {
     key: stepKey(state, order, kind, player.id),
     kind: "system",
     system: kind,
@@ -73,6 +74,11 @@ export function revealStep(
     skipped: false,
     completedAt: null,
   };
+  // The card is frozen here, at the moment its source resolved, so a later
+  // correction cannot rewrite what the recipient was shown.
+  const parts = revealPartsFor(state, step, player);
+  if (parts) step.revealParts = parts;
+  return step;
 }
 
 /** Adds a rule-driven private reveal step that shows the player a handoff. */

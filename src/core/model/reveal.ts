@@ -1,7 +1,7 @@
 // One private reveal is an ordered sequence shown to one recipient. A manual
 // placard is a conversation aid that writes no state; a rule-driven reveal
 // names the night step that produces it, and that step is its only record.
-import type { Alignment, GameState, NightStep, RoleId } from "./types.ts";
+import type { Alignment, GameState, NightStep, Player, RoleId } from "./types.ts";
 import { roleTeam } from "./rules.ts";
 import { livingCharactersOf, playerById, realTeamOf } from "./state.ts";
 
@@ -92,10 +92,41 @@ export function isRevealStep(step: NightStep): boolean {
 export function stepReveal(state: GameState, step: NightStep): PrivateReveal | null {
   if (!step.actorId) return null;
   const player = playerById(state, step.actorId);
-  if (!player || !player.roleId) return null;
-  const roleId = player.roleId;
+  if (!player) return null;
   const source: RevealSource = { kind: "step", stepKey: step.key };
+  // A card frozen on its step is shown from that step, whether the step is a
+  // reveal of its own or the role step that addresses the card to a player.
+  if (step.revealParts?.length) {
+    return { recipientId: player.id, source, parts: step.revealParts as readonly RevealPart[] };
+  }
+  if (!player.roleId) return null;
+  return derivedReveal(state, step, player, source);
+}
+
+/**
+ * The parts a reveal shows, computed from the state at the moment its source
+ * resolved. The engine freezes this list on the step so the card cannot drift.
+ */
+export function revealPartsFor(
+  state: GameState,
+  step: NightStep,
+  player: Player,
+): RevealPart[] | null {
+  const source: RevealSource = { kind: "step", stepKey: step.key };
+  const parts = derivedReveal(state, step, player, source)?.parts;
+  return parts ? [...parts] : null;
+}
+
+/** The parts an older step without a frozen payload still derives. */
+function derivedReveal(
+  state: GameState,
+  step: NightStep,
+  player: Player,
+  source: RevealSource,
+): PrivateReveal | null {
+  const roleId = player.roleId;
   const youAre: RevealPart = { kind: "placard", placard: "you-are" };
+  if (!roleId) return null;
   const role: RevealPart = { kind: "role", roleId };
   if (step.system === "rolechange") {
     return { recipientId: player.id, source, parts: [youAre, role] };

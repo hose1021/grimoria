@@ -5323,6 +5323,14 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus target who dies keeps the legal card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Cerenovus the Vigormortis killed keeps waking and makes a player mad (SNV-CERENOVUS-01, SNV-VIGORMORTIS-01)"
         },
         {
@@ -5348,6 +5356,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a poisoned Cerenovus suspends the madness and it resumes when healthy (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a token reveal survives replay, undo, redo, export and a reloaded save (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5444,6 +5456,14 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus target who dies keeps the legal card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Cerenovus the Vigormortis killed keeps waking and makes a player mad (SNV-CERENOVUS-01, SNV-VIGORMORTIS-01)"
         },
         {
@@ -5469,6 +5489,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a poisoned Cerenovus suspends the madness and it resumes when healthy (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a token reveal survives replay, undo, redo, export and a reloaded save (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5565,6 +5589,14 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus target who dies keeps the legal card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Cerenovus the Vigormortis killed keeps waking and makes a player mad (SNV-CERENOVUS-01, SNV-VIGORMORTIS-01)"
         },
         {
@@ -5590,6 +5622,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a poisoned Cerenovus suspends the madness and it resumes when healthy (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a token reveal survives replay, undo, redo, export and a reloaded save (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5686,6 +5722,14 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus target who dies keeps the legal card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Cerenovus the Vigormortis killed keeps waking and makes a player mad (SNV-CERENOVUS-01, SNV-VIGORMORTIS-01)"
         },
         {
@@ -5711,6 +5755,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a poisoned Cerenovus suspends the madness and it resumes when healthy (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a token reveal survives replay, undo, redo, export and a reloaded save (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5807,6 +5855,14 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus target who dies keeps the legal card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Cerenovus the Vigormortis killed keeps waking and makes a player mad (SNV-CERENOVUS-01, SNV-VIGORMORTIS-01)"
         },
         {
@@ -5832,6 +5888,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a poisoned Cerenovus suspends the madness and it resumes when healthy (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a token reveal survives replay, undo, redo, export and a reloaded save (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5928,6 +5988,14 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus target who dies keeps the legal card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Cerenovus the Vigormortis killed keeps waking and makes a player mad (SNV-CERENOVUS-01, SNV-VIGORMORTIS-01)"
         },
         {
@@ -5953,6 +6021,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a poisoned Cerenovus suspends the madness and it resumes when healthy (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a token reveal survives replay, undo, redo, export and a reloaded save (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -6049,6 +6121,14 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus target who dies keeps the legal card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Cerenovus the Vigormortis killed keeps waking and makes a player mad (SNV-CERENOVUS-01, SNV-VIGORMORTIS-01)"
         },
         {
@@ -6074,6 +6154,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a poisoned Cerenovus suspends the madness and it resumes when healthy (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a token reveal survives replay, undo, redo, export and a reloaded save (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -9323,6 +9407,10 @@
           "name": "the Exorcist stops the chosen Demon's wake"
         },
         {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic's pick is frozen on the real Demon's step, so an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
+        },
+        {
           "file": "src/core/roles/exorcist/role.test.ts",
           "name": "a healthy Exorcist who chooses the Demon records the choice and keeps the Demon asleep (BMR-EXORCIST-01, BMR-EXORCIST-02)"
         }
@@ -9442,6 +9530,10 @@
           "name": "the Exorcist stops the chosen Demon's wake"
         },
         {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic's pick is frozen on the real Demon's step, so an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
+        },
+        {
           "file": "src/core/roles/exorcist/role.test.ts",
           "name": "a healthy Exorcist who chooses the Demon records the choice and keeps the Demon asleep (BMR-EXORCIST-01, BMR-EXORCIST-02)"
         }
@@ -9509,6 +9601,10 @@
           "name": "the Exorcist stops the chosen Demon's wake"
         },
         {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic's pick is frozen on the real Demon's step, so an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
+        },
+        {
           "file": "src/core/roles/exorcist/role.test.ts",
           "name": "a healthy Exorcist who chooses the Demon records the choice and keeps the Demon asleep (BMR-EXORCIST-01, BMR-EXORCIST-02)"
         }
@@ -9574,6 +9670,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Exorcist stops the chosen Demon's wake"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic's pick is frozen on the real Demon's step, so an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
         },
         {
           "file": "src/core/roles/exorcist/role.test.ts",
@@ -9654,6 +9754,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Exorcist stops the chosen Demon's wake"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic's pick is frozen on the real Demon's step, so an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
         },
         {
           "file": "src/core/roles/exorcist/role.test.ts",
@@ -11492,11 +11596,15 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Godfather bag with no Outsider queues no empty card (BMR-GODFATHER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Godfather learns the Outsiders in play on the first night (BMR-GODFATHER-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "the Godfather's first-night step queues a card with the in-play Outsider tokens (BMR-GODFATHER-01)"
+          "name": "the Godfather's card appears when its first-night step resolves, naming the in-play Outsider tokens (BMR-GODFATHER-01)"
         }
       ],
       "engineLevels": [
@@ -15282,7 +15390,7 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "the Lunatic's pick queues the real Demon a card naming the Lunatic and the picks (BMR-LUNATIC-01)"
+          "name": "the Lunatic's pick is frozen on the real Demon's step, so an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -15333,7 +15441,7 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "the Lunatic's pick queues the real Demon a card naming the Lunatic and the picks (BMR-LUNATIC-01)"
+          "name": "the Lunatic's pick is frozen on the real Demon's step, so an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -15384,7 +15492,7 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "the Lunatic's pick queues the real Demon a card naming the Lunatic and the picks (BMR-LUNATIC-01)"
+          "name": "the Lunatic's pick is frozen on the real Demon's step, so an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -15435,7 +15543,7 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "the Lunatic's pick queues the real Demon a card naming the Lunatic and the picks (BMR-LUNATIC-01)"
+          "name": "the Lunatic's pick is frozen on the real Demon's step, so an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -15486,7 +15594,7 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "the Lunatic's pick queues the real Demon a card naming the Lunatic and the picks (BMR-LUNATIC-01)"
+          "name": "the Lunatic's pick is frozen on the real Demon's step, so an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -15537,7 +15645,7 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "the Lunatic's pick queues the real Demon a card naming the Lunatic and the picks (BMR-LUNATIC-01)"
+          "name": "the Lunatic's pick is frozen on the real Demon's step, so an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -31919,6 +32027,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Demon the Exorcist did not choose gets no card (BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic's pick is frozen on the real Demon's step, so an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
         }
       ],
       "source": "registry"
@@ -32023,7 +32135,11 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "the Godfather's first-night step queues a card with the in-play Outsider tokens (BMR-GODFATHER-01)"
+          "name": "the Godfather's card appears when its first-night step resolves, naming the in-play Outsider tokens (BMR-GODFATHER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Godfather bag with no Outsider queues no empty card (BMR-GODFATHER-01)"
         }
       ],
       "source": "registry"
@@ -32203,7 +32319,7 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "the Lunatic's pick queues the real Demon a card naming the Lunatic and the picks (BMR-LUNATIC-01)"
+          "name": "the Lunatic's pick is frozen on the real Demon's step, so an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
         }
       ],
       "source": "registry"
@@ -32942,6 +33058,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a poisoned Cerenovus makes nobody mad and queues no card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus target who dies keeps the legal card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a token reveal survives replay, undo, redo, export and a reloaded save (SNV-CERENOVUS-01)"
         }
       ],
       "source": "registry"
