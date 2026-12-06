@@ -5760,8 +5760,8 @@ test("the Innkeeper's two players are safe tonight, one is drunk until dusk and 
       targetMode: "two",
       minTargets: 2,
       maxTargets: 2,
-      note: "Защищены: P2, P6. Пьян до заката: P2.",
-      noteKey: "note.bmr.innkeeperChoice",
+      note: "Защиты нет. Выбраны: P2, P6. Пьян до заката: P2.",
+      noteKey: "note.bmr.innkeeperSelfDrunk",
       targetIds: ["2", "6"],
       done: true,
       impaired: true,
@@ -5834,18 +5834,46 @@ test("the Innkeeper's two players are safe tonight, one is drunk until dusk and 
         phase: "Ночь 3",
         kind: "night",
         title: "Трактирщик",
-        detail: "Защищены: P2, P6. Пьян до заката: P2.",
+        detail: "Защиты нет. Выбраны: P2, P6. Пьян до заката: P2.",
         playerId: null,
         secret: true,
         roleId: "innkeeper",
         phaseCode: "night",
         phaseNumber: 3,
-        noteKey: "note.bmr.innkeeperChoice",
+        noteKey: "note.bmr.innkeeperSelfDrunk",
         noteVars: { targets: "P2, P6", drunk: "P2" },
       },
     ],
     draws: ["id:4", "id:4", "id:4", "clock", "id:5", "clock"],
   });
+});
+
+test("a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)", () => {
+  // Innkeeper r3305: "An Innkeeper that chooses themself might become drunk,
+  // which means they have no ability and may die tonight, and the other player
+  // they chose to protect isn't safe either."
+  const state = sailorAndInnkeeper();
+  startNight(state);
+  skipRemaining(state);
+  endNightToNext(state);
+  const run = runRoleStep(state, "innkeeper", { targetIds: ["2", "6"], drunkId: "2" });
+  assert.equal(run.ok, true);
+  assert.equal(run.step.impaired, true);
+  assert.equal(run.step.noteKey, "note.bmr.innkeeperSelfDrunk");
+  assert.equal(run.step.note, "Защиты нет. Выбраны: P2, P6. Пьян до заката: P2.");
+  assert.deepEqual(run.step.noteVars, { targets: "P2, P6", drunk: "P2" });
+  assert.doesNotMatch(String(run.step.note), /Защищены/);
+  assert.match(String(run.step.note), /P2/);
+  assert.match(String(run.step.note), /P6/);
+  const safe = state.effects.filter(
+    (effect) =>
+      effect.kind === "protected" && effect.bmr === "innkeeper" && effect.sourceId === "2",
+  );
+  assert.deepEqual(
+    safe.map((effect) => effectActive(state, effect, { phase: "night", number: 2 })),
+    [false, false],
+    "the drunk Innkeeper protects nobody",
+  );
 });
 
 test("a poisoned Sailor or Innkeeper gives no effect and still ends the last choice (BMR-SAILOR-01, BMR-INNKEEPER-01)", () => {

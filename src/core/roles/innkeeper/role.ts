@@ -13,7 +13,7 @@ export const role = {
       // dusk." Tonight's choice replaces the last one, also when the
       // Innkeeper is drunk or poisoned now.
       endsOnUse: ["safe", "drunk"],
-      resolve({ targetIds, drunkId, impaired, at, nameOf }) {
+      resolve({ actorId, targetIds, drunkId, impaired, at, nameOf }) {
         // The command path requires the two players.
         if (targetIds.length !== 2) return { kind: "no-effect" };
         // An impaired Innkeeper protects nobody and makes nobody drunk.
@@ -34,21 +34,37 @@ export const role = {
             expires: { phase: "night", number: at.number + 1 },
           });
         }
-        // The log keeps the choice: the step note otherwise stays the prompt.
+        // Innkeeper r3305: "An Innkeeper that chooses themself might become
+        // drunk, which means they have no ability and may die tonight, and the
+        // other player they chose to protect isn't safe either." The safe
+        // effects stay inert because their source is drunk; the note must not
+        // claim a protection that does not exist.
+        const selfDrunk = drunkId !== null && drunkId === actorId;
         const protectedNames = targetIds.map((id) => nameOf(id)).join(", ");
         return {
           kind: "effects",
           effects,
-          note: {
-            key: "note.bmr.innkeeperChoice",
-            vars: { targets: protectedNames, drunk: drunkId ? nameOf(drunkId) : "" },
-            text:
-              "Защищены: " +
-              protectedNames +
-              ". Пьян до заката: " +
-              (drunkId ? nameOf(drunkId) : "") +
-              ".",
-          },
+          note: selfDrunk
+            ? {
+                key: "note.bmr.innkeeperSelfDrunk",
+                vars: { targets: protectedNames, drunk: nameOf(drunkId) },
+                text:
+                  "Защиты нет. Выбраны: " +
+                  protectedNames +
+                  ". Пьян до заката: " +
+                  nameOf(drunkId) +
+                  ".",
+              }
+            : {
+                key: "note.bmr.innkeeperChoice",
+                vars: { targets: protectedNames, drunk: drunkId ? nameOf(drunkId) : "" },
+                text:
+                  "Защищены: " +
+                  protectedNames +
+                  ". Пьян до заката: " +
+                  (drunkId ? nameOf(drunkId) : "") +
+                  ".",
+              },
         };
       },
     },
