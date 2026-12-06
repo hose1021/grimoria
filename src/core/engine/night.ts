@@ -782,7 +782,12 @@ export function completeStep(
       }
       state.setup.grandmotherId = grandchild.id;
     }
-    if (step.roleId === "lunatic" && actor && targets[0]! && nightAt(state).number > 1) {
+    if (
+      step.roleId === "lunatic" &&
+      actor &&
+      targets[0]! &&
+      (nightAt(state).number > 1 || step.pretend === true)
+    ) {
       actor.used = actor.used || {};
       actor.used.lunaticTarget = targets[0]!;
       actor.used.lunaticTargetNight = nightAt(state).number;

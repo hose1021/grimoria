@@ -3704,6 +3704,40 @@ test("the Storyteller picks any players as the Lunatic's first-night Minions", (
   assert.equal(step.noteKey, "note.bmr.lunaticFirst", "the first-night note stays");
 });
 
+test("the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)", () => {
+  // Lunatic r3112: "During the first night, wake the Lunatic and act as if they
+  // are the Demon." Pukka r3249: "Unlike other Demons, the Pukka acts during
+  // the first night." So the pretend pick is the Pukka's one-player attack, and
+  // the real Pukka must learn it before it acts.
+  const state = make({ 1: "lunatic", 5: "pukka", 6: "mastermind" }, { count: 8 });
+  assert.equal(state.setup.lunaticShownId, "pukka");
+  startNight(state);
+
+  const lunatic = state.night.queue.find((step) => step.roleId === "lunatic")!;
+  assert.equal(lunatic.minTargets, 1, "the pretend Pukka picks one player");
+  assert.equal(lunatic.maxTargets, 1);
+  assert.equal(lunatic.targetMode, "one-any");
+  assert.equal(lunatic.noteKey, "note.bmr.lunaticFirst", "the Minion and bluff note stays");
+
+  const pukka = state.night.queue.find((step) => step.roleId === "pukka")!;
+  assert.equal(bmrInfoForStep(state, pukka, {}).kind, "note");
+
+  const pretend = aliveExcept(state, ["1", "5", "6"])[0]!;
+  const done = completeStep(state, lunatic.key, { targetIds: [pretend] });
+  assert.equal(done.ok, true, JSON.stringify(done));
+  assert.equal(
+    state.players["1"].used.lunaticTarget,
+    pretend,
+    "the first-night pretend choice is recorded",
+  );
+  assert.equal(state.deaths.length, 0, "the pretend attack kills nobody");
+
+  const after = bmrInfoForStep(state, pukka, {});
+  assert.equal(after.kind, "note");
+  assert.match(after.text!, /P1/, "the real Pukka learns the Lunatic");
+  assert.match(after.text!, new RegExp(state.players[pretend].name), "and the pretend pick");
+});
+
 test("the Goon drinks its first chooser until dusk and takes their alignment (BMR-GOON-01)", () => {
   const state = make(
     {

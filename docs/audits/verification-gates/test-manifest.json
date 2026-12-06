@@ -2622,6 +2622,11 @@
       "name": "the Lunatic attacks as the Demon mask, with its target mode (BMR27)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::the Lunatic wears a Demon mask and the real Demon learns its choice",
       "file": "src/core/engine/bmr.test.ts",
       "name": "the Lunatic wears a Demon mask and the real Demon learns its choice"
@@ -5155,6 +5160,11 @@
       "key": "src/core/engine/model-based.test.ts::a legal Trouble Brewing game keeps state invariants through several full days",
       "file": "src/core/engine/model-based.test.ts",
       "name": "a legal Trouble Brewing game keeps state invariants through several full days"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::a first night recorded before the pretend fix still replays its Minion tips",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "a first night recorded before the pretend fix still replays its Minion tips"
     },
     {
       "key": "src/core/engine/persistence-corpus.test.ts::every committed released save has exact provenance and a valid ledger",

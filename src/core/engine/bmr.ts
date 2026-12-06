@@ -13,6 +13,8 @@ type StepSpec = {
   canResurrect?: boolean;
   noteKey?: string | null;
   targetIds?: string[];
+  /** Whether a first-night Lunatic step is the shown Demon's pretend attack. */
+  pretend?: boolean;
 };
 type BmrOptions = {
   targetIds?: string[];
@@ -61,6 +63,7 @@ import { roleModule } from "../roles/registry.ts";
 import {
   buildsFirstNightTinker,
   LEGACY_RULESET_VERSION,
+  lunaticFirstNightPretend,
   marksAnyDeathOnTinkerStep,
   recordsStepChoice,
   resurrectsOnAnyStep,
@@ -172,6 +175,7 @@ function makeBmrStep(
           : 1;
   const specExtra: Record<string, unknown> = {};
   if (Array.isArray(spec.targetIds)) specExtra.targetIds = spec.targetIds.slice();
+  if (spec.pretend !== undefined) specExtra.pretend = spec.pretend;
   if (roleId === "courtier" || roleId === "gambler") {
     specExtra.roleChoices = (state.script && state.script.roles ? state.script.roles : []).slice();
   }
@@ -280,6 +284,38 @@ function demonInfoStep(state: GameState, index: number): NightStep | null {
   };
 }
 
+/**
+ * The first-night Lunatic step. The Lunatic always learns the Minion tips and
+ * three bluffs, but when the Demon they were shown acts on the first night, the
+ * step is also that Demon's pretend attack (Lunatic r3112: "During the first
+ * night, wake the Lunatic and act as if they are the Demon"; Pukka r3249:
+ * "Unlike other Demons, the Pukka acts during the first night", issue #629).
+ * A journal recorded before `LUNATIC_FIRST_PRETEND_RULESET_VERSION` keeps the
+ * Minion-tip bounds, so its recorded completion still replays as written.
+ */
+function lunaticFirstNightPlan(
+  state: GameState,
+  ports: CommandExecutionContext,
+): { minions: number; pretend: boolean } {
+  const minions = livingPlayers(state).filter(
+    (player) => roleTeam(player.roleId || "") === "minion",
+  ).length;
+  if (!lunaticFirstNightPretend(ports.rulesetVersion)) return { minions, pretend: false };
+  return { minions, pretend: lunaticFirstNightPretendRule(state) };
+}
+
+/**
+ * Whether this first-night Lunatic step is the pretend attack rather than only
+ * the Minion tips: the shown Demon wakes tonight (Lunatic r3112, Pukka r3249).
+ * The queue stamps the rule on the step, so a completion and a replay read the
+ * same decision instead of recomputing it.
+ */
+function lunaticFirstNightPretendRule(state: GameState, step?: NightStep): boolean {
+  if (step && typeof step.pretend === "boolean") return step.pretend;
+  const mask = state.setup.lunaticShownId;
+  return Boolean(mask && firstNightStepOf(roleModule(mask)));
+}
+
 export function buildBmrNightQueue(
   state: GameState,
   ports: CommandExecutionContext = systemPorts,
@@ -287,6 +323,7 @@ export function buildBmrNightQueue(
   const night = nightAt(state).number;
   const sequence = nightSequence(night, "bmr");
   const steps: NightStep[] = [];
+  const firstNight = night === 1 ? lunaticFirstNightPlan(state, ports) : null;
   sequence.forEach((roleId, index) => {
     if (roleId === "info") {
       // Official order: Minion info, then the Lunatic, then Demon info. The
@@ -343,20 +380,28 @@ export function buildBmrNightQueue(
     }
     // The first-night Lunatic step is the Minion tips: the Storyteller points
     // at any players (Lunatic r3112), so the picks are the step targets.
-    const lunaticMinions =
-      roleId === "lunatic" && night === 1
-        ? livingPlayers(state).filter((player) => roleTeam(player.roleId || "") === "minion").length
-        : 0;
+    const lunaticMinions = roleId === "lunatic" && night === 1 ? firstNight!.minions : 0;
     if (lunaticMinions > 0) {
       spec.target = "one-any";
       spec.minTargets = lunaticMinions;
       spec.maxTargets = lunaticMinions;
     }
-    const step = makeBmrStep(state, index, roleId, actor, spec);
+    if (roleId === "lunatic" && firstNight?.pretend) {
+      // When the shown Demon acts on the first night, the Lunatic acts as it
+      // does (Lunatic r3112, Pukka r3249). The Minion tip is host narration in
+      // the same note; the pick itself is the pretend attack.
+      spec.target = "one-any";
+      spec.minTargets = 1;
+      spec.maxTargets = 1;
+    }
+    const step = makeBmrStep(state, index, roleId, actor, {
+      ...spec,
+      ...(roleId === "lunatic" && night === 1 && firstNight!.pretend ? { pretend: true } : {}),
+    });
     if (roleId === "lunatic" && night === 1) {
       // "Learn three bluffs and the appropriate number of Minions, but this
       // information may be wrong" (Lunatic r3112). The bluffs may be in play.
-      const minions = lunaticMinions;
+      const minions = firstNight!.minions;
       const bluffIds = lunaticBluffIds(state, ports);
       const bluffs = bluffIds.map((id) => roleLabel(id));
       setStepNote(
@@ -541,11 +586,13 @@ export function completeBmrStep(
   }
   if (role === "lunatic" && actor) {
     // The first night is not a night where the pretended Po chose no one
-    // (Po r3104), and the Lunatic's own choice is only a report. First-night
-    // targets are the Minion tips and are never reported as an attack.
+    // (Po r3104), and the Lunatic's own choice is only a report. A shown Demon
+    // that acts on the first night makes the first-night pick its pretend
+    // attack (Lunatic r3112, Pukka r3249); every first-night pick is reported.
     if (state.setup.lunaticShownId === "po" && at.number > 1)
       actor.used.poNoOne = targets.length === 0;
-    if (at.number > 1) reportLunaticChoice(state, step, actor, targets);
+    if (targets[0] && (at.number > 1 || lunaticFirstNightPretendRule(state, step)))
+      reportLunaticChoice(state, step, actor, targets);
     return;
   }
   if (role === "courtier" && actor) {
@@ -715,8 +762,11 @@ function reportLunaticChoice(
     ". Сообщите это Демону.";
   // The report lives on the Lunatic step too: the Demon may not wake tonight
   // (a Zombuul after a death today, an Exorcist block), so a report attached
-  // only to the Demon step would be lost (Lunatic r3112).
-  setStepNote(step, "note.bmr.lunaticReport", vars, text);
+  // only to the Demon step would be lost (Lunatic r3112). A first-night step
+  // keeps its Minion and bluff note: the Demon always wakes then, and the
+  // Lunatic is not shown its own report.
+  if (step.noteKey !== "note.bmr.lunaticFirst")
+    setStepNote(step, "note.bmr.lunaticReport", vars, text);
   const demonStep = state.night.queue.find(
     (candidate) =>
       candidate.kind === "role" &&
