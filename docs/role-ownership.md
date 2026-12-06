@@ -65,7 +65,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `librarian` | tb | capability:night-step, capability:information | setup.ts×4 | TB-LIBRARIAN-01 (verified, r3256) | capability + engine reference |
 | `lunatic` | bmr | capability:night-step | model/state.ts×1, night.ts×3, setup.ts×1, bmr.ts×11, sv.ts×3 | BMR-LUNATIC-01 (verified, r3112) | capability + engine reference |
 | `mastermind` | bmr | — | death.ts×2, night.ts×1, day.ts×4 | BMR-MASTERMIND-01 (verified, r3253) | engine branch |
-| `mathematician` | snv | capability:night-step, capability:information | night.ts×3, sv.ts×6 | SNV-MATHEMATICIAN-01 (verified, r3365)<br>SNV-MATHEMATICIAN-02 (host-choice, r3365)<br>SNV-MATHEMATICIAN-03 (host-choice, r3365)<br>SNV-MATHEMATICIAN-04 (verified, r3365) | capability + engine reference |
+| `mathematician` | snv | capability:night-step, capability:information | night.ts×3, information-facts.ts×1, sv.ts×7 | SNV-MATHEMATICIAN-01 (verified, r3365)<br>SNV-MATHEMATICIAN-02 (host-choice, r3365)<br>SNV-MATHEMATICIAN-03 (host-choice, r3365)<br>SNV-MATHEMATICIAN-04 (verified, r3365) | capability + engine reference |
 | `mayor` | tb | — | effects.ts×1, death.ts×1, night.ts×1 | TB-MAYOR-01 (verified, r3261) | engine branch |
 | `minstrel` | bmr | — | day.ts×1 | BMR-MINSTREL-01 (verified, r3295) | engine branch |
 | `monk` | tb | capability:night-step | — | TB-MONK-01 (verified, r3257) | capability |
