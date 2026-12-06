@@ -27,6 +27,7 @@ All notable changes to Grimoria are recorded here. The format follows
 - Give a Godfather regurgitated on a night when an Outsider died that day both the Outsider list and the revenge kill, on distinct step keys (#629).
 - A Bad Moon Rising night step whose ability kills (Shabaloth, Po, Zombuul, Gossip, Godfather) is refused while a chosen, living, unprotected target has no recorded death, so a lawful night death can no longer be lost (#629).
 - The console prefills a killing step's lawful deaths, so choosing a target and pressing Open step completes the step while a protected target's empty outcome stays clearable (#629).
+- Let the Professor choose a registered-dead Zombuul: the dead-only check now reads registration like every other ability, so the choice is legal, the once-per-game is spent and nobody is raised or revealed (#629).
 - Keep a registered-dead player out of the day nomination picker, with a browser case that proves the Zombuul seat never charges and a living seat does (#573).
 - Undo and redo the journal that arrived with a save when replaying it rebuilds the loaded state, explain a disabled history button, and show a rejected undo or redo in the console banner (#593).
 

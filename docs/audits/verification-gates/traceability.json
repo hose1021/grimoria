@@ -20318,6 +20318,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Professor may choose a registered-dead Zombuul and resurrects nobody (BMR-PROFESSOR-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Professor resurrects a dead Townsfolk only (BMR-PROFESSOR-01)"
         },
         {
@@ -20414,6 +20418,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Professor may choose a registered-dead Zombuul and resurrects nobody (BMR-PROFESSOR-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Professor resurrects a dead Townsfolk only (BMR-PROFESSOR-01)"
         },
         {
@@ -20476,6 +20484,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a resurrected player regains a used once-per-game ability (BMR10)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Professor may choose a registered-dead Zombuul and resurrects nobody (BMR-PROFESSOR-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -32820,6 +32832,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Professor resurrects a dead Townsfolk only (BMR-PROFESSOR-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Professor may choose a registered-dead Zombuul and resurrects nobody (BMR-PROFESSOR-01)"
         },
         {
           "file": "src/core/engine/engine.test.ts",

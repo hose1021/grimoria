@@ -29,6 +29,7 @@ import {
   mayorRedirectNeeded,
   madnessReviewProjection,
   nominatorChoices,
+  professorSeatDisabled,
   progressProjection,
   resurrectChoices,
   savantProjection,
@@ -504,6 +505,17 @@ test("a seat projection exposes a scheduled death, a registered death and an eff
   assert.equal(seatProjection(game, "3").drunk, true);
   assert.equal(seatProjection(game, "3").drunkSourceRoleId, "mayor");
   assert.equal(seatProjection(game, "4").registeredDead, true);
+});
+
+test("the Professor's seat is disabled for a player who registers alive and open to a registered-dead Zombuul", () => {
+  const game = scene();
+  game.players["4"]!.registeredDead = true;
+  game.players["6"]!.alive = false;
+  assert.deepEqual(
+    ["1", "4", "6"].map((id) => professorSeatDisabled(game.players[id]!)),
+    [true, false, false],
+    "only a registered-alive player is illegal; a registered-dead or dead one is legal",
+  );
 });
 
 test("the setup and secrets projections report a broken bag", () => {

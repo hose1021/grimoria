@@ -3745,6 +3745,61 @@ test("the Professor resurrects only a dead Townsfolk (BMR-PROFESSOR-02)", () => 
   assert.equal(state.players["2"].alive, false, "an Outsider is not resurrected");
 });
 
+test("the Professor may choose a registered-dead Zombuul and resurrects nobody (BMR-PROFESSOR-01)", () => {
+  const state = make(
+    {
+      1: "professor",
+      2: "chambermaid",
+      3: "courtier",
+      4: "sailor",
+      5: "gossip",
+      6: "zombuul",
+      7: "moonchild",
+    },
+    { count: 8 },
+  );
+  // The real first-death path replaces the death: alive, registered dead, flag set.
+  assert.equal(kill(state, "6", "ability", { phase: "night", number: 1 }), null);
+  assert.equal(state.players["6"].alive, true);
+  assert.equal(state.players["6"].registeredDead, true);
+  assert.equal(state.players["6"].used.zombuul, true);
+  finishNight((startNight(state), state));
+  assert.equal(endNight(state).ok, true);
+  assert.equal(endDay(state).ok, true);
+  const step = state.night.queue.find((candidate) => candidate.roleId === "professor");
+  assert.ok(step);
+  const logBefore = state.log.length;
+  const result = completeStep(state, step.key, { targetIds: ["6"] });
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.equal(
+    state.players["1"].used!.professor,
+    true,
+    "a registered-dead target spends the once-per-game ability",
+  );
+  assert.equal(state.players["6"].alive, true, "the registered-dead Zombuul stays alive");
+  assert.equal(state.players["6"].registeredDead, true, "and still registers as dead");
+  assert.equal(state.players["6"].used.zombuul, true, "its first death stays spent");
+  const outcome = recordBmrOutcome(state, step.key, { resurrectId: "6" });
+  assert.equal(outcome.ok, true, JSON.stringify(outcome));
+  assert.equal(state.players["6"].alive, true);
+  assert.equal(state.players["6"].registeredDead, true);
+  assert.equal(state.players["6"].used.zombuul, true);
+  assert.equal(
+    state.log.filter((entry) => entry.consequence === "revived").length,
+    0,
+    "nobody is resurrected",
+  );
+  assert.equal(
+    JSON.stringify(result).includes("zombuul"),
+    false,
+    "the command result names no role",
+  );
+  for (const entry of state.log.slice(logBefore)) {
+    const text = [entry.title, entry.detail ?? "", entry.noteKey ?? ""].join(" ");
+    assert.equal(/zombuul|зомбул/i.test(text), false, "the step log names no role: " + text);
+  }
+});
+
 test("the Professor ability is once per game (BMR-PROFESSOR-03)", () => {
   const state = make(
     {
