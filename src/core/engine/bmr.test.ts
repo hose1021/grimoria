@@ -3503,7 +3503,11 @@ test("the Professor may choose a registered-dead Zombuul and resurrects nobody (
     0,
     "nobody is resurrected",
   );
-  assert.equal(JSON.stringify(result).includes("zombuul"), false, "the command result names no role");
+  assert.equal(
+    JSON.stringify(result).includes("zombuul"),
+    false,
+    "the command result names no role",
+  );
   for (const entry of state.log.slice(logBefore)) {
     const text = [entry.title, entry.detail ?? "", entry.noteKey ?? ""].join(" ");
     assert.equal(/zombuul|зомбул/i.test(text), false, "the step log names no role: " + text);
