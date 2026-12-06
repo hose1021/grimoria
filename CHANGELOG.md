@@ -25,6 +25,8 @@ All notable changes to Grimoria are recorded here. The format follows
 - Describe the Innkeeper's real outcome when they make themself drunk: the step note no longer claims a protection that does not exist (#629).
 - Wake a player resurrected by the Professor or regurgitated by the Shabaloth as soon as the reviving step ends when their ability is "you start knowing", and let a returned Godfather learn the Outsiders in play again (#629).
 - Give a Godfather regurgitated on a night when an Outsider died that day both the Outsider list and the revenge kill, on distinct step keys (#629).
+- A Bad Moon Rising night step whose ability kills (Shabaloth, Po, Zombuul, Gossip, Godfather) is refused while a chosen, living, unprotected target has no recorded death, so a lawful night death can no longer be lost (#629).
+- The console prefills a killing step's lawful deaths, so choosing a target and pressing Open step completes the step while a protected target's empty outcome stays clearable (#629).
 - Keep a registered-dead player out of the day nomination picker, with a browser case that proves the Zombuul seat never charges and a living seat does (#573).
 - Undo and redo the journal that arrived with a save when replaying it rebuilds the loaded state, explain a disabled history button, and show a rejected undo or redo in the console banner (#593).
 

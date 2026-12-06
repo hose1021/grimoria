@@ -312,6 +312,24 @@ test("a first night recorded before the pretend fix still replays its Minion tip
   assert.equal(again.pretend, undefined, "replay never adds the flag");
 });
 
+test("a Shabaloth journal with one killing death for two targets still replays before #645", () => {
+  const game = gameOf(
+    JSON.parse(
+      readFileSync(ROOT + "src/core/engine/fixtures/legacy-bmr-partial-death-game.json", "utf8"),
+    ),
+  );
+  const recorded = game.journal?.entries.at(-1);
+  assert.equal(recorded?.type, "completeNightStep");
+  assert.deepEqual(recorded?.payload?.targetIds, ["2", "4"]);
+  assert.deepEqual(recorded?.payload?.deathIds, ["2"]);
+  const result = replay(game.journal!);
+  assert.equal(result.ok, true, result.ok ? "" : result.error);
+  if (!result.ok) return;
+  assert.deepEqual(canonicalState(result.state), canonicalState(game));
+  assert.equal(result.state.players["2"].alive, false, "the recorded death stays");
+  assert.equal(result.state.players["4"].alive, true, "the unrecorded target stays alive");
+});
+
 test("the 18-entry legacy journal is present and replays", () => {
   const game = gameOf(
     JSON.parse(readFileSync(ROOT + "src/core/engine/fixtures/legacy-setup-zero-game.json", "utf8")),

@@ -54,7 +54,7 @@ import {
 } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { kill, checkWin } from "./death.ts";
-import { isImpaired } from "./effects.ts";
+import { bmrCannotDie, isImpaired, mayorRedirects, protectionFor } from "./effects.ts";
 import { pukkaPendings, resolvePukkaDeath } from "./pukka.ts";
 import {
   firstNightStepOf,
@@ -131,6 +131,62 @@ const ALIVE_TARGET_ROLES: Record<string, true> = {
   sailor: true,
   devilsadvocate: true,
 };
+
+// Roles whose printed night ability kills a player the host marks on the step's
+// outcome: "choose a player: they die" (Gossip r3302, Godfather r3279, Zombuul
+// r3263, Shabaloth r3265, Po r3266). The Assassin and the Moonchild resolve
+// their own kill, and the Pukka's death is the ability's own pending.
+const OUTCOME_KILL_ROLES: Record<string, true> = {
+  gossip: true,
+  godfather: true,
+  zombuul: true,
+  shabaloth: true,
+  po: true,
+};
+
+export function bmrKillableTargets(
+  state: GameState,
+  step: NightStep,
+  at: DeadAt = currentAt(state),
+  targetIds: string[] | undefined = step.targetIds,
+): string[] {
+  const roleId = String(step.roleId || "");
+  if (!step.bmr || !step.canKill || !OUTCOME_KILL_ROLES[roleId]) return [];
+  // An Exorcist-blocked Demon does not wake (Exorcist r3131).
+  if (step.blocked) return [];
+  const actor = step.actorId ? playerById(state, step.actorId) : null;
+  if (!actor || !actor.alive || isImpaired(state, actor.id, at)) return [];
+  const chosen = Array.isArray(targetIds) ? [...new Set(targetIds.map(String))] : [];
+  // The Goon makes its chooser drunk as soon as it is chosen, but targets
+  // chosen before it still die (Po r3104).
+  const goonIndex = step.goonImpaired ? chosen.indexOf(String(step.goonId)) : -1;
+  const demon = DEMON_ROLES.has(roleId);
+  return chosen.filter((id, index) => {
+    if (goonIndex >= 0 && index >= goonIndex) return false;
+    const target = playerById(state, id);
+    if (!target || !target.alive) return false;
+    if (protectionFor(state, id, at)) return false;
+    if (bmrCannotDie(state, id, at, { cause: "ability", demonAttack: demon })) return false;
+    // The Mayor's death is a Storyteller redirect, not an ability outcome.
+    return !mayorRedirects(state, id, at);
+  });
+}
+
+/**
+ * The chosen, living, unprotected player a working killing ability must have
+ * killed but whose death is not recorded. `null` means the empty outcome is
+ * lawful: nobody was chosen, the ability was blocked or impaired, the target is
+ * already dead, protected, or the Mayor redirect leaves the death to the host.
+ */
+export function unrecordedBmrDeath(
+  state: GameState,
+  step: NightStep,
+  deathIds: string[] = [],
+  at: DeadAt = currentAt(state),
+): string | null {
+  const recorded = new Set(deathIds.map(String));
+  return bmrKillableTargets(state, step, at).find((id) => !recorded.has(id)) ?? null;
+}
 
 function livingLunatic(state: GameState): Player | null {
   return (

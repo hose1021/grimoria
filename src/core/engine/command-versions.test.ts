@@ -4,6 +4,7 @@ import { canonicalState, applyCommand, replay } from "./index.ts";
 import { createGame } from "../model/state.ts";
 import {
   RESURRECTED_KNOWING_RULESET_VERSION,
+  BMR_KILLING_OUTCOME_RULESET_VERSION,
   REVEAL_STEPS_RULESET_VERSION,
   STEP_CHOICE_LOG_RULESET_VERSION,
   SV_DEMON_DEATH_RULESET_VERSION,
@@ -22,6 +23,7 @@ import {
   restrictsSeatOrder,
   resurrectsOnAnyStep,
   validatesOneOfTwoAnswer,
+  requiresBmrKillingOutcome,
   validatesSvDemonDeath,
 } from "./command-versions.ts";
 
@@ -29,6 +31,7 @@ const CURRENT_IDENTITIES = [
   REVEAL_STEPS_RULESET_VERSION,
   SV_DEMON_DEATH_RULESET_VERSION,
   RESURRECTED_KNOWING_RULESET_VERSION,
+  BMR_KILLING_OUTCOME_RULESET_VERSION,
 ];
 
 const SHARED_FEATURES = [
@@ -62,11 +65,15 @@ test("both current ruleset identities enable every shared feature predicate", ()
     }
   }
   assert.notEqual(REVEAL_STEPS_RULESET_VERSION, SV_DEMON_DEATH_RULESET_VERSION);
+  assert.notEqual(SV_DEMON_DEATH_RULESET_VERSION, BMR_KILLING_OUTCOME_RULESET_VERSION);
 });
 
 test("the outcome rule is the only new behavior the reveal identity does not have", () => {
   assert.equal(validatesSvDemonDeath(REVEAL_STEPS_RULESET_VERSION), false);
   assert.equal(validatesSvDemonDeath(SV_DEMON_DEATH_RULESET_VERSION), true);
+  assert.equal(requiresBmrKillingOutcome(SV_DEMON_DEATH_RULESET_VERSION), false);
+  assert.equal(requiresBmrKillingOutcome(BMR_KILLING_OUTCOME_RULESET_VERSION), true);
+  assert.equal(requiresBmrKillingOutcome(undefined), true, "a direct call uses the current rule");
   assert.equal(validatesSvDemonDeath(undefined), true, "a direct call uses the current rule");
   assert.equal(queuesChangeReveals(STEP_CHOICE_LOG_RULESET_VERSION), false);
   assert.equal(validatesSvDemonDeath(STEP_CHOICE_LOG_RULESET_VERSION), false);

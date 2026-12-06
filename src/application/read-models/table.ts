@@ -4,6 +4,7 @@ import {
   activeEffects,
   attackNeedsRedirect,
   bmrDrunkEffect,
+  bmrKillableTargets,
   butlerMaster,
   bmrCannotDie,
   canSkipStep,
@@ -214,7 +215,11 @@ export function stepProjection(
   const chosen = svDemon ? [...new Set(targetIds.map(String))] : [];
   const target = chosen[0] ? playerById(state, chosen[0]) : null;
   const at = currentAt(state);
-  const defaultDeaths = target && target.alive && !actorImpaired ? [target.id] : [];
+  const defaultDeaths = step.bmr
+    ? bmrKillableTargets(state, step, at, targetIds)
+    : target && target.alive && !actorImpaired
+      ? [target.id]
+      : [];
   const mandatory =
     svDemon &&
     defaultDeaths.length === 1 &&
