@@ -101,6 +101,104 @@ export interface ManifestEntry {
   title?: string;
 }
 
+/** One role row of the rules matrix with its pinned ability text. */
+export interface MatrixAbilityRow {
+  ability: string;
+  line: number;
+  revid: number;
+  role: string;
+  title: string;
+}
+
+/** Flattens wiki markup and typography so only the words are compared. */
+export function normalizeAbility(text: string): string {
+  return text
+    .replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, "$1")
+    .replace(/\{\{[^}]*\}\}/g, " ")
+    .replace(/'''/g, "")
+    .replace(/''/g, "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201c\u201d]/g, '"')
+    .replace(/[\u2013\u2014]/g, "-")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** The printed ability of a role page: the first line after its Summary heading. */
+export function summaryAbility(text: string): string | null {
+  const lines = text.split(/\r?\n/);
+  const index = lines.findIndex((line) => /^\s*==\s*Summary\s*==\s*$/.test(line));
+  if (index < 0) return null;
+  for (let cursor = index + 1; cursor < Math.min(index + 6, lines.length); cursor += 1) {
+    const line = lines[cursor].trim();
+    if (line) return line;
+  }
+  return null;
+}
+
+/** Every matrix row that names a role and pins its wiki page. */
+export function matrixAbilityRows(matrix: string): MatrixAbilityRow[] {
+  const rows: MatrixAbilityRow[] = [];
+  for (const [index, line] of matrix.split("\n").entries()) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith("|") || !trimmed.endsWith("|")) continue;
+    const cells = trimmed
+      .slice(1, -1)
+      .split("|")
+      .map((cell) => cell.trim());
+    if (cells.length < 2) continue;
+    const link = /index\.php\?title=([^&)\s"'<>]+)&(?:amp;)?oldid=(\d+)/.exec(cells[0]);
+    const role = /`([a-z]+)`/.exec(cells[0]);
+    if (!link || !role) continue;
+    rows.push({
+      ability: cells[1],
+      line: index + 1,
+      revid: Number(link[2]),
+      role: role[1],
+      title: decodeURIComponent(link[1]).replace(/_/g, " "),
+    });
+  }
+  return rows;
+}
+
+/** The matrix ability column must still match the text of the revision it pins. */
+export function abilityMismatches(
+  matrix: string,
+  readSnapshot: (title: string, revid: number) => string | null,
+): string[] {
+  const failures: string[] = [];
+  for (const row of matrixAbilityRows(matrix)) {
+    const text = readSnapshot(row.title, row.revid);
+    if (text === null) {
+      failures.push(
+        `matrix line ${row.line} pins ${row.title} r${row.revid}, but its snapshot is missing`,
+      );
+      continue;
+    }
+    const summary = summaryAbility(text);
+    if (summary === null) {
+      failures.push(
+        `matrix line ${row.line} pins ${row.title} r${row.revid}, which has no Summary`,
+      );
+      continue;
+    }
+    const expected = normalizeAbility(row.ability.replace(/^["\u201c]|["\u201d]$/g, ""));
+    const actual = normalizeAbility(summary.replace(/^["\u201c]|["\u201d]$/g, ""));
+    if (expected !== actual) {
+      failures.push(
+        `matrix line ${row.line} ability for ${row.role} differs from ${row.title} r${row.revid}: ` +
+          `matrix "${expected}", wiki "${actual}"`,
+      );
+    }
+  }
+  return failures;
+}
+
 function readManifest(): ManifestEntry[] {
   if (!existsSync(manifestPath)) {
     fail(`${OFFICIAL}/manifest.json is missing`);
@@ -166,14 +264,21 @@ if (existsSync(officialDir)) {
 
 const matrixPath = resolve(root, "docs", "rules-matrix.md");
 if (existsSync(matrixPath)) {
+  const matrixText = readFileSync(matrixPath, "utf8");
   const covered = new Set(
     entries
       .filter((entry) => typeof entry?.title === "string" && Number.isInteger(entry?.revid))
       .map((entry) => `${entry.title}\u0000${entry.revid}\u0000${entry.path}`),
   );
-  for (const pin of parsePinnedRevisions(readFileSync(matrixPath, "utf8"))) {
+  for (const pin of parsePinnedRevisions(matrixText)) {
     const key = `${pin.title}\u0000${pin.revid}\u0000${snapshotPath(pin.title, pin.revid)}`;
     if (!covered.has(key)) fail(`pinned revision ${pin.title} r${pin.revid} has no manifest entry`);
+  }
+  for (const failure of abilityMismatches(matrixText, (title, revid) => {
+    const file = resolve(root, snapshotPath(title, revid));
+    return existsSync(file) ? readFileSync(file, "utf8") : null;
+  })) {
+    fail(failure);
   }
 }
 

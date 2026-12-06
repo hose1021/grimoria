@@ -152,6 +152,21 @@
       "name": "a manifest entry without a file fails"
     },
     {
+      "key": "scripts/check-official.test.ts::a matrix ability that differs from the pinned Summary fails",
+      "file": "scripts/check-official.test.ts",
+      "name": "a matrix ability that differs from the pinned Summary fails"
+    },
+    {
+      "key": "scripts/check-official.test.ts::a matrix ability that matches the pinned Summary passes",
+      "file": "scripts/check-official.test.ts",
+      "name": "a matrix ability that matches the pinned Summary passes"
+    },
+    {
+      "key": "scripts/check-official.test.ts::a pinned ability row without a snapshot fails",
+      "file": "scripts/check-official.test.ts",
+      "name": "a pinned ability row without a snapshot fails"
+    },
+    {
       "key": "scripts/check-official.test.ts::a pinned revision without a manifest entry fails",
       "file": "scripts/check-official.test.ts",
       "name": "a pinned revision without a manifest entry fails"

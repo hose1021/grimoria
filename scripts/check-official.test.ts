@@ -169,6 +169,62 @@ test("a covered pin passes", async () => {
   assert.equal(result.status, 0, result.stderr);
 });
 
+const ABILITY = "You start knowing that 1 of 2 players is a particular Townsfolk.";
+const SNAPSHOT = `== Summary ==\n"${ABILITY}"\n`;
+const abilityMatrix = (ability: string): string =>
+  "| `washerwoman` [r2630](https://wiki.bloodontheclocktower.com/index.php?title=Washerwoman&oldid=2630) " +
+  `\`TB-WASHERWOMAN-01\` | ${ability} | First night |\n`;
+
+test("a matrix ability that matches the pinned Summary passes", async () => {
+  const root = await fixture({
+    files: { "wiki/Washerwoman.r2630.wikitext": SNAPSHOT },
+    entries: [
+      entry("wiki/Washerwoman.r2630.wikitext", SNAPSHOT, {
+        title: "Washerwoman",
+        revid: 2630,
+      }),
+    ],
+    matrix: abilityMatrix(ABILITY),
+  });
+  const result = run(root);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test("a matrix ability that differs from the pinned Summary fails", async () => {
+  const root = await fixture({
+    files: { "wiki/Washerwoman.r2630.wikitext": SNAPSHOT },
+    entries: [
+      entry("wiki/Washerwoman.r2630.wikitext", SNAPSHOT, {
+        title: "Washerwoman",
+        revid: 2630,
+      }),
+    ],
+    matrix: abilityMatrix("You start knowing that 1 of 3 players is a particular Townsfolk."),
+  });
+  const result = run(root);
+  assert.equal(result.status, 1);
+  assert.match(
+    result.stderr,
+    /matrix line 1 ability for washerwoman differs from Washerwoman r2630/,
+  );
+});
+
+test("a pinned ability row without a snapshot fails", async () => {
+  const root = await fixture({
+    entries: [
+      entry("wiki/Washerwoman.r2630.wikitext", SNAPSHOT, {
+        title: "Washerwoman",
+        revid: 2630,
+        localOnly: true,
+      }),
+    ],
+    matrix: abilityMatrix(ABILITY),
+  });
+  const result = run(root);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /snapshot is missing/);
+});
+
 test("a roster that drifts from the known ids fails with the regeneration hint", async () => {
   const drift = `${JSON.stringify(
     [...KNOWN_CHARACTER_IDS, "extrarole"].map((id) => ({ id })),
