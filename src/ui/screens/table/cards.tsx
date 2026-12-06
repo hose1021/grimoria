@@ -263,7 +263,7 @@ function StepCard({
             data-act="show-step-reveal"
             onClick={() => actions.showReveal(reveal)}
           >
-            {t("reveal.showYouAre")}
+            {t("reveal.show")}
           </button>
           <span className="truncate text-[12px] text-muted">
             {displayName(reveal.recipientId ? playerById(state, reveal.recipientId) : null, t)}
@@ -858,6 +858,7 @@ function BmrOutcome({
                 key={player.id}
                 className={`${TARGET} ${deaths.includes(player.id) ? TARGET_ON : ""}`}
                 type="button"
+                aria-pressed={deaths.includes(player.id)}
                 data-bmr-death={key}
                 data-id={player.id}
                 onClick={() => {
