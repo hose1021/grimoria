@@ -2167,6 +2167,11 @@
       "name": "a saved Outsider execution does not wake the Godfather (ROLE-GODFATHER-006)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a self-drunk Innkeeper protects nobody until they sober up (ROLE-INNKEEPER-005)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a self-drunk Innkeeper protects nobody until they sober up (ROLE-INNKEEPER-005)"
