@@ -106,7 +106,7 @@ export const TOKEN_REVEALS_RULESET_VERSION = "tb-bmr-snv-2026-12-06";
  * holder's first day, and the Cerenovus needs a player and a good character.
  * It is the later identity, so it also includes the token reveals above.
  */
-export const SV_COMMAND_CONTRACTS_RULESET_VERSION = "tb-bmr-snv-2026-12-06.1";
+export const SV_COMMAND_CONTRACTS_RULESET_VERSION = "tb-bmr-snv-2026-12-06.11";
 export const RULESET_VERSION = SV_COMMAND_CONTRACTS_RULESET_VERSION;
 export const SUPPORTED_RULESET_VERSIONS = new Set([
   LEGACY_RULESET_VERSION,
@@ -460,7 +460,7 @@ export function queuesCreatedDemonWake(version: string | undefined): boolean {
  * player in almost every way"). A command recorded before it keeps the old
  * reading, so its journal replays unchanged.
  */
-export const SV_REGISTERED_LIFE_RULESET_VERSION = "tb-bmr-snv-2026-12-06.1";
+export const SV_REGISTERED_LIFE_RULESET_VERSION = "tb-bmr-snv-2026-12-06.11";
 
 /** Whether a command recorded under this version reads the registered death. */
 export function readsRegisteredLife(version: string | undefined): boolean {
@@ -473,7 +473,7 @@ export function readsRegisteredLife(version: string | undefined): boolean {
  * States r1039). A command recorded before it keeps the old unconditional
  * clear, so its journal replays unchanged.
  */
-export const WORKING_MATHEMATICIAN_LEDGER_RULESET_VERSION = "tb-bmr-snv-2026-12-06.1";
+export const WORKING_MATHEMATICIAN_LEDGER_RULESET_VERSION = "tb-bmr-snv-2026-12-06.11";
 
 /** Whether only a working holder's completed wake removes the reminders. */
 export function requiresWorkingLedgerClear(version: string | undefined): boolean {

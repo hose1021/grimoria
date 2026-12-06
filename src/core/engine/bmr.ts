@@ -777,10 +777,13 @@ function reportLunaticChoice(
   // wake removed by death splices it in pruneDeadSteps, so a role step never
   // carries a reveal payload.
   if (queuesTokenReveals(ports.rulesetVersion) && !demonStep.blocked) {
+    // The card belongs to the Demon that actually wakes; with several living
+    // Demons the first seat is not necessarily the one the host chose.
+    const recipient = (demonStep.actorId && playerById(state, demonStep.actorId)) || demon;
     const card = insertRevealStep(
       state,
       "lunatic",
-      demon,
+      recipient,
       (Number(demonStep.order) || 0) - 0.05,
       [lunatic.id, ...chosen.map((player) => player.id)],
       ports.rulesetVersion,

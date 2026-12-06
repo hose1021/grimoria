@@ -9235,6 +9235,22 @@ test("a Godfather bag with no Outsider queues no empty card (BMR-GODFATHER-01)",
   );
 });
 
+test("the Lunatic card goes to the Demon that actually wakes (BMR-LUNATIC-01)", () => {
+  const state = make({ 1: "lunatic", 4: "exorcist", 6: "po" }, { count: 9, lunaticShownId: "po" });
+  state.players["2"].roleId = "pukka";
+  state.players["2"].shownRoleId = "pukka";
+  state.players["2"].team = "evil";
+  nextNight(state);
+  const pukka = state.night.queue.find((step) => step.roleId === "pukka" && !step.done)!;
+  pukka.done = true;
+  const lunatic = state.night.queue.find((step) => step.roleId === "lunatic" && !step.done)!;
+  const done = completeStep(state, lunatic.key, { targetIds: ["5"] });
+  assert.equal(done.ok, true, JSON.stringify(done));
+  const card = state.night.queue.find((step) => step.system === "lunatic")!;
+  assert.ok(card, "the waking Demon gets a card");
+  assert.equal(card.actorId, "6", "the card goes to the Demon that still wakes");
+});
+
 test("a drunk or poisoned Godfather is not shown the true Outsider list (BMR-GODFATHER-01)", () => {
   const state = godfatherGame();
   startNight(state);

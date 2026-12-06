@@ -2652,6 +2652,11 @@
       "name": "the Lunatic attacks as the Demon mask, with its target mode (BMR27)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::the Lunatic card goes to the Demon that actually wakes (BMR-LUNATIC-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Lunatic card goes to the Demon that actually wakes (BMR-LUNATIC-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::the Lunatic wears a Demon mask and the real Demon learns its choice",
       "file": "src/core/engine/bmr.test.ts",
       "name": "the Lunatic wears a Demon mask and the real Demon learns its choice"
