@@ -2391,6 +2391,15 @@ async function finishNight() {
     const complete = page.locator('[data-act="complete"]');
     assert.equal(await complete.isEnabled(), true, "night step should be completable");
     await complete.click();
+    const roleChoice = page.locator('[data-bmr-decision="role"] select:visible');
+    if (await roleChoice.count()) {
+      const value = await roleChoice
+        .locator("option")
+        .evaluateAll((options) =>
+          options.map((option) => (option as HTMLOptionElement).value).find(Boolean),
+        );
+      if (value) await roleChoice.selectOption(value);
+    }
     const given = page.locator("select[data-given]:visible");
     if (await given.count()) {
       const value = await given
@@ -9618,14 +9627,15 @@ async function legacyConsoleDialogs() {
   );
   await page.locator('[data-act="close"]:visible').first().click();
 
-  // Finish the seven-player game, including the review gate.
+  // The review owns no rule of its own; a Mutant madness needs no character
+  // source, so the existing game stays untouched.
   await page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
     const next = structuredClone(store.state);
     next.effects.push({
-      id: "browser-cerenovus-review",
+      id: "browser-madness-review",
       kind: "madness",
-      madness: "cerenovus",
+      madness: "mutant",
       roleId: "clockmaker",
       sourceId: "6",
       targetId: "2",
@@ -9648,7 +9658,7 @@ async function legacyConsoleDialogs() {
   assert.equal(
     await page.evaluate(async () => {
       const { store } = await window.PG_MODULES();
-      return store.state.effects.find((effect) => effect.id === "browser-cerenovus-review")
+      return store.state.effects.find((effect) => effect.id === "browser-madness-review")
         ?.decidedPenalty;
     }),
     "none",
