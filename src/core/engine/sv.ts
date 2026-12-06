@@ -1926,7 +1926,7 @@ export function recordSvOutcome(
         target &&
         target.alive &&
         !protectionFor(state, target.id, at) &&
-        !bmrCannotDie(state, target.id, at, { cause: "ability", demonAttack: true })
+        !bmrCannotDie(state, target.id, at, { cause: "ability", demonAttack: true }, ports)
       ) {
         return {
           ok: false,
@@ -1949,7 +1949,7 @@ export function recordSvOutcome(
       !isImpaired(state, oldDemon.id, at) &&
       !fangguJumpUsed(state) &&
       !protectionFor(state, target.id, at) &&
-      !bmrCannotDie(state, target.id, at, { cause: "ability" })
+      !bmrCannotDie(state, target.id, at, { cause: "ability" }, ports)
     ) {
       jumped = true;
       state.fangguJumped = true;

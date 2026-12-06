@@ -116,6 +116,36 @@ test("the corpus covers every accepted ruleset identity", () => {
   );
 });
 
+test("a Tea Lady night recorded before the good-neighbours fix still replays its prevention", () => {
+  // Recorded at tb-bmr-snv-2026-12-05.1, 5 players, second night: the Zombuul's
+  // first death and two corrections leave the Tea Lady on seat 2 with a single
+  // registered-alive good neighbour on seat 1. Her own true Gossip statement
+  // kills seat 1, the Tea Lady prevents it, and the journal records that. The
+  // fix requires two good neighbours, so replay must keep the recorded
+  // survivor instead of applying the new rule.
+  const game = gameOf(
+    JSON.parse(
+      readFileSync(
+        ROOT + "src/core/engine/fixtures/legacy-tealady-single-neighbour-game.json",
+        "utf8",
+      ),
+    ),
+  );
+  assert.equal(game.night.number, 2);
+  assert.equal(game.players["1"].alive, true, "the recorded neighbour survived");
+  assert.equal(game.deaths.length, 1, "only the Zombuul's first death is recorded");
+  assert.equal(
+    game.log.some((entry) => entry.consequence === "prevented"),
+    true,
+    "the Tea Lady's prevention is in the log",
+  );
+  const result = replay(game.journal);
+  assert.equal(result.ok, true, result.ok ? "" : result.error);
+  if (!result.ok) return;
+  assert.deepEqual(canonicalState(result.state), canonicalState(game));
+  assert.equal(result.state.players["1"].alive, true, "replay keeps the recorded survivor");
+});
+
 test("the 18-entry legacy journal is present and replays", () => {
   const game = gameOf(
     JSON.parse(readFileSync(ROOT + "src/core/engine/fixtures/legacy-setup-zero-game.json", "utf8")),

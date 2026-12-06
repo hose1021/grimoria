@@ -1862,6 +1862,11 @@
       "name": "a chooser who was already drunk still triggers the Goon"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::a command sent at the current ruleset version lets the attack kill a Tea Lady's lone neighbour (BMR-TEALADY-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a command sent at the current ruleset version lets the attack kill a Tea Lady's lone neighbour (BMR-TEALADY-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a completed night step records the actor and the chosen players on the log line (Issue #491)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a completed night step records the actor and the chosen players on the log line (Issue #491)"
@@ -5175,6 +5180,11 @@
       "key": "src/core/engine/model-based.test.ts::a legal Trouble Brewing game keeps state invariants through several full days",
       "file": "src/core/engine/model-based.test.ts",
       "name": "a legal Trouble Brewing game keeps state invariants through several full days"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::a Tea Lady night recorded before the good-neighbours fix still replays its prevention",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "a Tea Lady night recorded before the good-neighbours fix still replays its prevention"
     },
     {
       "key": "src/core/engine/persistence-corpus.test.ts::every committed released save has exact provenance and a valid ledger",

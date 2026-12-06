@@ -53,7 +53,7 @@ import {
 } from "./index.ts";
 import { badMoonRisingScript } from "../model/scripts.ts";
 import { systemPorts } from "../model/ports.ts";
-import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "./command-versions.ts";
+import { ANY_STEP_RESURRECTS_RULESET_VERSION, RULESET_VERSION } from "./command-versions.ts";
 import type {
   AllowedResult,
   DomainEvent,
@@ -2241,6 +2241,39 @@ test("a Tea Lady with one other registered-alive player protects nobody (BMR-TEA
   const death = kill(state, "3", "ability", at);
   assert.ok(death, "the only other living player is not a pair");
   assert.equal(state.players["3"].alive, false);
+});
+
+test("a command sent at the current ruleset version lets the attack kill a Tea Lady's lone neighbour (BMR-TEALADY-01)", () => {
+  const state = make(
+    { 1: "gossip", 2: "tealady", 3: "zombuul", 4: "mastermind", 5: "chambermaid" },
+    { count: 5 },
+  );
+  // Same shape as the old save: the Zombuul registers dead, the other two
+  // seats are dead, so seat 1 is the Tea Lady's only registered-alive
+  // neighbour. From this version a single neighbour is not a pair.
+  state.players["3"].registeredDead = true;
+  state.players["4"].alive = false;
+  state.players["5"].alive = false;
+  startNight(state);
+  finishNight(state);
+  assert.equal(endNight(state).ok, true);
+  assert.equal(gossipStatement(state, true).ok, true);
+  assert.equal(endDay(state).ok, true);
+  const gossip = state.night.queue.find((step) => step.roleId === "gossip");
+  assert.ok(gossip, "the true statement queues the Gossip's victim");
+  assert.equal(completeStep(state, gossip.key, { targetIds: ["1"] }).ok, true);
+  const outcome = applyCommand(state, {
+    id: "tealady-live-kill",
+    type: "recordBmrOutcome",
+    payload: { stepKey: gossip.key, options: { deathIds: ["1"] } },
+    rulesetVersion: RULESET_VERSION,
+  });
+  assert.equal(outcome.status, "allowed", JSON.stringify(outcome));
+  assert.equal(
+    state.players["1"].alive,
+    false,
+    "one good neighbour is not a pair at the current ruleset",
+  );
 });
 
 test("a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)", () => {
