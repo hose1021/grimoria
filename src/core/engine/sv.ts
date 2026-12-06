@@ -75,8 +75,10 @@ import {
   enforcesSvCommandContracts,
   marksPithagDeathsOnAnyStep,
   queuesChangeReveals,
+  queuesCreatedDemonWake,
   recordsAttackSource,
   recordsEvilTwinShown,
+  refusesDeadDemonInBarberPair,
   requiresInfoPair,
   refusesKlutzChoiceAtNight,
   validatesSvDemonDeath,
@@ -589,6 +591,7 @@ function requeueForCharacter(
   order: number,
   currentKey: string | null,
   suppressWake: boolean = false,
+  version?: string,
 ) {
   for (const step of state.night.queue) {
     if (step.done || step.skipped || step.key === currentKey) continue;
@@ -600,12 +603,15 @@ function requeueForCharacter(
     setStepNote(step, "note.characterChanged", null, "Персонаж сменился до пробуждения.");
   }
   if (state.phase !== "night" || !player.roleId) return;
-  // Pit-Hag r2998: "if a Demon is made, deaths tonight are arbitrary". The
-  // created Demon does not take the normal Demon turn, so its slot is not
-  // added; the host records the arbitrary deaths on the Pit-Hag step.
-  if (suppressWake && roleTeam(player.roleId) === "demon") return;
   const night = nightAt(state).number;
   const roleId = player.roleId;
+  // Pit-Hag r3326: the host may "wake the Demon, see who they choose to attack,
+  // and decide that no one dies". A created Demon that would be suppressed
+  // takes its printed step as an optional wake instead; an old journal keeps
+  // the suppression (the step is not added at all).
+  const createdDemon =
+    suppressWake && roleTeam(player.roleId) === "demon" && queuesCreatedDemonWake(version);
+  if (suppressWake && roleTeam(player.roleId) === "demon" && !createdDemon) return;
   const declared = roleModule(roleId);
   const current = nightStepFor(declared, night);
   // INFO-006 and Barber r1757: a character created mid-game starts knowing at
@@ -628,6 +634,12 @@ function requeueForCharacter(
       : null;
   if (!actor) return;
   const step = makeStep(state, index, roleId, actor, { ...spec });
+  if (createdDemon) {
+    // Skipping it is the host's "no one dies" answer, and its outcome may
+    // record no death at all even for a living, unprotected target.
+    step.optional = true;
+    step.arbitraryDeaths = true;
+  }
   if (state.night.queue.some((candidate) => candidate.key === step.key)) return;
   insertStepInto(state.night.queue, step);
 }
@@ -691,6 +703,7 @@ export function replaceCharacter(
     options.order || 0,
     options.currentKey ?? null,
     options.suppressWake === true,
+    options.version,
   );
   reconcileNoDashiiPoison(state);
   reconcileVigormortisPoison(state);
@@ -1773,14 +1786,20 @@ export function completeSvStep(
     }
     const [first, second] = targets.map((id) => playerById(state, id));
     if (!first || !second || first.id === second.id) return { ok: true };
-    // Barber r1757: the Demon chooses two players and may choose itself, but
+    // Barber r3341: the Demon chooses two players and may choose itself, but
     // not another Demon. With several living Demons the Storyteller chooses
     // which one makes the swap, so the chosen Demon is the one among the two
-    // targets; only a second Demon in the same swap is illegal.
+    // targets; only a second Demon in the same swap is illegal. A dead Demon
+    // cannot be the chooser either, so a pair that holds one is illegal too.
     const demonTargets = [first, second].filter(
       (player) => roleTeam(player.roleId || "") === "demon",
     );
-    if (demonTargets.length > 1) {
+    if (
+      demonTargets.length > 1 ||
+      (demonTargets.length === 1 &&
+        demonTargets[0]!.alive !== true &&
+        refusesDeadDemonInBarberPair(ports.rulesetVersion))
+    ) {
       return { ok: false, errorCode: "error.53", error: "Нельзя выбрать другого Демона." };
     }
     swapCharacters(state, first, second, {
@@ -1930,15 +1949,16 @@ export function recordSvOutcome(
     const chosenTargets = Array.isArray(step.targetIds) ? step.targetIds.map(String) : [];
     // Fang Gu r2974: "Each night*, choose a player: they die." The Sects &
     // Violets outcome may only repeat the chosen target, and at most the
-    // number the step allows.
-    if (deathIds.some((id) => !chosenTargets.includes(id))) {
+    // number the step allows. A Demon the Pit-Hag created may kill any players
+    // that night (Pit-Hag r3326: "you may choose any players to kill").
+    if (!step.arbitraryDeaths && deathIds.some((id) => !chosenTargets.includes(id))) {
       return {
         ok: false,
         errorCode: "error.51",
         error: "Смерть должна совпадать с выбранными целями.",
       };
     }
-    const maximum = Number(step.maxTargets || 0);
+    const maximum = step.arbitraryDeaths ? 0 : Number(step.maxTargets || 0);
     if (maximum && deathIds.length > maximum) {
       return {
         ok: false,
@@ -1948,10 +1968,13 @@ export function recordSvOutcome(
     }
     // Sects & Violets has no role that stops a Demon's kill except a dead or
     // protected target and an impaired Demon, so a working Demon cannot record
-    // an empty night for a living, unprotected target.
+    // an empty night for a living, unprotected target. A Demon the Pit-Hag
+    // created this night is the exception: "deaths tonight are arbitrary"
+    // (Pit-Hag r3326), so its step may record none.
     if (!deathIds.length && step.actorId && !isImpaired(state, step.actorId, at)) {
       const target = chosenTargets[0] ? playerById(state, chosenTargets[0]) : null;
       if (
+        !step.arbitraryDeaths &&
         target &&
         target.alive &&
         !protectionFor(state, target.id, at) &&

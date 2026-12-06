@@ -404,3 +404,23 @@ export function requiresSweetheartDeathChoice(version: string | undefined): bool
 export function refusesKlutzChoiceAtNight(version: string | undefined): boolean {
   return version == null || version === SV_COMMAND_CONTRACTS_RULESET_VERSION;
 }
+
+/**
+ * Whether a Barber pair that holds a dead Demon is refused (Barber r3341: the
+ * Demon may choose 2 players, but never another Demon; a dead Demon has no
+ * ability and cannot be the chooser). A command recorded before it keeps the
+ * old acceptance so its journal replays.
+ */
+export function refusesDeadDemonInBarberPair(version: string | undefined): boolean {
+  return version == null || version === SV_COMMAND_CONTRACTS_RULESET_VERSION;
+}
+
+/**
+ * Whether a Demon the Pit-Hag creates takes its own optional step instead of
+ * being suppressed (Pit-Hag r3326: the host may wake the new Demon, see its
+ * choice, and decide that no one dies). A command recorded before it keeps the
+ * old suppression so its journal replays.
+ */
+export function queuesCreatedDemonWake(version: string | undefined): boolean {
+  return version == null || version === SV_COMMAND_CONTRACTS_RULESET_VERSION;
+}

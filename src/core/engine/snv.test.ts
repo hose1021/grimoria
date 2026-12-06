@@ -1934,6 +1934,144 @@ test("a second living Demon may make the Barber swap (SNV-BARBER-01)", () => {
   assert.equal(state.players["4"].roleId, beforeEight);
 });
 
+test("the Barber refuses a dead Demon in the pair and moves no character (SNV-BARBER-01)", () => {
+  const state = make({ 1: "clockmaker", 2: "barber", 6: "pithag", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  const pithag = stepFor(state, "pithag");
+  const created = runStep(state, "barber-dead-demon-create", {
+    key: pithag.key,
+    targetIds: ["3"],
+    roleId: "vortox",
+    deathIds: ["2"],
+  });
+  assert.equal(created.status, "allowed", JSON.stringify(created));
+  const barber = stepFor(state, "barber");
+  kill(
+    state,
+    "8",
+    "ability",
+    { phase: "night", number: 2 },
+    { demon: true, ability: "vortox", attackerId: "3" },
+  );
+  assert.equal(state.players["8"].alive, false, "the Fang Gu is dead");
+  const before = canonicalState(state);
+  const rejected = runStep(state, "barber-dead-demon", {
+    key: barber.key,
+    targetIds: ["8", "4"],
+  });
+  assert.equal(rejected.status, "rejected", JSON.stringify(rejected));
+  assert.equal("errorCode" in rejected ? rejected.errorCode : null, "error.53");
+  assert.equal(state.players["8"].roleId, "fanggu", "the dead Demon keeps its character");
+  assert.deepEqual(canonicalState(state), before, "a rejected pair moves no character");
+});
+
+test("the Barber lets a living Demon swap itself with a dead non-Demon (SNV-BARBER-01)", () => {
+  const state = make({ 1: "clockmaker", 2: "barber", 6: "pithag", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  const pithag = stepFor(state, "pithag");
+  const created = runStep(state, "barber-dead-partner-create", {
+    key: pithag.key,
+    targetIds: ["3"],
+    roleId: "vortox",
+    deathIds: ["2"],
+  });
+  assert.equal(created.status, "allowed", JSON.stringify(created));
+  const barber = stepFor(state, "barber");
+  kill(
+    state,
+    "4",
+    "ability",
+    { phase: "night", number: 2 },
+    { demon: true, ability: "vortox", attackerId: "3" },
+  );
+  assert.equal(state.players["4"].alive, false, "the partner is dead");
+  const demonRole = state.players["3"].roleId;
+  const deadRole = state.players["4"].roleId;
+  const swap = runStep(state, "barber-dead-partner", {
+    key: barber.key,
+    targetIds: ["3", "4"],
+  });
+  assert.equal(swap.status, "allowed", JSON.stringify(swap));
+  assert.equal(state.players["3"].roleId, deadRole);
+  assert.equal(state.players["4"].roleId, demonRole);
+  assert.equal(state.players["4"].alive, false, "the swapped dead player stays dead");
+});
+
+test("a Pit-Hag-created Demon's optional step may be skipped, so no one dies (SNV-PITHAG-01)", () => {
+  const state = make({ 1: "clockmaker", 2: "sage", 6: "pithag", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  const step = stepFor(state, "pithag");
+  const newDemon = ["nodashii", "vortox", "vigormortis"].find(
+    (id) => !rolesInPlay(state).includes(id),
+  ) as RoleId;
+  const created = runStep(state, "pithag-skip-create", {
+    key: step.key,
+    targetIds: ["3"],
+    roleId: newDemon,
+    deathIds: ["2"],
+  });
+  assert.equal(created.status, "allowed", JSON.stringify(created));
+  const wake = stepFor(state, newDemon);
+  const skipped = skipStep(state, wake.key, "the host decides that no one dies");
+  assert.equal(skipped.ok, true, JSON.stringify(skipped));
+  assert.equal(wake.skipped, true, "the host may decide the new Demon does not wake");
+  assert.equal(
+    state.deaths.filter((entry) => entry.playerId === "4").length,
+    0,
+    "no attack is attributed to the created Demon",
+  );
+});
+
+test("a Pit-Hag-created Demon's step may record no death at all (SNV-PITHAG-01)", () => {
+  const state = make({ 1: "clockmaker", 2: "sage", 6: "pithag", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  const step = stepFor(state, "pithag");
+  const newDemon = ["nodashii", "vortox", "vigormortis"].find(
+    (id) => !rolesInPlay(state).includes(id),
+  ) as RoleId;
+  assert.equal(
+    runStep(state, "pithag-empty-create", { key: step.key, targetIds: ["3"], roleId: newDemon })
+      .status,
+    "allowed",
+  );
+  const wake = stepFor(state, newDemon);
+  const before = state.deaths.length;
+  const completed = runStep(state, "pithag-empty-wake", {
+    key: wake.key,
+    targetIds: ["4"],
+    deathIds: [],
+  });
+  assert.equal(completed.status, "allowed", JSON.stringify(completed));
+  assert.equal(state.deaths.length, before, "the host decided that no one dies");
+  assert.equal(state.players["4"].alive, true);
+});
+
+test("a Pit-Hag-created Demon's step may record any deaths that night (SNV-PITHAG-01)", () => {
+  const state = make({ 1: "clockmaker", 2: "sage", 6: "pithag", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  const step = stepFor(state, "pithag");
+  const newDemon = ["nodashii", "vortox", "vigormortis"].find(
+    (id) => !rolesInPlay(state).includes(id),
+  ) as RoleId;
+  assert.equal(
+    runStep(state, "pithag-arbitrary-create", { key: step.key, targetIds: ["3"], roleId: newDemon })
+      .status,
+    "allowed",
+  );
+  const wake = stepFor(state, newDemon);
+  const completed = runStep(state, "pithag-arbitrary-wake", {
+    key: wake.key,
+    targetIds: ["5"],
+    deathIds: ["4", "5"],
+  });
+  assert.equal(completed.status, "allowed", JSON.stringify(completed));
+  assert.deepEqual(
+    state.deaths.map((entry) => entry.playerId).sort(),
+    ["4", "5"],
+    "the created Demon kills the players the host marked, not only its chosen one",
+  );
+});
+
 function evilTwinBarberSwap(state: GameState) {
   laterNight(state);
   kill(state, "2", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
@@ -4951,13 +5089,78 @@ test("a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ
   }
 });
 
-test("a Pit-Hag-created Demon does not take the Demon turn and its deaths are not Demon attacks (SNV-PITHAG-01)", () => {
+test("a journal recorded before the Pit-Hag wake gate keeps the suppression (SNV-PITHAG-01)", () => {
+  const state = make({ 1: "clockmaker", 2: "sage", 6: "pithag", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  const step = stepFor(state, "pithag");
+  const created = applyCommand(state, {
+    id: "legacy-pithag-create",
+    type: "completeNightStep",
+    payload: { key: step.key, targetIds: ["3"], roleId: "nodashii", deathIds: ["2"] },
+    rulesetVersion: SV_DEMON_DEATH_RULESET_VERSION,
+  });
+  assert.equal(created.status, "allowed", JSON.stringify(created));
+  assert.equal(state.players["3"].roleId, "nodashii");
+  assert.equal(
+    state.night.queue.some((candidate) => candidate.roleId === "nodashii"),
+    false,
+    "the old journal queues no created Demon step",
+  );
+  assert.deepEqual(
+    state.deaths.map((death) => [death.playerId, death.cause, death.demon, death.ability]),
+    [["2", "ability", false, "pithag"]],
+    "the recorded death keeps its attribution",
+  );
+  const replayed = replay(state.journal);
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+});
+
+test("a Barber pair with a dead Demon recorded before the pair gate still swaps and replays (SNV-BARBER-01)", () => {
+  const state = make({ 1: "clockmaker", 2: "barber", 6: "pithag", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  // The death precedes the first recorded command, so the journal base carries
+  // it and the replay rebuilds the same state.
+  kill(
+    state,
+    "8",
+    "ability",
+    { phase: "night", number: 2 },
+    { demon: true, ability: "vortox", attackerId: "3" },
+  );
+  const pithag = stepFor(state, "pithag");
+  const created = applyCommand(state, {
+    id: "legacy-barber-create",
+    type: "completeNightStep",
+    payload: { key: pithag.key, targetIds: ["3"], roleId: "vortox", deathIds: ["2"] },
+    rulesetVersion: SV_DEMON_DEATH_RULESET_VERSION,
+  });
+  assert.equal(created.status, "allowed", JSON.stringify(created));
+  const barber = stepFor(state, "barber");
+  const moved = state.players["8"].roleId;
+  const other = state.players["4"].roleId;
+  const swap = applyCommand(state, {
+    id: "legacy-barber-dead-demon",
+    type: "completeNightStep",
+    payload: { key: barber.key, targetIds: ["8", "4"] },
+    rulesetVersion: SV_DEMON_DEATH_RULESET_VERSION,
+  });
+  assert.equal(swap.status, "allowed", JSON.stringify(swap));
+  assert.equal(state.players["8"].roleId, other, "the old pair rule still swaps");
+  assert.equal(state.players["4"].roleId, moved);
+  const replayed = replay(state.journal);
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+});
+
+test("a Pit-Hag-created Demon takes an optional step, and a death on the Pit-Hag's step is not a Demon attack (SNV-PITHAG-01)", () => {
   const state = make({ 1: "clockmaker", 2: "sage", 6: "pithag", 8: "fanggu" }, { count: 8 });
   laterNight(state);
   const step = stepFor(state, "pithag");
   const newDemon = ["nodashii", "vortox", "vigormortis"].find(
     (id) => !rolesInPlay(state).includes(id),
   ) as RoleId;
+  assert.equal(step.canKill, false, "a fresh Pit-Hag step offers no death");
   const created = runStep(state, "pithag-demon-create", {
     key: step.key,
     targetIds: ["3"],
@@ -4965,14 +5168,12 @@ test("a Pit-Hag-created Demon does not take the Demon turn and its deaths are no
   });
   assert.equal(created.status, "allowed", JSON.stringify(created));
   assert.equal(state.players["3"].roleId, newDemon);
-  assert.equal(
-    state.night.queue.some(
-      (candidate) => candidate.roleId === newDemon && !candidate.done && !candidate.skipped,
-    ),
-    false,
-    "the created Demon does not wake again tonight",
+  const wake = state.night.queue.find(
+    (candidate) => candidate.roleId === newDemon && !candidate.done && !candidate.skipped,
   );
-  assert.equal(step.canKill, false, "the fresh step offers no death");
+  assert.ok(wake, "the created Demon wakes in its own slot: " + JSON.stringify(svQueueRoles(state)));
+  assert.equal(wake.actorId, "3");
+  assert.equal(wake.optional, true, "the created Demon's wake is optional");
   const completed = stepFor(state, "pithag");
   assert.equal(
     completed.canKill,
@@ -8248,7 +8449,7 @@ test("the Pit-Hag turns a player into a character not in play, does nothing for 
   assert.equal(failed.state.players["6"].roleId, "klutz");
 });
 
-test("a Demon the Pit-Hag makes does not wake tonight, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)", () => {
+test("a Demon the Pit-Hag makes takes an optional wake, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)", () => {
   const state = svCharmerGame();
   startNight(state);
   svSkipRemaining(state);
@@ -8259,11 +8460,11 @@ test("a Demon the Pit-Hag makes does not wake tonight, and the host marks the ni
   assert.equal(step.note, "P6 становится: Вортокс. Смерти этой ночью выбирает ведущий.");
   assert.equal(state.players["6"].roleId, "vortox");
   assert.equal(state.players["6"].team, "good", "the alignment does not change");
-  assert.equal(
-    state.night.queue.some((candidate) => candidate.roleId === "vortox"),
-    false,
-    "the new Demon does not take the Demon's turn tonight",
+  const wake = state.night.queue.find(
+    (candidate) => candidate.roleId === "vortox" && candidate.actorId === "6",
   );
+  assert.ok(wake, "the new Demon wakes in its own slot");
+  assert.equal(wake.optional, true, "the host decides whether the new Demon wakes");
   const outcome = recordSvOutcome(state, step.key, { deathIds: ["2"] });
   assert.equal(outcome.ok, true);
   assert.deepEqual(

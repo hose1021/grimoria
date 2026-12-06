@@ -20,6 +20,7 @@ All notable changes to Grimoria are recorded here. The format follows
 - Hold the Sects & Violets command to the pinned rule: a working Demon cannot close its night with an empty outcome for a living, unprotected target, a Savant visits the Storyteller once per day, a Juggler guesses only on the holder's first day, and the Cerenovus needs a player and a good character (#630).
 - Make the healthy Sweetheart's death choice mandatory, and record the Klutz's public choice only after the death is announced; older journals keep the skip and the night choice (#630).
 - Refuse the Klutz's public choice from the night step as well, so the host cannot set the winner before the death is announced: the step stays skippable and an older journal keeps its night completion (#630).
+- Hold the Barber and the Pit-Hag to their pinned rules: a Barber pair that holds a dead Demon is refused with no character moved, and a Demon the Pit-Hag creates takes its own optional wake, so the host may skip it or decide that no one dies; older journals keep the old pair acceptance and the old suppression (#630).
 - Keep a registered-dead player out of the day nomination picker, with a browser case that proves the Zombuul seat never charges and a living seat does (#573).
 - Undo and redo the journal that arrived with a save when replaying it rebuilds the loaded state, explain a disabled history button, and show a rejected undo or redo in the console banner (#593).
 

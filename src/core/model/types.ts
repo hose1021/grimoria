@@ -265,6 +265,8 @@ export interface NightStep {
   optional?: boolean;
   canKill?: boolean;
   canResurrect?: boolean;
+  /** A Demon the Pit-Hag created: "deaths tonight are arbitrary" (r3326). */
+  arbitraryDeaths?: boolean;
   note?: string | null;
   /** Locale-neutral console key; `note` stays the persisted fallback. */
   noteKey?: string | null;
