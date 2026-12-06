@@ -72,6 +72,11 @@ import type { CommandExecutionContext } from "../model/ports.ts";
 import { systemPorts } from "../model/ports.ts";
 import type { PrivateReveal } from "../model/reveal.ts";
 import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "./command-versions.ts";
+import {
+  REVEAL_STEPS_RULESET_VERSION,
+  SV_DEMON_DEATH_RULESET_VERSION,
+  TOKEN_REVEALS_RULESET_VERSION,
+} from "./command-versions.ts";
 import { FIRST_NIGHT_TINKER_RULESET_VERSION } from "./command-versions.ts";
 import { OPEN_PITHAG_STEP_RULESET_VERSION } from "./command-versions.ts";
 import { RULESET_VERSION, STEP_CHOICE_LOG_RULESET_VERSION } from "./command-versions.ts";
@@ -8110,11 +8115,52 @@ test("a game recorded with an older ruleset version adds no reveal steps (SNV-SN
   );
 });
 
+test("a Snake Charmer swap recorded before the token identity replays without a frozen card (SNV-SNAKECHARMER-01)", () => {
+  // The card is frozen only under the identity that introduced the field. An
+  // older journal must rebuild exactly the shape it recorded, or journal
+  // integrity refuses the save and undo disables itself.
+  for (const version of [
+    REVEAL_STEPS_RULESET_VERSION,
+    SV_DEMON_DEATH_RULESET_VERSION,
+    TOKEN_REVEALS_RULESET_VERSION,
+  ]) {
+    const state = svCharmerGame();
+    startNight(state);
+    svSkipRemaining(state);
+    svToNextNight(state);
+    const step = svSkipTo(state, "snakecharmer");
+    const result = applyCommand(state, {
+      id: "swap-card-freeze-" + version,
+      type: "completeNightStep",
+      rulesetVersion: version,
+      payload: { key: step.key, targetIds: ["8"] },
+    });
+    assert.equal(result.status, "allowed", version + ": " + JSON.stringify(result));
+    const cards = state.night.queue.filter((candidate) => candidate.system === "youare");
+    assert.equal(cards.length, 2, version + " reveals both swapped players");
+    const expected = version === TOKEN_REVEALS_RULESET_VERSION;
+    for (const card of cards) {
+      assert.equal(
+        Boolean(card.revealParts?.length),
+        expected,
+        version + " freezes the card only under the token identity",
+      );
+    }
+    const replayed = replay(state.journal);
+    assert.equal(replayed.ok, true, version + ": " + (replayed.ok ? "" : replayed.error));
+    if (!replayed.ok) continue;
+    assert.deepEqual(
+      canonicalState(replayed.state),
+      canonicalState(state),
+      version + " replays to its canonical state",
+    );
+  }
+});
+
 // ---------------------------------------------------------------------------
 // Token reveals: the Cerenovus madness and the Evil Twin pair (#598, #599)
 
 function cerenovusGame(): GameState {
-  // Nine seats hold the two Outsiders this fixture needs.
   return make(
     {
       1: "clockmaker",

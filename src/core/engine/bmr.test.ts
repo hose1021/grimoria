@@ -42,6 +42,7 @@ import {
   setupErrors,
   skipStep,
   startNight,
+  pruneDeadSteps,
 } from "./index.ts";
 import {
   applyCommand,
@@ -9256,7 +9257,7 @@ test("a drunk or poisoned Godfather is not shown the true Outsider list (BMR-GOD
   assert.equal(step.noteKey, "note.bmr.godfatherOutsiders", "the note stays the host's script");
 });
 
-test("the Lunatic's pick is frozen on the real Demon's step, so an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)", () => {
+test("the Lunatic's pick is its own step before the Demon's wake, and an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)", () => {
   const state = make({ 1: "lunatic", 4: "exorcist", 6: "po" }, { count: 9, lunaticShownId: "po" });
   nextNight(state);
   const lunatic = state.night.queue.find((step) => step.roleId === "lunatic")!;
@@ -9300,5 +9301,25 @@ test("the Lunatic's pick is frozen on the real Demon's step, so an Exorcist bloc
   assert.ok(
     state.night.queue.some((candidate) => candidate.system === "exorcist"),
     "the Demon still learns who blocked it",
+  );
+});
+
+test("a Demon that dies before its wake takes the Lunatic card with it (BMR-LUNATIC-01)", () => {
+  const state = make({ 1: "lunatic", 4: "exorcist", 6: "po" }, { count: 9, lunaticShownId: "po" });
+  nextNight(state);
+  const lunatic = state.night.queue.find((step) => step.roleId === "lunatic")!;
+  assert.equal(completeStep(state, lunatic.key, { targetIds: ["3"] }).ok, true);
+  const demon = state.night.queue.find((step) => step.roleId === "po")!;
+  assert.ok(
+    state.night.queue.some((candidate) => candidate.system === "lunatic"),
+    "the card exists while the wake is open",
+  );
+  kill(state, demon.actorId!, "ability", { phase: "night", number: 2 });
+  pruneDeadSteps(state, systemPorts);
+  assert.equal(demon.skipped, true, "death removes the Demon's wake");
+  assert.equal(
+    state.night.queue.some((candidate) => candidate.system === "lunatic"),
+    false,
+    "a wake removed by death cannot leave a card behind",
   );
 });

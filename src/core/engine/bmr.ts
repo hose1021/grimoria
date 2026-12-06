@@ -762,7 +762,7 @@ function reportLunaticChoice(
   const demonStep = state.night.queue.find(
     (candidate) =>
       candidate.kind === "role" &&
-      DEMON_ROLES.has(String(candidate.roleId)) &&
+      roleTeam(String(candidate.roleId)) === "demon" &&
       !candidate.done &&
       !candidate.skipped,
   );
@@ -772,8 +772,9 @@ function reportLunaticChoice(
   demonStep.note = text;
   // Lunatic r3112: "Wake the real Demon, point at the Lunatic, show the Lunatic
   // token, and point at the players that the Lunatic chose." The card is its own
-  // reveal step just before the wake, so a blocked or pruned wake cannot leave
-  // a card behind, and a role step never carries a reveal payload.
+  // reveal step just before the wake; a blocked wake splices it out here, and a
+  // wake removed by death splices it in pruneDeadSteps, so a role step never
+  // carries a reveal payload.
   if (queuesTokenReveals(ports.rulesetVersion) && !demonStep.blocked) {
     const card = insertRevealStep(
       state,

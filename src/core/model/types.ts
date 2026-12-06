@@ -285,6 +285,8 @@ export interface NightStep {
   instruction?: string;
   system?: string;
   demonId?: string | null;
+  /** The Demon step a Lunatic card belongs to; a blocked or pruned wake removes the card. */
+  demonKey?: string;
   bluffs?: string[];
   registrations?: Record<string, string>;
   /** Characters the host may name for this step (Courtier, Gambler, Cerenovus, Pit-Hag). */

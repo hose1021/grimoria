@@ -1902,6 +1902,11 @@
       "name": "a Demon killed at night does not arm the Mastermind (ROLE-MASTERMIND-007)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::a Demon that dies before its wake takes the Lunatic card with it (BMR-LUNATIC-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Demon that dies before its wake takes the Lunatic card with it (BMR-LUNATIC-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a Demon the Exorcist did not choose gets no card (BMR-EXORCIST-01)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a Demon the Exorcist did not choose gets no card (BMR-EXORCIST-01)"
@@ -2652,9 +2657,9 @@
       "name": "the Lunatic wears a Demon mask and the real Demon learns its choice"
     },
     {
-      "key": "src/core/engine/bmr.test.ts::the Lunatic's pick is frozen on the real Demon's step, so an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)",
+      "key": "src/core/engine/bmr.test.ts::the Lunatic's pick is its own step before the Demon's wake, and an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)",
       "file": "src/core/engine/bmr.test.ts",
-      "name": "the Lunatic's pick is frozen on the real Demon's step, so an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
+      "name": "the Lunatic's pick is its own step before the Demon's wake, and an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::the Lunatic's simulated choice does not trigger the Goon",
@@ -2907,11 +2912,6 @@
       "name": "two Outsider deaths in one day still give the Godfather one night kill (ROLE-GODFATHER-005)"
     },
     {
-      "key": "src/core/engine/command-versions.test.ts::a change-reveal journal recorded before the freeze rule replays without the field",
-      "file": "src/core/engine/command-versions.test.ts",
-      "name": "a change-reveal journal recorded before the freeze rule replays without the field"
-    },
-    {
       "key": "src/core/engine/command-versions.test.ts::a journal recorded under either current identity replays deterministically",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "a journal recorded under either current identity replays deterministically"
@@ -2930,6 +2930,11 @@
       "key": "src/core/engine/command-versions.test.ts::the outcome rule is the only new behavior the reveal identity does not have",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "the outcome rule is the only new behavior the reveal identity does not have"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the reveal writer freezes a card only under the identity that introduced the field",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the reveal writer freezes a card only under the identity that introduced the field"
     },
     {
       "key": "src/core/engine/commands.test.ts::a bag update that resizes the roster keeps the journal base and replays",
@@ -4887,6 +4892,11 @@
       "name": "a Mayor redirect compares the Demon's choice, not the death (JINX-LUNATIC-06)"
     },
     {
+      "key": "src/core/engine/jinxes.test.ts::a mixed Lunatic card names the real Imp and sits before its wake (JINX-LUNATIC-10)",
+      "file": "src/core/engine/jinxes.test.ts",
+      "name": "a mixed Lunatic card names the real Imp and sits before its wake (JINX-LUNATIC-10)"
+    },
+    {
       "key": "src/core/engine/jinxes.test.ts::a pre-change Imp attack journal keeps its death record and adds no Sage step (JINX-SAGE-07)",
       "file": "src/core/engine/jinxes.test.ts",
       "name": "a pre-change Imp attack journal keeps its death record and adds no Sage step (JINX-SAGE-07)"
@@ -5930,6 +5940,11 @@
       "key": "src/core/engine/snv.test.ts::a Snake Charmer swap queues a YOU ARE reveal for the new Snake Charmer and the new Demon (SNV-SNAKECHARMER-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Snake Charmer swap queues a YOU ARE reveal for the new Snake Charmer and the new Demon (SNV-SNAKECHARMER-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a Snake Charmer swap recorded before the token identity replays without a frozen card (SNV-SNAKECHARMER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Snake Charmer swap recorded before the token identity replays without a frozen card (SNV-SNAKECHARMER-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a Snake Charmer swap replays and undoes with its poison and the new Demon wake (SNV-SNAKECHARMER-01)",

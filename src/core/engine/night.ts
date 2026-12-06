@@ -411,13 +411,13 @@ export function insertStepByOrder(state: GameState, step: NightStep) {
 }
 
 export function pruneDeadSteps(state: GameState, ports: CommandExecutionContext) {
+  const pruned = new Set<string>();
   for (const step of state.night.queue) {
     if (step.done || step.skipped) continue;
     if (!step.actorId) continue;
     // Barber r3341 and Pit-Hag r3326 wake the changed player without an alive
     // restriction, so death must not prune that legal handoff. A reveal is an
-    // information handoff, so every reveal kind survives the death sweep; a
-    // role step is not a reveal even when it carries a card.
+    // information handoff, so every reveal kind survives the death sweep.
     if (isRevealStep(step)) continue;
     if (DEATH_TRIGGERED[step.roleId || ""]) continue;
     const actor = playerById(state, step.actorId);
@@ -425,6 +425,7 @@ export function pruneDeadSteps(state: GameState, ports: CommandExecutionContext)
     if (minionRetainsAbility(state, actor.id)) continue;
     step.done = true;
     step.skipped = true;
+    pruned.add(step.key);
     if (step.roleId === "mathematician") state.abnormal = [];
     setStepNote(step, "note.actorDied", null, "Игрок погиб до своего шага.");
     addLog(
@@ -437,6 +438,15 @@ export function pruneDeadSteps(state: GameState, ports: CommandExecutionContext)
       },
       ports,
     );
+  }
+  if (!pruned.size) return;
+  // A Lunatic card names the wake it belongs to (Lunatic r3112), so a wake
+  // removed by death cannot leave a card addressed to a seat that never wakes.
+  for (let index = state.night.queue.length - 1; index >= 0; index -= 1) {
+    const card = state.night.queue[index]!;
+    if (card.demonKey && pruned.has(card.demonKey) && !card.done && !card.skipped) {
+      state.night.queue.splice(index, 1);
+    }
   }
 }
 

@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { canonicalState, applyCommand, replay } from "./index.ts";
-import { createGame } from "../model/state.ts";
+import { revealStep } from "./context.ts";
+import { revealPartsFor } from "../model/reveal.ts";
+import { createGame, playerById } from "../model/state.ts";
 import {
   REVEAL_STEPS_RULESET_VERSION,
   STEP_CHOICE_LOG_RULESET_VERSION,
@@ -86,33 +88,20 @@ test("the freeze rule is the only behavior the token identity adds", () => {
   assert.equal(freezesRevealParts(SV_DEMON_DEATH_RULESET_VERSION), false);
 });
 
-test("a change-reveal journal recorded before the freeze rule replays without the field", () => {
-  // A journal recorded under an older identity queued its reveals with no
-  // frozen payload. Replay must rebuild exactly that shape, or journal
-  // integrity refuses the save and undo is disabled.
+test("the reveal writer freezes a card only under the identity that introduced the field", () => {
+  // `manualCorrection` queues no reveal, so the payload has to be proven at the
+  // writer: the same call under an older identity must not add the field, and
+  // the card must still derive from the state at the table.
+  const state = createGame(8);
+  state.players["1"]!.roleId = "soldier";
+  state.players["1"]!.team = "good";
+  const player = playerById(state, "1")!;
+  const frozen = revealStep(state, "youare", player, 1.05, [], TOKEN_REVEALS_RULESET_VERSION);
+  assert.ok(frozen.revealParts?.length, "the current identity freezes the card");
   for (const version of [REVEAL_STEPS_RULESET_VERSION, SV_DEMON_DEATH_RULESET_VERSION]) {
-    const state = createGame(8);
-    const result = applyCommand(
-      state,
-      {
-        id: "legacy-freeze-" + version,
-        type: "manualCorrection",
-        payload: {
-          change: { kind: "role", playerId: "1", value: "soldier", reason: "version matrix" },
-        },
-        rulesetVersion: version,
-      },
-      undefined,
-    );
-    assert.equal(result.status, "allowed", version + ": " + JSON.stringify(result));
-    const replayed = replay(state.journal);
-    assert.equal(replayed.ok, true, version + ": " + (replayed.ok ? "" : replayed.error));
-    if (!replayed.ok) continue;
-    assert.deepEqual(
-      canonicalState(replayed.state),
-      canonicalState(state),
-      version + " replays to its canonical state, with no frozen payload added",
-    );
+    const legacy = revealStep(state, "youare", player, 1.05, [], version);
+    assert.equal(legacy.revealParts, undefined, version + " records no frozen payload");
+    assert.ok(revealPartsFor(state, legacy, player)?.length, version + " still derives the card");
   }
 });
 
