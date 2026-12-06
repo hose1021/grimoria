@@ -11012,6 +11012,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Gambler death records the ability and a dead target is legal (BMR-GAMBLER-01)"
         },
         {
@@ -11061,6 +11065,10 @@
         "BMR-GAMBLER-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)"
+        },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Gambler death records the ability and a dead target is legal (BMR-GAMBLER-01)"
@@ -11114,6 +11122,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Gambler death records the ability and a dead target is legal (BMR-GAMBLER-01)"
         },
         {
@@ -11163,6 +11175,10 @@
         "BMR-GAMBLER-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)"
+        },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Gambler death records the ability and a dead target is legal (BMR-GAMBLER-01)"
@@ -11216,6 +11232,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Gambler death records the ability and a dead target is legal (BMR-GAMBLER-01)"
         },
         {
@@ -11265,6 +11285,10 @@
         "BMR-GAMBLER-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)"
+        },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Gambler death records the ability and a dead target is legal (BMR-GAMBLER-01)"
@@ -31799,6 +31823,10 @@
       "level": "verified",
       "revision": "r3304",
       "citations": [
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)"
+        },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Gambler death records the ability and a dead target is legal (BMR-GAMBLER-01)"

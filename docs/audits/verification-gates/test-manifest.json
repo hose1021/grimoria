@@ -1952,9 +1952,9 @@
       "name": "a functioning Sailor or Innkeeper requires the host's drunk choice (BMR23)"
     },
     {
-      "key": "src/core/engine/bmr.test.ts::a Gambler who names no character keeps their life and the step is completed (BMR-GAMBLER-01)",
+      "key": "src/core/engine/bmr.test.ts::a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)",
       "file": "src/core/engine/bmr.test.ts",
-      "name": "a Gambler who names no character keeps their life and the step is completed (BMR-GAMBLER-01)"
+      "name": "a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::a good but drunk or poisoned Tea Lady neighbour is still protected",
