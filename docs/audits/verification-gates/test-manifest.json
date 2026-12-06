@@ -2202,6 +2202,21 @@
       "name": "a sober Zombuul replaces its first death and dies on the second"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::a Tea Lady protects two distinct registered-alive good neighbours (BMR-TEALADY-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Tea Lady protects two distinct registered-alive good neighbours (BMR-TEALADY-01)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a Tea Lady with one other registered-alive player protects nobody (BMR-TEALADY-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Tea Lady with one other registered-alive player protects nobody (BMR-TEALADY-01)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a Tea Lady with only one registered-alive good neighbour protects nobody (BMR-TEALADY-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Tea Lady with only one registered-alive good neighbour protects nobody (BMR-TEALADY-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)"
@@ -2370,6 +2385,11 @@
       "key": "src/core/engine/bmr.test.ts::official Mastermind extension includes the intervening night before its extra day",
       "file": "src/core/engine/bmr.test.ts",
       "name": "official Mastermind extension includes the intervening night before its extra day"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::one good and one evil registered-alive neighbour gives the Tea Lady nobody to protect (BMR-TEALADY-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "one good and one evil registered-alive neighbour gives the Tea Lady nobody to protect (BMR-TEALADY-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::Pukka consequences are identical through validate, preview and apply",
