@@ -4,10 +4,14 @@ import { canonicalState, applyCommand, replay } from "./index.ts";
 import { createGame } from "../model/state.ts";
 import {
   REVEAL_STEPS_RULESET_VERSION,
+  RULESET_VERSION,
   STEP_CHOICE_LOG_RULESET_VERSION,
+  SUPPORTED_RULESET_VERSIONS,
+  SV_COMMAND_CONTRACTS_RULESET_VERSION,
   SV_DEMON_DEATH_RULESET_VERSION,
   answersZeroForAnyRole,
   buildsFirstNightTinker,
+  enforcesSvCommandContracts,
   marksAnyDeathOnTinkerStep,
   marksPithagDeathsOnAnyStep,
   queuesChangeReveals,
@@ -24,7 +28,11 @@ import {
   validatesSvDemonDeath,
 } from "./command-versions.ts";
 
-const CURRENT_IDENTITIES = [REVEAL_STEPS_RULESET_VERSION, SV_DEMON_DEATH_RULESET_VERSION];
+const CURRENT_IDENTITIES = [
+  REVEAL_STEPS_RULESET_VERSION,
+  SV_DEMON_DEATH_RULESET_VERSION,
+  SV_COMMAND_CONTRACTS_RULESET_VERSION,
+];
 
 const SHARED_FEATURES = [
   requiresInfoPair,
@@ -65,6 +73,20 @@ test("the outcome rule is the only new behavior the reveal identity does not hav
   assert.equal(validatesSvDemonDeath(undefined), true, "a direct call uses the current rule");
   assert.equal(queuesChangeReveals(STEP_CHOICE_LOG_RULESET_VERSION), false);
   assert.equal(validatesSvDemonDeath(STEP_CHOICE_LOG_RULESET_VERSION), false);
+});
+
+test("the command-contract identity is the only one that enforces the four audited contracts", () => {
+  assert.equal(RULESET_VERSION, SV_COMMAND_CONTRACTS_RULESET_VERSION);
+  assert.equal(SUPPORTED_RULESET_VERSIONS.has(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
+  assert.equal(enforcesSvCommandContracts(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
+  assert.equal(enforcesSvCommandContracts(undefined), true, "a direct call uses the current rule");
+  for (const version of [
+    REVEAL_STEPS_RULESET_VERSION,
+    SV_DEMON_DEATH_RULESET_VERSION,
+    STEP_CHOICE_LOG_RULESET_VERSION,
+  ]) {
+    assert.equal(enforcesSvCommandContracts(version), false, version);
+  }
 });
 
 test("a journal recorded under either current identity replays deterministically", () => {

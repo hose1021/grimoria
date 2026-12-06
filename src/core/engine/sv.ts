@@ -72,6 +72,7 @@ import {
 import { informationFacts } from "./information-facts.ts";
 import { demonKillerId, stillWakes } from "../roles/sv-common.ts";
 import {
+  enforcesSvCommandContracts,
   marksPithagDeathsOnAnyStep,
   queuesChangeReveals,
   recordsAttackSource,
@@ -1524,15 +1525,24 @@ export function completeSvStep(
   const at = currentAt(state);
   const order = Number(step.order) || 0;
   const impaired = isImpaired(state, actor.id, at);
-  // Cerenovus r3048: "any Townsfolk or Outsider icon". The command refuses
-  // another character before the ability resolves.
-  if (
-    step.roleId === "cerenovus" &&
-    targets[0] &&
-    options.roleId &&
-    !GOOD_ROLES(state).includes(options.roleId)
-  ) {
-    return { ok: false, errorCode: "error.2", error: "Выберите добрую роль из сценария." };
+  // Cerenovus r3329: "choose a player & a good character". From the
+  // command-contract version an incomplete choice does not close the step;
+  // older journals keep the recorded no-effect completion.
+  if (step.roleId === "cerenovus") {
+    if (enforcesSvCommandContracts(ports.rulesetVersion)) {
+      if (!targets[0] || !options.roleId) {
+        return {
+          ok: false,
+          errorCode: "error.2",
+          error: "Выберите игрока и добрую роль из сценария.",
+        };
+      }
+      if (!GOOD_ROLES(state).includes(options.roleId)) {
+        return { ok: false, errorCode: "error.2", error: "Выберите добрую роль из сценария." };
+      }
+    } else if (targets[0] && options.roleId && !GOOD_ROLES(state).includes(options.roleId)) {
+      return { ok: false, errorCode: "error.2", error: "Выберите добрую роль из сценария." };
+    }
   }
   const declared = step.roleId ? roleModule(step.roleId) : null;
   if (declared && nightResolverFor(declared, at.number)) {

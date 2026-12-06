@@ -73,7 +73,7 @@ import { lifecycleGuard } from "./lifecycle.ts";
 import { manualCorrection } from "./corrections.ts";
 import { recordBmrOutcome, resurrectPlayer } from "./bmr.ts";
 import { resolveSuspendedPukkaDeaths } from "./pukka.ts";
-import { recordAbnormal, recordKlutzChoice, recordSvOutcome } from "./sv.ts";
+import { DEMON_ROLES, recordAbnormal, recordKlutzChoice, recordSvOutcome } from "./sv.ts";
 import { chooseDemonHeir, setWinner } from "./death.ts";
 import { commandVersion, recordJournalEntry } from "./command-journal.ts";
 import {
@@ -101,7 +101,7 @@ import {
 } from "./setup-commands.ts";
 
 export { RULESET_VERSION, SUPPORTED_RULESET_VERSIONS } from "./command-versions.ts";
-import { SUPPORTED_RULESET_VERSIONS } from "./command-versions.ts";
+import { SUPPORTED_RULESET_VERSIONS, enforcesSvCommandContracts } from "./command-versions.ts";
 export const COMMAND_STATUS = {
   ALLOWED: "allowed",
   REJECTED: "rejected",
@@ -219,7 +219,14 @@ function completeNightStep(
   if (!result || result.ok === false) return result;
   if (step.bmr || step.sv) {
     const deathIds = payload.deathIds || [];
-    if (deathIds.length || payload.resurrectId) {
+    // A Sects & Violets Demon step reaches its own validator even with no
+    // death marked: the contract lives there, and an empty outcome for a
+    // working Demon is exactly what it must refuse.
+    const checksEmptyDemon =
+      Boolean(step.sv) &&
+      enforcesSvCommandContracts(ports.rulesetVersion) &&
+      DEMON_ROLES.has(step.roleId || "");
+    if (deathIds.length || payload.resurrectId || checksEmptyDemon) {
       const outcome = step.sv
         ? recordSvOutcome(
             state,

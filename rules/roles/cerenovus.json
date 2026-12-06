@@ -19,7 +19,11 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Cerenovus who names no character makes nobody mad, and one who names an evil character is refused (SNV-CERENOVUS-01)"
+          "name": "the Cerenovus command needs a player and a good character, and refuses an evil one (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus records madness for a full public choice and accepts it without effect while impaired (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
