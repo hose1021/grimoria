@@ -11,7 +11,6 @@ import {
   GAMBLER_GUESS_RULESET_VERSION,
   INNKEEPER_NOTE_RULESET_VERSION,
   LUNATIC_FIRST_PRETEND_RULESET_VERSION,
-  MERGED_629_RULESET_VERSION,
   MOONCHILD_REGISTERED_DEAD_RULESET_VERSION,
   RESURRECTED_KNOWING_RULESET_VERSION,
   REVEAL_STEPS_RULESET_VERSION,
@@ -126,16 +125,26 @@ test("every current ruleset identity enables every shared feature predicate", ()
   assert.equal(queuesTokenReveals(TOKEN_REVEALS_RULESET_VERSION), true);
   assert.notEqual(REVEAL_STEPS_RULESET_VERSION, SV_DEMON_DEATH_RULESET_VERSION);
   assert.notEqual(SV_DEMON_DEATH_RULESET_VERSION, BMR_KILLING_OUTCOME_RULESET_VERSION);
-  assert.notEqual(BMR_KILLING_OUTCOME_RULESET_VERSION, MERGED_629_RULESET_VERSION);
-  assert.notEqual(MERGED_629_RULESET_VERSION, FULL_RULESET_VERSION);
+  assert.notEqual(BMR_KILLING_OUTCOME_RULESET_VERSION, SV_COMMAND_CONTRACTS_RULESET_VERSION);
+  assert.notEqual(SV_COMMAND_CONTRACTS_RULESET_VERSION, FULL_RULESET_VERSION);
 });
 
-test("the merged identity enables every #629 rule and the released identity enables none", () => {
+test("the full identity enables every #629 rule, while .11 and the token identity enable none", () => {
   for (const predicate of MERGED_FEATURES) {
     assert.equal(
-      predicate(MERGED_629_RULESET_VERSION),
+      predicate(FULL_RULESET_VERSION),
       true,
-      predicate.name + " must be on for the merged identity",
+      predicate.name + " must be on for the full build",
+    );
+    assert.equal(
+      predicate(SV_COMMAND_CONTRACTS_RULESET_VERSION),
+      false,
+      predicate.name + " must be off for the #630 identity tb-bmr-snv-2026-12-06.11",
+    );
+    assert.equal(
+      predicate(TOKEN_REVEALS_RULESET_VERSION),
+      false,
+      predicate.name + " must be off for the #626 identity tb-bmr-snv-2026-12-06",
     );
     assert.equal(
       predicate(SV_DEMON_DEATH_RULESET_VERSION),
@@ -147,6 +156,34 @@ test("the merged identity enables every #629 rule and the released identity enab
       false,
       predicate.name + " must be off for tb-bmr-snv-2026-12-05",
     );
+  }
+});
+
+test(".11 keeps the #630 contracts without the #629 rules, and 2026-12-06 keeps only the token reveals", () => {
+  for (const predicate of [
+    enforcesSvCommandContracts,
+    requiresSweetheartDeathChoice,
+    refusesKlutzChoiceAtNight,
+    refusesDeadDemonInBarberPair,
+    requiresSourceCharacter,
+    queuesCreatedDemonWake,
+    readsRegisteredLife,
+    requiresWorkingLedgerClear,
+  ]) {
+    assert.equal(
+      predicate(SV_COMMAND_CONTRACTS_RULESET_VERSION),
+      true,
+      predicate.name + " must be on for the #630 identity",
+    );
+    assert.equal(
+      predicate(TOKEN_REVEALS_RULESET_VERSION),
+      false,
+      predicate.name + " must be off for the #626 identity",
+    );
+  }
+  for (const predicate of [queuesTokenReveals, freezesRevealParts]) {
+    assert.equal(predicate(TOKEN_REVEALS_RULESET_VERSION), true, predicate.name + " at 12-06");
+    assert.equal(predicate(SV_COMMAND_CONTRACTS_RULESET_VERSION), true, predicate.name + " at .11");
   }
 });
 

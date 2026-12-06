@@ -166,19 +166,14 @@ export const BMR_KILLING_OUTCOME_RULESET_VERSION = "tb-bmr-snv-2026-12-06.10";
  */
 export const TOKEN_REVEALS_RULESET_VERSION = "tb-bmr-snv-2026-12-06";
 /**
- * The first version whose Sects & Violets command surface enforces the four
- * audited contracts: a working Demon cannot close a step with an empty night,
- * a Savant visits the Storyteller once per day, a Juggler guesses only on the
- * holder's first day, and the Cerenovus needs a player and a good character.
+ * The .11 identity means the #630 command contracts below. The local #629
+ * merge briefly used the same number for the merged #629 rules; that meaning is
+ * not supported. An .11 journal whose #629 behavior differs fails
+ * `journalIntegrity`, which refuses it instead of guessing and leaves the file
+ * untouched. The full build is .12.
  */
 export const SV_COMMAND_CONTRACTS_RULESET_VERSION = "tb-bmr-snv-2026-12-06.11";
 
-/**
- * The merged #629 identity: every Bad Moon Rising rule fixed by the
- * fix/629-* branches is on at once. Older journals keep the behavior they
- * recorded, and each single-fix identity keeps replaying its own fix.
- */
-export const MERGED_629_RULESET_VERSION = "tb-bmr-snv-2026-12-06.11";
 /**
  * The full build of #626, #629 and #630: every rule in the merged branch is
  * on at once, and each earlier identity keeps the behavior it recorded.
@@ -214,7 +209,6 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   RESURRECTED_KNOWING_RULESET_VERSION,
   LUNATIC_FIRST_PRETEND_RULESET_VERSION,
   BMR_KILLING_OUTCOME_RULESET_VERSION,
-  MERGED_629_RULESET_VERSION,
   SV_COMMAND_CONTRACTS_RULESET_VERSION,
   TOKEN_REVEALS_RULESET_VERSION,
   FULL_RULESET_VERSION,
@@ -252,7 +246,6 @@ export function requiresInfoPair(version: string | undefined): boolean {
     version === RESURRECTED_KNOWING_RULESET_VERSION ||
     version === LUNATIC_FIRST_PRETEND_RULESET_VERSION ||
     version === BMR_KILLING_OUTCOME_RULESET_VERSION ||
-    version === MERGED_629_RULESET_VERSION ||
     version === FULL_RULESET_VERSION ||
     version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
     version === TOKEN_REVEALS_RULESET_VERSION
@@ -285,7 +278,6 @@ export function recordsAttackSource(version: string | undefined): boolean {
     version === RESURRECTED_KNOWING_RULESET_VERSION ||
     version === LUNATIC_FIRST_PRETEND_RULESET_VERSION ||
     version === BMR_KILLING_OUTCOME_RULESET_VERSION ||
-    version === MERGED_629_RULESET_VERSION ||
     version === FULL_RULESET_VERSION ||
     version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
     version === TOKEN_REVEALS_RULESET_VERSION
@@ -313,7 +305,6 @@ export function recordsDemonAttackSource(version: string | undefined): boolean {
     version === RESURRECTED_KNOWING_RULESET_VERSION ||
     version === LUNATIC_FIRST_PRETEND_RULESET_VERSION ||
     version === BMR_KILLING_OUTCOME_RULESET_VERSION ||
-    version === MERGED_629_RULESET_VERSION ||
     version === FULL_RULESET_VERSION ||
     version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
     version === TOKEN_REVEALS_RULESET_VERSION
@@ -339,7 +330,6 @@ export function recordsStepChoice(version: string | undefined): boolean {
     version === RESURRECTED_KNOWING_RULESET_VERSION ||
     version === LUNATIC_FIRST_PRETEND_RULESET_VERSION ||
     version === BMR_KILLING_OUTCOME_RULESET_VERSION ||
-    version === MERGED_629_RULESET_VERSION ||
     version === FULL_RULESET_VERSION ||
     version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
     version === TOKEN_REVEALS_RULESET_VERSION
@@ -365,7 +355,6 @@ export function validatesSvDemonDeath(version: string | undefined): boolean {
     version === RESURRECTED_KNOWING_RULESET_VERSION ||
     version === LUNATIC_FIRST_PRETEND_RULESET_VERSION ||
     version === BMR_KILLING_OUTCOME_RULESET_VERSION ||
-    version === MERGED_629_RULESET_VERSION ||
     version === FULL_RULESET_VERSION ||
     version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
     version === TOKEN_REVEALS_RULESET_VERSION
@@ -453,7 +442,6 @@ export function rejectsMandatorySkip(version: string | undefined): boolean {
     version === RESURRECTED_KNOWING_RULESET_VERSION ||
     version === LUNATIC_FIRST_PRETEND_RULESET_VERSION ||
     version === BMR_KILLING_OUTCOME_RULESET_VERSION ||
-    version === MERGED_629_RULESET_VERSION ||
     version === FULL_RULESET_VERSION ||
     version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
     version === TOKEN_REVEALS_RULESET_VERSION
@@ -485,7 +473,6 @@ export function restrictsSeatOrder(version: string | undefined): boolean {
     version === RESURRECTED_KNOWING_RULESET_VERSION ||
     version === LUNATIC_FIRST_PRETEND_RULESET_VERSION ||
     version === BMR_KILLING_OUTCOME_RULESET_VERSION ||
-    version === MERGED_629_RULESET_VERSION ||
     version === FULL_RULESET_VERSION ||
     version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
     version === TOKEN_REVEALS_RULESET_VERSION
@@ -516,7 +503,6 @@ export function buildsFirstNightTinker(version: string | undefined): boolean {
     version === RESURRECTED_KNOWING_RULESET_VERSION ||
     version === LUNATIC_FIRST_PRETEND_RULESET_VERSION ||
     version === BMR_KILLING_OUTCOME_RULESET_VERSION ||
-    version === MERGED_629_RULESET_VERSION ||
     version === FULL_RULESET_VERSION ||
     version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
     version === TOKEN_REVEALS_RULESET_VERSION
@@ -547,7 +533,6 @@ export function validatesOneOfTwoAnswer(version: string | undefined): boolean {
     version === RESURRECTED_KNOWING_RULESET_VERSION ||
     version === LUNATIC_FIRST_PRETEND_RULESET_VERSION ||
     version === BMR_KILLING_OUTCOME_RULESET_VERSION ||
-    version === MERGED_629_RULESET_VERSION ||
     version === FULL_RULESET_VERSION ||
     version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
     version === TOKEN_REVEALS_RULESET_VERSION
@@ -577,7 +562,6 @@ export function recordsEvilTwinShown(version: string | undefined): boolean {
     version === RESURRECTED_KNOWING_RULESET_VERSION ||
     version === LUNATIC_FIRST_PRETEND_RULESET_VERSION ||
     version === BMR_KILLING_OUTCOME_RULESET_VERSION ||
-    version === MERGED_629_RULESET_VERSION ||
     version === FULL_RULESET_VERSION ||
     version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
     version === TOKEN_REVEALS_RULESET_VERSION
@@ -598,7 +582,6 @@ export function queuesChangeReveals(version: string | undefined): boolean {
     version === RESURRECTED_KNOWING_RULESET_VERSION ||
     version === LUNATIC_FIRST_PRETEND_RULESET_VERSION ||
     version === BMR_KILLING_OUTCOME_RULESET_VERSION ||
-    version === MERGED_629_RULESET_VERSION ||
     version === FULL_RULESET_VERSION ||
     version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
     version === TOKEN_REVEALS_RULESET_VERSION
@@ -616,10 +599,7 @@ export function requiresTwoGoodNeighbours(version: string | undefined): boolean 
   return (
     version == null ||
     version === TEALADY_GOOD_NEIGHBOURS_RULESET_VERSION ||
-    version === MERGED_629_RULESET_VERSION ||
-    version === FULL_RULESET_VERSION ||
-    version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
-    version === TOKEN_REVEALS_RULESET_VERSION
+    version === FULL_RULESET_VERSION
   );
 }
 
@@ -634,10 +614,7 @@ export function countsDeclinedWake(version: string | undefined): boolean {
   return (
     version == null ||
     version === CHAMBERMAID_DECLINED_WAKE_RULESET_VERSION ||
-    version === MERGED_629_RULESET_VERSION ||
-    version === FULL_RULESET_VERSION ||
-    version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
-    version === TOKEN_REVEALS_RULESET_VERSION
+    version === FULL_RULESET_VERSION
   );
 }
 
@@ -649,12 +626,7 @@ export function countsDeclinedWake(version: string | undefined): boolean {
  */
 export function resolvesDeathsInChosenOrder(version: string | undefined): boolean {
   return (
-    version == null ||
-    version === ATTACK_ORDER_RULESET_VERSION ||
-    version === MERGED_629_RULESET_VERSION ||
-    version === FULL_RULESET_VERSION ||
-    version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
-    version === TOKEN_REVEALS_RULESET_VERSION
+    version == null || version === ATTACK_ORDER_RULESET_VERSION || version === FULL_RULESET_VERSION
   );
 }
 
@@ -668,10 +640,7 @@ export function rejectsRegisteredDeadChoice(version: string | undefined): boolea
   return (
     version == null ||
     version === MOONCHILD_REGISTERED_DEAD_RULESET_VERSION ||
-    version === MERGED_629_RULESET_VERSION ||
-    version === FULL_RULESET_VERSION ||
-    version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
-    version === TOKEN_REVEALS_RULESET_VERSION
+    version === FULL_RULESET_VERSION
   );
 }
 
@@ -683,12 +652,7 @@ export function rejectsRegisteredDeadChoice(version: string | undefined): boolea
  */
 export function requiresGamblerGuess(version: string | undefined): boolean {
   return (
-    version == null ||
-    version === GAMBLER_GUESS_RULESET_VERSION ||
-    version === MERGED_629_RULESET_VERSION ||
-    version === FULL_RULESET_VERSION ||
-    version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
-    version === TOKEN_REVEALS_RULESET_VERSION
+    version == null || version === GAMBLER_GUESS_RULESET_VERSION || version === FULL_RULESET_VERSION
   );
 }
 
@@ -703,10 +667,7 @@ export function writesTrueInnkeeperNote(version: string | undefined): boolean {
   return (
     version == null ||
     version === INNKEEPER_NOTE_RULESET_VERSION ||
-    version === MERGED_629_RULESET_VERSION ||
-    version === FULL_RULESET_VERSION ||
-    version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
-    version === TOKEN_REVEALS_RULESET_VERSION
+    version === FULL_RULESET_VERSION
   );
 }
 
@@ -721,10 +682,7 @@ export function wakesResurrectedKnowing(version: string | undefined): boolean {
   return (
     version == null ||
     version === RESURRECTED_KNOWING_RULESET_VERSION ||
-    version === MERGED_629_RULESET_VERSION ||
-    version === FULL_RULESET_VERSION ||
-    version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
-    version === TOKEN_REVEALS_RULESET_VERSION
+    version === FULL_RULESET_VERSION
   );
 }
 
@@ -738,10 +696,7 @@ export function lunaticFirstNightPretend(version: string | undefined): boolean {
   return (
     version == null ||
     version === LUNATIC_FIRST_PRETEND_RULESET_VERSION ||
-    version === MERGED_629_RULESET_VERSION ||
-    version === FULL_RULESET_VERSION ||
-    version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
-    version === TOKEN_REVEALS_RULESET_VERSION
+    version === FULL_RULESET_VERSION
   );
 }
 
@@ -755,10 +710,7 @@ export function requiresBmrKillingOutcome(version: string | undefined): boolean 
   return (
     version == null ||
     version === BMR_KILLING_OUTCOME_RULESET_VERSION ||
-    version === MERGED_629_RULESET_VERSION ||
-    version === FULL_RULESET_VERSION ||
-    version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
-    version === TOKEN_REVEALS_RULESET_VERSION
+    version === FULL_RULESET_VERSION
   );
 }
 

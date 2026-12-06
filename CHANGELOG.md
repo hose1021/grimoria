@@ -19,6 +19,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- Refuse a draft `tb-bmr-snv-2026-12-06.11` journal that no longer replays, with a message that the number briefly meant two different rulesets, that the file is unchanged and that new games use `tb-bmr-snv-2026-12-06.12`; a `.11` journal that still replays keeps opening, and `.12-06` from #626 keeps its token reveals (#629).
 - Keep the Russian reference translations when the generator syncs a changed source pin, so a re-pin updates the revision without replacing translated rule prose with English (#627).
 - End a Witch's curse and a Cerenovus's madness when their source no longer holds the character, while a drunk source still only suspends it and a Vigormortis-retained Minion keeps it; older journals read the old predicate so they replay as written (#630).
 - Remove the ABNORMAL reminders only after a working Mathematician's wake: a drunk or poisoned holder's completed, skipped or pruned step no longer wipes the ledger the healthy Philosopher copy still reads, and an older journal keeps the unconditional clear (#630).

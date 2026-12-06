@@ -1397,6 +1397,11 @@
       "name": "a command that violates invariants is rejected without mutation or publication"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a compatible draft save imports and an ambiguous .11 save is refused without a write",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a compatible draft save imports and an ambiguous .11 save is refused without a write"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a corrupt save is backed up, left in place and reported with an explicit error",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a corrupt save is backed up, left in place and reported with an explicit error"
@@ -3042,6 +3047,11 @@
       "name": "two Outsider deaths in one day still give the Godfather one night kill (ROLE-GODFATHER-005)"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::.11 keeps the #630 contracts without the #629 rules, and 2026-12-06 keeps only the token reveals",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": ".11 keeps the #630 contracts without the #629 rules, and 2026-12-06 keeps only the token reveals"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::a journal recorded under either current identity replays deterministically",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "a journal recorded under either current identity replays deterministically"
@@ -3062,14 +3072,14 @@
       "name": "the freeze rule is the only behavior the token identity adds"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::the full identity enables every #629 rule, while .11 and the token identity enable none",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the full identity enables every #629 rule, while .11 and the token identity enable none"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::the full identity turns on every merged fix, and the released identities turn them off",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "the full identity turns on every merged fix, and the released identities turn them off"
-    },
-    {
-      "key": "src/core/engine/command-versions.test.ts::the merged identity enables every #629 rule and the released identity enables none",
-      "file": "src/core/engine/command-versions.test.ts",
-      "name": "the merged identity enables every #629 rule and the released identity enables none"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::the outcome rule is the only new behavior the reveal identity does not have",
@@ -3480,6 +3490,31 @@
       "key": "src/core/engine/crossrole-oracle.test.ts::the Pukka's new poison lands before the old victim dies, and undo restores both (BMR-PUKKA-01, BMR-PUKKA-02)",
       "file": "src/core/engine/crossrole-oracle.test.ts",
       "name": "the Pukka's new poison lands before the old victim dies, and undo restores both (BMR-PUKKA-01, BMR-PUKKA-02)"
+    },
+    {
+      "key": "src/core/engine/draft-saves.test.ts::a new game uses the full .12 identity",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "a new game uses the full .12 identity"
+    },
+    {
+      "key": "src/core/engine/draft-saves.test.ts::both draft identities are kept apart: .12-06 is the token reveal, .11 is the #630 contracts",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "both draft identities are kept apart: .12-06 is the token reveal, .11 is the #630 contracts"
+    },
+    {
+      "key": "src/core/engine/draft-saves.test.ts::every compatible draft journal replays to its captured state",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "every compatible draft journal replays to its captured state"
+    },
+    {
+      "key": "src/core/engine/draft-saves.test.ts::importing the ambiguous draft through a command rejects it and leaves the game unchanged",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "importing the ambiguous draft through a command rejects it and leaves the game unchanged"
+    },
+    {
+      "key": "src/core/engine/draft-saves.test.ts::the .11 journal recorded with the #629 rules is refused, not migrated",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "the .11 journal recorded with the #629 rules is refused, not migrated"
     },
     {
       "key": "src/core/engine/engine.test.ts::5–6 player first night has no evil introduction and no bluffs (SYS-SETUP-04)",
