@@ -2657,6 +2657,11 @@
       "name": "the Mastermind plays the extra day with only two players alive (ROLE-MASTERMIND-006)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::the Moonchild cannot choose a registered-dead Zombuul (BMR-MOONCHILD-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Moonchild cannot choose a registered-dead Zombuul (BMR-MOONCHILD-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::the Moonchild does not kill an evil target (BMR-MOONCHILD-02)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "the Moonchild does not kill an evil target (BMR-MOONCHILD-02)"
