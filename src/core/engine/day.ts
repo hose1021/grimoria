@@ -118,7 +118,7 @@ export function nominate(
 
   // The Witch's curse kills the nominator when they nominate, but does not
   // cancel the nomination: it still proceeds to a vote.
-  const curse = activeWitchCurse(state, nominator);
+  const curse = activeWitchCurse(state, nominator, ports.rulesetVersion);
   const witchDeath = (deathCause: string) => {
     if (!curse) return null;
     curse.active = false;
@@ -262,7 +262,7 @@ export function nominate(
 
 // States r1039: a Witch curse is suspended while the Witch is impaired and
 // resumes on recovery. Vigormortis r3318 may preserve a dead Witch's ability.
-function activeWitchCurse(state: GameState, nominator: Player) {
+function activeWitchCurse(state: GameState, nominator: Player, version?: string) {
   if (livingPlayers(state).length <= 3) return null;
   return (
     state.effects.find(
@@ -270,7 +270,7 @@ function activeWitchCurse(state: GameState, nominator: Player) {
         candidate.kind === "witch" &&
         candidate.targetId === nominator.id &&
         candidate.day === state.day.number &&
-        effectActive(state, candidate, dayAt(state)),
+        effectActive(state, candidate, dayAt(state), null, version),
     ) || null
   );
 }
@@ -1259,10 +1259,10 @@ export function applyMadnessPenalty(
   if (guard) return guard;
   const at = currentAt(state);
   const effect = effectId
-    ? madnessEffects(state, at).find(
+    ? madnessEffects(state, at, ports.rulesetVersion).find(
         (candidate) => candidate.id === effectId && candidate.targetId === playerId,
       )
-    : activeMadness(state, playerId, at);
+    : activeMadness(state, playerId, at, ports.rulesetVersion);
   if (!effect)
     return { ok: false, errorCode: "error.62", error: "У игрока нет активного безумия." };
   // A token told on this night covers the next day and night, not this one.
@@ -1331,7 +1331,7 @@ export function endDay(state: GameState, ports: CommandExecutionContext = system
   const guard = lifecycleGuard(state, "endDay");
   if (guard) return guard;
 
-  const madnessDue = madnessReviewsDue(state);
+  const madnessDue = madnessReviewsDue(state, ports.rulesetVersion);
   if (madnessDue.length) {
     return {
       ok: false,

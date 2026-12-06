@@ -88,6 +88,14 @@
         {
           "file": "src/core/roles/cerenovus/role.test.ts",
           "name": "a healthy Cerenovus makes the chosen player mad about the character until the next dawn (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus whose character is swapped away no longer owns the madness"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired"
         }
       ]
     }

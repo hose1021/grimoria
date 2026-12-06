@@ -4237,6 +4237,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Barber pair with a dead Demon recorded before the pair gate still swaps and replays (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Barber swap gives the new holder a fresh once-per-game ability (ROLE-BARBER-004)"
         },
         {
@@ -4246,6 +4250,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a second living Demon may make the Barber swap (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber lets a living Demon swap itself with a dead non-Demon (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber refuses a dead Demon in the pair and moves no character (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber rejects another Demon but allows the Demon to swap itself"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -4289,6 +4305,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Barber pair with a dead Demon recorded before the pair gate still swaps and replays (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Barber swap gives the new holder a fresh once-per-game ability (ROLE-BARBER-004)"
         },
         {
@@ -4298,6 +4318,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a second living Demon may make the Barber swap (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber lets a living Demon swap itself with a dead non-Demon (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber refuses a dead Demon in the pair and moves no character (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber rejects another Demon but allows the Demon to swap itself"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -4341,6 +4373,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Barber pair with a dead Demon recorded before the pair gate still swaps and replays (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Barber swap gives the new holder a fresh once-per-game ability (ROLE-BARBER-004)"
         },
         {
@@ -4350,6 +4386,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a second living Demon may make the Barber swap (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber lets a living Demon swap itself with a dead non-Demon (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber refuses a dead Demon in the pair and moves no character (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber rejects another Demon but allows the Demon to swap itself"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -4393,6 +4441,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Barber pair with a dead Demon recorded before the pair gate still swaps and replays (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Barber swap gives the new holder a fresh once-per-game ability (ROLE-BARBER-004)"
         },
         {
@@ -4402,6 +4454,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a second living Demon may make the Barber swap (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber lets a living Demon swap itself with a dead non-Demon (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber refuses a dead Demon in the pair and moves no character (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber rejects another Demon but allows the Demon to swap itself"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -4445,6 +4509,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Barber pair with a dead Demon recorded before the pair gate still swaps and replays (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Barber swap gives the new holder a fresh once-per-game ability (ROLE-BARBER-004)"
         },
         {
@@ -4454,6 +4522,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a second living Demon may make the Barber swap (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber lets a living Demon swap itself with a dead non-Demon (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber refuses a dead Demon in the pair and moves no character (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber rejects another Demon but allows the Demon to swap itself"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -4497,6 +4577,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Barber pair with a dead Demon recorded before the pair gate still swaps and replays (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Barber swap gives the new holder a fresh once-per-game ability (ROLE-BARBER-004)"
         },
         {
@@ -4506,6 +4590,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a second living Demon may make the Barber swap (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber lets a living Demon swap itself with a dead non-Demon (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber refuses a dead Demon in the pair and moves no character (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber rejects another Demon but allows the Demon to swap itself"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -4549,6 +4645,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Barber pair with a dead Demon recorded before the pair gate still swaps and replays (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Barber swap gives the new holder a fresh once-per-game ability (ROLE-BARBER-004)"
         },
         {
@@ -4558,6 +4658,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a second living Demon may make the Barber swap (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber lets a living Demon swap itself with a dead non-Demon (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber refuses a dead Demon in the pair and moves no character (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber rejects another Demon but allows the Demon to swap itself"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5323,7 +5435,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Cerenovus the Vigormortis killed keeps waking and makes a player mad (SNV-CERENOVUS-01, SNV-VIGORMORTIS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus whose character is swapped away no longer owns the madness"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5440,7 +5560,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Cerenovus the Vigormortis killed keeps waking and makes a player mad (SNV-CERENOVUS-01, SNV-VIGORMORTIS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus whose character is swapped away no longer owns the madness"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5557,7 +5685,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Cerenovus the Vigormortis killed keeps waking and makes a player mad (SNV-CERENOVUS-01, SNV-VIGORMORTIS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus whose character is swapped away no longer owns the madness"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5674,7 +5810,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Cerenovus the Vigormortis killed keeps waking and makes a player mad (SNV-CERENOVUS-01, SNV-VIGORMORTIS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus whose character is swapped away no longer owns the madness"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5791,7 +5935,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Cerenovus the Vigormortis killed keeps waking and makes a player mad (SNV-CERENOVUS-01, SNV-VIGORMORTIS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus whose character is swapped away no longer owns the madness"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5908,7 +6060,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Cerenovus the Vigormortis killed keeps waking and makes a player mad (SNV-CERENOVUS-01, SNV-VIGORMORTIS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus whose character is swapped away no longer owns the madness"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -6025,7 +6185,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Cerenovus the Vigormortis killed keeps waking and makes a player mad (SNV-CERENOVUS-01, SNV-VIGORMORTIS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus whose character is swapped away no longer owns the madness"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -19015,7 +19183,11 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Demon the Pit-Hag makes does not wake tonight, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+          "name": "a Demon the Pit-Hag makes takes an optional wake, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Pit-Hag wake gate keeps the suppression (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -19027,7 +19199,19 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Pit-Hag-created Demon does not take the Demon turn and its deaths are not Demon attacks (SNV-PITHAG-01)"
+          "name": "a Pit-Hag-created Demon takes an optional step, and a death on the Pit-Hag's step is not a Demon attack (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's optional step may be skipped, so no one dies (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record any deaths that night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record no death at all (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -19082,7 +19266,11 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Demon the Pit-Hag makes does not wake tonight, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+          "name": "a Demon the Pit-Hag makes takes an optional wake, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Pit-Hag wake gate keeps the suppression (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -19094,7 +19282,19 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Pit-Hag-created Demon does not take the Demon turn and its deaths are not Demon attacks (SNV-PITHAG-01)"
+          "name": "a Pit-Hag-created Demon takes an optional step, and a death on the Pit-Hag's step is not a Demon attack (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's optional step may be skipped, so no one dies (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record any deaths that night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record no death at all (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -19149,7 +19349,11 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Demon the Pit-Hag makes does not wake tonight, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+          "name": "a Demon the Pit-Hag makes takes an optional wake, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Pit-Hag wake gate keeps the suppression (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -19161,7 +19365,19 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Pit-Hag-created Demon does not take the Demon turn and its deaths are not Demon attacks (SNV-PITHAG-01)"
+          "name": "a Pit-Hag-created Demon takes an optional step, and a death on the Pit-Hag's step is not a Demon attack (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's optional step may be skipped, so no one dies (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record any deaths that night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record no death at all (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -19216,7 +19432,11 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Demon the Pit-Hag makes does not wake tonight, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+          "name": "a Demon the Pit-Hag makes takes an optional wake, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Pit-Hag wake gate keeps the suppression (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -19228,7 +19448,19 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Pit-Hag-created Demon does not take the Demon turn and its deaths are not Demon attacks (SNV-PITHAG-01)"
+          "name": "a Pit-Hag-created Demon takes an optional step, and a death on the Pit-Hag's step is not a Demon attack (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's optional step may be skipped, so no one dies (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record any deaths that night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record no death at all (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -19283,7 +19515,11 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Demon the Pit-Hag makes does not wake tonight, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+          "name": "a Demon the Pit-Hag makes takes an optional wake, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Pit-Hag wake gate keeps the suppression (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -19295,7 +19531,19 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Pit-Hag-created Demon does not take the Demon turn and its deaths are not Demon attacks (SNV-PITHAG-01)"
+          "name": "a Pit-Hag-created Demon takes an optional step, and a death on the Pit-Hag's step is not a Demon attack (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's optional step may be skipped, so no one dies (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record any deaths that night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record no death at all (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -19350,7 +19598,11 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Demon the Pit-Hag makes does not wake tonight, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+          "name": "a Demon the Pit-Hag makes takes an optional wake, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Pit-Hag wake gate keeps the suppression (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -19362,7 +19614,19 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Pit-Hag-created Demon does not take the Demon turn and its deaths are not Demon attacks (SNV-PITHAG-01)"
+          "name": "a Pit-Hag-created Demon takes an optional step, and a death on the Pit-Hag's step is not a Demon attack (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's optional step may be skipped, so no one dies (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record any deaths that night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record no death at all (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -19417,7 +19681,11 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Demon the Pit-Hag makes does not wake tonight, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+          "name": "a Demon the Pit-Hag makes takes an optional wake, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Pit-Hag wake gate keeps the suppression (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -19429,7 +19697,19 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Pit-Hag-created Demon does not take the Demon turn and its deaths are not Demon attacks (SNV-PITHAG-01)"
+          "name": "a Pit-Hag-created Demon takes an optional step, and a death on the Pit-Hag's step is not a Demon attack (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's optional step may be skipped, so no one dies (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record any deaths that night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record no death at all (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -21460,7 +21740,11 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Demon the Pit-Hag makes does not wake tonight, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+          "name": "a Demon the Pit-Hag makes takes an optional wake, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Pit-Hag wake gate keeps the suppression (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -21472,7 +21756,19 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Pit-Hag-created Demon does not take the Demon turn and its deaths are not Demon attacks (SNV-PITHAG-01)"
+          "name": "a Pit-Hag-created Demon takes an optional step, and a death on the Pit-Hag's step is not a Demon attack (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's optional step may be skipped, so no one dies (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record any deaths that night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record no death at all (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -27929,7 +28225,19 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a nomination recorded before the source-character gate keeps the old curse (SNV-WITCH-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a placed Witch curse does not kill after the Witch dies or is impaired (SNV-WITCH-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Witch who becomes drunk loses the curse while impaired and regains it when healthy"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Witch whose character is swapped away no longer curses, and the cursed player nominates safely"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -27976,7 +28284,19 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a nomination recorded before the source-character gate keeps the old curse (SNV-WITCH-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a placed Witch curse does not kill after the Witch dies or is impaired (SNV-WITCH-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Witch who becomes drunk loses the curse while impaired and regains it when healthy"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Witch whose character is swapped away no longer curses, and the cursed player nominates safely"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -28023,7 +28343,19 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a nomination recorded before the source-character gate keeps the old curse (SNV-WITCH-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a placed Witch curse does not kill after the Witch dies or is impaired (SNV-WITCH-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Witch who becomes drunk loses the curse while impaired and regains it when healthy"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Witch whose character is swapped away no longer curses, and the cursed player nominates safely"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -28070,7 +28402,19 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a nomination recorded before the source-character gate keeps the old curse (SNV-WITCH-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a placed Witch curse does not kill after the Witch dies or is impaired (SNV-WITCH-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Witch who becomes drunk loses the curse while impaired and regains it when healthy"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Witch whose character is swapped away no longer curses, and the cursed player nominates safely"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -28117,7 +28461,19 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a nomination recorded before the source-character gate keeps the old curse (SNV-WITCH-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a placed Witch curse does not kill after the Witch dies or is impaired (SNV-WITCH-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Witch who becomes drunk loses the curse while impaired and regains it when healthy"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Witch whose character is swapped away no longer curses, and the cursed player nominates safely"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -32909,6 +33265,10 @@
       "citations": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Barber pair with a dead Demon recorded before the pair gate still swaps and replays (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Barber swap gives the new holder a fresh once-per-game ability (ROLE-BARBER-004)"
         },
         {
@@ -32918,6 +33278,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a second living Demon may make the Barber swap (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber lets a living Demon swap itself with a dead non-Demon (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber refuses a dead Demon in the pair and moves no character (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber rejects another Demon but allows the Demon to swap itself"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -33054,6 +33426,14 @@
         {
           "file": "src/core/roles/cerenovus/role.test.ts",
           "name": "a healthy Cerenovus makes the chosen player mad about the character until the next dawn (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus whose character is swapped away no longer owns the madness"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired"
         }
       ],
       "source": "registry"
@@ -33877,19 +34257,15 @@
       "citations": [
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "the Pit-Hag replaces a character atomically (SNV-PITHAG-01)"
+          "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "the Pit-Hag choosing a character already in play records that nothing happens (SNV-PITHAG-01)"
+          "name": "a Demon the Pit-Hag makes takes an optional wake, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Pit-Hag-created Demon does not take the Demon turn and its deaths are not Demon attacks (SNV-PITHAG-01)"
-        },
-        {
-          "file": "src/core/engine/snv.test.ts",
-          "name": "a Pit-Hag step records no arbitrary death until the host creates a Demon (SNV-PITHAG-01)"
+          "name": "a journal recorded before the Pit-Hag wake gate keeps the suppression (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -33897,19 +34273,39 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag step records no arbitrary death until the host creates a Demon (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon takes an optional step, and a death on the Pit-Hag's step is not a Demon attack (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's optional step may be skipped, so no one dies (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record any deaths that night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record no death at all (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a player the Pit-Hag makes the Town Crier wakes in its slot and one made the Clockmaker wakes at once (INFO-006, SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
+          "name": "the Pit-Hag choosing a character already in play records that nothing happens (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Pit-Hag replaces a character atomically (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Pit-Hag turns a player into a character not in play, does nothing for one in play, and fails while poisoned (SNV-PITHAG-01)"
-        },
-        {
-          "file": "src/core/engine/snv.test.ts",
-          "name": "a Demon the Pit-Hag makes does not wake tonight, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/roles/pithag/role.test.ts",
@@ -34397,6 +34793,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Witch loses a placed curse only when exactly three players live (SNV-WITCH-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Witch whose character is swapped away no longer curses, and the cursed player nominates safely"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Witch who becomes drunk loses the curse while impaired and regains it when healthy"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a nomination recorded before the source-character gate keeps the old curse (SNV-WITCH-01)"
         }
       ],
       "source": "registry"

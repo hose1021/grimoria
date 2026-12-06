@@ -5437,6 +5437,11 @@
       "name": "a borrowed death-triggered ability wakes after the Philosopher dies"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a Cerenovus madness execution can happen during the following night",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Cerenovus madness execution can happen during the following night"
@@ -5450,6 +5455,11 @@
       "key": "src/core/engine/snv.test.ts::a Cerenovus token cannot be executed on the night it is created",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Cerenovus token cannot be executed on the night it is created"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a Cerenovus whose character is swapped away no longer owns the madness",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Cerenovus whose character is swapped away no longer owns the madness"
     },
     {
       "key": "src/core/engine/snv.test.ts::a character change keeps the player's drunk and poison (STATUS-009)",
@@ -5695,6 +5705,11 @@
       "key": "src/core/engine/snv.test.ts::a no-penalty madness review can be upgraded to execution later that day",
       "file": "src/core/engine/snv.test.ts",
       "name": "a no-penalty madness review can be upgraded to execution later that day"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a nomination recorded before the source-character gate keeps the old curse (SNV-WITCH-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a nomination recorded before the source-character gate keeps the old curse (SNV-WITCH-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a Philosopher who borrowed the Artist can ask the private question (SNV-ARTIST-01)",
@@ -6000,6 +6015,16 @@
       "key": "src/core/engine/snv.test.ts::a Vortox falsifies the information of a Clockmaker created mid-game (INFO-006, SNV-CLOCKMAKER-02)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Vortox falsifies the information of a Clockmaker created mid-game (INFO-006, SNV-CLOCKMAKER-02)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a Witch who becomes drunk loses the curse while impaired and regains it when healthy",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Witch who becomes drunk loses the curse while impaired and regains it when healthy"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a Witch whose character is swapped away no longer curses, and the cursed player nominates safely",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Witch whose character is swapped away no longer curses, and the cursed player nominates safely"
     },
     {
       "key": "src/core/engine/snv.test.ts::an already dead chosen target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)",

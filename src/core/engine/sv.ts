@@ -108,22 +108,27 @@ export const MADNESS_PENALTIES = ["execute", "none"] as const;
 // expiry. The Cerenovus token lasts until the next night; the Mutant's standing
 // requirement lasts while the holder is a living Mutant. The penalty stays a
 // Storyteller decision and is recorded through the `madnessPenalty` command.
-export function madnessEffects(state: GameState, at: DeadAt = currentAt(state)) {
-  return activeEffects(state, "madness", at);
+export function madnessEffects(
+  state: GameState,
+  at: DeadAt = currentAt(state),
+  version?: string,
+) {
+  return activeEffects(state, "madness", at, version);
 }
 
 export function activeMadness(
   state: GameState,
   playerId: string,
   at: DeadAt = currentAt(state),
+  version?: string,
 ): (typeof state.effects)[number] | null {
-  return madnessEffects(state, at).find((effect) => effect.targetId === playerId) || null;
+  return madnessEffects(state, at, version).find((effect) => effect.targetId === playerId) || null;
 }
 
 /** Active madness that still needs a Storyteller decision before this day ends. */
-export function madnessReviewsDue(state: GameState) {
+export function madnessReviewsDue(state: GameState, version?: string) {
   const at = dayAt(state);
-  return madnessEffects(state, at).filter((effect) => effect.decidedDay !== at.number);
+  return madnessEffects(state, at, version).filter((effect) => effect.decidedDay !== at.number);
 }
 
 export function reconcileMutantMadness(state: GameState) {

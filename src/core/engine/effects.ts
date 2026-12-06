@@ -4,17 +4,19 @@ type Graph = EffectGraphResult;
 
 // Trouble Brewing domain: effects. No DOM or persistence.
 
-import { playerById, registersAlive } from "../model/state.ts";
+import { hasAbility, playerById, registersAlive } from "../model/state.ts";
 import { effectGraph } from "../model/effect-graph.ts";
 
 import { currentAt, cycleOf } from "./context.ts";
 import { minionRetainsAbility } from "./retention.ts";
+import { requiresSourceCharacter } from "./command-versions.ts";
 
 export function effectActive(
   state: GameState,
   effect: Effect,
   at: DeadAt = currentAt(state),
   graph: Graph | null = null,
+  version?: string,
 ): boolean {
   if (!effect || effect.active === false) return false;
   if (effect.start && cycleOf(at) < cycleOf(effect.start)) return false;
@@ -41,6 +43,19 @@ export function effectActive(
     )
   )
     return false;
+  // The ability belongs to the character, so a source who no longer holds it
+  // owns no curse and no madness (States r1039, Glossary r3403). The
+  // Vigormortis retention above is the one exception: the dead Minion still
+  // holds the character it was killed with.
+  if (requiresSourceCharacter(version)) {
+    if (effect.kind === "witch" && !hasAbility(source, "witch")) return false;
+    if (
+      effect.kind === "madness" &&
+      effect.madness === "cerenovus" &&
+      !hasAbility(source, "cerenovus")
+    )
+      return false;
+  }
   return !resolved.impaired.has(String(source.id));
 }
 
@@ -48,10 +63,12 @@ export function activeEffects(
   state: GameState,
   kind: string | null,
   at: DeadAt = currentAt(state),
+  version?: string,
 ): Effect[] {
   const graph = effectGraph(state, at);
   return state.effects.filter(
-    (effect) => (!kind || effect.kind === kind) && effectActive(state, effect, at, graph),
+    (effect) =>
+      (!kind || effect.kind === kind) && effectActive(state, effect, at, graph, version),
   );
 }
 

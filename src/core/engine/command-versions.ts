@@ -416,6 +416,16 @@ export function refusesDeadDemonInBarberPair(version: string | undefined): boole
 }
 
 /**
+ * Whether a persistent curse or madness needs its source to still hold the
+ * character. A source that changed character no longer owns the effect it
+ * placed (States r1039, Glossary r3403). A command recorded before this
+ * version keeps the old read so its journal replays as written.
+ */
+export function requiresSourceCharacter(version: string | undefined): boolean {
+  return version == null || version === SV_COMMAND_CONTRACTS_RULESET_VERSION;
+}
+
+/**
  * Whether a Demon the Pit-Hag creates takes its own optional step instead of
  * being suppressed (Pit-Hag r3326: the host may wake the new Demon, see its
  * choice, and decide that no one dies). A command recorded before it keeps the

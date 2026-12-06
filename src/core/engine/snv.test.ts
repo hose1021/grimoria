@@ -706,6 +706,74 @@ test("the Witch loses a placed curse only when exactly three players live (SNV-W
   assert.equal(state.players["1"].alive, true);
 });
 
+test("a Witch whose character is swapped away no longer curses, and the cursed player nominates safely", () => {
+  const state = make({ 1: "clockmaker", 6: "witch", 7: "fanggu" }, { count: 7 });
+  startNight(state);
+  const witch = state.night.queue.find((step) => step.roleId === "witch")!;
+  assert.equal(completeStep(state, witch.key, { targetIds: ["1"] }).ok, true);
+  // The Barber swaps the Witch's character away (Barber r1757): the character
+  // changes, the alignment does not, and the ability goes with the character
+  // (States r1039, Glossary r3403).
+  const witchSeat = state.players["6"];
+  const otherSeat = state.players["2"];
+  witchSeat.roleId = otherSeat.roleId;
+  otherSeat.roleId = "witch";
+  witchSeat.shownRoleId = witchSeat.roleId;
+  otherSeat.shownRoleId = "witch";
+  madnessDay(state);
+  const result = nominate(state, "1", "2");
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.equal(result.curse, false, "the former Witch no longer owns the curse");
+  assert.equal(state.players["1"].alive, true, "the cursed nominator survives");
+});
+
+test("a Witch who becomes drunk loses the curse while impaired and regains it when healthy", () => {
+  const state = make({ 1: "clockmaker", 6: "witch", 7: "fanggu" }, { count: 7 });
+  startNight(state);
+  const witch = state.night.queue.find((step) => step.roleId === "witch")!;
+  assert.equal(completeStep(state, witch.key, { targetIds: ["1"] }).ok, true);
+  madnessDay(state);
+  const drunk = {
+    id: "witch-drunk",
+    kind: "drunk" as const,
+    sourceId: "7",
+    targetId: "6",
+    start: { phase: "day" as const, number: 1 },
+    expires: { phase: "night" as const, number: 2 },
+    active: true,
+  };
+  state.effects.push(drunk);
+  assert.equal(isImpaired(state, "6"), true);
+  assert.equal(nominate(state, "1", "2").curse, false, "the drunk Witch's curse is suspended");
+  assert.equal(state.players["1"].alive, true);
+  drunk.active = false;
+  state.day.nominations = [];
+  state.day.activeNominationId = null;
+  assert.equal(nominate(state, "1", "3").curse, true, "the curse resumes when she is sober");
+  assert.equal(state.players["1"].alive, false);
+});
+
+test("a nomination recorded before the source-character gate keeps the old curse (SNV-WITCH-01)", () => {
+  const state = make({ 1: "clockmaker", 6: "witch", 7: "fanggu" }, { count: 7 });
+  startNight(state);
+  const witch = state.night.queue.find((step) => step.roleId === "witch")!;
+  assert.equal(completeStep(state, witch.key, { targetIds: ["1"] }).ok, true);
+  state.players["6"].roleId = state.players["2"].roleId;
+  state.players["2"].roleId = "witch";
+  madnessDay(state);
+  const result = applyCommand(state, {
+    id: "legacy-witch-nomination",
+    type: "nominate",
+    payload: { nominatorId: "1", nomineeId: "3" },
+    rulesetVersion: SV_DEMON_DEATH_RULESET_VERSION,
+  });
+  assert.equal(result.status, "allowed", JSON.stringify(result));
+  assert.equal(state.players["1"].alive, false, "the old journal still curses");
+  const replayed = replay(state.journal);
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+});
+
 test("a Fang Gu attack on an already dead Outsider does not jump (SNV-FANGGU-03)", () => {
   const state = make({ 1: "klutz", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
   laterNight(state);
@@ -2998,6 +3066,42 @@ test("a dead Cerenovus ends the madness (SNV-CERENOVUS-01)", () => {
     null,
     "Glossary r3168: the dead Cerenovus's persistent madness ends",
   );
+});
+
+test("a Cerenovus whose character is swapped away no longer owns the madness", () => {
+  const { state } = cerenovusMadness();
+  madnessDay(state);
+  assert.ok(activeMadness(state, "2"), "the madness is active");
+  // The character changed; the alignment did not (States r1039, Barber r1757).
+  state.players["6"].roleId = state.players["1"].roleId;
+  state.players["1"].roleId = "cerenovus";
+  assert.equal(
+    activeMadness(state, "2"),
+    null,
+    "Glossary r3403: the ability goes with the character",
+  );
+});
+
+test("a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired", () => {
+  const state = make({ 1: "clockmaker", 6: "cerenovus", 8: "vigormortis" }, { count: 8 });
+  startNight(state);
+  const step = stepFor(state, "cerenovus");
+  const goodRole = state.players["1"].roleId;
+  assert.equal(completeStep(state, step.key, { targetIds: ["2"], roleId: goodRole }).ok, true);
+  madnessDay(state);
+  kill(state, "6", "ability", { phase: "day", number: 1 }, { demon: true, ability: "vigormortis" });
+  assert.equal(minionRetainsAbility(state, "6"), true);
+  assert.ok(activeMadness(state, "2"), "Vigormortis r3318: the retained Minion keeps it");
+  state.effects.push({
+    id: "vigormortis-poison",
+    kind: "poison",
+    sourceId: "8",
+    targetId: "6",
+    start: { phase: "day", number: 1 },
+    expires: { phase: "night", number: 2 },
+    active: true,
+  });
+  assert.equal(activeMadness(state, "2"), null, "an impaired retained Minion has no ability");
 });
 
 test("the Cerenovus needs a good character before it records madness", () => {

@@ -476,6 +476,8 @@ test("the day projection exposes pending and reviewed madness to the Storyteller
   const game = scene();
   game.phase = "day";
   game.day.number = 1;
+  // The token's source must still hold the character (Glossary r3403).
+  game.players["4"]!.roleId = "cerenovus";
   game.effects.push({
     id: "cerenovus-review",
     kind: "madness",
@@ -505,6 +507,7 @@ test("a madness told on the current night waits for the next day in the projecti
   const game = scene();
   game.phase = "night";
   game.night.number = 1;
+  game.players["4"]!.roleId = "cerenovus";
   game.effects.push({
     id: "cerenovus-fresh",
     kind: "madness",
