@@ -1337,6 +1337,11 @@
       "name": "the dispatch preview issues a fresh id without touching the state"
     },
     {
+      "key": "src/application/read-models/table.test.ts::the Professor's seat is disabled for a player who registers alive and open to a registered-dead Zombuul",
+      "file": "src/application/read-models/table.test.ts",
+      "name": "the Professor's seat is disabled for a player who registers alive and open to a registered-dead Zombuul"
+    },
+    {
       "key": "src/application/read-models/table.test.ts::the resurrect select offers only the targets the engine accepts",
       "file": "src/application/read-models/table.test.ts",
       "name": "the resurrect select offers only the targets the engine accepts"

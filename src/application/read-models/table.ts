@@ -19,6 +19,7 @@ import {
   madnessEffects,
   madnessReviewsDue,
   protectionFor,
+  professorTargetLegal,
   savantTruthChoices,
   secretsErrors,
   setupErrors,
@@ -58,6 +59,15 @@ export function progressProjection(state: GameState): { done: number; total: num
 /** Living players a nomination may start from; a registered-dead Zombuul cannot nominate. */
 export function nominatorChoices(state: GameState): Player[] {
   return livingPlayers(state).filter(registersAlive);
+}
+
+/**
+ * The Professor's seat rule (r3298): a seat is disabled while its player
+ * registers alive. A living Zombuul that registered its first death is a legal
+ * choice the engine spends without resurrecting anyone.
+ */
+export function professorSeatDisabled(player: Player): boolean {
+  return !professorTargetLegal(player);
 }
 
 // Only an actual Mathematician wake reads the abnormal ledger

@@ -1246,6 +1246,17 @@ export function bmrTargetError(
 }
 
 /**
+ * The Professor's printed target restriction, "choose a dead player" (r3298).
+ * A player is dead to the Professor as soon as they do not register alive, so
+ * a Zombuul that faked its first death is a legal choice that resurrects
+ * nobody. The table and the night flow share this predicate so they cannot
+ * drift.
+ */
+export function professorTargetLegal(player: Player | null | undefined): boolean {
+  return !registersAlive(player);
+}
+
+/**
  * Brings a dead player back. The resurrected player regains every ability,
  * including a used once-per-game one, and wakes later tonight if their step is
  * still to come (Shabaloth r1790: "The regurgitated player regains their
