@@ -1902,6 +1902,16 @@
       "name": "a Demon killed at night does not arm the Mastermind (ROLE-MASTERMIND-007)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::a Demon that dies before its wake takes the Lunatic card with it (BMR-LUNATIC-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Demon that dies before its wake takes the Lunatic card with it (BMR-LUNATIC-01)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a Demon the Exorcist did not choose gets no card (BMR-EXORCIST-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Demon the Exorcist did not choose gets no card (BMR-EXORCIST-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a Devil's Advocate who left play and returned is not bound by the old target",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a Devil's Advocate who left play and returned is not bound by the old target"
@@ -1920,6 +1930,11 @@
       "key": "src/core/engine/bmr.test.ts::a drunk or poisoned Demon records no host-marked deaths (BMR6)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a drunk or poisoned Demon records no host-marked deaths (BMR6)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a drunk or poisoned Godfather is not shown the true Outsider list (BMR-GODFATHER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a drunk or poisoned Godfather is not shown the true Outsider list (BMR-GODFATHER-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::a drunk or poisoned Goon grants nothing",
@@ -1955,6 +1970,11 @@
       "key": "src/core/engine/bmr.test.ts::a Gambler who names no character keeps their life and the step is completed (BMR-GAMBLER-01)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a Gambler who names no character keeps their life and the step is completed (BMR-GAMBLER-01)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a Godfather bag with no Outsider queues no empty card (BMR-GODFATHER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Godfather bag with no Outsider queues no empty card (BMR-GODFATHER-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::a good but drunk or poisoned Tea Lady neighbour is still protected",
@@ -2482,6 +2502,11 @@
       "name": "the Devil's Advocate's choice gets tomorrow's execution protection, and the next choice ends it (BMR-DEVILSADVOCATE-01)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::the Exorcist block queues the Demon a card naming the Exorcist (BMR-EXORCIST-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Exorcist block queues the Demon a card naming the Exorcist (BMR-EXORCIST-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::the Exorcist cannot choose the same target on consecutive nights",
       "file": "src/core/engine/bmr.test.ts",
       "name": "the Exorcist cannot choose the same target on consecutive nights"
@@ -2557,6 +2582,11 @@
       "name": "the Godfather learns the Outsiders in play on the first night (BMR-GODFATHER-01)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::the Godfather's card appears when its first-night step resolves, naming the in-play Outsider tokens (BMR-GODFATHER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Godfather's card appears when its first-night step resolves, naming the in-play Outsider tokens (BMR-GODFATHER-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::the Goon drinks its first chooser until dusk and takes their alignment (BMR-GOON-01)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "the Goon drinks its first chooser until dusk and takes their alignment (BMR-GOON-01)"
@@ -2625,6 +2655,11 @@
       "key": "src/core/engine/bmr.test.ts::the Lunatic wears a Demon mask and the real Demon learns its choice",
       "file": "src/core/engine/bmr.test.ts",
       "name": "the Lunatic wears a Demon mask and the real Demon learns its choice"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::the Lunatic's pick is its own step before the Demon's wake, and an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Lunatic's pick is its own step before the Demon's wake, and an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::the Lunatic's simulated choice does not trigger the Goon",
@@ -2882,9 +2917,9 @@
       "name": "a journal recorded under either current identity replays deterministically"
     },
     {
-      "key": "src/core/engine/command-versions.test.ts::both current ruleset identities enable every shared feature predicate",
+      "key": "src/core/engine/command-versions.test.ts::every current ruleset identity enables every shared feature predicate",
       "file": "src/core/engine/command-versions.test.ts",
-      "name": "both current ruleset identities enable every shared feature predicate"
+      "name": "every current ruleset identity enables every shared feature predicate"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::the command-contract identity is the only one that enforces the four audited contracts",
@@ -2892,9 +2927,24 @@
       "name": "the command-contract identity is the only one that enforces the four audited contracts"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::the freeze rule is the only behavior the token identity adds",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the freeze rule is the only behavior the token identity adds"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::the outcome rule is the only new behavior the reveal identity does not have",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "the outcome rule is the only new behavior the reveal identity does not have"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the reveal writer freezes a card only under the identity that introduced the field",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the reveal writer freezes a card only under the identity that introduced the field"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the split identities compose: a new game gets both fixes, each older journal keeps one",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the split identities compose: a new game gets both fixes, each older journal keeps one"
     },
     {
       "key": "src/core/engine/commands.test.ts::a bag update that resizes the roster keeps the journal base and replays",
@@ -4852,6 +4902,11 @@
       "name": "a Mayor redirect compares the Demon's choice, not the death (JINX-LUNATIC-06)"
     },
     {
+      "key": "src/core/engine/jinxes.test.ts::a mixed Lunatic card names the real Imp and sits before its wake (BMR-LUNATIC-01)",
+      "file": "src/core/engine/jinxes.test.ts",
+      "name": "a mixed Lunatic card names the real Imp and sits before its wake (BMR-LUNATIC-01)"
+    },
+    {
       "key": "src/core/engine/jinxes.test.ts::a pre-change Imp attack journal keeps its death record and adds no Sage step (JINX-SAGE-07)",
       "file": "src/core/engine/jinxes.test.ts",
       "name": "a pre-change Imp attack journal keeps its death record and adds no Sage step (JINX-SAGE-07)"
@@ -5062,6 +5117,11 @@
       "name": "manual-only mode is rejected for a same-edition script (SYS-SCRIPTS-10)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::a certified mixed pool keeps the Godfather card and places it after its step (MIXED-REVEAL-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a certified mixed pool keeps the Godfather card and places it after its step (MIXED-REVEAL-01)"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::a certified mixed script composes one official queue across TB, BMR and S&V (MIXED-QUEUE-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a certified mixed script composes one official queue across TB, BMR and S&V (MIXED-QUEUE-01)"
@@ -5100,6 +5160,11 @@
       "key": "src/core/engine/mixed.test.ts::a mixed non-Demon ability respects the Innkeeper's protection (MIXED-PROTECTION-04)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a mixed non-Demon ability respects the Innkeeper's protection (MIXED-PROTECTION-04)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a mixed pool normalizes the reveal rank against the official night order (MIXED-REVEAL-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a mixed pool normalizes the reveal rank against the official night order (MIXED-REVEAL-02)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::a mixed S&V Demon respects the BMR Fool's first death (MIXED-PROTECTION-03)",
@@ -5437,6 +5502,11 @@
       "name": "a borrowed death-triggered ability wakes after the Philosopher dies"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired"
@@ -5445,6 +5515,11 @@
       "key": "src/core/engine/snv.test.ts::a Cerenovus madness execution can happen during the following night",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Cerenovus madness execution can happen during the following night"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a Cerenovus target who dies keeps the legal card (SNV-CERENOVUS-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Cerenovus target who dies keeps the legal card (SNV-CERENOVUS-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a Cerenovus the Vigormortis killed keeps waking and makes a player mad (SNV-CERENOVUS-01, SNV-VIGORMORTIS-01)",
@@ -5867,6 +5942,11 @@
       "name": "a poisoned Cerenovus makes nobody mad and gets the shared note, not a failure note (SNV-CERENOVUS-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a poisoned Cerenovus makes nobody mad and queues no card (SNV-CERENOVUS-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a poisoned Cerenovus makes nobody mad and queues no card (SNV-CERENOVUS-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a poisoned Cerenovus suspends the madness and it resumes when healthy (SNV-CERENOVUS-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a poisoned Cerenovus suspends the madness and it resumes when healthy (SNV-CERENOVUS-01)"
@@ -5982,6 +6062,11 @@
       "name": "a Snake Charmer swap queues a YOU ARE reveal for the new Snake Charmer and the new Demon (SNV-SNAKECHARMER-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a Snake Charmer swap recorded before the token identity replays without a frozen card (SNV-SNAKECHARMER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Snake Charmer swap recorded before the token identity replays without a frozen card (SNV-SNAKECHARMER-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a Snake Charmer swap replays and undoes with its poison and the new Demon wake (SNV-SNAKECHARMER-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Snake Charmer swap replays and undoes with its poison and the new Demon wake (SNV-SNAKECHARMER-01)"
@@ -6035,6 +6120,11 @@
       "key": "src/core/engine/snv.test.ts::a Sweetheart whose ability failed at death may be skipped with no drunk (SNV-SWEETHEART-02)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Sweetheart whose ability failed at death may be skipped with no drunk (SNV-SWEETHEART-02)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a token reveal survives replay, undo, redo, export and a reloaded save (SNV-CERENOVUS-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a token reveal survives replay, undo, redo, export and a reloaded save (SNV-CERENOVUS-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a Townsfolk information step demands the host's answer while the Vortox lives (SNV-VORTOX-02)",
@@ -6222,6 +6312,11 @@
       "name": "an unknown target character offers no pair and the engine refuses a fabricated one (SNV-DREAMER-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::an unpaired Evil Twin offers no card (SNV-EVILTWIN-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "an unpaired Evil Twin offers no card (SNV-EVILTWIN-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::both swap reveals precede an ability queued by the same change (SNV-BARBER-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "both swap reveals precede an ability queued by the same change (SNV-BARBER-01)"
@@ -6407,6 +6502,11 @@
       "name": "the Cerenovus needs a good character before it records madness"
     },
     {
+      "key": "src/core/engine/snv.test.ts::the Cerenovus queues a madness card naming the character it forbade (SNV-CERENOVUS-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Cerenovus queues a madness card naming the character it forbade (SNV-CERENOVUS-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::the Cerenovus records madness for a full public choice and accepts it without effect while impaired (SNV-CERENOVUS-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "the Cerenovus records madness for a full public choice and accepts it without effect while impaired (SNV-CERENOVUS-01)"
@@ -6465,6 +6565,11 @@
       "key": "src/core/engine/snv.test.ts::the Evil Twin introduction survives preview, apply, replay, undo and export (SNV-EVILTWIN-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "the Evil Twin introduction survives preview, apply, replay, undo and export (SNV-EVILTWIN-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::the Evil Twin pair queues one card for each twin naming the other (SNV-EVILTWIN-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Evil Twin pair queues one card for each twin naming the other (SNV-EVILTWIN-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::the Evil Twin setup requires a good twin",
@@ -9834,6 +9939,11 @@
       "name": "drunk-slayer"
     },
     {
+      "key": "scripts/browser-check.ts::evil-twin-card",
+      "file": "scripts/browser-check.ts",
+      "name": "evil-twin-card"
+    },
+    {
       "key": "scripts/browser-check.ts::evil-twin-introduction",
       "file": "scripts/browser-check.ts",
       "name": "evil-twin-introduction"
@@ -9857,6 +9967,11 @@
       "key": "scripts/browser-check.ts::game-end-chronicle",
       "file": "scripts/browser-check.ts",
       "name": "game-end-chronicle"
+    },
+    {
+      "key": "scripts/browser-check.ts::godfather-card",
+      "file": "scripts/browser-check.ts",
+      "name": "godfather-card"
     },
     {
       "key": "scripts/browser-check.ts::goon-alignment",
@@ -9897,6 +10012,11 @@
       "key": "scripts/browser-check.ts::load and identity",
       "file": "scripts/browser-check.ts",
       "name": "load and identity"
+    },
+    {
+      "key": "scripts/browser-check.ts::lunatic-card",
+      "file": "scripts/browser-check.ts",
+      "name": "lunatic-card"
     },
     {
       "key": "scripts/browser-check.ts::lunatic-setup",
@@ -10102,6 +10222,11 @@
       "key": "scripts/browser-check.ts::tinker-night",
       "file": "scripts/browser-check.ts",
       "name": "tinker-night"
+    },
+    {
+      "key": "scripts/browser-check.ts::token-reveal",
+      "file": "scripts/browser-check.ts",
+      "name": "token-reveal"
     },
     {
       "key": "scripts/browser-check.ts::verification-contracts",

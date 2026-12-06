@@ -136,6 +136,23 @@ test("the reveal writer freezes a card only under the identity that introduced t
   }
 });
 
+test("the split identities compose: a new game gets both fixes, each older journal keeps one", () => {
+  assert.equal(RULESET_VERSION, SV_COMMAND_CONTRACTS_RULESET_VERSION);
+  assert.notEqual(TOKEN_REVEALS_RULESET_VERSION, SV_COMMAND_CONTRACTS_RULESET_VERSION);
+  for (const version of [undefined, SV_COMMAND_CONTRACTS_RULESET_VERSION]) {
+    assert.equal(queuesTokenReveals(version), true, "token reveals for " + version);
+    assert.equal(enforcesSvCommandContracts(version), true, "command contracts for " + version);
+    assert.equal(freezesRevealParts(version), true, "frozen cards for " + version);
+  }
+  assert.equal(queuesTokenReveals(TOKEN_REVEALS_RULESET_VERSION), true);
+  assert.equal(freezesRevealParts(TOKEN_REVEALS_RULESET_VERSION), true);
+  assert.equal(enforcesSvCommandContracts(TOKEN_REVEALS_RULESET_VERSION), false);
+  assert.equal(queuesTokenReveals(SV_DEMON_DEATH_RULESET_VERSION), false);
+  assert.equal(freezesRevealParts(SV_DEMON_DEATH_RULESET_VERSION), false);
+  assert.equal(enforcesSvCommandContracts(SV_DEMON_DEATH_RULESET_VERSION), false);
+  assert.equal(validatesSvDemonDeath(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
+});
+
 test("a journal recorded under either current identity replays deterministically", () => {
   for (const version of CURRENT_IDENTITIES) {
     const state = createGame(5);
