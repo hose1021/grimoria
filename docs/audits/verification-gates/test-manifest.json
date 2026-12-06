@@ -1862,6 +1862,11 @@
       "name": "a chooser who was already drunk still triggers the Goon"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::a command sent at the current ruleset version lets the attack kill a Tea Lady's lone neighbour (BMR-TEALADY-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a command sent at the current ruleset version lets the attack kill a Tea Lady's lone neighbour (BMR-TEALADY-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a completed night step records the actor and the chosen players on the log line (Issue #491)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a completed night step records the actor and the chosen players on the log line (Issue #491)"
@@ -2202,6 +2207,21 @@
       "name": "a sober Zombuul replaces its first death and dies on the second"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::a Tea Lady protects two distinct registered-alive good neighbours (BMR-TEALADY-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Tea Lady protects two distinct registered-alive good neighbours (BMR-TEALADY-01)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a Tea Lady with one other registered-alive player protects nobody (BMR-TEALADY-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Tea Lady with one other registered-alive player protects nobody (BMR-TEALADY-01)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a Tea Lady with only one registered-alive good neighbour protects nobody (BMR-TEALADY-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Tea Lady with only one registered-alive good neighbour protects nobody (BMR-TEALADY-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)"
@@ -2370,6 +2390,11 @@
       "key": "src/core/engine/bmr.test.ts::official Mastermind extension includes the intervening night before its extra day",
       "file": "src/core/engine/bmr.test.ts",
       "name": "official Mastermind extension includes the intervening night before its extra day"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::one good and one evil registered-alive neighbour gives the Tea Lady nobody to protect (BMR-TEALADY-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "one good and one evil registered-alive neighbour gives the Tea Lady nobody to protect (BMR-TEALADY-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::Pukka consequences are identical through validate, preview and apply",
@@ -5155,6 +5180,11 @@
       "key": "src/core/engine/model-based.test.ts::a legal Trouble Brewing game keeps state invariants through several full days",
       "file": "src/core/engine/model-based.test.ts",
       "name": "a legal Trouble Brewing game keeps state invariants through several full days"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::a Tea Lady night recorded before the good-neighbours fix still replays its prevention",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "a Tea Lady night recorded before the good-neighbours fix still replays its prevention"
     },
     {
       "key": "src/core/engine/persistence-corpus.test.ts::every committed released save has exact provenance and a valid ledger",

@@ -6,7 +6,9 @@ type Graph = EffectGraphResult;
 
 import { playerById, registersAlive } from "../model/state.ts";
 import { effectGraph } from "../model/effect-graph.ts";
+import { systemPorts, type CommandExecutionContext } from "../model/ports.ts";
 
+import { requiresTwoGoodNeighbours } from "./command-versions.ts";
 import { currentAt, cycleOf } from "./context.ts";
 import { minionRetainsAbility } from "./retention.ts";
 
@@ -149,8 +151,10 @@ export function bmrDrunkEffect(
 }
 
 // The Tea Lady's neighbours are the nearest living players on each side of
-// her seat, not necessarily the adjacent seats: dead players are skipped.
-function neighbourPair(state: GameState, playerId: string): string[] {
+// her seat, not necessarily the adjacent seats: dead players are skipped. Both
+// sides must find two different players; with a single living neighbour (or a
+// registered-dead Zombuul on one side) there is no pair to protect.
+function neighbourPair(state: GameState, playerId: string, version: string | undefined): string[] {
   const ids = (state.order || []).map(String);
   const seat = ids.indexOf(String(playerId));
   if (seat === -1) return [];
@@ -164,10 +168,20 @@ function neighbourPair(state: GameState, playerId: string): string[] {
   };
   const before = nearest(-1);
   const after = nearest(1);
-  return [...new Set([before, after].filter((id) => id !== null))];
+  if (!requiresTwoGoodNeighbours(version)) {
+    // Recorded before the fix: a lone surviving neighbour was the pair.
+    return [...new Set([before, after].filter((id) => id !== null))];
+  }
+  if (before === null || after === null || before === after) return [];
+  return [before, after];
 }
 
-function teaLadyProtects(state: GameState, targetId: string, at: DeadAt): string | null {
+function teaLadyProtects(
+  state: GameState,
+  targetId: string,
+  at: DeadAt,
+  version: string | undefined,
+): string | null {
   if (
     !state.script ||
     !Array.isArray(state.script.roles) ||
@@ -179,7 +193,7 @@ function teaLadyProtects(state: GameState, targetId: string, at: DeadAt): string
     (player) => player.roleId === "tealady" && player.alive && !isImpaired(state, player.id, at),
   );
   if (!teaLady) return null;
-  const neighbours = neighbourPair(state, teaLady.id);
+  const neighbours = neighbourPair(state, teaLady.id, version);
   if (!neighbours.includes(String(targetId))) return null;
   // A drunk or poisoned neighbour still counts as good: only their alignment
   // matters for the Tea Lady. The Tea Lady herself must not be impaired.
@@ -196,6 +210,7 @@ export function bmrCannotDie(
   playerId: string,
   at: DeadAt = currentAt(state),
   context: { cause?: string; bypassProtection?: boolean; demonAttack?: boolean } = {},
+  ports: CommandExecutionContext = systemPorts,
 ): string | null {
   const player = playerById(state, playerId);
   if (!player) return null;
@@ -244,7 +259,7 @@ export function bmrCannotDie(
   // Sailor r1768: "You can't die." The sober Sailor survives any cause,
   // including an execution; only a bypassing ability (the Assassin) kills.
   if (player.roleId === "sailor" && sober) return "sailor";
-  if (teaLadyProtects(state, playerId, at)) return "tea-lady";
+  if (teaLadyProtects(state, playerId, at, ports.rulesetVersion)) return "tea-lady";
   // Fool r2636: the ability is spent only when it was the reason the death was
   // prevented, so the Tea Lady and Innkeeper protections resolve first.
   if (player.roleId === "fool" && sober && !(player.used && player.used.fool)) return "fool";

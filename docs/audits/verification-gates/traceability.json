@@ -24731,7 +24731,23 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady protects two distinct registered-alive good neighbours (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with one other registered-alive player protects nobody (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with only one registered-alive good neighbour protects nobody (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "one good and one evil registered-alive neighbour gives the Tea Lady nobody to protect (BMR-TEALADY-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -24786,7 +24802,23 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady protects two distinct registered-alive good neighbours (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with one other registered-alive player protects nobody (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with only one registered-alive good neighbour protects nobody (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "one good and one evil registered-alive neighbour gives the Tea Lady nobody to protect (BMR-TEALADY-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -24841,7 +24873,23 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady protects two distinct registered-alive good neighbours (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with one other registered-alive player protects nobody (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with only one registered-alive good neighbour protects nobody (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "one good and one evil registered-alive neighbour gives the Tea Lady nobody to protect (BMR-TEALADY-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -24896,7 +24944,23 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady protects two distinct registered-alive good neighbours (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with one other registered-alive player protects nobody (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with only one registered-alive good neighbour protects nobody (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "one good and one evil registered-alive neighbour gives the Tea Lady nobody to protect (BMR-TEALADY-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -24951,7 +25015,23 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady protects two distinct registered-alive good neighbours (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with one other registered-alive player protects nobody (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with only one registered-alive good neighbour protects nobody (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "one good and one evil registered-alive neighbour gives the Tea Lady nobody to protect (BMR-TEALADY-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -25007,7 +25087,23 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady protects two distinct registered-alive good neighbours (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with one other registered-alive player protects nobody (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with only one registered-alive good neighbour protects nobody (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "one good and one evil registered-alive neighbour gives the Tea Lady nobody to protect (BMR-TEALADY-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -32489,6 +32585,22 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Tea Lady does not protect when a living neighbour is evil"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with only one registered-alive good neighbour protects nobody (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady protects two distinct registered-alive good neighbours (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "one good and one evil registered-alive neighbour gives the Tea Lady nobody to protect (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with one other registered-alive player protects nobody (BMR-TEALADY-01)"
         },
         {
           "file": "src/core/engine/engine.test.ts",
