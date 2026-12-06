@@ -4767,6 +4767,54 @@ test("a Demon blocked by the Exorcist is not counted as having woken (BMR-CHAMBE
   assert.equal(info.value, 0, "the blocked Demon did not wake to use its ability");
 });
 
+test("the Chambermaid counts an unused optional wake but not a skipped mandatory step (BMR-CHAMBERMAID-01)", () => {
+  const state = assassinNightTwo();
+  const assassin = assassinStep(state);
+  assert.ok(assassin?.actorId, "the Assassin wakes on the second night");
+  assert.equal(skipStep(state, assassin.key, "declined").ok, true);
+  const sailor = state.night.queue.find((step) => step.roleId === "sailor");
+  assert.ok(sailor?.actorId, "the Sailor has a mandatory wake");
+  skipFixtureStep(state, sailor);
+  const chambermaid = state.night.queue.find((step) => step.roleId === "chambermaid");
+  assert.ok(chambermaid, "the Chambermaid wakes");
+  const info = bmrInfoForStep(state, chambermaid, {
+    targetIds: [assassin.actorId, sailor.actorId],
+  });
+  assert.equal(info.kind, "number");
+  assert.equal(
+    info.value,
+    1,
+    "the declined Assassin woke; the Sailor's unresolved mandatory wake is not counted",
+  );
+});
+
+test("a command sent now counts the declined Assassin wake for the Chambermaid (BMR-CHAMBERMAID-01)", () => {
+  const state = assassinNightTwo();
+  const sailor = state.night.queue.find(
+    (step) => step.roleId === "sailor" && !step.done && !step.skipped,
+  );
+  assert.ok(sailor?.actorId, "the Sailor has a mandatory wake");
+  assert.equal(completeStep(state, sailor.key, { targetIds: ["1"], drunkId: "1" }).ok, true);
+  const assassin = assassinStep(state);
+  assert.ok(assassin?.actorId, "the Assassin wakes on the second night");
+  assert.equal(skipStep(state, assassin.key, "declined").ok, true);
+  const chambermaid = state.night.queue.find((step) => step.roleId === "chambermaid");
+  assert.ok(chambermaid, "the Chambermaid wakes");
+  const result = applyCommand(state, {
+    id: "chambermaid-declined-wake",
+    type: "completeNightStep",
+    payload: { key: chambermaid.key, targetIds: [assassin.actorId, sailor.actorId] },
+    rulesetVersion: RULESET_VERSION,
+  });
+  assert.equal(result.status, "allowed", JSON.stringify(result));
+  const stored = state.night.queue.find((step) => step.key === chambermaid.key)!;
+  assert.deepEqual(
+    stored.given,
+    { kind: "number", value: 2, impaired: false, needsChoice: false, options: [] },
+    "the live command counts both the Sailor and the declined Assassin",
+  );
+});
+
 test("the Chambermaid does not wake with fewer than two other living players (BMR-CHAMBERMAID-02)", () => {
   const state = make({ 1: "chambermaid", 6: "po" }, { count: 8 });
   for (const id of ["2", "3", "4", "5", "7", "8"]) state.players[id].alive = false;

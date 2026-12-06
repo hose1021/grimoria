@@ -146,6 +146,36 @@ test("a Tea Lady night recorded before the good-neighbours fix still replays its
   assert.equal(result.state.players["1"].alive, true, "replay keeps the recorded survivor");
 });
 
+test("a Chambermaid night recorded before the declined-wake fix still replays one wake", () => {
+  // Recorded at tb-bmr-snv-2026-12-05.1, 8 players, second night: the Sailor
+  // woke, the Assassin woke and declined, the Courtier stepped through. The
+  // recorded answer is one. The new ruleset counts the declined Assassin too,
+  // so replay must keep the count the journal was saved with.
+  const game = gameOf(
+    JSON.parse(
+      readFileSync(
+        ROOT + "src/core/engine/fixtures/legacy-chambermaid-declined-wake-game.json",
+        "utf8",
+      ),
+    ),
+  );
+  const chambermaid = game.night.queue.find((step) => step.roleId === "chambermaid")!;
+  assert.deepEqual(
+    chambermaid.given,
+    { kind: "number", value: 1, impaired: false, needsChoice: false, options: [] },
+    "the recorded answer counts only the Sailor",
+  );
+  const assassin = game.night.queue.find((step) => step.roleId === "assassin")!;
+  assert.equal(assassin.skipped, true, "the Assassin woke and declined");
+  assert.equal(assassin.optional, true);
+  const result = replay(game.journal);
+  assert.equal(result.ok, true, result.ok ? "" : result.error);
+  if (!result.ok) return;
+  assert.deepEqual(canonicalState(result.state), canonicalState(game));
+  const again = result.state.night.queue.find((step) => step.roleId === "chambermaid")!;
+  assert.deepEqual(again.given, chambermaid.given, "replay never recounts the declined wake");
+});
+
 test("the 18-entry legacy journal is present and replays", () => {
   const game = gameOf(
     JSON.parse(readFileSync(ROOT + "src/core/engine/fixtures/legacy-setup-zero-game.json", "utf8")),

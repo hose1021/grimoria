@@ -955,6 +955,7 @@ export function svInfoForStep(
             registrations: {},
             impaired,
             at: currentAt(state),
+            rulesetVersion: version,
             twins: pair ? { goodId: pair.good.id, evilId: pair.evil.id } : null,
           }),
         )
@@ -995,6 +996,7 @@ export function svInfoForStep(
             registrations: {},
             impaired,
             at: currentAt(state),
+            rulesetVersion: version,
           }),
         )
       : null;
@@ -1033,6 +1035,7 @@ export function svInfoForStep(
             registrations: {},
             impaired,
             at: currentAt(state),
+            rulesetVersion: version,
           }),
         )
       : null;
@@ -1098,6 +1101,7 @@ export function svInfoForStep(
             registrations: {},
             impaired,
             at: currentAt(state),
+            rulesetVersion: version,
           }),
         )
       : null;
@@ -1287,6 +1291,7 @@ export function svInfoForStep(
           registrations: {},
           impaired,
           at: currentAt(state),
+          rulesetVersion: version,
         })
       : null;
     const decision = declared && facts ? resolveInformationCapability(declared, facts) : null;
@@ -1373,6 +1378,7 @@ export function svInfoForStep(
             registrations: {},
             impaired,
             at: currentAt(state),
+            rulesetVersion: version,
           }),
         )
       : null;
