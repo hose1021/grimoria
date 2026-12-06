@@ -149,7 +149,9 @@ export function bmrDrunkEffect(
 }
 
 // The Tea Lady's neighbours are the nearest living players on each side of
-// her seat, not necessarily the adjacent seats: dead players are skipped.
+// her seat, not necessarily the adjacent seats: dead players are skipped. Both
+// sides must find two different players; with a single living neighbour (or a
+// registered-dead Zombuul on one side) there is no pair to protect.
 function neighbourPair(state: GameState, playerId: string): string[] {
   const ids = (state.order || []).map(String);
   const seat = ids.indexOf(String(playerId));
@@ -164,7 +166,8 @@ function neighbourPair(state: GameState, playerId: string): string[] {
   };
   const before = nearest(-1);
   const after = nearest(1);
-  return [...new Set([before, after].filter((id) => id !== null))];
+  if (before === null || after === null || before === after) return [];
+  return [before, after];
 }
 
 function teaLadyProtects(state: GameState, targetId: string, at: DeadAt): string | null {

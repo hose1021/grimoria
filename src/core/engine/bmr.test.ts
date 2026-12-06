@@ -2190,6 +2190,59 @@ test("the Tea Lady does not protect when a living neighbour is evil", () => {
   assert.equal(state.players["5"].alive, false);
 });
 
+test("a Tea Lady with only one registered-alive good neighbour protects nobody (BMR-TEALADY-01)", () => {
+  const state = make(
+    { 1: "zombuul", 2: "tealady", 3: "chambermaid", 4: "courtier", 5: "assassin" },
+    { count: 5 },
+  );
+  // The Zombuul registers dead, and the other two seats really are dead, so
+  // seat 3 is the Tea Lady's only registered-alive neighbour.
+  state.players["1"].registeredDead = true;
+  state.players["4"].alive = false;
+  state.players["5"].alive = false;
+  const at = { phase: "night" as const, number: 1 };
+  const death = kill(state, "3", "ability", at);
+  assert.ok(death, "a single good neighbour is not a pair");
+  assert.equal(state.players["3"].alive, false);
+});
+
+test("a Tea Lady protects two distinct registered-alive good neighbours (BMR-TEALADY-01)", () => {
+  const state = make(
+    { 1: "chambermaid", 2: "tealady", 3: "courtier", 4: "assassin", 5: "po" },
+    { count: 5 },
+  );
+  const at = { phase: "night" as const, number: 1 };
+  assert.equal(kill(state, "1", "ability", at), null, "one good neighbour survives");
+  assert.equal(kill(state, "3", "ability", at), null, "the other good neighbour survives");
+  assert.equal(state.players["1"].alive, true);
+  assert.equal(state.players["3"].alive, true);
+});
+
+test("one good and one evil registered-alive neighbour gives the Tea Lady nobody to protect (BMR-TEALADY-01)", () => {
+  const state = make(
+    { 1: "assassin", 2: "tealady", 3: "chambermaid", 4: "courtier", 5: "po" },
+    { count: 5 },
+  );
+  const at = { phase: "night" as const, number: 1 };
+  const death = kill(state, "3", "ability", at);
+  assert.ok(death, "the evil neighbour cancels the pair");
+  assert.equal(state.players["3"].alive, false);
+});
+
+test("a Tea Lady with one other registered-alive player protects nobody (BMR-TEALADY-01)", () => {
+  const state = make(
+    { 1: "chambermaid", 2: "tealady", 3: "courtier", 4: "assassin", 5: "po" },
+    { count: 5 },
+  );
+  state.players["1"].alive = false;
+  state.players["4"].alive = false;
+  state.players["5"].alive = false;
+  const at = { phase: "night" as const, number: 1 };
+  const death = kill(state, "3", "ability", at);
+  assert.ok(death, "the only other living player is not a pair");
+  assert.equal(state.players["3"].alive, false);
+});
+
 test("a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)", () => {
   const state = make(
     { 1: "chambermaid", 2: "gossip", 3: "tealady", 4: "courtier", 5: "assassin", 8: "po" },
