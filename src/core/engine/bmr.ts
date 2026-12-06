@@ -48,10 +48,7 @@ import { applyRoleAbility } from "./ability.ts";
 import { moduleInfoForStep, type InfoResult } from "./information.ts";
 import { addLog, nightAt, currentAt, insertStepInto, setStepNote } from "./context.ts";
 import { lifecycleGuard } from "./lifecycle.ts";
-import {
-  idSuffix,
-  systemPorts,
-} from "../model/ports.ts";
+import { idSuffix, systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { kill, checkWin } from "./death.ts";
 import { bmrCannotDie, isImpaired, mayorRedirects, protectionFor } from "./effects.ts";

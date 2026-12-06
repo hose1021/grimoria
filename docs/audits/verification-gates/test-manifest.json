@@ -1237,6 +1237,11 @@
       "name": "the public snapshot matches the legacy projection"
     },
     {
+      "key": "src/application/read-models/table.test.ts::a Bad Moon Rising killing step prefills only its lawful deaths (BMR-SHABALOTH-01)",
+      "file": "src/application/read-models/table.test.ts",
+      "name": "a Bad Moon Rising killing step prefills only its lawful deaths (BMR-SHABALOTH-01)"
+    },
+    {
       "key": "src/application/read-models/table.test.ts::a madness told on the current night waits for the next day in the projection",
       "file": "src/application/read-models/table.test.ts",
       "name": "a madness told on the current night waits for the next day in the projection"
@@ -1867,21 +1872,24 @@
       "name": "a chooser who was already drunk still triggers the Goon"
     },
     {
-<<<<<<< HEAD
-<<<<<<< HEAD
       "key": "src/core/engine/bmr.test.ts::a command sent at the current ruleset version lets the attack kill a Tea Lady's lone neighbour (BMR-TEALADY-01)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a command sent at the current ruleset version lets the attack kill a Tea Lady's lone neighbour (BMR-TEALADY-01)"
-=======
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a command sent now counts the declined Assassin wake for the Chambermaid (BMR-CHAMBERMAID-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a command sent now counts the declined Assassin wake for the Chambermaid (BMR-CHAMBERMAID-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a command sent now resolves the Shabaloth's deaths in the chosen order (BMR-SHABALOTH-01)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a command sent now resolves the Shabaloth's deaths in the chosen order (BMR-SHABALOTH-01)"
->>>>>>> fix/629-attack-death-order
-=======
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a command sent now wakes the resurrected Grandmother right after the Professor (BMR-PROFESSOR-01)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a command sent now wakes the resurrected Grandmother right after the Professor (BMR-PROFESSOR-01)"
->>>>>>> fix/629-resurrected-start-knowing
     },
     {
       "key": "src/core/engine/bmr.test.ts::a completed night step records the actor and the chosen players on the log line (Issue #491)",
@@ -2484,6 +2492,11 @@
       "name": "the Chambermaid counts an impaired player who woke for their ability (ROLE-CHAMBERMAID-005)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::the Chambermaid counts an unused optional wake but not a skipped mandatory step (BMR-CHAMBERMAID-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Chambermaid counts an unused optional wake but not a skipped mandatory step (BMR-CHAMBERMAID-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::the Chambermaid counts only characters who woke due to their ability (BMR-CHAMBERMAID-01)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "the Chambermaid counts only characters who woke due to their ability (BMR-CHAMBERMAID-01)"
@@ -2697,6 +2710,11 @@
       "key": "src/core/engine/bmr.test.ts::the Lunatic attacks as the Demon mask, with its target mode (BMR27)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "the Lunatic attacks as the Demon mask, with its target mode (BMR27)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::the Lunatic wears a Demon mask and the real Demon learns its choice",
@@ -2982,6 +3000,11 @@
       "key": "src/core/engine/command-versions.test.ts::both current ruleset identities enable every shared feature predicate",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "both current ruleset identities enable every shared feature predicate"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the merged identity enables every #629 rule and the released identity enables none",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the merged identity enables every #629 rule and the released identity enables none"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::the outcome rule is the only new behavior the reveal identity does not have",
@@ -5104,6 +5127,81 @@
       "name": "the lifecycle guard reports a finished game before the phase (SYS-LIFECYCLE-02)"
     },
     {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a charged Po cannot complete with three targets and no recorded death (BMR-PO-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a charged Po cannot complete with three targets and no recorded death (BMR-PO-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a chosen target that is already dead is a lawful empty outcome (BMR-ZOMBUUL-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a chosen target that is already dead is a lawful empty outcome (BMR-ZOMBUUL-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a Godfather after a daytime Outsider death cannot complete without the death (BMR-GODFATHER-02)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a Godfather after a daytime Outsider death cannot complete without the death (BMR-GODFATHER-02)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a Gossip after a true statement cannot complete without the scheduled death (BMR-GOSSIP-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a Gossip after a true statement cannot complete without the scheduled death (BMR-GOSSIP-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a Mayor target is the Storyteller's redirect, not a lost outcome (BMR-SHABALOTH-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a Mayor target is the Storyteller's redirect, not a lost outcome (BMR-SHABALOTH-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a Soldier chosen by a Demon is lawful while the ability works (BMR-SHABALOTH-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a Soldier chosen by a Demon is lawful while the ability works (BMR-SHABALOTH-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a Tea Lady neighbour and an Innkeeper target stay lawful empty outcomes when the host marks them (BMR-SHABALOTH-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a Tea Lady neighbour and an Innkeeper target stay lawful empty outcomes when the host marks them (BMR-SHABALOTH-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a woken Zombuul cannot complete without the death it chose (BMR-ZOMBUUL-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a woken Zombuul cannot complete without the death it chose (BMR-ZOMBUUL-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a working Po cannot complete after choosing a player without recording the death (BMR-PO-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a working Po cannot complete after choosing a player without recording the death (BMR-PO-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a working Shabaloth cannot complete with two living targets and only one recorded death (BMR-SHABALOTH-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a working Shabaloth cannot complete with two living targets and only one recorded death (BMR-SHABALOTH-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a working Shabaloth cannot complete with two living unprotected targets and no recorded death (BMR-SHABALOTH-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a working Shabaloth cannot complete with two living unprotected targets and no recorded death (BMR-SHABALOTH-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::an Exorcist-blocked Demon records no death and is not refused (BMR-EXORCIST-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "an Exorcist-blocked Demon records no death and is not refused (BMR-EXORCIST-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::an impaired killing ability completes with no death (BMR-SHABALOTH-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "an impaired killing ability completes with no death (BMR-SHABALOTH-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::the Po's printed choose-nobody stays a lawful empty outcome (BMR-PO-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "the Po's printed choose-nobody stays a lawful empty outcome (BMR-PO-01)"
+    },
+    {
       "key": "src/core/engine/manual.test.ts::a certified mixed pool without manual-only mode deals automatically (SYS-SCRIPTS-05)",
       "file": "src/core/engine/manual.test.ts",
       "name": "a certified mixed pool without manual-only mode deals automatically (SYS-SCRIPTS-05)"
@@ -5254,39 +5352,49 @@
       "name": "a legal Trouble Brewing game keeps state invariants through several full days"
     },
     {
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-      "key": "src/core/engine/persistence-corpus.test.ts::a Tea Lady night recorded before the good-neighbours fix still replays its prevention",
+      "key": "src/core/engine/persistence-corpus.test.ts::a Chambermaid night recorded before the declined-wake fix still replays one wake",
       "file": "src/core/engine/persistence-corpus.test.ts",
-      "name": "a Tea Lady night recorded before the good-neighbours fix still replays its prevention"
-=======
-      "key": "src/core/engine/persistence-corpus.test.ts::a Shabaloth night recorded before the attack-order fix still replays its marked death order",
+      "name": "a Chambermaid night recorded before the declined-wake fix still replays one wake"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::a first night recorded before the pretend fix still replays its Minion tips",
       "file": "src/core/engine/persistence-corpus.test.ts",
-      "name": "a Shabaloth night recorded before the attack-order fix still replays its marked death order"
->>>>>>> fix/629-attack-death-order
-=======
+      "name": "a first night recorded before the pretend fix still replays its Minion tips"
+    },
+    {
       "key": "src/core/engine/persistence-corpus.test.ts::a Moonchild choice recorded before the registered-dead rule still replays",
       "file": "src/core/engine/persistence-corpus.test.ts",
       "name": "a Moonchild choice recorded before the registered-dead rule still replays"
->>>>>>> fix/629-moonchild-registered-dead
-=======
-      "key": "src/core/engine/persistence-corpus.test.ts::an old Gambler step recorded without a character still replays",
-      "file": "src/core/engine/persistence-corpus.test.ts",
-      "name": "an old Gambler step recorded without a character still replays"
->>>>>>> fix/629-gambler-guess-required
-=======
-      "key": "src/core/engine/persistence-corpus.test.ts::an old Innkeeper note recorded before the truth fix still replays",
-      "file": "src/core/engine/persistence-corpus.test.ts",
-      "name": "an old Innkeeper note recorded before the truth fix still replays"
->>>>>>> fix/629-innkeeper-note-truth
-=======
+    },
+    {
       "key": "src/core/engine/persistence-corpus.test.ts::a Professor's old journal still wakes the Grandmother at her printed slot",
       "file": "src/core/engine/persistence-corpus.test.ts",
       "name": "a Professor's old journal still wakes the Grandmother at her printed slot"
->>>>>>> fix/629-resurrected-start-knowing
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::a Shabaloth journal with one killing death for two targets still replays before #645",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "a Shabaloth journal with one killing death for two targets still replays before #645"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::a Shabaloth night recorded before the attack-order fix still replays its marked death order",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "a Shabaloth night recorded before the attack-order fix still replays its marked death order"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::a Tea Lady night recorded before the good-neighbours fix still replays its prevention",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "a Tea Lady night recorded before the good-neighbours fix still replays its prevention"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::an old Gambler step recorded without a character still replays",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "an old Gambler step recorded without a character still replays"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::an old Innkeeper note recorded before the truth fix still replays",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "an old Innkeeper note recorded before the truth fix still replays"
     },
     {
       "key": "src/core/engine/persistence-corpus.test.ts::every committed released save has exact provenance and a valid ledger",
@@ -9537,6 +9645,11 @@
       "key": "src/ui/screens/table/helpers.test.ts::winReasonKey separates an executed Demon from a night death",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "winReasonKey separates an executed Demon from a night death"
+    },
+    {
+      "key": "src/ui/screens/table/step-context.test.ts::a Bad Moon Rising killing step sends its prefilled death and keeps a cleared draft",
+      "file": "src/ui/screens/table/step-context.test.ts",
+      "name": "a Bad Moon Rising killing step sends its prefilled death and keeps a cleared draft"
     },
     {
       "key": "src/ui/screens/table/step-context.test.ts::a death draft from the previous target is dropped after the target changes",

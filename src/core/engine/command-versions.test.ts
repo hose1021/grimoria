@@ -3,13 +3,23 @@ import assert from "node:assert/strict";
 import { canonicalState, applyCommand, replay } from "./index.ts";
 import { createGame } from "../model/state.ts";
 import {
-  RESURRECTED_KNOWING_RULESET_VERSION,
+  ATTACK_ORDER_RULESET_VERSION,
   BMR_KILLING_OUTCOME_RULESET_VERSION,
+  CHAMBERMAID_DECLINED_WAKE_RULESET_VERSION,
+  GAMBLER_GUESS_RULESET_VERSION,
+  INNKEEPER_NOTE_RULESET_VERSION,
+  LUNATIC_FIRST_PRETEND_RULESET_VERSION,
+  MERGED_629_RULESET_VERSION,
+  MOONCHILD_REGISTERED_DEAD_RULESET_VERSION,
+  RESURRECTED_KNOWING_RULESET_VERSION,
   REVEAL_STEPS_RULESET_VERSION,
   STEP_CHOICE_LOG_RULESET_VERSION,
   SV_DEMON_DEATH_RULESET_VERSION,
+  TEALADY_GOOD_NEIGHBOURS_RULESET_VERSION,
   answersZeroForAnyRole,
   buildsFirstNightTinker,
+  countsDeclinedWake,
+  lunaticFirstNightPretend,
   marksAnyDeathOnTinkerStep,
   marksPithagDeathsOnAnyStep,
   queuesChangeReveals,
@@ -18,20 +28,48 @@ import {
   recordsEvilTwinShown,
   recordsStepChoice,
   rejectsMandatorySkip,
+  rejectsRegisteredDeadChoice,
   repeatsDemonWake,
+  requiresBmrKillingOutcome,
+  requiresGamblerGuess,
   requiresInfoPair,
+  requiresTwoGoodNeighbours,
+  resolvesDeathsInChosenOrder,
   restrictsSeatOrder,
   resurrectsOnAnyStep,
   validatesOneOfTwoAnswer,
-  requiresBmrKillingOutcome,
   validatesSvDemonDeath,
+  wakesResurrectedKnowing,
+  writesTrueInnkeeperNote,
 } from "./command-versions.ts";
 
 const CURRENT_IDENTITIES = [
   REVEAL_STEPS_RULESET_VERSION,
   SV_DEMON_DEATH_RULESET_VERSION,
+  CHAMBERMAID_DECLINED_WAKE_RULESET_VERSION,
+  TEALADY_GOOD_NEIGHBOURS_RULESET_VERSION,
+  ATTACK_ORDER_RULESET_VERSION,
+  MOONCHILD_REGISTERED_DEAD_RULESET_VERSION,
+  GAMBLER_GUESS_RULESET_VERSION,
+  INNKEEPER_NOTE_RULESET_VERSION,
   RESURRECTED_KNOWING_RULESET_VERSION,
+  LUNATIC_FIRST_PRETEND_RULESET_VERSION,
   BMR_KILLING_OUTCOME_RULESET_VERSION,
+  MERGED_629_RULESET_VERSION,
+];
+
+// The nine #629 rules, each gated by its own identity. The merged identity
+// turns all of them on; the last released identity turns none of them on.
+const MERGED_FEATURES = [
+  requiresTwoGoodNeighbours,
+  countsDeclinedWake,
+  resolvesDeathsInChosenOrder,
+  rejectsRegisteredDeadChoice,
+  requiresGamblerGuess,
+  writesTrueInnkeeperNote,
+  wakesResurrectedKnowing,
+  lunaticFirstNightPretend,
+  requiresBmrKillingOutcome,
 ];
 
 const SHARED_FEATURES = [
@@ -66,6 +104,22 @@ test("both current ruleset identities enable every shared feature predicate", ()
   }
   assert.notEqual(REVEAL_STEPS_RULESET_VERSION, SV_DEMON_DEATH_RULESET_VERSION);
   assert.notEqual(SV_DEMON_DEATH_RULESET_VERSION, BMR_KILLING_OUTCOME_RULESET_VERSION);
+  assert.notEqual(BMR_KILLING_OUTCOME_RULESET_VERSION, MERGED_629_RULESET_VERSION);
+});
+
+test("the merged identity enables every #629 rule and the released identity enables none", () => {
+  for (const predicate of MERGED_FEATURES) {
+    assert.equal(
+      predicate(MERGED_629_RULESET_VERSION),
+      true,
+      predicate.name + " must be on for the merged identity",
+    );
+    assert.equal(
+      predicate(SV_DEMON_DEATH_RULESET_VERSION),
+      false,
+      predicate.name + " must be off for tb-bmr-snv-2026-12-05.1",
+    );
+  }
 });
 
 test("the outcome rule is the only new behavior the reveal identity does not have", () => {
