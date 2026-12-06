@@ -13,6 +13,7 @@ import { journalIntegrity } from "./import-integrity.ts";
 import { replay } from "./replay.ts";
 import {
   FULL_RULESET_VERSION,
+  MIDGAME_TWIN_REVEALS_RULESET_VERSION,
   RULESET_VERSION,
   SV_COMMAND_CONTRACTS_RULESET_VERSION,
   TOKEN_REVEALS_RULESET_VERSION,
@@ -40,9 +41,9 @@ function load(entry: { path: string }) {
   return { text, state: imported.state };
 }
 
-test("a new game uses the full .12 identity", () => {
-  assert.equal(RULESET_VERSION, FULL_RULESET_VERSION);
-  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-06.12");
+test("new games use the current identity without changing .12", () => {
+  assert.equal(RULESET_VERSION, MIDGAME_TWIN_REVEALS_RULESET_VERSION);
+  assert.equal(FULL_RULESET_VERSION, "tb-bmr-snv-2026-12-06.12");
 });
 
 test("both draft identities are kept apart: .12-06 is the token reveal, .11 is the #630 contracts", () => {
@@ -82,7 +83,7 @@ test("the .11 journal recorded with the #629 rules is refused, not migrated", ()
   assert.match(integrity, /tb-bmr-snv-2026-12-06\.11/);
   assert.match(integrity, /несовместимых/);
   assert.match(integrity, /Исходный файл не изменён/);
-  assert.match(integrity, /tb-bmr-snv-2026-12-06\.12/);
+  assert.ok(integrity.includes(RULESET_VERSION), "the message names the current ruleset");
 
   const replayed = replay(state.journal!);
   const same =

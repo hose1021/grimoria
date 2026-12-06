@@ -2,6 +2,7 @@
   "version": 1,
   "note": "Test identities that may disappear from test-manifest.json. Every entry needs a reason and an owner issue; the gate fails on an entry that still exists, so the list cannot rot.",
   "removed": {
+    "src/core/engine/draft-saves.test.ts::a new game uses the full .12 identity": "Renamed to assert the active identity without changing the earlier .12 identity (#599).",
     "src/core/roles/registry.test.ts::each module names its own key and the edition the model gives the role": "Renamed to 'each module names its own key': the character registry now owns the edition, so the module carries no edition field (#570).",
     "src/core/roles/registry.test.ts::the module edition matches the official snapshot edition": "Removed: the registry edition is asserted against docs/official/roles.json in src/core/model/role-ids.test.ts, and modules no longer declare an edition (#570).",
     "src/ui/screens/player-projection.test.ts::the player handoff projection carries only public seat data and the shown role": "Renamed to 'the player handoff projection carries only public seat data, the shown role and the Goon alignment': the projection now also exposes the Goon's revealed alignment (#200).",

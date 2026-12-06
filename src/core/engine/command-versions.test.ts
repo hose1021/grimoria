@@ -19,6 +19,8 @@ import {
   SV_COMMAND_CONTRACTS_RULESET_VERSION,
   SV_DEMON_DEATH_RULESET_VERSION,
   FULL_RULESET_VERSION,
+  MIDGAME_TWIN_REVEALS_RULESET_VERSION,
+  queuesMidgameTwinReveals,
   TOKEN_REVEALS_RULESET_VERSION,
   TEALADY_GOOD_NEIGHBOURS_RULESET_VERSION,
   answersZeroForAnyRole,
@@ -73,6 +75,7 @@ const CURRENT_IDENTITIES = [
   LUNATIC_FIRST_PRETEND_RULESET_VERSION,
   BMR_KILLING_OUTCOME_RULESET_VERSION,
   FULL_RULESET_VERSION,
+  RULESET_VERSION,
 ];
 
 // The nine #629 rules, each gated by its own identity. The merged identity
@@ -201,7 +204,7 @@ test("the outcome rule is the only new behavior the reveal identity does not hav
 });
 
 test("the command-contract identity is the only one that enforces the four audited contracts", () => {
-  assert.equal(RULESET_VERSION, FULL_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, MIDGAME_TWIN_REVEALS_RULESET_VERSION);
   assert.equal(enforcesSvCommandContracts(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
   assert.equal(enforcesSvCommandContracts(undefined), true, "a direct call uses the current rule");
   assert.equal(requiresSweetheartDeathChoice(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
@@ -248,7 +251,7 @@ test("the reveal writer freezes a card only under the identity that introduced t
 });
 
 test("the split identities compose: a new game gets both fixes, each older journal keeps one", () => {
-  assert.equal(RULESET_VERSION, FULL_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, MIDGAME_TWIN_REVEALS_RULESET_VERSION);
   assert.notEqual(TOKEN_REVEALS_RULESET_VERSION, SV_COMMAND_CONTRACTS_RULESET_VERSION);
   for (const version of [undefined, SV_COMMAND_CONTRACTS_RULESET_VERSION]) {
     assert.equal(queuesTokenReveals(version), true, "token reveals for " + version);
@@ -289,7 +292,7 @@ test("a journal recorded under either current identity replays deterministically
 });
 
 test("the full identity turns on every merged fix, and the released identities turn them off", () => {
-  assert.equal(RULESET_VERSION, FULL_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, MIDGAME_TWIN_REVEALS_RULESET_VERSION);
   const everyFix = [
     ...MERGED_FEATURES,
     enforcesSvCommandContracts,
@@ -309,6 +312,7 @@ test("the full identity turns on every merged fix, and the released identities t
       true,
       predicate.name + " must be on for tb-bmr-snv-2026-12-06.12",
     );
+    assert.equal(predicate(RULESET_VERSION), true, predicate.name + " must remain on today");
     assert.equal(predicate(undefined), true, predicate.name + " must be on for a direct call");
     assert.equal(
       predicate(REVEAL_STEPS_RULESET_VERSION),
@@ -321,4 +325,10 @@ test("the full identity turns on every merged fix, and the released identities t
       predicate.name + " must be off for tb-bmr-snv-2026-12-05.1",
     );
   }
+});
+
+test("a late Twin introduction is enabled only for new commands", () => {
+  assert.equal(queuesMidgameTwinReveals(FULL_RULESET_VERSION), false);
+  assert.equal(queuesMidgameTwinReveals(MIDGAME_TWIN_REVEALS_RULESET_VERSION), true);
+  assert.equal(queuesMidgameTwinReveals(undefined), true);
 });

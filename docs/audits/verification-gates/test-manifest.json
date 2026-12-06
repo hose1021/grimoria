@@ -3057,6 +3057,11 @@
       "name": "a journal recorded under either current identity replays deterministically"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::a late Twin introduction is enabled only for new commands",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "a late Twin introduction is enabled only for new commands"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::every current ruleset identity enables every shared feature predicate",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "every current ruleset identity enables every shared feature predicate"
@@ -3492,11 +3497,6 @@
       "name": "the Pukka's new poison lands before the old victim dies, and undo restores both (BMR-PUKKA-01, BMR-PUKKA-02)"
     },
     {
-      "key": "src/core/engine/draft-saves.test.ts::a new game uses the full .12 identity",
-      "file": "src/core/engine/draft-saves.test.ts",
-      "name": "a new game uses the full .12 identity"
-    },
-    {
       "key": "src/core/engine/draft-saves.test.ts::both draft identities are kept apart: .12-06 is the token reveal, .11 is the #630 contracts",
       "file": "src/core/engine/draft-saves.test.ts",
       "name": "both draft identities are kept apart: .12-06 is the token reveal, .11 is the #630 contracts"
@@ -3510,6 +3510,11 @@
       "key": "src/core/engine/draft-saves.test.ts::importing the ambiguous draft through a command rejects it and leaves the game unchanged",
       "file": "src/core/engine/draft-saves.test.ts",
       "name": "importing the ambiguous draft through a command rejects it and leaves the game unchanged"
+    },
+    {
+      "key": "src/core/engine/draft-saves.test.ts::new games use the current identity without changing .12",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "new games use the current identity without changing .12"
     },
     {
       "key": "src/core/engine/draft-saves.test.ts::the .11 journal recorded with the #629 rules is refused, not migrated",
@@ -6090,6 +6095,11 @@
       "key": "src/core/engine/snv.test.ts::a new Vigormortis does not revive another holder's kill (SNV-VIGORMORTIS-02)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a new Vigormortis does not revive another holder's kill (SNV-VIGORMORTIS-02)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a newly paired Evil Twin queues reciprocal private introductions that night (SNV-EVILTWIN-03)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a newly paired Evil Twin queues reciprocal private introductions that night (SNV-EVILTWIN-03)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a night madness execution of the good twin wins for evil (SNV-EVILTWIN-01)",
