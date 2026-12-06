@@ -3077,6 +3077,85 @@ test("the Shabaloth kills two players and can regurgitate a target from last nig
   assert.equal(state.players["2"].alive, true, "the previous choice is regurgitated");
 });
 
+// The two attack tests below pin the printed "in the order chosen" sentence:
+// the host points at the players one at a time, and the marked deaths resolve
+// in that order even when the outcome marks them in a different order. A Tea
+// Lady chosen first dies before her neighbour, so she no longer protects it.
+function chosenOrderNight(roleId: RoleId): { state: GameState; key: string } {
+  const state = make(
+    {
+      1: roleId,
+      2: "chambermaid",
+      3: "tealady",
+      4: "courtier",
+      5: "gossip",
+      6: "devilsadvocate",
+      7: "fool",
+    },
+    { count: 8 },
+  );
+  if (roleId === "po") state.players["1"].used = { poNoOne: true };
+  state.night.number = 2;
+  assert.equal(startNight(state).ok, true);
+  const step = state.night.queue.find((candidate) => candidate.roleId === roleId);
+  assert.ok(step, "the attack step exists on the second night");
+  return { state, key: step.key };
+}
+
+test("the Shabaloth resolves its two deaths in the order the host chose the players (BMR-SHABALOTH-01)", () => {
+  const first = chosenOrderNight("shabaloth");
+  const firstResult = applyCommand(first.state, {
+    id: "shabaloth-order-3-4",
+    type: "completeNightStep",
+    payload: { key: first.key, targetIds: ["3", "4"], deathIds: ["4", "3"] },
+  });
+  assert.equal(firstResult.status, "allowed", JSON.stringify(firstResult));
+  assert.equal(first.state.players["3"].alive, false, "the Tea Lady chosen first dies");
+  assert.equal(
+    first.state.players["4"].alive,
+    false,
+    "her neighbour dies after the protection ends with her death",
+  );
+
+  const reverse = chosenOrderNight("shabaloth");
+  const reverseResult = applyCommand(reverse.state, {
+    id: "shabaloth-order-4-3",
+    type: "completeNightStep",
+    payload: { key: reverse.key, targetIds: ["4", "3"], deathIds: ["3", "4"] },
+  });
+  assert.equal(reverseResult.status, "allowed", JSON.stringify(reverseResult));
+  assert.equal(reverse.state.players["3"].alive, false, "the Tea Lady chosen second still dies");
+  assert.equal(
+    reverse.state.players["4"].alive,
+    true,
+    "her neighbour was chosen first and is protected while she lives",
+  );
+});
+
+test("the Po resolves its three deaths in the order the host chose the players (BMR-PO-01)", () => {
+  const first = chosenOrderNight("po");
+  const firstResult = applyCommand(first.state, {
+    id: "po-order-3-4-5",
+    type: "completeNightStep",
+    payload: { key: first.key, targetIds: ["3", "4", "5"], deathIds: ["5", "4", "3"] },
+  });
+  assert.equal(firstResult.status, "allowed", JSON.stringify(firstResult));
+  assert.equal(first.state.players["3"].alive, false, "the Tea Lady chosen first dies");
+  assert.equal(first.state.players["4"].alive, false, "her neighbour dies after her death");
+  assert.equal(first.state.players["5"].alive, false, "the third chosen player dies");
+
+  const reverse = chosenOrderNight("po");
+  const reverseResult = applyCommand(reverse.state, {
+    id: "po-order-4-5-3",
+    type: "completeNightStep",
+    payload: { key: reverse.key, targetIds: ["4", "5", "3"], deathIds: ["3", "5", "4"] },
+  });
+  assert.equal(reverseResult.status, "allowed", JSON.stringify(reverseResult));
+  assert.equal(reverse.state.players["4"].alive, true, "the protected neighbour is chosen first");
+  assert.equal(reverse.state.players["5"].alive, false, "the second chosen player dies");
+  assert.equal(reverse.state.players["3"].alive, false, "the Tea Lady chosen last dies");
+});
+
 test("the Shabaloth cannot regurgitate after a skipped night", () => {
   const state = make(
     {
