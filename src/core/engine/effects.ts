@@ -67,8 +67,7 @@ export function activeEffects(
 ): Effect[] {
   const graph = effectGraph(state, at);
   return state.effects.filter(
-    (effect) =>
-      (!kind || effect.kind === kind) && effectActive(state, effect, at, graph, version),
+    (effect) => (!kind || effect.kind === kind) && effectActive(state, effect, at, graph, version),
   );
 }
 

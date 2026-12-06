@@ -5277,7 +5277,10 @@ test("a Pit-Hag-created Demon takes an optional step, and a death on the Pit-Hag
   const wake = state.night.queue.find(
     (candidate) => candidate.roleId === newDemon && !candidate.done && !candidate.skipped,
   );
-  assert.ok(wake, "the created Demon wakes in its own slot: " + JSON.stringify(svQueueRoles(state)));
+  assert.ok(
+    wake,
+    "the created Demon wakes in its own slot: " + JSON.stringify(svQueueRoles(state)),
+  );
   assert.equal(wake.actorId, "3");
   assert.equal(wake.optional, true, "the created Demon's wake is optional");
   const completed = stepFor(state, "pithag");
@@ -9252,7 +9255,7 @@ test("the Snake Charmer cannot choose a Zombuul that registers dead (SNV-SNAKECH
   zombuulRegistersDead(state);
   const refused = completeStep(state, stepFor(state, "snakecharmer").key, { targetIds: ["8"] });
   assert.equal(refused.ok, false);
-  assert.equal(refused.errorCode, "error.55");
+  assert.equal("errorCode" in refused ? refused.errorCode : null, "error.55");
 });
 
 test("the Snake Charmer still chooses an ordinary living player (SNV-SNAKECHARMER-01)", () => {

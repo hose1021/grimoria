@@ -160,10 +160,10 @@ test("the Cerenovus resolves on the night-step capability, not in the step compl
   const cerenovus = roleModules().find((candidate) => candidate.id === "cerenovus");
   assert.ok(cerenovus);
   assert.deepEqual(cerenovus.declares, ["capability:night-step"]);
-  // The madness review in effects.ts and day.ts, and in sv.ts the list of
-  // good characters on the step, the console note and the command check of
-  // the character named.
-  assert.deepEqual(engineLocations("cerenovus"), ["day.ts×1", "sv.ts×3"]);
+  // The madness review in effects.ts and day.ts, the source-character check in
+  // effects.ts, and in sv.ts the list of good characters on the step, the
+  // console note and the command check of the character named.
+  assert.deepEqual(engineLocations("cerenovus"), ["effects.ts×2", "day.ts×1", "sv.ts×3"]);
   assert.equal(ownerOf(cerenovus, engineLocations("cerenovus")), "capability + engine reference");
 });
 
