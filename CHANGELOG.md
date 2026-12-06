@@ -6,16 +6,23 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
-### Changed
-
-- Move every host action (the madness review, the abnormal ability mark, the Tinker's daytime death and the manual winner) into the day-help sheet; the table menu links to the sheet and the dock counts its entries (#589).
+## [0.16.0] - 2026-12-06
 
 ### Added
 
 - Open the demon's three bluff tokens as a private card from the table menu, in either phase and after the first night (#591).
 
+### Changed
+
+- Show a private reveal card when a rule changes a player's character or alignment — a Snake Charmer swap, a Barber swap, a Pit-Hag creation, a Fang Gu jump or a Demon change — so the player sees their new role and, for a change of Demon or alignment, the side they now serve (#594, #595, #600).
+- Move every host action (the madness review, the abnormal ability mark, the Tinker's daytime death and the manual winner) into the day-help sheet; the table menu links to the sheet and the dock counts its entries (#589).
+- Pin every rule source to its latest published wiki revision and regenerate the shipped reference from the new pins (#627, #628).
+- Add the project-local verification skill and index the browser cases from one executable registry (#607, #614, #615, #618).
+
 ### Fixed
 
+- Reject an S&V Demon death outside the targets the Demon chose and prefill the chosen target when the step changes its outcome (#588).
+- Offer the abnormal ability mark only while the script can consume it (#592).
 - Keep the Russian reference translations when the generator syncs a changed source pin, so a re-pin updates the revision without replacing translated rule prose with English (#627).
 - Keep a registered-dead player out of the day nomination picker, with a browser case that proves the Zombuul seat never charges and a living seat does (#573).
 - Undo and redo the journal that arrived with a save when replaying it rebuilds the loaded state, explain a disabled history button, and show a rejected undo or redo in the console banner (#593).
@@ -24,7 +31,6 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Changed
 
-- Queue a private character-change card when a rule changes a player's character or alignment — a Snake Charmer swap, a Barber swap, a Pit-Hag creation, a Fang Gu jump or a Demon change — so the player sees their new role and, for a change of Demon or alignment, the side they now serve (#594, #595).
 - Show the waking role's ability in the dock hint, keep a role-specific check prompt when the role defines one, and cover the hint at the phone layout (#583).
 - Highlight the Minion seats at the table during the night-one Minion introduction step (#582).
 - Declare the four outsider-count setup modifiers on their character records and derive composition from the declarations instead of named ids (#570).
@@ -390,7 +396,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 - Add the public and player projections that omit secret roles, bluffs and notes from shared views
 
-[Unreleased]: https://github.com/hose1021/grimoria/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/hose1021/grimoria/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/hose1021/grimoria/releases/tag/v0.16.0
 [0.15.0]: https://github.com/hose1021/grimoria/releases/tag/v0.15.0
 [0.14.0]: https://github.com/hose1021/grimoria/releases/tag/v0.14.0
 [0.13.0]: https://github.com/hose1021/grimoria/releases/tag/v0.13.0

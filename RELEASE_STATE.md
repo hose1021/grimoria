@@ -1,38 +1,28 @@
 # Release state
 
-Canonical handoff for the owner-controlled release. Updated 2026-12-04.
+Canonical handoff for the owner-controlled release. Updated 2026-12-06.
 
 ## Current state
 
-- Released `main`: `de6a17a` (0.14.0, PR #530). Owner-only; do not merge, tag
+- Released `main`: `37e5e18f` (0.15.0, PR #602). Owner-only; do not merge, tag
   or publish automatically.
-- Release candidate 0.15.0: `dev` at `e7a0313d`, prepared on
-  `chore/223-release-0.15.0` against `main`. It is the intermediate stable
-  release after the TypeScript engine recovery: one engine, one character
-  registry, script-defined composition, guarded registry lookups and the two
-  table affordances for the Minion introduction and the night dock hint.
-- The Rust/WASM migration is discontinued; its tree stays on
-  `archive/rust-wasm-migration` (`350b8ad6`). The 0.15.0 Rust candidate never
-  merged.
-- Workflow: OpenSpec is retired (#551). GitHub issues and pull requests are the
-  source of truth; `scripts/check-risk-tier.ts` enforces the PR evidence and
-  risk tier in the Specifications job. The OpenSpec archive is frozen at tag
-  `openspec-archive-2026-12-04` (`d16657a9`).
+- Release candidate 0.16.0: integration `dev` at `364db1b1`, prepared on
+  `release-0.16.0` against `main`. It is a minor release: a private reveal card
+  for character and alignment changes, the demon bluff card, the day-help
+  sheet, reload-aware undo of the loaded journal, the latest pinned rule
+  sources, and the S&V outcome, abnormal-mark and nomination-picker fixes.
 - `VERSION`, `package.json` and the newest released `CHANGELOG.md` heading agree
-  on 0.15.0 at this release candidate.
-- Known, pre-existing defects stay open and are not fixed by this release:
-  #588 (the S&V outcome path accepts a death outside the Demon's chosen
-  targets; confirmed against Fang Gu r2974, present since 0.14.0) and #593
-  (undo after a reload stays disabled; the same `undoFloor` contract exists at
-  `v0.14.0`). Neither is a regression introduced by the 0.15.0 range.
+  on 0.16.0 at this release candidate.
+- The #629 acceptance findings are not fixed by this release; their reviewed
+  fixes stay open as separate pull requests.
 - #200 and #223 stay OPEN until integrated `main` acceptance, production Pages
   smoke, privacy/offline/replay evidence and an explicit owner closure decision.
 
 ## Release checklist (owner-controlled)
 
-- [x] Recovery PR #571 merged; integrated `dev` passes `npm run verify`.
-- [x] OpenSpec retirement merged; the `Specifications` job runs the risk and
-  evidence check.
+- [x] Release metadata prepared on `release-0.16.0`; `VERSION`, `package.json`,
+  `CHANGELOG.md` and `RELEASE_STATE.md` agree on 0.16.0.
+- [x] The release candidate passes `npm run verify`.
 - [x] `npm run release:preflight` passes: the frozen archive commit, tag and
   digests resolve from git objects.
 - [ ] Exact-head release PR CI, verification gates, full-game and Playwright
