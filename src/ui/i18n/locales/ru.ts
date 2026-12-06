@@ -1298,6 +1298,7 @@ export default {
   referenceSpecial: "Особые условия",
   referenceInteractions: "Взаимодействия персонажей",
   referenceExamples: "Примеры игры",
+  referenceInPlay: "Правило",
   referenceQuick: "Быстрая справка",
   referenceSources: "Официальные источники",
   referenceNoInteractions: "Для этого персонажа нет отдельных взаимодействий.",

@@ -1288,6 +1288,7 @@ export default {
   referenceSpecial: "Xüsusi şərtlər",
   referenceInteractions: "Personaj qarşılıqlı təsirləri",
   referenceExamples: "Oyun nümunələri",
+  referenceInPlay: "Qayda",
   referenceQuick: "Qısa arayış",
   referenceSources: "Rəsmi mənbələr",
   referenceNoInteractions: "Bu personaj üçün ayrıca qarşılıqlı təsir yoxdur.",

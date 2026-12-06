@@ -873,12 +873,50 @@ async function stepActionOpensReadyStep() {
   await route("/table");
   await page.locator('[data-target][data-id="1"]').click();
   await settled();
+  const target = page.locator('[data-target][data-id="1"]');
+  assert.equal(await target.getAttribute("aria-pressed"), "true", "the choice is selected");
+  const initialUrl = page.url();
+  const hubRule = page.locator('[data-act="table-rule"]');
+  await hubRule.click();
+  const rulePane = page.locator("[data-table-rule-sheet]");
+  await rulePane.waitFor();
+  const ruleDialog = page.locator('[role="dialog"]:has([data-table-rule-sheet])');
+  const bounds = await ruleDialog.boundingBox();
+  assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= 390);
+  assert.ok(bounds.y + bounds.height >= 843, "the quick reference is a bottom sheet");
+  await rulePane.locator('a[href*="oldid="]').waitFor();
+  assert.equal(
+    await rulePane.locator('a[href*="/reference/"]').getAttribute("target"),
+    "_blank",
+    "reading the full reference leaves the table open",
+  );
+  await ruleDialog.locator('[data-act="close"]').click();
+  await rulePane.waitFor({ state: "hidden" });
+  assert.equal(page.url(), initialUrl, "the reference does not navigate");
+  assert.equal(await target.getAttribute("aria-pressed"), "true", "closing keeps the choice");
+  await page.waitForFunction(
+    (selector) => Boolean(document.activeElement?.matches(selector)),
+    '[data-act="table-rule"]',
+    { timeout: 3000 },
+  );
+
   const action = page.locator('[data-act="complete"]');
   assert.equal(await action.isEnabled(), true, "a ready step enables the dock action");
   await action.click();
   const confirm = page.locator('[data-act="step-confirm"]');
   await confirm.waitFor();
   assert.equal(await confirm.isEnabled(), true, "a ready step opens a confirmable sheet");
+  const nestedRule = page.locator('[data-step-sheet] [data-act="table-rule"]');
+  await nestedRule.click();
+  await rulePane.waitFor();
+  await page.keyboard.press("Escape");
+  await rulePane.waitFor({ state: "hidden" });
+  assert.equal(await confirm.isEnabled(), true, "Escape closes only the rule, not the step");
+  await page.waitForFunction(
+    (selector) => Boolean(document.activeElement?.matches(selector)),
+    '[data-step-sheet] [data-act="table-rule"]',
+    { timeout: 3000 },
+  );
   await settled();
   const previewKeys = () =>
     page.evaluate(async () => {
@@ -1509,8 +1547,16 @@ async function executionConfirmRejectsStaleSelection() {
   await finishNight();
   await page.locator('[data-act="dawn-dismiss"]').click();
   await page.locator('[data-seat-open="2"]').click();
-  await page.waitForSelector("[data-player-sheet]");
-  await page.locator('[data-act="player-execute"]').click();
+  const playerSheet = page.locator("[data-player-sheet]");
+  await playerSheet.waitFor();
+  await playerSheet.locator('[data-act="table-rule"]').click();
+  const rulePane = page.locator("[data-table-rule-sheet]");
+  await rulePane.waitFor();
+  await page.keyboard.press("Escape");
+  await rulePane.waitFor({ state: "hidden" });
+  await playerSheet.waitFor();
+  assert.equal(await playerSheet.isVisible(), true, "closing the rule returns to the player");
+  await playerSheet.locator('[data-act="player-execute"]').click();
   const execute = page.locator('[data-table-dock] [data-act="execute"]');
   assert.equal(await execute.isEnabled(), true, "the selected player arms execution");
   await execute.click();

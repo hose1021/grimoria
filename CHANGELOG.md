@@ -12,6 +12,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Added
 
+- Open a role's rule from the table without losing the current selection (#640).
 - Open the demon's three bluff tokens as a private card from the table menu, in either phase and after the first night (#591).
 
 ### Fixed

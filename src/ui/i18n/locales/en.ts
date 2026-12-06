@@ -1303,6 +1303,7 @@ export default {
   referenceSpecial: "Special conditions",
   referenceInteractions: "Character interactions",
   referenceExamples: "Gameplay examples",
+  referenceInPlay: "Rule",
   referenceQuick: "Quick reference",
   referenceSources: "Official sources",
   referenceNoInteractions: "This character has no separate interactions.",
