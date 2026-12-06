@@ -63,6 +63,7 @@ import {
   LEGACY_RULESET_VERSION,
   marksAnyDeathOnTinkerStep,
   recordsStepChoice,
+  requiresBmrKillingOutcome,
   resurrectsOnAnyStep,
 } from "./command-versions.ts";
 
@@ -126,6 +127,17 @@ const OUTCOME_KILL_ROLES: Record<string, true> = {
   po: true,
 };
 
+/** The state as it stands after the earlier deaths of this same step fall. */
+function withDeaths(state: GameState, deadIds: readonly string[]): GameState {
+  if (!deadIds.length) return state;
+  const players = { ...state.players };
+  for (const id of deadIds) {
+    const player = players[id];
+    if (player) players[id] = { ...player, alive: false };
+  }
+  return { ...state, players };
+}
+
 export function bmrKillableTargets(
   state: GameState,
   step: NightStep,
@@ -143,15 +155,22 @@ export function bmrKillableTargets(
   // chosen before it still die (Po r3104).
   const goonIndex = step.goonImpaired ? chosen.indexOf(String(step.goonId)) : -1;
   const demon = DEMON_ROLES.has(roleId);
-  return chosen.filter((id, index) => {
-    if (goonIndex >= 0 && index >= goonIndex) return false;
-    const target = playerById(state, id);
-    if (!target || !target.alive) return false;
-    if (protectionFor(state, id, at)) return false;
-    if (bmrCannotDie(state, id, at, { cause: "ability", demonAttack: demon })) return false;
+  const kills: string[] = [];
+  chosen.forEach((id, index) => {
+    if (goonIndex >= 0 && index >= goonIndex) return;
+    // The ability resolves the chosen targets in order: a protection whose
+    // source dies on an earlier target is gone for the next one (Tea Lady
+    // r3132: "your alive neighbours ... cannot die"; States r1039).
+    const view = withDeaths(state, kills);
+    const target = playerById(view, id);
+    if (!target || !target.alive) return;
+    if (protectionFor(view, id, at)) return;
+    if (bmrCannotDie(view, id, at, { cause: "ability", demonAttack: demon })) return;
     // The Mayor's death is a Storyteller redirect, not an ability outcome.
-    return !mayorRedirects(state, id, at);
+    if (mayorRedirects(view, id, at)) return;
+    kills.push(id);
   });
+  return kills;
 }
 
 /**
@@ -1227,7 +1246,13 @@ export function recordBmrOutcome(
     resurrected = resurrectPlayer(state, resurrectId, { afterOrder: step.order || 0 }, ports);
   }
   const deaths = [];
-  for (const id of deathIds) {
+  // The ability resolves its targets in the order the host chose them, so the
+  // same order decides which protection is still active. Older journals keep
+  // the order they recorded.
+  const orderedDeathIds = requiresBmrKillingOutcome(ports.rulesetVersion)
+    ? deathIds.slice().sort((a, b) => chosenTargets.indexOf(a) - chosenTargets.indexOf(b))
+    : deathIds;
+  for (const id of orderedDeathIds) {
     const death = kill(
       state,
       id,
