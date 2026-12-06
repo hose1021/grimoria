@@ -53,7 +53,7 @@ import {
 } from "./index.ts";
 import { badMoonRisingScript } from "../model/scripts.ts";
 import { systemPorts } from "../model/ports.ts";
-import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "./command-versions.ts";
+import { ANY_STEP_RESURRECTS_RULESET_VERSION, RULESET_VERSION } from "./command-versions.ts";
 import type {
   AllowedResult,
   DomainEvent,
@@ -3154,6 +3154,22 @@ test("the Po resolves its three deaths in the order the host chose the players (
   assert.equal(reverse.state.players["4"].alive, true, "the protected neighbour is chosen first");
   assert.equal(reverse.state.players["5"].alive, false, "the second chosen player dies");
   assert.equal(reverse.state.players["3"].alive, false, "the Tea Lady chosen last dies");
+});
+
+test("a command sent now resolves the Shabaloth's deaths in the chosen order (BMR-SHABALOTH-01)", () => {
+  const { state, key } = chosenOrderNight("shabaloth");
+  const result = applyCommand(state, {
+    id: "shabaloth-order-now",
+    type: "completeNightStep",
+    payload: { key, targetIds: ["3", "4"], deathIds: ["4", "3"] },
+    rulesetVersion: RULESET_VERSION,
+  });
+  assert.equal(result.status, "allowed", JSON.stringify(result));
+  assert.deepEqual(
+    state.deaths.map((death) => death.playerId),
+    ["3", "4"],
+    "the chosen order, not the marked order, decides when each death lands",
+  );
 });
 
 test("the Shabaloth cannot regurgitate after a skipped night", () => {

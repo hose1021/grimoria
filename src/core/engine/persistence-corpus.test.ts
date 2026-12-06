@@ -116,6 +116,34 @@ test("the corpus covers every accepted ruleset identity", () => {
   );
 });
 
+test("a Shabaloth night recorded before the attack-order fix still replays its marked death order", () => {
+  // Recorded at tb-bmr-snv-2026-12-05.1: the step chose players 2 then 3, the
+  // outcome marked 3 before 2, and the saved deaths array kept that marked
+  // order. The new rule resolves in the chosen order, so replay must keep the
+  // recorded order instead (Shabaloth r3265, Po r3266).
+  const game = gameOf(
+    JSON.parse(
+      readFileSync(ROOT + "src/core/engine/fixtures/legacy-attack-order-game.json", "utf8"),
+    ),
+  );
+  const step = game.night.queue.find((candidate) => candidate.roleId === "shabaloth")!;
+  assert.deepEqual(step.targetIds, ["2", "3"], "the chosen order is 2 then 3");
+  assert.deepEqual(
+    game.deaths.map((death) => death.playerId),
+    ["3", "2"],
+    "the recorded deaths are in the marked order",
+  );
+  const result = replay(game.journal);
+  assert.equal(result.ok, true, result.ok ? "" : result.error);
+  if (!result.ok) return;
+  assert.deepEqual(canonicalState(result.state), canonicalState(game));
+  assert.deepEqual(
+    result.state.deaths.map((death) => death.playerId),
+    ["3", "2"],
+    "replay keeps the recorded death order",
+  );
+});
+
 test("the 18-entry legacy journal is present and replays", () => {
   const game = gameOf(
     JSON.parse(readFileSync(ROOT + "src/core/engine/fixtures/legacy-setup-zero-game.json", "utf8")),

@@ -92,7 +92,14 @@ export const REVEAL_STEPS_RULESET_VERSION = "tb-bmr-snv-2026-12-05";
  * r2974). Older journals keep the deaths they recorded.
  */
 export const SV_DEMON_DEATH_RULESET_VERSION = "tb-bmr-snv-2026-12-05.1";
-export const RULESET_VERSION = SV_DEMON_DEATH_RULESET_VERSION;
+/**
+ * The first version that resolves an attack's deaths in the order the host
+ * chose the players, so a Tea Lady picked before her neighbour dies first and
+ * stops protecting her (Shabaloth r3265, Po r3266). A journal recorded before
+ * it keeps the deaths in the order its outcome marked them.
+ */
+export const ATTACK_ORDER_RULESET_VERSION = "tb-bmr-snv-2026-12-06.4";
+export const RULESET_VERSION = ATTACK_ORDER_RULESET_VERSION;
 export const SUPPORTED_RULESET_VERSIONS = new Set([
   LEGACY_RULESET_VERSION,
   ANY_ROLE_ZERO_RULESET_VERSION,
@@ -113,6 +120,7 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   STEP_CHOICE_LOG_RULESET_VERSION,
   REVEAL_STEPS_RULESET_VERSION,
   SV_DEMON_DEATH_RULESET_VERSION,
+  ATTACK_ORDER_RULESET_VERSION,
 ]);
 
 /** Whether a command recorded under this version answers a zero held for any role. */
@@ -137,7 +145,8 @@ export function requiresInfoPair(version: string | undefined): boolean {
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
     version === REVEAL_STEPS_RULESET_VERSION ||
-    version === SV_DEMON_DEATH_RULESET_VERSION
+    version === SV_DEMON_DEATH_RULESET_VERSION ||
+    version === ATTACK_ORDER_RULESET_VERSION
   );
 }
 
@@ -157,7 +166,8 @@ export function recordsAttackSource(version: string | undefined): boolean {
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
     version === REVEAL_STEPS_RULESET_VERSION ||
-    version === SV_DEMON_DEATH_RULESET_VERSION
+    version === SV_DEMON_DEATH_RULESET_VERSION ||
+    version === ATTACK_ORDER_RULESET_VERSION
   );
 }
 
@@ -172,7 +182,8 @@ export function recordsDemonAttackSource(version: string | undefined): boolean {
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
     version === REVEAL_STEPS_RULESET_VERSION ||
-    version === SV_DEMON_DEATH_RULESET_VERSION
+    version === SV_DEMON_DEATH_RULESET_VERSION ||
+    version === ATTACK_ORDER_RULESET_VERSION
   );
 }
 
@@ -185,7 +196,8 @@ export function recordsStepChoice(version: string | undefined): boolean {
     version == null ||
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
     version === REVEAL_STEPS_RULESET_VERSION ||
-    version === SV_DEMON_DEATH_RULESET_VERSION
+    version === SV_DEMON_DEATH_RULESET_VERSION ||
+    version === ATTACK_ORDER_RULESET_VERSION
   );
 }
 
@@ -196,7 +208,11 @@ export function recordsStepChoice(version: string | undefined): boolean {
  * version uses the new rule; older journals keep what they recorded.
  */
 export function validatesSvDemonDeath(version: string | undefined): boolean {
-  return version == null || version === SV_DEMON_DEATH_RULESET_VERSION;
+  return (
+    version == null ||
+    version === SV_DEMON_DEATH_RULESET_VERSION ||
+    version === ATTACK_ORDER_RULESET_VERSION
+  );
 }
 
 /**
@@ -270,7 +286,8 @@ export function rejectsMandatorySkip(version: string | undefined): boolean {
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
     version === REVEAL_STEPS_RULESET_VERSION ||
-    version === SV_DEMON_DEATH_RULESET_VERSION
+    version === SV_DEMON_DEATH_RULESET_VERSION ||
+    version === ATTACK_ORDER_RULESET_VERSION
   );
 }
 
@@ -289,7 +306,8 @@ export function restrictsSeatOrder(version: string | undefined): boolean {
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
     version === REVEAL_STEPS_RULESET_VERSION ||
-    version === SV_DEMON_DEATH_RULESET_VERSION
+    version === SV_DEMON_DEATH_RULESET_VERSION ||
+    version === ATTACK_ORDER_RULESET_VERSION
   );
 }
 
@@ -307,7 +325,8 @@ export function buildsFirstNightTinker(version: string | undefined): boolean {
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
     version === REVEAL_STEPS_RULESET_VERSION ||
-    version === SV_DEMON_DEATH_RULESET_VERSION
+    version === SV_DEMON_DEATH_RULESET_VERSION ||
+    version === ATTACK_ORDER_RULESET_VERSION
   );
 }
 
@@ -325,7 +344,8 @@ export function validatesOneOfTwoAnswer(version: string | undefined): boolean {
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
     version === REVEAL_STEPS_RULESET_VERSION ||
-    version === SV_DEMON_DEATH_RULESET_VERSION
+    version === SV_DEMON_DEATH_RULESET_VERSION ||
+    version === ATTACK_ORDER_RULESET_VERSION
   );
 }
 
@@ -342,11 +362,26 @@ export function recordsEvilTwinShown(version: string | undefined): boolean {
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
     version === REVEAL_STEPS_RULESET_VERSION ||
-    version === SV_DEMON_DEATH_RULESET_VERSION
+    version === SV_DEMON_DEATH_RULESET_VERSION ||
+    version === ATTACK_ORDER_RULESET_VERSION
   );
+}
+
+/**
+ * Whether a command recorded under this version resolves an attack's deaths in
+ * the order the host chose the targets. A direct call without a version uses
+ * the new rule; every recorded version before `ATTACK_ORDER_RULESET_VERSION`
+ * keeps the old order so its journal replays.
+ */
+export function resolvesDeathsInChosenOrder(version: string | undefined): boolean {
+  return version == null || version === ATTACK_ORDER_RULESET_VERSION;
 }
 
 /** Whether a command recorded under this version queues the change reveals. */
 export function queuesChangeReveals(version: string | undefined): boolean {
-  return version === REVEAL_STEPS_RULESET_VERSION || version === SV_DEMON_DEATH_RULESET_VERSION;
+  return (
+    version === REVEAL_STEPS_RULESET_VERSION ||
+    version === SV_DEMON_DEATH_RULESET_VERSION ||
+    version === ATTACK_ORDER_RULESET_VERSION
+  );
 }
