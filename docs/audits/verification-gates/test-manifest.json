@@ -3492,9 +3492,9 @@
       "name": "the Pukka's new poison lands before the old victim dies, and undo restores both (BMR-PUKKA-01, BMR-PUKKA-02)"
     },
     {
-      "key": "src/core/engine/draft-saves.test.ts::a new game uses the full .12 identity",
+      "key": "src/core/engine/draft-saves.test.ts::a new game uses .13 without changing the full .12 identity",
       "file": "src/core/engine/draft-saves.test.ts",
-      "name": "a new game uses the full .12 identity"
+      "name": "a new game uses .13 without changing the full .12 identity"
     },
     {
       "key": "src/core/engine/draft-saves.test.ts::both draft identities are kept apart: .12-06 is the token reveal, .11 is the #630 contracts",
@@ -7105,6 +7105,11 @@
       "key": "src/core/engine/snv.test.ts::the Philosopher can decline and keep the once-per-game ability",
       "file": "src/core/engine/snv.test.ts",
       "name": "the Philosopher can decline and keep the once-per-game ability"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::the Philosopher counts a marked failure of the original Mathematician, not their own (SNV-MATHEMATICIAN-03)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Philosopher counts a marked failure of the original Mathematician, not their own (SNV-MATHEMATICIAN-03)"
     },
     {
       "key": "src/core/engine/snv.test.ts::the Philosopher gains the chosen ability and drunks its owner (SNV-PHILOSOPHER-01)",

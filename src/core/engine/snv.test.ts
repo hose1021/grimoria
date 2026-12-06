@@ -76,6 +76,7 @@ import type { PrivateReveal } from "../model/reveal.ts";
 import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "./command-versions.ts";
 import {
   REVEAL_STEPS_RULESET_VERSION,
+  FULL_RULESET_VERSION,
   SV_DEMON_DEATH_RULESET_VERSION,
   TOKEN_REVEALS_RULESET_VERSION,
 } from "./command-versions.ts";
@@ -83,7 +84,7 @@ import { FIRST_NIGHT_TINKER_RULESET_VERSION } from "./command-versions.ts";
 import { OPEN_PITHAG_STEP_RULESET_VERSION } from "./command-versions.ts";
 import { RULESET_VERSION } from "./command-versions.ts";
 import { STEP_CHOICE_LOG_RULESET_VERSION } from "./command-versions.ts";
-import { abnormalLedgerConsumer } from "../../application/read-models/table.ts";
+import { abnormalLedgerConsumer, stepProjection } from "../../application/read-models/table.ts";
 
 // A fixture skips a step as the recorded ruleset did, so its journal, notes and
 // log ids stay the ones the expectations name.
@@ -9370,6 +9371,58 @@ test("a drunk Mathematician's completed step leaves the ledger for the healthy b
   assert.equal(finished.ok, true, JSON.stringify(finished));
   assert.equal(abnormalCount(state), 1, "a drunk holder removes no reminder");
   assert.equal(infoForStep(state, borrower, {}).value, 1, "the healthy borrower counts the mark");
+});
+
+test("the Philosopher counts a marked failure of the original Mathematician, not their own (SNV-MATHEMATICIAN-03)", () => {
+  for (const answer of [0, 2]) {
+    const state = make({ 1: "mathematician", 2: "philosopher", 7: "fanggu" }, { count: 7 });
+    startNight(state);
+    const borrow = completeStep(state, stepFor(state, "philosopher").key, {
+      roleId: "mathematician",
+    });
+    assert.equal(borrow.ok, true, JSON.stringify(borrow));
+    const original = state.night.queue.find(
+      (step) => step.roleId === "mathematician" && step.actorId === "1",
+    )!;
+    const copy = state.night.queue.find(
+      (step) => step.roleId === "mathematician" && step.actorId === "2",
+    )!;
+    assert.ok(original && copy);
+    assert.ok(state.night.queue.indexOf(original) < state.night.queue.indexOf(copy));
+    assert.equal(isImpaired(state, "1"), true);
+    assert.equal(isImpaired(state, "2"), false);
+    assert.equal(infoForStep(state, original, {}).value, 0);
+    assert.equal(
+      completeStep(state, original.key, { given: { kind: "number", value: answer } }).ok,
+      true,
+    );
+    assert.equal(infoForStep(state, copy, {}).value, 0, "impairment alone never adds a mark");
+    if (answer === 0) continue;
+    const before = canonicalState(state);
+    const legacyMark = applyCommand(state, {
+      id: "legacy-wrong-original-answer",
+      type: "recordAbnormal",
+      rulesetVersion: FULL_RULESET_VERSION,
+      payload: { playerId: "1", reason: "The original was shown a false count." },
+    });
+    assert.equal(legacyMark.status, "rejected", "an existing .12 command keeps the old contract");
+    assert.deepEqual(canonicalState(state), before);
+    const mark = applyCommand(state, {
+      id: "wrong-original-answer",
+      type: "recordAbnormal",
+      payload: { playerId: "1", reason: "The Philosopher made the original give a false count." },
+    });
+    assert.equal(mark.status, "allowed", JSON.stringify(mark));
+    assert.equal(infoForStep(state, original, {}).value, 0, "the original excludes their own mark");
+    assert.equal(infoForStep(state, copy, {}).value, 1, "the borrower includes the other holder");
+    assert.equal(
+      stepProjection(state, copy).info.value,
+      1,
+      "the Storyteller screen displays the count",
+    );
+    assert.equal(completeStep(state, copy.key, {}).ok, true);
+    assert.deepEqual(state.abnormal, []);
+  }
 });
 
 test("a poisoned Mathematician's completed step leaves the abnormal ledger (SNV-MATHEMATICIAN-02)", () => {

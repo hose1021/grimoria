@@ -73,6 +73,7 @@ import {
 import { informationFacts } from "./information-facts.ts";
 import { demonKillerId, stillWakes } from "../roles/sv-common.ts";
 import {
+  excludesOnlyOwnMathematicianMark,
   enforcesSvCommandContracts,
   marksPithagDeathsOnAnyStep,
   queuesChangeReveals,
@@ -175,9 +176,15 @@ export function recordAbnormal(
   if (guard) return guard;
   const player = playerById(state, playerId);
   if (!player) return { ok: false, errorCode: "error.1", error: "Игрок не найден." };
-  // Mathematician r3153: "The Mathematician does not detect their own ability
-  // failing." The Storyteller cannot mark the Mathematician's own working.
-  if (hasAbility(player, "mathematician"))
+  // A holder's failure can be relevant to another holder (Mathematician r3365).
+  // A lone holder cannot use their own mark, and older commands disallowed every holder.
+  if (
+    hasAbility(player, "mathematician") &&
+    (!excludesOnlyOwnMathematicianMark(ports.rulesetVersion) ||
+      !orderedPlayers(state).some(
+        (other) => other.id !== player.id && other.alive && hasAbility(other, "mathematician"),
+      ))
+  )
     return {
       ok: false,
       errorCode: "error.mathematician-self",
