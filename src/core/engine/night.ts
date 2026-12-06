@@ -720,7 +720,9 @@ export function completeStep(
   if (step.bmr) {
     if (step.roleId === "professor" && targets[0]) {
       const target = playerById(state, targets[0]);
-      if (target && target.alive) {
+      // Professor r3298: "choose a dead player". A registered-dead Zombuul is
+      // dead to every ability, so it is a legal choice that resurrects nobody.
+      if (target && registersAlive(target)) {
         return {
           ok: false,
           errorCode: "error.professor-dead-only",
