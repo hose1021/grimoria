@@ -59,11 +59,7 @@
         "pacifist",
         "fool"
       ],
-      "bluffs": [
-        "tealady",
-        "goon",
-        "moonchild"
-      ],
+      "bluffs": ["tealady", "goon", "moonchild"],
       "drunkShownId": null,
       "lunaticShownId": "pukka",
       "lunaticShownExplicit": true,
@@ -81,19 +77,7 @@
       },
       "ready": true
     },
-    "order": [
-      "1",
-      "2",
-      "3",
-      "4",
-      "5",
-      "6",
-      "7",
-      "8",
-      "9",
-      "10",
-      "11"
-    ],
+    "order": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"],
     "players": {
       "1": {
         "id": "1",
@@ -283,11 +267,7 @@
         "notes": ""
       }
     },
-    "bluffs": [
-      "tealady",
-      "goon",
-      "moonchild"
-    ],
+    "bluffs": ["tealady", "goon", "moonchild"],
     "herringId": null,
     "gossip": null,
     "juggler": null,
@@ -307,10 +287,7 @@
           "system": "minioninfo",
           "roleId": null,
           "actorId": null,
-          "actorIds": [
-            "3",
-            "4"
-          ],
+          "actorIds": ["3", "4"],
           "order": 0,
           "targetMode": "none",
           "minTargets": 0,
@@ -344,10 +321,7 @@
           "canResurrect": false,
           "note": "Покажите Безумцу 2 указаний на Приспешников и 3 добрые роли (они могут быть и в игре): Травница, Наёмник, Дитя Луны.",
           "noteKey": "note.bmr.lunaticFirst",
-          "targetIds": [
-            "3",
-            "4"
-          ],
+          "targetIds": ["3", "4"],
           "registrations": {},
           "given": {
             "kind": "note",
@@ -375,9 +349,7 @@
           "system": "demoninfo",
           "roleId": null,
           "actorId": null,
-          "actorIds": [
-            "2"
-          ],
+          "actorIds": ["2"],
           "order": 1.5,
           "targetMode": "none",
           "minTargets": 0,
@@ -385,11 +357,7 @@
           "infoKind": "demon-info",
           "targetIds": [],
           "demonId": "2",
-          "bluffs": [
-            "tealady",
-            "goon",
-            "moonchild"
-          ],
+          "bluffs": ["tealady", "goon", "moonchild"],
           "lunaticId": "1",
           "given": null,
           "result": null,
@@ -498,9 +466,7 @@
           "canResurrect": false,
           "note": "Шаг выполнен.",
           "noteKey": "note.finished",
-          "targetIds": [
-            "3"
-          ],
+          "targetIds": ["3"],
           "registrations": {},
           "given": {
             "kind": "note",
@@ -763,19 +729,7 @@
           },
           "ready": false
         },
-        "order": [
-          "1",
-          "2",
-          "3",
-          "4",
-          "5",
-          "6",
-          "7",
-          "8",
-          "9",
-          "10",
-          "11"
-        ],
+        "order": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"],
         "players": {
           "1": {
             "id": "1",
@@ -1056,11 +1010,7 @@
                 "pacifist",
                 "fool"
               ],
-              "bluffs": [
-                "tealady",
-                "goon",
-                "moonchild"
-              ],
+              "bluffs": ["tealady", "goon", "moonchild"],
               "lunaticShownId": "pukka",
               "lunaticShownExplicit": true
             }
@@ -1110,9 +1060,7 @@
           "payload": {
             "key": "n1-6-pukka-2",
             "options": {
-              "targetIds": [
-                "3"
-              ]
+              "targetIds": ["3"]
             }
           },
           "at": "2030-01-01T00:00:00.000Z",
@@ -1126,10 +1074,7 @@
           "payload": {
             "key": "n1-1-lunatic-1",
             "options": {
-              "targetIds": [
-                "3",
-                "4"
-              ]
+              "targetIds": ["3", "4"]
             }
           },
           "at": "2030-01-01T00:00:00.000Z",
