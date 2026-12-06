@@ -228,6 +228,28 @@ test("a Moonchild choice recorded before the registered-dead rule still replays"
   assert.equal(result.state.players["4"].used?.moonchildTarget, "6");
 });
 
+test("an old Gambler step recorded without a character still replays", () => {
+  // Recorded at tb-bmr-snv-2026-12-05.1: the second night's Gambler step was
+  // completed on a target alone, so the journal carries no guess and the step
+  // has no mandatory-choice marker. A save made before PR #636 must replay to
+  // exactly that state (Gambler r3073, issue #629).
+  const file = ROOT + "src/core/engine/fixtures/legacy-gambler-guess-game.json";
+  const game = gameOf(JSON.parse(readFileSync(file, "utf8")));
+  const step = game.night.queue.find((candidate) => candidate.roleId === "gambler")!;
+  assert.equal(game.night.number, 2);
+  assert.equal(step.done, true);
+  assert.deepEqual(step.targetIds, ["2"]);
+  assert.equal(step.requiresRoleChoice, undefined, "the old journal has no marker");
+  assert.equal(game.deaths.length, 0, "the recorded guess cost the Gambler nothing");
+  const result = replay(game.journal);
+  assert.equal(result.ok, true, result.ok ? "" : result.error);
+  if (!result.ok) return;
+  assert.deepEqual(canonicalState(result.state), canonicalState(game));
+  const again = result.state.night.queue.find((candidate) => candidate.roleId === "gambler")!;
+  assert.equal(again.done, true, "the recorded completion still stands");
+  assert.equal(again.requiresRoleChoice, undefined, "replay never adds the marker");
+});
+
 test("the 18-entry legacy journal is present and replays", () => {
   const game = gameOf(
     JSON.parse(readFileSync(ROOT + "src/core/engine/fixtures/legacy-setup-zero-game.json", "utf8")),

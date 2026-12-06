@@ -1963,9 +1963,14 @@
       "name": "a functioning Sailor or Innkeeper requires the host's drunk choice (BMR23)"
     },
     {
-      "key": "src/core/engine/bmr.test.ts::a Gambler who names no character keeps their life and the step is completed (BMR-GAMBLER-01)",
+      "key": "src/core/engine/bmr.test.ts::a Gambler command sent at the current ruleset version needs the guess (BMR-GAMBLER-01)",
       "file": "src/core/engine/bmr.test.ts",
-      "name": "a Gambler who names no character keeps their life and the step is completed (BMR-GAMBLER-01)"
+      "name": "a Gambler command sent at the current ruleset version needs the guess (BMR-GAMBLER-01)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::a good but drunk or poisoned Tea Lady neighbour is still protected",
@@ -5210,6 +5215,7 @@
     {
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
       "key": "src/core/engine/persistence-corpus.test.ts::a Tea Lady night recorded before the good-neighbours fix still replays its prevention",
       "file": "src/core/engine/persistence-corpus.test.ts",
       "name": "a Tea Lady night recorded before the good-neighbours fix still replays its prevention"
@@ -5223,6 +5229,11 @@
       "file": "src/core/engine/persistence-corpus.test.ts",
       "name": "a Moonchild choice recorded before the registered-dead rule still replays"
 >>>>>>> fix/629-moonchild-registered-dead
+=======
+      "key": "src/core/engine/persistence-corpus.test.ts::an old Gambler step recorded without a character still replays",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "an old Gambler step recorded without a character still replays"
+>>>>>>> fix/629-gambler-guess-required
     },
     {
       "key": "src/core/engine/persistence-corpus.test.ts::every committed released save has exact provenance and a valid ledger",

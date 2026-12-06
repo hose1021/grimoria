@@ -13,6 +13,7 @@ type StepSpec = {
   canResurrect?: boolean;
   noteKey?: string | null;
   targetIds?: string[];
+  requiresRoleChoice?: boolean;
 };
 type BmrOptions = {
   targetIds?: string[];
@@ -64,6 +65,7 @@ import {
   marksAnyDeathOnTinkerStep,
   recordsStepChoice,
   resolvesDeathsInChosenOrder,
+  requiresGamblerGuess,
   resurrectsOnAnyStep,
 } from "./command-versions.ts";
 
@@ -173,6 +175,7 @@ function makeBmrStep(
           : 1;
   const specExtra: Record<string, unknown> = {};
   if (Array.isArray(spec.targetIds)) specExtra.targetIds = spec.targetIds.slice();
+  if (spec.requiresRoleChoice) specExtra.requiresRoleChoice = true;
   if (roleId === "courtier" || roleId === "gambler") {
     specExtra.roleChoices = (state.script && state.script.roles ? state.script.roles : []).slice();
   }
@@ -315,6 +318,10 @@ export function buildBmrNightQueue(
       : (livingPlayers(state).find((player) => effectiveRoleId(player) === roleId) ?? null);
     if (!actor) return;
     const spec: StepSpec = { ...declaration };
+    // A journal recorded before `GAMBLER_GUESS_RULESET_VERSION` carries a
+    // Gambler step without the mandatory-guess marker, so replay must not add
+    // one and break equality (Gambler r3073, issue #629).
+    if (!requiresGamblerGuess(ports.rulesetVersion)) spec.requiresRoleChoice = false;
     if (DEMON_ROLES.has(roleId) && bmrDemonHasLunatic(state)) spec.infoKind = "note";
     if (roleId === "po") {
       const three = Boolean(actor.used && actor.used.poNoOne);

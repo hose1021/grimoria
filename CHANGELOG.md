@@ -21,6 +21,7 @@ All notable changes to Grimoria are recorded here. The format follows
 - Count an optional night role that woke and declined its ability as having woken, so the Chambermaid learns 1 after an Assassin shakes their head no (#629).
 - Resolve a Shabaloth's or Po's deaths in the order the host chose the players, so a Tea Lady chosen before her neighbour no longer protects the neighbour after her own death (#629).
 - Let the Moonchild choose only a player who registers as alive, so a Zombuul after its first death cannot be picked (#629).
+- Require the Gambler's guessed character, so a target without a guess is rejected and changes nothing (#629).
 - Keep a registered-dead player out of the day nomination picker, with a browser case that proves the Zombuul seat never charges and a living seat does (#573).
 - Undo and redo the journal that arrived with a save when replaying it rebuilds the loaded state, explain a disabled history button, and show a rejected undo or redo in the console banner (#593).
 
