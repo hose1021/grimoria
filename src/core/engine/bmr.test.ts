@@ -4681,7 +4681,7 @@ test("a Demon blocked by the Exorcist is not counted as having woken (BMR-CHAMBE
   assert.equal(info.value, 0, "the blocked Demon did not wake to use its ability");
 });
 
-test("the Chambermaid counts a declined optional wake but not a skipped mandatory step (BMR-CHAMBERMAID-01)", () => {
+test("the Chambermaid counts an unused optional wake but not a skipped mandatory step (BMR-CHAMBERMAID-01)", () => {
   const state = assassinNightTwo();
   const assassin = assassinStep(state);
   assert.ok(assassin?.actorId, "the Assassin wakes on the second night");
