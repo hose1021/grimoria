@@ -139,6 +139,13 @@ export function planSteps(level: string, wanted: string[], ctx: PlanContext): Pl
     mode,
     env: env(),
   });
+  const suite = (name: string, file: string): PlannedStep => ({
+    name,
+    command: process.execPath,
+    args: ["--test", join(scripts, file)],
+    mode: "full",
+    env: env(),
+  });
   const browser = (check: string | null): PlannedStep => ({
     name: check ? `browser-${check}` : "browser-full",
     command: process.execPath,
@@ -155,6 +162,7 @@ export function planSteps(level: string, wanted: string[], ctx: PlanContext): Pl
       npm("lint"),
       npm("format:check"),
       npm("test"),
+      suite("helper-tests", "verification/verify-grimoria.test.ts"),
       local("semantic-verified", "verification/gates.ts", ["--scope=verified"]),
       local("manifest-current", "verification/test-index.ts", ["--check"]),
       ...wanted.map((check) => browser(check)),
@@ -163,6 +171,7 @@ export function planSteps(level: string, wanted: string[], ctx: PlanContext): Pl
 
   return [
     npm("verify"),
+    suite("helper-tests", "verification/verify-grimoria.test.ts"),
     local("semantic-all", "verification/gates.ts", ["--scope=all"]),
     local("scenarios", "run-scenarios.ts", [], "self-built-artifact"),
     browser(null),

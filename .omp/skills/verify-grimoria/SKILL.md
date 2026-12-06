@@ -172,8 +172,9 @@ except a manual `serve-dist.ts` you started, which `Ctrl-C` ends.
 
 `verify.ts` exports `planSteps`, `baseEnv`, `readTree` and `proofOf`.
 `scripts/verification/verify-grimoria.test.ts` pins the plan against a hostile
-inherited environment and the provenance labels. The helper sits in the
-typecheck, lint and format paths, so `npm run verify` covers it.
+inherited environment and the provenance labels. The verification workflow runs
+that test, the `pr` and `release` levels run it as `helper-tests`, and the helper
+sits in the typecheck, lint and format paths.
 
 ## Adjacent guarantees
 

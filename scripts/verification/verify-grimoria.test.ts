@@ -22,6 +22,10 @@ test("a release plan clears inherited selectors and keeps the full suite", () =>
   assert.equal(scenarios.env.PG_SCENARIO_DIST, undefined);
   assert.equal(scenarios.env.BASE_PATH, undefined);
   assert.ok(!steps.some((step) => step.name.startsWith("scenario-build")));
+  assert.ok(
+    steps.some((step) => step.name === "helper-tests"),
+    "the release level runs the helper self-tests",
+  );
   for (const step of steps) assert.equal(step.env.TEMP, context.tmp);
 });
 
