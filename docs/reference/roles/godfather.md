@@ -8,8 +8,8 @@
 - Wakes: first and other nights
 - First-night prompt: Show the character tokens of all in-play Outsiders.
 - Other-night prompt: If an Outsider died today, the Godfather chooses a player.
-- Pinned source: [Godfather r2394](https://wiki.bloodontheclocktower.com/index.php?title=Godfather&oldid=2394)
-- Local snapshot: `docs/official/wiki/Godfather.r2394.wikitext`
+- Pinned source: [Godfather r3279](https://wiki.bloodontheclocktower.com/index.php?title=Godfather&oldid=3279)
+- Local snapshot: `docs/official/wiki/Godfather.r3279.wikitext`
 
 ## Ability
 
@@ -19,7 +19,7 @@
 
 - The Godfather takes revenge when the town kills Outsiders.
 - Whenever an Outsider is executed and dies, the Godfather chooses one player to die that night.
-- The Godfather only kills if an Outsider dies during the day. Outsiders that die at night don’t count.
+- The Godfather only kills if an Outsider dies during the day. Outsiders that die at night don't count.
 - If the Godfather is in play, this adds or removes one Outsider from play.
 - At the start of the game, the Godfather learns which Outsiders are in play.
 - If two Outsiders died today, the Godfather still only kills one player tonight.

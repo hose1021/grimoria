@@ -7,8 +7,8 @@
 - Reminder tokens: Minions Not Nominated, Minion Nominated
 - Wakes: other nights only
 - Other-night prompt: Either nod or shake your head.
-- Pinned source: [Town Crier r3145](https://wiki.bloodontheclocktower.com/index.php?title=Town_Crier&oldid=3145)
-- Local snapshot: `docs/official/wiki/Town_Crier.r3145.wikitext`
+- Pinned source: [Town Crier r3360](https://wiki.bloodontheclocktower.com/index.php?title=Town_Crier&oldid=3360)
+- Local snapshot: `docs/official/wiki/Town_Crier.r3360.wikitext`
 
 ## Ability
 
@@ -17,7 +17,7 @@
 ## Clarifications
 
 - The Town Crier knows when Minions nominate.
-- Each night, the Town Crier learns either a “yes” or a “no”.
+- Each night, the Town Crier learns either a "yes" or a "no".
 - They do not learn which players are Minions or how many Minions made nominations, just whether or not any Minions made nominations today.
 
 ## How to Run
@@ -32,5 +32,6 @@ If you forget whether a Minion made a nomination or not, wake each Minion at nig
 
 ## Examples
 
-- Today, four players nominated. Two of them were Minions. Many players voted, but there was no execution. That night, the Town Crier learns a “yes.”
-- A Minion called for the exile of a Traveller, who was exiled. That night, the Town Crier learns a “no.” (Exiles are never affected by character abilities.)
+- Today, one Townsfolk player made a nomination. That night, the Town Crier learns a "no".
+- Today, four players made a nomination. Two of them were Minions. Many players voted, but there was no execution. That night, the Town Crier learns a "yes".
+- A Minion exiled a Traveller. That night, the Town Crier learns a "no" because calling for an exile is not a nomination.

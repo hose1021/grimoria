@@ -7,8 +7,8 @@
 - Reminder tokens: none
 - Wakes: other nights only
 - Other-night prompt: If the Ravenkeeper died tonight, the Ravenkeeper chooses a player. Show that player's character token.
-- Pinned source: [Ravenkeeper r3125](https://wiki.bloodontheclocktower.com/index.php?title=Ravenkeeper&oldid=3125)
-- Local snapshot: `docs/official/wiki/Ravenkeeper.r3125.wikitext`
+- Pinned source: [Ravenkeeper r3258](https://wiki.bloodontheclocktower.com/index.php?title=Ravenkeeper&oldid=3258)
+- Local snapshot: `docs/official/wiki/Ravenkeeper.r3258.wikitext`
 
 ## Ability
 
@@ -16,7 +16,7 @@
 
 ## Clarifications
 
-- If the Ravenkeeper dies at night, they get to learn one player's character.
+- The Ravenkeeper learns any player's character, but only if the Ravenkeeper dies at night.
 - The Ravenkeeper is woken on the night that they die, and chooses a player immediately.
 - The Ravenkeeper may choose a dead player if they wish.
 
@@ -28,5 +28,5 @@ We advise you to discourage or even ban players from talking about what they are
 
 ## Examples
 
-- The Ravenkeeper is killed by the Imp, and then wakes to choose a player. After some deliberation, they choose Benjamin. Benjamin is the Empath, and the Ravenkeeper learns this.
-- The Imp attacks the Mayor. The Mayor doesn't die, but the Ravenkeeper dies instead, due to the Mayor's ability. The Ravenkeeper is woken and chooses Douglas, who is a dead Recluse. The Ravenkeeper learns that Douglas is the Scarlet Woman, since the Recluse registered as a Minion.
+- The Ravenkeeper is killed by the Imp, and then wakes to choose a player. After some deliberation, they choose Ben. Ben is the Empath, and the Ravenkeeper learns this.
+- The Imp attacks the Mayor. The Mayor doesn't die, but the Ravenkeeper dies instead, due to the Mayor's ability. The Ravenkeeper is woken and chooses Doug, who is a dead Recluse. The Ravenkeeper learns that Doug is the Scarlet Woman, since the Recluse is registering as a Minion.

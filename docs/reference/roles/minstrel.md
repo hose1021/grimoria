@@ -6,8 +6,8 @@
 - Setup: none
 - Reminder tokens: Everyone Is Drunk
 - Wakes: does not wake
-- Pinned source: [Minstrel r2600](https://wiki.bloodontheclocktower.com/index.php?title=Minstrel&oldid=2600)
-- Local snapshot: `docs/official/wiki/Minstrel.r2600.wikitext`
+- Pinned source: [Minstrel r3295](https://wiki.bloodontheclocktower.com/index.php?title=Minstrel&oldid=3295)
+- Local snapshot: `docs/official/wiki/Minstrel.r3295.wikitext`
 
 ## Ability
 
@@ -16,12 +16,12 @@
 ## Clarifications
 
 - The Minstrel makes everybody drunk if a Minion dies.
-- If a Minion is executed and dies, all players (except the Minstrel) become drunk immediately and stay drunk all through the night and all the following day. Townsfolk, Outsiders, Minions, and even Demons become drunk, but not Travellers. This doesn’t happen if a Minion died at night.
-- If a dead Minion is executed, the Minstrel ability does not trigger—a dead character cannot die again! If a Minion is executed but does not die, the Minstrel’s ability does not trigger. If the Minstrel is drunk or poisoned when a Minion dies by execution, the Minstrel ability does not trigger.
+- If a Minion is executed and dies, all players (except the Minstrel) become drunk immediately and stay drunk all through the night and all the following day. Townsfolk, Outsiders, Minions, and even Demons become drunk, but not Travellers. This doesn't happen if a Minion died at night.
+- If a dead Minion is executed, the Minstrel ability does not trigger—a dead character cannot die again! If a Minion is executed but does not die, the Minstrel's ability does not trigger. If the Minstrel is drunk or poisoned when a Minion dies by execution, the Minstrel ability does not trigger.
 
 ## How to Run
 
-During the day, if a Minion dies by execution, all other players except Travellers become **drunk**—put the Minstrel’s **EVERYONE IS DRUNK** reminder in the center of the left side of the Grimoire.
+During the day, if a Minion dies by execution, all other players except Travellers become **drunk**—put the Minstrel's **EVERYONE IS DRUNK** reminder in the center of the left side of the Grimoire.
 
 At dusk tomorrow, all players made drunk by the Minstrel become **sober**—remove the **EVERYONE IS DRUNK** reminder.
 

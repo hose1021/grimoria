@@ -8,8 +8,8 @@
 - Wakes: first and other nights
 - First-night prompt: The Devil's Advocate chooses a living player.
 - Other-night prompt: The Devil's Advocate chooses a living player.
-- Pinned source: [Devil's Advocate r2594](https://wiki.bloodontheclocktower.com/index.php?title=Devil's_Advocate&oldid=2594)
-- Local snapshot: `docs/official/wiki/Devil's_Advocate.r2594.wikitext`
+- Pinned source: [Devil's Advocate r3278](https://wiki.bloodontheclocktower.com/index.php?title=Devil's_Advocate&oldid=3278)
+- Local snapshot: `docs/official/wiki/Devil's_Advocate.r3278.wikitext`
 
 ## Ability
 
@@ -18,12 +18,12 @@
 ## Clarifications
 
 - The Devil's Advocate saves players from execution.
-- Each night, the Devil’s Advocate chooses a player to protect from death by execution. The next day, if that player is executed, the execution succeeds but the player remains alive.
-- The Devil’s Advocate cannot choose the same player two nights in a row, whether or not that player was saved from execution today, and they cannot choose a Zombuul that registers as dead.
+- Each night, the Devil's Advocate chooses a player to protect from death by execution. The next day, if that player is executed, the execution succeeds but the player remains alive.
+- The Devil's Advocate cannot choose the same player two nights in a row, whether or not that player was saved from execution today, and they cannot choose a Zombuul that registers as dead.
 
 ## How to Run
 
-Each night, wake the Devil’s Advocate. They point at any player. Put the Devil’s Advocate to sleep. Mark the chosen player with the **SURVIVES EXECUTION** reminder.
+Each night, wake the Devil's Advocate. They point at any player. Put the Devil's Advocate to sleep. Mark the chosen player with the **SURVIVES EXECUTION** reminder.
 
 If a player marked **SURVIVES EXECUTION** is executed, declare that the player was executed but remains alive. (*Do not say why.*)
 

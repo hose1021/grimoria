@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Offline provenance check for docs/official/. No dependencies, no network.
 //
-// Fails when a manifest entry has no file or its SHA-256 differs, and when a
-// file in docs/official/ has no manifest entry. README.md and manifest.json are
-// the only files that need no entry. An entry marked localOnly is a snapshot
-// generated on demand: its file is checked only when it is present.
+// Fails when a manifest entry has no file or its SHA-256 differs, when a file in
+// docs/official/ has no manifest entry, and when a committed snapshot carries a
+// localOnly marker. README.md and manifest.json are the only files that need no
+// entry.
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve, sep } from "node:path";
@@ -233,8 +233,10 @@ function checkEntry(entry: ManifestEntry): string | null {
     fail(`${path} resolves outside ${OFFICIAL}/`);
     return null;
   }
+  if (entry.localOnly === true)
+    fail(`${path} is a committed snapshot and must not be marked localOnly`);
   if (!existsSync(file)) {
-    if (entry.localOnly !== true) fail(`${path} is missing from the working tree`);
+    fail(`${path} is missing from the working tree`);
     return path;
   }
   const actual = createHash("sha256").update(readFileSync(file)).digest("hex");
@@ -273,6 +275,9 @@ if (existsSync(matrixPath)) {
   for (const pin of parsePinnedRevisions(matrixText)) {
     const key = `${pin.title}\u0000${pin.revid}\u0000${snapshotPath(pin.title, pin.revid)}`;
     if (!covered.has(key)) fail(`pinned revision ${pin.title} r${pin.revid} has no manifest entry`);
+    const file = resolve(root, snapshotPath(pin.title, pin.revid));
+    if (!existsSync(file))
+      fail(`pinned revision ${pin.title} r${pin.revid} has no committed snapshot`);
   }
   for (const failure of abilityMismatches(matrixText, (title, revid) => {
     const file = resolve(root, snapshotPath(title, revid));

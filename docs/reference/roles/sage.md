@@ -7,8 +7,8 @@
 - Reminder tokens: none
 - Wakes: other nights only
 - Other-night prompt: If the Demon killed the Sage, wake the Sage and point to 2 players, 1 of which is the Demon.
-- Pinned source: [Sage r3009](https://wiki.bloodontheclocktower.com/index.php?title=Sage&oldid=3009)
-- Local snapshot: `docs/official/wiki/Sage.r3009.wikitext`
+- Pinned source: [Sage r3346](https://wiki.bloodontheclocktower.com/index.php?title=Sage&oldid=3346)
+- Local snapshot: `docs/official/wiki/Sage.r3346.wikitext`
 
 ## Ability
 
@@ -16,7 +16,7 @@
 
 ## Clarifications
 
-- The Sage knows nothing while alive, but learns the most important information of all at the moment of their death - who killed them.
+- The Sage knows nothing while alive, but if the Demon kills them, they learn who it is.
 - The Sage only gets this information when killed by a Demon attack. Being executed does not count.
 
 ## How to Run
@@ -28,8 +28,9 @@ If the Sage dies early, you will probably want to show the Sage two alive player
 ## Examples
 
 - During the second night, the Demon kills the Sage. The Storyteller points at two players, one of whom is the Demon.
-- During the final night, the Demon kills the Sage, who is drunk because of the Sweetheart. The Storyteller points at a dead player and one of the remaining three alive players. This information is incorrect.
-- The Pit-Hag creates a Demon. Because the Pit-Hag ability says that "all deaths tonight are arbitrary,” the Storyteller decides that the old Demon dies, and the Sage dies. Because the Sage died due to the Pit-Hag, not the Demon, the Sage does not wake to learn anything tonight
+- During the final night, the Demon kills the Sage, who is drunk. The Storyteller points at a dead player and one of the remaining three alive players. This information is incorrect.
+- The Pit-Hag creates a Demon. Because of this, the Storyteller can arbitrarily kill characters tonight, so they decide that the old
+Demon dies and the Sage dies. Because the Sage died due to the Pit-Hag, not the Demon, the Sage does not wake to learn anything tonight.
 
 ## Jinxes
 

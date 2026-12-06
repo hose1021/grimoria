@@ -36,13 +36,13 @@ changes the rule text, update the rule claim and its test in the same change.
   updates a pin.
 - `node scripts/check-official.ts` fails when a pinned revision has no manifest
   entry, and verifies every present snapshot against its hash.
-- `--commit-snapshots` omits the `localOnly` marker. Pass it on every refresh:
-  the owner has approved committing the pinned wiki text.
+- Every refresh writes committed entries. A `localOnly` marker or a missing
+  snapshot fails `node scripts/check-official.ts`.
 - `node scripts/build-official-roles.ts` writes `docs/reference/`: one markdown
   file per supported role, one per scenario, and an index. It reads only
   `docs/official/`, never the network. `--check` fails on a missing, stale or
   extra file and on a section that is empty or still contains wiki markup.
-  `docs/reference/` is committed as a generated digest.
+  `npm run verify` runs `--check`, and `docs/reference/` is committed.
 
 ## Licensing
 

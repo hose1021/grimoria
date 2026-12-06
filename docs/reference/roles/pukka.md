@@ -8,8 +8,8 @@
 - Wakes: first and other nights
 - First-night prompt: The Pukka chooses a player.
 - Other-night prompt: The Pukka chooses a player. The previously poisoned player dies then becomes healthy.
-- Pinned source: [Pukka r3074](https://wiki.bloodontheclocktower.com/index.php?title=Pukka&oldid=3074)
-- Local snapshot: `docs/official/wiki/Pukka.r3074.wikitext`
+- Pinned source: [Pukka r3249](https://wiki.bloodontheclocktower.com/index.php?title=Pukka&oldid=3249)
+- Local snapshot: `docs/official/wiki/Pukka.r3249.wikitext`
 
 ## Ability
 
@@ -37,4 +37,4 @@ Players that the Pukka kills are still poisoned at their time of death. If you a
 - The Pukka poisons the Chambermaid. The Chambermaid gets false information. The next night, the Chambermaid dies.
 - The Pukka poisons the Fool. The next day, the Fool is executed and dies because they have no ability. The next night, nobody dies and the Pukka poisons the Gossip. The next night, the Pukka is drunk and tries to poison the Tinker, but does not. The next night, the Gossip dies because the Pukka is sober.
 - The Pukka poisons the Pacifist. The next night, the Exorcist chooses the Pukka to not wake tonight. The Pacifist dies, but the Pukka does not wake to attack tonight.
-- The Moonchild is executed, dies, and chooses the Courtier. That night, the Pukka chooses the Moonchild. The Courtier does not die because the Moonchild is poisoned.
+- The Moonchild is executed, dies, and chooses the Courtier. That night, the Pukka chooses the Moonchild. The Courtier does not die because the dead Moonchild is poisoned.

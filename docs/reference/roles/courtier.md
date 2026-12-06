@@ -8,8 +8,8 @@
 - Wakes: first and other nights
 - First-night prompt: The Courtier might choose a character.
 - Other-night prompt: The Courtier might choose a character.
-- Pinned source: [Courtier r2968](https://wiki.bloodontheclocktower.com/index.php?title=Courtier&oldid=2968)
-- Local snapshot: `docs/official/wiki/Courtier.r2968.wikitext`
+- Pinned source: [Courtier r3299](https://wiki.bloodontheclocktower.com/index.php?title=Courtier&oldid=3299)
+- Local snapshot: `docs/official/wiki/Courtier.r3299.wikitext`
 
 ## Ability
 
@@ -27,7 +27,7 @@
 
 Each night, wake the Courtier. They either shake their head no or point at any character icon on their character sheet. Put the Courtier to sleep.
 
-If the Courtier chose a character icon and that character is in play, the player of the chosen character becomes **drunk** for three nights and three days. Tonight, mark them with the Courtier’s **DRUNK 1** reminder. The next night, replace the **DRUNK 1** reminder with the **DRUNK 2** reminder. The next night, replace the **DRUNK 2** reminder with the **DRUNK 3** reminder. At dusk on the next night, remove the **DRUNK 3** reminder, and **the Courtier loses their ability**—mark them with the **NO ABILITY** reminder and remove their night token from the night sheet.
+If the Courtier chose a character icon and that character is in play, the player of the chosen character becomes **drunk** for three nights and three days. Tonight, mark them with the Courtier’s **DRUNK 1** reminder. The next night, replace the **DRUNK 1** reminder with the **DRUNK 2** reminder. The next night, replace the **DRUNK 2** reminder with the **DRUNK 3** reminder. At dusk on the next night, remove the **DRUNK 3** reminder, and the **Courtier loses their ability**—mark them with the **NO ABILITY** reminder and remove their night token from the night sheet.
 
 After the Courtier chooses a character to make drunk, do not wake the Courtier for the rest of the game.
 

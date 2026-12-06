@@ -7,8 +7,8 @@
 - Reminder tokens: Safe, Safe, Drunk
 - Wakes: other nights only
 - Other-night prompt: The Innkeeper chooses 2 players.
-- Pinned source: [Innkeeper r3160](https://wiki.bloodontheclocktower.com/index.php?title=Innkeeper&oldid=3160)
-- Local snapshot: `docs/official/wiki/Innkeeper.r3160.wikitext`
+- Pinned source: [Innkeeper r3305](https://wiki.bloodontheclocktower.com/index.php?title=Innkeeper&oldid=3305)
+- Local snapshot: `docs/official/wiki/Innkeeper.r3305.wikitext`
 
 ## Ability
 
@@ -31,6 +31,6 @@ At dusk, remove the **DRUNK** reminder.
 
 ## Examples
 
-- The Innkeeper protects the Fool and the Chambermaid. The Storyteller chooses that the Fool becomes drunk. Tomorrow, when the Fool is executed, they die, even though they hadn’t used their ability yet.
+- The Innkeeper protects the Fool and the Chambermaid. The Storyteller chooses that the Fool becomes drunk. Tomorrow, when the Fool is executed, they die, even though they hadn't used their ability yet.
 - The Innkeeper protects the Assassin and the Po. The Storyteller chooses that the Assassin becomes drunk. Later that night, the Assassin uses their ability, but nothing happens.
 - The Innkeeper protects themself and the Pacifist. The Storyteller chooses that the Innkeeper becomes drunk. The Pacifist is attacked by the Demon tonight and dies.

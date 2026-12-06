@@ -7,8 +7,8 @@
 - Reminder tokens: Minion, Wrong
 - Wakes: first night only
 - First-night prompt: Show the Minion character token. Point to both the **MINION** and **WRONG** players.
-- Pinned source: [Investigator r2983](https://wiki.bloodontheclocktower.com/index.php?title=Investigator&oldid=2983)
-- Local snapshot: `docs/official/wiki/Investigator.r2983.wikitext`
+- Pinned source: [Investigator r3194](https://wiki.bloodontheclocktower.com/index.php?title=Investigator&oldid=3194)
+- Local snapshot: `docs/official/wiki/Investigator.r3194.wikitext`
 
 ## Ability
 
@@ -16,7 +16,7 @@
 
 ## Clarifications
 
-- The Investigator learns that a particular Minion character is in play, but not exactly which player it is.
+- The Investigator learns that a specific Minion is in play, but not who is playing them.
 - During the first night, the Investigator learns that one of two players is a specific Minion.
 - They learn this only once and then learn nothing more.
 
@@ -29,5 +29,5 @@ During the first night, wake the Investigator and point to the players marked **
 ## Examples
 
 - Amy is the Baron, and Julian is the Mayor. The Investigator learns that either Amy or Julian is the Baron.
-- Angelus is the Spy, and Lewis is the Poisoner. The Investigator learns that either Angelus or Lewis is the Spy.
-- Brianna is the Recluse, and Marianna is the Imp. The Investigator learns that either Brianna or Marianna is the Poisoner. (This happens because the Recluse is registering as a Minion—in this case, the Poisoner.)
+- Lachlan is the Spy, and Lewis is the Poisoner. The Investigator learns that either Lachlan or Lewis is the Spy.
+- Evin is the Recluse, and Marianna is the Imp. The Investigator learns that either Evin or Marianna is the Poisoner. Here, the Recluse is registering as a Minion—in this case, the Poisoner.

@@ -109,7 +109,7 @@ test("a manifest entry without a file fails", async () => {
   assert.match(result.stderr, /gone\.json/);
 });
 
-test("an absent localOnly snapshot does not fail", async () => {
+test("a localOnly marker on a committed snapshot fails", async () => {
   const root = await fixture({
     files: { "roles.json": ROSTER },
     entries: [
@@ -118,16 +118,19 @@ test("an absent localOnly snapshot does not fail", async () => {
     ],
   });
   const result = run(root);
-  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /must not be marked localOnly/);
+  assert.match(result.stderr, /missing from the working tree/);
 });
 
-test("a present localOnly snapshot is still verified", async () => {
+test("a present localOnly snapshot fails on the marker and the hash", async () => {
   const root = await fixture({
     files: { "wiki/Washerwoman.r2630.wikitext": "edited" },
     entries: [entry("wiki/Washerwoman.r2630.wikitext", "text", { localOnly: true })],
   });
   const result = run(root);
   assert.equal(result.status, 1);
+  assert.match(result.stderr, /must not be marked localOnly/);
   assert.match(result.stderr, /hash mismatch/);
 });
 
@@ -156,17 +159,33 @@ test("a pinned revision without a manifest entry fails", async () => {
 
 test("a covered pin passes", async () => {
   const root = await fixture({
+    files: { "wiki/Washerwoman.r2630.wikitext": "text" },
     entries: [
       entry("wiki/Washerwoman.r2630.wikitext", "text", {
         title: "Washerwoman",
         revid: 2630,
-        localOnly: true,
       }),
     ],
     matrix: PIN_MATRIX,
   });
   const result = run(root);
   assert.equal(result.status, 0, result.stderr);
+});
+
+test("a missing shared-rule snapshot fails", async () => {
+  const root = await fixture({
+    entries: [
+      entry("wiki/Glossary.r1.wikitext", "text", {
+        title: "Glossary",
+        revid: 1,
+      }),
+    ],
+    matrix:
+      "| [Glossary](https://wiki.bloodontheclocktower.com/index.php?title=Glossary&oldid=1) | r1 |\n",
+  });
+  const result = run(root);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Glossary r1 has no committed snapshot/);
 });
 
 const ABILITY = "You start knowing that 1 of 2 players is a particular Townsfolk.";
@@ -215,7 +234,6 @@ test("a pinned ability row without a snapshot fails", async () => {
       entry("wiki/Washerwoman.r2630.wikitext", SNAPSHOT, {
         title: "Washerwoman",
         revid: 2630,
-        localOnly: true,
       }),
     ],
     matrix: abilityMatrix(ABILITY),

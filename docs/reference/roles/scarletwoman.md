@@ -7,8 +7,8 @@
 - Reminder tokens: Is The Demon
 - Wakes: other nights only
 - Other-night prompt: If the Scarlet Woman became the Demon today, show them the **YOU ARE** token, then the Demon token.
-- Pinned source: [Scarlet Woman r3117](https://wiki.bloodontheclocktower.com/index.php?title=Scarlet_Woman&oldid=3117)
-- Local snapshot: `docs/official/wiki/Scarlet_Woman.r3117.wikitext`
+- Pinned source: [Scarlet Woman r3267](https://wiki.bloodontheclocktower.com/index.php?title=Scarlet_Woman&oldid=3267)
+- Local snapshot: `docs/official/wiki/Scarlet_Woman.r3267.wikitext`
 
 ## Ability
 
@@ -25,17 +25,17 @@
 
 ## How to Run
 
-If the Demon dies and there were five or more alive players immediately before the Demon died, replace the Scarlet Woman token with a spare Imp token, changing that player's character from the Scarlet Woman into the Imp. (They are now the Demon and have the Imp's ability. If they die, good wins.)
+If the Demon dies and there were five or more alive players immediately before the Demon died, replace the Scarlet Woman token with a spare Imp token, changing that player's character from the Scarlet Woman into the Imp. (''They are now the Demon and have the Imp's ability. If they die, good wins.'')
 
 That night, wake the new Imp, show them the **YOU ARE** info token, then show them the Imp token.
 
-In TROUBLE BREWING, there is only one Demon—the Imp. In other editions, there are multiple possible Demons. If the Scarlet Woman becomes the Demon, they become the same type of Demon that died, and they gain this Demon’s ability. When this happens, mark the Scarlet Woman with the **IS THE DEMON** reminder and refer to that Demon’s “How to Run” instructions.
+In TROUBLE BREWING, there is only one Demon—the Imp. In other editions, there are multiple possible Demons. If the Scarlet Woman becomes the Demon, they become the same type of Demon that died, and they gain this Demon's ability. When this happens, mark the Scarlet Woman with the **IS THE DEMON** reminder and refer to that Demon's “How to Run” instructions.
 
 ## Examples
 
-- There are seven players alive: the Imp, the Scarlet Woman, two Townsfolk, and three Travellers. The Imp is executed, so the game ends and good wins because Travellers do not add to the player count for the Scarlet Woman's ability.
+- There are seven players alive: the Imp, the Scarlet Woman, two Townsfolk, and three Travellers. The Imp is executed, so the game ends and good wins, because Travellers do not add to the player count for the Scarlet Woman's ability.
 - There are five players alive: the Imp, the Scarlet Woman, the Baron, and two Townsfolk. The Imp is executed. The Scarlet Woman becomes the Imp, and the game continues.
-- Brianna is the Scarlet Woman. The Fortune Teller chooses Brianna and Alex, and learns a "no.” Later, the Imp dies, so Brianna becomes the Imp. The Fortune Teller chooses Brianna and Alex again, and learns a "yes."
+- Lachlan is the Scarlet Woman. The Fortune Teller chooses Lachlan and Sarah, and learns a "no". Later, the Imp dies, so Lachlan becomes the Imp. The Fortune Teller chooses Lachlan and Sarah again, and learns a "yes".
 
 ## Jinxes
 

@@ -7,8 +7,8 @@
 - Reminder tokens: Dead, Dead, Dead, 3 Attacks
 - Wakes: other nights only
 - Other-night prompt: The Po may choose a player OR chooses 3 players if they chose no-one last night. or
-- Pinned source: [Po r3104](https://wiki.bloodontheclocktower.com/index.php?title=Po&oldid=3104)
-- Local snapshot: `docs/official/wiki/Po.r3104.wikitext`
+- Pinned source: [Po r3266](https://wiki.bloodontheclocktower.com/index.php?title=Po&oldid=3266)
+- Local snapshot: `docs/official/wiki/Po.r3266.wikitext`
 
 ## Ability
 
@@ -21,8 +21,8 @@
 - If the Po was drunk or poisoned when they chose nobody last night, they still choose three players tonight.
 - A Po must choose three players when prompted to do so. They cannot choose no one again.
 - The Po only gets three attacks if they chose nobody. The Po does not get three attacks if they chose to attack someone the previous night, but that player did not die.
-- The Po doesn’t act on the first night, but this night does not count as a night where the Po “chose no one.”
-- If the Exorcist selects the Po, the Po does not act, but this night does not count as a night where the Po “chose no one.” However, if the Po chose no one the night before the Exorcist chose the Po, the Po chooses three players the night after the Exorcist chose the Po, because their last choice was no one.
+- The Po doesn't act on the first night, but this night does not count as a night where the Po "chose no one."
+- If the Exorcist selects the Po, the Po does not act, but this night does not count as a night where the Po "chose no one." However, if the Po chose no one the night before the Exorcist chose the Po, the Po chooses three players the night after the Exorcist chose the Po, because their last choice was no one.
 
 ## How to Run
 

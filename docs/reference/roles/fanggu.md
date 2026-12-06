@@ -7,8 +7,8 @@
 - Reminder tokens: Dead, Once
 - Wakes: other nights only
 - Other-night prompt: The Fang Gu chooses a player. If they chose an Outsider (once only): Replace the Outsider token with the spare Fang Gu token. Put the Fang Gu to sleep. Wake the target. Show the **YOU ARE** and Fang Gu tokens & give a thumbs-down.
-- Pinned source: [Fang Gu r2974](https://wiki.bloodontheclocktower.com/index.php?title=Fang_Gu&oldid=2974)
-- Local snapshot: `docs/official/wiki/Fang_Gu.r2974.wikitext`
+- Pinned source: [Fang Gu r3320](https://wiki.bloodontheclocktower.com/index.php?title=Fang_Gu&oldid=3320)
+- Local snapshot: `docs/official/wiki/Fang_Gu.r3320.wikitext`
 
 ## Ability
 
@@ -31,13 +31,14 @@ Each night except the first, wake the Fang Gu. They point at any player. Put the
 
 If the chosen player is not an Outsider, that player dies—mark them with the **DEAD** reminder.
 
-If the chosen player is an Outsider and the **ONCE** reminder is in the center of the Grimoire, that player dies—mark them with the **DEAD** reminder.
+If the chosen player is an Outsider and the **ONCE** reminder is in the center of the Grimoire, that player **dies**—mark them with the **DEAD** reminder.
 
-If the chosen player is an Outsider and the **ONCE** reminder is not in the centre of the Grimoire, the Fang Gu dies—mark them with the **DEAD** reminder. Wake the chosen Outsider. Show them the **YOU ARE** info token, then the **Fang Gu** token, then the **YOU ARE** info token, then a thumbs-down. Change their character to a Fang Gu—swap their character token with the spare Fang Gu token. They become **evil**. Put the new Fang Gu to sleep. Put the **ONCE** reminder in the center of the Grimoire. (*Unlike “Once per game” abilities, this reminder stays there for the rest of the game. Don’t remove it, even if the Fang Gu dies or changes character.*)
+If the chosen player is an Outsider and the **ONCE** reminder is not in the centre of the Grimoire, the Fang Gu dies—mark them with the **DEAD** reminder. Wake the chosen Outsider. Show them the **YOU ARE** info token, then the Fang Gu token, then the **YOU ARE** info token, then a thumbs-down. Change their character to a **Fang Gu**—swap their character token with the spare Fang Gu token. They become **evil**. Put the new Fang Gu to sleep. Put the **ONCE** reminder in the center of the Grimoire. (''Unlike "Once per game" abilities, this reminder stays there for the rest of the game. Don't remove it, even if the Fang Gu dies or changes character.'')
 
 ## Examples
 
 - The Fang Gu attacks the Artist, who dies. The next night, the Fang Gu attacks the Sweetheart, who becomes the Fang Gu while the old Fang Gu dies. The Sweetheart does not make a player drunk, because they did not die. The next night, the new Fang Gu attacks the Klutz, who dies.
+- The Fang Gu attacks the dead Klutz. Because the Klutz is dead, they cannot die again, so the Fang Gu does not die instead. The Klutz remains good and no deaths occur tonight.
 
 ## Jinxes
 

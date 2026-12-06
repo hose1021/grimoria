@@ -6,8 +6,8 @@
 - Setup: none
 - Reminder tokens: none
 - Wakes: does not wake
-- Pinned source: [Recluse r3007](https://wiki.bloodontheclocktower.com/index.php?title=Recluse&oldid=3007)
-- Local snapshot: `docs/official/wiki/Recluse.r3007.wikitext`
+- Pinned source: [Recluse r3229](https://wiki.bloodontheclocktower.com/index.php?title=Recluse&oldid=3229)
+- Local snapshot: `docs/official/wiki/Recluse.r3229.wikitext`
 
 ## Ability
 
@@ -15,7 +15,7 @@
 
 ## Clarifications
 
-- The Recluse might appear to be an evil character, but is actually good.
+- The Recluse appears evil, but is actually good.
 - Whenever the Recluse's alignment is detected, the Storyteller chooses whether the Recluse registers as good or evil.
 - Whenever the Recluse is targeted by an ability that affects specific Minions or Demons, the Storyteller chooses whether the Recluse registers as that specific Minion or Demon.
 - The Recluse may register as either good or evil, or as an Outsider, Minion, or Demon, at different parts of the same night. The Storyteller chooses whatever is most interesting.
@@ -23,15 +23,15 @@
 
 ## How to Run
 
-Each time the Recluse is targeted by an ability that detects or affects evil characters, choose which character and alignment the Recluse registers as. (Do whatever is appropriate, such as showing an evil character token, nodding, giving finger signals, or allowing an ability to work that would normally only affect evil, Minion, or Demon players.)
+Each time the Recluse is targeted by an ability that detects or affects evil characters, choose which character and alignment the Recluse registers as. (*Do whatever is appropriate, such as showing an evil character token, nodding, giving finger signals, or allowing an ability to work that would normally only affect evil, Minion, or Demon players.*)
 
 ## Examples
 
 - The Slayer uses their ability on the Recluse. The Storyteller decides that the Recluse registers as the Imp, so the Recluse dies. The Slayer believes that they just killed the Imp.
-- The Empath, who neighbours the Recluse and the Monk, learns she is neighbouring one evil player. The next night, the Empath learns they are neighbouring no evil players.
+- The Empath, who neighbors the Recluse and the Monk, learns she is neighboring one evil player. The next night, the Empath learns she is neighboring no evil players.
 - The Investigator learns that either the Recluse or the Saint is the Scarlet Woman.
 - The Recluse is executed. The Undertaker learns that the Imp was executed.
-- The Recluse neighbours the Imp and an Evil Traveller. Because showing a "2" to the Chef might be too revealing, the Chef learns true information, a "0,” instead.
+- The Recluse neighbors the Imp and an Evil Traveller. Because showing a "2" to the Chef might be too revealing, the Chef learns true information instead—a "0".
 
 ## Jinxes
 

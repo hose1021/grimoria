@@ -487,9 +487,9 @@ official rule. Use this recovery sequence automatically from the repository
 root when the required files are missing, invalid or stale:
 
 1. If the required `docs/official/wiki/` snapshots are absent or invalid, run
-   `node scripts/fetch-official.ts --commit-snapshots`, then
-   `node scripts/check-official.ts`. Snapshot text is committed. `--check` on the
-   fetcher only reports pin drift; it does not download missing snapshots.
+   `node scripts/fetch-official.ts`, then `node scripts/check-official.ts`.
+   Snapshot text is committed. `--check` on the fetcher only reports pin drift;
+   it does not download missing snapshots.
 2. If `docs/reference/` is absent or its check fails, run
    `node scripts/build-official-roles.ts`, then
    `node scripts/build-official-roles.ts --check`. Recover snapshots first if

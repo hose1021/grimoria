@@ -7,8 +7,8 @@
 - Reminder tokens: Outsider, Wrong
 - Wakes: first night only
 - First-night prompt: Show the Outsider character token. Point to both the **OUTSIDER** and **WRONG** players.
-- Pinned source: [Librarian r1721](https://wiki.bloodontheclocktower.com/index.php?title=Librarian&oldid=1721)
-- Local snapshot: `docs/official/wiki/Librarian.r1721.wikitext`
+- Pinned source: [Librarian r3256](https://wiki.bloodontheclocktower.com/index.php?title=Librarian&oldid=3256)
+- Local snapshot: `docs/official/wiki/Librarian.r3256.wikitext`
 
 ## Ability
 
@@ -16,7 +16,7 @@
 
 ## Clarifications
 
-- The Librarian learns that a particular Outsider character is in play, but not exactly which player it is.
+- The Librarian learns that a specific Outsider character is in play, but not who is playing them.
 - During the first night, the Librarian learns that one of two players is a specific Outsider.
 - They learn this only once and then learn nothing more.
 - The Drunk is an Outsider. If the Librarian learns that one of two players is the Drunk, they do not learn the Townsfolk that the Drunk's player thinks they are.
@@ -29,6 +29,6 @@ During the first night, wake the Librarian and point to the players marked **OUT
 
 ## Examples
 
-- Benjamin is the Saint, and Filip is the Baron. The Librarian learns that either Benjamin or Filip is the Saint.
-- There are no Outsiders in this game. The Librarian learns a '0'.
-- Abdallah is the Drunk, who thinks they are the Monk, and Douglas is the Undertaker. The Librarian learns that either Abdallah or Douglas is the Drunk. (This happens because the Librarian learns the true character. The Drunk is Abdallah’s true character, not the Monk.)
+- Ben is the Saint, and Lewis is the Baron. The Librarian learns that either Ben or Lewis is the Saint.
+- The Storyteller decides that the Recluse registers as a Minion, not an Outsider. There are no other Outsiders in play. The Librarian learns a "0".
+- Abdallah is the Drunk, who thinks they are the Monk, and Doug is the Undertaker. The Librarian learns that either Abdallah or Doug is the Drunk. The Drunk is Abdallah's actual character, even though he thinks he is the Monk.

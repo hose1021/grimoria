@@ -7,8 +7,8 @@
 - Reminder tokens: Dead
 - Wakes: other nights only
 - Other-night prompt: The Tinker might die.
-- Pinned source: [Tinker r1782](https://wiki.bloodontheclocktower.com/index.php?title=Tinker&oldid=1782)
-- Local snapshot: `docs/official/wiki/Tinker.r1782.wikitext`
+- Pinned source: [Tinker r3282](https://wiki.bloodontheclocktower.com/index.php?title=Tinker&oldid=3282)
+- Local snapshot: `docs/official/wiki/Tinker.r3282.wikitext`
 
 ## Ability
 
@@ -32,6 +32,7 @@ We recommend that you never kill the Tinker when it would end the game. Players 
 
 ## Examples
 
+- It is the third day. Suddenly, the Tinker dies.
 - During the night, the Tinker dies, even though the Demon attacked a different player.
 - The Tea Lady sits next to the Tinker and another good player, protecting the Tinker from death. The Tinker cannot die from their ability.
 - The Tinker is attacked by the Demon. The Tinker does not die because they are protected by the Innkeeper. Later that night, the Innkeeper dies, so the Storyteller chooses to kill the Tinker too.

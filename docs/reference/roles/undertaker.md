@@ -7,8 +7,8 @@
 - Reminder tokens: Died Today
 - Wakes: other nights only
 - Other-night prompt: If a player was executed today, show their character token.
-- Pinned source: [Undertaker r3115](https://wiki.bloodontheclocktower.com/index.php?title=Undertaker&oldid=3115)
-- Local snapshot: `docs/official/wiki/Undertaker.r3115.wikitext`
+- Pinned source: [Undertaker r3202](https://wiki.bloodontheclocktower.com/index.php?title=Undertaker&oldid=3202)
+- Local snapshot: `docs/official/wiki/Undertaker.r3202.wikitext`
 
 ## Ability
 
@@ -33,6 +33,6 @@ In TROUBLE BREWING, there can only be one execution per day, and every execution
 ## Examples
 
 - The Mayor is executed today. That night, the Undertaker is shown the Mayor token.
-- The Drunk, who thinks they are the Virgin, is executed today. At night, the Undertaker is shown the Drunk token, because the Undertaker learns a player's true character, as opposed to the one they believe they are.
+- The Drunk, who thinks they are the Virgin, is executed today. The Undertaker is shown the Drunk token, because the Undertaker learns the actual character of the player, not the character that the player thinks they are.
 - The Spy is executed. Two Travellers are exiled. That night, the Undertaker is shown the Butler token, because the Spy is registering as the Butler, and because the exiles are not executions.
 - Nobody was executed today. That night, the Undertaker does not wake.

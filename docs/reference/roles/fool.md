@@ -6,8 +6,8 @@
 - Setup: none
 - Reminder tokens: No Ability
 - Wakes: does not wake
-- Pinned source: [Fool r2636](https://wiki.bloodontheclocktower.com/index.php?title=Fool&oldid=2636)
-- Local snapshot: `docs/official/wiki/Fool.r2636.wikitext`
+- Pinned source: [Fool r3288](https://wiki.bloodontheclocktower.com/index.php?title=Fool&oldid=3288)
+- Local snapshot: `docs/official/wiki/Fool.r3288.wikitext`
 
 ## Ability
 
@@ -16,8 +16,8 @@
 ## Clarifications
 
 - The Fool escapes death... once.
-- The first time the Fool dies for any reason, the Fool remains alive. They don’t learn that their ability saved their life.
-- If another character’s ability protects the Fool from death, the Fool does not use their ability. Only the time that the Fool would actually for realsy bona fide be dead does the Fool’s ability trigger.
+- The first time the Fool dies for any reason, the Fool remains alive. They don't learn that their ability saved their life.
+- If another character's ability protects the Fool from death, the Fool does not use their ability. Only the time that the Fool would actually for realsy bona fide be dead does the Fool's ability trigger.
 
 ## How to Run
 
@@ -28,5 +28,5 @@ Either way, **the Fool loses their ability**—mark them with the **NO ABILITY**
 ## Examples
 
 - On the first day, the Fool is executed but remains alive. On the fourth day, the Fool is executed again. This time, they die.
-- The Demon attacks the Fool, who remains alive. Nobody dies that night. The next day, the Fool is executed by the Judge, and dies.
+- The Demon attacks the Fool, who remains alive. Nobody dies that night. The next day, the Fool is executed by the Judge and dies.
 - The Demon attacks the Fool, who is protected by the Tea Lady. The Fool remains alive and keeps their ability. Later, after the Tea Lady has died, the Demon attacks the Fool, who is now protected by the Innkeeper. The Fool remains alive and keeps their ability. Later, after the Innkeeper has died, the Demon attacks the Fool, who remains alive again but uses their ability, so next time they will die.
