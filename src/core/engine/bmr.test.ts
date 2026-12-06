@@ -53,7 +53,12 @@ import {
 } from "./index.ts";
 import { badMoonRisingScript } from "../model/scripts.ts";
 import { systemPorts } from "../model/ports.ts";
-import { ANY_STEP_RESURRECTS_RULESET_VERSION, RULESET_VERSION } from "./command-versions.ts";
+import {
+  ANY_STEP_RESURRECTS_RULESET_VERSION,
+  MOONCHILD_REGISTERED_DEAD_RULESET_VERSION,
+  RULESET_VERSION,
+  SV_DEMON_DEATH_RULESET_VERSION,
+} from "./command-versions.ts";
 import type {
   AllowedResult,
   DomainEvent,
@@ -1700,6 +1705,100 @@ test("the Moonchild picks a living player after dying", () => {
   assert.equal(moonchildChoice(state, "99").ok, false);
   assert.equal(moonchildChoice(state, "1").ok, true);
   assert.equal(state.players["4"].used.moonchildTarget, "1");
+});
+
+test("the Moonchild cannot choose a registered-dead Zombuul (BMR-MOONCHILD-01)", () => {
+  const setup = () => {
+    const state = make(
+      {
+        1: "chambermaid",
+        2: "courtier",
+        3: "sailor",
+        4: "moonchild",
+        5: "devilsadvocate",
+        6: "zombuul",
+        7: "fool",
+      },
+      { count: 9 },
+    );
+    state.players["4"].alive = false;
+    state.phase = "day";
+    state.day = {
+      number: 1,
+      morning: [],
+      nominations: [],
+      activeNominationId: null,
+      execution: null,
+      ended: false,
+      open: true,
+    };
+    return state;
+  };
+
+  const state = setup();
+  const current = {
+    ...systemPorts,
+    rulesetVersion: MOONCHILD_REGISTERED_DEAD_RULESET_VERSION,
+  };
+  state.players["6"].alive = true;
+  state.players["6"].registeredDead = true;
+  const rejected = moonchildChoice(state, "6", current);
+  assert.equal(rejected.ok, false);
+  assert.equal(rejected.errorCode, "error.31");
+  assert.equal(
+    state.players["4"].used && state.players["4"].used.moonchildTarget,
+    undefined,
+    "a rejected choice records nothing",
+  );
+
+  state.players["3"].alive = false;
+  assert.equal(
+    moonchildChoice(state, "3", current).ok,
+    false,
+    "a physically dead target still rejects",
+  );
+
+  assert.equal(moonchildChoice(state, "1", current).ok, true);
+  assert.equal(state.players["4"].used.moonchildTarget, "1");
+  assert.equal(state.players["4"].used.moonchildTargetEvil, false);
+
+  const evil = setup();
+  assert.equal(moonchildChoice(evil, "5", current).ok, true);
+  assert.equal(evil.players["4"].used.moonchildTargetEvil, true);
+});
+
+test("a Moonchild choice recorded before the registered-dead rule keeps the Zombuul (BMR-MOONCHILD-01)", () => {
+  const state = make(
+    {
+      1: "chambermaid",
+      2: "courtier",
+      3: "sailor",
+      4: "moonchild",
+      5: "devilsadvocate",
+      6: "zombuul",
+      7: "fool",
+    },
+    { count: 9 },
+  );
+  state.players["4"].alive = false;
+  state.phase = "day";
+  state.day = {
+    number: 1,
+    morning: [],
+    nominations: [],
+    activeNominationId: null,
+    execution: null,
+    ended: false,
+    open: true,
+  };
+  state.players["6"].alive = true;
+  state.players["6"].registeredDead = true;
+  const recorded = moonchildChoice(state, "6", {
+    ...systemPorts,
+    rulesetVersion: SV_DEMON_DEATH_RULESET_VERSION,
+  });
+  assert.equal(recorded.ok, true);
+  assert.equal(state.players["4"].used.moonchildTarget, "6");
 });
 
 test("the Exorcist stops the chosen Demon's wake", () => {
