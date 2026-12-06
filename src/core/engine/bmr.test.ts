@@ -9891,6 +9891,32 @@ test("the Lunatic card goes to the Demon that actually wakes (BMR-LUNATIC-01)", 
   assert.equal(card.actorId, "6", "the card goes to the Demon that still wakes");
 });
 
+test("the Lunatic card skips a dead Demon and goes to the living Demon at seat 6 (BMR-LUNATIC-01)", () => {
+  const state = make(
+    { 1: "lunatic", 4: "exorcist", 6: "zombuul" },
+    {
+      count: 9,
+      lunaticShownId: "zombuul",
+    },
+  );
+  // Seat 1 is the dead Demon, seat 2 the living Lunatic, seat 6 the Demon that
+  // still wakes. The card must follow demonStep.actorId, not the first seat.
+  state.players["1"].roleId = "po";
+  state.players["1"].shownRoleId = "po";
+  state.players["1"].team = "evil";
+  state.players["1"].alive = false;
+  state.players["2"].roleId = "lunatic";
+  state.players["2"].shownRoleId = "lunatic";
+  state.players["2"].team = "good";
+  nextNight(state);
+  const lunatic = state.night.queue.find((step) => step.roleId === "lunatic" && !step.done)!;
+  const done = completeStep(state, lunatic.key, { targetIds: ["5"] });
+  assert.equal(done.ok, true, JSON.stringify(done));
+  const card = state.night.queue.find((step) => step.system === "lunatic")!;
+  assert.ok(card, "the waking Demon gets a card");
+  assert.equal(card.actorId, "6", "the card goes to the living Demon, not the dead seat 1");
+});
+
 test("a drunk or poisoned Godfather is not shown the true Outsider list (BMR-GODFATHER-01)", () => {
   const state = godfatherGame();
   startNight(state);

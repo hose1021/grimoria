@@ -31,6 +31,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic card skips a dead Demon and goes to the living Demon at seat 6 (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic's pick is its own step before the Demon's wake, and an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
         }
       ]

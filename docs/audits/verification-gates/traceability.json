@@ -15954,6 +15954,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic card skips a dead Demon and goes to the living Demon at seat 6 (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)"
         },
         {
@@ -16011,6 +16015,10 @@
         "BMR-LUNATIC-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic card skips a dead Demon and goes to the living Demon at seat 6 (BMR-LUNATIC-01)"
+        },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)"
@@ -16072,6 +16080,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic card skips a dead Demon and goes to the living Demon at seat 6 (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)"
         },
         {
@@ -16129,6 +16141,10 @@
         "BMR-LUNATIC-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic card skips a dead Demon and goes to the living Demon at seat 6 (BMR-LUNATIC-01)"
+        },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)"
@@ -16190,6 +16206,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic card skips a dead Demon and goes to the living Demon at seat 6 (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)"
         },
         {
@@ -16247,6 +16267,10 @@
         "BMR-LUNATIC-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic card skips a dead Demon and goes to the living Demon at seat 6 (BMR-LUNATIC-01)"
+        },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)"
@@ -33816,6 +33840,10 @@
         {
           "file": "src/core/engine/setup.test.ts",
           "name": "unchosen Lunatic bluffs follow the Demon selection through first-night information and replay (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic card skips a dead Demon and goes to the living Demon at seat 6 (BMR-LUNATIC-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
