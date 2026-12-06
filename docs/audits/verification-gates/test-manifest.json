@@ -1242,6 +1242,11 @@
       "name": "a Bad Moon Rising killing step prefills only its lawful deaths (BMR-SHABALOTH-01)"
     },
     {
+      "key": "src/application/read-models/table.test.ts::a Bad Moon Rising prefill reads the chosen order, so a dying Tea Lady stops protecting (BMR-SHABALOTH-01, BMR-TEALADY-01)",
+      "file": "src/application/read-models/table.test.ts",
+      "name": "a Bad Moon Rising prefill reads the chosen order, so a dying Tea Lady stops protecting (BMR-SHABALOTH-01, BMR-TEALADY-01)"
+    },
+    {
       "key": "src/application/read-models/table.test.ts::a madness told on the current night waits for the next day in the projection",
       "file": "src/application/read-models/table.test.ts",
       "name": "a madness told on the current night waits for the next day in the projection"
@@ -5227,9 +5232,19 @@
       "name": "a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)"
     },
     {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a Shabaloth resolves its two chosen deaths in order: a dying Tea Lady stops protecting her neighbour (BMR-SHABALOTH-01, BMR-TEALADY-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a Shabaloth resolves its two chosen deaths in order: a dying Tea Lady stops protecting her neighbour (BMR-SHABALOTH-01, BMR-TEALADY-01)"
+    },
+    {
       "key": "src/core/engine/mandatory-outcome.test.ts::a Soldier chosen by a Demon is lawful while the ability works (BMR-SHABALOTH-01)",
       "file": "src/core/engine/mandatory-outcome.test.ts",
       "name": "a Soldier chosen by a Demon is lawful while the ability works (BMR-SHABALOTH-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a Tea Lady chosen second protects her neighbour chosen first (BMR-SHABALOTH-01, BMR-TEALADY-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a Tea Lady chosen second protects her neighbour chosen first (BMR-SHABALOTH-01, BMR-TEALADY-01)"
     },
     {
       "key": "src/core/engine/mandatory-outcome.test.ts::a Tea Lady neighbour and an Innkeeper target stay lawful empty outcomes when the host marks them (BMR-SHABALOTH-01)",

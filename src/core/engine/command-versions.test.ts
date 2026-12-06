@@ -17,7 +17,6 @@ import {
   REVEAL_STEPS_RULESET_VERSION,
   RULESET_VERSION,
   STEP_CHOICE_LOG_RULESET_VERSION,
-  SUPPORTED_RULESET_VERSIONS,
   SV_COMMAND_CONTRACTS_RULESET_VERSION,
   SV_DEMON_DEATH_RULESET_VERSION,
   FULL_RULESET_VERSION,
@@ -273,11 +272,7 @@ test("the full identity turns on every merged fix, and the released identities t
       true,
       predicate.name + " must be on for tb-bmr-snv-2026-12-06.12",
     );
-    assert.equal(
-      predicate(undefined),
-      true,
-      predicate.name + " must be on for a direct call",
-    );
+    assert.equal(predicate(undefined), true, predicate.name + " must be on for a direct call");
     assert.equal(
       predicate(REVEAL_STEPS_RULESET_VERSION),
       false,
