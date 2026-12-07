@@ -176,6 +176,10 @@ async function bluffsCard() {
 // Notes and Demon bluffs stay out of it.
 async function spyGrimoireOverlay() {
   await page.setViewportSize({ width: 390, height: 844 });
+  // The token labels are asserted in Russian; an earlier case may have switched
+  // the stored language, so boot again under the pinned locale.
+  await page.evaluate(() => localStorage.setItem("pg.lang", "ru"));
+  await page.reload();
   const seeded = await page.evaluate(async () => {
     const { model, engine, store } = await window.PG_MODULES();
     const assignment: Record<string, string> = {
