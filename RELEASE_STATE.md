@@ -4,15 +4,15 @@ Canonical handoff for the owner-controlled release. Updated 2026-12-07.
 
 ## Current state
 
-- Live Pages baseline: 0.16.2 from main at 50172817 (PR #667). The dev synchronization is #668. GitHub tags and Releases are separate owner-controlled steps.
-- Candidate 0.17.0: the verified dev tree at c3ce090a plus release metadata only.
+- Live Pages baseline: 0.17.0 from main at fa0e7392 (PR #677). The dev synchronization is #678. GitHub tags and Releases are separate owner-controlled steps.
+- Candidate 0.17.1: the verified dev tree at fd9cca96 plus release metadata only.
 - The changelog is a dated release page (#673); the table records a late Klutz choice, the Seamstress's registered alignment, the late Evil Twin pair and the Mastermind extra-day vote (#663).
-- Trouble Brewing: the Spy sees every Storyteller token in the grimoire overlay (poison and protection with their source role, the Drunk's mask, madness, a pending or registered death, the red herring and the prepared one-of-two pairs). Notes and Demon bluffs stay hidden (#675).
+- Trouble Brewing: the Spy sees every Storyteller token in the grimoire overlay, one badge per live token, so two madness tokens on one seat both show (#675).
 - Saved-game format stays pg.game.v4. New commands use ruleset tb-bmr-snv-2026-12-06.22; older recorded commands retain their original behavior.
 
 ## Release checklist (owner-controlled)
 
-- [x] Prepare the minor-version metadata from the verified dev tree.
+- [x] Prepare the patch-version metadata from the verified dev tree.
 - [ ] Verify preflight, exact-head GitHub CI and independent review.
 - [ ] Owner authorizes the PR merge into main, which triggers Pages.
 - [ ] Verify Pages, the Spy grimoire tokens and old saves on the deployed version.

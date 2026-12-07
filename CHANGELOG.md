@@ -6,6 +6,13 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.17.1] - 2026-12-07
+
+### Fixed
+
+- Show every madness token a seat carries in the Spy grimoire, so a Cerenovus retarget no longer hides tonight's claim behind an older one (#675).
+- Keep the Demon bluff assertion honest: the overlay prints localized names, and the check now asserts those names (#675).
+
 ## [0.17.0] - 2026-12-07
 
 ### Changed
