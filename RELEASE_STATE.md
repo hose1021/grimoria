@@ -8,7 +8,7 @@ Canonical handoff for the owner-controlled release. Updated 2026-12-07.
 - Candidate 0.17.0: the verified dev tree at c3ce090a plus release metadata only.
 - The changelog is a dated release page (#673); the table records a late Klutz choice, the Seamstress's registered alignment, the late Evil Twin pair and the Mastermind extra-day vote (#663).
 - Trouble Brewing: the Spy sees every Storyteller token in the grimoire overlay (poison and protection with their source role, the Drunk's mask, madness, a pending or registered death, the red herring and the prepared one-of-two pairs). Notes and Demon bluffs stay hidden (#675).
-- Saved-game format stays pg.game.v4. New commands use ruleset tb-bmr-snv-2026-12-06.20; older recorded commands retain their original behavior.
+- Saved-game format stays pg.game.v4. New commands use ruleset tb-bmr-snv-2026-12-06.22; older recorded commands retain their original behavior.
 
 ## Release checklist (owner-controlled)
 
