@@ -119,7 +119,7 @@ export function HomeScreen() {
             </a>
           )}
 
-          <div className={`${PAGE} relative pt-8 pb-7 min-[900px]:pt-9 min-[900px]:pb-8`}>
+          <div className={`${PAGE} relative pt-8 pb-7 min-[900px]:pt-10 min-[900px]:pb-9`}>
             {emblem && (
               <img
                 alt=""
@@ -129,10 +129,10 @@ export function HomeScreen() {
               />
             )}
             <div className="relative min-w-0">
-              <h1 className="px-print max-w-[16ch] font-pixel text-[clamp(44px,6.2vw,104px)] font-bold leading-[.86] text-balance uppercase">
+              <h1 className="px-print max-w-[12ch] font-pixel text-[clamp(44px,6.2vw,104px)] font-bold leading-[.86] text-balance uppercase">
                 {t("homeTitle")}
               </h1>
-              <p className="mt-5 max-w-[42ch] text-[15px] leading-[1.65] text-muted">
+              <p className="mt-5 max-w-[42ch] text-[15px] leading-[1.65] text-pretty text-muted">
                 {t("homeLead")}
               </p>
               <div className="mt-7 flex flex-col items-stretch">
@@ -169,7 +169,7 @@ export function HomeScreen() {
                     <dd className="m-0 font-pixel text-[26px] font-bold leading-none tabular-nums text-text">
                       {value}
                     </dd>
-                    <dt className="mt-1 text-[10px] leading-tight tracking-[.12em] uppercase text-muted">
+                    <dt className="mt-1 text-[11px] leading-tight tracking-[.12em] uppercase text-muted">
                       {label}
                     </dt>
                   </div>
@@ -178,7 +178,7 @@ export function HomeScreen() {
                   <dd className="m-0 font-pixel text-[26px] font-bold leading-none tabular-nums text-text">
                     5–15
                   </dd>
-                  <dt className="mt-1 text-[10px] leading-tight tracking-[.12em] uppercase text-muted">
+                  <dt className="mt-1 text-[11px] leading-tight tracking-[.12em] uppercase text-muted">
                     {t("players")}
                   </dt>
                 </div>
@@ -188,14 +188,14 @@ export function HomeScreen() {
         </section>
 
         <section aria-labelledby="home-scripts" className="border-b border-edge">
-          <div className={`${PAGE} pt-8 pb-10`}>
+          <div className={`${PAGE} pt-10 pb-10`}>
             <h2
               id="home-scripts"
               className="font-pixel text-[clamp(26px,3.4vw,40px)] font-bold leading-none uppercase"
             >
               {t("scriptOfficial")}
             </h2>
-            <div className="mt-4 grid gap-px bg-edge min-[720px]:grid-cols-3">
+            <div className="mt-5 grid gap-px bg-edge min-[720px]:grid-cols-3">
               {EDITIONS.map((item) => {
                 const count = scenarios.filter((role) => role.edition === item.id).length;
                 const role = ports.roles.byId(item.emblem);
@@ -276,7 +276,7 @@ export function HomeScreen() {
                       >
                         {value}
                       </dd>
-                      <dt className="mt-2.5 text-[10.5px] leading-tight tracking-[.14em] uppercase text-muted">
+                      <dt className="mt-2.5 text-[11px] leading-tight tracking-[.14em] uppercase text-muted">
                         {label}
                       </dt>
                     </div>
@@ -298,7 +298,7 @@ export function HomeScreen() {
                           {picked}
                           <span className="ml-1 text-[15px] font-normal text-muted">/{need}</span>
                         </dd>
-                        <dt className="mt-2 text-[10.5px] leading-tight tracking-[.06em] text-muted">
+                        <dt className="mt-2 text-[11px] leading-tight tracking-[.06em] text-muted">
                           {t(team)}
                         </dt>
                       </div>
@@ -447,7 +447,7 @@ export function HomeScreen() {
         <footer className={PAGE}>
           <div className="grid gap-8 py-9 min-[700px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
             <div className="min-w-0">
-              <p className="m-0 max-w-[32ch] text-[13.5px] leading-relaxed text-text">
+              <p className="m-0 max-w-[32ch] text-[13.5px] leading-relaxed text-pretty text-text">
                 {t("homeFormLead")}
               </p>
               <a
