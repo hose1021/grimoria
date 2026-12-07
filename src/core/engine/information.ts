@@ -184,7 +184,6 @@ function preparedInfo(
     // A setup zero may depend on a Recluse registering as a Minion (Librarian
     // r3256). If that option is gone at the wake, ask the host for a new answer.
     if (
-      roleId === "librarian" &&
       revalidatesLibrarianZero(version) &&
       orderedPlayers(state).some(
         (player) =>
