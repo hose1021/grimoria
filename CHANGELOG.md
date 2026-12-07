@@ -15,6 +15,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- Regenerate the role ownership ledger after the late Klutz choice added a seventh `sv.ts` reference, so `npm run verify` passes on `dev` again (#672).
 - Raise `/changelog` text to the legibility floor and cap the entry measure: section headings, issue links and the current-version badge at 11px, the source note at 12px, entries held to 64 characters and balanced so no word hangs alone, and the label above the title removed so the heading opens the page (#673).
 - Show every madness token a seat carries in the Spy grimoire, so a Cerenovus retarget no longer hides tonight's claim behind an older one (#675).
 - Keep the Demon bluff assertion honest: the overlay prints localized names, and the check now asserts those names (#675).
