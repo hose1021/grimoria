@@ -1775,7 +1775,10 @@ function KlutzPanel({ view }: { view: TableView }) {
                     type: "recordKlutzHistory",
                     payload: { playerId: klutz.id, targetId: drafts.klutzTarget },
                   }
-                : { type: "recordKlutzChoice", payload: { targetId: drafts.klutzTarget } },
+                : {
+                    type: "recordKlutzChoice",
+                    payload: { playerId: klutz.id, targetId: drafts.klutzTarget },
+                  },
             );
             if (saved.status === "allowed") drafts.setKlutzTarget("");
           }}

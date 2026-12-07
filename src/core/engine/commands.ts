@@ -418,7 +418,8 @@ const COMMANDS = {
     apply: (state, payload, ports) => moonchildChoice(state, payload.targetId, ports),
   },
   recordKlutzChoice: {
-    apply: (state, payload, ports) => recordKlutzChoice(state, payload.targetId, ports),
+    apply: (state, payload, ports) =>
+      recordKlutzChoice(state, payload.targetId, ports, payload.playerId),
   },
   recordKlutzHistory: {
     apply: (state, payload, ports) =>

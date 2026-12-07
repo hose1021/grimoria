@@ -6412,6 +6412,11 @@
       "name": "a role correction that creates the Philosopher's chosen character drunks its holder (SNV-PHILOSOPHER-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a same-day Klutz action names its holder when another holder has a history note (SNV-KLUTZ-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a same-day Klutz action names its holder when another holder has a history note (SNV-KLUTZ-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a save without the game-scoped flag still honours the old Fang Gu marker",
       "file": "src/core/engine/snv.test.ts",
       "name": "a save without the game-scoped flag still honours the old Fang Gu marker"

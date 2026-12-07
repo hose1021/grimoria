@@ -9982,3 +9982,38 @@ test("a late Klutz history note records the past choice without resolving the ab
   if (!imported.ok) assert.fail(imported.error);
   assert.deepEqual(canonicalState(imported.state), canonicalState(state));
 });
+
+test("a same-day Klutz action names its holder when another holder has a history note (SNV-KLUTZ-01)", () => {
+  const state = make({ 1: "klutz", 2: "philosopher", 3: "clockmaker", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  state.players["2"].used.philosopherAbility = "klutz";
+  kill(state, "1", "execution", { phase: "day", number: 1 });
+  kill(state, "2", "ability", { phase: "night", number: 2 }, { demon: true });
+  // The night queue is fixture setup; day commands below are the subject.
+  state.night.queue = [];
+  assert.equal(endNight(state).ok, true);
+  const stale = applyCommand(state, {
+    id: "stale-explicit-klutz",
+    type: "recordKlutzChoice",
+    payload: { playerId: "1", targetId: "8" },
+  });
+  assert.equal(stale.status, "rejected");
+  const history = applyCommand(state, {
+    id: "note-first-klutz",
+    type: "recordKlutzHistory",
+    payload: { playerId: "1", targetId: "8" },
+  });
+  assert.equal(history.status, "allowed", JSON.stringify(history));
+  const current = applyCommand(state, {
+    id: "choice-second-klutz",
+    type: "recordKlutzChoice",
+    payload: { playerId: "2", targetId: "3" },
+  });
+  assert.equal(current.status, "allowed", JSON.stringify(current));
+  assert.equal(state.players["1"].used.klutz, undefined);
+  assert.equal(state.players["2"].used.klutzTarget, "3");
+  assert.equal(state.winner, null);
+  const restored = importGame(exportGame(state));
+  if (!restored.ok) assert.fail(restored.error);
+  assert.deepEqual(canonicalState(restored.state), canonicalState(state));
+});

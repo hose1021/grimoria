@@ -1603,6 +1603,7 @@ export function recordKlutzChoice(
   state: GameState,
   targetId: string,
   ports: CommandExecutionContext = systemPorts,
+  playerId?: string,
 ): SvStepResult {
   const guard = lifecycleGuard(state, "recordKlutzChoice");
   if (guard) return guard;
@@ -1615,9 +1616,16 @@ export function recordKlutzChoice(
       error: "Смерть ещё не объявлена: выбор Растяпы записывается днём.",
     };
   }
-  const klutz = orderedPlayers(state).find(
-    (player) => hasAbility(player, "klutz") && !player.alive && !(player.used && player.used.klutz),
-  );
+  const entry = playerId ? klutzEntryContext(state, playerId) : null;
+  if (playerId && (!entry || entry.historical)) {
+    return { ok: false, errorCode: "error.29", error: "Растяпа не может выбрать." };
+  }
+  const klutz =
+    entry?.player ??
+    orderedPlayers(state).find(
+      (player) =>
+        hasAbility(player, "klutz") && !player.alive && !(player.used && player.used.klutz),
+    );
   if (!klutz) return { ok: false, errorCode: "error.29", error: "Растяпа не может выбрать." };
   const target = playerById(state, targetId);
   if (!target || targetIsDead(target, ports.rulesetVersion)) {
