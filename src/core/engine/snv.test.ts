@@ -9927,3 +9927,58 @@ test("a token reveal survives replay, undo, redo, export and a reloaded save (SN
     "a reloaded save shows the same frozen payload",
   );
 });
+
+// Klutz r3335: the historical note is not a second public choice and cannot
+// decide the game, even if the named player now appears evil or is dead.
+test("a late Klutz history note records the past choice without resolving the ability (SNV-KLUTZ-01)", () => {
+  const state = make({ 1: "klutz", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  kill(state, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
+  appendConditionalSteps(state);
+  const step = state.night.queue.find((candidate) => candidate.roleId === "klutz");
+  assert.ok(step);
+  assert.equal(skipStep(state, step.key, "announce at dawn").ok, true);
+  finishNight(state);
+  assert.equal(endNight(state).ok, true);
+  const record = (id: string, targetId: string) =>
+    applyCommand(state, {
+      id,
+      type: "recordKlutzHistory",
+      payload: { playerId: "1", targetId },
+    });
+  assert.equal(record("too-early-klutz-note", "8").status, "rejected");
+  reviewMadness(state);
+  assert.equal(endDay(state).ok, true);
+  finishNight(state);
+  assert.equal(endNight(state).ok, true);
+  const snapshot = () =>
+    structuredClone({
+      players: state.players,
+      phase: state.phase,
+      day: state.day,
+      night: state.night,
+      winner: state.winner,
+      executions: state.executions,
+      deaths: state.deaths,
+      effects: state.effects,
+    });
+  const before = snapshot();
+  const publicBefore = publicGameView(state);
+  assert.equal(record("missing-klutz-target", "missing").status, "rejected");
+  const result = record("retro-klutz-note", "8");
+  assert.equal(result.status, "allowed", JSON.stringify(result));
+  assert.deepEqual(snapshot(), before);
+  assert.deepEqual(publicGameView(state), publicBefore);
+  assert.equal(state.players["1"].used.klutz, undefined);
+  const line = state.log.at(-1);
+  assert.equal(line?.secret, true);
+  assert.equal(line?.case, "klutz-history");
+  assert.deepEqual(line?.targetIds, ["8"]);
+  assert.equal(record("duplicate-klutz-note", "8").status, "rejected");
+  const restored = replay(state.journal);
+  assert.equal(restored.ok, true, JSON.stringify(restored));
+  assert.deepEqual(canonicalState(restored.state), canonicalState(state));
+  const imported = importGame(exportGame(state));
+  if (!imported.ok) assert.fail(imported.error);
+  assert.deepEqual(canonicalState(imported.state), canonicalState(state));
+});

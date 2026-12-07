@@ -6117,6 +6117,11 @@
       "name": "a Klutz step recorded under the previous ruleset keeps its night completion (SNV-KLUTZ-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a late Klutz history note records the past choice without resolving the ability (SNV-KLUTZ-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a late Klutz history note records the past choice without resolving the ability (SNV-KLUTZ-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"

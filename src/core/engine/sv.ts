@@ -1632,6 +1632,64 @@ export function recordKlutzChoice(
   return { ok: true };
 }
 
+/** The host may annotate an already-made public choice, not make one later. */
+export function klutzEntryContext(state: GameState, playerId?: string) {
+  if (state.phase !== "day" || state.winner) return null;
+  for (const player of orderedPlayers(state)) {
+    if (
+      (playerId && player.id !== playerId) ||
+      player.alive ||
+      player.used.klutz ||
+      !hasAbility(player, "klutz")
+    )
+      continue;
+    const death = state.deaths.findLast((entry) => entry.playerId === player.id && !entry.fake);
+    const historical = Boolean(death && death.number < state.day.number);
+    if (
+      historical &&
+      state.log.some((line) => line.case === "klutz-history" && line.deathId === death?.id)
+    )
+      continue;
+    return { player, death, historical };
+  }
+  return null;
+}
+
+export function recordKlutzHistory(
+  state: GameState,
+  playerId: string,
+  targetId: string,
+  ports: CommandExecutionContext = systemPorts,
+): SvStepResult {
+  const guard = lifecycleGuard(state, "recordKlutzHistory");
+  if (guard) return guard;
+  const context = klutzEntryContext(state, playerId);
+  const target = playerById(state, targetId);
+  if (!context?.historical || !context.death)
+    return { ok: false, errorCode: "error.29", error: "Нет пропущенной записи выбора Растяпы." };
+  if (!target || target.id === playerId)
+    return { ok: false, errorCode: "error.31", error: "Цель не найдена." };
+  // Do not look up today's life, team or impairment as if they were true
+  // when the choice was made. Unlike recordKlutzChoice, this only adds a log.
+  const line = addLog(
+    state,
+    {
+      secret: true,
+      kind: "note",
+      case: "klutz-history",
+      title: "Растяпа: ранее сделанный выбор",
+      detail: context.player.name + " → " + target.name + ". Только запись, без пересчёта исхода.",
+      playerId,
+      targetIds: [target.id],
+    },
+    ports,
+  );
+  line.deathId = context.death.id;
+  line.noteKey = "klutzHistoryLogDetail";
+  line.noteVars = { actor: context.player.name, target: target.name };
+  return { ok: true };
+}
+
 // The read-only facts of a character change. "In play" means a seat holds the
 // character: a Philosopher who borrowed an absent character has not put it in
 // play, so the Pit-Hag may create it (Philosopher r2421 Summary: "If the

@@ -30,6 +30,7 @@ export const COMMAND_TYPES = [
   "recordAbnormal",
   "moonchildChoice",
   "recordKlutzChoice",
+  "recordKlutzHistory",
   "tinkerDeath",
   "recoverClaim",
   "dealGame",
@@ -192,6 +193,7 @@ export interface CommandPayloads {
   recordAbnormal: { playerId: string; reason: string };
   moonchildChoice: { targetId: string };
   recordKlutzChoice: { targetId: string };
+  recordKlutzHistory: { playerId: string; targetId: string };
   tinkerDeath: { playerId: string };
   recoverClaim: { playerId: string; reason?: string };
   dealGame: { options?: DealOptions };
@@ -338,6 +340,7 @@ export const PAYLOAD_SCHEMA = {
   recordAbnormal: { playerId: requiredString, reason: requiredString },
   moonchildChoice: { targetId: requiredString },
   recordKlutzChoice: { targetId: requiredString },
+  recordKlutzHistory: { playerId: requiredString, targetId: requiredString },
   tinkerDeath: { playerId: requiredString },
   recoverClaim: { playerId: requiredString, reason: string },
   dealGame: { options: object },

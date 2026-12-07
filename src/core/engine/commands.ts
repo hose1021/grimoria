@@ -73,7 +73,13 @@ import { lifecycleGuard } from "./lifecycle.ts";
 import { manualCorrection } from "./corrections.ts";
 import { recordBmrOutcome, resurrectPlayer, unrecordedBmrDeath } from "./bmr.ts";
 import { resolveSuspendedPukkaDeaths } from "./pukka.ts";
-import { DEMON_ROLES, recordAbnormal, recordKlutzChoice, recordSvOutcome } from "./sv.ts";
+import {
+  DEMON_ROLES,
+  recordAbnormal,
+  recordKlutzChoice,
+  recordKlutzHistory,
+  recordSvOutcome,
+} from "./sv.ts";
 import { chooseDemonHeir, setWinner } from "./death.ts";
 import { commandVersion, recordJournalEntry } from "./command-journal.ts";
 import {
@@ -413,6 +419,10 @@ const COMMANDS = {
   },
   recordKlutzChoice: {
     apply: (state, payload, ports) => recordKlutzChoice(state, payload.targetId, ports),
+  },
+  recordKlutzHistory: {
+    apply: (state, payload, ports) =>
+      recordKlutzHistory(state, payload.playerId, payload.targetId, ports),
   },
   tinkerDeath: {
     apply: (state, payload, ports) => tinkerDeath(state, payload.playerId, ports),
