@@ -431,7 +431,10 @@ export function evilTwinPartnerMissing(state: GameState): boolean {
 
 export function checkWin(
   state: GameState,
-  { endOfDay = false }: { endOfDay?: boolean } = {},
+  {
+    endOfDay = false,
+    executedNowId = null,
+  }: { endOfDay?: boolean; executedNowId?: string | null } = {},
   ports: CommandExecutionContext = systemPorts,
 ): Winner | null {
   if (state.winner) return state.winner;
@@ -452,7 +455,13 @@ export function checkWin(
           ? death.number === (state.day?.number ?? -1)
           : death.number === state.night.number),
     );
-  const executedId = executionDeath?.playerId ?? state.day?.execution?.playerId ?? null;
+  // A night execution from before the pair was chosen cannot trigger the
+  // new pair's win on a later wake. The execution command supplies its target
+  // directly; replay of older commands keeps the historical lookup.
+  const executedId =
+    state.phase === "night" && defersUnpairedTwinWin(ports.rulesetVersion)
+      ? executedNowId
+      : (executionDeath?.playerId ?? state.day?.execution?.playerId ?? null);
   const twins = evilTwinPair(state, { executingId: executedId });
   if (executedId && twins && realTeamOf(twins.good) === "good" && executedId === twins.good.id) {
     return setWinner(state, "evil", "evil-twin", ports);

@@ -379,12 +379,12 @@ test("an unchosen pair never awards the Evil Twin win or the good-win block (P0.
 
 // Evil Twin r3323: in a final night a living pair blocks good's win.
 // The Storyteller is allowed to choose a dead partner instead.
-function lastDemonBecomesTwin(version?: string): GameState {
+function lastDemonBecomesTwin(version?: string, executeMutantAtNight = false): GameState {
   const state = snvGame({
     1: "clockmaker",
     2: "artist",
     3: "juggler",
-    4: "klutz",
+    4: executeMutantAtNight ? "mutant" : "klutz",
     5: "savant",
     6: "pithag",
     7: "fanggu",
@@ -398,8 +398,23 @@ function lastDemonBecomesTwin(version?: string): GameState {
     payload: { playerId: "1" },
   });
   assert.equal(execute.status, "allowed", JSON.stringify(execute));
+  const mutantReview = (id: string, penalty: string) =>
+    applyCommand(state, {
+      id,
+      type: "madnessPenalty",
+      payload: { playerId: "4", penalty, reason: "The Storyteller reviewed the Mutant." },
+    });
+  if (executeMutantAtNight) {
+    const review = mutantReview("mutant-day-review", "none");
+    assert.equal(review.status, "allowed", JSON.stringify(review));
+  }
   const dusk = applyCommand(state, { id: "second-night", type: "endDay", payload: {} });
   assert.equal(dusk.status, "allowed", JSON.stringify(dusk));
+  if (executeMutantAtNight) {
+    const execution = mutantReview("mutant-night-execution", "execute");
+    assert.equal(execution.status, "allowed", JSON.stringify(execution));
+    assert.equal(state.players["4"]?.alive, false);
+  }
   const step = state.night.queue.find((candidate) => candidate.roleId === "pithag");
   assert.ok(step);
   const changed = applyCommand(state, {
@@ -415,8 +430,10 @@ function lastDemonBecomesTwin(version?: string): GameState {
 }
 
 test("the last Demon becoming the Evil Twin waits for the host to choose the partner (SNV-EVILTWIN-02)", () => {
-  for (const partner of ["2", "1"]) {
-    const state = lastDemonBecomesTwin();
+  for (const partner of ["2", "1", "4"]) {
+    // Seat 4 was executed by madness earlier in this very night, before the
+    // pair existed. That past execution cannot give the newly assigned pair a win.
+    const state = lastDemonBecomesTwin(undefined, partner === "4");
     assert.equal(state.phase, "night", "do not end the game mid-step");
     assert.equal(Boolean(state.winner), false, "the automatic result waits for the pair");
     assert.equal(evilTwinPartnerMissing(state), true);
