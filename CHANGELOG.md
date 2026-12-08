@@ -10,6 +10,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 - Offer the acting Demon a private Barber invitation from the table: while the dead Barber's swap is pending, one host action shows the pinned placard and Barber token, lets the Demon decline as a first-class answer or point at two players itself included, never offers a second Demon, and leaves the change cards after a real swap as they are (#662).
 
+### Fixed
+
+- Refuse a nominator who registers dead on the Virgin's first nomination after the day's execution, so a secretly alive Zombuul can no longer trigger or spend the ability through a stale page or a forged command; an older journal keeps the nomination it recorded (#706).
+
 ## [0.18.0] - 2026-12-07
 
 ### Changed
