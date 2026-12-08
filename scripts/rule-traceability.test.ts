@@ -156,13 +156,21 @@ test("a shared rule whose document revision differs from the registry fails", ()
   ]);
 });
 
-test("a shared document row with no registry rule fails", () => {
+test("a shared data-snapshot revision compared literally still fails on a mismatch", () => {
   const out = failures({
-    rows: [sharedRow("SYS-EFFECTS-01", "verified", ["effect rules (SYS-EFFECTS-01)"])],
-    shared: [rule("SYS-EFFECTS-01", "verified", "r1039", ["effect rules (SYS-EFFECTS-01)"])],
-    sharedDoc: [rule("SYS-EFFECTS-09", "verified", "r1039", ["effect rules (SYS-EFFECTS-09)"])],
+    rows: [sharedRow("SYS-SCRIPTS-01", "verified", ["script rules (SYS-SCRIPTS-01)"])],
+    shared: [
+      rule("SYS-SCRIPTS-01", "verified", "docs/official/*.json (2026-11-03)", [
+        "script rules (SYS-SCRIPTS-01)",
+      ]),
+    ],
+    sharedDoc: [
+      rule("SYS-SCRIPTS-01", "verified", "docs/official/roles.json (2026-11-03)", [
+        "script rules (SYS-SCRIPTS-01)",
+      ]),
+    ],
   });
   assert.deepEqual(out, [
-    "SYS-EFFECTS-09 is declared in docs/rules-shared.md but not in rules/shared.json",
+    "SYS-SCRIPTS-01 references docs/official/roles.json (2026-11-03) in docs/rules-shared.md, but rules/shared.json names docs/official/*.json (2026-11-03)",
   ]);
 });
