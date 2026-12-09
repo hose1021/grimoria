@@ -8,6 +8,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Changed
 
+- Resolve the verify gate test files from per-file `// verify-gate` markers instead of enumerating them in `package.json` and the CI workflow, so a new test no longer edits a shared line; a `scripts` test file with neither marker fails the gate, and `npm run verify` and CI run the same resolved set (#713).
 - Run the findings gate from `npm run verify`, so a red finding fails the local PR gate instead of surfacing only in CI; the base ref defaults to the `origin/dev` merge base, then `origin/main`, and an unresolvable base fails the step (#709).
 
 ### Added
