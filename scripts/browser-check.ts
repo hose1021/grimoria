@@ -5427,6 +5427,9 @@ async function klutzDayChoice() {
     };
   });
   assert.deepEqual(second, { used: "3", winner: null, historic: true });
+  // This suite shares the page with the next night-action check.
+  await page.keyboard.press("Escape");
+  await page.locator("[data-shell-overlay]").waitFor({ state: "hidden", timeout: 5000 });
 }
 
 async function pacifistSurvivalControl() {
