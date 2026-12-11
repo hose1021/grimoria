@@ -455,23 +455,29 @@ export function moonchildProjection(state: GameState): Player | null {
  */
 export interface BarberPromptProjection {
   stepKey: string;
-  /** The living Demon the host hands the invitation to, in seat order. */
+  /** Living candidates, in seat order; never shown on the recipient surface. */
+  demons: Player[];
   demonId: string;
   /** The players a legal pair may name. */
   seats: Player[];
 }
 
-export function barberPromptProjection(state: GameState): BarberPromptProjection | null {
+export function barberPromptProjection(
+  state: GameState,
+  actingDemonId?: string,
+): BarberPromptProjection | null {
   if (state.phase !== "night" || state.winner) return null;
   const step = currentStep(state);
   if (!step || step.roleId !== "barber" || step.done || step.skipped) return null;
   const demons = livingPlayers(state).filter((player) => roleTeam(player.roleId || "") === "demon");
-  const demon = demons[0];
+  const demon = actingDemonId ? demons.find((player) => player.id === actingDemonId) : demons[0];
   if (!demon) return null;
+  const players = orderedPlayers(state);
   return {
     stepKey: step.key,
+    demons,
     demonId: demon.id,
-    seats: orderedPlayers(state).filter(
+    seats: players.filter(
       (player) => player.id === demon.id || roleTeam(player.roleId || "") !== "demon",
     ),
   };

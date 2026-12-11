@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { klutzEntryContext } from "./sv.ts";
 import {
   SNV,
   SNV_ALL,
@@ -10320,24 +10321,30 @@ test("a same-day Klutz action names its holder when another holder has a history
   // The night queue is fixture setup; day commands below are the subject.
   state.night.queue = [];
   assert.equal(endNight(state).ok, true);
+  assert.equal(klutzEntryContext(state)?.player.id, "2");
+  assert.equal(klutzEntryContext(state)?.historical, false);
+  assert.equal(klutzEntryContext(state, "1")?.historical, true);
   const stale = applyCommand(state, {
     id: "stale-explicit-klutz",
     type: "recordKlutzChoice",
     payload: { playerId: "1", targetId: "8" },
   });
   assert.equal(stale.status, "rejected");
-  const history = applyCommand(state, {
-    id: "note-first-klutz",
-    type: "recordKlutzHistory",
-    payload: { playerId: "1", targetId: "8" },
-  });
-  assert.equal(history.status, "allowed", JSON.stringify(history));
   const current = applyCommand(state, {
     id: "choice-second-klutz",
     type: "recordKlutzChoice",
     payload: { playerId: "2", targetId: "3" },
   });
   assert.equal(current.status, "allowed", JSON.stringify(current));
+  assert.equal(klutzEntryContext(state)?.player.id, "1");
+  assert.equal(klutzEntryContext(state)?.historical, true);
+  const history = applyCommand(state, {
+    id: "note-first-klutz",
+    type: "recordKlutzHistory",
+    payload: { playerId: "1", targetId: "8" },
+  });
+  assert.equal(history.status, "allowed", JSON.stringify(history));
+  assert.equal(klutzEntryContext(state), null);
   assert.equal(state.players["1"].used.klutz, undefined);
   assert.equal(state.players["2"].used.klutzTarget, "3");
   assert.equal(state.winner, null);

@@ -6,12 +6,18 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-11
+
 ### Changed
 
+- Resolve the Artist’s private question through its dedicated day action (#211).
 - Compare released changelog sections with their local Git tags in the PR checks (#725).
 
 ### Fixed
 
+- Resolve a Minion execution when a native Minstrel makes the Poisoner and a Philosopher with the copied ability drunk, instead of rejecting the execution as a cycle (#574).
+- Let the Storyteller pick any living Demon for the Barber's private invitation without exposing other Demons on the passed device (#700).
+- Show today's unresolved Klutz choice before any unrecorded historical choice (#663).
 - Apply Minstrel drunkenness when a healthy Philosopher holds the ability and a Minion dies by execution in a mixed game (#574).
 - Let the Storyteller redirect a Sects & Violets Demon's lethal attack on the Mayor in a mixed script, including to a protected or already dead player (#574).
 - Let the Storyteller record guesses separately for the Juggler and a Philosopher with the Juggler ability, including zero guesses for either player. A Philosopher who borrows Juggler later receives their result on the night after their own first guessing day (#211).
@@ -499,7 +505,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 - Add the public and player projections that omit secret roles, bluffs and notes from shared views
 
-[Unreleased]: https://github.com/hose1021/grimoria/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/hose1021/grimoria/compare/v0.20.0...HEAD
+[0.20.0]: https://github.com/hose1021/grimoria/releases/tag/v0.20.0
 [0.15.0]: https://github.com/hose1021/grimoria/releases/tag/v0.15.0
 [0.14.0]: https://github.com/hose1021/grimoria/releases/tag/v0.14.0
 [0.13.0]: https://github.com/hose1021/grimoria/releases/tag/v0.13.0

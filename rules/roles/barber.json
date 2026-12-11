@@ -10,6 +10,10 @@
       "requirement": "If you died today or tonight, the Demon may choose 2 players (not another Demon) to swap characters.",
       "assertingTests": [
         {
+          "file": "src/application/read-models/table.test.ts",
+          "name": "the Barber host can choose either living Demon but cannot swap a different Demon (SNV-BARBER-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Barber pair with a dead Demon recorded before the pair gate still swaps and replays (SNV-BARBER-01)"
         },

@@ -11,6 +11,10 @@
       "assertingTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a same-day Klutz action names its holder when another holder has a history note (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz cannot choose a Zombuul that registers dead (SNV-KLUTZ-01)"
         },
         {

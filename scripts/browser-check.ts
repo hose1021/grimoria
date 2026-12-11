@@ -481,8 +481,8 @@ async function svDemonOutcomePrefill() {
 // player and no pair before the Demon points; another Demon is never offered;
 // a decline is a first-class answer; and the change cards after a real swap
 // stay exactly one per swapped player.
-async function seedBarberPrompt() {
-  const seeded = await page.evaluate(async () => {
+async function seedBarberPrompt(secondDemon = true) {
+  const seeded = await page.evaluate(async (secondDemon) => {
     const { model, engine, store, rules } = await window.PG_MODULES();
     const assignment = {
       1: "clockmaker",
@@ -532,9 +532,17 @@ async function seedBarberPrompt() {
     const created = engine.applyCommand(game, {
       id: "browser-barber-pithag",
       type: "completeNightStep",
-      payload: { key: pithag.key, targetIds: ["3"], roleId: "vortox", deathIds: ["2"] },
+      payload: {
+        key: pithag.key,
+        targetIds: ["3"],
+        roleId: "vortox",
+        deathIds: ["2"],
+      },
     });
     if (created.status !== "allowed") return { ok: false, created };
+    if (!secondDemon && !engine.kill(game, "3", "demon")) {
+      return { ok: false, error: "the first Demon did not die" };
+    }
     while (engine.currentStep(game) && engine.currentStep(game)!.roleId !== "barber") {
       window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
     }
@@ -550,118 +558,82 @@ async function seedBarberPrompt() {
     store.replaceState(game);
     dispatchEvent(new PopStateEvent("popstate"));
     return { ok: true };
-  });
+  }, secondDemon);
   assert.equal(seeded.ok, true, JSON.stringify(seeded));
   await settled();
   await route("/table");
 }
 
 async function barberPromptRevealsToTheActingDemon() {
+  const card = page.locator("[data-player-card]");
+  const open = page.locator('[data-act="barber-prompt"]');
+  const invite = page.locator('[data-act="barber-invite"]');
+  const hostSeat = (id: string) => page.locator(`[data-barber-seat="${id}"]`);
+  const demon = (id: string) => page.locator(`[data-barber-demon="${id}"]`);
+  const privateCard = async () => {
+    await card.waitFor();
+    assert.equal(await page.locator("[data-table-stage]").isVisible(), false);
+    assert.equal(await card.locator("[data-barber-invite]").count(), 1);
+    assert.equal(await card.locator('[data-reveal-placard="selected-you"]').count(), 1);
+    assert.equal(await card.locator('[data-role-token="barber"]').count(), 1);
+    assert.equal(await card.locator("[data-role-token]").count(), 1);
+    assert.equal(await card.locator("[data-reveal-recipient]").count(), 0);
+    assert.equal(await page.locator("[data-barber-seat], [data-barber-demon]").count(), 0);
+    await overflow();
+    return card.innerText();
+  };
+
+  // One-Demon games still hand off directly. Record a refusal as host.
   await page.setViewportSize({ width: 390, height: 844 });
-  await seedBarberPrompt();
-
-  // The host action exists only while the swap is pending.
-  assert.equal(
-    await page.locator('[data-act="barber-prompt"]').count(),
-    1,
-    "the pending Barber swap offers one host action",
-  );
-  await page.locator('[data-act="barber-prompt"]').click();
-  await page.locator("[data-player-card]").waitFor();
-  assert.equal(
-    await page.locator("[data-table-stage]").isVisible(),
-    false,
-    "the invitation covers the console before the Demon reads it",
-  );
-  assert.equal(
-    await page.locator("[data-barber-invite]").count(),
-    1,
-    "the card states the Demon's decision",
-  );
-  assert.equal(
-    await page.locator('[data-reveal-placard="selected-you"]').count(),
-    1,
-    "the pinned THIS CHARACTER SELECTED YOU placard opens the card",
-  );
-  assert.equal(
-    await page.locator('[data-role-token="barber"]').count(),
-    1,
-    "the pinned Barber token follows the placard",
-  );
-  assert.equal(
-    await page.locator("[data-player-card] [data-role-token]").count(),
-    1,
-    "the invitation names no other role",
-  );
-  assert.equal(
-    await page.locator("[data-reveal-recipient]").count(),
-    0,
-    "the invitation names no player",
-  );
-  assert.equal(
-    await page.locator("[data-barber-seat]").count(),
-    0,
-    "the pair is not chosen before the Demon points",
-  );
-  await overflow();
-  await page.screenshot({ path: join(screenshots, "barber-prompt-390.png") });
-
-  // Refusal is a first-class answer: the step is skipped and nothing changes.
+  await seedBarberPrompt(false);
+  assert.equal(await open.count(), 1);
+  await open.click();
+  const singleCard = await privateCard();
+  await page.locator('[data-act="hide-card"]').click();
+  await card.waitFor({ state: "detached" });
   const before = await page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
     return JSON.stringify({
       players: store.state.players,
-      cards: store.state.night.queue
-        .filter((candidate) => candidate.system === "rolechange")
-        .map((candidate) => candidate.key),
+      cards: store.state.night.queue.filter((entry) => entry.system === "rolechange"),
     });
   });
   await page.locator('[data-act="barber-decline"]').click();
-  await page.locator("[data-handoff-covered]").waitFor();
-  await page.locator('[data-act="hide-card"]').click();
-  await page.locator("[data-player-card]").waitFor({ state: "detached" });
+  await settled();
   const declined = await page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
-    const step = store.state.night.queue.find((candidate) => candidate.roleId === "barber");
     return {
-      skipped: step?.skipped === true,
+      skipped: store.state.night.queue.find((entry) => entry.roleId === "barber")?.skipped,
       after: JSON.stringify({
         players: store.state.players,
-        cards: store.state.night.queue
-          .filter((candidate) => candidate.system === "rolechange")
-          .map((candidate) => candidate.key),
+        cards: store.state.night.queue.filter((entry) => entry.system === "rolechange"),
       }),
     };
   });
-  assert.equal(declined.skipped, true, "a refusal closes the pending swap");
+  assert.equal(declined.skipped, true);
   assert.equal(declined.after, before, "a refusal moves no character and queues no card");
-  assert.equal(
-    await page.locator('[data-act="barber-prompt"]').count(),
-    0,
-    "the host action disappears once the swap is answered",
-  );
+  assert.equal(await open.count(), 0);
 
-  // Desktop: the same card, then a real swap with the acting Demon selectable
-  // and the second living Demon never offered.
-  await page.setViewportSize({ width: 1280, height: 900 });
+  // With two Demons the host picks either, including the second one in seat order.
   await seedBarberPrompt();
-  await overflow();
-  await page.locator('[data-act="barber-prompt"]').click();
-  await page.locator("[data-player-card]").waitFor();
+  await open.click();
+  await demon("3").waitFor();
+  await demon("8").waitFor();
+  assert.equal(await invite.count(), 0, "the host must choose the acting Demon");
+  await demon("8").click();
+  await invite.click();
+  assert.equal(await privateCard(), singleCard, "the card does not disclose a second Demon");
+  await page.screenshot({ path: join(screenshots, "barber-prompt-390.png") });
+  await page.setViewportSize({ width: 1280, height: 900 });
   await overflow();
   await page.screenshot({ path: join(screenshots, "barber-prompt-1280.png") });
-  await page.locator('[data-act="barber-choose"]').click();
-  await page.locator("[data-barber-pick]").waitFor();
-  assert.equal(
-    await page.locator('[data-barber-seat="3"]').count(),
-    1,
-    "the acting Demon may point at itself",
-  );
-  assert.equal(
-    await page.locator('[data-barber-seat="8"]').count(),
-    0,
-    "the second living Demon is never selectable",
-  );
+  await page.locator('[data-act="hide-card"]').click();
+  await card.waitFor({ state: "detached" });
+  assert.equal(await demon("8").getAttribute("aria-pressed"), "true");
+  assert.equal(await hostSeat("3").count(), 0, "another Demon is not a legal target");
+  await hostSeat("8").click();
+  await hostSeat("4").click();
+
   const leak = await page.evaluate(async () => {
     const { model, store } = await window.PG_MODULES();
     return JSON.stringify(model.publicGameView(store.state));
@@ -669,46 +641,34 @@ async function barberPromptRevealsToTheActingDemon() {
   for (const secret of ["barber", "vortox", "fanggu", "swap", "token"]) {
     assert.equal(leak.includes(secret), false, "the public view exposes no " + secret);
   }
-  await page.locator('[data-barber-seat="3"]').click();
-  await page.locator('[data-barber-seat="4"]').click();
-  await settled();
   const cardsBefore = await page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
     return store.state.night.queue
-      .filter((candidate) => candidate.system === "rolechange")
-      .map((candidate) => candidate.key);
+      .filter((entry) => entry.system === "rolechange")
+      .map((entry) => entry.key);
   });
   await page.locator('[data-act="barber-apply"]').click();
-  await page.locator("[data-handoff-covered]").waitFor();
-  await page.locator('[data-act="hide-card"]').click();
-  await page.locator("[data-player-card]").waitFor({ state: "detached" });
+  await settled();
   const swapped = await page.evaluate(async (before: string[]) => {
     const { store } = await window.PG_MODULES();
-    const queue = store.state.night.queue;
-    const cards = queue.filter((candidate) => candidate.system === "rolechange");
+    const cards = store.state.night.queue.filter((entry) => entry.system === "rolechange");
     return {
       three: store.state.players["3"].roleId,
       four: store.state.players["4"].roleId,
+      eight: store.state.players["8"].roleId,
       added: cards
-        .filter((candidate) => !before.includes(candidate.key))
-        .map((candidate) => String(candidate.actorId))
+        .filter((entry) => !before.includes(entry.key))
+        .map((entry) => String(entry.actorId))
         .sort(),
-      unique: new Set(cards.map((candidate) => candidate.key)).size === cards.length,
+      unique: new Set(cards.map((entry) => entry.key)).size === cards.length,
     };
   }, cardsBefore);
-  assert.equal(swapped.three, "klutz", "the acting Demon took the swapped character");
-  assert.equal(swapped.four, "vortox", "the partner took the Demon's character");
-  assert.deepEqual(
-    swapped.added.sort(),
-    ["3", "4"],
-    "a real swap adds exactly one change card per swapped player",
-  );
-  assert.equal(swapped.unique, true, "no change card is duplicated");
-  assert.equal(
-    await page.locator('[data-act="barber-prompt"]').count(),
-    0,
-    "the invitation cannot reopen over the change cards",
-  );
+  assert.equal(swapped.three, "vortox", "the other Demon is unchanged");
+  assert.equal(swapped.four, "fanggu");
+  assert.equal(swapped.eight, "klutz");
+  assert.deepEqual(swapped.added, ["4", "8"]);
+  assert.equal(swapped.unique, true);
+  assert.equal(await open.count(), 0, "the invitation cannot reopen over the change cards");
   await page.setViewportSize({ width: 390, height: 844 });
   await overflow();
 }
@@ -5341,52 +5301,66 @@ async function drunkSlayerFromTable() {
 // Fortune Teller, who takes targets) wakes after the Imp.
 async function klutzDayChoice() {
   await page.setViewportSize({ width: 390, height: 844 });
-  const seeded = await page.evaluate(async () => {
-    const { model, engine, store, rules } = await window.PG_MODULES();
-    const assignment: Record<string, string> = {
-      1: "klutz",
-      2: "clockmaker",
-      3: "dreamer",
-      4: "artist",
-      5: "savant",
-      6: "witch",
-      7: "fanggu",
-    };
-    const game = model.createGame(7);
-    game.scriptId = "snv";
-    game.script = {
-      ...game.script,
-      id: "snv",
-      name: "Sects and Violets",
-      edition: "snv",
-      roles: [...rules.SNV_ALL],
-    };
-    for (const id of Object.keys(assignment)) {
-      game.players[id].name = "P" + id;
-      game.players[id].claimed = true;
-    }
-    game.setup.count = 7;
-    game.setup.roles = [...new Set(Object.values(assignment))];
-    game.setup.bluffs = [...rules.SNV_ALL]
-      .filter((id) => !game.setup.roles.includes(id))
-      .slice(0, 3);
-    const dealt = engine.dealGame(game, { assignment });
-    if (!dealt.ok) return dealt;
-    engine.autoSecrets(game);
-    game.phase = "seat";
-    const started = engine.startNight(game);
-    if (!started.ok) return started;
-    while (engine.currentStep(game)) {
-      window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
-    }
-    const night = engine.endNight(game);
-    if (!night.ok) return night;
-    const executed = engine.executeByDecision(game, "1");
-    if (!executed.ok) return executed;
-    if (game.players["1"].alive) return { ok: false, errorCode: "klutz-alive" };
-    if (game.players["1"].used.klutz) return { ok: false, errorCode: "klutz-preused" };
-    return store.replaceState(game);
-  });
+  const seed = (laterKlutz: boolean) =>
+    page.evaluate(async (laterKlutz) => {
+      const { model, engine, store, rules } = await window.PG_MODULES();
+      const assignment: Record<string, string> = {
+        1: "klutz",
+        2: laterKlutz ? "philosopher" : "clockmaker",
+        3: "dreamer",
+        4: "artist",
+        5: "savant",
+        6: "witch",
+        7: "fanggu",
+      };
+      const game = model.createGame(7);
+      game.scriptId = "snv";
+      game.script = {
+        ...game.script,
+        id: "snv",
+        name: "Sects and Violets",
+        edition: "snv",
+        roles: [...rules.SNV_ALL],
+      };
+      for (const id of Object.keys(assignment)) {
+        game.players[id].name = "P" + id;
+        game.players[id].claimed = true;
+      }
+      game.setup.count = 7;
+      game.setup.roles = [...new Set(Object.values(assignment))];
+      game.setup.bluffs = [...rules.SNV_ALL]
+        .filter((id) => !game.setup.roles.includes(id))
+        .slice(0, 3);
+      const dealt = engine.dealGame(game, { assignment });
+      if (!dealt.ok) return dealt;
+      engine.autoSecrets(game);
+      game.phase = "seat";
+      const started = engine.startNight(game);
+      if (!started.ok) return started;
+      while (engine.currentStep(game)) {
+        window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
+      }
+      const night = engine.endNight(game);
+      if (!night.ok) return night;
+      const executed = engine.executeByDecision(game, "1");
+      if (!executed.ok) return executed;
+      if (game.players["1"].alive) return { ok: false, errorCode: "klutz-alive" };
+      if (game.players["1"].used.klutz) return { ok: false, errorCode: "klutz-preused" };
+      if (laterKlutz) {
+        const dusk = engine.endDay(game);
+        if (!dusk.ok) return dusk;
+        game.players["2"].used.philosopherAbility = "klutz";
+        if (!engine.kill(game, "2", "ability", { phase: "night", number: 2 }, { demon: true }))
+          return { ok: false, errorCode: "second-klutz-alive" };
+        while (engine.currentStep(game)) {
+          window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
+        }
+        const dawn = engine.endNight(game);
+        if (!dawn.ok) return dawn;
+      }
+      return store.replaceState(game);
+    }, laterKlutz);
+  const seeded = await seed(false);
   assert.equal(seeded.ok, true, JSON.stringify(seeded));
   await settled();
   await route("/table");
@@ -5429,6 +5403,33 @@ async function klutzDayChoice() {
     0,
     "a recorded choice does not offer the panel again",
   );
+
+  const later = await seed(true);
+  assert.equal(later.ok, true, JSON.stringify(later));
+  await settled();
+  await route("/table");
+  await page.keyboard.press("Escape");
+  await page.locator('[data-act="day-help"]').click();
+  await page.locator('[data-act="klutz-choice"]').waitFor({ timeout: 5000 });
+  assert.equal(await page.locator('[data-act="klutz-history"]').count(), 0);
+  await panel.selectOption("3");
+  await page.locator('[data-act="klutz-choice"]').click();
+  await page.locator('[data-act="klutz-history"]').waitFor({ timeout: 5000 });
+  await panel.selectOption("6");
+  await page.locator('[data-act="klutz-history"]').click();
+  await panel.waitFor({ state: "detached", timeout: 5000 });
+  const second = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    return {
+      used: store.state.players["2"].used.klutzTarget,
+      winner: store.state.winner,
+      historic: store.state.log.some((entry) => entry.case === "klutz-history"),
+    };
+  });
+  assert.deepEqual(second, { used: "3", winner: null, historic: true });
+  // This suite shares the page with the next night-action check.
+  await page.keyboard.press("Escape");
+  await page.locator("[data-shell-overlay]").waitFor({ state: "hidden", timeout: 5000 });
 }
 
 async function pacifistSurvivalControl() {

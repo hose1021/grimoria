@@ -31,6 +31,7 @@ import {
   JUGGLER_HOLDER_DAY_RULESET_VERSION,
   BORROWED_MINSTREL_RULESET_VERSION,
   MIXED_AND_DAY_ACTION_RULESET_VERSION,
+  MINSTREL_EXECUTION_CYCLE_RULESET_VERSION,
   keepsLatestSavantVisit,
   perHolderJugglerDays,
   refusesRegisteredDeadNominator,
@@ -94,6 +95,7 @@ const BRANCH_IDENTITIES = [
   JUGGLER_HOLDER_DAY_RULESET_VERSION,
   BORROWED_MINSTREL_RULESET_VERSION,
   MIXED_AND_DAY_ACTION_RULESET_VERSION,
+  MINSTREL_EXECUTION_CYCLE_RULESET_VERSION,
 ];
 
 const CURRENT_IDENTITIES = [
@@ -252,7 +254,7 @@ test("the outcome rule is the only new behavior the reveal identity does not hav
 });
 
 test("the command-contract identity is the only one that enforces the four audited contracts", () => {
-  assert.equal(RULESET_VERSION, MIXED_AND_DAY_ACTION_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, MINSTREL_EXECUTION_CYCLE_RULESET_VERSION);
   assert.equal(enforcesSvCommandContracts(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
   assert.equal(enforcesSvCommandContracts(undefined), true, "a direct call uses the current rule");
   assert.equal(requiresSweetheartDeathChoice(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
@@ -299,7 +301,7 @@ test("the reveal writer freezes a card only under the identity that introduced t
 });
 
 test("the split identities compose: a new game gets both fixes, each older journal keeps one", () => {
-  assert.equal(RULESET_VERSION, MIXED_AND_DAY_ACTION_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, MINSTREL_EXECUTION_CYCLE_RULESET_VERSION);
   assert.notEqual(TOKEN_REVEALS_RULESET_VERSION, SV_COMMAND_CONTRACTS_RULESET_VERSION);
   for (const version of [undefined, SV_COMMAND_CONTRACTS_RULESET_VERSION]) {
     assert.equal(queuesTokenReveals(version), true, "token reveals for " + version);
@@ -340,7 +342,7 @@ test("a journal recorded under either current identity replays deterministically
 });
 
 test("the full identity turns on every merged fix, and the released identities turn them off", () => {
-  assert.equal(RULESET_VERSION, MIXED_AND_DAY_ACTION_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, MINSTREL_EXECUTION_CYCLE_RULESET_VERSION);
   const everyFix = [
     ...MERGED_FEATURES,
     enforcesSvCommandContracts,
@@ -491,6 +493,7 @@ test("journals retain their recorded Mayor, Minstrel, Savant and Juggler behavio
     [JUGGLER_HOLDER_DAY_RULESET_VERSION, [false, false, true, true]],
     [BORROWED_MINSTREL_RULESET_VERSION, [true, true, false, false]],
     [MIXED_AND_DAY_ACTION_RULESET_VERSION, [true, true, true, true]],
+    [MINSTREL_EXECUTION_CYCLE_RULESET_VERSION, [true, true, true, true]],
   ]);
   const predicates = [
     resolvesSvMayorRedirect,

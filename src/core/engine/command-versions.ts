@@ -211,13 +211,20 @@ export const JUGGLER_HOLDER_DAY_RULESET_VERSION = "tb-bmr-snv-2026-12-11";
 export const BORROWED_MINSTREL_RULESET_VERSION = "tb-bmr-snv-2026-12-11.1";
 /** New commands combine both branches. Older journals retain their branch's feature set. */
 export const MIXED_AND_DAY_ACTION_RULESET_VERSION = "tb-bmr-snv-2026-12-11.2";
-export const RULESET_VERSION = MIXED_AND_DAY_ACTION_RULESET_VERSION;
+/** The Minstrel can suspend the poison which freed them from borrowed drunkenness. */
+export const MINSTREL_EXECUTION_CYCLE_RULESET_VERSION = "tb-bmr-snv-2026-12-11.3";
+export const RULESET_VERSION = MINSTREL_EXECUTION_CYCLE_RULESET_VERSION;
+
+export function resolvesMinstrelExecutionCycle(version: string | undefined): boolean {
+  return version == null || version === MINSTREL_EXECUTION_CYCLE_RULESET_VERSION;
+}
 
 export function triggersBorrowedMinstrel(version: string | undefined): boolean {
   return (
     version == null ||
     version === BORROWED_MINSTREL_RULESET_VERSION ||
-    version === MIXED_AND_DAY_ACTION_RULESET_VERSION
+    version === MIXED_AND_DAY_ACTION_RULESET_VERSION ||
+    version === MINSTREL_EXECUTION_CYCLE_RULESET_VERSION
   );
 }
 
@@ -229,7 +236,8 @@ export function perHolderJugglerDays(version: string | undefined): boolean {
   return (
     version == null ||
     version === JUGGLER_HOLDER_DAY_RULESET_VERSION ||
-    version === MIXED_AND_DAY_ACTION_RULESET_VERSION
+    version === MIXED_AND_DAY_ACTION_RULESET_VERSION ||
+    version === MINSTREL_EXECUTION_CYCLE_RULESET_VERSION
   );
 }
 
@@ -377,6 +385,7 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   JUGGLER_HOLDER_DAY_RULESET_VERSION,
   BORROWED_MINSTREL_RULESET_VERSION,
   MIXED_AND_DAY_ACTION_RULESET_VERSION,
+  MINSTREL_EXECUTION_CYCLE_RULESET_VERSION,
 ]);
 
 /** Whether a command recorded under this version answers a zero held for any role. */

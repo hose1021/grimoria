@@ -1887,9 +1887,9 @@
       "name": "the Artist projection sees a Drunk who is shown the Artist"
     },
     {
-      "key": "src/application/read-models/table.test.ts::the Barber invitation names only the acting Demon and never offers a second Demon (SNV-BARBER-01)",
+      "key": "src/application/read-models/table.test.ts::the Barber host can choose either living Demon but cannot swap a different Demon (SNV-BARBER-01)",
       "file": "src/application/read-models/table.test.ts",
-      "name": "the Barber invitation names only the acting Demon and never offers a second Demon (SNV-BARBER-01)"
+      "name": "the Barber host can choose either living Demon but cannot swap a different Demon (SNV-BARBER-01)"
     },
     {
       "key": "src/application/read-models/table.test.ts::the day projection exposes pending and reviewed madness to the Storyteller",
@@ -6185,6 +6185,11 @@
       "key": "src/core/engine/mixed.test.ts::cross-edition abilities apply through the same effect graph and replay (MIXED-EFFECT-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "cross-edition abilities apply through the same effect graph and replay (MIXED-EFFECT-01)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::the native Minstrel resolves when an execution suspends poison on a borrowed Minstrel (BMR-MINSTREL-01, SNV-PHILOSOPHER-02, SYS-EFFECTS-04)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "the native Minstrel resolves when an execution suspends poison on a borrowed Minstrel (BMR-MINSTREL-01, SNV-PHILOSOPHER-02, SYS-EFFECTS-04)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::the No Dashii can kill its poisoned Mayor neighbour without a redirect (TB-MAYOR-01, SNV-NODASHII-01)",
