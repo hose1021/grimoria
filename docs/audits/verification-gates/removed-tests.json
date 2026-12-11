@@ -2,6 +2,7 @@
   "version": 1,
   "note": "Test identities that may disappear from test-manifest.json. Every entry needs a reason and an owner issue; the gate fails on an entry that still exists, so the list cannot rot.",
   "removed": {
+    "src/application/read-models/table.test.ts::the Barber invitation names only the acting Demon and never offers a second Demon (SNV-BARBER-01)": "#700 replaces a first-seat assumption with either living Demon and retains the second-Demon exclusion. The browser case now also checks the nameless player handoff.",
     "src/core/engine/draft-saves.test.ts::new games use the borrowed Minstrel ruleset and earlier recorded identities keep their values": "#211/#574 updates the default ruleset and keeps the four pre-merge identities asserted.",
     "src/core/engine/command-versions.test.ts::only the registered-dead nominator identity refuses a registered-dead Virgin nominator": "#211 renames the assertion to cover the new ruleset inheriting the .23 Virgin nominator check.",
     "src/core/engine/command-versions.test.ts::the mixed Mayor ruleset and its successors offer the redirection": "#211/#574 checks both branch identities and the combined ruleset against the same historical behavior.",

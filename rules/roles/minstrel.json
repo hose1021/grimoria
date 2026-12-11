@@ -10,6 +10,10 @@
       "requirement": "When a Minion dies by execution, all other players (except Travellers) are drunk until dusk tomorrow.",
       "assertingTests": [
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the native Minstrel resolves when an execution suspends poison on a borrowed Minstrel (BMR-MINSTREL-01, SNV-PHILOSOPHER-02, SYS-EFFECTS-04)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Minion execution makes everyone except the Minstrel drunk (BMR-MINSTREL-01)"
         },

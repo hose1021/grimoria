@@ -48,9 +48,11 @@ export function TableScreen() {
       : null;
   });
   const drafts = useTableDrafts(guidedPreference, restoredDraft);
+  const [barberDemonId, setBarberDemonId] = useState("");
   const [handoff, setHandoff] = useState<{
     key: string | null;
     context: string | null;
+    barberDemonId?: string;
     state: typeof state;
   } | null>(null);
   const [rejection, setRejection] = useState<Rejection | null>(null);
@@ -84,7 +86,8 @@ export function TableScreen() {
   // covered, even restoring the original game cannot reopen it on the device.
   if (
     isHandoff &&
-    (!handoff?.context || handoff.context !== privateContext(state, overlay, handoff.key))
+    (!handoff?.context ||
+      handoff.context !== privateContext(state, overlay, handoff.key, handoff.barberDemonId))
   ) {
     drafts.setOverlay("covered");
     setHandoff(null);
@@ -161,11 +164,16 @@ export function TableScreen() {
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
   };
 
-  const openHandoff = (kind: PrivateOverlay, key: string | null) => {
+  const openHandoff = (kind: PrivateOverlay, key: string | null, demonId?: string) => {
     captureFocus();
     // The store keeps the top-level state object across publications. Keep the
     // handed-out contents fixed while an unrelated save updates that object.
-    setHandoff({ key, context: privateContext(state, kind, key), state: structuredClone(state) });
+    setHandoff({
+      key,
+      context: privateContext(state, kind, key, demonId),
+      ...(demonId ? { barberDemonId: demonId } : {}),
+      state: structuredClone(state),
+    });
     drafts.setOverlay(kind);
   };
 
@@ -274,7 +282,24 @@ export function TableScreen() {
     openBarberPrompt: () => {
       const prompt = barberPromptProjection(state);
       if (!prompt) return;
-      openHandoff("barberPrompt", prompt.stepKey);
+      setBarberDemonId(prompt.demons.length === 1 ? prompt.demonId : "");
+      if (prompt.demons.length > 1) {
+        captureFocus();
+        drafts.setOverlay("barberHost");
+      } else {
+        openHandoff("barberPrompt", prompt.stepKey, prompt.demonId);
+      }
+    },
+    selectBarberDemon: setBarberDemonId,
+    showBarberInvite: (id) => {
+      const prompt = barberPromptProjection(state, id);
+      if (prompt) openHandoff("barberPrompt", prompt.stepKey, id);
+    },
+    closeBarberInvite: () => {
+      if (barberPromptProjection(state, barberDemonId)) {
+        setHandoff(null);
+        drafts.setOverlay("barberHost");
+      } else closeOverlay();
     },
     showReveal: (reveal) => {
       drafts.setReveal(reveal);
@@ -340,7 +365,14 @@ export function TableScreen() {
     },
   };
 
-  const view: TableView = { state, viewVersion: snapshot.viewVersion, ports, drafts, actions };
+  const view: TableView = {
+    state,
+    viewVersion: snapshot.viewVersion,
+    barberDemonId,
+    ports,
+    drafts,
+    actions,
+  };
   const t = ports.strings.t;
   const privacy = isHandoff || overlay === "covered";
   const rejectionWarning = rejection ? (

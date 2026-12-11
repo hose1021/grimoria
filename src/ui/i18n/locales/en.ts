@@ -391,6 +391,10 @@ export default {
   "reveal.placard.voted-today": "Did you vote today?",
   "barber.title": "Invitation to the Demon",
   "barber.open": "Show the invitation to the Demon",
+  "barber.hostChoose": "Choose the acting Demon",
+  "barber.hostHint":
+    "Show the private invitation, then record the two players the Demon points to.",
+  "barber.returnToHost": "Return to Storyteller",
   "barber.openHint": "The Barber died: the Demon decides whether the characters swap.",
   "barber.invite":
     "You may swap the characters of two players, yourself included. You may not choose another Demon. You may decline.",

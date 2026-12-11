@@ -407,6 +407,9 @@ export default {
   "reveal.placard.voted-today": "Bu gün səs verdiniz?",
   "barber.title": "Şeytana dəvət",
   "barber.open": "Dəvəti Şeytana göstər",
+  "barber.hostChoose": "Hərəkət edən Şeytanı seçin",
+  "barber.hostHint": "Gizli dəvəti göstərin, sonra Şeytanın işarə etdiyi iki oyunçunu qeyd edin.",
+  "barber.returnToHost": "Aparıcıya qaytar",
   "barber.openHint": "Bərbər öldü: personajların dəyişib-dəyişməyəcəyinə Şeytan qərar verir.",
   "barber.invite":
     "İki oyunçunun personajlarını dəyişə bilərsiniz, özünüz də daxil olmaqla. Başqa Şeytanı seçmək olmaz. İmtina edə bilərsiniz.",

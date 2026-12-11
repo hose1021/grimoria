@@ -25,6 +25,7 @@ export type Overlay =
   | "bluffs"
   | "revealPick"
   | "reveal"
+  | "barberHost"
   | "barberPrompt"
   | null;
 

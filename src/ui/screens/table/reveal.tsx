@@ -117,31 +117,162 @@ export function RevealCard({ view }: { view: TableView }) {
   );
 }
 
-export function BarberPromptCard({ view }: { view: TableView }) {
+function BarberPair({
+  view,
+  prompt,
+  onDone,
+}: {
+  view: TableView;
+  prompt: NonNullable<ReturnType<typeof barberPromptProjection>>;
+  onDone?: () => void;
+}) {
   const { state, drafts, ports, actions } = view;
   const t = ports.strings.t;
-  const prompt = barberPromptProjection(state);
-  const [choosing, setChoosing] = useState(false);
-  const key = prompt ? `${state.createdAt}:${state.night.number}:${prompt.stepKey}` : "";
+  const key = `${state.createdAt}:${state.night.number}:${prompt.stepKey}:${prompt.demonId}`;
   const selected = (drafts.targets.get(key) || []).filter((id) =>
-    prompt ? prompt.seats.some((player) => player.id === id) : false,
+    prompt.seats.some((player) => player.id === id),
   );
-  if (!prompt) return null;
   const payload = { key: prompt.stepKey, targetIds: selected };
-  const preview = actions.preview({ type: "completeNightStep", payload });
-  const ready = selected.length === 2 && preview.status === "allowed";
-  const apply = () => {
-    actions.run({
-      type: "completeNightStep",
-      payload,
-      ...previewIdentity(preview),
-    });
-  };
+  const preview =
+    selected.length === 2 ? actions.preview({ type: "completeNightStep", payload }) : null;
+  return (
+    <div className="grid w-full gap-2" data-barber-pick>
+      <p className="m-0 text-[12px] text-ink-2">{t("barber.choose")}</p>
+      <div className="grid grid-cols-2 gap-1.5">
+        {prompt.seats.map((player) => {
+          const on = selected.includes(player.id);
+          return (
+            <button
+              key={player.id}
+              className="btn min-h-11 min-w-0 !justify-start !px-2 text-[13px]"
+              type="button"
+              data-barber-seat={player.id}
+              aria-pressed={on}
+              data-on={on ? "true" : "false"}
+              disabled={!on && selected.length === 2}
+              onClick={() => {
+                const next = on
+                  ? selected.filter((id) => id !== player.id)
+                  : [...selected, player.id];
+                drafts.putTargets(key, next);
+              }}
+            >
+              <span className="truncate">
+                {player.seat} · {displayName(player, t)}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <div className={INLINE}>
+        <button
+          className="btn btn--accent min-h-11"
+          type="button"
+          data-act="barber-apply"
+          disabled={preview?.status !== "allowed"}
+          onClick={() => {
+            if (preview?.status !== "allowed") return;
+            const result = actions.run({
+              type: "completeNightStep",
+              payload,
+              ...previewIdentity(preview),
+            });
+            if (result.status === "allowed") {
+              drafts.dropTargets(key);
+              onDone?.();
+            }
+          }}
+        >
+          {t("barber.apply")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function BarberDecline({
+  view,
+  stepKey,
+  onDone,
+}: {
+  view: TableView;
+  stepKey: string;
+  onDone?: () => void;
+}) {
+  const { actions, ports } = view;
+  return (
+    <button
+      className="btn min-h-11"
+      type="button"
+      data-act="barber-decline"
+      onClick={() => {
+        const result = actions.run({ type: "skipStep", payload: { key: stepKey } });
+        if (result.status === "allowed") onDone?.();
+      }}
+    >
+      {ports.strings.t("barber.decline")}
+    </button>
+  );
+}
+
+export function BarberHostDialog({ view }: { view: TableView }) {
+  const { state, ports, actions, barberDemonId } = view;
+  const t = ports.strings.t;
+  const pending = barberPromptProjection(state);
+  const prompt = barberDemonId ? barberPromptProjection(state, barberDemonId) : null;
+  if (!pending) return null;
+  return (
+    <ShellDialog
+      open
+      onClose={actions.closeOverlay}
+      title={t("barber.hostChoose")}
+      description={t("barber.hostHint")}
+      closeLabel={t("close")}
+    >
+      <div className="grid gap-2">
+        <div className="grid grid-cols-2 gap-1.5">
+          {pending.demons.map((demon) => (
+            <button
+              key={demon.id}
+              type="button"
+              className="btn min-h-11"
+              data-barber-demon={demon.id}
+              aria-pressed={demon.id === prompt?.demonId}
+              onClick={() => actions.selectBarberDemon(demon.id)}
+            >
+              {demon.seat} · {displayName(demon, t)}
+            </button>
+          ))}
+        </div>
+        {prompt ? (
+          <>
+            <button
+              type="button"
+              className="btn btn--accent min-h-11"
+              data-act="barber-invite"
+              onClick={() => actions.showBarberInvite(prompt.demonId)}
+            >
+              {t("barber.open")}
+            </button>
+            <BarberPair view={view} prompt={prompt} onDone={actions.closeOverlay} />
+            <BarberDecline view={view} stepKey={prompt.stepKey} onDone={actions.closeOverlay} />
+          </>
+        ) : null}
+      </div>
+    </ShellDialog>
+  );
+}
+
+export function BarberPromptCard({ view }: { view: TableView }) {
+  const { state, ports, actions, barberDemonId } = view;
+  const t = ports.strings.t;
+  const prompt = barberPromptProjection(state, barberDemonId);
+  if (!prompt) return null;
   return (
     <PlayerCardShell
       label={t("barber.title")}
-      closeLabel={t("hideCard")}
-      onClose={actions.closeOverlay}
+      closeLabel={t("barber.returnToHost")}
+      onClose={actions.closeBarberInvite}
     >
       <RevealParts
         showRecipient={false}
@@ -159,74 +290,6 @@ export function BarberPromptCard({ view }: { view: TableView }) {
       <p className="m-0 text-[14px] leading-[1.45]" data-barber-invite>
         {t("barber.invite")}
       </p>
-      {choosing ? (
-        <div className="grid w-full gap-2" data-barber-pick>
-          <p className="m-0 text-[12px] text-ink-2">{t("barber.choose")}</p>
-          <div className="grid grid-cols-2 gap-1.5">
-            {prompt.seats.map((player) => {
-              const on = selected.includes(player.id);
-              return (
-                <button
-                  key={player.id}
-                  className="btn min-h-11 min-w-0 !justify-start !px-2 text-[13px]"
-                  type="button"
-                  data-barber-seat={player.id}
-                  aria-pressed={on}
-                  data-on={on ? "true" : "false"}
-                  onClick={() => {
-                    const next = on
-                      ? selected.filter((id) => id !== player.id)
-                      : [...selected, player.id];
-                    drafts.putTargets(key, next);
-                  }}
-                >
-                  <span className="truncate">
-                    {player.seat} · {displayName(player, t)}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <div className={INLINE}>
-            <button
-              className="btn btn--accent min-h-11"
-              type="button"
-              data-act="barber-apply"
-              disabled={!ready}
-              onClick={apply}
-            >
-              {t("barber.apply")}
-            </button>
-            <button
-              className="btn min-h-11"
-              type="button"
-              data-act="barber-back"
-              onClick={() => setChoosing(false)}
-            >
-              {t("back")}
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className={`${INLINE} w-full`}>
-          <button
-            className="btn btn--accent min-h-11"
-            type="button"
-            data-act="barber-choose"
-            onClick={() => setChoosing(true)}
-          >
-            {t("barber.chooseButton")}
-          </button>
-          <button
-            className="btn min-h-11"
-            type="button"
-            data-act="barber-decline"
-            onClick={() => actions.run({ type: "skipStep", payload: { key: prompt.stepKey } })}
-          >
-            {t("barber.decline")}
-          </button>
-        </div>
-      )}
     </PlayerCardShell>
   );
 }

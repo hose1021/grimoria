@@ -389,6 +389,8 @@ export interface Effect {
   // Created by the source's own death (the Sweetheart's drunk). Unlike an
   // ordinary persistent effect, it outlives its dead source.
   onDeath?: boolean;
+  /** An impairment created by a Minstrel when a Minion dies by execution. */
+  minstrelExecution?: boolean;
   [key: string]: unknown;
 }
 

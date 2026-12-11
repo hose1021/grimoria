@@ -5,14 +5,14 @@ Canonical handoff for the owner-controlled release. Updated 2026-12-11.
 ## Current state
 
 - Published: Grimoria 0.19.0 on `main` at `b7da413d`, with tag `v0.19.0`, GitHub Release and successful Pages deployment.
-- Candidate: Grimoria 0.20.0, prepared from `dev` at `06490c35` (PR #726). New games use the combined ruleset; earlier journal identities keep their recorded behavior.
+- Candidate: Grimoria 0.20.0, prepared from `dev` at `06490c35` (PR #726). New games use ruleset `tb-bmr-snv-2026-12-11.3`; earlier journal identities keep their recorded behavior.
 - The candidate carries per-holder Savant and Juggler records, mixed-script Mayor redirection and borrowed Minstrel behavior, and the released-changelog guard.
-- Not a publication approval. The pre-existing execution effect cycle remains reproducible on 0.19.0 and the candidate's gameplay source. The reported Barber and Klutz table issues are out of scope for this candidate.
+- The candidate fixes the Minstrel execution cycle, the Barber multi-Demon handoff, and the stale Klutz note. Nothing has been merged or published.
 
 ## Release checklist 0.20.0 (owner-controlled)
 
 - [x] Prepare release metadata from `dev` at `06490c35`.
-- [ ] Verify exact-head GitHub CI and review the known gameplay issues before signing off.
+- [ ] Verify exact-head GitHub CI and independent release checks before signing off.
 - [ ] Obtain the owner's explicit merge approval before updating `main` and triggering Pages.
 - [ ] Verify the deployed Pages version.
 - [ ] Tag, publish the GitHub Release and back-merge only as authorized.

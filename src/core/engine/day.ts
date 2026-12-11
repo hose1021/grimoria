@@ -50,6 +50,7 @@ import {
   repeatsDemonWake,
   requiresMoonchildAnnouncementDay,
   resolvesDaySweetheart,
+  resolvesMinstrelExecutionCycle,
   triggersBorrowedMinstrel,
 } from "./command-versions.ts";
 import {
@@ -697,6 +698,7 @@ export function executePlayer(
           id: "eff-" + (state.effects.length + 1) + "-" + idSuffix(ports, 4),
           kind: "drunk",
           sourceId: minstrel.id,
+          ...(resolvesMinstrelExecutionCycle(ports.rulesetVersion) && { minstrelExecution: true }),
           targetId: target.id,
           start: { phase: "day", number: state.day.number },
           expires,

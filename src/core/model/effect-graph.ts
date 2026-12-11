@@ -156,15 +156,18 @@ function dependsOnSource(effect: Effect): boolean {
   return effect.permanent !== true || effect.vigormortis === true;
 }
 
-function topological(list: Effect[]): TopoResult {
+function topological(list: Effect[], assumedActive: ReadonlySet<string>): TopoResult {
   const items: CascadeItem[] = list.map((effect) => ({
     key: String(effect.id),
     kind: "impairment",
-    after: dependsOnSource(effect)
-      ? list
-          .filter((other) => other !== effect && String(other.targetId) === String(effect.sourceId))
-          .map((other) => String(other.id))
-      : [],
+    after:
+      !assumedActive.has(effect.id) && dependsOnSource(effect)
+        ? list
+            .filter(
+              (other) => other !== effect && String(other.targetId) === String(effect.sourceId),
+            )
+            .map((other) => String(other.id))
+        : [],
   }));
   const sorted = orderCascade(items);
   if (!sorted.ok) return { ok: false, cycle: sorted.keys };
@@ -177,11 +180,6 @@ function topological(list: Effect[]): TopoResult {
 
 function resolveAt(state: GameState, at: DeadAt, candidates: Effect[]): ResolveResult {
   const players = state.players || {};
-  const impaired: Set<string> = new Set();
-  for (const player of Object.values(players)) {
-    if (player && player.roleId === "drunk") impaired.add(String(player.id));
-  }
-
   const list = candidates.filter(
     (effect) =>
       impairing(effect) &&
@@ -190,7 +188,59 @@ function resolveAt(state: GameState, at: DeadAt, candidates: Effect[]): ResolveR
       !expired(effect, at) &&
       validSource(effect, players),
   );
-  const sorted = topological(list);
+  const normal = resolveOrdered(players, list);
+  if (normal.ok) return normal;
+
+  // The native Minstrel was sober when the Minion died. Keep that already
+  // triggered batch when its only feedback is the Philosopher it makes drunk:
+  // the Philosopher cannot switch the batch off by regaining their copied
+  // ability in a state where the batch was hypothetically switched off.
+  // Still require a consistent result with a sober source and no other cycle.
+  const marked = list.filter(
+    (effect) => effect.minstrelExecution === true && effect.kind === "drunk",
+  );
+  const source = marked[0]?.sourceId;
+  if (
+    source == null ||
+    players[source]?.roleId !== "minstrel" ||
+    marked.some((effect) => effect.sourceId !== source)
+  )
+    return normal;
+  const recipients = new Set(marked.map((effect) => effect.targetId));
+  const feedback = (effect: Effect) =>
+    effect.philosopher === true && effect.targetId === source && recipients.has(effect.sourceId);
+  if (!list.some(feedback)) return normal;
+  const group = new Set(marked.map((effect) => effect.id));
+  if (!normal.effectIds.some((id) => group.has(id))) return normal;
+  const off = resolveOrdered(
+    players,
+    list.filter((effect) => !group.has(effect.id)),
+  );
+  if (
+    !off.ok ||
+    list.some(
+      (effect) =>
+        effect.targetId === source &&
+        !feedback(effect) &&
+        (off.activeDrunk.has(effect.id) || off.activePoison.has(effect.id)),
+    )
+  )
+    return normal;
+  const on = resolveOrdered(players, list, group);
+  return on.ok && !on.impaired.has(source) ? on : normal;
+}
+
+function resolveOrdered(
+  players: Record<string, Player>,
+  list: Effect[],
+  assumedActive: ReadonlySet<string> = new Set(),
+): ResolveResult {
+  const impaired: Set<string> = new Set();
+  for (const player of Object.values(players)) {
+    if (player && player.roleId === "drunk") impaired.add(String(player.id));
+  }
+
+  const sorted = topological(list, assumedActive);
   if (!sorted.ok) {
     return { ok: false, errorCode: CYCLIC_EFFECT_DEPENDENCY, effectIds: sorted.cycle.sort() };
   }
@@ -202,7 +252,13 @@ function resolveAt(state: GameState, at: DeadAt, candidates: Effect[]): ResolveR
     // A dead source keeps its on-death drunk (Sweetheart) alive even while
     // impaired; every other drunk on a dead source was filtered by validSource.
     const onDeathDrunk = effect.kind === "drunk" && effect.onDeath === true;
-    if (impaired.has(sourceId) && !onDeathDrunk && effect.permanent !== true) continue;
+    if (
+      impaired.has(sourceId) &&
+      !onDeathDrunk &&
+      effect.permanent !== true &&
+      !assumedActive.has(effect.id)
+    )
+      continue;
     if (effect.kind === "poison") activePoison.add(effect.id);
     else activeDrunk.add(effect.id);
     if (effect.targetId != null) impaired.add(String(effect.targetId));

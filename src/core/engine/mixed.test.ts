@@ -4,12 +4,14 @@ import test from "node:test";
 import {
   BORROWED_MINSTREL_RULESET_VERSION,
   JUGGLER_HOLDER_DAY_RULESET_VERSION,
+  MIXED_AND_DAY_ACTION_RULESET_VERSION,
   LATE_TWIN_WIN_RULESET_VERSION,
   RULESET_VERSION,
   SV_MAYOR_REDIRECT_RULESET_VERSION,
 } from "./command-versions.ts";
 import { systemPorts } from "../model/ports.ts";
 import { isImpaired } from "./effects.ts";
+import { effectGraph } from "../model/effect-graph.ts";
 import { minionRetainsAbility } from "./retention.ts";
 import { reconcileNoDashiiPoison } from "./sv.ts";
 import {
@@ -76,7 +78,8 @@ function startMixedGame(
   bluffs: RoleId[] = ["ravenkeeper", "oracle", "tealady"],
   rulesetVersion = RULESET_VERSION,
 ) {
-  const state = createGame(7);
+  const count = Object.keys(assignment).length;
+  const state = createGame(count);
   const runtime = createRuntime();
   let sent = 0;
   const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
@@ -91,7 +94,7 @@ function startMixedGame(
   run("bagUpdate", {
     patch: {
       script,
-      count: 7,
+      count,
       resetRoster: true,
       roles: Object.values(assignment),
       bluffs,
@@ -240,6 +243,91 @@ test("a Philosopher with the Minstrel ability makes the other seats drunk until 
       run("endDay");
       assert.equal(isImpaired(state, "7"), false, "the Demon is sober at the start of night three");
     }
+    const rebuilt = replay(state.journal, runtime);
+    assert.ok(rebuilt.ok, JSON.stringify(rebuilt));
+    assert.deepEqual(canonicalState(rebuilt.state), canonicalState(state));
+  }
+});
+
+test("the native Minstrel resolves when an execution suspends poison on a borrowed Minstrel (BMR-MINSTREL-01, SNV-PHILOSOPHER-02, SYS-EFFECTS-04)", () => {
+  const assignment = {
+    "1": "philosopher",
+    "2": "soldier",
+    "3": "mayor",
+    "4": "minstrel",
+    "5": "monk",
+    "6": "scarletwoman",
+    "7": "imp",
+    "8": "poisoner",
+    "9": "ravenkeeper",
+    "10": "slayer",
+  };
+  const bluffs = ["artist", "chef", "tealady"];
+  const script: Script = {
+    id: "custom-mixed-minstrel-cycle",
+    name: "Minstrel and Poisoner",
+    edition: "custom",
+    source: "file",
+    roles: [...Object.values(assignment), ...bluffs],
+  };
+  for (const version of [RULESET_VERSION, MIXED_AND_DAY_ACTION_RULESET_VERSION]) {
+    const { state, runtime, run } = startMixedGame(script, assignment, bluffs, version);
+    assert.equal(state.script.manualOnly, false);
+    for (const night of [1, 2]) {
+      for (let step = currentStep(state); step; step = currentStep(state)) {
+        const targets =
+          step.roleId === "poisoner"
+            ? [night === 1 ? "2" : "1"]
+            : step.roleId === "imp"
+              ? ["10"]
+              : step.roleId === "monk"
+                ? ["3"]
+                : undefined;
+        run("completeNightStep", {
+          key: step.key,
+          ...(step.roleId === "philosopher" ? { roleId: "minstrel" } : {}),
+          ...(targets ? { targetIds: targets } : {}),
+        });
+      }
+      run("endNight");
+      if (night === 1) run("endDay");
+    }
+
+    assert.equal(state.players["1"].used.philosopherAbility, "minstrel");
+    assert.ok(isImpaired(state, "1"), "the Philosopher is poisoned before the execution");
+    assert.equal(isImpaired(state, "4"), false, "the native Minstrel is sober");
+    if (version === MIXED_AND_DAY_ACTION_RULESET_VERSION) {
+      const before = canonicalState(state);
+      const execution = applyCommand(
+        state,
+        {
+          id: "legacy-minstrel-execution",
+          type: "executeByDecision",
+          payload: { playerId: "6" },
+          at: AT,
+          rulesetVersion: version,
+        },
+        runtime,
+      );
+      assert.equal(execution.status, "rejected");
+      assert.equal(execution.errorCode, "CYCLIC_EFFECT_DEPENDENCY");
+      assert.deepEqual(canonicalState(state), before);
+      continue;
+    }
+
+    run("executeByDecision", { playerId: "6" });
+    assert.equal(state.players["6"].alive, false);
+    assert.equal(isImpaired(state, "4"), false, "the native Minstrel remains sober");
+    assert.ok(isImpaired(state, "1"), "the Philosopher is now drunk");
+    assert.ok(isImpaired(state, "8"), "the Minstrel makes the Poisoner drunk");
+    const graph = effectGraph(state);
+    if (!graph.ok) assert.fail(JSON.stringify(graph));
+    assert.equal(graph.activePoison.size, 0, "the Poisoner's effect is suspended");
+    const afterExpiry = effectGraph(state, { phase: "night", number: 4 });
+    if (!afterExpiry.ok) assert.fail(JSON.stringify(afterExpiry));
+    assert.equal(afterExpiry.impaired.has("1"), false);
+    assert.equal(afterExpiry.impaired.has("8"), false);
+    assert.ok(afterExpiry.impaired.has("4"), "the copied ability resumes after dusk");
     const rebuilt = replay(state.journal, runtime);
     assert.ok(rebuilt.ok, JSON.stringify(rebuilt));
     assert.deepEqual(canonicalState(rebuilt.state), canonicalState(state));

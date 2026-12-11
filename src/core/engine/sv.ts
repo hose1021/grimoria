@@ -1702,6 +1702,11 @@ export function recordKlutzChoice(
 /** The host may annotate an already-made public choice, not make one later. */
 export function klutzEntryContext(state: GameState, playerId?: string) {
   if (state.phase !== "day" || state.winner) return null;
+  let firstHistorical: {
+    player: Player;
+    death: GameState["deaths"][number] | undefined;
+    historical: boolean;
+  } | null = null;
   for (const player of orderedPlayers(state)) {
     if (
       (playerId && player.id !== playerId) ||
@@ -1717,9 +1722,12 @@ export function klutzEntryContext(state: GameState, playerId?: string) {
       state.log.some((line) => line.case === "klutz-history" && line.deathId === death?.id)
     )
       continue;
-    return { player, death, historical };
+    const entry = { player, death, historical };
+    // A current choice can still determine the winner. A historical note cannot.
+    if (!historical) return entry;
+    firstHistorical ??= entry;
   }
-  return null;
+  return firstHistorical;
 }
 
 export function recordKlutzHistory(
