@@ -240,6 +240,10 @@
       "requirement": "Poison and drunk cycles",
       "assertingTests": [
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the native Minstrel resolves when an execution suspends poison on a borrowed Minstrel (BMR-MINSTREL-01, SNV-PHILOSOPHER-02, SYS-EFFECTS-04)"
+        },
+        {
           "file": "src/core/engine/commands.test.ts",
           "name": "a permanent effect holds while its source is already poisoned, in either visiting order (SYS-EFFECTS-04, BMR-GOON-01)"
         },
@@ -327,6 +331,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "execution requires at least half the living players (SYS-VOTES-02)"
+        },
+        {
+          "file": "src/core/engine/acceptance.test.ts",
+          "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
         }
       ]
     },
@@ -353,6 +361,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the unique most-voted nominee is executed, and a tie blocks every execution (SYS-VOTES-04)"
+        },
+        {
+          "file": "src/core/engine/acceptance.test.ts",
+          "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
         }
       ]
     },

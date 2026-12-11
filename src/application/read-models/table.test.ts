@@ -21,7 +21,7 @@ import {
 } from "../../core/engine/index.ts";
 import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "../../core/engine/command-versions.ts";
 import { createGame, livingPlayers } from "../../core/model/state.ts";
-import { badMoonRisingScript } from "../../core/model/scripts.ts";
+import { badMoonRisingScript, sectsAndVioletsScript } from "../../core/model/scripts.ts";
 import type { CommandInput } from "../../core/commands/contracts.ts";
 import type { Command, Effect, GameState, NightStep } from "../../core/model/types.ts";
 import { previewOnState } from "../dispatch/preview.ts";
@@ -29,6 +29,7 @@ import {
   abnormalLedgerConsumer,
   artistProjection,
   barberPromptProjection,
+  jugglerProjections,
   mayorRedirectNeeded,
   madnessReviewProjection,
   nominatorChoices,
@@ -45,6 +46,36 @@ import {
   tableProjection,
   targetBounds,
 } from "./table.ts";
+
+test("Juggler panels show only their holder's recorded guesses (SNV-JUGGLER-01)", () => {
+  const state = createGame(7);
+  state.script = sectsAndVioletsScript();
+  state.phase = "day";
+  state.day.number = 1;
+  state.players["1"].roleId = "philosopher";
+  state.players["1"].used.philosopherAbility = "juggler";
+  state.players["2"].roleId = "juggler";
+  const panels = () => jugglerProjections(state).map(({ holder, guesses }) => [holder.id, guesses]);
+  const legacy = { holderId: "2", day: 1, guesses: { "5": "poisoner" } };
+  state.juggler = legacy;
+  assert.deepEqual(panels(), [
+    ["1", null],
+    ["2", legacy.guesses],
+  ]);
+
+  state.jugglers = { "1": { holderId: "1", day: 1, guesses: [] }, "2": legacy };
+  state.juggler = state.jugglers["1"]!;
+  assert.deepEqual(
+    panels(),
+    [
+      ["1", []],
+      ["2", legacy.guesses],
+    ],
+    "zero guesses is a record",
+  );
+  state.players["1"].used.juggler = true;
+  assert.deepEqual(panels(), [["2", legacy.guesses]], "a resolved holder no longer guesses");
+});
 
 const ASSIGNMENT: Record<string, string> = {
   "1": "mayor",
@@ -1036,7 +1067,7 @@ test("seatProjection keeps a drunk and a poisoned state apart (UI-074)", () => {
   assert.equal(both.impaired, true);
 });
 
-test("the Barber invitation names only the acting Demon and never offers a second Demon (SNV-BARBER-01)", () => {
+test("the Barber host can choose either living Demon but cannot swap a different Demon (SNV-BARBER-01)", () => {
   const state = createGame(6);
   for (const player of Object.values(state.players)) {
     player.claimed = true;
@@ -1074,14 +1105,20 @@ test("the Barber invitation names only the acting Demon and never offers a secon
 
   const prompt = barberPromptProjection(state);
   assert.equal(prompt?.stepKey, "n2-barber");
-  assert.equal(prompt?.demonId, "3", "the first living Demon in seat order acts");
   assert.deepEqual(
-    prompt?.seats.map((player) => player.id),
-    ["1", "2", "3", "4", "6"],
-    "the acting Demon is selectable and the second Demon is not",
+    prompt?.demons.map((player) => player.id),
+    ["3", "5"],
+  );
+  const second = barberPromptProjection(state, "5");
+  assert.equal(second?.demonId, "5", "the Storyteller can choose the other Demon");
+  assert.deepEqual(
+    second?.seats.map((player) => player.id),
+    ["1", "2", "4", "5", "6"],
+    "the chosen Demon is selectable and a different Demon is not",
   );
 
   state.players["3"]!.alive = false;
+  assert.equal(barberPromptProjection(state, "3"), null, "cannot retain a dead chooser");
   assert.equal(
     barberPromptProjection(state)?.demonId,
     "5",

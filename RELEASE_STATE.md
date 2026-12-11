@@ -1,23 +1,22 @@
 # Release state
 
-Canonical handoff for the owner-controlled release. Updated 2026-12-09.
+Canonical handoff for the owner-controlled release. Updated 2026-12-11.
 
 ## Current state
 
-- Release 0.18.0 is on `main` at `c675c5d9` (PR #685), with tag `v0.18.0` on that commit, the GitHub Release "Grimoria 0.18.0" published and latest, and Pages served from `https://hose1021.github.io/grimoria/`. The back-merge into `dev` was PR #689.
-- `dev` is at `fd88fbf8`, 121 commits ahead of `main`; `main` is an ancestor of `dev`.
-- Candidate 0.19.0: branch `release-0.19.0` cut from `dev` `fd88fbf8` plus release metadata only. It carries two capabilities (#662 private Barber invitation for the acting Demon, #702 private Trouble Brewing Town Square notebook), the mixed-script honesty and win-check fix (#574), the rules-gate fixes (#704, #709, #713), the Virgin registered-dead nominator refusal (#706), the orphaned gate test run (#692), the contract source-file check (#697) and the dead components removal (#687, #688). Two capabilities make this a minor.
-- `VERSION` is `0.19.0` on the candidate and `CHANGELOG.md` carries `## [0.19.0] - 2026-12-09` as the newest section.
-- No owner step for 0.19.0 has happened: nothing is merged, tagged or published.
+- Published: Grimoria 0.19.0 on `main` at `b7da413d`, with tag `v0.19.0`, GitHub Release and successful Pages deployment.
+- Candidate: Grimoria 0.20.0, prepared from `dev` at `06490c35` (PR #726). New games use ruleset `tb-bmr-snv-2026-12-11.3`; earlier journal identities keep their recorded behavior.
+- The candidate carries per-holder Savant and Juggler records, mixed-script Mayor redirection and borrowed Minstrel behavior, and the released-changelog guard.
+- The candidate fixes the Minstrel execution cycle, the Barber multi-Demon handoff, and the stale Klutz note. Nothing has been merged or published.
 
-## Release checklist 0.19.0 (owner-controlled)
+## Release checklist 0.20.0 (owner-controlled)
 
-- [x] Prepare the 0.19.0 metadata from the `dev` tree at `fd88fbf8`.
-- [ ] Verify preflight, exact-head GitHub CI and independent review.
-- [ ] Owner authorizes the PR merge into `main`, which triggers Pages.
+- [x] Prepare release metadata from `dev` at `06490c35`.
+- [ ] Verify exact-head GitHub CI and independent release checks before signing off.
+- [ ] Obtain the owner's explicit merge approval before updating `main` and triggering Pages.
 - [ ] Verify the deployed Pages version.
-- [ ] Tag `v0.19.0`, publish the GitHub Release and back-merge `main` into `dev` only as authorized.
-- [ ] Owner-only: final integrated acceptance report in #223 (open).
+- [ ] Tag, publish the GitHub Release and back-merge only as authorized.
+- [ ] Owner-only: final integrated acceptance report in #223.
 
 ## Historical baselines (do not treat as current)
 
@@ -31,7 +30,7 @@ The sections below describe the 0.6.0 baseline and earlier evidence. They are hi
 
 ## Earlier `dev` evidence (`47f9d38`)
 
-This section is historical evidence from an earlier dev tree. The 0.18.0 release is the current record.
+This section is historical evidence from an earlier dev tree. Refer to Current state above for the published version.
 
 | Check | Result |
 | --- | --- |

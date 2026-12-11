@@ -19,6 +19,7 @@ export function privateContext(
   state: GameState,
   kind: PrivateOverlay,
   key: string | null,
+  barberDemonId?: string,
 ): string | null {
   const session = handoffSession(state);
   // A manual reveal is a conversation aid, not a night step: only another game,
@@ -36,7 +37,7 @@ export function privateContext(
   // decline or any change of the acting Demon closes it, so the change cards
   // that follow a real swap are never replaced or duplicated.
   if (kind === "barberPrompt") {
-    const prompt = barberPromptProjection(state);
+    const prompt = barberPromptProjection(state, barberDemonId);
     return prompt && prompt.stepKey === key
       ? JSON.stringify([
           session,

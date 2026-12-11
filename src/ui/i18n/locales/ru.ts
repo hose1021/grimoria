@@ -389,6 +389,10 @@ export default {
   "reveal.placard.voted-today": "Вы сегодня голосовали?",
   "barber.title": "Приглашение Демону",
   "barber.open": "Показать приглашение Демону",
+  "barber.hostChoose": "Выберите действующего Демона",
+  "barber.hostHint":
+    "Покажите приватное приглашение, затем отметьте двух игроков, на которых указал Демон.",
+  "barber.returnToHost": "Вернуть ведущему",
   "barber.openHint": "Цирюльник умер: Демон решает, менять ли персонажей.",
   "barber.invite":
     "Вы можете поменять персонажей двух игроков — себя в том числе. Другого Демона выбрать нельзя. Можно отказаться.",
@@ -832,7 +836,7 @@ export default {
   "hostChoice.towncrier-answer": "Ответ Глашатая.",
   "hostChoice.information-pair": "Показана пара.",
   "hostChoice.pacifist-survival": "Пацифист спас казнённого.",
-  "ui.blockRedirect": "Выберите принудительное перенаправление.",
+  "ui.blockRedirect": "Решите, перенаправлять ли атаку.",
   "ui.consequence.target": "Цель выбрана",
   "ui.consequence.applied": "Состояние применено",
   "ui.consequence.death": "Игрок погибнет",
@@ -952,7 +956,7 @@ export default {
   answerResult: "Ответ: {value}.",
   demonResult: "Демон: {name}.",
   demonInfoResult: "Приспешники: {minions}. Блефы: {bluffs}.",
-  mayorRedirectResult: "{name} умирает вместо Мэра",
+  mayorRedirectResult: "Новая цель атаки — {name}",
   mayorRedirectDead: "Никто не погибает ({name} уже мёртв)",
   mayorRedirectProtected: "Никто не погибает ({name} под защитой)",
   screenLoading: "Загрузка…",

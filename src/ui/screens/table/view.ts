@@ -36,6 +36,9 @@ export interface TableActions {
   openReveal(): void;
   /** Opens the private Barber invitation for the acting Demon. */
   openBarberPrompt(): void;
+  selectBarberDemon(id: string): void;
+  showBarberInvite(id: string): void;
+  closeBarberInvite(): void;
   /** Freezes one reveal and shows it on the private handoff surface. */
   showReveal(reveal: PrivateReveal): void;
   openExport(): void;
@@ -53,6 +56,7 @@ export interface TableView {
   state: GameState;
   /** The store publication counter; invalidates memoized previews. */
   viewVersion: number;
+  barberDemonId: string;
   ports: ShellPorts;
   drafts: TableDrafts;
   actions: TableActions;

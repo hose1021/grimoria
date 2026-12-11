@@ -391,6 +391,10 @@ export default {
   "reveal.placard.voted-today": "Did you vote today?",
   "barber.title": "Invitation to the Demon",
   "barber.open": "Show the invitation to the Demon",
+  "barber.hostChoose": "Choose the acting Demon",
+  "barber.hostHint":
+    "Show the private invitation, then record the two players the Demon points to.",
+  "barber.returnToHost": "Return to Storyteller",
   "barber.openHint": "The Barber died: the Demon decides whether the characters swap.",
   "barber.invite":
     "You may swap the characters of two players, yourself included. You may not choose another Demon. You may decline.",
@@ -830,7 +834,7 @@ export default {
   "hostChoice.towncrier-answer": "The Town Crier's answer.",
   "hostChoice.information-pair": "A pair was shown.",
   "hostChoice.pacifist-survival": "The Pacifist spared an executed player.",
-  "ui.blockRedirect": "Choose the forced redirection.",
+  "ui.blockRedirect": "Decide whether to redirect the attack.",
   "ui.consequence.target": "Target chosen",
   "ui.consequence.applied": "State applied",
   "ui.consequence.death": "Player dies",
@@ -951,7 +955,7 @@ export default {
   answerResult: "Answer: {value}.",
   demonResult: "Demon: {name}.",
   demonInfoResult: "Minions: {minions}. Bluffs: {bluffs}.",
-  mayorRedirectResult: "{name} dies instead of the Mayor",
+  mayorRedirectResult: "Redirect the attack to {name}",
   mayorRedirectDead: "No one dies ({name} is already dead)",
   mayorRedirectProtected: "No one dies ({name} is protected)",
   screenLoading: "Loading…",

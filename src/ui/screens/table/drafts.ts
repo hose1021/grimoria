@@ -25,6 +25,7 @@ export type Overlay =
   | "bluffs"
   | "revealPick"
   | "reveal"
+  | "barberHost"
   | "barberPrompt"
   | null;
 
@@ -44,6 +45,11 @@ function useMap<T>(initial: Map<string, T>) {
   }, []);
   const reset = useCallback(() => setMap(new Map()), []);
   return { map, put, drop, reset };
+}
+
+interface JugglerDraft {
+  target: string;
+  role: string;
 }
 
 export interface TableDrafts {
@@ -90,10 +96,8 @@ export interface TableDrafts {
   setMoonchildTarget(value: string): void;
   klutzTarget: string;
   setKlutzTarget(value: string): void;
-  jugglerTarget: string;
-  setJugglerTarget(value: string): void;
-  jugglerRole: string;
-  setJugglerRole(value: string): void;
+  jugglerGuesses: Map<string, JugglerDraft>;
+  putJugglerGuess(key: string, draft: JugglerDraft): void;
   targets: Map<string, string[]>;
   putTargets(key: string, value: string[]): void;
   dropTargets(key: string): void;
@@ -146,8 +150,7 @@ export function useTableDrafts(
   const [winnerTeam, setWinnerTeam] = useState<"good" | "evil">("good");
   const [moonchildTarget, setMoonchildTarget] = useState("");
   const [klutzTarget, setKlutzTarget] = useState("");
-  const [jugglerTarget, setJugglerTarget] = useState("");
-  const [jugglerRole, setJugglerRole] = useState("");
+  const jugglerGuesses = useMap<JugglerDraft>(new Map());
   const targets = useMap<string[]>(restoredMap(restored, restored?.targets));
   const redirects = useMap<string | null>(restoredMap(restored, restored?.redirect));
   const registrations = useMap<Record<string, string>>(
@@ -236,10 +239,8 @@ export function useTableDrafts(
     setMoonchildTarget,
     klutzTarget,
     setKlutzTarget,
-    jugglerTarget,
-    setJugglerTarget,
-    jugglerRole,
-    setJugglerRole,
+    jugglerGuesses: jugglerGuesses.map,
+    putJugglerGuess: jugglerGuesses.put,
     targets: targets.map,
     putTargets: targets.put,
     dropTargets: targets.drop,
