@@ -6,8 +6,11 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-11
+
 ### Changed
 
+- Resolve the Artist’s private question through its dedicated day action (#211).
 - Compare released changelog sections with their local Git tags in the PR checks (#725).
 
 ### Fixed
@@ -499,7 +502,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 - Add the public and player projections that omit secret roles, bluffs and notes from shared views
 
-[Unreleased]: https://github.com/hose1021/grimoria/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/hose1021/grimoria/compare/v0.20.0...HEAD
+[0.20.0]: https://github.com/hose1021/grimoria/releases/tag/v0.20.0
 [0.15.0]: https://github.com/hose1021/grimoria/releases/tag/v0.15.0
 [0.14.0]: https://github.com/hose1021/grimoria/releases/tag/v0.14.0
 [0.13.0]: https://github.com/hose1021/grimoria/releases/tag/v0.13.0
