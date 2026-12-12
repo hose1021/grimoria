@@ -1232,6 +1232,26 @@
       "name": "F-021 the step given gate has a unit oracle"
     },
     {
+      "key": "scripts/verification/gate-rules.test.ts::a BROWSER_VERIFIED contract must name a browser case the suite runs",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a BROWSER_VERIFIED contract must name a browser case the suite runs"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a COMPONENT_TESTED contract needs an existing src/ui test",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a COMPONENT_TESTED contract needs an existing src/ui test"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a COMPONENT_TESTED contract needs its cited test in the manifest",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a COMPONENT_TESTED contract needs its cited test in the manifest"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a contract exception fails when the contract already has behavioral evidence",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a contract exception fails when the contract already has behavioral evidence"
+    },
+    {
       "key": "scripts/verification/gate-rules.test.ts::a contract source check reports every missing path",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "a contract source check reports every missing path"
@@ -1252,6 +1272,16 @@
       "name": "a contract that cites a missing source file fails and names the contract"
     },
     {
+      "key": "scripts/verification/gate-rules.test.ts::a CONTRACT_TESTED contract fails without a UI test whose name carries its rule id",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a CONTRACT_TESTED contract fails without a UI test whose name carries its rule id"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a CONTRACT_TESTED contract passes when a UI test name carries its rule id",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a CONTRACT_TESTED contract passes when a UI test name carries its rule id"
+    },
+    {
       "key": "scripts/verification/gate-rules.test.ts::a missing citing test fails a verified rule",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "a missing citing test fails a verified rule"
@@ -1260,6 +1290,11 @@
       "key": "scripts/verification/gate-rules.test.ts::a removed test fails without an allowlist entry",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "a removed test fails without an allowlist entry"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a rule exception reason must name its rule id",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a rule exception reason must name its rule id"
     },
     {
       "key": "scripts/verification/gate-rules.test.ts::a running citing test passes a verified rule",
@@ -1275,6 +1310,11 @@
       "key": "scripts/verification/gate-rules.test.ts::a test that becomes skipped counts as removed coverage",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "a test that becomes skipped counts as removed coverage"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a UI contract exception needs a reason and cannot be stale",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a UI contract exception needs a reason and cannot be stale"
     },
     {
       "key": "scripts/verification/gate-rules.test.ts::an allowlist entry for a living test is stale and fails",
@@ -1302,6 +1342,11 @@
       "name": "an atomic entry with a host-choice row is partial"
     },
     {
+      "key": "scripts/verification/gate-rules.test.ts::an excepted contract does not cover its rules",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "an excepted contract does not cover its rules"
+    },
+    {
       "key": "scripts/verification/gate-rules.test.ts::an official rule without an atomic entry is role-level, never verified",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "an official rule without an atomic entry is role-level, never verified"
@@ -1310,6 +1355,11 @@
       "key": "scripts/verification/gate-rules.test.ts::dropping an atomic mapping fails without an allowlist entry",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "dropping an atomic mapping fails without an allowlist entry"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::every verified rule needs a UI contract or an explicit exception",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "every verified rule needs a UI contract or an explicit exception"
     },
     {
       "key": "scripts/verification/source-text.test.ts::commandReferences counts dispatch sites but not comment mentions",
@@ -1350,6 +1400,21 @@
       "key": "scripts/verification/source-text.test.ts::testDeclarations treats every test in a skipped suite as skipped",
       "file": "scripts/verification/source-text.test.ts",
       "name": "testDeclarations treats every test in a skipped suite as skipped"
+    },
+    {
+      "key": "scripts/verification/sync-ui-contracts.test.ts::sync-ui-contracts fails on an unmentioned verified rule",
+      "file": "scripts/verification/sync-ui-contracts.test.ts",
+      "name": "sync-ui-contracts fails on an unmentioned verified rule"
+    },
+    {
+      "key": "scripts/verification/sync-ui-contracts.test.ts::sync-ui-contracts passes when the verified rule has an exception",
+      "file": "scripts/verification/sync-ui-contracts.test.ts",
+      "name": "sync-ui-contracts passes when the verified rule has an exception"
+    },
+    {
+      "key": "scripts/verification/sync-ui-contracts.test.ts::sync-ui-contracts rejects a stale rule exception",
+      "file": "scripts/verification/sync-ui-contracts.test.ts",
+      "name": "sync-ui-contracts rejects a stale rule exception"
     },
     {
       "key": "scripts/verification/verify-grimoria.test.ts::a release plan clears inherited selectors and keeps the full suite",

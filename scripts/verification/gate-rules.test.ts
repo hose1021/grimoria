@@ -6,8 +6,11 @@ import {
   coveragePinFailures,
   downgradeFailures,
   officialRuleStatus,
+  uiContractEvidenceFailures,
+  uiRuleCoverageFailures,
   verifiedCitationFailure,
 } from "./gate-rules.ts";
+import type { UiException } from "./gate-rules.ts";
 
 test("a removed test fails without an allowlist entry", () => {
   assert.deepEqual(
@@ -193,5 +196,271 @@ test("a contract source check reports every missing path", () => {
       exists: () => false,
     }),
     ["UI-076 cites missing source src/ui/a.ts", "UI-076 cites missing source src/ui/b.ts"],
+  );
+});
+
+const exception = (id: string, overrides: Partial<UiException> = {}): UiException => ({
+  id,
+  reason: "Reviewed exception for " + id,
+  decidedBy: "Chief",
+  date: "2026-12-12",
+  ...overrides,
+});
+
+test("a CONTRACT_TESTED contract fails without a UI test whose name carries its rule id", () => {
+  const entries = new Map([
+    [
+      "src/ui/screens/a.test.ts::renders the screen",
+      { key: "src/ui/screens/a.test.ts::renders the screen" },
+    ],
+  ]);
+  assert.deepEqual(
+    uiContractEvidenceFailures({
+      contracts: [
+        {
+          id: "UI-900",
+          evidence: "CONTRACT_TESTED",
+          ruleIds: ["SYS-UI-01"],
+          testRefs: ["src/ui/screens/a.test.ts"],
+          tests: "",
+        },
+      ],
+      entries,
+      exceptions: [],
+    }),
+    ["UI-900 is CONTRACT_TESTED without a UI test whose name carries one of SYS-UI-01"],
+  );
+});
+
+test("a CONTRACT_TESTED contract passes when a UI test name carries its rule id", () => {
+  const entries = new Map([
+    [
+      "src/ui/screens/a.test.ts::renders SYS-UI-01",
+      { key: "src/ui/screens/a.test.ts::renders SYS-UI-01" },
+    ],
+  ]);
+  assert.deepEqual(
+    uiContractEvidenceFailures({
+      contracts: [
+        {
+          id: "UI-900",
+          evidence: "CONTRACT_TESTED",
+          ruleIds: ["SYS-UI-01"],
+          testRefs: ["src/ui/screens/a.test.ts"],
+          tests: "",
+        },
+      ],
+      entries,
+      exceptions: [],
+    }),
+    [],
+  );
+});
+
+test("a COMPONENT_TESTED contract needs an existing src/ui test", () => {
+  assert.deepEqual(
+    uiContractEvidenceFailures({
+      contracts: [
+        {
+          id: "UI-901",
+          evidence: "COMPONENT_TESTED",
+          ruleIds: [],
+          testRefs: ["src/core/a.test.ts"],
+          tests: "",
+        },
+      ],
+      entries: new Map(),
+      exceptions: [],
+    }),
+    ["UI-901 is COMPONENT_TESTED without a src/ui test"],
+  );
+});
+
+test("a UI contract exception needs a reason and cannot be stale", () => {
+  const entries = new Map<string, { key: string }>();
+  const contracts = [
+    {
+      id: "UI-902",
+      evidence: "CONTRACT_TESTED",
+      ruleIds: ["X-01"],
+      testRefs: ["src/core/a.test.ts"],
+      tests: "",
+    },
+  ];
+  assert.ok(
+    uiContractEvidenceFailures({
+      contracts,
+      entries,
+      exceptions: [exception("UI-902", { reason: "" })],
+    }).some((failure) => failure.includes("needs a reason")),
+  );
+  assert.ok(
+    uiContractEvidenceFailures({
+      contracts,
+      entries,
+      exceptions: [exception("UI-999")],
+    }).some((failure) => failure.includes("stale id UI-999")),
+  );
+});
+
+test("every verified rule needs a UI contract or an explicit exception", () => {
+  assert.deepEqual(
+    uiRuleCoverageFailures({
+      verifiedRuleIds: ["A-01", "B-01"],
+      contracts: [{ id: "UI-TEST", ruleIds: ["A-01"] }],
+      contractExceptions: [],
+      exceptions: [],
+    }),
+    ["verified engine rule B-01 has no UI contract and no exception"],
+  );
+  assert.deepEqual(
+    uiRuleCoverageFailures({
+      verifiedRuleIds: ["A-01", "B-01"],
+      contracts: [{ id: "UI-TEST", ruleIds: ["A-01"] }],
+      contractExceptions: [],
+      exceptions: [exception("B-01")],
+    }),
+    [],
+  );
+  assert.ok(
+    uiRuleCoverageFailures({
+      verifiedRuleIds: ["A-01"],
+      contracts: [{ id: "UI-TEST", ruleIds: ["A-01"] }],
+      contractExceptions: [],
+      exceptions: [exception("A-01")],
+    }).some((failure) => failure.includes("already has a UI contract")),
+  );
+  assert.ok(
+    uiRuleCoverageFailures({
+      verifiedRuleIds: ["A-01"],
+      contracts: [{ id: "UI-TEST", ruleIds: [] }],
+      contractExceptions: [],
+      exceptions: [exception("Z-99")],
+    }).some((failure) => failure.includes("stale id Z-99")),
+  );
+});
+
+test("a BROWSER_VERIFIED contract must name a browser case the suite runs", () => {
+  const entries = new Map([
+    ["scripts/browser-check.ts::real case", { key: "scripts/browser-check.ts::real case" }],
+  ]);
+  const contract = (id: string, tests: string) => ({
+    id,
+    evidence: "BROWSER_VERIFIED",
+    ruleIds: ["SYS-UI-02"],
+    testRefs: ["scripts/browser-check.ts"],
+    tests,
+  });
+  assert.deepEqual(
+    uiContractEvidenceFailures({
+      contracts: [contract("UI-910", "scripts/browser-check.ts imaginary case")],
+      entries,
+      exceptions: [],
+    }),
+    ["UI-910 names a browser case the suite does not run: imaginary case"],
+  );
+  assert.deepEqual(
+    uiContractEvidenceFailures({
+      contracts: [contract("UI-911", "scripts/browser-check.ts real case")],
+      entries,
+      exceptions: [],
+    }),
+    [],
+  );
+  assert.deepEqual(
+    uiContractEvidenceFailures({
+      contracts: [contract("UI-912", "scripts/browser-check.ts")],
+      entries,
+      exceptions: [],
+    }),
+    ["UI-912 is BROWSER_VERIFIED without a named browser case"],
+  );
+});
+
+test("a contract exception fails when the contract already has behavioral evidence", () => {
+  const entries = new Map([
+    ["scripts/browser-check.ts::real case", { key: "scripts/browser-check.ts::real case" }],
+  ]);
+  assert.deepEqual(
+    uiContractEvidenceFailures({
+      contracts: [
+        {
+          id: "UI-913",
+          evidence: "BROWSER_VERIFIED",
+          ruleIds: ["SYS-UI-03"],
+          testRefs: ["scripts/browser-check.ts"],
+          tests: "scripts/browser-check.ts real case",
+        },
+      ],
+      entries,
+      exceptions: [exception("UI-913")],
+    }),
+    ["UI-913 is listed in ui-contract-exceptions.json but already has behavioral evidence"],
+  );
+});
+
+test("a COMPONENT_TESTED contract needs its cited test in the manifest", () => {
+  const contract = {
+    id: "UI-914",
+    evidence: "COMPONENT_TESTED",
+    ruleIds: ["SYS-UI-04"],
+    testRefs: ["src/ui/screens/a.test.ts"],
+    tests: "",
+  };
+  assert.deepEqual(
+    uiContractEvidenceFailures({ contracts: [contract], entries: new Map(), exceptions: [] }),
+    ["UI-914 is COMPONENT_TESTED without a current src/ui test in the manifest"],
+  );
+  assert.deepEqual(
+    uiContractEvidenceFailures({
+      contracts: [contract],
+      entries: new Map([
+        ["src/ui/screens/a.test.ts::renders", { key: "src/ui/screens/a.test.ts::renders" }],
+      ]),
+      exceptions: [],
+    }),
+    [],
+  );
+});
+
+test("a rule exception reason must name its rule id", () => {
+  assert.deepEqual(
+    uiRuleCoverageFailures({
+      verifiedRuleIds: ["BMR-ASSASSIN-01"],
+      contracts: [{ id: "UI-TEST", ruleIds: [] }],
+      contractExceptions: [],
+      exceptions: [
+        {
+          id: "BMR-ASSASSIN-01",
+          reason: "Surface: the role card.",
+          decidedBy: "Chief",
+          date: "2026-12-12",
+        },
+      ],
+    }),
+    ["ui-rule-exceptions.json reason for BMR-ASSASSIN-01 must name its rule id"],
+  );
+});
+
+test("an excepted contract does not cover its rules", () => {
+  const contracts = [{ id: "UI-EXC", ruleIds: ["A-01"] }];
+  const contractExceptions = [exception("UI-EXC")];
+  assert.deepEqual(
+    uiRuleCoverageFailures({
+      verifiedRuleIds: ["A-01"],
+      contracts,
+      contractExceptions,
+      exceptions: [],
+    }),
+    ["verified engine rule A-01 has no UI contract and no exception"],
+  );
+  assert.deepEqual(
+    uiRuleCoverageFailures({
+      verifiedRuleIds: ["A-01"],
+      contracts,
+      contractExceptions,
+      exceptions: [exception("A-01")],
+    }),
+    [],
   );
 });
