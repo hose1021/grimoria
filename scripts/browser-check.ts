@@ -470,8 +470,8 @@ async function svDemonOutcomePrefill() {
   await settled();
   assert.equal(
     await page.locator("[data-bmr-deaths-default]").count(),
-    0,
-    "a host-touched death list drops the default label",
+    1,
+    "a refused mandatory-death edit keeps the default label",
   );
   const stillMarked = await page
     .locator('[data-bmr-death][data-id="2"]')
