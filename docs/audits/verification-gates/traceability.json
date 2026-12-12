@@ -23724,6 +23724,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Saint loss is scoped to the day of the execution (TB-SAINT-01)"
+        },
+        {
+          "file": "src/core/engine/tb-audit.test.ts",
+          "name": "an executed evil Saint makes good win (TB-SAINT-01)"
         }
       ],
       "engineLevels": [
@@ -23790,6 +23794,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Saint loss is scoped to the day of the execution (TB-SAINT-01)"
+        },
+        {
+          "file": "src/core/engine/tb-audit.test.ts",
+          "name": "an executed evil Saint makes good win (TB-SAINT-01)"
         }
       ],
       "engineLevels": [
@@ -23825,6 +23833,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Saint loss is scoped to the day of the execution (TB-SAINT-01)"
+        },
+        {
+          "file": "src/core/engine/tb-audit.test.ts",
+          "name": "an executed evil Saint makes good win (TB-SAINT-01)"
         }
       ],
       "engineLevels": [
@@ -23860,6 +23872,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Saint loss is scoped to the day of the execution (TB-SAINT-01)"
+        },
+        {
+          "file": "src/core/engine/tb-audit.test.ts",
+          "name": "an executed evil Saint makes good win (TB-SAINT-01)"
         }
       ],
       "engineLevels": [
@@ -38679,6 +38695,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Saint loss is scoped to the day of the execution (TB-SAINT-01)"
+        },
+        {
+          "file": "src/core/engine/tb-audit.test.ts",
+          "name": "an executed evil Saint makes good win (TB-SAINT-01)"
         }
       ],
       "source": "registry"

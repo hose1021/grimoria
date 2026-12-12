@@ -17,6 +17,7 @@ function context(overrides: Partial<AbilityContext> = {}): AbilityContext {
     at: { phase: "night", number: 2 },
     pendings: [],
     actualRoleOf: (id) => CHARS[id] ?? null,
+    mayRegisterAsCharacters: (id) => (CHARS[id] ? [CHARS[id]!] : []),
     hasPlayer: (id) => id in CHARS,
     nameOf: (id) => "P" + id,
     ...overrides,
@@ -77,4 +78,19 @@ test("a missing guess, a missing target or an unknown seat returns no effect", (
   assert.deepEqual(resolve({ chosenRoleId: null }), { kind: "no-effect" });
   assert.deepEqual(resolve({ targetIds: [] }), { kind: "no-effect" });
   assert.deepEqual(resolve({ targetIds: ["99"] }), { kind: "no-effect" });
+});
+
+test("a Spy or Recluse registration makes a matching Gambler guess correct (BMR-GAMBLER-01)", () => {
+  // Glossary r3403: a registration counts as that character for game rules and
+  // other players abilities.
+  const spy = (id: string): readonly RoleId[] =>
+    id === "3" ? ["spy", "saint", "chef"] : [CHARS[id]!];
+  assert.deepEqual(
+    resolve({ targetIds: ["3"], chosenRoleId: "saint", mayRegisterAsCharacters: spy }),
+    { kind: "no-effect" },
+  );
+  assert.deepEqual(
+    resolve({ targetIds: ["3"], chosenRoleId: "fool", mayRegisterAsCharacters: spy }),
+    { kind: "effects", effects: [{ kind: "kill", playerId: "1" }] },
+  );
 });

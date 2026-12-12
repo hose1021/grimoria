@@ -24,6 +24,7 @@ import { idSuffix, systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { checkWin, kill, resolveAttack, resolveDemonDeath } from "./death.ts";
 import { givenBy, isImpaired, SAFE_EFFECT, SURVIVES_EXECUTION_EFFECT } from "./effects.ts";
+import { characterChoices } from "./information-facts.ts";
 import { keepDemonAsleep } from "./bmr.ts";
 import { delayPukkaDeath, poisonPukkaPlayer, pukkaPendings, resolvePukkaDeath } from "./pukka.ts";
 import { writesTrueInnkeeperNote } from "./command-versions.ts";
@@ -91,6 +92,7 @@ export function applyRoleAbility(
       resolveAtNight: effect.resolve ? Number(effect.resolve.number) : null,
     })),
     actualRoleOf: (playerId) => playerById(state, playerId)?.roleId ?? null,
+    mayRegisterAsCharacters: (playerId) => characterChoices(state, playerId),
     hasPlayer: (playerId) => playerById(state, playerId) != null,
     nameOf: (playerId) => seatName(state, playerId),
   });

@@ -9642,6 +9642,11 @@
       "name": "a missing guess, a missing target or an unknown seat returns no effect"
     },
     {
+      "key": "src/core/roles/gambler/role.test.ts::a Spy or Recluse registration makes a matching Gambler guess correct (BMR-GAMBLER-01)",
+      "file": "src/core/roles/gambler/role.test.ts",
+      "name": "a Spy or Recluse registration makes a matching Gambler guess correct (BMR-GAMBLER-01)"
+    },
+    {
       "key": "src/core/roles/gambler/role.test.ts::a wrong Gambler guess returns one fatal intent for the actor (BMR-GAMBLER-01)",
       "file": "src/core/roles/gambler/role.test.ts",
       "name": "a wrong Gambler guess returns one fatal intent for the actor (BMR-GAMBLER-01)"

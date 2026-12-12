@@ -50,6 +50,8 @@ export interface AbilityContext {
   readonly pendings: readonly PendingDeathFact[];
   /** The character on a seat; never a registration, a bluff or a shown mask. */
   actualRoleOf(playerId: string): RoleId | null;
+  /** The characters the seat may register as to this ability, its own first. */
+  mayRegisterAsCharacters?(playerId: string): readonly RoleId[];
   /** False when the id names no seat. */
   hasPlayer(playerId: string): boolean;
   /** The seat's name, for a rule note. */
