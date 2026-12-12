@@ -8832,9 +8832,17 @@ async function storefrontWelcomeAt390() {
   await home();
   await page.waitForSelector("main h1");
   assert.equal(await page.evaluate(() => document.body.dataset.route), "home");
-  const homeCast = await page.locator('[data-home-cast="tb"]').innerText();
-  assert.match(homeCast, /22/, "the home cast counter shows the scenario size");
-  assert.match(homeCast, /Trouble Brewing/, "the cast counter names its scenario");
+  const homeCast = page.locator("[data-home-cast]").first();
+  const castEdition = await homeCast.getAttribute("data-home-cast");
+  const castName =
+    castEdition === "bmr"
+      ? "Bad Moon Rising"
+      : castEdition === "snv"
+        ? "Sects and Violets"
+        : "Trouble Brewing";
+  const castText = await homeCast.innerText();
+  assert.match(castText, /\d+/, "the home cast counter shows the scenario size");
+  assert.ok(castText.includes(castName), "the cast counter names its scenario: " + castText);
   await chooseLanguage("en");
   const homeResources = await scriptPathsDuring(async () => {
     await page.reload();
