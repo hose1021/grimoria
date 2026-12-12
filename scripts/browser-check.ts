@@ -1066,7 +1066,13 @@ async function sandboxScriptFromPaste() {
   await route("/table");
   await page.locator('[data-console="table"]').waitFor();
   await overflow();
-  const board = (await page.locator('[data-console="table"]').innerText()).toLowerCase();
+  const board = (
+    await page
+      .locator("[data-game-table] button")
+      .evaluateAll((els) => els.map((el) => el.getAttribute("aria-label") ?? ""))
+  )
+    .join(" ")
+    .toLowerCase();
   for (const name of ["Ashwarden", "Nightmaw", "Ironjaw"]) {
     assert.ok(board.includes(name.toLowerCase()), name + " is on the board");
   }
@@ -1074,7 +1080,13 @@ async function sandboxScriptFromPaste() {
 
   await page.reload();
   await settled();
-  const reloaded = (await page.locator('[data-console="table"]').innerText()).toLowerCase();
+  const reloaded = (
+    await page
+      .locator("[data-game-table] button")
+      .evaluateAll((els) => els.map((el) => el.getAttribute("aria-label") ?? ""))
+  )
+    .join(" ")
+    .toLowerCase();
   assert.ok(reloaded.includes("nightmaw"), "the sandbox script survives a reload");
   assert.ok(reloaded.includes("ashwarden"), "the seats keep their sandbox roles");
 }
