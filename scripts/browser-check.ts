@@ -1107,6 +1107,22 @@ async function sandboxScriptFromPaste() {
   assert.ok(restored.characters.includes("ashwarden"), "the definitions survive a reload");
   assert.ok(restored.roles.includes("ashwarden"), "the seats keep their sandbox roles");
   assert.ok(restored.roles.includes("nightmaw"), "the Demon seat keeps its sandbox role");
+
+  await page.evaluate(() => {
+    history.pushState(null, "", "/pocket/");
+    dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await page.waitForFunction(() => document.body.dataset.route === "home");
+  const customCast = page.locator('[data-home-cast="custom"]');
+  await customCast.waitFor();
+  const customCastText = await customCast.innerText();
+  assert.match(customCastText, /10/, "a custom scenario shows its own role count");
+  assert.match(customCastText, /Ashen Vigil/i, "a custom scenario shows its own name");
+  assert.equal(
+    /Trouble Brewing/i.test(customCastText),
+    false,
+    "a custom scenario is not labelled as Trouble Brewing",
+  );
 }
 
 export const browserCases: BrowserCase[] = [

@@ -36,12 +36,12 @@ import {
 } from "./index.ts";
 import { buildMixedNightQueue } from "./night.ts";
 import { moduleInfoForStep } from "./information.ts";
-import { buildSvNightQueue } from "./sv.ts";
+import { buildSvNightQueue, svInfoForStep } from "./sv.ts";
 import { roleModule } from "../roles/registry.ts";
 import { createGame, exportGame, importGame } from "../model/state.ts";
 import { roleTeam } from "../model/rules.ts";
 import { defineScript, scriptCompatibility } from "../model/script-definition.ts";
-import type { Command, GameState, RoleId } from "../model/types.ts";
+import type { Command, GameState, NightStep, RoleId } from "../model/types.ts";
 import type { Effect, Script } from "../model/types.ts";
 
 // One pool, three editions, no official jinx. Every character is `verified`
@@ -1383,6 +1383,67 @@ function mixedInfoState(
   state.night.queue = buildMixedNightQueue(state);
   return state;
 }
+
+test("every numeric information path names values when it asks the host", () => {
+  const assignment: Record<string, RoleId> = {
+    "1": "chambermaid",
+    "2": "chef",
+    "3": "clockmaker",
+    "4": "empath",
+    "5": "mathematician",
+    "6": "oracle",
+    "7": "soldier",
+    "8": "poisoner",
+  };
+  for (const id of [
+    "chambermaid",
+    "chef",
+    "clockmaker",
+    "empath",
+    "mathematician",
+    "oracle",
+  ] as const) {
+    const state = mixedInfoState(assignment, id === "oracle" ? 2 : 1);
+    const step: NightStep = {
+      key: "n1-1-" + id,
+      kind: "night",
+      roleId: id,
+      actorId: "1",
+      targetIds: ["2", "3"],
+    };
+    const info = moduleInfoForStep(
+      state,
+      roleModule(id),
+      step,
+      { targetIds: ["2", "3"] },
+      systemPorts,
+      true,
+    );
+    assert.equal(info?.kind, "number", id + " answers with a number");
+    assert.equal(info?.needsChoice, true, id + " asks the host");
+    assert.ok((info?.options?.length ?? 0) > 0, id + " names at least one possible value");
+  }
+
+  const jugglerState = mixedInfoState(assignment, 1);
+  jugglerState.effects.push({
+    id: "test-poison-juggler",
+    kind: "poison",
+    sourceId: "8",
+    targetId: "1",
+    start: { phase: "night", number: 1 },
+    expires: null,
+    active: true,
+  });
+  const juggler = svInfoForStep(
+    jugglerState,
+    { key: "n1-1-juggler", kind: "night", roleId: "juggler", actorId: "1", sv: true },
+    {},
+    RULESET_VERSION,
+  );
+  assert.equal(juggler.kind, "number");
+  assert.equal(juggler.needsChoice, true);
+  assert.ok(juggler.options!.length > 0, "the Juggler names at least one possible value");
+});
 
 test("a Vortox false pair never names a character a chosen player has (SNV-VORTOX-02)", () => {
   const assignment: Record<string, RoleId> = {

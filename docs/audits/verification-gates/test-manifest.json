@@ -6337,6 +6337,11 @@
       "name": "cross-edition abilities apply through the same effect graph and replay (MIXED-EFFECT-01)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::every numeric information path names values when it asks the host",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "every numeric information path names values when it asks the host"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::the current version refuses the truthful answer of an old Vortox journal (SNV-VORTOX-02)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "the current version refuses the truthful answer of an old Vortox journal (SNV-VORTOX-02)"
