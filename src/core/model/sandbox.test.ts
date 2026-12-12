@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { ALL_ROLES, BMR_ALL, SNV_ALL, bagCounts, compositionFor, roleTeam } from "./rules.ts";
 import type { Role, RoleId, Script, ScriptCharacter } from "./types.ts";
 import { createGame, exportGame, importGame, validateState } from "./state.ts";
-import { parseScript } from "./scripts.ts";
+import { parseScript, scriptCharacterRole } from "./scripts.ts";
 import { applyCommand, dealGame, setupErrors, startNight } from "../engine/index.ts";
 import { checkInvariants } from "../engine/command-state.ts";
 
@@ -330,6 +330,21 @@ test("official scripts keep their roster and support level (SYS-SANDBOX-08)", ()
   assert.equal(result.script.manualOnly, undefined);
   assert.equal(result.script.characters, undefined);
   assert.deepEqual(result.script.roles, ALL_ROLES);
+});
+
+test("a published character keeps its token and a homebrew one asks for none (SYS-SANDBOX-11)", () => {
+  const parsed = parseLunar();
+  assert.equal(scriptCharacterRole(parsed.script, "pixie")?.image, "assets/img/roles/pixie_g.webp");
+  assert.equal(
+    scriptCharacterRole(parsed.script, "spiritofivory")?.image,
+    "assets/img/roles/spiritofivory.webp",
+    "a Fabled token has no alignment suffix",
+  );
+  assert.equal(
+    scriptCharacterRole(sandboxScript(CUSTOM_ROLES), "t1")?.image,
+    undefined,
+    "a homebrew character must not request a shipped asset",
+  );
 });
 
 test("an official script cannot carry character definitions (SYS-SANDBOX-09)", () => {

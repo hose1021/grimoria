@@ -8807,6 +8807,11 @@
       "name": "a names-only script tool JSON imports as a manual sandbox with catalog data (SYS-SANDBOX-01)"
     },
     {
+      "key": "src/core/model/sandbox.test.ts::a published character keeps its token and a homebrew one asks for none (SYS-SANDBOX-11)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "a published character keeps its token and a homebrew one asks for none (SYS-SANDBOX-11)"
+    },
+    {
       "key": "src/core/model/sandbox.test.ts::a sandbox bag deals to 7 and 10 players and keeps the team counters (SYS-SANDBOX-05)",
       "file": "src/core/model/sandbox.test.ts",
       "name": "a sandbox bag deals to 7 and 10 players and keeps the team counters (SYS-SANDBOX-05)"

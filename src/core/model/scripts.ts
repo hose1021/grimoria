@@ -405,6 +405,7 @@ export function scriptCharacterRole(
   const character = scriptCharacter(script, id);
   if (!character) return null;
   const evil = character.team === "minion" || character.team === "demon";
+  const suffix = character.team === "fabled" ? "" : evil ? "_e" : "_g";
   const official = KNOWN_CHARACTER_SET.has(character.id);
   return {
     id: character.id,
@@ -414,9 +415,7 @@ export function scriptCharacterRole(
     edition: "custom",
     // A published character keeps its shipped token by the conventional name;
     // a homebrew character has no asset, so it must not request one.
-    ...(official
-      ? { image: "assets/img/roles/" + character.id + (evil ? "_e" : "_g") + ".webp" }
-      : {}),
+    ...(official ? { image: "assets/img/roles/" + character.id + suffix + ".webp" } : {}),
     firstNight: character.firstNight ?? null,
     otherNight: character.otherNight ?? null,
   };
