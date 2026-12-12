@@ -6,9 +6,11 @@ import {
   JUGGLER_HOLDER_DAY_RULESET_VERSION,
   MIXED_AND_DAY_ACTION_RULESET_VERSION,
   LATE_TWIN_WIN_RULESET_VERSION,
+  MINSTREL_EXECUTION_CYCLE_RULESET_VERSION,
   RULESET_VERSION,
   SV_MAYOR_REDIRECT_RULESET_VERSION,
 } from "./command-versions.ts";
+import { journalIntegrity } from "./import-integrity.ts";
 import { systemPorts } from "../model/ports.ts";
 import { isImpaired } from "./effects.ts";
 import { effectGraph } from "../model/effect-graph.ts";
@@ -1502,4 +1504,89 @@ test("a poisoned Vortox gives true information again (SNV-VORTOX-02)", () => {
   const poisoned = infoForStep(state, step, { targetIds: ["2", "3"] });
   assert.equal(poisoned.needsChoice, false, "an impaired Vortox does not falsify");
   assert.equal(typeof poisoned.value, "number");
+});
+
+test("an old mixed Vortox journal still replays and keeps its undo (SNV-VORTOX-02)", () => {
+  const assignment: Record<string, RoleId> = {
+    "1": "washerwoman",
+    "2": "chef",
+    "3": "soldier",
+    "4": "monk",
+    "5": "fortuneteller",
+    "6": "poisoner",
+    "7": "vortox",
+  };
+  const state = mixedInfoState(assignment, 1);
+  state.setup.info.washerwoman = { roleId: "chef", pair: ["2", "3"], matchIndex: 0 };
+  const step = state.night.queue.find((entry) => entry.roleId === "washerwoman");
+  assert.ok(step);
+  const runtime = createRuntime();
+  const applied = applyCommand(
+    state,
+    {
+      id: "old-washerwoman-answer",
+      type: "completeNightStep",
+      payload: {
+        key: step.key,
+        given: { kind: "one-of-two", roleId: "chef", pair: ["2", "3"], needsChoice: false },
+      },
+      at: "2030-01-01T00:00:00.000Z",
+      rulesetVersion: MINSTREL_EXECUTION_CYCLE_RULESET_VERSION,
+    },
+    runtime,
+  );
+  assert.equal(applied.status, "allowed", JSON.stringify(applied));
+  assert.equal(
+    state.journal?.entries.at(-1)?.rulesetVersion,
+    MINSTREL_EXECUTION_CYCLE_RULESET_VERSION,
+  );
+  const replayed = replay(state.journal, runtime);
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (!replayed.ok) return;
+  assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+  assert.equal(journalIntegrity(state), null, "the old journal reproduces its saved state");
+});
+
+test("the current version refuses the truthful answer of an old Vortox journal (SNV-VORTOX-02)", () => {
+  const assignment: Record<string, RoleId> = {
+    "1": "washerwoman",
+    "2": "chef",
+    "3": "soldier",
+    "4": "monk",
+    "5": "fortuneteller",
+    "6": "poisoner",
+    "7": "vortox",
+  };
+  const state = mixedInfoState(assignment, 1);
+  state.setup.info.washerwoman = { roleId: "chef", pair: ["2", "3"], matchIndex: 0 };
+  const step = state.night.queue.find((entry) => entry.roleId === "washerwoman");
+  assert.ok(step);
+  const runtime = createRuntime();
+  const withoutGiven = applyCommand(
+    state,
+    {
+      id: "current-washerwoman-empty",
+      type: "completeNightStep",
+      payload: { key: step.key },
+      at: "2030-01-01T00:00:00.000Z",
+      rulesetVersion: RULESET_VERSION,
+    },
+    runtime,
+  );
+  assert.notEqual(withoutGiven.status, "allowed", "the host must answer first");
+  const truthful = applyCommand(
+    state,
+    {
+      id: "current-washerwoman-truth",
+      type: "completeNightStep",
+      payload: {
+        key: step.key,
+        given: { kind: "one-of-two", roleId: "chef", pair: ["2", "3"], needsChoice: false },
+      },
+      at: "2030-01-01T00:00:00.000Z",
+      rulesetVersion: RULESET_VERSION,
+    },
+    runtime,
+  );
+  assert.notEqual(truthful.status, "allowed", "the prepared answer is not a legal Vortox answer");
 });

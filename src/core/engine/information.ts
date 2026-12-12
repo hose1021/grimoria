@@ -57,7 +57,11 @@ import { resolveInformationCapability } from "./ability.ts";
 import { bmrInfoForStep } from "./bmr.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { systemPorts } from "../model/ports.ts";
-import { answersZeroForAnyRole, revalidatesLibrarianZero } from "./command-versions.ts";
+import {
+  answersZeroForAnyRole,
+  falsifiesForeignVortoxInfo,
+  revalidatesLibrarianZero,
+} from "./command-versions.ts";
 import { svInfoForStep, vortoxFalsifies } from "./sv.ts";
 
 /**
@@ -358,6 +362,7 @@ function crossEditionVortoxInfo(
 ): InfoResult {
   const role = step.roleId;
   if (!role || step.sv) return info;
+  if (!falsifiesForeignVortoxInfo(ports.rulesetVersion)) return info;
   if (!["number", "yes-no", "one-of-two", "character"].includes(info.kind)) return info;
   if (!vortoxFalsifies(state, role)) return info;
   // Ask the role's own impaired branch for every value it may show, then drop

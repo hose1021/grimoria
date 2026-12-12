@@ -2237,6 +2237,11 @@
       "name": "an invalid legacy save is backed up and the fresh game can be saved"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::an old mixed Vortox save imports with undo available (SNV-VORTOX-02)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "an old mixed Vortox save imports with undo available (SNV-VORTOX-02)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::an undone id leaves the ledger and applies again",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "an undone id leaves the ledger and applies again"
@@ -6212,6 +6217,11 @@
       "name": "a Vortox the Pit-Hag creates during play hides the next information answer (SNV-VORTOX-02)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::an old mixed Vortox journal still replays and keeps its undo (SNV-VORTOX-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "an old mixed Vortox journal still replays and keeps its undo (SNV-VORTOX-02)"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::an unknown character stays explicitly unsupported (MIXED-SAFETY-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "an unknown character stays explicitly unsupported (MIXED-SAFETY-01)"
@@ -6220,6 +6230,11 @@
       "key": "src/core/engine/mixed.test.ts::cross-edition abilities apply through the same effect graph and replay (MIXED-EFFECT-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "cross-edition abilities apply through the same effect graph and replay (MIXED-EFFECT-01)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::the current version refuses the truthful answer of an old Vortox journal (SNV-VORTOX-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "the current version refuses the truthful answer of an old Vortox journal (SNV-VORTOX-02)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::the native Minstrel resolves when an execution suspends poison on a borrowed Minstrel (BMR-MINSTREL-01, SNV-PHILOSOPHER-02, SYS-EFFECTS-04)",
