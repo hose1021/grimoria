@@ -78,6 +78,7 @@ export function ConsequenceList({
   targets,
   state,
   ports,
+  defaultDeaths,
   suppressRejection,
   rejectionCopy,
 }: {
@@ -85,6 +86,8 @@ export function ConsequenceList({
   targets: string[];
   state: GameState;
   ports: ViewPorts;
+  /** The preview carries the engine's projected death list, not a host edit. */
+  defaultDeaths?: boolean;
   /** Hides a rejection that only restates an incomplete target selection. */
   suppressRejection?: boolean;
   /** A command-specific sentence that replaces the generic `error.N` copy. */
@@ -112,6 +115,11 @@ export function ConsequenceList({
             {reason}
           </p>
         )
+      ) : null}
+      {defaultDeaths ? (
+        <p className={`${MUTED} m-0 text-[12px] leading-tight`} data-preview-default-deaths>
+          {t("ui.defaultDeaths")}
+        </p>
       ) : null}
       {lines.length ? (
         <ul className="m-0 grid list-none gap-0.5 p-0 text-[12px] leading-tight">

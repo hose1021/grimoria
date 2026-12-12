@@ -72,11 +72,23 @@ export function HomeScreen() {
     state.script?.edition === "bmr" || state.script?.edition === "snv"
       ? state.script.edition
       : "tb";
+  const custom = state.script?.edition === "custom";
   const emblem = ports.roles.byId(EDITIONS.find((item) => item.id === edition)?.emblem ?? "imp");
-  const cast = scenarios.filter((role) => role.edition === edition).length;
+  const cast = custom
+    ? (state.script?.roles.length ?? 0)
+    : scenarios.filter((role) => role.edition === edition).length;
+  const scenarioLabel = custom
+    ? state.script?.name || t("scriptUntitled")
+    : t(EDITIONS.find((item) => item.id === edition)?.name ?? "sheetScenarioTb");
   const order = nightSequence(1, edition)
     .map((id) => ports.roles.byId(id))
     .filter((role): role is Role => role !== null);
+  const stats: Array<[string | number, string, string]> = custom
+    ? [[cast, scenarioLabel, "custom"]]
+    : [
+        [cast, scenarioLabel, edition],
+        [order.length, t("firstNight"), edition],
+      ];
   const share = (done: number, total: number) => (total > 0 ? Math.round((done / total) * 100) : 0);
   const rise = (index: number) => ({ animationDelay: `${index * 45}ms` });
   const action = resume
@@ -161,11 +173,8 @@ export function HomeScreen() {
                 )}
               </div>
               <dl className="mt-6 grid max-w-[460px] grid-cols-3 gap-4 border-t border-edge pt-3">
-                {[
-                  [cast, t("roles")],
-                  [order.length, t("firstNight")],
-                ].map(([value, label]) => (
-                  <div key={label}>
+                {stats.map(([value, label, key], index) => (
+                  <div key={label} data-home-cast={index === 0 ? key : undefined}>
                     <dd className="m-0 font-pixel text-[26px] font-bold leading-none tabular-nums text-text">
                       {value}
                     </dd>

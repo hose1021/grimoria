@@ -447,6 +447,16 @@ async function svDemonOutcomePrefill() {
   await settled();
   await page.locator('[data-act="complete"]').click();
   await page.locator('[data-bmr-death][data-id="2"]').waitFor();
+  assert.equal(
+    await page.locator("[data-bmr-deaths-default]").count(),
+    1,
+    "the projected death list is labelled as a default",
+  );
+  assert.equal(
+    await page.locator("[data-preview-default-deaths]").count(),
+    1,
+    "the completion preview repeats the default label",
+  );
   const marked = await page
     .locator('[data-bmr-death][data-id="2"]')
     .evaluate((element) => element.className.includes("!bg-selected"));
@@ -458,6 +468,11 @@ async function svDemonOutcomePrefill() {
   );
   await page.locator('[data-bmr-death][data-id="2"]').click();
   await settled();
+  assert.equal(
+    await page.locator("[data-bmr-deaths-default]").count(),
+    1,
+    "a refused mandatory-death edit keeps the default label",
+  );
   const stillMarked = await page
     .locator('[data-bmr-death][data-id="2"]')
     .evaluate((element) => element.className.includes("!bg-selected"));
@@ -1092,6 +1107,22 @@ async function sandboxScriptFromPaste() {
   assert.ok(restored.characters.includes("ashwarden"), "the definitions survive a reload");
   assert.ok(restored.roles.includes("ashwarden"), "the seats keep their sandbox roles");
   assert.ok(restored.roles.includes("nightmaw"), "the Demon seat keeps its sandbox role");
+
+  await page.evaluate(() => {
+    history.pushState(null, "", "/pocket/");
+    dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await page.waitForFunction(() => document.body.dataset.route === "home");
+  const customCast = page.locator('[data-home-cast="custom"]');
+  await customCast.waitFor();
+  const customCastText = await customCast.innerText();
+  assert.match(customCastText, /10/, "a custom scenario shows its own role count");
+  assert.match(customCastText, /Ashen Vigil/i, "a custom scenario shows its own name");
+  assert.equal(
+    /Trouble Brewing/i.test(customCastText),
+    false,
+    "a custom scenario is not labelled as Trouble Brewing",
+  );
 }
 
 export const browserCases: BrowserCase[] = [
@@ -8817,6 +8848,20 @@ async function storefrontWelcomeAt390() {
   await home();
   await page.waitForSelector("main h1");
   assert.equal(await page.evaluate(() => document.body.dataset.route), "home");
+  const homeCast = page.locator("[data-home-cast]").first();
+  const castEdition = await homeCast.getAttribute("data-home-cast");
+  const castName =
+    castEdition === "bmr"
+      ? "Bad Moon Rising"
+      : castEdition === "snv"
+        ? "Sects and Violets"
+        : "Trouble Brewing";
+  const castText = await homeCast.innerText();
+  assert.match(castText, /\d+/, "the home cast counter shows the scenario size");
+  assert.ok(
+    castText.toLowerCase().includes(castName.toLowerCase()),
+    "the cast counter names its scenario: " + castText,
+  );
   await chooseLanguage("en");
   const homeResources = await scriptPathsDuring(async () => {
     await page.reload();

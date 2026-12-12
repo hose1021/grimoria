@@ -816,6 +816,7 @@ export default {
   "ui.target": "Target",
   "ui.targetChosen": "Chosen: {count}",
   "ui.consequences": "Consequences (preview)",
+  "ui.defaultDeaths": "Default",
   "ui.previewEmpty": "No consequences for this input yet.",
   "ui.blockedTitle": "The step is blocked",
   "ui.blockSecrets": "Secret setup is incomplete. Open secret setup.",
