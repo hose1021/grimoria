@@ -1087,6 +1087,11 @@
       "name": "the CLI reads the game count, seed, script and collect mode"
     },
     {
+      "key": "scripts/simulate.test.ts::the duplicate night step and Witch effect seeds complete (BMR-GRANDMOTHER-01, SNV-WITCH-01)",
+      "file": "scripts/simulate.test.ts",
+      "name": "the duplicate night step and Witch effect seeds complete (BMR-GRANDMOTHER-01, SNV-WITCH-01)"
+    },
+    {
       "key": "scripts/simulate.test.ts::the rule oracle checks pinned outcomes and reports no discrepancy",
       "file": "scripts/simulate.test.ts",
       "name": "the rule oracle checks pinned outcomes and reports no discrepancy"
@@ -2182,6 +2187,11 @@
       "name": "a reset command clears the legacy undo snapshot"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a save with the pre-gate Witch effect id loads and stays undoable (SNV-WITCH-01)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a save with the pre-gate Witch effect id loads and stays undoable (SNV-WITCH-01)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a split Vortox outcome asks before applying the Mayor's redirection (TB-MAYOR-01, SNV-VORTOX-01)",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a split Vortox outcome asks before applying the Mayor's redirection (TB-MAYOR-01, SNV-VORTOX-01)"
@@ -2740,6 +2750,11 @@
       "key": "src/core/engine/bmr.test.ts::a night Outsider death does not wake the Godfather (ROLE-GODFATHER-004)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a night Outsider death does not wake the Godfather (ROLE-GODFATHER-004)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a night step with an existing key is not queued twice (BMR-GRANDMOTHER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a night step with an existing key is not queued twice (BMR-GRANDMOTHER-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::a player executed on the Mastermind's extra day loses for their team",
@@ -3350,6 +3365,11 @@
       "key": "src/core/engine/bmr.test.ts::the Grandmother cannot choose an evil grandchild (BMR-GRANDMOTHER-02)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "the Grandmother cannot choose an evil grandchild (BMR-GRANDMOTHER-02)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::the Grandmother death step is not queued again after it completes (BMR-GRANDMOTHER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Grandmother death step is not queued again after it completes (BMR-GRANDMOTHER-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::the Grandmother dies only when the Demon kills the grandchild (ROLE-GRANDMOTHER-004)",
@@ -6812,6 +6832,11 @@
       "name": "a host answer to the Dreamer and the Sage changes no game state and stays private (SNV-DREAMER-01, SNV-SAGE-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a journal recorded before the gate keeps the old Witch effect id (SNV-WITCH-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a journal recorded before the gate keeps the old Witch effect id (SNV-WITCH-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ-01)"
@@ -7180,6 +7205,11 @@
       "key": "src/core/engine/snv.test.ts::a second living Demon may make the Barber swap (SNV-BARBER-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a second living Demon may make the Barber swap (SNV-BARBER-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a second Witch curse on the same seat keeps its own effect id (SNV-WITCH-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a second Witch curse on the same seat keeps its own effect id (SNV-WITCH-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a Sects & Violets Demon outcome recorded under the earlier ruleset keeps its death",

@@ -49,6 +49,30 @@ test("the rule oracle checks pinned outcomes and reports no discrepancy", () => 
   assert.ok(checked > 0, "the run exercises at least one rule");
 });
 
+test("the duplicate night step and Witch effect seeds complete (BMR-GRANDMOTHER-01, SNV-WITCH-01)", () => {
+  const seeds: Array<[string, number[]]> = [
+    ["bmr", [4172, 4839]],
+    ["snv", [5152, 5259, 5262]],
+    ["mixed", [6374, 6540, 6784, 6946]],
+  ];
+  for (const [script, list] of seeds) {
+    for (const seed of list) {
+      const out = play([
+        "--games",
+        "1",
+        "--seed",
+        String(seed),
+        "--script",
+        script,
+        "--workers",
+        "1",
+      ]);
+      assert.match(out, /^oracle:/m, script + " seed " + seed + " completes");
+      assert.doesNotMatch(out, /^FAIL/m, script + " seed " + seed + " does not fail");
+    }
+  }
+});
+
 test("the CLI reads the game count, seed, script and collect mode", () => {
   assert.deepEqual(parseArgs(["--games", "5", "--seed", "7", "--script", "bmr"]), {
     games: 5,

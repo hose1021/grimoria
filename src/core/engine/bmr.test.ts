@@ -15,7 +15,7 @@ import {
   roleLabel,
   roleTeam,
 } from "../model/rules.ts";
-import { bmrTargetError, buildBmrNightQueue } from "./bmr.ts";
+import { appendBmrConditionalSteps, bmrTargetError, buildBmrNightQueue } from "./bmr.ts";
 import { applyRoleAbility } from "./ability.ts";
 import type { RoleModule } from "../roles/types.ts";
 import { roleSupportEntries } from "../model/support.ts";
@@ -60,6 +60,7 @@ import {
 } from "./index.ts";
 import { badMoonRisingScript } from "../model/scripts.ts";
 import { systemPorts } from "../model/ports.ts";
+import { insertStepInto } from "./context.ts";
 import {
   ANY_STEP_RESURRECTS_RULESET_VERSION,
   MOONCHILD_REGISTERED_DEAD_RULESET_VERSION,
@@ -1948,6 +1949,65 @@ test("the Exorcist stops the chosen Demon's wake", () => {
   assert.match(demon.note || "", /Экзорцист|Экзорциста/);
   assert.equal(demon.noteVars?.name, "P4", "the Demon learns which player is the Exorcist");
   assert.match(demon.note || "", /P4/);
+});
+
+test("a night step with an existing key is not queued twice (BMR-GRANDMOTHER-01)", () => {
+  const state = make(
+    {
+      1: "chambermaid",
+      2: "courtier",
+      3: "sailor",
+      4: "grandmother",
+      5: "devilsadvocate",
+      6: "po",
+      7: "fool",
+    },
+    { count: 9 },
+  );
+  startNight(state);
+  const grandmother = state.night.queue.find((step) => step.roleId === "grandmother")!;
+  insertStepInto(state.night.queue, grandmother);
+  assert.equal(
+    state.night.queue.filter((step) => step.key === grandmother.key).length,
+    1,
+    "the queue keeps one entry for one step key",
+  );
+  assert.deepEqual(validateState(state), []);
+});
+
+test("the Grandmother death step is not queued again after it completes (BMR-GRANDMOTHER-01)", () => {
+  const state = make(
+    {
+      1: "chambermaid",
+      2: "courtier",
+      3: "sailor",
+      4: "grandmother",
+      5: "devilsadvocate",
+      6: "po",
+      7: "fool",
+    },
+    { count: 9 },
+  );
+  startNight(state);
+  const grandmother = state.night.queue.find((step) => step.roleId === "grandmother")!;
+  completeStep(state, grandmother.key, { targetIds: ["1"] });
+  nextNight(state);
+  const po = state.night.queue.find((step) => step.roleId === "po")!;
+  completeStep(state, po.key, { targetIds: ["1"] });
+  recordBmrOutcome(state, po.key, { deathIds: ["1"] });
+  const deathCard = state.night.queue.find(
+    (step) => step.roleId === "grandmother" && step.noteKey === "note.bmr.grandmotherDeath",
+  );
+  assert.ok(deathCard, "the death card is queued");
+  const key = deathCard.key;
+  assert.equal(completeStep(state, key, {}).ok, true, "the card completes");
+  appendBmrConditionalSteps(state);
+  assert.equal(
+    state.night.queue.filter((step) => step.key === key).length,
+    1,
+    "the completed card is not queued a second time",
+  );
+  assert.deepEqual(validateState(state), [], "the queue keeps unique step keys");
 });
 
 test("an impaired Devil's Advocate protects nobody after recovery (BMR-DEVILSADVOCATE-01)", () => {
