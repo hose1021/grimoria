@@ -1355,6 +1355,8 @@ export default {
   manualOnlyWarning:
     "Əl rejimi avtomatik qabiliyyətləri, ölümləri və qələbə yoxlamasını söndürür; aparıcı onları özü həll edir. Bu rejim yalnız bu buildin təsdiqləyə bilmədiyi dəst üçündür.",
   manualOnlyToggle: "Yalnız aparıcı rejimi",
+  sandboxManualHint:
+    "Bu ssenariyə rəsmi kataloqdan kənar personajlar daxildir. Onlar yalnız məlumatdır: dəsti əl ilə yığın, mühərrik onları avtomatlaşdırmır.",
   manualWinner: "Qalibi elan et",
   manualWinnerHint: "Oyunun bitdiyini aparıcı müəyyən edir; avtomatik qələbə yoxlaması işləmir.",
   declareWinner: "Elan et",

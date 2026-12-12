@@ -1,4 +1,9 @@
-import type { Role, RoleId, Script } from "./types.js";
+import type { Role, RoleId, Script, ScriptCharacter, ScriptCharacterTeam, Team } from "./types.js";
+import { ALL_ROLES, BMR_ALL, SNV_ALL, isSupportedRole, roleLabel, roleTeam } from "./rules.ts";
+import { KNOWN_CHARACTER_IDS } from "./known-characters.ts";
+import { roleSupport } from "./support.ts";
+
+const KNOWN_CHARACTER_SET = new Set(KNOWN_CHARACTER_IDS);
 
 export type ParseFailureCode = "unknown" | "unsupported" | "traveller" | "script";
 
@@ -15,8 +20,6 @@ type ParseResult = { ok: true; script: Script; travellers: RoleId[] } | ParseFai
 
 // Scenario (script) definitions and Blood on the Clocktower script import.
 // Pure data and parsing: no DOM, no storage, no window access.
-import { ALL_ROLES, BMR_ALL, SNV_ALL, roleTeam } from "./rules.ts";
-import { roleSupport } from "./support.ts";
 
 // Official scripts known to the picker. All three core scenarios have a rules
 // implementation; Sects and Violets is host-adjudicated like Bad Moon Rising.
@@ -76,8 +79,16 @@ export function sectsAndVioletsScript(): Script {
   };
 }
 
-function scriptIdFor(name: string, roles: RoleId[]): string {
-  const text = name + "|" + roles.join(",");
+function scriptIdFor(
+  name: string,
+  roles: RoleId[],
+  characters: Record<RoleId, ScriptCharacter>,
+): string {
+  const definitions = Object.values(characters)
+    .map((character) => character.id + ":" + character.name)
+    .sort()
+    .join(",");
+  const text = name + "|" + roles.join(",") + "|" + definitions;
   let hash = 5381;
   for (let i = 0; i < text.length; i += 1) {
     hash = ((hash << 5) + hash + text.charCodeAt(i)) >>> 0;
@@ -97,22 +108,30 @@ function metaOf(value: unknown): Record<string, unknown> {
   return record(holder._meta || holder.meta);
 }
 
-function collectIds(value: unknown): RoleId[] | null {
+type ScriptEntry = { id: RoleId; definition: Record<string, unknown> | null };
+
+function collectEntries(value: unknown): ScriptEntry[] | null {
   if (Array.isArray(value)) {
-    const ids: RoleId[] = [];
+    const entries: ScriptEntry[] = [];
     for (const item of value) {
-      if (typeof item === "string") ids.push(item);
-      else {
-        const id = record(item).id;
-        if (typeof id === "string" && id !== "_meta") ids.push(id);
+      if (typeof item === "string") {
+        if (item !== "_meta") entries.push({ id: item, definition: null });
+      } else {
+        const holder = record(item);
+        const id = holder.id;
+        if (typeof id === "string" && id !== "_meta") {
+          entries.push({ id, definition: holder });
+        }
       }
     }
-    return ids;
+    return entries;
   }
   const holder = record(value);
-  if (Array.isArray(holder.roles)) return collectIds(holder.roles);
-  if (Array.isArray(holder.script)) return collectIds(holder.script);
-  if (typeof holder.id === "string" && holder.id !== "_meta") return [holder.id];
+  if (Array.isArray(holder.roles)) return collectEntries(holder.roles);
+  if (Array.isArray(holder.script)) return collectEntries(holder.script);
+  if (typeof holder.id === "string" && holder.id !== "_meta") {
+    return [{ id: holder.id, definition: holder }];
+  }
   return null;
 }
 
@@ -134,27 +153,82 @@ function scriptAuthor(value: unknown, meta: Record<string, unknown>): string {
   return found ? found.trim().slice(0, 80) : "";
 }
 
+const CHARACTER_TEAMS: readonly ScriptCharacterTeam[] = [
+  "townsfolk",
+  "outsider",
+  "minion",
+  "demon",
+  "fabled",
+];
+
+function optionalNight(value: unknown): number | null | undefined {
+  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+}
+
+function characterFromRole(role: Role): ScriptCharacter {
+  const firstNight = optionalNight(role.firstNight);
+  const otherNight = optionalNight(role.otherNight);
+  return {
+    id: role.id,
+    name: role.name,
+    team: role.team as ScriptCharacterTeam,
+    ability: typeof role.ability === "string" ? role.ability : "",
+    ...(firstNight !== undefined ? { firstNight } : {}),
+    ...(otherNight !== undefined ? { otherNight } : {}),
+  };
+}
+
+function characterFromDefinition(
+  id: RoleId,
+  value: Record<string, unknown>,
+): { ok: true; character: ScriptCharacter } | { ok: false } {
+  const name = typeof value.name === "string" ? value.name.trim() : "";
+  const ability = typeof value.ability === "string" ? value.ability.trim() : "";
+  const team =
+    typeof value.team === "string" && (CHARACTER_TEAMS as readonly string[]).includes(value.team)
+      ? (value.team as ScriptCharacterTeam)
+      : null;
+  if (!name || !ability || !team) return { ok: false };
+  const reminders = Array.isArray(value.reminders)
+    ? value.reminders.filter((item): item is string => typeof item === "string" && Boolean(item))
+    : undefined;
+  const firstNight = optionalNight(value.firstNight);
+  const otherNight = optionalNight(value.otherNight);
+  return {
+    ok: true,
+    character: {
+      id,
+      name: name.slice(0, 80),
+      team,
+      ability: ability.slice(0, 400),
+      ...(firstNight !== undefined ? { firstNight } : {}),
+      ...(otherNight !== undefined ? { otherNight } : {}),
+      ...(reminders && reminders.length ? { reminders } : {}),
+    },
+  };
+}
+
 // Accepts the formats produced by the official script tool and common
 // community archives: an array of role objects with an optional _meta entry,
-// an array of role ids, or an object with `roles` and `_meta`.
+// an array of role ids, or an object with `roles` and `_meta`. A role the
+// catalog does not implement becomes a script character definition; an id the
+// catalog does not know must carry its own name, team and ability.
 export function parseScript(
   text: unknown,
   catalog: Role[] = [],
   source: string = "file",
   fallbackName: string = "Свой сценарий",
 ): ParseResult {
-  const found = {
-    unknown: [] as RoleId[],
-    knownUnsupported: [] as RoleId[],
-    travellers: [] as RoleId[],
-  };
+  const unknown: RoleId[] = [];
+  const knownUnsupported: RoleId[] = [];
+  const travellers: RoleId[] = [];
   const fail = (code: ParseFailureCode, error: string): ParseFailure => ({
     ok: false,
     code,
     error,
-    unknown: found.unknown,
-    knownUnsupported: found.knownUnsupported,
-    travellers: found.travellers,
+    unknown,
+    knownUnsupported,
+    travellers,
   });
   let value;
   if (typeof text === "string") {
@@ -173,35 +247,81 @@ export function parseScript(
     return fail("script", "Сценарий должен быть JSON-массивом ролей или объектом с полем roles.");
   }
 
-  const ids = collectIds(value);
-  if (!ids || !ids.length) {
+  const entries = collectEntries(value);
+  if (!entries || !entries.length) {
     return fail("script", "В сценарии не найдено ни одной роли.");
   }
 
   const meta = metaOf(value);
   const byId = new Map(catalog.map((role) => [role.id, role]));
-  const { unknown, knownUnsupported, travellers } = found;
+  const characters: Record<RoleId, ScriptCharacter> = {};
   const roles: RoleId[] = [];
-  for (const id of ids) {
-    if (byId.get(id)?.team === "traveller") {
-      if (!travellers.includes(id)) travellers.push(id);
+  const seen = new Set<RoleId>();
+
+  for (const entry of entries) {
+    if (seen.has(entry.id)) return fail("script", "Повторяющаяся роль: " + entry.id + ".");
+    seen.add(entry.id);
+
+    const catalogRole = byId.get(entry.id);
+    if (catalogRole) {
+      if (catalogRole.team === "traveller") {
+        travellers.push(entry.id);
+        continue;
+      }
+      if (catalogRole.team === "fabled") {
+        characters[entry.id] = characterFromRole(catalogRole);
+        continue;
+      }
+      if (isSupportedRole(entry.id)) {
+        roles.push(entry.id);
+        continue;
+      }
+      // An official character outside the implemented 72 stays data for the
+      // host: the catalog supplies its name, team and ability.
+      if ((CHARACTER_TEAMS as readonly string[]).includes(catalogRole.team)) {
+        characters[entry.id] = characterFromRole(catalogRole);
+        roles.push(entry.id);
+        continue;
+      }
+      knownUnsupported.push(entry.id);
       continue;
     }
-    const status = roleSupport(id).status;
-    if (status === "implemented") {
-      if (!roles.includes(id)) roles.push(id);
-    } else if (status === "known-unsupported") {
-      if (!knownUnsupported.includes(id)) knownUnsupported.push(id);
-    } else if (!unknown.includes(id)) {
-      unknown.push(id);
+
+    // The implemented 72 are known even when the locale catalog is absent.
+    if (isSupportedRole(entry.id)) {
+      roles.push(entry.id);
+      continue;
     }
+    const definition = entry.definition;
+    if (!definition) {
+      if (roleSupport(entry.id).status === "known-unsupported") knownUnsupported.push(entry.id);
+      else unknown.push(entry.id);
+      continue;
+    }
+    if (definition.team === "traveller") {
+      travellers.push(entry.id);
+      continue;
+    }
+    const parsed = characterFromDefinition(entry.id, definition);
+    if (!parsed.ok) {
+      unknown.push(entry.id);
+      continue;
+    }
+    if (parsed.character.team === "fabled") {
+      characters[entry.id] = parsed.character;
+      continue;
+    }
+    characters[entry.id] = parsed.character;
+    roles.push(entry.id);
   }
 
   const name = scriptName(value, meta, fallbackName);
   if (unknown.length) {
     return fail(
       "unknown",
-      "Неизвестные роли: " + unknown.join(", ") + ". Проверьте написание идентификаторов.",
+      "Неизвестные или неполные роли: " +
+        unknown.join(", ") +
+        ". Для персонажа вне каталога нужны id, name, team и ability.",
     );
   }
   if (knownUnsupported.length) {
@@ -211,16 +331,15 @@ export function parseScript(
     });
     return fail(
       "unsupported",
-      "Движок поддерживает Trouble Brewing, Bad Moon Rising и Sects and Violets. Не поддерживаются: " +
-        labels.join(", ") +
-        ".",
+      "Роли вне игровых команд не входят в сценарий: " + labels.join(", ") + ".",
     );
   }
   if (roles.length < 5) {
     return fail("script", "В сценарии должно быть не меньше пяти ролей.");
   }
+  const teamOf = (id: RoleId) => characters[id]?.team ?? roleTeam(id);
   for (const team of ["townsfolk", "minion", "demon"]) {
-    if (!roles.some((id) => roleTeam(id) === team)) {
+    if (!roles.some((id) => teamOf(id) === team)) {
       return fail("script", "В сценарии нет ни одной роли команды «" + teamLabel(team) + "».");
     }
   }
@@ -228,12 +347,15 @@ export function parseScript(
   return {
     ok: true,
     script: {
-      id: scriptIdFor(name, roles),
+      id: scriptIdFor(name, roles, characters),
       name,
       edition: "custom",
       source: SCRIPT_SOURCES.includes(source) ? source : "file",
       author: scriptAuthor(value, meta),
       roles,
+      ...(Object.keys(characters).length ? { characters } : {}),
+      ...(travellers.length ? { travellers } : {}),
+      ...(Object.keys(characters).length ? { manualOnly: true } : {}),
     },
     travellers,
   };
@@ -248,4 +370,53 @@ function teamLabel(team: string): string {
       demon: "Демоны",
     }[team] || team
   );
+}
+
+/** Whether the script carries sandbox character definitions. */
+export function scriptHasCharacters(script: Script | null | undefined): boolean {
+  return Boolean(script && script.characters && Object.keys(script.characters).length);
+}
+
+export function scriptCharacter(
+  script: Script | null | undefined,
+  id: RoleId | null | undefined,
+): ScriptCharacter | undefined {
+  if (!script || !id) return undefined;
+  return script.characters?.[id];
+}
+
+/** The team of a script role: its own definition first, then the catalog. */
+export function scriptRoleTeam(script: Script | null | undefined, id: RoleId): Team | null {
+  const character = scriptCharacter(script, id);
+  if (character) return character.team;
+  return roleTeam(id);
+}
+
+/** The display name of a script role: its own definition first, then the catalog. */
+export function scriptRoleLabel(script: Script | null | undefined, id: RoleId): string {
+  return scriptCharacter(script, id)?.name || roleLabel(id);
+}
+
+/** A script character as a catalog-shaped role for shared screens. */
+export function scriptCharacterRole(
+  script: Script | null | undefined,
+  id: RoleId | null | undefined,
+): Role | null {
+  const character = scriptCharacter(script, id);
+  if (!character) return null;
+  const evil = character.team === "minion" || character.team === "demon";
+  const suffix = character.team === "fabled" ? "" : evil ? "_e" : "_g";
+  const official = KNOWN_CHARACTER_SET.has(character.id);
+  return {
+    id: character.id,
+    name: character.name,
+    ability: character.ability,
+    team: character.team,
+    edition: "custom",
+    // A published character keeps its shipped token by the conventional name;
+    // a homebrew character has no asset, so it must not request one.
+    ...(official ? { image: "assets/img/roles/" + character.id + suffix + ".webp" } : {}),
+    firstNight: character.firstNight ?? null,
+    otherNight: character.otherNight ?? null,
+  };
 }

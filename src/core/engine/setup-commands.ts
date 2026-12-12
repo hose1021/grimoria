@@ -1,5 +1,11 @@
 import type { CommandPayloads } from "../commands/contracts.ts";
-import type { GameState, InfoPair, Script, ScriptEdition } from "../model/types.ts";
+import type {
+  GameState,
+  InfoPair,
+  Script,
+  ScriptCharacter,
+  ScriptEdition,
+} from "../model/types.ts";
 import { scriptRunsAutomatically } from "../model/script-definition.ts";
 import {
   createGame,
@@ -16,6 +22,7 @@ import {
   requiredBluffs,
   roleTeam,
 } from "../model/rules.ts";
+import { scriptRoleTeam } from "../model/scripts.ts";
 import { autoSecrets, dealGame } from "./setup.ts";
 import { startNight } from "./night.ts";
 import { journalIntegrity } from "./import-integrity.ts";
@@ -59,6 +66,15 @@ export function startGame(
 
 const SCRIPT_EDITIONS: readonly ScriptEdition[] = ["tb", "bmr", "snv", "custom"];
 
+function scriptTeamOf(state: GameState) {
+  return (id: string) => {
+    const team = scriptRoleTeam(state.script, id);
+    return team === "townsfolk" || team === "outsider" || team === "minion" || team === "demon"
+      ? team
+      : null;
+  };
+}
+
 function normalizeScript(script: unknown) {
   if (!script || typeof script !== "object")
     return { ok: false, errorCode: "error.script", error: "Некорректный сценарий." };
@@ -73,23 +89,93 @@ function normalizeScript(script: unknown) {
   if (!value.roles.length && value.edition !== "custom") {
     return { ok: false, errorCode: "error.roles", error: "В сценарии нет ролей." };
   }
+  const characters: Record<string, ScriptCharacter> = {};
+  if (value.characters !== undefined) {
+    if (
+      !value.characters ||
+      typeof value.characters !== "object" ||
+      Array.isArray(value.characters)
+    ) {
+      return {
+        ok: false,
+        errorCode: "error.script",
+        error: "Некорректные определения персонажей.",
+      };
+    }
+    for (const [id, raw] of Object.entries(value.characters)) {
+      const entry = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : null;
+      const name = entry && typeof entry.name === "string" ? entry.name.trim() : "";
+      const ability = entry && typeof entry.ability === "string" ? entry.ability.trim() : "";
+      const team =
+        entry &&
+        typeof entry.team === "string" &&
+        ["townsfolk", "outsider", "minion", "demon", "fabled"].includes(entry.team)
+          ? (entry.team as ScriptCharacter["team"])
+          : null;
+      if (!entry || !id || !name || !ability || !team) {
+        return {
+          ok: false,
+          errorCode: "error.unknown",
+          error: "Неполное определение персонажа: " + id,
+        };
+      }
+      const reminders = Array.isArray(entry.reminders)
+        ? entry.reminders.filter(
+            (item): item is string => typeof item === "string" && Boolean(item),
+          )
+        : [];
+      characters[id] = {
+        id,
+        name: name.slice(0, 80),
+        team,
+        ability: ability.slice(0, 400),
+        ...(typeof entry.firstNight === "number" ? { firstNight: entry.firstNight } : {}),
+        ...(typeof entry.otherNight === "number" ? { otherNight: entry.otherNight } : {}),
+        ...(reminders.length ? { reminders } : {}),
+      };
+    }
+  }
+  const hasCharacters = Object.keys(characters).length > 0;
+  const requestedEdition = SCRIPT_EDITIONS.includes(value.edition as ScriptEdition)
+    ? (value.edition as ScriptEdition)
+    : "custom";
+  if (hasCharacters && requestedEdition !== "custom") {
+    return {
+      ok: false,
+      errorCode: "error.script",
+      error: "Определения персонажей допустимы только в своём сценарии.",
+    };
+  }
   const unique: string[] = [];
   for (const id of value.roles) {
-    if (
-      typeof id !== "string" ||
-      !isSupportedRole(id) ||
-      (roleTeam(id) as string) === "traveller"
-    ) {
+    if (typeof id !== "string" || (roleTeam(id) as string) === "traveller") {
       return {
         ok: false,
         errorCode: "error.unknown",
         error: "Неподдерживаемая роль в сценарии: " + id,
       };
     }
+    if (!isSupportedRole(id) && !characters[id]) {
+      return {
+        ok: false,
+        errorCode: "error.unknown",
+        error: "Неподдерживаемая роль в сценарии: " + id,
+      };
+    }
+    if (!isSupportedRole(id) && characters[id]?.team === "fabled") {
+      return {
+        ok: false,
+        errorCode: "error.unknown",
+        error: "Сказочник не может занимать место: " + id,
+      };
+    }
     if (!unique.includes(id)) unique.push(id);
   }
+  const travellers = Array.isArray(value.travellers)
+    ? value.travellers.filter((id): id is string => typeof id === "string")
+    : [];
   const mixed = isMixedEdition(unique);
-  if (value.manualOnly === true && !mixed) {
+  if (value.manualOnly === true && !mixed && !hasCharacters) {
     return {
       ok: false,
       errorCode: "error.79",
@@ -99,12 +185,12 @@ function normalizeScript(script: unknown) {
   const candidate: Script = {
     id: value.id.slice(0, 80),
     name: value.name.slice(0, 80),
-    edition: SCRIPT_EDITIONS.includes(value.edition as ScriptEdition)
-      ? (value.edition as ScriptEdition)
-      : "custom",
+    edition: hasCharacters ? "custom" : requestedEdition,
     source: typeof value.source === "string" ? value.source : "manual",
     author: String(value.author || "").slice(0, 80),
     roles: unique,
+    ...(hasCharacters ? { characters } : {}),
+    ...(travellers.length ? { travellers } : {}),
     ...(typeof value.rulesetRevision === "string"
       ? { rulesetRevision: value.rulesetRevision }
       : {}),
@@ -113,10 +199,12 @@ function normalizeScript(script: unknown) {
     ok: true,
     script: {
       ...candidate,
-      // A mixed pool falls back to manual only when this build cannot certify
-      // its interactions; a supported pool runs automatically.
-      manualOnly:
-        typeof value.manualOnly === "boolean"
+      // Sandbox characters are data for the host: such a script never runs
+      // automatically. A mixed pool falls back to manual only when this build
+      // cannot certify its interactions.
+      manualOnly: hasCharacters
+        ? true
+        : typeof value.manualOnly === "boolean"
           ? value.manualOnly
           : mixed && !scriptRunsAutomatically(candidate),
     },
@@ -140,8 +228,9 @@ function normalizeBag(state: GameState) {
     // The opposing twin is the Storyteller's choice (r3101), not a derived
     // default: the bag keeps an existing legal choice and stays without one
     // otherwise, so setup validation asks the host for it.
+    const teamOf = scriptTeamOf(state);
     const good = roles.filter(
-      (id) => id !== "eviltwin" && (roleTeam(id) === "townsfolk" || roleTeam(id) === "outsider"),
+      (id) => id !== "eviltwin" && (teamOf(id) === "townsfolk" || teamOf(id) === "outsider"),
     );
     if (state.setup.evilTwinGoodId && !good.includes(state.setup.evilTwinGoodId))
       state.setup.evilTwinGoodId = null;
@@ -152,8 +241,9 @@ function normalizeBag(state: GameState) {
     if (state.setup.lunaticShownExplicit !== undefined) state.setup.lunaticShownExplicit = false;
     if (state.setup.lunaticBluffs !== undefined) state.setup.lunaticBluffs = [];
   } else {
-    const demons = scriptRoles.filter((id) => roleTeam(id) === "demon");
-    const inPlay = roles.find((id) => roleTeam(id) === "demon");
+    const teamOf = scriptTeamOf(state);
+    const demons = scriptRoles.filter((id) => teamOf(id) === "demon");
+    const inPlay = roles.find((id) => teamOf(id) === "demon");
     // Older histories use a sticky mask and must keep metadata omitted: the
     // canonical state also seeds future random commands during replay.
     if (
@@ -165,7 +255,12 @@ function normalizeBag(state: GameState) {
       if (state.setup.lunaticShownExplicit !== undefined) state.setup.lunaticShownExplicit = false;
     }
     if (state.setup.lunaticBluffs !== undefined) {
-      const eligible = bluffCandidates({ pool: scriptRoles, roles, recipient: "lunatic" });
+      const eligible = bluffCandidates({
+        pool: scriptRoles,
+        roles,
+        recipient: "lunatic",
+        teamOf: scriptTeamOf(state),
+      });
       state.setup.lunaticBluffs = [...new Set(state.setup.lunaticBluffs)]
         .filter((id) => eligible.includes(id))
         .slice(0, 3);
@@ -176,15 +271,14 @@ function normalizeBag(state: GameState) {
     state.setup.drunkShownId = null;
   } else {
     const current = state.setup.drunkShownId;
+    const teamOf = scriptTeamOf(state);
     const valid =
       current &&
       scriptRoles.includes(current) &&
-      roleTeam(current) === "townsfolk" &&
+      teamOf(current) === "townsfolk" &&
       !roles.includes(current);
     if (!valid) {
-      const unused = scriptRoles.filter(
-        (id) => roleTeam(id) === "townsfolk" && !roles.includes(id),
-      );
+      const unused = scriptRoles.filter((id) => teamOf(id) === "townsfolk" && !roles.includes(id));
       state.setup.drunkShownId = unused[0] || null;
     }
   }
@@ -199,6 +293,7 @@ function normalizeBag(state: GameState) {
       roles,
       drunkShownId: state.setup.drunkShownId,
       recipient: "demon",
+      teamOf: scriptTeamOf(state),
     });
     state.setup.bluffs = (Array.isArray(state.setup.bluffs) ? state.setup.bluffs : [])
       .filter((id) => {
@@ -281,7 +376,7 @@ export function bagUpdate(
     if (!Array.isArray(patch.roles))
       return { ok: false, errorCode: "error.roles", error: "Некорректный список ролей." };
     for (const id of patch.roles) {
-      if (!isSupportedRole(id)) {
+      if (!isSupportedRole(id) && !state.script.characters?.[id]) {
         return { ok: false, errorCode: "error.unknown", error: "Неизвестная роль: " + id };
       }
       if (!scriptRoles.includes(id)) {
@@ -298,7 +393,7 @@ export function bagUpdate(
     if (!Array.isArray(patch.bluffs))
       return { ok: false, errorCode: "error.roles", error: "Некорректный список блефов." };
     for (const id of patch.bluffs) {
-      if (!isSupportedRole(id)) {
+      if (!isSupportedRole(id) && !state.script.characters?.[id]) {
         return { ok: false, errorCode: "error.unknown", error: "Неизвестная роль: " + id };
       }
       if (!scriptRoles.includes(id)) {
@@ -331,6 +426,7 @@ export function bagUpdate(
       pool: scriptRoles,
       roles: state.setup.roles,
       recipient: "lunatic",
+      teamOf: scriptTeamOf(state),
     });
     if (
       !Array.isArray(patch.lunaticBluffs) ||
@@ -372,6 +468,7 @@ export function bagUpdate(
         roles: state.setup.roles,
         drunkShownId: state.setup.drunkShownId,
         recipient,
+        teamOf: scriptTeamOf(state),
       },
       () => ports.rng.next(),
     );

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { RoleCard } from "../components/arcane/role-card.tsx";
 import { Dialog, DialogClose } from "../components/dialog.tsx";
+import { scriptCharacterRole } from "../../core/model/scripts.ts";
 import { useShellPorts } from "../ports.ts";
 import { useGame } from "../store/use-game.ts";
 import {
@@ -44,7 +45,10 @@ export function PlayerScreen() {
   const session = handoffSession(snapshot.state);
   const seat = revealedSeat(seats, session, selection);
   if (selection && !seat) setSelection(null);
-  const role = seat?.shownRoleId ? ports.roles.byId(seat.shownRoleId) : null;
+  const role = seat?.shownRoleId
+    ? (ports.roles.byId(seat.shownRoleId) ??
+      scriptCharacterRole(snapshot.state.script, seat.shownRoleId))
+    : null;
   const roleImage = ports.roles.image(role);
   const showing = seat !== null && role !== null;
 
