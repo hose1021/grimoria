@@ -622,7 +622,6 @@ function GivenSelect({
           className="field"
           type="number"
           min="0"
-          max={orderedPlayers(state).length}
           data-given={step.key}
           data-given-kind="number"
           value={value}
