@@ -222,6 +222,7 @@ test("a CONTRACT_TESTED contract fails without a UI test whose name carries its 
           evidence: "CONTRACT_TESTED",
           ruleIds: ["SYS-UI-01"],
           testRefs: ["src/ui/screens/a.test.ts"],
+          tests: "",
         },
       ],
       entries,
@@ -246,6 +247,7 @@ test("a CONTRACT_TESTED contract passes when a UI test name carries its rule id"
           evidence: "CONTRACT_TESTED",
           ruleIds: ["SYS-UI-01"],
           testRefs: ["src/ui/screens/a.test.ts"],
+          tests: "",
         },
       ],
       entries,
@@ -264,6 +266,7 @@ test("a COMPONENT_TESTED contract needs an existing src/ui test", () => {
           evidence: "COMPONENT_TESTED",
           ruleIds: [],
           testRefs: ["src/core/a.test.ts"],
+          tests: "",
         },
       ],
       entries: new Map(),
@@ -281,6 +284,7 @@ test("a UI contract exception needs a reason and cannot be stale", () => {
       evidence: "CONTRACT_TESTED",
       ruleIds: ["X-01"],
       testRefs: ["src/core/a.test.ts"],
+      tests: "",
     },
   ];
   assert.ok(
@@ -329,5 +333,42 @@ test("every verified rule needs a UI contract or an explicit exception", () => {
       contractRuleIds: [],
       exceptions: [exception("Z-99")],
     }).some((failure) => failure.includes("stale id Z-99")),
+  );
+});
+
+test("a BROWSER_VERIFIED contract must name a browser case the suite runs", () => {
+  const entries = new Map([
+    ["scripts/browser-check.ts::real case", { key: "scripts/browser-check.ts::real case" }],
+  ]);
+  const contract = (id: string, tests: string) => ({
+    id,
+    evidence: "BROWSER_VERIFIED",
+    ruleIds: ["SYS-UI-02"],
+    testRefs: ["scripts/browser-check.ts"],
+    tests,
+  });
+  assert.deepEqual(
+    uiContractEvidenceFailures({
+      contracts: [contract("UI-910", "scripts/browser-check.ts imaginary case")],
+      entries,
+      exceptions: [],
+    }),
+    ["UI-910 names a browser case the suite does not run: imaginary case"],
+  );
+  assert.deepEqual(
+    uiContractEvidenceFailures({
+      contracts: [contract("UI-911", "scripts/browser-check.ts real case")],
+      entries,
+      exceptions: [],
+    }),
+    [],
+  );
+  assert.deepEqual(
+    uiContractEvidenceFailures({
+      contracts: [contract("UI-912", "scripts/browser-check.ts")],
+      entries,
+      exceptions: [],
+    }),
+    ["UI-912 is BROWSER_VERIFIED without a named browser case"],
   );
 });

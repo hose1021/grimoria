@@ -45,10 +45,9 @@ that evidence is read below, not assumed.
   `BROWSER_VERIFIED` needs `scripts/browser-check.ts`; `COMPONENT_TESTED` needs
   a test under `src/ui`; `CONTRACT_TESTED` needs a UI test whose name carries
   one of the contract's rule ids.
-- `ui-contracts.json#ruleIds` is generated from `rules/roles/*.json` and
-  `rules/shared.json` by `sync-ui-contracts.ts`; `--check` fails on a manual
-  edit. Every verified engine rule needs a UI contract or an entry in
-  `ui-rule-exceptions.json`.
+- `sync-ui-contracts.ts` checks every verified rule from `rules/roles/*.json`
+  and `rules/shared.json` against the contracts and
+  `ui-rule-exceptions.json`; it never adds coverage. A missing rule fails.
 - `ui-contract-exceptions.json` records a contract that still has no behavioral
   test. An exception needs an id, a specific reason, an owner and a date; a
   stale exception fails.

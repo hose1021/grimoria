@@ -174,6 +174,7 @@ export interface UiContractEvidence {
   evidence: string;
   ruleIds: string[];
   testRefs: string[];
+  tests: string;
 }
 
 /** One explicit exception. A reason and an owner decision are required. */
@@ -245,6 +246,17 @@ export function uiContractEvidenceFailures(input: {
     if (contract.evidence === "BROWSER_VERIFIED") {
       if (!contract.testRefs.includes("scripts/browser-check.ts"))
         failures.push(`${contract.id} is BROWSER_VERIFIED without scripts/browser-check.ts`);
+      const names = [
+        ...contract.tests.matchAll(/scripts\/browser-check\.ts[ :]+'?([A-Za-z0-9 _-]+)'?/g),
+      ]
+        .map((match) => match[1]!.trim())
+        .filter(Boolean);
+      if (!names.length)
+        failures.push(`${contract.id} is BROWSER_VERIFIED without a named browser case`);
+      for (const name of names) {
+        if (!input.entries.has("scripts/browser-check.ts::" + name))
+          failures.push(`${contract.id} names a browser case the suite does not run: ${name}`);
+      }
     }
   }
   return failures;

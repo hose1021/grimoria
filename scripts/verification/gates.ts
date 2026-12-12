@@ -246,7 +246,10 @@ function checkTrace(): void {
       finding(`${contract.id} is ${contract.status}: ${contract.note}`);
   }
   for (const failure of uiContractEvidenceFailures({
-    contracts: trace.uiContracts,
+    contracts: trace.uiContracts.map((contract) => ({
+      ...contract,
+      tests: contract.tests ?? "",
+    })),
     entries: manifestEntries,
     exceptions: exceptionsIn(UI_CONTRACT_EXCEPTIONS),
   }))

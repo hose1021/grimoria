@@ -1,110 +1,76 @@
 #!/usr/bin/env node
-// Generate the `ruleIds` field of every UI contract from the rule registry.
-//
-// A verified engine rule belongs to exactly one screen family. The mapping
-// below names that family; it never names an individual rule id. Existing ids
-// stay in place, so the reviewed contract data survives, and any verified rule
-// the contracts do not mention yet is appended to its family contract.
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+// Check that every verified engine rule has a UI contract or an explicit,
+// dated exception. The script never writes contract data: a missing rule is a
+// failure for the author to justify, not something the tool papers over.
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { uiRuleCoverageFailures } from "./gate-rules.ts";
+import type { UiException } from "./gate-rules.ts";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const UI = join(ROOT, "docs", "audits", "verification-gates", "ui-contracts.json");
-const ROLES = join(ROOT, "rules", "roles");
-const SHARED = join(ROOT, "rules", "shared.json");
-
-interface UiContract {
-  id: string;
-  ruleIds: string[];
-  [key: string]: unknown;
-}
-
-interface UiFile {
-  version: number;
-  commit: string;
-  generatedAt: string;
-  contracts: UiContract[];
-}
+const RULE_EXCEPTIONS = join(
+  ROOT,
+  "docs",
+  "audits",
+  "verification-gates",
+  "ui-rule-exceptions.json",
+);
 
 interface RegistryRule {
   id: string;
   level: string;
 }
 
-function verifiedRules(): Array<{ id: string; role: string | null }> {
-  const out: Array<{ id: string; role: string | null }> = [];
-  for (const file of readdirSync(ROLES)) {
+/** Every verified engine rule, from the canonical registry. */
+export function verifiedRuleIds(root: string): string[] {
+  const out: string[] = [];
+  for (const file of readdirSync(join(root, "rules", "roles"))) {
     if (!file.endsWith(".json")) continue;
-    const doc = JSON.parse(readFileSync(join(ROLES, file), "utf8")) as { rules: RegistryRule[] };
-    const role = file.slice(0, -".json".length);
-    for (const rule of doc.rules) if (rule.level === "verified") out.push({ id: rule.id, role });
+    const doc = JSON.parse(readFileSync(join(root, "rules", "roles", file), "utf8")) as {
+      rules: RegistryRule[];
+    };
+    for (const rule of doc.rules) if (rule.level === "verified") out.push(rule.id);
   }
-  if (existsSync(SHARED)) {
-    const doc = JSON.parse(readFileSync(SHARED, "utf8")) as { rules: RegistryRule[] };
-    for (const rule of doc.rules)
-      if (rule.level === "verified") out.push({ id: rule.id, role: null });
+  if (existsSync(join(root, "rules", "shared.json"))) {
+    const doc = JSON.parse(readFileSync(join(root, "rules", "shared.json"), "utf8")) as {
+      rules: RegistryRule[];
+    };
+    for (const rule of doc.rules) if (rule.level === "verified") out.push(rule.id);
   }
-  return out.sort((a, b) => a.id.localeCompare(b.id));
+  return out;
 }
 
-/** The one screen family that renders this rule's state or outcome. */
-function familyContract(rule: { id: string; role: string | null }): string | null {
-  if (rule.role) return "UI-088";
-  if (rule.id.startsWith("SYS-EFFECTS")) return "UI-074";
-  if (rule.id.startsWith("SYS-SCRIPTS")) return "UI-075";
-  if (rule.id.startsWith("SYS-SETUP")) return "UI-008";
-  if (rule.id.startsWith("SYS-STATE")) return "UI-078";
-  if (rule.id.startsWith("SYS-VOTES")) return "UI-047";
-  if (rule.id === "TB-BARON-01") return "UI-008";
-  return null;
-}
-
-function render(file: UiFile, rules: Array<{ id: string; role: string | null }>): string {
-  const contracts = file.contracts.map((contract) => ({
-    ...contract,
-    ruleIds: [...new Set(contract.ruleIds ?? [])].sort(),
-  }));
-  const byId = new Map(contracts.map((contract) => [contract.id, contract]));
-  const covered = new Set(contracts.flatMap((contract) => contract.ruleIds));
-  const failures: string[] = [];
-  for (const rule of rules) {
-    if (covered.has(rule.id)) continue;
-    const target = familyContract(rule);
-    if (!target || !byId.has(target)) {
-      failures.push(`${rule.id} has no UI contract family`);
-      continue;
-    }
-    byId.get(target)!.ruleIds.push(rule.id);
-    covered.add(rule.id);
-  }
-  if (failures.length) {
-    for (const failure of failures) console.error(failure);
-    process.exitCode = 1;
-  }
-  for (const contract of contracts) contract.ruleIds.sort();
-  return JSON.stringify({ ...file, contracts }, null, 2) + "\n";
+/** The pure check the CLI uses; a fixture can call it without a repository. */
+export function contractCoverageFailures(input: {
+  verifiedRuleIds: string[];
+  contractRuleIds: string[];
+  exceptions: UiException[];
+}): string[] {
+  return uiRuleCoverageFailures(input);
 }
 
 function main(): void {
-  const file = JSON.parse(readFileSync(UI, "utf8")) as UiFile;
-  const text = render(file, verifiedRules());
-  if (process.argv.includes("--check")) {
-    if (readFileSync(UI, "utf8") !== text) {
-      console.error(
-        "ui-contracts.json ruleIds are stale; run node scripts/verification/sync-ui-contracts.ts",
-      );
-      process.exit(1);
-    }
-    console.log(
-      `UI contract rule ids are current: ${file.contracts.length} contracts, ${new Set(file.contracts.flatMap((contract) => contract.ruleIds ?? [])).size} rule ids.`,
-    );
-    return;
+  const contracts = (
+    JSON.parse(readFileSync(UI, "utf8")) as { contracts: Array<{ ruleIds?: string[] }> }
+  ).contracts;
+  const exceptions = (
+    JSON.parse(readFileSync(RULE_EXCEPTIONS, "utf8")) as { exceptions: UiException[] }
+  ).exceptions;
+  const failures = contractCoverageFailures({
+    verifiedRuleIds: verifiedRuleIds(ROOT),
+    contractRuleIds: contracts.flatMap((contract) => contract.ruleIds ?? []),
+    exceptions,
+  });
+  if (failures.length) {
+    for (const failure of failures) console.error(failure);
+    console.error(`UI rule coverage failed for ${failures.length} rule(s)`);
+    process.exit(1);
   }
-  writeFileSync(UI, text);
   console.log(
-    `Wrote ${UI}: ${file.contracts.length} contracts, ${new Set(file.contracts.flatMap((contract) => contract.ruleIds ?? [])).size} rule ids.`,
+    `UI rule coverage passed: ${verifiedRuleIds(ROOT).length} verified rules, ${contracts.length} contracts, ${exceptions.length} exception(s).`,
   );
 }
 
-main();
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main();

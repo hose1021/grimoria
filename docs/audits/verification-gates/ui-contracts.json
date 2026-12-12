@@ -12,7 +12,7 @@
         "SYS-UI-SHELL"
       ],
       "source": "src/ui/shell.tsx:1-45; src/ui/router.ts",
-      "tests": "src/ui/screens/structure.test.ts; scripts/browser-check.ts",
+      "tests": "src/ui/screens/structure.test.ts; scripts/browser-check.ts routes and sheet",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Unknown path falls back to /table; /sheet/{lang} resolves the sheet language.",
@@ -31,7 +31,7 @@
         "SYS-UI-SHELL"
       ],
       "source": "src/ui/shell.tsx; src/ui/legacy-bridge.tsx",
-      "tests": "scripts/browser-check.ts",
+      "tests": "scripts/browser-check.ts routes and sheet",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Legacy bridge remounts by route version and aborts listeners.",
@@ -88,7 +88,7 @@
         "app contract"
       ],
       "source": "src/ui/screens/table/index.tsx:25-35; src/ui/screens/table/drafts.ts:115-135",
-      "tests": "scripts/browser-check.ts",
+      "tests": "scripts/browser-check.ts table surface",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "pg.guided only opens the step details; it never changes game state.",
@@ -146,8 +146,7 @@
       "mechanism": "state display",
       "ruleIds": [
         "SYS-SETUP-01",
-        "SYS-SETUP-02",
-        "SYS-SETUP-05"
+        "SYS-SETUP-02"
       ],
       "source": "src/ui/screens/bag.tsx:965-1050; src/core/model/rules.ts compositionFor/bagCounts; src/core/engine/setup.ts setupErrors",
       "tests": "src/core/engine/setup.test.ts; src/core/model/presets.test.ts",
@@ -290,7 +289,7 @@
         "SYS-SCRIPTS-10"
       ],
       "source": "src/ui/screens/bag.tsx:420-470; src/core/model/scripts.ts; src/core/engine/setup-commands.ts:60-130",
-      "tests": "src/core/model/scripts.test.ts; src/core/engine/manual.test.ts; scripts/browser-check.ts",
+      "tests": "src/core/model/scripts.test.ts; src/core/engine/manual.test.ts; scripts/browser-check.ts script switching",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "A same-edition custom script uses the matching engine; mixed pools are manual-only and warning-labelled.",
@@ -325,8 +324,8 @@
       "element": "Deal action",
       "mechanism": "setup action",
       "ruleIds": [
-        "SYS-LIFECYCLE-01",
-        "SYS-SETUP-01"
+        "SYS-SETUP-01",
+        "SYS-LIFECYCLE-01"
       ],
       "source": "src/ui/screens/bag.tsx:2250-2270; src/application/... ports.commands.dealGame",
       "tests": "scripts/browser-check.ts phone acceptance",
@@ -386,7 +385,7 @@
         "app contract"
       ],
       "source": "src/ui/screens/seat.tsx:80-210",
-      "tests": "scripts/browser-check.ts",
+      "tests": "scripts/browser-check.ts seat-lock",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "All operations change only the local draft until commit.",
@@ -405,7 +404,7 @@
         "SYS-LIFECYCLE-02"
       ],
       "source": "src/ui/screens/seat.tsx; src/core/engine/setup-commands.ts; src/core/engine/lifecycle.ts",
-      "tests": "src/core/engine/lifecycle.test.ts; scripts/browser-check.ts 'seat-lock'",
+      "tests": "src/core/engine/lifecycle.test.ts; scripts/browser-check.ts seat-lock",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "setOrder runs only in setup, deal and seat; a night or day attempt is rejected with error.47. The screen renders a locked state outside those phases, so a mid-game reorder cannot change Empath/Chef/Tea Lady/No Dashii/Clockmaker neighbours and distances.",
@@ -440,10 +439,10 @@
       "element": "Washerwoman/Librarian/Investigator pair, role and zero",
       "mechanism": "setup secret",
       "ruleIds": [
-        "TB-CHEF-02",
-        "TB-INVESTIGATOR-01",
+        "TB-WASHERWOMAN-01",
         "TB-LIBRARIAN-01",
-        "TB-WASHERWOMAN-01"
+        "TB-INVESTIGATOR-01",
+        "TB-CHEF-02"
       ],
       "source": "src/ui/screens/secrets.tsx:500-700; src/ui/screens/secrets-options.ts; src/core/engine/setup.ts:56-160",
       "tests": "src/ui/screens/secrets-contract.test.ts; src/ui/screens/secrets-options.test.ts; scripts/browser-check.ts secrets-checks",
@@ -482,9 +481,9 @@
       "mechanism": "setup secret",
       "ruleIds": [
         "TB-DRUNK-01",
-        "TB-INVESTIGATOR-01",
+        "TB-WASHERWOMAN-01",
         "TB-LIBRARIAN-01",
-        "TB-WASHERWOMAN-01"
+        "TB-INVESTIGATOR-01"
       ],
       "source": "src/ui/screens/secrets.tsx:500-570; src/core/engine/setup.ts:160-190",
       "tests": "src/core/engine/setup.test.ts; src/core/engine/engine.test.ts",
@@ -526,7 +525,7 @@
         "SNV-EVILTWIN-01"
       ],
       "source": "src/ui/screens/secrets.tsx:240-360",
-      "tests": "scripts/browser-check.ts",
+      "tests": "scripts/browser-check.ts secrets-checks",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "BMR/SnV secrets are a read-only summary; the choices live in /bag.",
@@ -542,8 +541,8 @@
       "element": "startNight gate on secrets errors",
       "mechanism": "action",
       "ruleIds": [
-        "SYS-LIFECYCLE-01",
-        "SYS-NIGHT-01"
+        "SYS-NIGHT-01",
+        "SYS-LIFECYCLE-01"
       ],
       "source": "src/ui/screens/secrets.tsx:80-100; src/core/engine/night.ts:360-380",
       "tests": "scripts/browser-check.ts secrets-checks",
@@ -566,7 +565,7 @@
         "SYS-NIGHT-02"
       ],
       "source": "src/ui/screens/table/cards.tsx:160-260; src/application/read-models/table.ts tableProjection",
-      "tests": "src/application/read-models/table.test.ts; scripts/browser-check.ts",
+      "tests": "src/application/read-models/table.test.ts; scripts/browser-check.ts step-role-ability",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The step card reads the queue and the role catalog; no role choice is computed in UI.",
@@ -601,17 +600,17 @@
       "element": "Target restrictions (self, previous, dead, role-specific)",
       "mechanism": "action",
       "ruleIds": [
-        "BMR-DEVILSADVOCATE-02",
-        "BMR-EXORCIST-02",
-        "BMR-PROFESSOR-01",
-        "SNV-DREAMER-01",
-        "SNV-SEAMSTRESS-01",
-        "SNV-SNAKECHARMER-01",
+        "TB-MONK-01",
         "TB-BUTLER-01",
-        "TB-MONK-01"
+        "BMR-PROFESSOR-01",
+        "BMR-EXORCIST-02",
+        "BMR-DEVILSADVOCATE-02",
+        "SNV-SNAKECHARMER-01",
+        "SNV-DREAMER-01",
+        "SNV-SEAMSTRESS-01"
       ],
       "source": "src/ui/screens/table/ring.tsx:80-100; src/core/engine/night.ts:430-500",
-      "tests": "src/core/engine/engine.test.ts; src/core/engine/bmr.test.ts; src/core/engine/snv.test.ts; scripts/browser-check.ts",
+      "tests": "src/core/engine/engine.test.ts; src/core/engine/bmr.test.ts; src/core/engine/snv.test.ts; scripts/browser-check.ts table surface",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Disabled seats are a convenience; the engine rejects illegal targets.",
@@ -627,8 +626,8 @@
       "element": "Mandatory decision blockers and confirm gate",
       "mechanism": "action",
       "ruleIds": [
-        "SYS-EFFECTS-01",
-        "SYS-STATE-04"
+        "SYS-STATE-04",
+        "SYS-EFFECTS-01"
       ],
       "source": "src/ui/screens/table/step-context.ts:50-100; src/ui/screens/table/helpers.ts stepBlockers; src/ui/screens/table/dialogs.tsx StepSheet",
       "tests": "src/ui/screens/table/helpers.test.ts; src/ui/screens/table/step-draft.test.ts; scripts/browser-check.ts",
@@ -685,8 +684,8 @@
       "element": "Skip wake on every step",
       "mechanism": "action",
       "ruleIds": [
-        "BMR-PO-01",
-        "SYS-NIGHT-03"
+        "SYS-NIGHT-03",
+        "BMR-PO-01"
       ],
       "source": "src/ui/screens/table/dock.tsx:360-380; src/ui/screens/table/dialogs.tsx StepSheet; src/core/engine/night.ts:700-735",
       "tests": "scripts/browser-check.ts mandatory-skip; src/core/engine/engine.test.ts",
@@ -708,7 +707,7 @@
         "SYS-LIFECYCLE-01"
       ],
       "source": "src/ui/screens/table/dock.tsx:390-420; src/core/engine/night.ts endNight",
-      "tests": "src/core/engine/lifecycle.test.ts; scripts/browser-check.ts",
+      "tests": "src/core/engine/lifecycle.test.ts; scripts/browser-check.ts table surface",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The preview identity is pinned; the engine remains the authority.",
@@ -724,8 +723,8 @@
       "element": "Demon heir choice",
       "mechanism": "action",
       "ruleIds": [
-        "BMR-SHABALOTH-01",
-        "TB-IMP-01"
+        "TB-IMP-01",
+        "BMR-SHABALOTH-01"
       ],
       "source": "src/ui/screens/table/cards.tsx:98-125; src/ui/screens/table/dock.tsx:330-350; src/core/engine/death.ts chooseDemonHeir",
       "tests": "src/core/engine/engine.test.ts; src/core/engine/bmr.test.ts; scripts/browser-check.ts heir-question/heir-sheet",
@@ -861,15 +860,15 @@
       "element": "BMR outcome controls",
       "mechanism": "action",
       "ruleIds": [
-        "BMR-GODFATHER-01",
-        "BMR-INNKEEPER-01",
-        "BMR-PROFESSOR-01",
         "BMR-SAILOR-01",
+        "BMR-INNKEEPER-01",
+        "BMR-GODFATHER-01",
         "BMR-SHABALOTH-01",
+        "BMR-PROFESSOR-01",
         "BMR-VIGORMORTIS-02"
       ],
       "source": "src/ui/screens/table/cards.tsx:659-835",
-      "tests": "src/core/engine/bmr.test.ts; scripts/browser-check.ts",
+      "tests": "src/core/engine/bmr.test.ts; scripts/browser-check.ts table surface",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Death marks, role choices, drunk recipient, poison neighbour and resurrect are host controls; the engine validates the step outcome.",
@@ -885,12 +884,12 @@
       "element": "SnV outcome controls and death choices",
       "mechanism": "action",
       "ruleIds": [
-        "SNV-BARBER-01",
-        "SNV-CERENOVUS-01",
         "SNV-KLUTZ-01",
         "SNV-KLUTZ-02",
+        "SNV-WITCH-01",
+        "SNV-BARBER-01",
         "SNV-SWEETHEART-01",
-        "SNV-WITCH-01"
+        "SNV-CERENOVUS-01"
       ],
       "source": "src/ui/screens/table/cards.tsx:659-835; src/core/engine/sv.ts recordSvOutcome/recordKlutzChoice",
       "tests": "scripts/browser-check.ts klutz-day; scripts/browser-check.ts corrections",
@@ -928,11 +927,9 @@
       "element": "Execution target select and execute action",
       "mechanism": "action",
       "ruleIds": [
-        "STATES-r1039",
-        "SYS-VOTES-01",
+        "SYS-WINS-01",
         "SYS-VOTES-02",
-        "SYS-VOTES-04",
-        "SYS-WINS-01"
+        "STATES-r1039"
       ],
       "source": "src/ui/screens/table/cards.tsx:880-920; src/ui/screens/table/dock.tsx:420-440; src/core/engine/day.ts:1094-1165",
       "tests": "src/ui/screens/table/helpers.test.ts; scripts/browser-check.ts table surface",
@@ -1009,9 +1006,9 @@
       "element": "Seat vote count and dead vote controls",
       "mechanism": "action",
       "ruleIds": [
-        "BMR-ZOMBUUL-01",
         "SYS-VOTES-02",
-        "SYS-VOTES-03"
+        "SYS-VOTES-03",
+        "BMR-ZOMBUUL-01"
       ],
       "source": "src/ui/screens/table/dialogs.tsx:400-500; src/core/engine/day.ts setVoteCount/setDeadVoteUsed",
       "tests": "scripts/browser-check.ts player-voting",
@@ -1033,7 +1030,7 @@
         "TB-VIRGIN-01"
       ],
       "source": "src/ui/screens/table/cards.tsx:930-990; src/core/engine/day.ts recordVirginNomination/nominate",
-      "tests": "src/core/engine/engine.test.ts; src/core/engine/tb-audit.test.ts; scripts/browser-check.ts",
+      "tests": "src/core/engine/engine.test.ts; src/core/engine/tb-audit.test.ts; scripts/browser-check.ts player-voting",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The form records the first nomination and the Spy registration; the engine spends the ability even without a trigger. A Philosopher who borrowed the Virgin is not found: nominate checks nominee.roleId === 'virgin' (F-004).",
@@ -1049,8 +1046,8 @@
       "element": "Slayer panel",
       "mechanism": "action",
       "ruleIds": [
-        "SNV-PHILOSOPHER-02",
-        "TB-SLAYER-01"
+        "TB-SLAYER-01",
+        "SNV-PHILOSOPHER-02"
       ],
       "source": "src/ui/screens/table/cards.tsx:1243-1306; src/core/engine/day.ts:1356-1420",
       "tests": "src/ui/screens/table/helpers.test.ts; scripts/browser-check.ts drunk-slayer",
@@ -1072,7 +1069,7 @@
         "SNV-ARTIST-01"
       ],
       "source": "src/ui/screens/table/cards.tsx:1307-1356; src/application/read-models/table.ts artistProjection",
-      "tests": "src/core/engine/snv.test.ts; src/application/read-models/table.test.ts; scripts/browser-check.ts",
+      "tests": "src/core/engine/snv.test.ts; src/application/read-models/table.test.ts; scripts/browser-check.ts artist-vortox",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The projection uses hasAbility, so a Drunk shown Artist and a Philosopher-borrowed Artist are found.",
@@ -1093,7 +1090,7 @@
         "SNV-SAVANT-04"
       ],
       "source": "src/ui/screens/table/cards.tsx SavantPanel; src/application/read-models/table.ts savantProjections",
-      "tests": "src/core/engine/snv.test.ts; src/application/read-models/table.test.ts; src/ui/screens/table/helpers.test.ts; scripts/browser-check.ts",
+      "tests": "src/core/engine/snv.test.ts; src/application/read-models/table.test.ts; src/ui/screens/table/helpers.test.ts; scripts/browser-check.ts savant-visits",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Each living holder can visit independently. The table offers the truth choices the role accepts for that holder.",
@@ -1112,7 +1109,7 @@
         "BMR-GOSSIP-01"
       ],
       "source": "src/ui/screens/table/cards.tsx:1420-1460",
-      "tests": "src/core/engine/bmr.test.ts; scripts/browser-check.ts",
+      "tests": "src/core/engine/bmr.test.ts; scripts/browser-check.ts table surface",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The host records whether the public statement was true; the engine schedules the next-night death.",
@@ -1132,7 +1129,7 @@
         "SNV-PHILOSOPHER-02"
       ],
       "source": "src/ui/screens/table/cards.tsx JugglerPanel; src/application/read-models/table.ts jugglerProjections",
-      "tests": "src/core/engine/snv.test.ts; src/application/read-models/table.test.ts; src/application/store/create-game-store.test.ts; src/ui/screens/table/helpers.test.ts; scripts/browser-check.ts",
+      "tests": "src/core/engine/snv.test.ts; src/application/read-models/table.test.ts; src/application/store/create-game-store.test.ts; src/ui/screens/table/helpers.test.ts; scripts/browser-check.ts juggler-guesses",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The Storyteller can enter guesses for the Juggler and a Philosopher with that ability in either order.",
@@ -1151,7 +1148,7 @@
         "BMR-MOONCHILD-01"
       ],
       "source": "src/ui/screens/table/cards.tsx:1540-1585",
-      "tests": "src/core/engine/bmr.test.ts; scripts/browser-check.ts",
+      "tests": "src/core/engine/bmr.test.ts; scripts/browser-check.ts moonchild-day",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The panel finds a dead Moonchild with an unused choice and offers living targets. A Philosopher-borrowed Moonchild is not found by the roleId check.",
@@ -1227,8 +1224,8 @@
       "element": "Manual winner declaration",
       "mechanism": "action",
       "ruleIds": [
-        "SYS-SCRIPTS-06",
-        "SYS-WINS-01"
+        "SYS-WINS-01",
+        "SYS-SCRIPTS-06"
       ],
       "source": "src/ui/screens/table/cards.tsx:1180-1230",
       "tests": "scripts/browser-check.ts manual play",
@@ -1247,8 +1244,8 @@
       "element": "Correction dialog",
       "mechanism": "host correction",
       "ruleIds": [
-        "SNV-WITCH-01",
-        "SYS-STATE-01"
+        "SYS-STATE-01",
+        "SNV-WITCH-01"
       ],
       "source": "src/ui/screens/table/dialogs.tsx:780-960; src/core/commands/contracts.ts CorrectionChange; src/core/engine/corrections.ts",
       "tests": "scripts/browser-check.ts corrections",
@@ -1271,7 +1268,7 @@
         "SYS-WINS-01"
       ],
       "source": "src/ui/screens/table/dock.tsx:436-450",
-      "tests": "src/core/engine/lifecycle.test.ts; scripts/browser-check.ts",
+      "tests": "src/core/engine/lifecycle.test.ts; scripts/browser-check.ts day-reset",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The control clears the local target and dispatches endDay; the engine checks the day and win.",
@@ -1307,8 +1304,8 @@
       "element": "Export and import",
       "mechanism": "persistence",
       "ruleIds": [
-        "SYS-PRIVACY-01",
-        "SYS-STATE-06"
+        "SYS-STATE-06",
+        "SYS-PRIVACY-01"
       ],
       "source": "src/ui/screens/table/dialogs.tsx ExportDialog/ImportDialog; src/ui/screens/table/index.tsx applyImport",
       "tests": "src/entry/store.test.ts; scripts/browser-check.ts adjudication-persistence",
@@ -1330,7 +1327,7 @@
         "SYS-LIFECYCLE-01"
       ],
       "source": "src/ui/screens/table/index.tsx armNew/startNewGame",
-      "tests": "src/core/engine/engine.test.ts; scripts/browser-check.ts",
+      "tests": "src/core/engine/engine.test.ts; scripts/browser-check.ts game-end-chronicle",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Two-step confirmation resets to a new 8-player game and routes /bag.",
@@ -1349,7 +1346,7 @@
         "SYS-PRIVACY-01"
       ],
       "source": "src/ui/screens/player.tsx:60-300; src/ui/screens/player-projection.ts; src/core/engine/setup.ts claimSeat",
-      "tests": "src/ui/screens/player-projection.test.ts; scripts/browser-check.ts",
+      "tests": "src/ui/screens/player-projection.test.ts; scripts/browser-check.ts privacy and seat",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The projection carries only id/seat/name/claimed/shownRoleId. A free seat reveals the shown role and auto-hides; a non-empty name claims the seat.",
@@ -1368,7 +1365,7 @@
         "SYS-PRIVACY-01"
       ],
       "source": "src/ui/screens/player.tsx:35-70,200-230",
-      "tests": "src/ui/screens/player-projection.test.ts; scripts/browser-check.ts",
+      "tests": "src/ui/screens/player-projection.test.ts; scripts/browser-check.ts player-card",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The deadline is absolute, hides on visibilitychange/pagehide, and the card shows the believed role for a Drunk.",
@@ -1406,7 +1403,7 @@
         "SYS-I18N-01"
       ],
       "source": "src/ui/screens/sheet.tsx:159-500; src/ui/screens/sheet-scenarios.ts",
-      "tests": "src/ui/screens/sheet-scenarios.test.ts; src/ui/i18n/strings.test.ts; scripts/browser-check.ts",
+      "tests": "src/ui/screens/sheet-scenarios.test.ts; src/ui/i18n/strings.test.ts; scripts/browser-check.ts routes and sheet",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The sheet is read-only, filters TB/BMR/SnV/all, shows Travellers separately and switches the role catalog language.",
@@ -1422,11 +1419,11 @@
       "element": "Help screen rules and all-role reference",
       "mechanism": "reference",
       "ruleIds": [
-        "SYS-I18N-01",
-        "SYS-NIGHT-01"
+        "SYS-NIGHT-01",
+        "SYS-I18N-01"
       ],
       "source": "src/entry/screens/help.ts:1-90; src/infrastructure/catalog/role-catalog.ts filter",
-      "tests": "scripts/browser-check.ts",
+      "tests": "scripts/browser-check.ts routes and sheet",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Uses the supported 72-role catalog (the variable name TB is legacy) and the current edition night order. No saved-game secrets.",
@@ -1461,15 +1458,9 @@
       "element": "Seat state badges",
       "mechanism": "state display",
       "ruleIds": [
+        "SYS-VOTES-03",
         "BMR-ZOMBUUL-01",
-        "SYS-EFFECTS-01",
-        "SYS-EFFECTS-02",
-        "SYS-EFFECTS-03",
-        "SYS-EFFECTS-04",
-        "SYS-EFFECTS-05",
-        "SYS-EFFECTS-06",
-        "SYS-EFFECTS-07",
-        "SYS-VOTES-03"
+        "SYS-EFFECTS-01"
       ],
       "source": "src/ui/screens/table/ring.ts:120-190; src/ui/screens/table/ring.tsx:70-160",
       "tests": "src/ui/screens/table/helpers.test.ts",
@@ -1488,9 +1479,7 @@
       "element": "Role support level and detail",
       "mechanism": "state display",
       "ruleIds": [
-        "SYS-SCRIPTS-07",
-        "SYS-SCRIPTS-08",
-        "SYS-SCRIPTS-09"
+        "SYS-SCRIPTS-07"
       ],
       "source": "src/ui/screens/table/cards.tsx roleSupport; src/core/model/support.ts",
       "tests": "src/core/model/support.test.ts; scripts/browser-check.ts mixed-script",
@@ -1512,7 +1501,7 @@
         "SYS-UI-SHELL"
       ],
       "source": "src/ui/components/arcane/app-bar-parts.ts; src/ui/components/arcane/app-bar.tsx",
-      "tests": "scripts/browser-check.ts",
+      "tests": "scripts/browser-check.ts routes and sheet",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Play/setup/reference groups; public screen hides the menu; unknown route falls back.",
@@ -1547,9 +1536,7 @@
       "element": "Undo and redo",
       "mechanism": "action",
       "ruleIds": [
-        "SYS-STATE-02",
-        "SYS-STATE-03",
-        "SYS-STATE-05"
+        "SYS-STATE-03"
       ],
       "source": "src/ui/screens/table/dock.tsx:189-230; src/application/store/create-game-store.ts undo/redo",
       "tests": "src/application/store/create-game-store.test.ts; scripts/browser-check.ts adjudication-persistence",
@@ -1607,8 +1594,8 @@
       "element": "UI/engine boundary and duplicated rules",
       "mechanism": "architecture",
       "ruleIds": [
-        "SYS-PRIVACY-01",
-        "SYS-SCRIPTS-07"
+        "SYS-SCRIPTS-07",
+        "SYS-PRIVACY-01"
       ],
       "source": "src/ui/screens/table/dialogs.tsx:596-680; src/ui/screens/table/helpers.ts infoText; src/ui/screens/table/cards.tsx dayHelpForms; src/ui/screens/secrets-options.ts",
       "tests": "src/ui/screens/structure.test.ts; src/ui/screens/secrets-contract.test.ts",
@@ -1725,7 +1712,7 @@
         "SYS-UI-SHELL"
       ],
       "source": "src/ui/shell.tsx; src/entry/main.ts screens",
-      "tests": "src/ui/screens/structure.test.ts; scripts/browser-check.ts",
+      "tests": "src/ui/screens/structure.test.ts; scripts/browser-check.ts routes and sheet",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Native routes: `/`, `/bag`, `/seat`, `/secrets`, `/table`, `/player`, `/reference`, `/reference/{roleId}`, `/sheet` and `/sheet/{lang}`; `/help` and `/demo` are legacy DOM screens; an unknown path, including the removed `/public`, falls back to `/table`.",
@@ -1733,103 +1720,6 @@
       "display": "All routes.",
       "action": "Navigate.",
       "validation": "Route table.",
-      "stateEffect": "None."
-    },
-    {
-      "id": "UI-088",
-      "surface": "Table",
-      "element": "Night and day role card",
-      "mechanism": "state display",
-      "ruleIds": [
-        "BMR-ASSASSIN-01",
-        "BMR-ASSASSIN-02",
-        "BMR-CHAMBERMAID-01",
-        "BMR-CHAMBERMAID-02",
-        "BMR-CHAMBERMAID-03",
-        "BMR-CHAMBERMAID-05",
-        "BMR-COURTIER-01",
-        "BMR-DEVILSADVOCATE-01",
-        "BMR-DEVILSADVOCATE-03",
-        "BMR-EXORCIST-01",
-        "BMR-FOOL-01",
-        "BMR-GAMBLER-01",
-        "BMR-GAMBLER-02",
-        "BMR-GODFATHER-02",
-        "BMR-GOON-01",
-        "BMR-GRANDMOTHER-01",
-        "BMR-GRANDMOTHER-02",
-        "BMR-MASTERMIND-01",
-        "BMR-MINSTREL-01",
-        "BMR-MOONCHILD-02",
-        "BMR-MOONCHILD-03",
-        "BMR-PROFESSOR-02",
-        "BMR-PROFESSOR-03",
-        "BMR-PUKKA-01",
-        "BMR-PUKKA-02",
-        "BMR-PUKKA-03",
-        "BMR-PUKKA-04",
-        "BMR-PUKKA-05",
-        "BMR-PUKKA-07",
-        "BMR-SAILOR-02",
-        "BMR-TEALADY-01",
-        "BMR-ZOMBUUL-02",
-        "SNV-BARBER-02",
-        "SNV-BARBER-03",
-        "SNV-BARBER-04",
-        "SNV-CLOCKMAKER-01",
-        "SNV-CLOCKMAKER-02",
-        "SNV-CLOCKMAKER-03",
-        "SNV-EVILTWIN-02",
-        "SNV-EVILTWIN-04",
-        "SNV-FANGGU-01",
-        "SNV-FANGGU-02",
-        "SNV-FANGGU-03",
-        "SNV-FANGGU-04",
-        "SNV-FANGGU-05",
-        "SNV-FLOWERGIRL-01",
-        "SNV-FLOWERGIRL-02",
-        "SNV-JUGGLER-02",
-        "SNV-MATHEMATICIAN-04",
-        "SNV-NODASHII-01",
-        "SNV-NODASHII-02",
-        "SNV-NODASHII-03",
-        "SNV-ORACLE-01",
-        "SNV-PHILOSOPHER-01",
-        "SNV-PITHAG-01",
-        "SNV-SAGE-01",
-        "SNV-SWEETHEART-02",
-        "SNV-TOWNCRIER-01",
-        "SNV-VIGORMORTIS-01",
-        "SNV-VIGORMORTIS-02",
-        "SNV-VIGORMORTIS-03",
-        "SNV-VIGORMORTIS-04",
-        "SNV-VIGORMORTIS-05",
-        "SNV-VORTOX-01",
-        "SNV-VORTOX-03",
-        "TB-BARON-01",
-        "TB-CHEF-01",
-        "TB-EMPATH-01",
-        "TB-MAYOR-01",
-        "TB-POISONER-01",
-        "TB-RAVENKEEPER-01",
-        "TB-RECLUSE-01",
-        "TB-RECLUSE-02",
-        "TB-SAINT-01",
-        "TB-SAINT-02",
-        "TB-SCARLETWOMAN-01",
-        "TB-SCARLETWOMAN-02",
-        "TB-SOLDIER-01",
-        "TB-UNDERTAKER-01"
-      ],
-      "source": "src/ui/screens/table/cards.tsx:180-270; src/ui/screens/table/helpers.ts:672-680",
-      "tests": "src/ui/screens/table/helpers.test.ts",
-      "evidence": "COMPONENT_TESTED",
-      "status": "COMPLIANT",
-      "note": "Every role step uses one renderer: title, team and printed ability come from the script and the role lookup, never from a role table. Engine mechanics stay engine-tested.",
-      "command": "",
-      "display": "Role name, team and printed ability.",
-      "action": "None.",
-      "validation": "Read-only.",
       "stateEffect": "None."
     }
   ]

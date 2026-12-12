@@ -29,27 +29,18 @@ all. Of 87 UI contracts, 34 were `CONTRACT_TESTED`, mostly citing core tests.
 - `STATIC_VERIFIED`, `UNREACHABLE` and `OUT_OF_SCOPE` stay findings, not
   coverage.
 
-### 2. Rule ids are generated, not hand-written
+### 2. Rule ids are checked, not papered over
 
 `scripts/verification/sync-ui-contracts.ts` reads the verified rules from
-`rules/roles/*.json` and `rules/shared.json`, assigns every rule without a
-contract to one screen family, and writes the sorted `ruleIds` of
-`ui-contracts.json`. `--check` fails when the committed file differs, and
+`rules/roles/*.json` and `rules/shared.json`. It never writes a contract: a
+verified rule that appears in no `ruleIds` array and no
+`ui-rule-exceptions.json` entry is a failure for the author to justify.
 `npm run verify` runs it before `rules:check`.
 
-The family map names screens, never individual rules:
-
-- a role rule belongs to `UI-088`, the one night/day role card renderer;
-- `SYS-EFFECTS` belongs to the status-badge contract;
-- `SYS-SCRIPTS` to the support contract;
-- `SYS-SETUP` and `TB-BARON-01` to the composition contract;
-- `SYS-STATE` to the save contract;
-- `SYS-VOTES` to the execution contract.
-
-`UI-088` is a broad but real contract: the table renders every role step with
-the same lookup, and `helpers.test.ts` proves that lookup. It does not claim
-that the screen implements each engine rule; that remains the engine test's
-job.
+The tool cannot invent a screen family to make the count green. If a rule has
+no distinct screen behavior, the exception names the surface that shows its
+state, why no dedicated control exists, and the engine test that proves the
+mechanic.
 
 ### 3. `rules:check` requires UI coverage or an exception
 
@@ -63,9 +54,10 @@ exception for a covered rule, a duplicate id or a missing field fails.
 `docs/audits/verification-gates/ui-contract-exceptions.json` lists the eight
 contracts whose surface has no behavioral test yet. The reason names the exact
 surface and the existing assertion; a general "no UI" phrase is not accepted.
-`docs/audits/verification-gates/ui-rule-exceptions.json` holds the same
-contract for verified rules. It is empty today: the family contracts cover every
-verified rule.
+`docs/audits/verification-gates/ui-rule-exceptions.json` lists the 92 verified
+rules without a UI contract. Each entry names the surface, why it has no
+separate control, and the engine test that proves the mechanic. Both files
+record `decidedBy` and an ISO date, and a stale entry fails.
 
 ### 5. The gate is a fixture-tested rule
 
@@ -99,8 +91,8 @@ verified rule.
 
 - `node --test scripts/verification/gate-rules.test.ts` - the fixture cases.
 - `npm run rules:check` - every verified rule has a contract or exception.
-- `node scripts/verification/sync-ui-contracts.ts --check` - generated ids are
-  current.
+- `node scripts/verification/sync-ui-contracts.ts --check` - the coverage check
+  fails on an unmentioned verified rule and passes with an exception.
 - `node scripts/verification/gates.ts --scope=verified` - contract evidence and
   rule coverage.
 - `npm run verify` - the PR gate.

@@ -8,7 +8,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Changed
 
-- Make the UI verification gate behavioral: CONTRACT_TESTED now needs a UI test whose name carries the rule id, every verified engine rule needs a UI contract or a dated exception, and contract rule ids are generated from the rule registry (#735).
+- Make the UI verification gate behavioral: CONTRACT_TESTED now needs a UI test whose name carries the rule id, every verified engine rule needs a UI contract or a dated exception, and every verified engine rule needs a UI contract or a dated exception; the generator fails instead of inventing coverage (#735).
 
 ### Added
 

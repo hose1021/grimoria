@@ -1232,6 +1232,11 @@
       "name": "F-021 the step given gate has a unit oracle"
     },
     {
+      "key": "scripts/verification/gate-rules.test.ts::a BROWSER_VERIFIED contract must name a browser case the suite runs",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a BROWSER_VERIFIED contract must name a browser case the suite runs"
+    },
+    {
       "key": "scripts/verification/gate-rules.test.ts::a COMPONENT_TESTED contract needs an existing src/ui test",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "a COMPONENT_TESTED contract needs an existing src/ui test"
@@ -1375,6 +1380,21 @@
       "key": "scripts/verification/source-text.test.ts::testDeclarations treats every test in a skipped suite as skipped",
       "file": "scripts/verification/source-text.test.ts",
       "name": "testDeclarations treats every test in a skipped suite as skipped"
+    },
+    {
+      "key": "scripts/verification/sync-ui-contracts.test.ts::sync-ui-contracts fails on an unmentioned verified rule",
+      "file": "scripts/verification/sync-ui-contracts.test.ts",
+      "name": "sync-ui-contracts fails on an unmentioned verified rule"
+    },
+    {
+      "key": "scripts/verification/sync-ui-contracts.test.ts::sync-ui-contracts passes when the verified rule has an exception",
+      "file": "scripts/verification/sync-ui-contracts.test.ts",
+      "name": "sync-ui-contracts passes when the verified rule has an exception"
+    },
+    {
+      "key": "scripts/verification/sync-ui-contracts.test.ts::sync-ui-contracts rejects a stale rule exception",
+      "file": "scripts/verification/sync-ui-contracts.test.ts",
+      "name": "sync-ui-contracts rejects a stale rule exception"
     },
     {
       "key": "scripts/verification/verify-grimoria.test.ts::a release plan clears inherited selectors and keeps the full suite",
@@ -11190,11 +11210,6 @@
       "key": "src/ui/screens/table/helpers.test.ts::the Pit-Hag death control appears only for a not-in-play Demon draft (SNV-PITHAG-01)",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "the Pit-Hag death control appears only for a not-in-play Demon draft (SNV-PITHAG-01)"
-    },
-    {
-      "key": "src/ui/screens/table/helpers.test.ts::the role card names every script role from the same lookup (UI-088)",
-      "file": "src/ui/screens/table/helpers.test.ts",
-      "name": "the role card names every script role from the same lookup (UI-088)"
     },
     {
       "key": "src/ui/screens/table/helpers.test.ts::the seat picker collects every target a step allows",
