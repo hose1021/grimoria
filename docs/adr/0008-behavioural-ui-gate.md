@@ -54,8 +54,10 @@ exception for a covered rule, a duplicate id or a missing field fails.
 `docs/audits/verification-gates/ui-contract-exceptions.json` lists the twelve
 contracts whose surface has no behavioral test yet. The reason names the exact
 surface and the existing assertion; a general "no UI" phrase is not accepted.
-`docs/audits/verification-gates/ui-rule-exceptions.json` lists the 92 verified
-rules without a UI contract. Each entry names the surface, why it has no
+An excepted contract does not count as coverage for its rule ids.
+
+`docs/audits/verification-gates/ui-rule-exceptions.json` lists the 95 verified
+rules without a proving UI contract. Each entry names the surface, why it has no
 separate control, and the engine test that proves the mechanic. Both files
 record `decidedBy` and an ISO date, and a stale entry fails.
 

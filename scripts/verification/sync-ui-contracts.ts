@@ -17,6 +17,13 @@ const RULE_EXCEPTIONS = join(
   "verification-gates",
   "ui-rule-exceptions.json",
 );
+const CONTRACT_EXCEPTIONS = join(
+  ROOT,
+  "docs",
+  "audits",
+  "verification-gates",
+  "ui-contract-exceptions.json",
+);
 
 interface RegistryRule {
   id: string;
@@ -45,7 +52,8 @@ export function verifiedRuleIds(root: string): string[] {
 /** The pure check the CLI uses; a fixture can call it without a repository. */
 export function contractCoverageFailures(input: {
   verifiedRuleIds: string[];
-  contractRuleIds: string[];
+  contracts: Array<{ id: string; ruleIds: string[] }>;
+  contractExceptions: UiException[];
   exceptions: UiException[];
 }): string[] {
   return uiRuleCoverageFailures(input);
@@ -53,14 +61,23 @@ export function contractCoverageFailures(input: {
 
 function main(): void {
   const contracts = (
-    JSON.parse(readFileSync(UI, "utf8")) as { contracts: Array<{ ruleIds?: string[] }> }
+    JSON.parse(readFileSync(UI, "utf8")) as {
+      contracts: Array<{ id: string; ruleIds?: string[] }>;
+    }
   ).contracts;
   const exceptions = (
     JSON.parse(readFileSync(RULE_EXCEPTIONS, "utf8")) as { exceptions: UiException[] }
   ).exceptions;
+  const contractExceptions = (
+    JSON.parse(readFileSync(CONTRACT_EXCEPTIONS, "utf8")) as { exceptions: UiException[] }
+  ).exceptions;
   const failures = contractCoverageFailures({
     verifiedRuleIds: verifiedRuleIds(ROOT),
-    contractRuleIds: contracts.flatMap((contract) => contract.ruleIds ?? []),
+    contracts: contracts.map((contract) => ({
+      id: contract.id,
+      ruleIds: contract.ruleIds ?? [],
+    })),
+    contractExceptions,
     exceptions,
   });
   if (failures.length) {

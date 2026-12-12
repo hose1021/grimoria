@@ -437,16 +437,23 @@ function main(): void {
   if (process.exitCode) return;
   const uiFile = JSON.parse(
     readFileSync(join(root, "docs/audits/verification-gates/ui-contracts.json"), "utf8"),
-  ) as { contracts: Array<{ ruleIds?: string[] }> };
+  ) as { contracts: Array<{ id: string; ruleIds?: string[] }> };
   const uiExceptions = JSON.parse(
     readFileSync(join(root, "docs/audits/verification-gates/ui-rule-exceptions.json"), "utf8"),
+  ) as { exceptions: Array<{ id: string; reason: string; decidedBy: string; date: string }> };
+  const contractExceptions = JSON.parse(
+    readFileSync(join(root, "docs/audits/verification-gates/ui-contract-exceptions.json"), "utf8"),
   ) as { exceptions: Array<{ id: string; reason: string; decidedBy: string; date: string }> };
   const coverage = uiRuleCoverageFailures({
     verifiedRuleIds: [...validated.values()]
       .flat()
       .filter((rule) => rule.level === "verified")
       .map((rule) => rule.id),
-    contractRuleIds: uiFile.contracts.flatMap((contract) => contract.ruleIds ?? []),
+    contracts: uiFile.contracts.map((contract) => ({
+      id: contract.id,
+      ruleIds: contract.ruleIds ?? [],
+    })),
+    contractExceptions: contractExceptions.exceptions,
     exceptions: uiExceptions.exceptions,
   });
   if (coverage.length) {

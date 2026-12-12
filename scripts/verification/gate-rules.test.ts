@@ -307,7 +307,8 @@ test("every verified rule needs a UI contract or an explicit exception", () => {
   assert.deepEqual(
     uiRuleCoverageFailures({
       verifiedRuleIds: ["A-01", "B-01"],
-      contractRuleIds: ["A-01"],
+      contracts: [{ id: "UI-TEST", ruleIds: ["A-01"] }],
+      contractExceptions: [],
       exceptions: [],
     }),
     ["verified engine rule B-01 has no UI contract and no exception"],
@@ -315,7 +316,8 @@ test("every verified rule needs a UI contract or an explicit exception", () => {
   assert.deepEqual(
     uiRuleCoverageFailures({
       verifiedRuleIds: ["A-01", "B-01"],
-      contractRuleIds: ["A-01"],
+      contracts: [{ id: "UI-TEST", ruleIds: ["A-01"] }],
+      contractExceptions: [],
       exceptions: [exception("B-01")],
     }),
     [],
@@ -323,14 +325,16 @@ test("every verified rule needs a UI contract or an explicit exception", () => {
   assert.ok(
     uiRuleCoverageFailures({
       verifiedRuleIds: ["A-01"],
-      contractRuleIds: ["A-01"],
+      contracts: [{ id: "UI-TEST", ruleIds: ["A-01"] }],
+      contractExceptions: [],
       exceptions: [exception("A-01")],
     }).some((failure) => failure.includes("already has a UI contract")),
   );
   assert.ok(
     uiRuleCoverageFailures({
       verifiedRuleIds: ["A-01"],
-      contractRuleIds: [],
+      contracts: [{ id: "UI-TEST", ruleIds: [] }],
+      contractExceptions: [],
       exceptions: [exception("Z-99")],
     }).some((failure) => failure.includes("stale id Z-99")),
   );
@@ -423,7 +427,8 @@ test("a rule exception reason must name its rule id", () => {
   assert.deepEqual(
     uiRuleCoverageFailures({
       verifiedRuleIds: ["BMR-ASSASSIN-01"],
-      contractRuleIds: [],
+      contracts: [{ id: "UI-TEST", ruleIds: [] }],
+      contractExceptions: [],
       exceptions: [
         {
           id: "BMR-ASSASSIN-01",
@@ -434,5 +439,28 @@ test("a rule exception reason must name its rule id", () => {
       ],
     }),
     ["ui-rule-exceptions.json reason for BMR-ASSASSIN-01 must name its rule id"],
+  );
+});
+
+test("an excepted contract does not cover its rules", () => {
+  const contracts = [{ id: "UI-EXC", ruleIds: ["A-01"] }];
+  const contractExceptions = [exception("UI-EXC")];
+  assert.deepEqual(
+    uiRuleCoverageFailures({
+      verifiedRuleIds: ["A-01"],
+      contracts,
+      contractExceptions,
+      exceptions: [],
+    }),
+    ["verified engine rule A-01 has no UI contract and no exception"],
+  );
+  assert.deepEqual(
+    uiRuleCoverageFailures({
+      verifiedRuleIds: ["A-01"],
+      contracts,
+      contractExceptions,
+      exceptions: [exception("A-01")],
+    }),
+    [],
   );
 });

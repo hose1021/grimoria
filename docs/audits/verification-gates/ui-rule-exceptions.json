@@ -86,8 +86,20 @@
       "date": "2026-12-12"
     },
     {
+      "id": "BMR-GODFATHER-03",
+      "reason": "Surface: the bag Godfather direction control and the secrets Outsider summary. UI-013 and UI-027 are excepted, so no screen test proves the +1/-1 direction; the engine test proves it: src/core/engine/bmr.test.ts 'the Godfather +/-1 Outsider setting is applied and impossible choices are reported (BMR-GODFATHER-03)'. Rule id: BMR-GODFATHER-03.",
+      "decidedBy": "Chief",
+      "date": "2026-12-12"
+    },
+    {
       "id": "BMR-GOON-01",
       "reason": "Surface: the shared role card and the night/day outcome card for goon. The rule (Each night, the 1st player to choose you with their ability is drunk until dusk. You become their alignment.) is shown there, but no screen test asserts it; the engine test proves the mechanic: src/core/engine/bmr.test.ts 'the Goon drinks its first chooser until dusk and takes their alignment (BMR-GOON-01)'. Rule id: BMR-GOON-01.",
+      "decidedBy": "Chief",
+      "date": "2026-12-12"
+    },
+    {
+      "id": "BMR-GOSSIP-01",
+      "reason": "Surface: the day Gossip statement panel. UI-056 is excepted and no browser case exercises Gossip; the engine test proves the statement death: src/core/engine/bmr.test.ts 'the Gossip statement schedules a night death only when it was true (BMR-GOSSIP-01)'. Rule id: BMR-GOSSIP-01.",
       "decidedBy": "Chief",
       "date": "2026-12-12"
     },
@@ -478,6 +490,12 @@
     {
       "id": "TB-CHEF-01",
       "reason": "Surface: the shared role card and the night/day outcome card for chef. The rule (You start knowing how many pairs of evil players there are.) is shown there, but no screen test asserts it; the engine test proves the mechanic: src/core/engine/engine.test.ts 'first-night information is computed from real players and seats (TB-CHEF-01, TB-WASHERWOMAN-01)'. Rule id: TB-CHEF-01.",
+      "decidedBy": "Chief",
+      "date": "2026-12-12"
+    },
+    {
+      "id": "TB-DRUNK-01",
+      "reason": "Surface: the bag Drunk mask and the secrets false-information pair. UI-011 and UI-025 are excepted, so no screen test proves the shown character or the false pair; the engine test proves the mask rule: src/core/engine/setup.test.ts 'the Drunk and Lunatic masks never become bluffs or public information (TB-DRUNK-01)'. Rule id: TB-DRUNK-01.",
       "decidedBy": "Chief",
       "date": "2026-12-12"
     },

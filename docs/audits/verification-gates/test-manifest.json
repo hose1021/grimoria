@@ -1342,6 +1342,11 @@
       "name": "an atomic entry with a host-choice row is partial"
     },
     {
+      "key": "scripts/verification/gate-rules.test.ts::an excepted contract does not cover its rules",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "an excepted contract does not cover its rules"
+    },
+    {
       "key": "scripts/verification/gate-rules.test.ts::an official rule without an atomic entry is role-level, never verified",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "an official rule without an atomic entry is role-level, never verified"

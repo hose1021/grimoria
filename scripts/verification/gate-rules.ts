@@ -278,17 +278,24 @@ export function uiContractEvidenceFailures(input: {
 
 /**
  * @param input.verifiedRuleIds every verified engine rule in the registry
- * @param input.contractRuleIds the flattened rule ids of all UI contracts
+ * @param input.contracts the UI contracts with their rule ids
+ * @param input.contractExceptions the contracts that do not prove their behavior
  * @param input.exceptions the explicit rule exceptions
- * @returns failures, empty when every verified rule has a contract or exception
+ * @returns failures, empty when every verified rule has a proving contract or exception
  */
 export function uiRuleCoverageFailures(input: {
   verifiedRuleIds: string[];
-  contractRuleIds: string[];
+  contracts: Array<{ id: string; ruleIds: string[] }>;
+  contractExceptions: UiException[];
   exceptions: UiException[];
 }): string[] {
   const verified = new Set(input.verifiedRuleIds);
-  const covered = new Set(input.contractRuleIds);
+  const exceptedContracts = new Set(input.contractExceptions.map((exception) => exception.id));
+  const covered = new Set(
+    input.contracts
+      .filter((contract) => !exceptedContracts.has(contract.id))
+      .flatMap((contract) => contract.ruleIds),
+  );
   const failures = exceptionProblems("ui-rule-exceptions.json", input.exceptions, verified);
   const excepted = new Set(input.exceptions.map((exception) => exception.id));
   for (const exception of input.exceptions) {

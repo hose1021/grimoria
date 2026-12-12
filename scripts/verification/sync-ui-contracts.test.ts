@@ -15,7 +15,8 @@ test("sync-ui-contracts fails on an unmentioned verified rule", () => {
   assert.deepEqual(
     contractCoverageFailures({
       verifiedRuleIds: ["BMR-ASSASSIN-01"],
-      contractRuleIds: [],
+      contracts: [{ id: "UI-TEST", ruleIds: [] }],
+      contractExceptions: [],
       exceptions: [],
     }),
     ["verified engine rule BMR-ASSASSIN-01 has no UI contract and no exception"],
@@ -26,7 +27,8 @@ test("sync-ui-contracts passes when the verified rule has an exception", () => {
   assert.deepEqual(
     contractCoverageFailures({
       verifiedRuleIds: ["BMR-ASSASSIN-01"],
-      contractRuleIds: [],
+      contracts: [{ id: "UI-TEST", ruleIds: [] }],
+      contractExceptions: [],
       exceptions: [exception],
     }),
     [],
@@ -37,7 +39,8 @@ test("sync-ui-contracts rejects a stale rule exception", () => {
   assert.deepEqual(
     contractCoverageFailures({
       verifiedRuleIds: ["BMR-ASSASSIN-01"],
-      contractRuleIds: ["BMR-ASSASSIN-01"],
+      contracts: [{ id: "UI-TEST", ruleIds: ["BMR-ASSASSIN-01"] }],
+      contractExceptions: [],
       exceptions: [exception],
     }),
     ["ui-rule-exceptions.json lists BMR-ASSASSIN-01, which already has a UI contract"],

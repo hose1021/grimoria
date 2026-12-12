@@ -258,7 +258,11 @@ function checkTrace(): void {
     verifiedRuleIds: trace.engineRules
       .filter((rule) => rule.level === "verified")
       .map((rule) => rule.id),
-    contractRuleIds: trace.uiContracts.flatMap((contract) => contract.ruleIds),
+    contracts: trace.uiContracts.map((contract) => ({
+      id: contract.id,
+      ruleIds: contract.ruleIds,
+    })),
+    contractExceptions: exceptionsIn(UI_CONTRACT_EXCEPTIONS),
     exceptions: exceptionsIn(UI_RULE_EXCEPTIONS),
   }))
     fail(failure);
