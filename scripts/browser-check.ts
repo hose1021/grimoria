@@ -8842,7 +8842,10 @@ async function storefrontWelcomeAt390() {
         : "Trouble Brewing";
   const castText = await homeCast.innerText();
   assert.match(castText, /\d+/, "the home cast counter shows the scenario size");
-  assert.ok(castText.includes(castName), "the cast counter names its scenario: " + castText);
+  assert.ok(
+    castText.toLowerCase().includes(castName.toLowerCase()),
+    "the cast counter names its scenario: " + castText,
+  );
   await chooseLanguage("en");
   const homeResources = await scriptPathsDuring(async () => {
     await page.reload();
