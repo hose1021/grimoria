@@ -52,8 +52,19 @@ export interface DeathOutcome {
   };
 }
 
+export interface RoleIntel {
+  readonly timing: "first" | "later" | "each";
+  readonly targets: "none" | "one" | "pair" | "neighbours";
+  readonly answer: "none" | "number" | "yesNo" | "townsfolk" | "outsider" | "minion" | "role";
+  readonly excludeActor?: boolean;
+  /** The highest number the ability can show, when it is a count. */
+  readonly maxAnswer?: number;
+}
+
 export interface RoleModule {
   readonly id: SupportedRoleId;
+  /** The notebook shape of this role, when it is an information role. */
+  readonly intel?: RoleIntel;
   readonly nightStep?: NightStepSpec;
   /** Replaces `nightStep` on the first night, where the shape differs. */
   readonly firstNightStep?: NightStepSpec;

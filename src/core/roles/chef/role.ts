@@ -5,6 +5,7 @@ const numbers = (from: number, to: number): number[] =>
 
 export const role = {
   id: "chef",
+  intel: { timing: "first", targets: "none", answer: "number" },
   capabilities: [
     {
       kind: "night-step",

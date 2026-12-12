@@ -1,3 +1,6 @@
+import { NIGHT_INTEL } from "./model.ts";
+import { roleModule } from "../../core/roles/registry.ts";
+import type { RoleId } from "../../core/model/types.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
@@ -159,4 +162,10 @@ test("the notebook rejects damaged seats and duplicate entry identities at its l
   ])
     assert.equal(validatedNotebook(bad), null);
   assert.ok(validatedNotebook({ ...book, token: "" }));
+});
+
+test("notebook night shapes come from the role modules, including the Empath limit", () => {
+  assert.equal(NIGHT_INTEL.empath?.maxAnswer, 2);
+  for (const [id, shape] of Object.entries(NIGHT_INTEL))
+    assert.equal(roleModule(id as RoleId)?.intel, shape, id);
 });

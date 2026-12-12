@@ -31,7 +31,7 @@ function lead(e: IntelEntry, ...ids: string[]) {
   return [{ round: e.round, actor: e.actor, clueIds: [e.id, ...ids] }];
 }
 
-test("The same night's public ability demonstration outranks an unsupported claim and keeps the alternative visible", () => {
+test("The same night's public ability demonstration outranks an unsupported claim and keeps the alternative visible (SYS-INTEL-04)", () => {
   const n = analyzeNotebook(book([a, b, c, d, v])).poisonNights[4]!;
   assert.deepEqual(n.leaders, [2]);
   assert.deepEqual(
