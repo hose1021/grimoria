@@ -856,6 +856,21 @@ function randomDayAction(host: Host): void {
     });
 }
 
+function drainDeathSteps(host: Host): void {
+  const state = host.game.state;
+  for (let guard = 0; guard < 8; guard += 1) {
+    const pending = pendingDaySweetheart(state);
+    if (!pending) return;
+    const target = pick(orderedPlayers(state), host.rng);
+    const choice = applyCandidate(host, "completeStep", {
+      key: pending.key,
+      options: { targetIds: [target.id] },
+    });
+    if (choice?.status !== "allowed") fail(host, "the Sweetheart choice was refused");
+  }
+  fail(host, "the Sweetheart choices did not finish");
+}
+
 function playDay(host: Host): void {
   const state = host.game.state;
   if (attempt(host, "openNominations", {}).status === "allowed") run(host, "openNominations", {});
@@ -904,16 +919,7 @@ function playDay(host: Host): void {
     if (attempt(host, "execute", { nominationId: choice }).status === "allowed")
       run(host, "execute", { nominationId: choice });
   }
-  for (let guard = 0; guard < 8; guard += 1) {
-    const pending = pendingDaySweetheart(state);
-    if (!pending) break;
-    const target = pick(orderedPlayers(state), host.rng);
-    const choice = applyCandidate(host, "completeStep", {
-      key: pending.key,
-      options: { targetIds: [target.id] },
-    });
-    if (choice?.status !== "allowed") fail(host, "the Sweetheart choice was refused");
-  }
+  drainDeathSteps(host);
   if (state.winner) return;
   if (state.phase !== "over") {
     for (const effect of madnessReviewsDue(state)) {
@@ -926,7 +932,10 @@ function playDay(host: Host): void {
       };
       if (!tryDayAction(host, "madnessPenalty", payload))
         tryDayAction(host, "madnessPenalty", { ...payload, penalty: "none" });
+      drainDeathSteps(host);
     }
+    drainDeathSteps(host);
+    pairEvilTwin(host);
     const endDay = attempt(host, "endDay", {});
     if (endDay.status !== "allowed") {
       if (endDay.reason?.includes("уже окончена")) return;
@@ -1015,26 +1024,7 @@ function playGame(options: Options, index: number): InvariantCounts {
   run(host, "startGame", { options: {} });
 
   for (let guard = 0; guard < MAX_COMMANDS && state.phase !== "over"; guard += 1) {
-    if (state.day && state.day.number > MAX_DAYS)
-      fail(
-        host,
-        "day limit exceeded day=" +
-          state.day.number +
-          " alive=" +
-          orderedPlayers(state).filter((player) => player.alive).length +
-          " phase=" +
-          state.phase +
-          " winner=" +
-          JSON.stringify(state.winner) +
-          " players=" +
-          JSON.stringify(
-            Object.entries(state.players).map(([id, player]) => [
-              id,
-              player.roleId,
-              player.alive ? "alive" : "dead",
-            ]),
-          ),
-      );
+    if (state.day && state.day.number > MAX_DAYS) fail(host, "day limit exceeded");
     if (state.phase === "night") {
       if (currentStep(state)) playNight(host);
       else {
