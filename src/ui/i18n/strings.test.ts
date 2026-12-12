@@ -8,6 +8,10 @@ import ru from "./locales/ru.ts";
 import en from "./locales/en.ts";
 import az from "./locales/az.ts";
 import { PLACARDS } from "../../core/model/reveal.ts";
+import { parseScript } from "../../core/model/scripts.ts";
+import { roleSupport } from "../../core/model/support.ts";
+import { roleTeam } from "../../core/model/rules.ts";
+import type { Role } from "../../core/model/types.ts";
 
 const CATALOGS: Record<string, Record<string, string>> = { az, en, ru };
 
@@ -569,5 +573,98 @@ test("the Russian guide and error copy do not drift from the pinned rules", () =
   assert.doesNotMatch(t("guide.saint.host"), /проигрывает/i);
   assert.match(t("guide.spy.check"), /ложн/i, "an impaired Spy may show a false picture");
   assert.match(t("guide.spy.grimoire"), /актуальн|текущ/i, "a healthy Spy sees the real grimoire");
+  setUiLang("ru");
+});
+
+// A Fabled or Loric character is `known-unsupported`, so importing a script
+// that names one fails with the `unsupported` code. That refusal is a catalog
+// key: an English or Azerbaijani host must not read the Russian sentence, and
+// the refused characters must still be named in the message (#729).
+const REFUSAL_POOL = ["chef", "empath", "undertaker", "monk", "slayer", "poisoner", "imp"];
+
+function refusalCatalog(id: string, name: string, team: Role["team"] | "loric" = "loric"): Role[] {
+  const catalog: Role[] = REFUSAL_POOL.map((roleId) => ({
+    id: roleId,
+    name: roleId,
+    team: roleTeam(roleId)!,
+    edition: "tb",
+  }));
+  // The catalog only supplies the displayed name; the support classifier, not
+  // the entry, decides the status. A Loric character has no playable team, so
+  // the entry names its real team.
+  catalog.push({ id, name, team: team as Role["team"], edition: "tb" });
+  return catalog;
+}
+
+const REFUSAL_COPY: Record<string, RegExp> = {
+  ru: /не входят в сценарий: /,
+  en: /outside the playable teams cannot be in a script: /,
+  az: /kənar rollar ssenaridə ola bilməz: /,
+};
+
+function refusedImport(id: string, name: string) {
+  const result = parseScript(
+    JSON.stringify([...REFUSAL_POOL, id]),
+    refusalCatalog(id, name),
+    "clipboard",
+  );
+  if (result.ok) assert.fail("a script naming " + id + " must be refused");
+  assert.equal(result.code, "unsupported");
+  assert.deepEqual(result.knownUnsupported, [id]);
+  assert.equal(result.errorKey, "scriptUnsupportedRoles");
+  assert.ok(result.error.includes(name), "the engine fallback names the character");
+  return result;
+}
+
+test("a Fabled character imports as script data, not as a refusal (SYS-SANDBOX-01)", () => {
+  assert.equal(roleSupport("djinn").level, "unsupported");
+  assert.equal(roleSupport("djinn").status, "known-unsupported");
+  const catalog = refusalCatalog("djinn", "Djinn", "fabled");
+  const result = parseScript(JSON.stringify([...REFUSAL_POOL, "djinn"]), catalog, "clipboard");
+  if (!result.ok) assert.fail(result.error);
+  assert.equal(result.script.manualOnly, true);
+  assert.equal(result.script.characters?.djinn?.team, "fabled");
+  assert.ok(!result.script.roles.includes("djinn"), "a Fabled character never occupies a seat");
+});
+
+test("the refusal names every refused Loric character in script order (SYS-SCRIPTS-02)", () => {
+  const catalog = refusalCatalog("zenomancer", "Zenomancer");
+  catalog.push({ id: "bigwig", name: "Big Wig", team: "loric" as Role["team"], edition: "tb" });
+  const result = parseScript(
+    JSON.stringify([...REFUSAL_POOL, "zenomancer", "bigwig"]),
+    catalog,
+    "clipboard",
+  );
+  if (result.ok) assert.fail("a script naming a Loric character must be refused");
+  assert.equal(result.code, "unsupported");
+  assert.deepEqual(result.knownUnsupported, ["zenomancer", "bigwig"]);
+  assert.equal(result.errorVars?.roles, "Zenomancer, Big Wig");
+  assert.ok(
+    result.error.includes("Zenomancer, Big Wig"),
+    "the engine fallback joins every refused name",
+  );
+  for (const [lang, copy] of Object.entries(REFUSAL_COPY)) {
+    setUiLang(lang);
+    const text = t(result.errorKey!, result.errorVars);
+    assert.match(text, copy, `${lang}: the refusal is translated`);
+    assert.ok(
+      text.includes("Zenomancer, Big Wig"),
+      `${lang}: both refused characters are named and joined`,
+    );
+  }
+  setUiLang("ru");
+});
+
+test("a Loric character is known-unsupported and the import refusal is translated (SYS-SCRIPTS-02)", () => {
+  assert.equal(roleSupport("zenomancer").level, "unsupported");
+  assert.equal(roleSupport("zenomancer").status, "known-unsupported");
+  const result = refusedImport("zenomancer", "Zenomancer");
+  for (const [lang, copy] of Object.entries(REFUSAL_COPY)) {
+    setUiLang(lang);
+    const text = t(result.errorKey!, result.errorVars);
+    assert.match(text, copy, `${lang}: the refusal is translated`);
+    assert.match(text, /Zenomancer/, `${lang}: the refused Loric is named`);
+    assert.doesNotMatch(text, /\{\w+\}/, `${lang}: no placeholder is left`);
+  }
   setUiLang("ru");
 });

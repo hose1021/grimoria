@@ -1270,6 +1270,7 @@ export default {
   scriptBotc: "BotC Scripts",
   scriptAuthor: "Müəllif",
   scriptTravellersIgnored: "Ssenaridəki Səyahətçilər paylamada iştirak etmir.",
+  scriptUnsupportedRoles: "Oyun komandalarından kənar rollar ssenaridə ola bilməz: {roles}.",
   scriptNothingSelected: "Rəsmi ssenari seçin və ya öz ssenarinizi yükləyin.",
   scriptApply: "Seç",
   "ui.changeScript":

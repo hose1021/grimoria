@@ -1141,6 +1141,7 @@ export const browserCases: BrowserCase[] = [
   { name: "phone acceptance", run: legacyPhoneAcceptance, focused: false },
   { name: "reference-reading", run: referenceReading, focused: true },
   { name: "language-retry", run: languageRetry, focused: true },
+  { name: "script-refusal-language", run: scriptRefusalLanguage, focused: true },
   { name: "first-bag-race", run: firstBagRace, focused: true },
   { name: "bag-edit-races", run: bagEditRaces, focused: true },
   { name: "saved-custom-bag", run: savedCustomBagRestoresPool, focused: true },
@@ -1430,6 +1431,46 @@ async function route(path: string) {
   }, "/pocket" + path);
   await page.waitForFunction((path) => document.body.dataset.route === path.slice(1), path);
   await settled();
+}
+
+// #729: a script that names a Loric character is refused with a catalog key,
+// so an English or Azerbaijani host reads the refusal in their own language
+// with the refused character named, never the raw Russian sentence. A Fabled
+// character is data since #745 and no longer a refusal.
+const LANGUAGE_INIT: Record<string, () => void> = {
+  en: () => localStorage.setItem("pg.lang", "en"),
+  az: () => localStorage.setItem("pg.lang", "az"),
+};
+
+async function scriptRefusalLanguage() {
+  const cases: Array<[string, RegExp]> = [
+    ["en", /outside the playable teams cannot be in a script: /],
+    ["az", /kənar rollar ssenaridə ola bilməz: /],
+  ];
+  const pool = ["chef", "empath", "undertaker", "monk", "slayer", "poisoner", "imp", "zenomancer"];
+  for (const [lang, expected] of cases) {
+    const reader = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    try {
+      await reader.addInitScript(LANGUAGE_INIT[lang]!);
+      const tab = await reader.newPage();
+      await tab.goto(new URL("bag", url).href);
+      await tab.locator('[data-act="script"]').click();
+      await tab.locator('details[data-script-section="clipboard"] > summary').click();
+      await tab.locator("[data-script-text]").fill(JSON.stringify(pool));
+      await tab.locator('[data-act="script-text"]').click();
+      const error = tab.locator("[data-script-error]");
+      await error.waitFor();
+      const text = await error.innerText();
+      const name = await tab.evaluate(
+        () => window.PG?.roles?.find((role) => role.id === "zenomancer")?.name ?? "zenomancer",
+      );
+      assert.match(text, expected, `${lang}: the refusal is translated`);
+      assert.ok(text.includes(name), `${lang}: the refused character is named: ` + name);
+      assert.doesNotMatch(text, /Не поддерживаются/, `${lang}: the raw Russian refusal is gone`);
+    } finally {
+      await reader.close();
+    }
+  }
 }
 
 async function languageRetry() {

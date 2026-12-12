@@ -923,7 +923,9 @@ export function BagScreen() {
   const loadScriptText = (text: string, source: string) => {
     const result = parseScript(text, ports.roles.all(), source, t("scriptUntitled"));
     if (!result.ok) {
-      setPickerError(result.error);
+      // The refusal carries a catalog key so every host reads it in their own
+      // language; the engine sentence stays the fallback.
+      setPickerError(result.errorKey ? t(result.errorKey, result.errorVars) : result.error);
       setPickerPreview(null);
     } else {
       setPickerError("");
@@ -2538,6 +2540,7 @@ export function BagScreen() {
               <p
                 className="mt-3 rounded-md border border-crimson-dim bg-crimson-dim/30 p-3 text-[12px] leading-relaxed text-danger"
                 role="alert"
+                data-script-error
               >
                 {pickerError}
               </p>
