@@ -347,6 +347,21 @@ test("an official script cannot carry character definitions (SYS-SANDBOX-09)", (
   );
   assert.ok(validateState(state).some((error) => /overrides an implemented role/.test(error)));
 
+  const fabled = sandboxGame(5, ["t1", "t2", "t3", "m1", "d1"], []);
+  fabled.script.roles = ["t1", "t2", "t3", "m1", "d1", "rulekeeper"];
+  fabled.script.characters!.rulekeeper = sandboxCharacter("rulekeeper", "fabled");
+  assert.ok(
+    validateState(fabled).some((error) => /Unsupported script role/.test(error)),
+    "a Fabled definition never occupies a seat",
+  );
+
+  const shadowed = sandboxGame(5, ["t1", "t2", "t3", "m1", "d1"], []);
+  shadowed.script.characters!.chef = sandboxCharacter("chef", "townsfolk");
+  assert.ok(
+    validateState(shadowed).some((error) => /overrides an implemented role/.test(error)),
+    "a definition cannot shadow an implemented character",
+  );
+
   const game = createGame(7);
   const written = applyCommand(game, {
     id: "sandbox-official-script",

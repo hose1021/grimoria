@@ -42,7 +42,11 @@ catalog for implemented roles.
   (`name`, `ability` and a valid team); an incomplete definition keeps the
   existing `unknown` failure and names the id;
 - a Traveller stays in `Script.travellers` and never enters the bag;
-- a Fabled is accepted in `Script.characters` and never enters the bag;
+- a Fabled is accepted in `Script.characters`, never enters the bag and never
+  enters the roster;
+- a definition cannot shadow an implemented character, and an official edition
+  (`tb`, `bmr`, `snv`) never carries definitions: the bag write, the state
+  loader and the import refuse both;
 - a duplicate id, an unknown team (including Loric) or a roster under five
   playable characters is refused with a reason.
 
@@ -58,11 +62,11 @@ the bag by hand; team counters read the script definitions.
 ### 4. Validation and persistence
 
 `validateState`, the command invariants and the manual corrections accept a
-player role that the script declares, and a shown role that is either an
-implemented character or a script character. Export writes the whole state, so
-the definitions travel with the game and import restores them. A character
-definition cannot enter an official script: an official script has no
-`characters` field, and its roster check stays the official roster.
+player role that the script declares, and a shown role that the script's roster
+contains. Export writes the whole state, so the definitions travel with the
+game and import restores them. A character definition cannot enter an official
+script: an official edition has no `characters` field, and its roster check
+stays the official roster.
 
 ## Invariants
 
@@ -71,8 +75,7 @@ definition cannot enter an official script: an official script has no
 2. A script with definitions is manual-only; the engine builds no queue and
    checks no win.
 3. Official scripts, their rosters and their support levels are unchanged.
-4. A player's real role stays inside `script.roles`; a shown role is an
-   implemented character or a script character.
+4. A player's real role and shown role stay inside `script.roles`.
 5. No storage key or schema version changes; older saves load without the
    optional field.
 
@@ -85,10 +88,11 @@ definition cannot enter an official script: an official script has no
 
 ## Verification
 
-- `node --test src/core/model/sandbox.test.ts` — the Lunar Eclipse names-only
-  import, the accept/reject table, duplicates, Travellers and Fabled, a deal to
-  7 and 10 players, export/import round-trip, state validation and the official
-  regression.
+- `node --test src/core/model/sandbox.test.ts` — SYS-SANDBOX-01 to -10: the
+  Lunar Eclipse names-only import, the accept/reject table, duplicates,
+  Travellers and Fabled, a deal to 7 and 10 players, export/import round-trip,
+  the shown-role membership, an official script that carries definitions, the
+  forced manual-only switch, an empty night queue and the official regression.
 - `node --test src/core/model/scripts.test.ts src/core/engine/setup.test.ts` —
   the existing parser and setup contracts.
 - `npm run typecheck`, `npm run lint`, `npm test`, `npm run verify`.
