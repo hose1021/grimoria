@@ -10467,6 +10467,11 @@
       "name": "the Mutant copy makes madness a prohibition and frees the next day's execution"
     },
     {
+      "key": "src/ui/i18n/strings.test.ts::the refusal names every refused character in script order (SYS-SCRIPTS-02)",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "the refusal names every refused character in script order (SYS-SCRIPTS-02)"
+    },
+    {
       "key": "src/ui/i18n/strings.test.ts::the Russian guide and error copy do not drift from the pinned rules",
       "file": "src/ui/i18n/strings.test.ts",
       "name": "the Russian guide and error copy do not drift from the pinned rules"

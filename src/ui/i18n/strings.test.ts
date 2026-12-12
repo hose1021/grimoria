@@ -590,8 +590,9 @@ function refusalCatalog(id: string, name: string): Role[] {
     edition: "tb",
   }));
   // The catalog only supplies the displayed name; the support classifier, not
-  // the entry, decides the status.
-  catalog.push({ id, name, team: "townsfolk", edition: "tb" });
+  // the entry, decides the status. A Fabled or Loric character has no team of
+  // its own, so the entry must not pretend to be townsfolk.
+  catalog.push({ id, name, team: roleTeam(id)!, edition: "tb" });
   return catalog;
 }
 
@@ -611,7 +612,7 @@ function refusedImport(id: string, name: string) {
   assert.equal(result.code, "unsupported");
   assert.deepEqual(result.knownUnsupported, [id]);
   assert.equal(result.errorKey, "scriptUnsupportedRoles");
-  assert.match(result.error, new RegExp(name), "the engine fallback names the character");
+  assert.ok(result.error.includes(name), "the engine fallback names the character");
   return result;
 }
 
@@ -625,6 +626,39 @@ test("a Fabled character is known-unsupported and the import refusal is translat
     assert.match(text, copy, `${lang}: the refusal is translated`);
     assert.match(text, /Djinn/, `${lang}: the refused Fabled is named`);
     assert.doesNotMatch(text, /\{\w+\}/, `${lang}: no placeholder is left`);
+  }
+  setUiLang("ru");
+});
+
+test("the refusal names every refused character in script order (SYS-SCRIPTS-02)", () => {
+  const catalog = refusalCatalog("djinn", "Djinn");
+  catalog.push({
+    id: "zenomancer",
+    name: "Zenomancer",
+    team: roleTeam("zenomancer")!,
+    edition: "tb",
+  });
+  const result = parseScript(
+    JSON.stringify([...REFUSAL_POOL, "djinn", "zenomancer"]),
+    catalog,
+    "clipboard",
+  );
+  if (result.ok) assert.fail("a script naming a Fabled and a Loric must be refused");
+  assert.equal(result.code, "unsupported");
+  assert.deepEqual(result.knownUnsupported, ["djinn", "zenomancer"]);
+  assert.equal(result.errorVars?.roles, "Djinn, Zenomancer");
+  assert.ok(
+    result.error.includes("Djinn, Zenomancer"),
+    "the engine fallback joins every refused name",
+  );
+  for (const [lang, copy] of Object.entries(REFUSAL_COPY)) {
+    setUiLang(lang);
+    const text = t(result.errorKey!, result.errorVars);
+    assert.match(text, copy, `${lang}: the refusal is translated`);
+    assert.ok(
+      text.includes("Djinn, Zenomancer"),
+      `${lang}: both refused characters are named and joined`,
+    );
   }
   setUiLang("ru");
 });
