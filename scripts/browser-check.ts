@@ -447,6 +447,16 @@ async function svDemonOutcomePrefill() {
   await settled();
   await page.locator('[data-act="complete"]').click();
   await page.locator('[data-bmr-death][data-id="2"]').waitFor();
+  assert.equal(
+    await page.locator("[data-bmr-deaths-default]").count(),
+    1,
+    "the projected death list is labelled as a default",
+  );
+  assert.equal(
+    await page.locator("[data-preview-default-deaths]").count(),
+    1,
+    "the completion preview repeats the default label",
+  );
   const marked = await page
     .locator('[data-bmr-death][data-id="2"]')
     .evaluate((element) => element.className.includes("!bg-selected"));
@@ -458,6 +468,11 @@ async function svDemonOutcomePrefill() {
   );
   await page.locator('[data-bmr-death][data-id="2"]').click();
   await settled();
+  assert.equal(
+    await page.locator("[data-bmr-deaths-default]").count(),
+    0,
+    "a host-touched death list drops the default label",
+  );
   const stillMarked = await page
     .locator('[data-bmr-death][data-id="2"]')
     .evaluate((element) => element.className.includes("!bg-selected"));
@@ -8817,6 +8832,9 @@ async function storefrontWelcomeAt390() {
   await home();
   await page.waitForSelector("main h1");
   assert.equal(await page.evaluate(() => document.body.dataset.route), "home");
+  const homeCast = await page.locator('[data-home-cast="tb"]').innerText();
+  assert.match(homeCast, /22/, "the home cast counter shows the scenario size");
+  assert.match(homeCast, /Trouble Brewing/, "the cast counter names its scenario");
   await chooseLanguage("en");
   const homeResources = await scriptPathsDuring(async () => {
     await page.reload();

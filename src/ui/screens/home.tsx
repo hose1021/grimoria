@@ -74,6 +74,7 @@ export function HomeScreen() {
       : "tb";
   const emblem = ports.roles.byId(EDITIONS.find((item) => item.id === edition)?.emblem ?? "imp");
   const cast = scenarios.filter((role) => role.edition === edition).length;
+  const scenarioLabel = t(EDITIONS.find((item) => item.id === edition)?.name ?? "sheetScenarioTb");
   const order = nightSequence(1, edition)
     .map((id) => ports.roles.byId(id))
     .filter((role): role is Role => role !== null);
@@ -162,10 +163,10 @@ export function HomeScreen() {
               </div>
               <dl className="mt-6 grid max-w-[460px] grid-cols-3 gap-4 border-t border-edge pt-3">
                 {[
-                  [cast, t("roles")],
+                  [cast, scenarioLabel],
                   [order.length, t("firstNight")],
-                ].map(([value, label]) => (
-                  <div key={label}>
+                ].map(([value, label], index) => (
+                  <div key={label} data-home-cast={index === 0 ? edition : undefined}>
                     <dd className="m-0 font-pixel text-[26px] font-bold leading-none tabular-nums text-text">
                       {value}
                     </dd>

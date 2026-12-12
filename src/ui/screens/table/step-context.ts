@@ -48,6 +48,8 @@ export interface StepContext {
   targetsMayor: boolean;
   blockers: StepBlocker[];
   poisonChoices: string[];
+  /** The projected death list is shown because the host has not edited one. */
+  deathsAreDefault: boolean;
   /** The command payload; preview and apply both read it. */
   payload: CommandPayloads["completeNightStep"];
 }
@@ -80,6 +82,7 @@ export function stepContext(
     (derived.deathChoices === null ||
       storedDeaths.every((id) => derived.deathChoices!.includes(id)));
   const deaths = validStoredDeaths ? storedDeaths : derived.defaultDeaths;
+  const deathsAreDefault = !validStoredDeaths && derived.defaultDeaths.length > 0;
   const info = derived.info;
   const given = drafts.givens.get(draftKey);
   const { min: minTargets, max: maxTargets } = targetBounds(step);
@@ -154,6 +157,7 @@ export function stepContext(
       needsPoison: needsPoisonChoice && !poisonId,
     }),
     poisonChoices,
+    deathsAreDefault,
     payload,
   };
 }

@@ -819,6 +819,7 @@ export default {
   "ui.target": "Цель",
   "ui.targetChosen": "Выбрано: {count}",
   "ui.consequences": "Последствия (предпросмотр)",
+  "ui.defaultDeaths": "По умолчанию",
   "ui.previewEmpty": "Для этого ввода последствий пока нет.",
   "ui.blockedTitle": "Шаг заблокирован",
   "ui.blockSecrets": "Секретная настройка не завершена. Откройте «Секреты».",

@@ -112,8 +112,10 @@ test("a Bad Moon Rising killing step sends its prefilled death and keeps a clear
   const key = keyOf(state, step);
   const open = stepContext(state, drafts(key, ["2", "3"], undefined), step);
   assert.deepEqual(open.payload.deathIds, ["2", "3"], "Open step sends the lawful deaths");
+  assert.equal(open.deathsAreDefault, true, "an untouched death list is marked as default");
   const cleared = stepContext(state, drafts(key, ["2", "3"], []), step);
   assert.deepEqual(cleared.payload.deathIds, [], "a cleared draft wins over the prefill");
+  assert.equal(cleared.deathsAreDefault, false, "a host-edited death list is not default");
 });
 
 test("a protected target keeps an intentionally cleared death draft", () => {

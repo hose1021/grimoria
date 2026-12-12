@@ -813,6 +813,7 @@ export default {
   "ui.target": "Hədəf",
   "ui.targetChosen": "Seçildi: {count}",
   "ui.consequences": "Nəticələr (önizləmə)",
+  "ui.defaultDeaths": "Standart",
   "ui.previewEmpty": "Bu giriş üçün hələ nəticə yoxdur.",
   "ui.blockedTitle": "Addım bloklanıb",
   "ui.blockSecrets": "Gizli quraşdırma tamamlanmayıb. Gizli bölməni açın.",
