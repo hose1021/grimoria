@@ -44,6 +44,7 @@ import {
   evilTwinPartnerMissing,
   infoForStep,
   isImpaired,
+  protectionFor,
   madnessReviewsDue,
   pendingDaySweetheart,
   MADNESS_PENALTIES,
@@ -466,6 +467,35 @@ function checkForeignAnswer(host: Host, before: GameState, stepKey: string | nul
   oracleCheck(host, "SNV-VORTOX-02", true, role + " host answer recorded");
 }
 
+/** Death prevention a sober Gambler can meet: Innkeeper safety or the Tea Lady. */
+function deathPrevented(state: GameState, playerId: string): boolean {
+  if (protectionFor(state, playerId) !== null) return true;
+  const seats = orderedPlayers(state);
+  for (const tea of seats) {
+    if (tea.roleId !== "tealady" || !tea.alive || isImpaired(state, tea.id)) continue;
+    const seat = seats.findIndex((player) => player.id === tea.id);
+    const neighbour = (direction: number) => {
+      for (let step = 1; step < seats.length; step += 1) {
+        const player = seats[(seat + direction * step + seats.length * step) % seats.length]!;
+        if (player.alive && player.id !== tea.id) return player;
+      }
+      return null;
+    };
+    const left = neighbour(-1);
+    const right = neighbour(1);
+    if (
+      left &&
+      right &&
+      left.id !== right.id &&
+      realTeamOf(left) === "good" &&
+      realTeamOf(right) === "good" &&
+      (left.id === playerId || right.id === playerId)
+    )
+      return true;
+  }
+  return false;
+}
+
 function oracleAfter(
   host: Host,
   type: string,
@@ -512,14 +542,12 @@ function oracleAfter(
       !isImpaired(before, actor.id, { phase: "night", number: before.night.number })
     ) {
       const after = state.players[actor.id];
-      if (after && after.alive === false)
-        oracleCheck(
-          host,
-          "BMR-GAMBLER-01",
-          target.roleId !== payload.roleId,
-          "gambler died on guess " + payload.roleId + " vs " + target.roleId,
-        );
-      else oracleCheck(host, "BMR-GAMBLER-01", true, "a surviving Gambler is not judged here");
+      oracleCheck(
+        host,
+        "BMR-GAMBLER-01",
+        Boolean(after) && after.alive === !expectedDead,
+        "gambler guess " + payload.roleId + " vs " + target.roleId + (wrong ? " (wrong)" : ""),
+      );
     }
   }
   if (
