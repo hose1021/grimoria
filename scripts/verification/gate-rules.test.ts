@@ -201,8 +201,8 @@ test("a contract source check reports every missing path", () => {
 
 const exception = (id: string, overrides: Partial<UiException> = {}): UiException => ({
   id,
-  reason: "Reviewed exception",
-  decidedBy: "Mika",
+  reason: "Reviewed exception for " + id,
+  decidedBy: "Chief",
   date: "2026-12-12",
   ...overrides,
 });
@@ -416,5 +416,23 @@ test("a COMPONENT_TESTED contract needs its cited test in the manifest", () => {
       exceptions: [],
     }),
     [],
+  );
+});
+
+test("a rule exception reason must name its rule id", () => {
+  assert.deepEqual(
+    uiRuleCoverageFailures({
+      verifiedRuleIds: ["BMR-ASSASSIN-01"],
+      contractRuleIds: [],
+      exceptions: [
+        {
+          id: "BMR-ASSASSIN-01",
+          reason: "Surface: the role card.",
+          decidedBy: "Chief",
+          date: "2026-12-12",
+        },
+      ],
+    }),
+    ["ui-rule-exceptions.json reason for BMR-ASSASSIN-01 must name its rule id"],
   );
 });

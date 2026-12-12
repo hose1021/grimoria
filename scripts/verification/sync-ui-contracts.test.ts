@@ -5,7 +5,8 @@ import { contractCoverageFailures } from "./sync-ui-contracts.ts";
 
 const exception = {
   id: "BMR-ASSASSIN-01",
-  reason: "Surface: the shared role card. The rule is engine state with no separate control.",
+  reason:
+    "Surface: the shared role card. BMR-ASSASSIN-01 is engine state with no separate control.",
   decidedBy: "Chief",
   date: "2026-12-12",
 };

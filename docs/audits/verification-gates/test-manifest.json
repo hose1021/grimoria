@@ -1292,6 +1292,11 @@
       "name": "a removed test fails without an allowlist entry"
     },
     {
+      "key": "scripts/verification/gate-rules.test.ts::a rule exception reason must name its rule id",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a rule exception reason must name its rule id"
+    },
+    {
       "key": "scripts/verification/gate-rules.test.ts::a running citing test passes a verified rule",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "a running citing test passes a verified rule"

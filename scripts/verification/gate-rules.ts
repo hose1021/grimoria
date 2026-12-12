@@ -292,6 +292,8 @@ export function uiRuleCoverageFailures(input: {
   const failures = exceptionProblems("ui-rule-exceptions.json", input.exceptions, verified);
   const excepted = new Set(input.exceptions.map((exception) => exception.id));
   for (const exception of input.exceptions) {
+    if (!exception.reason.includes(exception.id))
+      failures.push(`ui-rule-exceptions.json reason for ${exception.id} must name its rule id`);
     if (covered.has(exception.id))
       failures.push(
         `ui-rule-exceptions.json lists ${exception.id}, which already has a UI contract`,
