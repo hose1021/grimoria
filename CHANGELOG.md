@@ -6,6 +6,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Ask the Storyteller for the false answer at every Trouble Brewing or Bad Moon Rising information step while a living, unimpaired Vortox is in play, including one created mid-game, instead of the automatic queue showing true information.
+
 ## [0.20.0] - 2026-12-11
 
 ### Changed

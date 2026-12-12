@@ -6087,6 +6087,11 @@
       "name": "a certified mixed script composes one official queue across TB, BMR and S&V (MIXED-QUEUE-01)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::a dealt Vortox hides a foreign information answer and asks the host (SNV-VORTOX-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a dealt Vortox hides a foreign information answer and asks the host (SNV-VORTOX-02)"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::a definition-only mixed script sets up, wakes, saves and replays (MIXED-DEFINITION-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a definition-only mixed script sets up, wakes, saves and replays (MIXED-DEFINITION-01)"
@@ -6172,9 +6177,19 @@
       "name": "a Philosopher with the Minstrel ability makes the other seats drunk until dusk tomorrow (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::a Sects & Violets information role keeps its own Vortox answer (SNV-VORTOX-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a Sects & Violets information role keeps its own Vortox answer (SNV-VORTOX-02)"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::a TB-only custom script keeps the Trouble Brewing win rules (MIXED-VICTORY-03)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a TB-only custom script keeps the Trouble Brewing win rules (MIXED-VICTORY-03)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a Vortox the Pit-Hag creates during play hides the next information answer (SNV-VORTOX-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a Vortox the Pit-Hag creates during play hides the next information answer (SNV-VORTOX-02)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::an unknown character stays explicitly unsupported (MIXED-SAFETY-01)",

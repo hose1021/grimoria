@@ -58,7 +58,7 @@ import { bmrInfoForStep } from "./bmr.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { systemPorts } from "../model/ports.ts";
 import { answersZeroForAnyRole, revalidatesLibrarianZero } from "./command-versions.ts";
-import { svInfoForStep } from "./sv.ts";
+import { svInfoForStep, vortoxFalsifies } from "./sv.ts";
 
 /**
  * The number of evil pairs a Chef would be shown under these registrations.
@@ -318,7 +318,85 @@ export function moduleInfoForStep(
   };
 }
 
+/**
+ * The answer domain a foreign information step may show. Used only when the
+ * role's own impaired branch names no possible values.
+ */
+function answerDomain(state: GameState, info: InfoResult): unknown[] {
+  if (info.kind === "yes-no") return [true, false];
+  if (info.kind === "number")
+    return Array.from({ length: orderedPlayers(state).length + 1 }, (_, index) => index);
+  if (info.kind === "character") return ALL_ROLES.slice();
+  if (info.kind === "one-of-two") {
+    const team = info.roleId ? roleTeam(info.roleId) : null;
+    return team ? ALL_ROLES.filter((id) => roleTeam(id) === team) : ALL_ROLES.slice();
+  }
+  return [];
+}
+
+/** Whether an offered option repeats the true answer the guard must hide. */
+function isTrueAnswer(info: InfoResult, option: unknown): boolean {
+  if (info.kind === "number" || info.kind === "yes-no") return option === info.value;
+  if (info.kind === "one-of-two" && option === "zero") return info.zero === true;
+  return info.roleId != null && String(option) === String(info.roleId);
+}
+
+/**
+ * Vortox r3316: "Townsfolk abilities yield false info." The Sects & Violets
+ * path falsifies its own answers. This guard covers a Trouble Brewing or Bad
+ * Moon Rising information role in a mixed game. It reads the live table, so a
+ * Vortox the Pit-Hag creates mid-game counts, and an impaired one does not,
+ * as `vortoxFalsifies` already decides. The host chooses the false answer; the
+ * app never invents one, and the computed answer is never stored.
+ */
+function crossEditionVortoxInfo(
+  state: GameState,
+  step: NightStep,
+  options: InfoOptions,
+  ports: CommandExecutionContext,
+  info: InfoResult,
+): InfoResult {
+  const role = step.roleId;
+  if (!role || step.sv) return info;
+  if (!["number", "yes-no", "one-of-two", "character"].includes(info.kind)) return info;
+  if (!vortoxFalsifies(state, role)) return info;
+  // Ask the role's own impaired branch for every value it may show, then drop
+  // the true one. A role with no such branch falls back to its answer domain.
+  const module = roleModule(role);
+  const all = module ? moduleInfoForStep(state, module, step, options, ports, true) : null;
+  const declared = all?.options;
+  const offered = declared && declared.length ? declared : answerDomain(state, info);
+  const falseOptions = offered.filter((option) => !isTrueAnswer(info, option));
+  return {
+    ...info,
+    value: undefined,
+    roleId: null,
+    needsChoice: true,
+    options: falseOptions.length
+      ? falseOptions
+      : answerDomain(state, info).filter((option) => !isTrueAnswer(info, option)),
+    falsifiedSuffix: true,
+    mayBeFalseSuffix: false,
+  };
+}
+
 export function infoForStep(
+  state: GameState,
+  step: NightStep,
+  options: InfoOptions = {},
+  ports: CommandExecutionContext = systemPorts,
+): InfoResult {
+  return crossEditionVortoxInfo(
+    state,
+    step,
+    options,
+    ports,
+    rawInfoForStep(state, step, options, ports),
+  );
+}
+
+/** The role's own answer, before the mixed-game Vortox guard. */
+function rawInfoForStep(
   state: GameState,
   step: NightStep,
   options: InfoOptions = {},
