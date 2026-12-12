@@ -353,13 +353,7 @@ function teamOf(state: GameState, id: string): string | null {
 
 function livingUnimpairedVortox(state: GameState): boolean {
   return orderedPlayers(state).some(
-    (player) =>
-      player.roleId === "vortox" &&
-      player.alive &&
-      !isImpaired(state, player.id, {
-        phase: state.phase,
-        number: state.phase === "day" ? state.day.number : state.night.number,
-      }),
+    (player) => player.roleId === "vortox" && player.alive && !isImpaired(state, player.id),
   );
 }
 
@@ -535,12 +529,14 @@ function oracleAfter(
     const targetId = Array.isArray(payload.targetIds) ? String(payload.targetIds[0] ?? "") : "";
     const target = before.players[targetId];
     const actor = step.actorId ? before.players[step.actorId] : null;
-    if (
-      target &&
-      actor &&
-      noRegistrationSource(before) &&
-      !isImpaired(before, actor.id, { phase: "night", number: before.night.number })
-    ) {
+    if (target && actor && !isImpaired(before, actor.id)) {
+      // The engine resolves the guess against the target's real role. A wrong
+      // guess kills unless Innkeeper safety or the Tea Lady prevents it. A
+      // chosen Goon makes the Gambler drunk inside this command, so the guess
+      // is skipped by the engine and there is nothing to judge.
+      if (target.roleId === "goon" && target.alive) return;
+      const wrong = target.roleId !== payload.roleId;
+      const expectedDead = wrong && !deathPrevented(before, actor.id);
       const after = state.players[actor.id];
       oracleCheck(
         host,
