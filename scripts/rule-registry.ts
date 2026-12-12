@@ -4,6 +4,7 @@
 // only when every field, identifier, role and test reference resolves.
 import { execFileSync } from "node:child_process";
 import { matrixLevelRows, matrixRuleRows, parseRuleDoc } from "./rule-traceability.ts";
+import { uiRuleCoverageFailures } from "./verification/gate-rules.ts";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -434,6 +435,26 @@ function main(): void {
     process.exitCode = 1;
   }
   if (process.exitCode) return;
+  const uiFile = JSON.parse(
+    readFileSync(join(root, "docs/audits/verification-gates/ui-contracts.json"), "utf8"),
+  ) as { contracts: Array<{ ruleIds?: string[] }> };
+  const uiExceptions = JSON.parse(
+    readFileSync(join(root, "docs/audits/verification-gates/ui-rule-exceptions.json"), "utf8"),
+  ) as { exceptions: Array<{ id: string; reason: string; decidedBy: string; date: string }> };
+  const coverage = uiRuleCoverageFailures({
+    verifiedRuleIds: [...validated.values()]
+      .flat()
+      .filter((rule) => rule.level === "verified")
+      .map((rule) => rule.id),
+    contractRuleIds: uiFile.contracts.flatMap((contract) => contract.ruleIds ?? []),
+    exceptions: uiExceptions.exceptions,
+  });
+  if (coverage.length) {
+    for (const failure of coverage) console.error(failure);
+    console.error(`UI rule coverage failed for ${coverage.length} rule(s)`);
+    process.exitCode = 1;
+    return;
+  }
   const againstIndex = process.argv.indexOf("--against");
   if (againstIndex >= 0) {
     const ref = process.argv[againstIndex + 1];

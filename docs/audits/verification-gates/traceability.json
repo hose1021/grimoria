@@ -64,6 +64,7 @@
         "verified"
       ],
       "uiContractIds": [
+        "UI-008",
         "UI-019",
         "UI-040",
         "UI-066",
@@ -79,12 +80,11 @@
         "scripts/browser-check.ts",
         "src/application/read-models/index.ts",
         "src/application/read-models/read-models.test.ts",
-        "src/application/read-models/table.test.ts",
-        "src/application/store/create-game-store.test.ts",
-        "src/core/engine/engine.test.ts",
+        "src/core/engine/setup.test.ts",
         "src/core/engine/setup.ts",
+        "src/core/model/presets.test.ts",
+        "src/core/model/rules.ts",
         "src/core/model/state.ts",
-        "src/core/roles/architecture.test.ts",
         "src/entry/store.test.ts",
         "src/ui/screens/player-projection.test.ts",
         "src/ui/screens/player-projection.ts",
@@ -140,8 +140,7 @@
         "scripts/browser-check.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/night.ts",
-        "src/core/engine/setup.test.ts"
+        "src/core/engine/night.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -275,11 +274,8 @@
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
         "src/core/engine/lifecycle.ts",
-        "src/core/engine/manual.test.ts",
         "src/core/engine/night.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -417,11 +413,8 @@
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
         "src/core/engine/lifecycle.ts",
-        "src/core/engine/manual.test.ts",
         "src/core/engine/night.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -559,11 +552,8 @@
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
         "src/core/engine/lifecycle.ts",
-        "src/core/engine/manual.test.ts",
         "src/core/engine/night.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -701,11 +691,8 @@
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
         "src/core/engine/lifecycle.ts",
-        "src/core/engine/manual.test.ts",
         "src/core/engine/night.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -843,11 +830,8 @@
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
         "src/core/engine/lifecycle.ts",
-        "src/core/engine/manual.test.ts",
         "src/core/engine/night.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -985,11 +969,8 @@
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
         "src/core/engine/lifecycle.ts",
-        "src/core/engine/manual.test.ts",
         "src/core/engine/night.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -1127,11 +1108,8 @@
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
         "src/core/engine/lifecycle.ts",
-        "src/core/engine/manual.test.ts",
         "src/core/engine/night.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -1269,11 +1247,8 @@
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
         "src/core/engine/lifecycle.ts",
-        "src/core/engine/manual.test.ts",
         "src/core/engine/night.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -1411,11 +1386,8 @@
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
         "src/core/engine/lifecycle.ts",
-        "src/core/engine/manual.test.ts",
         "src/core/engine/night.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -1553,11 +1525,8 @@
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
         "src/core/engine/lifecycle.ts",
-        "src/core/engine/manual.test.ts",
         "src/core/engine/night.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -1685,12 +1654,9 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -1725,11 +1691,17 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-047"
+      ],
+      "uiTests": [
+        "scripts/browser-check.ts",
+        "src/core/engine/day.ts",
+        "src/ui/screens/table/helpers.test.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -1756,11 +1728,17 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-047"
+      ],
+      "uiTests": [
+        "scripts/browser-check.ts",
+        "src/core/engine/day.ts",
+        "src/ui/screens/table/helpers.test.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -1852,13 +1830,10 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -1960,13 +1935,10 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -2003,11 +1975,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-074"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/ring.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -2099,13 +2076,10 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -2161,13 +2135,16 @@
       ],
       "uiContractIds": [
         "UI-018",
-        "UI-021"
+        "UI-021",
+        "UI-047"
       ],
       "uiTests": [
         "scripts/browser-check.ts",
+        "src/core/engine/day.ts",
         "src/core/engine/lifecycle.test.ts",
         "src/core/engine/lifecycle.ts",
-        "src/core/engine/setup-commands.ts"
+        "src/core/engine/setup-commands.ts",
+        "src/ui/screens/table/helpers.test.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -2235,8 +2212,6 @@
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -2308,8 +2283,6 @@
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -2437,12 +2410,9 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -2570,12 +2540,9 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -2703,12 +2670,9 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -2780,8 +2744,6 @@
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -2829,7 +2791,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/host-choice.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
@@ -2932,13 +2893,10 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -2988,7 +2946,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/host-choice.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
@@ -3042,8 +2999,6 @@
       "uiTests": [
         "scripts/browser-check.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
-        "src/core/model/presets.test.ts",
         "src/core/model/presets.ts",
         "src/core/model/rules.ts"
       ],
@@ -3086,7 +3041,6 @@
       "uiTests": [
         "scripts/browser-check.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
         "src/core/model/rules.ts"
       ],
       "mapping": "atomic",
@@ -3232,13 +3186,10 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -3320,7 +3271,6 @@
         "src/application/read-models/table.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/night.ts",
-        "src/core/engine/setup.test.ts",
         "src/entry/screens/help.ts",
         "src/infrastructure/catalog/role-catalog.ts",
         "src/ui/screens/table/helpers.test.ts",
@@ -3401,7 +3351,6 @@
         "src/application/read-models/table.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/night.ts",
-        "src/core/engine/setup.test.ts",
         "src/entry/screens/help.ts",
         "src/infrastructure/catalog/role-catalog.ts",
         "src/ui/screens/table/helpers.test.ts",
@@ -3482,7 +3431,6 @@
         "src/application/read-models/table.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/night.ts",
-        "src/core/engine/setup.test.ts",
         "src/entry/screens/help.ts",
         "src/infrastructure/catalog/role-catalog.ts",
         "src/ui/screens/table/helpers.test.ts",
@@ -3546,12 +3494,8 @@
         "scripts/browser-check.ts",
         "src/application/read-models/index.ts",
         "src/application/read-models/read-models.test.ts",
-        "src/application/read-models/table.test.ts",
-        "src/application/store/create-game-store.test.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/setup.ts",
         "src/core/model/state.ts",
-        "src/core/roles/architecture.test.ts",
         "src/entry/store.test.ts",
         "src/ui/screens/player-projection.test.ts",
         "src/ui/screens/player-projection.ts",
@@ -3637,7 +3581,6 @@
         "src/application/read-models/table.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/night.ts",
-        "src/core/engine/setup.test.ts",
         "src/entry/screens/help.ts",
         "src/infrastructure/catalog/role-catalog.ts",
         "src/ui/screens/table/helpers.test.ts",
@@ -3693,9 +3636,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/night.ts",
-        "src/core/engine/setup.test.ts",
         "src/entry/screens/help.ts",
         "src/infrastructure/catalog/role-catalog.ts",
         "src/ui/screens/table/helpers.test.ts",
@@ -4092,11 +4033,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -4135,11 +4081,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -4186,11 +4137,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -4229,11 +4185,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -4280,11 +4241,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -4815,11 +4781,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -4846,11 +4817,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -4877,11 +4853,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -4908,11 +4889,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -4939,11 +4925,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -4970,11 +4961,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -6569,11 +6565,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -6604,11 +6605,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -6647,11 +6653,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -6690,11 +6701,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -6733,11 +6749,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -6764,11 +6785,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -6831,11 +6857,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -6898,11 +6929,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -6965,11 +7001,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -7084,7 +7125,8 @@
       ],
       "uiContractIds": [
         "UI-023",
-        "UI-038"
+        "UI-038",
+        "UI-088"
       ],
       "uiTests": [
         "scripts/browser-check.ts",
@@ -7093,7 +7135,9 @@
         "src/core/engine/setup.ts",
         "src/ui/screens/secrets-contract.test.ts",
         "src/ui/screens/secrets-options.test.ts",
-        "src/ui/screens/secrets-options.ts"
+        "src/ui/screens/secrets-options.ts",
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
       ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
@@ -7160,11 +7204,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -7207,11 +7256,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -7254,11 +7308,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -7301,11 +7360,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -7358,11 +7422,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_CANDIDATE_ONLY",
       "note": "Mapped only at role/topic level; no explicit official-rule mapping yet, so this rule is not verified."
     },
     {
@@ -7405,11 +7474,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -7436,11 +7510,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -7467,11 +7546,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -7498,11 +7582,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -7529,11 +7618,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -7560,11 +7654,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -7591,11 +7690,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -7622,11 +7726,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -7653,11 +7762,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_CANDIDATE_ONLY",
       "note": "Mapped only at role/topic level; no explicit official-rule mapping yet, so this rule is not verified."
     },
     {
@@ -7726,7 +7840,8 @@
         "verified"
       ],
       "uiContractIds": [
-        "UI-031"
+        "UI-031",
+        "UI-088"
       ],
       "uiTests": [
         "scripts/browser-check.ts",
@@ -7734,6 +7849,8 @@
         "src/core/engine/engine.test.ts",
         "src/core/engine/night.ts",
         "src/core/engine/snv.test.ts",
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts",
         "src/ui/screens/table/ring.ts"
       ],
       "mapping": "atomic",
@@ -7841,11 +7958,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -7892,11 +8014,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -7999,11 +8126,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -8870,11 +9002,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -8925,11 +9062,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -8980,11 +9122,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -9031,9 +9178,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/night.ts",
-        "src/core/engine/setup.test.ts",
         "src/entry/screens/help.ts",
         "src/infrastructure/catalog/role-catalog.ts",
         "src/ui/screens/table/helpers.test.ts",
@@ -9128,8 +9273,7 @@
       "uiTests": [
         "scripts/browser-check.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.ts",
-        "src/core/engine/snv.test.ts"
+        "src/core/engine/setup.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -9219,8 +9363,7 @@
       "uiTests": [
         "scripts/browser-check.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.ts",
-        "src/core/engine/snv.test.ts"
+        "src/core/engine/setup.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -9310,8 +9453,7 @@
       "uiTests": [
         "scripts/browser-check.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.ts",
-        "src/core/engine/snv.test.ts"
+        "src/core/engine/setup.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -9401,8 +9543,7 @@
       "uiTests": [
         "scripts/browser-check.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.ts",
-        "src/core/engine/snv.test.ts"
+        "src/core/engine/setup.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -9441,11 +9582,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -9661,13 +9807,15 @@
       ],
       "uiContractIds": [
         "UI-014",
-        "UI-027"
+        "UI-027",
+        "UI-088"
       ],
       "uiTests": [
         "scripts/browser-check.ts",
         "src/core/engine/setup-commands.ts",
         "src/core/engine/setup.ts",
-        "src/core/engine/snv.test.ts"
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
       ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
@@ -9738,11 +9886,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -9861,11 +10014,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -9932,11 +10090,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -10003,11 +10166,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -10092,7 +10260,8 @@
         "verified"
       ],
       "uiContractIds": [
-        "UI-031"
+        "UI-031",
+        "UI-088"
       ],
       "uiTests": [
         "scripts/browser-check.ts",
@@ -10100,6 +10269,8 @@
         "src/core/engine/engine.test.ts",
         "src/core/engine/night.ts",
         "src/core/engine/snv.test.ts",
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts",
         "src/ui/screens/table/ring.ts"
       ],
       "mapping": "role-level",
@@ -10151,11 +10322,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -10202,11 +10378,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -10253,11 +10434,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -10284,11 +10470,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -10335,11 +10526,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -10366,11 +10562,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -10397,11 +10598,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -10440,11 +10646,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -10483,11 +10694,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -10535,11 +10751,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_CANDIDATE_ONLY",
       "note": "Mapped only at role/topic level; no explicit official-rule mapping yet, so this rule is not verified."
     },
     {
@@ -10570,11 +10791,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -10613,11 +10839,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -10665,11 +10896,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_CANDIDATE_ONLY",
       "note": "Mapped only at role/topic level; no explicit official-rule mapping yet, so this rule is not verified."
     },
     {
@@ -10700,11 +10936,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -10735,11 +10976,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -10770,11 +11016,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -10805,11 +11056,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -10840,11 +11096,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -10875,11 +11136,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -10968,7 +11234,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup-commands.ts"
@@ -11064,7 +11329,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup-commands.ts"
@@ -11160,7 +11424,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup-commands.ts"
@@ -11256,7 +11519,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup-commands.ts"
@@ -11352,7 +11614,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup-commands.ts"
@@ -11448,7 +11709,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup-commands.ts"
@@ -11544,7 +11804,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup-commands.ts"
@@ -11602,11 +11861,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -11657,11 +11921,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -11712,11 +11981,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -11767,11 +12041,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -11822,11 +12101,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -11877,11 +12161,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -11914,7 +12203,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/core/engine/bmr.test.ts",
         "src/core/engine/setup-commands.ts"
       ],
       "mapping": "atomic",
@@ -12018,11 +12306,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -12065,11 +12358,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -12112,11 +12410,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -12159,11 +12462,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -12206,11 +12514,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -12253,11 +12566,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -12300,11 +12618,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -12347,11 +12670,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -12394,11 +12722,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -12441,11 +12774,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -12505,11 +12843,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -12828,11 +13171,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -12863,11 +13211,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -12906,11 +13259,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -12949,11 +13307,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -12992,11 +13355,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -13027,11 +13395,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -14924,7 +15297,8 @@
         "verified"
       ],
       "uiContractIds": [
-        "UI-057"
+        "UI-057",
+        "UI-088"
       ],
       "uiTests": [
         "scripts/browser-check.ts",
@@ -14932,7 +15306,8 @@
         "src/application/read-models/table.ts",
         "src/application/store/create-game-store.test.ts",
         "src/core/engine/snv.test.ts",
-        "src/ui/screens/table/helpers.test.ts"
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
       ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
@@ -16764,11 +17139,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -16803,11 +17183,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_CANDIDATE_ONLY",
       "note": "Mapped only at role/topic level; no explicit official-rule mapping yet, so this rule is not verified."
     },
     {
@@ -16842,11 +17227,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -16881,11 +17271,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -16920,11 +17315,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -16959,11 +17359,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -16998,11 +17403,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -17061,7 +17471,7 @@
         "UI-060"
       ],
       "uiTests": [
-        "src/core/engine/snv.test.ts",
+        "scripts/browser-check.ts",
         "src/core/engine/sv.ts"
       ],
       "mapping": "atomic",
@@ -17125,7 +17535,7 @@
         "UI-060"
       ],
       "uiTests": [
-        "src/core/engine/snv.test.ts",
+        "scripts/browser-check.ts",
         "src/core/engine/sv.ts"
       ],
       "mapping": "atomic",
@@ -17157,11 +17567,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -17188,11 +17603,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -17251,7 +17671,7 @@
         "UI-060"
       ],
       "uiTests": [
-        "src/core/engine/snv.test.ts",
+        "scripts/browser-check.ts",
         "src/core/engine/sv.ts"
       ],
       "mapping": "atomic",
@@ -17344,11 +17764,14 @@
         "verified"
       ],
       "uiContractIds": [
-        "UI-060"
+        "UI-060",
+        "UI-088"
       ],
       "uiTests": [
-        "src/core/engine/snv.test.ts",
-        "src/core/engine/sv.ts"
+        "scripts/browser-check.ts",
+        "src/core/engine/sv.ts",
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
       ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
@@ -17415,11 +17838,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -17482,11 +17910,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -17549,11 +17982,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -17616,11 +18054,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_CANDIDATE_ONLY",
       "note": "Mapped only at role/topic level; no explicit official-rule mapping yet, so this rule is not verified."
     },
     {
@@ -17683,11 +18126,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_CANDIDATE_ONLY",
       "note": "Mapped only at role/topic level; no explicit official-rule mapping yet, so this rule is not verified."
     },
     {
@@ -17750,11 +18198,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -17817,11 +18270,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_CANDIDATE_ONLY",
       "note": "Mapped only at role/topic level; no explicit official-rule mapping yet, so this rule is not verified."
     },
     {
@@ -17868,11 +18326,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -17919,11 +18382,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -17970,11 +18438,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -18021,11 +18494,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -18072,11 +18550,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -18123,11 +18606,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -18174,11 +18662,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -18765,11 +19258,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -18847,11 +19345,14 @@
         "verified"
       ],
       "uiContractIds": [
-        "UI-058"
+        "UI-058",
+        "UI-088"
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/core/engine/bmr.test.ts"
+        "src/core/engine/bmr.test.ts",
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
       ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
@@ -19508,11 +20009,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -19559,11 +20065,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -19610,11 +20121,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -19641,11 +20157,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -19692,11 +20213,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -19747,11 +20273,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -19802,11 +20333,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -19857,11 +20393,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -19912,11 +20453,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -19967,11 +20513,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -20238,11 +20789,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -20289,11 +20845,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -20340,11 +20901,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -20391,11 +20957,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -20442,11 +21013,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -20493,11 +21069,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -20643,11 +21224,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -20726,11 +21312,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -20809,11 +21400,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -20892,11 +21488,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_CANDIDATE_ONLY",
       "note": "Mapped only at role/topic level; no explicit official-rule mapping yet, so this rule is not verified."
     },
     {
@@ -20975,11 +21576,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -21058,11 +21664,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -21141,11 +21752,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_CANDIDATE_ONLY",
       "note": "Mapped only at role/topic level; no explicit official-rule mapping yet, so this rule is not verified."
     },
     {
@@ -21707,11 +22323,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -21762,11 +22383,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -21817,11 +22443,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -21872,11 +22503,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -21927,11 +22563,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -21982,11 +22623,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -22048,7 +22694,8 @@
       ],
       "uiContractIds": [
         "UI-031",
-        "UI-044"
+        "UI-044",
+        "UI-088"
       ],
       "uiTests": [
         "scripts/browser-check.ts",
@@ -22056,6 +22703,8 @@
         "src/core/engine/engine.test.ts",
         "src/core/engine/night.ts",
         "src/core/engine/snv.test.ts",
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts",
         "src/ui/screens/table/ring.ts"
       ],
       "mapping": "atomic",
@@ -22087,11 +22736,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -22256,11 +22910,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -22287,11 +22946,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -22322,11 +22986,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -22357,11 +23026,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -22392,11 +23066,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -22436,11 +23115,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -22471,11 +23155,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -22506,11 +23195,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -22550,11 +23244,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -22585,11 +23284,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -22664,11 +23368,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -22743,11 +23452,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -22822,11 +23536,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -22901,11 +23620,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -22980,11 +23704,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_CANDIDATE_ONLY",
       "note": "Mapped only at role/topic level; no explicit official-rule mapping yet, so this rule is not verified."
     },
     {
@@ -23019,11 +23748,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -23050,11 +23784,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -23089,11 +23828,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -23120,11 +23864,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -23151,11 +23900,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -23206,11 +23960,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -23261,11 +24020,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -23344,11 +24108,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -23399,11 +24168,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_CANDIDATE_ONLY",
       "note": "Mapped only at role/topic level; no explicit official-rule mapping yet, so this rule is not verified."
     },
     {
@@ -23502,11 +24276,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -23797,11 +24576,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -23832,11 +24616,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -23863,11 +24652,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -23898,11 +24692,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -23933,11 +24732,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -23968,11 +24772,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -24452,11 +25261,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -24495,11 +25309,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -24547,11 +25366,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_CANDIDATE_ONLY",
       "note": "Mapped only at role/topic level; no explicit official-rule mapping yet, so this rule is not verified."
     },
     {
@@ -24582,11 +25406,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -24617,11 +25446,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -24660,11 +25494,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -25624,8 +26463,8 @@
         "UI-053"
       ],
       "uiTests": [
+        "scripts/browser-check.ts",
         "src/core/engine/day.ts",
-        "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ],
       "mapping": "atomic",
@@ -25665,8 +26504,8 @@
         "UI-053"
       ],
       "uiTests": [
+        "scripts/browser-check.ts",
         "src/core/engine/day.ts",
-        "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ],
       "mapping": "atomic",
@@ -25706,8 +26545,8 @@
         "UI-053"
       ],
       "uiTests": [
+        "scripts/browser-check.ts",
         "src/core/engine/day.ts",
-        "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ],
       "mapping": "atomic",
@@ -25747,8 +26586,8 @@
         "UI-053"
       ],
       "uiTests": [
+        "scripts/browser-check.ts",
         "src/core/engine/day.ts",
-        "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ],
       "mapping": "atomic",
@@ -25788,8 +26627,8 @@
         "UI-053"
       ],
       "uiTests": [
+        "scripts/browser-check.ts",
         "src/core/engine/day.ts",
-        "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ],
       "mapping": "atomic",
@@ -25829,8 +26668,8 @@
         "UI-053"
       ],
       "uiTests": [
+        "scripts/browser-check.ts",
         "src/core/engine/day.ts",
-        "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ],
       "mapping": "atomic",
@@ -26394,11 +27233,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -26425,11 +27269,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_CANDIDATE_ONLY",
       "note": "Mapped only at role/topic level; no explicit official-rule mapping yet, so this rule is not verified."
     },
     {
@@ -26456,11 +27305,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -26487,11 +27341,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -27178,11 +28037,14 @@
         "verified"
       ],
       "uiContractIds": [
-        "UI-045"
+        "UI-045",
+        "UI-088"
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/core/engine/sv.ts"
+        "src/core/engine/sv.ts",
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
       ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
@@ -27253,11 +28115,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -27324,11 +28191,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -27395,11 +28267,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -27466,11 +28343,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -27537,11 +28419,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -27625,11 +28512,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -28123,11 +29015,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -28166,11 +29063,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -28209,11 +29111,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_CANDIDATE_ONLY",
       "note": "Mapped only at role/topic level; no explicit official-rule mapping yet, so this rule is not verified."
     },
     {
@@ -28252,11 +29159,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_CANDIDATE_ONLY",
       "note": "Mapped only at role/topic level; no explicit official-rule mapping yet, so this rule is not verified."
     },
     {
@@ -28339,11 +29251,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -28426,11 +29343,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -28513,11 +29435,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -28600,11 +29527,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -28687,11 +29619,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -28774,11 +29711,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_CANDIDATE_ONLY",
       "note": "Mapped only at role/topic level; no explicit official-rule mapping yet, so this rule is not verified."
     },
     {
@@ -28821,11 +29763,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -28868,11 +29815,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -28923,11 +29875,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -28958,11 +29915,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -28989,11 +29951,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -29053,11 +30020,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -29108,11 +30080,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -29421,11 +30398,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -29558,11 +30540,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -29664,11 +30651,16 @@
         "host-choice",
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_CANDIDATE_ONLY",
       "note": "Mapped only at role/topic level; no explicit official-rule mapping yet, so this rule is not verified."
     },
     {
@@ -30632,7 +31624,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/ring.ts"
@@ -30696,7 +31687,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/ring.ts"
@@ -30760,7 +31750,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/ring.ts"
@@ -30829,13 +31818,14 @@
       ],
       "uiContractIds": [
         "UI-051",
-        "UI-074"
+        "UI-074",
+        "UI-088"
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts",
         "src/ui/screens/table/ring.ts"
       ],
       "mapping": "atomic",
@@ -30897,7 +31887,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/ring.ts"
@@ -30961,7 +31950,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/ring.ts"
@@ -31025,7 +32013,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/ring.ts"
@@ -31937,7 +32924,6 @@
       "uiTests": [
         "scripts/browser-check.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
         "src/core/model/rules.ts"
       ],
       "mapping": "atomic",
@@ -32010,13 +32996,9 @@
         "scripts/browser-check.ts",
         "src/application/read-models/index.ts",
         "src/application/read-models/read-models.test.ts",
-        "src/application/read-models/table.test.ts",
-        "src/application/store/create-game-store.test.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup.ts",
         "src/core/model/state.ts",
-        "src/core/roles/architecture.test.ts",
         "src/entry/store.test.ts",
         "src/ui/screens/player-projection.test.ts",
         "src/ui/screens/player-projection.ts",
@@ -32102,13 +33084,9 @@
         "scripts/browser-check.ts",
         "src/application/read-models/index.ts",
         "src/application/read-models/read-models.test.ts",
-        "src/application/read-models/table.test.ts",
-        "src/application/store/create-game-store.test.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup.ts",
         "src/core/model/state.ts",
-        "src/core/roles/architecture.test.ts",
         "src/entry/store.test.ts",
         "src/ui/screens/player-projection.test.ts",
         "src/ui/screens/player-projection.ts",
@@ -32194,13 +33172,9 @@
         "scripts/browser-check.ts",
         "src/application/read-models/index.ts",
         "src/application/read-models/read-models.test.ts",
-        "src/application/read-models/table.test.ts",
-        "src/application/store/create-game-store.test.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup.ts",
         "src/core/model/state.ts",
-        "src/core/roles/architecture.test.ts",
         "src/entry/store.test.ts",
         "src/ui/screens/player-projection.test.ts",
         "src/ui/screens/player-projection.ts",
@@ -32286,13 +33260,9 @@
         "scripts/browser-check.ts",
         "src/application/read-models/index.ts",
         "src/application/read-models/read-models.test.ts",
-        "src/application/read-models/table.test.ts",
-        "src/application/store/create-game-store.test.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup.ts",
         "src/core/model/state.ts",
-        "src/core/roles/architecture.test.ts",
         "src/entry/store.test.ts",
         "src/ui/screens/player-projection.test.ts",
         "src/ui/screens/player-projection.ts",
@@ -32378,13 +33348,9 @@
         "scripts/browser-check.ts",
         "src/application/read-models/index.ts",
         "src/application/read-models/read-models.test.ts",
-        "src/application/read-models/table.test.ts",
-        "src/application/store/create-game-store.test.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup.ts",
         "src/core/model/state.ts",
-        "src/core/roles/architecture.test.ts",
         "src/entry/store.test.ts",
         "src/ui/screens/player-projection.test.ts",
         "src/ui/screens/player-projection.ts",
@@ -32470,13 +33436,9 @@
         "scripts/browser-check.ts",
         "src/application/read-models/index.ts",
         "src/application/read-models/read-models.test.ts",
-        "src/application/read-models/table.test.ts",
-        "src/application/store/create-game-store.test.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup.ts",
         "src/core/model/state.ts",
-        "src/core/roles/architecture.test.ts",
         "src/entry/store.test.ts",
         "src/ui/screens/player-projection.test.ts",
         "src/ui/screens/player-projection.ts",
@@ -32586,13 +33548,10 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -32642,7 +33601,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/host-choice.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
@@ -32721,13 +33679,9 @@
         "scripts/browser-check.ts",
         "src/application/read-models/index.ts",
         "src/application/read-models/read-models.test.ts",
-        "src/application/read-models/table.test.ts",
-        "src/application/store/create-game-store.test.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup.ts",
         "src/core/model/state.ts",
-        "src/core/roles/architecture.test.ts",
         "src/entry/store.test.ts",
         "src/ui/screens/player-projection.test.ts",
         "src/ui/screens/player-projection.ts",
@@ -32785,7 +33739,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/host-choice.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
@@ -32823,11 +33776,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-074"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/ring.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -32858,11 +33816,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-074"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/ring.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -32901,11 +33864,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-074"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/ring.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -32997,13 +33965,10 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -33105,13 +34070,10 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -33160,11 +34122,18 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-008"
+      ],
+      "uiTests": [
+        "src/core/engine/setup.test.ts",
+        "src/core/engine/setup.ts",
+        "src/core/model/presets.test.ts",
+        "src/core/model/rules.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -33219,12 +34188,8 @@
         "scripts/browser-check.ts",
         "src/application/read-models/index.ts",
         "src/application/read-models/read-models.test.ts",
-        "src/application/read-models/table.test.ts",
-        "src/application/store/create-game-store.test.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/setup.ts",
         "src/core/model/state.ts",
-        "src/core/roles/architecture.test.ts",
         "src/entry/store.test.ts",
         "src/ui/screens/player-projection.test.ts",
         "src/ui/screens/player-projection.ts",
@@ -33277,11 +34242,16 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-074"
+      ],
+      "uiTests": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/ring.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -33373,13 +34343,10 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -33481,13 +34448,10 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -33589,13 +34553,10 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -33697,13 +34658,10 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -33750,12 +34708,12 @@
         "verified"
       ],
       "uiContractIds": [
+        "UI-047",
         "UI-051",
         "UI-074"
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/ring.ts"
@@ -33882,12 +34840,9 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -33926,11 +34881,17 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-047"
+      ],
+      "uiTests": [
+        "scripts/browser-check.ts",
+        "src/core/engine/day.ts",
+        "src/ui/screens/table/helpers.test.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -33961,11 +34922,17 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-047"
+      ],
+      "uiTests": [
+        "scripts/browser-check.ts",
+        "src/core/engine/day.ts",
+        "src/ui/screens/table/helpers.test.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -33998,7 +34965,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/ring.ts"
@@ -34254,11 +35220,18 @@
       "engineLevels": [
         "verified"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-008"
+      ],
+      "uiTests": [
+        "src/core/engine/setup.test.ts",
+        "src/core/engine/setup.ts",
+        "src/core/model/presets.test.ts",
+        "src/core/model/rules.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     }
   ],
@@ -39363,7 +40336,8 @@
       "mechanism": "state display",
       "ruleIds": [
         "SYS-SETUP-01",
-        "SYS-SETUP-02"
+        "SYS-SETUP-02",
+        "SYS-SETUP-05"
       ],
       "source": "src/ui/screens/bag.tsx:965-1050; src/core/model/rules.ts compositionFor/bagCounts; src/core/engine/setup.ts setupErrors",
       "tests": "src/core/engine/setup.test.ts; src/core/model/presets.test.ts",
@@ -39392,8 +40366,8 @@
         "SYS-SETUP-03"
       ],
       "source": "src/ui/screens/bag.tsx:250-300; src/core/model/rules.ts randomBag; src/core/model/presets.ts",
-      "tests": "src/core/model/presets.test.ts; scripts/browser-check.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "scripts/browser-check.ts random-swap",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Randomness is a UI convenience; the resulting bag still goes through bagUpdate.",
       "command": "bagUpdate",
@@ -39403,7 +40377,6 @@
       "stateEffect": "Bag fields.",
       "testRefs": [
         "scripts/browser-check.ts",
-        "src/core/model/presets.test.ts",
         "src/core/model/presets.ts",
         "src/core/model/rules.ts"
       ]
@@ -39418,8 +40391,8 @@
         "SYS-SETUP-04"
       ],
       "source": "src/ui/screens/bag.tsx:1075-1170; src/core/model/rules.ts requiredBluffs/bluffCandidates; src/core/engine/setup-commands.ts:140-210",
-      "tests": "src/core/engine/setup.test.ts; scripts/browser-check.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "scripts/browser-check.ts bluffs-card",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Bluffs exclude in-play roles and the Drunk mask.",
       "command": "bagUpdate",
@@ -39430,7 +40403,6 @@
       "testRefs": [
         "scripts/browser-check.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
         "src/core/model/rules.ts"
       ]
     },
@@ -39494,8 +40466,8 @@
         "BMR-GODFATHER-03"
       ],
       "source": "src/ui/screens/bag.tsx:1280-1305; src/core/engine/setup-commands.ts:95-115",
-      "tests": "src/core/engine/bmr.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "scripts/browser-check.ts godfather-card",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The direction is a host choice; compositionFor applies it.",
       "command": "bagUpdate",
@@ -39504,7 +40476,7 @@
       "validation": "setupErrors rejects impossible counts.",
       "stateEffect": "setup.godfatherOutsider.",
       "testRefs": [
-        "src/core/engine/bmr.test.ts",
+        "scripts/browser-check.ts",
         "src/core/engine/setup-commands.ts"
       ]
     },
@@ -39517,8 +40489,8 @@
         "SNV-EVILTWIN-01"
       ],
       "source": "src/ui/screens/bag.tsx:1280-1305; src/core/engine/setup-commands.ts:95-115; src/core/engine/setup.ts:35-55",
-      "tests": "src/core/engine/snv.test.ts; scripts/browser-check.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "scripts/browser-check.ts evil-twin-introduction",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The pair is the Storyteller's choice; setupErrors asks for it.",
       "command": "bagUpdate",
@@ -39529,8 +40501,7 @@
       "testRefs": [
         "scripts/browser-check.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.ts",
-        "src/core/engine/snv.test.ts"
+        "src/core/engine/setup.ts"
       ]
     },
     {
@@ -39593,8 +40564,8 @@
       "element": "Deal action",
       "mechanism": "setup action",
       "ruleIds": [
-        "SYS-SETUP-01",
-        "SYS-LIFECYCLE-01"
+        "SYS-LIFECYCLE-01",
+        "SYS-SETUP-01"
       ],
       "source": "src/ui/screens/bag.tsx:2250-2270; src/application/... ports.commands.dealGame",
       "tests": "scripts/browser-check.ts phone acceptance",
@@ -39714,8 +40685,8 @@
         "TB-FORTUNETELLER-01"
       ],
       "source": "src/ui/screens/secrets.tsx:520-560; src/core/engine/setup-commands.ts:385-410",
-      "tests": "src/core/engine/engine.test.ts; scripts/browser-check.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "scripts/browser-check.ts secrets-checks",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Only a good player is offered; the engine rejects an evil herring.",
       "command": "setHerring",
@@ -39725,7 +40696,6 @@
       "stateEffect": "setup.herringId.",
       "testRefs": [
         "scripts/browser-check.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/setup-commands.ts"
       ]
     },
@@ -39735,14 +40705,14 @@
       "element": "Washerwoman/Librarian/Investigator pair, role and zero",
       "mechanism": "setup secret",
       "ruleIds": [
-        "TB-WASHERWOMAN-01",
-        "TB-LIBRARIAN-01",
+        "TB-CHEF-02",
         "TB-INVESTIGATOR-01",
-        "TB-CHEF-02"
+        "TB-LIBRARIAN-01",
+        "TB-WASHERWOMAN-01"
       ],
       "source": "src/ui/screens/secrets.tsx:500-700; src/ui/screens/secrets-options.ts; src/core/engine/setup.ts:56-160",
       "tests": "src/ui/screens/secrets-contract.test.ts; src/ui/screens/secrets-options.test.ts; scripts/browser-check.ts secrets-checks",
-      "evidence": "CONTRACT_TESTED",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The done mark is derived from secretsErrors through obligationDone, and the role options take the chosen pair; contract tests pair each offered answer with secretsErrors.",
       "command": "setSetupInfo",
@@ -39767,8 +40737,8 @@
         "TB-LIBRARIAN-01"
       ],
       "source": "src/ui/screens/secrets.tsx:60-80; src/core/engine/setup-commands.ts:465-485",
-      "tests": "src/core/engine/setup.test.ts; src/core/engine/engine.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "scripts/browser-check.ts setup-zero",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "When no outsider except a Recluse is in play, the zero is the only true answer and is set once.",
       "command": "normalizeSecrets",
@@ -39777,9 +40747,8 @@
       "validation": "normalizeSecrets checks a real Librarian and no fixed Outsider.",
       "stateEffect": "setup.info.librarian.",
       "testRefs": [
-        "src/core/engine/engine.test.ts",
-        "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts"
+        "scripts/browser-check.ts",
+        "src/core/engine/setup-commands.ts"
       ]
     },
     {
@@ -39789,9 +40758,9 @@
       "mechanism": "setup secret",
       "ruleIds": [
         "TB-DRUNK-01",
-        "TB-WASHERWOMAN-01",
+        "TB-INVESTIGATOR-01",
         "TB-LIBRARIAN-01",
-        "TB-INVESTIGATOR-01"
+        "TB-WASHERWOMAN-01"
       ],
       "source": "src/ui/screens/secrets.tsx:500-570; src/core/engine/setup.ts:160-190",
       "tests": "src/core/engine/setup.test.ts; src/core/engine/engine.test.ts",
@@ -39862,12 +40831,12 @@
       "element": "startNight gate on secrets errors",
       "mechanism": "action",
       "ruleIds": [
-        "SYS-NIGHT-01",
-        "SYS-LIFECYCLE-01"
+        "SYS-LIFECYCLE-01",
+        "SYS-NIGHT-01"
       ],
       "source": "src/ui/screens/secrets.tsx:80-100; src/core/engine/night.ts:360-380",
-      "tests": "src/core/engine/engine.test.ts; src/core/engine/setup.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "scripts/browser-check.ts secrets-checks",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The button is disabled on errors and the engine rechecks.",
       "command": "startNight",
@@ -39876,9 +40845,8 @@
       "validation": "startNight rejects setupErrors/secretsErrors.",
       "stateEffect": "phase night and queue.",
       "testRefs": [
-        "src/core/engine/engine.test.ts",
-        "src/core/engine/night.ts",
-        "src/core/engine/setup.test.ts"
+        "scripts/browser-check.ts",
+        "src/core/engine/night.ts"
       ]
     },
     {
@@ -39939,14 +40907,14 @@
       "element": "Target restrictions (self, previous, dead, role-specific)",
       "mechanism": "action",
       "ruleIds": [
-        "TB-MONK-01",
-        "TB-BUTLER-01",
-        "BMR-PROFESSOR-01",
-        "BMR-EXORCIST-02",
         "BMR-DEVILSADVOCATE-02",
-        "SNV-SNAKECHARMER-01",
+        "BMR-EXORCIST-02",
+        "BMR-PROFESSOR-01",
         "SNV-DREAMER-01",
-        "SNV-SEAMSTRESS-01"
+        "SNV-SEAMSTRESS-01",
+        "SNV-SNAKECHARMER-01",
+        "TB-BUTLER-01",
+        "TB-MONK-01"
       ],
       "source": "src/ui/screens/table/ring.tsx:80-100; src/core/engine/night.ts:430-500",
       "tests": "src/core/engine/engine.test.ts; src/core/engine/bmr.test.ts; src/core/engine/snv.test.ts; scripts/browser-check.ts",
@@ -39973,8 +40941,8 @@
       "element": "Mandatory decision blockers and confirm gate",
       "mechanism": "action",
       "ruleIds": [
-        "SYS-STATE-04",
-        "SYS-EFFECTS-01"
+        "SYS-EFFECTS-01",
+        "SYS-STATE-04"
       ],
       "source": "src/ui/screens/table/step-context.ts:50-100; src/ui/screens/table/helpers.ts stepBlockers; src/ui/screens/table/dialogs.tsx StepSheet",
       "tests": "src/ui/screens/table/helpers.test.ts; src/ui/screens/table/step-draft.test.ts; scripts/browser-check.ts",
@@ -40047,8 +41015,8 @@
       "element": "Skip wake on every step",
       "mechanism": "action",
       "ruleIds": [
-        "SYS-NIGHT-03",
-        "BMR-PO-01"
+        "BMR-PO-01",
+        "SYS-NIGHT-03"
       ],
       "source": "src/ui/screens/table/dock.tsx:360-380; src/ui/screens/table/dialogs.tsx StepSheet; src/core/engine/night.ts:700-735",
       "tests": "scripts/browser-check.ts mandatory-skip; src/core/engine/engine.test.ts",
@@ -40096,8 +41064,8 @@
       "element": "Demon heir choice",
       "mechanism": "action",
       "ruleIds": [
-        "TB-IMP-01",
-        "BMR-SHABALOTH-01"
+        "BMR-SHABALOTH-01",
+        "TB-IMP-01"
       ],
       "source": "src/ui/screens/table/cards.tsx:98-125; src/ui/screens/table/dock.tsx:330-350; src/core/engine/death.ts chooseDemonHeir",
       "tests": "src/core/engine/engine.test.ts; src/core/engine/bmr.test.ts; scripts/browser-check.ts heir-question/heir-sheet",
@@ -40178,7 +41146,7 @@
       ],
       "source": "src/ui/screens/table/dialogs.tsx:200-280; src/ui/screens/table/helpers.ts shownCardText",
       "tests": "src/ui/screens/table/helpers.test.ts; scripts/browser-check.ts washerwoman",
-      "evidence": "CONTRACT_TESTED",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The card gate opens on a chosen given answer; the impaired card shows that answer, and the template remains a fallback.",
       "command": "openInfo",
@@ -40202,7 +41170,7 @@
       ],
       "source": "src/ui/screens/table/drafts.ts:56-57,125; src/ui/screens/table/cards.tsx:390-410; src/ui/screens/table/dialogs.tsx:216",
       "tests": "src/ui/screens/table/helpers.test.ts; src/ui/screens/table/step-draft.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "evidence": "COMPONENT_TESTED",
       "status": "COMPLIANT",
       "note": "The shared information template is gone; given answers are keyed per step draft and a step change uses the new key.",
       "command": "",
@@ -40269,11 +41237,11 @@
       "element": "BMR outcome controls",
       "mechanism": "action",
       "ruleIds": [
-        "BMR-SAILOR-01",
-        "BMR-INNKEEPER-01",
         "BMR-GODFATHER-01",
-        "BMR-SHABALOTH-01",
+        "BMR-INNKEEPER-01",
         "BMR-PROFESSOR-01",
+        "BMR-SAILOR-01",
+        "BMR-SHABALOTH-01",
         "BMR-VIGORMORTIS-02"
       ],
       "source": "src/ui/screens/table/cards.tsx:659-835",
@@ -40297,12 +41265,12 @@
       "element": "SnV outcome controls and death choices",
       "mechanism": "action",
       "ruleIds": [
+        "SNV-BARBER-01",
+        "SNV-CERENOVUS-01",
         "SNV-KLUTZ-01",
         "SNV-KLUTZ-02",
-        "SNV-WITCH-01",
-        "SNV-BARBER-01",
         "SNV-SWEETHEART-01",
-        "SNV-CERENOVUS-01"
+        "SNV-WITCH-01"
       ],
       "source": "src/ui/screens/table/cards.tsx:659-835; src/core/engine/sv.ts recordSvOutcome/recordKlutzChoice",
       "tests": "scripts/browser-check.ts klutz-day; scripts/browser-check.ts corrections",
@@ -40329,7 +41297,7 @@
       ],
       "source": "src/ui/screens/table/dock.tsx:150-170; src/application/read-models/table.ts stepProgress; src/ui/screens/table/frame.tsx QueuePanel",
       "tests": "src/application/read-models/table.test.ts; scripts/browser-check.ts queue-panel",
-      "evidence": "CONTRACT_TESTED",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The dock and the queue panel read stepProgress; the queue is reachable from the table menu and opens the full night order.",
       "command": "",
@@ -40349,13 +41317,15 @@
       "element": "Execution target select and execute action",
       "mechanism": "action",
       "ruleIds": [
-        "SYS-WINS-01",
+        "STATES-r1039",
+        "SYS-VOTES-01",
         "SYS-VOTES-02",
-        "STATES-r1039"
+        "SYS-VOTES-04",
+        "SYS-WINS-01"
       ],
       "source": "src/ui/screens/table/cards.tsx:880-920; src/ui/screens/table/dock.tsx:420-440; src/core/engine/day.ts:1094-1165",
-      "tests": "src/core/engine/engine.test.ts; src/core/engine/tb-audit.test.ts; scripts/browser-check.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "src/ui/screens/table/helpers.test.ts; scripts/browser-check.ts table surface",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The engine accepts a dead target (States r1039: dead players may be executed again) and records the day's one execution with no death. The UI lists dead players with an 'already dead' suffix.",
       "command": "executeByDecision",
@@ -40366,8 +41336,7 @@
       "testRefs": [
         "scripts/browser-check.ts",
         "src/core/engine/day.ts",
-        "src/core/engine/engine.test.ts",
-        "src/core/engine/tb-audit.test.ts"
+        "src/ui/screens/table/helpers.test.ts"
       ]
     },
     {
@@ -40449,9 +41418,9 @@
       "element": "Seat vote count and dead vote controls",
       "mechanism": "action",
       "ruleIds": [
+        "BMR-ZOMBUUL-01",
         "SYS-VOTES-02",
-        "SYS-VOTES-03",
-        "BMR-ZOMBUUL-01"
+        "SYS-VOTES-03"
       ],
       "source": "src/ui/screens/table/dialogs.tsx:400-500; src/core/engine/day.ts setVoteCount/setDeadVoteUsed",
       "tests": "scripts/browser-check.ts player-voting",
@@ -40499,12 +41468,12 @@
       "element": "Slayer panel",
       "mechanism": "action",
       "ruleIds": [
-        "TB-SLAYER-01",
-        "SNV-PHILOSOPHER-02"
+        "SNV-PHILOSOPHER-02",
+        "TB-SLAYER-01"
       ],
       "source": "src/ui/screens/table/cards.tsx:1243-1306; src/core/engine/day.ts:1356-1420",
-      "tests": "src/core/engine/snv.test.ts; src/ui/screens/table/helpers.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "src/ui/screens/table/helpers.test.ts; scripts/browser-check.ts drunk-slayer",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The Slayer panel and useSlayer share hasAbility, so a borrowed Slayer is offered and acts, while a Drunk attempt kills nobody.",
       "command": "useSlayer",
@@ -40513,8 +41482,8 @@
       "validation": "useSlayer checks roleId === 'slayer', used, alive.",
       "stateEffect": "death/win or spent ability.",
       "testRefs": [
+        "scripts/browser-check.ts",
         "src/core/engine/day.ts",
-        "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ]
     },
@@ -40682,8 +41651,8 @@
         "SNV-MATHEMATICIAN-02"
       ],
       "source": "src/ui/screens/table/cards.tsx:1015-1100; src/core/engine/sv.ts recordAbnormal",
-      "tests": "src/core/engine/snv.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "scripts/browser-check.ts abnormal-ledger",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The host records one ABNORMAL mark per player per day/night with a reason; the engine does not infer it.",
       "command": "recordAbnormal",
@@ -40692,7 +41661,7 @@
       "validation": "recordAbnormal unique window, reason, living/real player.",
       "stateEffect": "state.abnormal.",
       "testRefs": [
-        "src/core/engine/snv.test.ts",
+        "scripts/browser-check.ts",
         "src/core/engine/sv.ts"
       ]
     },
@@ -40727,12 +41696,12 @@
       "element": "Manual winner declaration",
       "mechanism": "action",
       "ruleIds": [
-        "SYS-WINS-01",
-        "SYS-SCRIPTS-06"
+        "SYS-SCRIPTS-06",
+        "SYS-WINS-01"
       ],
       "source": "src/ui/screens/table/cards.tsx:1180-1230",
-      "tests": "src/core/engine/manual.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "scripts/browser-check.ts manual play",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Only a manual-only script gets the manual winner panel; the normal engine never exposes setWinner.",
       "command": "setWinner",
@@ -40741,7 +41710,7 @@
       "validation": "Manual-only UI; engine setWinner any phase.",
       "stateEffect": "winner/phase over.",
       "testRefs": [
-        "src/core/engine/manual.test.ts"
+        "scripts/browser-check.ts"
       ]
     },
     {
@@ -40750,8 +41719,8 @@
       "element": "Correction dialog",
       "mechanism": "host correction",
       "ruleIds": [
-        "SYS-STATE-01",
-        "SNV-WITCH-01"
+        "SNV-WITCH-01",
+        "SYS-STATE-01"
       ],
       "source": "src/ui/screens/table/dialogs.tsx:780-960; src/core/commands/contracts.ts CorrectionChange; src/core/engine/corrections.ts",
       "tests": "scripts/browser-check.ts corrections",
@@ -40825,12 +41794,12 @@
       "element": "Export and import",
       "mechanism": "persistence",
       "ruleIds": [
-        "SYS-STATE-06",
-        "SYS-PRIVACY-01"
+        "SYS-PRIVACY-01",
+        "SYS-STATE-06"
       ],
       "source": "src/ui/screens/table/dialogs.tsx ExportDialog/ImportDialog; src/ui/screens/table/index.tsx applyImport",
-      "tests": "src/entry/store.test.ts; src/application/store/create-game-store.test.ts; scripts/browser-check.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "src/entry/store.test.ts; scripts/browser-check.ts adjudication-persistence",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Export contains secrets and warns; import confirms and validates through importGame; a failed save leaves the game unchanged.",
       "command": "importGame / exportGame",
@@ -40840,7 +41809,6 @@
       "stateEffect": "state replacement or no change.",
       "testRefs": [
         "scripts/browser-check.ts",
-        "src/application/store/create-game-store.test.ts",
         "src/entry/store.test.ts"
       ]
     },
@@ -40924,8 +41892,8 @@
         "SYS-PRIVACY-01"
       ],
       "source": "src/core/model/state.ts:367-393 publicGameView",
-      "tests": "src/application/read-models/read-models.test.ts; src/core/engine/engine.test.ts; scripts/browser-check.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "src/application/read-models/read-models.test.ts; scripts/browser-check.ts privacy and seat",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "publicGameView returns phase, day/night, living/total, public deaths and the winner team. No role, bluff, note, effect or choice. The object carries winner.reason but no screen renders it. The `/public` screen was removed in #384; the projection is the one reachable privacy surface and its assertions in read-models.test.ts, engine.test.ts and browser-check.ts cover it.",
       "command": "",
@@ -40936,7 +41904,6 @@
       "testRefs": [
         "scripts/browser-check.ts",
         "src/application/read-models/read-models.test.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/model/state.ts"
       ]
     },
@@ -40971,8 +41938,8 @@
       "element": "Help screen rules and all-role reference",
       "mechanism": "reference",
       "ruleIds": [
-        "SYS-NIGHT-01",
-        "SYS-I18N-01"
+        "SYS-I18N-01",
+        "SYS-NIGHT-01"
       ],
       "source": "src/entry/screens/help.ts:1-90; src/infrastructure/catalog/role-catalog.ts filter",
       "tests": "scripts/browser-check.ts",
@@ -40999,8 +41966,8 @@
         "SYS-SCRIPTS-06"
       ],
       "source": "src/entry/screens/demo.ts; src/entry/main.ts screens",
-      "tests": "src/entry/screens/demo.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "scripts/browser-check.ts demo isolation",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The demo builds its own game and never reads or writes pg.game.v4 or the console store; it is isolated by test.",
       "command": "",
@@ -41009,8 +41976,8 @@
       "validation": "Demo engine calls.",
       "stateEffect": "None to the saved game.",
       "testRefs": [
+        "scripts/browser-check.ts",
         "src/entry/main.ts",
-        "src/entry/screens/demo.test.ts",
         "src/entry/screens/demo.ts"
       ]
     },
@@ -41020,13 +41987,19 @@
       "element": "Seat state badges",
       "mechanism": "state display",
       "ruleIds": [
-        "SYS-VOTES-03",
         "BMR-ZOMBUUL-01",
-        "SYS-EFFECTS-01"
+        "SYS-EFFECTS-01",
+        "SYS-EFFECTS-02",
+        "SYS-EFFECTS-03",
+        "SYS-EFFECTS-04",
+        "SYS-EFFECTS-05",
+        "SYS-EFFECTS-06",
+        "SYS-EFFECTS-07",
+        "SYS-VOTES-03"
       ],
       "source": "src/ui/screens/table/ring.ts:120-190; src/ui/screens/table/ring.tsx:70-160",
-      "tests": "src/application/read-models/table.test.ts; src/ui/screens/table/helpers.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "src/ui/screens/table/helpers.test.ts",
+      "evidence": "COMPONENT_TESTED",
       "status": "COMPLIANT",
       "note": "The projection reports drunk and poisoned independently and seatBadges adds both, so a drunk and poisoned seat shows both true states.",
       "command": "",
@@ -41035,7 +42008,6 @@
       "validation": "seatBadges pure order.",
       "stateEffect": "None.",
       "testRefs": [
-        "src/application/read-models/table.test.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/ring.ts"
       ]
@@ -41046,11 +42018,13 @@
       "element": "Role support level and detail",
       "mechanism": "state display",
       "ruleIds": [
-        "SYS-SCRIPTS-07"
+        "SYS-SCRIPTS-07",
+        "SYS-SCRIPTS-08",
+        "SYS-SCRIPTS-09"
       ],
       "source": "src/ui/screens/table/cards.tsx roleSupport; src/core/model/support.ts",
-      "tests": "src/core/model/support.test.ts; scripts/browser-check.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "src/core/model/support.test.ts; scripts/browser-check.ts mixed-script",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The bag and secrets screens render the derived support level; a host-choice/unsupported row weakens the role.",
       "command": "",
@@ -41096,8 +42070,8 @@
         "SYS-STATE-01"
       ],
       "source": "src/ui/screens/table/frame.tsx SidePanel",
-      "tests": "src/application/store/create-game-store.test.ts; src/entry/store.test.ts; scripts/browser-check.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "src/application/store/create-game-store.test.ts; scripts/browser-check.ts bag-edit-races",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "A failed write rolls back and publishes only the save status; the console shows the storage error.",
       "command": "",
@@ -41107,8 +42081,7 @@
       "stateEffect": "state.storageError and save.status.",
       "testRefs": [
         "scripts/browser-check.ts",
-        "src/application/store/create-game-store.test.ts",
-        "src/entry/store.test.ts"
+        "src/application/store/create-game-store.test.ts"
       ]
     },
     {
@@ -41117,11 +42090,13 @@
       "element": "Undo and redo",
       "mechanism": "action",
       "ruleIds": [
-        "SYS-STATE-03"
+        "SYS-STATE-02",
+        "SYS-STATE-03",
+        "SYS-STATE-05"
       ],
       "source": "src/ui/screens/table/dock.tsx:189-230; src/application/store/create-game-store.ts undo/redo",
       "tests": "src/application/store/create-game-store.test.ts; scripts/browser-check.ts adjudication-persistence",
-      "evidence": "CONTRACT_TESTED",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Undo and redo controls in the dock replay the journal and persist the replayed state; a new command clears redo.",
       "command": "undo/redo",
@@ -41145,7 +42120,7 @@
       ],
       "source": "src/ui/screens/table/step-draft.ts; src/ui/screens/table/index.tsx restoredDraft",
       "tests": "src/ui/screens/table/step-draft.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "evidence": "COMPONENT_TESTED",
       "status": "COMPLIANT",
       "note": "The untouched current step draft (targets/redirect/registrations/given/BMR fields) survives a reload; a corrupt/foreign draft is ignored.",
       "command": "",
@@ -41169,7 +42144,7 @@
       ],
       "source": "src/ui/i18n/strings.ts; src/ui/i18n/locales/{ru,en,az}.ts; src/ui/i18n/translate.ts; public/assets/data/{ru_RU,az_AZ}.js",
       "tests": "src/ui/i18n/role-catalog.test.ts; src/ui/i18n/strings.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "evidence": "COMPONENT_TESTED",
       "status": "COMPLIANT",
       "note": "Every supported role has an ability in all three catalogs, the audited mechanical terms are asserted, and host-only labels in the correction, seat and sheet screens come from the locales.",
       "command": "",
@@ -41190,12 +42165,12 @@
       "element": "UI/engine boundary and duplicated rules",
       "mechanism": "architecture",
       "ruleIds": [
-        "SYS-SCRIPTS-07",
-        "SYS-PRIVACY-01"
+        "SYS-PRIVACY-01",
+        "SYS-SCRIPTS-07"
       ],
       "source": "src/ui/screens/table/dialogs.tsx:596-680; src/ui/screens/table/helpers.ts infoText; src/ui/screens/table/cards.tsx dayHelpForms; src/ui/screens/secrets-options.ts",
-      "tests": "src/ui/screens/structure.test.ts; src/core/roles/architecture.test.ts; src/ui/screens/secrets-contract.test.ts; src/application/read-models/table.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "src/ui/screens/structure.test.ts; src/ui/screens/secrets-contract.test.ts",
+      "evidence": "COMPONENT_TESTED",
       "status": "COMPLIANT",
       "note": "The mechanically significant copies are gone: day abilities use hasAbility/hasTrueAbility, survival comes from survivalProjection and the setup options are contract-tested against secretsErrors. The Demon info minion names are display text composed from engine state.",
       "command": "",
@@ -41204,8 +42179,6 @@
       "validation": "No engine-provided option/read model for these.",
       "stateEffect": "None.",
       "testRefs": [
-        "src/application/read-models/table.test.ts",
-        "src/core/roles/architecture.test.ts",
         "src/ui/screens/secrets-contract.test.ts",
         "src/ui/screens/secrets-options.ts",
         "src/ui/screens/structure.test.ts",
@@ -41291,7 +42264,7 @@
       ],
       "source": "src/ui/components/arcane/role-card.tsx:29-45",
       "tests": "src/ui/screens/structure.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "evidence": "COMPONENT_TESTED",
       "status": "COMPLIANT",
       "note": "The unused hidden RoleCard mode is deleted; typecheck and lint hold the remaining modes.",
       "command": "",
@@ -41349,17 +42322,118 @@
         "src/entry/main.ts",
         "src/ui/screens/structure.test.ts"
       ]
+    },
+    {
+      "id": "UI-088",
+      "surface": "Table",
+      "element": "Night and day role card",
+      "mechanism": "state display",
+      "ruleIds": [
+        "BMR-ASSASSIN-01",
+        "BMR-ASSASSIN-02",
+        "BMR-CHAMBERMAID-01",
+        "BMR-CHAMBERMAID-02",
+        "BMR-CHAMBERMAID-03",
+        "BMR-CHAMBERMAID-05",
+        "BMR-COURTIER-01",
+        "BMR-DEVILSADVOCATE-01",
+        "BMR-DEVILSADVOCATE-03",
+        "BMR-EXORCIST-01",
+        "BMR-FOOL-01",
+        "BMR-GAMBLER-01",
+        "BMR-GAMBLER-02",
+        "BMR-GODFATHER-02",
+        "BMR-GOON-01",
+        "BMR-GRANDMOTHER-01",
+        "BMR-GRANDMOTHER-02",
+        "BMR-MASTERMIND-01",
+        "BMR-MINSTREL-01",
+        "BMR-MOONCHILD-02",
+        "BMR-MOONCHILD-03",
+        "BMR-PROFESSOR-02",
+        "BMR-PROFESSOR-03",
+        "BMR-PUKKA-01",
+        "BMR-PUKKA-02",
+        "BMR-PUKKA-03",
+        "BMR-PUKKA-04",
+        "BMR-PUKKA-05",
+        "BMR-PUKKA-07",
+        "BMR-SAILOR-02",
+        "BMR-TEALADY-01",
+        "BMR-ZOMBUUL-02",
+        "SNV-BARBER-02",
+        "SNV-BARBER-03",
+        "SNV-BARBER-04",
+        "SNV-CLOCKMAKER-01",
+        "SNV-CLOCKMAKER-02",
+        "SNV-CLOCKMAKER-03",
+        "SNV-EVILTWIN-02",
+        "SNV-EVILTWIN-04",
+        "SNV-FANGGU-01",
+        "SNV-FANGGU-02",
+        "SNV-FANGGU-03",
+        "SNV-FANGGU-04",
+        "SNV-FANGGU-05",
+        "SNV-FLOWERGIRL-01",
+        "SNV-FLOWERGIRL-02",
+        "SNV-JUGGLER-02",
+        "SNV-MATHEMATICIAN-04",
+        "SNV-NODASHII-01",
+        "SNV-NODASHII-02",
+        "SNV-NODASHII-03",
+        "SNV-ORACLE-01",
+        "SNV-PHILOSOPHER-01",
+        "SNV-PITHAG-01",
+        "SNV-SAGE-01",
+        "SNV-SWEETHEART-02",
+        "SNV-TOWNCRIER-01",
+        "SNV-VIGORMORTIS-01",
+        "SNV-VIGORMORTIS-02",
+        "SNV-VIGORMORTIS-03",
+        "SNV-VIGORMORTIS-04",
+        "SNV-VIGORMORTIS-05",
+        "SNV-VORTOX-01",
+        "SNV-VORTOX-03",
+        "TB-BARON-01",
+        "TB-CHEF-01",
+        "TB-EMPATH-01",
+        "TB-MAYOR-01",
+        "TB-POISONER-01",
+        "TB-RAVENKEEPER-01",
+        "TB-RECLUSE-01",
+        "TB-RECLUSE-02",
+        "TB-SAINT-01",
+        "TB-SAINT-02",
+        "TB-SCARLETWOMAN-01",
+        "TB-SCARLETWOMAN-02",
+        "TB-SOLDIER-01",
+        "TB-UNDERTAKER-01"
+      ],
+      "source": "src/ui/screens/table/cards.tsx:180-270; src/ui/screens/table/helpers.ts:672-680",
+      "tests": "src/ui/screens/table/helpers.test.ts",
+      "evidence": "COMPONENT_TESTED",
+      "status": "COMPLIANT",
+      "note": "Every role step uses one renderer: title, team and printed ability come from the script and the role lookup, never from a role table. Engine mechanics stay engine-tested.",
+      "command": "",
+      "display": "Role name, team and printed ability.",
+      "action": "None.",
+      "validation": "Read-only.",
+      "stateEffect": "None.",
+      "testRefs": [
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ]
     }
   ],
   "summary": {
     "officialRules": 523,
     "engineRules": 176,
-    "uiContracts": 87,
+    "uiContracts": 88,
     "ENGINE_VERIFIED": 392,
-    "UI_COVERED": 210,
+    "UI_COVERED": 411,
     "ROLE_LEVEL_ONLY": 107,
-    "UI_CANDIDATE_ONLY": 89,
-    "NO_UI_CONTRACT": 224,
-    "ENGINE_PARTIAL": 24
+    "UI_CANDIDATE_ONLY": 107,
+    "ENGINE_PARTIAL": 24,
+    "NO_UI_CONTRACT": 5
   }
 }

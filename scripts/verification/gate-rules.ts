@@ -167,3 +167,113 @@ export function downgradeFailures(input: {
   }
   return failures;
 }
+
+/** One UI contract as the gate reads it; `testRefs` are files the trace resolved. */
+export interface UiContractEvidence {
+  id: string;
+  evidence: string;
+  ruleIds: string[];
+  testRefs: string[];
+}
+
+/** One explicit exception. A reason and an owner decision are required. */
+export interface UiException {
+  id: string;
+  reason: string;
+  decidedBy: string;
+  date: string;
+}
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function exceptionProblems(kind: string, exceptions: UiException[], known: Set<string>): string[] {
+  const failures: string[] = [];
+  const seen = new Set<string>();
+  for (const exception of exceptions) {
+    if (seen.has(exception.id)) failures.push(`${kind} lists ${exception.id} twice`);
+    seen.add(exception.id);
+    if (!exception.reason.trim()) failures.push(`${kind} needs a reason for ${exception.id}`);
+    if (!exception.decidedBy.trim())
+      failures.push(`${kind} needs a decidedBy owner for ${exception.id}`);
+    if (!DATE.test(exception.date)) failures.push(`${kind} needs an ISO date for ${exception.id}`);
+    if (!known.has(exception.id)) failures.push(`${kind} lists stale id ${exception.id}`);
+  }
+  return failures;
+}
+
+function isUiTestFile(file: string): boolean {
+  return /^src\/ui\/.*\.test\.(?:ts|tsx)$/.test(file);
+}
+
+/**
+ * @param input.contracts the UI contracts with their generated rule ids
+ * @param input.entries the test-manifest index, keyed by `file::name`
+ * @param input.exceptions the explicit contract exceptions
+ * @returns failures, empty when every tested contract cites behavioral evidence
+ */
+export function uiContractEvidenceFailures(input: {
+  contracts: UiContractEvidence[];
+  entries: Map<string, CoverageEntry>;
+  exceptions: UiException[];
+}): string[] {
+  const ids = new Set(input.contracts.map((contract) => contract.id));
+  const failures = exceptionProblems("ui-contract-exceptions.json", input.exceptions, ids);
+  const excepted = new Set(input.exceptions.map((exception) => exception.id));
+  const namesIn = (file: string): string[] =>
+    [...input.entries.keys()]
+      .filter((key) => key.startsWith(file + "::") && !input.entries.get(key)?.skipped)
+      .map((key) => key.slice(file.length + 2));
+  for (const contract of input.contracts) {
+    if (["STATIC_VERIFIED", "UNREACHABLE", "OUT_OF_SCOPE"].includes(contract.evidence)) continue;
+    if (excepted.has(contract.id)) continue;
+    if (contract.evidence === "CONTRACT_TESTED") {
+      const uiFiles = contract.testRefs.filter(
+        (file) => isUiTestFile(file) || file === "scripts/browser-check.ts",
+      );
+      const proven = uiFiles.some((file) =>
+        namesIn(file).some((name) => contract.ruleIds.some((id) => name.includes(id))),
+      );
+      if (!proven)
+        failures.push(
+          `${contract.id} is CONTRACT_TESTED without a UI test whose name carries one of ${contract.ruleIds.join(", ") || "its rule ids"}`,
+        );
+    }
+    if (contract.evidence === "COMPONENT_TESTED") {
+      if (!contract.testRefs.some(isUiTestFile))
+        failures.push(`${contract.id} is COMPONENT_TESTED without a src/ui test`);
+    }
+    if (contract.evidence === "BROWSER_VERIFIED") {
+      if (!contract.testRefs.includes("scripts/browser-check.ts"))
+        failures.push(`${contract.id} is BROWSER_VERIFIED without scripts/browser-check.ts`);
+    }
+  }
+  return failures;
+}
+
+/**
+ * @param input.verifiedRuleIds every verified engine rule in the registry
+ * @param input.contractRuleIds the flattened rule ids of all UI contracts
+ * @param input.exceptions the explicit rule exceptions
+ * @returns failures, empty when every verified rule has a contract or exception
+ */
+export function uiRuleCoverageFailures(input: {
+  verifiedRuleIds: string[];
+  contractRuleIds: string[];
+  exceptions: UiException[];
+}): string[] {
+  const verified = new Set(input.verifiedRuleIds);
+  const covered = new Set(input.contractRuleIds);
+  const failures = exceptionProblems("ui-rule-exceptions.json", input.exceptions, verified);
+  const excepted = new Set(input.exceptions.map((exception) => exception.id));
+  for (const exception of input.exceptions) {
+    if (covered.has(exception.id))
+      failures.push(
+        `ui-rule-exceptions.json lists ${exception.id}, which already has a UI contract`,
+      );
+  }
+  for (const id of verified) {
+    if (!covered.has(id) && !excepted.has(id))
+      failures.push(`verified engine rule ${id} has no UI contract and no exception`);
+  }
+  return failures;
+}

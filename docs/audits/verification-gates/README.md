@@ -42,8 +42,16 @@ that evidence is read below, not assumed.
   `scripts/verification/findings.test.ts`. A red finding keeps that gate red
   until it is fixed (#710).
 - A `ui` command needs a dispatch site outside comments. A contract marked
-  `BROWSER_VERIFIED` needs `scripts/browser-check.ts`; `CONTRACT_TESTED` and
-  `COMPONENT_TESTED` need a node test file.
+  `BROWSER_VERIFIED` needs `scripts/browser-check.ts`; `COMPONENT_TESTED` needs
+  a test under `src/ui`; `CONTRACT_TESTED` needs a UI test whose name carries
+  one of the contract's rule ids.
+- `ui-contracts.json#ruleIds` is generated from `rules/roles/*.json` and
+  `rules/shared.json` by `sync-ui-contracts.ts`; `--check` fails on a manual
+  edit. Every verified engine rule needs a UI contract or an entry in
+  `ui-rule-exceptions.json`.
+- `ui-contract-exceptions.json` records a contract that still has no behavioral
+  test. An exception needs an id, a specific reason, an owner and a date; a
+  stale exception fails.
 - A UI contract `source` is existence-checked: every token that names a file
   path (a separator or a source extension) must resolve, and a brace list is
   expanded. A note such as `publicGameView` names a symbol, not a file, and is
@@ -126,5 +134,7 @@ Role/topic candidates remain visible in the matrix for that review.
 - `removed-tests.json` — allowed test-identity removals with reasons.
 - `reports/uncovered.json` — every uncovered rule/contract with reason and task, regenerated.
 - `command-scope.json` — UI/product/internal/missing command classification.
+- `ui-contract-exceptions.json` — date-owned contracts without behavioral evidence.
+- `ui-rule-exceptions.json` — date-owned verified rules without a UI contract.
 - `known-findings.md` — red regression tests, carried open items and linked
   issues.

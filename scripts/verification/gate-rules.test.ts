@@ -6,8 +6,11 @@ import {
   coveragePinFailures,
   downgradeFailures,
   officialRuleStatus,
+  uiContractEvidenceFailures,
+  uiRuleCoverageFailures,
   verifiedCitationFailure,
 } from "./gate-rules.ts";
+import type { UiException } from "./gate-rules.ts";
 
 test("a removed test fails without an allowlist entry", () => {
   assert.deepEqual(
@@ -193,5 +196,138 @@ test("a contract source check reports every missing path", () => {
       exists: () => false,
     }),
     ["UI-076 cites missing source src/ui/a.ts", "UI-076 cites missing source src/ui/b.ts"],
+  );
+});
+
+const exception = (id: string, overrides: Partial<UiException> = {}): UiException => ({
+  id,
+  reason: "Reviewed exception",
+  decidedBy: "Mika",
+  date: "2026-12-12",
+  ...overrides,
+});
+
+test("a CONTRACT_TESTED contract fails without a UI test whose name carries its rule id", () => {
+  const entries = new Map([
+    [
+      "src/ui/screens/a.test.ts::renders the screen",
+      { key: "src/ui/screens/a.test.ts::renders the screen" },
+    ],
+  ]);
+  assert.deepEqual(
+    uiContractEvidenceFailures({
+      contracts: [
+        {
+          id: "UI-900",
+          evidence: "CONTRACT_TESTED",
+          ruleIds: ["SYS-UI-01"],
+          testRefs: ["src/ui/screens/a.test.ts"],
+        },
+      ],
+      entries,
+      exceptions: [],
+    }),
+    ["UI-900 is CONTRACT_TESTED without a UI test whose name carries one of SYS-UI-01"],
+  );
+});
+
+test("a CONTRACT_TESTED contract passes when a UI test name carries its rule id", () => {
+  const entries = new Map([
+    [
+      "src/ui/screens/a.test.ts::renders SYS-UI-01",
+      { key: "src/ui/screens/a.test.ts::renders SYS-UI-01" },
+    ],
+  ]);
+  assert.deepEqual(
+    uiContractEvidenceFailures({
+      contracts: [
+        {
+          id: "UI-900",
+          evidence: "CONTRACT_TESTED",
+          ruleIds: ["SYS-UI-01"],
+          testRefs: ["src/ui/screens/a.test.ts"],
+        },
+      ],
+      entries,
+      exceptions: [],
+    }),
+    [],
+  );
+});
+
+test("a COMPONENT_TESTED contract needs an existing src/ui test", () => {
+  assert.deepEqual(
+    uiContractEvidenceFailures({
+      contracts: [
+        {
+          id: "UI-901",
+          evidence: "COMPONENT_TESTED",
+          ruleIds: [],
+          testRefs: ["src/core/a.test.ts"],
+        },
+      ],
+      entries: new Map(),
+      exceptions: [],
+    }),
+    ["UI-901 is COMPONENT_TESTED without a src/ui test"],
+  );
+});
+
+test("a UI contract exception needs a reason and cannot be stale", () => {
+  const entries = new Map<string, { key: string }>();
+  const contracts = [
+    {
+      id: "UI-902",
+      evidence: "CONTRACT_TESTED",
+      ruleIds: ["X-01"],
+      testRefs: ["src/core/a.test.ts"],
+    },
+  ];
+  assert.ok(
+    uiContractEvidenceFailures({
+      contracts,
+      entries,
+      exceptions: [exception("UI-902", { reason: "" })],
+    }).some((failure) => failure.includes("needs a reason")),
+  );
+  assert.ok(
+    uiContractEvidenceFailures({
+      contracts,
+      entries,
+      exceptions: [exception("UI-999")],
+    }).some((failure) => failure.includes("stale id UI-999")),
+  );
+});
+
+test("every verified rule needs a UI contract or an explicit exception", () => {
+  assert.deepEqual(
+    uiRuleCoverageFailures({
+      verifiedRuleIds: ["A-01", "B-01"],
+      contractRuleIds: ["A-01"],
+      exceptions: [],
+    }),
+    ["verified engine rule B-01 has no UI contract and no exception"],
+  );
+  assert.deepEqual(
+    uiRuleCoverageFailures({
+      verifiedRuleIds: ["A-01", "B-01"],
+      contractRuleIds: ["A-01"],
+      exceptions: [exception("B-01")],
+    }),
+    [],
+  );
+  assert.ok(
+    uiRuleCoverageFailures({
+      verifiedRuleIds: ["A-01"],
+      contractRuleIds: ["A-01"],
+      exceptions: [exception("A-01")],
+    }).some((failure) => failure.includes("already has a UI contract")),
+  );
+  assert.ok(
+    uiRuleCoverageFailures({
+      verifiedRuleIds: ["A-01"],
+      contractRuleIds: [],
+      exceptions: [exception("Z-99")],
+    }).some((failure) => failure.includes("stale id Z-99")),
   );
 });

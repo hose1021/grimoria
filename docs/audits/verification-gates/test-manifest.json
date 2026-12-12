@@ -1232,6 +1232,11 @@
       "name": "F-021 the step given gate has a unit oracle"
     },
     {
+      "key": "scripts/verification/gate-rules.test.ts::a COMPONENT_TESTED contract needs an existing src/ui test",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a COMPONENT_TESTED contract needs an existing src/ui test"
+    },
+    {
       "key": "scripts/verification/gate-rules.test.ts::a contract source check reports every missing path",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "a contract source check reports every missing path"
@@ -1250,6 +1255,16 @@
       "key": "scripts/verification/gate-rules.test.ts::a contract that cites a missing source file fails and names the contract",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "a contract that cites a missing source file fails and names the contract"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a CONTRACT_TESTED contract fails without a UI test whose name carries its rule id",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a CONTRACT_TESTED contract fails without a UI test whose name carries its rule id"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a CONTRACT_TESTED contract passes when a UI test name carries its rule id",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a CONTRACT_TESTED contract passes when a UI test name carries its rule id"
     },
     {
       "key": "scripts/verification/gate-rules.test.ts::a missing citing test fails a verified rule",
@@ -1275,6 +1290,11 @@
       "key": "scripts/verification/gate-rules.test.ts::a test that becomes skipped counts as removed coverage",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "a test that becomes skipped counts as removed coverage"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a UI contract exception needs a reason and cannot be stale",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a UI contract exception needs a reason and cannot be stale"
     },
     {
       "key": "scripts/verification/gate-rules.test.ts::an allowlist entry for a living test is stale and fails",
@@ -1310,6 +1330,11 @@
       "key": "scripts/verification/gate-rules.test.ts::dropping an atomic mapping fails without an allowlist entry",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "dropping an atomic mapping fails without an allowlist entry"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::every verified rule needs a UI contract or an explicit exception",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "every verified rule needs a UI contract or an explicit exception"
     },
     {
       "key": "scripts/verification/source-text.test.ts::commandReferences counts dispatch sites but not comment mentions",
@@ -11165,6 +11190,11 @@
       "key": "src/ui/screens/table/helpers.test.ts::the Pit-Hag death control appears only for a not-in-play Demon draft (SNV-PITHAG-01)",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "the Pit-Hag death control appears only for a not-in-play Demon draft (SNV-PITHAG-01)"
+    },
+    {
+      "key": "src/ui/screens/table/helpers.test.ts::the role card names every script role from the same lookup (UI-088)",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "the role card names every script role from the same lookup (UI-088)"
     },
     {
       "key": "src/ui/screens/table/helpers.test.ts::the seat picker collects every target a step allows",

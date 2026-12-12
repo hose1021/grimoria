@@ -269,6 +269,14 @@ test("displayName prefers the saved name and falls back to the seat", () => {
   assert.equal(displayName(null, t), "—");
 });
 
+test("the role card names every script role from the same lookup (UI-088)", () => {
+  const ids = ["chef", "empath", "poisoner", "imp"];
+  const roles = (id: string) => (ids.includes(id) ? ({ id, name: "Role " + id } as never) : null);
+  for (const id of ids) {
+    assert.equal(stepTitle({ key: "k", roleId: id } as never, roles, t), "Role " + id);
+  }
+});
+
 test("stepTitle names the role, the system step or the generic step", () => {
   const roles = (id: string) => (id === "chef" ? ({ id: "chef", name: "Chef" } as never) : null);
   assert.equal(stepTitle({ key: "k", roleId: "chef" } as never, roles, t), "Chef");
