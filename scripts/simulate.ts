@@ -1,0 +1,1023 @@
+// Seeded random-play simulator for the Grimoria engine.
+//
+// A game is built from a legal bag, dealt, and then played only through the
+// public command surface. Every choice comes from the engine's own legal
+// options; a Storyteller decision picks one offered value, never an invented
+// one. Each applied command is followed by the state, journal, revision and
+// privacy invariants. A failure prints the seed and one replay line.
+//
+// Usage: node scripts/simulate.ts [--games 100] [--seed 1] [--script tb|bmr|snv|mixed]
+import { spawn } from "node:child_process";
+import { cpus } from "node:os";
+import { fileURLToPath } from "node:url";
+import { createGameStore } from "../src/application/store/create-game-store.ts";
+import type { GameStore } from "../src/application/store/create-game-store.ts";
+import type { StorePorts } from "../src/application/ports/index.ts";
+import { playerSnapshot } from "../src/application/read-models/index.ts";
+import {
+  ALL_ROLES,
+  bagErrors,
+  COMPOSITION,
+  requiredBluffs,
+  roleTeam,
+} from "../src/core/model/rules.ts";
+import { orderedPlayers, publicGameView, validateState } from "../src/core/model/state.ts";
+import { presetBag } from "../src/core/model/presets.ts";
+import type { PresetBag } from "../src/core/model/presets.ts";
+import {
+  badMoonRisingScript,
+  sectsAndVioletsScript,
+  troubleBrewingScript,
+} from "../src/core/model/scripts.ts";
+import { SUPPORT_VERIFIED } from "../src/core/model/support.ts";
+import {
+  canonicalState,
+  currentStep,
+  demonChangePending,
+  infoForStep,
+  madnessReviewsDue,
+  MADNESS_PENALTIES,
+  replay,
+  targetBounds,
+  validateCommand,
+} from "../src/core/engine/index.ts";
+import { journalIntegrity } from "../src/core/engine/import-integrity.ts";
+import type {
+  CommandResult,
+  GameState,
+  NightStep,
+  RoleId,
+  Script,
+} from "../src/core/model/types.ts";
+import type { InfoResult } from "../src/core/engine/index.ts";
+
+type ScriptId = "tb" | "bmr" | "snv" | "mixed";
+
+interface Options {
+  games: number;
+  seed: number;
+  script: ScriptId;
+  workers: number;
+}
+
+const KEY = "pg.game.v4";
+const MAX_DAYS = 40;
+const MAX_COMMANDS = 900;
+
+function parseArgs(argv: string[]): Options {
+  const options: Options = {
+    games: 100,
+    seed: 1,
+    script: "tb",
+    workers: Math.max(1, Math.min(4, cpus().length)),
+  };
+  for (let index = 0; index < argv.length; index += 1) {
+    const flag = argv[index];
+    const value = argv[index + 1];
+    if (flag === "--games") {
+      options.games = Math.max(1, Number(value) || 100);
+      index += 1;
+    } else if (flag === "--seed") {
+      options.seed = Number(value) || 1;
+      index += 1;
+    } else if (flag === "--workers") {
+      options.workers = Math.max(1, Number(value) || 1);
+      index += 1;
+    } else if (flag === "--script") {
+      if (value === "tb" || value === "bmr" || value === "snv" || value === "mixed") {
+        options.script = value;
+        index += 1;
+      }
+    }
+  }
+  return options;
+}
+
+/** Small deterministic PRNG: the same seed always plays the same game. */
+function mulberry32(seed: number): () => number {
+  let state = seed >>> 0;
+  return function () {
+    state |= 0;
+    state = (state + 0x6d2b79f5) | 0;
+    let value = Math.imul(state ^ (state >>> 15), 1 | state);
+    value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value;
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function pick<T>(list: readonly T[], rng: () => number): T {
+  return list[Math.floor(rng() * list.length)]!;
+}
+
+function shuffled<T>(list: readonly T[], rng: () => number): T[] {
+  const out = list.slice();
+  for (let index = out.length - 1; index > 0; index -= 1) {
+    const swap = Math.floor(rng() * (index + 1));
+    [out[index], out[swap]] = [out[swap]!, out[index]!];
+  }
+  return out;
+}
+
+function memoryStorage() {
+  const values = new Map<string, string>();
+  return {
+    writes: 0,
+    read: () => (values.has(KEY) ? JSON.parse(values.get(KEY) as string) : null),
+    readRaw: () => values.get(KEY) ?? null,
+    write(text: string) {
+      this.writes += 1;
+      values.set(KEY, text);
+    },
+    remove() {
+      values.delete(KEY);
+    },
+    backup: () => "pg.game.broken.1",
+    readFallback: () => null,
+    readFallbacks: () => [],
+    watch: () => () => {},
+  };
+}
+
+interface InvariantCounts {
+  validateState: number;
+  rejection: number;
+  revision: number;
+  privacy: number;
+  projection: number;
+  replay: number;
+  roundTrip: number;
+  undo: number;
+}
+
+function emptyCounts(): InvariantCounts {
+  return {
+    validateState: 0,
+    rejection: 0,
+    revision: 0,
+    privacy: 0,
+    projection: 0,
+    replay: 0,
+    roundTrip: 0,
+    undo: 0,
+  };
+}
+
+interface AttemptChoice {
+  kind: string;
+  options: Record<string, unknown>[];
+  context: Record<string, unknown>;
+}
+
+interface AttemptResult {
+  status: string;
+  choice?: AttemptChoice;
+  errorCode?: string | null;
+  reason?: string;
+  errors?: string[] | null;
+}
+
+class SimulationFailure extends Error {
+  readonly seed: number;
+  readonly gameIndex: number;
+  readonly script: ScriptId;
+  constructor(message: string, seed: number, gameIndex: number, script: ScriptId) {
+    super(message);
+    this.seed = seed;
+    this.gameIndex = gameIndex;
+    this.script = script;
+  }
+}
+
+interface Host {
+  game: GameStore;
+  storage: { writes: number };
+  rng: () => number;
+  commands: number;
+  lastCommand: string;
+  lastProbe: string;
+  probes: string[];
+  counts: InvariantCounts;
+  seed: number;
+  gameIndex: number;
+  script: ScriptId;
+}
+
+function fail(host: Host, message: string): never {
+  throw new SimulationFailure(
+    `${message} (last command: ${host.lastCommand || "none"})`,
+    host.seed,
+    host.gameIndex,
+    host.script,
+  );
+}
+
+function checkState(host: Host): void {
+  const problems = validateState(host.game.state);
+  if (problems.length) fail(host, "validateState: " + problems.join("; "));
+  host.counts.validateState += 1;
+}
+
+function checkPrivacy(host: Host): void {
+  const state = host.game.state;
+  const publicView = publicGameView(state);
+  const forbidden = ["roleId", "shownRoleId", "notes", "bluffs", "effects", "setup", "given"];
+  const stack: unknown[] = [publicView];
+  while (stack.length) {
+    const value = stack.pop();
+    if (!value || typeof value !== "object") continue;
+    for (const [key, entry] of Object.entries(value)) {
+      if (forbidden.includes(key)) fail(host, "public view exposes " + key);
+      if (entry && typeof entry === "object") stack.push(entry);
+    }
+  }
+  if (state.notes) {
+    const text = JSON.stringify(publicView);
+    if (text.includes(state.notes)) fail(host, "public view exposes a note");
+  }
+  for (let seat = 0; seat < state.order.length; seat += 1) {
+    const snapshot = playerSnapshot(state, seat);
+    if (!snapshot) continue;
+    if (Object.hasOwn(snapshot, "roleId")) fail(host, "player snapshot exposes a real role");
+    const player = state.players[snapshot.id];
+    if (!player) continue;
+    if (snapshot.shownRoleId !== (player.shownRoleId || null))
+      fail(host, "player snapshot shows a different role");
+    if (snapshot.name !== player.name) fail(host, "player snapshot shows a different name");
+  }
+  host.counts.privacy += 1;
+  host.counts.projection += state.order.length;
+}
+
+/** Apply one command and prove the store, journal and projections stayed sound. */
+function dispatchPrepared(
+  host: Host,
+  prepared: Parameters<GameStore["dispatch"]>[0],
+  type: string,
+  allowRefused: boolean,
+): AttemptResult | null {
+  const before = host.game.getSnapshot();
+  const writes = host.storage.writes;
+  const result = host.game.dispatch(prepared);
+  if (result.status === "requires-storyteller-choice")
+    return {
+      status: result.status,
+      choice: {
+        kind: result.choice.kind,
+        options: result.choice.options,
+        context: result.choice.context,
+      },
+    };
+  if (result.status !== "allowed") {
+    if (!allowRefused)
+      fail(host, `${type} was not allowed: ${JSON.stringify(result).slice(0, 500)}`);
+    return {
+      status: result.status,
+      errorCode: result.errorCode,
+      reason: result.reason,
+      errors: result.errors,
+    };
+  }
+  host.commands += 1;
+  host.lastCommand = type;
+  checkState(host);
+  checkPrivacy(host);
+  const after = host.game.getSnapshot();
+  if (after.viewVersion <= before.viewVersion) fail(host, "viewVersion did not move");
+  if (after.gameRevision !== before.gameRevision + 1)
+    fail(host, `gameRevision moved ${before.gameRevision} -> ${after.gameRevision}`);
+  if (host.storage.writes <= writes) fail(host, "an allowed command wrote no game");
+  if (host.commands > MAX_COMMANDS) fail(host, "command limit reached");
+  host.counts.revision += 1;
+  return { status: result.status };
+}
+
+function prepare(host: Host, type: string, payload: Record<string, unknown>) {
+  return host.game.prepare({ type, payload } as Parameters<GameStore["prepare"]>[0]);
+}
+
+function run(host: Host, type: string, payload: Record<string, unknown> = {}): void {
+  const command = prepare(host, type, payload);
+  if (!command.ok) fail(host, `prepare ${type}: ${command.reason}`);
+  dispatchPrepared(host, command.command, type, false);
+}
+
+/** Try a candidate payload; a refused command changes nothing. */
+function applyCandidate(
+  host: Host,
+  type: string,
+  payload: Record<string, unknown>,
+): AttemptResult | null {
+  const command = prepare(host, type, payload);
+  if (!command.ok) return null;
+  return dispatchPrepared(host, command.command, type, true);
+}
+
+/** Validate a candidate payload without applying it. */
+function attempt(host: Host, type: string, payload: Record<string, unknown> = {}): CommandResult {
+  return validateCommand(host.game.state, { id: "probe-" + host.commands, type, payload });
+}
+
+/** A rejected command must not touch the state, the journal or the save. */
+function checkRejection(host: Host): void {
+  const state = host.game.state;
+  const before = JSON.stringify(canonicalState(state));
+  const entries = state.journal?.entries.length ?? 0;
+  const writes = host.storage.writes;
+  const snapshot = host.game.getSnapshot();
+  const command = host.game.prepare({ type: "endNight", payload: {} });
+  let rejected = false;
+  if (!command.ok) rejected = true;
+  else rejected = host.game.dispatch(command.command).status !== "allowed";
+  if (!rejected) fail(host, "a setup-time endNight was unexpectedly allowed");
+  if (JSON.stringify(canonicalState(host.game.state)) !== before)
+    fail(host, "a rejected command mutated state");
+  if ((host.game.state.journal?.entries.length ?? 0) !== entries)
+    fail(host, "a rejected command wrote the journal");
+  if (host.storage.writes !== writes) fail(host, "a rejected command saved the game");
+  const after = host.game.getSnapshot();
+  if (after.viewVersion !== snapshot.viewVersion || after.gameRevision !== snapshot.gameRevision)
+    fail(host, "a rejected command published a snapshot");
+  host.counts.rejection += 1;
+}
+
+function officialScript(script: ScriptId): Script {
+  if (script === "bmr") return badMoonRisingScript();
+  if (script === "snv") return sectsAndVioletsScript();
+  return troubleBrewingScript();
+}
+
+interface PreparedGame {
+  script: Script;
+  count: number;
+  bag: PresetBag | null;
+}
+
+function randomMixedBag(rng: () => number): PreparedGame | null {
+  const pool = SUPPORT_VERIFIED.filter((id) => {
+    const team = roleTeam(id);
+    return team === "townsfolk" || team === "outsider" || team === "minion" || team === "demon";
+  });
+  const count = 7 + Math.floor(rng() * 4);
+  const composition = COMPOSITION[count];
+  if (!composition) return null;
+  const [townsfolk, outsider, minion, demon] = composition;
+  const draw = (team: "townsfolk" | "outsider" | "minion" | "demon", size: number) =>
+    shuffled(
+      pool.filter((id) => roleTeam(id) === team),
+      rng,
+    ).slice(0, size);
+  const roles: RoleId[] = [
+    ...draw("townsfolk", townsfolk),
+    ...draw("outsider", outsider),
+    ...draw("minion", minion),
+    ...draw("demon", demon),
+  ];
+  if (new Set(roles.map((id) => (id === "vortox" ? "vortox" : id))).size !== roles.length)
+    return null;
+  const deltas = new Set(
+    roles.map((id) => {
+      if (ALL_ROLES.includes(id)) return "tb";
+      return "other";
+    }),
+  );
+  if (!deltas.has("tb") || !deltas.has("other")) return null;
+  const bluffs = shuffled(
+    pool.filter((id) => !roles.includes(id)),
+    rng,
+  ).slice(0, requiredBluffs(count));
+  const script: Script = {
+    id: "custom-sim-mixed",
+    name: "Simulation mixed pool",
+    edition: "custom",
+    source: "file",
+    roles: pool.slice(),
+  };
+  const errors = bagErrors({
+    count,
+    roles,
+    bluffs,
+    drunkShownId: null,
+    lunaticShownId: null,
+    pool: script.roles,
+  });
+  if (errors.length) return null;
+  return {
+    script,
+    count,
+    bag: {
+      roles,
+      bluffs,
+      drunkShownId: null,
+      lunaticShownId: null,
+      lunaticShownExplicit: false,
+      lunaticBluffs: [],
+      godfatherOutsider: roles.includes("godfather") && outsider > 0 && rng() < 0.5 ? -1 : 1,
+      evilTwinGoodId: roles.includes("eviltwin")
+        ? (roles.find((id) => roleTeam(id) === "townsfolk") ?? null)
+        : null,
+      errors: [],
+      valid: true,
+    },
+  };
+}
+
+function prepareDrunkInfo(host: Host): void {
+  const state = host.game.state;
+  const drunk = orderedPlayers(state).find((player) => player.roleId === "drunk");
+  const mask = drunk?.shownRoleId;
+  if (!drunk || !mask) return;
+  if (mask !== "washerwoman" && mask !== "librarian" && mask !== "investigator") return;
+  if (state.setup.info[mask]) return;
+  const team = mask === "librarian" ? "outsider" : mask === "investigator" ? "minion" : "townsfolk";
+  const outside = ALL_ROLES.filter(
+    (id) => roleTeam(id) === team && !state.setup.roles.includes(id),
+  );
+  const roleId = outside.length
+    ? pick(outside, host.rng)
+    : pick(
+        ALL_ROLES.filter((id) => roleTeam(id) === team),
+        host.rng,
+      );
+  const pair = orderedPlayers(state)
+    .filter((player) => player.id !== drunk.id)
+    .slice(0, 2)
+    .map((player) => player.id) as [string, string];
+  const probe = attempt(host, "setSetupInfo", {
+    roleId: mask,
+    info: { roleId, forDrunk: true, pair },
+  });
+  if (probe.status === "allowed")
+    run(host, "setSetupInfo", { roleId: mask, info: { roleId, forDrunk: true, pair } });
+}
+
+function randomGame(script: ScriptId, rng: () => number): PreparedGame {
+  if (script === "mixed") {
+    for (let tries = 0; tries < 50; tries += 1) {
+      const mixed = randomMixedBag(rng);
+      if (mixed) return mixed;
+    }
+    throw new Error("could not draw a legal mixed bag");
+  }
+  const definition = officialScript(script);
+  for (let tries = 0; tries < 50; tries += 1) {
+    const count = 5 + Math.floor(rng() * 11);
+    const variant = Math.floor(rng() * 3);
+    const bag = presetBag(script, count, variant);
+    if (bag?.valid) return { script: definition, count, bag };
+  }
+  throw new Error("could not draw a legal preset bag for " + script);
+}
+
+function targetsFor(state: GameState, step: NightStep, rng: () => number): string[][] {
+  const alive = orderedPlayers(state).filter((player) => player.alive);
+  const all = orderedPlayers(state);
+  const others = alive.filter((player) => player.id !== step.actorId);
+  const bounds = targetBounds(step);
+  if (step.targetMode === "none") return [[]];
+  if (step.canResurrect && !step.canKill) {
+    const dead = all.filter((player) => !player.alive);
+    return dead.map((player) => [player.id]);
+  }
+  if (step.targetMode === "one-other") {
+    return others.length ? shuffled(others, rng).map((player) => [player.id]) : [[]];
+  }
+  if (step.targetMode === "one-any" || step.targetMode === "po") {
+    const pool = shuffled(alive.length ? alive : all, rng);
+    const need = Math.max(0, bounds.min);
+    if (need === 0) return [[], ...pool.map((player) => [player.id])];
+    const out: string[][] = [];
+    for (let index = 0; index + need <= pool.length; index += 1)
+      out.push(pool.slice(index, index + need).map((player) => player.id));
+    return out;
+  }
+  if (step.targetMode === "two") {
+    const pool = others.length >= 2 ? others : all;
+    const order = shuffled(pool, rng);
+    const out: string[][] = [];
+    for (let first = 0; first < order.length; first += 1) {
+      for (let second = first + 1; second < order.length; second += 1)
+        out.push([order[first]!.id, order[second]!.id]);
+    }
+    return out;
+  }
+  return [[]];
+}
+
+function givenFrom(info: InfoResult, rng: () => number): Record<string, unknown> | undefined {
+  if (!info.needsChoice) return undefined;
+  const options = Array.isArray(info.options) && info.options.length ? info.options : [undefined];
+  const option = pick(options, rng);
+  if (info.kind === "number") return { ...info, value: option ?? 0, needsChoice: false };
+  if (info.kind === "yes-no") return { ...info, value: option ?? false, needsChoice: false };
+  if (info.kind === "character" || info.kind === "one-of-two" || info.kind === "role")
+    return { ...info, roleId: (option as string | null) ?? null, needsChoice: false };
+  if (info.kind === "role-pair" || info.kind === "player-pair")
+    return { ...info, pair: String(option).split("|"), needsChoice: false };
+  return { ...info, needsChoice: false };
+}
+
+function followChoice(
+  host: Host,
+  step: NightStep,
+  payload: Record<string, unknown>,
+  choice: AttemptChoice,
+): boolean {
+  const options = choice.options || [];
+  if (!options.length) return false;
+  if (choice.kind === "info") {
+    const context = choice.context;
+    const kind = String(context.kind ?? "");
+    const option: unknown = pick(options, host.rng);
+    const answer: Record<string, unknown> = { ...context, needsChoice: false };
+    if (kind === "number") answer.value = Number(option);
+    else if (kind === "yes-no") answer.value = option === true || option === "true";
+    else if (kind === "one-of-two") {
+      if (option === "zero") {
+        answer.zero = true;
+        answer.roleId = null;
+      } else {
+        delete answer.zero;
+        answer.roleId = option;
+        if (!Array.isArray(answer.pair) || answer.pair.length !== 2) {
+          answer.pair = orderedPlayers(host.game.state)
+            .filter((player) => player.id !== step.actorId)
+            .slice(0, 2)
+            .map((player) => player.id);
+        }
+      }
+    } else if (kind === "role-pair" || kind === "player-pair")
+      answer.pair = String(option).split("|");
+    else answer.roleId = option;
+    const probe = applyCandidate(host, "completeNightStep", { ...payload, given: answer });
+    return probe?.status === "allowed";
+  }
+  if (choice.kind === "redirect") {
+    const redirect = pick(options, host.rng) as { id?: string } | string;
+    const redirectId = typeof redirect === "string" ? redirect : (redirect.id ?? "none");
+    const probe = applyCandidate(host, "completeNightStep", { ...payload, redirectId });
+    return probe?.status === "allowed";
+  }
+  return false;
+}
+
+function completeStep(host: Host, step: NightStep): boolean {
+  const state = host.game.state;
+  const roles = step.roleChoices?.length ? shuffled(step.roleChoices, host.rng) : [];
+  const targetSets = shuffled(targetsFor(state, step, host.rng), host.rng).slice(0, 6);
+  for (const targetIds of targetSets) {
+    const variants: Record<string, unknown>[] = [];
+    const base: Record<string, unknown> = { key: step.key, targetIds };
+    variants.push({ ...base });
+    if (roles.length) variants.push({ ...base, roleId: pick(roles, host.rng) });
+    if ((step.roleId === "sailor" || step.roleId === "innkeeper") && targetIds.length)
+      variants.push({ ...base, drunkId: pick(targetIds, host.rng) });
+    if (step.canResurrect) {
+      const dead = orderedPlayers(state).filter((player) => !player.alive);
+      if (dead.length) variants.push({ ...base, resurrectId: pick(dead, host.rng).id });
+    }
+    if (step.canKill && targetIds.length) {
+      variants.push({ ...base, deathIds: targetIds });
+      variants.push({ ...base, deathIds: [targetIds[0]!] });
+      variants.push({ ...base, deathIds: [] });
+    }
+    for (const payload of variants) {
+      const info = infoForStep(state, step, {
+        targetIds: payload.targetIds as string[],
+        registrations: {},
+      });
+      const given = givenFrom(info, host.rng);
+      if (given) payload.given = given;
+      const probe = applyCandidate(host, "completeNightStep", payload);
+      host.lastProbe = JSON.stringify({ payload, probe }).slice(0, 400);
+      if (host.probes.length < 24)
+        host.probes.push(
+          JSON.stringify({
+            targets: payload.targetIds,
+            keys: Object.keys(payload).filter((key) => key !== "key" && key !== "targetIds"),
+            given: payload.given ? (payload.given as Record<string, unknown>).kind : null,
+            status: probe?.status ?? "prepare-refused",
+            code: probe?.errorCode ?? null,
+            reason: probe?.reason ?? null,
+            errors: probe?.errors ?? null,
+          }),
+        );
+      if (probe?.status === "allowed") return true;
+      if (probe?.status === "requires-storyteller-choice" && probe.choice) {
+        if (followChoice(host, step, payload, probe.choice)) return true;
+      }
+    }
+  }
+  return false;
+}
+
+function playNight(host: Host): void {
+  const state = host.game.state;
+  for (let guard = 0; guard < 300; guard += 1) {
+    if (state.winner) return;
+    const pending = demonChangePending(state);
+    if (pending) {
+      const options = (pending.pending?.options as { id?: string }[] | undefined) ?? [];
+      if (!options.length) fail(host, "a Demon change offers no heir");
+      const heir = pick(options, host.rng);
+      if (heir.id) run(host, "chooseDemonHeir", { stepKey: pending.key, heirId: heir.id });
+      continue;
+    }
+    const step = currentStep(state);
+    if (!step) return;
+    host.probes = [];
+    if (step.kind === "system") {
+      run(host, "completeNightStep", { key: step.key });
+      continue;
+    }
+    if (!completeStep(host, step)) {
+      const actor = step.actorId ? state.players[step.actorId] : null;
+      const skip = attempt(host, "skipStep", { key: step.key, reason: "simulator" });
+      if (skip.status !== "allowed" || (actor && actor.alive))
+        fail(
+          host,
+          "no legal completion for " +
+            (step.roleId || step.system) +
+            " step=" +
+            JSON.stringify({
+              targetMode: step.targetMode,
+              minTargets: step.minTargets,
+              maxTargets: step.maxTargets,
+              bmr: step.bmr,
+              canKill: step.canKill,
+              canResurrect: step.canResurrect,
+            }) +
+            " probes=" +
+            JSON.stringify(host.probes) +
+            " state=" +
+            JSON.stringify({
+              night: state.night.number,
+              day: state.day.number,
+              effects: state.effects.map((effect) => effect.id),
+              log: state.log.slice(-6).map((entry) => entry.kind + ":" + (entry.title ?? "")),
+            }),
+        );
+      run(host, "skipStep", { key: step.key, reason: "simulator" });
+    }
+  }
+  fail(host, "the night queue did not finish");
+}
+
+function tryDayAction(host: Host, type: string, payload: Record<string, unknown>): boolean {
+  if (attempt(host, type, payload).status !== "allowed") return false;
+  run(host, type, payload);
+  return true;
+}
+
+function randomDayAction(host: Host): void {
+  const state = host.game.state;
+  const alive = orderedPlayers(state).filter((player) => player.alive);
+  const all = orderedPlayers(state);
+  tryDayAction(host, "gossipStatement", { truth: host.rng() < 0.5 });
+  tryDayAction(host, "jugglerGuess", {
+    guesses: shuffled(all, host.rng)
+      .slice(0, 1 + Math.floor(host.rng() * 3))
+      .map((player) => ({ playerId: player.id, roleId: pick(ALL_ROLES, host.rng) })),
+  });
+  tryDayAction(host, "artistQuestion", {
+    question: "A simulated question?",
+    answer: pick(["yes", "no", "unknown"] as const, host.rng),
+  });
+  tryDayAction(host, "savantVisit", {
+    statements: ["The first simulated statement.", "The second simulated statement."],
+    truth: pick(["first", "second", "neither"] as const, host.rng),
+  });
+  tryDayAction(host, "useSlayer", {
+    slayerId: pick(all, host.rng).id,
+    targetId: pick(all, host.rng).id,
+  });
+  tryDayAction(host, "recordAbnormal", { playerId: pick(all, host.rng).id, reason: "simulator" });
+  tryDayAction(host, "recordKlutzChoice", { targetId: pick(all, host.rng).id });
+  tryDayAction(host, "moonchildChoice", { targetId: pick(all, host.rng).id });
+  tryDayAction(host, "tinkerDeath", { playerId: pick(all, host.rng).id });
+  tryDayAction(host, "recordKlutzHistory", {
+    playerId: pick(all, host.rng).id,
+    targetId: pick(all, host.rng).id,
+  });
+  if (alive.length)
+    tryDayAction(host, "recordAbnormal", {
+      playerId: pick(alive, host.rng).id,
+      reason: "simulator",
+    });
+}
+
+function playDay(host: Host): void {
+  const state = host.game.state;
+  if (attempt(host, "openNominations", {}).status === "allowed") run(host, "openNominations", {});
+  randomDayAction(host);
+  const alive = orderedPlayers(state).filter((player) => player.alive);
+  const pairs: [string, string][] = [];
+  for (const nominee of alive)
+    for (const nominator of alive)
+      if (nominator.id !== nominee.id) pairs.push([nominator.id, nominee.id]);
+  let nomination = null;
+  for (const [nominatorId, nomineeId] of shuffled(pairs, host.rng)) {
+    if (attempt(host, "nominate", { nominatorId, nomineeId }).status !== "allowed") continue;
+    run(host, "nominate", { nominatorId, nomineeId });
+    nomination = state.day.nominations[state.day.nominations.length - 1] ?? null;
+    break;
+  }
+  if (nomination) {
+    const voters = shuffled(alive, host.rng)
+      .slice(0, Math.floor(host.rng() * (alive.length + 1)))
+      .map((player) => player.id);
+    if (
+      attempt(host, "recordVotes", { nominationId: nomination.id, voterIds: voters }).status ===
+      "allowed"
+    )
+      run(host, "recordVotes", { nominationId: nomination.id, voterIds: voters });
+    if (attempt(host, "execute", { nominationId: nomination.id }).status === "allowed")
+      run(host, "execute", { nominationId: nomination.id });
+  }
+  if (state.phase !== "over") {
+    for (const effect of madnessReviewsDue(state)) {
+      const penalty = pick(MADNESS_PENALTIES, host.rng);
+      const payload = {
+        playerId: effect.targetId,
+        effectId: effect.id,
+        penalty,
+        reason: "The simulated Storyteller reviewed this madness.",
+      };
+      if (!tryDayAction(host, "madnessPenalty", payload))
+        tryDayAction(host, "madnessPenalty", { ...payload, penalty: "none" });
+    }
+    const endDay = attempt(host, "endDay", {});
+    if (endDay.status !== "allowed")
+      fail(
+        host,
+        "endDay rejected in day " + state.day.number + ": " + JSON.stringify(endDay).slice(0, 400),
+      );
+    run(host, "endDay", {});
+  }
+}
+
+function playGame(options: Options, index: number): InvariantCounts {
+  const seed = options.seed + index;
+  const rng = mulberry32(seed);
+  const scriptId = options.script;
+  const prepared = randomGame(scriptId, rng);
+  const storage = memoryStorage();
+  const ports: StorePorts = {
+    storage,
+    clock: { now: () => new Date("2026-12-12T12:00:00.000Z") },
+    ids: { next: (prefix = "cmd") => `${prefix}-${index}-${++sequence}` },
+    random: { seed: () => seed },
+  };
+  const game = createGameStore(ports);
+  const host: Host = {
+    game,
+    storage,
+    rng,
+    commands: 0,
+    lastCommand: "",
+    lastProbe: "",
+    probes: [],
+    counts: emptyCounts(),
+    seed,
+    gameIndex: index,
+    script: scriptId,
+  };
+  const state = game.state;
+  if (!prepared.bag) fail(host, "no bag");
+  const bag = prepared.bag;
+  run(host, "bagUpdate", {
+    patch: {
+      script: prepared.script,
+      count: prepared.count,
+      resetRoster: true,
+      roles: bag.roles.slice(),
+      bluffs: bag.bluffs.slice(),
+      drunkShownId: bag.drunkShownId,
+      lunaticShownId: bag.lunaticShownId,
+      godfatherOutsider: bag.godfatherOutsider,
+      evilTwinGoodId: bag.evilTwinGoodId,
+      lunaticBluffs: bag.lunaticBluffs.slice(),
+      lunaticShownExplicit: bag.lunaticShownExplicit,
+    },
+  });
+  checkRejection(host);
+
+  const roles = shuffled(bag.roles, rng);
+  const assignment: Record<string, RoleId> = {};
+  state.order.forEach((id, seat) => {
+    assignment[id] = roles[seat]!;
+  });
+  run(host, "dealGame", { options: { assignment } });
+  prepareDrunkInfo(host);
+  if (attempt(host, "autoSecrets", {}).status === "allowed") run(host, "autoSecrets", {});
+  const start = attempt(host, "startGame", { options: {} });
+  if (start.status !== "allowed") fail(host, "startGame: " + JSON.stringify(start));
+  run(host, "startGame", { options: {} });
+
+  for (let guard = 0; guard < MAX_COMMANDS && state.phase !== "over"; guard += 1) {
+    if (state.day && state.day.number > MAX_DAYS)
+      fail(
+        host,
+        "day limit exceeded day=" +
+          state.day.number +
+          " alive=" +
+          orderedPlayers(state).filter((player) => player.alive).length +
+          " phase=" +
+          state.phase +
+          " winner=" +
+          JSON.stringify(state.winner) +
+          " players=" +
+          JSON.stringify(
+            Object.entries(state.players).map(([id, player]) => [
+              id,
+              player.roleId,
+              player.alive ? "alive" : "dead",
+            ]),
+          ),
+      );
+    if (state.phase === "night") {
+      if (currentStep(state)) playNight(host);
+      else run(host, "endNight", {});
+      continue;
+    }
+    if (state.phase === "day") {
+      playDay(host);
+      continue;
+    }
+    fail(host, "unexpected phase " + state.phase);
+  }
+  if (state.phase !== "over")
+    fail(
+      host,
+      "the game did not finish phase=" +
+        state.phase +
+        " day=" +
+        state.day.number +
+        " notes=" +
+        state.notes.length,
+    );
+  if (!state.winner) fail(host, "the finale declares no winner");
+
+  const replayed = replay(state.journal);
+  if (!replayed.ok) fail(host, "replay: " + replayed.error);
+  if (JSON.stringify(canonicalState(replayed.state)) !== JSON.stringify(canonicalState(state)))
+    fail(host, "the journal does not reproduce the state");
+  if (replayed.state.log.length !== state.log.length) fail(host, "the replay loses log entries");
+  if (journalIntegrity(state) !== null) fail(host, "journal integrity: " + journalIntegrity(state));
+  host.counts.replay += 1;
+
+  if (game.canUndo()) {
+    const undone = game.undo();
+    if (!undone.ok) fail(host, "undo refused: " + (undone.error ?? "unknown"));
+    const redone = game.redo();
+    if (!redone.ok) fail(host, "redo refused: " + (redone.error ?? "unknown"));
+    host.counts.undo += 1;
+  }
+
+  const exported = game.exportGame();
+  const imported = game.importGame(exported);
+  if (!imported.ok) fail(host, "import refused: " + imported.error);
+  host.counts.roundTrip += 1;
+  return host.counts;
+}
+
+let sequence = 0;
+
+interface ChunkResult {
+  counts: InvariantCounts;
+  games: number;
+  elapsedMs: number;
+}
+
+function runRange(options: Options, offset: number, count: number, quiet: boolean): ChunkResult {
+  const counts = emptyCounts();
+  const started = Date.now();
+  for (let local = 0; local < count; local += 1) {
+    const index = offset + local;
+    try {
+      const result = playGame(options, index);
+      for (const key of Object.keys(counts) as (keyof InvariantCounts)[])
+        counts[key] += result[key];
+      if (!quiet)
+        process.stdout.write(
+          `game ${index + 1} seed=${options.seed + index} script=${options.script} ok\n`,
+        );
+    } catch (error) {
+      const failure =
+        error instanceof SimulationFailure
+          ? error
+          : new SimulationFailure(String(error), options.seed + index, index, options.script);
+      process.stderr.write(
+        `FAIL game=${index + 1} seed=${failure.seed} script=${failure.script}\n` +
+          `  ${failure.message}\n` +
+          `  replay: node scripts/simulate.ts --games 1 --seed ${failure.seed} --script ${failure.script}\n`,
+      );
+      throw failure;
+    }
+  }
+  return { counts, games: count, elapsedMs: Date.now() - started };
+}
+
+function spawnWorker(options: Options, offset: number, count: number): Promise<ChunkResult> {
+  return new Promise((resolve, reject) => {
+    const script = fileURLToPath(import.meta.url);
+    const child = spawn(
+      process.execPath,
+      [
+        script,
+        "--games",
+        String(count),
+        "--seed",
+        String(options.seed + offset),
+        "--script",
+        options.script,
+        "--workers",
+        "1",
+        "--_worker",
+      ],
+      { stdio: ["ignore", "pipe", "pipe"] },
+    );
+    let out = "";
+    let err = "";
+    child.stdout.on("data", (chunk: Buffer) => {
+      out += chunk.toString();
+    });
+    child.stderr.on("data", (chunk: Buffer) => {
+      err += chunk.toString();
+    });
+    child.on("error", reject);
+    child.on("close", (code) => {
+      if (code !== 0) {
+        process.stderr.write(err);
+        reject(new Error("worker failed with code " + code));
+        return;
+      }
+      const line = out
+        .split("\n")
+        .reverse()
+        .find((entry) => entry.startsWith("SIM_JSON "));
+      if (!line) {
+        reject(new Error("worker produced no result"));
+        return;
+      }
+      resolve(JSON.parse(line.slice("SIM_JSON ".length)) as ChunkResult);
+    });
+  });
+}
+
+async function main(): Promise<void> {
+  const options = parseArgs(process.argv.slice(2));
+  const workerMode = process.argv.includes("--_worker");
+  const started = Date.now();
+  const counts = emptyCounts();
+  if (workerMode) {
+    try {
+      const result = runRange(options, 0, options.games, true);
+      process.stdout.write("SIM_JSON " + JSON.stringify(result) + "\n");
+    } catch (error) {
+      process.stderr.write(String(error instanceof Error ? error.message : error) + "\n");
+      process.exitCode = 1;
+    }
+    return;
+  }
+  if (options.workers > 1 && options.games > options.workers) {
+    const chunk = Math.ceil(options.games / options.workers);
+    const jobs: Promise<ChunkResult>[] = [];
+    for (let offset = 0; offset < options.games; offset += chunk) {
+      jobs.push(spawnWorker(options, offset, Math.min(chunk, options.games - offset)));
+    }
+    try {
+      for (const job of await Promise.all(jobs)) {
+        for (const key of Object.keys(counts) as (keyof InvariantCounts)[])
+          counts[key] += job.counts[key];
+      }
+    } catch (error) {
+      process.stderr.write(String(error instanceof Error ? error.message : error) + "\n");
+      process.exitCode = 1;
+      return;
+    }
+  } else {
+    try {
+      const result = runRange(options, 0, options.games, false);
+      for (const key of Object.keys(counts) as (keyof InvariantCounts)[])
+        counts[key] += result.counts[key];
+    } catch {
+      process.exitCode = 1;
+      return;
+    }
+  }
+  const elapsed = Date.now() - started;
+  process.stdout.write(
+    `\ninvariants: validateState=${counts.validateState} rejection=${counts.rejection} ` +
+      `revision=${counts.revision} privacy=${counts.privacy} projection=${counts.projection} ` +
+      `replay=${counts.replay} roundTrip=${counts.roundTrip} undo=${counts.undo}\n`,
+  );
+  process.stdout.write(
+    `games=${options.games} seed=${options.seed} script=${options.script} workers=${options.workers} ` +
+      `elapsedMs=${elapsed} perGameMs=${Math.round(elapsed / options.games)}\n`,
+  );
+  process.stdout.write(
+    `replay: node scripts/simulate.ts --seed ${options.seed} --script ${options.script}\n`,
+  );
+}
+
+void main();
