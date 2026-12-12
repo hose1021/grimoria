@@ -747,6 +747,11 @@
       "name": "a dependency, script or lock dependency change fails the exemption"
     },
     {
+      "key": "scripts/release-metadata.test.ts::a release state that contradicts the published version fails",
+      "file": "scripts/release-metadata.test.ts",
+      "name": "a release state that contradicts the published version fails"
+    },
+    {
       "key": "scripts/release-metadata.test.ts::a release without the lock version change passes",
       "file": "scripts/release-metadata.test.ts",
       "name": "a release without the lock version change passes"
@@ -780,6 +785,46 @@
       "key": "scripts/release-metadata.test.ts::root paths named after Object members are not release metadata",
       "file": "scripts/release-metadata.test.ts",
       "name": "root paths named after Object members are not release metadata"
+    },
+    {
+      "key": "scripts/release-state.test.ts::a candidate line for an earlier version is not a contradiction",
+      "file": "scripts/release-state.test.ts",
+      "name": "a candidate line for an earlier version is not a contradiction"
+    },
+    {
+      "key": "scripts/release-state.test.ts::a candidate line for the released version is a contradiction",
+      "file": "scripts/release-state.test.ts",
+      "name": "a candidate line for the released version is a contradiction"
+    },
+    {
+      "key": "scripts/release-state.test.ts::a claim that nothing was merged or published is a contradiction",
+      "file": "scripts/release-state.test.ts",
+      "name": "a claim that nothing was merged or published is a contradiction"
+    },
+    {
+      "key": "scripts/release-state.test.ts::a Published line for an older version fails the release state check",
+      "file": "scripts/release-state.test.ts",
+      "name": "a Published line for an older version fails the release state check"
+    },
+    {
+      "key": "scripts/release-state.test.ts::a release state without a Published line fails the release state check",
+      "file": "scripts/release-state.test.ts",
+      "name": "a release state without a Published line fails the release state check"
+    },
+    {
+      "key": "scripts/release-state.test.ts::a second Published line is ambiguous and fails",
+      "file": "scripts/release-state.test.ts",
+      "name": "a second Published line is ambiguous and fails"
+    },
+    {
+      "key": "scripts/release-state.test.ts::any candidate line for the released version is a contradiction",
+      "file": "scripts/release-state.test.ts",
+      "name": "any candidate line for the released version is a contradiction"
+    },
+    {
+      "key": "scripts/release-state.test.ts::the committed release state publishes the current version and denies no publish",
+      "file": "scripts/release-state.test.ts",
+      "name": "the committed release state publishes the current version and denies no publish"
     },
     {
       "key": "scripts/role-ownership.test.ts::a migrated attack keeps the references of the shared succession, not of the step completion",

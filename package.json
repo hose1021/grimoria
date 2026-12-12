@@ -27,7 +27,8 @@
     "rules:matrix": "node scripts/sync-rules-matrix.ts --check",
     "reference": "node scripts/build-reference.ts",
     "tips": "node scripts/build-tips.ts",
-    "release:preflight": "node scripts/archive-freeze.ts"
+    "release:preflight": "node scripts/archive-freeze.ts",
+    "release:state": "node scripts/release-state.ts"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.3.1",
