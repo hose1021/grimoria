@@ -372,3 +372,49 @@ test("a BROWSER_VERIFIED contract must name a browser case the suite runs", () =
     ["UI-912 is BROWSER_VERIFIED without a named browser case"],
   );
 });
+
+test("a contract exception fails when the contract already has behavioral evidence", () => {
+  const entries = new Map([
+    ["scripts/browser-check.ts::real case", { key: "scripts/browser-check.ts::real case" }],
+  ]);
+  assert.deepEqual(
+    uiContractEvidenceFailures({
+      contracts: [
+        {
+          id: "UI-913",
+          evidence: "BROWSER_VERIFIED",
+          ruleIds: ["SYS-UI-03"],
+          testRefs: ["scripts/browser-check.ts"],
+          tests: "scripts/browser-check.ts real case",
+        },
+      ],
+      entries,
+      exceptions: [exception("UI-913")],
+    }),
+    ["UI-913 is listed in ui-contract-exceptions.json but already has behavioral evidence"],
+  );
+});
+
+test("a COMPONENT_TESTED contract needs its cited test in the manifest", () => {
+  const contract = {
+    id: "UI-914",
+    evidence: "COMPONENT_TESTED",
+    ruleIds: ["SYS-UI-04"],
+    testRefs: ["src/ui/screens/a.test.ts"],
+    tests: "",
+  };
+  assert.deepEqual(
+    uiContractEvidenceFailures({ contracts: [contract], entries: new Map(), exceptions: [] }),
+    ["UI-914 is COMPONENT_TESTED without a current src/ui test in the manifest"],
+  );
+  assert.deepEqual(
+    uiContractEvidenceFailures({
+      contracts: [contract],
+      entries: new Map([
+        ["src/ui/screens/a.test.ts::renders", { key: "src/ui/screens/a.test.ts::renders" }],
+      ]),
+      exceptions: [],
+    }),
+    [],
+  );
+});

@@ -8,9 +8,7 @@
       "surface": "Shell",
       "element": "Route resolution and fallback",
       "mechanism": "navigation",
-      "ruleIds": [
-        "SYS-UI-SHELL"
-      ],
+      "ruleIds": [],
       "source": "src/ui/shell.tsx:1-45; src/ui/router.ts",
       "tests": "src/ui/screens/structure.test.ts; scripts/browser-check.ts routes and sheet",
       "evidence": "BROWSER_VERIFIED",
@@ -27,9 +25,7 @@
       "surface": "Shell",
       "element": "Screen remount and cleanup",
       "mechanism": "lifecycle",
-      "ruleIds": [
-        "SYS-UI-SHELL"
-      ],
+      "ruleIds": [],
       "source": "src/ui/shell.tsx; src/ui/legacy-bridge.tsx",
       "tests": "scripts/browser-check.ts routes and sheet",
       "evidence": "BROWSER_VERIFIED",
@@ -84,11 +80,9 @@
       "surface": "Table",
       "element": "Guided instructions preference",
       "mechanism": "preference",
-      "ruleIds": [
-        "app contract"
-      ],
+      "ruleIds": [],
       "source": "src/ui/screens/table/index.tsx:25-35; src/ui/screens/table/drafts.ts:115-135",
-      "tests": "scripts/browser-check.ts table surface",
+      "tests": "scripts/browser-check.ts",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "pg.guided only opens the step details; it never changes game state.",
@@ -246,7 +240,7 @@
         "BMR-GODFATHER-03"
       ],
       "source": "src/ui/screens/bag.tsx:1280-1305; src/core/engine/setup-commands.ts:95-115",
-      "tests": "scripts/browser-check.ts godfather-card",
+      "tests": "src/core/engine/bmr.test.ts; scripts/browser-check.ts",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The direction is a host choice; compositionFor applies it.",
@@ -304,9 +298,7 @@
       "surface": "Bag",
       "element": "Saved bags and pools library",
       "mechanism": "persistence",
-      "ruleIds": [
-        "app contract"
-      ],
+      "ruleIds": [],
       "source": "src/ui/screens/bag.tsx:600-740; src/infrastructure/library/bag-library.ts",
       "tests": "scripts/browser-check.ts saved-custom-bag",
       "evidence": "BROWSER_VERIFIED",
@@ -381,9 +373,7 @@
       "surface": "Seat",
       "element": "Swap, drag, shuffle and local undo",
       "mechanism": "local UI",
-      "ruleIds": [
-        "app contract"
-      ],
+      "ruleIds": [],
       "source": "src/ui/screens/seat.tsx:80-210",
       "tests": "scripts/browser-check.ts seat-lock",
       "evidence": "BROWSER_VERIFIED",
@@ -423,7 +413,7 @@
         "TB-FORTUNETELLER-01"
       ],
       "source": "src/ui/screens/secrets.tsx:520-560; src/core/engine/setup-commands.ts:385-410",
-      "tests": "scripts/browser-check.ts secrets-checks",
+      "tests": "scripts/browser-check.ts role steps",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Only a good player is offered; the engine rejects an evil herring.",
@@ -501,9 +491,7 @@
       "surface": "Secrets",
       "element": "Reminder checklist",
       "mechanism": "setup display",
-      "ruleIds": [
-        "SYS-SETUP"
-      ],
+      "ruleIds": [],
       "source": "src/ui/screens/secrets.tsx:200-230; src/ui/screens/secrets-options.ts reminderRows; src/core/model/rules.ts ROLE_REMINDERS_RU",
       "tests": "src/ui/screens/secrets-options.test.ts",
       "evidence": "COMPONENT_TESTED",
@@ -525,7 +513,7 @@
         "SNV-EVILTWIN-01"
       ],
       "source": "src/ui/screens/secrets.tsx:240-360",
-      "tests": "scripts/browser-check.ts secrets-checks",
+      "tests": "scripts/browser-check.ts",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "BMR/SnV secrets are a read-only summary; the choices live in /bag.",
@@ -545,7 +533,7 @@
         "SYS-LIFECYCLE-01"
       ],
       "source": "src/ui/screens/secrets.tsx:80-100; src/core/engine/night.ts:360-380",
-      "tests": "scripts/browser-check.ts secrets-checks",
+      "tests": "scripts/browser-check.ts",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The button is disabled on errors and the engine rechecks.",
@@ -707,7 +695,7 @@
         "SYS-LIFECYCLE-01"
       ],
       "source": "src/ui/screens/table/dock.tsx:390-420; src/core/engine/night.ts endNight",
-      "tests": "src/core/engine/lifecycle.test.ts; scripts/browser-check.ts table surface",
+      "tests": "src/core/engine/lifecycle.test.ts; scripts/browser-check.ts",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The preview identity is pinned; the engine remains the authority.",
@@ -864,8 +852,7 @@
         "BMR-INNKEEPER-01",
         "BMR-GODFATHER-01",
         "BMR-SHABALOTH-01",
-        "BMR-PROFESSOR-01",
-        "BMR-VIGORMORTIS-02"
+        "BMR-PROFESSOR-01"
       ],
       "source": "src/ui/screens/table/cards.tsx:659-835",
       "tests": "src/core/engine/bmr.test.ts; scripts/browser-check.ts table surface",
@@ -928,8 +915,7 @@
       "mechanism": "action",
       "ruleIds": [
         "SYS-WINS-01",
-        "SYS-VOTES-02",
-        "STATES-r1039"
+        "SYS-VOTES-02"
       ],
       "source": "src/ui/screens/table/cards.tsx:880-920; src/ui/screens/table/dock.tsx:420-440; src/core/engine/day.ts:1094-1165",
       "tests": "src/ui/screens/table/helpers.test.ts; scripts/browser-check.ts table surface",
@@ -1109,7 +1095,7 @@
         "BMR-GOSSIP-01"
       ],
       "source": "src/ui/screens/table/cards.tsx:1420-1460",
-      "tests": "src/core/engine/bmr.test.ts; scripts/browser-check.ts table surface",
+      "tests": "src/core/engine/bmr.test.ts; scripts/browser-check.ts",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The host records whether the public statement was true; the engine schedules the next-night death.",
@@ -1423,7 +1409,7 @@
         "SYS-I18N-01"
       ],
       "source": "src/entry/screens/help.ts:1-90; src/infrastructure/catalog/role-catalog.ts filter",
-      "tests": "scripts/browser-check.ts routes and sheet",
+      "tests": "scripts/browser-check.ts",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Uses the supported 72-role catalog (the variable name TB is legacy) and the current edition night order. No saved-game secrets.",
@@ -1497,9 +1483,7 @@
       "surface": "App bar",
       "element": "Navigation groups and route links",
       "mechanism": "navigation",
-      "ruleIds": [
-        "SYS-UI-SHELL"
-      ],
+      "ruleIds": [],
       "source": "src/ui/components/arcane/app-bar-parts.ts; src/ui/components/arcane/app-bar.tsx",
       "tests": "scripts/browser-check.ts routes and sheet",
       "evidence": "BROWSER_VERIFIED",
@@ -1628,25 +1612,6 @@
       "stateEffect": "state.notes and journal."
     },
     {
-      "id": "UI-083",
-      "surface": "Public",
-      "element": "publicSnapshot duplicate projection",
-      "mechanism": "architecture",
-      "ruleIds": [
-        "SYS-PRIVACY-01"
-      ],
-      "source": "src/application/read-models/index.ts publicSnapshot; src/core/model/state.ts publicGameView",
-      "tests": "src/application/read-models/read-models.test.ts",
-      "evidence": "CONTRACT_TESTED",
-      "status": "COMPLIANT",
-      "note": "publicSnapshot duplicated publicGameView and is deleted; the privacy assertions target the one public projection.",
-      "command": "",
-      "display": "Public line.",
-      "action": "None.",
-      "validation": "Two independent filters.",
-      "stateEffect": "None."
-    },
-    {
       "id": "UI-084",
       "surface": "Table",
       "element": "QueuePanel",
@@ -1685,32 +1650,11 @@
       "stateEffect": "None."
     },
     {
-      "id": "UI-086",
-      "surface": "Model",
-      "element": "publicRoleView",
-      "mechanism": "reference",
-      "ruleIds": [
-        "SYS-PRIVACY-01"
-      ],
-      "source": "src/core/model/state.ts:318-329",
-      "tests": "src/application/read-models/read-models.test.ts",
-      "evidence": "CONTRACT_TESTED",
-      "status": "COMPLIANT",
-      "note": "publicRoleView had no screen caller and is deleted; the player handoff uses the seat projection and the public view keeps secrets out.",
-      "command": "",
-      "display": "Public role card.",
-      "action": "None (unreachable).",
-      "validation": "No production caller.",
-      "stateEffect": "None."
-    },
-    {
       "id": "UI-087",
       "surface": "Global",
       "element": "Route and screen inventory completeness",
       "mechanism": "inventory",
-      "ruleIds": [
-        "SYS-UI-SHELL"
-      ],
+      "ruleIds": [],
       "source": "src/ui/shell.tsx; src/entry/main.ts screens",
       "tests": "src/ui/screens/structure.test.ts; scripts/browser-check.ts routes and sheet",
       "evidence": "BROWSER_VERIFIED",

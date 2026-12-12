@@ -51,7 +51,7 @@ exception for a covered rule, a duplicate id or a missing field fails.
 
 ### 4. Contract exceptions are explicit
 
-`docs/audits/verification-gates/ui-contract-exceptions.json` lists the eight
+`docs/audits/verification-gates/ui-contract-exceptions.json` lists the twelve
 contracts whose surface has no behavioral test yet. The reason names the exact
 surface and the existing assertion; a general "no UI" phrase is not accepted.
 `docs/audits/verification-gates/ui-rule-exceptions.json` lists the 92 verified
@@ -73,8 +73,8 @@ record `decidedBy` and an ISO date, and a stale entry fails.
 ## Invariants
 
 1. A core test never satisfies `CONTRACT_TESTED`.
-2. A contract rule id is generated from the registry; a manual edit fails
-   `sync-ui-contracts.ts --check`.
+2. A verified engine rule is named by a contract `ruleIds` array or an explicit
+   exception; `sync-ui-contracts.ts --check` never adds one.
 3. An exception is visible, owned, dated and can become stale.
 4. A verified engine rule has a UI contract or an explicit exception.
 5. Existing browser and component checks keep their strength; no test is

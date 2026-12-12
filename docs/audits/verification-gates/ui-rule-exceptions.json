@@ -393,79 +393,79 @@
     },
     {
       "id": "SYS-EFFECTS-02",
-      "reason": "Surface: the table status-badge row. The rule (Spy/Recluse registration) changes engine state or offers a Storyteller choice; it has no separate screen control, so a dedicated UI behavior test would duplicate the engine assertion. Engine test: src/core/engine/engine.test.ts 'a drunk or poisoned Spy or Recluse registration never applies to an ability (TB-RECLUSE-01, TB-SPY-01)'.",
+      "reason": "Surface: the status-badge row on the table. The rule (Spy/Recluse registration) is shown through the status-badge row on the table, but no screen test asserts this badge state; the engine test proves the mechanic: src/core/engine/engine.test.ts 'a drunk or poisoned Spy or Recluse registration never applies to an ability (TB-RECLUSE-01, TB-SPY-01)'.",
       "decidedBy": "Chief",
       "date": "2026-12-12"
     },
     {
       "id": "SYS-EFFECTS-03",
-      "reason": "Surface: the table status-badge row. The rule (Effect lifetime and sources) changes engine state or offers a Storyteller choice; it has no separate screen control, so a dedicated UI behavior test would duplicate the engine assertion. Engine test: scripts/verification/findings.test.ts 'F-010 both drunk and poisoned are true display states'.",
+      "reason": "Surface: the status-badge row on the table. The rule (Effect lifetime and sources) is shown through the status-badge row on the table, but no screen test asserts this badge state; the engine test proves the mechanic: scripts/verification/findings.test.ts 'F-010 both drunk and poisoned are true display states'.",
       "decidedBy": "Chief",
       "date": "2026-12-12"
     },
     {
       "id": "SYS-EFFECTS-04",
-      "reason": "Surface: the table status-badge row. The rule (Poison and drunk cycles) changes engine state or offers a Storyteller choice; it has no separate screen control, so a dedicated UI behavior test would duplicate the engine assertion. Engine test: src/core/engine/mixed.test.ts 'the native Minstrel resolves when an execution suspends poison on a borrowed Minstrel (BMR-MINSTREL-01, SNV-PHILOSOPHER-02, SYS-EFFECTS-04)'.",
+      "reason": "Surface: the status-badge row on the table. The rule (Poison and drunk cycles) is shown through the status-badge row on the table, but no screen test asserts this badge state; the engine test proves the mechanic: src/core/engine/mixed.test.ts 'the native Minstrel resolves when an execution suspends poison on a borrowed Minstrel (BMR-MINSTREL-01, SNV-PHILOSOPHER-02, SYS-EFFECTS-04)'.",
       "decidedBy": "Chief",
       "date": "2026-12-12"
     },
     {
       "id": "SYS-EFFECTS-05",
-      "reason": "Surface: the table status-badge row. The rule (Dead source ends its effects) changes engine state or offers a Storyteller choice; it has no separate screen control, so a dedicated UI behavior test would duplicate the engine assertion. Engine test: src/core/engine/engine.test.ts 'a dead player's persistent ability effects end immediately (SYS-EFFECTS-05)'.",
+      "reason": "Surface: the status-badge row on the table. The rule (Dead source ends its effects) is shown through the status-badge row on the table, but no screen test asserts this badge state; the engine test proves the mechanic: src/core/engine/engine.test.ts 'a dead player's persistent ability effects end immediately (SYS-EFFECTS-05)'.",
       "decidedBy": "Chief",
       "date": "2026-12-12"
     },
     {
       "id": "SYS-EFFECTS-06",
-      "reason": "Surface: the table status-badge row. The rule (Once-per-game spent while impaired) changes engine state or offers a Storyteller choice; it has no separate screen control, so a dedicated UI behavior test would duplicate the engine assertion. Engine test: src/core/engine/engine.test.ts 'a once-per-game ability spent while impaired stays spent after recovery (SYS-EFFECTS-06)'.",
+      "reason": "Surface: the status-badge row on the table. The rule (Once-per-game spent while impaired) is shown through the status-badge row on the table, but no screen test asserts this badge state; the engine test proves the mechanic: src/core/engine/engine.test.ts 'a once-per-game ability spent while impaired stays spent after recovery (SYS-EFFECTS-06)'.",
       "decidedBy": "Chief",
       "date": "2026-12-12"
     },
     {
       "id": "SYS-EFFECTS-07",
-      "reason": "Surface: the table status-badge row. The rule (Ability returns when healthy) changes engine state or offers a Storyteller choice; it has no separate screen control, so a dedicated UI behavior test would duplicate the engine assertion. Engine test: src/core/engine/engine.test.ts 'a once-per-game ability spent while impaired stays spent after recovery (SYS-EFFECTS-06)'.",
+      "reason": "Surface: the status-badge row on the table. The rule (Ability returns when healthy) is shown through the status-badge row on the table, but no screen test asserts this badge state; the engine test proves the mechanic: src/core/engine/engine.test.ts 'a once-per-game ability spent while impaired stays spent after recovery (SYS-EFFECTS-06)'.",
       "decidedBy": "Chief",
       "date": "2026-12-12"
     },
     {
       "id": "SYS-SCRIPTS-08",
-      "reason": "Surface: the script support label. The rule (Jinx interactions) changes engine state or offers a Storyteller choice; it has no separate screen control, so a dedicated UI behavior test would duplicate the engine assertion. Engine test: src/core/model/support.test.ts 'the jinx table is versioned and every applicable pair has a source and a reason (SYS-SCRIPTS-08)'.",
+      "reason": "Surface: the support label in /bag and /secrets. The rule (Jinx interactions) is shown through the support label in /bag and /secrets, but no test asserts this support level or detail on the screen; the engine test proves the mechanic: src/core/model/support.test.ts 'the jinx table is versioned and every applicable pair has a source and a reason (SYS-SCRIPTS-08)'.",
       "decidedBy": "Chief",
       "date": "2026-12-12"
     },
     {
       "id": "SYS-SCRIPTS-09",
-      "reason": "Surface: the script support label. The rule (Unknown character or version conflict) changes engine state or offers a Storyteller choice; it has no separate screen control, so a dedicated UI behavior test would duplicate the engine assertion. Engine test: src/core/engine/commands.test.ts 'unsupported ruleset versions are rejected before any mutation (SYS-SCRIPTS-09)'.",
+      "reason": "Surface: the support label in /bag and /secrets. The rule (Unknown character or version conflict) is shown through the support label in /bag and /secrets, but no test asserts this support level or detail on the screen; the engine test proves the mechanic: src/core/engine/commands.test.ts 'unsupported ruleset versions are rejected before any mutation (SYS-SCRIPTS-09)'.",
       "decidedBy": "Chief",
       "date": "2026-12-12"
     },
     {
       "id": "SYS-SETUP-05",
-      "reason": "Surface: the bag composition panel. The rule (Starting alignment) changes engine state or offers a Storyteller choice; it has no separate screen control, so a dedicated UI behavior test would duplicate the engine assertion. Engine test: src/core/engine/bmr.test.ts 'the Assassin kills the Goon and the Goon still turns evil (BMR-ASSASSIN-01)'.",
+      "reason": "Surface: the bag composition panel and its status list. The rule (Starting alignment) is shown through the bag composition panel and its status list, but no browser case asserts this rule-specific message; the engine test proves the mechanic: src/core/engine/bmr.test.ts 'the Assassin kills the Goon and the Goon still turns evil (BMR-ASSASSIN-01)'.",
       "decidedBy": "Chief",
       "date": "2026-12-12"
     },
     {
       "id": "SYS-STATE-02",
-      "reason": "Surface: the save and undo surface. The rule (Uniform Validate/Preview/Apply contract) changes engine state or offers a Storyteller choice; it has no separate screen control, so a dedicated UI behavior test would duplicate the engine assertion. Engine test: src/core/engine/bmr.test.ts 'Pukka consequences are identical through validate, preview and apply'.",
+      "reason": "Surface: the save status and undo dock. The rule (Uniform Validate/Preview/Apply contract) is shown through the save status and undo dock, but no screen test asserts this storage behavior; the engine test proves the mechanic: src/core/engine/bmr.test.ts 'Pukka consequences are identical through validate, preview and apply'.",
       "decidedBy": "Chief",
       "date": "2026-12-12"
     },
     {
       "id": "SYS-STATE-05",
-      "reason": "Surface: the save and undo surface. The rule (Save versioning and migration) changes engine state or offers a Storyteller choice; it has no separate screen control, so a dedicated UI behavior test would duplicate the engine assertion. Engine test: src/entry/store.test.ts 'a corrupt save is backed up and can be replaced by a valid game'.",
+      "reason": "Surface: the save status and undo dock. The rule (Save versioning and migration) is shown through the save status and undo dock, but no screen test asserts this storage behavior; the engine test proves the mechanic: src/entry/store.test.ts 'a corrupt save is backed up and can be replaced by a valid game'.",
       "decidedBy": "Chief",
       "date": "2026-12-12"
     },
     {
       "id": "SYS-VOTES-01",
-      "reason": "Surface: the vote and execution dock. The rule (Nomination limits) changes engine state or offers a Storyteller choice; it has no separate screen control, so a dedicated UI behavior test would duplicate the engine assertion. Engine test: src/core/engine/engine.test.ts 'a living player may nominate only once per day and a player may be nominated only once per day (SYS-VOTES-01)'.",
+      "reason": "Surface: the vote and execution dock. The rule (Nomination limits) is shown through the vote and execution dock, but no UI test asserts this nomination or vote behavior; the engine test proves the mechanic: src/core/engine/engine.test.ts 'a living player may nominate only once per day and a player may be nominated only once per day (SYS-VOTES-01)'.",
       "decidedBy": "Chief",
       "date": "2026-12-12"
     },
     {
       "id": "SYS-VOTES-04",
-      "reason": "Surface: the vote and execution dock. The rule (Execution leader) changes engine state or offers a Storyteller choice; it has no separate screen control, so a dedicated UI behavior test would duplicate the engine assertion. Engine test: src/core/engine/engine.test.ts 'the unique most-voted nominee is executed, and a tie blocks every execution (SYS-VOTES-04)'.",
+      "reason": "Surface: the vote and execution dock. The rule (Execution leader) is shown through the vote and execution dock, but no UI test asserts this nomination or vote behavior; the engine test proves the mechanic: src/core/engine/engine.test.ts 'the unique most-voted nominee is executed, and a tie blocks every execution (SYS-VOTES-04)'.",
       "decidedBy": "Chief",
       "date": "2026-12-12"
     },

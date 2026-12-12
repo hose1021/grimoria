@@ -224,9 +224,8 @@ export function uiContractEvidenceFailures(input: {
     [...input.entries.keys()]
       .filter((key) => key.startsWith(file + "::") && !input.entries.get(key)?.skipped)
       .map((key) => key.slice(file.length + 2));
-  for (const contract of input.contracts) {
-    if (["STATIC_VERIFIED", "UNREACHABLE", "OUT_OF_SCOPE"].includes(contract.evidence)) continue;
-    if (excepted.has(contract.id)) continue;
+  const evidenceFailures = (contract: UiContractEvidence): string[] => {
+    const out: string[] = [];
     if (contract.evidence === "CONTRACT_TESTED") {
       const uiFiles = contract.testRefs.filter(
         (file) => isUiTestFile(file) || file === "scripts/browser-check.ts",
@@ -235,29 +234,44 @@ export function uiContractEvidenceFailures(input: {
         namesIn(file).some((name) => contract.ruleIds.some((id) => name.includes(id))),
       );
       if (!proven)
-        failures.push(
+        out.push(
           `${contract.id} is CONTRACT_TESTED without a UI test whose name carries one of ${contract.ruleIds.join(", ") || "its rule ids"}`,
         );
     }
     if (contract.evidence === "COMPONENT_TESTED") {
-      if (!contract.testRefs.some(isUiTestFile))
-        failures.push(`${contract.id} is COMPONENT_TESTED without a src/ui test`);
+      const uiFiles = contract.testRefs.filter(isUiTestFile);
+      if (!uiFiles.length) out.push(`${contract.id} is COMPONENT_TESTED without a src/ui test`);
+      else if (!uiFiles.some((file) => namesIn(file).length))
+        out.push(
+          `${contract.id} is COMPONENT_TESTED without a current src/ui test in the manifest`,
+        );
     }
     if (contract.evidence === "BROWSER_VERIFIED") {
       if (!contract.testRefs.includes("scripts/browser-check.ts"))
-        failures.push(`${contract.id} is BROWSER_VERIFIED without scripts/browser-check.ts`);
+        out.push(`${contract.id} is BROWSER_VERIFIED without scripts/browser-check.ts`);
       const names = [
         ...contract.tests.matchAll(/scripts\/browser-check\.ts[ :]+'?([A-Za-z0-9 _-]+)'?/g),
       ]
         .map((match) => match[1]!.trim())
         .filter(Boolean);
       if (!names.length)
-        failures.push(`${contract.id} is BROWSER_VERIFIED without a named browser case`);
+        out.push(`${contract.id} is BROWSER_VERIFIED without a named browser case`);
       for (const name of names) {
         if (!input.entries.has("scripts/browser-check.ts::" + name))
-          failures.push(`${contract.id} names a browser case the suite does not run: ${name}`);
+          out.push(`${contract.id} names a browser case the suite does not run: ${name}`);
       }
     }
+    return out;
+  };
+  for (const contract of input.contracts) {
+    if (["STATIC_VERIFIED", "UNREACHABLE", "OUT_OF_SCOPE"].includes(contract.evidence)) continue;
+    const problems = evidenceFailures(contract);
+    if (excepted.has(contract.id)) {
+      if (!problems.length)
+        failures.push(
+          `${contract.id} is listed in ui-contract-exceptions.json but already has behavioral evidence`,
+        );
+    } else failures.push(...problems);
   }
   return failures;
 }

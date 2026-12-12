@@ -1242,6 +1242,16 @@
       "name": "a COMPONENT_TESTED contract needs an existing src/ui test"
     },
     {
+      "key": "scripts/verification/gate-rules.test.ts::a COMPONENT_TESTED contract needs its cited test in the manifest",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a COMPONENT_TESTED contract needs its cited test in the manifest"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a contract exception fails when the contract already has behavioral evidence",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a contract exception fails when the contract already has behavioral evidence"
+    },
+    {
       "key": "scripts/verification/gate-rules.test.ts::a contract source check reports every missing path",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "a contract source check reports every missing path"

@@ -32,20 +32,44 @@
       "date": "2026-12-12"
     },
     {
-      "id": "UI-061",
-      "reason": "Tinker day death is a host action offered on the day card. The engine test covers the death, and the generic day action renderer has no Tinker-specific case.",
+      "id": "UI-005",
+      "reason": "Surface: the table guided-details preference. The pg.guided key is written and read in table/index.tsx, but phone acceptance checks layout only and no browser case asserts the open/closed state or that the preference stays local.",
       "decidedBy": "Chief",
       "date": "2026-12-12"
     },
     {
-      "id": "UI-083",
-      "reason": "publicSnapshot is an application projection with no separate screen. read-models.test.ts proves the projection and no UI surface reads it directly.",
+      "id": "UI-013",
+      "reason": "Surface: the bag Godfather direction control. godfather-card opens the card but never toggles godfatherOutsider, so no browser case asserts the +1/-1 direction.",
       "decidedBy": "Chief",
       "date": "2026-12-12"
     },
     {
-      "id": "UI-086",
-      "reason": "publicRoleView is an application projection with no separate screen. read-models.test.ts proves the projection and no UI surface reads it directly.",
+      "id": "UI-027",
+      "reason": "Surface: the read-only BMR/SnV summary on the secrets screen. secrets-checks covers TB obligations and does not assert this summary or its start gate.",
+      "decidedBy": "Chief",
+      "date": "2026-12-12"
+    },
+    {
+      "id": "UI-028",
+      "reason": "Surface: the secrets start button. secrets-checks does not assert the disabled state while a setup error is open; the engine gate is unit-tested in setupErrors.",
+      "decidedBy": "Chief",
+      "date": "2026-12-12"
+    },
+    {
+      "id": "UI-036",
+      "reason": "Surface: the night dock end-night preview. table surface does not assert that preview and apply reuse the same command identity.",
+      "decidedBy": "Chief",
+      "date": "2026-12-12"
+    },
+    {
+      "id": "UI-056",
+      "reason": "Surface: the day Gossip statement panel. No browser case exercises Gossip; only seeded engine states cover the statement.",
+      "decidedBy": "Chief",
+      "date": "2026-12-12"
+    },
+    {
+      "id": "UI-072",
+      "reason": "Surface: the /help screen. routes and sheet reaches /help but does not assert the 72-role catalog or the night-order tables.",
       "decidedBy": "Chief",
       "date": "2026-12-12"
     }
