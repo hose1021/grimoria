@@ -6,6 +6,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Fail the release gates on a `RELEASE_STATE.md` that still calls the released version a candidate or says nothing was published, and check its `Published:` line against `VERSION` in the Pages workflow, so the canonical handoff cannot hide a published release (#730).
+
 ## [0.20.0] - 2026-12-11
 
 ### Changed
