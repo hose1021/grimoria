@@ -6,6 +6,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Read the Fabled and Loric script-import refusal in the host's language with the refused characters named in `ru`, `en` and `az`, instead of the Russian sentence in every locale (#729).
+
 ## [0.20.0] - 2026-12-11
 
 ### Changed
