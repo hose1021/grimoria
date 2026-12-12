@@ -1286,8 +1286,7 @@ export default {
   scriptBotc: "BotC Scripts",
   scriptAuthor: "Author",
   scriptTravellersIgnored: "Travellers in the script do not take part in the deal.",
-  scriptUnsupportedRoles:
-    "The engine supports Trouble Brewing, Bad Moon Rising and Sects and Violets. Not supported: {roles}.",
+  scriptUnsupportedRoles: "Roles outside the playable teams cannot be in a script: {roles}.",
   scriptNothingSelected: "Choose an official script or load your own.",
   scriptApply: "Choose",
   "ui.changeScript": "Changing the script starts a new game and resets the current bag.",

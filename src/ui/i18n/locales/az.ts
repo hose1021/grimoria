@@ -1270,8 +1270,7 @@ export default {
   scriptBotc: "BotC Scripts",
   scriptAuthor: "Müəllif",
   scriptTravellersIgnored: "Ssenaridəki Səyahətçilər paylamada iştirak etmir.",
-  scriptUnsupportedRoles:
-    "Mühərrik Trouble Brewing, Bad Moon Rising və Sects and Violets-i dəstəkləyir. Dəstəklənmir: {roles}.",
+  scriptUnsupportedRoles: "Oyun komandalarından kənar rollar ssenaridə ola bilməz: {roles}.",
   scriptNothingSelected: "Rəsmi ssenari seçin və ya öz ssenarinizi yükləyin.",
   scriptApply: "Seç",
   "ui.changeScript":

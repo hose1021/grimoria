@@ -1433,9 +1433,10 @@ async function route(path: string) {
   await settled();
 }
 
-// #729: a script that names a Fabled or Loric character is refused with a
-// catalog key, so an English or Azerbaijani host reads the refusal in their own
-// language with the refused character named, never the raw Russian sentence.
+// #729: a script that names a Loric character is refused with a catalog key,
+// so an English or Azerbaijani host reads the refusal in their own language
+// with the refused character named, never the raw Russian sentence. A Fabled
+// character is data since #745 and no longer a refusal.
 const LANGUAGE_INIT: Record<string, () => void> = {
   en: () => localStorage.setItem("pg.lang", "en"),
   az: () => localStorage.setItem("pg.lang", "az"),
@@ -1443,10 +1444,10 @@ const LANGUAGE_INIT: Record<string, () => void> = {
 
 async function scriptRefusalLanguage() {
   const cases: Array<[string, RegExp]> = [
-    ["en", /Not supported: Djinn/],
-    ["az", /Dəstəklənmir: Cin/],
+    ["en", /outside the playable teams cannot be in a script: /],
+    ["az", /kənar rollar ssenaridə ola bilməz: /],
   ];
-  const pool = ["chef", "empath", "undertaker", "monk", "slayer", "poisoner", "imp", "djinn"];
+  const pool = ["chef", "empath", "undertaker", "monk", "slayer", "poisoner", "imp", "zenomancer"];
   for (const [lang, expected] of cases) {
     const reader = await browser.newContext({ viewport: { width: 390, height: 844 } });
     try {
@@ -1460,7 +1461,11 @@ async function scriptRefusalLanguage() {
       const error = tab.locator("[data-script-error]");
       await error.waitFor();
       const text = await error.innerText();
-      assert.match(text, expected, `${lang}: the refusal is translated and names the character`);
+      const name = await tab.evaluate(
+        () => window.PG?.roles?.find((role) => role.id === "zenomancer")?.name ?? "zenomancer",
+      );
+      assert.match(text, expected, `${lang}: the refusal is translated`);
+      assert.ok(text.includes(name), `${lang}: the refused character is named: ` + name);
       assert.doesNotMatch(text, /Не поддерживаются/, `${lang}: the raw Russian refusal is gone`);
     } finally {
       await reader.close();

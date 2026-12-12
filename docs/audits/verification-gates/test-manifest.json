@@ -10597,9 +10597,9 @@
       "name": "the role catalogs carry every supported ability (SYS-I18N-02)"
     },
     {
-      "key": "src/ui/i18n/strings.test.ts::a Fabled character is known-unsupported and the import refusal is translated (SYS-SCRIPTS-02)",
+      "key": "src/ui/i18n/strings.test.ts::a Fabled character imports as script data, not as a refusal (SYS-SANDBOX-01)",
       "file": "src/ui/i18n/strings.test.ts",
-      "name": "a Fabled character is known-unsupported and the import refusal is translated (SYS-SCRIPTS-02)"
+      "name": "a Fabled character imports as script data, not as a refusal (SYS-SANDBOX-01)"
     },
     {
       "key": "src/ui/i18n/strings.test.ts::a Loric character is known-unsupported and the import refusal is translated (SYS-SCRIPTS-02)",
@@ -10692,9 +10692,9 @@
       "name": "the Mutant copy makes madness a prohibition and frees the next day's execution"
     },
     {
-      "key": "src/ui/i18n/strings.test.ts::the refusal names every refused character in script order (SYS-SCRIPTS-02)",
+      "key": "src/ui/i18n/strings.test.ts::the refusal names every refused Loric character in script order (SYS-SCRIPTS-02)",
       "file": "src/ui/i18n/strings.test.ts",
-      "name": "the refusal names every refused character in script order (SYS-SCRIPTS-02)"
+      "name": "the refusal names every refused Loric character in script order (SYS-SCRIPTS-02)"
     },
     {
       "key": "src/ui/i18n/strings.test.ts::the Russian guide and error copy do not drift from the pinned rules",
