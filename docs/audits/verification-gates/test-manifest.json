@@ -10632,6 +10632,16 @@
       "name": "the role catalogs carry every supported ability (SYS-I18N-02)"
     },
     {
+      "key": "src/ui/i18n/strings.test.ts::a Fabled character imports as script data, not as a refusal (SYS-SANDBOX-01)",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "a Fabled character imports as script data, not as a refusal (SYS-SANDBOX-01)"
+    },
+    {
+      "key": "src/ui/i18n/strings.test.ts::a Loric character is known-unsupported and the import refusal is translated (SYS-SCRIPTS-02)",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "a Loric character is known-unsupported and the import refusal is translated (SYS-SCRIPTS-02)"
+    },
+    {
       "key": "src/ui/i18n/strings.test.ts::engine notes and the new console copy are translated in ru, en and az",
       "file": "src/ui/i18n/strings.test.ts",
       "name": "engine notes and the new console copy are translated in ru, en and az"
@@ -10715,6 +10725,11 @@
       "key": "src/ui/i18n/strings.test.ts::the Mutant copy makes madness a prohibition and frees the next day's execution",
       "file": "src/ui/i18n/strings.test.ts",
       "name": "the Mutant copy makes madness a prohibition and frees the next day's execution"
+    },
+    {
+      "key": "src/ui/i18n/strings.test.ts::the refusal names every refused Loric character in script order (SYS-SCRIPTS-02)",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "the refusal names every refused Loric character in script order (SYS-SCRIPTS-02)"
     },
     {
       "key": "src/ui/i18n/strings.test.ts::the Russian guide and error copy do not drift from the pinned rules",
@@ -11767,6 +11782,11 @@
       "key": "scripts/browser-check.ts::script switching",
       "file": "scripts/browser-check.ts",
       "name": "script switching"
+    },
+    {
+      "key": "scripts/browser-check.ts::script-refusal-language",
+      "file": "scripts/browser-check.ts",
+      "name": "script-refusal-language"
     },
     {
       "key": "scripts/browser-check.ts::seat-lock",
