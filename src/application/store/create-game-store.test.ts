@@ -10,8 +10,10 @@ import {
   validateState,
 } from "../../core/model/state.ts";
 import {
+  applyCommand,
   autoSecrets,
   canonicalState,
+  createRuntime,
   currentStep,
   dealGame,
   endNight,
@@ -19,10 +21,13 @@ import {
   skipStep,
   startNight,
 } from "../../core/engine/index.ts";
+import { buildMixedNightQueue } from "../../core/engine/night.ts";
+import { roleTeam } from "../../core/model/rules.ts";
 import {
   ANY_ROLE_ZERO_RULESET_VERSION,
   ANY_STEP_RESURRECTS_RULESET_VERSION,
   MANDATORY_STEP_SKIP_RULESET_VERSION,
+  MINSTREL_EXECUTION_CYCLE_RULESET_VERSION,
   OPEN_TINKER_STEP_RULESET_VERSION,
   REGISTERED_DEAD_NOMINATOR_RULESET_VERSION,
   REPEATED_DEMON_WAKE_RULESET_VERSION,
@@ -2325,4 +2330,62 @@ test("a split Vortox outcome asks before applying the Mayor's redirection (TB-MA
   assert.equal(retry.status, "rejected", "a second outcome cannot redirect the same attack again");
   assert.equal(game.state.players["2"].alive, true);
   assert.equal(storage.writes, acceptedWrites);
+});
+
+test("an old mixed Vortox save imports with undo available (SNV-VORTOX-02)", () => {
+  const assignment = {
+    "1": "washerwoman",
+    "2": "chef",
+    "3": "soldier",
+    "4": "monk",
+    "5": "fortuneteller",
+    "6": "poisoner",
+    "7": "vortox",
+  } as const;
+  const state = createGame(7);
+  state.script = {
+    id: "custom-mixed-vortox-save",
+    name: "Mixed Vortox save",
+    edition: "custom",
+    source: "file",
+    roles: Object.values(assignment),
+  };
+  state.scriptId = state.script.id;
+  state.setup.count = 7;
+  state.setup.roles = Object.values(assignment);
+  state.phase = "night";
+  state.night.number = 1;
+  for (const [id, roleId] of Object.entries(assignment)) {
+    const player = state.players[id];
+    player.roleId = roleId;
+    player.shownRoleId = roleId;
+    player.team = roleTeam(roleId) === "minion" || roleTeam(roleId) === "demon" ? "evil" : "good";
+  }
+  state.setup.info.washerwoman = { roleId: "chef", pair: ["2", "3"], matchIndex: 0 };
+  state.night.queue = buildMixedNightQueue(state);
+  const step = state.night.queue.find((entry) => entry.roleId === "washerwoman");
+  assert.ok(step);
+  const applied = applyCommand(
+    state,
+    {
+      id: "old-washerwoman-save",
+      type: "completeNightStep",
+      payload: {
+        key: step.key,
+        given: { kind: "one-of-two", roleId: "chef", pair: ["2", "3"], needsChoice: false },
+      },
+      at: "2030-01-01T00:00:00.000Z",
+      rulesetVersion: MINSTREL_EXECUTION_CYCLE_RULESET_VERSION,
+    },
+    createRuntime(),
+  );
+  assert.equal(applied.status, "allowed", JSON.stringify(applied));
+
+  const { game } = store(memoryStorage(JSON.stringify({ ...state, revision: 1 })));
+  assert.equal(game.canUndo(), true, "a replayable old journal stays undoable");
+  const exported = game.exportGame();
+  const imported = game.importGame(exported);
+  if (!imported.ok) assert.fail(imported.error);
+  const { game: restored } = store(memoryStorage(exported));
+  assert.equal(restored.canUndo(), true, "the reloaded old journal stays undoable");
 });

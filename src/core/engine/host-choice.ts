@@ -6,6 +6,7 @@ import { addLog } from "./context.ts";
 import { systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { isImpaired } from "./effects.ts";
+import { characterChoices } from "./information-facts.ts";
 import { roleModule } from "../roles/registry.ts";
 import { requiresInfoPair, validatesOneOfTwoAnswer } from "./command-versions.ts";
 
@@ -54,6 +55,8 @@ export interface LegalInfo {
   zero?: boolean;
   roleId?: string | null;
   pair?: string[];
+  /** A Vortox false answer: the shown character must not be in the pair. */
+  falsifiedSuffix?: boolean;
   /** The host's own wording of this answer. */
   answerText?: string;
 }
@@ -120,6 +123,12 @@ export function givenIsLegal(
       const prepared = info.pair.map(String).sort();
       const shown = pair.slice().sort();
       if (shown[0] !== prepared[0] || shown[1] !== prepared[1]) return false;
+    }
+    // Under a Vortox the statement must be false: no chosen player may be the
+    // shown character, also through a registration (Spy or Recluse).
+    if (info.falsifiedSuffix === true) {
+      if (!state) return false;
+      if (pair.some((id) => characterChoices(state, id).includes(roleId as RoleId))) return false;
     }
     return true;
   }
