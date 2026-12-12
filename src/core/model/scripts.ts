@@ -6,6 +6,10 @@ export interface ParseFailure {
   ok: false;
   code: ParseFailureCode;
   error: string;
+  /** Catalog key for the refusal; the screen resolves it in the active language. */
+  errorKey?: string;
+  /** Values for the key's placeholders. */
+  errorVars?: Record<string, string>;
   unknown: RoleId[];
   knownUnsupported: RoleId[];
   travellers: RoleId[];
@@ -148,10 +152,15 @@ export function parseScript(
     knownUnsupported: [] as RoleId[],
     travellers: [] as RoleId[],
   };
-  const fail = (code: ParseFailureCode, error: string): ParseFailure => ({
+  const fail = (
+    code: ParseFailureCode,
+    error: string,
+    message?: { key: string; vars: Record<string, string> },
+  ): ParseFailure => ({
     ok: false,
     code,
     error,
+    ...(message ? { errorKey: message.key, errorVars: message.vars } : {}),
     unknown: found.unknown,
     knownUnsupported: found.knownUnsupported,
     travellers: found.travellers,
@@ -209,11 +218,13 @@ export function parseScript(
       const role = byId.get(id);
       return role && role.name ? role.name : id;
     });
+    const names = labels.join(", ");
     return fail(
       "unsupported",
       "Движок поддерживает Trouble Brewing, Bad Moon Rising и Sects and Violets. Не поддерживаются: " +
-        labels.join(", ") +
+        names +
         ".",
+      { key: "scriptUnsupportedRoles", vars: { roles: names } },
     );
   }
   if (roles.length < 5) {

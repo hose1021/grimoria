@@ -1279,6 +1279,8 @@ export default {
   scriptBotc: "BotC Scripts",
   scriptAuthor: "Автор",
   scriptTravellersIgnored: "Странники из сценария не участвуют в раздаче.",
+  scriptUnsupportedRoles:
+    "Движок поддерживает Trouble Brewing, Bad Moon Rising и Sects and Violets. Не поддерживаются: {roles}.",
   scriptNothingSelected: "Выберите официальный сценарий или загрузите свой.",
   scriptApply: "Выбрать",
   "ui.changeScript": "Смена сценария начнёт новую игру. Текущая партия и раздача будут сброшены.",
