@@ -610,34 +610,6 @@ function GivenSelect({
       </label>
     );
   }
-  if (info.kind === "number" && (!info.options || !info.options.length)) {
-    // No legal numeric range is domain data here, so the host types the value
-    // the ability produced instead of picking from a UI-invented list.
-    const current = drafts.givens.get(draftKey);
-    const value = typeof current?.value === "number" ? String(current.value) : "";
-    return (
-      <label className={FIELD_BOX}>
-        <span className="label">{t(givenLabelKey(info))}</span>
-        <input
-          className="field"
-          type="number"
-          min="0"
-          data-given={step.key}
-          data-given-kind="number"
-          value={value}
-          onChange={(event) => {
-            const raw = event.target.value;
-            if (!raw.trim()) {
-              drafts.dropGiven(draftKey);
-              return;
-            }
-            const next = applyGiven(drafts.givens.get(draftKey) || info, raw, "number");
-            if (next) drafts.putGiven(draftKey, next);
-          }}
-        />
-      </label>
-    );
-  }
   let options: Array<string | number | boolean> = [];
   let kind = "number";
   if (info.kind === "number") {
