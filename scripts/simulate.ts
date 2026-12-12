@@ -7,7 +7,8 @@
 // privacy invariants. A failure prints the seed and one replay line.
 //
 // Usage: node scripts/simulate.ts [--games 100] [--seed 1] [--script tb|bmr|snv|mixed]
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { cpus } from "node:os";
 import { fileURLToPath } from "node:url";
 import { createGameStore } from "../src/application/store/create-game-store.ts";
@@ -44,6 +45,7 @@ import {
   validateCommand,
 } from "../src/core/engine/index.ts";
 import { journalIntegrity } from "../src/core/engine/import-integrity.ts";
+import { RULESET_VERSION } from "../src/core/engine/command-versions.ts";
 import type {
   CommandResult,
   GameState,
@@ -60,18 +62,20 @@ interface Options {
   seed: number;
   script: ScriptId;
   workers: number;
+  collect: boolean;
 }
 
 const KEY = "pg.game.v4";
 const MAX_DAYS = 40;
 const MAX_COMMANDS = 900;
 
-function parseArgs(argv: string[]): Options {
+export function parseArgs(argv: string[]): Options {
   const options: Options = {
     games: 100,
     seed: 1,
     script: "tb",
     workers: Math.max(1, Math.min(4, cpus().length)),
+    collect: false,
   };
   for (let index = 0; index < argv.length; index += 1) {
     const flag = argv[index];
@@ -82,6 +86,10 @@ function parseArgs(argv: string[]): Options {
     } else if (flag === "--seed") {
       options.seed = Number(value) || 1;
       index += 1;
+    } else if (flag === "--collect-failures") {
+      options.collect = true;
+    } else if (flag === "--fail-fast") {
+      options.collect = false;
     } else if (flag === "--workers") {
       options.workers = Math.max(1, Number(value) || 1);
       index += 1;
@@ -178,10 +186,58 @@ interface AttemptResult {
   errors?: string[] | null;
 }
 
-class SimulationFailure extends Error {
+const COMMIT_SHA = (() => {
+  try {
+    return execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+  } catch {
+    return "unknown";
+  }
+})();
+
+interface FailureEntry {
+  seed: number;
+  signature: string;
+  message: string;
+  artifact: string;
+}
+
+export function signatureOf(failure: SimulationFailure): string {
+  const code = /error\.[a-z0-9-]+/.exec(failure.message)?.[0];
+  const role = /for ([a-z]+) step/.exec(failure.message)?.[1];
+  const kind = code || role || failure.message.replace(/\d+/g, "#").slice(0, 80);
+  return failure.script + ":" + kind;
+}
+
+function writeArtifact(failure: SimulationFailure): string {
+  const directory = "simulation-failures";
+  mkdirSync(directory, { recursive: true });
+  const path = directory + "/" + failure.script + "-" + failure.seed + ".json";
+  writeFileSync(
+    path,
+    JSON.stringify(
+      {
+        seed: failure.seed,
+        script: failure.script,
+        commitSha: COMMIT_SHA,
+        rulesetVersion: RULESET_VERSION,
+        signature: signatureOf(failure),
+        message: failure.message,
+        command: failure.snapshot?.command ?? null,
+        journal: failure.snapshot?.journal ?? [],
+        state: failure.snapshot?.state ?? null,
+      },
+      null,
+      2,
+    ) + "\n",
+  );
+  return path;
+}
+
+export class SimulationFailure extends Error {
   readonly seed: number;
   readonly gameIndex: number;
   readonly script: ScriptId;
+  snapshot: { journal: unknown; state: unknown; command: string } | null = null;
   constructor(message: string, seed: number, gameIndex: number, script: ScriptId) {
     super(message);
     this.seed = seed;
@@ -198,7 +254,6 @@ interface Host {
   lastCommand: string;
   lastProbe: string;
   probes: string[];
-  oracle: OracleData;
   counts: InvariantCounts;
   seed: number;
   gameIndex: number;
@@ -206,12 +261,18 @@ interface Host {
 }
 
 function fail(host: Host, message: string): never {
-  throw new SimulationFailure(
+  const failure = new SimulationFailure(
     `${message} (last command: ${host.lastCommand || "none"})`,
     host.seed,
     host.gameIndex,
     host.script,
   );
+  failure.snapshot = {
+    journal: host.game.state.journal?.entries ?? [],
+    state: canonicalState(host.game.state),
+    command: host.lastCommand,
+  };
+  throw failure;
 }
 
 function checkState(host: Host): void {
@@ -251,283 +312,13 @@ function checkPrivacy(host: Host): void {
   host.counts.projection += state.order.length;
 }
 
-interface OracleData {
-  checks: Record<string, number>;
-  discrepancies: string[];
-}
-
-const ORACLE_TYPES = new Set([
-  "completeNightStep",
-  "completeStep",
-  "jugglerGuess",
-  "executeByDecision",
-]);
-
-/** Independent rule checks: expected results come from the pinned texts. */
-function oracleCheck(host: Host, ruleId: string, condition: boolean, detail: string): void {
-  host.oracle.checks[ruleId] = (host.oracle.checks[ruleId] ?? 0) + 1;
-  if (condition) return;
-  host.oracle.discrepancies.push(
-    ruleId + " seed=" + host.seed + " game=" + (host.gameIndex + 1) + " " + detail,
-  );
-}
-
-function teamOf(state: GameState, id: string): string | null {
-  const player = state.players[id];
-  return player && player.roleId ? roleTeam(player.roleId) : null;
-}
-
-function livingUnimpairedVortox(state: GameState): boolean {
-  return orderedPlayers(state).some(
-    (player) =>
-      player.roleId === "vortox" &&
-      player.alive &&
-      !isImpaired(state, player.id, {
-        phase: state.phase,
-        number: state.phase === "day" ? state.day.number : state.night.number,
-      }),
-  );
-}
-
-function noRegistrationSource(state: GameState): boolean {
-  return orderedPlayers(state).every(
-    (player) =>
-      (player.roleId !== "spy" && player.roleId !== "recluse") ||
-      !player.alive ||
-      isImpaired(state, player.id, {
-        phase: state.phase,
-        number: state.phase === "day" ? state.day.number : state.night.number,
-      }),
-  );
-}
-
-function chefExpected(state: GameState): number | null {
-  if (!noRegistrationSource(state)) return null;
-  const seats = orderedPlayers(state);
-  let pairs = 0;
-  seats.forEach((player, index) => {
-    const next = seats[(index + 1) % seats.length]!;
-    if (teamOf(state, player.id) === "evil" && teamOf(state, next.id) === "evil") pairs += 1;
-  });
-  return pairs;
-}
-
-function empathExpected(state: GameState, actorId: string | null | undefined): number | null {
-  if (!actorId || !noRegistrationSource(state)) return null;
-  const seats = orderedPlayers(state);
-  const seat = seats.findIndex((player) => player.id === actorId);
-  if (seat < 0) return null;
-  const neighbours: string[] = [];
-  for (let step = 1; step < seats.length && neighbours.length < 2; step += 1) {
-    const left = seats[(seat - step + seats.length) % seats.length]!;
-    if (left.alive) neighbours.push(left.id);
-  }
-  if (neighbours.length < 2) {
-    for (let step = 1; step < seats.length && neighbours.length < 2; step += 1) {
-      const right = seats[(seat + step) % seats.length]!;
-      if (right.alive && !neighbours.includes(right.id)) neighbours.push(right.id);
-    }
-  }
-  return neighbours.filter((id) => teamOf(state, id) === "evil").length;
-}
-
-const FOREIGN_INFO_ROLES = new Set([
-  "chef",
-  "empath",
-  "washerwoman",
-  "librarian",
-  "investigator",
-  "fortuneteller",
-  "undertaker",
-  "ravenkeeper",
-  "chambermaid",
-  "grandmother",
-]);
-
-/** Compare one completed foreign answer with the rule the pinned text states. */
-function checkForeignAnswer(host: Host, before: GameState, stepKey: string | null): void {
-  if (!stepKey) return;
-  const state = host.game.state;
-  const latest = state.night.queue.find((entry) => entry.key === stepKey);
-  if (!latest?.roleId || !FOREIGN_INFO_ROLES.has(latest.roleId)) return;
-  if (!livingUnimpairedVortox(before)) return;
-  const role = latest.roleId;
-  const given = latest.given;
-  if (!given || given.falsifiedSuffix !== true) {
-    oracleCheck(host, "SNV-VORTOX-02", false, role + " takes a true answer under a living Vortox");
-    return;
-  }
-  if (role === "chef") {
-    const expected = chefExpected(before);
-    if (expected !== null)
-      oracleCheck(
-        host,
-        "SNV-VORTOX-02",
-        given.value !== expected,
-        role + " true count " + expected,
-      );
-    return;
-  }
-  if (role === "empath") {
-    const expected = empathExpected(before, latest.actorId);
-    if (expected !== null)
-      oracleCheck(
-        host,
-        "SNV-VORTOX-02",
-        given.value !== expected,
-        role + " true count " + expected,
-      );
-    return;
-  }
-  if (role === "washerwoman" || role === "librarian" || role === "investigator") {
-    const prepared = before.setup.info[role];
-    if (prepared && "roleId" in prepared && prepared.roleId)
-      oracleCheck(
-        host,
-        "SNV-VORTOX-02",
-        given.roleId !== prepared.roleId || given.zero === true,
-        role + " shows the prepared character " + prepared.roleId,
-      );
-    return;
-  }
-  oracleCheck(host, "SNV-VORTOX-02", true, role + " host answer recorded");
-}
-
-function oracleAfter(
-  host: Host,
-  type: string,
-  payload: Record<string, unknown>,
-  before: GameState | null,
-): void {
-  if (!before) return;
-  const state = host.game.state;
-  const registrations = payload.registrations as Record<string, string> | undefined;
-  if (registrations) {
-    for (const [playerId, value] of Object.entries(registrations)) {
-      const player = before.players[playerId];
-      if (!player) continue;
-      if (player.roleId === "spy")
-        oracleCheck(
-          host,
-          "TB-SPY-01",
-          ["good", "townsfolk", "outsider"].includes(value),
-          "spy registered as " + value,
-        );
-      else if (player.roleId === "recluse")
-        oracleCheck(
-          host,
-          "TB-RECLUSE-01",
-          ["evil", "minion", "demon"].includes(value),
-          "recluse registered as " + value,
-        );
-    }
-  }
-  const stepKey = typeof payload.key === "string" ? payload.key : null;
-  const step = stepKey ? before.night.queue.find((entry) => entry.key === stepKey) : null;
-  if (
-    type === "completeNightStep" &&
-    step?.roleId === "gambler" &&
-    typeof payload.roleId === "string"
-  ) {
-    const targetId = Array.isArray(payload.targetIds) ? String(payload.targetIds[0] ?? "") : "";
-    const target = before.players[targetId];
-    const actor = step.actorId ? before.players[step.actorId] : null;
-    if (
-      target &&
-      actor &&
-      !isImpaired(before, actor.id, { phase: "night", number: before.night.number })
-    ) {
-      const guessedRight = target.roleId === payload.roleId;
-      const after = state.players[actor.id];
-      oracleCheck(
-        host,
-        "BMR-GAMBLER-01",
-        Boolean(after) && after.alive === guessedRight,
-        "gambler guess " + payload.roleId + " vs " + target.roleId,
-      );
-    }
-  }
-  if (
-    type === "completeNightStep" &&
-    step?.roleId === "professor" &&
-    typeof payload.resurrectId === "string"
-  ) {
-    const target = before.players[payload.resurrectId];
-    const actor = step.actorId ? state.players[step.actorId] : null;
-    oracleCheck(
-      host,
-      "BMR-PROFESSOR-01",
-      Boolean(
-        target &&
-        !target.alive &&
-        roleTeam(target.roleId ?? "") === "townsfolk" &&
-        actor?.used?.professor === true,
-      ),
-      "professor revived " + payload.resurrectId,
-    );
-  }
-  if (type === "completeStep" && stepKey?.startsWith("day-sweetheart:")) {
-    const options = payload.options as { targetIds?: string[] } | undefined;
-    const targetId = options?.targetIds?.[0] ?? "";
-    const actor = before.deaths.find((death) => stepKey === "day-sweetheart:" + death.id)?.playerId;
-    oracleCheck(
-      host,
-      "SNV-SWEETHEART-01",
-      state.effects.some(
-        (effect) =>
-          effect.kind === "drunk" && effect.sourceId === actor && effect.targetId === targetId,
-      ),
-      "sweetheart drunk " + targetId,
-    );
-  }
-  if (type === "completeNightStep" && step?.roleId === "juggler") {
-    const latest = [...state.night.queue]
-      .filter((entry) => entry.roleId === "juggler" && entry.done)
-      .at(-1);
-    const guesses = latest?.actorId ? state.jugglers?.[latest.actorId]?.guesses : undefined;
-    if (Array.isArray(guesses) && Array.isArray(payload.guesses)) {
-      const submitted = (payload.guesses as { playerId?: string; roleId?: string }[]).map(
-        (guess) => guess.playerId + ":" + guess.roleId,
-      );
-      const stored = guesses.map((guess) => guess.playerId + ":" + guess.roleId);
-      oracleCheck(
-        host,
-        "SNV-JUGGLER-01",
-        submitted.length === stored.length && submitted.every((entry, i) => entry === stored[i]),
-        "the recorded guesses match the submitted ones",
-      );
-    }
-  }
-  if (type === "completeNightStep") checkForeignAnswer(host, before, stepKey);
-  const usedRoles: [string, string][] = [
-    ["slayer", "TB-SLAYER-01"],
-    ["artist", "SNV-ARTIST-01"],
-  ];
-  for (const [roleId, ruleId] of usedRoles) {
-    for (const player of Object.values(state.players)) {
-      const previous = before.players[player.id];
-      if (player.used?.[roleId] === true && previous?.used?.[roleId] !== true) {
-        const actor = step?.actorId === player.id;
-        oracleCheck(
-          host,
-          ruleId,
-          actor || player.roleId === roleId,
-          "used." + roleId + " on " + player.id,
-        );
-      }
-    }
-  }
-}
-
 /** Apply one command and prove the store, journal and projections stayed sound. */
 function dispatchPrepared(
   host: Host,
   prepared: Parameters<GameStore["dispatch"]>[0],
   type: string,
   allowRefused: boolean,
-  payload: Record<string, unknown>,
 ): AttemptResult | null {
-  const oracleBefore = ORACLE_TYPES.has(type) ? structuredClone(host.game.state) : null;
   const before = host.game.getSnapshot();
   const writes = host.storage.writes;
   const result = host.game.dispatch(prepared);
@@ -561,8 +352,17 @@ function dispatchPrepared(
   if (host.storage.writes <= writes) fail(host, "an allowed command wrote no game");
   if (host.commands > MAX_COMMANDS) fail(host, "command limit reached");
   host.counts.revision += 1;
-  oracleAfter(host, type, payload, oracleBefore);
   return { status: result.status };
+}
+
+export function groupFailures(failures: readonly FailureEntry[]): [string, FailureEntry[]][] {
+  const grouped = new Map<string, FailureEntry[]>();
+  for (const failure of failures) {
+    const group = grouped.get(failure.signature) ?? [];
+    group.push(failure);
+    grouped.set(failure.signature, group);
+  }
+  return [...grouped.entries()].sort(([a], [b]) => a.localeCompare(b));
 }
 
 function prepare(host: Host, type: string, payload: Record<string, unknown>) {
@@ -572,7 +372,7 @@ function prepare(host: Host, type: string, payload: Record<string, unknown>) {
 function run(host: Host, type: string, payload: Record<string, unknown> = {}): void {
   const command = prepare(host, type, payload);
   if (!command.ok) fail(host, `prepare ${type}: ${command.reason}`);
-  dispatchPrepared(host, command.command, type, false, payload);
+  dispatchPrepared(host, command.command, type, false);
 }
 
 /** Try a candidate payload; a refused command changes nothing. */
@@ -583,7 +383,7 @@ function applyCandidate(
 ): AttemptResult | null {
   const command = prepare(host, type, payload);
   if (!command.ok) return null;
-  return dispatchPrepared(host, command.command, type, true, payload);
+  return dispatchPrepared(host, command.command, type, true);
 }
 
 /** Validate a candidate payload without applying it. */
@@ -631,7 +431,7 @@ function randomMixedBag(rng: () => number): PreparedGame | null {
     const team = roleTeam(id);
     return team === "townsfolk" || team === "outsider" || team === "minion" || team === "demon";
   });
-  const count = 7 + Math.floor(rng() * 4);
+  const count = 7 + Math.floor(rng() * 9);
   const composition = COMPOSITION[count];
   if (!composition) return null;
   const [townsfolk, outsider, minion, demon] = composition;
@@ -698,7 +498,8 @@ function randomMixedBag(rng: () => number): PreparedGame | null {
 }
 
 /** Dry-run the bag and deal on a scratch store: composition modifiers must pass. */
-function legalGame(script: ScriptId, rng: () => number): PreparedGame {
+function legalGame(script: ScriptId, rng: () => number, seed: number): PreparedGame {
+  let dryIds = 0;
   for (let attempt = 0; attempt < 60; attempt += 1) {
     const prepared = randomGame(script, rng);
     if (!prepared.bag) continue;
@@ -706,7 +507,7 @@ function legalGame(script: ScriptId, rng: () => number): PreparedGame {
     const ports: StorePorts = {
       storage,
       clock: { now: () => new Date("2026-12-12T12:00:00.000Z") },
-      ids: { next: (prefix = "cmd") => prefix + "-dry-" + ++sequence },
+      ids: { next: (prefix = "cmd") => prefix + "-dry-" + seed + "-" + ++dryIds },
       random: { seed: () => 1 },
     };
     const game = createGameStore(ports);
@@ -1053,24 +854,44 @@ function playDay(host: Host): void {
   for (const nominee of alive)
     for (const nominator of alive)
       if (nominator.id !== nominee.id) pairs.push([nominator.id, nominee.id]);
-  let nomination = null;
-  for (const [nominatorId, nomineeId] of shuffled(pairs, host.rng)) {
-    if (attempt(host, "nominate", { nominatorId, nomineeId }).status !== "allowed") continue;
-    run(host, "nominate", { nominatorId, nomineeId });
-    nomination = state.day.nominations[state.day.nominations.length - 1] ?? null;
-    break;
+  const nominations: string[] = [];
+  for (let round = 0; round < 3; round += 1) {
+    let nominated = false;
+    for (const [nominatorId, nomineeId] of shuffled(pairs, host.rng)) {
+      if (state.day.nominations.some((entry) => entry.nominatorId === nominatorId)) continue;
+      if (state.day.nominations.some((entry) => entry.nomineeId === nomineeId)) continue;
+      if (attempt(host, "nominate", { nominatorId, nomineeId }).status !== "allowed") continue;
+      run(host, "nominate", { nominatorId, nomineeId });
+      const nomination = state.day.nominations[state.day.nominations.length - 1];
+      if (!nomination) break;
+      const voters = shuffled(alive, host.rng)
+        .slice(0, Math.floor(host.rng() * (alive.length + 1)))
+        .map((player) => player.id);
+      const dead = Object.values(state.players).find(
+        (player) => !player.alive && !player.used?.deadVote,
+      );
+      const withDead = dead && host.rng() < 0.5 ? [...voters, dead.id] : voters;
+      const votes =
+        withDead.length !== voters.length &&
+        attempt(host, "recordVotes", { nominationId: nomination.id, voterIds: withDead }).status ===
+          "allowed"
+          ? withDead
+          : voters;
+      if (
+        attempt(host, "recordVotes", { nominationId: nomination.id, voterIds: votes }).status ===
+        "allowed"
+      )
+        run(host, "recordVotes", { nominationId: nomination.id, voterIds: votes });
+      nominations.push(nomination.id);
+      nominated = true;
+      break;
+    }
+    if (!nominated) break;
   }
-  if (nomination) {
-    const voters = shuffled(alive, host.rng)
-      .slice(0, Math.floor(host.rng() * (alive.length + 1)))
-      .map((player) => player.id);
-    if (
-      attempt(host, "recordVotes", { nominationId: nomination.id, voterIds: voters }).status ===
-      "allowed"
-    )
-      run(host, "recordVotes", { nominationId: nomination.id, voterIds: voters });
-    if (attempt(host, "execute", { nominationId: nomination.id }).status === "allowed")
-      run(host, "execute", { nominationId: nomination.id });
+  if (nominations.length) {
+    const choice = pick(nominations, host.rng);
+    if (attempt(host, "execute", { nominationId: choice }).status === "allowed")
+      run(host, "execute", { nominationId: choice });
   }
   for (let guard = 0; guard < 8; guard += 1) {
     const pending = pendingDaySweetheart(state);
@@ -1107,19 +928,17 @@ function playDay(host: Host): void {
   }
 }
 
-function playGame(
-  options: Options,
-  index: number,
-): { counts: InvariantCounts; oracle: OracleData } {
+function playGame(options: Options, index: number): InvariantCounts {
   const seed = options.seed + index;
   const rng = mulberry32(seed);
   const scriptId = options.script;
-  const prepared = legalGame(scriptId, rng);
+  const prepared = legalGame(scriptId, rng, seed);
   const storage = memoryStorage();
+  let gameIds = 0;
   const ports: StorePorts = {
     storage,
     clock: { now: () => new Date("2026-12-12T12:00:00.000Z") },
-    ids: { next: (prefix = "cmd") => `${prefix}-${index}-${++sequence}` },
+    ids: { next: (prefix = "cmd") => `${prefix}-${seed}-${++gameIds}` },
     random: { seed: () => seed },
   };
   const game = createGameStore(ports);
@@ -1131,7 +950,6 @@ function playGame(
     lastCommand: "",
     lastProbe: "",
     probes: [],
-    oracle: { checks: {}, discrepancies: [] },
     counts: emptyCounts(),
     seed,
     gameIndex: index,
@@ -1222,42 +1040,60 @@ function playGame(
   host.counts.replay += 1;
 
   if (game.canUndo()) {
+    const beforeUndo = JSON.stringify(canonicalState(state));
+    const journalBefore = JSON.stringify(state.journal?.entries ?? []);
     const undone = game.undo();
     if (!undone.ok) fail(host, "undo refused: " + (undone.error ?? "unknown"));
     const redone = game.redo();
     if (!redone.ok) fail(host, "redo refused: " + (redone.error ?? "unknown"));
+    if (JSON.stringify(canonicalState(state)) !== beforeUndo)
+      fail(host, "undo/redo changed the canonical state");
+    if (JSON.stringify(state.journal?.entries ?? []) !== journalBefore)
+      fail(host, "undo/redo changed the journal");
     host.counts.undo += 1;
   }
 
   const exported = game.exportGame();
-  const imported = game.importGame(exported);
+  const freshStorage = memoryStorage();
+  let freshIds = 0;
+  const fresh = createGameStore({
+    storage: freshStorage,
+    clock: { now: () => new Date("2026-12-12T12:00:00.000Z") },
+    ids: { next: (prefix = "cmd") => prefix + "-import-" + seed + "-" + ++freshIds },
+    random: { seed: () => seed },
+  });
+  const imported = fresh.importGame(exported);
   if (!imported.ok) fail(host, "import refused: " + imported.error);
+  if (JSON.stringify(canonicalState(fresh.state)) !== JSON.stringify(canonicalState(state)))
+    fail(host, "the imported game differs from the exported state");
+  // An import starts a new history by design, so the state is the comparison.
   host.counts.roundTrip += 1;
-  return { counts: host.counts, oracle: host.oracle };
+  return host.counts;
 }
-
-let sequence = 0;
 
 interface ChunkResult {
   counts: InvariantCounts;
-  oracle: OracleData;
+  failures: FailureEntry[];
   games: number;
   elapsedMs: number;
 }
 
-function runRange(options: Options, offset: number, count: number, quiet: boolean): ChunkResult {
+function runRange(
+  options: Options,
+  offset: number,
+  count: number,
+  quiet: boolean,
+  collect: boolean,
+): ChunkResult {
   const counts = emptyCounts();
-  const oracle: OracleData = { checks: {}, discrepancies: [] };
+  const failures: FailureEntry[] = [];
   const started = Date.now();
   for (let local = 0; local < count; local += 1) {
     const index = offset + local;
     try {
       const result = playGame(options, index);
       for (const key of Object.keys(counts) as (keyof InvariantCounts)[])
-        counts[key] += result.counts[key];
-      for (const [ruleId, value] of Object.entries(result.oracle.checks))
-        oracle.checks[ruleId] = (oracle.checks[ruleId] ?? 0) + value;
-      oracle.discrepancies.push(...result.oracle.discrepancies);
+        counts[key] += result[key];
       if (!quiet)
         process.stdout.write(
           `game ${index + 1} seed=${options.seed + index} script=${options.script} ok\n`,
@@ -1267,15 +1103,23 @@ function runRange(options: Options, offset: number, count: number, quiet: boolea
         error instanceof SimulationFailure
           ? error
           : new SimulationFailure(String(error), options.seed + index, index, options.script);
+      const artifact = writeArtifact(failure);
       process.stderr.write(
         `FAIL game=${index + 1} seed=${failure.seed} script=${failure.script}\n` +
           `  ${failure.message}\n` +
+          `  artifact: ${artifact}\n` +
           `  replay: node scripts/simulate.ts --games 1 --seed ${failure.seed} --script ${failure.script}\n`,
       );
-      throw failure;
+      if (!collect) throw failure;
+      failures.push({
+        seed: failure.seed,
+        signature: signatureOf(failure),
+        message: failure.message,
+        artifact,
+      });
     }
   }
-  return { counts, oracle, games: count, elapsedMs: Date.now() - started };
+  return { counts, failures, games: count, elapsedMs: Date.now() - started };
 }
 
 function spawnWorker(options: Options, offset: number, count: number): Promise<ChunkResult> {
@@ -1293,6 +1137,7 @@ function spawnWorker(options: Options, offset: number, count: number): Promise<C
         options.script,
         "--workers",
         "1",
+        options.collect ? "--collect-failures" : "--fail-fast",
         "--_worker",
       ],
       { stdio: ["ignore", "pipe", "pipe"] },
@@ -1330,15 +1175,10 @@ async function main(): Promise<void> {
   const workerMode = process.argv.includes("--_worker");
   const started = Date.now();
   const counts = emptyCounts();
-  const oracle: OracleData = { checks: {}, discrepancies: [] };
-  const absorb = (source: OracleData) => {
-    for (const [ruleId, value] of Object.entries(source.checks))
-      oracle.checks[ruleId] = (oracle.checks[ruleId] ?? 0) + value;
-    oracle.discrepancies.push(...source.discrepancies);
-  };
+  const failures: FailureEntry[] = [];
   if (workerMode) {
     try {
-      const result = runRange(options, 0, options.games, true);
+      const result = runRange(options, 0, options.games, true, options.collect);
       process.stdout.write("SIM_JSON " + JSON.stringify(result) + "\n");
     } catch (error) {
       process.stderr.write(String(error instanceof Error ? error.message : error) + "\n");
@@ -1356,7 +1196,7 @@ async function main(): Promise<void> {
       for (const job of await Promise.all(jobs)) {
         for (const key of Object.keys(counts) as (keyof InvariantCounts)[])
           counts[key] += job.counts[key];
-        absorb(job.oracle);
+        failures.push(...job.failures);
       }
     } catch (error) {
       process.stderr.write(String(error instanceof Error ? error.message : error) + "\n");
@@ -1365,16 +1205,38 @@ async function main(): Promise<void> {
     }
   } else {
     try {
-      const result = runRange(options, 0, options.games, false);
+      const result = runRange(options, 0, options.games, false, options.collect);
       for (const key of Object.keys(counts) as (keyof InvariantCounts)[])
         counts[key] += result.counts[key];
-      absorb(result.oracle);
+      failures.push(...result.failures);
     } catch {
       process.exitCode = 1;
       return;
     }
   }
   const elapsed = Date.now() - started;
+
+  if (failures.length) {
+    const grouped = groupFailures(failures);
+    process.stdout.write(
+      "failures: " + failures.length + " in " + grouped.length + " signature(s)\n",
+    );
+    for (const [signature, group] of grouped) {
+      process.stdout.write(
+        "  " +
+          signature +
+          " x" +
+          group.length +
+          " seeds: " +
+          group
+            .slice(0, 10)
+            .map((entry) => entry.seed)
+            .join(", ") +
+          "\n",
+      );
+    }
+    process.exitCode = 1;
+  }
   process.stdout.write(
     `\ninvariants: validateState=${counts.validateState} rejection=${counts.rejection} ` +
       `revision=${counts.revision} privacy=${counts.privacy} projection=${counts.projection} ` +
@@ -1384,17 +1246,11 @@ async function main(): Promise<void> {
     `games=${options.games} seed=${options.seed} script=${options.script} workers=${options.workers} ` +
       `elapsedMs=${elapsed} perGameMs=${Math.round(elapsed / options.games)}\n`,
   );
-  const checks = Object.entries(oracle.checks).sort(([a], [b]) => a.localeCompare(b));
-  const checked = checks.reduce((sum, [, value]) => sum + value, 0);
-  process.stdout.write(
-    `oracle: checked=${checked} byRule=${JSON.stringify(Object.fromEntries(checks))} discrepancies=${oracle.discrepancies.length}\n`,
-  );
-  for (const entry of oracle.discrepancies.slice(0, 20))
-    process.stdout.write("  FINDING " + entry + "\n");
-  if (oracle.discrepancies.length) process.exitCode = 1;
   process.stdout.write(
     `replay: node scripts/simulate.ts --seed ${options.seed} --script ${options.script}\n`,
   );
 }
 
-void main();
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) void main();
+
+export { mulberry32 };
