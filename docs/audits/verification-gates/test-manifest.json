@@ -1077,6 +1077,26 @@
       "name": "an existing 404.html is served for an unknown path"
     },
     {
+      "key": "scripts/simulate.test.ts::failures group by their rule, error code or failing role",
+      "file": "scripts/simulate.test.ts",
+      "name": "failures group by their rule, error code or failing role"
+    },
+    {
+      "key": "scripts/simulate.test.ts::the CLI reads the game count, seed, script and collect mode",
+      "file": "scripts/simulate.test.ts",
+      "name": "the CLI reads the game count, seed, script and collect mode"
+    },
+    {
+      "key": "scripts/simulate.test.ts::the rule oracle checks pinned outcomes and reports no discrepancy",
+      "file": "scripts/simulate.test.ts",
+      "name": "the rule oracle checks pinned outcomes and reports no discrepancy"
+    },
+    {
+      "key": "scripts/simulate.test.ts::the same seed gives the same journal and command ids",
+      "file": "scripts/simulate.test.ts",
+      "name": "the same seed gives the same journal and command ids"
+    },
+    {
       "key": "scripts/verification/browser-registry.test.ts::a legacy sequence is marked full-run only, so a focused run cannot start mid-state",
       "file": "scripts/verification/browser-registry.test.ts",
       "name": "a legacy sequence is marked full-run only, so a focused run cannot start mid-state"
