@@ -1,4 +1,4 @@
-// verify-exempt: run by the verification workflow
+// verify-gate: run by npm run verify
 import test from "node:test";
 import assert from "node:assert/strict";
 import { contractCoverageFailures } from "./sync-ui-contracts.ts";
