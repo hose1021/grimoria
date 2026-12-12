@@ -1087,9 +1087,9 @@
       "name": "the CLI reads the game count, seed, script and collect mode"
     },
     {
-      "key": "scripts/simulate.test.ts::the simulator plays the same seed to the same journal in one and two games",
+      "key": "scripts/simulate.test.ts::the same seed gives the same journal and command ids",
       "file": "scripts/simulate.test.ts",
-      "name": "the simulator plays the same seed to the same journal in one and two games"
+      "name": "the same seed gives the same journal and command ids"
     },
     {
       "key": "scripts/verification/browser-registry.test.ts::a legacy sequence is marked full-run only, so a focused run cannot start mid-state",
