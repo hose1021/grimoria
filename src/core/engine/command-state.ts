@@ -26,7 +26,12 @@ export function checkInvariants(state: GameState): string[] {
     if (player && player.roleId != null && !scriptRoles.includes(player.roleId)) {
       errors.push("Роль вне сценария: " + id);
     }
-    if (player && player.shownRoleId != null && !isSupportedRole(player.shownRoleId)) {
+    if (
+      player &&
+      player.shownRoleId != null &&
+      !isSupportedRole(player.shownRoleId) &&
+      !state.script?.characters?.[player.shownRoleId]
+    ) {
       errors.push("Показанная роль неизвестна: " + id);
     }
     if (player && player.butlerMasterId != null && !players[player.butlerMasterId]) {

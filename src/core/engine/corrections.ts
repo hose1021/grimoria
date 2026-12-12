@@ -1,13 +1,8 @@
 import type { GameState, RoleId } from "../model/types.ts";
 
 // Trouble Brewing domain: corrections. No DOM or persistence.
-import {
-  compositionFor,
-  isSnvScript,
-  isSupportedRole,
-  roleLabel,
-  roleTeam,
-} from "../model/rules.ts";
+import { compositionFor, isSnvScript, isSupportedRole, roleTeam } from "../model/rules.ts";
+import { scriptRoleLabel, scriptRoleTeam } from "../model/scripts.ts";
 import { nowIso, playerById, realTeamOf } from "../model/state.ts";
 
 import { currentAt, addLog, insertRevealStep } from "./context.ts";
@@ -94,17 +89,19 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
   if (view.kind === "role") {
     if (!player) return { ok: false, errorCode: "error.1", error: "Игрок не найден." };
     const roleId = (typeof view.value === "string" ? view.value : "") as RoleId;
+    const defined = Boolean(state.script?.characters?.[roleId]);
     if (
       !roleId ||
-      !isSupportedRole(roleId) ||
+      (!isSupportedRole(roleId) && !defined) ||
       !(state.script && state.script.roles.includes(roleId))
     ) {
       return { ok: false, errorCode: "error.2", error: "Неизвестная роль." };
     }
+    const team = scriptRoleTeam(state.script, roleId);
     player.changedFrom = player.roleId;
     player.roleId = roleId;
     player.shownRoleId = roleId;
-    player.team = roleTeam(roleId) === "minion" || roleTeam(roleId) === "demon" ? "evil" : "good";
+    player.team = team === "minion" || team === "demon" ? "evil" : "good";
     // A corrected character puts its holder in play, so a Philosopher who had
     // chosen it makes that holder drunk (Philosopher r2421 Summary).
     reconcilePhilosopherDrunk(state);
@@ -114,7 +111,7 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
         secret: true,
         kind: "correction",
         title: "Ручная правка роли",
-        detail: player.name + ": " + roleLabel(roleId) + ". Причина: " + reason,
+        detail: player.name + ": " + scriptRoleLabel(state.script, roleId) + ". Причина: " + reason,
         playerId: player.id,
       },
       ports,
@@ -173,7 +170,7 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
   if (view.kind === "shown") {
     if (!player) return { ok: false, errorCode: "error.1", error: "Игрок не найден." };
     const shown = typeof view.value === "string" ? (view.value as RoleId) : null;
-    if (shown !== null && !isSupportedRole(shown)) {
+    if (shown !== null && !isSupportedRole(shown) && !state.script?.characters?.[shown]) {
       return { ok: false, errorCode: "error.2", error: "Неизвестная роль." };
     }
     player.shownRoleId = shown;

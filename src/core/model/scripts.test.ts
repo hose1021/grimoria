@@ -119,12 +119,11 @@ test("rejects unknown, unsupported and traveller-only additions and accepts a mi
     JSON.stringify([...SEVEN.map((id) => ({ id })), { id: "kazali" }]),
     CATALOG,
   );
-  if (foreign.ok) assert.fail("a foreign role must be rejected");
-  assert.equal(foreign.code, "unsupported");
-  assert.deepEqual(foreign.knownUnsupported, ["kazali"]);
-  assert.deepEqual(foreign.unknown, []);
-  assert.match(foreign.error, /Kazali/);
-  assert.match(foreign.error, /Sects and Violets/);
+  if (!foreign.ok) assert.fail("an official character outside the 72 becomes sandbox data");
+  assert.equal(foreign.script.manualOnly, true);
+  assert.ok(foreign.script.roles.includes("kazali"));
+  assert.equal(foreign.script.characters?.kazali?.name, "Kazali");
+  assert.equal(foreign.script.characters?.kazali?.team, "demon");
 
   const mixed = parseScript(
     JSON.stringify([...SEVEN.map((id) => ({ id })), { id: "po" }]),

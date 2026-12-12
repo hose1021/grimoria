@@ -539,12 +539,15 @@ export function normalizeScriptState(value: unknown): unknown {
   const script = value.script;
   if (!object(script)) return value;
   const roles = Array.isArray(script.roles) ? (script.roles.filter(isString) as RoleId[]) : [];
-  if (script.manualOnly === true && !isMixedEdition(roles)) script.manualOnly = false;
+  const hasCharacters = object(script.characters) && Object.keys(script.characters).length > 0;
+  if (script.manualOnly === true && !isMixedEdition(roles) && !hasCharacters)
+    script.manualOnly = false;
   if (script.edition !== "custom") return value;
   if (script.id === "custom") {
     script.id = "custom-draft";
     value.scriptId = "custom-draft";
   }
+  if (hasCharacters) script.manualOnly = true;
   if (script.manualOnly === undefined && isMixedEdition(roles)) {
     // A certified mixed script runs automatically; an uncertified one keeps the
     // explicit manual fallback.
@@ -565,6 +568,9 @@ function validateStateStructure(value: unknown): string[] {
   check(isString(value.phase) && PHASES.includes(value.phase), "Invalid phase.");
   const script = object(value.script) ? value.script : null;
   const scriptRoles = script && Array.isArray(script.roles) ? (script.roles as RoleId[]) : [];
+  const characters =
+    script && object(script.characters) ? (script.characters as Record<string, unknown>) : {};
+  const hasCharacter = (id: unknown): boolean => typeof id === "string" && object(characters[id]);
   check(script !== null, "Missing script.");
   if (script) {
     check(typeof script.id === "string" && script.id.length > 0, "Invalid script ID.");
@@ -586,11 +592,57 @@ function validateStateStructure(value: unknown): string[] {
       script.manualOnly === undefined || typeof script.manualOnly === "boolean",
       "Invalid manual-only flag.",
     );
+    check(
+      script.travellers === undefined ||
+        (Array.isArray(script.travellers) &&
+          script.travellers.every((id: unknown) => typeof id === "string")),
+      "Invalid script travellers.",
+    );
+    for (const [id, entry] of Object.entries(characters)) {
+      const character = object(entry) ? entry : null;
+      check(character !== null, "Invalid script character: " + id);
+      if (!character) continue;
+      check(
+        character.id === undefined || character.id === id,
+        "Invalid script character ID: " + id,
+      );
+      check(
+        typeof character.name === "string" && character.name.trim().length > 0,
+        "Invalid script character name: " + id,
+      );
+      check(
+        typeof character.ability === "string" && character.ability.trim().length > 0,
+        "Invalid script character ability: " + id,
+      );
+      check(
+        isString(character.team) &&
+          ["townsfolk", "outsider", "minion", "demon", "fabled"].includes(character.team),
+        "Invalid script character team: " + id,
+      );
+      check(
+        character.firstNight === undefined ||
+          character.firstNight === null ||
+          typeof character.firstNight === "number",
+        "Invalid script character night order: " + id,
+      );
+      check(
+        character.otherNight === undefined ||
+          character.otherNight === null ||
+          typeof character.otherNight === "number",
+        "Invalid script character night order: " + id,
+      );
+      check(
+        character.reminders === undefined ||
+          (Array.isArray(character.reminders) &&
+            character.reminders.every((item: unknown) => typeof item === "string")),
+        "Invalid script character reminders: " + id,
+      );
+    }
     check(scriptRoles.length >= 5 || value.phase === "setup", "Invalid script roster.");
     check(scriptRoles.length <= SUPPORTED_ROLES.length, "Invalid script roster.");
     check(new Set(scriptRoles).size === scriptRoles.length, "Duplicate script roles.");
     for (const roleId of scriptRoles)
-      check(isSupportedRole(roleId), "Unsupported script role: " + roleId);
+      check(isSupportedRole(roleId) || hasCharacter(roleId), "Unsupported script role: " + roleId);
     if (script.id === "tb") {
       check(script.edition === "tb", "Invalid Trouble Brewing edition.");
       check(
@@ -624,17 +676,21 @@ function validateStateStructure(value: unknown): string[] {
       check(
         !mixed ||
           script.manualOnly === true ||
+          Object.keys(characters).length > 0 ||
           (candidate !== null && scriptRunsAutomatically(candidate)),
         "Mixed-edition scripts need a certified automatic compatibility or manual-only mode.",
       );
     }
     check(
-      !script.manualOnly || isMixedEdition(scriptRoles),
-      "Manual-only mode requires a mixed-edition script.",
+      !script.manualOnly || isMixedEdition(scriptRoles) || Object.keys(characters).length > 0,
+      "Manual-only mode requires a mixed-edition script or character definitions.",
+    );
+    check(
+      Object.keys(characters).length === 0 || script.manualOnly === true,
+      "Sandbox character definitions require manual-only mode.",
     );
   }
-  const inScript = (id: unknown): boolean =>
-    typeof id === "string" && isSupportedRole(id) && scriptRoles.includes(id);
+  const inScript = (id: unknown): boolean => typeof id === "string" && scriptRoles.includes(id);
   const players = object(value.players) ? value.players : {};
   const order = Array.isArray(value.order) ? value.order : [];
   const ref = (id: unknown): boolean => typeof id === "string" && Object.hasOwn(players, id);
@@ -682,9 +738,15 @@ function validateStateStructure(value: unknown): string[] {
       "Invalid reminders: " + id,
     );
     check(object(player.used), "Invalid used abilities: " + id);
-    for (const key of ["roleId", "shownRoleId"]) {
-      check(player[key] === null || inScript(player[key]), "Invalid role: " + id);
-    }
+    check(player.roleId === null || inScript(player.roleId), "Invalid role: " + id);
+    // A shown role may be an official character outside the script (the Drunk's
+    // mask) or one this script defines.
+    check(
+      player.shownRoleId === null ||
+        (typeof player.shownRoleId === "string" &&
+          (isSupportedRole(player.shownRoleId) || hasCharacter(player.shownRoleId))),
+      "Invalid role: " + id,
+    );
     check(player.butlerMasterId == null || ref(player.butlerMasterId), "Invalid Butler master.");
   }
   for (const key of ["log", "deaths", "executions", "effects", "corrections"]) {

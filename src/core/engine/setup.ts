@@ -7,8 +7,10 @@ import {
   isMixedEdition,
   isSupportedRole,
   roleTeam,
+  type TeamOf,
 } from "../model/rules.ts";
 import { scriptRunsAutomatically } from "../model/script-definition.ts";
+import { scriptRoleTeam, scriptHasCharacters } from "../model/scripts.ts";
 import type { SetupProblem } from "../model/rules.ts";
 import { orderedPlayers, playerById, realTeamOf } from "../model/state.ts";
 
@@ -19,6 +21,12 @@ import { systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 
 export function setupErrors(state: GameState): SetupProblem[] {
+  const teamOf: TeamOf = (id) => {
+    const team = scriptRoleTeam(state.script, id);
+    return team === "townsfolk" || team === "outsider" || team === "minion" || team === "demon"
+      ? team
+      : null;
+  };
   const errors = bagErrors({
     count: state.setup.count,
     roles: state.setup.roles,
@@ -27,8 +35,13 @@ export function setupErrors(state: GameState): SetupProblem[] {
     lunaticShownId: state.setup.lunaticShownId,
     pool: state.script.roles,
     godfatherOutsider: state.setup.godfatherOutsider || 1,
+    teamOf,
   });
-  if (isMixedEdition(state.script.roles) && !isManualScript(state.script)) {
+  if (
+    isMixedEdition(state.script.roles) &&
+    !isManualScript(state.script) &&
+    !scriptHasCharacters(state.script)
+  ) {
     if (!scriptRunsAutomatically(state.script)) {
       errors.push({
         code: "script-unsupported",
@@ -39,7 +52,7 @@ export function setupErrors(state: GameState): SetupProblem[] {
   }
   if (state.setup.roles.includes("eviltwin")) {
     const twin = state.setup.evilTwinGoodId;
-    const twinTeam = twin ? roleTeam(twin) : null;
+    const twinTeam = twin ? scriptRoleTeam(state.script, twin) : null;
     if (
       !twin ||
       !state.setup.roles.includes(twin) ||
@@ -271,7 +284,8 @@ export function dealGame(
   if (assignment) {
     for (const [id, roleId] of Object.entries(assignment)) {
       if (!state.players[id]) return { ok: false, error: "Место " + id + " не найдено." };
-      if (!isSupportedRole(roleId) || !state.script.roles.includes(roleId)) {
+      const defined = Boolean(state.script.characters?.[roleId]);
+      if ((!isSupportedRole(roleId) && !defined) || !state.script.roles.includes(roleId)) {
         return { ok: false, error: "Роль не входит в сценарий: " + roleId };
       }
     }
@@ -316,8 +330,9 @@ export function dealGame(
           : roleId;
     player.roleId = roleId || null;
     player.shownRoleId = shown || null;
+    const roleTeamValue = roleId ? scriptRoleTeam(state.script, roleId) : null;
     player.team = roleId
-      ? roleTeam(roleId) === "minion" || roleTeam(roleId) === "demon"
+      ? roleTeamValue === "minion" || roleTeamValue === "demon"
         ? "evil"
         : "good"
       : null;

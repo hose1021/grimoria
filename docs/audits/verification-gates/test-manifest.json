@@ -8727,6 +8727,46 @@
       "name": "the outsider-count modifiers reproduce the legacy formula"
     },
     {
+      "key": "src/core/model/sandbox.test.ts::a full custom definition is accepted, an incomplete one is rejected with its id (SYS-SANDBOX-02)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "a full custom definition is accepted, an incomplete one is rejected with its id (SYS-SANDBOX-02)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::a names-only script tool JSON imports as a manual sandbox with catalog data (SYS-SANDBOX-01)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "a names-only script tool JSON imports as a manual sandbox with catalog data (SYS-SANDBOX-01)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::a sandbox bag deals to 7 and 10 players and keeps the team counters (SYS-SANDBOX-05)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "a sandbox bag deals to 7 and 10 players and keeps the team counters (SYS-SANDBOX-05)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::duplicate ids are refused with a clear reason (SYS-SANDBOX-03)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "duplicate ids are refused with a clear reason (SYS-SANDBOX-03)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::export and import keep the sandbox definitions and dealt roles (SYS-SANDBOX-06)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "export and import keep the sandbox definitions and dealt roles (SYS-SANDBOX-06)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::official scripts keep their roster and support level (SYS-SANDBOX-08)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "official scripts keep their roster and support level (SYS-SANDBOX-08)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::state validation accepts a defined role and rejects an undeclared one (SYS-SANDBOX-07)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "state validation accepts a defined role and rejects an undeclared one (SYS-SANDBOX-07)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::travellers stay out of the bag and a Fabled definition never becomes a seat (SYS-SANDBOX-04)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "travellers stay out of the bag and a Fabled definition never becomes a seat (SYS-SANDBOX-04)"
+    },
+    {
       "key": "src/core/model/script-definition.test.ts::a host-choice role lowers the level but keeps automatic play",
       "file": "src/core/model/script-definition.test.ts",
       "name": "a host-choice role lowers the level but keeps automatic play"
@@ -11487,6 +11527,11 @@
       "key": "scripts/browser-check.ts::routes and sheet",
       "file": "scripts/browser-check.ts",
       "name": "routes and sheet"
+    },
+    {
+      "key": "scripts/browser-check.ts::sandbox-script",
+      "file": "scripts/browser-check.ts",
+      "name": "sandbox-script"
     },
     {
       "key": "scripts/browser-check.ts::savant-visits",
