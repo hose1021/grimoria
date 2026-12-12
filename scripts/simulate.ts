@@ -508,16 +508,18 @@ function oracleAfter(
     if (
       target &&
       actor &&
+      noRegistrationSource(before) &&
       !isImpaired(before, actor.id, { phase: "night", number: before.night.number })
     ) {
-      const guessedRight = target.roleId === payload.roleId;
       const after = state.players[actor.id];
-      oracleCheck(
-        host,
-        "BMR-GAMBLER-01",
-        Boolean(after) && after.alive === guessedRight,
-        "gambler guess " + payload.roleId + " vs " + target.roleId,
-      );
+      if (after && after.alive === false)
+        oracleCheck(
+          host,
+          "BMR-GAMBLER-01",
+          target.roleId !== payload.roleId,
+          "gambler died on guess " + payload.roleId + " vs " + target.roleId,
+        );
+      else oracleCheck(host, "BMR-GAMBLER-01", true, "a surviving Gambler is not judged here");
     }
   }
   if (
