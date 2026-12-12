@@ -116,6 +116,7 @@ import {
   resolvesDaySweetheart,
   resolvesSvMayorRedirect,
   validatesSvDemonDeath,
+  includesNightInWitchEffectId,
 } from "./command-versions.ts";
 
 const DEMON_ROLES = new Set(["fanggu", "nodashii", "vigormortis", "vortox"]);
@@ -2116,7 +2117,15 @@ export function completeSvStep(
       if (effect.kind === "witch" && effect.sourceId === actor.id) effect.active = false;
     });
     state.effects.push({
-      id: "eff-witch-" + actor.id + "-" + targets[0],
+      // One Witch can curse the same seat on different nights; the night keeps
+      // each placement a distinct effect instead of a duplicate id. A journal
+      // recorded before the gate keeps the old id so replay and undo agree.
+      id:
+        "eff-witch-" +
+        actor.id +
+        "-" +
+        targets[0] +
+        (includesNightInWitchEffectId(ports.rulesetVersion) ? "-" + at.number : ""),
       kind: "witch",
       sourceId: actor.id,
       targetId: targets[0],

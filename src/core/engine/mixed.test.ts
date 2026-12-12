@@ -6,9 +6,11 @@ import {
   JUGGLER_HOLDER_DAY_RULESET_VERSION,
   MIXED_AND_DAY_ACTION_RULESET_VERSION,
   LATE_TWIN_WIN_RULESET_VERSION,
+  MINSTREL_EXECUTION_CYCLE_RULESET_VERSION,
   RULESET_VERSION,
   SV_MAYOR_REDIRECT_RULESET_VERSION,
 } from "./command-versions.ts";
+import { journalIntegrity } from "./import-integrity.ts";
 import { systemPorts } from "../model/ports.ts";
 import { isImpaired } from "./effects.ts";
 import { effectGraph } from "../model/effect-graph.ts";
@@ -33,10 +35,13 @@ import {
   startNight,
 } from "./index.ts";
 import { buildMixedNightQueue } from "./night.ts";
+import { moduleInfoForStep } from "./information.ts";
+import { buildSvNightQueue, svInfoForStep } from "./sv.ts";
+import { roleModule } from "../roles/registry.ts";
 import { createGame, exportGame, importGame } from "../model/state.ts";
 import { roleTeam } from "../model/rules.ts";
 import { defineScript, scriptCompatibility } from "../model/script-definition.ts";
-import type { Command, GameState, RoleId } from "../model/types.ts";
+import type { Command, GameState, NightStep, RoleId } from "../model/types.ts";
 import type { Effect, Script } from "../model/types.ts";
 
 // One pool, three editions, no official jinx. Every character is `verified`
@@ -1225,4 +1230,457 @@ test("a mixed-script Seamstress compares registered alignments for this answer (
     if (!restored.ok) assert.fail(restored.error);
     assert.deepEqual(canonicalState(restored.state), canonicalState(state));
   }
+});
+
+test("a dealt Vortox hides a foreign information answer and asks the host (SNV-VORTOX-02)", () => {
+  const assignment: Record<string, RoleId> = {
+    "1": "chambermaid",
+    "2": "chef",
+    "3": "soldier",
+    "4": "monk",
+    "5": "poisoner",
+    "6": "fortuneteller",
+    "7": "vortox",
+  };
+  const bluffs: RoleId[] = ["ravenkeeper", "oracle", "sage"];
+  const { state } = startMixedGame(
+    {
+      id: "custom-mixed-vortox-info",
+      name: "Mixed Vortox information",
+      edition: "custom",
+      source: "file",
+      roles: [...Object.values(assignment), ...bluffs],
+    },
+    assignment,
+    bluffs,
+  );
+  const step = state.night.queue.find((entry) => entry.roleId === "chambermaid");
+  assert.ok(step);
+  const truth = moduleInfoForStep(state, roleModule("chambermaid"), step, {
+    targetIds: ["2", "3"],
+  });
+  assert.equal(typeof truth?.value, "number", "the role still computes its own answer");
+  const info = infoForStep(state, step, { targetIds: ["2", "3"] });
+  assert.equal(info.needsChoice, true);
+  assert.equal(info.value, undefined, "the true count is not stored as the answer");
+  assert.equal(info.falsifiedSuffix, true, "the Vortox makes the false answer mandatory");
+  assert.equal(info.options!.length, 2, "every count except the true one is offered");
+  assert.equal(info.options!.includes(truth!.value), false, "the true count is not an option");
+});
+
+test("a Vortox the Pit-Hag creates during play hides the next information answer (SNV-VORTOX-02)", () => {
+  const assignment: Record<string, RoleId> = {
+    "1": "chambermaid",
+    "2": "soldier",
+    "3": "monk",
+    "4": "pithag",
+    "5": "poisoner",
+    "6": "imp",
+    "7": "recluse",
+  };
+  const state = createGame(7);
+  state.script = {
+    id: "custom-mixed-pithag-vortox",
+    name: "Pit-Hag Vortox",
+    edition: "custom",
+    source: "file",
+    roles: [...Object.values(assignment), "vortox"],
+  };
+  state.scriptId = state.script.id;
+  state.setup.count = 7;
+  state.setup.roles = Object.values(assignment);
+  state.phase = "night";
+  state.night.number = 2;
+  for (const [id, roleId] of Object.entries(assignment)) {
+    const player = state.players[id];
+    player.roleId = roleId;
+    player.shownRoleId = roleId;
+    player.team = roleTeam(roleId) === "minion" || roleTeam(roleId) === "demon" ? "evil" : "good";
+  }
+  state.night.queue = buildMixedNightQueue(state);
+  const chambermaid = state.night.queue.find((entry) => entry.roleId === "chambermaid");
+  assert.ok(chambermaid);
+  const before = infoForStep(state, chambermaid, { targetIds: ["2", "3"] });
+  assert.equal(before.needsChoice, false, "no Vortox in play yet");
+  assert.equal(typeof before.value, "number");
+
+  const pithag = state.night.queue.find((entry) => entry.roleId === "pithag");
+  assert.ok(pithag);
+  const created = completeStep(state, pithag.key, { targetIds: ["7"], roleId: "vortox" });
+  assert.equal(created.ok, true, JSON.stringify(created));
+  assert.equal(state.players["7"].roleId, "vortox");
+
+  const after = infoForStep(state, chambermaid, { targetIds: ["2", "3"] });
+  assert.equal(after.needsChoice, true);
+  assert.equal(after.value, undefined);
+  assert.equal(after.falsifiedSuffix, true);
+  assert.ok(after.options!.length > 0);
+});
+
+test("a Sects & Violets information role keeps its own Vortox answer (SNV-VORTOX-02)", () => {
+  const assignment: Record<string, RoleId> = {
+    "1": "clockmaker",
+    "2": "soldier",
+    "3": "monk",
+    "4": "poisoner",
+    "5": "vortox",
+    "6": "recluse",
+    "7": "savant",
+  };
+  const state = createGame(7);
+  state.script = {
+    id: "custom-snv-vortox",
+    name: "SV Vortox",
+    edition: "snv",
+    source: "file",
+    roles: Object.values(assignment),
+  };
+  state.scriptId = state.script.id;
+  state.setup.count = 7;
+  state.setup.roles = Object.values(assignment);
+  state.phase = "night";
+  state.night.number = 1;
+  for (const [id, roleId] of Object.entries(assignment)) {
+    const player = state.players[id];
+    player.roleId = roleId;
+    player.shownRoleId = roleId;
+    player.team = roleTeam(roleId) === "minion" || roleTeam(roleId) === "demon" ? "evil" : "good";
+  }
+  state.night.queue = buildSvNightQueue(state);
+  const clockmaker = state.night.queue.find((entry) => entry.roleId === "clockmaker");
+  assert.ok(clockmaker);
+  const info = infoForStep(state, clockmaker);
+  assert.equal(info.needsChoice, true);
+  assert.equal(typeof info.value, "number", "the SV path keeps the computed distance");
+  assert.equal(info.falsifiedSuffix, true);
+  assert.equal(info.options!.includes(info.value), false, "the true distance is not offered");
+});
+
+function mixedInfoState(
+  assignment: Record<string, RoleId>,
+  night: number,
+  extraRoles: RoleId[] = [],
+): GameState {
+  const state = createGame(Object.keys(assignment).length);
+  state.script = {
+    id: "custom-mixed-info",
+    name: "Mixed information",
+    edition: "custom",
+    source: "file",
+    roles: [...Object.values(assignment), ...extraRoles],
+  };
+  state.scriptId = state.script.id;
+  state.setup.count = Object.keys(assignment).length;
+  state.setup.roles = Object.values(assignment);
+  state.phase = "night";
+  state.night.number = night;
+  for (const [id, roleId] of Object.entries(assignment)) {
+    const player = state.players[id];
+    player.roleId = roleId;
+    player.shownRoleId = roleId;
+    player.team = roleTeam(roleId) === "minion" || roleTeam(roleId) === "demon" ? "evil" : "good";
+  }
+  state.night.queue = buildMixedNightQueue(state);
+  return state;
+}
+
+test("every numeric information path names values when it asks the host", () => {
+  const assignment: Record<string, RoleId> = {
+    "1": "chambermaid",
+    "2": "chef",
+    "3": "clockmaker",
+    "4": "empath",
+    "5": "mathematician",
+    "6": "oracle",
+    "7": "soldier",
+    "8": "poisoner",
+  };
+  for (const id of [
+    "chambermaid",
+    "chef",
+    "clockmaker",
+    "empath",
+    "mathematician",
+    "oracle",
+  ] as const) {
+    const state = mixedInfoState(assignment, id === "oracle" ? 2 : 1);
+    const step: NightStep = {
+      key: "n1-1-" + id,
+      kind: "night",
+      roleId: id,
+      actorId: "1",
+      targetIds: ["2", "3"],
+    };
+    const info = moduleInfoForStep(
+      state,
+      roleModule(id),
+      step,
+      { targetIds: ["2", "3"] },
+      systemPorts,
+      true,
+    );
+    assert.equal(info?.kind, "number", id + " answers with a number");
+    assert.equal(info?.needsChoice, true, id + " asks the host");
+    assert.ok((info?.options?.length ?? 0) > 0, id + " names at least one possible value");
+  }
+
+  const jugglerState = mixedInfoState(assignment, 1);
+  jugglerState.effects.push({
+    id: "test-poison-juggler",
+    kind: "poison",
+    sourceId: "8",
+    targetId: "1",
+    start: { phase: "night", number: 1 },
+    expires: null,
+    active: true,
+  });
+  const juggler = svInfoForStep(
+    jugglerState,
+    { key: "n1-1-juggler", kind: "night", roleId: "juggler", actorId: "1", sv: true },
+    {},
+    RULESET_VERSION,
+  );
+  assert.equal(juggler.kind, "number");
+  assert.equal(juggler.needsChoice, true);
+  assert.ok(juggler.options!.length > 0, "the Juggler names at least one possible value");
+
+  for (const id of ["clockmaker", "oracle", "mathematician"] as const) {
+    const state = mixedInfoState(
+      {
+        "1": id,
+        "2": "soldier",
+        "3": "monk",
+        "4": "poisoner",
+        "5": "chef",
+        "6": "empath",
+        "7": "seamstress",
+        "8": "artist",
+      },
+      1,
+    );
+    state.effects.push({
+      id: "test-poison-" + id,
+      kind: "poison",
+      sourceId: "4",
+      targetId: "1",
+      start: { phase: "night", number: 1 },
+      expires: null,
+      active: true,
+    });
+    const info = svInfoForStep(
+      state,
+      { key: "n1-1-" + id, kind: "night", roleId: id, actorId: "1", sv: true },
+      {},
+      RULESET_VERSION,
+    );
+    assert.equal(info.needsChoice, true, id + " asks the host when impaired");
+    assert.ok(info.options!.length > 0, id + " names at least one possible value");
+  }
+});
+
+test("a Vortox false pair never names a character a chosen player has (SNV-VORTOX-02)", () => {
+  const assignment: Record<string, RoleId> = {
+    "1": "washerwoman",
+    "2": "chef",
+    "3": "soldier",
+    "4": "monk",
+    "5": "fortuneteller",
+    "6": "poisoner",
+    "7": "vortox",
+  };
+  const state = mixedInfoState(assignment, 1);
+  state.setup.info.washerwoman = { roleId: "chef", pair: ["2", "3"], matchIndex: 0 };
+  const step = state.night.queue.find((entry) => entry.roleId === "washerwoman");
+  assert.ok(step);
+  const info = infoForStep(state, step, {});
+  assert.equal(info.kind, "one-of-two");
+  assert.equal(info.needsChoice, true);
+  assert.equal(info.roleId, null);
+  assert.deepEqual(info.pair, [], "the host picks the false pair");
+  assert.ok(info.options!.includes("soldier"), "a false character is offered");
+  assert.equal(info.options!.includes("chef"), false, "the prepared character is not offered");
+  const truthful = completeStep(state, step.key, {
+    given: { kind: "one-of-two", roleId: "soldier", pair: ["2", "3"], needsChoice: false },
+  });
+  assert.equal(truthful.ok, false, "the second player holds the soldier");
+  assert.equal("errorCode" in truthful ? truthful.errorCode : null, "error.66");
+  const falsified = completeStep(state, step.key, {
+    given: { kind: "one-of-two", roleId: "soldier", pair: ["2", "4"], needsChoice: false },
+  });
+  assert.equal(falsified.ok, true, JSON.stringify(falsified));
+});
+
+test("a Vortox character answer never names the real character (SNV-VORTOX-02)", () => {
+  const assignment: Record<string, RoleId> = {
+    "1": "undertaker",
+    "2": "chef",
+    "3": "soldier",
+    "4": "monk",
+    "5": "fortuneteller",
+    "6": "poisoner",
+    "7": "vortox",
+  };
+  const state = mixedInfoState(assignment, 2);
+  state.deaths.push({
+    id: "execution-1",
+    playerId: "2",
+    roleId: "chef",
+    cause: "execution",
+    phase: "day",
+    number: 1,
+    at: "2030-01-01T00:00:00.000Z",
+  });
+  state.night.queue = buildMixedNightQueue(state);
+  const step = state.night.queue.find((entry) => entry.roleId === "undertaker");
+  assert.ok(step);
+  const info = infoForStep(state, step, {});
+  assert.equal(info.kind, "character");
+  assert.equal(info.needsChoice, true);
+  assert.equal(info.roleId, null);
+  assert.equal(info.value, undefined);
+  assert.equal(info.options!.includes("chef"), false, "the real character is not offered");
+  assert.ok(info.options!.includes("soldier"));
+  const honest = completeStep(state, step.key, { given: { kind: "character", roleId: "chef" } });
+  assert.equal(honest.ok, false, "the real character is not a legal answer");
+  const falsified = completeStep(state, step.key, {
+    given: { kind: "character", roleId: "soldier" },
+  });
+  assert.equal(falsified.ok, true, JSON.stringify(falsified));
+});
+
+test("a dead Vortox gives true information again (SNV-VORTOX-02)", () => {
+  const assignment: Record<string, RoleId> = {
+    "1": "chambermaid",
+    "2": "chef",
+    "3": "soldier",
+    "4": "monk",
+    "5": "poisoner",
+    "6": "fortuneteller",
+    "7": "vortox",
+  };
+  const state = mixedInfoState(assignment, 1);
+  const step = state.night.queue.find((entry) => entry.roleId === "chambermaid");
+  assert.ok(step);
+  const live = infoForStep(state, step, { targetIds: ["2", "3"] });
+  assert.equal(live.needsChoice, true, "a living Vortox forces the host's false answer");
+  assert.equal(live.value, undefined);
+  state.players["7"].alive = false;
+  const dead = infoForStep(state, step, { targetIds: ["2", "3"] });
+  assert.equal(dead.needsChoice, false);
+  assert.equal(typeof dead.value, "number");
+});
+
+test("a poisoned Vortox gives true information again (SNV-VORTOX-02)", () => {
+  const assignment: Record<string, RoleId> = {
+    "1": "chambermaid",
+    "2": "chef",
+    "3": "soldier",
+    "4": "monk",
+    "5": "poisoner",
+    "6": "fortuneteller",
+    "7": "vortox",
+  };
+  const state = mixedInfoState(assignment, 1);
+  const step = state.night.queue.find((entry) => entry.roleId === "chambermaid");
+  assert.ok(step);
+  const live = infoForStep(state, step, { targetIds: ["2", "3"] });
+  assert.equal(live.needsChoice, true, "a living Vortox forces the host's false answer");
+  assert.equal(live.value, undefined);
+  state.effects.push({
+    id: "poison-vortox",
+    kind: "poison",
+    sourceId: "5",
+    targetId: "7",
+    start: { phase: "night", number: 1 },
+    expires: { phase: "night", number: 2 },
+    active: true,
+  } as Effect);
+  const poisoned = infoForStep(state, step, { targetIds: ["2", "3"] });
+  assert.equal(poisoned.needsChoice, false, "an impaired Vortox does not falsify");
+  assert.equal(typeof poisoned.value, "number");
+});
+
+test("an old mixed Vortox journal still replays and keeps its undo (SNV-VORTOX-02)", () => {
+  const assignment: Record<string, RoleId> = {
+    "1": "washerwoman",
+    "2": "chef",
+    "3": "soldier",
+    "4": "monk",
+    "5": "fortuneteller",
+    "6": "poisoner",
+    "7": "vortox",
+  };
+  const state = mixedInfoState(assignment, 1);
+  state.setup.info.washerwoman = { roleId: "chef", pair: ["2", "3"], matchIndex: 0 };
+  const step = state.night.queue.find((entry) => entry.roleId === "washerwoman");
+  assert.ok(step);
+  const runtime = createRuntime();
+  const applied = applyCommand(
+    state,
+    {
+      id: "old-washerwoman-answer",
+      type: "completeNightStep",
+      payload: {
+        key: step.key,
+        given: { kind: "one-of-two", roleId: "chef", pair: ["2", "3"], needsChoice: false },
+      },
+      at: "2030-01-01T00:00:00.000Z",
+      rulesetVersion: MINSTREL_EXECUTION_CYCLE_RULESET_VERSION,
+    },
+    runtime,
+  );
+  assert.equal(applied.status, "allowed", JSON.stringify(applied));
+  assert.equal(
+    state.journal?.entries.at(-1)?.rulesetVersion,
+    MINSTREL_EXECUTION_CYCLE_RULESET_VERSION,
+  );
+  const replayed = replay(state.journal, runtime);
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (!replayed.ok) return;
+  assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+  assert.equal(journalIntegrity(state), null, "the old journal reproduces its saved state");
+});
+
+test("the current version refuses the truthful answer of an old Vortox journal (SNV-VORTOX-02)", () => {
+  const assignment: Record<string, RoleId> = {
+    "1": "washerwoman",
+    "2": "chef",
+    "3": "soldier",
+    "4": "monk",
+    "5": "fortuneteller",
+    "6": "poisoner",
+    "7": "vortox",
+  };
+  const state = mixedInfoState(assignment, 1);
+  state.setup.info.washerwoman = { roleId: "chef", pair: ["2", "3"], matchIndex: 0 };
+  const step = state.night.queue.find((entry) => entry.roleId === "washerwoman");
+  assert.ok(step);
+  const runtime = createRuntime();
+  const withoutGiven = applyCommand(
+    state,
+    {
+      id: "current-washerwoman-empty",
+      type: "completeNightStep",
+      payload: { key: step.key },
+      at: "2030-01-01T00:00:00.000Z",
+      rulesetVersion: RULESET_VERSION,
+    },
+    runtime,
+  );
+  assert.notEqual(withoutGiven.status, "allowed", "the host must answer first");
+  const truthful = applyCommand(
+    state,
+    {
+      id: "current-washerwoman-truth",
+      type: "completeNightStep",
+      payload: {
+        key: step.key,
+        given: { kind: "one-of-two", roleId: "chef", pair: ["2", "3"], needsChoice: false },
+      },
+      at: "2030-01-01T00:00:00.000Z",
+      rulesetVersion: RULESET_VERSION,
+    },
+    runtime,
+  );
+  assert.notEqual(truthful.status, "allowed", "the prepared answer is not a legal Vortox answer");
 });

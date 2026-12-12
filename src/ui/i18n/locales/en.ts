@@ -816,6 +816,7 @@ export default {
   "ui.target": "Target",
   "ui.targetChosen": "Chosen: {count}",
   "ui.consequences": "Consequences (preview)",
+  "ui.defaultDeaths": "Default",
   "ui.previewEmpty": "No consequences for this input yet.",
   "ui.blockedTitle": "The step is blocked",
   "ui.blockSecrets": "Secret setup is incomplete. Open secret setup.",
@@ -1369,6 +1370,8 @@ export default {
   manualOnlyWarning:
     "Manual mode turns off automatic abilities, deaths and the win check; the host resolves them at the table. Use it only for a pool this build cannot certify.",
   manualOnlyToggle: "Manual-only mode",
+  sandboxManualHint:
+    "This script carries characters outside the official catalog. They are data only: build the bag by hand; the engine never automates them.",
   manualWinner: "Declare winner",
   manualWinnerHint: "The host decides when the game ends; no automatic win check runs.",
   declareWinner: "Declare",

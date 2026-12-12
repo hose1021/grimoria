@@ -485,6 +485,7 @@ function StepCard({
         step={step}
         draftKey={draftKey}
         deaths={context.payload.deathIds ?? []}
+        deathsAreDefault={context.deathsAreDefault}
         poisonChoices={context.poisonChoices}
         poisonId={context.payload.poisonId ?? null}
         deathChoices={derived.deathChoices}
@@ -612,10 +613,7 @@ function GivenSelect({
   let options: Array<string | number | boolean> = [];
   let kind = "number";
   if (info.kind === "number") {
-    options =
-      info.options && info.options.length
-        ? (info.options as Array<string | number | boolean>)
-        : Array.from({ length: orderedPlayers(state).length + 1 }, (_, index) => index);
+    options = info.options ? (info.options as Array<string | number | boolean>) : [];
   } else if (info.kind === "yes-no") {
     kind = "bool";
     options =
@@ -747,6 +745,7 @@ function BmrOutcome({
   step,
   draftKey,
   deaths,
+  deathsAreDefault,
   deathChoices,
   poisonChoices,
   poisonId,
@@ -757,6 +756,7 @@ function BmrOutcome({
   step: NightStep;
   draftKey: string;
   deaths: string[];
+  deathsAreDefault: boolean;
   deathChoices: string[] | null;
   poisonChoices: string[];
   poisonId: string | null;
@@ -863,8 +863,13 @@ function BmrOutcome({
               </button>
             ))}
           </div>
-          <p className={MUTED}>
+          <p className={MUTED} data-bmr-deaths>
             {t("bmrDeaths")}: {targetNames(deaths, state, t) || "—"}
+            {deathsAreDefault ? (
+              <span className="ml-1 text-brass" data-bmr-deaths-default>
+                {t("ui.defaultDeaths")}
+              </span>
+            ) : null}
           </p>
         </div>
       ) : null}
