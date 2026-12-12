@@ -53,7 +53,7 @@ function load(entry: { path: string }) {
 }
 
 test("new games combine the mixed-script and day-action fixes and keep earlier ruleset identities readable", () => {
-  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-12");
+  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-13");
   assert.equal(BORROWED_MINSTREL_RULESET_VERSION, "tb-bmr-snv-2026-12-11.1");
   assert.equal(JUGGLER_HOLDER_DAY_RULESET_VERSION, "tb-bmr-snv-2026-12-11");
   assert.equal(SAVANT_VISIT_HISTORY_RULESET_VERSION, "tb-bmr-snv-2026-12-10.1");

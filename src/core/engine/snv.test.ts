@@ -66,6 +66,7 @@ import {
 } from "./index.ts";
 import { reconcileNoDashiiPoison } from "./index.ts";
 import { minionRetainsAbility } from "./retention.ts";
+import { VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION } from "./command-versions.ts";
 import { parseScript, sectsAndVioletsScript } from "../model/scripts.ts";
 import type { Command, GameState, NightStep, RoleId, Role } from "../model/types.ts";
 import { stepReveal } from "../model/reveal.ts";
@@ -575,6 +576,45 @@ test("the Witch curse lasts one day and may curse the same seat again (SNV-WITCH
   assert.equal(nomination.ok, true, JSON.stringify(nomination));
   assert.equal(nomination.curse, true, "the repeated curse triggers again");
   assert.equal(state.players["2"].alive, false);
+});
+
+test("a second Witch curse on the same seat keeps its own effect id (SNV-WITCH-01)", () => {
+  const state = make({ 1: "clockmaker", 6: "witch", 7: "fanggu" }, { count: 7 });
+  startNight(state);
+  const run = (id: string, type: string, payload: Record<string, unknown>) =>
+    applyCommand(state, { id, type, payload, rulesetVersion: RULESET_VERSION } as never);
+  const first = stepFor(state, "witch");
+  assert.equal(
+    run("witch-one", "completeNightStep", { key: first.key, targetIds: ["2"] }).status,
+    "allowed",
+  );
+  nextNight(state);
+  const second = stepFor(state, "witch");
+  const cursed = run("witch-two", "completeNightStep", { key: second.key, targetIds: ["2"] });
+  assert.equal(cursed.status, "allowed", JSON.stringify(cursed).slice(0, 400));
+  const ids = state.effects.filter((effect) => effect.kind === "witch").map((effect) => effect.id);
+  assert.equal(new Set(ids).size, ids.length, "each curse has a unique id");
+  assert.deepEqual(validateState(state), []);
+});
+
+test("a journal recorded before the gate keeps the old Witch effect id (SNV-WITCH-01)", () => {
+  const state = make({ 1: "clockmaker", 6: "witch", 7: "fanggu" }, { count: 7 });
+  startNight(state);
+  const witch = stepFor(state, "witch");
+  const applied = applyCommand(state, {
+    id: "witch-legacy",
+    type: "completeNightStep",
+    payload: { key: witch.key, targetIds: ["2"] },
+    rulesetVersion: VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION,
+  } as never);
+  assert.equal(applied.status, "allowed", JSON.stringify(applied).slice(0, 300));
+  const curse = state.effects.find((effect) => effect.kind === "witch" && effect.active)!;
+  assert.equal(curse.id, "eff-witch-6-2", "the old ruleset keeps the id it recorded");
+  const replayed = replay(state.journal);
+  assert.equal(replayed.ok, true, JSON.stringify(replayed).slice(0, 400));
+  if (!replayed.ok) return;
+  assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+  assert.deepEqual(validateState(state), []);
 });
 
 test("official Witch curse retains the Vigormortis exception and suspends on impairment", () => {

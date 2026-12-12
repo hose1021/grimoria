@@ -220,21 +220,36 @@ export const MINSTREL_EXECUTION_CYCLE_RULESET_VERSION = "tb-bmr-snv-2026-12-11.3
  * stays available (Vortox r3316).
  */
 export const VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION = "tb-bmr-snv-2026-12-12";
-export const RULESET_VERSION = VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION;
+/**
+ * The first version whose Witch effect id carries the night, so cursing the
+ * same seat on two nights keeps two effects. Older journals keep the old id.
+ */
+export const WITCH_EFFECT_NIGHT_RULESET_VERSION = "tb-bmr-snv-2026-12-13";
+export const RULESET_VERSION = WITCH_EFFECT_NIGHT_RULESET_VERSION;
 
 /**
  * Whether a command recorded under this version applies the mixed-game Vortox
  * guard. A direct call without a version uses the new rule.
  */
 export function falsifiesForeignVortoxInfo(version: string | undefined): boolean {
-  return version == null || version === VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION;
+  return (
+    version == null ||
+    version === VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION ||
+    version === WITCH_EFFECT_NIGHT_RULESET_VERSION
+  );
+}
+
+/** Whether a Witch effect id recorded under this version carries the night. */
+export function includesNightInWitchEffectId(version: string | undefined): boolean {
+  return version == null || version === WITCH_EFFECT_NIGHT_RULESET_VERSION;
 }
 
 export function resolvesMinstrelExecutionCycle(version: string | undefined): boolean {
   return (
     version == null ||
     version === MINSTREL_EXECUTION_CYCLE_RULESET_VERSION ||
-    version === VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION
+    version === VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION ||
+    version === WITCH_EFFECT_NIGHT_RULESET_VERSION
   );
 }
 
@@ -244,7 +259,8 @@ export function triggersBorrowedMinstrel(version: string | undefined): boolean {
     version === BORROWED_MINSTREL_RULESET_VERSION ||
     version === MIXED_AND_DAY_ACTION_RULESET_VERSION ||
     version === MINSTREL_EXECUTION_CYCLE_RULESET_VERSION ||
-    version === VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION
+    version === VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION ||
+    version === WITCH_EFFECT_NIGHT_RULESET_VERSION
   );
 }
 
@@ -258,7 +274,8 @@ export function perHolderJugglerDays(version: string | undefined): boolean {
     version === JUGGLER_HOLDER_DAY_RULESET_VERSION ||
     version === MIXED_AND_DAY_ACTION_RULESET_VERSION ||
     version === MINSTREL_EXECUTION_CYCLE_RULESET_VERSION ||
-    version === VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION
+    version === VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION ||
+    version === WITCH_EFFECT_NIGHT_RULESET_VERSION
   );
 }
 
@@ -408,6 +425,7 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   MIXED_AND_DAY_ACTION_RULESET_VERSION,
   MINSTREL_EXECUTION_CYCLE_RULESET_VERSION,
   VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION,
+  WITCH_EFFECT_NIGHT_RULESET_VERSION,
 ]);
 
 /** Whether a command recorded under this version answers a zero held for any role. */

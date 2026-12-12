@@ -34,6 +34,7 @@ import {
   RULESET_VERSION,
   SV_COMMAND_CONTRACTS_RULESET_VERSION,
   TOKEN_REVEALS_RULESET_VERSION,
+  VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION,
 } from "../../core/engine/command-versions.ts";
 import { sectsAndVioletsScript } from "../../core/model/scripts.ts";
 import { playerSnapshot } from "../read-models/index.ts";
@@ -2388,4 +2389,33 @@ test("an old mixed Vortox save imports with undo available (SNV-VORTOX-02)", () 
   if (!imported.ok) assert.fail(imported.error);
   const { game: restored } = store(memoryStorage(exported));
   assert.equal(restored.canUndo(), true, "the reloaded old journal stays undoable");
+});
+
+test("a save with the pre-gate Witch effect id loads and stays undoable (SNV-WITCH-01)", () => {
+  const state = createGame(5);
+  state.script = sectsAndVioletsScript();
+  state.scriptId = "snv";
+  state.setup.roles = ["philosopher", "juggler", "artist", "witch", "vortox"];
+  const assignment = Object.fromEntries(
+    state.order.map((id, index) => [id, state.setup.roles[index]!]),
+  );
+  assert.ok(dealGame(state, { assignment }).ok);
+  startNight(state);
+  const witch = state.night.queue.find((step) => step.roleId === "witch")!;
+  const applied = applyCommand(state, {
+    id: "legacy-witch",
+    type: "completeNightStep",
+    payload: { key: witch.key, targetIds: [state.order[0]!] },
+    rulesetVersion: VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION,
+  } as never);
+  assert.equal(applied.status, "allowed", JSON.stringify(applied).slice(0, 300));
+  const curse = state.effects.find((effect) => effect.kind === "witch" && effect.active)!;
+  assert.match(curse.id, /^eff-witch-\d+-\d+$/, "the old journal keeps the old id");
+
+  const { game } = store(memoryStorage(JSON.stringify(exportSavedGame(state))));
+  assert.equal(game.canUndo(), true, game.undoBlockedReason() ?? "the loaded journal replays");
+  assert.equal(
+    game.state.effects.some((effect) => effect.id === curse.id),
+    true,
+  );
 });

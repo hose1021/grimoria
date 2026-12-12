@@ -13,6 +13,7 @@ All notable changes to Grimoria are recorded here. The format follows
 ### Fixed
 
 - Ask the Storyteller for the false answer at every Trouble Brewing or Bad Moon Rising information step while a living, unimpaired Vortox is in play, including one created mid-game, and make the Storyteller choose a false pair and character for a one-of-two answer instead of the automatic queue showing true information. A journal recorded under an older ruleset keeps its automatic answer, so old saves still replay and undo.
+- Keep one queue entry per night step key and one effect id per Witch night, so a repeated conditional trigger (the Grandmother death card) or a repeated Witch curse on the same seat does not break the state invariants. A journal recorded under an older ruleset keeps the old Witch effect id, so old saves still replay and undo.
 
 ## [0.20.0] - 2026-12-11
 
