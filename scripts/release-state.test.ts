@@ -52,6 +52,28 @@ test("a candidate line for the released version is a contradiction", () => {
   assert.deepEqual(problems, ["RELEASE_STATE.md still calls 0.2.0 a candidate"]);
 });
 
+test("any candidate line for the released version is a contradiction", () => {
+  const problems = releaseStateContradictions({
+    version: "0.2.0",
+    text: releaseState("0.1.0", [
+      "- Candidate: Grimoria 0.1.0, prepared from `dev` at `3a385b40`.",
+      "- Candidate: Grimoria 0.2.0, prepared from `dev` at `06490c35`.",
+    ]),
+  });
+  assert.deepEqual(problems, ["RELEASE_STATE.md still calls 0.2.0 a candidate"]);
+});
+
+test("a second Published line is ambiguous and fails", () => {
+  const problems = releaseStateProblems({
+    version: "0.2.0",
+    text: releaseState("0.2.0", ["- Published: Grimoria 0.1.0 on `main` at `aaaaaaa`."]),
+  });
+  assert.ok(
+    problems.includes("RELEASE_STATE.md has more than one Published line"),
+    problems.join("; "),
+  );
+});
+
 test("a candidate line for an earlier version is not a contradiction", () => {
   const problems = releaseStateContradictions({
     version: "0.2.0",

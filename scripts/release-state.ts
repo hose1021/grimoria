@@ -6,8 +6,8 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const PUBLISHED = /^\s*-\s+Published:\s*Grimoria\s+(\d+\.\d+\.\d+)\b/m;
-const CANDIDATE = /^\s*-\s+Candidate:\s*Grimoria\s+(\d+\.\d+\.\d+)\b/m;
+const PUBLISHED = /^\s*-\s+Published:\s*Grimoria\s+(\d+\.\d+\.\d+)\b/gm;
+const CANDIDATE = /^\s*-\s+Candidate:\s*Grimoria\s+(\d+\.\d+\.\d+)\b/gm;
 const UNPUBLISHED = /nothing (?:has been|is) (?:been )?merged or published/i;
 
 export interface ReleaseStateInput {
@@ -18,7 +18,8 @@ export interface ReleaseStateInput {
 /** Wording that contradicts a published version. */
 export function releaseStateContradictions({ version, text }: ReleaseStateInput): string[] {
   const problems: string[] = [];
-  if (CANDIDATE.exec(text)?.[1] === version)
+  const candidates = [...text.matchAll(CANDIDATE)].map((match) => match[1]!);
+  if (candidates.includes(version))
     problems.push(`RELEASE_STATE.md still calls ${version} a candidate`);
   if (UNPUBLISHED.test(text))
     problems.push('RELEASE_STATE.md still says "Nothing has been merged or published"');
@@ -29,10 +30,11 @@ export function releaseStateContradictions({ version, text }: ReleaseStateInput)
 export function releaseStateProblems(input: ReleaseStateInput): string[] {
   const { version, text } = input;
   const problems: string[] = [];
-  const published = PUBLISHED.exec(text)?.[1];
-  if (published === undefined) problems.push("RELEASE_STATE.md has no Published line");
-  else if (published !== version)
-    problems.push(`RELEASE_STATE.md publishes ${published}, not VERSION ${version}`);
+  const published = [...text.matchAll(PUBLISHED)].map((match) => match[1]!);
+  if (!published.length) problems.push("RELEASE_STATE.md has no Published line");
+  else if (published.length > 1) problems.push("RELEASE_STATE.md has more than one Published line");
+  else if (published[0] !== version)
+    problems.push(`RELEASE_STATE.md publishes ${published[0]}, not VERSION ${version}`);
   problems.push(...releaseStateContradictions(input));
   return problems;
 }

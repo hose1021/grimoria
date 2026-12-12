@@ -812,6 +812,16 @@
       "name": "a release state without a Published line fails the release state check"
     },
     {
+      "key": "scripts/release-state.test.ts::a second Published line is ambiguous and fails",
+      "file": "scripts/release-state.test.ts",
+      "name": "a second Published line is ambiguous and fails"
+    },
+    {
+      "key": "scripts/release-state.test.ts::any candidate line for the released version is a contradiction",
+      "file": "scripts/release-state.test.ts",
+      "name": "any candidate line for the released version is a contradiction"
+    },
+    {
       "key": "scripts/release-state.test.ts::the committed release state publishes the current version and denies no publish",
       "file": "scripts/release-state.test.ts",
       "name": "the committed release state publishes the current version and denies no publish"
