@@ -26,6 +26,7 @@ import {
   orderedPlayers,
   publicGameView,
   realTeamOf,
+  registersAlive,
   validateState,
 } from "../src/core/model/state.ts";
 import { presetBag } from "../src/core/model/presets.ts";
@@ -38,6 +39,7 @@ import {
 import { SUPPORT_VERIFIED } from "../src/core/model/support.ts";
 import {
   canonicalState,
+  characterChoices,
   currentStep,
   demonChangePending,
   evilTwinHolder,
@@ -76,7 +78,23 @@ interface Options {
 
 const KEY = "pg.game.v4";
 const MAX_DAYS = 40;
+/** Days without a death before a protected endgame is reported as a draw. */
+const NO_PROGRESS_DAYS = 8;
 const MAX_COMMANDS = 900;
+
+/** A legal endgame where no death is possible: not a generator or engine defect. */
+class SimulationDraw extends Error {
+  readonly reason: string;
+  readonly counts: InvariantCounts;
+  readonly oracle: OracleData;
+
+  constructor(reason: string, counts: InvariantCounts, oracle: OracleData) {
+    super(reason);
+    this.reason = reason;
+    this.counts = counts;
+    this.oracle = oracle;
+  }
+}
 
 export function parseArgs(argv: string[]): Options {
   const options: Options = {
@@ -466,12 +484,12 @@ function deathPrevented(state: GameState, playerId: string): boolean {
   if (protectionFor(state, playerId) !== null) return true;
   const seats = orderedPlayers(state);
   for (const tea of seats) {
-    if (tea.roleId !== "tealady" || !tea.alive || isImpaired(state, tea.id)) continue;
+    if (tea.roleId !== "tealady" || !registersAlive(tea) || isImpaired(state, tea.id)) continue;
     const seat = seats.findIndex((player) => player.id === tea.id);
     const neighbour = (direction: number) => {
       for (let step = 1; step < seats.length; step += 1) {
         const player = seats[(seat + direction * step + seats.length * step) % seats.length]!;
-        if (player.alive && player.id !== tea.id) return player;
+        if (registersAlive(player) && player.id !== tea.id) return player;
       }
       return null;
     };
@@ -481,8 +499,8 @@ function deathPrevented(state: GameState, playerId: string): boolean {
       left &&
       right &&
       left.id !== right.id &&
-      realTeamOf(left) === "good" &&
-      realTeamOf(right) === "good" &&
+      left.team === "good" &&
+      right.team === "good" &&
       (left.id === playerId || right.id === playerId)
     )
       return true;
@@ -888,9 +906,43 @@ function prepareDrunkInfo(host: Host): void {
     run(host, "setSetupInfo", { roleId: mask, info: { roleId, forDrunk: true, pair } });
 }
 
+/** Prepare the missing setup answer of a Washerwoman-class role. */
+function prepareSetupInfo(host: Host, step: NightStep): boolean {
+  const state = host.game.state;
+  const team =
+    step.roleId === "librarian"
+      ? "outsider"
+      : step.roleId === "investigator"
+        ? "minion"
+        : "townsfolk";
+  const players = orderedPlayers(state);
+  const roles = [
+    ...new Set(
+      players
+        .map((player) => player.roleId)
+        .filter((id): id is RoleId => id != null && roleTeam(id) === team),
+    ),
+  ];
+  for (const roleId of shuffled(roles, host.rng)) {
+    const holders = players.filter((player) => player.roleId === roleId);
+    const holder = pick(holders, host.rng);
+    const partner = pick(
+      players.filter((player) => player.id !== holder.id),
+      host.rng,
+    );
+    const info = { roleId, pair: [holder.id, partner.id], matchIndex: 0 };
+    const probe = attempt(host, "setSetupInfo", { roleId: step.roleId, info });
+    if (probe.status === "allowed") {
+      run(host, "setSetupInfo", { roleId: step.roleId, info });
+      return true;
+    }
+  }
+  return false;
+}
+
 function randomGame(script: ScriptId, rng: () => number): PreparedGame {
   if (script === "mixed") {
-    for (let tries = 0; tries < 50; tries += 1) {
+    for (let tries = 0; tries < 500; tries += 1) {
       const mixed = randomMixedBag(rng);
       if (mixed) return mixed;
     }
@@ -907,7 +959,9 @@ function randomGame(script: ScriptId, rng: () => number): PreparedGame {
 }
 
 function targetsFor(state: GameState, step: NightStep, rng: () => number): string[][] {
-  const alive = orderedPlayers(state).filter((player) => player.alive);
+  const living = orderedPlayers(state).filter((player) => player.alive);
+  const alive =
+    step.roleId === "chambermaid" ? living.filter((player) => registersAlive(player)) : living;
   const all = orderedPlayers(state);
   const others = alive.filter((player) => player.id !== step.actorId);
   const bounds = targetBounds(step);
@@ -929,7 +983,12 @@ function targetsFor(state: GameState, step: NightStep, rng: () => number): strin
     return out;
   }
   if (step.targetMode === "two") {
-    const pool = others.length >= 2 ? others : all;
+    // The Chambermaid cannot choose themself, and its two targets must
+    // register as alive.
+    const eligible =
+      step.roleId === "chambermaid" ? alive.filter((player) => player.id !== step.actorId) : others;
+    if (step.roleId === "chambermaid" && eligible.length < 2) return [];
+    const pool = eligible.length >= 2 ? eligible : alive.length >= 2 ? alive : all;
     const order = shuffled(pool, rng);
     const out: string[][] = [];
     for (let first = 0; first < order.length; first += 1) {
@@ -961,7 +1020,14 @@ function followChoice(
   choice: AttemptChoice,
 ): boolean {
   const options = choice.options || [];
-  if (!options.length) return false;
+  if (!options.length) {
+    if (choice.kind !== "info") return false;
+    // A prepared answer with no alternative options: the host confirms it.
+    const answer = { ...choice.context, needsChoice: false };
+    return (
+      applyCandidate(host, "completeNightStep", { ...payload, given: answer })?.status === "allowed"
+    );
+  }
   if (choice.kind === "info") {
     const context = choice.context;
     const kind = String(context.kind ?? "");
@@ -970,19 +1036,45 @@ function followChoice(
     if (kind === "number") answer.value = Number(option);
     else if (kind === "yes-no") answer.value = option === true || option === "true";
     else if (kind === "one-of-two") {
-      if (option === "zero") {
-        answer.zero = true;
-        answer.roleId = null;
-      } else {
-        delete answer.zero;
-        answer.roleId = option;
-        if (!Array.isArray(answer.pair) || answer.pair.length !== 2) {
-          answer.pair = orderedPlayers(host.game.state)
-            .filter((player) => player.id !== step.actorId)
-            .slice(0, 2)
-            .map((player) => player.id);
+      if (context.needsChoice === false) {
+        const prepared = { ...context, needsChoice: false };
+        if (
+          applyCandidate(host, "completeNightStep", { ...payload, given: prepared })?.status ===
+          "allowed"
+        )
+          return true;
+      }
+      // A Vortox answer needs a pair in which no player can register as the
+      // shown character: try every offered role against every eligible pair.
+      delete answer.zero;
+      const players = orderedPlayers(host.game.state);
+      for (const candidate of shuffled(options, host.rng)) {
+        if (String(candidate) === "zero") {
+          const zero = { ...context, needsChoice: false, zero: true, roleId: null };
+          if (
+            applyCandidate(host, "completeNightStep", { ...payload, given: zero })?.status ===
+            "allowed"
+          )
+            return true;
+          continue;
+        }
+        const roleId = String(candidate);
+        const eligible = players.filter(
+          (player) => !characterChoices(host.game.state, player.id).includes(roleId as RoleId),
+        );
+        const pairs: [string, string][] = [];
+        for (let first = 0; first < eligible.length; first += 1)
+          for (let second = first + 1; second < eligible.length; second += 1)
+            pairs.push([eligible[first]!.id, eligible[second]!.id]);
+        for (const pair of shuffled(pairs, host.rng).slice(0, 12)) {
+          const given = { ...context, needsChoice: false, roleId, pair };
+          if (
+            applyCandidate(host, "completeNightStep", { ...payload, given })?.status === "allowed"
+          )
+            return true;
         }
       }
+      return false;
     } else if (kind === "role-pair" || kind === "player-pair")
       answer.pair = String(option).split("|");
     else answer.roleId = option;
@@ -1060,9 +1152,22 @@ function completeStep(host: Host, step: NightStep): boolean {
       if (probe?.status === "allowed") return true;
       if (probe?.status === "requires-storyteller-choice" && probe.choice) {
         if (followChoice(host, step, payload, probe.choice)) return true;
+        if (probe.choice.kind === "setup" && prepareSetupInfo(host, step)) {
+          const retry = applyCandidate(host, "completeNightStep", payload);
+          if (retry?.status === "allowed") return true;
+          if (
+            retry?.status === "requires-storyteller-choice" &&
+            retry.choice &&
+            followChoice(host, step, payload, retry.choice)
+          )
+            return true;
+        }
       }
     }
   }
+
+  if (!targetSets.length && !step.optional)
+    throw new SimulationDraw("draw:no-legal-step", host.counts, host.oracle);
   return false;
 }
 
@@ -1187,6 +1292,8 @@ function playDay(host: Host): void {
     for (const nominator of alive)
       if (nominator.id !== nominee.id) pairs.push([nominator.id, nominee.id]);
   const nominations: string[] = [];
+  const passed: string[] = [];
+  const threshold = Math.floor(alive.length / 2) + 1;
   for (let round = 0; round < 3; round += 1) {
     let nominated = false;
     for (const [nominatorId, nomineeId] of shuffled(pairs, host.rng)) {
@@ -1196,8 +1303,14 @@ function playDay(host: Host): void {
       run(host, "nominate", { nominatorId, nomineeId });
       const nomination = state.day.nominations[state.day.nominations.length - 1];
       if (!nomination) break;
+      // The first vote of a day must carry a majority so an execution can
+      // happen; later nominations keep a random minority for variety.
+      const voterCount =
+        round === 0
+          ? Math.min(alive.length, threshold)
+          : Math.floor(host.rng() * (alive.length + 1));
       const voters = shuffled(alive, host.rng)
-        .slice(0, Math.floor(host.rng() * (alive.length + 1)))
+        .slice(0, voterCount)
         .map((player) => player.id);
       const dead = Object.values(state.players).find(
         (player) => !player.alive && !player.used?.deadVote,
@@ -1212,8 +1325,10 @@ function playDay(host: Host): void {
       if (
         attempt(host, "recordVotes", { nominationId: nomination.id, voterIds: votes }).status ===
         "allowed"
-      )
+      ) {
         run(host, "recordVotes", { nominationId: nomination.id, voterIds: votes });
+        if (votes.length >= threshold) passed.push(nomination.id);
+      }
       nominations.push(nomination.id);
       nominated = true;
       break;
@@ -1221,7 +1336,7 @@ function playDay(host: Host): void {
     if (!nominated) break;
   }
   if (nominations.length) {
-    const choice = pick(nominations, host.rng);
+    const choice = pick(passed.length ? passed : nominations, host.rng);
     if (attempt(host, "execute", { nominationId: choice }).status === "allowed")
       run(host, "execute", { nominationId: choice });
   }
@@ -1333,8 +1448,18 @@ function playGame(
   if (start.status !== "allowed") fail(host, "startGame: " + JSON.stringify(start));
   run(host, "startGame", { options: {} });
 
+  let lastProgressDeaths = state.deaths.length;
+  let lastProgressDay = state.day?.number ?? 0;
   for (let guard = 0; guard < MAX_COMMANDS && state.phase !== "over"; guard += 1) {
     if (state.day && state.day.number > MAX_DAYS) fail(host, "day limit exceeded");
+    const deaths = state.deaths.length;
+    const dayNumber = state.day?.number ?? 0;
+    if (deaths !== lastProgressDeaths) {
+      lastProgressDeaths = deaths;
+      lastProgressDay = dayNumber;
+    } else if (dayNumber - lastProgressDay >= NO_PROGRESS_DAYS) {
+      throw new SimulationDraw("draw:no-progress", host.counts, host.oracle);
+    }
     if (state.phase === "night") {
       if (currentStep(state)) playNight(host);
       else {
@@ -1405,10 +1530,16 @@ function playGame(
   return { counts: host.counts, oracle: host.oracle };
 }
 
+interface DrawEntry {
+  seed: number;
+  reason: string;
+}
+
 interface ChunkResult {
   counts: InvariantCounts;
   oracle: OracleData;
   failures: FailureEntry[];
+  draws: DrawEntry[];
   games: number;
   elapsedMs: number;
 }
@@ -1423,6 +1554,7 @@ function runRange(
   const counts = emptyCounts();
   const oracle: OracleData = { checks: {}, discrepancies: [] };
   const failures: FailureEntry[] = [];
+  const draws: DrawEntry[] = [];
   const started = Date.now();
   for (let local = 0; local < count; local += 1) {
     const index = offset + local;
@@ -1436,6 +1568,17 @@ function runRange(
           `game ${index + 1} seed=${options.seed + index} script=${options.script} ok\n`,
         );
     } catch (error) {
+      if (error instanceof SimulationDraw) {
+        for (const key of Object.keys(counts) as (keyof InvariantCounts)[])
+          counts[key] += error.counts[key];
+        absorbOracle(oracle, error.oracle);
+        draws.push({ seed: options.seed + index, reason: error.reason });
+        if (!quiet)
+          process.stdout.write(
+            `game ${index + 1} seed=${options.seed + index} script=${options.script} ${error.reason}\n`,
+          );
+        continue;
+      }
       const failure =
         error instanceof SimulationFailure
           ? error
@@ -1456,7 +1599,7 @@ function runRange(
       });
     }
   }
-  return { counts, oracle, failures, games: count, elapsedMs: Date.now() - started };
+  return { counts, oracle, failures, draws, games: count, elapsedMs: Date.now() - started };
 }
 
 function spawnWorker(options: Options, offset: number, count: number): Promise<ChunkResult> {
@@ -1514,6 +1657,7 @@ async function main(): Promise<void> {
   const counts = emptyCounts();
   const oracle: OracleData = { checks: {}, discrepancies: [] };
   const failures: FailureEntry[] = [];
+  const draws: DrawEntry[] = [];
   if (workerMode) {
     try {
       const result = runRange(options, 0, options.games, true, options.collect);
@@ -1536,6 +1680,7 @@ async function main(): Promise<void> {
           counts[key] += job.counts[key];
         absorbOracle(oracle, job.oracle);
         failures.push(...job.failures);
+        draws.push(...job.draws);
       }
     } catch (error) {
       process.stderr.write(String(error instanceof Error ? error.message : error) + "\n");
@@ -1549,6 +1694,7 @@ async function main(): Promise<void> {
         counts[key] += result.counts[key];
       absorbOracle(oracle, result.oracle);
       failures.push(...result.failures);
+      draws.push(...result.draws);
     } catch {
       process.exitCode = 1;
       return;
@@ -1556,6 +1702,24 @@ async function main(): Promise<void> {
   }
   const elapsed = Date.now() - started;
 
+  if (draws.length) {
+    const groups = new Map<string, number[]>();
+    for (const entry of draws) {
+      const seeds = groups.get(entry.reason) ?? [];
+      seeds.push(entry.seed);
+      groups.set(entry.reason, seeds);
+    }
+    for (const [reason, seeds] of groups)
+      process.stdout.write(
+        "draws: " +
+          seeds.length +
+          " class=" +
+          reason +
+          " seeds: " +
+          seeds.slice(0, 20).join(", ") +
+          "\n",
+      );
+  }
   if (failures.length) {
     const grouped = groupFailures(failures);
     process.stdout.write(

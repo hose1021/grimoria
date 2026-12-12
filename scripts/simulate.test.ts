@@ -73,6 +73,35 @@ test("the duplicate night step and Witch effect seeds complete (BMR-GRANDMOTHER-
   }
 });
 
+test("the reported generator seeds complete: draws, bag retry, Chambermaid targets, Vortox pair", () => {
+  const cases: Array<[string, number, boolean]> = [
+    ["bmr", 4122, false],
+    ["bmr", 4061, false],
+    ["mixed", 6089, false],
+    ["mixed", 6841, false],
+    ["mixed", 6783, false],
+    ["bmr", 4235, false],
+    ["bmr", 4548, false],
+    ["bmr", 4711, false],
+    ["bmr", 4250, false],
+  ];
+  for (const [script, seed, draw] of cases) {
+    const out = play([
+      "--games",
+      "1",
+      "--seed",
+      String(seed),
+      "--script",
+      script,
+      "--workers",
+      "1",
+    ]);
+    assert.doesNotMatch(out, /^FAIL/m, script + " seed " + seed + " does not fail");
+    if (draw) assert.match(out, /^draws: 1 class=draw:/m, script + " seed " + seed);
+    else assert.doesNotMatch(out, /^draws:/m, script + " seed " + seed + " finishes");
+  }
+});
+
 test("the CLI reads the game count, seed, script and collect mode", () => {
   assert.deepEqual(parseArgs(["--games", "5", "--seed", "7", "--script", "bmr"]), {
     games: 5,
