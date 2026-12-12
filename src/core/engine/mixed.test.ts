@@ -1443,6 +1443,39 @@ test("every numeric information path names values when it asks the host", () => 
   assert.equal(juggler.kind, "number");
   assert.equal(juggler.needsChoice, true);
   assert.ok(juggler.options!.length > 0, "the Juggler names at least one possible value");
+
+  for (const id of ["clockmaker", "oracle", "mathematician"] as const) {
+    const state = mixedInfoState(
+      {
+        "1": id,
+        "2": "soldier",
+        "3": "monk",
+        "4": "poisoner",
+        "5": "chef",
+        "6": "empath",
+        "7": "seamstress",
+        "8": "artist",
+      },
+      1,
+    );
+    state.effects.push({
+      id: "test-poison-" + id,
+      kind: "poison",
+      sourceId: "4",
+      targetId: "1",
+      start: { phase: "night", number: 1 },
+      expires: null,
+      active: true,
+    });
+    const info = svInfoForStep(
+      state,
+      { key: "n1-1-" + id, kind: "night", roleId: id, actorId: "1", sv: true },
+      {},
+      RULESET_VERSION,
+    );
+    assert.equal(info.needsChoice, true, id + " asks the host when impaired");
+    assert.ok(info.options!.length > 0, id + " names at least one possible value");
+  }
 });
 
 test("a Vortox false pair never names a character a chosen player has (SNV-VORTOX-02)", () => {

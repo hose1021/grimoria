@@ -71,7 +71,9 @@ export function stepContext(
   const selected = drafts.targets.get(draftKey) || [];
   const derived = stepProjection(state, step, { targetIds: selected, registrations });
   // A stored death list is stale after the target changes, so it must match
-  // the outcome's legal choices and counts or the projection wins.
+  // the outcome's legal choices and counts or the projection wins. This reads
+  // the draft's shape, not engine acceptance: a length-valid cleared list drops
+  // the default label even when completion then rejects it.
   const storedDeaths = drafts.bmrDeaths.get(draftKey);
   const validStoredDeaths =
     !derived.needsRedirect &&
