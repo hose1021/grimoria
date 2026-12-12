@@ -328,7 +328,7 @@ export function parseScript(
     });
     return fail(
       "unsupported",
-      "Эти роли не относятся к игровым командам: " + labels.join(", ") + ".",
+      "Роли вне игровых команд не входят в сценарий: " + labels.join(", ") + ".",
     );
   }
   if (roles.length < 5) {

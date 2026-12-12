@@ -8742,6 +8742,16 @@
       "name": "a sandbox bag deals to 7 and 10 players and keeps the team counters (SYS-SANDBOX-05)"
     },
     {
+      "key": "src/core/model/sandbox.test.ts::a sandbox script forces manual-only play with no night queue and no win check (SYS-SANDBOX-10)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "a sandbox script forces manual-only play with no night queue and no win check (SYS-SANDBOX-10)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::an official script cannot carry character definitions (SYS-SANDBOX-09)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "an official script cannot carry character definitions (SYS-SANDBOX-09)"
+    },
+    {
       "key": "src/core/model/sandbox.test.ts::duplicate ids are refused with a clear reason (SYS-SANDBOX-03)",
       "file": "src/core/model/sandbox.test.ts",
       "name": "duplicate ids are refused with a clear reason (SYS-SANDBOX-03)"

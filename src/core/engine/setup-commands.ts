@@ -136,6 +136,16 @@ function normalizeScript(script: unknown) {
     }
   }
   const hasCharacters = Object.keys(characters).length > 0;
+  const requestedEdition = SCRIPT_EDITIONS.includes(value.edition as ScriptEdition)
+    ? (value.edition as ScriptEdition)
+    : "custom";
+  if (hasCharacters && requestedEdition !== "custom") {
+    return {
+      ok: false,
+      errorCode: "error.script",
+      error: "Определения персонажей допустимы только в своём сценарии.",
+    };
+  }
   const unique: string[] = [];
   for (const id of value.roles) {
     if (typeof id !== "string" || (roleTeam(id) as string) === "traveller") {
@@ -150,6 +160,13 @@ function normalizeScript(script: unknown) {
         ok: false,
         errorCode: "error.unknown",
         error: "Неподдерживаемая роль в сценарии: " + id,
+      };
+    }
+    if (!isSupportedRole(id) && characters[id]?.team === "fabled") {
+      return {
+        ok: false,
+        errorCode: "error.unknown",
+        error: "Сказочник не может занимать место: " + id,
       };
     }
     if (!unique.includes(id)) unique.push(id);
@@ -168,9 +185,7 @@ function normalizeScript(script: unknown) {
   const candidate: Script = {
     id: value.id.slice(0, 80),
     name: value.name.slice(0, 80),
-    edition: SCRIPT_EDITIONS.includes(value.edition as ScriptEdition)
-      ? (value.edition as ScriptEdition)
-      : "custom",
+    edition: hasCharacters ? "custom" : requestedEdition,
     source: typeof value.source === "string" ? value.source : "manual",
     author: String(value.author || "").slice(0, 80),
     roles: unique,

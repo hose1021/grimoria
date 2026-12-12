@@ -4,7 +4,7 @@ import { ALL_ROLES, BMR_ALL, SNV_ALL, bagCounts, compositionFor, roleTeam } from
 import type { Role, RoleId, Script, ScriptCharacter } from "./types.ts";
 import { createGame, exportGame, importGame, validateState } from "./state.ts";
 import { parseScript } from "./scripts.ts";
-import { dealGame, setupErrors } from "../engine/index.ts";
+import { applyCommand, dealGame, setupErrors, startNight } from "../engine/index.ts";
 import { checkInvariants } from "../engine/command-state.ts";
 
 function sandboxCharacter(id: RoleId, team: ScriptCharacter["team"], name = id): ScriptCharacter {
@@ -330,4 +330,73 @@ test("official scripts keep their roster and support level (SYS-SANDBOX-08)", ()
   assert.equal(result.script.manualOnly, undefined);
   assert.equal(result.script.characters, undefined);
   assert.deepEqual(result.script.roles, ALL_ROLES);
+});
+
+test("an official script cannot carry character definitions (SYS-SANDBOX-09)", () => {
+  const state = createGame(7);
+  state.script = {
+    id: "tb",
+    name: "Trouble Brewing",
+    edition: "tb",
+    roles: ALL_ROLES.slice(),
+    characters: { chef: sandboxCharacter("chef", "townsfolk") },
+  };
+  assert.ok(
+    validateState(state).some((error) => /Official scripts cannot carry/.test(error)),
+    "a hand-built official script with definitions is rejected on load",
+  );
+  assert.ok(validateState(state).some((error) => /overrides an implemented role/.test(error)));
+
+  const game = createGame(7);
+  const written = applyCommand(game, {
+    id: "sandbox-official-script",
+    type: "bagUpdate",
+    payload: {
+      patch: {
+        script: {
+          id: "tb",
+          name: "Trouble Brewing",
+          edition: "tb",
+          roles: ALL_ROLES.slice(),
+          characters: { chef: sandboxCharacter("chef", "townsfolk") },
+        },
+        count: 7,
+        resetRoster: true,
+        roles: [],
+      },
+    },
+  });
+  assert.equal(written.status, "rejected", JSON.stringify(written));
+  assert.equal(game.script.id, "tb");
+});
+
+test("a sandbox script forces manual-only play with no night queue and no win check (SYS-SANDBOX-10)", () => {
+  const game = createGame(7);
+  const written = applyCommand(game, {
+    id: "sandbox-manual-only",
+    type: "bagUpdate",
+    payload: {
+      patch: {
+        script: {
+          id: "custom-sandbox",
+          name: "Sandbox",
+          edition: "custom",
+          roles: CUSTOM_ROLES.slice(),
+          characters: structuredClone(CUSTOM_CHARACTERS),
+          manualOnly: false,
+        },
+        count: 7,
+        resetRoster: true,
+        roles: [],
+      },
+    },
+  });
+  assert.equal(written.status, "allowed", JSON.stringify(written));
+  assert.equal(game.script.manualOnly, true, "definitions force the manual-only switch");
+
+  const dealt = dealCustom(7);
+  const night = startNight(dealt);
+  assert.equal(night.ok, true, JSON.stringify(night));
+  assert.deepEqual(dealt.night.queue, [], "a sandbox script builds no automatic queue");
+  assert.equal(dealt.winner, null);
 });

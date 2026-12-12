@@ -641,8 +641,22 @@ function validateStateStructure(value: unknown): string[] {
     check(scriptRoles.length >= 5 || value.phase === "setup", "Invalid script roster.");
     check(scriptRoles.length <= SUPPORTED_ROLES.length, "Invalid script roster.");
     check(new Set(scriptRoles).size === scriptRoles.length, "Duplicate script roles.");
-    for (const roleId of scriptRoles)
-      check(isSupportedRole(roleId) || hasCharacter(roleId), "Unsupported script role: " + roleId);
+    for (const roleId of scriptRoles) {
+      const entry = characters[roleId];
+      const character =
+        hasCharacter(roleId) && object(entry) ? (entry as Record<string, unknown>) : null;
+      check(
+        isSupportedRole(roleId) || (character !== null && character.team !== "fabled"),
+        "Unsupported script role: " + roleId,
+      );
+    }
+    for (const id of Object.keys(characters))
+      check(!isSupportedRole(id), "Script character overrides an implemented role: " + id);
+    check(
+      !(script.id === "tb" || script.id === "bmr" || script.id === "snv") ||
+        Object.keys(characters).length === 0,
+      "Official scripts cannot carry character definitions.",
+    );
     if (script.id === "tb") {
       check(script.edition === "tb", "Invalid Trouble Brewing edition.");
       check(
