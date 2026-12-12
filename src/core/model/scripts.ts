@@ -1,6 +1,9 @@
 import type { Role, RoleId, Script, ScriptCharacter, ScriptCharacterTeam, Team } from "./types.js";
 import { ALL_ROLES, BMR_ALL, SNV_ALL, isSupportedRole, roleLabel, roleTeam } from "./rules.ts";
+import { KNOWN_CHARACTER_IDS } from "./known-characters.ts";
 import { roleSupport } from "./support.ts";
+
+const KNOWN_CHARACTER_SET = new Set(KNOWN_CHARACTER_IDS);
 
 export type ParseFailureCode = "unknown" | "unsupported" | "traveller" | "script";
 
@@ -402,14 +405,18 @@ export function scriptCharacterRole(
   const character = scriptCharacter(script, id);
   if (!character) return null;
   const evil = character.team === "minion" || character.team === "demon";
+  const official = KNOWN_CHARACTER_SET.has(character.id);
   return {
     id: character.id,
     name: character.name,
     ability: character.ability,
     team: character.team,
     edition: "custom",
-    // Official characters keep their shipped token by the conventional name.
-    image: "assets/img/roles/" + character.id + (evil ? "_e" : "_g") + ".webp",
+    // A published character keeps its shipped token by the conventional name;
+    // a homebrew character has no asset, so it must not request one.
+    ...(official
+      ? { image: "assets/img/roles/" + character.id + (evil ? "_e" : "_g") + ".webp" }
+      : {}),
     firstNight: character.firstNight ?? null,
     otherNight: character.otherNight ?? null,
   };
