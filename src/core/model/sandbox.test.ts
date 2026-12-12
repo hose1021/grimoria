@@ -301,6 +301,20 @@ test("state validation accepts a defined role and rejects an undeclared one (SYS
   game.players["1"].shownRoleId = "outsider-x";
   assert.ok(validateState(game).some((error) => /Invalid role/.test(error)));
 
+  game.players["1"].shownRoleId = "imp";
+  assert.ok(
+    validateState(game).some((error) => /Invalid role/.test(error)),
+    "a supported character outside the script is not a shown role",
+  );
+  assert.ok(checkInvariants(game).some((error) => /Показанная роль/.test(error)));
+
+  game.script.characters!["outsider-x"] = sandboxCharacter("outsider-x", "outsider");
+  game.players["1"].shownRoleId = "outsider-x";
+  assert.ok(
+    validateState(game).some((error) => /Invalid role/.test(error)),
+    "a defined character outside the roster is not a shown role",
+  );
+
   game.players["1"].shownRoleId = "t1";
   game.players["1"].roleId = "undeclared";
   assert.ok(validateState(game).some((error) => /Invalid role/.test(error)));

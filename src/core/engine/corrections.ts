@@ -170,7 +170,7 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
   if (view.kind === "shown") {
     if (!player) return { ok: false, errorCode: "error.1", error: "Игрок не найден." };
     const shown = typeof view.value === "string" ? (view.value as RoleId) : null;
-    if (shown !== null && !isSupportedRole(shown) && !state.script?.characters?.[shown]) {
+    if (shown !== null && !(state.script && state.script.roles.includes(shown))) {
       return { ok: false, errorCode: "error.2", error: "Неизвестная роль." };
     }
     player.shownRoleId = shown;

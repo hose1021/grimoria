@@ -739,14 +739,7 @@ function validateStateStructure(value: unknown): string[] {
     );
     check(object(player.used), "Invalid used abilities: " + id);
     check(player.roleId === null || inScript(player.roleId), "Invalid role: " + id);
-    // A shown role may be an official character outside the script (the Drunk's
-    // mask) or one this script defines.
-    check(
-      player.shownRoleId === null ||
-        (typeof player.shownRoleId === "string" &&
-          (isSupportedRole(player.shownRoleId) || hasCharacter(player.shownRoleId))),
-      "Invalid role: " + id,
-    );
+    check(player.shownRoleId === null || inScript(player.shownRoleId), "Invalid role: " + id);
     check(player.butlerMasterId == null || ref(player.butlerMasterId), "Invalid Butler master.");
   }
   for (const key of ["log", "deaths", "executions", "effects", "corrections"]) {

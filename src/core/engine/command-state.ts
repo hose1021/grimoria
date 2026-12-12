@@ -1,5 +1,4 @@
 import type { Command, GameState } from "../model/types.ts";
-import { isSupportedRole } from "../model/rules.ts";
 import { clone, copyOwnProperties } from "../model/state.ts";
 import { legacyRecord } from "../model/validated.ts";
 import { hashString } from "./runtime.ts";
@@ -26,13 +25,8 @@ export function checkInvariants(state: GameState): string[] {
     if (player && player.roleId != null && !scriptRoles.includes(player.roleId)) {
       errors.push("Роль вне сценария: " + id);
     }
-    if (
-      player &&
-      player.shownRoleId != null &&
-      !isSupportedRole(player.shownRoleId) &&
-      !state.script?.characters?.[player.shownRoleId]
-    ) {
-      errors.push("Показанная роль неизвестна: " + id);
+    if (player && player.shownRoleId != null && !scriptRoles.includes(player.shownRoleId)) {
+      errors.push("Показанная роль вне сценария: " + id);
     }
     if (player && player.butlerMasterId != null && !players[player.butlerMasterId]) {
       errors.push("Мастер Дворецкого не найден: " + id);
