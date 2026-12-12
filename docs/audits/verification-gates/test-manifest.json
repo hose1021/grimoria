@@ -1092,6 +1092,11 @@
       "name": "the duplicate night step and Witch effect seeds complete (BMR-GRANDMOTHER-01, SNV-WITCH-01)"
     },
     {
+      "key": "scripts/simulate.test.ts::the reported generator seeds complete: draws, bag retry, Chambermaid targets, Vortox pair",
+      "file": "scripts/simulate.test.ts",
+      "name": "the reported generator seeds complete: draws, bag retry, Chambermaid targets, Vortox pair"
+    },
+    {
       "key": "scripts/simulate.test.ts::the rule oracle checks pinned outcomes and reports no discrepancy",
       "file": "scripts/simulate.test.ts",
       "name": "the rule oracle checks pinned outcomes and reports no discrepancy"
