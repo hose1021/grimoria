@@ -366,6 +366,23 @@ function crossEditionVortoxInfo(
   const all = module ? moduleInfoForStep(state, module, step, options, ports, true) : null;
   const declared = all?.options;
   const offered = declared && declared.length ? declared : answerDomain(state, info);
+  if (info.kind === "one-of-two") {
+    // The answer is the pair plus the character. The host chooses both, so the
+    // prepared pair is cleared: a prepared character held by either chosen
+    // player would make the statement true. The completion rejects that pair.
+    const possible = offered
+      .map(String)
+      .filter((value) => (value === "zero" ? info.zero !== true : value !== String(info.roleId)));
+    return {
+      ...info,
+      roleId: null,
+      pair: [],
+      needsChoice: true,
+      options: possible.length ? possible : answerDomain(state, info),
+      falsifiedSuffix: true,
+      mayBeFalseSuffix: false,
+    };
+  }
   const falseOptions = offered.filter((option) => !isTrueAnswer(info, option));
   return {
     ...info,
