@@ -447,6 +447,16 @@ async function svDemonOutcomePrefill() {
   await settled();
   await page.locator('[data-act="complete"]').click();
   await page.locator('[data-bmr-death][data-id="2"]').waitFor();
+  assert.equal(
+    await page.locator("[data-bmr-deaths-default]").count(),
+    1,
+    "the projected death list is labelled as a default",
+  );
+  assert.equal(
+    await page.locator("[data-preview-default-deaths]").count(),
+    1,
+    "the completion preview repeats the default label",
+  );
   const marked = await page
     .locator('[data-bmr-death][data-id="2"]')
     .evaluate((element) => element.className.includes("!bg-selected"));
@@ -458,6 +468,11 @@ async function svDemonOutcomePrefill() {
   );
   await page.locator('[data-bmr-death][data-id="2"]').click();
   await settled();
+  assert.equal(
+    await page.locator("[data-bmr-deaths-default]").count(),
+    1,
+    "a refused mandatory-death edit keeps the default label",
+  );
   const stillMarked = await page
     .locator('[data-bmr-death][data-id="2"]')
     .evaluate((element) => element.className.includes("!bg-selected"));
@@ -995,6 +1010,121 @@ async function checkIntelNotebook() {
   await page.setViewportSize({ width: 390, height: 844 });
 }
 
+async function sandboxScriptFromPaste() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/bag");
+  const characters = [
+    ["ashwarden", "Ashwarden", "townsfolk", "Ferry a soul past the gate."],
+    ["bellringer", "Bellringer", "townsfolk", "Ring before dawn."],
+    ["cinder", "Cinder", "townsfolk", "Warm a cold seat."],
+    ["duskcaller", "Duskcaller", "townsfolk", "Call the evening."],
+    ["emberwright", "Emberwright", "townsfolk", "Forge a quiet promise."],
+    ["frostseer", "Frostseer", "townsfolk", "Read the frost."],
+    ["glimmer", "Glimmer", "townsfolk", "Shine on one player."],
+    ["hollow", "Hollow", "outsider", "A hollow witness."],
+    ["ironjaw", "Ironjaw", "minion", "Bite through a vote."],
+    ["nightmaw", "Nightmaw", "demon", "Swallow the lantern."],
+  ] as const;
+  const script = {
+    _meta: { name: "Ashen Vigil", author: "Sandbox" },
+    roles: characters.map(([id, name, team, ability]) => ({ id, name, team, ability })),
+  };
+  await page.locator('[data-act="script"]').click();
+  await page.locator('details[data-script-section="clipboard"] > summary').click();
+  await page.locator("[data-script-text]").fill(JSON.stringify(script));
+  await page.locator('[data-act="script-text"]').click();
+  await page.locator(".script-preview").waitFor();
+  const preview = await page.locator(".script-preview").innerText();
+  assert.match(preview, /Ashen Vigil/);
+  assert.match(preview, /10/, "all ten script roles are counted");
+  await page.locator('[data-act="apply-script"]').click();
+  await page.locator('[data-tab="manual"]').click();
+  const card = page.locator('.bag-role[data-role="ashwarden"]');
+  await card.waitFor();
+  await card.scrollIntoViewIfNeeded();
+  assert.equal(await card.getAttribute("data-team"), "townsfolk");
+  const cardText = await card.innerText();
+  assert.match(cardText, /Ashwarden/);
+  assert.match(cardText, /Ferry a soul past the gate/);
+  assert.match(cardText, /Горожане|Townsfolk/i, "the team label resolves from the definition");
+
+  const started = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const assignment = {
+      "1": "ashwarden",
+      "2": "bellringer",
+      "3": "cinder",
+      "4": "duskcaller",
+      "5": "emberwright",
+      "6": "ironjaw",
+      "7": "nightmaw",
+    };
+    const patched = store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: {
+          count: 7,
+          resetRoster: true,
+          phase: "setup",
+          roles: Object.values(assignment),
+          bluffs: ["frostseer", "glimmer", "hollow"],
+          drunkShownId: null,
+          lunaticShownId: null,
+          evilTwinGoodId: null,
+        },
+      },
+    });
+    if (patched.status !== "allowed") return patched;
+    return store.dispatch({ type: "startGame", payload: { options: { assignment } } });
+  });
+  assert.equal(started.status, "allowed", JSON.stringify(started));
+  await route("/table");
+  await page.locator('[data-console="table"]').waitFor();
+  await overflow();
+  const board = (
+    await page
+      .locator("[data-game-table] button")
+      .evaluateAll((els) => els.map((el) => el.getAttribute("aria-label") ?? ""))
+  )
+    .join(" ")
+    .toLowerCase();
+  for (const name of ["Ashwarden", "Nightmaw", "Ironjaw"]) {
+    assert.ok(board.includes(name.toLowerCase()), name + " is on the board");
+  }
+  await page.screenshot({ path: join(screenshots, "sandbox-script-table-390.png") });
+
+  await page.reload();
+  await settled();
+  const restored = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    return {
+      id: store.state.script?.id ?? "",
+      characters: Object.keys(store.state.script?.characters ?? {}),
+      roles: Object.values(store.state.players ?? {}).map((player) => player.roleId),
+    };
+  });
+  assert.ok(restored.id.startsWith("custom-"), "the sandbox script survives a reload");
+  assert.ok(restored.characters.includes("ashwarden"), "the definitions survive a reload");
+  assert.ok(restored.roles.includes("ashwarden"), "the seats keep their sandbox roles");
+  assert.ok(restored.roles.includes("nightmaw"), "the Demon seat keeps its sandbox role");
+
+  await page.evaluate(() => {
+    history.pushState(null, "", "/pocket/");
+    dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await page.waitForFunction(() => document.body.dataset.route === "home");
+  const customCast = page.locator('[data-home-cast="custom"]');
+  await customCast.waitFor();
+  const customCastText = await customCast.innerText();
+  assert.match(customCastText, /10/, "a custom scenario shows its own role count");
+  assert.match(customCastText, /Ashen Vigil/i, "a custom scenario shows its own name");
+  assert.equal(
+    /Trouble Brewing/i.test(customCastText),
+    false,
+    "a custom scenario is not labelled as Trouble Brewing",
+  );
+}
+
 export const browserCases: BrowserCase[] = [
   { name: "load and identity", run: legacyLoadAndIdentity, focused: false },
   { name: "fallback matrix", run: legacyFallbackMatrix, focused: false },
@@ -1016,6 +1146,7 @@ export const browserCases: BrowserCase[] = [
   { name: "bag-edit-races", run: bagEditRaces, focused: true },
   { name: "saved-custom-bag", run: savedCustomBagRestoresPool, focused: true },
   { name: "mixed-script", run: mixedScriptDiagnostics, focused: true },
+  { name: "sandbox-script", run: sandboxScriptFromPaste, focused: true },
   { name: "verified-jinx", run: verifiedJinxDiagnostics, focused: true },
   { name: "mobile-bag-order", run: mobileBagOrder, focused: true },
   { name: "random-swap", run: randomTabSwap, focused: true },
@@ -8753,6 +8884,20 @@ async function storefrontWelcomeAt390() {
   await home();
   await page.waitForSelector("main h1");
   assert.equal(await page.evaluate(() => document.body.dataset.route), "home");
+  const homeCast = page.locator("[data-home-cast]").first();
+  const castEdition = await homeCast.getAttribute("data-home-cast");
+  const castName =
+    castEdition === "bmr"
+      ? "Bad Moon Rising"
+      : castEdition === "snv"
+        ? "Sects and Violets"
+        : "Trouble Brewing";
+  const castText = await homeCast.innerText();
+  assert.match(castText, /\d+/, "the home cast counter shows the scenario size");
+  assert.ok(
+    castText.toLowerCase().includes(castName.toLowerCase()),
+    "the cast counter names its scenario: " + castText,
+  );
   await chooseLanguage("en");
   const homeResources = await scriptPathsDuring(async () => {
     await page.reload();

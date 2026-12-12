@@ -71,20 +71,13 @@
         "UI-069",
         "UI-070",
         "UI-081",
-        "UI-083",
-        "UI-085",
-        "UI-086"
+        "UI-085"
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/index.ts",
         "src/application/read-models/read-models.test.ts",
-        "src/application/read-models/table.test.ts",
-        "src/application/store/create-game-store.test.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/setup.ts",
         "src/core/model/state.ts",
-        "src/core/roles/architecture.test.ts",
         "src/entry/store.test.ts",
         "src/ui/screens/player-projection.test.ts",
         "src/ui/screens/player-projection.ts",
@@ -140,8 +133,7 @@
         "scripts/browser-check.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/night.ts",
-        "src/core/engine/setup.test.ts"
+        "src/core/engine/night.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -275,11 +267,8 @@
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
         "src/core/engine/lifecycle.ts",
-        "src/core/engine/manual.test.ts",
         "src/core/engine/night.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -417,11 +406,8 @@
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
         "src/core/engine/lifecycle.ts",
-        "src/core/engine/manual.test.ts",
         "src/core/engine/night.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -559,11 +545,8 @@
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
         "src/core/engine/lifecycle.ts",
-        "src/core/engine/manual.test.ts",
         "src/core/engine/night.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -701,11 +684,8 @@
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
         "src/core/engine/lifecycle.ts",
-        "src/core/engine/manual.test.ts",
         "src/core/engine/night.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -843,11 +823,8 @@
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
         "src/core/engine/lifecycle.ts",
-        "src/core/engine/manual.test.ts",
         "src/core/engine/night.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -985,11 +962,8 @@
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
         "src/core/engine/lifecycle.ts",
-        "src/core/engine/manual.test.ts",
         "src/core/engine/night.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -1127,11 +1101,8 @@
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
         "src/core/engine/lifecycle.ts",
-        "src/core/engine/manual.test.ts",
         "src/core/engine/night.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -1269,11 +1240,8 @@
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
         "src/core/engine/lifecycle.ts",
-        "src/core/engine/manual.test.ts",
         "src/core/engine/night.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -1411,11 +1379,8 @@
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
         "src/core/engine/lifecycle.ts",
-        "src/core/engine/manual.test.ts",
         "src/core/engine/night.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -1553,11 +1518,8 @@
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
         "src/core/engine/lifecycle.ts",
-        "src/core/engine/manual.test.ts",
         "src/core/engine/night.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -1685,12 +1647,9 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -1852,13 +1811,10 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -1960,13 +1916,10 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -2099,13 +2052,10 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -2235,8 +2185,6 @@
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -2308,8 +2256,6 @@
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -2437,12 +2383,9 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -2570,12 +2513,9 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -2703,12 +2643,9 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -2780,8 +2717,6 @@
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -2829,7 +2764,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/host-choice.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
@@ -2932,13 +2866,10 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -2988,7 +2919,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/host-choice.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
@@ -3042,8 +2972,6 @@
       "uiTests": [
         "scripts/browser-check.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
-        "src/core/model/presets.test.ts",
         "src/core/model/presets.ts",
         "src/core/model/rules.ts"
       ],
@@ -3086,7 +3014,6 @@
       "uiTests": [
         "scripts/browser-check.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
         "src/core/model/rules.ts"
       ],
       "mapping": "atomic",
@@ -3232,13 +3159,10 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -3320,7 +3244,6 @@
         "src/application/read-models/table.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/night.ts",
-        "src/core/engine/setup.test.ts",
         "src/entry/screens/help.ts",
         "src/infrastructure/catalog/role-catalog.ts",
         "src/ui/screens/table/helpers.test.ts",
@@ -3401,7 +3324,6 @@
         "src/application/read-models/table.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/night.ts",
-        "src/core/engine/setup.test.ts",
         "src/entry/screens/help.ts",
         "src/infrastructure/catalog/role-catalog.ts",
         "src/ui/screens/table/helpers.test.ts",
@@ -3482,7 +3404,6 @@
         "src/application/read-models/table.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/night.ts",
-        "src/core/engine/setup.test.ts",
         "src/entry/screens/help.ts",
         "src/infrastructure/catalog/role-catalog.ts",
         "src/ui/screens/table/helpers.test.ts",
@@ -3538,20 +3459,13 @@
         "UI-069",
         "UI-070",
         "UI-081",
-        "UI-083",
-        "UI-085",
-        "UI-086"
+        "UI-085"
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/index.ts",
         "src/application/read-models/read-models.test.ts",
-        "src/application/read-models/table.test.ts",
-        "src/application/store/create-game-store.test.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/setup.ts",
         "src/core/model/state.ts",
-        "src/core/roles/architecture.test.ts",
         "src/entry/store.test.ts",
         "src/ui/screens/player-projection.test.ts",
         "src/ui/screens/player-projection.ts",
@@ -3637,7 +3551,6 @@
         "src/application/read-models/table.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/night.ts",
-        "src/core/engine/setup.test.ts",
         "src/entry/screens/help.ts",
         "src/infrastructure/catalog/role-catalog.ts",
         "src/ui/screens/table/helpers.test.ts",
@@ -3693,9 +3606,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/night.ts",
-        "src/core/engine/setup.test.ts",
         "src/entry/screens/help.ts",
         "src/infrastructure/catalog/role-catalog.ts",
         "src/ui/screens/table/helpers.test.ts",
@@ -9031,9 +8942,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/night.ts",
-        "src/core/engine/setup.test.ts",
         "src/entry/screens/help.ts",
         "src/infrastructure/catalog/role-catalog.ts",
         "src/ui/screens/table/helpers.test.ts",
@@ -9128,8 +9037,7 @@
       "uiTests": [
         "scripts/browser-check.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.ts",
-        "src/core/engine/snv.test.ts"
+        "src/core/engine/setup.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -9219,8 +9127,7 @@
       "uiTests": [
         "scripts/browser-check.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.ts",
-        "src/core/engine/snv.test.ts"
+        "src/core/engine/setup.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -9310,8 +9217,7 @@
       "uiTests": [
         "scripts/browser-check.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.ts",
-        "src/core/engine/snv.test.ts"
+        "src/core/engine/setup.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -9401,8 +9307,7 @@
       "uiTests": [
         "scripts/browser-check.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.ts",
-        "src/core/engine/snv.test.ts"
+        "src/core/engine/setup.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -9666,8 +9571,7 @@
       "uiTests": [
         "scripts/browser-check.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.ts",
-        "src/core/engine/snv.test.ts"
+        "src/core/engine/setup.ts"
       ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
@@ -10968,7 +10872,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup-commands.ts"
@@ -11064,7 +10967,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup-commands.ts"
@@ -11160,7 +11062,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup-commands.ts"
@@ -11256,7 +11157,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup-commands.ts"
@@ -11352,7 +11252,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup-commands.ts"
@@ -11448,7 +11347,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup-commands.ts"
@@ -11544,7 +11442,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup-commands.ts"
@@ -17061,7 +16958,7 @@
         "UI-060"
       ],
       "uiTests": [
-        "src/core/engine/snv.test.ts",
+        "scripts/browser-check.ts",
         "src/core/engine/sv.ts"
       ],
       "mapping": "atomic",
@@ -17125,7 +17022,7 @@
         "UI-060"
       ],
       "uiTests": [
-        "src/core/engine/snv.test.ts",
+        "scripts/browser-check.ts",
         "src/core/engine/sv.ts"
       ],
       "mapping": "atomic",
@@ -17251,7 +17148,7 @@
         "UI-060"
       ],
       "uiTests": [
-        "src/core/engine/snv.test.ts",
+        "scripts/browser-check.ts",
         "src/core/engine/sv.ts"
       ],
       "mapping": "atomic",
@@ -17347,7 +17244,7 @@
         "UI-060"
       ],
       "uiTests": [
-        "src/core/engine/snv.test.ts",
+        "scripts/browser-check.ts",
         "src/core/engine/sv.ts"
       ],
       "mapping": "role-level",
@@ -25624,8 +25521,8 @@
         "UI-053"
       ],
       "uiTests": [
+        "scripts/browser-check.ts",
         "src/core/engine/day.ts",
-        "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ],
       "mapping": "atomic",
@@ -25665,8 +25562,8 @@
         "UI-053"
       ],
       "uiTests": [
+        "scripts/browser-check.ts",
         "src/core/engine/day.ts",
-        "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ],
       "mapping": "atomic",
@@ -25706,8 +25603,8 @@
         "UI-053"
       ],
       "uiTests": [
+        "scripts/browser-check.ts",
         "src/core/engine/day.ts",
-        "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ],
       "mapping": "atomic",
@@ -25747,8 +25644,8 @@
         "UI-053"
       ],
       "uiTests": [
+        "scripts/browser-check.ts",
         "src/core/engine/day.ts",
-        "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ],
       "mapping": "atomic",
@@ -25788,8 +25685,8 @@
         "UI-053"
       ],
       "uiTests": [
+        "scripts/browser-check.ts",
         "src/core/engine/day.ts",
-        "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ],
       "mapping": "atomic",
@@ -25829,8 +25726,8 @@
         "UI-053"
       ],
       "uiTests": [
+        "scripts/browser-check.ts",
         "src/core/engine/day.ts",
-        "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ],
       "mapping": "atomic",
@@ -30632,7 +30529,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/ring.ts"
@@ -30696,7 +30592,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/ring.ts"
@@ -30760,7 +30655,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/ring.ts"
@@ -30833,7 +30727,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/ring.ts"
@@ -30897,7 +30790,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/ring.ts"
@@ -30961,7 +30853,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/ring.ts"
@@ -31025,7 +30916,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/ring.ts"
@@ -31937,7 +31827,6 @@
       "uiTests": [
         "scripts/browser-check.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
         "src/core/model/rules.ts"
       ],
       "mapping": "atomic",
@@ -32002,21 +31891,14 @@
         "UI-070",
         "UI-074",
         "UI-081",
-        "UI-083",
-        "UI-085",
-        "UI-086"
+        "UI-085"
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/index.ts",
         "src/application/read-models/read-models.test.ts",
-        "src/application/read-models/table.test.ts",
-        "src/application/store/create-game-store.test.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup.ts",
         "src/core/model/state.ts",
-        "src/core/roles/architecture.test.ts",
         "src/entry/store.test.ts",
         "src/ui/screens/player-projection.test.ts",
         "src/ui/screens/player-projection.ts",
@@ -32094,21 +31976,14 @@
         "UI-070",
         "UI-074",
         "UI-081",
-        "UI-083",
-        "UI-085",
-        "UI-086"
+        "UI-085"
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/index.ts",
         "src/application/read-models/read-models.test.ts",
-        "src/application/read-models/table.test.ts",
-        "src/application/store/create-game-store.test.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup.ts",
         "src/core/model/state.ts",
-        "src/core/roles/architecture.test.ts",
         "src/entry/store.test.ts",
         "src/ui/screens/player-projection.test.ts",
         "src/ui/screens/player-projection.ts",
@@ -32186,21 +32061,14 @@
         "UI-070",
         "UI-074",
         "UI-081",
-        "UI-083",
-        "UI-085",
-        "UI-086"
+        "UI-085"
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/index.ts",
         "src/application/read-models/read-models.test.ts",
-        "src/application/read-models/table.test.ts",
-        "src/application/store/create-game-store.test.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup.ts",
         "src/core/model/state.ts",
-        "src/core/roles/architecture.test.ts",
         "src/entry/store.test.ts",
         "src/ui/screens/player-projection.test.ts",
         "src/ui/screens/player-projection.ts",
@@ -32278,21 +32146,14 @@
         "UI-070",
         "UI-074",
         "UI-081",
-        "UI-083",
-        "UI-085",
-        "UI-086"
+        "UI-085"
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/index.ts",
         "src/application/read-models/read-models.test.ts",
-        "src/application/read-models/table.test.ts",
-        "src/application/store/create-game-store.test.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup.ts",
         "src/core/model/state.ts",
-        "src/core/roles/architecture.test.ts",
         "src/entry/store.test.ts",
         "src/ui/screens/player-projection.test.ts",
         "src/ui/screens/player-projection.ts",
@@ -32370,21 +32231,14 @@
         "UI-070",
         "UI-074",
         "UI-081",
-        "UI-083",
-        "UI-085",
-        "UI-086"
+        "UI-085"
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/index.ts",
         "src/application/read-models/read-models.test.ts",
-        "src/application/read-models/table.test.ts",
-        "src/application/store/create-game-store.test.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup.ts",
         "src/core/model/state.ts",
-        "src/core/roles/architecture.test.ts",
         "src/entry/store.test.ts",
         "src/ui/screens/player-projection.test.ts",
         "src/ui/screens/player-projection.ts",
@@ -32462,21 +32316,14 @@
         "UI-070",
         "UI-074",
         "UI-081",
-        "UI-083",
-        "UI-085",
-        "UI-086"
+        "UI-085"
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/index.ts",
         "src/application/read-models/read-models.test.ts",
-        "src/application/read-models/table.test.ts",
-        "src/application/store/create-game-store.test.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup.ts",
         "src/core/model/state.ts",
-        "src/core/roles/architecture.test.ts",
         "src/entry/store.test.ts",
         "src/ui/screens/player-projection.test.ts",
         "src/ui/screens/player-projection.ts",
@@ -32586,13 +32433,10 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -32642,7 +32486,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/host-choice.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
@@ -32713,21 +32556,14 @@
         "UI-070",
         "UI-074",
         "UI-081",
-        "UI-083",
-        "UI-085",
-        "UI-086"
+        "UI-085"
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/index.ts",
         "src/application/read-models/read-models.test.ts",
-        "src/application/read-models/table.test.ts",
-        "src/application/store/create-game-store.test.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/setup.ts",
         "src/core/model/state.ts",
-        "src/core/roles/architecture.test.ts",
         "src/entry/store.test.ts",
         "src/ui/screens/player-projection.test.ts",
         "src/ui/screens/player-projection.ts",
@@ -32785,7 +32621,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/host-choice.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
@@ -32997,13 +32832,10 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -33105,13 +32937,10 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -33211,20 +33040,13 @@
         "UI-069",
         "UI-070",
         "UI-081",
-        "UI-083",
-        "UI-085",
-        "UI-086"
+        "UI-085"
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/index.ts",
         "src/application/read-models/read-models.test.ts",
-        "src/application/read-models/table.test.ts",
-        "src/application/store/create-game-store.test.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/setup.ts",
         "src/core/model/state.ts",
-        "src/core/roles/architecture.test.ts",
         "src/entry/store.test.ts",
         "src/ui/screens/player-projection.test.ts",
         "src/ui/screens/player-projection.ts",
@@ -33373,13 +33195,10 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -33481,13 +33300,10 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -33589,13 +33405,10 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -33697,13 +33510,10 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/host-choice.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -33755,7 +33565,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/ring.ts"
@@ -33882,12 +33691,9 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/engine.test.ts",
         "src/core/engine/lifecycle.test.ts",
-        "src/core/engine/manual.test.ts",
-        "src/core/engine/tb-audit.test.ts",
         "src/ui/screens/table/drafts.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
@@ -33998,7 +33804,6 @@
       ],
       "uiTests": [
         "scripts/browser-check.ts",
-        "src/application/read-models/table.test.ts",
         "src/core/engine/day.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/ring.ts"
@@ -39194,11 +38999,9 @@
       "surface": "Shell",
       "element": "Route resolution and fallback",
       "mechanism": "navigation",
-      "ruleIds": [
-        "SYS-UI-SHELL"
-      ],
+      "ruleIds": [],
       "source": "src/ui/shell.tsx:1-45; src/ui/router.ts",
-      "tests": "src/ui/screens/structure.test.ts; scripts/browser-check.ts",
+      "tests": "src/ui/screens/structure.test.ts; scripts/browser-check.ts routes and sheet",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Unknown path falls back to /table; /sheet/{lang} resolves the sheet language.",
@@ -39218,11 +39021,9 @@
       "surface": "Shell",
       "element": "Screen remount and cleanup",
       "mechanism": "lifecycle",
-      "ruleIds": [
-        "SYS-UI-SHELL"
-      ],
+      "ruleIds": [],
       "source": "src/ui/shell.tsx; src/ui/legacy-bridge.tsx",
-      "tests": "scripts/browser-check.ts",
+      "tests": "scripts/browser-check.ts routes and sheet",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Legacy bridge remounts by route version and aborts listeners.",
@@ -39287,9 +39088,7 @@
       "surface": "Table",
       "element": "Guided instructions preference",
       "mechanism": "preference",
-      "ruleIds": [
-        "app contract"
-      ],
+      "ruleIds": [],
       "source": "src/ui/screens/table/index.tsx:25-35; src/ui/screens/table/drafts.ts:115-135",
       "tests": "scripts/browser-check.ts",
       "evidence": "BROWSER_VERIFIED",
@@ -39392,8 +39191,8 @@
         "SYS-SETUP-03"
       ],
       "source": "src/ui/screens/bag.tsx:250-300; src/core/model/rules.ts randomBag; src/core/model/presets.ts",
-      "tests": "src/core/model/presets.test.ts; scripts/browser-check.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "scripts/browser-check.ts random-swap",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Randomness is a UI convenience; the resulting bag still goes through bagUpdate.",
       "command": "bagUpdate",
@@ -39403,7 +39202,6 @@
       "stateEffect": "Bag fields.",
       "testRefs": [
         "scripts/browser-check.ts",
-        "src/core/model/presets.test.ts",
         "src/core/model/presets.ts",
         "src/core/model/rules.ts"
       ]
@@ -39418,8 +39216,8 @@
         "SYS-SETUP-04"
       ],
       "source": "src/ui/screens/bag.tsx:1075-1170; src/core/model/rules.ts requiredBluffs/bluffCandidates; src/core/engine/setup-commands.ts:140-210",
-      "tests": "src/core/engine/setup.test.ts; scripts/browser-check.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "scripts/browser-check.ts bluffs-card",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Bluffs exclude in-play roles and the Drunk mask.",
       "command": "bagUpdate",
@@ -39430,7 +39228,6 @@
       "testRefs": [
         "scripts/browser-check.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts",
         "src/core/model/rules.ts"
       ]
     },
@@ -39494,8 +39291,8 @@
         "BMR-GODFATHER-03"
       ],
       "source": "src/ui/screens/bag.tsx:1280-1305; src/core/engine/setup-commands.ts:95-115",
-      "tests": "src/core/engine/bmr.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "src/core/engine/bmr.test.ts; scripts/browser-check.ts",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The direction is a host choice; compositionFor applies it.",
       "command": "bagUpdate",
@@ -39504,6 +39301,7 @@
       "validation": "setupErrors rejects impossible counts.",
       "stateEffect": "setup.godfatherOutsider.",
       "testRefs": [
+        "scripts/browser-check.ts",
         "src/core/engine/bmr.test.ts",
         "src/core/engine/setup-commands.ts"
       ]
@@ -39517,8 +39315,8 @@
         "SNV-EVILTWIN-01"
       ],
       "source": "src/ui/screens/bag.tsx:1280-1305; src/core/engine/setup-commands.ts:95-115; src/core/engine/setup.ts:35-55",
-      "tests": "src/core/engine/snv.test.ts; scripts/browser-check.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "scripts/browser-check.ts evil-twin-introduction",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The pair is the Storyteller's choice; setupErrors asks for it.",
       "command": "bagUpdate",
@@ -39529,8 +39327,7 @@
       "testRefs": [
         "scripts/browser-check.ts",
         "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.ts",
-        "src/core/engine/snv.test.ts"
+        "src/core/engine/setup.ts"
       ]
     },
     {
@@ -39547,7 +39344,7 @@
         "SYS-SCRIPTS-10"
       ],
       "source": "src/ui/screens/bag.tsx:420-470; src/core/model/scripts.ts; src/core/engine/setup-commands.ts:60-130",
-      "tests": "src/core/model/scripts.test.ts; src/core/engine/manual.test.ts; scripts/browser-check.ts",
+      "tests": "src/core/model/scripts.test.ts; src/core/engine/manual.test.ts; scripts/browser-check.ts script switching",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "A same-edition custom script uses the matching engine; mixed pools are manual-only and warning-labelled.",
@@ -39569,9 +39366,7 @@
       "surface": "Bag",
       "element": "Saved bags and pools library",
       "mechanism": "persistence",
-      "ruleIds": [
-        "app contract"
-      ],
+      "ruleIds": [],
       "source": "src/ui/screens/bag.tsx:600-740; src/infrastructure/library/bag-library.ts",
       "tests": "scripts/browser-check.ts saved-custom-bag",
       "evidence": "BROWSER_VERIFIED",
@@ -39663,11 +39458,9 @@
       "surface": "Seat",
       "element": "Swap, drag, shuffle and local undo",
       "mechanism": "local UI",
-      "ruleIds": [
-        "app contract"
-      ],
+      "ruleIds": [],
       "source": "src/ui/screens/seat.tsx:80-210",
-      "tests": "scripts/browser-check.ts",
+      "tests": "scripts/browser-check.ts seat-lock",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "All operations change only the local draft until commit.",
@@ -39689,7 +39482,7 @@
         "SYS-LIFECYCLE-02"
       ],
       "source": "src/ui/screens/seat.tsx; src/core/engine/setup-commands.ts; src/core/engine/lifecycle.ts",
-      "tests": "src/core/engine/lifecycle.test.ts; scripts/browser-check.ts 'seat-lock'",
+      "tests": "src/core/engine/lifecycle.test.ts; scripts/browser-check.ts seat-lock",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "setOrder runs only in setup, deal and seat; a night or day attempt is rejected with error.47. The screen renders a locked state outside those phases, so a mid-game reorder cannot change Empath/Chef/Tea Lady/No Dashii/Clockmaker neighbours and distances.",
@@ -39714,8 +39507,8 @@
         "TB-FORTUNETELLER-01"
       ],
       "source": "src/ui/screens/secrets.tsx:520-560; src/core/engine/setup-commands.ts:385-410",
-      "tests": "src/core/engine/engine.test.ts; scripts/browser-check.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "scripts/browser-check.ts role steps",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Only a good player is offered; the engine rejects an evil herring.",
       "command": "setHerring",
@@ -39725,7 +39518,6 @@
       "stateEffect": "setup.herringId.",
       "testRefs": [
         "scripts/browser-check.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/engine/setup-commands.ts"
       ]
     },
@@ -39742,7 +39534,7 @@
       ],
       "source": "src/ui/screens/secrets.tsx:500-700; src/ui/screens/secrets-options.ts; src/core/engine/setup.ts:56-160",
       "tests": "src/ui/screens/secrets-contract.test.ts; src/ui/screens/secrets-options.test.ts; scripts/browser-check.ts secrets-checks",
-      "evidence": "CONTRACT_TESTED",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The done mark is derived from secretsErrors through obligationDone, and the role options take the chosen pair; contract tests pair each offered answer with secretsErrors.",
       "command": "setSetupInfo",
@@ -39767,8 +39559,8 @@
         "TB-LIBRARIAN-01"
       ],
       "source": "src/ui/screens/secrets.tsx:60-80; src/core/engine/setup-commands.ts:465-485",
-      "tests": "src/core/engine/setup.test.ts; src/core/engine/engine.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "scripts/browser-check.ts setup-zero",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "When no outsider except a Recluse is in play, the zero is the only true answer and is set once.",
       "command": "normalizeSecrets",
@@ -39777,9 +39569,8 @@
       "validation": "normalizeSecrets checks a real Librarian and no fixed Outsider.",
       "stateEffect": "setup.info.librarian.",
       "testRefs": [
-        "src/core/engine/engine.test.ts",
-        "src/core/engine/setup-commands.ts",
-        "src/core/engine/setup.test.ts"
+        "scripts/browser-check.ts",
+        "src/core/engine/setup-commands.ts"
       ]
     },
     {
@@ -39814,9 +39605,7 @@
       "surface": "Secrets",
       "element": "Reminder checklist",
       "mechanism": "setup display",
-      "ruleIds": [
-        "SYS-SETUP"
-      ],
+      "ruleIds": [],
       "source": "src/ui/screens/secrets.tsx:200-230; src/ui/screens/secrets-options.ts reminderRows; src/core/model/rules.ts ROLE_REMINDERS_RU",
       "tests": "src/ui/screens/secrets-options.test.ts",
       "evidence": "COMPONENT_TESTED",
@@ -39866,8 +39655,8 @@
         "SYS-LIFECYCLE-01"
       ],
       "source": "src/ui/screens/secrets.tsx:80-100; src/core/engine/night.ts:360-380",
-      "tests": "src/core/engine/engine.test.ts; src/core/engine/setup.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "scripts/browser-check.ts",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The button is disabled on errors and the engine rechecks.",
       "command": "startNight",
@@ -39876,9 +39665,8 @@
       "validation": "startNight rejects setupErrors/secretsErrors.",
       "stateEffect": "phase night and queue.",
       "testRefs": [
-        "src/core/engine/engine.test.ts",
-        "src/core/engine/night.ts",
-        "src/core/engine/setup.test.ts"
+        "scripts/browser-check.ts",
+        "src/core/engine/night.ts"
       ]
     },
     {
@@ -39891,7 +39679,7 @@
         "SYS-NIGHT-02"
       ],
       "source": "src/ui/screens/table/cards.tsx:160-260; src/application/read-models/table.ts tableProjection",
-      "tests": "src/application/read-models/table.test.ts; scripts/browser-check.ts",
+      "tests": "src/application/read-models/table.test.ts; scripts/browser-check.ts step-role-ability",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The step card reads the queue and the role catalog; no role choice is computed in UI.",
@@ -39949,7 +39737,7 @@
         "SNV-SEAMSTRESS-01"
       ],
       "source": "src/ui/screens/table/ring.tsx:80-100; src/core/engine/night.ts:430-500",
-      "tests": "src/core/engine/engine.test.ts; src/core/engine/bmr.test.ts; src/core/engine/snv.test.ts; scripts/browser-check.ts",
+      "tests": "src/core/engine/engine.test.ts; src/core/engine/bmr.test.ts; src/core/engine/snv.test.ts; scripts/browser-check.ts table surface",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Disabled seats are a convenience; the engine rejects illegal targets.",
@@ -40178,7 +39966,7 @@
       ],
       "source": "src/ui/screens/table/dialogs.tsx:200-280; src/ui/screens/table/helpers.ts shownCardText",
       "tests": "src/ui/screens/table/helpers.test.ts; scripts/browser-check.ts washerwoman",
-      "evidence": "CONTRACT_TESTED",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The card gate opens on a chosen given answer; the impaired card shows that answer, and the template remains a fallback.",
       "command": "openInfo",
@@ -40202,7 +39990,7 @@
       ],
       "source": "src/ui/screens/table/drafts.ts:56-57,125; src/ui/screens/table/cards.tsx:390-410; src/ui/screens/table/dialogs.tsx:216",
       "tests": "src/ui/screens/table/helpers.test.ts; src/ui/screens/table/step-draft.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "evidence": "COMPONENT_TESTED",
       "status": "COMPLIANT",
       "note": "The shared information template is gone; given answers are keyed per step draft and a step change uses the new key.",
       "command": "",
@@ -40273,11 +40061,10 @@
         "BMR-INNKEEPER-01",
         "BMR-GODFATHER-01",
         "BMR-SHABALOTH-01",
-        "BMR-PROFESSOR-01",
-        "BMR-VIGORMORTIS-02"
+        "BMR-PROFESSOR-01"
       ],
       "source": "src/ui/screens/table/cards.tsx:659-835",
-      "tests": "src/core/engine/bmr.test.ts; scripts/browser-check.ts",
+      "tests": "src/core/engine/bmr.test.ts; scripts/browser-check.ts table surface",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Death marks, role choices, drunk recipient, poison neighbour and resurrect are host controls; the engine validates the step outcome.",
@@ -40329,7 +40116,7 @@
       ],
       "source": "src/ui/screens/table/dock.tsx:150-170; src/application/read-models/table.ts stepProgress; src/ui/screens/table/frame.tsx QueuePanel",
       "tests": "src/application/read-models/table.test.ts; scripts/browser-check.ts queue-panel",
-      "evidence": "CONTRACT_TESTED",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The dock and the queue panel read stepProgress; the queue is reachable from the table menu and opens the full night order.",
       "command": "",
@@ -40350,12 +40137,11 @@
       "mechanism": "action",
       "ruleIds": [
         "SYS-WINS-01",
-        "SYS-VOTES-02",
-        "STATES-r1039"
+        "SYS-VOTES-02"
       ],
       "source": "src/ui/screens/table/cards.tsx:880-920; src/ui/screens/table/dock.tsx:420-440; src/core/engine/day.ts:1094-1165",
-      "tests": "src/core/engine/engine.test.ts; src/core/engine/tb-audit.test.ts; scripts/browser-check.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "src/ui/screens/table/helpers.test.ts; scripts/browser-check.ts table surface",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The engine accepts a dead target (States r1039: dead players may be executed again) and records the day's one execution with no death. The UI lists dead players with an 'already dead' suffix.",
       "command": "executeByDecision",
@@ -40366,8 +40152,7 @@
       "testRefs": [
         "scripts/browser-check.ts",
         "src/core/engine/day.ts",
-        "src/core/engine/engine.test.ts",
-        "src/core/engine/tb-audit.test.ts"
+        "src/ui/screens/table/helpers.test.ts"
       ]
     },
     {
@@ -40477,7 +40262,7 @@
         "TB-VIRGIN-01"
       ],
       "source": "src/ui/screens/table/cards.tsx:930-990; src/core/engine/day.ts recordVirginNomination/nominate",
-      "tests": "src/core/engine/engine.test.ts; src/core/engine/tb-audit.test.ts; scripts/browser-check.ts",
+      "tests": "src/core/engine/engine.test.ts; src/core/engine/tb-audit.test.ts; scripts/browser-check.ts player-voting",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The form records the first nomination and the Spy registration; the engine spends the ability even without a trigger. A Philosopher who borrowed the Virgin is not found: nominate checks nominee.roleId === 'virgin' (F-004).",
@@ -40503,8 +40288,8 @@
         "SNV-PHILOSOPHER-02"
       ],
       "source": "src/ui/screens/table/cards.tsx:1243-1306; src/core/engine/day.ts:1356-1420",
-      "tests": "src/core/engine/snv.test.ts; src/ui/screens/table/helpers.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "src/ui/screens/table/helpers.test.ts; scripts/browser-check.ts drunk-slayer",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The Slayer panel and useSlayer share hasAbility, so a borrowed Slayer is offered and acts, while a Drunk attempt kills nobody.",
       "command": "useSlayer",
@@ -40513,8 +40298,8 @@
       "validation": "useSlayer checks roleId === 'slayer', used, alive.",
       "stateEffect": "death/win or spent ability.",
       "testRefs": [
+        "scripts/browser-check.ts",
         "src/core/engine/day.ts",
-        "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ]
     },
@@ -40527,7 +40312,7 @@
         "SNV-ARTIST-01"
       ],
       "source": "src/ui/screens/table/cards.tsx:1307-1356; src/application/read-models/table.ts artistProjection",
-      "tests": "src/core/engine/snv.test.ts; src/application/read-models/table.test.ts; scripts/browser-check.ts",
+      "tests": "src/core/engine/snv.test.ts; src/application/read-models/table.test.ts; scripts/browser-check.ts artist-vortox",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The projection uses hasAbility, so a Drunk shown Artist and a Philosopher-borrowed Artist are found.",
@@ -40554,7 +40339,7 @@
         "SNV-SAVANT-04"
       ],
       "source": "src/ui/screens/table/cards.tsx SavantPanel; src/application/read-models/table.ts savantProjections",
-      "tests": "src/core/engine/snv.test.ts; src/application/read-models/table.test.ts; src/ui/screens/table/helpers.test.ts; scripts/browser-check.ts",
+      "tests": "src/core/engine/snv.test.ts; src/application/read-models/table.test.ts; src/ui/screens/table/helpers.test.ts; scripts/browser-check.ts savant-visits",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Each living holder can visit independently. The table offers the truth choices the role accepts for that holder.",
@@ -40604,7 +40389,7 @@
         "SNV-PHILOSOPHER-02"
       ],
       "source": "src/ui/screens/table/cards.tsx JugglerPanel; src/application/read-models/table.ts jugglerProjections",
-      "tests": "src/core/engine/snv.test.ts; src/application/read-models/table.test.ts; src/application/store/create-game-store.test.ts; src/ui/screens/table/helpers.test.ts; scripts/browser-check.ts",
+      "tests": "src/core/engine/snv.test.ts; src/application/read-models/table.test.ts; src/application/store/create-game-store.test.ts; src/ui/screens/table/helpers.test.ts; scripts/browser-check.ts juggler-guesses",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The Storyteller can enter guesses for the Juggler and a Philosopher with that ability in either order.",
@@ -40631,7 +40416,7 @@
         "BMR-MOONCHILD-01"
       ],
       "source": "src/ui/screens/table/cards.tsx:1540-1585",
-      "tests": "src/core/engine/bmr.test.ts; scripts/browser-check.ts",
+      "tests": "src/core/engine/bmr.test.ts; scripts/browser-check.ts moonchild-day",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The panel finds a dead Moonchild with an unused choice and offers living targets. A Philosopher-borrowed Moonchild is not found by the roleId check.",
@@ -40682,8 +40467,8 @@
         "SNV-MATHEMATICIAN-02"
       ],
       "source": "src/ui/screens/table/cards.tsx:1015-1100; src/core/engine/sv.ts recordAbnormal",
-      "tests": "src/core/engine/snv.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "scripts/browser-check.ts abnormal-ledger",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The host records one ABNORMAL mark per player per day/night with a reason; the engine does not infer it.",
       "command": "recordAbnormal",
@@ -40692,7 +40477,7 @@
       "validation": "recordAbnormal unique window, reason, living/real player.",
       "stateEffect": "state.abnormal.",
       "testRefs": [
-        "src/core/engine/snv.test.ts",
+        "scripts/browser-check.ts",
         "src/core/engine/sv.ts"
       ]
     },
@@ -40731,8 +40516,8 @@
         "SYS-SCRIPTS-06"
       ],
       "source": "src/ui/screens/table/cards.tsx:1180-1230",
-      "tests": "src/core/engine/manual.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "scripts/browser-check.ts manual play",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Only a manual-only script gets the manual winner panel; the normal engine never exposes setWinner.",
       "command": "setWinner",
@@ -40741,7 +40526,7 @@
       "validation": "Manual-only UI; engine setWinner any phase.",
       "stateEffect": "winner/phase over.",
       "testRefs": [
-        "src/core/engine/manual.test.ts"
+        "scripts/browser-check.ts"
       ]
     },
     {
@@ -40779,7 +40564,7 @@
         "SYS-WINS-01"
       ],
       "source": "src/ui/screens/table/dock.tsx:436-450",
-      "tests": "src/core/engine/lifecycle.test.ts; scripts/browser-check.ts",
+      "tests": "src/core/engine/lifecycle.test.ts; scripts/browser-check.ts day-reset",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The control clears the local target and dispatches endDay; the engine checks the day and win.",
@@ -40829,8 +40614,8 @@
         "SYS-PRIVACY-01"
       ],
       "source": "src/ui/screens/table/dialogs.tsx ExportDialog/ImportDialog; src/ui/screens/table/index.tsx applyImport",
-      "tests": "src/entry/store.test.ts; src/application/store/create-game-store.test.ts; scripts/browser-check.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "src/entry/store.test.ts; scripts/browser-check.ts adjudication-persistence",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Export contains secrets and warns; import confirms and validates through importGame; a failed save leaves the game unchanged.",
       "command": "importGame / exportGame",
@@ -40840,7 +40625,6 @@
       "stateEffect": "state replacement or no change.",
       "testRefs": [
         "scripts/browser-check.ts",
-        "src/application/store/create-game-store.test.ts",
         "src/entry/store.test.ts"
       ]
     },
@@ -40853,7 +40637,7 @@
         "SYS-LIFECYCLE-01"
       ],
       "source": "src/ui/screens/table/index.tsx armNew/startNewGame",
-      "tests": "src/core/engine/engine.test.ts; scripts/browser-check.ts",
+      "tests": "src/core/engine/engine.test.ts; scripts/browser-check.ts game-end-chronicle",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Two-step confirmation resets to a new 8-player game and routes /bag.",
@@ -40876,7 +40660,7 @@
         "SYS-PRIVACY-01"
       ],
       "source": "src/ui/screens/player.tsx:60-300; src/ui/screens/player-projection.ts; src/core/engine/setup.ts claimSeat",
-      "tests": "src/ui/screens/player-projection.test.ts; scripts/browser-check.ts",
+      "tests": "src/ui/screens/player-projection.test.ts; scripts/browser-check.ts privacy and seat",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The projection carries only id/seat/name/claimed/shownRoleId. A free seat reveals the shown role and auto-hides; a non-empty name claims the seat.",
@@ -40901,7 +40685,7 @@
         "SYS-PRIVACY-01"
       ],
       "source": "src/ui/screens/player.tsx:35-70,200-230",
-      "tests": "src/ui/screens/player-projection.test.ts; scripts/browser-check.ts",
+      "tests": "src/ui/screens/player-projection.test.ts; scripts/browser-check.ts player-card",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The deadline is absolute, hides on visibilitychange/pagehide, and the card shows the believed role for a Drunk.",
@@ -40924,8 +40708,8 @@
         "SYS-PRIVACY-01"
       ],
       "source": "src/core/model/state.ts:367-393 publicGameView",
-      "tests": "src/application/read-models/read-models.test.ts; src/core/engine/engine.test.ts; scripts/browser-check.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "src/application/read-models/read-models.test.ts; scripts/browser-check.ts privacy and seat",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "publicGameView returns phase, day/night, living/total, public deaths and the winner team. No role, bluff, note, effect or choice. The object carries winner.reason but no screen renders it. The `/public` screen was removed in #384; the projection is the one reachable privacy surface and its assertions in read-models.test.ts, engine.test.ts and browser-check.ts cover it.",
       "command": "",
@@ -40936,7 +40720,6 @@
       "testRefs": [
         "scripts/browser-check.ts",
         "src/application/read-models/read-models.test.ts",
-        "src/core/engine/engine.test.ts",
         "src/core/model/state.ts"
       ]
     },
@@ -40949,7 +40732,7 @@
         "SYS-I18N-01"
       ],
       "source": "src/ui/screens/sheet.tsx:159-500; src/ui/screens/sheet-scenarios.ts",
-      "tests": "src/ui/screens/sheet-scenarios.test.ts; src/ui/i18n/strings.test.ts; scripts/browser-check.ts",
+      "tests": "src/ui/screens/sheet-scenarios.test.ts; src/ui/i18n/strings.test.ts; scripts/browser-check.ts routes and sheet",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The sheet is read-only, filters TB/BMR/SnV/all, shows Travellers separately and switches the role catalog language.",
@@ -40999,8 +40782,8 @@
         "SYS-SCRIPTS-06"
       ],
       "source": "src/entry/screens/demo.ts; src/entry/main.ts screens",
-      "tests": "src/entry/screens/demo.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "scripts/browser-check.ts demo isolation",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The demo builds its own game and never reads or writes pg.game.v4 or the console store; it is isolated by test.",
       "command": "",
@@ -41009,8 +40792,8 @@
       "validation": "Demo engine calls.",
       "stateEffect": "None to the saved game.",
       "testRefs": [
+        "scripts/browser-check.ts",
         "src/entry/main.ts",
-        "src/entry/screens/demo.test.ts",
         "src/entry/screens/demo.ts"
       ]
     },
@@ -41025,8 +40808,8 @@
         "SYS-EFFECTS-01"
       ],
       "source": "src/ui/screens/table/ring.ts:120-190; src/ui/screens/table/ring.tsx:70-160",
-      "tests": "src/application/read-models/table.test.ts; src/ui/screens/table/helpers.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "src/ui/screens/table/helpers.test.ts",
+      "evidence": "COMPONENT_TESTED",
       "status": "COMPLIANT",
       "note": "The projection reports drunk and poisoned independently and seatBadges adds both, so a drunk and poisoned seat shows both true states.",
       "command": "",
@@ -41035,7 +40818,6 @@
       "validation": "seatBadges pure order.",
       "stateEffect": "None.",
       "testRefs": [
-        "src/application/read-models/table.test.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/ring.ts"
       ]
@@ -41049,8 +40831,8 @@
         "SYS-SCRIPTS-07"
       ],
       "source": "src/ui/screens/table/cards.tsx roleSupport; src/core/model/support.ts",
-      "tests": "src/core/model/support.test.ts; scripts/browser-check.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "src/core/model/support.test.ts; scripts/browser-check.ts mixed-script",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The bag and secrets screens render the derived support level; a host-choice/unsupported row weakens the role.",
       "command": "",
@@ -41069,11 +40851,9 @@
       "surface": "App bar",
       "element": "Navigation groups and route links",
       "mechanism": "navigation",
-      "ruleIds": [
-        "SYS-UI-SHELL"
-      ],
+      "ruleIds": [],
       "source": "src/ui/components/arcane/app-bar-parts.ts; src/ui/components/arcane/app-bar.tsx",
-      "tests": "scripts/browser-check.ts",
+      "tests": "scripts/browser-check.ts routes and sheet",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Play/setup/reference groups; public screen hides the menu; unknown route falls back.",
@@ -41096,8 +40876,8 @@
         "SYS-STATE-01"
       ],
       "source": "src/ui/screens/table/frame.tsx SidePanel",
-      "tests": "src/application/store/create-game-store.test.ts; src/entry/store.test.ts; scripts/browser-check.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "src/application/store/create-game-store.test.ts; scripts/browser-check.ts bag-edit-races",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "A failed write rolls back and publishes only the save status; the console shows the storage error.",
       "command": "",
@@ -41107,8 +40887,7 @@
       "stateEffect": "state.storageError and save.status.",
       "testRefs": [
         "scripts/browser-check.ts",
-        "src/application/store/create-game-store.test.ts",
-        "src/entry/store.test.ts"
+        "src/application/store/create-game-store.test.ts"
       ]
     },
     {
@@ -41121,7 +40900,7 @@
       ],
       "source": "src/ui/screens/table/dock.tsx:189-230; src/application/store/create-game-store.ts undo/redo",
       "tests": "src/application/store/create-game-store.test.ts; scripts/browser-check.ts adjudication-persistence",
-      "evidence": "CONTRACT_TESTED",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Undo and redo controls in the dock replay the journal and persist the replayed state; a new command clears redo.",
       "command": "undo/redo",
@@ -41145,7 +40924,7 @@
       ],
       "source": "src/ui/screens/table/step-draft.ts; src/ui/screens/table/index.tsx restoredDraft",
       "tests": "src/ui/screens/table/step-draft.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "evidence": "COMPONENT_TESTED",
       "status": "COMPLIANT",
       "note": "The untouched current step draft (targets/redirect/registrations/given/BMR fields) survives a reload; a corrupt/foreign draft is ignored.",
       "command": "",
@@ -41169,7 +40948,7 @@
       ],
       "source": "src/ui/i18n/strings.ts; src/ui/i18n/locales/{ru,en,az}.ts; src/ui/i18n/translate.ts; public/assets/data/{ru_RU,az_AZ}.js",
       "tests": "src/ui/i18n/role-catalog.test.ts; src/ui/i18n/strings.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "evidence": "COMPONENT_TESTED",
       "status": "COMPLIANT",
       "note": "Every supported role has an ability in all three catalogs, the audited mechanical terms are asserted, and host-only labels in the correction, seat and sheet screens come from the locales.",
       "command": "",
@@ -41194,8 +40973,8 @@
         "SYS-PRIVACY-01"
       ],
       "source": "src/ui/screens/table/dialogs.tsx:596-680; src/ui/screens/table/helpers.ts infoText; src/ui/screens/table/cards.tsx dayHelpForms; src/ui/screens/secrets-options.ts",
-      "tests": "src/ui/screens/structure.test.ts; src/core/roles/architecture.test.ts; src/ui/screens/secrets-contract.test.ts; src/application/read-models/table.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "src/ui/screens/structure.test.ts; src/ui/screens/secrets-contract.test.ts",
+      "evidence": "COMPONENT_TESTED",
       "status": "COMPLIANT",
       "note": "The mechanically significant copies are gone: day abilities use hasAbility/hasTrueAbility, survival comes from survivalProjection and the setup options are contract-tested against secretsErrors. The Demon info minion names are display text composed from engine state.",
       "command": "",
@@ -41204,8 +40983,6 @@
       "validation": "No engine-provided option/read model for these.",
       "stateEffect": "None.",
       "testRefs": [
-        "src/application/read-models/table.test.ts",
-        "src/core/roles/architecture.test.ts",
         "src/ui/screens/secrets-contract.test.ts",
         "src/ui/screens/secrets-options.ts",
         "src/ui/screens/structure.test.ts",
@@ -41233,30 +41010,6 @@
       "testRefs": [
         "scripts/browser-check.ts",
         "src/core/engine/commands.ts"
-      ]
-    },
-    {
-      "id": "UI-083",
-      "surface": "Public",
-      "element": "publicSnapshot duplicate projection",
-      "mechanism": "architecture",
-      "ruleIds": [
-        "SYS-PRIVACY-01"
-      ],
-      "source": "src/application/read-models/index.ts publicSnapshot; src/core/model/state.ts publicGameView",
-      "tests": "src/application/read-models/read-models.test.ts",
-      "evidence": "CONTRACT_TESTED",
-      "status": "COMPLIANT",
-      "note": "publicSnapshot duplicated publicGameView and is deleted; the privacy assertions target the one public projection.",
-      "command": "",
-      "display": "Public line.",
-      "action": "None.",
-      "validation": "Two independent filters.",
-      "stateEffect": "None.",
-      "testRefs": [
-        "src/application/read-models/index.ts",
-        "src/application/read-models/read-models.test.ts",
-        "src/core/model/state.ts"
       ]
     },
     {
@@ -41291,7 +41044,7 @@
       ],
       "source": "src/ui/components/arcane/role-card.tsx:29-45",
       "tests": "src/ui/screens/structure.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "evidence": "COMPONENT_TESTED",
       "status": "COMPLIANT",
       "note": "The unused hidden RoleCard mode is deleted; typecheck and lint hold the remaining modes.",
       "command": "",
@@ -41304,38 +41057,13 @@
       ]
     },
     {
-      "id": "UI-086",
-      "surface": "Model",
-      "element": "publicRoleView",
-      "mechanism": "reference",
-      "ruleIds": [
-        "SYS-PRIVACY-01"
-      ],
-      "source": "src/core/model/state.ts:318-329",
-      "tests": "src/application/read-models/read-models.test.ts",
-      "evidence": "CONTRACT_TESTED",
-      "status": "COMPLIANT",
-      "note": "publicRoleView had no screen caller and is deleted; the player handoff uses the seat projection and the public view keeps secrets out.",
-      "command": "",
-      "display": "Public role card.",
-      "action": "None (unreachable).",
-      "validation": "No production caller.",
-      "stateEffect": "None.",
-      "testRefs": [
-        "src/application/read-models/read-models.test.ts",
-        "src/core/model/state.ts"
-      ]
-    },
-    {
       "id": "UI-087",
       "surface": "Global",
       "element": "Route and screen inventory completeness",
       "mechanism": "inventory",
-      "ruleIds": [
-        "SYS-UI-SHELL"
-      ],
+      "ruleIds": [],
       "source": "src/ui/shell.tsx; src/entry/main.ts screens",
-      "tests": "src/ui/screens/structure.test.ts; scripts/browser-check.ts",
+      "tests": "src/ui/screens/structure.test.ts; scripts/browser-check.ts routes and sheet",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "Native routes: `/`, `/bag`, `/seat`, `/secrets`, `/table`, `/player`, `/reference`, `/reference/{roleId}`, `/sheet` and `/sheet/{lang}`; `/help` and `/demo` are legacy DOM screens; an unknown path, including the removed `/public`, falls back to `/table`.",
@@ -41354,7 +41082,7 @@
   "summary": {
     "officialRules": 523,
     "engineRules": 176,
-    "uiContracts": 87,
+    "uiContracts": 85,
     "ENGINE_VERIFIED": 392,
     "UI_COVERED": 210,
     "ROLE_LEVEL_ONLY": 107,

@@ -10,6 +10,7 @@ import {
   targetBounds,
 } from "../../../application/read-models/table.ts";
 import { playerById } from "../../../core/model/state.ts";
+import { scriptCharacterRole, scriptHasCharacters } from "../../../core/model/scripts.ts";
 import { useShellPorts } from "../../ports.ts";
 import type { PreviewOutcome, ShellPorts } from "../../ports.ts";
 import { useGame } from "../../store/use-game.ts";
@@ -38,6 +39,17 @@ export function TableScreen() {
   const ports = useShellPorts();
   const snapshot = useGame(ports.game);
   const state = snapshot.state;
+  // Sandbox characters live inside the save, not in the shipped catalog. One
+  // wrapper gives every console card the script's own names, teams and text.
+  const tablePorts: typeof ports = scriptHasCharacters(state.script)
+    ? {
+        ...ports,
+        roles: {
+          ...ports.roles,
+          byId: (id) => ports.roles.byId(id) ?? scriptCharacterRole(state.script, id),
+        },
+      }
+    : ports;
   const [guidedPreference] = useState(() => ports.prefs.read("pg.guided") === "true");
   // Read the recovery record once, for the step that is current at mount: a
   // reload mid-night reopens it with the host's untouched choices.
@@ -369,7 +381,7 @@ export function TableScreen() {
     state,
     viewVersion: snapshot.viewVersion,
     barberDemonId,
-    ports,
+    ports: tablePorts,
     drafts,
     actions,
   };

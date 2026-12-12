@@ -24,6 +24,9 @@ import {
   OFFICIAL_SCRIPTS,
   badMoonRisingScript,
   parseScript,
+  scriptCharacterRole,
+  scriptHasCharacters,
+  scriptRoleTeam,
   sectsAndVioletsScript,
   troubleBrewingScript,
 } from "../../core/model/scripts.ts";
@@ -56,9 +59,12 @@ const SUPPORT_LEVEL_KEY = {
   unsupported: "scriptLevelUnsupported",
 };
 
-/** The explicit fallback is due only when the build cannot certify the pool. */
+/** The explicit fallback is due when the pool has sandbox data or cannot be certified. */
 function mixedManualOnly(script: Script): boolean {
-  return isMixedEdition(script.roles) && !scriptRunsAutomatically({ ...script, manualOnly: false });
+  return (
+    scriptHasCharacters(script) ||
+    (isMixedEdition(script.roles) && !scriptRunsAutomatically({ ...script, manualOnly: false }))
+  );
 }
 
 const TEAM_DOT: Record<string, string> = {
@@ -274,6 +280,8 @@ export function BagScreen() {
   const roleOf = (id: RoleId | null | undefined): Role => {
     const known = ports.roles.byId(id ?? "");
     if (known) return known;
+    const character = scriptCharacterRole(state.script, id);
+    if (character) return character;
     return {
       id: id ?? "",
       name: roleLabel(id),
@@ -283,10 +291,22 @@ export function BagScreen() {
     };
   };
 
+  const scriptTeamOf = (id: RoleId) => {
+    const team = scriptRoleTeam(state.script, id);
+    return team === "townsfolk" || team === "outsider" || team === "minion" || team === "demon"
+      ? team
+      : null;
+  };
+  const countsOf = (ids: RoleId[]) => bagCounts(ids, scriptTeamOf);
+
   const catalog = (): Role[] =>
     ports.roles
       .all()
       .filter((role) => SCRIPT_IDS.includes(role.edition) && role.team !== "traveller");
+  const characterRoles = (): Role[] =>
+    Object.keys(state.script?.characters ?? {})
+      .map((id) => scriptCharacterRole(state.script, id))
+      .filter((role): role is Role => role !== null);
 
   const inPool = (id: RoleId) => scriptRoles.includes(id);
   const poolRoles = (): Role[] => {
@@ -348,6 +368,7 @@ export function BagScreen() {
     try {
       const bag = randomBag(count, Math.random, scriptRoles, {
         godfatherOutsider: shiftOf(state),
+        teamOf: scriptTeamOf,
       });
       setBagError("");
       return bag;
@@ -416,12 +437,16 @@ export function BagScreen() {
     // leave the ref one ahead, and a rejected command must not either.
     if (hasGame && !window.confirm(t("ui.changeCount"))) return;
     countRef.current = next;
-    const kept = ports.presets.resize({
-      count: next,
-      roles: state.setup.roles,
-      pool: scriptRoles,
-      godfatherOutsider: shiftOf(state),
-    });
+    // Sandbox teams are not the engine's registry, so keep the host's picks and
+    // only trim the excess instead of asking the preset module to rebalance.
+    const kept = scriptHasCharacters(state.script)
+      ? state.setup.roles.slice(0, next)
+      : ports.presets.resize({
+          count: next,
+          roles: state.setup.roles,
+          pool: scriptRoles,
+          godfatherOutsider: shiftOf(state),
+        });
     const result = sendUndoable({ count: next, roles: kept });
     if (result.status !== "allowed") {
       countRef.current = state.setup.count;
@@ -519,13 +544,28 @@ export function BagScreen() {
     setPickerPreview(null);
     setArmed(false);
     let bag: AnyBag | null = null;
-    try {
-      bag = randomBag(state.setup.count, Math.random, script.roles, {
-        godfatherOutsider: shiftOf(state),
-      });
+    // A sandbox script starts empty: its characters are data, so the host
+    // builds the bag by hand instead of trusting a generated composition.
+    if (!scriptHasCharacters(script)) {
+      try {
+        bag = randomBag(state.setup.count, Math.random, script.roles, {
+          godfatherOutsider: shiftOf(state),
+          teamOf: (id) => {
+            const team = scriptRoleTeam(script, id);
+            return team === "townsfolk" ||
+              team === "outsider" ||
+              team === "minion" ||
+              team === "demon"
+              ? team
+              : null;
+          },
+        });
+        setBagError("");
+      } catch (error) {
+        setBagError(error instanceof Error ? error.message : String(error));
+      }
+    } else {
       setBagError("");
-    } catch (error) {
-      setBagError(error instanceof Error ? error.message : String(error));
     }
     const result = send({
       script,
@@ -1140,7 +1180,7 @@ export function BagScreen() {
       minion: 0,
       demon: 0,
     };
-    const got = bagCounts(state.setup.roles);
+    const got = countsOf(state.setup.roles);
     const icon: Record<string, string> = {
       townsfolk: "chef",
       outsider: "butler",
@@ -1207,7 +1247,7 @@ export function BagScreen() {
     } else if (code.startsWith("team-")) {
       const team = code.slice("team-".length) as (typeof TEAMS)[number];
       const required = compositionFor(count, state.setup.roles, shiftOf(state));
-      const got = bagCounts(state.setup.roles);
+      const got = countsOf(state.setup.roles);
       vars.count = got[team];
       vars.required = required ? required[team] : 0;
     }
@@ -1256,6 +1296,7 @@ export function BagScreen() {
       roles: state.setup.roles,
       drunkShownId: state.setup.drunkShownId,
       recipient,
+      teamOf: scriptTeamOf,
     });
     const options = candidates.filter((id) => !selected.includes(id)).map(roleOf);
     const update = (bluffs: string[]) => {
@@ -1781,6 +1822,24 @@ export function BagScreen() {
   };
 
   const recommendedMarkup = () => {
+    if (scriptHasCharacters(state.script)) {
+      return (
+        <div className="bag-empty flex flex-col items-start gap-3 rounded-md border border-dashed border-edge p-5">
+          <p className={NOTE}>{t("sandboxManualHint")}</p>
+          <button
+            className="btn btn--accent"
+            type="button"
+            data-act="manual-tab"
+            onClick={() => {
+              setTab("manual");
+              setPoolMode(false);
+            }}
+          >
+            {t("tab.manual")}
+          </button>
+        </div>
+      );
+    }
     if (isCustom && scriptRoles.length < 5) {
       return (
         <div className="bag-empty flex flex-col items-start gap-3 rounded-md border border-dashed border-edge p-5">
@@ -1824,10 +1883,15 @@ export function BagScreen() {
   // The picker shows the current script's pool; a custom pool keeps the full
   // catalog so the host can add roles the draft does not list yet.
   const groupedRoles = (): Array<{ team: (typeof TEAMS)[number]; roles: Role[] }> => {
-    const roles = isOfficial ? poolRoles() : catalog();
+    const seen = new Set<RoleId>();
+    const roles = isOfficial ? poolRoles() : catalog().concat(characterRoles());
     return TEAMS.map((team) => ({
       team,
-      roles: roles.filter((role) => role.team === team),
+      roles: roles.filter((role) => {
+        if (role.team !== team || seen.has(role.id)) return false;
+        seen.add(role.id);
+        return true;
+      }),
     })).filter((group) => group.roles.length > 0);
   };
 
@@ -1925,7 +1989,7 @@ export function BagScreen() {
         <div className="grid gap-3">
           {groupedRoles().map((group) => {
             const required = compositionFor(count, state.setup.roles, shiftOf(state));
-            const selected = bagCounts(state.setup.roles)[group.team];
+            const selected = countsOf(state.setup.roles)[group.team];
             const wanted = required?.[group.team] ?? 0;
             const delta = selected - wanted;
             return (
@@ -1961,6 +2025,7 @@ export function BagScreen() {
       pool: scriptRoles,
       from: id,
       godfatherOutsider: shiftOf(state),
+      teamOf: scriptTeamOf,
     });
 
   const swapRole = (from: RoleId, to: RoleId) => {
@@ -1980,6 +2045,7 @@ export function BagScreen() {
       to,
       scriptRoles,
       Math.random,
+      scriptTeamOf,
     );
     if (!next) {
       setBagError(t("random.noSwap"));
@@ -2008,7 +2074,7 @@ export function BagScreen() {
   const randomMarkup = () => {
     const rolled = TEAMS.map((team) => ({
       team,
-      roles: state.setup.roles.filter((id) => roleTeam(id) === team).map(roleOf),
+      roles: state.setup.roles.filter((id) => scriptTeamOf(id) === team).map(roleOf),
     })).filter((group) => group.roles.length);
     return (
       <div className="bag-random grid gap-3">
@@ -2231,7 +2297,12 @@ export function BagScreen() {
   const scriptPreviewMarkup = () => {
     if (!pickerPreview || pickerChoice !== "custom") return null;
     const script = pickerPreview.script;
-    const counts = bagCounts(script.roles);
+    const counts = bagCounts(script.roles, (id) => {
+      const team = scriptRoleTeam(script, id);
+      return team === "townsfolk" || team === "outsider" || team === "minion" || team === "demon"
+        ? team
+        : null;
+    });
     const teamText = TEAMS.map((team) => `${teamName(team)} ${counts[team]}`).join(" · ");
     return (
       <div
@@ -2250,7 +2321,7 @@ export function BagScreen() {
         {pickerPreview.travellers && pickerPreview.travellers.length ? (
           <span className={NOTE}>{t("scriptTravellersIgnored")}</span>
         ) : null}
-        {supportMarkup(script.roles, script)}
+        {scriptHasCharacters(script) ? null : supportMarkup(script.roles, script)}
       </div>
     );
   };
@@ -2731,7 +2802,7 @@ export function BagScreen() {
               <b>{t("warning")}:</b> {t("dealAgain")}. {t("newGame")}. {t("discussWarning")}
             </div>
           ) : null}
-          {mixed ? (
+          {mixed || scriptHasCharacters(state.script) ? (
             <div
               className={`setup-banner mt-3 rounded-md border px-3 py-2.5 text-[12px] leading-relaxed ${
                 automaticMixed
@@ -2753,6 +2824,7 @@ export function BagScreen() {
                   type="checkbox"
                   data-manual-only
                   checked={manualOnly}
+                  disabled={scriptHasCharacters(state.script)}
                   onChange={(event) => {
                     if (!confirmSetupEdit()) return;
                     send({
@@ -2941,7 +3013,11 @@ export function BagScreen() {
                 )}
                 <div className="setup-composition mt-3">{compositionMarkup()}</div>
                 <p className={`mt-2 ${NOTE}`}>{t("legalNotBalanced")}</p>
-                <div className="mt-2">{supportMarkup(scriptRoles, state.script)}</div>
+                <div className="mt-2">
+                  {scriptHasCharacters(state.script)
+                    ? null
+                    : supportMarkup(scriptRoles, state.script)}
+                </div>
               </section>
 
               {state.setup.roles.some(
@@ -2988,7 +3064,7 @@ export function BagScreen() {
                     {count} {t("players")}
                   </b>
                   {TEAMS.map((team) => {
-                    const got = bagCounts(state.setup.roles)[team];
+                    const got = countsOf(state.setup.roles)[team];
                     const wanted = composition?.[team] ?? 0;
                     return (
                       <span key={team} className="inline-flex items-center gap-1 tabular-nums">

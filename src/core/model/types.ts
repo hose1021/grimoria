@@ -105,17 +105,34 @@ export interface ChoiceResult {
 }
 
 export type CommandResult = AllowedResult | RejectedResult | ChoiceResult;
-export type Team = "townsfolk" | "outsider" | "minion" | "demon" | "traveller";
+export type Team = "townsfolk" | "outsider" | "minion" | "demon" | "traveller" | "fabled";
 export type Alignment = "good" | "evil";
 export type ScriptEdition = "tb" | "bmr" | "snv" | "custom";
 export type RoleId = string;
+
+/** The teams a sandbox character definition may declare. */
+export type ScriptCharacterTeam = "townsfolk" | "outsider" | "minion" | "demon" | "fabled";
+
+/**
+ * One character an imported script carries itself. It is data for the host,
+ * never an engine role: a script with definitions runs manually only.
+ */
+export interface ScriptCharacter {
+  id: RoleId;
+  name: string;
+  team: ScriptCharacterTeam;
+  ability: string;
+  firstNight?: number | null;
+  otherNight?: number | null;
+  reminders?: string[];
+}
 
 export interface Role {
   id: RoleId;
   name: string;
   ability?: string;
   team: Team;
-  edition: "tb" | "bmr" | "snv" | "traveller";
+  edition: "tb" | "bmr" | "snv" | "traveller" | "custom";
   image?: string | string[];
   firstNight?: number | null;
   otherNight?: number | null;
@@ -127,6 +144,10 @@ export interface Script {
   name: string;
   edition: ScriptEdition;
   roles: RoleId[];
+  /** Sandbox character definitions, keyed by role id. Official scripts omit it. */
+  characters?: Record<RoleId, ScriptCharacter>;
+  /** Recommended travellers the script lists; they never enter the bag. */
+  travellers?: RoleId[];
   source?: string;
   author?: string;
   manualOnly?: boolean;

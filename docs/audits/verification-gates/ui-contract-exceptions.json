@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "exceptions": [
+    {
+      "id": "UI-007",
+      "reason": "The count stepper is a local control. setup.test.ts asserts the 5-15 bound and the value reaches bagUpdate, but no browser case isolates the stepper.",
+      "decidedBy": "Chief",
+      "date": "2026-12-12"
+    },
+    {
+      "id": "UI-008",
+      "reason": "The selected-vs-required counters are pure compositionFor and bagCounts output; presets.test.ts and setup.test.ts assert the values. No browser case reads the counters in isolation.",
+      "decidedBy": "Chief",
+      "date": "2026-12-12"
+    },
+    {
+      "id": "UI-011",
+      "reason": "The Drunk mask is a setup secret rendered in the bag. lunatic-setup exercises the same secret surface for the Lunatic, but no case isolates the Drunk mask.",
+      "decidedBy": "Chief",
+      "date": "2026-12-12"
+    },
+    {
+      "id": "UI-018",
+      "reason": "A roster reset during a running game is guarded by lifecycle.test.ts. The UI only renders the rejection, and no focused case covers that transition.",
+      "decidedBy": "Chief",
+      "date": "2026-12-12"
+    },
+    {
+      "id": "UI-025",
+      "reason": "The Drunk's false information pair is a secrets-screen value. The engine test asserts the pair; the screen has no dedicated behavior test.",
+      "decidedBy": "Chief",
+      "date": "2026-12-12"
+    },
+    {
+      "id": "UI-005",
+      "reason": "Surface: the table guided-details preference. The pg.guided key is written and read in table/index.tsx, but phone acceptance checks layout only and no browser case asserts the open/closed state or that the preference stays local.",
+      "decidedBy": "Chief",
+      "date": "2026-12-12"
+    },
+    {
+      "id": "UI-013",
+      "reason": "Surface: the bag Godfather direction control. godfather-card opens the card but never toggles godfatherOutsider, so no browser case asserts the +1/-1 direction.",
+      "decidedBy": "Chief",
+      "date": "2026-12-12"
+    },
+    {
+      "id": "UI-027",
+      "reason": "Surface: the read-only BMR/SnV summary on the secrets screen. secrets-checks covers TB obligations and does not assert this summary or its start gate.",
+      "decidedBy": "Chief",
+      "date": "2026-12-12"
+    },
+    {
+      "id": "UI-028",
+      "reason": "Surface: the secrets start button. secrets-checks does not assert the disabled state while a setup error is open; the engine gate is unit-tested in setupErrors.",
+      "decidedBy": "Chief",
+      "date": "2026-12-12"
+    },
+    {
+      "id": "UI-036",
+      "reason": "Surface: the night dock end-night preview. table surface does not assert that preview and apply reuse the same command identity.",
+      "decidedBy": "Chief",
+      "date": "2026-12-12"
+    },
+    {
+      "id": "UI-056",
+      "reason": "Surface: the day Gossip statement panel. No browser case exercises Gossip; only seeded engine states cover the statement.",
+      "decidedBy": "Chief",
+      "date": "2026-12-12"
+    },
+    {
+      "id": "UI-072",
+      "reason": "Surface: the /help screen. routes and sheet reaches /help but does not assert the 72-role catalog or the night-order tables.",
+      "decidedBy": "Chief",
+      "date": "2026-12-12"
+    }
+  ]
+}

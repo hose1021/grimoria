@@ -6,9 +6,20 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Make the UI verification gate behavioral: CONTRACT_TESTED now needs a UI test whose name carries the rule id, every verified engine rule needs a UI contract or a dated exception; the generator fails instead of inventing coverage (#735).
+
+### Added
+
+- Import community scripts with characters outside the official 72 as manual sandbox data: the catalog supplies name, team and ability for published characters, unknown ids require a full definition, Travellers stay out of the bag, Fabled characters stay data, and the Storyteller runs the game by hand with working teams, corrections, notes, winner and export/import.
+
 ### Fixed
 
 - Read the Fabled and Loric script-import refusal in the host's language with the refused characters named in `ru`, `en` and `az`, instead of the Russian sentence in every locale (#729).
+- Label a projected death list as the default until the Storyteller edits it, stop building a UI-invented number range for information answers, and name the home cast counter by its scenario (#738).
+- Ask the Storyteller for the false answer at every Trouble Brewing or Bad Moon Rising information step while a living, unimpaired Vortox is in play, including one created mid-game, and make the Storyteller choose a false pair and character for a one-of-two answer instead of the automatic queue showing true information. A journal recorded under an older ruleset keeps its automatic answer, so old saves still replay and undo.
+- Keep one queue entry per night step key and one effect id per Witch night, so a repeated conditional trigger (the Grandmother death card) or a repeated Witch curse on the same seat does not break the state invariants. A journal recorded under an older ruleset keeps the old Witch effect id, so old saves still replay and undo.
 
 ## [0.20.0] - 2026-12-11
 

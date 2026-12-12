@@ -1077,6 +1077,31 @@
       "name": "an existing 404.html is served for an unknown path"
     },
     {
+      "key": "scripts/simulate.test.ts::failures group by their rule, error code or failing role",
+      "file": "scripts/simulate.test.ts",
+      "name": "failures group by their rule, error code or failing role"
+    },
+    {
+      "key": "scripts/simulate.test.ts::the CLI reads the game count, seed, script and collect mode",
+      "file": "scripts/simulate.test.ts",
+      "name": "the CLI reads the game count, seed, script and collect mode"
+    },
+    {
+      "key": "scripts/simulate.test.ts::the duplicate night step and Witch effect seeds complete (BMR-GRANDMOTHER-01, SNV-WITCH-01)",
+      "file": "scripts/simulate.test.ts",
+      "name": "the duplicate night step and Witch effect seeds complete (BMR-GRANDMOTHER-01, SNV-WITCH-01)"
+    },
+    {
+      "key": "scripts/simulate.test.ts::the rule oracle checks pinned outcomes and reports no discrepancy",
+      "file": "scripts/simulate.test.ts",
+      "name": "the rule oracle checks pinned outcomes and reports no discrepancy"
+    },
+    {
+      "key": "scripts/simulate.test.ts::the same seed gives the same journal and command ids",
+      "file": "scripts/simulate.test.ts",
+      "name": "the same seed gives the same journal and command ids"
+    },
+    {
       "key": "scripts/verification/browser-registry.test.ts::a legacy sequence is marked full-run only, so a focused run cannot start mid-state",
       "file": "scripts/verification/browser-registry.test.ts",
       "name": "a legacy sequence is marked full-run only, so a focused run cannot start mid-state"
@@ -1207,6 +1232,26 @@
       "name": "F-021 the step given gate has a unit oracle"
     },
     {
+      "key": "scripts/verification/gate-rules.test.ts::a BROWSER_VERIFIED contract must name a browser case the suite runs",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a BROWSER_VERIFIED contract must name a browser case the suite runs"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a COMPONENT_TESTED contract needs an existing src/ui test",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a COMPONENT_TESTED contract needs an existing src/ui test"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a COMPONENT_TESTED contract needs its cited test in the manifest",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a COMPONENT_TESTED contract needs its cited test in the manifest"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a contract exception fails when the contract already has behavioral evidence",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a contract exception fails when the contract already has behavioral evidence"
+    },
+    {
       "key": "scripts/verification/gate-rules.test.ts::a contract source check reports every missing path",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "a contract source check reports every missing path"
@@ -1227,6 +1272,16 @@
       "name": "a contract that cites a missing source file fails and names the contract"
     },
     {
+      "key": "scripts/verification/gate-rules.test.ts::a CONTRACT_TESTED contract fails without a UI test whose name carries its rule id",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a CONTRACT_TESTED contract fails without a UI test whose name carries its rule id"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a CONTRACT_TESTED contract passes when a UI test name carries its rule id",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a CONTRACT_TESTED contract passes when a UI test name carries its rule id"
+    },
+    {
       "key": "scripts/verification/gate-rules.test.ts::a missing citing test fails a verified rule",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "a missing citing test fails a verified rule"
@@ -1235,6 +1290,11 @@
       "key": "scripts/verification/gate-rules.test.ts::a removed test fails without an allowlist entry",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "a removed test fails without an allowlist entry"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a rule exception reason must name its rule id",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a rule exception reason must name its rule id"
     },
     {
       "key": "scripts/verification/gate-rules.test.ts::a running citing test passes a verified rule",
@@ -1250,6 +1310,11 @@
       "key": "scripts/verification/gate-rules.test.ts::a test that becomes skipped counts as removed coverage",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "a test that becomes skipped counts as removed coverage"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a UI contract exception needs a reason and cannot be stale",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a UI contract exception needs a reason and cannot be stale"
     },
     {
       "key": "scripts/verification/gate-rules.test.ts::an allowlist entry for a living test is stale and fails",
@@ -1277,6 +1342,11 @@
       "name": "an atomic entry with a host-choice row is partial"
     },
     {
+      "key": "scripts/verification/gate-rules.test.ts::an excepted contract does not cover its rules",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "an excepted contract does not cover its rules"
+    },
+    {
       "key": "scripts/verification/gate-rules.test.ts::an official rule without an atomic entry is role-level, never verified",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "an official rule without an atomic entry is role-level, never verified"
@@ -1285,6 +1355,11 @@
       "key": "scripts/verification/gate-rules.test.ts::dropping an atomic mapping fails without an allowlist entry",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "dropping an atomic mapping fails without an allowlist entry"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::every verified rule needs a UI contract or an explicit exception",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "every verified rule needs a UI contract or an explicit exception"
     },
     {
       "key": "scripts/verification/source-text.test.ts::commandReferences counts dispatch sites but not comment mentions",
@@ -1325,6 +1400,21 @@
       "key": "scripts/verification/source-text.test.ts::testDeclarations treats every test in a skipped suite as skipped",
       "file": "scripts/verification/source-text.test.ts",
       "name": "testDeclarations treats every test in a skipped suite as skipped"
+    },
+    {
+      "key": "scripts/verification/sync-ui-contracts.test.ts::sync-ui-contracts fails on an unmentioned verified rule",
+      "file": "scripts/verification/sync-ui-contracts.test.ts",
+      "name": "sync-ui-contracts fails on an unmentioned verified rule"
+    },
+    {
+      "key": "scripts/verification/sync-ui-contracts.test.ts::sync-ui-contracts passes when the verified rule has an exception",
+      "file": "scripts/verification/sync-ui-contracts.test.ts",
+      "name": "sync-ui-contracts passes when the verified rule has an exception"
+    },
+    {
+      "key": "scripts/verification/sync-ui-contracts.test.ts::sync-ui-contracts rejects a stale rule exception",
+      "file": "scripts/verification/sync-ui-contracts.test.ts",
+      "name": "sync-ui-contracts rejects a stale rule exception"
     },
     {
       "key": "scripts/verification/verify-grimoria.test.ts::a release plan clears inherited selectors and keeps the full suite",
@@ -2162,6 +2252,11 @@
       "name": "a reset command clears the legacy undo snapshot"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a save with the pre-gate Witch effect id loads and stays undoable (SNV-WITCH-01)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a save with the pre-gate Witch effect id loads and stays undoable (SNV-WITCH-01)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a split Vortox outcome asks before applying the Mayor's redirection (TB-MAYOR-01, SNV-VORTOX-01)",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a split Vortox outcome asks before applying the Mayor's redirection (TB-MAYOR-01, SNV-VORTOX-01)"
@@ -2235,6 +2330,11 @@
       "key": "src/application/store/create-game-store.test.ts::an invalid legacy save is backed up and the fresh game can be saved",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "an invalid legacy save is backed up and the fresh game can be saved"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::an old mixed Vortox save imports with undo available (SNV-VORTOX-02)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "an old mixed Vortox save imports with undo available (SNV-VORTOX-02)"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::an undone id leaves the ledger and applies again",
@@ -2715,6 +2815,11 @@
       "key": "src/core/engine/bmr.test.ts::a night Outsider death does not wake the Godfather (ROLE-GODFATHER-004)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a night Outsider death does not wake the Godfather (ROLE-GODFATHER-004)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a night step with an existing key is not queued twice (BMR-GRANDMOTHER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a night step with an existing key is not queued twice (BMR-GRANDMOTHER-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::a player executed on the Mastermind's extra day loses for their team",
@@ -3325,6 +3430,11 @@
       "key": "src/core/engine/bmr.test.ts::the Grandmother cannot choose an evil grandchild (BMR-GRANDMOTHER-02)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "the Grandmother cannot choose an evil grandchild (BMR-GRANDMOTHER-02)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::the Grandmother death step is not queued again after it completes (BMR-GRANDMOTHER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Grandmother death step is not queued again after it completes (BMR-GRANDMOTHER-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::the Grandmother dies only when the Demon kills the grandchild (ROLE-GRANDMOTHER-004)",
@@ -6087,6 +6197,16 @@
       "name": "a certified mixed script composes one official queue across TB, BMR and S&V (MIXED-QUEUE-01)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::a dead Vortox gives true information again (SNV-VORTOX-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a dead Vortox gives true information again (SNV-VORTOX-02)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a dealt Vortox hides a foreign information answer and asks the host (SNV-VORTOX-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a dealt Vortox hides a foreign information answer and asks the host (SNV-VORTOX-02)"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::a definition-only mixed script sets up, wakes, saves and replays (MIXED-DEFINITION-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a definition-only mixed script sets up, wakes, saves and replays (MIXED-DEFINITION-01)"
@@ -6172,9 +6292,39 @@
       "name": "a Philosopher with the Minstrel ability makes the other seats drunk until dusk tomorrow (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::a poisoned Vortox gives true information again (SNV-VORTOX-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a poisoned Vortox gives true information again (SNV-VORTOX-02)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a Sects & Violets information role keeps its own Vortox answer (SNV-VORTOX-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a Sects & Violets information role keeps its own Vortox answer (SNV-VORTOX-02)"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::a TB-only custom script keeps the Trouble Brewing win rules (MIXED-VICTORY-03)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a TB-only custom script keeps the Trouble Brewing win rules (MIXED-VICTORY-03)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a Vortox character answer never names the real character (SNV-VORTOX-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a Vortox character answer never names the real character (SNV-VORTOX-02)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a Vortox false pair never names a character a chosen player has (SNV-VORTOX-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a Vortox false pair never names a character a chosen player has (SNV-VORTOX-02)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a Vortox the Pit-Hag creates during play hides the next information answer (SNV-VORTOX-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a Vortox the Pit-Hag creates during play hides the next information answer (SNV-VORTOX-02)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::an old mixed Vortox journal still replays and keeps its undo (SNV-VORTOX-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "an old mixed Vortox journal still replays and keeps its undo (SNV-VORTOX-02)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::an unknown character stays explicitly unsupported (MIXED-SAFETY-01)",
@@ -6185,6 +6335,16 @@
       "key": "src/core/engine/mixed.test.ts::cross-edition abilities apply through the same effect graph and replay (MIXED-EFFECT-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "cross-edition abilities apply through the same effect graph and replay (MIXED-EFFECT-01)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::every numeric information path names values when it asks the host",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "every numeric information path names values when it asks the host"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::the current version refuses the truthful answer of an old Vortox journal (SNV-VORTOX-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "the current version refuses the truthful answer of an old Vortox journal (SNV-VORTOX-02)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::the native Minstrel resolves when an execution suspends poison on a borrowed Minstrel (BMR-MINSTREL-01, SNV-PHILOSOPHER-02, SYS-EFFECTS-04)",
@@ -6742,6 +6902,11 @@
       "name": "a host answer to the Dreamer and the Sage changes no game state and stays private (SNV-DREAMER-01, SNV-SAGE-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a journal recorded before the gate keeps the old Witch effect id (SNV-WITCH-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a journal recorded before the gate keeps the old Witch effect id (SNV-WITCH-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ-01)"
@@ -7110,6 +7275,11 @@
       "key": "src/core/engine/snv.test.ts::a second living Demon may make the Barber swap (SNV-BARBER-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a second living Demon may make the Barber swap (SNV-BARBER-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a second Witch curse on the same seat keeps its own effect id (SNV-WITCH-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a second Witch curse on the same seat keeps its own effect id (SNV-WITCH-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a Sects & Violets Demon outcome recorded under the earlier ruleset keeps its death",
@@ -8725,6 +8895,61 @@
       "key": "src/core/model/rules.test.ts::the outsider-count modifiers reproduce the legacy formula",
       "file": "src/core/model/rules.test.ts",
       "name": "the outsider-count modifiers reproduce the legacy formula"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::a full custom definition is accepted, an incomplete one is rejected with its id (SYS-SANDBOX-02)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "a full custom definition is accepted, an incomplete one is rejected with its id (SYS-SANDBOX-02)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::a names-only script tool JSON imports as a manual sandbox with catalog data (SYS-SANDBOX-01)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "a names-only script tool JSON imports as a manual sandbox with catalog data (SYS-SANDBOX-01)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::a published character keeps its token and a homebrew one asks for none (SYS-SANDBOX-11)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "a published character keeps its token and a homebrew one asks for none (SYS-SANDBOX-11)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::a sandbox bag deals to 7 and 10 players and keeps the team counters (SYS-SANDBOX-05)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "a sandbox bag deals to 7 and 10 players and keeps the team counters (SYS-SANDBOX-05)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::a sandbox script forces manual-only play with no night queue and no win check (SYS-SANDBOX-10)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "a sandbox script forces manual-only play with no night queue and no win check (SYS-SANDBOX-10)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::an official script cannot carry character definitions (SYS-SANDBOX-09)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "an official script cannot carry character definitions (SYS-SANDBOX-09)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::duplicate ids are refused with a clear reason (SYS-SANDBOX-03)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "duplicate ids are refused with a clear reason (SYS-SANDBOX-03)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::export and import keep the sandbox definitions and dealt roles (SYS-SANDBOX-06)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "export and import keep the sandbox definitions and dealt roles (SYS-SANDBOX-06)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::official scripts keep their roster and support level (SYS-SANDBOX-08)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "official scripts keep their roster and support level (SYS-SANDBOX-08)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::state validation accepts a defined role and rejects an undeclared one (SYS-SANDBOX-07)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "state validation accepts a defined role and rejects an undeclared one (SYS-SANDBOX-07)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::travellers stay out of the bag and a Fabled definition never becomes a seat (SYS-SANDBOX-04)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "travellers stay out of the bag and a Fabled definition never becomes a seat (SYS-SANDBOX-04)"
     },
     {
       "key": "src/core/model/script-definition.test.ts::a host-choice role lowers the level but keeps automatic play",
@@ -11502,6 +11727,11 @@
       "key": "scripts/browser-check.ts::routes and sheet",
       "file": "scripts/browser-check.ts",
       "name": "routes and sheet"
+    },
+    {
+      "key": "scripts/browser-check.ts::sandbox-script",
+      "file": "scripts/browser-check.ts",
+      "name": "sandbox-script"
     },
     {
       "key": "scripts/browser-check.ts::savant-visits",

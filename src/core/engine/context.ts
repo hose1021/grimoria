@@ -156,6 +156,10 @@ export function playerName(state: GameState, id: string): string {
 
 // Queue insertion shared by the night builder and the S&V replacement path.
 export function insertStepInto(queue: NightStep[], step: NightStep) {
+  if (queue.some((candidate) => candidate.key === step.key)) return;
+  // A step key is the identity of one night step. A conditional trigger can
+  // fire again after its step completed (the Grandmother death card), and a
+  // second entry with the same key would break the queue invariants.
   const at = queue.findIndex((candidate) => (candidate.order || 0) > (step.order || 0));
   if (at === -1) queue.push(step);
   else queue.splice(at, 0, step);
