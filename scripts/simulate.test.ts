@@ -41,7 +41,7 @@ test("the same seed gives the same journal and command ids", () => {
 });
 
 test("the rule oracle checks pinned outcomes and reports no discrepancy", () => {
-  const out = play(["--games", "10", "--seed", "3000", "--script", "bmr", "--workers", "1"]);
+  const out = play(["--games", "10", "--seed", "3000", "--script", "tb", "--workers", "1"]);
   const line = out.split("\n").find((entry) => entry.startsWith("oracle:"));
   assert.ok(line, "the run prints the oracle line");
   assert.match(line!, /discrepancies=0/);
