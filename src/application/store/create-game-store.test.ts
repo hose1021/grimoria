@@ -2348,7 +2348,7 @@ test("an old mixed Vortox save imports with undo available (SNV-VORTOX-02)", () 
     name: "Mixed Vortox save",
     edition: "custom",
     source: "file",
-    roles: [...Object.values(assignment)],
+    roles: Object.values(assignment),
   };
   state.scriptId = state.script.id;
   state.setup.count = 7;
