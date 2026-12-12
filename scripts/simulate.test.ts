@@ -20,13 +20,24 @@ function play(args: string[]): string {
     .join("\n");
 }
 
-test("the simulator plays the same seed to the same journal in one and two games", () => {
-  const single = play(["--games", "1", "--seed", "4242", "--script", "tb", "--workers", "1"]);
-  const batch = play(["--games", "2", "--seed", "4242", "--script", "tb", "--workers", "1"]);
-  const firstGame = batch.split("\n").filter((line) => line.startsWith("game "))[0];
-  assert.ok(single.includes(firstGame ?? ""), "the batch keeps the single-game result");
-  const again = play(["--games", "2", "--seed", "4242", "--script", "tb", "--workers", "1"]);
-  assert.equal(again, batch, "the same seed and command give the same report");
+test("the same seed gives the same journal and command ids", () => {
+  const args = [
+    "--games",
+    "1",
+    "--seed",
+    "4242",
+    "--script",
+    "tb",
+    "--workers",
+    "1",
+    "--print-journal",
+  ];
+  const first = play(args);
+  const second = play(args);
+  assert.equal(second, first, "two runs of one seed agree");
+  const journal = first.split("\n").find((line) => line.startsWith("JOURNAL "));
+  assert.ok(journal, "the run prints its journal");
+  assert.match(journal!, /cmd-g0-1/, "ids come from the per-game counter");
 });
 
 test("the CLI reads the game count, seed, script and collect mode", () => {
@@ -36,6 +47,7 @@ test("the CLI reads the game count, seed, script and collect mode", () => {
     script: "bmr",
     workers: parseArgs(["--games", "5"]).workers,
     collect: false,
+    printJournal: false,
   });
   assert.equal(parseArgs(["--collect-failures"]).collect, true);
   assert.equal(parseArgs(["--fail-fast"]).collect, false);

@@ -22,7 +22,12 @@ import {
   requiredBluffs,
   roleTeam,
 } from "../src/core/model/rules.ts";
-import { orderedPlayers, publicGameView, validateState } from "../src/core/model/state.ts";
+import {
+  orderedPlayers,
+  publicGameView,
+  realTeamOf,
+  validateState,
+} from "../src/core/model/state.ts";
 import { presetBag } from "../src/core/model/presets.ts";
 import type { PresetBag } from "../src/core/model/presets.ts";
 import {
@@ -35,6 +40,8 @@ import {
   canonicalState,
   currentStep,
   demonChangePending,
+  evilTwinHolder,
+  evilTwinPartnerMissing,
   infoForStep,
   isImpaired,
   madnessReviewsDue,
@@ -63,6 +70,7 @@ interface Options {
   script: ScriptId;
   workers: number;
   collect: boolean;
+  printJournal: boolean;
 }
 
 const KEY = "pg.game.v4";
@@ -76,6 +84,7 @@ export function parseArgs(argv: string[]): Options {
     script: "tb",
     workers: Math.max(1, Math.min(4, cpus().length)),
     collect: false,
+    printJournal: false,
   };
   for (let index = 0; index < argv.length; index += 1) {
     const flag = argv[index];
@@ -86,6 +95,8 @@ export function parseArgs(argv: string[]): Options {
     } else if (flag === "--seed") {
       options.seed = Number(value) || 1;
       index += 1;
+    } else if (flag === "--print-journal") {
+      options.printJournal = true;
     } else if (flag === "--collect-failures") {
       options.collect = true;
     } else if (flag === "--fail-fast") {
@@ -507,7 +518,7 @@ function legalGame(script: ScriptId, rng: () => number, seed: number): PreparedG
     const ports: StorePorts = {
       storage,
       clock: { now: () => new Date("2026-12-12T12:00:00.000Z") },
-      ids: { next: (prefix = "cmd") => prefix + "-dry-" + seed + "-" + ++dryIds },
+      ids: { next: (prefix = "cmd") => prefix + "-gdry-" + seed + "-" + ++dryIds },
       random: { seed: () => 1 },
     };
     const game = createGameStore(ports);
@@ -928,6 +939,22 @@ function playDay(host: Host): void {
   }
 }
 
+function pairEvilTwin(host: Host): boolean {
+  const state = host.game.state;
+  if (!evilTwinPartnerMissing(state)) return false;
+  const holder = evilTwinHolder(state);
+  if (!holder) return false;
+  const partner = orderedPlayers(state).find(
+    (player) =>
+      player.alive && player.id !== holder.id && realTeamOf(player) !== realTeamOf(holder),
+  );
+  if (!partner) return false;
+  const result = applyCandidate(host, "manualCorrection", {
+    change: { kind: "twin", playerId: holder.id, value: partner.id, reason: "simulation" },
+  });
+  return result?.status === "allowed";
+}
+
 function playGame(options: Options, index: number): InvariantCounts {
   const seed = options.seed + index;
   const rng = mulberry32(seed);
@@ -938,7 +965,7 @@ function playGame(options: Options, index: number): InvariantCounts {
   const ports: StorePorts = {
     storage,
     clock: { now: () => new Date("2026-12-12T12:00:00.000Z") },
-    ids: { next: (prefix = "cmd") => `${prefix}-${seed}-${++gameIds}` },
+    ids: { next: (prefix = "cmd") => `${prefix}-g${index}-${++gameIds}` },
     random: { seed: () => seed },
   };
   const game = createGameStore(ports);
@@ -1010,7 +1037,12 @@ function playGame(options: Options, index: number): InvariantCounts {
       );
     if (state.phase === "night") {
       if (currentStep(state)) playNight(host);
-      else run(host, "endNight", {});
+      else {
+        const end = attempt(host, "endNight", {});
+        if (end.status === "allowed") run(host, "endNight", {});
+        else if (pairEvilTwin(host)) continue;
+        else fail(host, "endNight rejected: " + JSON.stringify(end).slice(0, 300));
+      }
       continue;
     }
     if (state.phase === "day") {
@@ -1068,6 +1100,8 @@ function playGame(options: Options, index: number): InvariantCounts {
     fail(host, "the imported game differs from the exported state");
   // An import starts a new history by design, so the state is the comparison.
   host.counts.roundTrip += 1;
+  if (options.printJournal)
+    process.stdout.write("JOURNAL " + JSON.stringify(state.journal?.entries ?? []) + "\n");
   return host.counts;
 }
 
