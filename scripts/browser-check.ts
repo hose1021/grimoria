@@ -1080,15 +1080,18 @@ async function sandboxScriptFromPaste() {
 
   await page.reload();
   await settled();
-  const reloaded = (
-    await page
-      .locator("[data-game-table] button")
-      .evaluateAll((els) => els.map((el) => el.getAttribute("aria-label") ?? ""))
-  )
-    .join(" ")
-    .toLowerCase();
-  assert.ok(reloaded.includes("nightmaw"), "the sandbox script survives a reload");
-  assert.ok(reloaded.includes("ashwarden"), "the seats keep their sandbox roles");
+  const restored = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    return {
+      id: store.state.script?.id ?? "",
+      characters: Object.keys(store.state.script?.characters ?? {}),
+      roles: Object.values(store.state.players ?? {}).map((player) => player.roleId),
+    };
+  });
+  assert.ok(restored.id.startsWith("custom-"), "the sandbox script survives a reload");
+  assert.ok(restored.characters.includes("ashwarden"), "the definitions survive a reload");
+  assert.ok(restored.roles.includes("ashwarden"), "the seats keep their sandbox roles");
+  assert.ok(restored.roles.includes("nightmaw"), "the Demon seat keeps its sandbox role");
 }
 
 export const browserCases: BrowserCase[] = [
