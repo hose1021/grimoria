@@ -1087,6 +1087,11 @@
       "name": "the CLI reads the game count, seed, script and collect mode"
     },
     {
+      "key": "scripts/simulate.test.ts::the rule oracle checks pinned outcomes and reports no discrepancy",
+      "file": "scripts/simulate.test.ts",
+      "name": "the rule oracle checks pinned outcomes and reports no discrepancy"
+    },
+    {
       "key": "scripts/simulate.test.ts::the same seed gives the same journal and command ids",
       "file": "scripts/simulate.test.ts",
       "name": "the same seed gives the same journal and command ids"

@@ -40,6 +40,15 @@ test("the same seed gives the same journal and command ids", () => {
   assert.match(journal!, /cmd-g0-1/, "ids come from the per-game counter");
 });
 
+test("the rule oracle checks pinned outcomes and reports no discrepancy", () => {
+  const out = play(["--games", "10", "--seed", "3000", "--script", "tb", "--workers", "1"]);
+  const line = out.split("\n").find((entry) => entry.startsWith("oracle:"));
+  assert.ok(line, "the run prints the oracle line");
+  assert.match(line!, /discrepancies=0/);
+  const checked = Number(/checked=(\d+)/.exec(line!)?.[1] ?? "0");
+  assert.ok(checked > 0, "the run exercises at least one rule");
+});
+
 test("the CLI reads the game count, seed, script and collect mode", () => {
   assert.deepEqual(parseArgs(["--games", "5", "--seed", "7", "--script", "bmr"]), {
     games: 5,
