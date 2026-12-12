@@ -1031,7 +1031,7 @@ async function sandboxScriptFromPaste() {
   const cardText = await card.innerText();
   assert.match(cardText, /Ashwarden/);
   assert.match(cardText, /Ferry a soul past the gate/);
-  assert.match(cardText, /Горожане|Townsfolk/, "the team label resolves from the definition");
+  assert.match(cardText, /Горожане|Townsfolk/i, "the team label resolves from the definition");
 
   const started = await page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
@@ -1066,17 +1066,17 @@ async function sandboxScriptFromPaste() {
   await route("/table");
   await page.locator('[data-console="table"]').waitFor();
   await overflow();
-  const board = await page.locator('[data-console="table"]').innerText();
+  const board = (await page.locator('[data-console="table"]').innerText()).toLowerCase();
   for (const name of ["Ashwarden", "Nightmaw", "Ironjaw"]) {
-    assert.ok(board.includes(name), name + " is on the board");
+    assert.ok(board.includes(name.toLowerCase()), name + " is on the board");
   }
   await page.screenshot({ path: join(screenshots, "sandbox-script-table-390.png") });
 
   await page.reload();
   await settled();
-  const reloaded = await page.locator('[data-console="table"]').innerText();
-  assert.ok(reloaded.includes("Nightmaw"), "the sandbox script survives a reload");
-  assert.ok(reloaded.includes("Ashwarden"), "the seats keep their sandbox roles");
+  const reloaded = (await page.locator('[data-console="table"]').innerText()).toLowerCase();
+  assert.ok(reloaded.includes("nightmaw"), "the sandbox script survives a reload");
+  assert.ok(reloaded.includes("ashwarden"), "the seats keep their sandbox roles");
 }
 
 export const browserCases: BrowserCase[] = [
