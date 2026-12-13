@@ -225,6 +225,7 @@ export function setRoster(state: GameState, count: number): GameState {
   state.setup.godfatherOutsider = 1;
   state.setup.grandmotherId = null;
   delete state.setup.bountyHunterEvilId;
+  delete state.setup.marionetteShownId;
   state.setup.evilTwinGoodId = null;
   state.setup.evilTwinGoodPlayerId = null;
   state.setup.evilTwinPlayerId = null;
@@ -913,6 +914,13 @@ function validateStateStructure(value: unknown): string[] {
       }
     check(setup.herringId == null || ref(setup.herringId), "Invalid red herring.");
     check(setup.drunkShownId == null || inScript(setup.drunkShownId), "Invalid Drunk mask.");
+    check(
+      setup.marionetteShownId == null ||
+        (typeof setup.marionetteShownId === "string" &&
+          inScript(setup.marionetteShownId) &&
+          ["townsfolk", "outsider"].includes(roleTeam(setup.marionetteShownId) || "")),
+      "Invalid Marionette mask.",
+    );
     check(
       !(Array.isArray(setup.roles) && setup.roles.includes("lunatic")) ||
         (setup.lunaticShownId != null && inScript(setup.lunaticShownId)),

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "CAR-ALHADIKHIA-01",
+      "roleId": "alhadikhia",
+      "edition": "carousel",
+      "level": "host-choice",
+      "revision": "r3492",
+      "requirement": "Each night*, you may choose 3 players (all players learn who): each silently chooses to live or die, but if all live, all die.",
+      "assertingTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Al-Hadikhia chooses three players on later nights (CAR-ALHADIKHIA-01)"
+        }
+      ]
+    }
+  ]
+}

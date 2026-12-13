@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "CAR-MARIONETTE-01",
+      "roleId": "marionette",
+      "edition": "carousel",
+      "level": "host-choice",
+      "revision": "r3474",
+      "requirement": "You think you are a good character, but you are not. The Demon knows who you are. [You neighbor the Demon]",
+      "assertingTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Marionette is shown a good character and neighbours the Demon (CAR-MARIONETTE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a Marionette away from the Demon is rejected (CAR-MARIONETTE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Marionette mask must be a good character not in play (CAR-MARIONETTE-01)"
+        }
+      ]
+    }
+  ]
+}

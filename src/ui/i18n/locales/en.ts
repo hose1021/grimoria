@@ -333,6 +333,9 @@ export default {
   recommended: "Teaching set",
   bluffs: "Demon bluffs",
   drunkShown: "Drunk is shown",
+  marionetteShown: "Marionette is shown",
+  marionetteHint:
+    "Choose a good character not in play: the Marionette sees it. The Marionette must sit next to the Demon.",
   herring: "Red herring",
   deal: "Deal roles",
   dealAgain: "Deal again",
@@ -1125,6 +1128,14 @@ export default {
   "error.drunk-team": "The Drunk can be shown a Townsfolk only.",
   "error.drunk-outside-script": "The Drunk's shown role is not in the selected script.",
   "error.drunk-inplay": "The Drunk's shown role must not be in play.",
+  "error.marionette-shown": "Choose the good character the Marionette is shown.",
+  "error.marionette-team": "The Marionette can be shown a good character only.",
+  "error.marionette-outside-script":
+    "The Marionette's shown character is not in the selected script.",
+  "error.marionette-inplay": "The Marionette's shown character must not be in play.",
+  "error.marionette-unused":
+    "The Marionette's shown character is set but no Marionette is in play.",
+  "error.marionette-neighbor": "The Marionette must sit next to the Demon.",
   "error.lunatic-shown": "Choose the Demon the Lunatic is shown.",
   "error.lunatic-team": "The Lunatic can be shown a Demon only.",
   "error.lunatic-outside-script": "The Lunatic's shown Demon is not in the selected script.",
@@ -1451,6 +1462,12 @@ export default {
   "note.bmr.grandmotherDeath": "The Demon killed the grandchild. The Grandmother dies.",
   "note.carousel.bountyhunter": "Show the Bounty Hunter one evil player.",
   "note.carousel.general": "Ask the Storyteller which side is winning.",
+  "note.carousel.balloonist":
+    "Show the Balloonist a player of a different character type than last night.",
+  "note.carousel.harpy":
+    "Choose two players: tomorrow the first is mad that the second is evil, or one or both might die.",
+  "note.carousel.alhadikhia":
+    "Choose three players; all players learn who. Each silently chooses to live or die; if all live, all die.",
   alignmentGood: "Good is winning",
   alignmentEvil: "Evil is winning",
   alignmentNeither: "Neither side is winning",

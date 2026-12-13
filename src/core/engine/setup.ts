@@ -32,6 +32,7 @@ export function setupErrors(state: GameState): SetupProblem[] {
     roles: state.setup.roles,
     bluffs: state.setup.bluffs,
     drunkShownId: state.setup.drunkShownId,
+    marionetteShownId: state.setup.marionetteShownId ?? null,
     lunaticShownId: state.setup.lunaticShownId,
     pool: state.script.roles,
     godfatherOutsider: state.setup.godfatherOutsider || 1,
@@ -83,6 +84,27 @@ export function setupErrors(state: GameState): SetupProblem[] {
       code: "bounty-hunter-evil",
       message: "В мешке нет Охотника за головами.",
     });
+  }
+  // Marionette r3474: "You neighbour the Demon." The check needs dealt seats,
+  // so it runs only after the assignment.
+  const marionette = orderedPlayers(state).find((player) => player.roleId === "marionette");
+  const demon = orderedPlayers(state).find(
+    (player) => player.roleId && scriptRoleTeam(state.script, player.roleId) === "demon",
+  );
+  if (marionette && demon) {
+    const seats = state.order.filter((id) => playerById(state, id));
+    const left = seats.indexOf(marionette.id);
+    const right = seats.indexOf(demon.id);
+    const adjacent =
+      left >= 0 &&
+      right >= 0 &&
+      (Math.abs(left - right) === 1 || Math.abs(left - right) === seats.length - 1);
+    if (!adjacent) {
+      errors.push({
+        code: "marionette-neighbor",
+        message: "Марионетка должна сидеть рядом с Демоном.",
+      });
+    }
   }
   return errors;
 }
@@ -344,9 +366,11 @@ export function dealGame(
     const shown =
       roleId === "drunk"
         ? state.setup.drunkShownId
-        : roleId === "lunatic"
-          ? state.setup.lunaticShownId
-          : roleId;
+        : roleId === "marionette"
+          ? state.setup.marionetteShownId
+          : roleId === "lunatic"
+            ? state.setup.lunaticShownId
+            : roleId;
     player.roleId = roleId || null;
     player.shownRoleId = shown || null;
     const roleTeamValue = roleId ? scriptRoleTeam(state.script, roleId) : null;

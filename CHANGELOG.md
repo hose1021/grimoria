@@ -13,6 +13,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Added
 
+- Play the Marionette, Balloonist, Banshee, Harpy and Al-Hadikhia from the Al vs Al carousel: the engine records the Marionette's shown character and seat check, the Balloonist's nightly player, the Harpy's two targets, the Al-Hadikhia's three public targets and the Banshee's public Demon-kill announcement, while the Storyteller resolves the remaining table rules (#481).
 - Import community scripts with characters outside the official 72 as manual sandbox data: the catalog supplies name, team and ability for published characters, unknown ids require a full definition, Travellers stay out of the bag, Fabled characters stay data, and the Storyteller runs the game by hand with working teams, corrections, notes, winner and export/import.
 
 ### Fixed

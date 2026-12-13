@@ -241,6 +241,8 @@ export interface Setup {
   grandmotherId: string | null;
   /** Bounty Hunter r3396: the Townsfolk character that starts evil. */
   bountyHunterEvilId?: RoleId | null;
+  /** Marionette r3474: the good character the player thinks they are. */
+  marionetteShownId?: RoleId | null;
   evilTwinGoodId: RoleId | null;
   evilTwinGoodPlayerId: string | null;
   evilTwinPlayerId: string | null;

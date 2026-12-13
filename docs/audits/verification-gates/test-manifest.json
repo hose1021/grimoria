@@ -937,9 +937,9 @@
       "name": "the Gambler and the Pukka declare their resolver on the night-step capability"
     },
     {
-      "key": "scripts/role-ownership.test.ts::the ledger covers all 77 supported roles once",
+      "key": "scripts/role-ownership.test.ts::the ledger covers all 82 supported roles once",
       "file": "scripts/role-ownership.test.ts",
-      "name": "the ledger covers all 77 supported roles once"
+      "name": "the ledger covers all 82 supported roles once"
     },
     {
       "key": "scripts/role-ownership.test.ts::the owner classifier separates a capability from an engine branch",
@@ -3882,6 +3882,16 @@
       "name": "two Outsider deaths in one day still give the Godfather one night kill (ROLE-GODFATHER-005)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::a Marionette away from the Demon is rejected (CAR-MARIONETTE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a Marionette away from the Demon is rejected (CAR-MARIONETTE-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::a non-Demon or impaired Banshee death stays silent (CAR-BANSHEE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a non-Demon or impaired Banshee death stays silent (CAR-BANSHEE-01)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::a wrong Alsaahir guess spends the day and does not win (CAR-ALSAAHIR-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "a wrong Alsaahir guess spends the day and does not win (CAR-ALSAAHIR-01)"
@@ -3892,9 +3902,19 @@
       "name": "an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::the Al-Hadikhia chooses three players on later nights (CAR-ALHADIKHIA-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Al-Hadikhia chooses three players on later nights (CAR-ALHADIKHIA-01)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::the Alsaahir wins for good on a correct public guess (CAR-ALSAAHIR-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "the Alsaahir wins for good on a correct public guess (CAR-ALSAAHIR-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Balloonist learns one player each night (CAR-BALLOONIST-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Balloonist learns one player each night (CAR-BALLOONIST-01)"
     },
     {
       "key": "src/core/engine/carousel.test.ts::the Bounty Hunter reveals one seat and never repeats it (CAR-BOUNTYHUNTER-01, CAR-BOUNTYHUNTER-03)",
@@ -3912,6 +3932,11 @@
       "name": "the dead Plague Doctor records the gained Minion ability once (CAR-PLAGUEDOCTOR-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::the Demon's kill of the Banshee is announced publicly (CAR-BANSHEE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Demon's kill of the Banshee is announced publicly (CAR-BANSHEE-01)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::the Fisherman records one private advice per game (CAR-FISHERMAN-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "the Fisherman records one private advice per game (CAR-FISHERMAN-01)"
@@ -3920,6 +3945,21 @@
       "key": "src/core/engine/carousel.test.ts::the General learns the Storyteller's judgment every night (CAR-GENERAL-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "the General learns the Storyteller's judgment every night (CAR-GENERAL-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Harpy chooses two players every night (CAR-HARPY-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Harpy chooses two players every night (CAR-HARPY-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Marionette is shown a good character and neighbours the Demon (CAR-MARIONETTE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Marionette is shown a good character and neighbours the Demon (CAR-MARIONETTE-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Marionette mask must be a good character not in play (CAR-MARIONETTE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Marionette mask must be a good character not in play (CAR-MARIONETTE-01)"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::.11 keeps the #630 contracts without the #629 rules, and 2026-12-06 keeps only the token reveals",
@@ -6762,9 +6802,9 @@
       "name": "script limits accept mixed editions while rejecting unknown roles and short rosters"
     },
     {
-      "key": "src/core/engine/setup.test.ts::the AL VS AL 2.3 script imports manual-only with the Bounty Hunter (SYS-SCRIPTS-05)",
+      "key": "src/core/engine/setup.test.ts::the AL VS AL 2.3 script imports with the Bounty Hunter (SYS-SCRIPTS-05)",
       "file": "src/core/engine/setup.test.ts",
-      "name": "the AL VS AL 2.3 script imports manual-only with the Bounty Hunter (SYS-SCRIPTS-05)"
+      "name": "the AL VS AL 2.3 script imports with the Bounty Hunter (SYS-SCRIPTS-05)"
     },
     {
       "key": "src/core/engine/setup.test.ts::the automatic Lunatic mask follows a Demon chosen later and reaches the dealt card (BMR-LUNATIC-01)",

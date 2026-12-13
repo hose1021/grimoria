@@ -146,6 +146,16 @@ export const CAROUSEL_CHARACTERS = {
     edition: "carousel",
     support: "requires-storyteller-choice",
   },
+  balloonist: {
+    team: "townsfolk",
+    edition: "carousel",
+    support: "requires-storyteller-choice",
+  },
+  banshee: {
+    team: "townsfolk",
+    edition: "carousel",
+    support: "requires-storyteller-choice",
+  },
   fisherman: {
     team: "townsfolk",
     edition: "carousel",
@@ -158,6 +168,21 @@ export const CAROUSEL_CHARACTERS = {
   },
   alsaahir: {
     team: "townsfolk",
+    edition: "carousel",
+    support: "requires-storyteller-choice",
+  },
+  marionette: {
+    team: "minion",
+    edition: "carousel",
+    support: "requires-storyteller-choice",
+  },
+  harpy: {
+    team: "minion",
+    edition: "carousel",
+    support: "requires-storyteller-choice",
+  },
+  alhadikhia: {
+    team: "demon",
     edition: "carousel",
     support: "requires-storyteller-choice",
   },

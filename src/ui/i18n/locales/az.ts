@@ -350,6 +350,9 @@ export default {
   recommended: "Öyrədici dəst",
   bluffs: "Demonun blefləri",
   drunkShown: "Sərxoşa göstərilən rol",
+  marionetteShown: "Marionetkaya göstərilən rol",
+  marionetteHint:
+    "Oyunda olmayan yaxşı personaj seçin: Marionetka onu görür. Marionetka Demonun yanında oturmalıdır.",
   herring: "Yanıldıcı hədəf",
   deal: "Rolları payla",
   dealAgain: "Yenidən payla",
@@ -1116,6 +1119,14 @@ export default {
   "error.drunk-team": "Sərxoşa yalnız Şəhər sakini göstərilə bilər.",
   "error.drunk-outside-script": "Sərxoşa göstərilən rol seçilmiş ssenariyə daxil deyil.",
   "error.drunk-inplay": "Sərxoşa göstərilən rol oyunda olmamalıdır.",
+  "error.marionette-shown": "Marionetkanın görəcəyi yaxşı personajı seçin.",
+  "error.marionette-team": "Marionetkaya yalnız yaxşı personaj göstərilə bilər.",
+  "error.marionette-outside-script":
+    "Marionetkaya göstərilən personaj seçilmiş ssenariyə daxil deyil.",
+  "error.marionette-inplay": "Marionetkaya göstərilən personaj oyunda olmamalıdır.",
+  "error.marionette-unused":
+    "Marionetkanın göstərilən personajı təyin edilib, amma Marionetka oyunda deyil.",
+  "error.marionette-neighbor": "Marionetka Demonun yanında oturmalıdır.",
   "error.lunatic-shown": "Dəlinin görəcəyi Demonu seçin.",
   "error.lunatic-team": "Dəliyə yalnız Demon göstərilə bilər.",
   "error.lunatic-outside-script": "Dəliyə göstərilən Demon seçilmiş ssenariyə daxil deyil.",
@@ -1437,6 +1448,12 @@ export default {
   "note.bmr.grandmotherDeath": "Demon nəvəni öldürdü. Nənə ölür.",
   "note.carousel.bountyhunter": "Baş ovçusuna bir pis oyunçu göstərin.",
   "note.carousel.general": "Hekayəçidən soruşun: hansı tərəf qazanır?",
+  "note.carousel.balloonist":
+    "Balonçıya keçən gecəkindən fərqli personaj tipində olan oyunçu göstərin.",
+  "note.carousel.harpy":
+    "İki oyunçu seçin: sabah birinci ikincinin pis olduğuna dəlidir, ya da biri və ya hər ikisi ölə bilər.",
+  "note.carousel.alhadikhia":
+    "Üç oyunçu seçin, hamı kimləri seçdiyinizi bilir. Hər biri səssizcə yaşamaq və ya ölmək qərarı verir; hamı yaşasa, hamı ölür.",
   alignmentGood: "Yaxşı qazanır",
   alignmentEvil: "Pis qazanır",
   alignmentNeither: "Heç biri qazanmır",

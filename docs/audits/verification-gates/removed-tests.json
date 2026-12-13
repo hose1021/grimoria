@@ -275,6 +275,10 @@
     "scripts/role-ownership.test.ts::the ledger covers all 73 supported roles once": "#481 adds the General to the ledger, so the count becomes 74.",
     "scripts/role-ownership.test.ts::the ledger covers all 74 supported roles once": "#481 adds the Fisherman to the ledger, so the count becomes 75.",
     "scripts/role-ownership.test.ts::the ledger covers all 75 supported roles once": "#481 adds the Plague Doctor to the ledger, so the count becomes 76.",
-    "scripts/role-ownership.test.ts::the ledger covers all 76 supported roles once": "#481 adds the Alsaahir to the ledger, so the count becomes 77."
+    "scripts/role-ownership.test.ts::the ledger covers all 76 supported roles once": "#481 adds the Alsaahir to the ledger, so the count becomes 77.",
+    "scripts/role-ownership.test.ts::the ledger covers all 77 supported roles once": "#481 adds the Marionette to the ledger, so the count becomes 78.",
+    "scripts/role-ownership.test.ts::the ledger covers all 78 supported roles once": "#481 adds the Balloonist to the ledger, so the count becomes 79.",
+    "scripts/role-ownership.test.ts::the ledger covers all 79 supported roles once": "#481 adds the Banshee, Harpy and Al-Hadikhia to the ledger, so the count becomes 82.",
+    "src/core/engine/setup.test.ts::the AL VS AL 2.3 script imports manual-only with the Bounty Hunter (SYS-SCRIPTS-05)": "#481 supports every Al vs Al role, so the import test asserts automatic compatibility instead."
   }
 }

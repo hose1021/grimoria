@@ -283,6 +283,20 @@ function normalizeBag(state: GameState) {
     }
   }
 
+  if (!roles.includes("marionette")) {
+    delete state.setup.marionetteShownId;
+  } else {
+    const current = state.setup.marionetteShownId;
+    const teamOf = scriptTeamOf(state);
+    const good = (id: string) => teamOf(id) === "townsfolk" || teamOf(id) === "outsider";
+    const valid =
+      current && scriptRoles.includes(current) && good(current) && !roles.includes(current);
+    if (!valid) {
+      const unused = scriptRoles.filter((id) => good(id) && !roles.includes(id));
+      state.setup.marionetteShownId = unused[0] || null;
+    }
+  }
+
   const needed = requiredBluffs(state.setup.count);
   if (!needed) {
     state.setup.bluffs = [];
@@ -407,6 +421,8 @@ export function bagUpdate(
     state.setup.bluffs = patch.bluffs.slice();
   }
   if (patch.drunkShownId !== undefined) state.setup.drunkShownId = patch.drunkShownId;
+  if (patch.marionetteShownId !== undefined)
+    state.setup.marionetteShownId = patch.marionetteShownId;
   if (patch.lunaticShownId !== undefined) {
     state.setup.lunaticShownId = patch.lunaticShownId;
     if (patch.lunaticShownExplicit === undefined && state.setup.lunaticShownExplicit !== undefined)

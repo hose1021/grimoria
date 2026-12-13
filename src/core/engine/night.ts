@@ -175,7 +175,9 @@ export function targetBounds(step: NightStep): TargetBounds {
         ? 0
         : step.targetMode === "two"
           ? 2
-          : 1;
+          : step.targetMode === "po"
+            ? 3
+            : 1;
   return { min, max: step.bmr || step.sv ? step.maxTargets || 0 : min };
 }
 
@@ -204,6 +206,7 @@ export function makeRoleStep(
     given: null,
     result: null,
     note: null,
+    ...(declared?.noteKey ? { noteKey: declared.noteKey } : {}),
     pending: null,
     done: false,
     skipped: false,
@@ -510,16 +513,44 @@ function logPlagueDoctorDeath(state: GameState, ports: CommandExecutionContext) 
 }
 
 /**
+ * Banshee r3395: "If the Demon kills you, all players learn this." The
+ * announcement is public; a kill by anything but the Demon, or a Banshee
+ * without the ability, stays silent. The extra nomination and vote are a
+ * table rule the host tracks.
+ */
+function logBansheeDeath(state: GameState, ports: CommandExecutionContext) {
+  const death = state.deaths.find(
+    (entry) => entry.roleId === "banshee" && entry.demon === true && entry.impaired !== true,
+  );
+  if (!death) return;
+  const title = "Банши: пробуждение";
+  if (state.log.some((entry) => entry.title === title)) return;
+  addLog(
+    state,
+    {
+      secret: false,
+      kind: "ability",
+      title,
+      detail:
+        "Банши погибла от Демона. Все игроки узнают это. Она может номинировать дважды за день и голосовать дважды за номинацию.",
+      playerId: death.playerId,
+    },
+    ports,
+  );
+}
+
+/**
  * The carousel's conditional additions. The Bounty Hunter queues its repeat
  * once per death, at the printed other-night position, without repeating a
  * shown player. The Plague Doctor logs its death so the host gains the Minion
- * ability.
+ * ability. The Banshee announces a Demon kill publicly.
  */
 export function appendCarouselConditionalSteps(
   state: GameState,
   ports: CommandExecutionContext = systemPorts,
 ) {
   logPlagueDoctorDeath(state, ports);
+  logBansheeDeath(state, ports);
   const night = nightAt(state).number;
   const holder = orderedPlayers(state).find(
     (player) => player.alive && player.roleId === "bountyhunter",
@@ -831,6 +862,9 @@ export function completeStep(
   }
   if (!step.bmr && !step.sv && step.targetMode === "two" && targets.length !== 2) {
     return { ok: false, errorCode: "error.41", error: "Выберите двух разных игроков." };
+  }
+  if (!step.bmr && !step.sv && step.targetMode === "po" && targets.length !== 3) {
+    return { ok: false, errorCode: "error.39", error: "Выберите трёх игроков." };
   }
 
   if (step.kind === "system") {
