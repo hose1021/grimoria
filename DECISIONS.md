@@ -104,3 +104,10 @@ Each entry is a dated heading followed by exactly four bullets: `Date`, `Decisio
 - Decision: A pull request with green CI on the current HEAD squash-merges into `dev`; the owner's `merge PR #N` message is no longer required. Auto-merge, self-approval and bypassing a required check stay forbidden.
 - Reason: The owner removed the extra gate. The green gate and the independent review already prove the change.
 - Consequence: The agent merges its own green pull requests into `dev`. A `main` merge still bumps the version, tags the release and merges back into `dev`.
+
+## 2026-12-13 - The owner pre-authorizes repository operations
+
+- Date: 2026-12-13
+- Decision: Commits, pushes, tags and publication from this repository need no separate request. Destructive git and filesystem commands are allowed inside this repository and its `../grimoria-*` worktrees.
+- Reason: The owner removed the per-action confirmation. The repository and its worktrees are the owner's.
+- Consequence: Paths outside the repository keep the default caution, and the shared-checkout git guard still protects a checkout another session is using.

@@ -97,6 +97,16 @@ through ports. Durable decisions are ADRs in [docs/adr/](docs/adr/); start with
 
 ## Boundaries
 
+### Owner authorization
+
+The owner gives a standing authorization for this repository:
+
+- Commit, push, tag and publish releases from this repository without a
+  separate request.
+- Run destructive git and filesystem commands (`git reset --hard`, `git clean`,
+  `rm -rf`, branch deletion, force-push) inside this repository and its
+  `../grimoria-*` worktrees. Outside them, the default caution applies.
+
 ### Never
 
 - Enable auto-merge, approve your own changes or bypass a required check. A PR
