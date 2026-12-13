@@ -32,7 +32,9 @@ test("the diff decides the tier from its highest-risk path", () => {
     "R3",
     "a role dossier is rule metadata, not gameplay code",
   );
-  assert.equal(classify(["src/core/engine/commands.ts"]), "R3");
+  assert.equal(classify(["src/core/engine/commands.ts"]), "R2");
+  assert.equal(classify(["src/core/model/state.ts"]), "R2");
+  assert.equal(classify(["src/core/model/validated.ts"]), "R2");
   assert.equal(
     classify(["src/application/ports/index.ts"]),
     "R3",
@@ -47,10 +49,62 @@ test("the diff decides the tier from its highest-risk path", () => {
 });
 
 const body = (risk: string, extra = "- `npm run verify` pass.") =>
-  `Issue: #519\nRisk: ${risk}\nEvidence:\n${extra}`;
+  `Issue: #519\nRisk: ${risk}\nRules check: compliant\n- [Monk r3124](https://wiki.bloodontheclocktower.com/index.php?title=Monk&oldid=3124)\nEvidence:\n${extra}`;
+
+test("an engine or model change is a gameplay R2, not an unknown R3", () => {
+  assert.equal(classify(["src/core/engine/night.ts"]), "R2");
+  assert.equal(classify(["src/core/model/rules.ts"]), "R2");
+  assert.equal(classify(["src/core/engine/night.ts", "docs/x.md"]), "R2");
+});
+
+test("R2 and R3 need exactly one Rules check verdict", () => {
+  const complete = (verdict: string) =>
+    `Issue: #519\nRisk: R2\n${verdict}Evidence:\n- BMR-SAILOR-01 [Sailor r1768](https://wiki.bloodontheclocktower.com/index.php?title=Sailor&oldid=1768) src/core/roles/sailor/role.test.ts\n- RED: failed.\n- GREEN: passes.\n`;
+  const paths = ["src/core/roles/sailor/role.ts"];
+  const missing = checkRisk(complete(""), paths);
+  assert.ok(missing.errors.some((error) => error.includes("exactly one `Rules check:`")));
+  const twice = checkRisk(complete("Rules check: compliant\nRules check: unverified\n"), paths);
+  assert.ok(twice.errors.some((error) => error.includes("exactly one")));
+  const invalid = checkRisk(complete("Rules check: maybe\n"), paths);
+  assert.ok(invalid.errors.some((error) => error.includes("unknown Rules check verdict")));
+  const unpinned = checkRisk(
+    complete("Rules check: compliant\n").replace("?title=Sailor&oldid=1768", "?title=Sailor"),
+    paths,
+  );
+  assert.ok(unpinned.errors.some((error) => error.includes("compliant Rules check needs")));
+  const pinned = checkRisk(complete("Rules check: compliant\n"), paths);
+  assert.equal(pinned.ok, true, pinned.errors.join("\n"));
+});
+
+test("R3 needs a rule statement and a concrete evidence bullet", () => {
+  const paths = ["scripts/verification/gates.ts"];
+  const bodyFor = (extra: string) =>
+    `Issue: #519\nRisk: R3\nRules check: compliant\nEvidence:\n${extra}`;
+  const noBullet = checkRisk(bodyFor(""), paths);
+  assert.ok(noBullet.errors.some((error) => error.includes("concrete Evidence bullet")));
+  const noRule = checkRisk(bodyFor("- `npm run verify` passes."), paths);
+  assert.ok(noRule.errors.some((error) => error.includes("affected rule ids")));
+  const noRuleStatement = checkRisk(
+    bodyFor("- No rule is touched.\n- `npm run verify` passes."),
+    paths,
+  );
+  assert.equal(noRuleStatement.ok, true, noRuleStatement.errors.join("\n"));
+  const ruleId = checkRisk(
+    bodyFor(
+      "- SYS-STATE-03 is unchanged [source](https://wiki.bloodontheclocktower.com/index.php?title=Glossary&oldid=3403).\n- `npm run verify` passes.",
+    ),
+    paths,
+  );
+  assert.equal(ruleId.ok, true, ruleId.errors.join("\n"));
+});
 
 test("a declared tier below the diff, a missing issue, risk or evidence fails", () => {
-  assert.equal(checkRisk(body("R3"), ["src/core/engine/commands.ts"]).ok, true);
+  assert.equal(
+    checkRisk(body("R3", "- No rule is touched.\n- `npm run verify` pass."), [
+      "scripts/verification/gates.ts",
+    ]).ok,
+    true,
+  );
   assert.equal(checkRisk(body("R0"), ["src/core/engine/commands.ts"]).ok, false);
   assert.equal(checkRisk(body("R1"), ["src/core/roles/sailor/role.ts"]).ok, false);
   assert.equal(checkRisk(body("R1"), ["src/ui/shell.tsx"]).ok, true);
@@ -77,7 +131,7 @@ test("each tier needs the evidence its risk implies", () => {
     "R2 needs pinned source, revision and RED/GREEN evidence",
   );
   assert.equal(
-    checkRisk(body("R3", ""), ["src/core/engine/commands.ts"]).ok,
+    checkRisk(body("R3", ""), ["scripts/verification/gates.ts"]).ok,
     false,
     "R3 needs a concrete evidence bullet",
   );
@@ -95,7 +149,7 @@ test("R2 rejects a body without pinned sources, revision or RED/GREEN", () => {
   const paths = ["src/core/roles/monk/role.ts"];
   assert.equal(checkRisk(complete, paths).ok, true);
   assert.equal(
-    checkRisk(complete.replace("wiki.bloodontheclocktower.com", "example.org"), paths).ok,
+    checkRisk(complete.replaceAll("wiki.bloodontheclocktower.com", "example.org"), paths).ok,
     false,
   );
   assert.equal(
@@ -105,8 +159,9 @@ test("R2 rejects a body without pinned sources, revision or RED/GREEN", () => {
 });
 
 test("a mixed gameplay and R3 diff keeps the gameplay evidence", () => {
-  const body = "Issue: #519\nRisk: R3\nEvidence:\n- `npm run verify` passes.\n";
-  const paths = ["src/core/roles/sailor/role.ts", "src/core/engine/commands.ts"];
+  const body =
+    "Issue: #519\nRisk: R3\nRules check: compliant\n- [Monk r3124](https://wiki.bloodontheclocktower.com/index.php?title=Monk&oldid=3124)\nEvidence:\n- `npm run verify` passes.\n";
+  const paths = ["src/core/roles/sailor/role.ts", "scripts/verification/gates.ts"];
   const result = checkRisk(body, paths);
   assert.equal(result.ok, false);
   assert.ok(
@@ -142,7 +197,7 @@ test("cited evidence must resolve to a real test file and a registry rule", () =
       id === "BMR-SAILOR-01" && file === "src/core/roles/sailor/role.test.ts",
   };
   const r2 =
-    "Issue: #519\nRisk: R2\nEvidence:\n- BMR-SAILOR-01 [Sailor r1768](https://wiki.bloodontheclocktower.com/index.php?title=Sailor&oldid=1768) covered by src/core/roles/sailor/role.test.ts\n- RED: failed.\n- GREEN: passes.\n";
+    "Issue: #519\nRisk: R2\nRules check: compliant\nEvidence:\n- BMR-SAILOR-01 [Sailor r1768](https://wiki.bloodontheclocktower.com/index.php?title=Sailor&oldid=1768) covered by src/core/roles/sailor/role.test.ts\n- RED: failed.\n- GREEN: passes.\n";
   const paths = ["src/core/roles/sailor/role.ts"];
   assert.equal(checkRisk(r2, paths, context).ok, true);
   assert.ok(
@@ -178,7 +233,14 @@ test("a proven release metadata diff is R0 without extra artifacts", () => {
   const release = body("R0", "- `node scripts/check-version.ts` passed.");
   assert.equal(checkRisk(release, paths).ok, false, "the file names alone keep the package tier");
   assert.equal(checkRisk(release, paths, { releaseMetadataOnly: true }).ok, true);
-  assert.equal(checkRisk(body("R3"), paths, { releaseMetadataOnly: true }).ok, true);
+  assert.equal(
+    checkRisk(
+      body("R3", "- No rule is touched.\n- `node scripts/check-version.ts` passed."),
+      paths,
+      { releaseMetadataOnly: true },
+    ).ok,
+    true,
+  );
 });
 
 test("a changed-file list may be NUL or newline separated", () => {

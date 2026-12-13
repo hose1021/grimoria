@@ -11,8 +11,6 @@ export type Tier = "R0" | "R1" | "R2" | "R3";
 const ORDER: readonly Tier[] = ["R0", "R1", "R2", "R3"];
 
 const R3 = [
-  "src/core/engine/",
-  "src/core/model/",
   "src/core/commands/",
   "src/infrastructure/storage/",
   "src/infrastructure/offline/",
@@ -47,7 +45,7 @@ const R3 = [
   "scripts/fetch-official.ts",
   "scripts/official-pins.ts",
 ];
-const R2 = ["src/core/roles/", "src/application/"];
+const R2 = ["src/core/roles/", "src/core/engine/", "src/core/model/", "src/application/"];
 const R1 = ["src/ui/", "css/"];
 const R0 = ["README.md", "CHANGELOG.md", "DECISIONS.md", "docs/"];
 
@@ -98,6 +96,29 @@ function sectionText(body: string, heading: RegExp): string | null {
 
 function evidenceChunk(body: string): string {
   return sectionText(body, /^Evidence:\s*$/) ?? sectionText(body, /^## Verification\b/) ?? "";
+}
+
+const OLDID = /https:\/\/wiki\.bloodontheclocktower\.com\/[^\s)\]]*[?&]oldid=\d+\b/i;
+const VERDICTS: Record<string, true> = { compliant: true, conflict: true, unverified: true };
+
+/** A rule-owned change may declare that it touches no game rule. */
+function statesNoRule(body: string): boolean {
+  return /^\s*(?:[-*]\s+)?no (?:game )?rules? (?:is|are) touched\b/im.test(body);
+}
+
+/**
+ * A change at R2 or above names the Rules check verdict exactly once. A
+ * compliant verdict pins the source, unless the change states that it touches
+ * no game rule.
+ */
+function rulesCheckFailures(body: string): string[] {
+  const lines = [...body.matchAll(/^Rules check:\s*(.*)$/gm)];
+  if (lines.length !== 1) return ["the body needs exactly one `Rules check:` line"];
+  const verdict = lines[0]![1]!.trim();
+  if (!VERDICTS[verdict]) return [`unknown Rules check verdict: ${verdict}`];
+  if (verdict === "compliant" && !OLDID.test(body) && !statesNoRule(body))
+    return ["a compliant Rules check needs a pinned oldid source or an explicit no-rule statement"];
+  return [];
 }
 
 function citedTestFiles(text: string): string[] {
@@ -153,9 +174,17 @@ function evidenceFailures(tier: Tier, body: string, context: RiskEvidenceContext
 
     if (!/https:\/\/wiki\.bloodontheclocktower\.com\/[^\s)\]]*[?&]oldid=\d+\b/i.test(body))
       failures.push("R2 needs the official source link with its pinned revision");
-    if (!/^\s*[-*]\s*RED:[ \t]*\S/im.test(body)) failures.push("R2 needs RED evidence");
-    if (!/^\s*[-*]\s*GREEN:[ \t]*\S/im.test(body)) failures.push("R2 needs GREEN evidence");
+    if (!/^\s*[-*]\s+RED:[ \t]*\S/im.test(body)) failures.push("R2 needs RED evidence");
+    if (!/^\s*[-*]\s+GREEN:[ \t]*\S/im.test(body)) failures.push("R2 needs GREEN evidence");
     failures.push(...missingTestFiles(tier, body, context));
+    return failures;
+  }
+  if (tier === "R3") {
+    const failures: string[] = [];
+    if (!/^\s*[-*]\s+\S/m.test(evidenceChunk(body)))
+      failures.push("R3 needs at least one concrete Evidence bullet");
+    if (!ruleIds(body).length && !statesNoRule(body))
+      failures.push("R3 needs the affected rule ids or an explicit no-rule statement");
     return failures;
   }
   return [];
@@ -188,6 +217,9 @@ export function checkRisk(
     if (obligations.has(tier))
       for (const error of evidenceFailures(tier, body, context))
         if (!errors.includes(error)) errors.push(error);
+  // Every obligation at R2 and above reports the Rules check verdict.
+  if ([...obligations].some((tier) => ORDER.indexOf(tier) >= ORDER.indexOf("R2")))
+    for (const error of rulesCheckFailures(body)) if (!errors.includes(error)) errors.push(error);
   return { ok: errors.length === 0, errors };
 }
 
