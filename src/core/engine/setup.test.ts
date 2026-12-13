@@ -36,6 +36,7 @@ import {
   startNight,
 } from "./index.ts";
 import { badMoonRisingScript, parseScript } from "../model/scripts.ts";
+import { scriptCompatibility } from "../model/script-definition.ts";
 import type { RandomBag } from "../model/rules.ts";
 import type { Role, RoleId, ScriptEdition } from "../model/types.ts";
 
@@ -356,6 +357,41 @@ test("the Drunk and Lunatic masks never become bluffs or public information (TB-
   assert.equal(lunaticPublic.includes("lunatic"), false);
   assert.equal(lunaticPublic.includes(lunaticGame.bag.lunaticShownId!), false);
   assert.equal(lunaticPublic.includes('"bluffs"'), false);
+});
+
+test("the AL VS AL 2.3 script imports manual-only with the Bounty Hunter (SYS-SCRIPTS-05)", () => {
+  const text = readFileSync(
+    new URL("../../../fixtures/scripts/al-vs-al-2.3.json", import.meta.url),
+    "utf8",
+  );
+  const official = JSON.parse(
+    readFileSync(new URL("../../../docs/official/roles.json", import.meta.url), "utf8"),
+  ) as { ability?: string; edition?: string; id: string; name: string; team: string }[];
+  const catalog: Role[] = official.map((role) => ({
+    id: role.id,
+    name: role.name,
+    team: role.team as Role["team"],
+    edition: ["tb", "bmr", "snv"].includes(role.edition ?? "")
+      ? (role.edition as Role["edition"])
+      : "custom",
+    ...(role.ability ? { ability: role.ability } : {}),
+  }));
+  const parsed = parseScript(text, catalog, "file");
+  if (!parsed.ok) assert.fail(parsed.error);
+  assert.equal(parsed.script.name, "AL VS AL 2.3");
+  assert.equal(parsed.script.author, "Ekin");
+  assert.equal(parsed.script.roles.length, 24);
+  const bounty = parsed.script.characters?.bountyhunter;
+  assert.ok(bounty, "the Bounty Hunter stays host-run data");
+  assert.equal(bounty.team, "townsfolk");
+  assert.equal(
+    bounty.ability,
+    "You start knowing 1 evil player. If the player you know dies, you learn another evil player tonight. [1 Townsfolk is evil]",
+  );
+  assert.equal(scriptCompatibility(parsed.script).automatic, false);
+  const state = createGame(7);
+  assert.equal(updateSetup(state, { script: parsed.script, count: 7 }).status, "allowed");
+  assert.equal(state.script.manualOnly, true, "the roster runs by hand");
 });
 
 test("script limits accept mixed editions while rejecting unknown roles and short rosters", () => {
