@@ -9212,6 +9212,11 @@
       "name": "an effect without an interval is rejected"
     },
     {
+      "key": "src/core/model/state.test.ts::an imported save cannot hold two copies of one character",
+      "file": "src/core/model/state.test.ts",
+      "name": "an imported save cannot hold two copies of one character"
+    },
+    {
       "key": "src/core/model/state.test.ts::an open-ended effect with a null expiry passes validation",
       "file": "src/core/model/state.test.ts",
       "name": "an open-ended effect with a null expiry passes validation"
