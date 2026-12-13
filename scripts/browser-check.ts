@@ -8925,7 +8925,7 @@ async function storefrontWelcomeAt390() {
   await page.setViewportSize({ width: 1440, height: 900 });
   await overflow();
   const sheets = page.locator("main article a");
-  assert.equal(await sheets.count(), 3, "all three scenarios link directly to their sheet");
+  assert.equal(await sheets.count(), 4, "the three editions and the Al vs Al scenario are listed");
   for (let index = 0; index < 3; index++) {
     const box = await sheets.nth(index).boundingBox();
     assert.ok(
@@ -8933,6 +8933,19 @@ async function storefrontWelcomeAt390() {
       "each desktop scenario is visible and tappable",
     );
   }
+  const beta = sheets.nth(3);
+  const betaText = (await beta.innerText()).toLowerCase();
+  assert.ok(betaText.includes("al vs al 2.3"), "the Al vs Al beta scenario is listed");
+  assert.ok(betaText.includes("beta"), "the scenario shows its beta status");
+  assert.ok(
+    ((await beta.getAttribute("href")) ?? "").endsWith("/bag"),
+    "the beta scenario opens the setup",
+  );
+  const betaBox = await beta.boundingBox();
+  assert.ok(
+    betaBox && betaBox.height >= 44 && betaBox.y + betaBox.height <= 900,
+    "the beta scenario is visible and tappable",
+  );
   await page.screenshot({ path: join(screenshots, "storefront-welcome-en-1440.png") });
   await page.setViewportSize({ width: 390, height: 844 });
 
