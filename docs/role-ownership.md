@@ -23,10 +23,10 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | --- | --- |
 | Typed capability only | 6 |
 | Typed capability with an engine reference | 57 |
-| Engine branch | 11 |
+| Engine branch | 12 |
 | Declarative shared mechanic | 1 |
 | Missing module | 0 |
-| **Total** | **75** |
+| **Total** | **76** |
 
 ## Roles
 
@@ -79,6 +79,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `pacifist` | bmr | capability:execution | day.ts×1 | BMR-PACIFIST-01 (host-choice, r3290) | capability + engine reference |
 | `philosopher` | snv | capability:night-step | day.ts×1, sv.ts×10 | SNV-PHILOSOPHER-01 (verified, r3351)<br>SNV-PHILOSOPHER-02 (verified, r3351) | capability + engine reference |
 | `pithag` | snv | capability:night-step, capability:transformation | sv.ts×9 | SNV-PITHAG-01 (verified, r3326) | capability + engine reference |
+| `plaguedoctor` | unknown | — | night.ts×1 | CAR-PLAGUEDOCTOR-01 (host-choice, r3455) | engine branch |
 | `po` | bmr | capability:night-step | bmr.ts×6 | BMR-PO-01 (verified, r3266) | capability + engine reference |
 | `poisoner` | tb | capability:night-step | — | TB-POISONER-01 (verified, r3234) | capability |
 | `professor` | bmr | capability:night-step | night.ts×1, bmr.ts×3 | BMR-PROFESSOR-01 (verified, r3298)<br>BMR-PROFESSOR-02 (verified, r3298)<br>BMR-PROFESSOR-03 (verified, r3298) | capability + engine reference |

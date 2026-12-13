@@ -76,6 +76,7 @@ import { role as vortox } from "./vortox/role.ts";
 import { role as bountyhunter } from "./bountyhunter/role.ts";
 import { role as general } from "./general/role.ts";
 import { role as fisherman } from "./fisherman/role.ts";
+import { role as plaguedoctor } from "./plaguedoctor/role.ts";
 
 /** Every supported character, keyed by its role id. */
 export const ROLE_MODULES = {
@@ -154,6 +155,7 @@ export const ROLE_MODULES = {
   bountyhunter,
   general,
   fisherman,
+  plaguedoctor,
 } satisfies Record<EngineRoleId, RoleModule>;
 
 /** The module for one role id, or null for a role the game does not support. */

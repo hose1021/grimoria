@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { applyCommand, createRuntime, infoForStep, kill } from "./index.ts";
 import { nightOrderRank } from "../model/night-order.ts";
+import { appendCarouselConditionalSteps } from "./night.ts";
 import { bountyHunterReveals } from "./information-facts.ts";
 import type { Command, GameState, NightStep, RoleId, Script } from "../model/types.ts";
 import type { Runtime } from "./runtime.ts";
@@ -56,6 +57,23 @@ const FISHERMAN_ASSIGNMENT: Record<string, RoleId> = {
   "3": "empath",
   "4": "poisoner",
   "5": "imp",
+};
+
+const PLAGUE_SCRIPT: Script = {
+  id: "carousel-plague-doctor",
+  name: "Carousel Plague Doctor",
+  edition: "carousel",
+  source: "file",
+  roles: ["plaguedoctor", "chef", "empath", "soldier", "poisoner", "imp"],
+};
+
+const PLAGUE_ASSIGNMENT: Record<string, RoleId> = {
+  "1": "plaguedoctor",
+  "2": "chef",
+  "3": "empath",
+  "4": "soldier",
+  "5": "poisoner",
+  "6": "imp",
 };
 
 function poison(state: GameState, playerId: string, sourceId = "4") {
@@ -255,4 +273,19 @@ test("the Fisherman records one private advice per game (CAR-FISHERMAN-01)", () 
 
   const publicView = JSON.stringify(publicGameView(state));
   assert.equal(publicView.includes(advice), false, "the advice stays private");
+});
+
+test("the dead Plague Doctor records the gained Minion ability once (CAR-PLAGUEDOCTOR-01)", () => {
+  const { state } = startGameWith(PLAGUE_SCRIPT, PLAGUE_ASSIGNMENT, {});
+  kill(state, "1", "ability", { phase: "night", number: 1 }, { ability: "imp" });
+  appendCarouselConditionalSteps(state);
+  const entries = state.log.filter((entry) => entry.title === "Чумной доктор: смерть");
+  assert.equal(entries.length, 1);
+  assert.equal(entries[0]!.secret, true);
+  assert.match(String(entries[0]!.detail), /способность Приспешника/);
+
+  // A second append does not duplicate the trigger.
+  appendCarouselConditionalSteps(state);
+  assert.equal(state.log.filter((entry) => entry.title === "Чумной доктор: смерть").length, 1);
+  assert.equal(JSON.stringify(publicGameView(state)).includes("Чумной доктор"), false);
 });

@@ -487,13 +487,39 @@ export function pruneDeadSteps(state: GameState, ports: CommandExecutionContext)
 }
 
 /**
- * Bounty Hunter r3396: "If the player you know dies, you learn another evil
- * player tonight." The reveal is journaled, so the engine knows whom the host
- * already named. A repeat is queued once per death, on a later night, at the
- * character's printed other-night position. The information capability keeps
- * every shown player out of the offered seats.
+ * Plague Doctor r3455: when the Plague Doctor dies, the Storyteller gains a
+ * Minion ability. The engine cannot use that ability; it records the trigger
+ * for the host, once per death.
  */
-export function appendCarouselConditionalSteps(state: GameState) {
+function logPlagueDoctorDeath(state: GameState, ports: CommandExecutionContext) {
+  const death = state.deaths.find((entry) => entry.roleId === "plaguedoctor");
+  if (!death) return;
+  const title = "Чумной доктор: смерть";
+  if (state.log.some((entry) => entry.title === title)) return;
+  addLog(
+    state,
+    {
+      secret: true,
+      kind: "ability",
+      title,
+      detail: "Ведущий получает способность Приспешника. Примените её вручную.",
+      playerId: death.playerId,
+    },
+    ports,
+  );
+}
+
+/**
+ * The carousel's conditional additions. The Bounty Hunter queues its repeat
+ * once per death, at the printed other-night position, without repeating a
+ * shown player. The Plague Doctor logs its death so the host gains the Minion
+ * ability.
+ */
+export function appendCarouselConditionalSteps(
+  state: GameState,
+  ports: CommandExecutionContext = systemPorts,
+) {
+  logPlagueDoctorDeath(state, ports);
   const night = nightAt(state).number;
   const holder = orderedPlayers(state).find(
     (player) => player.alive && player.roleId === "bountyhunter",
@@ -528,13 +554,13 @@ export function appendConditionalSteps(
     appendSvConditionalSteps(state, ports);
     reconcileVigormortisPoison(state);
     appendTbConditionalSteps(state, ports, demonChangeCause);
-    appendCarouselConditionalSteps(state);
+    appendCarouselConditionalSteps(state, ports);
     normalizeMixedQueue(state.night.queue, nightAt(state).number);
     return;
   }
   const editions = editionsIn(state.script.roles);
   if (editions.size === 1 && editions.has("carousel")) {
-    appendCarouselConditionalSteps(state);
+    appendCarouselConditionalSteps(state, ports);
     return;
   }
   if (isBmrScript(state.script)) {
@@ -643,7 +669,7 @@ export function startNight(state: GameState, ports: CommandExecutionContext = sy
   state.day.number = state.night.number;
   state.night.demonChanged = false;
   state.night.queue = buildNightQueue(state, ports);
-  appendCarouselConditionalSteps(state);
+  appendCarouselConditionalSteps(state, ports);
   state.night.currentIndex = 0;
   state.setup.ready = true;
   addLog(
