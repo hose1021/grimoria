@@ -1278,6 +1278,8 @@ export default {
   scriptPicker: "Ssenari seçin",
   scriptOfficial: "Rəsmi ssenarilər",
   scriptSoon: "tezliklə",
+  statusAlpha: "Alfa",
+  statusBeta: "Beta",
   scriptSoonHint: "Bütün rəsmi ssenarilər mövcuddur. Öz ssenarinizi də yükləyə bilərsiniz.",
   scriptLoadFile: "Öz ssenarinizi yükləyin",
   scriptFormatHint:
@@ -1341,6 +1343,8 @@ export default {
   scriptMixedManual: "Qarışıq ssenari: əl rejimi",
   scriptMixedAutomaticDetail:
     "Bu dəstdəki bütün personajlar və qarşılıqlı təsirlər avtomatik oyun üçün təsdiqlənib. Aparıcının seçimləri jurnalda saxlanılır, əl rejimi söndürülüb.",
+  scriptMixedStorytellerDetail:
+    "Mühərrik bu dəsti avtomatik idarə edir. Aparıcının seçimləri jurnalda saxlanılır, əl rejimi söndürülüb. Avtomatlaşdırılmayan qarşılıqlı təsirləri aparıcı əl ilə idarə edir.",
   scriptInteractionUnsupported: "Avtomatlaşdırılmayıb: {pair}",
   scriptInteractionChoice: "Aparıcı həll edir: {pair}",
   "bag.library": "Saxlanılanlar",
