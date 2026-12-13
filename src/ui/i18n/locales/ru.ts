@@ -1127,6 +1127,7 @@ export default {
   "error.herring-team": "Красная селёдка должна быть добрым игроком.",
   "error.mixed-edition": "Смешанные редакции требуют ручного режима ведущего.",
   "error.evil-twin-good": "Выберите доброго игрока — второго Близнеца.",
+  "error.bounty-hunter-evil": "Выберите Горожанина, который станет злым.",
   "error.not-dealt": "Сначала раздайте роли.",
   "error.herring": "Выберите красную селёдку Гадалки.",
   "error.librarian-zero":

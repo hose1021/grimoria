@@ -107,6 +107,7 @@ export interface BagPatch {
   lunaticBluffs?: string[];
   shuffleBluffs?: "demon" | "lunatic";
   godfatherOutsider?: 1 | -1;
+  bountyHunterEvilId?: string | null;
   evilTwinGoodId?: string | null;
 }
 

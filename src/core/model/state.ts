@@ -224,6 +224,7 @@ export function setRoster(state: GameState, count: number): GameState {
   if (state.setup.lunaticBluffs !== undefined) state.setup.lunaticBluffs = [];
   state.setup.godfatherOutsider = 1;
   state.setup.grandmotherId = null;
+  delete state.setup.bountyHunterEvilId;
   state.setup.evilTwinGoodId = null;
   state.setup.evilTwinGoodPlayerId = null;
   state.setup.evilTwinPlayerId = null;
@@ -937,6 +938,23 @@ function validateStateStructure(value: unknown): string[] {
       "Invalid Godfather setup.",
     );
     check(setup.grandmotherId == null || ref(setup.grandmotherId), "Invalid grandchild.");
+    if (setup.bountyHunterEvilId != null) {
+      const evilId = setup.bountyHunterEvilId;
+      const characters =
+        object(value.script) && object(value.script.characters) ? value.script.characters : null;
+      const characterTeam =
+        characters && typeof evilId === "string" && object(characters[evilId])
+          ? (characters[evilId] as Record<string, unknown>).team
+          : null;
+      check(
+        typeof evilId === "string" &&
+          inScript(evilId) &&
+          Array.isArray(setup.roles) &&
+          setup.roles.includes(evilId) &&
+          (roleTeam(evilId) === "townsfolk" || characterTeam === "townsfolk"),
+        "Invalid Bounty Hunter evil Townsfolk.",
+      );
+    }
     check(
       setup.evilTwinGoodId == null || inScript(setup.evilTwinGoodId),
       "Invalid Evil Twin twin.",

@@ -65,6 +65,25 @@ export function setupErrors(state: GameState): SetupProblem[] {
       });
     }
   }
+  if (state.setup.roles.includes("bountyhunter")) {
+    // A manual game resolves the choice at the table; the automatic engine
+    // needs the field to apply the team.
+    if (!isManualScript(state.script)) {
+      const evil = state.setup.bountyHunterEvilId;
+      const evilTeam = evil ? scriptRoleTeam(state.script, evil) : null;
+      if (!evil || !state.setup.roles.includes(evil) || evilTeam !== "townsfolk") {
+        errors.push({
+          code: "bounty-hunter-evil",
+          message: "Выберите Горожанина, который станет злым.",
+        });
+      }
+    }
+  } else if (state.setup.bountyHunterEvilId != null) {
+    errors.push({
+      code: "bounty-hunter-evil",
+      message: "В мешке нет Охотника за головами.",
+    });
+  }
   return errors;
 }
 
@@ -348,6 +367,12 @@ export function dealGame(
   });
 
   state.bluffs = (state.setup.count >= 7 ? state.setup.bluffs : []).slice();
+  // Bounty Hunter r3396: the chosen Townsfolk is evil from the start.
+  const evilTownsfolk = state.setup.bountyHunterEvilId;
+  if (evilTownsfolk) {
+    const holder = orderedPlayers(state).find((player) => player.roleId === evilTownsfolk);
+    if (holder) holder.team = "evil";
+  }
   // The Evil Twin pair is a pair of players, not a pair of roles: a later
   // character change must not move the win to whoever inherits the character.
   const evilTwin = orderedPlayers(state).find((player) => player.roleId === "eviltwin");

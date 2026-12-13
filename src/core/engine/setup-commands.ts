@@ -443,6 +443,18 @@ export function bagUpdate(
   }
   if (patch.godfatherOutsider !== undefined)
     state.setup.godfatherOutsider = patch.godfatherOutsider;
+  if (patch.bountyHunterEvilId !== undefined) {
+    if (patch.bountyHunterEvilId !== null) {
+      const team = scriptRoleTeam(state.script, patch.bountyHunterEvilId);
+      if (team !== "townsfolk" || !state.setup.roles.includes(patch.bountyHunterEvilId))
+        return {
+          ok: false,
+          errorCode: "error.bounty-hunter-evil",
+          error: "Выберите Горожанина из мешка.",
+        };
+    }
+    state.setup.bountyHunterEvilId = patch.bountyHunterEvilId;
+  }
   if (patch.evilTwinGoodId !== undefined) state.setup.evilTwinGoodId = patch.evilTwinGoodId;
 
   normalizeBag(state);

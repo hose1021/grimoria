@@ -38,7 +38,7 @@ import {
 import { badMoonRisingScript, parseScript } from "../model/scripts.ts";
 import { scriptCompatibility } from "../model/script-definition.ts";
 import type { RandomBag } from "../model/rules.ts";
-import type { Role, RoleId, ScriptEdition } from "../model/types.ts";
+import type { Role, RoleId, Script, ScriptEdition } from "../model/types.ts";
 
 // Setup table: every supported player count, every scenario modifier, the
 // Drunk and Lunatic masks, and the script limits. The sources are the pinned
@@ -360,38 +360,68 @@ test("the Drunk and Lunatic masks never become bluffs or public information (TB-
 });
 
 test("the AL VS AL 2.3 script imports manual-only with the Bounty Hunter (SYS-SCRIPTS-05)", () => {
-  const text = readFileSync(
-    new URL("../../../fixtures/scripts/al-vs-al-2.3.json", import.meta.url),
-    "utf8",
-  );
-  const official = JSON.parse(
-    readFileSync(new URL("../../../docs/official/roles.json", import.meta.url), "utf8"),
-  ) as { ability?: string; edition?: string; id: string; name: string; team: string }[];
-  const catalog: Role[] = official.map((role) => ({
-    id: role.id,
-    name: role.name,
-    team: role.team as Role["team"],
-    edition: ["tb", "bmr", "snv"].includes(role.edition ?? "")
-      ? (role.edition as Role["edition"])
-      : "custom",
-    ...(role.ability ? { ability: role.ability } : {}),
-  }));
-  const parsed = parseScript(text, catalog, "file");
-  if (!parsed.ok) assert.fail(parsed.error);
-  assert.equal(parsed.script.name, "AL VS AL 2.3");
-  assert.equal(parsed.script.author, "Ekin");
-  assert.equal(parsed.script.roles.length, 24);
-  const bounty = parsed.script.characters?.bountyhunter;
+  const script = alVsAlScript();
+  assert.equal(script.name, "AL VS AL 2.3");
+  assert.equal(script.author, "Ekin");
+  assert.equal(script.roles.length, 24);
+  const bounty = script.characters?.bountyhunter;
   assert.ok(bounty, "the Bounty Hunter stays host-run data");
   assert.equal(bounty.team, "townsfolk");
   assert.equal(
     bounty.ability,
     "You start knowing 1 evil player. If the player you know dies, you learn another evil player tonight. [1 Townsfolk is evil]",
   );
-  assert.equal(scriptCompatibility(parsed.script).automatic, false);
+  assert.equal(scriptCompatibility(script).automatic, false);
   const state = createGame(7);
-  assert.equal(updateSetup(state, { script: parsed.script, count: 7 }).status, "allowed");
+  assert.equal(updateSetup(state, { script, count: 7 }).status, "allowed");
   assert.equal(state.script.manualOnly, true, "the roster runs by hand");
+});
+
+test("the Bounty Hunter makes one chosen Townsfolk evil (BMR-BOUNTYHUNTER-01)", () => {
+  const script = alVsAlScript();
+  const roles = [
+    "chef",
+    "empath",
+    "bountyhunter",
+    "fisherman",
+    "banshee",
+    "poisoner",
+    "alhadikhia",
+  ];
+  const bluffs = ["dreamer", "savant", "seamstress"];
+  const state = createGame(7);
+  const setup = updateSetup(state, { script, roles, bluffs, bountyHunterEvilId: "chef" });
+  assert.equal(setup.status, "allowed", JSON.stringify(setup));
+  assert.deepEqual(setupErrors(state), []);
+  assert.equal(dealGame(state, { random: () => 0 }).ok, true);
+  const byRole = (roleId: string) =>
+    Object.values(state.players).find((player) => player.roleId === roleId)!;
+  assert.equal(byRole("chef").team, "evil", "the chosen Townsfolk starts evil");
+  assert.equal(byRole("bountyhunter").team, "good", "the Bounty Hunter stays good");
+  const restored = importGame(exportGame(state));
+  assert.equal(restored.ok, true);
+  if (restored.ok) assert.equal(restored.state.setup.bountyHunterEvilId, "chef");
+
+  const self = createGame(7);
+  assert.equal(
+    updateSetup(self, { script, roles, bluffs, bountyHunterEvilId: "bountyhunter" }).status,
+    "allowed",
+  );
+  assert.equal(dealGame(self, { random: () => 0 }).ok, true);
+  const hunter = Object.values(self.players).find((player) => player.roleId === "bountyhunter")!;
+  assert.equal(hunter.team, "evil", "the Bounty Hunter may be the evil Townsfolk");
+
+  const missing = createGame(7);
+  assert.equal(updateSetup(missing, { script, roles, bluffs }).status, "allowed");
+  assert.deepEqual(setupErrors(missing), [], "a manual game resolves the choice at the table");
+  assert.equal(dealGame(missing, { random: () => 0 }).ok, true);
+
+  const wrong = createGame(7);
+  assert.equal(
+    updateSetup(wrong, { script, roles, bluffs, bountyHunterEvilId: "poisoner" }).status,
+    "rejected",
+    "a Minion cannot be the evil Townsfolk",
+  );
 });
 
 test("script limits accept mixed editions while rejecting unknown roles and short rosters", () => {
@@ -705,6 +735,28 @@ const LUNATIC_BAG = [
   "shabaloth",
 ];
 let setupCommandNumber = 0;
+
+function alVsAlScript(): Script {
+  const text = readFileSync(
+    new URL("../../../fixtures/scripts/al-vs-al-2.3.json", import.meta.url),
+    "utf8",
+  );
+  const official = JSON.parse(
+    readFileSync(new URL("../../../docs/official/roles.json", import.meta.url), "utf8"),
+  ) as { ability?: string; edition?: string; id: string; name: string; team: string }[];
+  const catalog: Role[] = official.map((role) => ({
+    id: role.id,
+    name: role.name,
+    team: role.team as Role["team"],
+    edition: ["tb", "bmr", "snv"].includes(role.edition ?? "")
+      ? (role.edition as Role["edition"])
+      : "custom",
+    ...(role.ability ? { ability: role.ability } : {}),
+  }));
+  const parsed = parseScript(text, catalog, "file");
+  if (!parsed.ok) assert.fail(parsed.error);
+  return parsed.script;
+}
 
 function updateSetup(state: ReturnType<typeof createGame>, patch: Record<string, unknown>) {
   return applyCommand(state, {

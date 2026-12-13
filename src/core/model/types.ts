@@ -237,6 +237,8 @@ export interface Setup {
   lunaticBluffs?: RoleId[];
   godfatherOutsider: 1 | -1 | null;
   grandmotherId: string | null;
+  /** Bounty Hunter r3396: the Townsfolk character that starts evil. */
+  bountyHunterEvilId?: RoleId | null;
   evilTwinGoodId: RoleId | null;
   evilTwinGoodPlayerId: string | null;
   evilTwinPlayerId: string | null;
