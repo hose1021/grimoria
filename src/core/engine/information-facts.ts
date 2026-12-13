@@ -163,6 +163,38 @@ export function votesOn(state: GameState, dayNumber: number): InformationContext
   };
 }
 
+/** One player the Bounty Hunter was shown, and the night of the reveal. */
+export interface BountyHunterReveal {
+  readonly night: number;
+  readonly playerId: string;
+}
+
+/**
+ * The Bounty Hunter reveals the game has recorded, in journal order. The
+ * journal is the only durable record: the night queue is per night. A step key
+ * starts with `n<night>` and names the role, so a completed step is found
+ * without re-deriving the queue.
+ */
+export function bountyHunterReveals(state: GameState): BountyHunterReveal[] {
+  const entries =
+    state.journal && Array.isArray(state.journal.entries) ? state.journal.entries : [];
+  const reveals: BountyHunterReveal[] = [];
+  const seen = new Set<string>();
+  for (const entry of entries) {
+    if (entry.type !== "completeNightStep" || !entry.payload) continue;
+    const payload = entry.payload as Record<string, unknown>;
+    const key = typeof payload.key === "string" ? payload.key : "";
+    if (!key.includes("-bountyhunter-") || seen.has(key)) continue;
+    seen.add(key);
+    const given = payload.given as Record<string, unknown> | null | undefined;
+    const value = given && typeof given.value === "string" ? given.value : null;
+    if (!value) continue;
+    const night = Number(key.slice(1).split("-")[0]) || 1;
+    reveals.push({ night, playerId: value });
+  }
+  return reveals;
+}
+
 /** The read-only facts an information capability resolves from. */
 export function informationFacts(
   state: GameState,
@@ -232,6 +264,7 @@ export function informationFacts(
     // The Flowergirl and Town Crier read the votes of the day that just ended.
     votesToday: votesOn(state, query.at.number - 1),
     twins: query.twins ?? null,
+    shownBountyHunterIds: bountyHunterReveals(state).map((reveal) => reveal.playerId),
     // The seat's own character and, for a sober and healthy Spy or Recluse,
     // the characters it might register as, whatever the acting player's state.
     mayRegisterAsCharacters: (playerId) => characterChoices(state, playerId),

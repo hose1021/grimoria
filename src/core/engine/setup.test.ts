@@ -365,19 +365,14 @@ test("the AL VS AL 2.3 script imports manual-only with the Bounty Hunter (SYS-SC
   assert.equal(script.author, "Ekin");
   assert.equal(script.roles.length, 24);
   const bounty = script.characters?.bountyhunter;
-  assert.ok(bounty, "the Bounty Hunter stays host-run data");
-  assert.equal(bounty.team, "townsfolk");
-  assert.equal(
-    bounty.ability,
-    "You start knowing 1 evil player. If the player you know dies, you learn another evil player tonight. [1 Townsfolk is evil]",
-  );
+  assert.equal(bounty, undefined, "a catalog role needs no sandbox definition");
   assert.equal(scriptCompatibility(script).automatic, false);
   const state = createGame(7);
   assert.equal(updateSetup(state, { script, count: 7 }).status, "allowed");
   assert.equal(state.script.manualOnly, true, "the roster runs by hand");
 });
 
-test("the Bounty Hunter makes one chosen Townsfolk evil (BMR-BOUNTYHUNTER-01)", () => {
+test("the Bounty Hunter makes one chosen Townsfolk evil (CAR-BOUNTYHUNTER-02)", () => {
   const script = alVsAlScript();
   const roles = [
     "chef",

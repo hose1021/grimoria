@@ -439,3 +439,14 @@ change.
 3. Never mix a new revision with the pinned `docs/official` snapshot in one
    game. The snapshot is the engine data; the wiki revision is the rule claim.
 4. Run `npm test` and the affected route before reporting.
+
+## Carousel
+
+The carousel is the imported-script expansion; it is not one of the three
+standard scripts. Pinned source: Bounty Hunter r3396.
+
+| Character | Rule text | Timing | Engine behavior | Storyteller choice | Asserting tests | Status |
+|---|---|---|---|---|---|---|
+| `bountyhunter` [r3396](https://wiki.bloodontheclocktower.com/index.php?title=Bounty_Hunter&oldid=3396) `CAR-BOUNTYHUNTER-01` | You start knowing 1 evil player. If the player you know dies, you learn another evil player tonight. [1 Townsfolk is evil] | First night | The first-night step offers every seat that is evil or may register as evil, and the impair branch offers every unseen seat; a shown seat is never offered again. | Pick one evil player. | `src/core/engine/carousel.test.ts` "the Bounty Hunter starts knowing one evil player and offers only evil seats (CAR-BOUNTYHUNTER-01)"; `src/core/engine/carousel.test.ts` "an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-01)" | host-choice |
+| `bountyhunter` [r3396](https://wiki.bloodontheclocktower.com/index.php?title=Bounty_Hunter&oldid=3396) `CAR-BOUNTYHUNTER-02` | You start knowing 1 evil player. If the player you know dies, you learn another evil player tonight. [1 Townsfolk is evil] | Setup | `setup.bountyHunterEvilId` names the Townsfolk, the chosen seat starts evil, and the value survives export and import. | Pick the evil Townsfolk. | `src/core/engine/setup.test.ts` "the Bounty Hunter makes one chosen Townsfolk evil (CAR-BOUNTYHUNTER-02)" | host-choice |
+| `bountyhunter` [r3396](https://wiki.bloodontheclocktower.com/index.php?title=Bounty_Hunter&oldid=3396) `CAR-BOUNTYHUNTER-03` | You start knowing 1 evil player. If the player you know dies, you learn another evil player tonight. [1 Townsfolk is evil] | Later nights | The journal keeps the shown seats; the death trigger queues one repeat at the character's printed other-night position, and the offered seats exclude every shown player. | Pick another evil player. | `src/core/engine/carousel.test.ts` "the Bounty Hunter reveals one seat and never repeats it (CAR-BOUNTYHUNTER-01, CAR-BOUNTYHUNTER-03)" | host-choice |

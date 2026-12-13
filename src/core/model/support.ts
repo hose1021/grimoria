@@ -1,7 +1,9 @@
 import type { RoleId } from "./types.js";
 import {
+  CAROUSEL_CHARACTERS,
   CHARACTERS,
   SUPPORTED_ROLE_IDS,
+  type CarouselRoleId,
   type SupportLevel,
   type SupportedRoleId,
 } from "./role-ids.ts";
@@ -53,6 +55,10 @@ const REASONS: Record<SupportLevel, string> = {
 const KNOWN_CHARACTERS = new Set(KNOWN_CHARACTER_IDS);
 
 export function roleSupport(id: RoleId): SupportVerdict {
+  if (Object.hasOwn(CAROUSEL_CHARACTERS, id)) {
+    const level = CAROUSEL_CHARACTERS[id as CarouselRoleId].support;
+    return { level, status: "implemented", reason: REASONS[level] };
+  }
   if (Object.hasOwn(ROLE_SUPPORT, id)) {
     const level = ROLE_SUPPORT[id]!;
     return { level, status: "implemented", reason: REASONS[level] };
@@ -126,7 +132,7 @@ export function scriptSupport(roles: readonly RoleId[]): ScriptSupport {
   };
   const levels = Object.create(null) as Partial<Record<RoleId, SupportLevel>>;
   for (const id of unique) {
-    const level = Object.hasOwn(ROLE_SUPPORT, id) ? ROLE_SUPPORT[id]! : "unsupported";
+    const level = roleSupport(id).level;
     levels[id] = level;
     counts[level] += 1;
   }
@@ -144,9 +150,17 @@ export function scriptSupport(roles: readonly RoleId[]): ScriptSupport {
     counts,
     roles: levels,
     knownUnsupported: unique.filter(
-      (id) => !Object.hasOwn(ROLE_SUPPORT, id) && KNOWN_CHARACTERS.has(id),
+      (id) =>
+        !Object.hasOwn(ROLE_SUPPORT, id) &&
+        !Object.hasOwn(CAROUSEL_CHARACTERS, id) &&
+        KNOWN_CHARACTERS.has(id),
     ),
-    unknown: unique.filter((id) => !Object.hasOwn(ROLE_SUPPORT, id) && !KNOWN_CHARACTERS.has(id)),
+    unknown: unique.filter(
+      (id) =>
+        !Object.hasOwn(ROLE_SUPPORT, id) &&
+        !Object.hasOwn(CAROUSEL_CHARACTERS, id) &&
+        !KNOWN_CHARACTERS.has(id),
+    ),
     jinxes,
   };
 }

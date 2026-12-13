@@ -22,11 +22,11 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | Owner | Roles |
 | --- | --- |
 | Typed capability only | 5 |
-| Typed capability with an engine reference | 55 |
+| Typed capability with an engine reference | 56 |
 | Engine branch | 11 |
 | Declarative shared mechanic | 1 |
 | Missing module | 0 |
-| **Total** | **72** |
+| **Total** | **73** |
 
 ## Roles
 
@@ -36,6 +36,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `assassin` | bmr | capability:night-step | bmr.ts×5 | BMR-ASSASSIN-01 (verified, r3273)<br>BMR-ASSASSIN-02 (verified, r3273) | capability + engine reference |
 | `barber` | snv | capability:night-step, capability:death-step | sv.ts×5 | SNV-BARBER-01 (verified, r3341)<br>SNV-BARBER-02 (verified, r3341)<br>SNV-BARBER-03 (verified, r3341)<br>SNV-BARBER-04 (verified, r3341) | capability + engine reference |
 | `baron` | tb | — | — | TB-BARON-01 (verified, r3268) | declarative (shared mechanic) |
+| `bountyhunter` | unknown | capability:night-step, capability:information | night.ts×4, setup.ts×1 | CAR-BOUNTYHUNTER-01 (host-choice, r3396)<br>CAR-BOUNTYHUNTER-02 (host-choice, r3396)<br>CAR-BOUNTYHUNTER-03 (host-choice, r3396) | capability + engine reference |
 | `butler` | tb | capability:night-step | effects.ts×2, day.ts×1 | TB-BUTLER-01 (verified, r3262) | capability + engine reference |
 | `cerenovus` | snv | capability:night-step | effects.ts×2, day.ts×1, sv.ts×3, ability.ts×2 | SNV-CERENOVUS-01 (host-choice, r3329) | capability + engine reference |
 | `chambermaid` | bmr | capability:night-step, capability:information | night.ts×1, bmr.ts×1 | BMR-CHAMBERMAID-01 (verified, r3310)<br>BMR-CHAMBERMAID-02 (verified, r3310)<br>BMR-CHAMBERMAID-03 (verified, r3310)<br>BMR-CHAMBERMAID-04 (host-choice, r3310)<br>BMR-CHAMBERMAID-05 (verified, r3310) | capability + engine reference |

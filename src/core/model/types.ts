@@ -107,7 +107,7 @@ export interface ChoiceResult {
 export type CommandResult = AllowedResult | RejectedResult | ChoiceResult;
 export type Team = "townsfolk" | "outsider" | "minion" | "demon" | "traveller" | "fabled";
 export type Alignment = "good" | "evil";
-export type ScriptEdition = "tb" | "bmr" | "snv" | "custom";
+export type ScriptEdition = "tb" | "bmr" | "snv" | "carousel" | "custom";
 export type RoleId = string;
 
 /** The teams a sandbox character definition may declare. */
@@ -132,7 +132,7 @@ export interface Role {
   name: string;
   ability?: string;
   team: Team;
-  edition: "tb" | "bmr" | "snv" | "traveller" | "custom";
+  edition: "tb" | "bmr" | "snv" | "carousel" | "traveller" | "custom";
   image?: string | string[];
   firstNight?: number | null;
   otherNight?: number | null;

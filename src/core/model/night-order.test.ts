@@ -10,14 +10,16 @@ import {
   BMR_ALL,
   BMR_NIGHT_FIRST,
   BMR_NIGHT_OTHER,
+  CAROUSEL_ALL,
+  CAROUSEL_NIGHT_FIRST,
+  CAROUSEL_NIGHT_OTHER,
   NIGHT_FIRST,
   NIGHT_OTHER,
   SNV_ALL,
   SV_NIGHT_FIRST,
   SV_NIGHT_OTHER,
-  SUPPORTED_ROLES,
 } from "./rules.ts";
-import { SUPPORTED_ROLE_IDS } from "./role-ids.ts";
+import { CAROUSEL_ROLE_IDS, SUPPORTED_ROLE_IDS } from "./role-ids.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const SNAPSHOT = JSON.parse(readFileSync(join(ROOT, "docs/official/nightsheet.json"), "utf8")) as {
@@ -26,7 +28,7 @@ const SNAPSHOT = JSON.parse(readFileSync(join(ROOT, "docs/official/nightsheet.js
 };
 
 const SYSTEM = new Set(["minioninfo", "demoninfo"]);
-const supported = new Set<string>(SUPPORTED_ROLE_IDS);
+const supported = new Set<string>([...SUPPORTED_ROLE_IDS, ...CAROUSEL_ROLE_IDS]);
 
 function projection(list: readonly string[]): string[] {
   return list.filter((id) => supported.has(id) || SYSTEM.has(id));
@@ -61,6 +63,12 @@ test("each supported edition keeps its published night order", () => {
       first: rolesOnly(SV_NIGHT_FIRST),
       other: rolesOnly(SV_NIGHT_OTHER),
     },
+    {
+      name: "Carousel",
+      pool: CAROUSEL_ALL,
+      first: rolesOnly(CAROUSEL_NIGHT_FIRST),
+      other: rolesOnly(CAROUSEL_NIGHT_OTHER),
+    },
   ];
   for (const edition of editions) {
     const pool = new Set(edition.pool);
@@ -90,5 +98,5 @@ test("every ordered character is a supported character and the system steps lead
     [...waking].sort(),
     [...new Set([...projection(SNAPSHOT.firstNight), ...projection(SNAPSHOT.otherNight)])].sort(),
   );
-  assert.ok(waking.size >= 50 && waking.size < SUPPORTED_ROLES.length);
+  assert.ok(waking.size >= 50 && waking.size < supported.size);
 });

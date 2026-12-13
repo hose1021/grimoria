@@ -35446,6 +35446,49 @@
       "source": "registry"
     },
     {
+      "id": "CAR-BOUNTYHUNTER-01",
+      "role": "bountyhunter",
+      "level": "host-choice",
+      "revision": "r3396",
+      "citations": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Bounty Hunter starts knowing one evil player and offers only evil seats (CAR-BOUNTYHUNTER-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-01)"
+        }
+      ],
+      "source": "registry"
+    },
+    {
+      "id": "CAR-BOUNTYHUNTER-02",
+      "role": "bountyhunter",
+      "level": "host-choice",
+      "revision": "r3396",
+      "citations": [
+        {
+          "file": "src/core/engine/setup.test.ts",
+          "name": "the Bounty Hunter makes one chosen Townsfolk evil (CAR-BOUNTYHUNTER-02)"
+        }
+      ],
+      "source": "registry"
+    },
+    {
+      "id": "CAR-BOUNTYHUNTER-03",
+      "role": "bountyhunter",
+      "level": "host-choice",
+      "revision": "r3396",
+      "citations": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Bounty Hunter reveals one seat and never repeats it (CAR-BOUNTYHUNTER-01, CAR-BOUNTYHUNTER-03)"
+        }
+      ],
+      "source": "registry"
+    },
+    {
       "id": "SNV-ARTIST-01",
       "role": "artist",
       "level": "host-choice",
@@ -41237,7 +41280,7 @@
   ],
   "summary": {
     "officialRules": 523,
-    "engineRules": 180,
+    "engineRules": 183,
     "uiContracts": 85,
     "ENGINE_VERIFIED": 392,
     "UI_COVERED": 210,

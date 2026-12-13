@@ -1190,6 +1190,8 @@ export default {
   evilTwinGood: "Good Twin",
   evilTwinHint:
     "The Evil and Good Twins know each other's roles. If the good player is executed, evil wins.",
+  bountyHunterEvil: "Which Townsfolk is evil?",
+  bountyHunterHint: "The chosen Townsfolk starts the game evil.",
   svHostWarning:
     "The app does not track madness, character swaps, every poison or drunk effect, or every ability. Automated effects and information can differ from the true game state — verify them manually.",
   svHelpNote:
@@ -1433,6 +1435,8 @@ export default {
   "note.bmr.pukka":
     "Choose a player: they are poisoned. The engine resolves the previous victim's death and applies the new poison.",
   "note.bmr.grandmotherDeath": "The Demon killed the grandchild. The Grandmother dies.",
+  "note.carousel.bountyhunter": "Show the Bounty Hunter one evil player.",
+  infoPlayerResult: "You know that {player} is evil.",
   "note.bmr.innkeeper":
     "Choose two players: they are safe tonight. Decide which one is drunk until dusk.",
   "note.bmr.sailorChoice": "Chose: {target}. Drunk until dusk: {drunk}.",

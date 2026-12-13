@@ -1,7 +1,10 @@
 import type { RoleId, Script } from "./types.js";
 import {
+  CAROUSEL_CHARACTERS,
+  CAROUSEL_ROLE_IDS,
   CHARACTERS,
   SUPPORTED_ROLE_IDS,
+  type CarouselRoleId,
   type CharacterEdition,
   type CharacterRecord,
   type CharacterTeam,
@@ -48,23 +51,34 @@ function editionRoles(edition: CharacterEdition): RoleId[] {
 export const TB = editionPools("tb");
 export const BMR = editionPools("bmr");
 export const SNV = editionPools("snv");
+export const CAROUSEL: Record<RoleTeam, RoleId[]> = CAROUSEL_ROLE_IDS.reduce(
+  (pools, id) => {
+    pools[CAROUSEL_CHARACTERS[id].team].push(id);
+    return pools;
+  },
+  { townsfolk: [], outsider: [], minion: [], demon: [] } as Record<RoleTeam, RoleId[]>,
+);
 
 export const ALL_ROLES = editionRoles("tb");
 export const BMR_ALL = editionRoles("bmr");
 export const SNV_ALL = editionRoles("snv");
+export const CAROUSEL_ALL: RoleId[] = [...CAROUSEL_ROLE_IDS];
 export const SUPPORTED_ROLES: RoleId[] = [...SUPPORTED_ROLE_IDS];
 
-export const ROLE_TEAM = Object.fromEntries(
-  SUPPORTED_ROLE_IDS.map((id) => [id, CHARACTERS[id].team] as const),
-) as Record<RoleId, RoleTeam>;
+export const ROLE_TEAM = Object.fromEntries([
+  ...SUPPORTED_ROLE_IDS.map((id) => [id, CHARACTERS[id].team] as const),
+  ...CAROUSEL_ROLE_IDS.map((id) => [id, CAROUSEL_CHARACTERS[id].team] as const),
+]) as Record<RoleId, RoleTeam>;
 
-export const ROLE_EDITION = Object.fromEntries(
-  SUPPORTED_ROLE_IDS.map((id) => [id, CHARACTERS[id].edition] as const),
-) as Record<RoleId, CharacterEdition>;
+export const ROLE_EDITION = Object.fromEntries([
+  ...SUPPORTED_ROLE_IDS.map((id) => [id, CHARACTERS[id].edition] as const),
+  ...CAROUSEL_ROLE_IDS.map((id) => [id, CAROUSEL_CHARACTERS[id].edition] as const),
+]) as Record<RoleId, CharacterEdition>;
 
 const TB_ROLE_SET = new Set(ALL_ROLES);
 const BMR_ROLE_SET = new Set(BMR_ALL);
 const SNV_ROLE_SET = new Set(SNV_ALL);
+const CAROUSEL_ROLE_SET = new Set(CAROUSEL_ALL);
 
 export const ROLE_NAME_RU: Record<RoleId, string> = {
   washerwoman: "Прачка",
@@ -139,6 +153,7 @@ export const ROLE_NAME_RU: Record<RoleId, string> = {
   nodashii: "Но Даши",
   vigormortis: "Вигормортис",
   vortox: "Вортокс",
+  bountyhunter: "Охотник за головами",
 };
 
 export const ROLE_NAME: Record<RoleId, string> = {
@@ -214,6 +229,7 @@ export const ROLE_NAME: Record<RoleId, string> = {
   nodashii: "No Dashii",
   vigormortis: "Vigormortis",
   vortox: "Vortox",
+  bountyhunter: "Bounty Hunter",
 };
 
 // Official app night order. The app orders the Spy last so the Spy sees the
@@ -223,10 +239,15 @@ export const ROLE_NAME: Record<RoleId, string> = {
 // character joins its script's night without editing six lists.
 const FIRST_NIGHT_INTROS: Record<string, true> = { minioninfo: true, demoninfo: true };
 
+function editionOf(id: string): CharacterEdition | undefined {
+  if (Object.hasOwn(CHARACTERS, id)) return CHARACTERS[id as keyof typeof CHARACTERS].edition;
+  if (Object.hasOwn(CAROUSEL_CHARACTERS, id))
+    return CAROUSEL_CHARACTERS[id as CarouselRoleId].edition;
+  return undefined;
+}
+
 function otherNightRoles(edition: CharacterEdition): string[] {
-  return NIGHT_OTHER_ORDER.filter(
-    (id) => CHARACTERS[id as keyof typeof CHARACTERS]?.edition === edition,
-  );
+  return NIGHT_OTHER_ORDER.filter((id) => editionOf(id) === edition);
 }
 
 // Trouble Brewing prints minion info and demon info separately. BMR and Sects &
@@ -236,9 +257,7 @@ function otherNightRoles(edition: CharacterEdition): string[] {
 function firstNightRoles(edition: CharacterEdition): string[] {
   // System steps are not characters; the Set keeps them out of the edition pools.
   const roles = NIGHT_FIRST_ORDER.filter(
-    (id) =>
-      FIRST_NIGHT_INTROS[id] === true ||
-      CHARACTERS[id as keyof typeof CHARACTERS]?.edition === edition,
+    (id) => FIRST_NIGHT_INTROS[id] === true || editionOf(id) === edition,
   );
   if (edition === "tb") return roles;
   return [...new Set(roles.map((id) => (FIRST_NIGHT_INTROS[id] === true ? "info" : id)))];
@@ -250,6 +269,8 @@ export const BMR_NIGHT_FIRST: string[] = firstNightRoles("bmr");
 export const BMR_NIGHT_OTHER: string[] = otherNightRoles("bmr");
 export const SV_NIGHT_FIRST: string[] = firstNightRoles("snv");
 export const SV_NIGHT_OTHER: string[] = otherNightRoles("snv");
+export const CAROUSEL_NIGHT_FIRST: string[] = firstNightRoles("carousel");
+export const CAROUSEL_NIGHT_OTHER: string[] = otherNightRoles("carousel");
 
 export const SYSTEM_STEPS = {
   minioninfo: "Знакомство Приспешников",
@@ -333,6 +354,7 @@ export const ROLE_REMINDERS_RU: Record<RoleId, string[]> = {
   nodashii: ["Отравлен"],
   vigormortis: ["Отравлен"],
   vortox: ["Ложь"],
+  bountyhunter: ["Злой игрок"],
 };
 
 export function isTbRole(id: RoleId): boolean {
@@ -348,15 +370,17 @@ export function isSnvRole(id: RoleId): boolean {
 }
 
 export function isSupportedRole(id: RoleId): boolean {
-  return TB_ROLE_SET.has(id) || BMR_ROLE_SET.has(id) || SNV_ROLE_SET.has(id);
+  return (
+    TB_ROLE_SET.has(id) || BMR_ROLE_SET.has(id) || SNV_ROLE_SET.has(id) || CAROUSEL_ROLE_SET.has(id)
+  );
 }
 
-export function roleEdition(id: RoleId): "tb" | "bmr" | "snv" | null {
+export function roleEdition(id: RoleId): CharacterEdition | null {
   return Object.hasOwn(ROLE_EDITION, id) ? (ROLE_EDITION[id] ?? null) : null;
 }
 
-export function editionsIn(roles: RoleId[] = []): Set<"tb" | "bmr" | "snv"> {
-  const editions: Set<"tb" | "bmr" | "snv"> = new Set();
+export function editionsIn(roles: RoleId[] = []): Set<CharacterEdition> {
+  const editions: Set<CharacterEdition> = new Set();
   for (const id of roles) {
     const edition = roleEdition(id);
     if (edition) editions.add(edition);
@@ -954,6 +978,7 @@ export function roleLabel(id: RoleId | null | undefined): string {
 export function nightSequence(night: number, edition: string = "tb"): string[] {
   if (edition === "bmr") return night === 1 ? BMR_NIGHT_FIRST : BMR_NIGHT_OTHER;
   if (edition === "snv") return night === 1 ? SV_NIGHT_FIRST : SV_NIGHT_OTHER;
+  if (edition === "carousel") return night === 1 ? CAROUSEL_NIGHT_FIRST : CAROUSEL_NIGHT_OTHER;
   return night === 1 ? NIGHT_FIRST : NIGHT_OTHER;
 }
 
