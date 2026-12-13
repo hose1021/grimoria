@@ -22,6 +22,7 @@ import {
 } from "../../core/model/rules.ts";
 import {
   OFFICIAL_SCRIPTS,
+  alVsAlScript,
   badMoonRisingScript,
   parseScript,
   scriptCharacterRole,
@@ -45,7 +46,7 @@ import { commandRejectionText, setupProblemText } from "./setup-messages.ts";
 
 const MIN = 5;
 const MAX = 15;
-const SCRIPT_IDS = ["tb", "bmr", "snv"];
+const SCRIPT_IDS = ["tb", "bmr", "snv", "alvsal"];
 const LIBRARY_ERRORS = new Map([
   ["backup-failed", "bag.libraryBackupFailed"],
   ["damaged", "bag.libraryDamaged"],
@@ -590,6 +591,7 @@ export function BagScreen() {
     if (pickerChoice === "tb") return applyScript(troubleBrewingScript());
     if (pickerChoice === "bmr") return applyScript(badMoonRisingScript());
     if (pickerChoice === "snv") return applyScript(sectsAndVioletsScript());
+    if (pickerChoice === "alvsal") return applyScript(alVsAlScript());
     if (pickerPreview) return applyScript(pickerPreview.script);
     setPickerError(t("scriptNothingSelected"));
   };
@@ -636,6 +638,7 @@ export function BagScreen() {
       tb: troubleBrewingScript,
       bmr: badMoonRisingScript,
       snv: sectsAndVioletsScript,
+      alvsal: alVsAlScript,
     }[key];
     if (!factory) return;
     if (isOfficial && state.script?.id === key) {
@@ -2463,6 +2466,11 @@ export function BagScreen() {
                         }}
                       />
                       <span className="flex-1 text-[14px]">{entry.name}</span>
+                      {entry.status ? (
+                        <small className="rounded-sm border border-edge px-1 py-0.5 text-[9px] font-semibold uppercase tracking-[.06em] text-brass">
+                          {t(entry.status === "beta" ? "statusBeta" : "statusAlpha")}
+                        </small>
+                      ) : null}
                       <small className="whitespace-nowrap text-[11px] text-muted">
                         {entry.roleCount} {ports.strings.roleCount(entry.roleCount)}
                         {entry.supported ? "" : " · " + t("scriptSoon")}
@@ -2880,7 +2888,11 @@ export function BagScreen() {
             >
               <b>{t("warning")}:</b>{" "}
               {automaticMixed
-                ? t("scriptMixedAutomaticDetail")
+                ? t(
+                    compatibility.level === "verified"
+                      ? "scriptMixedAutomaticDetail"
+                      : "scriptMixedStorytellerDetail",
+                  )
                 : manualOnly
                   ? t("manualOnlyWarning")
                   : t("bag.mixWarning")}
@@ -3050,7 +3062,7 @@ export function BagScreen() {
                   role="tablist"
                   aria-label={t("script")}
                 >
-                  {(["tb", "bmr", "snv", "custom"] as const).map((key) => {
+                  {(["tb", "bmr", "snv", "alvsal", "custom"] as const).map((key) => {
                     const official = OFFICIAL_SCRIPTS.find((entry) => entry.id === key);
                     return (
                       <button
@@ -3068,6 +3080,11 @@ export function BagScreen() {
                         <span className="truncate">
                           {key === "custom" ? t("scriptCustom") : official?.name || ""}
                         </span>
+                        {official?.status ? (
+                          <small className="shrink-0 rounded-sm border border-edge px-1 py-0.5 text-[9px] font-semibold uppercase tracking-[.06em] text-brass">
+                            {t(official.status === "beta" ? "statusBeta" : "statusAlpha")}
+                          </small>
+                        ) : null}
                         {official ? (
                           <kbd className="shrink-0 rounded-sm border border-edge px-1 py-0.5 font-sans text-[9px] tabular-nums text-muted">
                             {official.roleCount}

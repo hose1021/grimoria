@@ -1,4 +1,12 @@
-import type { Role, RoleId, Script, ScriptCharacter, ScriptCharacterTeam, Team } from "./types.js";
+import type {
+  Role,
+  RoleId,
+  Script,
+  ScriptCharacter,
+  ScriptCharacterTeam,
+  ScriptEdition,
+  Team,
+} from "./types.js";
 import { ALL_ROLES, BMR_ALL, SNV_ALL, isSupportedRole, roleLabel, roleTeam } from "./rules.ts";
 import { KNOWN_CHARACTER_IDS } from "./known-characters.ts";
 import { roleSupport } from "./support.ts";
@@ -27,7 +35,18 @@ type ParseResult = { ok: true; script: Script; travellers: RoleId[] } | ParseFai
 
 // Official scripts known to the picker. All three core scenarios have a rules
 // implementation; Sects and Violets is host-adjudicated like Bad Moon Rising.
-export const OFFICIAL_SCRIPTS = [
+export interface BundledScript {
+  readonly id: string;
+  readonly name: string;
+  readonly edition: ScriptEdition;
+  readonly supported: boolean;
+  readonly roleCount: number;
+  readonly author?: string;
+  /** Product maturity label shown in the picker; absent for a released scenario. */
+  readonly status?: "alpha" | "beta";
+}
+
+export const OFFICIAL_SCRIPTS: readonly BundledScript[] = [
   {
     id: "tb",
     name: "Trouble Brewing",
@@ -49,7 +68,55 @@ export const OFFICIAL_SCRIPTS = [
     supported: true,
     roleCount: SNV_ALL.length,
   },
+  {
+    id: "alvsal",
+    name: "AL VS AL 2.3",
+    edition: "custom",
+    supported: true,
+    roleCount: 24,
+    author: "Ekin",
+    status: "beta",
+  },
 ];
+
+/** AL VS AL 2.3 by Ekin: the 24-role mixed script from the Ravenswood archive. */
+export const AL_VS_AL_ROLES: readonly RoleId[] = [
+  "librarian",
+  "investigator",
+  "chef",
+  "empath",
+  "dreamer",
+  "savant",
+  "seamstress",
+  "sweetheart",
+  "barber",
+  "recluse",
+  "drunk",
+  "poisoner",
+  "spy",
+  "baron",
+  "bountyhunter",
+  "general",
+  "balloonist",
+  "alsaahir",
+  "fisherman",
+  "banshee",
+  "plaguedoctor",
+  "harpy",
+  "marionette",
+  "alhadikhia",
+];
+
+export function alVsAlScript(): Script {
+  return {
+    id: "alvsal",
+    name: "AL VS AL 2.3",
+    edition: "custom",
+    source: "official",
+    author: "Ekin",
+    roles: AL_VS_AL_ROLES.slice(),
+  };
+}
 
 export const SCRIPT_SOURCES = ["official", "file", "url", "clipboard", "text"];
 

@@ -279,6 +279,7 @@
     "scripts/role-ownership.test.ts::the ledger covers all 77 supported roles once": "#481 adds the Marionette to the ledger, so the count becomes 78.",
     "scripts/role-ownership.test.ts::the ledger covers all 78 supported roles once": "#481 adds the Balloonist to the ledger, so the count becomes 79.",
     "scripts/role-ownership.test.ts::the ledger covers all 79 supported roles once": "#481 adds the Banshee, Harpy and Al-Hadikhia to the ledger, so the count becomes 82.",
-    "src/core/engine/setup.test.ts::the AL VS AL 2.3 script imports manual-only with the Bounty Hunter (SYS-SCRIPTS-05)": "#481 supports every Al vs Al role, so the import test asserts automatic compatibility instead."
+    "src/core/engine/setup.test.ts::the AL VS AL 2.3 script imports manual-only with the Bounty Hunter (SYS-SCRIPTS-05)": "#481 supports every Al vs Al role, so the import test asserts automatic compatibility instead.",
+    "src/core/model/scripts.test.ts::official scripts mark all three core scenarios as supported": "A fourth bundled scenario (AL VS AL 2.3, beta) joins the picker, so the list test covers four scenarios."
   }
 }
