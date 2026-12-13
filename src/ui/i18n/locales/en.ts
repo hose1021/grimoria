@@ -1441,6 +1441,8 @@ export default {
   "note.bmr.courtierFailed": "Chose the character: {role}. The ability failed.",
   "note.bmr.gambler":
     "Choose a player and ask for a role guess. If the guess is wrong, the Gambler dies.",
+  "note.bmr.gamblerRegistration":
+    "A Spy or Recluse may register differently: the Storyteller decides whether the target counts as the guessed character.",
   "note.bmr.lunatic":
     "The Lunatic chooses a player as if they were the Demon. No one dies; tell the real Demon.",
   "note.bmr.exorcist":

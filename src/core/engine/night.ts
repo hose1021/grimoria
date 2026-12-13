@@ -802,16 +802,14 @@ export function completeStep(
       }
     }
     let pending: PendingChoice | null = null;
-    if (step.infoKind !== "none") {
+    // The Gambler's step owns no information, but a guess that a Spy or
+    // Recluse may register as needs the Storyteller's answer. Older journals
+    // recorded no answer, so their step must not grow one on replay.
+    const info = infoForStep(state, step, options, ports);
+    if (step.infoKind !== "none" || info.needsChoice) {
       // A note-only Bad Moon Rising answer is free-form narration; a step that
       // computes options is held to them like every other information step.
-      const checked = validateGiven(
-        state,
-        step,
-        infoForStep(state, step, options, ports),
-        options,
-        ports.rulesetVersion,
-      );
+      const checked = validateGiven(state, step, info, options, ports.rulesetVersion);
       if ("rejection" in checked) return checked.rejection;
       pending = checked.pending;
     }

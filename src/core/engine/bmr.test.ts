@@ -63,6 +63,7 @@ import { systemPorts } from "../model/ports.ts";
 import { insertStepInto } from "./context.ts";
 import {
   ANY_STEP_RESURRECTS_RULESET_VERSION,
+  GAMBLER_GUESS_RULESET_VERSION,
   MOONCHILD_REGISTERED_DEAD_RULESET_VERSION,
   RULE_FOLLOWUPS_RULESET_VERSION,
   RULESET_VERSION,
@@ -87,6 +88,9 @@ const FIXTURE_PORTS: CommandExecutionContext = {
 };
 
 type MakeOptions = { count?: number; lunaticShownId?: RoleId | null };
+
+/** The offered-answer view a rejected completion returns to the store. */
+type ChoiceInfo = { kind?: string; options?: unknown[] };
 
 type FutureEffectView = {
   id: string;
@@ -3322,6 +3326,61 @@ test("the Gambler death records the ability and a dead target is legal (BMR-GAMB
   assert.equal(entry.cause, "ability");
   assert.equal(entry.ability, "gambler");
   assert.equal(entry.bmr, true);
+});
+
+test("a Gambler guess against a Spy or Recluse waits for the Storyteller (BMR-GAMBLER-01)", () => {
+  // Spy r3269 and Recluse r3229: the Storyteller chooses whether the target
+  // registers as the guessed character for this ability.
+  const asked = gamblerSecondNight();
+  asked.state.players["2"].roleId = "recluse";
+  asked.state.players["2"].team = "good";
+  const guess = { targetIds: ["2"], roleId: "imp" as RoleId };
+  // completeStep unions its allowed and rejected results; this view reads the
+  // rejection the store turns into a Storyteller choice.
+  const raw: unknown = completeStep(asked.state, asked.step.key, guess);
+  const pending = raw as { ok: boolean; needsChoice?: boolean; info?: ChoiceInfo };
+  assert.equal(pending.ok, false);
+  assert.equal(pending.needsChoice, true);
+  assert.equal(pending.info?.kind, "yes-no");
+  assert.deepEqual(pending.info?.options, [true, false]);
+  assert.equal(asked.state.players["1"].alive, true, "an unanswered guess kills nobody");
+
+  const survives = gamblerSecondNight();
+  survives.state.players["2"].roleId = "recluse";
+  survives.state.players["2"].team = "good";
+  assert.equal(
+    completeStep(survives.state, survives.step.key, {
+      ...guess,
+      given: { kind: "yes-no", value: true },
+    }).ok,
+    true,
+  );
+  assert.equal(survives.state.players["1"].alive, true, "the registration applies");
+
+  const dies = gamblerSecondNight();
+  dies.state.players["2"].roleId = "recluse";
+  dies.state.players["2"].team = "good";
+  assert.equal(
+    completeStep(dies.state, dies.step.key, {
+      ...guess,
+      given: { kind: "yes-no", value: false },
+    }).ok,
+    true,
+  );
+  assert.equal(dies.state.players["1"].alive, false, "the registration does not apply");
+});
+
+test("a Gambler guess recorded before the registration choice keeps the printed comparison (BMR-GAMBLER-01)", () => {
+  const { state, step } = gamblerSecondNight();
+  state.players["2"].roleId = "recluse";
+  state.players["2"].team = "good";
+  const legacy: CommandExecutionContext = {
+    ...systemPorts,
+    rulesetVersion: GAMBLER_GUESS_RULESET_VERSION,
+  };
+  const result = completeStep(state, step.key, { targetIds: ["2"], roleId: "imp" }, legacy);
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.equal(state.players["1"].alive, false, "the recorded death replays as written");
 });
 
 test("the Godfather learns the Outsiders in play on the first night (BMR-GODFATHER-01)", () => {

@@ -1426,6 +1426,8 @@ export default {
   "note.bmr.courtierChoice": "Seçilən personaj: {role}. Gün batana qədər sərxoş: {players}.",
   "note.bmr.courtierFailed": "Seçilən personaj: {role}. Qabiliyyət işləmədi.",
   "note.bmr.gambler": "Oyunçu seçin və rolunu soruşun. Cavab yanlışdırsa, Qumarbaz ölür.",
+  "note.bmr.gamblerRegistration":
+    "Casus və ya Tənha başqa cür qeydə alına bilər: Hekayəçi hədəfin təxmin edilən personaj kimi sayılıb-sayılmadığını seçir.",
   "note.bmr.lunatic":
     "Dəlixana sakini özünü Demon kimi aparıb oyunçu seçir. Heç kim ölmür; əsl Demonu məlumatlandırın.",
   "note.bmr.exorcist":

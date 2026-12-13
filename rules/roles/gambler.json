@@ -26,6 +26,14 @@
           "name": "the Gambler's wrong guess uses the command clock and ids (BMR-GAMBLER-01)"
         },
         {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Gambler guess against a Spy or Recluse waits for the Storyteller (BMR-GAMBLER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Gambler guess recorded before the registration choice keeps the printed comparison (BMR-GAMBLER-01)"
+        },
+        {
           "file": "src/core/roles/gambler/role.test.ts",
           "name": "a wrong Gambler guess returns one fatal intent for the actor (BMR-GAMBLER-01)"
         },
@@ -36,6 +44,10 @@
         {
           "file": "src/core/roles/gambler/role.test.ts",
           "name": "the Gambler may target themself and a wrong self-guess still kills (BMR-GAMBLER-01)"
+        },
+        {
+          "file": "src/core/roles/gambler/role.test.ts",
+          "name": "a Spy or Recluse registration counts only when the Storyteller chooses it (BMR-GAMBLER-01)"
         }
       ]
     },

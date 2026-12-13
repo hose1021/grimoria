@@ -17,6 +17,7 @@ function context(overrides: Partial<AbilityContext> = {}): AbilityContext {
     at: { phase: "night", number: 2 },
     pendings: [],
     actualRoleOf: (id) => CHARS[id] ?? null,
+    mayRegisterAsCharacters: (id) => (CHARS[id] ? [CHARS[id]!] : []),
     hasPlayer: (id) => id in CHARS,
     nameOf: (id) => "P" + id,
     ...overrides,
@@ -77,4 +78,21 @@ test("a missing guess, a missing target or an unknown seat returns no effect", (
   assert.deepEqual(resolve({ chosenRoleId: null }), { kind: "no-effect" });
   assert.deepEqual(resolve({ targetIds: [] }), { kind: "no-effect" });
   assert.deepEqual(resolve({ targetIds: ["99"] }), { kind: "no-effect" });
+});
+
+test("a Spy or Recluse registration counts only when the Storyteller chooses it (BMR-GAMBLER-01)", () => {
+  // Spy r3269 and Recluse r3229: the Storyteller chooses whether the target
+  // registers as the guessed character for this ability.
+  const spy = (id: string): readonly RoleId[] =>
+    id === "3" ? ["spy", "saint", "chef"] : [CHARS[id]!];
+  const match = { targetIds: ["3"], chosenRoleId: "saint" as RoleId, mayRegisterAsCharacters: spy };
+  const wrong = { kind: "effects" as const, effects: [{ kind: "kill" as const, playerId: "1" }] };
+  assert.deepEqual(resolve(match), wrong, "a recorded step without the choice stays wrong");
+  assert.deepEqual(resolve({ ...match, registrationGuess: true }), { kind: "no-effect" });
+  assert.deepEqual(resolve({ ...match, registrationGuess: false }), wrong);
+  assert.deepEqual(
+    resolve({ ...match, chosenRoleId: "imp", registrationGuess: true }),
+    wrong,
+    "a character outside the possible registrations is wrong whatever the answer",
+  );
 });
