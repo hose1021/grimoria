@@ -359,17 +359,16 @@ test("the Drunk and Lunatic masks never become bluffs or public information (TB-
   assert.equal(lunaticPublic.includes('"bluffs"'), false);
 });
 
-test("the AL VS AL 2.3 script imports manual-only with the Bounty Hunter (SYS-SCRIPTS-05)", () => {
+test("the AL VS AL 2.3 script imports with the Bounty Hunter (SYS-SCRIPTS-05)", () => {
   const script = alVsAlScript();
   assert.equal(script.name, "AL VS AL 2.3");
   assert.equal(script.author, "Ekin");
   assert.equal(script.roles.length, 24);
   const bounty = script.characters?.bountyhunter;
   assert.equal(bounty, undefined, "a catalog role needs no sandbox definition");
-  assert.equal(scriptCompatibility(script).automatic, false);
+  assert.equal(scriptCompatibility(script).automatic, true, "every role is supported");
   const state = createGame(7);
   assert.equal(updateSetup(state, { script, count: 7 }).status, "allowed");
-  assert.equal(state.script.manualOnly, true, "the roster runs by hand");
 });
 
 test("the Bounty Hunter makes one chosen Townsfolk evil (CAR-BOUNTYHUNTER-02)", () => {
@@ -407,7 +406,10 @@ test("the Bounty Hunter makes one chosen Townsfolk evil (CAR-BOUNTYHUNTER-02)", 
   assert.equal(hunter.team, "evil", "the Bounty Hunter may be the evil Townsfolk");
 
   const missing = createGame(7);
-  assert.equal(updateSetup(missing, { script, roles, bluffs }).status, "allowed");
+  assert.equal(
+    updateSetup(missing, { script: { ...script, manualOnly: true }, roles, bluffs }).status,
+    "allowed",
+  );
   assert.deepEqual(setupErrors(missing), [], "a manual game resolves the choice at the table");
   assert.equal(dealGame(missing, { random: () => 0 }).ok, true);
 

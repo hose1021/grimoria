@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "CAR-BANSHEE-01",
+      "roleId": "banshee",
+      "edition": "carousel",
+      "level": "host-choice",
+      "revision": "r3395",
+      "requirement": "If the Demon kills you, all players learn this. From now on, you may nominate twice per day and vote twice per nomination.",
+      "assertingTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Demon's kill of the Banshee is announced publicly (CAR-BANSHEE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a non-Demon or impaired Banshee death stays silent (CAR-BANSHEE-01)"
+        }
+      ]
+    }
+  ]
+}

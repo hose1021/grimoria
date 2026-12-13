@@ -21,20 +21,23 @@ generator, then review the diff. `--check` fails on a stale ledger.
 
 | Owner | Roles |
 | --- | --- |
-| Typed capability only | 6 |
+| Typed capability only | 9 |
 | Typed capability with an engine reference | 58 |
-| Engine branch | 12 |
+| Engine branch | 14 |
 | Declarative shared mechanic | 1 |
 | Missing module | 0 |
-| **Total** | **77** |
+| **Total** | **82** |
 
 ## Roles
 
 | Role | Edition | Module facts | Engine references | Rules | Owner |
 | --- | --- | --- | --- | --- | --- |
+| `alhadikhia` | unknown | capability:night-step | — | CAR-ALHADIKHIA-01 (host-choice, r3492) | capability |
 | `alsaahir` | unknown | capability:day-action | day.ts×3 | CAR-ALSAAHIR-01 (host-choice, r3386) | capability + engine reference |
 | `artist` | snv | capability:day-action | day.ts×2 | SNV-ARTIST-01 (host-choice, r3348) | capability + engine reference |
 | `assassin` | bmr | capability:night-step | bmr.ts×5 | BMR-ASSASSIN-01 (verified, r3273)<br>BMR-ASSASSIN-02 (verified, r3273) | capability + engine reference |
+| `balloonist` | unknown | capability:night-step, capability:information | — | CAR-BALLOONIST-01 (host-choice, r3392) | capability |
+| `banshee` | unknown | — | night.ts×1 | CAR-BANSHEE-01 (host-choice, r3395) | engine branch |
 | `barber` | snv | capability:night-step, capability:death-step | sv.ts×5 | SNV-BARBER-01 (verified, r3341)<br>SNV-BARBER-02 (verified, r3341)<br>SNV-BARBER-03 (verified, r3341)<br>SNV-BARBER-04 (verified, r3341) | capability + engine reference |
 | `baron` | tb | — | — | TB-BARON-01 (verified, r3268) | declarative (shared mechanic) |
 | `bountyhunter` | unknown | capability:night-step, capability:information | night.ts×4, setup.ts×1 | CAR-BOUNTYHUNTER-01 (host-choice, r3396)<br>CAR-BOUNTYHUNTER-02 (host-choice, r3396)<br>CAR-BOUNTYHUNTER-03 (host-choice, r3396) | capability + engine reference |
@@ -61,6 +64,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `goon` | bmr | — | effects.ts×1, bmr.ts×6, sv.ts×1 | BMR-GOON-01 (verified, r3286) | engine branch |
 | `gossip` | bmr | capability:night-step | day.ts×1 | BMR-GOSSIP-01 (verified, r3302) | capability + engine reference |
 | `grandmother` | bmr | capability:night-step | night.ts×1, bmr.ts×11 | BMR-GRANDMOTHER-01 (verified, r3313)<br>BMR-GRANDMOTHER-02 (verified, r3313) | capability + engine reference |
+| `harpy` | unknown | capability:night-step | — | CAR-HARPY-01 (host-choice, r3471) | capability |
 | `imp` | tb | capability:night-step, capability:death-trigger | death.ts×2, night.ts×1, becoming.ts×1 | TB-IMP-01 (verified, r3242) | capability + engine reference |
 | `innkeeper` | bmr | capability:night-step | effects.ts×2, night.ts×1 | BMR-INNKEEPER-01 (verified, r3305) | capability + engine reference |
 | `investigator` | tb | capability:night-step, capability:information | setup.ts×2 | TB-INVESTIGATOR-01 (verified, r3194) | capability + engine reference |
@@ -68,6 +72,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `klutz` | snv | capability:death-step | sv.ts×7 | SNV-KLUTZ-01 (verified, r3335)<br>SNV-KLUTZ-02 (verified, r3335) | capability + engine reference |
 | `librarian` | tb | capability:night-step, capability:information | setup.ts×4 | TB-LIBRARIAN-01 (verified, r3256) | capability + engine reference |
 | `lunatic` | bmr | capability:night-step | model/state.ts×1, night.ts×3, setup.ts×1, bmr.ts×11, sv.ts×3 | BMR-LUNATIC-01 (verified, r3112) | capability + engine reference |
+| `marionette` | unknown | — | setup.ts×2 | CAR-MARIONETTE-01 (host-choice, r3474) | engine branch |
 | `mastermind` | bmr | — | death.ts×2, night.ts×1, day.ts×4 | BMR-MASTERMIND-01 (verified, r3253) | engine branch |
 | `mathematician` | snv | capability:night-step, capability:information | night.ts×3, information-facts.ts×1, sv.ts×7 | SNV-MATHEMATICIAN-01 (verified, r3365)<br>SNV-MATHEMATICIAN-02 (host-choice, r3365)<br>SNV-MATHEMATICIAN-03 (host-choice, r3365)<br>SNV-MATHEMATICIAN-04 (verified, r3365) | capability + engine reference |
 | `mayor` | tb | — | effects.ts×1, death.ts×1, night.ts×1 | TB-MAYOR-01 (verified, r3261) | engine branch |
@@ -81,7 +86,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `philosopher` | snv | capability:night-step | day.ts×1, sv.ts×10 | SNV-PHILOSOPHER-01 (verified, r3351)<br>SNV-PHILOSOPHER-02 (verified, r3351) | capability + engine reference |
 | `pithag` | snv | capability:night-step, capability:transformation | sv.ts×9 | SNV-PITHAG-01 (verified, r3326) | capability + engine reference |
 | `plaguedoctor` | unknown | — | night.ts×1 | CAR-PLAGUEDOCTOR-01 (host-choice, r3455) | engine branch |
-| `po` | bmr | capability:night-step | bmr.ts×6 | BMR-PO-01 (verified, r3266) | capability + engine reference |
+| `po` | bmr | capability:night-step | night.ts×2, bmr.ts×6 | BMR-PO-01 (verified, r3266) | capability + engine reference |
 | `poisoner` | tb | capability:night-step | — | TB-POISONER-01 (verified, r3234) | capability |
 | `professor` | bmr | capability:night-step | night.ts×1, bmr.ts×3 | BMR-PROFESSOR-01 (verified, r3298)<br>BMR-PROFESSOR-02 (verified, r3298)<br>BMR-PROFESSOR-03 (verified, r3298) | capability + engine reference |
 | `pukka` | bmr | capability:night-step | bmr.ts×3, pukka.ts×1 | BMR-PUKKA-01 (verified, r3249)<br>BMR-PUKKA-02 (verified, r3249)<br>BMR-PUKKA-03 (verified, r3249)<br>BMR-PUKKA-04 (verified, r3249)<br>BMR-PUKKA-05 (verified, r3249)<br>BMR-PUKKA-06 (host-choice, r3249)<br>BMR-PUKKA-07 (verified, r3249) | capability + engine reference |

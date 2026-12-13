@@ -158,6 +158,7 @@ export const ROLE_NAME_RU: Record<RoleId, string> = {
   fisherman: "Рыбак",
   plaguedoctor: "Чумной доктор",
   alsaahir: "Аль-Сахир",
+  marionette: "Марионетка",
 };
 
 export const ROLE_NAME: Record<RoleId, string> = {
@@ -238,6 +239,7 @@ export const ROLE_NAME: Record<RoleId, string> = {
   fisherman: "Fisherman",
   plaguedoctor: "Plague Doctor",
   alsaahir: "Alsaahir",
+  marionette: "Marionette",
 };
 
 // Official app night order. The app orders the Spy last so the Spy sees the
@@ -367,6 +369,7 @@ export const ROLE_REMINDERS_RU: Record<RoleId, string[]> = {
   fisherman: ["Совет"],
   plaguedoctor: ["Способность"],
   alsaahir: ["Догадка"],
+  marionette: ["Сосед Демона"],
 };
 
 export function isTbRole(id: RoleId): boolean {
@@ -787,6 +790,7 @@ export function bagErrors({
   roles = [],
   bluffs = [],
   drunkShownId = null,
+  marionetteShownId = null,
   lunaticShownId,
   herringId = null,
   pool = ALL_ROLES,
@@ -801,6 +805,7 @@ export function bagErrors({
   // the Lunatic is illegal without a shown Demon, so an omitted field is
   // treated as a missing mask.
   lunaticShownId?: RoleId | null;
+  marionetteShownId?: RoleId | null;
   herringId?: RoleId | null;
   pool?: RoleId[];
   godfatherOutsider?: 1 | -1;
@@ -919,6 +924,34 @@ export function bagErrors({
   } else if (lunaticShownId) {
     add("lunatic-unused", "Показанный Демон Безумца задан, но Безумца нет в игре.", {
       shown: lunaticShownId,
+    });
+  }
+
+  // Marionette r3474: the player thinks they are a good character. A missing
+  // or non-good mask cannot be shown, so the bag with a Marionette is illegal
+  // without one.
+  if (roles.includes("marionette")) {
+    if (!marionetteShownId) {
+      add("marionette-shown", "Выберите доброго персонажа, которого увидит Марионетка.");
+    } else if (
+      teamOf(marionetteShownId) !== "townsfolk" &&
+      teamOf(marionetteShownId) !== "outsider"
+    ) {
+      add("marionette-team", "Марионетке можно показать только доброго персонажа.", {
+        shown: marionetteShownId,
+      });
+    } else if (!inScript.has(marionetteShownId)) {
+      add("marionette-outside-script", "Показанный Марионетке персонаж не входит в сценарий.", {
+        shown: marionetteShownId,
+      });
+    } else if (roles.includes(marionetteShownId)) {
+      add("marionette-inplay", "Показанный Марионетке персонаж не должен быть в игре.", {
+        shown: marionetteShownId,
+      });
+    }
+  } else if (marionetteShownId) {
+    add("marionette-unused", "Показанный персонаж Марионетки задан, но Марионетки нет в игре.", {
+      shown: marionetteShownId,
     });
   }
 

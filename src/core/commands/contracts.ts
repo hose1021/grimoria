@@ -104,6 +104,7 @@ export interface BagPatch {
   roles?: string[];
   bluffs?: string[];
   drunkShownId?: string | null;
+  marionetteShownId?: string | null;
   lunaticShownId?: string | null;
   lunaticShownExplicit?: boolean;
   lunaticBluffs?: string[];

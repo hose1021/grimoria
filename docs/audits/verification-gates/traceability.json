@@ -35446,6 +35446,19 @@
       "source": "registry"
     },
     {
+      "id": "CAR-ALHADIKHIA-01",
+      "role": "alhadikhia",
+      "level": "host-choice",
+      "revision": "r3492",
+      "citations": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Al-Hadikhia chooses three players on later nights (CAR-ALHADIKHIA-01)"
+        }
+      ],
+      "source": "registry"
+    },
+    {
       "id": "CAR-ALSAAHIR-01",
       "role": "alsaahir",
       "level": "host-choice",
@@ -35458,6 +35471,36 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "a wrong Alsaahir guess spends the day and does not win (CAR-ALSAAHIR-01)"
+        }
+      ],
+      "source": "registry"
+    },
+    {
+      "id": "CAR-BALLOONIST-01",
+      "role": "balloonist",
+      "level": "host-choice",
+      "revision": "r3392",
+      "citations": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Balloonist learns one player each night (CAR-BALLOONIST-01)"
+        }
+      ],
+      "source": "registry"
+    },
+    {
+      "id": "CAR-BANSHEE-01",
+      "role": "banshee",
+      "level": "host-choice",
+      "revision": "r3395",
+      "citations": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Demon's kill of the Banshee is announced publicly (CAR-BANSHEE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a non-Demon or impaired Banshee death stays silent (CAR-BANSHEE-01)"
         }
       ],
       "source": "registry"
@@ -35527,6 +35570,40 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "the General learns the Storyteller's judgment every night (CAR-GENERAL-01)"
+        }
+      ],
+      "source": "registry"
+    },
+    {
+      "id": "CAR-HARPY-01",
+      "role": "harpy",
+      "level": "host-choice",
+      "revision": "r3471",
+      "citations": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Harpy chooses two players every night (CAR-HARPY-01)"
+        }
+      ],
+      "source": "registry"
+    },
+    {
+      "id": "CAR-MARIONETTE-01",
+      "role": "marionette",
+      "level": "host-choice",
+      "revision": "r3474",
+      "citations": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Marionette is shown a good character and neighbours the Demon (CAR-MARIONETTE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a Marionette away from the Demon is rejected (CAR-MARIONETTE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Marionette mask must be a good character not in play (CAR-MARIONETTE-01)"
         }
       ],
       "source": "registry"
@@ -41336,7 +41413,7 @@
   ],
   "summary": {
     "officialRules": 523,
-    "engineRules": 187,
+    "engineRules": 192,
     "uiContracts": 85,
     "ENGINE_VERIFIED": 392,
     "UI_COVERED": 210,

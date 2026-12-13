@@ -224,6 +224,7 @@ function restoreBag(state: GameState, changes: BagPatch = {}): BagPatch {
     lunaticBluffs: (setup.lunaticBluffs ?? []).filter((id) => lunaticChoices.includes(id)),
     godfatherOutsider: shiftOf(state),
     evilTwinGoodId: setup.evilTwinGoodId,
+    ...(setup.marionetteShownId ? { marionetteShownId: setup.marionetteShownId } : {}),
     ...(setup.bountyHunterEvilId ? { bountyHunterEvilId: setup.bountyHunterEvilId } : {}),
     ...(script ? { script: { ...script, roles: script.roles.slice() } } : {}),
     ...changes,
@@ -1461,6 +1462,39 @@ export function BagScreen() {
               () => {
                 if (!confirmSetupEdit()) return;
                 send({ drunkShownId: role.id });
+              },
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  const marionetteMarkup = () => {
+    if (!state.setup.roles.includes("marionette")) return null;
+    const good = scriptRoles.filter(
+      (id) =>
+        (roleTeam(id) === "townsfolk" || roleTeam(id) === "outsider") &&
+        !state.setup.roles.includes(id),
+    );
+    return (
+      <div className="bag-secret-row grid gap-1.5">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-1.5">
+          {good.map((id) => {
+            const role = roleOf(id);
+            const on = state.setup.marionetteShownId === id;
+            return secretToken(
+              on,
+              { key: id, "data-marionette-role": id },
+              <>
+                <img className="size-10 object-contain" src={ports.roles.image(role)} alt="" />
+                <span className="line-clamp-2 w-full hyphens-auto break-words text-center leading-[1.2]">
+                  {role.name}
+                </span>
+              </>,
+              () => {
+                if (!confirmSetupEdit()) return;
+                send({ marionetteShownId: id });
               },
             );
           })}
@@ -2983,6 +3017,23 @@ export function BagScreen() {
                         "bag-drunk-mask",
                       )}
                       <div className="mt-2 grid gap-4">{drunkMarkup()}</div>
+                    </section>
+                  ) : null}
+
+                  {state.setup.roles.includes("marionette") ? (
+                    <section
+                      aria-labelledby="bag-marionette-mask"
+                      className="rounded-md border border-edge bg-crypt-2 p-3"
+                    >
+                      {sectionHead(
+                        "",
+                        t("marionetteShown"),
+                        t("marionetteHint"),
+                        null,
+                        "h2",
+                        "bag-marionette-mask",
+                      )}
+                      <div className="mt-2 grid gap-4">{marionetteMarkup()}</div>
                     </section>
                   ) : null}
                 </div>

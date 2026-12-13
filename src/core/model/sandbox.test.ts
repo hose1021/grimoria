@@ -136,10 +136,15 @@ test("a names-only script tool JSON imports as a manual sandbox with catalog dat
   ]);
   assert.ok(!result.script.roles.includes("spiritofivory"), "a Fabled never enters the bag");
   assert.equal(result.script.characters?.spiritofivory?.team, "fabled");
-  for (const id of ["pixie", "lycanthrope", "magician", "cannibal", "marionette", "puzzlemaster"]) {
+  for (const id of ["pixie", "lycanthrope", "magician", "cannibal", "puzzlemaster"]) {
     assert.ok(result.script.characters?.[id], id + " is copied from the catalog");
     assert.ok(result.script.characters?.[id]?.ability, id + " keeps its ability");
   }
+  assert.equal(
+    result.script.characters?.marionette,
+    undefined,
+    "an implemented role needs no copy",
+  );
   assert.equal(result.script.characters?.barber, undefined, "an implemented role needs no copy");
   assert.equal(result.script.characters?.lunatic, undefined, "an implemented role needs no copy");
 });
