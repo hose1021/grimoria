@@ -6,7 +6,7 @@ export const role = {
   capabilities: [
     {
       kind: "night-step",
-      // Snake Charmer r2905: "Each night, wake the Snake Charmer. They point at
+      // Snake Charmer r3367: "Each night, wake the Snake Charmer. They point at
       // any player." The command refuses a dead player ("choose an alive
       // player").
       timing: "any",

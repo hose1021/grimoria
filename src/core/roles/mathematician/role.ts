@@ -6,7 +6,7 @@ export const role = {
   capabilities: [
     {
       kind: "night-step",
-      // Mathematician r3153: "Each night, wake the Mathematician." The
+      // Mathematician r3365: "Each night, wake the Mathematician." The
       // presentation and the removal of the ABNORMAL reminders stay in
       // `sv.ts`.
       timing: "any",
@@ -15,7 +15,7 @@ export const role = {
     {
       kind: "information",
       infoKind: "mathematician",
-      // Mathematician r3153: the number of characters whose ability worked
+      // Mathematician r3365: the number of characters whose ability worked
       // abnormally since the last Mathematician wake. The Storyteller marks
       // each one; the fact is a count, never a reason.
       resolve(context: InformationContext): InformationDecision {

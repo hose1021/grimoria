@@ -79,7 +79,7 @@ test("the Undertaker learns the character that died by execution today (TB-UNDER
 });
 
 test("the Undertaker names every character the executed player may register as (TB-UNDERTAKER-01)", () => {
-  // Undertaker r3115, Example 3: an executed Spy is shown as the Butler.
+  // Undertaker r3202, Example 3: an executed Spy is shown as the Butler.
   const mayBe: RoleId[] = ["spy", "washerwoman", "butler"];
   const decision = resolve(context({ playerId: "3", roleId: "spy" }, { "3": mayBe }));
 

@@ -727,7 +727,7 @@ function chefBesideSpy() {
 }
 
 test("the host's answer is labelled by why the host gives it (TB-CHEF-02, SYS-EFFECTS-01)", () => {
-  // Chef r2510, Example 4: a healthy Chef beside a Spy gets a count the
+  // Chef r3193, Example 4: a healthy Chef beside a Spy gets a count the
   // Storyteller picks among the registrations, which is not false information.
   const healthy = chefBesideSpy();
   const counted = infoForStep(healthy.game, healthy.step);

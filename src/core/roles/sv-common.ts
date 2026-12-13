@@ -74,7 +74,7 @@ export function diedByDemon(state: GameState, playerId: string, roleId?: string 
 
 /**
  * The player who killed this player as the Demon, or null for a death record
- * written before the attack stored its source. Sage r3009 names the Demon that
+ * written before the attack stored its source. Sage r3346 names the Demon that
  * killed the Sage, which need not be the current holder of the Demon role.
  */
 export function demonKillerId(state: GameState, playerId: string): string | null {

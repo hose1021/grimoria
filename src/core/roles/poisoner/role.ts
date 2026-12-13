@@ -8,7 +8,7 @@ export const role = {
       kind: "night-step",
       timing: "any",
       step: { target: "one-any" },
-      // Poisoner r1737: the chosen player is poisoned tonight and tomorrow
+      // Poisoner r3234: the chosen player is poisoned tonight and tomorrow
       // day, so the poison ends at the next dusk. A new choice replaces the
       // poison this Poisoner already holds.
       resolve({ targetIds, impaired, at, nameOf }) {

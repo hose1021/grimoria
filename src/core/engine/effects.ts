@@ -35,7 +35,7 @@ export function effectActive(
 
   const source = effect.sourceId == null ? null : playerById(state, effect.sourceId);
   if (!source) return false;
-  // Vigormortis r3015 explicitly preserves a killed Witch's curse and a killed
+  // Vigormortis r3318 explicitly preserves a killed Witch's curse and a killed
   // Cerenovus's madness.
   if (
     !source.alive &&
@@ -133,13 +133,13 @@ export function butlerMaster(
 /**
  * How the Innkeeper's safety is stored: a protection the death path tells
  * from the Monk's by its marker, because it holds against every ability, not
- * only the Demon (Innkeeper r3160).
+ * only the Demon (Innkeeper r3305).
  */
 export const SAFE_EFFECT = { kind: "protected", bmr: "innkeeper" } as const;
 
 /**
  * How the engine stores the Devil's Advocate's protection: its own kind, with
- * the day whose execution it covers (Devil's Advocate r2594: "if executed
+ * the day whose execution it covers (Devil's Advocate r3278: "if executed
  * tomorrow, they don't die"). The execution check reads both.
  */
 export const SURVIVES_EXECUTION_EFFECT = { kind: "devilsadvocate", withDay: true } as const;
@@ -147,7 +147,7 @@ export const SURVIVES_EXECUTION_EFFECT = { kind: "devilsadvocate", withDay: true
 /**
  * Whether the ability of the seat named as the source gave the effect. The
  * Goon's drunkenness names its chooser as the source but is the Goon's own
- * (Goon r2977).
+ * (Goon r3286).
  */
 export function givenBy(effect: Effect, playerId: string): boolean {
   return effect.sourceId === playerId && effect.bmr !== "goon";
@@ -234,7 +234,7 @@ export function bmrCannotDie(
   const bypass = context.bypassProtection === true;
   const demonAttack = context.demonAttack === true;
   const sober = !isImpaired(state, playerId, at);
-  // Devil's Advocate r2594 Example 2: a protected Zombuul executed today does
+  // Devil's Advocate r3278 Example 2: a protected Zombuul executed today does
   // not die and does not flip its life token. The execution protection resolves
   // before the Zombuul's own first-death replacement.
   if (cause === "execution") {
@@ -247,7 +247,7 @@ export function bmrCannotDie(
     );
     if (advocate) return "devilsadvocate";
   }
-  // Innkeeper r3160: "they can't die tonight". Its safety is a prevention
+  // Innkeeper r3305: "they can't die tonight". Its safety is a prevention
   // before the Zombuul's first-death replacement; the Assassin bypasses it.
   if (!bypass) {
     const innkeeper = state.effects.find(
@@ -272,11 +272,11 @@ export function bmrCannotDie(
     (cause === "demon" || (cause === "ability" && demonAttack))
   )
     return "soldier";
-  // Sailor r1768: "You can't die." The sober Sailor survives any cause,
+  // Sailor r3311: "You can't die." The sober Sailor survives any cause,
   // including an execution; only a bypassing ability (the Assassin) kills.
   if (player.roleId === "sailor" && sober) return "sailor";
   if (teaLadyProtects(state, playerId, at, ports.rulesetVersion)) return "tea-lady";
-  // Fool r2636: the ability is spent only when it was the reason the death was
+  // Fool r3288: the ability is spent only when it was the reason the death was
   // prevented, so the Tea Lady and Innkeeper protections resolve first.
   if (player.roleId === "fool" && sober && !(player.used && player.used.fool)) return "fool";
   return null;

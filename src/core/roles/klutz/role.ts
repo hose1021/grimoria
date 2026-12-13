@@ -6,7 +6,7 @@ export const role = {
   capabilities: [
     {
       kind: "death-step",
-      // Klutz r1758: one public choice after learning of the death.
+      // Klutz r3335: one public choice after learning of the death.
       step: {
         target: "one-any",
         infoKind: "note",

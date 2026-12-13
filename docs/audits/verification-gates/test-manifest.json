@@ -252,6 +252,21 @@
       "name": "unreleased entries, a new release, CRLF and the link footer can change independently"
     },
     {
+      "key": "scripts/check-revision-comments.test.ts::a role row pins its revision",
+      "file": "scripts/check-revision-comments.test.ts",
+      "name": "a role row pins its revision"
+    },
+    {
+      "key": "scripts/check-revision-comments.test.ts::a role without a matrix pin is ignored",
+      "file": "scripts/check-revision-comments.test.ts",
+      "name": "a role without a matrix pin is ignored"
+    },
+    {
+      "key": "scripts/check-revision-comments.test.ts::only full-line comments are checked",
+      "file": "scripts/check-revision-comments.test.ts",
+      "name": "only full-line comments are checked"
+    },
+    {
       "key": "scripts/check-risk-tier.test.ts::a changed-file list may be NUL or newline separated",
       "file": "scripts/check-risk-tier.test.ts",
       "name": "a changed-file list may be NUL or newline separated"
@@ -665,6 +680,11 @@
       "key": "scripts/fetch-official.test.ts::a refresh removes a legacy localOnly marker",
       "file": "scripts/fetch-official.test.ts",
       "name": "a refresh removes a legacy localOnly marker"
+    },
+    {
+      "key": "scripts/fetch-official.test.ts::a reviewed drift is kept by its audit entry and names the reason",
+      "file": "scripts/fetch-official.test.ts",
+      "name": "a reviewed drift is kept by its audit entry and names the reason"
     },
     {
       "key": "scripts/fetch-official.test.ts::a second run leaves the manifest and snapshots byte-identical",

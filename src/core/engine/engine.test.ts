@@ -2916,7 +2916,7 @@ test("an information role reads its seat, the night, the targets and the registr
   assert.equal(seen[1]!.registeredTeamOf("1"), "evil");
   assert.equal(seen[1]!.registeredTeamOf("3"), "good");
 
-  // Mathematician r3153: the fact is the number of distinct marked players;
+  // Mathematician r3365: the fact is the number of distinct marked players;
   // the reasons stay private.
   state.abnormal = [
     { playerId: "4", reason: "first", at: { phase: "night", number: 1 } },
@@ -3619,7 +3619,7 @@ function chefNight(poisoned = false): GameState {
   return state;
 }
 
-// Chef r2510, Example 4: the Recluse sits between the Imp and the Poisoner.
+// Chef r3193, Example 4: the Recluse sits between the Imp and the Poisoner.
 const CHEF_RECLUSE = {
   1: "recluse",
   2: "imp",
@@ -5263,7 +5263,7 @@ test("a Recluse may be shown to the Ravenkeeper as a Minion or the Demon, alive 
     characterChoiceLine("registration-ambiguity", "poisoner", logged),
   ]);
 
-  // Ravenkeeper r3125, Example 2: a dead Recluse registers as the Scarlet Woman.
+  // Ravenkeeper r3258, Example 2: a dead Recluse registers as the Scarlet Woman.
   const later = nightAfterExecution(RAVENKEEPER_RECLUSE, "2");
   completeRole(later, "imp", { targetIds: ["1"] });
   const wake = roleStep(later, "ravenkeeper");
@@ -5697,7 +5697,7 @@ test("an information role is told the characters a player may register as, the r
   assert.deepEqual(healthy.mayRegisterAsCharacters("2"), ["imp"], "the Demon");
   assert.deepEqual(healthy.mayRegisterAsCharacters("99"), [], "a seat that does not exist");
 
-  // Recluse r3007 and Spy r3118: a drunk or poisoned one has no registration.
+  // Recluse r3229 and Spy r3269: a drunk or poisoned one has no registration.
   const recluse = facts("3");
   assert.deepEqual(recluse.mayRegisterAsCharacters("3"), ["recluse"], "a poisoned Recluse");
   assert.deepEqual(recluse.mayRegisterAsCharacters("1"), SPY_MAY_BE, "the Spy is not affected");
@@ -6948,7 +6948,7 @@ test("a module with a prepared answer is told nothing of what was prepared", () 
 });
 
 // --- The Spy's night step --------------------------------------------------
-// Spy r3118: "Each night, you see the Grimoire." "Each night, wake the Spy and
+// Spy r3269: "Each night, you see the Grimoire." "Each night, wake the Spy and
 // show them the Grimoire for as long as they need." The step is a record that
 // the Grimoire was shown; nothing is computed and nothing is asked.
 
@@ -7460,7 +7460,7 @@ test("the new Demon is woken the night after a daytime Scarlet Woman succession 
   assert.equal(execute(state, state.day.nominations[0].id).ok, true);
   assert.equal(state.players["4"].roleId, "imp");
 
-  // Scarlet Woman r3117, How to Run: "That night, wake the new Imp, show them
+  // Scarlet Woman r3267, How to Run: "That night, wake the new Imp, show them
   // the YOU ARE info token, then show them the Imp token."
   assert.equal(endDay(state, { ...systemPorts, rulesetVersion: RULESET_VERSION }).ok, true);
   const change = state.night.queue.find((step) => step.system === "demonchange");
@@ -7499,7 +7499,7 @@ test("a daytime Scarlet Woman succession reveals the new Demon before its Imp st
   const imp = state.night.queue.find((step) => step.roleId === "imp" && step.actorId === "4");
   assert.ok(change, "the new Imp is woken after a daytime succession");
   assert.ok(imp, "the new Imp has its own step");
-  // Scarlet Woman r3117, How to Run: "That night, wake the new Imp, show them
+  // Scarlet Woman r3267, How to Run: "That night, wake the new Imp, show them
   // the YOU ARE info token, then show them the Imp token." The official night
   // order puts Scarlet Woman before Imp, so the reveal precedes the action.
   assert.ok(
@@ -7514,7 +7514,7 @@ test("a daytime Scarlet Woman succession reveals the new Demon before its Imp st
   assert.equal(state.players["1"].alive, false, "the new Demon acts that night");
 });
 
-// Imp r3116, How to Run: "If the Imp killed themself at night, choose an alive
+// Imp r3242, How to Run: "If the Imp killed themself at night, choose an alive
 // Minion ... Wake the new Imp, show them the YOU ARE info token, then show them
 // the Imp token." The new Demon is woken once, the night the change happens.
 // The next night it wakes only for its own Imp step.
@@ -8804,7 +8804,7 @@ test("the Chef offers the count for a Recluse registered per pair (TB-CHEF-02)",
   startNight(state);
   const info = infoForStep(state, roleStep(state, "chef"), {});
 
-  // Chef r2510, Example 4: the Recluse sits between the Imp and the Poisoner
+  // Chef r3193, Example 4: the Recluse sits between the Imp and the Poisoner
   // and registers as evil for one adjacent pair, good for the other. The
   // Storyteller may therefore choose 0, 1 or 2 pairs.
   assert.equal(info.kind, "number");
@@ -10677,7 +10677,7 @@ function courtierDrunk(targetId: string, night: number) {
 }
 
 test("a drunk or poisoned Tinker does not die on their night step, as by day (BMR-TINKER-01)", () => {
-  // States r1039: "A drunk or poisoned player has no ability." Tinker r1782:
+  // States r1039: "A drunk or poisoned player has no ability." Tinker r3282:
   // the Tinker dies through their own ability, which an impaired Tinker has
   // not. The night step's outcome refuses the death as the command does.
   for (const [label, effect] of [
@@ -10745,7 +10745,7 @@ test("a drunk or poisoned Tinker does not die on their night step, as by day (BM
 });
 
 test("only the Tinker dies on the Tinker's step (BMR-TINKER-01)", () => {
-  // Tinker r1782: "At any time, you may decide that the Tinker dies." The step
+  // Tinker r3282: "At any time, you may decide that the Tinker dies." The step
   // is the Tinker's ability, so the host marks the Tinker's death there and no
   // other; another player's death comes from the ability that causes it.
   const state = tinkerNight();
@@ -10956,8 +10956,8 @@ function resurrectionNight(runtime: ReturnType<typeof createRuntime>) {
 }
 
 test("a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)", () => {
-  // Professor r1775: "choose a dead player: if they are a Townsfolk, they are
-  // resurrected." Shabaloth r1790: "A dead player you chose last night might
+  // Professor r3298: "choose a dead player: if they are a Townsfolk, they are
+  // resurrected." Shabaloth r3265: "A dead player you chose last night might
   // be regurgitated." No other Bad Moon Rising ability brings a player back,
   // so a step whose ability does not resurrect refuses a resurrection, with
   // the completion or with a later outcome, and nothing changes.

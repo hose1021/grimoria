@@ -5,7 +5,7 @@ import type { RoleModule } from "../types.ts";
 export const role = {
   id: "ravenkeeper",
   intel: { timing: "later", targets: "one", answer: "role" },
-  // Ravenkeeper r3125: woken on the night they die, immediately. Who wakes and
+  // Ravenkeeper r3258: woken on the night they die, immediately. Who wakes and
   // the fields of the step are still read from the game; the answer and its
   // shape are declared here.
   capabilities: [
@@ -35,7 +35,7 @@ export const role = {
     {
       kind: "information",
       infoKind: "ravenkeeper",
-      // Ravenkeeper r3125: "choose a player: you learn their character." Any
+      // Ravenkeeper r3258: "choose a player: you learn their character." Any
       // player may be chosen, alive or dead. A Spy or a Recluse may be shown as
       // another character (Example 2), which is the Storyteller's choice among
       // the characters the engine says the player may register as. A drunk or

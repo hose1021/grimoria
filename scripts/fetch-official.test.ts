@@ -274,3 +274,50 @@ test("drift exits 0 when every pin is the latest revision", async () => {
   assert.equal(result.exitCode, 0);
   assert.deepEqual(result.drift, []);
 });
+
+test("a reviewed drift is kept by its audit entry and names the reason", async () => {
+  const root = await fixture();
+  await sync({
+    ...quiet,
+    root,
+    request: fakeWiki().request,
+    delay: 0,
+    now: new Date("2026-11-15"),
+  });
+  const audit = {
+    version: 1,
+    checked: "2026-11-15",
+    kept: [
+      { title: "Sects & Violets", revid: 200, latest: 900, reason: "only strategy text changed" },
+      { title: "Trouble Brewing", revid: 100, latest: 900, reason: "only strategy text changed" },
+    ],
+  };
+  const auditPath = join(root, "docs", "pin-audit.json");
+  await writeFile(auditPath, `${JSON.stringify(audit, null, 2)}\n`);
+  const logged: string[] = [];
+  const reviewed = await checkDrift({
+    root,
+    request: fakeWiki({ pinned: false }).request,
+    log: (line) => logged.push(line),
+  });
+  assert.equal(reviewed.exitCode, 0);
+  assert.equal(reviewed.drift.length, 2);
+  assert.equal(reviewed.kept.length, 2);
+  assert.deepEqual(reviewed.unreviewed, []);
+  assert.deepEqual(logged, [
+    "Sects & Violets: pinned r200, latest r900 (kept: only strategy text changed)",
+    "Trouble Brewing: pinned r100, latest r900 (kept: only strategy text changed)",
+  ]);
+  audit.kept[1]!.latest = 901;
+  await writeFile(auditPath, `${JSON.stringify(audit, null, 2)}\n`);
+  const moved = await checkDrift({
+    root,
+    request: fakeWiki({ pinned: false }).request,
+    log: () => {},
+  });
+  assert.equal(moved.exitCode, 1);
+  assert.deepEqual(
+    moved.unreviewed.map((entry) => entry.title),
+    ["Trouble Brewing"],
+  );
+});

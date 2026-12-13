@@ -158,7 +158,7 @@ const pendingOptions = (step: NightStep) =>
     (option) => option.id,
   );
 
-// Imp r3116 and Scarlet Woman r3117: "If five or more players are alive when the
+// Imp r3242 and Scarlet Woman r3267: "If five or more players are alive when the
 // Imp kills themself at night, the Scarlet Woman must become the new Imp" and
 // "the Demonhood must always pass to the Scarlet Woman first before any other
 // Minions." Ten players, two Minions, so the threshold holds after the death.
@@ -212,7 +212,7 @@ test("a sober Scarlet Woman takes an Imp self-kill ahead of another living Minio
   }
 });
 
-// Imp r3116 and Scarlet Woman r3117 with a poisoned Scarlet Woman: her ability
+// Imp r3242 and Scarlet Woman r3267 with a poisoned Scarlet Woman: her ability
 // does not take the role, so the host chooses any alive Minion. The chosen heir
 // is the Imp, is woken once in the same night, and does not take the Imp turn.
 test("a poisoned Scarlet Woman leaves the heir to the host, and the chosen Minion wakes once (TB-IMP-01, TB-SCARLETWOMAN-01, TB-SCARLETWOMAN-02)", () => {
@@ -271,9 +271,9 @@ test("a poisoned Scarlet Woman leaves the heir to the host, and the chosen Minio
   assert.deepEqual(validateState(state), []);
 });
 
-// Pukka r3074 example: "The Moonchild is executed, dies, and chooses the
+// Pukka r3249 example: "The Moonchild is executed, dies, and chooses the
 // Courtier. That night, the Pukka chooses the Moonchild. The Courtier does not
-// die because the Moonchild is poisoned." Moonchild r1783: the night-time state
+// die because the Moonchild is poisoned." Moonchild r3281: the night-time state
 // decides, not the healthy state when the choice was made.
 test("a Pukka that poisons the dead Moonchild saves the Courtier (BMR-PUKKA-04, BMR-MOONCHILD-01)", () => {
   const state = make("bmr", { 1: "moonchild", 3: "courtier", 9: "pukka" }, 9);
@@ -313,7 +313,7 @@ test("a Pukka that poisons the dead Moonchild saves the Courtier (BMR-PUKKA-04, 
   assert.deepEqual(validateState(state), []);
 });
 
-// Vortox r3017: "Townsfolk abilities yield false info." Oracle r2909: "Each
+// Vortox r3316: "Townsfolk abilities yield false info." Oracle r3358: "Each
 // night*, you learn how many dead players are evil." The true count must be
 // absent from the offered answers and the host's false answer must be journaled
 // as false information, not as a Spy/Recluse registration.

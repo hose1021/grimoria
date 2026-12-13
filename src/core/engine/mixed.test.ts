@@ -1002,7 +1002,7 @@ test("the script composition selects the night path, not the edition label (MIXE
 
 // A certified mixed pool must keep every rule-driven reveal. The Godfather's
 // first-night card is a system step, so a queue builder that drops system steps
-// silently loses a card the pinned rules require (Godfather r2394).
+// silently loses a card the pinned rules require (Godfather r3279).
 function mixedGodfatherState() {
   const roles: RoleId[] = ["godfather", "clockmaker", "oracle", "sweetheart", "imp"];
   const assignment: Record<string, RoleId> = {

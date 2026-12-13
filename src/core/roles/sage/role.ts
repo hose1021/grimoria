@@ -2,7 +2,7 @@ import { diedByDemon } from "../sv-common.ts";
 import type { GameState, Player } from "../../model/types.ts";
 import type { RoleModule } from "../types.ts";
 
-// Sage r3009: wakes only when the Demon killed the Sage. Drunk r3165: a Drunk
+// Sage r3346: wakes only when the Demon killed the Sage. Drunk r3271: a Drunk
 // shown the Sage wakes as the Sage but has no ability; the Storyteller may show
 // a false pair.
 function sageAfterDemonDeath(

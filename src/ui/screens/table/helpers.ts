@@ -245,7 +245,7 @@ export function rejectionText(rejection: Rejection | null, t: Translate): string
 
 /**
  * Whether the host may mark the step's deaths. The Pit-Hag gains that control
- * only when the drafted character is a not-in-play Demon (Pit-Hag r2998); the
+ * only when the drafted character is a not-in-play Demon (Pit-Hag r3326); the
  * completion sets `canKill` too late for the one-shot console payload, so the
  * draft is the affordance and the engine still validates the outcome.
  */
@@ -847,7 +847,7 @@ export function infoPayload(info: StepInfo | null | undefined): Record<string, u
  * actor, or a Vortox, makes it false information; a missing data source makes
  * it the Storyteller's answer; otherwise a working ability offers several
  * answers only because a Spy, a Recluse or another player may register either
- * way (Chef r2510, Example 4), so it is a registration.
+ * way (Chef r3193, Example 4), so it is a registration.
  */
 export function givenLabelKey(info: StepInfo): "falseInfo" | "registration" | "ui.hostAnswer" {
   if (info.impaired) return "falseInfo";

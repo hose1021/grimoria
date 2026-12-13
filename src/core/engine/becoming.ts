@@ -30,7 +30,7 @@ export function becomeDemon(
   }
   player.reminders = Array.isArray(player.reminders) ? player.reminders : [];
   if (!player.reminders.includes("Демон")) player.reminders.push("Демон");
-  // Poisoner r1737: when the Poisoner becomes the Imp there is no Poisoner in
+  // Poisoner r3234: when the Poisoner becomes the Imp there is no Poisoner in
   // play, so every effect that player sourced ends with the role change.
   for (const effect of state.effects) {
     if (effect.sourceId === player.id) effect.active = false;

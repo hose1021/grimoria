@@ -507,7 +507,7 @@ export type InformationDecision =
    * them when the owner is drunk or poisoned.
    *
    * `orZero` says the ability itself has a zero answer ("Or that zero are in
-   * play", Librarian r1721), so setup may hold a zero in place of the two
+   * play", Librarian r3256), so setup may hold a zero in place of the two
    * players. Whether zero are in play stays a fact of setup. A zero held for
    * a role that does not declare it is no prepared answer.
    */

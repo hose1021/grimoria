@@ -29,7 +29,7 @@ test("the Librarian's zero is legal while the only Outsider in play is the Reclu
 });
 
 test("a stored zero is shown as the zero for the Librarian alone (TB-LIBRARIAN-01)", () => {
-  // Librarian r1721: "(Or that zero are in play.)" The Washerwoman (r2630) and
+  // Librarian r3256: "(Or that zero are in play.)" The Washerwoman (r2630) and
   // the Investigator (r2983) always learn a character.
   const zero = { zero: true, pair: [] };
   assert.equal(zeroShown("librarian", zero), true);

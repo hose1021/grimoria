@@ -376,7 +376,7 @@ export const selfMissingAnswer: PreparedAnswer = {
 };
 // @ts-expect-error -- a prepared answer always names what it can show
 export const silentPreparedAnswer: PreparedAnswer = { kind: "prepared" };
-// The zero is a form of the ability (Librarian r1721): a role may say that its
+// The zero is a form of the ability (Librarian r3256): a role may say that its
 // answer can be a zero, and nothing more about it.
 export const preparedOrZero: PreparedAnswer = {
   kind: "prepared",

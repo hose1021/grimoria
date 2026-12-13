@@ -5,7 +5,7 @@ export const role = {
   capabilities: [
     {
       kind: "night-step",
-      // No Dashii r3158: "Each night except the first, wake the No Dashii."
+      // No Dashii r3317: "Each night except the first, wake the No Dashii."
       timing: "other",
       step: { target: "one-any", canKill: true },
       // The host marks the death on the step's outcome, which checks the No

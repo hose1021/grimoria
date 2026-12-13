@@ -6,7 +6,7 @@ export const role = {
   capabilities: [
     {
       kind: "night-step",
-      // Innkeeper r3160: "Each night except the first, wake the Innkeeper."
+      // Innkeeper r3305: "Each night except the first, wake the Innkeeper."
       timing: "other",
       step: { target: "two", noteKey: "note.bmr.innkeeper" },
       // "Choose 2 players: they can't die tonight, but 1 is drunk until

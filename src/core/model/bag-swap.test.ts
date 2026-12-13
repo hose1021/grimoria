@@ -12,8 +12,8 @@ import {
 import type { SwappableBag } from "./rules.ts";
 
 // Swapping one rolled role keeps the setup-sheet composition (Setup r1361) and
-// the modifiers on Baron r2961, Godfather r2394, Fang Gu r2974 and
-// Vigormortis r3015. The Drunk's mask stays out of play (Drunk r3165) and the
+// the modifiers on Baron r3268, Godfather r3279, Fang Gu r3320 and
+// Vigormortis r3318. The Drunk's mask stays out of play (Drunk r3271) and the
 // Demon's bluffs stay unused good roles. Source: PR #484.
 
 const fixed = () => 0;

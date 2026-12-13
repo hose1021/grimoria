@@ -6,7 +6,7 @@ export const role = {
   capabilities: [
     {
       kind: "night-step",
-      // Monk r3124: "Each night*". The Monk does not act on the first night.
+      // Monk r3257: "Each night*". The Monk does not act on the first night.
       timing: "other",
       step: { target: "one-other" },
       // The chosen player is safe from the Demon tonight, so the protection

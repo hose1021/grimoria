@@ -222,7 +222,7 @@ test("random Sects and Violets bags are legal at every player count", () => {
 });
 
 test("a seven-player Vigormortis bag is legal with no Outsider to remove", () => {
-  // Vigormortis r3015: "if there are no Outsider tokens to remove, do not add
+  // Vigormortis r3318: "if there are no Outsider tokens to remove, do not add
   // a Townsfolk token". The base composition at seven players has no Outsider,
   // so the -1 Outsider changes nothing and the bag stays legal.
   assert.deepEqual(compositionFor(7, ["vigormortis"]), {
@@ -768,7 +768,7 @@ test("a Witch whose character is swapped away no longer curses, and the cursed p
   startNight(state);
   const witch = state.night.queue.find((step) => step.roleId === "witch")!;
   assert.equal(completeStep(state, witch.key, { targetIds: ["1"] }).ok, true);
-  // The Barber swaps the Witch's character away (Barber r1757): the character
+  // The Barber swaps the Witch's character away (Barber r3341): the character
   // changes, the alignment does not, and the ability goes with the character
   // (States r1039, Glossary r3403).
   const witchSeat = state.players["6"];
@@ -1846,7 +1846,7 @@ test("the Barber swap exchanges two characters after the Barber dies (SNV-BARBER
   const state = make({ 1: "clockmaker", 2: "barber", 6: "pithag", 8: "fanggu" }, { count: 8 });
   laterNight(state);
   // The fixture needs a dead Barber, not a Pit-Hag outcome: the arbitrary
-  // deaths need a created Demon (Pit-Hag r2998).
+  // deaths need a created Demon (Pit-Hag r3326).
   kill(state, "2", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
   appendConditionalSteps(state);
   assert.equal(state.players["2"].alive, false);
@@ -2522,7 +2522,7 @@ test("a character the Philosopher chose while absent is created later and its ho
     "no drunk while the character is absent",
   );
 
-  // Philosopher r2421 Summary: "If the Philosopher chose a character that was
+  // Philosopher r3351 Summary: "If the Philosopher chose a character that was
   // not in play at the time but is in play now, that character is drunk." A
   // borrowed ability is not the character, so the Pit-Hag may create it.
   const targetRole = state.players["3"].roleId;
@@ -3129,7 +3129,7 @@ test("a Cerenovus whose character is swapped away no longer owns the madness", (
   const { state } = cerenovusMadness();
   madnessDay(state);
   assert.ok(activeMadness(state, "2"), "the madness is active");
-  // The character changed; the alignment did not (States r1039, Barber r1757).
+  // The character changed; the alignment did not (States r1039, Barber r3341).
   state.players["6"].roleId = state.players["1"].roleId;
   state.players["1"].roleId = "cerenovus";
   assert.equal(
@@ -3325,7 +3325,7 @@ test("the Storyteller executes a player who failed to be mad", () => {
 });
 
 test("madness executions preserve command time and events through preview and replay", () => {
-  // Cerenovus r3048 and Mutant r1755 leave this execution to the Storyteller,
+  // Cerenovus r3329 and Mutant r3344 leave this execution to the Storyteller,
   // during the day or the following night. Its records must still be replayable.
   for (const role of ["cerenovus", "mutant"] as const) {
     for (const phase of ["day", "night"] as const) {
@@ -4465,7 +4465,7 @@ test("the Flowergirl detects the Demon who voted before a character change (SNV-
   assert.equal(recordVotes(state, nomination.nomination!.id, ["8", "1"]).ok, true);
   assert.equal(endDay(state).ok, true);
 
-  // Flowergirl r2907: the Demon changed players after the vote; the Flowergirl
+  // Flowergirl r3362: the Demon changed players after the vote; the Flowergirl
   // still detects the original Demon.
   state.players["8"].roleId = "clockmaker";
   state.players["3"].roleId = "fanggu";
@@ -4647,7 +4647,7 @@ test("the Juggler's answer counts repeated guesses and uses the guessing day", (
   startNight(state);
   finishNight(state);
   assert.equal(endNight(state).ok, true);
-  // Juggler r3020: up to five players' characters; a player may be guessed
+  // Juggler r3347: up to five players' characters; a player may be guessed
   // more than once with different characters.
   state.juggler = {
     day: 1,
@@ -5560,7 +5560,7 @@ test("a host answer to the Dreamer and the Sage changes no game state and stays 
   }
 });
 
-// Dreamer r2904: one good and one evil character, one correct. The false
+// Dreamer r3368: one good and one evil character, one correct. The false
 // character depends on the chosen player's kind, and a Vortox makes both false.
 test("a sober Dreamer offers only the target's character with an opposite-kind character (SNV-DREAMER-01)", () => {
   const state = make({ 1: "dreamer", 2: "clockmaker", 7: "cerenovus", 8: "fanggu" }, { count: 8 });
@@ -5688,7 +5688,7 @@ test("an impaired Dreamer may show any good and evil pair, a Vortox forbids the 
   assert.equal(truth.errorCode, "error.66");
 });
 
-// Sage r3009: point at two players, one who is the Demon that killed the Sage.
+// Sage r3346: point at two players, one who is the Demon that killed the Sage.
 // The mirror case is a Vortox, where neither may be the Demon.
 test("a sober Sage offers only pairs with the Demon that killed them (SNV-SAGE-01)", () => {
   const state = make({ 1: "clockmaker", 2: "sage", 7: "cerenovus", 8: "fanggu" }, { count: 8 });
@@ -7833,7 +7833,7 @@ test("the Demon's public command refuses an empty night for a living target (SNV
 });
 
 test("a protected target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)", () => {
-  // Fang Gu r2974, No Dashii r3317, Vigormortis r3318 and Vortox r3316 say the
+  // Fang Gu r3320, No Dashii r3317, Vigormortis r3318 and Vortox r3316 say the
   // chosen player dies. A protected player cannot die, so the host records no
   // death and the public command still completes the step.
   const state = svDemonNightTwo("fanggu");
@@ -7894,7 +7894,7 @@ test("an already dead chosen target keeps a Demon's empty public outcome legal (
 });
 
 test("a Pit-Hag step that creates a Demon may record no death or arbitrary deaths (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)", () => {
-  // Pit-Hag r2998: "If a Demon is made, deaths tonight are arbitrary." The
+  // Pit-Hag r3326: "If a Demon is made, deaths tonight are arbitrary." The
   // created Demon takes no normal turn, so the step gains the death control.
   const state = make({ 1: "clockmaker", 6: "pithag", 7: "fanggu" }, { count: 7 });
   laterNight(state);

@@ -96,7 +96,7 @@ const DEMON_ROLES = new Set(["po", "pukka", "shabaloth", "zombuul"]);
 // own working ability. The Lunatic only pretends to be a Demon, the
 // Grandmother's grandchild is picked by the host, the Gossip's victim is a
 // Storyteller consequence and the Moonchild's player already chose in public,
-// so none of them can trigger the Goon (Goon r2977: "choose you with their
+// so none of them can trigger the Goon (Goon r3286: "choose you with their
 // ability"; the Gossip and the Moonchild choose no one at night).
 const NO_GOON_CHOICE: Record<string, true> = {
   lunatic: true,
@@ -106,7 +106,7 @@ const NO_GOON_CHOICE: Record<string, true> = {
 };
 
 // Once-per-game and first-death abilities. A regurgitated player regains every
-// one of them (Shabaloth r1790: "regains their ability, even a 'once per game'
+// one of them (Shabaloth r3265: "regains their ability, even a 'once per game'
 // ability already used").
 const RESTORED_ON_RESURRECTION = [
   "professor",
@@ -129,7 +129,7 @@ const START_KNOWING: Record<string, true> = {
 };
 
 // Roles whose deaths are recorded through the outcome panel; their ability must
-// work for a death to land (Goon r2977, Godfather r2394, Po r3104).
+// work for a death to land (Goon r3286, Godfather r3279, Po r3266).
 const IMPAIRABLE_DEATH: Record<string, true> = {
   po: true,
   pukka: true,
@@ -178,13 +178,13 @@ export function bmrKillableTargets(
 ): string[] {
   const roleId = String(step.roleId || "");
   if (!step.bmr || !step.canKill || !OUTCOME_KILL_ROLES[roleId]) return [];
-  // An Exorcist-blocked Demon does not wake (Exorcist r3131).
+  // An Exorcist-blocked Demon does not wake (Exorcist r3309).
   if (step.blocked) return [];
   const actor = step.actorId ? playerById(state, step.actorId) : null;
   if (!actor || !actor.alive || isImpaired(state, actor.id, at)) return [];
   const chosen = Array.isArray(targetIds) ? [...new Set(targetIds.map(String))] : [];
   // The Goon makes its chooser drunk as soon as it is chosen, but targets
-  // chosen before it still die (Po r3104).
+  // chosen before it still die (Po r3266).
   const goonIndex = step.goonImpaired ? chosen.indexOf(String(step.goonId)) : -1;
   const demon = DEMON_ROLES.has(roleId);
   const kills: string[] = [];
@@ -458,7 +458,7 @@ export function buildBmrNightQueue(
     const spec: StepSpec = { ...declaration };
     // A journal recorded before `GAMBLER_GUESS_RULESET_VERSION` carries a
     // Gambler step without the mandatory-guess marker, so replay must not add
-    // one and break equality (Gambler r3073, issue #629).
+    // one and break equality (Gambler r3304, issue #629).
     if (!requiresGamblerGuess(ports.rulesetVersion)) spec.requiresRoleChoice = false;
     if (DEMON_ROLES.has(roleId) && bmrDemonHasLunatic(state)) spec.infoKind = "note";
     if (roleId === "po") {
@@ -530,7 +530,7 @@ export function buildBmrNightQueue(
     }
     steps.push(step);
   });
-  // Tinker r1782: "You might die at any time." The role never wakes and has no
+  // Tinker r3282: "You might die at any time." The role never wakes and has no
   // printed slot, so the host's first-night death step is appended with the
   // sequence length; older journals keep their old queue and step keys.
   if (night === 1 && buildsFirstNightTinker(ports.rulesetVersion)) {
@@ -573,7 +573,7 @@ export function appendBmrConditionalSteps(
   const grandchildId = state.setup && state.setup.grandmotherId;
   if (!grandmother || !grandchildId) return;
   // "If the Demon kills them, you die too": a drunk or poisoned Grandmother has
-  // no ability (Grandmother r2978).
+  // no ability (Grandmother r3313).
   if (isImpaired(state, grandmother.id, currentAt(state))) return;
   const grandchildDeath = state.deaths.find(
     (death) =>
@@ -623,10 +623,10 @@ export function appendBmrConditionalSteps(
 }
 
 /**
- * Keeps the Demon on one seat from waking tonight (Exorcist r2973: "the Demon,
+ * Keeps the Demon on one seat from waking tonight (Exorcist r3309: "the Demon,
  * if chosen, learns who you are then doesn't wake tonight"). Its other
  * abilities still resolve: the Storyteller may still regurgitate the
- * Shabaloth's last target (Shabaloth r1790), and the Pukka's waiting death
+ * Shabaloth's last target (Shabaloth r3265), and the Pukka's waiting death
  * happens now and is reported on the blocking step.
  */
 export function keepDemonAsleep(
@@ -666,7 +666,7 @@ export function keepDemonAsleep(
     }
   }
   addLog(state, { secret: true, kind: "night", title: log.title, detail: log.detail }, ports);
-  // Exorcist r2973: "wake the Demon. Show them the THIS CHARACTER SELECTED YOU
+  // Exorcist r3309: "wake the Demon. Show them the THIS CHARACTER SELECTED YOU
   // info token and the Exorcist token, then point at the Exorcist player."
   if (queuesTokenReveals(ports.rulesetVersion) && step.actorId) {
     insertRevealStep(
@@ -725,7 +725,7 @@ export function completeBmrStep(
   }
   if (role === "lunatic" && actor) {
     // The first night is not a night where the pretended Po chose no one
-    // (Po r3104), and the Lunatic's own choice is only a report. A shown Demon
+    // (Po r3266), and the Lunatic's own choice is only a report. A shown Demon
     // that acts on the first night makes the first-night pick its pretend
     // attack (Lunatic r3112, Pukka r3249); every first-night pick is reported.
     if (state.setup.lunaticShownId === "po" && at.number > 1)
@@ -772,7 +772,7 @@ export function completeBmrStep(
     actor.used.courtier = true;
     // Choosing the Goon character triggers the Goon before the Courtier's own
     // effect resolves, so the Courtier is drunk and the three-night drunk does
-    // not land (Courtier r2968 example, Goon r2977).
+    // not land (Courtier r3299 example, Goon r3286).
     if (roleId === "goon") {
       const goon = orderedPlayers(state).find((player) => player.roleId === "goon" && player.alive);
       if (goon) applyGoonTrigger(state, goon, actor, at, step, ports);
@@ -871,7 +871,7 @@ export function completeBmrStep(
   if (role === "moonchild" && actor && targets[0]) {
     const target = playerById(state, targets[0]);
     actor.used.moonchildResolved = true;
-    // Moonchild r1783: the night resolution uses the Moonchild's state then,
+    // Moonchild r3281: the night resolution uses the Moonchild's state then,
     // not the state when they chose. A legacy save may still carry
     // `used.moonchildImpaired`; it is ignored so it cannot override this.
     const goonException = Boolean(step.goonImpaired && step.goonImpairedOnly);
@@ -1040,7 +1040,7 @@ function applyGoonTrigger(
   step.goonImpaired = true;
   step.goonId = goon.id;
   // True when the Goon's drunk is the only impairment: the Assassin still
-  // resolves its printed effect (Goon r2977: the Assassin's victim is the Goon).
+  // resolves its printed effect (Goon r3286: the Assassin's victim is the Goon).
   step.goonImpairedOnly = !wasImpaired;
   addLog(
     state,
@@ -1277,7 +1277,7 @@ export function recordBmrOutcome(
   if (step.goonImpaired && !goonException) {
     // The chooser was drunk as soon as it chose the Goon, so every target that
     // comes after the Goon does not die. Targets chosen before it still do
-    // (Po r3104: "Only the Moonchild dies, because the Po became drunk when
+    // (Po r3266: "Only the Moonchild dies, because the Po became drunk when
     // they attacked the Goon").
     const goonIndex = chosenTargets.indexOf(String(step.goonId));
     const blocked = deathIds.filter((id) => {
@@ -1356,7 +1356,7 @@ export function recordBmrOutcome(
       };
     }
   }
-  // Tinker r1782: "At any time, you may decide that the Tinker dies." The step
+  // Tinker r3282: "At any time, you may decide that the Tinker dies." The step
   // is the Tinker's own ability, so only the Tinker dies on it, and only while
   // the ability works, as by day (States r1039: "A drunk or poisoned player has
   // no ability"). A command recorded before this rule keeps the deaths it
@@ -1378,7 +1378,7 @@ export function recordBmrOutcome(
     }
   }
   if (resurrectId) {
-    // Professor r1775 and Shabaloth r1790 are the Bad Moon Rising abilities
+    // Professor r3298 and Shabaloth r3265 are the Bad Moon Rising abilities
     // that bring a player back, so a step whose ability does not resurrect
     // brings no one back. A command recorded before this rule keeps the
     // resurrection it marked.
@@ -1440,7 +1440,7 @@ export function recordBmrOutcome(
   let resurrected = null;
   // The Shabaloth's regurgitation happens "just before waking the Shabaloth",
   // so the resurrected player's protection is already active for the new kills
-  // (Shabaloth r1790).
+  // (Shabaloth r3265).
   if (resurrectId && step.roleId === "shabaloth") {
     resurrected = resurrectPlayer(state, resurrectId, { afterOrder: step.order || 0 }, ports);
   }
@@ -1546,7 +1546,7 @@ export function professorTargetLegal(player: Player | null | undefined): boolean
 /**
  * Brings a dead player back. The resurrected player regains every ability,
  * including a used once-per-game one, and wakes later tonight if their step is
- * still to come (Shabaloth r1790: "The regurgitated player regains their
+ * still to come (Shabaloth r3265: "The regurgitated player regains their
  * ability, even a 'once per game' ability already used ... They wake later
  * tonight if they normally would").
  */

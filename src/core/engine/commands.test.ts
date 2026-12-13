@@ -1182,7 +1182,7 @@ test("a mixed poison/drunk cycle is rejected", () => {
 });
 
 // A permanent effect stays active whatever happens to its source, so it waits
-// for no effect on that source. Goon r2977: "The Goon still changes alignment,
+// for no effect on that source. Goon r3286: "The Goon still changes alignment,
 // and makes the player drunk, if the player choosing the Goon was already drunk
 // or poisoned." A chooser poisoned by their own ability is such a player.
 test("a permanent effect on its own source resolves beside that source's own poison (SYS-EFFECTS-04, BMR-GOON-01)", () => {
@@ -1851,7 +1851,7 @@ test("an imported save without a journal keeps the recorded key order", () => {
 });
 
 test("a legacy Moonchild save ignores used.moonchildImpaired when the night state is sober (BMR-MOONCHILD-01)", () => {
-  // Moonchild r1783: the choice's target dies the next night if it is good;
+  // Moonchild r3281: the choice's target dies the next night if it is good;
   // impairment is judged when the curse resolves, not when the choice was
   // made. A save written before that fix carries the old stored flag.
   const state = createGame(9);

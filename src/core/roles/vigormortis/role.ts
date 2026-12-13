@@ -5,7 +5,7 @@ export const role = {
   capabilities: [
     {
       kind: "night-step",
-      // Vigormortis r3015: "Each night except the first, wake the Vigormortis."
+      // Vigormortis r3318: "Each night except the first, wake the Vigormortis."
       timing: "other",
       step: { target: "one-any", canKill: true },
       // The host marks the death, and the neighbour a killed Minion poisons, on

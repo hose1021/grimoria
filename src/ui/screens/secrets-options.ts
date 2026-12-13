@@ -18,7 +18,7 @@ export function librarianZeroLegal(players: readonly PlayerRole[]): boolean {
 
 /**
  * Whether the stored answer of an information role is shown as the zero.
- * "Zero are in play" is the Librarian's answer alone (Librarian r1721). A zero
+ * "Zero are in play" is the Librarian's answer alone (Librarian r3256). A zero
  * held for the Washerwoman or the Investigator is no answer, so their editor
  * keeps the fields the host prepares one with.
  */

@@ -6,7 +6,7 @@ export const role = {
   capabilities: [
     {
       kind: "night-step",
-      // Pukka r3074: "Each night". Unlike other Demons, the Pukka acts during
+      // Pukka r3249: "Each night". Unlike other Demons, the Pukka acts during
       // the first night.
       timing: "any",
       step: { target: "one-any", noteKey: "note.bmr.pukka" },

@@ -103,7 +103,7 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
     player.shownRoleId = roleId;
     player.team = team === "minion" || team === "demon" ? "evil" : "good";
     // A corrected character puts its holder in play, so a Philosopher who had
-    // chosen it makes that holder drunk (Philosopher r2421 Summary).
+    // chosen it makes that holder drunk (Philosopher r3351 Summary).
     reconcilePhilosopherDrunk(state);
     addLog(
       state,

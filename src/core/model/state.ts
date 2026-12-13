@@ -295,7 +295,7 @@ export function registersAlive(player: Player | null | undefined): boolean {
 /**
  * The character tokens a team holds in play, in seat order and without
  * repeats. The Godfather's note and its reveal card read this one function, so
- * the two cannot list different characters (Godfather r2394).
+ * the two cannot list different characters (Godfather r3279).
  */
 export function characterTokensOf(state: GameState, team: string, includeDead: boolean): RoleId[] {
   const out: RoleId[] = [];
@@ -344,7 +344,7 @@ export function effectiveRoleId(player: Player | null | undefined): RoleId | nul
 
 /**
  * True when the player may use this ability: their effective character, or a
- * good character the Philosopher borrowed (Philosopher r2421). The caller
+ * good character the Philosopher borrowed (Philosopher r3351). The caller
  * still owns the alive check and any impairment decision.
  */
 export function hasAbility(player: Player | null | undefined, roleId: RoleId): boolean {
@@ -356,7 +356,7 @@ export function hasAbility(player: Player | null | undefined, roleId: RoleId): b
 /**
  * True when the ability really works for this player: their printed character
  * or a good character the Philosopher borrowed. A drunk's shown character does
- * not qualify, because the Drunk's ability does nothing (Drunk r3165). Use this
+ * not qualify, because the Drunk's ability does nothing (Drunk r3271). Use this
  * for a hidden consequence the Storyteller records, not for a public attempt.
  */
 export function hasTrueAbility(player: Player | null | undefined, roleId: RoleId): boolean {

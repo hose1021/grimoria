@@ -6,7 +6,7 @@ export const role = {
   capabilities: [
     {
       kind: "night-step",
-      // Cerenovus r3048: "Each night, wake the Cerenovus."
+      // Cerenovus r3329: "Each night, wake the Cerenovus."
       timing: "any",
       step: { target: "one-any", infoKind: "note" },
       // "They point at any player and at any Townsfolk or Outsider icon": the

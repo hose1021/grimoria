@@ -5,7 +5,7 @@ export const role = {
   capabilities: [
     {
       kind: "night-step",
-      // Vortox r3017: "Each night except the first, wake the Vortox."
+      // Vortox r3316: "Each night except the first, wake the Vortox."
       timing: "other",
       step: { target: "one-any", canKill: true },
       // The host marks the death on the step's outcome, which checks the

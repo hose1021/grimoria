@@ -438,7 +438,7 @@ export function compositionFor(
       outsider += modifier.fromHost ? (godfatherOutsider === -1 ? -1 : 1) : modifier.amount;
     }
   }
-  // Vigormortis r3015: "if there are no Outsider tokens to remove, do not add
+  // Vigormortis r3318: "if there are no Outsider tokens to remove, do not add
   // a Townsfolk token". With nothing to remove the shift changes nothing.
   for (const modifier of modifiers) {
     if (modifier.onlyIfPositive && outsider > 0) outsider += modifier.amount;
@@ -500,8 +500,8 @@ export function randomBluffs(choices: BluffChoices, rng: () => number): RoleId[]
 
 // A rolled role may be swapped for another role of the same type from the
 // script, but only when the bag still matches the composition the setup sheet
-// asks for (Setup r1361; Baron r2961, Godfather r2394, Fang Gu r2974 and
-// Vigormortis r3015 change the Outsider count).
+// asks for (Setup r1361; Baron r3268, Godfather r3279, Fang Gu r3320 and
+// Vigormortis r3318 change the Outsider count).
 export function swapCandidates({
   count,
   roles,
@@ -544,7 +544,7 @@ export type SwappableBag = {
 export type BagSwap = Omit<SwappableBag, "count" | "lunaticShownExplicit" | "godfatherOutsider">;
 
 // Swap one role and repair what depended on the old bag: the Drunk's mask and
-// the Demon's bluffs must stay out of play (Drunk r3165), the Lunatic sees a
+// the Demon's bluffs must stay out of play (Drunk r3271), the Lunatic sees a
 // Demon, and the Evil Twin's good twin follows the swapped seat. Choices the
 // Storyteller already made are kept while they stay legal; only a broken one
 // is redrawn. Returns null for a swap `swapCandidates` would not offer.
