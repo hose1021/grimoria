@@ -1287,6 +1287,8 @@ export default {
   scriptPicker: "Выбрать сценарий",
   scriptOfficial: "Официальные сценарии",
   scriptSoon: "скоро",
+  statusAlpha: "Альфа",
+  statusBeta: "Бета",
   scriptSoonHint: "Все официальные сценарии доступны. Можно также загрузить свой сценарий.",
   scriptLoadFile: "Загрузите свой сценарий",
   scriptFormatHint:
@@ -1349,6 +1351,8 @@ export default {
   scriptMixedManual: "Смешанный сценарий: ручной режим",
   scriptMixedAutomaticDetail:
     "Все персонажи и взаимодействия этого набора сертифицированы для автоматической игры. Решения ведущего записываются в журнал, ручной режим выключен.",
+  scriptMixedStorytellerDetail:
+    "Движок ведёт набор автоматически. Решения ведущего записываются в журнал, ручной режим выключен. Взаимодействия без автоматизации ведущий ведёт вручную.",
   scriptInteractionUnsupported: "Не автоматизировано: {pair}",
   scriptInteractionChoice: "Решает ведущий: {pair}",
   "bag.library": "Сохранённые",

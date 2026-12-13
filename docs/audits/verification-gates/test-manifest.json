@@ -9207,9 +9207,9 @@
       "name": "an empty catalog still accepts implemented characters"
     },
     {
-      "key": "src/core/model/scripts.test.ts::official scripts mark all three core scenarios as supported",
+      "key": "src/core/model/scripts.test.ts::bundled scripts list every playable scenario, including the Al vs Al beta",
       "file": "src/core/model/scripts.test.ts",
-      "name": "official scripts mark all three core scenarios as supported"
+      "name": "bundled scripts list every playable scenario, including the Al vs Al beta"
     },
     {
       "key": "src/core/model/scripts.test.ts::parses the official script tool JSON and keeps its meta name and author (SYS-SCRIPTS-01)",
@@ -9240,6 +9240,11 @@
       "key": "src/core/model/scripts.test.ts::the built-in Trouble Brewing script covers the full playable roster",
       "file": "src/core/model/scripts.test.ts",
       "name": "the built-in Trouble Brewing script covers the full playable roster"
+    },
+    {
+      "key": "src/core/model/scripts.test.ts::the bundled Al vs Al scenario carries the 24-role roster",
+      "file": "src/core/model/scripts.test.ts",
+      "name": "the bundled Al vs Al scenario carries the 24-role roster"
     },
     {
       "key": "src/core/model/scripts.test.ts::the same script text produces a stable custom id",

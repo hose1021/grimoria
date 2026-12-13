@@ -1293,6 +1293,8 @@ export default {
   scriptPicker: "Choose a script",
   scriptOfficial: "Official scripts",
   scriptSoon: "soon",
+  statusAlpha: "Alpha",
+  statusBeta: "Beta",
   scriptSoonHint: "All official scenarios are available. You can also import a custom script.",
   scriptLoadFile: "Load your own script",
   scriptFormatHint:
@@ -1355,6 +1357,8 @@ export default {
   scriptMixedManual: "Mixed script: manual fallback",
   scriptMixedAutomaticDetail:
     "Every character and interaction in this pool is certified for automatic play. Storyteller choices stay in the journal; the manual fallback is off.",
+  scriptMixedStorytellerDetail:
+    "The engine runs this pool automatically. Storyteller choices stay in the journal; the manual fallback is off. Interactions without automation are run by the Storyteller by hand.",
   scriptInteractionUnsupported: "Not automated: {pair}",
   scriptInteractionChoice: "Storyteller decides: {pair}",
   "bag.library": "Saved",

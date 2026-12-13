@@ -87,7 +87,7 @@ export function allRoles(): Role[] {
 }
 
 export function roleById(id: RoleId): Role | null {
-  return TB.find((role) => role.id === id) || null;
+  return catalog().find((role) => role.id === id) || null;
 }
 
 export function teamName(team: string | null | undefined): string {
