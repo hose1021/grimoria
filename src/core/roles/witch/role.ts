@@ -11,7 +11,7 @@ export const role = {
       step: {
         target: "one-any",
         infoKind: "note",
-        // Witch r2682: "If just 3 players live, you lose this ability."
+        // Witch r3332: "If just 3 players live, you lose this ability."
         actor(state, night, candidate) {
           if (!candidate || !stillWakes(state, candidate)) return null;
           return livingPlayers(state).length > 3 ? candidate : null;

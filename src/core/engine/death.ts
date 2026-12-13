@@ -63,7 +63,7 @@ export function kill(
     bypassProtection?: boolean;
     ability?: string;
     bmr?: string | boolean;
-    /** The player whose attack caused this death; Sage r3009 names it. */
+    /** The player whose attack caused this death; Sage r3346 names it. */
     attackerId?: string;
     /** The death binds the Vigormortis retention to the named attacker. */
     killerBinding?: boolean;
@@ -98,7 +98,7 @@ export function kill(
         player.used = player.used || {};
         player.used.zombuul = true;
         player.registeredDead = true;
-        // Zombuul r3022: the first death is replaced, not prevented. The player
+        // Zombuul r3263: the first death is replaced, not prevented. The player
         // stays alive but a death is recorded for the day, so "if no-one died
         // today" abilities (the Zombuul's own wake) see it.
         state.deaths.push({
@@ -218,7 +218,7 @@ export function chooseDemonHeir(
   }
   becomeDemon(state, heir, "imp", currentAt(state), ports);
   step.pending = null;
-  // Imp r3116, How to Run: the Storyteller chooses the Minion, then wakes the
+  // Imp r3242, How to Run: the Storyteller chooses the Minion, then wakes the
   // new Imp. The wake is queued with the choice, so the night cannot end
   // before it even when the Imp's step was the last one.
   if (!repeatsDemonWake(ports.rulesetVersion)) appendConditionalSteps(state, ports);
@@ -320,12 +320,12 @@ export function resolveAttack(
 
   const victim = playerById(state, victimId) as Player;
   const wasDemon = roleTeam(victim.roleId || "") === "demon";
-  // Sage r3009 and Banshee read the attack source: a typed Demon attack must
+  // Sage r3346 and Banshee read the attack source: a typed Demon attack must
   // record that a Demon made it. Older journals have no such fields, so their
   // replay stays byte-identical.
   const attacker = playerById(state, attackerId);
   const demonAttack = Boolean(attacker && roleTeam(attacker.roleId || "") === "demon");
-  // Scarlet Woman r3117: "5 or more players alive" excludes a player other
+  // Scarlet Woman r3267: "5 or more players alive" excludes a player other
   // abilities see as dead, such as a registered-dead Zombuul.
   const livingBefore = livingPlayers(state).filter(registersAlive).length;
   const selfKill = !redirected && victimId === attackerId;
@@ -525,7 +525,7 @@ export function checkWin(
   if (win && win.kind === "win") return setWinner(state, win.team, win.reason, ports);
 
   const living = livingPlayers(state);
-  // States r1039 and Mayor r2995: execution is distinct from death, including
+  // States r1039 and Mayor r3261: execution is distinct from death, including
   // an execution of an already dead player.
   if (endOfDay && state.day && !state.day.execution && living.length === 3) {
     const mayor = living.find((player) => mayorRedirects(state, player.id, dayAt(state)));
@@ -552,7 +552,7 @@ export function checkWin(
     }
     const twins = evilTwinPair(state);
     if (twins && twins.evil.alive && twins.good.alive) {
-      // Evil Twin r3101 removes the good win while both twins live; it does
+      // Evil Twin r3323 removes the good win while both twins live; it does
       // not suspend the separate two-alive evil win (Rules Explanation r1310).
       if (living.length <= 2) return setWinner(state, "evil", "two-alive", ports);
       return null;

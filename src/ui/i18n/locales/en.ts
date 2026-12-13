@@ -333,6 +333,9 @@ export default {
   recommended: "Teaching set",
   bluffs: "Demon bluffs",
   drunkShown: "Drunk is shown",
+  marionetteShown: "Marionette is shown",
+  marionetteHint:
+    "Choose a good character not in play: the Marionette sees it. The Marionette must sit next to the Demon.",
   herring: "Red herring",
   deal: "Deal roles",
   dealAgain: "Deal again",
@@ -466,6 +469,16 @@ export default {
   slayerHint: "Public attempt, once per game. A Slayer death is not an execution.",
   useSlayer: "Use ability",
   artist: "Artist",
+  fisherman: "Fisherman",
+  alsaahir: "Alsaahir",
+  alsaahirHint: "Publicly name every Minion and the Demon. A correct guess makes good win at once.",
+  alsaahirMinion: "Minion",
+  alsaahirDemon: "Demon",
+  alsaahirNone: "—",
+  alsaahirGuess: "Make the guess",
+  fishermanHint: "Once per game, take the Fisherman aside and record the advice you give.",
+  fishermanAdvice: "Advice given",
+  recordFisherman: "Record the advice",
   artistHint:
     "Once per game, take the Artist aside. Ask for a yes/no question and record the answer you gave.",
   artistQuestion: "The Artist's question",
@@ -816,6 +829,7 @@ export default {
   "ui.target": "Target",
   "ui.targetChosen": "Chosen: {count}",
   "ui.consequences": "Consequences (preview)",
+  "ui.defaultDeaths": "Default",
   "ui.previewEmpty": "No consequences for this input yet.",
   "ui.blockedTitle": "The step is blocked",
   "ui.blockSecrets": "Secret setup is incomplete. Open secret setup.",
@@ -1069,6 +1083,10 @@ export default {
   "error.79": "Manual mode is only available for a mixed-edition script.",
   "error.80": "A living player's mandatory night step cannot be skipped.",
   "error.81": "The death is not announced yet: the Klutz's choice is recorded on the day.",
+  "error.82": "The Fisherman has already received advice.",
+  "error.83": "Record the advice you gave the Fisherman.",
+  "error.84": "The Alsaahir has already guessed today.",
+  "error.85": "The guess names an unknown player or the same player twice.",
   "error.73": "This madness was given tonight: decide on the next day or the night after it.",
 
   "error.62": "The player has no active madness.",
@@ -1110,6 +1128,14 @@ export default {
   "error.drunk-team": "The Drunk can be shown a Townsfolk only.",
   "error.drunk-outside-script": "The Drunk's shown role is not in the selected script.",
   "error.drunk-inplay": "The Drunk's shown role must not be in play.",
+  "error.marionette-shown": "Choose the good character the Marionette is shown.",
+  "error.marionette-team": "The Marionette can be shown a good character only.",
+  "error.marionette-outside-script":
+    "The Marionette's shown character is not in the selected script.",
+  "error.marionette-inplay": "The Marionette's shown character must not be in play.",
+  "error.marionette-unused":
+    "The Marionette's shown character is set but no Marionette is in play.",
+  "error.marionette-neighbor": "The Marionette must sit next to the Demon.",
   "error.lunatic-shown": "Choose the Demon the Lunatic is shown.",
   "error.lunatic-team": "The Lunatic can be shown a Demon only.",
   "error.lunatic-outside-script": "The Lunatic's shown Demon is not in the selected script.",
@@ -1127,6 +1153,7 @@ export default {
   "error.herring-team": "The red herring must be a good player.",
   "error.mixed-edition": "Mixed editions need manual-only mode.",
   "error.evil-twin-good": "Choose the good player who is the other Twin.",
+  "error.bounty-hunter-evil": "Choose the Townsfolk who starts evil.",
   "error.not-dealt": "Deal the roles first.",
   "error.herring": "Choose the Fortune Teller's red herring.",
   "error.librarian-zero":
@@ -1188,6 +1215,8 @@ export default {
   evilTwinGood: "Good Twin",
   evilTwinHint:
     "The Evil and Good Twins know each other's roles. If the good player is executed, evil wins.",
+  bountyHunterEvil: "Which Townsfolk is evil?",
+  bountyHunterHint: "The chosen Townsfolk starts the game evil.",
   svHostWarning:
     "The app does not track madness, character swaps, every poison or drunk effect, or every ability. Automated effects and information can differ from the true game state — verify them manually.",
   svHelpNote:
@@ -1264,6 +1293,8 @@ export default {
   scriptPicker: "Choose a script",
   scriptOfficial: "Official scripts",
   scriptSoon: "soon",
+  statusAlpha: "Alpha",
+  statusBeta: "Beta",
   scriptSoonHint: "All official scenarios are available. You can also import a custom script.",
   scriptLoadFile: "Load your own script",
   scriptFormatHint:
@@ -1285,6 +1316,7 @@ export default {
   scriptBotc: "BotC Scripts",
   scriptAuthor: "Author",
   scriptTravellersIgnored: "Travellers in the script do not take part in the deal.",
+  scriptUnsupportedRoles: "Roles outside the playable teams cannot be in a script: {roles}.",
   scriptNothingSelected: "Choose an official script or load your own.",
   scriptApply: "Choose",
   "ui.changeScript": "Changing the script starts a new game and resets the current bag.",
@@ -1325,6 +1357,8 @@ export default {
   scriptMixedManual: "Mixed script: manual fallback",
   scriptMixedAutomaticDetail:
     "Every character and interaction in this pool is certified for automatic play. Storyteller choices stay in the journal; the manual fallback is off.",
+  scriptMixedStorytellerDetail:
+    "The engine runs this pool automatically. Storyteller choices stay in the journal; the manual fallback is off. Interactions without automation are run by the Storyteller by hand.",
   scriptInteractionUnsupported: "Not automated: {pair}",
   scriptInteractionChoice: "Storyteller decides: {pair}",
   "bag.library": "Saved",
@@ -1369,6 +1403,8 @@ export default {
   manualOnlyWarning:
     "Manual mode turns off automatic abilities, deaths and the win check; the host resolves them at the table. Use it only for a pool this build cannot certify.",
   manualOnlyToggle: "Manual-only mode",
+  sandboxManualHint:
+    "This script carries characters outside the official catalog. They are data only: build the bag by hand; the engine never automates them.",
   manualWinner: "Declare winner",
   manualWinnerHint: "The host decides when the game ends; no automatic win check runs.",
   declareWinner: "Declare",
@@ -1428,6 +1464,18 @@ export default {
   "note.bmr.pukka":
     "Choose a player: they are poisoned. The engine resolves the previous victim's death and applies the new poison.",
   "note.bmr.grandmotherDeath": "The Demon killed the grandchild. The Grandmother dies.",
+  "note.carousel.bountyhunter": "Show the Bounty Hunter one evil player.",
+  "note.carousel.general": "Ask the Storyteller which side is winning.",
+  "note.carousel.balloonist":
+    "Show the Balloonist a player of a different character type than last night.",
+  "note.carousel.harpy":
+    "Choose two players: tomorrow the first is mad that the second is evil, or one or both might die.",
+  "note.carousel.alhadikhia":
+    "Choose three players; all players learn who. Each silently chooses to live or die; if all live, all die.",
+  alignmentGood: "Good is winning",
+  alignmentEvil: "Evil is winning",
+  alignmentNeither: "Neither side is winning",
+  infoPlayerResult: "You know that {player} is evil.",
   "note.bmr.innkeeper":
     "Choose two players: they are safe tonight. Decide which one is drunk until dusk.",
   "note.bmr.sailorChoice": "Chose: {target}. Drunk until dusk: {drunk}.",
@@ -1437,6 +1485,8 @@ export default {
   "note.bmr.courtierFailed": "Chose the character: {role}. The ability failed.",
   "note.bmr.gambler":
     "Choose a player and ask for a role guess. If the guess is wrong, the Gambler dies.",
+  "note.bmr.gamblerRegistration":
+    "A Spy or Recluse may register differently: the Storyteller decides whether the target counts as the guessed character.",
   "note.bmr.lunatic":
     "The Lunatic chooses a player as if they were the Demon. No one dies; tell the real Demon.",
   "note.bmr.exorcist":
@@ -1537,6 +1587,7 @@ export default {
   "winReason.vortox": "The Vortox was alive, no one was executed, and the information was false.",
   "winReason.evil-twin": "The Evil Twin's good twin was executed.",
   "winReason.klutz": "The Klutz chose the player who lost them the game.",
+  "winReason.alsaahir": "The Alsaahir correctly named every Minion and the Demon.",
   "guide.lunatic.host":
     "Wake the Lunatic and run the Demon's ability as if they were the Demon. The ability does nothing; tell the real Demon whom the Lunatic chose and what they were told.",
   "guide.lunatic.grimoire": "The Lunatic keeps a false Demon token and sees no real state.",

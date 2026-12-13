@@ -97,11 +97,20 @@ through ports. Durable decisions are ADRs in [docs/adr/](docs/adr/); start with
 
 ## Boundaries
 
+### Owner authorization
+
+The owner gives a standing authorization for this repository:
+
+- Commit, push, tag and publish releases from this repository without a
+  separate request.
+- Run destructive git and filesystem commands (`git reset --hard`, `git clean`,
+  `rm -rf`, branch deletion, force-push) inside this repository and its
+  `../grimoria-*` worktrees. Outside them, the default caution applies.
+
 ### Never
 
-- Merge, enable auto-merge, approve your own changes or bypass a required check.
-  Only the owner's message `merge PR #N` merges, after green CI on the verified
-  HEAD.
+- Enable auto-merge, approve your own changes or bypass a required check. A PR
+  merges only with green CI on the verified HEAD.
 - Commit directly to `main` or `dev`, or create long-lived branches other than
   `dev` (`develop`, `release/*`).
 - Edit a requirement or weaken/delete a test to make CI pass.
@@ -137,9 +146,9 @@ planning or reporting documents.
 5. **Review.** An independent review runs until every acceptance criterion is
    met and CI is green on the current HEAD. One session writes per worktree; the
    reviewer reads and reports.
-6. **Merge.** Only the owner's `merge PR #N` merges. Then remove the worktree and
-   branch. A `main` merge bumps the version, tags `vX.Y.Z` and merges back into
-   `dev` at once.
+6. **Merge.** A PR with green CI on the current HEAD squash-merges into `dev`.
+   Then remove the worktree and branch. A `main` merge bumps the version, tags
+   `vX.Y.Z` and merges back into `dev` at once.
 
 Commits and PR titles: `type(scope): lowercase imperative subject (#N)`, with
 `feat fix docs refactor test chore ci perf build style revert`. PRs are
@@ -194,4 +203,4 @@ the version fields, `CHANGELOG.md` and `RELEASE_STATE.md`.
   and check the console. For engine changes, exercise the affected screen with a
   real game state.
 - Check the PR target, Conventional Commit title, issue, risk and evidence.
-  Report CI for the current HEAD and follow the owner merge policy.
+  Merge only with green CI on the current HEAD.

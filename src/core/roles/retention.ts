@@ -3,7 +3,7 @@ import { effectGraph } from "../model/effect-graph.ts";
 import { roleTeam } from "../model/rules.ts";
 import { orderedPlayers, playerById } from "../model/state.ts";
 
-// Vigormortis r3015: "Minions you kill keep their ability". This predicate is
+// Vigormortis r3318: "Minions you kill keep their ability". This predicate is
 // shared by the role predicates, the step builders, the dead-actor guards and
 // the Evil Twin pair. It reads only model facts, so a role module can use it.
 
@@ -64,7 +64,7 @@ export function minionRetainsAbility(state: GameState, playerId: string): boolea
 }
 
 /**
- * Mastermind r2993 + Vigormortis r3015 jinx: a Mastermind the Vigormortis
+ * Mastermind r3253 + Vigormortis r3318 jinx: a Mastermind the Vigormortis
  * killed keeps its ability even after the Vigormortis dies. The general
  * Vigormortis retention ends with its source; this one is the pinned
  * exception the Mastermind's extra day needs.

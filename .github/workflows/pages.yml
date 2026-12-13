@@ -29,6 +29,8 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
+      # The published deployment must match the canonical release handoff.
+      - run: npm run release:state
       - run: npm run build
       - run: npm run fallback
       - run: npm run offline

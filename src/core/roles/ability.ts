@@ -50,6 +50,14 @@ export interface AbilityContext {
   readonly pendings: readonly PendingDeathFact[];
   /** The character on a seat; never a registration, a bluff or a shown mask. */
   actualRoleOf(playerId: string): RoleId | null;
+  /** The characters the seat may register as to this ability, its own first. */
+  mayRegisterAsCharacters?(playerId: string): readonly RoleId[];
+  /**
+   * The Storyteller's answer when the target may register as the named
+   * character: true when the registration applies, false when it does not,
+   * null when the step was recorded before the choice existed.
+   */
+  readonly registrationGuess?: boolean | null;
   /** False when the id names no seat. */
   hasPlayer(playerId: string): boolean;
   /** The seat's name, for a rule note. */
@@ -241,6 +249,8 @@ export type DeathDecision =
 export type DayActionKind =
   | "slayer-shot"
   | "artist-question"
+  | "fisherman-advice"
+  | "alsaahir-guess"
   | "savant-visit"
   | "juggler-guess"
   | "gossip-statement"
@@ -251,7 +261,10 @@ export type DayActionKind =
 /** Read-only facts for a day-action capability. */
 export interface DayContext {
   readonly actorId: string;
-  readonly action: Exclude<DayActionKind, "artist-question" | "savant-visit" | "juggler-guess">;
+  readonly action: Exclude<
+    DayActionKind,
+    "artist-question" | "fisherman-advice" | "alsaahir-guess" | "savant-visit" | "juggler-guess"
+  >;
   readonly targetIds: readonly string[];
   readonly targetId: string;
   readonly impaired: boolean;
@@ -273,6 +286,28 @@ export interface ArtistQuestionContext {
 export type ArtistQuestionDecision =
   | { readonly ok: true; readonly question: string; readonly answer: ArtistAnswer }
   | { readonly ok: false; readonly errorCode: "error.60" | "error.61"; readonly error: string };
+
+/** Facts for the Fisherman's once-per-game day advice. */
+export interface FishermanAdviceContext {
+  readonly spent: boolean;
+  readonly advice: string;
+}
+
+export type FishermanAdviceDecision =
+  | { readonly ok: true; readonly advice: string }
+  | { readonly ok: false; readonly errorCode: "error.82" | "error.83"; readonly error: string };
+
+/** Facts for the Alsaahir's public Minion and Demon guess. */
+export interface AlsaahirGuessContext {
+  readonly spent: boolean;
+  readonly minionIds: readonly string[];
+  readonly demonIds: readonly string[];
+  hasPlayer(playerId: string): boolean;
+}
+
+export type AlsaahirGuessDecision =
+  | { readonly ok: true; readonly minionIds: string[]; readonly demonIds: string[] }
+  | { readonly ok: false; readonly errorCode: "error.84" | "error.85"; readonly error: string };
 
 /** Facts that determine the information a Savant can receive. */
 export interface SavantInformationContext {
@@ -428,6 +463,11 @@ export interface InformationContext {
    */
   readonly twins: { readonly goodId: string; readonly evilId: string } | null;
   /**
+   * The seats the Bounty Hunter has already been shown, in journal order. The
+   * repeat names a different player (Bounty Hunter r3396).
+   */
+  readonly shownBountyHunterIds?: readonly string[];
+  /**
    * The characters the player may register as to this ability, their own
    * first: more than one only while the Storyteller may still register them
    * as another character.
@@ -499,7 +539,7 @@ export type InformationDecision =
    * them when the owner is drunk or poisoned.
    *
    * `orZero` says the ability itself has a zero answer ("Or that zero are in
-   * play", Librarian r1721), so setup may hold a zero in place of the two
+   * play", Librarian r3256), so setup may hold a zero in place of the two
    * players. Whether zero are in play stays a fact of setup. A zero held for
    * a role that does not declare it is no prepared answer.
    */
@@ -602,6 +642,16 @@ export type RoleCapability =
       readonly kind: "day-action";
       readonly action: "artist-question";
       readonly resolve: (context: ArtistQuestionContext) => ArtistQuestionDecision;
+    }
+  | {
+      readonly kind: "day-action";
+      readonly action: "fisherman-advice";
+      readonly resolve: (context: FishermanAdviceContext) => FishermanAdviceDecision;
+    }
+  | {
+      readonly kind: "day-action";
+      readonly action: "alsaahir-guess";
+      readonly resolve: (context: AlsaahirGuessContext) => AlsaahirGuessDecision;
     }
   | {
       readonly kind: "day-action";

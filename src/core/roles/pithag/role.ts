@@ -5,7 +5,7 @@ export const role = {
   capabilities: [
     {
       kind: "night-step",
-      // Pit-Hag r2998: "Each night except the first, wake the Pit-Hag. They
+      // Pit-Hag r3326: "Each night except the first, wake the Pit-Hag. They
       // point at any player and any character icon." The character is the
       // host's answer; only "if a Demon is created" the host marks tonight's
       // deaths, so the step gains the death control after that completion.

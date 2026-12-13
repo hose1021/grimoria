@@ -93,6 +93,22 @@ test("applyGiven records a yes or no answer as a boolean", () => {
   });
 });
 
+test("applyGiven records an alignment answer", () => {
+  assert.deepEqual(applyGiven({ kind: "alignment", needsChoice: true }, "evil", "alignment"), {
+    kind: "alignment",
+    value: "evil",
+    needsChoice: false,
+  });
+});
+
+test("applyGiven records a player answer as the player id", () => {
+  assert.deepEqual(applyGiven({ kind: "player", needsChoice: true }, "3", "player"), {
+    kind: "player",
+    value: "3",
+    needsChoice: false,
+  });
+});
+
 test("applyGiven records a role answer as the role id", () => {
   assert.deepEqual(applyGiven({ kind: "character", playerId: "p1" }, "empath", "role"), {
     kind: "character",
@@ -727,7 +743,7 @@ function chefBesideSpy() {
 }
 
 test("the host's answer is labelled by why the host gives it (TB-CHEF-02, SYS-EFFECTS-01)", () => {
-  // Chef r2510, Example 4: a healthy Chef beside a Spy gets a count the
+  // Chef r3193, Example 4: a healthy Chef beside a Spy gets a count the
   // Storyteller picks among the registrations, which is not false information.
   const healthy = chefBesideSpy();
   const counted = infoForStep(healthy.game, healthy.step);

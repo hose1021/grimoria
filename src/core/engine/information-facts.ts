@@ -17,7 +17,7 @@ import { countsDeclinedWake } from "./command-versions.ts";
 
 export type Registrations = Record<string, string>;
 
-// Registration is an ability (Spy r3118, Recluse r3007): a drunk or poisoned
+// Registration is an ability (Spy r3269, Recluse r3229): a drunk or poisoned
 // registrant has no ability, so the override never reaches an information path.
 function registrationApplies(state: GameState, player: Player | null): boolean {
   return player ? !isImpaired(state, player.id) : false;
@@ -112,7 +112,7 @@ export function characterChoices(
   return [player.roleId as RoleId];
 }
 
-// Mathematician r3153: the count is the number of characters carrying an
+// Mathematician r3365: the count is the number of characters carrying an
 // ABNORMAL reminder since the last Mathematician wake. The Storyteller marks
 // each abnormal working; the engine only counts and never infers the cause.
 // The step clears the ledger, so the interval is exactly the live marks.
@@ -130,7 +130,7 @@ function executedOn(state: GameState, dayNumber: number): InformationContext["ex
   return death ? { playerId: death.playerId, roleId: death.roleId } : null;
 }
 
-// Flowergirl r2907 and Town Crier r3145: the day that just ended, read by the
+// Flowergirl r3362 and Town Crier r3360: the day that just ended, read by the
 // next night. Aggregate totals and token markers omit voter and nominator
 // identities, so their presence never answers from a partial ledger.
 export function votesOn(state: GameState, dayNumber: number): InformationContext["votesToday"] {
@@ -145,7 +145,7 @@ export function votesOn(state: GameState, dayNumber: number): InformationContext
     return null;
   }
   return {
-    // Flowergirl r2907: the Demon voters recorded at vote time, so a later
+    // Flowergirl r3362: the Demon voters recorded at vote time, so a later
     // character change neither hides the original Demon nor adds a new one.
     demonVoted: day.nominations.some((nomination) => {
       if (Array.isArray(nomination.demonVoters)) return nomination.demonVoters.length > 0;
@@ -154,13 +154,45 @@ export function votesOn(state: GameState, dayNumber: number): InformationContext
         return Boolean(voter && roleTeam(voter.roleId || "") === "demon");
       });
     }),
-    // Town Crier r3145: whether the nominator was a Minion when they nominated.
+    // Town Crier r3360: whether the nominator was a Minion when they nominated.
     minionNominated: day.nominations.some((nomination) => {
       if (typeof nomination.minionNomination === "boolean") return nomination.minionNomination;
       const nominator = playerById(state, nomination.nominatorId);
       return Boolean(nominator && roleTeam(nominator.roleId || "") === "minion");
     }),
   };
+}
+
+/** One player the Bounty Hunter was shown, and the night of the reveal. */
+export interface BountyHunterReveal {
+  readonly night: number;
+  readonly playerId: string;
+}
+
+/**
+ * The Bounty Hunter reveals the game has recorded, in journal order. The
+ * journal is the only durable record: the night queue is per night. A step key
+ * starts with `n<night>` and names the role, so a completed step is found
+ * without re-deriving the queue.
+ */
+export function bountyHunterReveals(state: GameState): BountyHunterReveal[] {
+  const entries =
+    state.journal && Array.isArray(state.journal.entries) ? state.journal.entries : [];
+  const reveals: BountyHunterReveal[] = [];
+  const seen = new Set<string>();
+  for (const entry of entries) {
+    if (entry.type !== "completeNightStep" || !entry.payload) continue;
+    const payload = entry.payload as Record<string, unknown>;
+    const key = typeof payload.key === "string" ? payload.key : "";
+    if (!key.includes("-bountyhunter-") || seen.has(key)) continue;
+    seen.add(key);
+    const given = payload.given as Record<string, unknown> | null | undefined;
+    const value = given && typeof given.value === "string" ? given.value : null;
+    if (!value) continue;
+    const night = Number(key.slice(1).split("-")[0]) || 1;
+    reveals.push({ night, playerId: value });
+  }
+  return reveals;
 }
 
 /** The read-only facts an information capability resolves from. */
@@ -210,7 +242,7 @@ export function informationFacts(
     wokeTonight: (playerId: string) => wokeTonight(state, playerId, wakeRules),
     aliveNeighborIds: (playerId) => aliveNeighbors(state, playerId),
     registeredTeamOf: (playerId) => alignmentOf(state, playerById(state, playerId), registrations),
-    // Recluse r3007 and Spy r3118: a sober and healthy Recluse might register
+    // Recluse r3229 and Spy r3269: a sober and healthy Recluse might register
     // as evil and a sober and healthy Spy as good, whatever the host has
     // chosen for this step so far.
     mayRegisterAs: (playerId, team) => {
@@ -227,11 +259,12 @@ export function informationFacts(
     // The setup secret first, then the top-level field, as before the move.
     redHerringId:
       (state.setup && state.setup.herringId ? state.setup.herringId : state.herringId) ?? null,
-    // Undertaker r3115: the death by execution of the day that just ended.
+    // Undertaker r3202: the death by execution of the day that just ended.
     executedToday: executedOn(state, query.at.number - 1),
     // The Flowergirl and Town Crier read the votes of the day that just ended.
     votesToday: votesOn(state, query.at.number - 1),
     twins: query.twins ?? null,
+    shownBountyHunterIds: bountyHunterReveals(state).map((reveal) => reveal.playerId),
     // The seat's own character and, for a sober and healthy Spy or Recluse,
     // the characters it might register as, whatever the acting player's state.
     mayRegisterAsCharacters: (playerId) => characterChoices(state, playerId),

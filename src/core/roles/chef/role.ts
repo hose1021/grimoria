@@ -5,10 +5,11 @@ const numbers = (from: number, to: number): number[] =>
 
 export const role = {
   id: "chef",
+  intel: { timing: "first", targets: "none", answer: "number" },
   capabilities: [
     {
       kind: "night-step",
-      // Chef r2510: "You start knowing how many pairs of evil players there
+      // Chef r3193: "You start knowing how many pairs of evil players there
       // are." The Chef is shown fingers on the first night and never wakes again.
       timing: "first",
       step: { infoKind: "number" },
@@ -16,7 +17,7 @@ export const role = {
     {
       kind: "information",
       infoKind: "chef",
-      // Chef r2510: "A pair is two players, but one player may be a part of
+      // Chef r3193: "A pair is two players, but one player may be a part of
       // two pairs." Every seat is paired with the next one around the circle.
       resolve(context) {
         const seats = context.seatIds;
@@ -30,7 +31,7 @@ export const role = {
             context.registeredTeamOf(next) === "evil"
           )
             pairs += 1;
-          // Chef r2510, Example 4: a player who may register either way does so
+          // Chef r3193, Example 4: a player who may register either way does so
           // for each pair on its own, so every count from the pairs that
           // cannot be avoided to the pairs that can be made is legal.
           if (context.mayRegisterAs(seat, "evil") && context.mayRegisterAs(next, "evil")) most += 1;

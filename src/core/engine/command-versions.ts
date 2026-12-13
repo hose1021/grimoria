@@ -3,44 +3,44 @@ export const LEGACY_RULESET_VERSION = "tb-bmr-snv-2026-11-10";
 /**
  * The last version that answered a zero prepared for any role as the
  * Librarian's. From the next one the zero is the answer of the role that
- * declares it (Librarian r1721).
+ * declares it (Librarian r3256).
  */
 export const ANY_ROLE_ZERO_RULESET_VERSION = "tb-bmr-snv-2026-11-16";
 /**
  * The last version that woke a new Demon a second time on the night after a
  * night succession, and queued the wake of a heir the host named only when a
  * later step of that night ended. From the next one the new Demon is woken
- * once, the night of the change (Imp r3116, Scarlet Woman r3117).
+ * once, the night of the change (Imp r3242, Scarlet Woman r3267).
  */
 export const REPEATED_DEMON_WAKE_RULESET_VERSION = "tb-bmr-snv-2026-11-17";
 /**
  * The last version whose Tinker step took any death the host marked, also
  * while the Tinker was drunk or poisoned. From the next one only the Tinker
- * dies there, and only while the ability works (Tinker r1782, States r1039).
+ * dies there, and only while the ability works (Tinker r3282, States r1039).
  */
 export const OPEN_TINKER_STEP_RULESET_VERSION = "tb-bmr-snv-2026-11-17.1";
 /**
  * The last version whose Bad Moon Rising night steps took any resurrection
  * the host marked. From the next one only a step whose ability resurrects
- * brings a player back (Professor r1775, Shabaloth r1790).
+ * brings a player back (Professor r3298, Shabaloth r3265).
  */
 export const ANY_STEP_RESURRECTS_RULESET_VERSION = "tb-bmr-snv-2026-11-17.2";
 /**
  * The last version whose Pit-Hag step offered arbitrary deaths before a Demon
  * was created. From the next one the step gains that control only when the
- * chosen character is a Demon (Pit-Hag r2998).
+ * chosen character is a Demon (Pit-Hag r3326).
  */
 export const OPEN_PITHAG_STEP_RULESET_VERSION = "tb-bmr-snv-2026-11-17.3";
 /**
  * The first version whose Dreamer and Sage steps require a checked pair
- * (Dreamer r2904, Sage r3009). A command recorded before it keeps the old
+ * (Dreamer r3368, Sage r3346). A command recorded before it keeps the old
  * free-text note answer, so its journal still replays.
  */
 export const INFO_PAIR_RULESET_VERSION = "tb-bmr-snv-2026-11-18";
 /**
  * The first version that refuses a skip of a living actor's mandatory night
  * step. A command recorded before it keeps the old skip, so its journal still
- * replays (Imp r3116, Po r3104).
+ * replays (Imp r3242, Po r3266).
  */
 export const MANDATORY_STEP_SKIP_RULESET_VERSION = "tb-bmr-snv-2026-11-19";
 /**
@@ -53,11 +53,11 @@ export const SEAT_ORDER_SETUP_RULESET_VERSION = "tb-bmr-snv-2026-11-20";
  * The first version whose one-of-two answer must name both players and, while
  * the ability works, the prepared character and pair. A command recorded
  * before it keeps the role-only check, so its journal still replays
- * (Washerwoman r2630; Librarian r1721; Investigator r2983).
+ * (Washerwoman r2630; Librarian r3256; Investigator r3194).
  */
 export const FULL_ONE_OF_TWO_RULESET_VERSION = "tb-bmr-snv-2026-11-20.1";
 /**
- * The first version whose Tinker step exists on the first night (Tinker r1782:
+ * The first version whose Tinker step exists on the first night (Tinker r3282:
  * "You might die at any time"). A journal recorded before it keeps the old
  * first-night queue, so its later step keys still replay.
  */
@@ -96,7 +96,7 @@ export const SV_DEMON_DEATH_RULESET_VERSION = "tb-bmr-snv-2026-12-05.1";
  * The first version whose Tea Lady protects only with two distinct good
  * registered-alive neighbours, one on each side of her seat. A journal
  * recorded before it protected the lone surviving neighbour, so its recorded
- * prevention must still replay (Tea Lady r3245, issue #629).
+ * prevention must still replay (Tea Lady r3293, issue #629).
  */
 export const TEALADY_GOOD_NEIGHBOURS_RULESET_VERSION = "tb-bmr-snv-2026-12-06.2";
 
@@ -124,7 +124,7 @@ export const MOONCHILD_REGISTERED_DEAD_RULESET_VERSION = "tb-bmr-snv-2026-12-06.
 /**
  * The first version whose Gambler step cannot complete on a target alone: the
  * printed ability names a character as well as a player, so the host must
- * record the guess (Gambler r3073: "choose a player & guess their character").
+ * record the guess (Gambler r3304: "choose a player & guess their character").
  * A journal recorded before it keeps the target-only completion that recorded
  * no guess, so its step still replays as written.
  */
@@ -213,10 +213,68 @@ export const BORROWED_MINSTREL_RULESET_VERSION = "tb-bmr-snv-2026-12-11.1";
 export const MIXED_AND_DAY_ACTION_RULESET_VERSION = "tb-bmr-snv-2026-12-11.2";
 /** The Minstrel can suspend the poison which freed them from borrowed drunkenness. */
 export const MINSTREL_EXECUTION_CYCLE_RULESET_VERSION = "tb-bmr-snv-2026-12-11.3";
-export const RULESET_VERSION = MINSTREL_EXECUTION_CYCLE_RULESET_VERSION;
+/**
+ * The first version that hides a foreign information answer under a living
+ * Vortox and asks the Storyteller for the false one. A command recorded before
+ * it keeps the automatic answer, so its journal still replays and its undo
+ * stays available (Vortox r3316).
+ */
+export const VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION = "tb-bmr-snv-2026-12-12";
+/**
+ * The first version whose Witch effect id carries the night, so cursing the
+ * same seat on two nights keeps two effects. Older journals keep the old id.
+ */
+export const WITCH_EFFECT_NIGHT_RULESET_VERSION = "tb-bmr-snv-2026-12-13";
+/**
+ * The first version whose Gambler guess against a Spy or Recluse is the
+ * Storyteller's registration choice rather than an automatic match (Recluse
+ * r3229: "the Storyteller chooses whether the Recluse registers as that
+ * specific Minion or Demon"; Spy r3269). A journal recorded before it stored
+ * no such choice, so it keeps the printed-character comparison and replays as
+ * written.
+ */
+export const GAMBLER_REGISTRATION_RULESET_VERSION = "tb-bmr-snv-2026-12-14";
+export const RULESET_VERSION = GAMBLER_REGISTRATION_RULESET_VERSION;
+
+/**
+ * Whether a command recorded under this version applies the mixed-game Vortox
+ * guard. A direct call without a version uses the new rule.
+ */
+export function falsifiesForeignVortoxInfo(version: string | undefined): boolean {
+  return (
+    version == null ||
+    version === VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION ||
+    version === WITCH_EFFECT_NIGHT_RULESET_VERSION ||
+    version === GAMBLER_REGISTRATION_RULESET_VERSION
+  );
+}
+
+/** Whether a Witch effect id recorded under this version carries the night. */
+export function includesNightInWitchEffectId(version: string | undefined): boolean {
+  return (
+    version == null ||
+    version === WITCH_EFFECT_NIGHT_RULESET_VERSION ||
+    version === GAMBLER_REGISTRATION_RULESET_VERSION
+  );
+}
+
+/**
+ * Whether a Gambler guess that a Spy or Recluse may register as waits for the
+ * Storyteller's choice. A direct call without a version uses the new rule;
+ * older journals recorded no choice and keep the printed-character comparison.
+ */
+export function requiresGamblerRegistration(version: string | undefined): boolean {
+  return version == null || version === GAMBLER_REGISTRATION_RULESET_VERSION;
+}
 
 export function resolvesMinstrelExecutionCycle(version: string | undefined): boolean {
-  return version == null || version === MINSTREL_EXECUTION_CYCLE_RULESET_VERSION;
+  return (
+    version == null ||
+    version === MINSTREL_EXECUTION_CYCLE_RULESET_VERSION ||
+    version === VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION ||
+    version === WITCH_EFFECT_NIGHT_RULESET_VERSION ||
+    version === GAMBLER_REGISTRATION_RULESET_VERSION
+  );
 }
 
 export function triggersBorrowedMinstrel(version: string | undefined): boolean {
@@ -224,7 +282,10 @@ export function triggersBorrowedMinstrel(version: string | undefined): boolean {
     version == null ||
     version === BORROWED_MINSTREL_RULESET_VERSION ||
     version === MIXED_AND_DAY_ACTION_RULESET_VERSION ||
-    version === MINSTREL_EXECUTION_CYCLE_RULESET_VERSION
+    version === MINSTREL_EXECUTION_CYCLE_RULESET_VERSION ||
+    version === VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION ||
+    version === WITCH_EFFECT_NIGHT_RULESET_VERSION ||
+    version === GAMBLER_REGISTRATION_RULESET_VERSION
   );
 }
 
@@ -237,7 +298,10 @@ export function perHolderJugglerDays(version: string | undefined): boolean {
     version == null ||
     version === JUGGLER_HOLDER_DAY_RULESET_VERSION ||
     version === MIXED_AND_DAY_ACTION_RULESET_VERSION ||
-    version === MINSTREL_EXECUTION_CYCLE_RULESET_VERSION
+    version === MINSTREL_EXECUTION_CYCLE_RULESET_VERSION ||
+    version === VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION ||
+    version === WITCH_EFFECT_NIGHT_RULESET_VERSION ||
+    version === GAMBLER_REGISTRATION_RULESET_VERSION
   );
 }
 
@@ -386,6 +450,9 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   BORROWED_MINSTREL_RULESET_VERSION,
   MIXED_AND_DAY_ACTION_RULESET_VERSION,
   MINSTREL_EXECUTION_CYCLE_RULESET_VERSION,
+  VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION,
+  WITCH_EFFECT_NIGHT_RULESET_VERSION,
+  GAMBLER_REGISTRATION_RULESET_VERSION,
 ]);
 
 /** Whether a command recorded under this version answers a zero held for any role. */
@@ -822,7 +889,7 @@ export function rejectsRegisteredDeadChoice(version: string | undefined): boolea
  * Whether a command recorded under this version requires the Gambler's
  * character guess. A direct call without a version uses the new rule; every
  * recorded version before `GAMBLER_GUESS_RULESET_VERSION` keeps the target-only
- * completion so its journal replays as written (Gambler r3073, issue #629).
+ * completion so its journal replays as written (Gambler r3304, issue #629).
  */
 export function requiresGamblerGuess(version: string | undefined): boolean {
   return (

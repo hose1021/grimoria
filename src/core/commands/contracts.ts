@@ -26,6 +26,8 @@ export const COMMAND_TYPES = [
   "gossipStatement",
   "jugglerGuess",
   "artistQuestion",
+  "fishermanAdvice",
+  "alsaahirGuess",
   "savantVisit",
   "recordAbnormal",
   "moonchildChoice",
@@ -102,11 +104,13 @@ export interface BagPatch {
   roles?: string[];
   bluffs?: string[];
   drunkShownId?: string | null;
+  marionetteShownId?: string | null;
   lunaticShownId?: string | null;
   lunaticShownExplicit?: boolean;
   lunaticBluffs?: string[];
   shuffleBluffs?: "demon" | "lunatic";
   godfatherOutsider?: 1 | -1;
+  bountyHunterEvilId?: string | null;
   evilTwinGoodId?: string | null;
 }
 
@@ -192,6 +196,8 @@ export interface CommandPayloads {
     roleId?: string;
   };
   artistQuestion: { playerId: string; question: string; answer: ArtistAnswer };
+  fishermanAdvice: { playerId: string; advice: string };
+  alsaahirGuess: { playerId: string; minionIds: string[]; demonIds: string[] };
   savantVisit: { playerId: string; statements: [string, string]; truth: SavantTruth };
   recordAbnormal: { playerId: string; reason: string };
   moonchildChoice: { targetId: string };
@@ -334,6 +340,15 @@ export const PAYLOAD_SCHEMA = {
     playerId: requiredString,
     question: requiredString,
     answer: requiredString,
+  },
+  fishermanAdvice: {
+    playerId: requiredString,
+    advice: requiredString,
+  },
+  alsaahirGuess: {
+    playerId: requiredString,
+    minionIds: ["string-array", true],
+    demonIds: ["string-array", true],
   },
   savantVisit: {
     playerId: requiredString,

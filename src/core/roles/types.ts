@@ -1,4 +1,4 @@
-import type { SupportedRoleId } from "../model/role-ids.ts";
+import type { EngineRoleId } from "../model/role-ids.ts";
 import type { DeadAt, GameState, Player, RoleId } from "../model/types.ts";
 import type { RoleCapability } from "./ability.ts";
 
@@ -16,6 +16,11 @@ export interface NightStepSpec {
   readonly infoKind?: string;
   /** Locale key for the console note that explains the step. */
   readonly noteKey?: string;
+  /**
+   * A step the printed order never builds by itself: a death or another
+   * trigger queues it. The carousel builder skips it every night.
+   */
+  readonly conditional?: boolean;
   /**
    * The printed ability names a character as well as a player, so the step
    * cannot complete without `options.roleId`.
@@ -52,8 +57,19 @@ export interface DeathOutcome {
   };
 }
 
+export interface RoleIntel {
+  readonly timing: "first" | "later" | "each";
+  readonly targets: "none" | "one" | "pair" | "neighbours";
+  readonly answer: "none" | "number" | "yesNo" | "townsfolk" | "outsider" | "minion" | "role";
+  readonly excludeActor?: boolean;
+  /** The highest number the ability can show, when it is a count. */
+  readonly maxAnswer?: number;
+}
+
 export interface RoleModule {
-  readonly id: SupportedRoleId;
+  readonly id: EngineRoleId;
+  /** The notebook shape of this role, when it is an information role. */
+  readonly intel?: RoleIntel;
   readonly nightStep?: NightStepSpec;
   /** Replaces `nightStep` on the first night, where the shape differs. */
   readonly firstNightStep?: NightStepSpec;

@@ -7,8 +7,10 @@ import {
   isMixedEdition,
   isSupportedRole,
   roleTeam,
+  type TeamOf,
 } from "../model/rules.ts";
 import { scriptRunsAutomatically } from "../model/script-definition.ts";
+import { scriptRoleTeam, scriptHasCharacters } from "../model/scripts.ts";
 import type { SetupProblem } from "../model/rules.ts";
 import { orderedPlayers, playerById, realTeamOf } from "../model/state.ts";
 
@@ -19,16 +21,28 @@ import { systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 
 export function setupErrors(state: GameState): SetupProblem[] {
+  const teamOf: TeamOf = (id) => {
+    const team = scriptRoleTeam(state.script, id);
+    return team === "townsfolk" || team === "outsider" || team === "minion" || team === "demon"
+      ? team
+      : null;
+  };
   const errors = bagErrors({
     count: state.setup.count,
     roles: state.setup.roles,
     bluffs: state.setup.bluffs,
     drunkShownId: state.setup.drunkShownId,
+    marionetteShownId: state.setup.marionetteShownId ?? null,
     lunaticShownId: state.setup.lunaticShownId,
     pool: state.script.roles,
     godfatherOutsider: state.setup.godfatherOutsider || 1,
+    teamOf,
   });
-  if (isMixedEdition(state.script.roles) && !isManualScript(state.script)) {
+  if (
+    isMixedEdition(state.script.roles) &&
+    !isManualScript(state.script) &&
+    !scriptHasCharacters(state.script)
+  ) {
     if (!scriptRunsAutomatically(state.script)) {
       errors.push({
         code: "script-unsupported",
@@ -39,7 +53,7 @@ export function setupErrors(state: GameState): SetupProblem[] {
   }
   if (state.setup.roles.includes("eviltwin")) {
     const twin = state.setup.evilTwinGoodId;
-    const twinTeam = twin ? roleTeam(twin) : null;
+    const twinTeam = twin ? scriptRoleTeam(state.script, twin) : null;
     if (
       !twin ||
       !state.setup.roles.includes(twin) ||
@@ -49,6 +63,46 @@ export function setupErrors(state: GameState): SetupProblem[] {
       errors.push({
         code: "evil-twin-good",
         message: "Выберите доброго игрока — второго Близнеца.",
+      });
+    }
+  }
+  if (state.setup.roles.includes("bountyhunter")) {
+    // A manual game resolves the choice at the table; the automatic engine
+    // needs the field to apply the team.
+    if (!isManualScript(state.script)) {
+      const evil = state.setup.bountyHunterEvilId;
+      const evilTeam = evil ? scriptRoleTeam(state.script, evil) : null;
+      if (!evil || !state.setup.roles.includes(evil) || evilTeam !== "townsfolk") {
+        errors.push({
+          code: "bounty-hunter-evil",
+          message: "Выберите Горожанина, который станет злым.",
+        });
+      }
+    }
+  } else if (state.setup.bountyHunterEvilId != null) {
+    errors.push({
+      code: "bounty-hunter-evil",
+      message: "В мешке нет Охотника за головами.",
+    });
+  }
+  // Marionette r3474: "You neighbour the Demon." The check needs dealt seats,
+  // so it runs only after the assignment.
+  const marionette = orderedPlayers(state).find((player) => player.roleId === "marionette");
+  const demon = orderedPlayers(state).find(
+    (player) => player.roleId && scriptRoleTeam(state.script, player.roleId) === "demon",
+  );
+  if (marionette && demon) {
+    const seats = state.order.filter((id) => playerById(state, id));
+    const left = seats.indexOf(marionette.id);
+    const right = seats.indexOf(demon.id);
+    const adjacent =
+      left >= 0 &&
+      right >= 0 &&
+      (Math.abs(left - right) === 1 || Math.abs(left - right) === seats.length - 1);
+    if (!adjacent) {
+      errors.push({
+        code: "marionette-neighbor",
+        message: "Марионетка должна сидеть рядом с Демоном.",
       });
     }
   }
@@ -271,7 +325,8 @@ export function dealGame(
   if (assignment) {
     for (const [id, roleId] of Object.entries(assignment)) {
       if (!state.players[id]) return { ok: false, error: "Место " + id + " не найдено." };
-      if (!isSupportedRole(roleId) || !state.script.roles.includes(roleId)) {
+      const defined = Boolean(state.script.characters?.[roleId]);
+      if ((!isSupportedRole(roleId) && !defined) || !state.script.roles.includes(roleId)) {
         return { ok: false, error: "Роль не входит в сценарий: " + roleId };
       }
     }
@@ -311,13 +366,16 @@ export function dealGame(
     const shown =
       roleId === "drunk"
         ? state.setup.drunkShownId
-        : roleId === "lunatic"
-          ? state.setup.lunaticShownId
-          : roleId;
+        : roleId === "marionette"
+          ? state.setup.marionetteShownId
+          : roleId === "lunatic"
+            ? state.setup.lunaticShownId
+            : roleId;
     player.roleId = roleId || null;
     player.shownRoleId = shown || null;
+    const roleTeamValue = roleId ? scriptRoleTeam(state.script, roleId) : null;
     player.team = roleId
-      ? roleTeam(roleId) === "minion" || roleTeam(roleId) === "demon"
+      ? roleTeamValue === "minion" || roleTeamValue === "demon"
         ? "evil"
         : "good"
       : null;
@@ -333,6 +391,12 @@ export function dealGame(
   });
 
   state.bluffs = (state.setup.count >= 7 ? state.setup.bluffs : []).slice();
+  // Bounty Hunter r3396: the chosen Townsfolk is evil from the start.
+  const evilTownsfolk = state.setup.bountyHunterEvilId;
+  if (evilTownsfolk) {
+    const holder = orderedPlayers(state).find((player) => player.roleId === evilTownsfolk);
+    if (holder) holder.team = "evil";
+  }
   // The Evil Twin pair is a pair of players, not a pair of roles: a later
   // character change must not move the win to whoever inherits the character.
   const evilTwin = orderedPlayers(state).find((player) => player.roleId === "eviltwin");

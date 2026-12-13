@@ -24,6 +24,7 @@ import { idSuffix, systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { checkWin, kill, resolveAttack, resolveDemonDeath } from "./death.ts";
 import { givenBy, isImpaired, SAFE_EFFECT, SURVIVES_EXECUTION_EFFECT } from "./effects.ts";
+import { characterChoices } from "./information-facts.ts";
 import { keepDemonAsleep } from "./bmr.ts";
 import { delayPukkaDeath, poisonPukkaPlayer, pukkaPendings, resolvePukkaDeath } from "./pukka.ts";
 import { writesTrueInnkeeperNote } from "./command-versions.ts";
@@ -36,6 +37,12 @@ export interface HostAnswers {
   readonly redirectId?: string | null;
   /** Who the ability makes drunk: the Sailor's or the Innkeeper's answer. */
   readonly drunkId?: string | null;
+  /**
+   * The Storyteller's answer when a Spy or Recluse might register as the
+   * character an ability names: true when the registration applies. Null when
+   * the step was recorded before that choice existed.
+   */
+  readonly registrationGuess?: boolean | null;
 }
 
 /** What the shared attack path returned for one attack. */
@@ -80,6 +87,7 @@ export function applyRoleAbility(
     targetIds: targets,
     chosenRoleId: answers.chosenRoleId ?? null,
     drunkId: answers.drunkId ?? null,
+    registrationGuess: answers.registrationGuess ?? null,
     impaired: isImpaired(state, actorId, at),
     at: { phase: "night", number: at.number },
     truthfulNote: writesTrueInnkeeperNote(ports.rulesetVersion),
@@ -91,6 +99,7 @@ export function applyRoleAbility(
       resolveAtNight: effect.resolve ? Number(effect.resolve.number) : null,
     })),
     actualRoleOf: (playerId) => playerById(state, playerId)?.roleId ?? null,
+    mayRegisterAsCharacters: (playerId) => characterChoices(state, playerId),
     hasPlayer: (playerId) => playerById(state, playerId) != null,
     nameOf: (playerId) => seatName(state, playerId),
   });
@@ -310,7 +319,7 @@ function applyEffect(
         expires: { phase: effect.expires.phase, number: effect.expires.number },
         active: true,
       });
-      // Cerenovus r3048: "Wake this player, show them the THIS CHARACTER
+      // Cerenovus r3329: "Wake this player, show them the THIS CHARACTER
       // SELECTED YOU info token, then the Cerenovus token, then the character
       // token of the character they are mad about being." Only the Cerenovus
       // wakes the mad player; the Mutant's own ability card needs no card.

@@ -3,7 +3,7 @@
 // Styling is Tailwind only; `css/sheet.css` is gone. The legacy class names
 // remain as inert hooks for the browser checks.
 import { useEffect, useState } from "react";
-import { COMPOSITION } from "../../core/model/rules.ts";
+import { ALL_ROLES, BMR_ALL, COMPOSITION, SNV_ALL } from "../../core/model/rules.ts";
 import type { Role } from "../../core/model/types.ts";
 import { RoleCard } from "../components/arcane/role-card.tsx";
 import { ArcaneAppBar } from "../components/arcane/app-bar.tsx";
@@ -15,86 +15,9 @@ import { ALL_TRAVELLER_IDS, SCENARIO_TRAVELLERS, type SheetScenario } from "./sh
 
 type ScenarioKey = SheetScenario;
 
-const TB_IDS = [
-  "washerwoman",
-  "librarian",
-  "investigator",
-  "chef",
-  "empath",
-  "fortuneteller",
-  "undertaker",
-  "monk",
-  "ravenkeeper",
-  "virgin",
-  "slayer",
-  "soldier",
-  "mayor",
-  "butler",
-  "saint",
-  "recluse",
-  "drunk",
-  "poisoner",
-  "spy",
-  "baron",
-  "scarletwoman",
-  "imp",
-];
-
-const BMR_IDS = [
-  "chambermaid",
-  "courtier",
-  "exorcist",
-  "fool",
-  "gambler",
-  "gossip",
-  "grandmother",
-  "innkeeper",
-  "minstrel",
-  "pacifist",
-  "professor",
-  "sailor",
-  "tealady",
-  "goon",
-  "lunatic",
-  "moonchild",
-  "tinker",
-  "assassin",
-  "devilsadvocate",
-  "godfather",
-  "mastermind",
-  "po",
-  "pukka",
-  "shabaloth",
-  "zombuul",
-];
-
-const SNV_IDS = [
-  "artist",
-  "clockmaker",
-  "dreamer",
-  "flowergirl",
-  "juggler",
-  "mathematician",
-  "oracle",
-  "philosopher",
-  "sage",
-  "savant",
-  "seamstress",
-  "snakecharmer",
-  "towncrier",
-  "barber",
-  "klutz",
-  "mutant",
-  "sweetheart",
-  "cerenovus",
-  "eviltwin",
-  "pithag",
-  "witch",
-  "fanggu",
-  "nodashii",
-  "vigormortis",
-  "vortox",
-];
+const TB_IDS = [...ALL_ROLES];
+const BMR_IDS = [...BMR_ALL];
+const SNV_IDS = [...SNV_ALL];
 
 const STANDARD_IDS = TB_IDS.concat(BMR_IDS, SNV_IDS);
 const SHEET_IDS = STANDARD_IDS.concat(ALL_TRAVELLER_IDS);

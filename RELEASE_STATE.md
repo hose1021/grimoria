@@ -1,17 +1,26 @@
 # Release state
 
-Canonical handoff for the owner-controlled release. Updated 2026-12-11.
+Canonical handoff for the owner-controlled release. Updated 2026-12-14.
 
 ## Current state
 
-- Published: Grimoria 0.19.0 on `main` at `b7da413d`, with tag `v0.19.0`, GitHub Release and successful Pages deployment.
-- Candidate: Grimoria 0.20.0, prepared from `dev` at `06490c35` (PR #726). New games use ruleset `tb-bmr-snv-2026-12-11.3`; earlier journal identities keep their recorded behavior.
-- The candidate carries per-holder Savant and Juggler records, mixed-script Mayor redirection and borrowed Minstrel behavior, and the released-changelog guard.
-- The candidate fixes the Minstrel execution cycle, the Barber multi-Demon handoff, and the stale Klutz note. Nothing has been merged or published.
+- Published: Grimoria 0.21.0, prepared in this release pull request from `dev` at `2f726c34`. The owner merges it into `main`, then tags `v0.21.0`, publishes the GitHub Release at the merge commit and deploys Pages; none of those exists yet.
+- 0.21.0 plays the full Al vs Al carousel and runs its script, shows the AL VS AL 2.3 beta scenario on the home screen and in the script picker, imports community scripts as manual sandbox data, asks the Storyteller for the false answer under a Vortox, resolves a Spy or Recluse registration for the Gambler and refuses duplicate living holders of one character; it also localises the script-import refusal and hardens the release and UI verification gates.
+- New games use ruleset `tb-bmr-snv-2026-12-14`; earlier journal identities keep their recorded behavior.
+- Previous release, historical and not current: Grimoria 0.20.0 on `main` at `ec34db86`, with annotated tag `v0.20.0`, the GitHub Release published 2026-12-12T02:54:30Z and a successful Pages deployment.
 
-## Release checklist 0.20.0 (owner-controlled)
+## Release order (#223)
 
-- [x] Prepare release metadata from `dev` at `06490c35`.
+One ordered release step; this file is written inside it, not after it.
+
+1. Prepare the release pull request: `VERSION`, `CHANGELOG.md` and the published wording here. The release gate rejects a file that still calls `VERSION` a candidate or says nothing was published.
+2. The owner merges that pull request into `main`; tag `vX.Y.Z` and publish the GitHub Release at the merge commit.
+3. The Pages workflow deploys the same commit and fails when `Published:` here does not name `VERSION`.
+4. Record the merge commit, tag object, Release time and the `dev` back-merge here and in the checklist, then close the release issue.
+
+## Release checklist 0.21.0
+
+- [x] Prepare release metadata from `dev` at `a08c70fa`, with the beta scenario merged from `2f726c34`.
 - [ ] Verify exact-head GitHub CI and independent release checks before signing off.
 - [ ] Obtain the owner's explicit merge approval before updating `main` and triggering Pages.
 - [ ] Verify the deployed Pages version.

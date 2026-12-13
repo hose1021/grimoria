@@ -15,7 +15,7 @@ import {
   roleLabel,
   roleTeam,
 } from "../model/rules.ts";
-import { bmrTargetError, buildBmrNightQueue } from "./bmr.ts";
+import { appendBmrConditionalSteps, bmrTargetError, buildBmrNightQueue } from "./bmr.ts";
 import { applyRoleAbility } from "./ability.ts";
 import type { RoleModule } from "../roles/types.ts";
 import { roleSupportEntries } from "../model/support.ts";
@@ -60,8 +60,10 @@ import {
 } from "./index.ts";
 import { badMoonRisingScript } from "../model/scripts.ts";
 import { systemPorts } from "../model/ports.ts";
+import { insertStepInto } from "./context.ts";
 import {
   ANY_STEP_RESURRECTS_RULESET_VERSION,
+  GAMBLER_GUESS_RULESET_VERSION,
   MOONCHILD_REGISTERED_DEAD_RULESET_VERSION,
   RULE_FOLLOWUPS_RULESET_VERSION,
   RULESET_VERSION,
@@ -86,6 +88,9 @@ const FIXTURE_PORTS: CommandExecutionContext = {
 };
 
 type MakeOptions = { count?: number; lunaticShownId?: RoleId | null };
+
+/** The offered-answer view a rejected completion returns to the store. */
+type ChoiceInfo = { kind?: string; options?: unknown[] };
 
 type FutureEffectView = {
   id: string;
@@ -1950,6 +1955,65 @@ test("the Exorcist stops the chosen Demon's wake", () => {
   assert.match(demon.note || "", /P4/);
 });
 
+test("a night step with an existing key is not queued twice (BMR-GRANDMOTHER-01)", () => {
+  const state = make(
+    {
+      1: "chambermaid",
+      2: "courtier",
+      3: "sailor",
+      4: "grandmother",
+      5: "devilsadvocate",
+      6: "po",
+      7: "fool",
+    },
+    { count: 9 },
+  );
+  startNight(state);
+  const grandmother = state.night.queue.find((step) => step.roleId === "grandmother")!;
+  insertStepInto(state.night.queue, grandmother);
+  assert.equal(
+    state.night.queue.filter((step) => step.key === grandmother.key).length,
+    1,
+    "the queue keeps one entry for one step key",
+  );
+  assert.deepEqual(validateState(state), []);
+});
+
+test("the Grandmother death step is not queued again after it completes (BMR-GRANDMOTHER-01)", () => {
+  const state = make(
+    {
+      1: "chambermaid",
+      2: "courtier",
+      3: "sailor",
+      4: "grandmother",
+      5: "devilsadvocate",
+      6: "po",
+      7: "fool",
+    },
+    { count: 9 },
+  );
+  startNight(state);
+  const grandmother = state.night.queue.find((step) => step.roleId === "grandmother")!;
+  completeStep(state, grandmother.key, { targetIds: ["1"] });
+  nextNight(state);
+  const po = state.night.queue.find((step) => step.roleId === "po")!;
+  completeStep(state, po.key, { targetIds: ["1"] });
+  recordBmrOutcome(state, po.key, { deathIds: ["1"] });
+  const deathCard = state.night.queue.find(
+    (step) => step.roleId === "grandmother" && step.noteKey === "note.bmr.grandmotherDeath",
+  );
+  assert.ok(deathCard, "the death card is queued");
+  const key = deathCard.key;
+  assert.equal(completeStep(state, key, {}).ok, true, "the card completes");
+  appendBmrConditionalSteps(state);
+  assert.equal(
+    state.night.queue.filter((step) => step.key === key).length,
+    1,
+    "the completed card is not queued a second time",
+  );
+  assert.deepEqual(validateState(state), [], "the queue keeps unique step keys");
+});
+
 test("an impaired Devil's Advocate protects nobody after recovery (BMR-DEVILSADVOCATE-01)", () => {
   const state = make(
     {
@@ -3264,6 +3328,61 @@ test("the Gambler death records the ability and a dead target is legal (BMR-GAMB
   assert.equal(entry.bmr, true);
 });
 
+test("a Gambler guess against a Spy or Recluse waits for the Storyteller (BMR-GAMBLER-01)", () => {
+  // Spy r3269 and Recluse r3229: the Storyteller chooses whether the target
+  // registers as the guessed character for this ability.
+  const asked = gamblerSecondNight();
+  asked.state.players["2"].roleId = "recluse";
+  asked.state.players["2"].team = "good";
+  const guess = { targetIds: ["2"], roleId: "imp" as RoleId };
+  // completeStep unions its allowed and rejected results; this view reads the
+  // rejection the store turns into a Storyteller choice.
+  const raw: unknown = completeStep(asked.state, asked.step.key, guess);
+  const pending = raw as { ok: boolean; needsChoice?: boolean; info?: ChoiceInfo };
+  assert.equal(pending.ok, false);
+  assert.equal(pending.needsChoice, true);
+  assert.equal(pending.info?.kind, "yes-no");
+  assert.deepEqual(pending.info?.options, [true, false]);
+  assert.equal(asked.state.players["1"].alive, true, "an unanswered guess kills nobody");
+
+  const survives = gamblerSecondNight();
+  survives.state.players["2"].roleId = "recluse";
+  survives.state.players["2"].team = "good";
+  assert.equal(
+    completeStep(survives.state, survives.step.key, {
+      ...guess,
+      given: { kind: "yes-no", value: true },
+    }).ok,
+    true,
+  );
+  assert.equal(survives.state.players["1"].alive, true, "the registration applies");
+
+  const dies = gamblerSecondNight();
+  dies.state.players["2"].roleId = "recluse";
+  dies.state.players["2"].team = "good";
+  assert.equal(
+    completeStep(dies.state, dies.step.key, {
+      ...guess,
+      given: { kind: "yes-no", value: false },
+    }).ok,
+    true,
+  );
+  assert.equal(dies.state.players["1"].alive, false, "the registration does not apply");
+});
+
+test("a Gambler guess recorded before the registration choice keeps the printed comparison (BMR-GAMBLER-01)", () => {
+  const { state, step } = gamblerSecondNight();
+  state.players["2"].roleId = "recluse";
+  state.players["2"].team = "good";
+  const legacy: CommandExecutionContext = {
+    ...systemPorts,
+    rulesetVersion: GAMBLER_GUESS_RULESET_VERSION,
+  };
+  const result = completeStep(state, step.key, { targetIds: ["2"], roleId: "imp" }, legacy);
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.equal(state.players["1"].alive, false, "the recorded death replays as written");
+});
+
 test("the Godfather learns the Outsiders in play on the first night (BMR-GODFATHER-01)", () => {
   const state = make(
     {
@@ -3282,7 +3401,7 @@ test("the Godfather learns the Outsiders in play on the first night (BMR-GODFATH
   assert.equal(completeStep(state, step.key).ok, true);
   const text = String(step.given!.text);
   // The ability shows the Outsider character tokens, not their seats
-  // (Godfather r2394).
+  // (Godfather r3279).
   for (const id of state.order) {
     assert.equal(text.includes("P" + id), false, "no seat names: " + text);
   }
@@ -3627,7 +3746,7 @@ test("a Moonchild sober at night kills the chosen good player even when poisoned
   assert.equal(isImpaired(state, "1"), true, "the Moonchild is poisoned when they choose");
   assert.equal(moonchildChoice(state, "2").ok, true);
   // A legacy save may still carry the old stored flag; the night-time state
-  // must decide (Moonchild r1783).
+  // must decide (Moonchild r3281).
   state.players["1"].used.moonchildImpaired = true;
   assert.equal(endDay(state).ok, true);
   assert.equal(isImpaired(state, "1"), false, "the poison has expired at the resolution");
@@ -4496,8 +4615,8 @@ test("a Pukka choosing the Goon completes without an effect cycle (BMR-PUKKA-01,
   assert.equal(isImpaired(state, "2"), false, "the Pukka's poison did not land");
 });
 
-// Goon r2977: "The Goon still changes alignment, and makes the player drunk, if
-// the player choosing the Goon was already drunk or poisoned." Pukka r3074: "If
+// Goon r3286: "The Goon still changes alignment, and makes the player drunk, if
+// the player choosing the Goon was already drunk or poisoned." Pukka r3249: "If
 // the Pukka was sober when they chose a player the previous night, but is drunk
 // at night, that player does not die. But when the Pukka sobers up, the poison
 // resumes." Night 1 the Pukka poisons the Chambermaid (3), night 2 itself, and
@@ -5849,7 +5968,7 @@ test("the Lunatic attacks as the Demon mask, with its target mode (BMR27)", () =
 });
 
 test("a Lunatic shown the Shabaloth brings no one back on their step (BMR-SHABALOTH-01)", () => {
-  // Shabaloth r1790: "A dead player you chose last night might be
+  // Shabaloth r3265: "A dead player you chose last night might be
   // regurgitated." The Lunatic only believes they are the Shabaloth: their step
   // targets as the Shabaloth does but has no ability, so it regurgitates no
   // one, while the real Po's kill stands.
@@ -6204,7 +6323,7 @@ test("a Gambler who names no character is rejected and spends nothing (BMR-GAMBL
 test("a Gambler command sent at the current ruleset version needs the guess (BMR-GAMBLER-01)", () => {
   // The mandatory guess arrives with `GAMBLER_GUESS_RULESET_VERSION`; a command
   // recorded under it, or sent without one, is rejected on a target alone
-  // (Gambler r3073, issue #629). A journal recorded before it keeps the old
+  // (Gambler r3304, issue #629). A journal recorded before it keeps the old
   // target-only completion, which the persistence corpus proves.
   const { state, step } = gamblerSecondNight();
   assert.equal(step.requiresRoleChoice, true, "the new queue stamps the marker");

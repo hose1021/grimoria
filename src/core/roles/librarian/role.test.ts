@@ -59,7 +59,7 @@ test("the Librarian reads no fact, so its decision is the same whether or not it
 });
 
 test("the Librarian declares that its answer may be a zero (TB-LIBRARIAN-01)", () => {
-  // Librarian r1721: "(Or that zero are in play.)"
+  // Librarian r3256: "(Or that zero are in play.)"
   const decision = resolve();
   assert.equal(decision.kind, "prepared");
   assert.equal(decision.kind === "prepared" ? decision.orZero : undefined, true);

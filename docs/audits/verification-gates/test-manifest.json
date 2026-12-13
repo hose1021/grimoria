@@ -252,6 +252,21 @@
       "name": "unreleased entries, a new release, CRLF and the link footer can change independently"
     },
     {
+      "key": "scripts/check-revision-comments.test.ts::a role row pins its revision",
+      "file": "scripts/check-revision-comments.test.ts",
+      "name": "a role row pins its revision"
+    },
+    {
+      "key": "scripts/check-revision-comments.test.ts::a role without a matrix pin is ignored",
+      "file": "scripts/check-revision-comments.test.ts",
+      "name": "a role without a matrix pin is ignored"
+    },
+    {
+      "key": "scripts/check-revision-comments.test.ts::only full-line comments are checked",
+      "file": "scripts/check-revision-comments.test.ts",
+      "name": "only full-line comments are checked"
+    },
+    {
       "key": "scripts/check-risk-tier.test.ts::a changed-file list may be NUL or newline separated",
       "file": "scripts/check-risk-tier.test.ts",
       "name": "a changed-file list may be NUL or newline separated"
@@ -277,6 +292,11 @@
       "name": "a Verification section is the evidence when no Evidence line exists"
     },
     {
+      "key": "scripts/check-risk-tier.test.ts::an engine or model change is a gameplay R2, not an unknown R3",
+      "file": "scripts/check-risk-tier.test.ts",
+      "name": "an engine or model change is a gameplay R2, not an unknown R3"
+    },
+    {
       "key": "scripts/check-risk-tier.test.ts::cited evidence must resolve to a real test file and a registry rule",
       "file": "scripts/check-risk-tier.test.ts",
       "name": "cited evidence must resolve to a real test file and a registry rule"
@@ -292,9 +312,19 @@
       "name": "public seat and secret screens require privacy review"
     },
     {
+      "key": "scripts/check-risk-tier.test.ts::R2 and R3 need exactly one Rules check verdict",
+      "file": "scripts/check-risk-tier.test.ts",
+      "name": "R2 and R3 need exactly one Rules check verdict"
+    },
+    {
       "key": "scripts/check-risk-tier.test.ts::R2 rejects a body without pinned sources, revision or RED/GREEN",
       "file": "scripts/check-risk-tier.test.ts",
       "name": "R2 rejects a body without pinned sources, revision or RED/GREEN"
+    },
+    {
+      "key": "scripts/check-risk-tier.test.ts::R3 needs a rule statement and a concrete evidence bullet",
+      "file": "scripts/check-risk-tier.test.ts",
+      "name": "R3 needs a rule statement and a concrete evidence bullet"
     },
     {
       "key": "scripts/check-risk-tier.test.ts::the diff decides the tier from its highest-risk path",
@@ -652,6 +682,11 @@
       "name": "a refresh removes a legacy localOnly marker"
     },
     {
+      "key": "scripts/fetch-official.test.ts::a reviewed drift is kept by its audit entry and names the reason",
+      "file": "scripts/fetch-official.test.ts",
+      "name": "a reviewed drift is kept by its audit entry and names the reason"
+    },
+    {
       "key": "scripts/fetch-official.test.ts::a second run leaves the manifest and snapshots byte-identical",
       "file": "scripts/fetch-official.test.ts",
       "name": "a second run leaves the manifest and snapshots byte-identical"
@@ -747,6 +782,11 @@
       "name": "a dependency, script or lock dependency change fails the exemption"
     },
     {
+      "key": "scripts/release-metadata.test.ts::a release state that contradicts the published version fails",
+      "file": "scripts/release-metadata.test.ts",
+      "name": "a release state that contradicts the published version fails"
+    },
+    {
       "key": "scripts/release-metadata.test.ts::a release without the lock version change passes",
       "file": "scripts/release-metadata.test.ts",
       "name": "a release without the lock version change passes"
@@ -780,6 +820,46 @@
       "key": "scripts/release-metadata.test.ts::root paths named after Object members are not release metadata",
       "file": "scripts/release-metadata.test.ts",
       "name": "root paths named after Object members are not release metadata"
+    },
+    {
+      "key": "scripts/release-state.test.ts::a candidate line for an earlier version is not a contradiction",
+      "file": "scripts/release-state.test.ts",
+      "name": "a candidate line for an earlier version is not a contradiction"
+    },
+    {
+      "key": "scripts/release-state.test.ts::a candidate line for the released version is a contradiction",
+      "file": "scripts/release-state.test.ts",
+      "name": "a candidate line for the released version is a contradiction"
+    },
+    {
+      "key": "scripts/release-state.test.ts::a claim that nothing was merged or published is a contradiction",
+      "file": "scripts/release-state.test.ts",
+      "name": "a claim that nothing was merged or published is a contradiction"
+    },
+    {
+      "key": "scripts/release-state.test.ts::a Published line for an older version fails the release state check",
+      "file": "scripts/release-state.test.ts",
+      "name": "a Published line for an older version fails the release state check"
+    },
+    {
+      "key": "scripts/release-state.test.ts::a release state without a Published line fails the release state check",
+      "file": "scripts/release-state.test.ts",
+      "name": "a release state without a Published line fails the release state check"
+    },
+    {
+      "key": "scripts/release-state.test.ts::a second Published line is ambiguous and fails",
+      "file": "scripts/release-state.test.ts",
+      "name": "a second Published line is ambiguous and fails"
+    },
+    {
+      "key": "scripts/release-state.test.ts::any candidate line for the released version is a contradiction",
+      "file": "scripts/release-state.test.ts",
+      "name": "any candidate line for the released version is a contradiction"
+    },
+    {
+      "key": "scripts/release-state.test.ts::the committed release state publishes the current version and denies no publish",
+      "file": "scripts/release-state.test.ts",
+      "name": "the committed release state publishes the current version and denies no publish"
     },
     {
       "key": "scripts/role-ownership.test.ts::a migrated attack keeps the references of the shared succession, not of the step completion",
@@ -857,9 +937,9 @@
       "name": "the Gambler and the Pukka declare their resolver on the night-step capability"
     },
     {
-      "key": "scripts/role-ownership.test.ts::the ledger covers all 72 supported roles once",
+      "key": "scripts/role-ownership.test.ts::the ledger covers all 82 supported roles once",
       "file": "scripts/role-ownership.test.ts",
-      "name": "the ledger covers all 72 supported roles once"
+      "name": "the ledger covers all 82 supported roles once"
     },
     {
       "key": "scripts/role-ownership.test.ts::the owner classifier separates a capability from an engine branch",
@@ -1077,6 +1157,41 @@
       "name": "an existing 404.html is served for an unknown path"
     },
     {
+      "key": "scripts/simulate.test.ts::every oracle row names a registered rule with a pinned source and asserting test",
+      "file": "scripts/simulate.test.ts",
+      "name": "every oracle row names a registered rule with a pinned source and asserting test"
+    },
+    {
+      "key": "scripts/simulate.test.ts::failures group by their rule, error code or failing role",
+      "file": "scripts/simulate.test.ts",
+      "name": "failures group by their rule, error code or failing role"
+    },
+    {
+      "key": "scripts/simulate.test.ts::the CLI reads the game count, seed, script and collect mode",
+      "file": "scripts/simulate.test.ts",
+      "name": "the CLI reads the game count, seed, script and collect mode"
+    },
+    {
+      "key": "scripts/simulate.test.ts::the duplicate night step and Witch effect seeds complete (BMR-GRANDMOTHER-01, SNV-WITCH-01)",
+      "file": "scripts/simulate.test.ts",
+      "name": "the duplicate night step and Witch effect seeds complete (BMR-GRANDMOTHER-01, SNV-WITCH-01)"
+    },
+    {
+      "key": "scripts/simulate.test.ts::the reported generator seeds complete: draws, bag retry, Chambermaid targets, Vortox pair",
+      "file": "scripts/simulate.test.ts",
+      "name": "the reported generator seeds complete: draws, bag retry, Chambermaid targets, Vortox pair"
+    },
+    {
+      "key": "scripts/simulate.test.ts::the rule oracle checks pinned outcomes and reports no discrepancy",
+      "file": "scripts/simulate.test.ts",
+      "name": "the rule oracle checks pinned outcomes and reports no discrepancy"
+    },
+    {
+      "key": "scripts/simulate.test.ts::the same seed gives the same journal and command ids",
+      "file": "scripts/simulate.test.ts",
+      "name": "the same seed gives the same journal and command ids"
+    },
+    {
       "key": "scripts/verification/browser-registry.test.ts::a legacy sequence is marked full-run only, so a focused run cannot start mid-state",
       "file": "scripts/verification/browser-registry.test.ts",
       "name": "a legacy sequence is marked full-run only, so a focused run cannot start mid-state"
@@ -1207,6 +1322,26 @@
       "name": "F-021 the step given gate has a unit oracle"
     },
     {
+      "key": "scripts/verification/gate-rules.test.ts::a BROWSER_VERIFIED contract must name a browser case the suite runs",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a BROWSER_VERIFIED contract must name a browser case the suite runs"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a COMPONENT_TESTED contract needs an existing src/ui test",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a COMPONENT_TESTED contract needs an existing src/ui test"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a COMPONENT_TESTED contract needs its cited test in the manifest",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a COMPONENT_TESTED contract needs its cited test in the manifest"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a contract exception fails when the contract already has behavioral evidence",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a contract exception fails when the contract already has behavioral evidence"
+    },
+    {
       "key": "scripts/verification/gate-rules.test.ts::a contract source check reports every missing path",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "a contract source check reports every missing path"
@@ -1227,6 +1362,16 @@
       "name": "a contract that cites a missing source file fails and names the contract"
     },
     {
+      "key": "scripts/verification/gate-rules.test.ts::a CONTRACT_TESTED contract fails without a UI test whose name carries its rule id",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a CONTRACT_TESTED contract fails without a UI test whose name carries its rule id"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a CONTRACT_TESTED contract passes when a UI test name carries its rule id",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a CONTRACT_TESTED contract passes when a UI test name carries its rule id"
+    },
+    {
       "key": "scripts/verification/gate-rules.test.ts::a missing citing test fails a verified rule",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "a missing citing test fails a verified rule"
@@ -1235,6 +1380,11 @@
       "key": "scripts/verification/gate-rules.test.ts::a removed test fails without an allowlist entry",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "a removed test fails without an allowlist entry"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a rule exception reason must name its rule id",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a rule exception reason must name its rule id"
     },
     {
       "key": "scripts/verification/gate-rules.test.ts::a running citing test passes a verified rule",
@@ -1250,6 +1400,11 @@
       "key": "scripts/verification/gate-rules.test.ts::a test that becomes skipped counts as removed coverage",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "a test that becomes skipped counts as removed coverage"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a UI contract exception needs a reason and cannot be stale",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a UI contract exception needs a reason and cannot be stale"
     },
     {
       "key": "scripts/verification/gate-rules.test.ts::an allowlist entry for a living test is stale and fails",
@@ -1277,6 +1432,11 @@
       "name": "an atomic entry with a host-choice row is partial"
     },
     {
+      "key": "scripts/verification/gate-rules.test.ts::an excepted contract does not cover its rules",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "an excepted contract does not cover its rules"
+    },
+    {
       "key": "scripts/verification/gate-rules.test.ts::an official rule without an atomic entry is role-level, never verified",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "an official rule without an atomic entry is role-level, never verified"
@@ -1285,6 +1445,11 @@
       "key": "scripts/verification/gate-rules.test.ts::dropping an atomic mapping fails without an allowlist entry",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "dropping an atomic mapping fails without an allowlist entry"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::every verified rule needs a UI contract or an explicit exception",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "every verified rule needs a UI contract or an explicit exception"
     },
     {
       "key": "scripts/verification/source-text.test.ts::commandReferences counts dispatch sites but not comment mentions",
@@ -1325,6 +1490,21 @@
       "key": "scripts/verification/source-text.test.ts::testDeclarations treats every test in a skipped suite as skipped",
       "file": "scripts/verification/source-text.test.ts",
       "name": "testDeclarations treats every test in a skipped suite as skipped"
+    },
+    {
+      "key": "scripts/verification/sync-ui-contracts.test.ts::sync-ui-contracts fails on an unmentioned verified rule",
+      "file": "scripts/verification/sync-ui-contracts.test.ts",
+      "name": "sync-ui-contracts fails on an unmentioned verified rule"
+    },
+    {
+      "key": "scripts/verification/sync-ui-contracts.test.ts::sync-ui-contracts passes when the verified rule has an exception",
+      "file": "scripts/verification/sync-ui-contracts.test.ts",
+      "name": "sync-ui-contracts passes when the verified rule has an exception"
+    },
+    {
+      "key": "scripts/verification/sync-ui-contracts.test.ts::sync-ui-contracts rejects a stale rule exception",
+      "file": "scripts/verification/sync-ui-contracts.test.ts",
+      "name": "sync-ui-contracts rejects a stale rule exception"
     },
     {
       "key": "scripts/verification/verify-grimoria.test.ts::a release plan clears inherited selectors and keeps the full suite",
@@ -1467,9 +1647,9 @@
       "name": "A privately recorded Poisoner target is linked to a matching result only during the chosen night and following day"
     },
     {
-      "key": "src/application/intel/analysis.test.ts::A proven public ability can disagree with the demonstrator's own claim while keeping the demonstrator good",
+      "key": "src/application/intel/analysis.test.ts::A proven public ability can disagree with the demonstrator's own claim while keeping the demonstrator good (SYS-INTEL-02, SYS-INTEL-03)",
       "file": "src/application/intel/analysis.test.ts",
-      "name": "A proven public ability can disagree with the demonstrator's own claim while keeping the demonstrator good"
+      "name": "A proven public ability can disagree with the demonstrator's own claim while keeping the demonstrator good (SYS-INTEL-02, SYS-INTEL-03)"
     },
     {
       "key": "src/application/intel/analysis.test.ts::A role read on Night 12 conflicts with the target's claim and links both original entries to both seats",
@@ -1622,6 +1802,11 @@
       "name": "base Trouble Brewing rejects new first-night Ravenkeeper readings but allows them on later nights"
     },
     {
+      "key": "src/application/intel/model.test.ts::notebook night shapes match the role data contract, including the Empath limit",
+      "file": "src/application/intel/model.test.ts",
+      "name": "notebook night shapes match the role data contract, including the Empath limit"
+    },
+    {
       "key": "src/application/intel/model.test.ts::only the notebook owner can record firsthand night information and the Drunk token cannot be drawn",
       "file": "src/application/intel/model.test.ts",
       "name": "only the notebook owner can record firsthand night information and the Drunk token cannot be drawn"
@@ -1647,9 +1832,9 @@
       "name": "A privately known Imp persists while public bluffs, reported attacks and impossible first attacks cannot establish an inheritance"
     },
     {
-      "key": "src/application/intel/owner-role.test.ts::A recorded ordinary Minion attack confirms the Imp by the previous night's handoff while a Scarlet Woman may have inherited the following day",
+      "key": "src/application/intel/owner-role.test.ts::A recorded ordinary Minion attack confirms the Imp by the previous night's handoff while a Scarlet Woman may have inherited the following day (SYS-INTEL-01)",
       "file": "src/application/intel/owner-role.test.ts",
-      "name": "A recorded ordinary Minion attack confirms the Imp by the previous night's handoff while a Scarlet Woman may have inherited the following day"
+      "name": "A recorded ordinary Minion attack confirms the Imp by the previous night's handoff while a Scarlet Woman may have inherited the following day (SYS-INTEL-01)"
     },
     {
       "key": "src/application/intel/owner-role.test.ts::Death before any possible handoff fixes the starting role and a later death alone never establishes a transfer",
@@ -1742,9 +1927,9 @@
       "name": "Repeated statements and reports of the same wake never break a same-night tie"
     },
     {
-      "key": "src/application/intel/poison-ranking.test.ts::The same night's public ability demonstration outranks an unsupported claim and keeps the alternative visible",
+      "key": "src/application/intel/poison-ranking.test.ts::The same night's public ability demonstration outranks an unsupported claim and keeps the alternative visible (SYS-INTEL-04)",
       "file": "src/application/intel/poison-ranking.test.ts",
-      "name": "The same night's public ability demonstration outranks an unsupported claim and keeps the alternative visible"
+      "name": "The same night's public ability demonstration outranks an unsupported claim and keeps the alternative visible (SYS-INTEL-04)"
     },
     {
       "key": "src/application/read-models/read-models.test.ts::the player snapshot exposes only the shown role of one seat",
@@ -2162,6 +2347,11 @@
       "name": "a reset command clears the legacy undo snapshot"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a save with the pre-gate Witch effect id loads and stays undoable (SNV-WITCH-01)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a save with the pre-gate Witch effect id loads and stays undoable (SNV-WITCH-01)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a split Vortox outcome asks before applying the Mayor's redirection (TB-MAYOR-01, SNV-VORTOX-01)",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a split Vortox outcome asks before applying the Mayor's redirection (TB-MAYOR-01, SNV-VORTOX-01)"
@@ -2235,6 +2425,11 @@
       "key": "src/application/store/create-game-store.test.ts::an invalid legacy save is backed up and the fresh game can be saved",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "an invalid legacy save is backed up and the fresh game can be saved"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::an old mixed Vortox save imports with undo available (SNV-VORTOX-02)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "an old mixed Vortox save imports with undo available (SNV-VORTOX-02)"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::an undone id leaves the ledger and applies again",
@@ -2617,6 +2812,16 @@
       "name": "a Gambler command sent at the current ruleset version needs the guess (BMR-GAMBLER-01)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::a Gambler guess against a Spy or Recluse waits for the Storyteller (BMR-GAMBLER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Gambler guess against a Spy or Recluse waits for the Storyteller (BMR-GAMBLER-01)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a Gambler guess recorded before the registration choice keeps the printed comparison (BMR-GAMBLER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Gambler guess recorded before the registration choice keeps the printed comparison (BMR-GAMBLER-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)"
@@ -2715,6 +2920,11 @@
       "key": "src/core/engine/bmr.test.ts::a night Outsider death does not wake the Godfather (ROLE-GODFATHER-004)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a night Outsider death does not wake the Godfather (ROLE-GODFATHER-004)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a night step with an existing key is not queued twice (BMR-GRANDMOTHER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a night step with an existing key is not queued twice (BMR-GRANDMOTHER-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::a player executed on the Mastermind's extra day loses for their team",
@@ -3327,6 +3537,11 @@
       "name": "the Grandmother cannot choose an evil grandchild (BMR-GRANDMOTHER-02)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::the Grandmother death step is not queued again after it completes (BMR-GRANDMOTHER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Grandmother death step is not queued again after it completes (BMR-GRANDMOTHER-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::the Grandmother dies only when the Demon kills the grandchild (ROLE-GRANDMOTHER-004)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "the Grandmother dies only when the Demon kills the grandchild (ROLE-GRANDMOTHER-004)"
@@ -3665,6 +3880,86 @@
       "key": "src/core/engine/bmr.test.ts::two Outsider deaths in one day still give the Godfather one night kill (ROLE-GODFATHER-005)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "two Outsider deaths in one day still give the Godfather one night kill (ROLE-GODFATHER-005)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::a Marionette away from the Demon is rejected (CAR-MARIONETTE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a Marionette away from the Demon is rejected (CAR-MARIONETTE-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::a non-Demon or impaired Banshee death stays silent (CAR-BANSHEE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a non-Demon or impaired Banshee death stays silent (CAR-BANSHEE-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::a wrong Alsaahir guess spends the day and does not win (CAR-ALSAAHIR-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a wrong Alsaahir guess spends the day and does not win (CAR-ALSAAHIR-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Al-Hadikhia chooses three players on later nights (CAR-ALHADIKHIA-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Al-Hadikhia chooses three players on later nights (CAR-ALHADIKHIA-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Alsaahir wins for good on a correct public guess (CAR-ALSAAHIR-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Alsaahir wins for good on a correct public guess (CAR-ALSAAHIR-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Balloonist learns one player each night (CAR-BALLOONIST-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Balloonist learns one player each night (CAR-BALLOONIST-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Bounty Hunter reveals one seat and never repeats it (CAR-BOUNTYHUNTER-01, CAR-BOUNTYHUNTER-03)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Bounty Hunter reveals one seat and never repeats it (CAR-BOUNTYHUNTER-01, CAR-BOUNTYHUNTER-03)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Bounty Hunter starts knowing one evil player and offers only evil seats (CAR-BOUNTYHUNTER-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Bounty Hunter starts knowing one evil player and offers only evil seats (CAR-BOUNTYHUNTER-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the dead Plague Doctor records the gained Minion ability once (CAR-PLAGUEDOCTOR-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the dead Plague Doctor records the gained Minion ability once (CAR-PLAGUEDOCTOR-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Demon's kill of the Banshee is announced publicly (CAR-BANSHEE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Demon's kill of the Banshee is announced publicly (CAR-BANSHEE-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Fisherman records one private advice per game (CAR-FISHERMAN-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Fisherman records one private advice per game (CAR-FISHERMAN-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the General learns the Storyteller's judgment every night (CAR-GENERAL-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the General learns the Storyteller's judgment every night (CAR-GENERAL-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Harpy chooses two players every night (CAR-HARPY-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Harpy chooses two players every night (CAR-HARPY-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Marionette is shown a good character and neighbours the Demon (CAR-MARIONETTE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Marionette is shown a good character and neighbours the Demon (CAR-MARIONETTE-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Marionette mask must be a good character not in play (CAR-MARIONETTE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Marionette mask must be a good character not in play (CAR-MARIONETTE-01)"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::.11 keeps the #630 contracts without the #629 rules, and 2026-12-06 keeps only the token reveals",
@@ -6087,6 +6382,16 @@
       "name": "a certified mixed script composes one official queue across TB, BMR and S&V (MIXED-QUEUE-01)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::a dead Vortox gives true information again (SNV-VORTOX-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a dead Vortox gives true information again (SNV-VORTOX-02)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a dealt Vortox hides a foreign information answer and asks the host (SNV-VORTOX-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a dealt Vortox hides a foreign information answer and asks the host (SNV-VORTOX-02)"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::a definition-only mixed script sets up, wakes, saves and replays (MIXED-DEFINITION-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a definition-only mixed script sets up, wakes, saves and replays (MIXED-DEFINITION-01)"
@@ -6172,9 +6477,39 @@
       "name": "a Philosopher with the Minstrel ability makes the other seats drunk until dusk tomorrow (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::a poisoned Vortox gives true information again (SNV-VORTOX-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a poisoned Vortox gives true information again (SNV-VORTOX-02)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a Sects & Violets information role keeps its own Vortox answer (SNV-VORTOX-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a Sects & Violets information role keeps its own Vortox answer (SNV-VORTOX-02)"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::a TB-only custom script keeps the Trouble Brewing win rules (MIXED-VICTORY-03)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a TB-only custom script keeps the Trouble Brewing win rules (MIXED-VICTORY-03)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a Vortox character answer never names the real character (SNV-VORTOX-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a Vortox character answer never names the real character (SNV-VORTOX-02)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a Vortox false pair never names a character a chosen player has (SNV-VORTOX-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a Vortox false pair never names a character a chosen player has (SNV-VORTOX-02)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a Vortox the Pit-Hag creates during play hides the next information answer (SNV-VORTOX-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a Vortox the Pit-Hag creates during play hides the next information answer (SNV-VORTOX-02)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::an old mixed Vortox journal still replays and keeps its undo (SNV-VORTOX-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "an old mixed Vortox journal still replays and keeps its undo (SNV-VORTOX-02)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::an unknown character stays explicitly unsupported (MIXED-SAFETY-01)",
@@ -6185,6 +6520,16 @@
       "key": "src/core/engine/mixed.test.ts::cross-edition abilities apply through the same effect graph and replay (MIXED-EFFECT-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "cross-edition abilities apply through the same effect graph and replay (MIXED-EFFECT-01)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::every numeric information path names values when it asks the host",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "every numeric information path names values when it asks the host"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::the current version refuses the truthful answer of an old Vortox journal (SNV-VORTOX-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "the current version refuses the truthful answer of an old Vortox journal (SNV-VORTOX-02)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::the native Minstrel resolves when an execution suspends poison on a borrowed Minstrel (BMR-MINSTREL-01, SNV-PHILOSOPHER-02, SYS-EFFECTS-04)",
@@ -6457,9 +6802,19 @@
       "name": "script limits accept mixed editions while rejecting unknown roles and short rosters"
     },
     {
+      "key": "src/core/engine/setup.test.ts::the AL VS AL 2.3 script imports with the Bounty Hunter (SYS-SCRIPTS-05)",
+      "file": "src/core/engine/setup.test.ts",
+      "name": "the AL VS AL 2.3 script imports with the Bounty Hunter (SYS-SCRIPTS-05)"
+    },
+    {
       "key": "src/core/engine/setup.test.ts::the automatic Lunatic mask follows a Demon chosen later and reaches the dealt card (BMR-LUNATIC-01)",
       "file": "src/core/engine/setup.test.ts",
       "name": "the automatic Lunatic mask follows a Demon chosen later and reaches the dealt card (BMR-LUNATIC-01)"
+    },
+    {
+      "key": "src/core/engine/setup.test.ts::the Bounty Hunter makes one chosen Townsfolk evil (CAR-BOUNTYHUNTER-02)",
+      "file": "src/core/engine/setup.test.ts",
+      "name": "the Bounty Hunter makes one chosen Townsfolk evil (CAR-BOUNTYHUNTER-02)"
     },
     {
       "key": "src/core/engine/setup.test.ts::the Drunk and Lunatic masks never become bluffs or public information (TB-DRUNK-01)",
@@ -6740,6 +7095,11 @@
       "key": "src/core/engine/snv.test.ts::a host answer to the Dreamer and the Sage changes no game state and stays private (SNV-DREAMER-01, SNV-SAGE-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a host answer to the Dreamer and the Sage changes no game state and stays private (SNV-DREAMER-01, SNV-SAGE-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a journal recorded before the gate keeps the old Witch effect id (SNV-WITCH-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a journal recorded before the gate keeps the old Witch effect id (SNV-WITCH-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ-01)",
@@ -7110,6 +7470,11 @@
       "key": "src/core/engine/snv.test.ts::a second living Demon may make the Barber swap (SNV-BARBER-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a second living Demon may make the Barber swap (SNV-BARBER-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a second Witch curse on the same seat keeps its own effect id (SNV-WITCH-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a second Witch curse on the same seat keeps its own effect id (SNV-WITCH-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a Sects & Violets Demon outcome recorded under the earlier ruleset keeps its death",
@@ -8727,6 +9092,61 @@
       "name": "the outsider-count modifiers reproduce the legacy formula"
     },
     {
+      "key": "src/core/model/sandbox.test.ts::a full custom definition is accepted, an incomplete one is rejected with its id (SYS-SANDBOX-02)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "a full custom definition is accepted, an incomplete one is rejected with its id (SYS-SANDBOX-02)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::a names-only script tool JSON imports as a manual sandbox with catalog data (SYS-SANDBOX-01)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "a names-only script tool JSON imports as a manual sandbox with catalog data (SYS-SANDBOX-01)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::a published character keeps its token and a homebrew one asks for none (SYS-SANDBOX-11)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "a published character keeps its token and a homebrew one asks for none (SYS-SANDBOX-11)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::a sandbox bag deals to 7 and 10 players and keeps the team counters (SYS-SANDBOX-05)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "a sandbox bag deals to 7 and 10 players and keeps the team counters (SYS-SANDBOX-05)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::a sandbox script forces manual-only play with no night queue and no win check (SYS-SANDBOX-10)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "a sandbox script forces manual-only play with no night queue and no win check (SYS-SANDBOX-10)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::an official script cannot carry character definitions (SYS-SANDBOX-09)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "an official script cannot carry character definitions (SYS-SANDBOX-09)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::duplicate ids are refused with a clear reason (SYS-SANDBOX-03)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "duplicate ids are refused with a clear reason (SYS-SANDBOX-03)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::export and import keep the sandbox definitions and dealt roles (SYS-SANDBOX-06)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "export and import keep the sandbox definitions and dealt roles (SYS-SANDBOX-06)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::official scripts keep their roster and support level (SYS-SANDBOX-08)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "official scripts keep their roster and support level (SYS-SANDBOX-08)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::state validation accepts a defined role and rejects an undeclared one (SYS-SANDBOX-07)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "state validation accepts a defined role and rejects an undeclared one (SYS-SANDBOX-07)"
+    },
+    {
+      "key": "src/core/model/sandbox.test.ts::travellers stay out of the bag and a Fabled definition never becomes a seat (SYS-SANDBOX-04)",
+      "file": "src/core/model/sandbox.test.ts",
+      "name": "travellers stay out of the bag and a Fabled definition never becomes a seat (SYS-SANDBOX-04)"
+    },
+    {
       "key": "src/core/model/script-definition.test.ts::a host-choice role lowers the level but keeps automatic play",
       "file": "src/core/model/script-definition.test.ts",
       "name": "a host-choice role lowers the level but keeps automatic play"
@@ -8787,9 +9207,9 @@
       "name": "an empty catalog still accepts implemented characters"
     },
     {
-      "key": "src/core/model/scripts.test.ts::official scripts mark all three core scenarios as supported",
+      "key": "src/core/model/scripts.test.ts::bundled scripts list every playable scenario, including the Al vs Al beta",
       "file": "src/core/model/scripts.test.ts",
-      "name": "official scripts mark all three core scenarios as supported"
+      "name": "bundled scripts list every playable scenario, including the Al vs Al beta"
     },
     {
       "key": "src/core/model/scripts.test.ts::parses the official script tool JSON and keeps its meta name and author (SYS-SCRIPTS-01)",
@@ -8820,6 +9240,11 @@
       "key": "src/core/model/scripts.test.ts::the built-in Trouble Brewing script covers the full playable roster",
       "file": "src/core/model/scripts.test.ts",
       "name": "the built-in Trouble Brewing script covers the full playable roster"
+    },
+    {
+      "key": "src/core/model/scripts.test.ts::the bundled Al vs Al scenario carries the 24-role roster",
+      "file": "src/core/model/scripts.test.ts",
+      "name": "the bundled Al vs Al scenario carries the 24-role roster"
     },
     {
       "key": "src/core/model/scripts.test.ts::the same script text produces a stable custom id",
@@ -8880,6 +9305,11 @@
       "key": "src/core/model/state.test.ts::an effect without an interval is rejected",
       "file": "src/core/model/state.test.ts",
       "name": "an effect without an interval is rejected"
+    },
+    {
+      "key": "src/core/model/state.test.ts::an imported save cannot hold two copies of one character",
+      "file": "src/core/model/state.test.ts",
+      "name": "an imported save cannot hold two copies of one character"
     },
     {
       "key": "src/core/model/state.test.ts::an open-ended effect with a null expiry passes validation",
@@ -9365,6 +9795,11 @@
       "key": "src/core/roles/gambler/role.test.ts::a missing guess, a missing target or an unknown seat returns no effect",
       "file": "src/core/roles/gambler/role.test.ts",
       "name": "a missing guess, a missing target or an unknown seat returns no effect"
+    },
+    {
+      "key": "src/core/roles/gambler/role.test.ts::a Spy or Recluse registration counts only when the Storyteller chooses it (BMR-GAMBLER-01)",
+      "file": "src/core/roles/gambler/role.test.ts",
+      "name": "a Spy or Recluse registration counts only when the Storyteller chooses it (BMR-GAMBLER-01)"
     },
     {
       "key": "src/core/roles/gambler/role.test.ts::a wrong Gambler guess returns one fatal intent for the actor (BMR-GAMBLER-01)",
@@ -10372,6 +10807,16 @@
       "name": "the role catalogs carry every supported ability (SYS-I18N-02)"
     },
     {
+      "key": "src/ui/i18n/strings.test.ts::a Fabled character imports as script data, not as a refusal (SYS-SANDBOX-01)",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "a Fabled character imports as script data, not as a refusal (SYS-SANDBOX-01)"
+    },
+    {
+      "key": "src/ui/i18n/strings.test.ts::a Loric character is known-unsupported and the import refusal is translated (SYS-SCRIPTS-02)",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "a Loric character is known-unsupported and the import refusal is translated (SYS-SCRIPTS-02)"
+    },
+    {
       "key": "src/ui/i18n/strings.test.ts::engine notes and the new console copy are translated in ru, en and az",
       "file": "src/ui/i18n/strings.test.ts",
       "name": "engine notes and the new console copy are translated in ru, en and az"
@@ -10455,6 +10900,11 @@
       "key": "src/ui/i18n/strings.test.ts::the Mutant copy makes madness a prohibition and frees the next day's execution",
       "file": "src/ui/i18n/strings.test.ts",
       "name": "the Mutant copy makes madness a prohibition and frees the next day's execution"
+    },
+    {
+      "key": "src/ui/i18n/strings.test.ts::the refusal names every refused Loric character in script order (SYS-SCRIPTS-02)",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "the refusal names every refused Loric character in script order (SYS-SCRIPTS-02)"
     },
     {
       "key": "src/ui/i18n/strings.test.ts::the Russian guide and error copy do not drift from the pinned rules",
@@ -10852,6 +11302,11 @@
       "name": "applyGiven records a number answer without the choice flag"
     },
     {
+      "key": "src/ui/screens/table/helpers.test.ts::applyGiven records a player answer as the player id",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "applyGiven records a player answer as the player id"
+    },
+    {
       "key": "src/ui/screens/table/helpers.test.ts::applyGiven records a role answer as the role id",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "applyGiven records a role answer as the role id"
@@ -10860,6 +11315,11 @@
       "key": "src/ui/screens/table/helpers.test.ts::applyGiven records a yes or no answer as a boolean",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "applyGiven records a yes or no answer as a boolean"
+    },
+    {
+      "key": "src/ui/screens/table/helpers.test.ts::applyGiven records an alignment answer",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "applyGiven records an alignment answer"
     },
     {
       "key": "src/ui/screens/table/helpers.test.ts::consequencesOf separates targets, applied state, deaths and revivals",
@@ -11045,6 +11505,11 @@
       "key": "src/ui/screens/table/step-context.test.ts::a death draft from the previous target is dropped after the target changes",
       "file": "src/ui/screens/table/step-context.test.ts",
       "name": "a death draft from the previous target is dropped after the target changes"
+    },
+    {
+      "key": "src/ui/screens/table/step-context.test.ts::a Gambler guess on a Recluse asks the Storyteller before completion",
+      "file": "src/ui/screens/table/step-context.test.ts",
+      "name": "a Gambler guess on a Recluse asks the Storyteller before completion"
     },
     {
       "key": "src/ui/screens/table/step-context.test.ts::a mandatory Demon death cannot be cleared by an empty stale draft",
@@ -11489,6 +11954,11 @@
       "name": "routes and sheet"
     },
     {
+      "key": "scripts/browser-check.ts::sandbox-script",
+      "file": "scripts/browser-check.ts",
+      "name": "sandbox-script"
+    },
+    {
       "key": "scripts/browser-check.ts::savant-visits",
       "file": "scripts/browser-check.ts",
       "name": "savant-visits"
@@ -11502,6 +11972,11 @@
       "key": "scripts/browser-check.ts::script switching",
       "file": "scripts/browser-check.ts",
       "name": "script switching"
+    },
+    {
+      "key": "scripts/browser-check.ts::script-refusal-language",
+      "file": "scripts/browser-check.ts",
+      "name": "script-refusal-language"
     },
     {
       "key": "scripts/browser-check.ts::seat-lock",

@@ -379,7 +379,7 @@ async function gameEndChronicle() {
   await page.screenshot({ path: join(screenshots, "over-chronicle-390.png") });
 }
 
-// A Sects & Violets Demon kills the player it chose (Fang Gu r2974). The
+// A Sects & Violets Demon kills the player it chose (Fang Gu r3320). The
 // outcome control marks that death by itself, and the Storyteller can clear it
 // when a protection, an impairment or an already dead seat stops the kill.
 async function svDemonOutcomePrefill() {
@@ -447,6 +447,16 @@ async function svDemonOutcomePrefill() {
   await settled();
   await page.locator('[data-act="complete"]').click();
   await page.locator('[data-bmr-death][data-id="2"]').waitFor();
+  assert.equal(
+    await page.locator("[data-bmr-deaths-default]").count(),
+    1,
+    "the projected death list is labelled as a default",
+  );
+  assert.equal(
+    await page.locator("[data-preview-default-deaths]").count(),
+    1,
+    "the completion preview repeats the default label",
+  );
   const marked = await page
     .locator('[data-bmr-death][data-id="2"]')
     .evaluate((element) => element.className.includes("!bg-selected"));
@@ -458,6 +468,11 @@ async function svDemonOutcomePrefill() {
   );
   await page.locator('[data-bmr-death][data-id="2"]').click();
   await settled();
+  assert.equal(
+    await page.locator("[data-bmr-deaths-default]").count(),
+    1,
+    "a refused mandatory-death edit keeps the default label",
+  );
   const stillMarked = await page
     .locator('[data-bmr-death][data-id="2"]')
     .evaluate((element) => element.className.includes("!bg-selected"));
@@ -995,6 +1010,121 @@ async function checkIntelNotebook() {
   await page.setViewportSize({ width: 390, height: 844 });
 }
 
+async function sandboxScriptFromPaste() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/bag");
+  const characters = [
+    ["ashwarden", "Ashwarden", "townsfolk", "Ferry a soul past the gate."],
+    ["bellringer", "Bellringer", "townsfolk", "Ring before dawn."],
+    ["cinder", "Cinder", "townsfolk", "Warm a cold seat."],
+    ["duskcaller", "Duskcaller", "townsfolk", "Call the evening."],
+    ["emberwright", "Emberwright", "townsfolk", "Forge a quiet promise."],
+    ["frostseer", "Frostseer", "townsfolk", "Read the frost."],
+    ["glimmer", "Glimmer", "townsfolk", "Shine on one player."],
+    ["hollow", "Hollow", "outsider", "A hollow witness."],
+    ["ironjaw", "Ironjaw", "minion", "Bite through a vote."],
+    ["nightmaw", "Nightmaw", "demon", "Swallow the lantern."],
+  ] as const;
+  const script = {
+    _meta: { name: "Ashen Vigil", author: "Sandbox" },
+    roles: characters.map(([id, name, team, ability]) => ({ id, name, team, ability })),
+  };
+  await page.locator('[data-act="script"]').click();
+  await page.locator('details[data-script-section="clipboard"] > summary').click();
+  await page.locator("[data-script-text]").fill(JSON.stringify(script));
+  await page.locator('[data-act="script-text"]').click();
+  await page.locator(".script-preview").waitFor();
+  const preview = await page.locator(".script-preview").innerText();
+  assert.match(preview, /Ashen Vigil/);
+  assert.match(preview, /10/, "all ten script roles are counted");
+  await page.locator('[data-act="apply-script"]').click();
+  await page.locator('[data-tab="manual"]').click();
+  const card = page.locator('.bag-role[data-role="ashwarden"]');
+  await card.waitFor();
+  await card.scrollIntoViewIfNeeded();
+  assert.equal(await card.getAttribute("data-team"), "townsfolk");
+  const cardText = await card.innerText();
+  assert.match(cardText, /Ashwarden/);
+  assert.match(cardText, /Ferry a soul past the gate/);
+  assert.match(cardText, /Горожане|Townsfolk/i, "the team label resolves from the definition");
+
+  const started = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const assignment = {
+      "1": "ashwarden",
+      "2": "bellringer",
+      "3": "cinder",
+      "4": "duskcaller",
+      "5": "emberwright",
+      "6": "ironjaw",
+      "7": "nightmaw",
+    };
+    const patched = store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: {
+          count: 7,
+          resetRoster: true,
+          phase: "setup",
+          roles: Object.values(assignment),
+          bluffs: ["frostseer", "glimmer", "hollow"],
+          drunkShownId: null,
+          lunaticShownId: null,
+          evilTwinGoodId: null,
+        },
+      },
+    });
+    if (patched.status !== "allowed") return patched;
+    return store.dispatch({ type: "startGame", payload: { options: { assignment } } });
+  });
+  assert.equal(started.status, "allowed", JSON.stringify(started));
+  await route("/table");
+  await page.locator('[data-console="table"]').waitFor();
+  await overflow();
+  const board = (
+    await page
+      .locator("[data-game-table] button")
+      .evaluateAll((els) => els.map((el) => el.getAttribute("aria-label") ?? ""))
+  )
+    .join(" ")
+    .toLowerCase();
+  for (const name of ["Ashwarden", "Nightmaw", "Ironjaw"]) {
+    assert.ok(board.includes(name.toLowerCase()), name + " is on the board");
+  }
+  await page.screenshot({ path: join(screenshots, "sandbox-script-table-390.png") });
+
+  await page.reload();
+  await settled();
+  const restored = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    return {
+      id: store.state.script?.id ?? "",
+      characters: Object.keys(store.state.script?.characters ?? {}),
+      roles: Object.values(store.state.players ?? {}).map((player) => player.roleId),
+    };
+  });
+  assert.ok(restored.id.startsWith("custom-"), "the sandbox script survives a reload");
+  assert.ok(restored.characters.includes("ashwarden"), "the definitions survive a reload");
+  assert.ok(restored.roles.includes("ashwarden"), "the seats keep their sandbox roles");
+  assert.ok(restored.roles.includes("nightmaw"), "the Demon seat keeps its sandbox role");
+
+  await page.evaluate(() => {
+    history.pushState(null, "", "/pocket/");
+    dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await page.waitForFunction(() => document.body.dataset.route === "home");
+  const customCast = page.locator('[data-home-cast="custom"]');
+  await customCast.waitFor();
+  const customCastText = await customCast.innerText();
+  assert.match(customCastText, /10/, "a custom scenario shows its own role count");
+  assert.match(customCastText, /Ashen Vigil/i, "a custom scenario shows its own name");
+  assert.equal(
+    /Trouble Brewing/i.test(customCastText),
+    false,
+    "a custom scenario is not labelled as Trouble Brewing",
+  );
+}
+
 export const browserCases: BrowserCase[] = [
   { name: "load and identity", run: legacyLoadAndIdentity, focused: false },
   { name: "fallback matrix", run: legacyFallbackMatrix, focused: false },
@@ -1011,10 +1141,12 @@ export const browserCases: BrowserCase[] = [
   { name: "phone acceptance", run: legacyPhoneAcceptance, focused: false },
   { name: "reference-reading", run: referenceReading, focused: true },
   { name: "language-retry", run: languageRetry, focused: true },
+  { name: "script-refusal-language", run: scriptRefusalLanguage, focused: true },
   { name: "first-bag-race", run: firstBagRace, focused: true },
   { name: "bag-edit-races", run: bagEditRaces, focused: true },
   { name: "saved-custom-bag", run: savedCustomBagRestoresPool, focused: true },
   { name: "mixed-script", run: mixedScriptDiagnostics, focused: true },
+  { name: "sandbox-script", run: sandboxScriptFromPaste, focused: true },
   { name: "verified-jinx", run: verifiedJinxDiagnostics, focused: true },
   { name: "mobile-bag-order", run: mobileBagOrder, focused: true },
   { name: "random-swap", run: randomTabSwap, focused: true },
@@ -1299,6 +1431,46 @@ async function route(path: string) {
   }, "/pocket" + path);
   await page.waitForFunction((path) => document.body.dataset.route === path.slice(1), path);
   await settled();
+}
+
+// #729: a script that names a Loric character is refused with a catalog key,
+// so an English or Azerbaijani host reads the refusal in their own language
+// with the refused character named, never the raw Russian sentence. A Fabled
+// character is data since #745 and no longer a refusal.
+const LANGUAGE_INIT: Record<string, () => void> = {
+  en: () => localStorage.setItem("pg.lang", "en"),
+  az: () => localStorage.setItem("pg.lang", "az"),
+};
+
+async function scriptRefusalLanguage() {
+  const cases: Array<[string, RegExp]> = [
+    ["en", /outside the playable teams cannot be in a script: /],
+    ["az", /kənar rollar ssenaridə ola bilməz: /],
+  ];
+  const pool = ["chef", "empath", "undertaker", "monk", "slayer", "poisoner", "imp", "zenomancer"];
+  for (const [lang, expected] of cases) {
+    const reader = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    try {
+      await reader.addInitScript(LANGUAGE_INIT[lang]!);
+      const tab = await reader.newPage();
+      await tab.goto(new URL("bag", url).href);
+      await tab.locator('[data-act="script"]').click();
+      await tab.locator('details[data-script-section="clipboard"] > summary').click();
+      await tab.locator("[data-script-text]").fill(JSON.stringify(pool));
+      await tab.locator('[data-act="script-text"]').click();
+      const error = tab.locator("[data-script-error]");
+      await error.waitFor();
+      const text = await error.innerText();
+      const name = await tab.evaluate(
+        () => window.PG?.roles?.find((role) => role.id === "zenomancer")?.name ?? "zenomancer",
+      );
+      assert.match(text, expected, `${lang}: the refusal is translated`);
+      assert.ok(text.includes(name), `${lang}: the refused character is named: ` + name);
+      assert.doesNotMatch(text, /Не поддерживаются/, `${lang}: the raw Russian refusal is gone`);
+    } finally {
+      await reader.close();
+    }
+  }
 }
 
 async function languageRetry() {
@@ -2216,7 +2388,7 @@ async function tokenRevealThroughTable() {
   const seeded = await page.evaluate(async () => {
     const { model, engine, store, rules } = await window.PG_MODULES();
     // Eight seats: the Fang Gu adds an Outsider, so the bag holds four
-    // Townsfolk, two Outsiders, the Cerenovus and the Demon (Fang Gu r2974).
+    // Townsfolk, two Outsiders, the Cerenovus and the Demon (Fang Gu r3320).
     const roles = [
       "clockmaker",
       "dreamer",
@@ -3665,7 +3837,7 @@ async function seedSnakeCharmerNight() {
 // The Evil Twin holder is dead but keeps the ability through the living
 // Vigormortis, and the Storyteller has not chosen the other Twin yet. The night
 // gate must offer the choice in the dock, not only in the manual-correction
-// menu (Evil Twin r3101, Vigormortis r3015).
+// menu (Evil Twin r3323, Vigormortis r3318).
 async function seedRetainedTwinNight() {
   const result = await page.evaluate(async () => {
     const { model, engine, store, rules } = await window.PG_MODULES();
@@ -4808,7 +4980,7 @@ async function lunaticSetupControls() {
 }
 
 // Issue #200: "Or that zero are in play" is the Librarian's answer alone
-// (Librarian r1721). A zero held for the Washerwoman is no prepared answer: the
+// (Librarian r3256). A zero held for the Washerwoman is no prepared answer: the
 // step asks for setup instead of telling her about Outsiders, and the secrets
 // screen keeps the fields the host repairs it with.
 async function setupZeroIsTheLibrariansAlone() {
@@ -5908,7 +6080,7 @@ async function seedImpHeirNight2(third: "empath" | "fortuneteller" = "empath") {
   assert.equal(result.ok, true, JSON.stringify(result));
 }
 
-// Issue #200, Imp r3116: after a night self-kill the host names the new Imp,
+// Issue #200, Imp r3242: after a night self-kill the host names the new Imp,
 // who is woken once that night ("Wake the new Imp, show them the YOU ARE info
 // token") and not again the next night, when it wakes only for its own step.
 async function newDemonWakesOnce() {
@@ -5977,7 +6149,7 @@ async function newDemonWakesOnce() {
   await page.screenshot({ path: join(screenshots, "demon-wake-night-3-390.png") });
 }
 
-// Issue #200, Goon r2977: "The Goon still changes alignment, and makes the
+// Issue #200, Goon r3286: "The Goon still changes alignment, and makes the
 // player drunk, if the player choosing the Goon was already drunk or poisoned."
 // A Pukka poisoned by its own poison chooses the sober Goon on night 3.
 async function pukkaChoosesGoonWhileSelfPoisoned() {
@@ -6122,7 +6294,7 @@ async function pukkaChoosesGoonWhileSelfPoisoned() {
   assert.equal((await read()).current, "professor", "the next wake follows the private handoff");
 }
 
-// Issue #200, Goon r2977 §How to Run: when the Goon's alignment changes, wake
+// Issue #200, Goon r3286 §How to Run: when the Goon's alignment changes, wake
 // the Goon and give a thumbs-up or thumbs-down indicating the new alignment.
 // The player handoff shows it on the role card; the host journal keeps the
 // consequence. No real role, note or effect joins the handoff.
@@ -6297,7 +6469,7 @@ async function mayorRedirectIsAsked() {
   assert.deepEqual(mixed, { mayorAlive: true, minionAlive: true, nightDeaths: 0, completed: true });
 }
 
-// Imp r3116: "If the Imp killed themself at night, choose an alive Minion [...]
+// Imp r3242: "If the Imp killed themself at night, choose an alive Minion [...]
 // Wake the new Imp". The heir is the night's question until the host answers:
 // the dock and the table show it at once and offer no control of the step
 // that waits behind it.
@@ -6382,7 +6554,7 @@ async function heirQuestionLeadsTheNight() {
   );
 }
 
-// Imp r3116: the heir comes first even in a step sheet that was open when
+// Imp r3242: the heir comes first even in a step sheet that was open when
 // another window recorded the Imp's self-kill. The sheet adopts the saved game
 // and asks only for the heir; it offers no control of the step behind it.
 async function heirQuestionLeadsAnOpenSheet() {
@@ -6455,7 +6627,7 @@ async function heirQuestionLeadsAnOpenSheet() {
   await page.waitForSelector('[data-act="step-confirm"]', { state: "detached" });
 }
 
-// Chef r2510, Example 4: beside a Spy the Chef's count is one the Storyteller
+// Chef r3193, Example 4: beside a Spy the Chef's count is one the Storyteller
 // picks among the registrations. It is a registration, not false information.
 async function chefRegistrationIsLabelled() {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -6510,7 +6682,7 @@ async function chefRegistrationIsLabelled() {
   await page.keyboard.press("Escape");
 }
 
-// Pit-Hag r2998: "If a Demon is made, deaths tonight are arbitrary." The death
+// Pit-Hag r3326: "If a Demon is made, deaths tonight are arbitrary." The death
 // control must appear after the host drafts a not-in-play Demon, and the
 // outcome must land a real death that the journal replays and undo returns.
 async function pithagArbitraryDeathReachable() {
@@ -6682,7 +6854,7 @@ async function pithagArbitraryDeathReachable() {
   await page.screenshot({ path: join(screenshots, "pithag-arbitrary-death-390.png") });
 }
 
-// Tinker r1782: "You might die at any time." The first night has a Tinker step,
+// Tinker r3282: "You might die at any time." The first night has a Tinker step,
 // the host marks the death there, and a protected Tinker cannot die from it.
 async function tinkerFirstNightDeathReachable() {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -6854,7 +7026,7 @@ async function tinkerFirstNightDeathReachable() {
   await page.screenshot({ path: join(screenshots, "tinker-first-night-390.png") });
 }
 
-// Dreamer r2904 and Sage r3009 record host-shown pairs in the journal. The
+// Dreamer r3368 and Sage r3346 record host-shown pairs in the journal. The
 // full history stays inspectable after the preview limit, and reload keeps it.
 async function journalInformationPairsInspectable() {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -6926,7 +7098,7 @@ async function journalInformationPairsInspectable() {
       ? dreamerReplay.state.log.filter((entry) => entry.case === "information-pair").length
       : -1;
 
-    // Sage r3009: the Demon killed the Sage, so the host records the pair the
+    // Sage r3346: the Demon killed the Sage, so the host records the pair the
     // dead Sage is shown. The kill is a direct engine call in this fixture; the
     // answer still goes through the command boundary and its own journal base.
     game.night.number = 2;
@@ -7042,7 +7214,7 @@ async function journalInformationPairsInspectable() {
   await settled();
 }
 
-// Dreamer r2904: the pair is chosen on /table, recorded as a secret host choice
+// Dreamer r3368: the pair is chosen on /table, recorded as a secret host choice
 // and survives reload and replay. The capability declares the pools; the host
 // still picks the two characters.
 async function dreamerInformationPairThroughTable() {
@@ -7193,7 +7365,7 @@ async function dreamerInformationPairThroughTable() {
   await page.screenshot({ path: join(screenshots, "dreamer-pair-390.png") });
 }
 
-// Evil Twin r3101: the Storyteller points at each Twin and shows the other's
+// Evil Twin r3323: the Storyteller points at each Twin and shows the other's
 // token. The record keeps the two players and the characters, stays out of the
 // public view and survives reload and replay.
 async function evilTwinIntroductionThroughTable() {
@@ -8085,7 +8257,7 @@ async function adjudicationPersistence() {
     );
   };
 
-  // Mayor r2995: the redirect is a Storyteller answer, not a seat tap.
+  // Mayor r3261: the redirect is a Storyteller answer, not a seat tap.
   await seedMayorNight2();
   await route("/table");
   await page.locator('[data-target][data-id="2"]').click();
@@ -8128,7 +8300,7 @@ async function adjudicationPersistence() {
     "Mayor redirect",
   );
 
-  // Pacifist r2096: a living healthy Pacifist lets the executed survive.
+  // Pacifist r3290: a living healthy Pacifist lets the executed survive.
   const pacifistSeed = await page.evaluate(async () => {
     const { model, engine, store, rules } = await window.PG_MODULES();
     const assignment = {
@@ -8199,7 +8371,7 @@ async function adjudicationPersistence() {
     "Pacifist survival",
   );
 
-  // Cerenovus r2907: a failed madness is the host's penalty decision.
+  // Cerenovus r3329: a failed madness is the host's penalty decision.
   const madnessSeed = await page.evaluate(async () => {
     const { model, engine, store, rules } = await window.PG_MODULES();
     const game = model.createGame(7);
@@ -8273,7 +8445,7 @@ async function adjudicationPersistence() {
     "Cerenovus madness execution",
   );
 
-  // Recluse r3007: the Storyteller may register the Recluse as the Demon for
+  // Recluse r3229: the Storyteller may register the Recluse as the Demon for
   // the Slayer's public shot; the shot kills the Recluse and no game ends.
   const slayerSeed = await page.evaluate(async () => {
     const { model, engine, store } = await window.PG_MODULES();
@@ -8342,7 +8514,7 @@ async function adjudicationPersistence() {
   );
 }
 
-// Tinker r1782: "At any time, you may decide that the Tinker dies." States
+// Tinker r3282: "At any time, you may decide that the Tinker dies." States
 // r1039: "A drunk or poisoned player has no ability." On a drunk Tinker's step
 // the table refuses the death the host marks, keeps the step open and the
 // Tinker alive; the Tinker who survives completes it. A sober Tinker still
@@ -8507,7 +8679,7 @@ async function tinkerNightDeathNeedsTheAbility() {
   await page.screenshot({ path: join(screenshots, "tinker-sober-dies-390.png") });
 }
 
-// Professor r1775 and Shabaloth r1790 are the Bad Moon Rising abilities that
+// Professor r3298 and Shabaloth r3265 are the Bad Moon Rising abilities that
 // bring a player back. On night 2 the Po kills the Gossip and the Assassin the
 // Chambermaid: the Professor's step offers the resurrection and brings the
 // Gossip back; the Tinker's step offers none, and the engine refuses one sent
@@ -8717,6 +8889,20 @@ async function storefrontWelcomeAt390() {
   await home();
   await page.waitForSelector("main h1");
   assert.equal(await page.evaluate(() => document.body.dataset.route), "home");
+  const homeCast = page.locator("[data-home-cast]").first();
+  const castEdition = await homeCast.getAttribute("data-home-cast");
+  const castName =
+    castEdition === "bmr"
+      ? "Bad Moon Rising"
+      : castEdition === "snv"
+        ? "Sects and Violets"
+        : "Trouble Brewing";
+  const castText = await homeCast.innerText();
+  assert.match(castText, /\d+/, "the home cast counter shows the scenario size");
+  assert.ok(
+    castText.toLowerCase().includes(castName.toLowerCase()),
+    "the cast counter names its scenario: " + castText,
+  );
   await chooseLanguage("en");
   const homeResources = await scriptPathsDuring(async () => {
     await page.reload();
@@ -8739,7 +8925,7 @@ async function storefrontWelcomeAt390() {
   await page.setViewportSize({ width: 1440, height: 900 });
   await overflow();
   const sheets = page.locator("main article a");
-  assert.equal(await sheets.count(), 3, "all three scenarios link directly to their sheet");
+  assert.equal(await sheets.count(), 4, "the three editions and the Al vs Al scenario are listed");
   for (let index = 0; index < 3; index++) {
     const box = await sheets.nth(index).boundingBox();
     assert.ok(
@@ -8747,6 +8933,19 @@ async function storefrontWelcomeAt390() {
       "each desktop scenario is visible and tappable",
     );
   }
+  const beta = sheets.nth(3);
+  const betaText = (await beta.innerText()).toLowerCase();
+  assert.ok(betaText.includes("al vs al 2.3"), "the Al vs Al beta scenario is listed");
+  assert.ok(betaText.includes("beta"), "the scenario shows its beta status");
+  assert.ok(
+    ((await beta.getAttribute("href")) ?? "").endsWith("/bag"),
+    "the beta scenario opens the setup",
+  );
+  const betaBox = await beta.boundingBox();
+  assert.ok(
+    betaBox && betaBox.height >= 44 && betaBox.y + betaBox.height <= 900,
+    "the beta scenario is visible and tappable",
+  );
   await page.screenshot({ path: join(screenshots, "storefront-welcome-en-1440.png") });
   await page.setViewportSize({ width: 390, height: 844 });
 
@@ -8801,7 +9000,7 @@ async function storefrontWelcomeAt390() {
   await page.screenshot({ path: join(screenshots, "storefront-continue-390.png") });
 }
 
-// Imp r3116: a night self-kill leaves the heir unanswered in the save. A
+// Imp r3242: a night self-kill leaves the heir unanswered in the save. A
 // reload keeps the question, offers no end-night, keeps roles out of the
 // public views and still wakes the named heir once.
 async function heirChoiceSurvivesReload() {
@@ -8916,7 +9115,7 @@ async function heirChoiceSurvivesReload() {
   await page.keyboard.press("Escape");
 }
 
-// Vortox r3017: a living Vortox makes a Townsfolk answer false. The host
+// Vortox r3316: a living Vortox makes a Townsfolk answer false. The host
 // prompt is labelled false information, the true answer is not offered, and
 // the recorded answer stays out of the public views.
 async function vortoxFalseInformationLabel() {

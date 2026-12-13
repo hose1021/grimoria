@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "CAR-HARPY-01",
+      "roleId": "harpy",
+      "edition": "carousel",
+      "level": "host-choice",
+      "revision": "r3471",
+      "requirement": "Each night, choose 2 players: tomorrow, the 1st player is mad that the 2nd is evil, or one or both might die.",
+      "assertingTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Harpy chooses two players every night (CAR-HARPY-01)"
+        }
+      ]
+    }
+  ]
+}

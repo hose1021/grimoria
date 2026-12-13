@@ -502,8 +502,10 @@ root when the required files are missing, invalid or stale:
 3. After recovery, open the actual relevant wiki files. If recovery fails,
    attempt the permanent URL from the matrix:
    `https://wiki.bloodontheclocktower.com/index.php?title=<Title>&oldid=<N>`.
-   Use the latest revision of the page; never keep an older pin when a newer
-   revision exists.
+   When the page moved, compare Summary, How to Run and Examples with the pinned
+   text. Re-pin when those sections changed; otherwise keep the pin and record
+   the page, its pinned and latest revisions and the reason in
+   `docs/pin-audit.json`.
 4. If no pinned source can be read, stop with `Rules check: unverified` and
    report the failed recovery and URL attempts. Preserve existing behavior;
    do not implement a guess or claim the official rule has been verified.
@@ -515,4 +517,6 @@ digest when its sources change.
 `docs/official/` holds the manifest and official JSON (`roles`, `nightsheet`,
 `jinxes`). `node scripts/fetch-official.ts --check` reports pin drift and never
 rewrites a pin. Resolve drift by re-pinning the page to its latest revision and
-updating the rule claim and its test when the text changed.
+updating the rule claim and its test when the normative sections changed. A
+kept pin is a reviewed entry in `docs/pin-audit.json`; a wiki revision
+newer than the entry's latest, or a missing entry, fails the check again.

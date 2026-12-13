@@ -116,6 +116,7 @@ import {
   resolvesDaySweetheart,
   resolvesSvMayorRedirect,
   validatesSvDemonDeath,
+  includesNightInWitchEffectId,
 } from "./command-versions.ts";
 
 const DEMON_ROLES = new Set(["fanggu", "nodashii", "vigormortis", "vortox"]);
@@ -268,7 +269,7 @@ export function recordJinxAbnormalities(
   const roles = state.script?.roles ?? [];
   if (!roles.includes("mathematician")) return;
   const actor = step.actorId ? playerById(state, step.actorId) : null;
-  // Drunk r3165 + Mathematician r3153: a false answer or a failed ability
+  // Drunk r3271 + Mathematician r3365: a false answer or a failed ability
   // counts. The caller compares a scalar answer with the true one; a
   // non-information step is a failed ability and counts as well.
   if (drunkFailed && actor?.roleId === "drunk" && step.kind === "role") {
@@ -330,7 +331,7 @@ export function recordJinxAbnormalities(
   );
 }
 
-// "Townsfolk abilities yield false info" (Vortox r3017). Only a living,
+// "Townsfolk abilities yield false info" (Vortox r3316). Only a living,
 // unimpaired Vortox does so; an impaired actor also gets no true information.
 export function vortoxFalsifies(state: GameState, roleId: RoleId | null): boolean {
   if (!roleId || roleTeam(roleId) !== "townsfolk") return false;
@@ -356,9 +357,9 @@ function everyPair(ids: readonly string[]): string[] {
   return out;
 }
 
-// Sage r3009 names the Demon that killed the Sage, not the current holder of a
+// Sage r3346 names the Demon that killed the Sage, not the current holder of a
 // Demon character. The attack records its source; a death written before that
-// field existed falls back to the current Demon. Recluse r3007 + the Sage jinx
+// field existed falls back to the current Demon. Recluse r3229 + the Sage jinx
 // lets an unimpaired Recluse register as that Demon.
 function sageRegistrants(
   state: GameState,
@@ -692,7 +693,7 @@ function requeueForCharacter(
   if (suppressWake && roleTeam(player.roleId) === "demon" && !createdDemon) return;
   const declared = roleModule(roleId);
   const current = nightStepFor(declared, night);
-  // INFO-006 and Barber r1757: a character created mid-game starts knowing at
+  // INFO-006 and Barber r3341: a character created mid-game starts knowing at
   // the point of creation, so a role with only a first-night step wakes right
   // after the step that created it. A role that already woke tonight keeps its
   // own printed slot.
@@ -720,7 +721,7 @@ function requeueForCharacter(
 
 // Atomically replace one player's character: the character, the shown
 // character, the Evil Twin reference, the demon bluffs and the current night's
-// queue. The alignment is not part of the change (Pit-Hag r2998: "The
+// queue. The alignment is not part of the change (Pit-Hag r3326: "The
 // character changes, but the alignment does not"). Callers must reject a
 // character already in play first.
 export function replaceCharacter(
@@ -748,7 +749,7 @@ export function replaceCharacter(
   player.shownRoleId = roleId;
   player.used = player.used || {};
   if (roleId === "goon" && options.cause === "pithag") {
-    // Pit-Hag r2998 + Goon r2977 jinx: only a Goon the Pit-Hag creates from an
+    // Pit-Hag r3326 + Goon r3286 jinx: only a Goon the Pit-Hag creates from an
     // evil player is barred from turning good through its own ability.
     player.used.goonFromEvil = previousTeam === "evil";
   } else {
@@ -758,7 +759,7 @@ export function replaceCharacter(
   // A player who gains the character again has a fresh once-per-game ability.
   if (roleId === "philosopher") delete player.used.philosopher;
   if (Array.isArray(state.bluffs)) state.bluffs = state.bluffs.filter((id) => id !== roleId);
-  // Evil Twin r3101: "You & an opposing player know each other." The opposing
+  // Evil Twin r3323: "You & an opposing player know each other." The opposing
   // player is the Storyteller's choice, not an inferred default. A character
   // gained mid-game starts unpaired; `endNight` refuses to close the night
   // until the host records the pair with the `twin` correction.
@@ -978,7 +979,7 @@ export function reconcileNoDashiiPoison(state: GameState) {
   }
   for (const [sourceId, wanted] of targets) {
     for (const targetId of wanted) {
-      // No Dashii r3158: a seat that leaves and re-enters Townsfolk becomes
+      // No Dashii r3317: a seat that leaves and re-enters Townsfolk becomes
       // poisoned again. Revive its record instead of adding a duplicate id.
       const existing = state.effects.find(
         (effect) =>
@@ -1063,7 +1064,7 @@ export function svInfoForStep(
         )
       : null;
     // The module names the two players and the character each other learns
-    // (Evil Twin r3101); the engine keeps the wording, the journal and the
+    // (Evil Twin r3323); the engine keeps the wording, the journal and the
     // projection.
     const shown = decision?.kind === "note" ? decision.shown : undefined;
     const goodShown = shown?.[1];
@@ -1103,7 +1104,7 @@ export function svInfoForStep(
         )
       : null;
     // The module counts the distance to the nearest Minion in play, alive or
-    // dead (Clockmaker r2967); the engine keeps who answers and the wording.
+    // dead (Clockmaker r3369); the engine keeps who answers and the wording.
     const value =
       decision?.kind === "answer" && typeof decision.value === "number" ? decision.value : 0;
     const possible = decision?.kind === "answer" ? (decision.possible ?? []) : [];
@@ -1142,7 +1143,7 @@ export function svInfoForStep(
           }),
         )
       : null;
-    // The module counts the dead evil players (Oracle r2909); the engine keeps
+    // The module counts the dead evil players (Oracle r3358); the engine keeps
     // who answers and the wording.
     const value =
       decision?.kind === "answer" && typeof decision.value === "number" ? decision.value : 0;
@@ -1216,8 +1217,8 @@ export function svInfoForStep(
     const pairOptions: string[] = [];
     for (const goodRole of pair ? pair.good : []) {
       for (const evilRole of pair ? pair.evil : []) {
-        // Dreamer r2904: the pair holds the chosen player's character and a
-        // character of the opposite kind. A Vortox r3017 makes both false.
+        // Dreamer r3368: the pair holds the chosen player's character and a
+        // character of the opposite kind. A Vortox r3316 makes both false.
         const legal = vortox
           ? goodRole !== trueRole && evilRole !== trueRole
           : impaired
@@ -1289,7 +1290,7 @@ export function svInfoForStep(
   if (role === "sage") {
     const vortox = vortoxFalsifies(state, role);
     const actor = step.actorId ? playerById(state, step.actorId) : null;
-    // Drunk r3165: a Drunk shown the Sage wakes as the Sage but has no ability,
+    // Drunk r3271: a Drunk shown the Sage wakes as the Sage but has no ability,
     // so the Storyteller may give them false information.
     const drunk = actor?.roleId === "drunk";
     const falsified = impaired || vortox || drunk;
@@ -1311,7 +1312,7 @@ export function svInfoForStep(
     const { demonId, recluseId } = sageRegistrants(state, step);
     const seats = orderedPlayers(state).map((player) => player.id);
     let options = everyPair(seats);
-    // Recluse r3007 + Sage r3009 jinx: a living or dead unimpaired Recluse may
+    // Recluse r3229 + Sage r3346 jinx: a living or dead unimpaired Recluse may
     // register as the Demon, so a pair naming it is a legal answer even when
     // the actual killer is not in the pair. The registration is implied only
     // when the pair contains no actual Demon (recordSageRecluseRegistration).
@@ -1319,7 +1320,7 @@ export function svInfoForStep(
       [demonId, recluseId].filter((id): id is string => typeof id === "string"),
     );
     if (candidates.size) {
-      // A Vortox r3017 makes the statement false, so neither may be the actual
+      // A Vortox r3316 makes the statement false, so neither may be the actual
       // Demon. A Recluse may still be shown, but a Vortox or impaired Sage
       // records no registration. An impaired Sage, or a Drunk, may be shown
       // any pair.
@@ -1520,7 +1521,7 @@ export function svInfoForStep(
   return { kind: "none" };
 }
 
-// Klutz r1758: "When you learn that you died, publicly choose 1 alive player:
+// Klutz r3335: "When you learn that you died, publicly choose 1 alive player:
 // if they are evil, your team loses." The choice happens at the death, so the
 // host records it as soon as the player is told instead of waiting for a night
 // wake; a player who dies before the choice is replaced, never a strand.
@@ -1767,7 +1768,7 @@ export function recordKlutzHistory(
 
 // The read-only facts of a character change. "In play" means a seat holds the
 // character: a Philosopher who borrowed an absent character has not put it in
-// play, so the Pit-Hag may create it (Philosopher r2421 Summary: "If the
+// play, so the Pit-Hag may create it (Philosopher r3351 Summary: "If the
 // Philosopher chose a character that was not in play at the time but is in
 // play now, that character is drunk").
 function transformationFacts(
@@ -1928,7 +1929,7 @@ export function completeSvStep(
       return { ok: true };
     }
     if (decision.kind === "no-effect") {
-      // Pit-Hag r2998: the change happens only "if that character is not in
+      // Pit-Hag r3326: the change happens only "if that character is not in
       // play". Choosing a character already in play is a legal outcome in
       // which nothing happens, not an error.
       setStepNote(
@@ -2039,7 +2040,7 @@ export function completeSvStep(
 
   if (step.roleId === "barber") {
     // The queued step can outlive the last Demon; the choice needs a living
-    // chooser, so the swap is a no-op then (Barber r1757, Glossary r3168).
+    // chooser, so the swap is a no-op then (Barber r3341, Glossary r3168).
     if (!livingPlayers(state).some((player) => roleTeam(player.roleId || "") === "demon")) {
       return { ok: true };
     }
@@ -2116,7 +2117,15 @@ export function completeSvStep(
       if (effect.kind === "witch" && effect.sourceId === actor.id) effect.active = false;
     });
     state.effects.push({
-      id: "eff-witch-" + actor.id + "-" + targets[0],
+      // One Witch can curse the same seat on different nights; the night keeps
+      // each placement a distinct effect instead of a duplicate id. A journal
+      // recorded before the gate keeps the old id so replay and undo agree.
+      id:
+        "eff-witch-" +
+        actor.id +
+        "-" +
+        targets[0] +
+        (includesNightInWitchEffectId(ports.rulesetVersion) ? "-" + at.number : ""),
       kind: "witch",
       sourceId: actor.id,
       targetId: targets[0],
@@ -2130,7 +2139,7 @@ export function completeSvStep(
     applySweetheartDrunk(state, actor, targets[0], actor.deadAt || at);
   }
   if (step.roleId === "eviltwin") {
-    // Evil Twin r3101: "Point at the Evil Twin, then show the Evil Twin token
+    // Evil Twin r3323: "Point at the Evil Twin, then show the Evil Twin token
     // to the Good Twin. Point at the Good Twin, then show the Good Twin's
     // character token to the Evil Twin." A missing partner keeps the
     // correction path and offers no card.
@@ -2259,7 +2268,7 @@ export function recordSvOutcome(
   }
   if (demon && validatesSvDemonDeath(ports.rulesetVersion)) {
     const chosenTargets = Array.isArray(step.targetIds) ? step.targetIds.map(String) : [];
-    // Fang Gu r2974: "Each night*, choose a player: they die." The Sects &
+    // Fang Gu r3320: "Each night*, choose a player: they die." The Sects &
     // Violets outcome may only repeat the chosen target, and at most the
     // number the step allows. A Demon the Pit-Hag created may kill any players
     // that night (Pit-Hag r3326: "you may choose any players to kill").
@@ -2319,7 +2328,7 @@ export function recordSvOutcome(
   if (needsRedirect && redirectId && chosenId) {
     deathIds = [redirectId === "none" ? chosenId : redirectId];
   }
-  // "Minions you kill ... poison 1 Townsfolk neighbor" (Vigormortis r3015).
+  // "Minions you kill ... poison 1 Townsfolk neighbor" (Vigormortis r3318).
   // The legal neighbours are the nearest Townsfolk on each side; the host may
   // name either one, otherwise the clockwise nearest is the default.
   let poisonId: string | null = null;
@@ -2409,13 +2418,13 @@ export function recordSvOutcome(
       // The jump replaces the Fang Gu holder directly instead of going through
       // `replaceCharacter`, so the Philosopher's drunk must be re-pointed here:
       // its chosen character (the Outsider that just became the Fang Gu) left
-      // play, and only a current holder may stay drunk (Philosopher r2421).
+      // play, and only a current holder may stay drunk (Philosopher r3351).
       reconcilePhilosopherDrunk(state);
     }
   }
   if (!jumped) {
     for (const id of deathIds) {
-      // Monk r3124: a protected player is safe from the Demon tonight. The
+      // Monk r3257: a protected player is safe from the Demon tonight. The
       // BMR-Fool/Tea Lady/Sailor protections are in `kill`; the Monk's generic
       // protection is not a BMR role, so the S&V death writer checks it here.
       if (demon && protectionFor(state, id, at)) {
@@ -2488,7 +2497,7 @@ export function appendSvConditionalSteps(
   const queue = state.night.queue;
   const sequence = nightSequence(night, "snv");
   const add = (roleId: RoleId, spec: NightStepSpec, actorOverride: Player | null = null) => {
-    // Barber r1757 leaves the swap choice to the Demon. A dead Demon has no
+    // Barber r3341 leaves the swap choice to the Demon. A dead Demon has no
     // ability (Glossary r3168), so a continuing game without a living Demon
     // (the Evil Twin block) has no chooser and no step.
     if (

@@ -1,0 +1,592 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { applyCommand, createRuntime, infoForStep, kill } from "./index.ts";
+import { ALL_ROLES, CAROUSEL_ALL, bagErrors } from "../model/rules.ts";
+import type { SetupProblem } from "../model/rules.ts";
+import { dealGame, setupErrors } from "./setup.ts";
+import { nightOrderRank } from "../model/night-order.ts";
+import { appendCarouselConditionalSteps } from "./night.ts";
+import { bountyHunterReveals } from "./information-facts.ts";
+import type { Command, GameState, NightStep, RoleId, Script } from "../model/types.ts";
+import type { Runtime } from "./runtime.ts";
+import { createGame, publicGameView } from "../model/state.ts";
+
+const SCRIPT: Script = {
+  id: "carousel-proof",
+  name: "Carousel proof",
+  edition: "carousel",
+  source: "file",
+  roles: ["bountyhunter", "chef", "empath", "poisoner", "imp"],
+};
+
+const ASSIGNMENT: Record<string, RoleId> = {
+  "1": "bountyhunter",
+  "2": "chef",
+  "3": "empath",
+  "4": "poisoner",
+  "5": "imp",
+};
+
+const AT = "2030-01-01T00:00:00.000Z";
+
+const GENERAL_SCRIPT: Script = {
+  id: "carousel-general",
+  name: "Carousel General",
+  edition: "carousel",
+  source: "file",
+  roles: ["general", "chef", "empath", "poisoner", "imp"],
+};
+
+const GENERAL_ASSIGNMENT: Record<string, RoleId> = {
+  "1": "general",
+  "2": "chef",
+  "3": "empath",
+  "4": "poisoner",
+  "5": "imp",
+};
+
+const BALLOONIST_SCRIPT: Script = {
+  id: "carousel-balloonist",
+  name: "Carousel Balloonist",
+  edition: "carousel",
+  source: "file",
+  roles: ["balloonist", "chef", "empath", "poisoner", "imp"],
+};
+
+const BALLOONIST_ASSIGNMENT: Record<string, RoleId> = {
+  "1": "balloonist",
+  "2": "chef",
+  "3": "empath",
+  "4": "poisoner",
+  "5": "imp",
+};
+
+const BANSHEE_SCRIPT: Script = {
+  id: "carousel-banshee",
+  name: "Carousel Banshee",
+  edition: "carousel",
+  source: "file",
+  roles: ["banshee", "chef", "empath", "poisoner", "imp"],
+};
+
+const BANSHEE_ASSIGNMENT: Record<string, RoleId> = {
+  "1": "banshee",
+  "2": "chef",
+  "3": "empath",
+  "4": "poisoner",
+  "5": "imp",
+};
+
+const HARPY_SCRIPT: Script = {
+  id: "carousel-harpy",
+  name: "Carousel Harpy",
+  edition: "carousel",
+  source: "file",
+  roles: ["harpy", "chef", "empath", "soldier", "imp"],
+};
+
+const HARPY_ASSIGNMENT: Record<string, RoleId> = {
+  "1": "harpy",
+  "2": "chef",
+  "3": "empath",
+  "4": "soldier",
+  "5": "imp",
+};
+
+const ALHADIKHIA_SCRIPT: Script = {
+  id: "carousel-alhadikhia",
+  name: "Carousel Al-Hadikhia",
+  edition: "carousel",
+  source: "file",
+  roles: ["alhadikhia", "chef", "empath", "soldier", "poisoner"],
+};
+
+const ALHADIKHIA_ASSIGNMENT: Record<string, RoleId> = {
+  "1": "alhadikhia",
+  "2": "chef",
+  "3": "empath",
+  "4": "soldier",
+  "5": "poisoner",
+};
+
+const FISHERMAN_SCRIPT: Script = {
+  id: "carousel-fisherman",
+  name: "Carousel Fisherman",
+  edition: "carousel",
+  source: "file",
+  roles: ["fisherman", "chef", "empath", "poisoner", "imp"],
+};
+
+const FISHERMAN_ASSIGNMENT: Record<string, RoleId> = {
+  "1": "fisherman",
+  "2": "chef",
+  "3": "empath",
+  "4": "poisoner",
+  "5": "imp",
+};
+
+const PLAGUE_SCRIPT: Script = {
+  id: "carousel-plague-doctor",
+  name: "Carousel Plague Doctor",
+  edition: "carousel",
+  source: "file",
+  roles: ["plaguedoctor", "chef", "empath", "soldier", "poisoner", "imp"],
+};
+
+const PLAGUE_ASSIGNMENT: Record<string, RoleId> = {
+  "1": "plaguedoctor",
+  "2": "chef",
+  "3": "empath",
+  "4": "soldier",
+  "5": "poisoner",
+  "6": "imp",
+};
+
+const ALSA_SCRIPT: Script = {
+  id: "carousel-alsaahir",
+  name: "Carousel Alsaahir",
+  edition: "carousel",
+  source: "file",
+  roles: ["alsaahir", "chef", "empath", "poisoner", "imp"],
+};
+
+const ALSA_ASSIGNMENT: Record<string, RoleId> = {
+  "1": "alsaahir",
+  "2": "chef",
+  "3": "empath",
+  "4": "poisoner",
+  "5": "imp",
+};
+
+const MARIONETTE_SCRIPT: Script = {
+  id: "carousel-marionette",
+  name: "Carousel Marionette",
+  edition: "carousel",
+  source: "file",
+  roles: ["marionette", "chef", "empath", "soldier", "imp", "mayor"],
+};
+
+const MARIONETTE_ASSIGNMENT: Record<string, RoleId> = {
+  "1": "chef",
+  "2": "marionette",
+  "3": "imp",
+  "4": "empath",
+  "5": "soldier",
+};
+
+function poison(state: GameState, playerId: string, sourceId = "4") {
+  state.effects.push({
+    id: "test-poison-" + playerId,
+    kind: "poison",
+    sourceId,
+    targetId: playerId,
+    start: { phase: "night", number: 1 },
+    expires: null,
+    active: true,
+  });
+}
+
+function startCarouselGame(): {
+  state: GameState;
+  run: (type: Command["type"], payload?: Record<string, unknown>) => void;
+  runtime: Runtime;
+} {
+  return startGameWith(SCRIPT, ASSIGNMENT, { bountyHunterEvilId: "chef" });
+}
+
+function startGameWith(
+  script: Script,
+  assignment: Record<string, RoleId>,
+  patch: Record<string, unknown>,
+): {
+  state: GameState;
+  run: (type: Command["type"], payload?: Record<string, unknown>) => void;
+  runtime: Runtime;
+} {
+  const state = createGame(Object.keys(assignment).length);
+  const runtime = createRuntime();
+  let sent = 0;
+  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+    const result = applyCommand(
+      state,
+      { id: "carousel-" + ++sent, type, payload, at: AT } as Command,
+      runtime,
+    );
+    assert.equal(result.status, "allowed", type + ": " + JSON.stringify(result));
+  };
+  run("bagUpdate", {
+    patch: {
+      script,
+      count: Object.keys(assignment).length,
+      resetRoster: true,
+      roles: Object.values(assignment),
+      bluffs: [],
+      ...patch,
+    },
+  });
+  run("startGame", { options: { assignment } });
+  return { state, run, runtime };
+}
+
+function stepFor(state: GameState, roleId: string): NightStep {
+  const step = state.night.queue.find((candidate) => candidate.roleId === roleId);
+  assert.ok(step, roleId + " has no step");
+  return step;
+}
+
+function finishNight(state: GameState) {
+  for (const step of state.night.queue) if (!step.done) step.skipped = true;
+}
+
+test("the Bounty Hunter starts knowing one evil player and offers only evil seats (CAR-BOUNTYHUNTER-01)", () => {
+  const { state } = startCarouselGame();
+  assert.equal(state.phase, "night");
+  const step = stepFor(state, "bountyhunter");
+  assert.equal(step.infoKind, "player");
+  assert.equal(step.order, nightOrderRank("bountyhunter", 1));
+  const info = infoForStep(state, step);
+  assert.equal(info.kind, "player");
+  assert.equal(info.needsChoice, true, "the Storyteller chooses the evil player");
+  // The chosen Townsfolk starts evil, so the Chef joins the Minion and Demon.
+  assert.deepEqual((info.options as string[]).slice().sort(), ["2", "4", "5"]);
+});
+
+test("the Bounty Hunter reveals one seat and never repeats it (CAR-BOUNTYHUNTER-01, CAR-BOUNTYHUNTER-03)", () => {
+  const { state, run } = startCarouselGame();
+  const first = stepFor(state, "bountyhunter");
+  run("completeNightStep", { key: first.key, given: { kind: "player", value: "2" } });
+  assert.equal(stepFor(state, "bountyhunter").given?.value, "2");
+
+  // The shown evil Townsfolk dies on night 1; the next night names a different evil.
+  kill(state, "2", "ability", { phase: "night", number: 1 }, { ability: "imp" });
+  finishNight(state);
+  run("endNight", {});
+  run("endDay", {});
+  assert.deepEqual(bountyHunterReveals(state), [{ night: 1, playerId: "2" }]);
+  assert.equal(
+    state.deaths.some((death) => death.playerId === "2"),
+    true,
+  );
+  assert.equal(state.night.number, 2);
+  const second = stepFor(state, "bountyhunter");
+  assert.equal(second.order, nightOrderRank("bountyhunter", 2));
+  const info = infoForStep(state, second);
+  assert.deepEqual((info.options as string[]).slice().sort(), ["4", "5"]);
+  assert.equal((info.options as string[]).includes("2"), false, "a shown player stays out");
+  run("completeNightStep", { key: second.key, given: { kind: "player", value: "4" } });
+
+  // The second shown player dies; only the Demon remains.
+  kill(state, "4", "ability", { phase: "night", number: 2 }, { ability: "imp" });
+  finishNight(state);
+  run("endNight", {});
+  run("endDay", {});
+  const third = stepFor(state, "bountyhunter");
+  const thirdInfo = infoForStep(state, third);
+  assert.equal(thirdInfo.kind, "player");
+  assert.equal(thirdInfo.needsChoice, false, "one legal evil seat leaves no choice");
+  assert.equal(thirdInfo.value, "5");
+});
+
+test("an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-01)", () => {
+  const { state } = startCarouselGame();
+  // The Poisoner's step is earlier than the Bounty Hunter's own? The mixed
+  // order puts the Poisoner before the first-night information. Poison the
+  // Bounty Hunter through the engine's effect, not the Poisoner's step.
+  poison(state, "1");
+  const info = infoForStep(state, stepFor(state, "bountyhunter"));
+  assert.equal(info.impaired, true);
+  assert.equal(info.needsChoice, true);
+  assert.deepEqual((info.options as string[]).slice().sort(), ["1", "2", "3", "4", "5"]);
+});
+
+test("the General learns the Storyteller's judgment every night (CAR-GENERAL-01)", () => {
+  const { state, run, runtime } = startGameWith(GENERAL_SCRIPT, GENERAL_ASSIGNMENT, {});
+  const first = stepFor(state, "general");
+  assert.equal(first.infoKind, "alignment");
+  assert.equal(first.order, nightOrderRank("general", 1));
+  const info = infoForStep(state, first);
+  assert.equal(info.kind, "alignment");
+  assert.equal(info.needsChoice, true);
+  assert.deepEqual(info.options, ["good", "evil", "neither"]);
+
+  // The Storyteller may name only the three printed alignments.
+  const rejected = applyCommand(
+    state,
+    {
+      id: "general-bad",
+      type: "completeNightStep",
+      payload: { key: first.key, given: { kind: "alignment", value: "maybe" } },
+      at: AT,
+    } as Command,
+    runtime,
+  );
+  assert.notEqual(rejected.status, "allowed");
+  assert.equal(stepFor(state, "general").given, null);
+
+  run("completeNightStep", { key: first.key, given: { kind: "alignment", value: "evil" } });
+  assert.equal(stepFor(state, "general").given?.value, "evil");
+
+  // The General wakes again on the next night.
+  finishNight(state);
+  run("endNight", {});
+  run("endDay", {});
+  const second = stepFor(state, "general");
+  assert.equal(second.order, nightOrderRank("general", 2));
+  const secondInfo = infoForStep(state, second);
+  assert.equal(secondInfo.kind, "alignment");
+  assert.deepEqual(secondInfo.options, ["good", "evil", "neither"]);
+});
+
+test("the Balloonist learns one player each night (CAR-BALLOONIST-01)", () => {
+  const { state, run } = startGameWith(BALLOONIST_SCRIPT, BALLOONIST_ASSIGNMENT, {});
+  const first = stepFor(state, "balloonist");
+  assert.equal(first.infoKind, "player");
+  assert.equal(first.order, nightOrderRank("balloonist", 1));
+  const info = infoForStep(state, first);
+  assert.equal(info.kind, "player");
+  assert.equal(typeof info.value, "string");
+  assert.deepEqual(info.options?.slice().sort(), ["1", "2", "3", "4", "5"]);
+
+  run("completeNightStep", { key: first.key, given: { kind: "player", value: "2" } });
+  assert.equal(stepFor(state, "balloonist").given?.value, "2");
+
+  // The Balloonist wakes again on the next night.
+  finishNight(state);
+  run("endNight", {});
+  run("endDay", {});
+  const second = stepFor(state, "balloonist");
+  assert.equal(second.order, nightOrderRank("balloonist", 2));
+  assert.equal(second.infoKind, "player");
+});
+
+test("the Fisherman records one private advice per game (CAR-FISHERMAN-01)", () => {
+  const { state, run, runtime } = startGameWith(FISHERMAN_SCRIPT, FISHERMAN_ASSIGNMENT, {});
+  finishNight(state);
+  run("endNight", {});
+  assert.equal(state.phase, "day");
+
+  const advice = "Push the Mayor.";
+  run("fishermanAdvice", { playerId: "1", advice });
+  assert.equal(state.players["1"]!.used.fisherman, true);
+  assert.ok(
+    state.log.some((entry) => entry.secret === true && entry.detail === advice),
+    "the advice is in the private log",
+  );
+
+  // Once per game: a second advice is rejected, and empty advice is rejected.
+  for (const [id, text] of [
+    ["fisherman-again", "Again."],
+    ["fisherman-empty", "   "],
+  ] as const) {
+    const rejected = applyCommand(
+      state,
+      {
+        id,
+        type: "fishermanAdvice",
+        payload: { playerId: "1", advice: text },
+        at: AT,
+      } as Command,
+      runtime,
+    );
+    assert.notEqual(rejected.status, "allowed");
+  }
+
+  const publicView = JSON.stringify(publicGameView(state));
+  assert.equal(publicView.includes(advice), false, "the advice stays private");
+});
+
+test("the Demon's kill of the Banshee is announced publicly (CAR-BANSHEE-01)", () => {
+  const { state } = startGameWith(BANSHEE_SCRIPT, BANSHEE_ASSIGNMENT, {});
+  kill(state, "1", "ability", { phase: "night", number: 1 }, { demon: true, ability: "imp" });
+  appendCarouselConditionalSteps(state);
+  const entries = state.log.filter((entry) => entry.title === "Банши: пробуждение");
+  assert.equal(entries.length, 1);
+  assert.equal(entries[0]!.secret, false);
+  assert.match(String(entries[0]!.detail), /номинировать дважды/);
+  appendCarouselConditionalSteps(state);
+  assert.equal(state.log.filter((entry) => entry.title === "Банши: пробуждение").length, 1);
+});
+
+test("a non-Demon or impaired Banshee death stays silent (CAR-BANSHEE-01)", () => {
+  const first = startGameWith(BANSHEE_SCRIPT, BANSHEE_ASSIGNMENT, {});
+  kill(first.state, "1", "ability", { phase: "night", number: 1 }, { ability: "imp" });
+  appendCarouselConditionalSteps(first.state);
+  assert.equal(
+    first.state.log.some((entry) => entry.title === "Банши: пробуждение"),
+    false,
+  );
+
+  const second = startGameWith(BANSHEE_SCRIPT, BANSHEE_ASSIGNMENT, {});
+  poison(second.state, "1");
+  kill(
+    second.state,
+    "1",
+    "ability",
+    { phase: "night", number: 1 },
+    { demon: true, ability: "imp" },
+  );
+  appendCarouselConditionalSteps(second.state);
+  assert.equal(
+    second.state.log.some((entry) => entry.title === "Банши: пробуждение"),
+    false,
+  );
+});
+
+test("the Harpy chooses two players every night (CAR-HARPY-01)", () => {
+  const { state, run, runtime } = startGameWith(HARPY_SCRIPT, HARPY_ASSIGNMENT, {});
+  const first = stepFor(state, "harpy");
+  assert.equal(first.targetMode, "two");
+  assert.equal(first.order, nightOrderRank("harpy", 1));
+  assert.equal(first.noteKey, "note.carousel.harpy");
+
+  const rejected = applyCommand(
+    state,
+    {
+      id: "harpy-one",
+      type: "completeNightStep",
+      payload: { key: first.key, targetIds: ["2"] },
+      at: AT,
+    } as Command,
+    runtime,
+  );
+  assert.notEqual(rejected.status, "allowed");
+  assert.deepEqual(stepFor(state, "harpy").targetIds, []);
+
+  run("completeNightStep", { key: first.key, targetIds: ["2", "3"] });
+  assert.deepEqual(stepFor(state, "harpy").targetIds, ["2", "3"]);
+
+  finishNight(state);
+  run("endNight", {});
+  run("endDay", {});
+  const second = stepFor(state, "harpy");
+  assert.equal(second.order, nightOrderRank("harpy", 2));
+  assert.equal(second.targetMode, "two");
+});
+
+test("the Al-Hadikhia chooses three players on later nights (CAR-ALHADIKHIA-01)", () => {
+  const { state, run, runtime } = startGameWith(ALHADIKHIA_SCRIPT, ALHADIKHIA_ASSIGNMENT, {});
+  finishNight(state);
+  run("endNight", {});
+  run("endDay", {});
+  const step = stepFor(state, "alhadikhia");
+  assert.equal(step.targetMode, "po");
+  assert.equal(step.order, nightOrderRank("alhadikhia", 2));
+  assert.equal(step.noteKey, "note.carousel.alhadikhia");
+
+  const rejected = applyCommand(
+    state,
+    {
+      id: "alhadikhia-two",
+      type: "completeNightStep",
+      payload: { key: step.key, targetIds: ["2", "3"] },
+      at: AT,
+    } as Command,
+    runtime,
+  );
+  assert.notEqual(rejected.status, "allowed");
+
+  run("completeNightStep", { key: step.key, targetIds: ["2", "3", "4"] });
+  assert.deepEqual(stepFor(state, "alhadikhia").targetIds, ["2", "3", "4"]);
+});
+
+test("the dead Plague Doctor records the gained Minion ability once (CAR-PLAGUEDOCTOR-01)", () => {
+  const { state } = startGameWith(PLAGUE_SCRIPT, PLAGUE_ASSIGNMENT, {});
+  kill(state, "1", "ability", { phase: "night", number: 1 }, { ability: "imp" });
+  appendCarouselConditionalSteps(state);
+  const entries = state.log.filter((entry) => entry.title === "Чумной доктор: смерть");
+  assert.equal(entries.length, 1);
+  assert.equal(entries[0]!.secret, true);
+  assert.match(String(entries[0]!.detail), /способность Приспешника/);
+
+  // A second append does not duplicate the trigger.
+  appendCarouselConditionalSteps(state);
+  assert.equal(state.log.filter((entry) => entry.title === "Чумной доктор: смерть").length, 1);
+  assert.equal(JSON.stringify(publicGameView(state)).includes("Чумной доктор"), false);
+});
+
+test("the Alsaahir wins for good on a correct public guess (CAR-ALSAAHIR-01)", () => {
+  const { state, run } = startGameWith(ALSA_SCRIPT, ALSA_ASSIGNMENT, {});
+  finishNight(state);
+  run("endNight", {});
+  assert.equal(state.phase, "day");
+  run("alsaahirGuess", { playerId: "1", minionIds: ["4"], demonIds: ["5"] });
+  assert.equal(state.winner?.team, "good");
+  assert.equal(state.winner?.reason, "alsaahir");
+  assert.equal(state.phase, "over");
+});
+
+test("a wrong Alsaahir guess spends the day and does not win (CAR-ALSAAHIR-01)", () => {
+  const { state, run, runtime } = startGameWith(ALSA_SCRIPT, ALSA_ASSIGNMENT, {});
+  finishNight(state);
+  run("endNight", {});
+  run("alsaahirGuess", { playerId: "1", minionIds: ["2"], demonIds: ["5"] });
+  assert.equal(state.winner, null);
+  assert.equal(state.players["1"]!.used.alsaahirDay, state.day.number);
+  const second = applyCommand(
+    state,
+    {
+      id: "alsa-again",
+      type: "alsaahirGuess",
+      payload: { playerId: "1", minionIds: ["4"], demonIds: ["5"] },
+      at: AT,
+    } as Command,
+    runtime,
+  );
+  assert.notEqual(second.status, "allowed");
+});
+
+test("the Marionette is shown a good character and neighbours the Demon (CAR-MARIONETTE-01)", () => {
+  const { state } = startGameWith(MARIONETTE_SCRIPT, MARIONETTE_ASSIGNMENT, {
+    marionetteShownId: "mayor",
+  });
+  assert.equal(state.players["2"]!.roleId, "marionette");
+  assert.equal(state.players["2"]!.shownRoleId, "mayor");
+  assert.equal(state.players["2"]!.team, "evil");
+  assert.equal(
+    setupErrors(state).some((error) => error.code === "marionette-neighbor"),
+    false,
+    "the Marionette and the Demon are neighbours",
+  );
+  assert.equal(JSON.stringify(publicGameView(state)).includes("marionette"), false);
+});
+
+test("a Marionette away from the Demon is rejected (CAR-MARIONETTE-01)", () => {
+  const state = createGame(5);
+  state.script = MARIONETTE_SCRIPT;
+  state.setup.roles = ["marionette", "chef", "empath", "soldier", "imp"];
+  state.setup.count = 5;
+  state.setup.bluffs = [];
+  state.setup.marionetteShownId = "mayor";
+  const dealt = dealGame(state, {
+    assignment: { "1": "chef", "2": "marionette", "3": "empath", "4": "soldier", "5": "imp" },
+  });
+  const problems: SetupProblem[] = dealt.ok
+    ? setupErrors(state)
+    : ((dealt as { errors?: SetupProblem[] }).errors ?? []);
+  assert.ok(problems.some((error) => error.code === "marionette-neighbor"));
+});
+
+test("the Marionette mask must be a good character not in play (CAR-MARIONETTE-01)", () => {
+  const pool = [...ALL_ROLES, ...CAROUSEL_ALL];
+  const roles = ["marionette", "chef", "empath", "soldier", "imp"];
+  assert.ok(
+    bagErrors({ count: 5, roles, bluffs: [], pool }).some(
+      (error) => error.code === "marionette-shown",
+    ),
+  );
+  assert.equal(
+    bagErrors({ count: 5, roles, bluffs: [], pool, marionetteShownId: "mayor" }).length,
+    0,
+  );
+  assert.ok(
+    bagErrors({ count: 5, roles, bluffs: [], pool, marionetteShownId: "imp" }).some(
+      (error) => error.code === "marionette-team",
+    ),
+  );
+  assert.ok(
+    bagErrors({ count: 5, roles, bluffs: [], pool, marionetteShownId: "chef" }).some(
+      (error) => error.code === "marionette-inplay",
+    ),
+  );
+});

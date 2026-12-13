@@ -41,6 +41,18 @@ function lock(version: string, options: { dependency?: string } = {}): string {
   });
 }
 
+function releaseState(version: string, extra: string[] = []): string {
+  return [
+    "# Release state",
+    "",
+    "## Current state",
+    "",
+    `- Published: Grimoria ${version} on \`main\` at \`ec34db86\`, with tag \`v${version}\`.`,
+    ...extra,
+    "",
+  ].join("\n");
+}
+
 function repository(): { root: string; base: string } {
   const root = mkdtempSync(join(tmpdir(), "release-metadata-"));
   const git = (args: string[]): string =>
@@ -56,7 +68,7 @@ function repository(): { root: string; base: string } {
     "CHANGELOG.md",
     `# Changelog\n\n## [Unreleased]\n\n## [${BASE_VERSION}] - 2026-01-01\n\n- One.\n`,
   );
-  write(root, "RELEASE_STATE.md", `# Release state\n\nCandidate ${BASE_VERSION}.\n`);
+  write(root, "RELEASE_STATE.md", releaseState(BASE_VERSION));
   write(root, "src/app.ts", "export const app = true;\n");
   git(["add", "."]);
   git(["commit", "-qm", "base"]);
@@ -72,7 +84,7 @@ function bump(root: string, options: { lock?: boolean } = {}): void {
     "CHANGELOG.md",
     `# Changelog\n\n## [Unreleased]\n\n## [${NEXT_VERSION}] - 2026-02-01\n\n- Two.\n\n## [${BASE_VERSION}] - 2026-01-01\n\n- One.\n`,
   );
-  write(root, "RELEASE_STATE.md", `# Release state\n\nCandidate ${NEXT_VERSION}.\n`);
+  write(root, "RELEASE_STATE.md", releaseState(NEXT_VERSION));
 }
 
 function commit(root: string): void {
@@ -251,6 +263,35 @@ test("an incomplete or inconsistent bump fails", () => {
       commit(root);
       const result = releaseMetadataOnly(root, base);
       assert.equal(result.ok, false);
+      assert.ok(
+        result.failures.some((line) => line.includes(failure)),
+        `${failure}: ${result.failures.join("; ")}`,
+      );
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+});
+
+test("a release state that contradicts the published version fails", () => {
+  const cases: Array<{ extra: string[]; failure: string }> = [
+    {
+      extra: [`- Candidate: Grimoria ${NEXT_VERSION}, prepared from \`dev\` at \`06490c35\`.`],
+      failure: `RELEASE_STATE.md still calls ${NEXT_VERSION} a candidate`,
+    },
+    {
+      extra: ["- The candidate fixes the Minstrel cycle. Nothing has been merged or published."],
+      failure: 'RELEASE_STATE.md still says "Nothing has been merged or published"',
+    },
+  ];
+  for (const { extra, failure } of cases) {
+    const { root, base } = repository();
+    try {
+      bump(root);
+      write(root, "RELEASE_STATE.md", releaseState(NEXT_VERSION, extra));
+      commit(root);
+      const result = releaseMetadataOnly(root, base);
+      assert.equal(result.ok, false, failure);
       assert.ok(
         result.failures.some((line) => line.includes(failure)),
         `${failure}: ${result.failures.join("; ")}`,

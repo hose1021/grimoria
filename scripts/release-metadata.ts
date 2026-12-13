@@ -3,6 +3,7 @@
 // only. The title and file names never decide the exemption.
 import { execFileSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
+import { releaseStateContradictions } from "./release-state.ts";
 
 const RELEASE_FILES: Record<string, true> = {
   VERSION: true,
@@ -174,6 +175,10 @@ export function releaseMetadataOnly(root: string, baseRef: string): ReleaseMetad
   if (!changed.has("RELEASE_STATE.md")) failures.push("RELEASE_STATE.md is not changed");
   if (!releaseState.includes(version))
     failures.push("RELEASE_STATE.md does not name the new version");
+  // A released version may not still be described as a candidate or as
+  // unpublished; that wording hid the published 0.20.0 handoff (#730).
+  for (const problem of releaseStateContradictions({ version, text: releaseState }))
+    failures.push(problem);
 
   return { ok: failures.length === 0, version, pathsOnly: true, failures };
 }

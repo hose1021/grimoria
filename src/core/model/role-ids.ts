@@ -9,7 +9,7 @@
 // compact bag order, so a new record belongs at its edition and team, not at
 // the end.
 export type CharacterTeam = "townsfolk" | "outsider" | "minion" | "demon";
-export type CharacterEdition = "tb" | "bmr" | "snv";
+export type CharacterEdition = "tb" | "bmr" | "snv" | "carousel";
 
 // One classification for every supported character, derived from the audit
 // table in `docs/rules-matrix.md`. `src/core/model/support.test.ts` recomputes the level
@@ -129,6 +129,69 @@ export const CHARACTERS = {
   },
   vortox: { team: "demon", edition: "snv", support: "requires-storyteller-choice" },
 } as const satisfies Record<string, CharacterRecord>;
+
+/**
+ * The carousel expansion is a fourth, imported-script edition. Its characters
+ * are engine roles but not part of the three standard scripts, so they stay
+ * out of `SUPPORTED_ROLE_IDS` and its 72-character contract.
+ */
+export const CAROUSEL_CHARACTERS = {
+  bountyhunter: {
+    team: "townsfolk",
+    edition: "carousel",
+    support: "requires-storyteller-choice",
+  },
+  general: {
+    team: "townsfolk",
+    edition: "carousel",
+    support: "requires-storyteller-choice",
+  },
+  balloonist: {
+    team: "townsfolk",
+    edition: "carousel",
+    support: "requires-storyteller-choice",
+  },
+  banshee: {
+    team: "townsfolk",
+    edition: "carousel",
+    support: "requires-storyteller-choice",
+  },
+  fisherman: {
+    team: "townsfolk",
+    edition: "carousel",
+    support: "requires-storyteller-choice",
+  },
+  plaguedoctor: {
+    team: "outsider",
+    edition: "carousel",
+    support: "requires-storyteller-choice",
+  },
+  alsaahir: {
+    team: "townsfolk",
+    edition: "carousel",
+    support: "requires-storyteller-choice",
+  },
+  marionette: {
+    team: "minion",
+    edition: "carousel",
+    support: "requires-storyteller-choice",
+  },
+  harpy: {
+    team: "minion",
+    edition: "carousel",
+    support: "requires-storyteller-choice",
+  },
+  alhadikhia: {
+    team: "demon",
+    edition: "carousel",
+    support: "requires-storyteller-choice",
+  },
+} as const satisfies Record<string, CharacterRecord>;
+
+export type CarouselRoleId = keyof typeof CAROUSEL_CHARACTERS;
+export type EngineRoleId = SupportedRoleId | CarouselRoleId;
+
+export const CAROUSEL_ROLE_IDS = Object.keys(CAROUSEL_CHARACTERS) as readonly CarouselRoleId[];
 
 export type SupportedRoleId = keyof typeof CHARACTERS;
 

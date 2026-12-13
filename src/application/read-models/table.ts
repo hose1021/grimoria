@@ -109,7 +109,7 @@ export function registrationChoicesProjection(
 }
 
 // Only an actual Mathematician wake reads the abnormal ledger
-// (Mathematician r3153). A script declaring the Mathematician, the Pit-Hag,
+// (Mathematician r3365). A script declaring the Mathematician, the Pit-Hag,
 // the Philosopher or the Professor does not consume anything by itself; a
 // queued Mathematician step covers a holder created mid-night before that
 // step resolves. An inert mark is busywork, so no consumer means no panel.
@@ -174,6 +174,20 @@ export function artistProjection(state: GameState): ArtistProjection | null {
     used: Boolean(player.used.artist),
     falseAnswer: vortoxFalsifies(state, "artist"),
   };
+}
+
+export function fishermanProjection(state: GameState): { playerId: string } | null {
+  const player = orderedPlayers(state).find(
+    (candidate) => candidate.alive && hasAbility(candidate, "fisherman"),
+  );
+  return player && !player.used.fisherman ? { playerId: player.id } : null;
+}
+
+export function alsaahirProjection(state: GameState): { playerId: string } | null {
+  const player = orderedPlayers(state).find(
+    (candidate) => candidate.alive && hasAbility(candidate, "alsaahir"),
+  );
+  return player && player.used.alsaahirDay !== state.day.number ? { playerId: player.id } : null;
 }
 
 export interface JugglerProjection {
@@ -249,6 +263,8 @@ export function madnessReviewProjection(state: GameState): MadnessReviewProjecti
 export interface StepProjectionInput {
   targetIds?: string[];
   registrations?: Record<string, string>;
+  /** The character a Courtier or Gambler step names. */
+  roleId?: string | null;
 }
 
 /** Everything the step card derives for one draft, computed once. */
@@ -274,10 +290,10 @@ export function stepProjection(
   const targetIds = input.targetIds || [];
   const ids = [step.actorId || "", ...targetIds];
   const options = input.registrations
-    ? { targetIds, registrations: input.registrations }
-    : { targetIds };
+    ? { targetIds, registrations: input.registrations, roleId: input.roleId ?? null }
+    : { targetIds, roleId: input.roleId ?? null };
   const actorImpaired = step.actorId ? isImpaired(state, step.actorId) : false;
-  // A Sects & Violets Demon kills the player it chose (Fang Gu r2974). Only
+  // A Sects & Violets Demon kills the player it chose (Fang Gu r3320). Only
   // the chosen targets are legal, a living unprotected target must die, and an
   // impaired or dead-target night may record no death.
   const svDemon = Boolean(step.sv && DEMON_ROLES.has(step.roleId || ""));

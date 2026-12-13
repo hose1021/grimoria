@@ -18,7 +18,9 @@ import type { GameState, NightStep, Player, Role, RoleId } from "../../../core/m
 import {
   abnormalLedgerConsumer,
   artistProjection,
+  alsaahirProjection,
   daySweetheartProjection,
+  fishermanProjection,
   jugglerProjections,
   klutzEntryProjection,
   madnessReviewProjection,
@@ -245,7 +247,7 @@ export function rejectionText(rejection: Rejection | null, t: Translate): string
 
 /**
  * Whether the host may mark the step's deaths. The Pit-Hag gains that control
- * only when the drafted character is a not-in-play Demon (Pit-Hag r2998); the
+ * only when the drafted character is a not-in-play Demon (Pit-Hag r3326); the
  * completion sets `canKill` too late for the one-shot console payload, so the
  * draft is the affordance and the engine still validates the outcome.
  */
@@ -354,6 +356,8 @@ type DayHelpForm =
   | "virgin"
   | "slayer"
   | "artist"
+  | "fisherman"
+  | "alsaahir"
   | "savant"
   | "gossip"
   | "juggler"
@@ -381,6 +385,8 @@ export function dayHelpForms(state: GameState): DayHelpForm[] {
     }
     const artist = artistProjection(state);
     if (artist && !artist.used) forms.push("artist");
+    if (fishermanProjection(state)) forms.push("fisherman");
+    if (alsaahirProjection(state)) forms.push("alsaahir");
     for (const holder of savantProjections(state)) {
       if (!holder.visitedToday) forms.push("savant");
     }
@@ -807,6 +813,9 @@ export function infoText(
   }
   if (info.kind === "number") return t("numberResult", { value: String(info.value) });
   if (info.kind === "yes-no") {
+    // A host question that has no computed answer yet shows its reason, not
+    // the "no" a missing boolean would read as.
+    if (info.needsChoice && info.value === undefined) return hint || t("ui.notSet");
     return t("answerResult", { value: info.value ? t("yes") : t("no") });
   }
   if (info.kind === "character") {
@@ -815,6 +824,13 @@ export function infoText(
       info.roleId ? roleName(info.roleId) : t("ui.unknown")
     }.`;
   }
+  if (info.kind === "player") {
+    const player = typeof info.value === "string" ? playerById(state, info.value) : null;
+    return player
+      ? t("infoPlayerResult", { player: displayName(player, t) })
+      : hint || t("ui.notSet");
+  }
+  if (info.kind === "alignment") return t(alignmentLabelKey(String(info.value)));
   if (info.kind === "grimoire") return t("ui.showGrimoireHint");
   if (info.kind === "minion-info") {
     const demon = info.demonId ? playerById(state, info.demonId) : null;
@@ -844,13 +860,23 @@ export function infoPayload(info: StepInfo | null | undefined): Record<string, u
  * actor, or a Vortox, makes it false information; a missing data source makes
  * it the Storyteller's answer; otherwise a working ability offers several
  * answers only because a Spy, a Recluse or another player may register either
- * way (Chef r2510, Example 4), so it is a registration.
+ * way (Chef r3193, Example 4), so it is a registration.
  */
 export function givenLabelKey(info: StepInfo): "falseInfo" | "registration" | "ui.hostAnswer" {
   if (info.impaired) return "falseInfo";
   if (info.hostAnswer) return "ui.hostAnswer";
+  if (info.kind === "player") return "ui.hostAnswer";
+  if (info.kind === "alignment") return "ui.hostAnswer";
   if (info.falsifiedSuffix) return "falseInfo";
   return "registration";
+}
+
+export function alignmentLabelKey(value: string): string {
+  return value === "good"
+    ? "alignmentGood"
+    : value === "evil"
+      ? "alignmentEvil"
+      : "alignmentNeither";
 }
 
 export function applyGiven(
@@ -862,6 +888,8 @@ export function applyGiven(
   if (kind === "number") return { ...info, value: Number(raw), needsChoice: false };
   if (kind === "bool") return { ...info, value: raw === "true", needsChoice: false };
   if (kind === "pair") return { ...info, pair: raw.split("|"), needsChoice: false };
+  if (kind === "player") return { ...info, value: raw, needsChoice: false };
+  if (kind === "alignment") return { ...info, value: raw, needsChoice: false };
   if (kind === "role" && raw === "zero") {
     return { ...info, zero: true, roleId: null, needsChoice: false };
   }

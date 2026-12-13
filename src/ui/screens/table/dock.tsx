@@ -352,6 +352,7 @@ export function TableDock({ view }: { view: TableView }) {
             targets={previewTargets}
             state={state}
             ports={ports}
+            defaultDeaths={context?.deathsAreDefault ?? false}
             suppressRejection={quietSelection}
             rejectionCopy={
               state.phase === "day" && rejectionOf(singlePreview)?.code === "error.66"

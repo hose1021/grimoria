@@ -40,7 +40,11 @@ import type { CommandExecutionContext } from "../model/ports.ts";
 import type { Juggler } from "../model/types.ts";
 import { systemPorts } from "../model/ports.ts";
 import { effectActive, isImpaired, butlerMaster } from "./effects.ts";
-import { appendConditionalSteps, buildNightQueue } from "./night.ts";
+import {
+  appendCarouselConditionalSteps,
+  appendConditionalSteps,
+  buildNightQueue,
+} from "./night.ts";
 import {
   enforcesSvCommandContracts,
   keepsLatestSavantVisit,
@@ -943,7 +947,7 @@ function dayAbilityHolder(
   state: GameState,
   playerId: string,
   roleId: RoleId,
-  type: "artistQuestion" | "savantVisit",
+  type: "artistQuestion" | "fishermanAdvice" | "alsaahirGuess" | "savantVisit",
 ): DayAbilityLookup {
   const guard = lifecycleGuard(state, type);
   if (guard) return { ok: false, result: guard };
@@ -1000,6 +1004,93 @@ export function artistQuestion(
     ports,
   );
   return { ok: true, artist: state.artist };
+}
+
+// Fisherman r3414: once per game, during the day, visit the Storyteller for
+// advice. The advice is the Storyteller's; the engine records it and spends
+// the once-per-game, and never turns it into information.
+export function fishermanAdvice(
+  state: GameState,
+  playerId: string,
+  advice: string,
+  ports: CommandExecutionContext = systemPorts,
+) {
+  const lookup = dayAbilityHolder(state, playerId, "fisherman", "fishermanAdvice");
+  if (!lookup.ok) return lookup.result;
+  const player = lookup.player;
+  const action = dayActionFor(roleModule("fisherman"), "fisherman-advice");
+  if (!action)
+    return { ok: false, errorCode: "error.5", error: "Способность Рыбака не объявлена." };
+  const decision = action.resolve({ spent: Boolean(player.used.fisherman), advice });
+  if (!decision.ok) return decision;
+  player.used.fisherman = true;
+  addLog(
+    state,
+    {
+      secret: true,
+      kind: "ability",
+      title: "Рыбак: совет",
+      detail: decision.advice,
+      playerId: player.id,
+    },
+    ports,
+  );
+  return { ok: true };
+}
+
+// Alsaahir r3386: "Each day, if you publicly guess which players are Minion(s)
+// and which Demon(s), good wins." The guess is the player's public statement;
+// the engine compares it with the real teams and awards the good win.
+export function alsaahirGuess(
+  state: GameState,
+  playerId: string,
+  minionIds: readonly string[],
+  demonIds: readonly string[],
+  ports: CommandExecutionContext = systemPorts,
+) {
+  const lookup = dayAbilityHolder(state, playerId, "alsaahir", "alsaahirGuess");
+  if (!lookup.ok) return lookup.result;
+  const player = lookup.player;
+  const action = dayActionFor(roleModule("alsaahir"), "alsaahir-guess");
+  if (!action)
+    return { ok: false, errorCode: "error.5", error: "Способность Аль-Сахира не объявлена." };
+  const decision = action.resolve({
+    spent: player.used.alsaahirDay === state.day.number,
+    minionIds,
+    demonIds,
+    hasPlayer: (id) => Boolean(playerById(state, id)),
+  });
+  if (!decision.ok) return decision;
+  player.used.alsaahirDay = state.day.number;
+
+  const idsOf = (team: string) =>
+    orderedPlayers(state)
+      .filter((candidate) => roleTeam(candidate.roleId || "") === team)
+      .map((candidate) => candidate.id);
+  const sameSet = (guessed: readonly string[], actual: readonly string[]) =>
+    guessed.length === actual.length && guessed.every((id) => actual.includes(id));
+  const correct =
+    sameSet(decision.minionIds, idsOf("minion")) && sameSet(decision.demonIds, idsOf("demon"));
+
+  addLog(
+    state,
+    {
+      secret: true,
+      kind: "ability",
+      title: "Аль-Сахир: догадка",
+      detail:
+        "Приспешники: " +
+        (decision.minionIds.join(", ") || "—") +
+        "; Демон: " +
+        (decision.demonIds.join(", ") || "—") +
+        "; " +
+        (correct ? "верно." : "неверно."),
+      playerId: player.id,
+    },
+    ports,
+  );
+  if (correct) return setWinner(state, "good", "alsaahir", ports);
+  return { ok: true, correct: false };
 }
 
 function savantInformationContext(state: GameState, playerId: string): SavantInformationContext {
@@ -1479,6 +1570,7 @@ export function endDay(state: GameState, ports: CommandExecutionContext = system
   };
   state.phase = "night";
   state.night.queue = buildNightQueue(state, ports);
+  appendCarouselConditionalSteps(state, ports);
   if (demonChanged) {
     appendConditionalSteps(state, ports, demonDiedToday ? "day" : "night");
     state.night.demonChanged = false;

@@ -2,6 +2,7 @@
 // hero with the script's seals behind the display type, a status board, a
 // full-width action bar, then the scripts, the opening night and the materials.
 import { bagCounts, compositionFor, nightSequence } from "../../core/model/rules.ts";
+import { OFFICIAL_SCRIPTS } from "../../core/model/scripts.ts";
 import { livingPlayers, orderedPlayers } from "../../core/model/state.ts";
 import type { Role } from "../../core/model/types.ts";
 import { progressProjection, tableProjection } from "../../application/read-models/table.ts";
@@ -72,11 +73,23 @@ export function HomeScreen() {
     state.script?.edition === "bmr" || state.script?.edition === "snv"
       ? state.script.edition
       : "tb";
+  const custom = state.script?.edition === "custom";
   const emblem = ports.roles.byId(EDITIONS.find((item) => item.id === edition)?.emblem ?? "imp");
-  const cast = scenarios.filter((role) => role.edition === edition).length;
+  const cast = custom
+    ? (state.script?.roles.length ?? 0)
+    : scenarios.filter((role) => role.edition === edition).length;
+  const scenarioLabel = custom
+    ? state.script?.name || t("scriptUntitled")
+    : t(EDITIONS.find((item) => item.id === edition)?.name ?? "sheetScenarioTb");
   const order = nightSequence(1, edition)
     .map((id) => ports.roles.byId(id))
     .filter((role): role is Role => role !== null);
+  const stats: Array<[string | number, string, string]> = custom
+    ? [[cast, scenarioLabel, "custom"]]
+    : [
+        [cast, scenarioLabel, edition],
+        [order.length, t("firstNight"), edition],
+      ];
   const share = (done: number, total: number) => (total > 0 ? Math.round((done / total) * 100) : 0);
   const rise = (index: number) => ({ animationDelay: `${index * 45}ms` });
   const action = resume
@@ -161,11 +174,8 @@ export function HomeScreen() {
                 )}
               </div>
               <dl className="mt-6 grid max-w-[460px] grid-cols-3 gap-4 border-t border-edge pt-3">
-                {[
-                  [cast, t("roles")],
-                  [order.length, t("firstNight")],
-                ].map(([value, label]) => (
-                  <div key={label}>
+                {stats.map(([value, label, key], index) => (
+                  <div key={label} data-home-cast={index === 0 ? key : undefined}>
                     <dd className="m-0 font-pixel text-[26px] font-bold leading-none tabular-nums text-text">
                       {value}
                     </dd>
@@ -195,7 +205,7 @@ export function HomeScreen() {
             >
               {t("scriptOfficial")}
             </h2>
-            <div className="mt-4 grid gap-px bg-edge min-[720px]:grid-cols-3">
+            <div className="mt-4 grid gap-px bg-edge min-[720px]:grid-cols-2 min-[1080px]:grid-cols-4">
               {EDITIONS.map((item) => {
                 const count = scenarios.filter((role) => role.edition === item.id).length;
                 const role = ports.roles.byId(item.emblem);
@@ -223,6 +233,50 @@ export function HomeScreen() {
                         </span>
                         <span className="flex items-center justify-between gap-3 text-[11px] tracking-[.06em] uppercase tabular-nums text-muted">
                           {item.id.toUpperCase()} · {count} {roleCount(count)}
+                          <span
+                            aria-hidden="true"
+                            className="font-pixel text-base leading-none transition-transform group-hover:translate-x-1 group-hover:text-accent-text"
+                          >
+                            →
+                          </span>
+                        </span>
+                      </span>
+                    </a>
+                  </article>
+                );
+              })}
+              {OFFICIAL_SCRIPTS.filter((entry) => entry.status).map((entry) => {
+                const role = ports.roles.byId(entry.id === "alvsal" ? "alhadikhia" : "");
+                return (
+                  <article key={entry.id} className="bg-crypt">
+                    <a
+                      className="group flex h-full flex-col bg-crypt-2 no-underline transition-colors hover:bg-crypt-3 max-[719px]:flex-row max-[719px]:items-center"
+                      href={ports.router.path("bag")}
+                      data-scenario-card={entry.id}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="grid h-[112px] place-items-center border-b border-edge [background-image:radial-gradient(circle,var(--color-edge)_1px,transparent_1.5px)] [background-size:8px_8px] max-[719px]:h-auto max-[719px]:w-[112px] max-[719px]:shrink-0 max-[719px]:border-r max-[719px]:border-b-0"
+                      >
+                        {role && (
+                          <img
+                            alt=""
+                            className="size-[80px] object-contain [filter:drop-shadow(0_10px_18px_rgba(0,0,0,.55))] transition-transform group-hover:-translate-y-1"
+                            src={ports.roles.image(role)}
+                          />
+                        )}
+                      </span>
+                      <span className="flex flex-1 flex-col justify-between gap-4 p-4">
+                        <span className="block font-pixel text-[24px] font-bold leading-none uppercase">
+                          {entry.name}
+                        </span>
+                        <span className="flex items-center justify-between gap-3 text-[11px] tracking-[.06em] uppercase tabular-nums text-muted">
+                          <span>
+                            {entry.roleCount} {roleCount(entry.roleCount)}
+                          </span>
+                          <small className="rounded-sm border border-edge px-1 py-0.5 text-[9px] font-semibold tracking-[.06em] text-brass">
+                            {t(entry.status === "beta" ? "statusBeta" : "statusAlpha")}
+                          </small>
                           <span
                             aria-hidden="true"
                             className="font-pixel text-base leading-none transition-transform group-hover:translate-x-1 group-hover:text-accent-text"

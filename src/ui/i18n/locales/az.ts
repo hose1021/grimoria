@@ -350,6 +350,9 @@ export default {
   recommended: "Öyrədici dəst",
   bluffs: "Demonun blefləri",
   drunkShown: "Sərxoşa göstərilən rol",
+  marionetteShown: "Marionetkaya göstərilən rol",
+  marionetteHint:
+    "Oyunda olmayan yaxşı personaj seçin: Marionetka onu görür. Marionetka Demonun yanında oturmalıdır.",
   herring: "Yanıldıcı hədəf",
   deal: "Rolları payla",
   dealAgain: "Yenidən payla",
@@ -479,6 +482,17 @@ export default {
   slayerHint: "Oyun ərzində bir dəfə, hamının qarşısında. Bu ölüm edam sayılmır.",
   useSlayer: "Qabiliyyətdən istifadə et",
   artist: "Rəssam",
+  fisherman: "Balıqçı",
+  alsaahir: "Əl-Sahir",
+  alsaahirHint:
+    "Bütün Qulluqçuları və Demonu açıq şəkildə adlandırın. Düzgün təxmin dərhal yaxşıya qələbə verir.",
+  alsaahirMinion: "Qulluqçu",
+  alsaahirDemon: "Demon",
+  alsaahirNone: "—",
+  alsaahirGuess: "Təxmin et",
+  fishermanHint: "Oyun ərzində bir dəfə Balıqçını kənara aparın və verdiyiniz məsləhəti qeyd edin.",
+  fishermanAdvice: "Balıqçıya məsləhət",
+  recordFisherman: "Məsləhəti qeyd et",
   artistHint:
     "Oyun ərzində bir dəfə Rəssamı kənara aparın. Onun bəli/xeyr sualını və verdiyiniz cavabı qeyd edin.",
   artistQuestion: "Rəssamın sualı",
@@ -813,6 +827,7 @@ export default {
   "ui.target": "Hədəf",
   "ui.targetChosen": "Seçildi: {count}",
   "ui.consequences": "Nəticələr (önizləmə)",
+  "ui.defaultDeaths": "Standart",
   "ui.previewEmpty": "Bu giriş üçün hələ nəticə yoxdur.",
   "ui.blockedTitle": "Addım bloklanıb",
   "ui.blockSecrets": "Gizli quraşdırma tamamlanmayıb. Gizli bölməni açın.",
@@ -1061,6 +1076,10 @@ export default {
   "error.79": "Yalnız aparıcı rejimi yalnız qarışıq nəşr ssenarisi üçün mövcuddur.",
   "error.80": "Yaşayan oyunçunun məcburi gecə addımı keçilə bilməz.",
   "error.81": "Ölüm hələ elan olunmayıb: Klutz seçimi gün ərzində yazılır.",
+  "error.82": "Balıqçı artıq məsləhət alıb.",
+  "error.83": "Balıqçıya verdiyiniz məsləhəti qeyd edin.",
+  "error.84": "Əl-Sahir bu gün artıq təxmin edib.",
+  "error.85": "Təxmin naməlum oyunçu və ya eyni oyunçunu iki dəfə göstərir.",
   "error.73": "Bu dəlilik bu gecə verilib: qərar növbəti gün və ya ondan sonrakı gecə verilir.",
 
   "error.62": "Oyunçuda aktiv dəlilik yoxdur.",
@@ -1100,6 +1119,14 @@ export default {
   "error.drunk-team": "Sərxoşa yalnız Şəhər sakini göstərilə bilər.",
   "error.drunk-outside-script": "Sərxoşa göstərilən rol seçilmiş ssenariyə daxil deyil.",
   "error.drunk-inplay": "Sərxoşa göstərilən rol oyunda olmamalıdır.",
+  "error.marionette-shown": "Marionetkanın görəcəyi yaxşı personajı seçin.",
+  "error.marionette-team": "Marionetkaya yalnız yaxşı personaj göstərilə bilər.",
+  "error.marionette-outside-script":
+    "Marionetkaya göstərilən personaj seçilmiş ssenariyə daxil deyil.",
+  "error.marionette-inplay": "Marionetkaya göstərilən personaj oyunda olmamalıdır.",
+  "error.marionette-unused":
+    "Marionetkanın göstərilən personajı təyin edilib, amma Marionetka oyunda deyil.",
+  "error.marionette-neighbor": "Marionetka Demonun yanında oturmalıdır.",
   "error.lunatic-shown": "Dəlinin görəcəyi Demonu seçin.",
   "error.lunatic-team": "Dəliyə yalnız Demon göstərilə bilər.",
   "error.lunatic-outside-script": "Dəliyə göstərilən Demon seçilmiş ssenariyə daxil deyil.",
@@ -1117,6 +1144,7 @@ export default {
   "error.herring-team": "Qırmızı siyənək yaxşı oyunçu olmalıdır.",
   "error.mixed-edition": "Qarışıq nəşrlər yalnız əl rejimi tələb edir.",
   "error.evil-twin-good": "Digər Əkiz olan yaxşı oyunçunu seçin.",
+  "error.bounty-hunter-evil": "Şər olacaq Sakin seçin.",
   "error.not-dealt": "Əvvəl rolları paylayın.",
   "error.herring": "Falçının qırmızı siyənəyini seçin.",
   "error.librarian-zero": 'Kitabxanaçı "sıfır" öyrənə bilməz, oyunda Zahiddən başqa Kənarçı varsa.',
@@ -1174,6 +1202,8 @@ export default {
   evilTwinGood: "Yaxşı Əkiz",
   evilTwinHint:
     "Pis və yaxşı Əkizlər bir-birinin rollarını bilir. Yaxşını edam etsələr, pis tərəf qazanır.",
+  bountyHunterEvil: "Hansı Sakin pisdir?",
+  bountyHunterHint: "Seçilmiş Sakin oyunu pis başlayır.",
   svHostWarning:
     "Tətbiq dəliliyi, rol dəyişmələrini, bütün zəhər və sərxoşluq effektlərini və bəzi qabiliyyətləri izləmir. Avtomatik effektlər və məlumat həqiqi vəziyyətdən fərqlənə bilər — əl ilə yoxlayın.",
   svHelpNote:
@@ -1248,6 +1278,8 @@ export default {
   scriptPicker: "Ssenari seçin",
   scriptOfficial: "Rəsmi ssenarilər",
   scriptSoon: "tezliklə",
+  statusAlpha: "Alfa",
+  statusBeta: "Beta",
   scriptSoonHint: "Bütün rəsmi ssenarilər mövcuddur. Öz ssenarinizi də yükləyə bilərsiniz.",
   scriptLoadFile: "Öz ssenarinizi yükləyin",
   scriptFormatHint:
@@ -1269,6 +1301,7 @@ export default {
   scriptBotc: "BotC Scripts",
   scriptAuthor: "Müəllif",
   scriptTravellersIgnored: "Ssenaridəki Səyahətçilər paylamada iştirak etmir.",
+  scriptUnsupportedRoles: "Oyun komandalarından kənar rollar ssenaridə ola bilməz: {roles}.",
   scriptNothingSelected: "Rəsmi ssenari seçin və ya öz ssenarinizi yükləyin.",
   scriptApply: "Seç",
   "ui.changeScript":
@@ -1310,6 +1343,8 @@ export default {
   scriptMixedManual: "Qarışıq ssenari: əl rejimi",
   scriptMixedAutomaticDetail:
     "Bu dəstdəki bütün personajlar və qarşılıqlı təsirlər avtomatik oyun üçün təsdiqlənib. Aparıcının seçimləri jurnalda saxlanılır, əl rejimi söndürülüb.",
+  scriptMixedStorytellerDetail:
+    "Mühərrik bu dəsti avtomatik idarə edir. Aparıcının seçimləri jurnalda saxlanılır, əl rejimi söndürülüb. Avtomatlaşdırılmayan qarşılıqlı təsirləri aparıcı əl ilə idarə edir.",
   scriptInteractionUnsupported: "Avtomatlaşdırılmayıb: {pair}",
   scriptInteractionChoice: "Aparıcı həll edir: {pair}",
   "bag.library": "Saxlanılanlar",
@@ -1355,6 +1390,8 @@ export default {
   manualOnlyWarning:
     "Əl rejimi avtomatik qabiliyyətləri, ölümləri və qələbə yoxlamasını söndürür; aparıcı onları özü həll edir. Bu rejim yalnız bu buildin təsdiqləyə bilmədiyi dəst üçündür.",
   manualOnlyToggle: "Yalnız aparıcı rejimi",
+  sandboxManualHint:
+    "Bu ssenariyə rəsmi kataloqdan kənar personajlar daxildir. Onlar yalnız məlumatdır: dəsti əl ilə yığın, mühərrik onları avtomatlaşdırmır.",
   manualWinner: "Qalibi elan et",
   manualWinnerHint: "Oyunun bitdiyini aparıcı müəyyən edir; avtomatik qələbə yoxlaması işləmir.",
   declareWinner: "Elan et",
@@ -1413,6 +1450,18 @@ export default {
   "note.bmr.pukka":
     "Oyunçu seçin: zəhərlənir. Mühərrik əvvəlki qurbanın ölümünü həll edib yeni zəhəri tətbiq edir.",
   "note.bmr.grandmotherDeath": "Demon nəvəni öldürdü. Nənə ölür.",
+  "note.carousel.bountyhunter": "Baş ovçusuna bir pis oyunçu göstərin.",
+  "note.carousel.general": "Hekayəçidən soruşun: hansı tərəf qazanır?",
+  "note.carousel.balloonist":
+    "Balonçıya keçən gecəkindən fərqli personaj tipində olan oyunçu göstərin.",
+  "note.carousel.harpy":
+    "İki oyunçu seçin: sabah birinci ikincinin pis olduğuna dəlidir, ya da biri və ya hər ikisi ölə bilər.",
+  "note.carousel.alhadikhia":
+    "Üç oyunçu seçin, hamı kimləri seçdiyinizi bilir. Hər biri səssizcə yaşamaq və ya ölmək qərarı verir; hamı yaşasa, hamı ölür.",
+  alignmentGood: "Yaxşı qazanır",
+  alignmentEvil: "Pis qazanır",
+  alignmentNeither: "Heç biri qazanmır",
+  infoPlayerResult: "Bilirsiniz ki, {player} pisdir.",
   "note.bmr.innkeeper":
     "İki oyunçu seçin: bu gecə təhlükəsizdirlər. Hansının gün batana qədər sərxoş olduğunu qərar verin.",
   "note.bmr.sailorChoice": "Seçim: {target}. Gün batana qədər sərxoş: {drunk}.",
@@ -1422,6 +1471,8 @@ export default {
   "note.bmr.courtierChoice": "Seçilən personaj: {role}. Gün batana qədər sərxoş: {players}.",
   "note.bmr.courtierFailed": "Seçilən personaj: {role}. Qabiliyyət işləmədi.",
   "note.bmr.gambler": "Oyunçu seçin və rolunu soruşun. Cavab yanlışdırsa, Qumarbaz ölür.",
+  "note.bmr.gamblerRegistration":
+    "Casus və ya Tənha başqa cür qeydə alına bilər: Hekayəçi hədəfin təxmin edilən personaj kimi sayılıb-sayılmadığını seçir.",
   "note.bmr.lunatic":
     "Dəlixana sakini özünü Demon kimi aparıb oyunçu seçir. Heç kim ölmür; əsl Demonu məlumatlandırın.",
   "note.bmr.exorcist":
@@ -1518,6 +1569,7 @@ export default {
   "winReason.vortox": "Vortoks sağ idi, edam olmadı və məlumat yalan idi.",
   "winReason.evil-twin": "Pis Əkizin xeyir əkizi edam edildi.",
   "winReason.klutz": "Klutz komandasına məğlubiyyət gətirən oyunçunu seçdi.",
+  "winReason.alsaahir": "Əl-Sahir bütün Qulluqçuları və Demonu düzgün adlandırdı.",
   "guide.lunatic.host":
     "Dəliyi oyadın və Demon qabiliyyətini onun Demon olduğu kimi aparın. Qabiliyyət işləmir; əsl Demona Dəlinin kimiseçdiyini və nə deyildiyini bildirin.",
   "guide.lunatic.grimoire": "Dəlinin yalançı Demon nişanı var, əsl vəziyyəti görmür.",

@@ -9,10 +9,10 @@ import {
   ruleRows,
 } from "./role-ownership.ts";
 
-test("the ledger covers all 72 supported roles once", () => {
+test("the ledger covers all 82 supported roles once", () => {
   const modules = roleModules();
-  assert.equal(modules.length, 72);
-  assert.equal(new Set(modules.map((module) => module.id)).size, 72);
+  assert.equal(modules.length, 82);
+  assert.equal(new Set(modules.map((module) => module.id)).size, 82);
 });
 
 test("every role dossier names at least one rule identifier", () => {
@@ -63,8 +63,10 @@ test("the Gambler and the Pukka declare their resolver on the night-step capabil
   const gambler = facts.find((candidate) => candidate.id === "gambler");
   assert.ok(gambler);
   assert.deepEqual(gambler.declares, ["capability:night-step"]);
-  // The step builder still names the role for the list of characters to guess.
-  assert.deepEqual(engineLocations("gambler"), ["bmr.ts×1"]);
+  // The step builder still names the role for the list of characters to guess,
+  // and the information projection asks the Storyteller whether a Spy or
+  // Recluse registers as that guess.
+  assert.deepEqual(engineLocations("gambler"), ["bmr.ts×2"]);
   assert.equal(ownerOf(gambler, engineLocations("gambler")), "capability + engine reference");
   const pukka = facts.find((candidate) => candidate.id === "pukka");
   assert.ok(pukka);
@@ -125,9 +127,10 @@ test("the Tinker, the Po and the Shabaloth resolve on the night-step capability,
   const po = facts.find((candidate) => candidate.id === "po");
   assert.ok(po);
   assert.deepEqual(po.declares, ["capability:night-step"]);
-  // The Demon set, the size of the step after a night with no choice, and
-  // the Lunatic who was shown the Po.
-  assert.deepEqual(engineLocations("po"), ["bmr.ts×6"]);
+  // The Demon set, the size of the step after a night with no choice, the
+  // shared three-seat target mode in the completion and its bounds, and the
+  // Lunatic who was shown the Po.
+  assert.deepEqual(engineLocations("po"), ["night.ts×2", "bmr.ts×6"]);
   assert.equal(ownerOf(po, engineLocations("po")), "capability + engine reference");
   const shabaloth = facts.find((candidate) => candidate.id === "shabaloth");
   assert.ok(shabaloth);

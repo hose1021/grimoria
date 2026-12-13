@@ -47,11 +47,13 @@ import type { Runtime } from "./runtime.ts";
 import { completeStep, endNight, skipStep, startNight, svDemonOutcomeMissing } from "./night.ts";
 import {
   applyMadnessPenalty,
+  alsaahirGuess,
   artistQuestion,
   cancelNomination,
   endDay,
   execute,
   executeByDecision,
+  fishermanAdvice,
   gossipStatement,
   jugglerGuess,
   moonchildChoice,
@@ -423,6 +425,14 @@ const COMMANDS = {
   artistQuestion: {
     apply: (state, payload, ports) =>
       artistQuestion(state, payload.playerId, payload.question, payload.answer, ports),
+  },
+  fishermanAdvice: {
+    apply: (state, payload, ports) =>
+      fishermanAdvice(state, payload.playerId, payload.advice, ports),
+  },
+  alsaahirGuess: {
+    apply: (state, payload, ports) =>
+      alsaahirGuess(state, payload.playerId, payload.minionIds, payload.demonIds, ports),
   },
   savantVisit: {
     apply: (state, payload, ports) =>

@@ -88,7 +88,8 @@ for (const [index, line] of read(MATRIX).split("\n").entries()) {
 const { ALL_ROLES, BMR_ALL, SNV_ALL, SUPPORTED_ROLES, roleEdition } = await import(
   moduleUrl("src/core/model/rules.ts")
 );
-const supported = new Set(SUPPORTED_ROLES);
+const { CAROUSEL_ROLE_IDS } = await import(moduleUrl("src/core/model/role-ids.ts"));
+const supported = new Set([...SUPPORTED_ROLES, ...CAROUSEL_ROLE_IDS]);
 const rolesDir = join(ROOT, "src", "core", "roles");
 const registryDoc = (path: string) => {
   const raw = JSON.parse(read(path)) as {

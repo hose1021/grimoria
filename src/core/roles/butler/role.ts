@@ -3,16 +3,17 @@ import type { RoleModule } from "../types.ts";
 
 export const role = {
   id: "butler",
+  intel: { timing: "each", targets: "one", answer: "none", excludeActor: true },
   capabilities: [
     {
       kind: "night-step",
       timing: "any",
-      // Butler r3120: choose a player other than yourself.
+      // Butler r3262: choose a player other than yourself.
       step: { target: "one-other" },
       resolve({ targetIds, impaired, at, nameOf }) {
         const masterId = targetIds[0];
         if (!masterId) return { kind: "no-effect" };
-        // "Mark this player with the MASTER reminder token" (Butler r3120):
+        // "Mark this player with the MASTER reminder token" (Butler r3262):
         // the choice is recorded even when the ability does not work. The
         // restriction covers tomorrow's votes and ends at the next dusk.
         const effects: RoleEffect[] = [

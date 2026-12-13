@@ -7,7 +7,7 @@ export const role = {
   capabilities: [
     {
       kind: "night-step",
-      // Exorcist r2973: "Each night except the first, wake the Exorcist."
+      // Exorcist r3309: "Each night except the first, wake the Exorcist."
       timing: "other",
       step: { target: "one-any", noteKey: "note.bmr.exorcist" },
       resolve({ actorId, targetIds, impaired, actualRoleOf, nameOf }) {

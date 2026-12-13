@@ -1,4 +1,4 @@
-import type { SupportedRoleId } from "../model/role-ids.ts";
+import type { EngineRoleId } from "../model/role-ids.ts";
 import type { RoleModule } from "./types.ts";
 import type { DayActionKind, RoleCapability } from "./ability.ts";
 import { role as washerwoman } from "./washerwoman/role.ts";
@@ -73,6 +73,16 @@ import { role as fanggu } from "./fanggu/role.ts";
 import { role as nodashii } from "./nodashii/role.ts";
 import { role as vigormortis } from "./vigormortis/role.ts";
 import { role as vortox } from "./vortox/role.ts";
+import { role as bountyhunter } from "./bountyhunter/role.ts";
+import { role as general } from "./general/role.ts";
+import { role as balloonist } from "./balloonist/role.ts";
+import { role as fisherman } from "./fisherman/role.ts";
+import { role as plaguedoctor } from "./plaguedoctor/role.ts";
+import { role as alsaahir } from "./alsaahir/role.ts";
+import { role as marionette } from "./marionette/role.ts";
+import { role as banshee } from "./banshee/role.ts";
+import { role as harpy } from "./harpy/role.ts";
+import { role as alhadikhia } from "./alhadikhia/role.ts";
 
 /** Every supported character, keyed by its role id. */
 export const ROLE_MODULES = {
@@ -148,7 +158,17 @@ export const ROLE_MODULES = {
   nodashii,
   vigormortis,
   vortox,
-} satisfies Record<SupportedRoleId, RoleModule>;
+  bountyhunter,
+  general,
+  balloonist,
+  fisherman,
+  plaguedoctor,
+  alsaahir,
+  marionette,
+  banshee,
+  harpy,
+  alhadikhia,
+} satisfies Record<EngineRoleId, RoleModule>;
 
 /** The module for one role id, or null for a role the game does not support. */
 export function roleModule(id: string): RoleModule | null {

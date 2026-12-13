@@ -23,6 +23,8 @@ export type CommandType =
   | "gossipStatement"
   | "jugglerGuess"
   | "artistQuestion"
+  | "fishermanAdvice"
+  | "alsaahirGuess"
   | "savantVisit"
   | "recordAbnormal"
   | "moonchildChoice"
@@ -105,17 +107,34 @@ export interface ChoiceResult {
 }
 
 export type CommandResult = AllowedResult | RejectedResult | ChoiceResult;
-export type Team = "townsfolk" | "outsider" | "minion" | "demon" | "traveller";
+export type Team = "townsfolk" | "outsider" | "minion" | "demon" | "traveller" | "fabled";
 export type Alignment = "good" | "evil";
-export type ScriptEdition = "tb" | "bmr" | "snv" | "custom";
+export type ScriptEdition = "tb" | "bmr" | "snv" | "carousel" | "custom";
 export type RoleId = string;
+
+/** The teams a sandbox character definition may declare. */
+export type ScriptCharacterTeam = "townsfolk" | "outsider" | "minion" | "demon" | "fabled";
+
+/**
+ * One character an imported script carries itself. It is data for the host,
+ * never an engine role: a script with definitions runs manually only.
+ */
+export interface ScriptCharacter {
+  id: RoleId;
+  name: string;
+  team: ScriptCharacterTeam;
+  ability: string;
+  firstNight?: number | null;
+  otherNight?: number | null;
+  reminders?: string[];
+}
 
 export interface Role {
   id: RoleId;
   name: string;
   ability?: string;
   team: Team;
-  edition: "tb" | "bmr" | "snv" | "traveller";
+  edition: "tb" | "bmr" | "snv" | "carousel" | "traveller" | "custom";
   image?: string | string[];
   firstNight?: number | null;
   otherNight?: number | null;
@@ -127,6 +146,10 @@ export interface Script {
   name: string;
   edition: ScriptEdition;
   roles: RoleId[];
+  /** Sandbox character definitions, keyed by role id. Official scripts omit it. */
+  characters?: Record<RoleId, ScriptCharacter>;
+  /** Recommended travellers the script lists; they never enter the bag. */
+  travellers?: RoleId[];
   source?: string;
   author?: string;
   manualOnly?: boolean;
@@ -216,6 +239,10 @@ export interface Setup {
   lunaticBluffs?: RoleId[];
   godfatherOutsider: 1 | -1 | null;
   grandmotherId: string | null;
+  /** Bounty Hunter r3396: the Townsfolk character that starts evil. */
+  bountyHunterEvilId?: RoleId | null;
+  /** Marionette r3474: the good character the player thinks they are. */
+  marionetteShownId?: RoleId | null;
   evilTwinGoodId: RoleId | null;
   evilTwinGoodPlayerId: string | null;
   evilTwinPlayerId: string | null;
@@ -487,7 +514,7 @@ export interface Mastermind {
 
 // The Storyteller's ABNORMAL reminder for the Mathematician. One entry per
 // character whose ability worked abnormally because of another ability in the
-// current day/night window (Mathematician r3153).
+// current day/night window (Mathematician r3365).
 export interface AbnormalMark {
   playerId: string;
   reason: string;
@@ -505,7 +532,7 @@ declare global {
 }
 
 // The Artist's private answer. The Storyteller may answer "I don't know" when
-// a yes/no answer would be misleading (Artist r3156).
+// a yes/no answer would be misleading (Artist r3348).
 export type ArtistAnswer = "yes" | "no" | "unknown";
 
 export interface ArtistRecord {
@@ -518,7 +545,7 @@ export interface ArtistRecord {
 
 // Which of the Savant's two private statements is true. The four values cover
 // the printed one-true/one-false case and the impaired case where both may be
-// true or both false (Savant r2910).
+// true or both false (Savant r3356).
 export type SavantTruth = "first" | "second" | "both" | "neither";
 
 export interface SavantRecord {

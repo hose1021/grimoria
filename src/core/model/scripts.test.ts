@@ -11,7 +11,14 @@ import {
   validateState,
 } from "./state.ts";
 import { dealGame, setupErrors, startNight } from "../engine/index.ts";
-import { OFFICIAL_SCRIPTS, parseScript, troubleBrewingScript } from "./scripts.ts";
+import {
+  AL_VS_AL_ROLES,
+  OFFICIAL_SCRIPTS,
+  alVsAlScript,
+  parseScript,
+  troubleBrewingScript,
+} from "./scripts.ts";
+import { scriptRunsAutomatically } from "./script-definition.ts";
 
 const CATALOG: Role[] = ALL_ROLES.map((id) => ({
   id,
@@ -49,15 +56,31 @@ function customScript(roles: RoleId[] = SCRIPT_ROLES): Script {
   };
 }
 
-test("official scripts mark all three core scenarios as supported", () => {
+test("bundled scripts list every playable scenario, including the Al vs Al beta", () => {
   assert.deepEqual(
     OFFICIAL_SCRIPTS.map((entry) => entry.id),
-    ["tb", "bmr", "snv"],
+    ["tb", "bmr", "snv", "alvsal"],
   );
-  for (const id of ["tb", "bmr", "snv"]) {
+  for (const id of ["tb", "bmr", "snv", "alvsal"]) {
     assert.equal(OFFICIAL_SCRIPTS.find((entry) => entry.id === id)!.supported, true);
   }
   assert.equal(OFFICIAL_SCRIPTS.find((entry) => entry.id === "snv")!.roleCount, 25);
+  const alsa = OFFICIAL_SCRIPTS.find((entry) => entry.id === "alvsal")!;
+  assert.equal(alsa.name, "AL VS AL 2.3");
+  assert.equal(alsa.roleCount, 24);
+  assert.equal(alsa.status, "beta");
+});
+
+test("the bundled Al vs Al scenario carries the 24-role roster", () => {
+  const script = alVsAlScript();
+  assert.equal(script.name, "AL VS AL 2.3");
+  assert.equal(script.author, "Ekin");
+  assert.equal(script.roles.length, 24);
+  assert.deepEqual(new Set(script.roles), new Set(AL_VS_AL_ROLES));
+  for (const id of ["alhadikhia", "marionette", "banshee", "balloonist"]) {
+    assert.equal(script.roles.includes(id), true, id + " is in the roster");
+  }
+  assert.equal(scriptRunsAutomatically(script), true);
 });
 
 test("the built-in Trouble Brewing script covers the full playable roster", () => {
@@ -119,12 +142,11 @@ test("rejects unknown, unsupported and traveller-only additions and accepts a mi
     JSON.stringify([...SEVEN.map((id) => ({ id })), { id: "kazali" }]),
     CATALOG,
   );
-  if (foreign.ok) assert.fail("a foreign role must be rejected");
-  assert.equal(foreign.code, "unsupported");
-  assert.deepEqual(foreign.knownUnsupported, ["kazali"]);
-  assert.deepEqual(foreign.unknown, []);
-  assert.match(foreign.error, /Kazali/);
-  assert.match(foreign.error, /Sects and Violets/);
+  if (!foreign.ok) assert.fail("an official character outside the 72 becomes sandbox data");
+  assert.equal(foreign.script.manualOnly, true);
+  assert.ok(foreign.script.roles.includes("kazali"));
+  assert.equal(foreign.script.characters?.kazali?.name, "Kazali");
+  assert.equal(foreign.script.characters?.kazali?.team, "demon");
 
   const mixed = parseScript(
     JSON.stringify([...SEVEN.map((id) => ({ id })), { id: "po" }]),

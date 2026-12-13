@@ -3,10 +3,11 @@ import type { RoleModule } from "../types.ts";
 
 export const role = {
   id: "librarian",
+  intel: { timing: "first", targets: "pair", answer: "outsider" },
   capabilities: [
     {
       kind: "night-step",
-      // Librarian r1721: "You start knowing that 1 of 2 players is a
+      // Librarian r3256: "You start knowing that 1 of 2 players is a
       // particular Outsider. (Or that zero are in play.)" The Librarian is shown
       // the answer on the first night and never wakes again.
       timing: "first",
@@ -15,7 +16,7 @@ export const role = {
     {
       kind: "information",
       infoKind: "librarian",
-      // Librarian r1721: "While preparing the first night", the Storyteller
+      // Librarian r3256: "While preparing the first night", the Storyteller
       // marks an Outsider and one other player. That choice is the answer, so
       // the module does not compute one: it says the answer is the prepared one
       // and that it names an Outsider, the Drunk among them. A drunk or

@@ -59,7 +59,7 @@ test("the Investigator reads no fact, so its decision is the same whether or not
 });
 
 test("the Investigator declares no zero, so an Investigator always learns a character (TB-INVESTIGATOR-01)", () => {
-  // Investigator r2983: "You start knowing that 1 of 2 players is a particular
+  // Investigator r3194: "You start knowing that 1 of 2 players is a particular
   // Minion." The ability has no zero form.
   const decision = resolve();
   assert.equal(decision.kind, "prepared");

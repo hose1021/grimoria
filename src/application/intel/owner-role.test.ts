@@ -33,7 +33,7 @@ const after = (n: number) => event("read", "ravenkeeper", n);
 const during = (n: number) => event("day", "virgin", n, "day");
 const before = (n: number) => event("before", "poisoner", n);
 
-test("A recorded ordinary Minion attack confirms the Imp by the previous night's handoff while a Scarlet Woman may have inherited the following day", () => {
+test("A recorded ordinary Minion attack confirms the Imp by the previous night's handoff while a Scarlet Woman may have inherited the following day (SYS-INTEL-01)", () => {
   const attack = event("attack", "imp", 4);
   for (const token of ["baron", "poisoner", "spy", "recluse"]) {
     const at = timeline(token, attack);

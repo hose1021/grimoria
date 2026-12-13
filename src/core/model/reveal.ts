@@ -80,15 +80,15 @@ export function isRevealStep(step: NightStep): boolean {
 /**
  * The reveal a rule-driven step shows its actor. Each source has its own
  * pinned sequence:
- * - Snake Charmer r2905: YOU ARE, the new alignment, YOU ARE, the new character.
- * - Fang Gu r2974: YOU ARE, the Fang Gu token, YOU ARE, thumbs-down.
- * - Barber r1757 and Pit-Hag r2998: YOU ARE, the new character.
- * - Imp r3116 and Scarlet Woman r3117: YOU ARE, the Demon token.
- * - Exorcist r2973: THIS CHARACTER SELECTED YOU, the Exorcist token, the seat.
- * - Cerenovus r3048: THIS CHARACTER SELECTED YOU, the Cerenovus token, the
+ * - Snake Charmer r3367: YOU ARE, the new alignment, YOU ARE, the new character.
+ * - Fang Gu r3320: YOU ARE, the Fang Gu token, YOU ARE, thumbs-down.
+ * - Barber r3341 and Pit-Hag r3326: YOU ARE, the new character.
+ * - Imp r3242 and Scarlet Woman r3267: YOU ARE, the Demon token.
+ * - Exorcist r3309: THIS CHARACTER SELECTED YOU, the Exorcist token, the seat.
+ * - Cerenovus r3329: THIS CHARACTER SELECTED YOU, the Cerenovus token, the
  *   character the player must be mad about.
- * - Godfather r2394: the character tokens of all Outsiders in play.
- * - Evil Twin r3101: the other twin's seat, then that player's character token.
+ * - Godfather r3279: the character tokens of all Outsiders in play.
+ * - Evil Twin r3323: the other twin's seat, then that player's character token.
  * - Goon r3286: just the new alignment.
  * - Lunatic r3112: the Lunatic's seat, the Lunatic token, the picked players.
  */

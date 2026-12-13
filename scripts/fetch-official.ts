@@ -30,6 +30,21 @@ export interface Manifest {
   version: number;
 }
 
+/** A reviewed pin whose page moved without a normative text change. */
+export interface PinAuditEntry {
+  title: string;
+  revid: number;
+  latest: number;
+  reason: string;
+}
+
+export interface PinAudit {
+  version: number;
+  checked: string;
+  note?: string;
+  kept: PinAuditEntry[];
+}
+
 /** The subset of the MediaWiki revision query this script reads. */
 interface WikiRevision {
   revid: number;
@@ -208,6 +223,19 @@ export async function sync({
   return { written, unchanged, manifestChanged, exitCode: 0 };
 }
 
+/** Reviewed drift: a matching title, pin and latest revision is a kept pin. */
+function readPinAudit(root: string): Map<string, string> {
+  const path = join(root, "docs", "pin-audit.json");
+  if (!existsSync(path)) return new Map();
+  const audit = JSON.parse(readFileSync(path, "utf8")) as Partial<PinAudit>;
+  return new Map(
+    (audit.kept ?? []).map((entry) => [
+      `${entry.title}|${entry.revid}|${entry.latest}`,
+      entry.reason,
+    ]),
+  );
+}
+
 export async function checkDrift({
   root = REPO,
   request = defaultRequest,
@@ -218,6 +246,7 @@ export async function checkDrift({
   root?: string;
 } = {}) {
   const pins = parsePinnedRevisions(readFileSync(join(root, "docs", "rules-matrix.md"), "utf8"));
+  const audit = readPinAudit(root);
   const drift: { latest: number | null; pinned: number; title: string }[] = [];
   const byTitle = new Map<string, Pin[]>();
   for (const pin of pins) {
@@ -240,11 +269,23 @@ export async function checkDrift({
     }
   }
   drift.sort((a, b) => a.title.localeCompare(b.title));
-  for (const entry of drift)
+  const kept: PinAuditEntry[] = [];
+  const unreviewed: typeof drift = [];
+  for (const entry of drift) {
+    const latest = entry.latest;
+    const reason =
+      latest === null ? undefined : audit.get(`${entry.title}|${entry.pinned}|${latest}`);
+    if (latest !== null && reason !== undefined) {
+      kept.push({ title: entry.title, revid: entry.pinned, latest, reason });
+      log(`${entry.title}: pinned r${entry.pinned}, latest r${latest} (kept: ${reason})`);
+      continue;
+    }
+    unreviewed.push(entry);
     log(
       `${entry.title}: pinned r${entry.pinned}, latest ${entry.latest === null ? "missing" : `r${entry.latest}`}`,
     );
-  return { drift, exitCode: drift.length ? 1 : 0 };
+  }
+  return { drift, kept, unreviewed, exitCode: unreviewed.length ? 1 : 0 };
 }
 
 async function main() {

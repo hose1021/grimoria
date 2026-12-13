@@ -76,7 +76,7 @@ test("the Ravenkeeper learns the chosen player's character (TB-RAVENKEEPER-01)",
 });
 
 test("the Ravenkeeper names every character the chosen player may register as (TB-RAVENKEEPER-01)", () => {
-  // Ravenkeeper r3125, Example 2: a Recluse is shown as the Scarlet Woman.
+  // Ravenkeeper r3258, Example 2: a Recluse is shown as the Scarlet Woman.
   const mayBe: RoleId[] = ["recluse", "scarletwoman", "imp"];
   const decision = resolve(context(["3"], { "3": mayBe }));
 

@@ -7,7 +7,7 @@ export const role = {
   capabilities: [
     {
       kind: "night-step",
-      // Clockmaker r2967: "You start knowing"; "During the first night, wake
+      // Clockmaker r3369: "You start knowing"; "During the first night, wake
       // the Clockmaker." Presentation stays in `sv.ts`.
       timing: "first",
       step: { target: "none", infoKind: "number" },
@@ -15,7 +15,7 @@ export const role = {
     {
       kind: "information",
       infoKind: "clockmaker",
-      // Clockmaker r2967: the distance from the Demon to the nearest Minion,
+      // Clockmaker r3369: the distance from the Demon to the nearest Minion,
       // either way around the circle, and a Minion who is dead is still in
       // play (Glossary "In play").
       resolve(context: InformationContext): InformationDecision {

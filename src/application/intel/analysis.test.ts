@@ -199,7 +199,7 @@ test("A continued game under the claimed Saint or Mayor's day condition links th
   }
 });
 
-test("A proven public ability can disagree with the demonstrator's own claim while keeping the demonstrator good", () => {
+test("A proven public ability can disagree with the demonstrator's own claim while keeping the demonstrator good (SYS-INTEL-02, SYS-INTEL-03)", () => {
   for (const [role, value] of [
     ["virgin", "executed"],
     ["slayer", "died"],

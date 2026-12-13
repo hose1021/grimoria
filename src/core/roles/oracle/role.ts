@@ -6,7 +6,7 @@ export const role = {
   capabilities: [
     {
       kind: "night-step",
-      // Oracle r2909: "Each night except the first, wake the Oracle."
+      // Oracle r3358: "Each night except the first, wake the Oracle."
       // Presentation stays in `sv.ts`.
       timing: "other",
       step: { target: "none", infoKind: "number" },
@@ -14,7 +14,7 @@ export const role = {
     {
       kind: "information",
       infoKind: "oracle",
-      // Oracle r2909: how many dead players are evil, counted from the
+      // Oracle r3358: how many dead players are evil, counted from the
       // current roster. The wrapper passes no registrations, so the team is
       // the real one, as the engine counted it.
       resolve(context: InformationContext): InformationDecision {

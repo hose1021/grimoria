@@ -1,7 +1,10 @@
 import type { RoleId, Script } from "./types.js";
 import {
+  CAROUSEL_CHARACTERS,
+  CAROUSEL_ROLE_IDS,
   CHARACTERS,
   SUPPORTED_ROLE_IDS,
+  type CarouselRoleId,
   type CharacterEdition,
   type CharacterRecord,
   type CharacterTeam,
@@ -48,23 +51,34 @@ function editionRoles(edition: CharacterEdition): RoleId[] {
 export const TB = editionPools("tb");
 export const BMR = editionPools("bmr");
 export const SNV = editionPools("snv");
+export const CAROUSEL: Record<RoleTeam, RoleId[]> = CAROUSEL_ROLE_IDS.reduce(
+  (pools, id) => {
+    pools[CAROUSEL_CHARACTERS[id].team].push(id);
+    return pools;
+  },
+  { townsfolk: [], outsider: [], minion: [], demon: [] } as Record<RoleTeam, RoleId[]>,
+);
 
 export const ALL_ROLES = editionRoles("tb");
 export const BMR_ALL = editionRoles("bmr");
 export const SNV_ALL = editionRoles("snv");
+export const CAROUSEL_ALL: RoleId[] = [...CAROUSEL_ROLE_IDS];
 export const SUPPORTED_ROLES: RoleId[] = [...SUPPORTED_ROLE_IDS];
 
-export const ROLE_TEAM = Object.fromEntries(
-  SUPPORTED_ROLE_IDS.map((id) => [id, CHARACTERS[id].team] as const),
-) as Record<RoleId, RoleTeam>;
+export const ROLE_TEAM = Object.fromEntries([
+  ...SUPPORTED_ROLE_IDS.map((id) => [id, CHARACTERS[id].team] as const),
+  ...CAROUSEL_ROLE_IDS.map((id) => [id, CAROUSEL_CHARACTERS[id].team] as const),
+]) as Record<RoleId, RoleTeam>;
 
-export const ROLE_EDITION = Object.fromEntries(
-  SUPPORTED_ROLE_IDS.map((id) => [id, CHARACTERS[id].edition] as const),
-) as Record<RoleId, CharacterEdition>;
+export const ROLE_EDITION = Object.fromEntries([
+  ...SUPPORTED_ROLE_IDS.map((id) => [id, CHARACTERS[id].edition] as const),
+  ...CAROUSEL_ROLE_IDS.map((id) => [id, CAROUSEL_CHARACTERS[id].edition] as const),
+]) as Record<RoleId, CharacterEdition>;
 
 const TB_ROLE_SET = new Set(ALL_ROLES);
 const BMR_ROLE_SET = new Set(BMR_ALL);
 const SNV_ROLE_SET = new Set(SNV_ALL);
+const CAROUSEL_ROLE_SET = new Set(CAROUSEL_ALL);
 
 export const ROLE_NAME_RU: Record<RoleId, string> = {
   washerwoman: "Прачка",
@@ -139,6 +153,12 @@ export const ROLE_NAME_RU: Record<RoleId, string> = {
   nodashii: "Но Даши",
   vigormortis: "Вигормортис",
   vortox: "Вортокс",
+  bountyhunter: "Охотник за головами",
+  general: "Генерал",
+  fisherman: "Рыбак",
+  plaguedoctor: "Чумной доктор",
+  alsaahir: "Аль-Сахир",
+  marionette: "Марионетка",
 };
 
 export const ROLE_NAME: Record<RoleId, string> = {
@@ -214,6 +234,12 @@ export const ROLE_NAME: Record<RoleId, string> = {
   nodashii: "No Dashii",
   vigormortis: "Vigormortis",
   vortox: "Vortox",
+  bountyhunter: "Bounty Hunter",
+  general: "General",
+  fisherman: "Fisherman",
+  plaguedoctor: "Plague Doctor",
+  alsaahir: "Alsaahir",
+  marionette: "Marionette",
 };
 
 // Official app night order. The app orders the Spy last so the Spy sees the
@@ -223,10 +249,15 @@ export const ROLE_NAME: Record<RoleId, string> = {
 // character joins its script's night without editing six lists.
 const FIRST_NIGHT_INTROS: Record<string, true> = { minioninfo: true, demoninfo: true };
 
+function editionOf(id: string): CharacterEdition | undefined {
+  if (Object.hasOwn(CHARACTERS, id)) return CHARACTERS[id as keyof typeof CHARACTERS].edition;
+  if (Object.hasOwn(CAROUSEL_CHARACTERS, id))
+    return CAROUSEL_CHARACTERS[id as CarouselRoleId].edition;
+  return undefined;
+}
+
 function otherNightRoles(edition: CharacterEdition): string[] {
-  return NIGHT_OTHER_ORDER.filter(
-    (id) => CHARACTERS[id as keyof typeof CHARACTERS]?.edition === edition,
-  );
+  return NIGHT_OTHER_ORDER.filter((id) => editionOf(id) === edition);
 }
 
 // Trouble Brewing prints minion info and demon info separately. BMR and Sects &
@@ -236,9 +267,7 @@ function otherNightRoles(edition: CharacterEdition): string[] {
 function firstNightRoles(edition: CharacterEdition): string[] {
   // System steps are not characters; the Set keeps them out of the edition pools.
   const roles = NIGHT_FIRST_ORDER.filter(
-    (id) =>
-      FIRST_NIGHT_INTROS[id] === true ||
-      CHARACTERS[id as keyof typeof CHARACTERS]?.edition === edition,
+    (id) => FIRST_NIGHT_INTROS[id] === true || editionOf(id) === edition,
   );
   if (edition === "tb") return roles;
   return [...new Set(roles.map((id) => (FIRST_NIGHT_INTROS[id] === true ? "info" : id)))];
@@ -250,6 +279,8 @@ export const BMR_NIGHT_FIRST: string[] = firstNightRoles("bmr");
 export const BMR_NIGHT_OTHER: string[] = otherNightRoles("bmr");
 export const SV_NIGHT_FIRST: string[] = firstNightRoles("snv");
 export const SV_NIGHT_OTHER: string[] = otherNightRoles("snv");
+export const CAROUSEL_NIGHT_FIRST: string[] = firstNightRoles("carousel");
+export const CAROUSEL_NIGHT_OTHER: string[] = otherNightRoles("carousel");
 
 export const SYSTEM_STEPS = {
   minioninfo: "Знакомство Приспешников",
@@ -333,6 +364,12 @@ export const ROLE_REMINDERS_RU: Record<RoleId, string[]> = {
   nodashii: ["Отравлен"],
   vigormortis: ["Отравлен"],
   vortox: ["Ложь"],
+  bountyhunter: ["Злой игрок"],
+  general: ["Побеждает"],
+  fisherman: ["Совет"],
+  plaguedoctor: ["Способность"],
+  alsaahir: ["Догадка"],
+  marionette: ["Сосед Демона"],
 };
 
 export function isTbRole(id: RoleId): boolean {
@@ -348,15 +385,17 @@ export function isSnvRole(id: RoleId): boolean {
 }
 
 export function isSupportedRole(id: RoleId): boolean {
-  return TB_ROLE_SET.has(id) || BMR_ROLE_SET.has(id) || SNV_ROLE_SET.has(id);
+  return (
+    TB_ROLE_SET.has(id) || BMR_ROLE_SET.has(id) || SNV_ROLE_SET.has(id) || CAROUSEL_ROLE_SET.has(id)
+  );
 }
 
-export function roleEdition(id: RoleId): "tb" | "bmr" | "snv" | null {
+export function roleEdition(id: RoleId): CharacterEdition | null {
   return Object.hasOwn(ROLE_EDITION, id) ? (ROLE_EDITION[id] ?? null) : null;
 }
 
-export function editionsIn(roles: RoleId[] = []): Set<"tb" | "bmr" | "snv"> {
-  const editions: Set<"tb" | "bmr" | "snv"> = new Set();
+export function editionsIn(roles: RoleId[] = []): Set<CharacterEdition> {
+  const editions: Set<CharacterEdition> = new Set();
   for (const id of roles) {
     const edition = roleEdition(id);
     if (edition) editions.add(edition);
@@ -438,7 +477,7 @@ export function compositionFor(
       outsider += modifier.fromHost ? (godfatherOutsider === -1 ? -1 : 1) : modifier.amount;
     }
   }
-  // Vigormortis r3015: "if there are no Outsider tokens to remove, do not add
+  // Vigormortis r3318: "if there are no Outsider tokens to remove, do not add
   // a Townsfolk token". With nothing to remove the shift changes nothing.
   for (const modifier of modifiers) {
     if (modifier.onlyIfPositive && outsider > 0) outsider += modifier.amount;
@@ -452,10 +491,12 @@ export function compositionFor(
   };
 }
 
-export function bagCounts(roles: RoleId[]): Record<RoleTeam, number> {
+export type TeamOf = (id: RoleId) => RoleTeam | null;
+
+export function bagCounts(roles: RoleId[], teamOf: TeamOf = roleTeam): Record<RoleTeam, number> {
   const counts: Record<RoleTeam, number> = { townsfolk: 0, outsider: 0, minion: 0, demon: 0 };
   for (const id of roles) {
-    const team = roleTeam(id);
+    const team = teamOf(id);
     if (team) counts[team] += 1;
   }
   return counts;
@@ -470,6 +511,7 @@ export type BluffChoices = {
   roles: readonly RoleId[];
   drunkShownId?: RoleId | null;
   recipient: "demon" | "lunatic";
+  teamOf?: TeamOf;
 };
 
 // Lunatic r3112 permits in-play good characters; the real Demon's choices
@@ -479,11 +521,15 @@ export function bluffCandidates({
   roles,
   drunkShownId = null,
   recipient,
+  teamOf = roleTeam,
 }: BluffChoices): RoleId[] {
-  return [...new Set(pool)].filter(
-    (id) =>
-      isGoodRole(id) && (recipient === "lunatic" || (!roles.includes(id) && id !== drunkShownId)),
-  );
+  return [...new Set(pool)].filter((id) => {
+    const team = teamOf(id);
+    return (
+      (team === "townsfolk" || team === "outsider") &&
+      (recipient === "lunatic" || (!roles.includes(id) && id !== drunkShownId))
+    );
+  });
 }
 
 export function randomBluffs(choices: BluffChoices, rng: () => number): RoleId[] | null {
@@ -493,29 +539,31 @@ export function randomBluffs(choices: BluffChoices, rng: () => number): RoleId[]
 
 // A rolled role may be swapped for another role of the same type from the
 // script, but only when the bag still matches the composition the setup sheet
-// asks for (Setup r1361; Baron r2961, Godfather r2394, Fang Gu r2974 and
-// Vigormortis r3015 change the Outsider count).
+// asks for (Setup r1361; Baron r3268, Godfather r3279, Fang Gu r3320 and
+// Vigormortis r3318 change the Outsider count).
 export function swapCandidates({
   count,
   roles,
   pool,
   from,
   godfatherOutsider = 1,
+  teamOf = roleTeam,
 }: {
   count: number;
   roles: readonly RoleId[];
   pool: readonly RoleId[];
   from: RoleId;
   godfatherOutsider?: 1 | -1 | undefined;
+  teamOf?: TeamOf;
 }): RoleId[] {
-  const team = roleTeam(from);
+  const team = teamOf(from);
   if (!team || !roles.includes(from)) return [];
   return [...new Set(pool)].filter((id) => {
-    if (id === from || roles.includes(id) || roleTeam(id) !== team) return false;
+    if (id === from || roles.includes(id) || teamOf(id) !== team) return false;
     const next = roles.map((role) => (role === from ? id : role));
     const need = compositionFor(count, next, godfatherOutsider);
     if (!need) return false;
-    const have = bagCounts(next);
+    const have = bagCounts(next, teamOf);
     return TEAMS.every((key) => have[key] === need[key]);
   });
 }
@@ -535,7 +583,7 @@ export type SwappableBag = {
 export type BagSwap = Omit<SwappableBag, "count" | "lunaticShownExplicit" | "godfatherOutsider">;
 
 // Swap one role and repair what depended on the old bag: the Drunk's mask and
-// the Demon's bluffs must stay out of play (Drunk r3165), the Lunatic sees a
+// the Demon's bluffs must stay out of play (Drunk r3271), the Lunatic sees a
 // Demon, and the Evil Twin's good twin follows the swapped seat. Choices the
 // Storyteller already made are kept while they stay legal; only a broken one
 // is redrawn. Returns null for a swap `swapCandidates` would not offer.
@@ -545,6 +593,7 @@ export function swapBagRole(
   to: RoleId,
   pool: readonly RoleId[],
   rng: () => number,
+  teamOf: TeamOf = roleTeam,
 ): BagSwap | null {
   const offered = swapCandidates({
     count: bag.count,
@@ -552,6 +601,7 @@ export function swapBagRole(
     pool,
     from,
     godfatherOutsider: bag.godfatherOutsider,
+    teamOf,
   });
   if (!offered.includes(to)) return null;
   const roles = bag.roles.map((role) => (role === from ? to : role));
@@ -561,7 +611,7 @@ export function swapBagRole(
   if (roles.includes("drunk")) {
     const current = bag.drunkShownId;
     const masks = [...new Set(pool)].filter(
-      (id) => roleTeam(id) === "townsfolk" && !roles.includes(id),
+      (id) => teamOf(id) === "townsfolk" && !roles.includes(id),
     );
     if (current && masks.includes(current)) drunkShownId = current;
     else {
@@ -573,13 +623,13 @@ export function swapBagRole(
   let bluffs: RoleId[] = [];
   const needed = requiredBluffs(bag.count);
   if (needed) {
-    const candidates = bluffCandidates({ pool, roles, drunkShownId, recipient: "demon" });
+    const candidates = bluffCandidates({ pool, roles, drunkShownId, recipient: "demon", teamOf });
     bluffs = kept.filter((id) => candidates.includes(id)).slice(0, needed);
     const spare = candidates.filter((id) => !bluffs.includes(id));
     bluffs = bluffs.concat(take(spare, Math.min(needed - bluffs.length, spare.length), rng));
   }
 
-  const demon = roles.find((id) => roleTeam(id) === "demon") ?? null;
+  const demon = roles.find((id) => teamOf(id) === "demon") ?? null;
   const lunatic = roles.includes("lunatic");
   return {
     roles,
@@ -594,7 +644,7 @@ export function swapBagRole(
     evilTwinGoodId: !roles.includes("eviltwin")
       ? null
       : bag.evilTwinGoodId === from
-        ? isGoodRole(to)
+        ? teamOf(to) === "townsfolk" || teamOf(to) === "outsider"
           ? to
           : null
         : bag.evilTwinGoodId,
@@ -617,10 +667,10 @@ function take<T>(pool: T[], count: number, rng: () => number): T[] {
   return shuffle(pool, rng).slice(0, count);
 }
 
-function teamsIn(pool: RoleId[]): Record<RoleTeam, RoleId[]> {
+function teamsIn(pool: RoleId[], teamOf: TeamOf = roleTeam): Record<RoleTeam, RoleId[]> {
   const teams: Record<RoleTeam, RoleId[]> = { townsfolk: [], outsider: [], minion: [], demon: [] };
   for (const id of pool) {
-    const team = roleTeam(id);
+    const team = teamOf(id);
     if (team && teams[team]) teams[team].push(id);
   }
   return teams;
@@ -640,14 +690,15 @@ export function randomBag(
   count: number,
   rng: () => number = Math.random,
   pool: RoleId[] = ALL_ROLES,
-  options: { godfatherOutsider?: 1 | -1 } = {},
+  options: { godfatherOutsider?: 1 | -1; teamOf?: TeamOf } = {},
 ): RandomBag {
   const base = COMPOSITION[count];
   if (!base) {
     throw Object.assign(new Error("Неподдерживаемое число игроков."), { code: "count" });
   }
   const [, , baseMinion, baseDemon] = base;
-  const teams = teamsIn(pool);
+  const teamOf = options.teamOf ?? roleTeam;
+  const teams = teamsIn(pool, teamOf);
 
   if (teams.minion.length < baseMinion || teams.demon.length < baseDemon) {
     throw Object.assign(new Error("В сценарии не хватает ролей для " + count + " игроков."), {
@@ -701,8 +752,8 @@ export function randomBag(
     const goodUnused = teams.townsfolk
       .concat(teams.outsider)
       .filter((id) => !roles.includes(id) && id !== drunkShownId);
-    const preferred = goodUnused.filter((id) => roleTeam(id) === "townsfolk");
-    const bluffPool = preferred.concat(goodUnused.filter((id) => roleTeam(id) === "outsider"));
+    const preferred = goodUnused.filter((id) => teamOf(id) === "townsfolk");
+    const bluffPool = preferred.concat(goodUnused.filter((id) => teamOf(id) === "outsider"));
     if (bluffPool.length < 3) {
       throw Object.assign(new Error("В сценарии не хватает добрых ролей для блефов Демона."), {
         code: "composition-impossible",
@@ -739,10 +790,12 @@ export function bagErrors({
   roles = [],
   bluffs = [],
   drunkShownId = null,
+  marionetteShownId = null,
   lunaticShownId,
   herringId = null,
   pool = ALL_ROLES,
   godfatherOutsider = 1,
+  teamOf = roleTeam,
 }: {
   count: number;
   roles?: RoleId[];
@@ -752,9 +805,11 @@ export function bagErrors({
   // the Lunatic is illegal without a shown Demon, so an omitted field is
   // treated as a missing mask.
   lunaticShownId?: RoleId | null;
+  marionetteShownId?: RoleId | null;
   herringId?: RoleId | null;
   pool?: RoleId[];
   godfatherOutsider?: 1 | -1;
+  teamOf?: TeamOf;
 }): SetupProblem[] {
   const errors: SetupProblem[] = [];
   const add = (code: string, message: string, vars?: Record<string, string | number>) =>
@@ -779,13 +834,15 @@ export function bagErrors({
     add("duplicate", "Одна роль выбрана дважды.");
   }
   for (const id of roles) {
-    if (!isSupportedRole(id)) add("unknown", `Неизвестная роль: ${id}.`, { role: id });
+    // A script may define its own characters; the pool is the authority there.
+    if (!isSupportedRole(id) && !inScript.has(id))
+      add("unknown", `Неизвестная роль: ${id}.`, { role: id });
     else if (!inScript.has(id))
       add("outside-script", `${roleLabel(id)} не входит в выбранный сценарий.`, { role: id });
   }
 
   const required = compositionFor(count, roles, godfatherOutsider);
-  const got = bagCounts(roles);
+  const got = bagCounts(roles, teamOf);
   if (required) {
     const impossible =
       required.townsfolk < 0 || required.outsider < 0 || required.minion < 0 || required.demon < 0;
@@ -838,7 +895,7 @@ export function bagErrors({
   if (drunk) {
     if (!drunkShownId) {
       add("drunk-shown", "Выберите Горожанина, которого увидит Пьяница.");
-    } else if (roleTeam(drunkShownId) !== "townsfolk") {
+    } else if (teamOf(drunkShownId) !== "townsfolk") {
       add("drunk-team", "Пьянице можно показать только Горожанина.", { shown: drunkShownId });
     } else if (!inScript.has(drunkShownId)) {
       add("drunk-outside-script", "Показанная Пьянице роль не входит в выбранный сценарий.", {
@@ -857,7 +914,7 @@ export function bagErrors({
   if (roles.includes("lunatic")) {
     if (!lunaticShownId) {
       add("lunatic-shown", "Выберите Демона, которого увидит Безумец.");
-    } else if (roleTeam(lunaticShownId) !== "demon") {
+    } else if (teamOf(lunaticShownId) !== "demon") {
       add("lunatic-team", "Безумцу можно показать только Демона.", { shown: lunaticShownId });
     } else if (!inScript.has(lunaticShownId)) {
       add("lunatic-outside-script", "Показанный Безумцу Демон не входит в выбранный сценарий.", {
@@ -867,6 +924,34 @@ export function bagErrors({
   } else if (lunaticShownId) {
     add("lunatic-unused", "Показанный Демон Безумца задан, но Безумца нет в игре.", {
       shown: lunaticShownId,
+    });
+  }
+
+  // Marionette r3474: the player thinks they are a good character. A missing
+  // or non-good mask cannot be shown, so the bag with a Marionette is illegal
+  // without one.
+  if (roles.includes("marionette")) {
+    if (!marionetteShownId) {
+      add("marionette-shown", "Выберите доброго персонажа, которого увидит Марионетка.");
+    } else if (
+      teamOf(marionetteShownId) !== "townsfolk" &&
+      teamOf(marionetteShownId) !== "outsider"
+    ) {
+      add("marionette-team", "Марионетке можно показать только доброго персонажа.", {
+        shown: marionetteShownId,
+      });
+    } else if (!inScript.has(marionetteShownId)) {
+      add("marionette-outside-script", "Показанный Марионетке персонаж не входит в сценарий.", {
+        shown: marionetteShownId,
+      });
+    } else if (roles.includes(marionetteShownId)) {
+      add("marionette-inplay", "Показанный Марионетке персонаж не должен быть в игре.", {
+        shown: marionetteShownId,
+      });
+    }
+  } else if (marionetteShownId) {
+    add("marionette-unused", "Показанный персонаж Марионетки задан, но Марионетки нет в игре.", {
+      shown: marionetteShownId,
     });
   }
 
@@ -884,7 +969,9 @@ export function bagErrors({
     add("bluffs-duplicate", "Блефы не должны повторяться.");
   }
   for (const id of bluffs) {
-    if (!isGoodRole(id)) add("bluffs-team", `${roleLabel(id)} — не добрая роль.`, { role: id });
+    const bluffTeam = teamOf(id);
+    if (bluffTeam !== "townsfolk" && bluffTeam !== "outsider")
+      add("bluffs-team", `${roleLabel(id)} — не добрая роль.`, { role: id });
     else if (!inScript.has(id))
       add("bluffs-outside-script", `${roleLabel(id)} не входит в выбранный сценарий.`, {
         role: id,
@@ -907,7 +994,8 @@ export function bagErrors({
   }
   if (herringId) {
     const target = roles.find((id) => id === herringId);
-    if (target && !isGoodRole(target)) {
+    const targetTeam = target ? teamOf(target) : null;
+    if (target && targetTeam !== "townsfolk" && targetTeam !== "outsider") {
       add("herring-team", "Ложная цель Гадалки должна быть доброй ролью.", { role: herringId });
     }
   }
@@ -935,6 +1023,7 @@ export function roleLabel(id: RoleId | null | undefined): string {
 export function nightSequence(night: number, edition: string = "tb"): string[] {
   if (edition === "bmr") return night === 1 ? BMR_NIGHT_FIRST : BMR_NIGHT_OTHER;
   if (edition === "snv") return night === 1 ? SV_NIGHT_FIRST : SV_NIGHT_OTHER;
+  if (edition === "carousel") return night === 1 ? CAROUSEL_NIGHT_FIRST : CAROUSEL_NIGHT_OTHER;
   return night === 1 ? NIGHT_FIRST : NIGHT_OTHER;
 }
 

@@ -127,11 +127,11 @@ test("every player has exactly one in-script character and no rule record points
       pattern: /Роль вне сценария/,
     },
     {
-      name: "a shown character is unknown",
+      name: "a shown character is outside the script",
       mutate: (draft: GameState) => {
         draft.players["1"].shownRoleId = "not-a-character";
       },
-      pattern: /Показанная роль неизвестна/,
+      pattern: /Показанная роль вне сценария/,
     },
     {
       name: "an effect points at a missing source",

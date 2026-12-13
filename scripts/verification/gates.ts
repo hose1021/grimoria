@@ -14,8 +14,11 @@ import {
   contractSourceFailures,
   coveragePinFailures,
   downgradeFailures,
+  uiContractEvidenceFailures,
+  uiRuleCoverageFailures,
   verifiedCitationFailure,
 } from "./gate-rules.ts";
+import type { UiException } from "./gate-rules.ts";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const DIR = join(ROOT, "docs", "audits", "verification-gates");
@@ -24,6 +27,8 @@ const MANIFEST = join(DIR, "test-manifest.json");
 const COMMANDS = join(DIR, "command-scope.json");
 const ATOMIC = join(DIR, "atomic-map.json");
 const REMOVED_VERIFICATION = join(DIR, "removed-verification.json");
+const UI_CONTRACT_EXCEPTIONS = join(DIR, "ui-contract-exceptions.json");
+const UI_RULE_EXCEPTIONS = join(DIR, "ui-rule-exceptions.json");
 const FINDINGS_TEST = join(ROOT, "scripts", "verification", "findings.test.ts");
 const scopeArg = process.argv.find((arg) => arg.startsWith("--scope="));
 const SCOPE = scopeArg ? scopeArg.slice("--scope=".length) : "all";
@@ -46,6 +51,7 @@ interface UiContract {
   id: string;
   status: string;
   evidence: string;
+  ruleIds: string[];
   testRefs: string[];
   tests?: string;
   source?: string;
@@ -111,6 +117,10 @@ const manifestEntries = new Map(
   [...manifest.tests, ...manifest.browser].map((entry) => [entry.key, entry]),
 );
 const manifestKeys = new Set(manifestEntries.keys());
+const exceptionsIn = (path: string): UiException[] => {
+  const parsed = JSON.parse(read(path)) as { exceptions: UiException[] };
+  return parsed.exceptions;
+};
 
 function sourceFiles(dir: string): string[] {
   const out: string[] = [];
@@ -235,6 +245,27 @@ function checkTrace(): void {
     if (contract.status !== "COMPLIANT")
       finding(`${contract.id} is ${contract.status}: ${contract.note}`);
   }
+  for (const failure of uiContractEvidenceFailures({
+    contracts: trace.uiContracts.map((contract) => ({
+      ...contract,
+      tests: contract.tests ?? "",
+    })),
+    entries: manifestEntries,
+    exceptions: exceptionsIn(UI_CONTRACT_EXCEPTIONS),
+  }))
+    fail(failure);
+  for (const failure of uiRuleCoverageFailures({
+    verifiedRuleIds: trace.engineRules
+      .filter((rule) => rule.level === "verified")
+      .map((rule) => rule.id),
+    contracts: trace.uiContracts.map((contract) => ({
+      id: contract.id,
+      ruleIds: contract.ruleIds,
+    })),
+    contractExceptions: exceptionsIn(UI_CONTRACT_EXCEPTIONS),
+    exceptions: exceptionsIn(UI_RULE_EXCEPTIONS),
+  }))
+    fail(failure);
   for (const rule of trace.engineRules) {
     if (rule.level === "implemented-unverified" || rule.level === "unsupported") {
       finding(`engine rule ${rule.id} is ${rule.level}`);

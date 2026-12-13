@@ -174,7 +174,7 @@ export function IntelEditor({ book, seat, round, entry, onSave, onCancel }: Edit
     for (const value of DAY_INTEL[role] ?? [])
       resultOptions.push({ value, label: intelAnswerLabel(t, value, roleLabel, role) });
   } else if (night?.answer === "number") {
-    const high = role === "empath" ? 2 : book.seats.length;
+    const high = night.maxAnswer ?? book.seats.length;
     for (let value = 0; value <= high; value++)
       resultOptions.push({ value: String(value), label: String(value) });
   } else if (night?.answer === "yesNo") {

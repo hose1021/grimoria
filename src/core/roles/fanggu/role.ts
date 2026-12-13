@@ -5,7 +5,7 @@ export const role = {
   capabilities: [
     {
       kind: "night-step",
-      // Fang Gu r2974: "Each night except the first, wake the Fang Gu."
+      // Fang Gu r3320: "Each night except the first, wake the Fang Gu."
       timing: "other",
       step: { target: "one-any", canKill: true },
       // The host marks the death, or the jump into the first Outsider it kills,

@@ -78,6 +78,7 @@ function recordPending(
 
 // Trouble Brewing domain: night. No DOM or persistence.
 import {
+  editionsIn,
   isBmrScript,
   isManualScript,
   isMixedEdition,
@@ -121,6 +122,7 @@ import { bmrCannotDie, isImpaired, mayorRedirects, protectionFor, soldierSafe } 
 
 import { infoForStep } from "./information.ts";
 import { characterChoices } from "./information-facts.ts";
+import { bountyHunterReveals } from "./information-facts.ts";
 import { demonKillerId } from "../roles/sv-common.ts";
 import { checkWin, evilTwinPartnerMissing } from "./death.ts";
 import { secretsErrors, setupErrors } from "./setup.ts";
@@ -173,7 +175,9 @@ export function targetBounds(step: NightStep): TargetBounds {
         ? 0
         : step.targetMode === "two"
           ? 2
-          : 1;
+          : step.targetMode === "po"
+            ? 3
+            : 1;
   return { min, max: step.bmr || step.sv ? step.maxTargets || 0 : min };
 }
 
@@ -202,6 +206,7 @@ export function makeRoleStep(
     given: null,
     result: null,
     note: null,
+    ...(declared?.noteKey ? { noteKey: declared.noteKey } : {}),
     pending: null,
     done: false,
     skipped: false,
@@ -268,6 +273,8 @@ export function buildNightQueue(
   // Defense in depth: an uncertified mixed pool must never fall through to one
   // edition's builder. The setup path rejects it before play.
   if (isMixedEdition(state.script.roles)) return [];
+  const editions = editionsIn(state.script.roles);
+  if (editions.size === 1 && editions.has("carousel")) return buildCarouselNightQueue(state);
   if (isBmrScript(state.script)) return buildBmrNightQueue(state, ports);
   if (isSnvScript(state.script)) return buildSvNightQueue(state, ports);
   return buildTbNightQueue(state);
@@ -323,6 +330,27 @@ function buildTbNightQueue(state: GameState): NightStep[] {
 }
 
 /**
+ * The carousel queue. Each character declares whether it wakes; the builder
+ * skips a conditional step, which a death or another trigger queues.
+ */
+export function buildCarouselNightQueue(state: GameState): NightStep[] {
+  const night = nightAt(state).number;
+  const sequence = nightSequence(night, "carousel");
+  const steps: NightStep[] = [];
+  const living = livingPlayers(state);
+  sequence.forEach((roleId, index) => {
+    const spec = nightStepFor(roleModule(roleId), night);
+    if (!spec || spec.conditional) return;
+    const actor = spec.actor
+      ? spec.actor(state, night)
+      : (living.find((player) => effectiveRoleId(player) === roleId) ?? null);
+    if (!actor) return;
+    steps.push(makeRoleStep(state, index, roleId, actor, spec.extra?.(state, night) ?? {}));
+  });
+  return steps;
+}
+
+/**
  * Composes the queues of every supported edition present in a certified mixed
  * script. Each builder keeps its own role declarations and step keys; only the
  * merged order comes from the official nightsheet. An exact single-edition
@@ -338,6 +366,7 @@ export function buildMixedNightQueue(
     ...buildTbNightQueue(state),
     ...buildBmrNightQueue(state, ports),
     ...buildSvNightQueue(state, ports),
+    ...buildCarouselNightQueue(state),
   ].filter(
     // The introduction pair is rebuilt below at its official position. Every
     // other system step is a rule-driven reveal with its own pinned placement,
@@ -460,6 +489,89 @@ export function pruneDeadSteps(state: GameState, ports: CommandExecutionContext)
   }
 }
 
+/**
+ * Plague Doctor r3455: when the Plague Doctor dies, the Storyteller gains a
+ * Minion ability. The engine cannot use that ability; it records the trigger
+ * for the host, once per death.
+ */
+function logPlagueDoctorDeath(state: GameState, ports: CommandExecutionContext) {
+  const death = state.deaths.find((entry) => entry.roleId === "plaguedoctor");
+  if (!death) return;
+  const title = "Чумной доктор: смерть";
+  if (state.log.some((entry) => entry.title === title)) return;
+  addLog(
+    state,
+    {
+      secret: true,
+      kind: "ability",
+      title,
+      detail: "Ведущий получает способность Приспешника. Примените её вручную.",
+      playerId: death.playerId,
+    },
+    ports,
+  );
+}
+
+/**
+ * Banshee r3395: "If the Demon kills you, all players learn this." The
+ * announcement is public; a kill by anything but the Demon, or a Banshee
+ * without the ability, stays silent. The extra nomination and vote are a
+ * table rule the host tracks.
+ */
+function logBansheeDeath(state: GameState, ports: CommandExecutionContext) {
+  const death = state.deaths.find(
+    (entry) => entry.roleId === "banshee" && entry.demon === true && entry.impaired !== true,
+  );
+  if (!death) return;
+  const title = "Банши: пробуждение";
+  if (state.log.some((entry) => entry.title === title)) return;
+  addLog(
+    state,
+    {
+      secret: false,
+      kind: "ability",
+      title,
+      detail:
+        "Банши погибла от Демона. Все игроки узнают это. Она может номинировать дважды за день и голосовать дважды за номинацию.",
+      playerId: death.playerId,
+    },
+    ports,
+  );
+}
+
+/**
+ * The carousel's conditional additions. The Bounty Hunter queues its repeat
+ * once per death, at the printed other-night position, without repeating a
+ * shown player. The Plague Doctor logs its death so the host gains the Minion
+ * ability. The Banshee announces a Demon kill publicly.
+ */
+export function appendCarouselConditionalSteps(
+  state: GameState,
+  ports: CommandExecutionContext = systemPorts,
+) {
+  logPlagueDoctorDeath(state, ports);
+  logBansheeDeath(state, ports);
+  const night = nightAt(state).number;
+  const holder = orderedPlayers(state).find(
+    (player) => player.alive && player.roleId === "bountyhunter",
+  );
+  if (!holder) return;
+  const reveals = bountyHunterReveals(state);
+  const latest = reveals[reveals.length - 1];
+  if (!latest || night <= latest.night) return;
+  const died = state.deaths.some(
+    (death) => death.playerId === latest.playerId && death.number >= latest.night,
+  );
+  if (!died) return;
+  if (state.night.queue.some((step) => step.roleId === "bountyhunter")) return;
+  const rank = nightOrderRank("bountyhunter", night);
+  const step = makeRoleStep(state, rank >= 0 ? rank : 1000, "bountyhunter", holder, {
+    infoKind: "player",
+    noteKey: "note.carousel.bountyhunter",
+  });
+  insertStepInto(state.night.queue, step);
+}
+
 export function appendConditionalSteps(
   state: GameState,
   ports: CommandExecutionContext = systemPorts,
@@ -473,7 +585,13 @@ export function appendConditionalSteps(
     appendSvConditionalSteps(state, ports);
     reconcileVigormortisPoison(state);
     appendTbConditionalSteps(state, ports, demonChangeCause);
+    appendCarouselConditionalSteps(state, ports);
     normalizeMixedQueue(state.night.queue, nightAt(state).number);
+    return;
+  }
+  const editions = editionsIn(state.script.roles);
+  if (editions.size === 1 && editions.has("carousel")) {
+    appendCarouselConditionalSteps(state, ports);
     return;
   }
   if (isBmrScript(state.script)) {
@@ -582,6 +700,7 @@ export function startNight(state: GameState, ports: CommandExecutionContext = sy
   state.day.number = state.night.number;
   state.night.demonChanged = false;
   state.night.queue = buildNightQueue(state, ports);
+  appendCarouselConditionalSteps(state, ports);
   state.night.currentIndex = 0;
   state.setup.ready = true;
   addLog(
@@ -744,6 +863,9 @@ export function completeStep(
   if (!step.bmr && !step.sv && step.targetMode === "two" && targets.length !== 2) {
     return { ok: false, errorCode: "error.41", error: "Выберите двух разных игроков." };
   }
+  if (!step.bmr && !step.sv && step.targetMode === "po" && targets.length !== 3) {
+    return { ok: false, errorCode: "error.39", error: "Выберите трёх игроков." };
+  }
 
   if (step.kind === "system") {
     return completeSystemStep(state, step, options, ports);
@@ -802,16 +924,14 @@ export function completeStep(
       }
     }
     let pending: PendingChoice | null = null;
-    if (step.infoKind !== "none") {
+    // The Gambler's step owns no information, but a guess that a Spy or
+    // Recluse may register as needs the Storyteller's answer. Older journals
+    // recorded no answer, so their step must not grow one on replay.
+    const info = infoForStep(state, step, options, ports);
+    if (step.infoKind !== "none" || info.needsChoice) {
       // A note-only Bad Moon Rising answer is free-form narration; a step that
       // computes options is held to them like every other information step.
-      const checked = validateGiven(
-        state,
-        step,
-        infoForStep(state, step, options, ports),
-        options,
-        ports.rulesetVersion,
-      );
+      const checked = validateGiven(state, step, info, options, ports.rulesetVersion);
       if ("rejection" in checked) return checked.rejection;
       pending = checked.pending;
     }

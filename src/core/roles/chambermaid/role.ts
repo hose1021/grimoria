@@ -12,7 +12,7 @@ export const role = {
       step: {
         target: "two",
         infoKind: "number",
-        // Chambermaid r1784: needs two players other abilities see as alive and
+        // Chambermaid r3310: needs two players other abilities see as alive and
         // can legally choose. A registered-dead Zombuul is not a legal choice.
         actor(state) {
           const holder = roleHolder(state, "chambermaid");
@@ -28,7 +28,7 @@ export const role = {
     {
       kind: "information",
       infoKind: "chambermaid",
-      // Chambermaid r2966: how many chosen characters woke tonight to use
+      // Chambermaid r3310: how many chosen characters woke tonight to use
       // their ability. The wake set is the whole night, so a role printed
       // after the Chambermaid (the Mathematician, the jinx) still counts.
       resolve(context: InformationContext): InformationDecision {
