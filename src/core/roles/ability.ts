@@ -250,6 +250,7 @@ export type DayActionKind =
   | "slayer-shot"
   | "artist-question"
   | "fisherman-advice"
+  | "alsaahir-guess"
   | "savant-visit"
   | "juggler-guess"
   | "gossip-statement"
@@ -262,7 +263,7 @@ export interface DayContext {
   readonly actorId: string;
   readonly action: Exclude<
     DayActionKind,
-    "artist-question" | "fisherman-advice" | "savant-visit" | "juggler-guess"
+    "artist-question" | "fisherman-advice" | "alsaahir-guess" | "savant-visit" | "juggler-guess"
   >;
   readonly targetIds: readonly string[];
   readonly targetId: string;
@@ -295,6 +296,18 @@ export interface FishermanAdviceContext {
 export type FishermanAdviceDecision =
   | { readonly ok: true; readonly advice: string }
   | { readonly ok: false; readonly errorCode: "error.82" | "error.83"; readonly error: string };
+
+/** Facts for the Alsaahir's public Minion and Demon guess. */
+export interface AlsaahirGuessContext {
+  readonly spent: boolean;
+  readonly minionIds: readonly string[];
+  readonly demonIds: readonly string[];
+  hasPlayer(playerId: string): boolean;
+}
+
+export type AlsaahirGuessDecision =
+  | { readonly ok: true; readonly minionIds: string[]; readonly demonIds: string[] }
+  | { readonly ok: false; readonly errorCode: "error.84" | "error.85"; readonly error: string };
 
 /** Facts that determine the information a Savant can receive. */
 export interface SavantInformationContext {
@@ -634,6 +647,11 @@ export type RoleCapability =
       readonly kind: "day-action";
       readonly action: "fisherman-advice";
       readonly resolve: (context: FishermanAdviceContext) => FishermanAdviceDecision;
+    }
+  | {
+      readonly kind: "day-action";
+      readonly action: "alsaahir-guess";
+      readonly resolve: (context: AlsaahirGuessContext) => AlsaahirGuessDecision;
     }
   | {
       readonly kind: "day-action";

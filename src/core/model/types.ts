@@ -24,6 +24,7 @@ export type CommandType =
   | "jugglerGuess"
   | "artistQuestion"
   | "fishermanAdvice"
+  | "alsaahirGuess"
   | "savantVisit"
   | "recordAbnormal"
   | "moonchildChoice"

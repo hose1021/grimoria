@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "CAR-ALSAAHIR-01",
+      "roleId": "alsaahir",
+      "edition": "carousel",
+      "level": "host-choice",
+      "revision": "r3386",
+      "requirement": "Each day, if you publicly guess which players are Minion(s) and which are Demon(s), good wins.",
+      "assertingTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Alsaahir wins for good on a correct public guess (CAR-ALSAAHIR-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a wrong Alsaahir guess spends the day and does not win (CAR-ALSAAHIR-01)"
+        }
+      ]
+    }
+  ]
+}

@@ -18,6 +18,7 @@ import type { GameState, NightStep, Player, Role, RoleId } from "../../../core/m
 import {
   abnormalLedgerConsumer,
   artistProjection,
+  alsaahirProjection,
   daySweetheartProjection,
   fishermanProjection,
   jugglerProjections,
@@ -356,6 +357,7 @@ type DayHelpForm =
   | "slayer"
   | "artist"
   | "fisherman"
+  | "alsaahir"
   | "savant"
   | "gossip"
   | "juggler"
@@ -384,6 +386,7 @@ export function dayHelpForms(state: GameState): DayHelpForm[] {
     const artist = artistProjection(state);
     if (artist && !artist.used) forms.push("artist");
     if (fishermanProjection(state)) forms.push("fisherman");
+    if (alsaahirProjection(state)) forms.push("alsaahir");
     for (const holder of savantProjections(state)) {
       if (!holder.visitedToday) forms.push("savant");
     }

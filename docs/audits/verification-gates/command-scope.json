@@ -36,7 +36,8 @@
     "importGame",
     "recordKlutzChoice",
     "recordKlutzHistory",
-    "fishermanAdvice"
+    "fishermanAdvice",
+    "alsaahirGuess"
   ],
   "product": [
     "openNominations",

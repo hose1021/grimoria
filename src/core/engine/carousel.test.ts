@@ -76,6 +76,22 @@ const PLAGUE_ASSIGNMENT: Record<string, RoleId> = {
   "6": "imp",
 };
 
+const ALSA_SCRIPT: Script = {
+  id: "carousel-alsaahir",
+  name: "Carousel Alsaahir",
+  edition: "carousel",
+  source: "file",
+  roles: ["alsaahir", "chef", "empath", "poisoner", "imp"],
+};
+
+const ALSA_ASSIGNMENT: Record<string, RoleId> = {
+  "1": "alsaahir",
+  "2": "chef",
+  "3": "empath",
+  "4": "poisoner",
+  "5": "imp",
+};
+
 function poison(state: GameState, playerId: string, sourceId = "4") {
   state.effects.push({
     id: "test-poison-" + playerId,
@@ -288,4 +304,35 @@ test("the dead Plague Doctor records the gained Minion ability once (CAR-PLAGUED
   appendCarouselConditionalSteps(state);
   assert.equal(state.log.filter((entry) => entry.title === "Чумной доктор: смерть").length, 1);
   assert.equal(JSON.stringify(publicGameView(state)).includes("Чумной доктор"), false);
+});
+
+test("the Alsaahir wins for good on a correct public guess (CAR-ALSAAHIR-01)", () => {
+  const { state, run } = startGameWith(ALSA_SCRIPT, ALSA_ASSIGNMENT, {});
+  finishNight(state);
+  run("endNight", {});
+  assert.equal(state.phase, "day");
+  run("alsaahirGuess", { playerId: "1", minionIds: ["4"], demonIds: ["5"] });
+  assert.equal(state.winner?.team, "good");
+  assert.equal(state.winner?.reason, "alsaahir");
+  assert.equal(state.phase, "over");
+});
+
+test("a wrong Alsaahir guess spends the day and does not win (CAR-ALSAAHIR-01)", () => {
+  const { state, run, runtime } = startGameWith(ALSA_SCRIPT, ALSA_ASSIGNMENT, {});
+  finishNight(state);
+  run("endNight", {});
+  run("alsaahirGuess", { playerId: "1", minionIds: ["2"], demonIds: ["5"] });
+  assert.equal(state.winner, null);
+  assert.equal(state.players["1"]!.used.alsaahirDay, state.day.number);
+  const second = applyCommand(
+    state,
+    {
+      id: "alsa-again",
+      type: "alsaahirGuess",
+      payload: { playerId: "1", minionIds: ["4"], demonIds: ["5"] },
+      at: AT,
+    } as Command,
+    runtime,
+  );
+  assert.notEqual(second.status, "allowed");
 });

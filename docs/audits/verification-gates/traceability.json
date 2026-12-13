@@ -35446,6 +35446,23 @@
       "source": "registry"
     },
     {
+      "id": "CAR-ALSAAHIR-01",
+      "role": "alsaahir",
+      "level": "host-choice",
+      "revision": "r3386",
+      "citations": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Alsaahir wins for good on a correct public guess (CAR-ALSAAHIR-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a wrong Alsaahir guess spends the day and does not win (CAR-ALSAAHIR-01)"
+        }
+      ],
+      "source": "registry"
+    },
+    {
       "id": "CAR-BOUNTYHUNTER-01",
       "role": "bountyhunter",
       "level": "host-choice",
@@ -41319,7 +41336,7 @@
   ],
   "summary": {
     "officialRules": 523,
-    "engineRules": 186,
+    "engineRules": 187,
     "uiContracts": 85,
     "ENGINE_VERIFIED": 392,
     "UI_COVERED": 210,

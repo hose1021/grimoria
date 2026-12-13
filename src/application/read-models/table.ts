@@ -183,6 +183,13 @@ export function fishermanProjection(state: GameState): { playerId: string } | nu
   return player && !player.used.fisherman ? { playerId: player.id } : null;
 }
 
+export function alsaahirProjection(state: GameState): { playerId: string } | null {
+  const player = orderedPlayers(state).find(
+    (candidate) => candidate.alive && hasAbility(candidate, "alsaahir"),
+  );
+  return player && player.used.alsaahirDay !== state.day.number ? { playerId: player.id } : null;
+}
+
 export interface JugglerProjection {
   holder: Player;
   guesses: Juggler["guesses"] | null;

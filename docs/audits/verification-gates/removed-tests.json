@@ -274,6 +274,7 @@
     "scripts/role-ownership.test.ts::the ledger covers all 72 supported roles once": "#481 adds the carousel engine module to the ledger, so the count becomes 73.",
     "scripts/role-ownership.test.ts::the ledger covers all 73 supported roles once": "#481 adds the General to the ledger, so the count becomes 74.",
     "scripts/role-ownership.test.ts::the ledger covers all 74 supported roles once": "#481 adds the Fisherman to the ledger, so the count becomes 75.",
-    "scripts/role-ownership.test.ts::the ledger covers all 75 supported roles once": "#481 adds the Plague Doctor to the ledger, so the count becomes 76."
+    "scripts/role-ownership.test.ts::the ledger covers all 75 supported roles once": "#481 adds the Plague Doctor to the ledger, so the count becomes 76.",
+    "scripts/role-ownership.test.ts::the ledger covers all 76 supported roles once": "#481 adds the Alsaahir to the ledger, so the count becomes 77."
   }
 }

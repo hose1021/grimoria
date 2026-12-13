@@ -947,7 +947,7 @@ function dayAbilityHolder(
   state: GameState,
   playerId: string,
   roleId: RoleId,
-  type: "artistQuestion" | "fishermanAdvice" | "savantVisit",
+  type: "artistQuestion" | "fishermanAdvice" | "alsaahirGuess" | "savantVisit",
 ): DayAbilityLookup {
   const guard = lifecycleGuard(state, type);
   if (guard) return { ok: false, result: guard };
@@ -1036,6 +1036,61 @@ export function fishermanAdvice(
     ports,
   );
   return { ok: true };
+}
+
+// Alsaahir r3386: "Each day, if you publicly guess which players are Minion(s)
+// and which Demon(s), good wins." The guess is the player's public statement;
+// the engine compares it with the real teams and awards the good win.
+export function alsaahirGuess(
+  state: GameState,
+  playerId: string,
+  minionIds: readonly string[],
+  demonIds: readonly string[],
+  ports: CommandExecutionContext = systemPorts,
+) {
+  const lookup = dayAbilityHolder(state, playerId, "alsaahir", "alsaahirGuess");
+  if (!lookup.ok) return lookup.result;
+  const player = lookup.player;
+  const action = dayActionFor(roleModule("alsaahir"), "alsaahir-guess");
+  if (!action)
+    return { ok: false, errorCode: "error.5", error: "Способность Аль-Сахира не объявлена." };
+  const decision = action.resolve({
+    spent: player.used.alsaahirDay === state.day.number,
+    minionIds,
+    demonIds,
+    hasPlayer: (id) => Boolean(playerById(state, id)),
+  });
+  if (!decision.ok) return decision;
+  player.used.alsaahirDay = state.day.number;
+
+  const idsOf = (team: string) =>
+    orderedPlayers(state)
+      .filter((candidate) => roleTeam(candidate.roleId || "") === team)
+      .map((candidate) => candidate.id);
+  const sameSet = (guessed: readonly string[], actual: readonly string[]) =>
+    guessed.length === actual.length && guessed.every((id) => actual.includes(id));
+  const correct =
+    sameSet(decision.minionIds, idsOf("minion")) && sameSet(decision.demonIds, idsOf("demon"));
+
+  addLog(
+    state,
+    {
+      secret: true,
+      kind: "ability",
+      title: "Аль-Сахир: догадка",
+      detail:
+        "Приспешники: " +
+        (decision.minionIds.join(", ") || "—") +
+        "; Демон: " +
+        (decision.demonIds.join(", ") || "—") +
+        "; " +
+        (correct ? "верно." : "неверно."),
+      playerId: player.id,
+    },
+    ports,
+  );
+  if (correct) return setWinner(state, "good", "alsaahir", ports);
+  return { ok: true, correct: false };
 }
 
 function savantInformationContext(state: GameState, playerId: string): SavantInformationContext {
