@@ -16,7 +16,12 @@ export const role = {
     {
       kind: "night-step",
       timing: "other",
-      step: { target: "none", infoKind: "player", noteKey: "note.carousel.bountyhunter" },
+      step: {
+        target: "none",
+        infoKind: "player",
+        noteKey: "note.carousel.bountyhunter",
+        conditional: true,
+      },
     },
     {
       kind: "information",

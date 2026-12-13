@@ -1421,6 +1421,10 @@ export default {
     "Oyunçu seçin: zəhərlənir. Mühərrik əvvəlki qurbanın ölümünü həll edib yeni zəhəri tətbiq edir.",
   "note.bmr.grandmotherDeath": "Demon nəvəni öldürdü. Nənə ölür.",
   "note.carousel.bountyhunter": "Baş ovçusuna bir pis oyunçu göstərin.",
+  "note.carousel.general": "Hekayəçidən soruşun: hansı tərəf qazanır?",
+  alignmentGood: "Yaxşı qazanır",
+  alignmentEvil: "Pis qazanır",
+  alignmentNeither: "Heç biri qazanmır",
   infoPlayerResult: "Bilirsiniz ki, {player} pisdir.",
   "note.bmr.innkeeper":
     "İki oyunçu seçin: bu gecə təhlükəsizdirlər. Hansının gün batana qədər sərxoş olduğunu qərar verin.",

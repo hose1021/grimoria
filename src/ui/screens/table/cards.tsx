@@ -31,6 +31,7 @@ import { ALL_ROLES, isManualScript } from "../../../core/model/rules.ts";
 import { roleSupportEntries } from "../../../core/model/support.ts";
 import type { ArtistAnswer, NightStep, SavantTruth } from "../../../core/model/types.ts";
 import {
+  alignmentLabelKey,
   applyGiven,
   canMarkStepDeaths,
   causeText,
@@ -631,6 +632,12 @@ function GivenSelect({
   } else if (info.kind === "player") {
     kind = "player";
     options = info.options ? (info.options as Array<string | number | boolean>) : [];
+  } else if (info.kind === "alignment") {
+    kind = "alignment";
+    options =
+      info.options && info.options.length
+        ? (info.options as Array<string | number | boolean>)
+        : ["good", "evil", "neither"];
   } else if (info.kind === "one-of-two") {
     kind = "role";
     options =
@@ -697,11 +704,13 @@ function GivenSelect({
                       const player = playerById(state, String(value));
                       return player ? `${displayName(player, t)} (${player.seat})` : String(value);
                     })()
-                  : kind === "bool"
-                    ? value
-                      ? t("yes")
-                      : t("no")
-                    : String(value)}
+                  : kind === "alignment"
+                    ? t(alignmentLabelKey(String(value)))
+                    : kind === "bool"
+                      ? value
+                        ? t("yes")
+                        : t("no")
+                      : String(value)}
           </option>
         ))}
       </select>

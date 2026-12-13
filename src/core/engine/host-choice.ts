@@ -157,6 +157,9 @@ export function givenIsLegal(
   if (info.kind === "player") {
     return typeof given.value === "string" && options.map(String).includes(given.value);
   }
+  if (info.kind === "alignment") {
+    return given.value === "good" || given.value === "evil" || given.value === "neither";
+  }
   // Free-form cases (a note, a text announcement) have no option list to check.
   return options.length === 0;
 }

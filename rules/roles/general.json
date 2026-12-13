@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "CAR-GENERAL-01",
+      "roleId": "general",
+      "edition": "carousel",
+      "level": "host-choice",
+      "revision": "r3417",
+      "requirement": "Each night, you learn which alignment the Storyteller believes is winning: good, evil, or neither.",
+      "assertingTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the General learns the Storyteller's judgment every night (CAR-GENERAL-01)"
+        }
+      ]
+    }
+  ]
+}

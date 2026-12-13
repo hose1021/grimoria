@@ -337,6 +337,7 @@ function answerDomain(state: GameState, info: InfoResult): unknown[] {
     return Array.from({ length: orderedPlayers(state).length + 1 }, (_, index) => index);
   if (info.kind === "character") return ALL_ROLES.slice();
   if (info.kind === "player") return orderedPlayers(state).map((player) => player.id);
+  if (info.kind === "alignment") return ["good", "evil", "neither"];
   if (info.kind === "one-of-two") {
     const team = info.roleId ? roleTeam(info.roleId) : null;
     return team ? ALL_ROLES.filter((id) => roleTeam(id) === team) : ALL_ROLES.slice();

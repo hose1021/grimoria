@@ -1436,6 +1436,10 @@ export default {
     "Choose a player: they are poisoned. The engine resolves the previous victim's death and applies the new poison.",
   "note.bmr.grandmotherDeath": "The Demon killed the grandchild. The Grandmother dies.",
   "note.carousel.bountyhunter": "Show the Bounty Hunter one evil player.",
+  "note.carousel.general": "Ask the Storyteller which side is winning.",
+  alignmentGood: "Good is winning",
+  alignmentEvil: "Evil is winning",
+  alignmentNeither: "Neither side is winning",
   infoPlayerResult: "You know that {player} is evil.",
   "note.bmr.innkeeper":
     "Choose two players: they are safe tonight. Decide which one is drunk until dusk.",
