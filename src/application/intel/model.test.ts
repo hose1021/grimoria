@@ -1,3 +1,4 @@
+import { NIGHT_INTEL } from "./model.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
@@ -159,4 +160,29 @@ test("the notebook rejects damaged seats and duplicate entry identities at its l
   ])
     assert.equal(validatedNotebook(bad), null);
   assert.ok(validatedNotebook({ ...book, token: "" }));
+});
+
+test("notebook night shapes match the role data contract, including the Empath limit", () => {
+  // The literal is the contract: losing a role's intel block or changing a
+  // shape must fail this test, not silently drop the role from the notebook.
+  assert.deepEqual(NIGHT_INTEL, {
+    washerwoman: { timing: "first", targets: "pair", answer: "townsfolk" },
+    librarian: { timing: "first", targets: "pair", answer: "outsider" },
+    investigator: { timing: "first", targets: "pair", answer: "minion" },
+    chef: { timing: "first", targets: "none", answer: "number" },
+    empath: {
+      timing: "each",
+      targets: "neighbours",
+      answer: "number",
+      excludeActor: true,
+      maxAnswer: 2,
+    },
+    fortuneteller: { timing: "each", targets: "pair", answer: "yesNo" },
+    undertaker: { timing: "later", targets: "one", answer: "role" },
+    ravenkeeper: { timing: "later", targets: "one", answer: "role" },
+    monk: { timing: "later", targets: "one", answer: "none", excludeActor: true },
+    poisoner: { timing: "each", targets: "one", answer: "none" },
+    butler: { timing: "each", targets: "one", answer: "none", excludeActor: true },
+    imp: { timing: "later", targets: "one", answer: "none" },
+  });
 });

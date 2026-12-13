@@ -1,4 +1,6 @@
-import { isTbRole, roleTeam } from "../../core/model/rules.ts";
+import { isTbRole, roleTeam, SUPPORTED_ROLES } from "../../core/model/rules.ts";
+import { roleModule } from "../../core/roles/registry.ts";
+import type { RoleIntel } from "../../core/roles/types.ts";
 
 export interface IntelEntry {
   id: string;
@@ -34,27 +36,15 @@ export interface NotebookStorage {
 }
 
 export const INTEL_NOTE_LIMIT = 2000;
-export interface NightIntelShape {
-  timing: "first" | "later" | "each";
-  targets: "none" | "one" | "pair" | "neighbours";
-  answer: "none" | "number" | "yesNo" | "townsfolk" | "outsider" | "minion" | "role";
-  excludeActor?: boolean;
-}
+export type NightIntelShape = RoleIntel;
 
-export const NIGHT_INTEL: Record<string, NightIntelShape> = {
-  washerwoman: { timing: "first", targets: "pair", answer: "townsfolk" },
-  librarian: { timing: "first", targets: "pair", answer: "outsider" },
-  investigator: { timing: "first", targets: "pair", answer: "minion" },
-  chef: { timing: "first", targets: "none", answer: "number" },
-  empath: { timing: "each", targets: "neighbours", answer: "number", excludeActor: true },
-  fortuneteller: { timing: "each", targets: "pair", answer: "yesNo" },
-  undertaker: { timing: "later", targets: "one", answer: "role" },
-  monk: { timing: "later", targets: "one", answer: "none", excludeActor: true },
-  ravenkeeper: { timing: "later", targets: "one", answer: "role" },
-  butler: { timing: "each", targets: "one", answer: "none", excludeActor: true },
-  poisoner: { timing: "each", targets: "one", answer: "none" },
-  imp: { timing: "later", targets: "one", answer: "none" },
-};
+/** The notebook shapes come from the role modules, not a second table. */
+export const NIGHT_INTEL: Record<string, NightIntelShape> = Object.fromEntries(
+  SUPPORTED_ROLES.flatMap((id) => {
+    const intel = roleModule(id)?.intel;
+    return intel ? [[id, intel] as const] : [];
+  }),
+);
 
 export const DAY_INTEL: Record<string, readonly string[]> = {
   virgin: ["executed", "nothing"],
@@ -88,8 +78,7 @@ function validNight(entry: IntelEntry, count: number): boolean {
   switch (shape.answer) {
     case "number":
       return (
-        /^(0|[1-9]\d*)$/.test(entry.result) &&
-        Number(entry.result) <= (entry.role === "empath" ? 2 : count)
+        /^(0|[1-9]\d*)$/.test(entry.result) && Number(entry.result) <= (shape.maxAnswer ?? count)
       );
     case "none":
       return entry.result === "";

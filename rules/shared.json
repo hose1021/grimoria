@@ -782,6 +782,58 @@
           "name": "the role catalogs carry every supported ability (SYS-I18N-02)"
         }
       ]
+    },
+    {
+      "id": "SYS-INTEL-01",
+      "edition": "shared",
+      "level": "verified",
+      "revision": "r3242",
+      "requirement": "The notebook reads a recorded Minion attack as Imp inheritance and keeps a possible Scarlet Woman handoff visible.",
+      "assertingTests": [
+        {
+          "file": "src/application/intel/owner-role.test.ts",
+          "name": "A recorded ordinary Minion attack confirms the Imp by the previous night's handoff while a Scarlet Woman may have inherited the following day (SYS-INTEL-01)"
+        }
+      ]
+    },
+    {
+      "id": "SYS-INTEL-02",
+      "edition": "shared",
+      "level": "verified",
+      "revision": "r3211",
+      "requirement": "A witnessed Virgin trigger proves the ability while the claimant may still be any good role.",
+      "assertingTests": [
+        {
+          "file": "src/application/intel/analysis.test.ts",
+          "name": "A proven public ability can disagree with the demonstrator's own claim while keeping the demonstrator good (SYS-INTEL-02, SYS-INTEL-03)"
+        }
+      ]
+    },
+    {
+      "id": "SYS-INTEL-03",
+      "edition": "shared",
+      "level": "verified",
+      "revision": "r3259",
+      "requirement": "A successful Slayer shot proves the ability while the claimant may still be any good role.",
+      "assertingTests": [
+        {
+          "file": "src/application/intel/analysis.test.ts",
+          "name": "A proven public ability can disagree with the demonstrator's own claim while keeping the demonstrator good (SYS-INTEL-02, SYS-INTEL-03)"
+        }
+      ]
+    },
+    {
+      "id": "SYS-INTEL-04",
+      "edition": "shared",
+      "level": "verified",
+      "revision": "app contract",
+      "requirement": "Poison ranking puts a same-night public ability demonstration above an unsupported claim.",
+      "assertingTests": [
+        {
+          "file": "src/application/intel/poison-ranking.test.ts",
+          "name": "The same night's public ability demonstration outranks an unsupported claim and keeps the alternative visible (SYS-INTEL-04)"
+        }
+      ]
     }
   ]
 }

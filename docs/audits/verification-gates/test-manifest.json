@@ -1607,9 +1607,9 @@
       "name": "A privately recorded Poisoner target is linked to a matching result only during the chosen night and following day"
     },
     {
-      "key": "src/application/intel/analysis.test.ts::A proven public ability can disagree with the demonstrator's own claim while keeping the demonstrator good",
+      "key": "src/application/intel/analysis.test.ts::A proven public ability can disagree with the demonstrator's own claim while keeping the demonstrator good (SYS-INTEL-02, SYS-INTEL-03)",
       "file": "src/application/intel/analysis.test.ts",
-      "name": "A proven public ability can disagree with the demonstrator's own claim while keeping the demonstrator good"
+      "name": "A proven public ability can disagree with the demonstrator's own claim while keeping the demonstrator good (SYS-INTEL-02, SYS-INTEL-03)"
     },
     {
       "key": "src/application/intel/analysis.test.ts::A role read on Night 12 conflicts with the target's claim and links both original entries to both seats",
@@ -1762,6 +1762,11 @@
       "name": "base Trouble Brewing rejects new first-night Ravenkeeper readings but allows them on later nights"
     },
     {
+      "key": "src/application/intel/model.test.ts::notebook night shapes match the role data contract, including the Empath limit",
+      "file": "src/application/intel/model.test.ts",
+      "name": "notebook night shapes match the role data contract, including the Empath limit"
+    },
+    {
       "key": "src/application/intel/model.test.ts::only the notebook owner can record firsthand night information and the Drunk token cannot be drawn",
       "file": "src/application/intel/model.test.ts",
       "name": "only the notebook owner can record firsthand night information and the Drunk token cannot be drawn"
@@ -1787,9 +1792,9 @@
       "name": "A privately known Imp persists while public bluffs, reported attacks and impossible first attacks cannot establish an inheritance"
     },
     {
-      "key": "src/application/intel/owner-role.test.ts::A recorded ordinary Minion attack confirms the Imp by the previous night's handoff while a Scarlet Woman may have inherited the following day",
+      "key": "src/application/intel/owner-role.test.ts::A recorded ordinary Minion attack confirms the Imp by the previous night's handoff while a Scarlet Woman may have inherited the following day (SYS-INTEL-01)",
       "file": "src/application/intel/owner-role.test.ts",
-      "name": "A recorded ordinary Minion attack confirms the Imp by the previous night's handoff while a Scarlet Woman may have inherited the following day"
+      "name": "A recorded ordinary Minion attack confirms the Imp by the previous night's handoff while a Scarlet Woman may have inherited the following day (SYS-INTEL-01)"
     },
     {
       "key": "src/application/intel/owner-role.test.ts::Death before any possible handoff fixes the starting role and a later death alone never establishes a transfer",
@@ -1882,9 +1887,9 @@
       "name": "Repeated statements and reports of the same wake never break a same-night tie"
     },
     {
-      "key": "src/application/intel/poison-ranking.test.ts::The same night's public ability demonstration outranks an unsupported claim and keeps the alternative visible",
+      "key": "src/application/intel/poison-ranking.test.ts::The same night's public ability demonstration outranks an unsupported claim and keeps the alternative visible (SYS-INTEL-04)",
       "file": "src/application/intel/poison-ranking.test.ts",
-      "name": "The same night's public ability demonstration outranks an unsupported claim and keeps the alternative visible"
+      "name": "The same night's public ability demonstration outranks an unsupported claim and keeps the alternative visible (SYS-INTEL-04)"
     },
     {
       "key": "src/application/read-models/read-models.test.ts::the player snapshot exposes only the shown role of one seat",

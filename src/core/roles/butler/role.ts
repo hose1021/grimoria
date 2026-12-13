@@ -3,6 +3,7 @@ import type { RoleModule } from "../types.ts";
 
 export const role = {
   id: "butler",
+  intel: { timing: "each", targets: "one", answer: "none", excludeActor: true },
   capabilities: [
     {
       kind: "night-step",
