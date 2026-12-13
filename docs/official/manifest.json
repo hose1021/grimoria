@@ -23,49 +23,22 @@
       "sha256": "6c659354dee75cf3afdeaf6cbc750b274a87d1099cc5f68651a2114881eb85ca"
     },
     {
-      "path": "docs/official/wiki/Lunatic.r3112.wikitext",
-      "source": "https://wiki.bloodontheclocktower.com/index.php?title=Lunatic&oldid=3112",
-      "title": "Lunatic",
-      "revid": 3112,
-      "revisionTimestamp": "2026-07-08T12:25:54Z",
-      "retrieved": "2026-11-15",
-      "sha256": "51ca24d6fb26e53e2254a1467eef8c8640bb074039ca9b68a7eeed08ab495e26"
+      "path": "docs/official/wiki/Al-Hadikhia.r3492.wikitext",
+      "source": "https://wiki.bloodontheclocktower.com/index.php?title=Al-Hadikhia&oldid=3492",
+      "title": "Al-Hadikhia",
+      "revid": 3492,
+      "revisionTimestamp": "2026-11-16T21:14:00Z",
+      "retrieved": "2026-12-13",
+      "sha256": "086502393205438d93378b1275718367719fc83cba14e6ad041b392c9c5431ed"
     },
     {
-      "path": "docs/official/wiki/Rules_Explanation.r1310.wikitext",
-      "source": "https://wiki.bloodontheclocktower.com/index.php?title=Rules_Explanation&oldid=1310",
-      "title": "Rules Explanation",
-      "revid": 1310,
-      "revisionTimestamp": "2023-04-03T01:12:13Z",
-      "retrieved": "2026-11-15",
-      "sha256": "dcc318218842d92c908ec9382494f7001929e95e62474bcf62e04cd383d91189"
-    },
-    {
-      "path": "docs/official/wiki/Setup.r1361.wikitext",
-      "source": "https://wiki.bloodontheclocktower.com/index.php?title=Setup&oldid=1361",
-      "title": "Setup",
-      "revid": 1361,
-      "revisionTimestamp": "2023-04-05T07:14:26Z",
-      "retrieved": "2026-11-15",
-      "sha256": "9ac52fc2b49bbdb14c2938957a03da9654e53e43df994f03169a3980b8675692"
-    },
-    {
-      "path": "docs/official/wiki/States.r1039.wikitext",
-      "source": "https://wiki.bloodontheclocktower.com/index.php?title=States&oldid=1039",
-      "title": "States",
-      "revid": 1039,
-      "revisionTimestamp": "2023-03-23T01:23:10Z",
-      "retrieved": "2026-11-15",
-      "sha256": "9d99771412548f80e1d1d49c280fc6f92b92e4abe4b965ad6635d9b4cc31d440"
-    },
-    {
-      "path": "docs/official/wiki/Washerwoman.r2630.wikitext",
-      "source": "https://wiki.bloodontheclocktower.com/index.php?title=Washerwoman&oldid=2630",
-      "title": "Washerwoman",
-      "revid": 2630,
-      "revisionTimestamp": "2024-12-08T15:02:41Z",
-      "retrieved": "2026-11-15",
-      "sha256": "06c25bdad61310bc8f623379ae27b33d1cf850146d7f57f5d1ac1dcc7959a81a"
+      "path": "docs/official/wiki/Alsaahir.r3386.wikitext",
+      "source": "https://wiki.bloodontheclocktower.com/index.php?title=Alsaahir&oldid=3386",
+      "title": "Alsaahir",
+      "revid": 3386,
+      "revisionTimestamp": "2026-11-13T02:22:50Z",
+      "retrieved": "2026-12-13",
+      "sha256": "1f2c2f303bff4d719216f2b3812b514d071e92118999bf2e29985419a13d4277"
     },
     {
       "path": "docs/official/wiki/Artist.r3348.wikitext",
@@ -95,6 +68,24 @@
       "sha256": "5c7b33f7965d5615af99292c5a95374ede1385024cb500934c28afb0a81554f0"
     },
     {
+      "path": "docs/official/wiki/Balloonist.r3392.wikitext",
+      "source": "https://wiki.bloodontheclocktower.com/index.php?title=Balloonist&oldid=3392",
+      "title": "Balloonist",
+      "revid": 3392,
+      "revisionTimestamp": "2026-11-13T03:08:02Z",
+      "retrieved": "2026-12-13",
+      "sha256": "25a59d97c1bf69912fa82de7f6d3a65d1d1e44cd48ca302890f2fb7ef26d6896"
+    },
+    {
+      "path": "docs/official/wiki/Banshee.r3395.wikitext",
+      "source": "https://wiki.bloodontheclocktower.com/index.php?title=Banshee&oldid=3395",
+      "title": "Banshee",
+      "revid": 3395,
+      "revisionTimestamp": "2026-11-13T03:14:56Z",
+      "retrieved": "2026-12-13",
+      "sha256": "f75d7c2e111b8b8cfa27414cb55cd087919e9e01cabf04e9cb27fcfaf8b4d7b8"
+    },
+    {
       "path": "docs/official/wiki/Barber.r3341.wikitext",
       "source": "https://wiki.bloodontheclocktower.com/index.php?title=Barber&oldid=3341",
       "title": "Barber",
@@ -111,6 +102,15 @@
       "revisionTimestamp": "2026-11-11T21:30:43Z",
       "retrieved": "2026-12-06",
       "sha256": "b59a01783e7c4b76d191f0e96ee12a37ebc82dd88f98f3e43ea9a4955e167e74"
+    },
+    {
+      "path": "docs/official/wiki/Bounty_Hunter.r3396.wikitext",
+      "source": "https://wiki.bloodontheclocktower.com/index.php?title=Bounty_Hunter&oldid=3396",
+      "title": "Bounty Hunter",
+      "revid": 3396,
+      "revisionTimestamp": "2026-11-13T13:11:51Z",
+      "retrieved": "2026-12-13",
+      "sha256": "811375a7bb480703e6ef227a38fce99f0a61752c9361dbaad01e83f0428f8cef"
     },
     {
       "path": "docs/official/wiki/Butler.r3262.wikitext",
@@ -230,6 +230,15 @@
       "sha256": "967eebcf988a3292897164de226c9b0348b0a6bdf21280eaa2f11381f1bb6471"
     },
     {
+      "path": "docs/official/wiki/Fisherman.r3414.wikitext",
+      "source": "https://wiki.bloodontheclocktower.com/index.php?title=Fisherman&oldid=3414",
+      "title": "Fisherman",
+      "revid": 3414,
+      "revisionTimestamp": "2026-11-13T15:30:19Z",
+      "retrieved": "2026-12-13",
+      "sha256": "3d84c1ea2e367fff07709639ab6d5977db353c1b50c6a235b77b8f0eb232bf1a"
+    },
+    {
       "path": "docs/official/wiki/Flowergirl.r3362.wikitext",
       "source": "https://wiki.bloodontheclocktower.com/index.php?title=Flowergirl&oldid=3362",
       "title": "Flowergirl",
@@ -264,6 +273,15 @@
       "revisionTimestamp": "2026-11-12T01:26:49Z",
       "retrieved": "2026-12-06",
       "sha256": "1e855977025491b5b9820dead2b969e67dec8f4172fe3f1ebee31b8cd1e09a29"
+    },
+    {
+      "path": "docs/official/wiki/General.r3417.wikitext",
+      "source": "https://wiki.bloodontheclocktower.com/index.php?title=General&oldid=3417",
+      "title": "General",
+      "revid": 3417,
+      "revisionTimestamp": "2026-11-13T15:40:36Z",
+      "retrieved": "2026-12-13",
+      "sha256": "77192b1701af01122fa271216b93e94ad02732edf1000bcaba7d083972b8e0ca"
     },
     {
       "path": "docs/official/wiki/Glossary.r3403.wikitext",
@@ -309,6 +327,15 @@
       "revisionTimestamp": "2026-11-12T10:55:04Z",
       "retrieved": "2026-12-06",
       "sha256": "8b267e98596406a318766927cbad457b5b2a924a332a1959e3e3175fc89bb192"
+    },
+    {
+      "path": "docs/official/wiki/Harpy.r3471.wikitext",
+      "source": "https://wiki.bloodontheclocktower.com/index.php?title=Harpy&oldid=3471",
+      "title": "Harpy",
+      "revid": 3471,
+      "revisionTimestamp": "2026-11-15T23:46:25Z",
+      "retrieved": "2026-12-13",
+      "sha256": "976fdb507857ecae0eef0f35cadaafa75718f162985b32e706a34dc3799df3cc"
     },
     {
       "path": "docs/official/wiki/Imp.r3242.wikitext",
@@ -363,6 +390,24 @@
       "revisionTimestamp": "2026-11-11T20:57:28Z",
       "retrieved": "2026-12-06",
       "sha256": "611436fd673423c16a030d51cb069e5d307e1d89e2f3f1a03b933e720f03e933"
+    },
+    {
+      "path": "docs/official/wiki/Lunatic.r3112.wikitext",
+      "source": "https://wiki.bloodontheclocktower.com/index.php?title=Lunatic&oldid=3112",
+      "title": "Lunatic",
+      "revid": 3112,
+      "revisionTimestamp": "2026-07-08T12:25:54Z",
+      "retrieved": "2026-11-15",
+      "sha256": "51ca24d6fb26e53e2254a1467eef8c8640bb074039ca9b68a7eeed08ab495e26"
+    },
+    {
+      "path": "docs/official/wiki/Marionette.r3474.wikitext",
+      "source": "https://wiki.bloodontheclocktower.com/index.php?title=Marionette&oldid=3474",
+      "title": "Marionette",
+      "revid": 3474,
+      "revisionTimestamp": "2026-11-15T23:59:24Z",
+      "retrieved": "2026-12-13",
+      "sha256": "b72e5beaf2da69b945a0ec1a315c09b3ef29221ce475c9e6267601947bce90d9"
     },
     {
       "path": "docs/official/wiki/Mastermind.r3253.wikitext",
@@ -473,6 +518,15 @@
       "sha256": "ce26502cc1aff87c4cfeb9fe139b82664b91d76c8d697098b9051bd9c9cd137d"
     },
     {
+      "path": "docs/official/wiki/Plague_Doctor.r3455.wikitext",
+      "source": "https://wiki.bloodontheclocktower.com/index.php?title=Plague_Doctor&oldid=3455",
+      "title": "Plague Doctor",
+      "revid": 3455,
+      "revisionTimestamp": "2026-11-15T13:58:06Z",
+      "retrieved": "2026-12-13",
+      "sha256": "6a378739fe971a9af525209102ed3f99c32f63880ef5d2c1fc7368e32ff886b0"
+    },
+    {
       "path": "docs/official/wiki/Po.r3266.wikitext",
       "source": "https://wiki.bloodontheclocktower.com/index.php?title=Po&oldid=3266",
       "title": "Po",
@@ -525,6 +579,15 @@
       "revisionTimestamp": "2026-11-11T11:44:33Z",
       "retrieved": "2026-12-06",
       "sha256": "26e60f29e72e75b6c15b92b08f596a980a70cde180a643850c16465c194be575"
+    },
+    {
+      "path": "docs/official/wiki/Rules_Explanation.r1310.wikitext",
+      "source": "https://wiki.bloodontheclocktower.com/index.php?title=Rules_Explanation&oldid=1310",
+      "title": "Rules Explanation",
+      "revid": 1310,
+      "revisionTimestamp": "2023-04-03T01:12:13Z",
+      "retrieved": "2026-11-15",
+      "sha256": "dcc318218842d92c908ec9382494f7001929e95e62474bcf62e04cd383d91189"
     },
     {
       "path": "docs/official/wiki/Sage.r3346.wikitext",
@@ -590,6 +653,15 @@
       "sha256": "704cd4041778e044cd49d51d460c9adb65598f52f4f02c91b9495652fa5df069"
     },
     {
+      "path": "docs/official/wiki/Setup.r1361.wikitext",
+      "source": "https://wiki.bloodontheclocktower.com/index.php?title=Setup&oldid=1361",
+      "title": "Setup",
+      "revid": 1361,
+      "revisionTimestamp": "2023-04-05T07:14:26Z",
+      "retrieved": "2026-11-15",
+      "sha256": "9ac52fc2b49bbdb14c2938957a03da9654e53e43df994f03169a3980b8675692"
+    },
+    {
       "path": "docs/official/wiki/Shabaloth.r3265.wikitext",
       "source": "https://wiki.bloodontheclocktower.com/index.php?title=Shabaloth&oldid=3265",
       "title": "Shabaloth",
@@ -633,6 +705,15 @@
       "revisionTimestamp": "2026-11-11T21:31:16Z",
       "retrieved": "2026-12-06",
       "sha256": "7e83379d0312c17fd8c687f56c8563bcb002ec09a814b154f2ac7f21204f1e06"
+    },
+    {
+      "path": "docs/official/wiki/States.r1039.wikitext",
+      "source": "https://wiki.bloodontheclocktower.com/index.php?title=States&oldid=1039",
+      "title": "States",
+      "revid": 1039,
+      "revisionTimestamp": "2023-03-23T01:23:10Z",
+      "retrieved": "2026-11-15",
+      "sha256": "9d99771412548f80e1d1d49c280fc6f92b92e4abe4b965ad6635d9b4cc31d440"
     },
     {
       "path": "docs/official/wiki/Sweetheart.r3338.wikitext",
@@ -714,6 +795,15 @@
       "revisionTimestamp": "2026-11-12T11:24:42Z",
       "retrieved": "2026-12-06",
       "sha256": "94a24755836b46659497d7f89de4ec60a1c666488f74cd848b05612ec202e3f4"
+    },
+    {
+      "path": "docs/official/wiki/Washerwoman.r2630.wikitext",
+      "source": "https://wiki.bloodontheclocktower.com/index.php?title=Washerwoman&oldid=2630",
+      "title": "Washerwoman",
+      "revid": 2630,
+      "revisionTimestamp": "2024-12-08T15:02:41Z",
+      "retrieved": "2026-11-15",
+      "sha256": "06c25bdad61310bc8f623379ae27b33d1cf850146d7f57f5d1ac1dcc7959a81a"
     },
     {
       "path": "docs/official/wiki/Witch.r3332.wikitext",
