@@ -1118,6 +1118,7 @@ export default {
   "error.herring-team": "Qırmızı siyənək yaxşı oyunçu olmalıdır.",
   "error.mixed-edition": "Qarışıq nəşrlər yalnız əl rejimi tələb edir.",
   "error.evil-twin-good": "Digər Əkiz olan yaxşı oyunçunu seçin.",
+  "error.bounty-hunter-evil": "Şər olacaq Sakin seçin.",
   "error.not-dealt": "Əvvəl rolları paylayın.",
   "error.herring": "Falçının qırmızı siyənəyini seçin.",
   "error.librarian-zero": 'Kitabxanaçı "sıfır" öyrənə bilməz, oyunda Zahiddən başqa Kənarçı varsa.',

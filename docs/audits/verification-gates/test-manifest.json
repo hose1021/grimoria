@@ -6732,6 +6732,11 @@
       "name": "the automatic Lunatic mask follows a Demon chosen later and reaches the dealt card (BMR-LUNATIC-01)"
     },
     {
+      "key": "src/core/engine/setup.test.ts::the Bounty Hunter makes one chosen Townsfolk evil (BMR-BOUNTYHUNTER-01)",
+      "file": "src/core/engine/setup.test.ts",
+      "name": "the Bounty Hunter makes one chosen Townsfolk evil (BMR-BOUNTYHUNTER-01)"
+    },
+    {
       "key": "src/core/engine/setup.test.ts::the Drunk and Lunatic masks never become bluffs or public information (TB-DRUNK-01)",
       "file": "src/core/engine/setup.test.ts",
       "name": "the Drunk and Lunatic masks never become bluffs or public information (TB-DRUNK-01)"

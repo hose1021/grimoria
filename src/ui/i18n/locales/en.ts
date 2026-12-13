@@ -1128,6 +1128,7 @@ export default {
   "error.herring-team": "The red herring must be a good player.",
   "error.mixed-edition": "Mixed editions need manual-only mode.",
   "error.evil-twin-good": "Choose the good player who is the other Twin.",
+  "error.bounty-hunter-evil": "Choose the Townsfolk who starts evil.",
   "error.not-dealt": "Deal the roles first.",
   "error.herring": "Choose the Fortune Teller's red herring.",
   "error.librarian-zero":
