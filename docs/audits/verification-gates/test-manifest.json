@@ -6722,6 +6722,11 @@
       "name": "script limits accept mixed editions while rejecting unknown roles and short rosters"
     },
     {
+      "key": "src/core/engine/setup.test.ts::the AL VS AL 2.3 script imports manual-only with the Bounty Hunter (SYS-SCRIPTS-05)",
+      "file": "src/core/engine/setup.test.ts",
+      "name": "the AL VS AL 2.3 script imports manual-only with the Bounty Hunter (SYS-SCRIPTS-05)"
+    },
+    {
       "key": "src/core/engine/setup.test.ts::the automatic Lunatic mask follows a Demon chosen later and reaches the dealt card (BMR-LUNATIC-01)",
       "file": "src/core/engine/setup.test.ts",
       "name": "the automatic Lunatic mask follows a Demon chosen later and reaches the dealt card (BMR-LUNATIC-01)"
