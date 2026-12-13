@@ -1,6 +1,7 @@
 // verify-gate: simulator determinism, CLI and failure grouping
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 
@@ -47,6 +48,47 @@ test("the rule oracle checks pinned outcomes and reports no discrepancy", () => 
   assert.match(line!, /discrepancies=0/);
   const checked = Number(/checked=(\d+)/.exec(line!)?.[1] ?? "0");
   assert.ok(checked > 0, "the run exercises at least one rule");
+  const byRule = JSON.parse(/byRule=(\{[^}]*\}) discrepancies=/.exec(line!)![1]!) as Record<
+    string,
+    number
+  >;
+  for (const ruleId of [
+    "TB-CHEF-01",
+    "TB-EMPATH-01",
+    "TB-UNDERTAKER-01",
+    "TB-RAVENKEEPER-01",
+    "TB-FORTUNETELLER-01",
+  ])
+    assert.ok((byRule[ruleId] ?? 0) > 0, ruleId + " is exercised");
+});
+
+test("every oracle row names a registered rule with a pinned source and asserting test", async () => {
+  const source = await readFile(new URL("./simulate.ts", import.meta.url), "utf8");
+  const ids = [
+    ...new Set(
+      [...source.matchAll(/oracleCheck\(\s*host,\s*"((?:TB|BMR|SNV|SYS)-[A-Z0-9]+-\d\d)"/g)].map(
+        (match) => match[1]!,
+      ),
+    ),
+  ];
+  assert.ok(ids.length >= 7, "the table names its rule ids");
+  const registry = new Map<string, { assertingTests?: unknown[]; revision?: string }>();
+  const readRules = async (url: URL) => {
+    const parsed = JSON.parse(await readFile(url, "utf8")) as {
+      rules?: { assertingTests?: unknown[]; id?: string; revision?: string }[];
+    };
+    for (const rule of parsed.rules ?? []) if (rule.id) registry.set(rule.id, rule);
+  };
+  const dir = new URL("../rules/roles/", import.meta.url);
+  for (const entry of await readdir(dir))
+    if (entry.endsWith(".json")) await readRules(new URL(entry, dir));
+  await readRules(new URL("../rules/shared.json", import.meta.url));
+  for (const id of ids) {
+    const rule = registry.get(id);
+    assert.ok(rule, id + " is registered");
+    assert.match(rule!.revision ?? "", /^r\d+$/, id + " pins a revision");
+    assert.ok((rule!.assertingTests?.length ?? 0) > 0, id + " has an asserting test");
+  }
 });
 
 test("the duplicate night step and Witch effect seeds complete (BMR-GRANDMOTHER-01, SNV-WITCH-01)", () => {

@@ -365,8 +365,7 @@ function oracleCheck(host: Host, ruleId: string, condition: boolean, detail: str
 }
 
 function teamOf(state: GameState, id: string): string | null {
-  const player = state.players[id];
-  return player && player.roleId ? roleTeam(player.roleId) : null;
+  return realTeamOf(state.players[id]);
 }
 
 function livingUnimpairedVortox(state: GameState): boolean {
@@ -403,17 +402,17 @@ function empathExpected(state: GameState, actorId: string | null | undefined): n
   const seats = orderedPlayers(state);
   const seat = seats.findIndex((player) => player.id === actorId);
   if (seat < 0) return null;
-  const neighbours: string[] = [];
-  for (let step = 1; step < seats.length && neighbours.length < 2; step += 1) {
-    const left = seats[(seat - step + seats.length) % seats.length]!;
-    if (left.alive) neighbours.push(left.id);
-  }
-  if (neighbours.length < 2) {
-    for (let step = 1; step < seats.length && neighbours.length < 2; step += 1) {
-      const right = seats[(seat + step) % seats.length]!;
-      if (right.alive && !neighbours.includes(right.id)) neighbours.push(right.id);
+  // Empath r3197: the two living players nearest on each side.
+  const nearest = (direction: number): string | null => {
+    for (let step = 1; step < seats.length; step += 1) {
+      const player = seats[(seat + direction * step + seats.length * step) % seats.length]!;
+      if (player.alive && player.id !== actorId) return player.id;
     }
-  }
+    return null;
+  };
+  const neighbours = [...new Set([nearest(-1), nearest(1)])].filter(
+    (id): id is string => id !== null,
+  );
   return neighbours.filter((id) => teamOf(state, id) === "evil").length;
 }
 
@@ -617,6 +616,98 @@ function oracleAfter(
         "SNV-JUGGLER-01",
         submitted.length === stored.length && submitted.every((entry, i) => entry === stored[i]),
         "the recorded guesses match the submitted ones",
+      );
+    }
+  }
+  const doneStep = stepKey ? state.night.queue.find((entry) => entry.key === stepKey) : null;
+  const stepGiven = doneStep?.given as
+    | { kind?: string; roleId?: RoleId | null; value?: unknown }
+    | null
+    | undefined;
+  const night = { phase: "night" as const, number: before.night.number };
+  const soberActor = step?.actorId != null && !isImpaired(before, step.actorId, night);
+  const vortox = livingUnimpairedVortox(before);
+  // TB-CHEF-01: a sober Chef's count is the adjacent evil pairs, unless a
+  // living Spy or Recluse may change a pair and the Vortox row owns the false
+  // answer (Chef r3193).
+  if (type === "completeNightStep" && step?.roleId === "chef" && soberActor && !vortox) {
+    const expected = chefExpected(before);
+    if (expected !== null && stepGiven?.kind === "number")
+      oracleCheck(
+        host,
+        "TB-CHEF-01",
+        stepGiven.value === expected,
+        "chef expected " + expected + " pairs, recorded " + String(stepGiven.value),
+      );
+  }
+  // TB-EMPATH-01: a sober Empath counts the evil among the two nearest living
+  // neighbours (Empath r3197).
+  if (type === "completeNightStep" && step?.roleId === "empath" && soberActor && !vortox) {
+    const expected = empathExpected(before, step.actorId);
+    if (expected !== null && stepGiven?.kind === "number")
+      oracleCheck(
+        host,
+        "TB-EMPATH-01",
+        stepGiven.value === expected,
+        "empath expected " + expected + ", recorded " + String(stepGiven.value),
+      );
+  }
+  // TB-UNDERTAKER-01: a sober Undertaker learns the executed player's
+  // character; a Spy or Recluse may be shown as another one, so only an
+  // unambiguous death is checked (Undertaker r3202).
+  if (type === "completeNightStep" && step?.roleId === "undertaker" && soberActor && !vortox) {
+    const executedId = typeof step.executedId === "string" ? step.executedId : null;
+    const executed = executedId ? before.players[executedId] : null;
+    if (
+      executed &&
+      characterChoices(before, executed.id).length === 1 &&
+      stepGiven?.kind === "character"
+    )
+      oracleCheck(
+        host,
+        "TB-UNDERTAKER-01",
+        stepGiven.roleId === executed.roleId,
+        "undertaker showed " + String(stepGiven.roleId) + ", died " + String(executed.roleId),
+      );
+  }
+  // TB-RAVENKEEPER-01: a sober Ravenkeeper learns the chosen player's
+  // character; a Spy or Recluse registration is the host's choice, so it is
+  // skipped (Ravenkeeper r3258).
+  if (type === "completeNightStep" && step?.roleId === "ravenkeeper" && soberActor && !vortox) {
+    const targetId = Array.isArray(payload.targetIds) ? String(payload.targetIds[0] ?? "") : "";
+    const target = before.players[targetId];
+    if (
+      target &&
+      characterChoices(before, target.id).length === 1 &&
+      stepGiven?.kind === "character"
+    )
+      oracleCheck(
+        host,
+        "TB-RAVENKEEPER-01",
+        stepGiven.roleId === target.roleId,
+        "ravenkeeper showed " + String(stepGiven.roleId) + ", target " + String(target.roleId),
+      );
+  }
+  // TB-FORTUNETELLER-01: a sober Fortune Teller hears yes exactly when a
+  // chosen player is the Demon or the Red Herring; a registration choice is
+  // skipped (Fortune Teller r3200).
+  if (type === "completeNightStep" && step?.roleId === "fortuneteller" && soberActor && !vortox) {
+    const ids = Array.isArray(payload.targetIds) ? payload.targetIds.map(String) : [];
+    const targets = ids.filter((id) => Boolean(before.players[id]));
+    if (
+      targets.length === 2 &&
+      targets.every((id) => characterChoices(before, id).length === 1) &&
+      stepGiven?.kind === "yes-no"
+    ) {
+      const herring = before.setup?.herringId ?? before.herringId ?? null;
+      const expected = targets.some(
+        (id) => id === herring || roleTeam(before.players[id]!.roleId ?? "") === "demon",
+      );
+      oracleCheck(
+        host,
+        "TB-FORTUNETELLER-01",
+        stepGiven.value === expected,
+        "fortune teller expected " + expected + ", recorded " + String(stepGiven.value),
       );
     }
   }

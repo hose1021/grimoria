@@ -1157,6 +1157,11 @@
       "name": "an existing 404.html is served for an unknown path"
     },
     {
+      "key": "scripts/simulate.test.ts::every oracle row names a registered rule with a pinned source and asserting test",
+      "file": "scripts/simulate.test.ts",
+      "name": "every oracle row names a registered rule with a pinned source and asserting test"
+    },
+    {
       "key": "scripts/simulate.test.ts::failures group by their rule, error code or failing role",
       "file": "scripts/simulate.test.ts",
       "name": "failures group by their rule, error code or failing role"
