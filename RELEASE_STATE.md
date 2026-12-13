@@ -5,7 +5,7 @@ Canonical handoff for the owner-controlled release. Updated 2026-12-14.
 ## Current state
 
 - Published: Grimoria 0.21.0, prepared in this release pull request from `dev` at `a08c70fa`. The owner merges it into `main`, then tags `v0.21.0`, publishes the GitHub Release at the merge commit and deploys Pages; none of those exists yet.
-- 0.21.0 plays the full Al vs Al carousel and its manual-only script, imports community scripts as manual sandbox data, asks the Storyteller for the false answer under a Vortox, resolves a Spy or Recluse registration for the Gambler and refuses duplicate living holders of one character; it also localises the script-import refusal and hardens the release and UI verification gates.
+- 0.21.0 plays the full Al vs Al carousel and runs its script, imports community scripts as manual sandbox data, asks the Storyteller for the false answer under a Vortox, resolves a Spy or Recluse registration for the Gambler and refuses duplicate living holders of one character; it also localises the script-import refusal and hardens the release and UI verification gates.
 - New games use ruleset `tb-bmr-snv-2026-12-14`; earlier journal identities keep their recorded behavior.
 - Previous release, historical and not current: Grimoria 0.20.0 on `main` at `ec34db86`, with annotated tag `v0.20.0`, the GitHub Release published 2026-12-12T02:54:30Z and a successful Pages deployment.
 
