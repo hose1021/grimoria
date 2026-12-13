@@ -1515,7 +1515,7 @@ export function endDay(state: GameState, ports: CommandExecutionContext = system
   };
   state.phase = "night";
   state.night.queue = buildNightQueue(state, ports);
-  appendCarouselConditionalSteps(state);
+  appendCarouselConditionalSteps(state, ports);
   if (demonChanged) {
     appendConditionalSteps(state, ports, demonDiedToday ? "day" : "night");
     state.night.demonChanged = false;

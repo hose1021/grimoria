@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "CAR-PLAGUEDOCTOR-01",
+      "roleId": "plaguedoctor",
+      "edition": "carousel",
+      "level": "host-choice",
+      "revision": "r3455",
+      "requirement": "When you die, the Storyteller gains a Minion ability.",
+      "assertingTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the dead Plague Doctor records the gained Minion ability once (CAR-PLAGUEDOCTOR-01)"
+        }
+      ]
+    }
+  ]
+}

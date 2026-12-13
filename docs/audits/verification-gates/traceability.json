@@ -35515,6 +35515,19 @@
       "source": "registry"
     },
     {
+      "id": "CAR-PLAGUEDOCTOR-01",
+      "role": "plaguedoctor",
+      "level": "host-choice",
+      "revision": "r3455",
+      "citations": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the dead Plague Doctor records the gained Minion ability once (CAR-PLAGUEDOCTOR-01)"
+        }
+      ],
+      "source": "registry"
+    },
+    {
       "id": "SNV-ARTIST-01",
       "role": "artist",
       "level": "host-choice",
@@ -41306,7 +41319,7 @@
   ],
   "summary": {
     "officialRules": 523,
-    "engineRules": 185,
+    "engineRules": 186,
     "uiContracts": 85,
     "ENGINE_VERIFIED": 392,
     "UI_COVERED": 210,

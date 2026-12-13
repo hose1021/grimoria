@@ -156,6 +156,7 @@ export const ROLE_NAME_RU: Record<RoleId, string> = {
   bountyhunter: "Охотник за головами",
   general: "Генерал",
   fisherman: "Рыбак",
+  plaguedoctor: "Чумной доктор",
 };
 
 export const ROLE_NAME: Record<RoleId, string> = {
@@ -234,6 +235,7 @@ export const ROLE_NAME: Record<RoleId, string> = {
   bountyhunter: "Bounty Hunter",
   general: "General",
   fisherman: "Fisherman",
+  plaguedoctor: "Plague Doctor",
 };
 
 // Official app night order. The app orders the Spy last so the Spy sees the
@@ -361,6 +363,7 @@ export const ROLE_REMINDERS_RU: Record<RoleId, string[]> = {
   bountyhunter: ["Злой игрок"],
   general: ["Побеждает"],
   fisherman: ["Совет"],
+  plaguedoctor: ["Способность"],
 };
 
 export function isTbRole(id: RoleId): boolean {

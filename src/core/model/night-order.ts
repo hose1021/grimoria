@@ -72,6 +72,7 @@ export const NIGHT_OTHER_ORDER: readonly RoleId[] = [
   "gossip",
   "barber",
   "sweetheart",
+  "plaguedoctor",
   "sage",
   "professor",
   "tinker",
