@@ -35489,6 +35489,19 @@
       "source": "registry"
     },
     {
+      "id": "CAR-GENERAL-01",
+      "role": "general",
+      "level": "host-choice",
+      "revision": "r3417",
+      "citations": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the General learns the Storyteller's judgment every night (CAR-GENERAL-01)"
+        }
+      ],
+      "source": "registry"
+    },
+    {
       "id": "SNV-ARTIST-01",
       "role": "artist",
       "level": "host-choice",
@@ -41280,7 +41293,7 @@
   ],
   "summary": {
     "officialRules": 523,
-    "engineRules": 183,
+    "engineRules": 184,
     "uiContracts": 85,
     "ENGINE_VERIFIED": 392,
     "UI_COVERED": 210,

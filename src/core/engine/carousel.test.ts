@@ -5,6 +5,7 @@ import { applyCommand, createRuntime, infoForStep, kill } from "./index.ts";
 import { nightOrderRank } from "../model/night-order.ts";
 import { bountyHunterReveals } from "./information-facts.ts";
 import type { Command, GameState, NightStep, RoleId, Script } from "../model/types.ts";
+import type { Runtime } from "./runtime.ts";
 import { createGame } from "../model/state.ts";
 
 const SCRIPT: Script = {
@@ -25,6 +26,22 @@ const ASSIGNMENT: Record<string, RoleId> = {
 
 const AT = "2030-01-01T00:00:00.000Z";
 
+const GENERAL_SCRIPT: Script = {
+  id: "carousel-general",
+  name: "Carousel General",
+  edition: "carousel",
+  source: "file",
+  roles: ["general", "chef", "empath", "poisoner", "imp"],
+};
+
+const GENERAL_ASSIGNMENT: Record<string, RoleId> = {
+  "1": "general",
+  "2": "chef",
+  "3": "empath",
+  "4": "poisoner",
+  "5": "imp",
+};
+
 function poison(state: GameState, playerId: string, sourceId = "4") {
   state.effects.push({
     id: "test-poison-" + playerId,
@@ -40,8 +57,21 @@ function poison(state: GameState, playerId: string, sourceId = "4") {
 function startCarouselGame(): {
   state: GameState;
   run: (type: Command["type"], payload?: Record<string, unknown>) => void;
+  runtime: Runtime;
 } {
-  const state = createGame(5);
+  return startGameWith(SCRIPT, ASSIGNMENT, { bountyHunterEvilId: "chef" });
+}
+
+function startGameWith(
+  script: Script,
+  assignment: Record<string, RoleId>,
+  patch: Record<string, unknown>,
+): {
+  state: GameState;
+  run: (type: Command["type"], payload?: Record<string, unknown>) => void;
+  runtime: Runtime;
+} {
+  const state = createGame(Object.keys(assignment).length);
   const runtime = createRuntime();
   let sent = 0;
   const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
@@ -54,16 +84,16 @@ function startCarouselGame(): {
   };
   run("bagUpdate", {
     patch: {
-      script: SCRIPT,
-      count: 5,
+      script,
+      count: Object.keys(assignment).length,
       resetRoster: true,
-      roles: Object.values(ASSIGNMENT),
+      roles: Object.values(assignment),
       bluffs: [],
-      bountyHunterEvilId: "chef",
+      ...patch,
     },
   });
-  run("startGame", { options: { assignment: ASSIGNMENT } });
-  return { state, run };
+  run("startGame", { options: { assignment } });
+  return { state, run, runtime };
 }
 
 function stepFor(state: GameState, roleId: string): NightStep {
@@ -135,4 +165,42 @@ test("an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-0
   assert.equal(info.impaired, true);
   assert.equal(info.needsChoice, true);
   assert.deepEqual((info.options as string[]).slice().sort(), ["1", "2", "3", "4", "5"]);
+});
+
+test("the General learns the Storyteller's judgment every night (CAR-GENERAL-01)", () => {
+  const { state, run, runtime } = startGameWith(GENERAL_SCRIPT, GENERAL_ASSIGNMENT, {});
+  const first = stepFor(state, "general");
+  assert.equal(first.infoKind, "alignment");
+  assert.equal(first.order, nightOrderRank("general", 1));
+  const info = infoForStep(state, first);
+  assert.equal(info.kind, "alignment");
+  assert.equal(info.needsChoice, true);
+  assert.deepEqual(info.options, ["good", "evil", "neither"]);
+
+  // The Storyteller may name only the three printed alignments.
+  const rejected = applyCommand(
+    state,
+    {
+      id: "general-bad",
+      type: "completeNightStep",
+      payload: { key: first.key, given: { kind: "alignment", value: "maybe" } },
+      at: AT,
+    } as Command,
+    runtime,
+  );
+  assert.notEqual(rejected.status, "allowed");
+  assert.equal(stepFor(state, "general").given, null);
+
+  run("completeNightStep", { key: first.key, given: { kind: "alignment", value: "evil" } });
+  assert.equal(stepFor(state, "general").given?.value, "evil");
+
+  // The General wakes again on the next night.
+  finishNight(state);
+  run("endNight", {});
+  run("endDay", {});
+  const second = stepFor(state, "general");
+  assert.equal(second.order, nightOrderRank("general", 2));
+  const secondInfo = infoForStep(state, second);
+  assert.equal(secondInfo.kind, "alignment");
+  assert.deepEqual(secondInfo.options, ["good", "evil", "neither"]);
 });

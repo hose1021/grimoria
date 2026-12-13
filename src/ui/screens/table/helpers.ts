@@ -824,6 +824,7 @@ export function infoText(
       ? t("infoPlayerResult", { player: displayName(player, t) })
       : hint || t("ui.notSet");
   }
+  if (info.kind === "alignment") return t(alignmentLabelKey(String(info.value)));
   if (info.kind === "grimoire") return t("ui.showGrimoireHint");
   if (info.kind === "minion-info") {
     const demon = info.demonId ? playerById(state, info.demonId) : null;
@@ -859,8 +860,17 @@ export function givenLabelKey(info: StepInfo): "falseInfo" | "registration" | "u
   if (info.impaired) return "falseInfo";
   if (info.hostAnswer) return "ui.hostAnswer";
   if (info.kind === "player") return "ui.hostAnswer";
+  if (info.kind === "alignment") return "ui.hostAnswer";
   if (info.falsifiedSuffix) return "falseInfo";
   return "registration";
+}
+
+export function alignmentLabelKey(value: string): string {
+  return value === "good"
+    ? "alignmentGood"
+    : value === "evil"
+      ? "alignmentEvil"
+      : "alignmentNeither";
 }
 
 export function applyGiven(
@@ -873,6 +883,7 @@ export function applyGiven(
   if (kind === "bool") return { ...info, value: raw === "true", needsChoice: false };
   if (kind === "pair") return { ...info, pair: raw.split("|"), needsChoice: false };
   if (kind === "player") return { ...info, value: raw, needsChoice: false };
+  if (kind === "alignment") return { ...info, value: raw, needsChoice: false };
   if (kind === "role" && raw === "zero") {
     return { ...info, zero: true, roleId: null, needsChoice: false };
   }

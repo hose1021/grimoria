@@ -37,6 +37,7 @@ export const NIGHT_FIRST_ORDER: readonly RoleId[] = [
   "seamstress",
   "bountyhunter",
   "spy",
+  "general",
   "chambermaid",
   "mathematician",
 ];
@@ -89,6 +90,7 @@ export const NIGHT_OTHER_ORDER: readonly RoleId[] = [
   "bountyhunter",
   "butler",
   "spy",
+  "general",
   "chambermaid",
   "mathematician",
 ];

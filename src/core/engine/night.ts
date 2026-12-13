@@ -327,19 +327,17 @@ function buildTbNightQueue(state: GameState): NightStep[] {
 }
 
 /**
- * The carousel queue. The edition has one implemented character, and only the
- * first night prints a step; the later reveal is triggered by the shown
- * player's death, not by the printed order.
+ * The carousel queue. Each character declares whether it wakes; the builder
+ * skips a conditional step, which a death or another trigger queues.
  */
 export function buildCarouselNightQueue(state: GameState): NightStep[] {
   const night = nightAt(state).number;
-  if (night !== 1) return [];
   const sequence = nightSequence(night, "carousel");
   const steps: NightStep[] = [];
   const living = livingPlayers(state);
   sequence.forEach((roleId, index) => {
     const spec = nightStepFor(roleModule(roleId), night);
-    if (!spec) return;
+    if (!spec || spec.conditional) return;
     const actor = spec.actor
       ? spec.actor(state, night)
       : (living.find((player) => effectiveRoleId(player) === roleId) ?? null);

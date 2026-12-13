@@ -93,6 +93,14 @@ test("applyGiven records a yes or no answer as a boolean", () => {
   });
 });
 
+test("applyGiven records an alignment answer", () => {
+  assert.deepEqual(applyGiven({ kind: "alignment", needsChoice: true }, "evil", "alignment"), {
+    kind: "alignment",
+    value: "evil",
+    needsChoice: false,
+  });
+});
+
 test("applyGiven records a player answer as the player id", () => {
   assert.deepEqual(applyGiven({ kind: "player", needsChoice: true }, "3", "player"), {
     kind: "player",

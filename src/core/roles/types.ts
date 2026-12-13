@@ -17,6 +17,11 @@ export interface NightStepSpec {
   /** Locale key for the console note that explains the step. */
   readonly noteKey?: string;
   /**
+   * A step the printed order never builds by itself: a death or another
+   * trigger queues it. The carousel builder skips it every night.
+   */
+  readonly conditional?: boolean;
+  /**
    * The printed ability names a character as well as a player, so the step
    * cannot complete without `options.roleId`.
    */

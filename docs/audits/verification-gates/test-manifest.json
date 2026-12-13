@@ -937,9 +937,9 @@
       "name": "the Gambler and the Pukka declare their resolver on the night-step capability"
     },
     {
-      "key": "scripts/role-ownership.test.ts::the ledger covers all 73 supported roles once",
+      "key": "scripts/role-ownership.test.ts::the ledger covers all 74 supported roles once",
       "file": "scripts/role-ownership.test.ts",
-      "name": "the ledger covers all 73 supported roles once"
+      "name": "the ledger covers all 74 supported roles once"
     },
     {
       "key": "scripts/role-ownership.test.ts::the owner classifier separates a capability from an engine branch",
@@ -3895,6 +3895,11 @@
       "key": "src/core/engine/carousel.test.ts::the Bounty Hunter starts knowing one evil player and offers only evil seats (CAR-BOUNTYHUNTER-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "the Bounty Hunter starts knowing one evil player and offers only evil seats (CAR-BOUNTYHUNTER-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the General learns the Storyteller's judgment every night (CAR-GENERAL-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the General learns the Storyteller's judgment every night (CAR-GENERAL-01)"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::.11 keeps the #630 contracts without the #629 rules, and 2026-12-06 keeps only the token reveals",
@@ -11245,6 +11250,11 @@
       "key": "src/ui/screens/table/helpers.test.ts::applyGiven records a yes or no answer as a boolean",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "applyGiven records a yes or no answer as a boolean"
+    },
+    {
+      "key": "src/ui/screens/table/helpers.test.ts::applyGiven records an alignment answer",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "applyGiven records an alignment answer"
     },
     {
       "key": "src/ui/screens/table/helpers.test.ts::consequencesOf separates targets, applied state, deaths and revivals",
