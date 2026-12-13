@@ -9,8 +9,9 @@ copying wiki text, and it never overrides a role's `rules/roles/<role>.json`.
 `SYS-SETUP` covers composition, the bag and the bluffs. `SYS-NIGHT` covers the
 night order and the wake rules. `SYS-EFFECTS` covers impairment, registration and
 the effect graph. `SYS-VOTES` and `SYS-WINS` cover the day decision. `SYS-STATE`
-covers commands, the journal and saved data. `SYS-SCRIPTS`, `SYS-PRIVACY` and
-`SYS-I18N` cover imported scripts, the public projections and localization.
+covers commands, the journal and saved data. `SYS-SCRIPTS`, `SYS-PRIVACY`,
+`SYS-I18N` and `SYS-INTEL` cover imported scripts, the public projections,
+localization and the intel notebook's reading of public claims.
 
 A verified rule names at least one test whose name carries its identifier. A row
 with no asserting test stays `implemented-unverified` or `host-choice` in the
@@ -102,6 +103,15 @@ than by a wiki page; it has no wiki revision to pin.
 | Rule ID        | Level    | Matrix revision | Asserting tests                                                                                                                                                       |
 | -------------- | -------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | SYS-PRIVACY-01 | verified | app contract    | `src/core/engine/engine.test.ts` "migration, export/import and public projection keep secrets out of public data (SYS-STATE-06, SYS-PRIVACY-01)"; `src/ui/screens/player-projection.test.ts` "the player handoff projection carries only public seat data, the shown role and the Goon alignment"; `src/ui/screens/player-projection.test.ts` "the Goon's own alignment reaches the player handoff (BMR-GOON-01)"; `src/core/engine/acceptance.test.ts` "a played finale replays to the same state and exposes no secrets"                      |
+
+## Intel
+
+| Rule ID      | Level    | Matrix revision | Asserting tests                                                                                                                                                       |
+| ------------ | -------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SYS-INTEL-01 | verified | r3242           | `src/application/intel/owner-role.test.ts` "A recorded ordinary Minion attack confirms the Imp by the previous night's handoff while a Scarlet Woman may have inherited the following day (SYS-INTEL-01)" |
+| SYS-INTEL-02 | verified | r3211           | `src/application/intel/analysis.test.ts` "A proven public ability can disagree with the demonstrator's own claim while keeping the demonstrator good (SYS-INTEL-02, SYS-INTEL-03)" |
+| SYS-INTEL-03 | verified | r3259           | `src/application/intel/analysis.test.ts` "A proven public ability can disagree with the demonstrator's own claim while keeping the demonstrator good (SYS-INTEL-02, SYS-INTEL-03)" |
+| SYS-INTEL-04 | verified | app contract    | `src/application/intel/poison-ranking.test.ts` "The same night's public ability demonstration outranks an unsupported claim and keeps the alternative visible (SYS-INTEL-04)" |
 
 ## Localization
 

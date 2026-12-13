@@ -15,9 +15,9 @@ import { ALL_TRAVELLER_IDS, SCENARIO_TRAVELLERS, type SheetScenario } from "./sh
 
 type ScenarioKey = SheetScenario;
 
-const TB_IDS = ALL_ROLES;
-const BMR_IDS = BMR_ALL;
-const SNV_IDS = SNV_ALL;
+const TB_IDS = [...ALL_ROLES];
+const BMR_IDS = [...BMR_ALL];
+const SNV_IDS = [...SNV_ALL];
 
 const STANDARD_IDS = TB_IDS.concat(BMR_IDS, SNV_IDS);
 const SHEET_IDS = STANDARD_IDS.concat(ALL_TRAVELLER_IDS);

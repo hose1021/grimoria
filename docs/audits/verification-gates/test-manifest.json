@@ -1762,9 +1762,9 @@
       "name": "base Trouble Brewing rejects new first-night Ravenkeeper readings but allows them on later nights"
     },
     {
-      "key": "src/application/intel/model.test.ts::notebook night shapes come from the role modules, including the Empath limit",
+      "key": "src/application/intel/model.test.ts::notebook night shapes match the role data contract, including the Empath limit",
       "file": "src/application/intel/model.test.ts",
-      "name": "notebook night shapes come from the role modules, including the Empath limit"
+      "name": "notebook night shapes match the role data contract, including the Empath limit"
     },
     {
       "key": "src/application/intel/model.test.ts::only the notebook owner can record firsthand night information and the Drunk token cannot be drawn",

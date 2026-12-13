@@ -826,7 +826,7 @@
       "id": "SYS-INTEL-04",
       "edition": "shared",
       "level": "verified",
-      "revision": "r3234",
+      "revision": "app contract",
       "requirement": "Poison ranking puts a same-night public ability demonstration above an unsupported claim.",
       "assertingTests": [
         {

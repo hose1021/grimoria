@@ -37338,7 +37338,7 @@
       "id": "SYS-INTEL-04",
       "role": null,
       "level": "verified",
-      "revision": "r3234",
+      "revision": "app contract",
       "citations": [
         {
           "file": "src/application/intel/poison-ranking.test.ts",

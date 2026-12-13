@@ -1,5 +1,4 @@
 import { isTbRole, roleTeam, SUPPORTED_ROLES } from "../../core/model/rules.ts";
-import type { RoleId } from "../../core/model/types.ts";
 import { roleModule } from "../../core/roles/registry.ts";
 import type { RoleIntel } from "../../core/roles/types.ts";
 
@@ -42,7 +41,7 @@ export type NightIntelShape = RoleIntel;
 /** The notebook shapes come from the role modules, not a second table. */
 export const NIGHT_INTEL: Record<string, NightIntelShape> = Object.fromEntries(
   SUPPORTED_ROLES.flatMap((id) => {
-    const intel = roleModule(id as RoleId)?.intel;
+    const intel = roleModule(id)?.intel;
     return intel ? [[id, intel] as const] : [];
   }),
 );

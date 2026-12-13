@@ -440,6 +440,30 @@
       "date": "2026-12-12"
     },
     {
+      "id": "SYS-INTEL-01",
+      "reason": "Surface: the intel notebook reads and ranks this app rule; no screen test asserts it, and the asserting test proves the mechanic: src/application/intel/owner-role.test.ts. Rule id: SYS-INTEL-01.",
+      "decidedBy": "Chief",
+      "date": "2026-12-12"
+    },
+    {
+      "id": "SYS-INTEL-02",
+      "reason": "Surface: the intel notebook reads and ranks this app rule; no screen test asserts it, and the asserting test proves the mechanic: src/application/intel/analysis.test.ts. Rule id: SYS-INTEL-02.",
+      "decidedBy": "Chief",
+      "date": "2026-12-12"
+    },
+    {
+      "id": "SYS-INTEL-03",
+      "reason": "Surface: the intel notebook reads and ranks this app rule; no screen test asserts it, and the asserting test proves the mechanic: src/application/intel/analysis.test.ts. Rule id: SYS-INTEL-03.",
+      "decidedBy": "Chief",
+      "date": "2026-12-12"
+    },
+    {
+      "id": "SYS-INTEL-04",
+      "reason": "Surface: the intel notebook reads and ranks this app rule; no screen test asserts it, and the asserting test proves the mechanic: src/application/intel/poison-ranking.test.ts. Rule id: SYS-INTEL-04.",
+      "decidedBy": "Chief",
+      "date": "2026-12-12"
+    },
+    {
       "id": "SYS-SCRIPTS-08",
       "reason": "Surface: the support label in /bag and /secrets. The rule (Jinx interactions) is shown there, but no test asserts this support level or detail on the screen; the engine test proves the mechanic: src/core/model/support.test.ts 'the jinx table is versioned and every applicable pair has a source and a reason (SYS-SCRIPTS-08)'. Rule id: SYS-SCRIPTS-08.",
       "decidedBy": "Chief",
@@ -568,30 +592,6 @@
     {
       "id": "TB-UNDERTAKER-01",
       "reason": "Surface: the shared role card and the night/day outcome card for undertaker. The rule (Each night*, you learn which character died by execution today.) is shown there, but no screen test asserts it; the engine test proves the mechanic: src/core/engine/engine.test.ts 'Undertaker learns an execution death, not a night death (TB-UNDERTAKER-01)'. Rule id: TB-UNDERTAKER-01.",
-      "decidedBy": "Chief",
-      "date": "2026-12-12"
-    },
-    {
-      "id": "SYS-INTEL-01",
-      "reason": "Surface: the intel notebook reads and ranks this app rule; no screen test asserts it, and the asserting test proves the mechanic: src/application/intel/owner-role.test.ts. Rule id: SYS-INTEL-01.",
-      "decidedBy": "Chief",
-      "date": "2026-12-12"
-    },
-    {
-      "id": "SYS-INTEL-02",
-      "reason": "Surface: the intel notebook reads and ranks this app rule; no screen test asserts it, and the asserting test proves the mechanic: src/application/intel/analysis.test.ts. Rule id: SYS-INTEL-02.",
-      "decidedBy": "Chief",
-      "date": "2026-12-12"
-    },
-    {
-      "id": "SYS-INTEL-03",
-      "reason": "Surface: the intel notebook reads and ranks this app rule; no screen test asserts it, and the asserting test proves the mechanic: src/application/intel/analysis.test.ts. Rule id: SYS-INTEL-03.",
-      "decidedBy": "Chief",
-      "date": "2026-12-12"
-    },
-    {
-      "id": "SYS-INTEL-04",
-      "reason": "Surface: the intel notebook reads and ranks this app rule; no screen test asserts it, and the asserting test proves the mechanic: src/application/intel/poison-ranking.test.ts. Rule id: SYS-INTEL-04.",
       "decidedBy": "Chief",
       "date": "2026-12-12"
     }
