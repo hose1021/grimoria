@@ -22,11 +22,11 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | Owner | Roles |
 | --- | --- |
 | Typed capability only | 6 |
-| Typed capability with an engine reference | 56 |
+| Typed capability with an engine reference | 57 |
 | Engine branch | 11 |
 | Declarative shared mechanic | 1 |
 | Missing module | 0 |
-| **Total** | **74** |
+| **Total** | **75** |
 
 ## Roles
 
@@ -50,6 +50,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `eviltwin` | snv | capability:night-step, capability:information | model/state.ts×1, death.ts×3, setup.ts×3, sv.ts×7, corrections.ts×1 | SNV-EVILTWIN-01 (verified, r3323)<br>SNV-EVILTWIN-02 (verified, r3323)<br>SNV-EVILTWIN-03 (host-choice, r3323)<br>SNV-EVILTWIN-04 (verified, r3323)<br>SNV-EVILTWIN-05 (host-choice, r3323) | capability + engine reference |
 | `exorcist` | bmr | capability:night-step | bmr.ts×3 | BMR-EXORCIST-01 (verified, r3309)<br>BMR-EXORCIST-02 (verified, r3309) | capability + engine reference |
 | `fanggu` | snv | capability:night-step | sv.ts×5 | SNV-FANGGU-01 (verified, r3320)<br>SNV-FANGGU-02 (verified, r3320)<br>SNV-FANGGU-03 (verified, r3320)<br>SNV-FANGGU-04 (verified, r3320)<br>SNV-FANGGU-05 (verified, r3320) | capability + engine reference |
+| `fisherman` | unknown | capability:day-action | day.ts×2 | CAR-FISHERMAN-01 (host-choice, r3414) | capability + engine reference |
 | `flowergirl` | snv | capability:night-step, capability:information | sv.ts×3, host-choice.ts×1 | SNV-FLOWERGIRL-01 (verified, r3362)<br>SNV-FLOWERGIRL-02 (verified, r3362) | capability + engine reference |
 | `fool` | bmr | — | effects.ts×1, death.ts×1, bmr.ts×1 | BMR-FOOL-01 (verified, r3288) | engine branch |
 | `fortuneteller` | tb | capability:night-step, capability:information | setup.ts×3, information.ts×1 | TB-FORTUNETELLER-01 (verified, r3200) | capability + engine reference |

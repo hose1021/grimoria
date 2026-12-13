@@ -176,6 +176,13 @@ export function artistProjection(state: GameState): ArtistProjection | null {
   };
 }
 
+export function fishermanProjection(state: GameState): { playerId: string } | null {
+  const player = orderedPlayers(state).find(
+    (candidate) => candidate.alive && hasAbility(candidate, "fisherman"),
+  );
+  return player && !player.used.fisherman ? { playerId: player.id } : null;
+}
+
 export interface JugglerProjection {
   holder: Player;
   guesses: Juggler["guesses"] | null;

@@ -6,7 +6,7 @@ import { nightOrderRank } from "../model/night-order.ts";
 import { bountyHunterReveals } from "./information-facts.ts";
 import type { Command, GameState, NightStep, RoleId, Script } from "../model/types.ts";
 import type { Runtime } from "./runtime.ts";
-import { createGame } from "../model/state.ts";
+import { createGame, publicGameView } from "../model/state.ts";
 
 const SCRIPT: Script = {
   id: "carousel-proof",
@@ -36,6 +36,22 @@ const GENERAL_SCRIPT: Script = {
 
 const GENERAL_ASSIGNMENT: Record<string, RoleId> = {
   "1": "general",
+  "2": "chef",
+  "3": "empath",
+  "4": "poisoner",
+  "5": "imp",
+};
+
+const FISHERMAN_SCRIPT: Script = {
+  id: "carousel-fisherman",
+  name: "Carousel Fisherman",
+  edition: "carousel",
+  source: "file",
+  roles: ["fisherman", "chef", "empath", "poisoner", "imp"],
+};
+
+const FISHERMAN_ASSIGNMENT: Record<string, RoleId> = {
+  "1": "fisherman",
   "2": "chef",
   "3": "empath",
   "4": "poisoner",
@@ -203,4 +219,40 @@ test("the General learns the Storyteller's judgment every night (CAR-GENERAL-01)
   const secondInfo = infoForStep(state, second);
   assert.equal(secondInfo.kind, "alignment");
   assert.deepEqual(secondInfo.options, ["good", "evil", "neither"]);
+});
+
+test("the Fisherman records one private advice per game (CAR-FISHERMAN-01)", () => {
+  const { state, run, runtime } = startGameWith(FISHERMAN_SCRIPT, FISHERMAN_ASSIGNMENT, {});
+  finishNight(state);
+  run("endNight", {});
+  assert.equal(state.phase, "day");
+
+  const advice = "Push the Mayor.";
+  run("fishermanAdvice", { playerId: "1", advice });
+  assert.equal(state.players["1"]!.used.fisherman, true);
+  assert.ok(
+    state.log.some((entry) => entry.secret === true && entry.detail === advice),
+    "the advice is in the private log",
+  );
+
+  // Once per game: a second advice is rejected, and empty advice is rejected.
+  for (const [id, text] of [
+    ["fisherman-again", "Again."],
+    ["fisherman-empty", "   "],
+  ] as const) {
+    const rejected = applyCommand(
+      state,
+      {
+        id,
+        type: "fishermanAdvice",
+        payload: { playerId: "1", advice: text },
+        at: AT,
+      } as Command,
+      runtime,
+    );
+    assert.notEqual(rejected.status, "allowed");
+  }
+
+  const publicView = JSON.stringify(publicGameView(state));
+  assert.equal(publicView.includes(advice), false, "the advice stays private");
 });

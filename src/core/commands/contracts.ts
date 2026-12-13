@@ -26,6 +26,7 @@ export const COMMAND_TYPES = [
   "gossipStatement",
   "jugglerGuess",
   "artistQuestion",
+  "fishermanAdvice",
   "savantVisit",
   "recordAbnormal",
   "moonchildChoice",
@@ -193,6 +194,7 @@ export interface CommandPayloads {
     roleId?: string;
   };
   artistQuestion: { playerId: string; question: string; answer: ArtistAnswer };
+  fishermanAdvice: { playerId: string; advice: string };
   savantVisit: { playerId: string; statements: [string, string]; truth: SavantTruth };
   recordAbnormal: { playerId: string; reason: string };
   moonchildChoice: { targetId: string };
@@ -335,6 +337,10 @@ export const PAYLOAD_SCHEMA = {
     playerId: requiredString,
     question: requiredString,
     answer: requiredString,
+  },
+  fishermanAdvice: {
+    playerId: requiredString,
+    advice: requiredString,
   },
   savantVisit: {
     playerId: requiredString,

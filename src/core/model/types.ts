@@ -23,6 +23,7 @@ export type CommandType =
   | "gossipStatement"
   | "jugglerGuess"
   | "artistQuestion"
+  | "fishermanAdvice"
   | "savantVisit"
   | "recordAbnormal"
   | "moonchildChoice"

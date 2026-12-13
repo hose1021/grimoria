@@ -35489,6 +35489,19 @@
       "source": "registry"
     },
     {
+      "id": "CAR-FISHERMAN-01",
+      "role": "fisherman",
+      "level": "host-choice",
+      "revision": "r3414",
+      "citations": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Fisherman records one private advice per game (CAR-FISHERMAN-01)"
+        }
+      ],
+      "source": "registry"
+    },
+    {
       "id": "CAR-GENERAL-01",
       "role": "general",
       "level": "host-choice",
@@ -41293,7 +41306,7 @@
   ],
   "summary": {
     "officialRules": 523,
-    "engineRules": 184,
+    "engineRules": 185,
     "uiContracts": 85,
     "ENGINE_VERIFIED": 392,
     "UI_COVERED": 210,

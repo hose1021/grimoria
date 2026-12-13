@@ -114,7 +114,7 @@ test("the matrix parser deduplicates pins and decodes titles", () => {
 test("the real matrix yields every pinned revision", async () => {
   const matrix = await readFile(new URL("../docs/rules-matrix.md", import.meta.url), "utf8");
   const pins = parsePinnedRevisions(matrix);
-  assert.equal(pins.length, 81);
+  assert.equal(pins.length, 82);
   assert.ok(pins.some((pin) => pin.title === "Washerwoman" && pin.revid === 2630));
 });
 

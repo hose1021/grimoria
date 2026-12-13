@@ -937,9 +937,9 @@
       "name": "the Gambler and the Pukka declare their resolver on the night-step capability"
     },
     {
-      "key": "scripts/role-ownership.test.ts::the ledger covers all 74 supported roles once",
+      "key": "scripts/role-ownership.test.ts::the ledger covers all 75 supported roles once",
       "file": "scripts/role-ownership.test.ts",
-      "name": "the ledger covers all 74 supported roles once"
+      "name": "the ledger covers all 75 supported roles once"
     },
     {
       "key": "scripts/role-ownership.test.ts::the owner classifier separates a capability from an engine branch",
@@ -3895,6 +3895,11 @@
       "key": "src/core/engine/carousel.test.ts::the Bounty Hunter starts knowing one evil player and offers only evil seats (CAR-BOUNTYHUNTER-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "the Bounty Hunter starts knowing one evil player and offers only evil seats (CAR-BOUNTYHUNTER-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Fisherman records one private advice per game (CAR-FISHERMAN-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Fisherman records one private advice per game (CAR-FISHERMAN-01)"
     },
     {
       "key": "src/core/engine/carousel.test.ts::the General learns the Storyteller's judgment every night (CAR-GENERAL-01)",

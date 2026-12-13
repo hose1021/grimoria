@@ -249,6 +249,7 @@ export type DeathDecision =
 export type DayActionKind =
   | "slayer-shot"
   | "artist-question"
+  | "fisherman-advice"
   | "savant-visit"
   | "juggler-guess"
   | "gossip-statement"
@@ -259,7 +260,10 @@ export type DayActionKind =
 /** Read-only facts for a day-action capability. */
 export interface DayContext {
   readonly actorId: string;
-  readonly action: Exclude<DayActionKind, "artist-question" | "savant-visit" | "juggler-guess">;
+  readonly action: Exclude<
+    DayActionKind,
+    "artist-question" | "fisherman-advice" | "savant-visit" | "juggler-guess"
+  >;
   readonly targetIds: readonly string[];
   readonly targetId: string;
   readonly impaired: boolean;
@@ -281,6 +285,16 @@ export interface ArtistQuestionContext {
 export type ArtistQuestionDecision =
   | { readonly ok: true; readonly question: string; readonly answer: ArtistAnswer }
   | { readonly ok: false; readonly errorCode: "error.60" | "error.61"; readonly error: string };
+
+/** Facts for the Fisherman's once-per-game day advice. */
+export interface FishermanAdviceContext {
+  readonly spent: boolean;
+  readonly advice: string;
+}
+
+export type FishermanAdviceDecision =
+  | { readonly ok: true; readonly advice: string }
+  | { readonly ok: false; readonly errorCode: "error.82" | "error.83"; readonly error: string };
 
 /** Facts that determine the information a Savant can receive. */
 export interface SavantInformationContext {
@@ -615,6 +629,11 @@ export type RoleCapability =
       readonly kind: "day-action";
       readonly action: "artist-question";
       readonly resolve: (context: ArtistQuestionContext) => ArtistQuestionDecision;
+    }
+  | {
+      readonly kind: "day-action";
+      readonly action: "fisherman-advice";
+      readonly resolve: (context: FishermanAdviceContext) => FishermanAdviceDecision;
     }
   | {
       readonly kind: "day-action";

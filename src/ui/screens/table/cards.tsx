@@ -3,6 +3,7 @@
 import {
   artistProjection,
   daySweetheartProjection,
+  fishermanProjection,
   jugglerProjections,
   klutzEntryProjection,
   madnessReviewProjection,
@@ -992,6 +993,7 @@ export function DayCard({ view, sheet = false }: { view: TableView; sheet?: bool
         )
       : null;
   const artist = !manual ? artistProjection(state) : null;
+  const fisherman = !manual ? fishermanProjection(state) : null;
   const savants = !manual ? savantProjections(state) : [];
   const forms = dayHelpForms(state);
   const jugglers = forms.includes("juggler") ? jugglerProjections(state) : [];
@@ -1127,6 +1129,9 @@ export function DayCard({ view, sheet = false }: { view: TableView; sheet?: bool
       {forms.includes("slayer") && slayer ? <SlayerPanel view={view} slayerId={slayer.id} /> : null}
       {forms.includes("artist") && artist ? (
         <ArtistPanel view={view} artistId={artist.playerId} falseAnswer={artist.falseAnswer} />
+      ) : null}
+      {forms.includes("fisherman") && fisherman ? (
+        <FishermanPanel view={view} fishermanId={fisherman.playerId} />
       ) : null}
       {forms.includes("savant") &&
         savants
@@ -1514,6 +1519,42 @@ export function ArtistPanel({
         }}
       >
         {t("recordArtist")}
+      </button>
+    </div>
+  );
+}
+
+export function FishermanPanel({ view, fishermanId }: { view: TableView; fishermanId: string }) {
+  const { ports, actions } = view;
+  const t = ports.strings.t;
+  const [advice, setAdvice] = useState("");
+  return (
+    <div className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5" data-fisherman-panel>
+      <span className="label">{t("fisherman")}</span>
+      <p className={MUTED}>{t("fishermanHint")}</p>
+      <label className="grid gap-1 text-[13px]">
+        {t("fishermanAdvice")}
+        <textarea
+          className="field min-h-[52px] resize-y"
+          value={advice}
+          data-fisherman-advice
+          onChange={(event) => setAdvice(event.target.value)}
+        />
+      </label>
+      <button
+        className="btn"
+        type="button"
+        data-act="fisherman-advice"
+        disabled={!advice.trim()}
+        onClick={() => {
+          const result = actions.run({
+            type: "fishermanAdvice",
+            payload: { playerId: fishermanId, advice },
+          });
+          if (result.status === "allowed") setAdvice("");
+        }}
+      >
+        {t("recordFisherman")}
       </button>
     </div>
   );
