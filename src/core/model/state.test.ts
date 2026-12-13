@@ -290,6 +290,36 @@ test("a legacy single-edition script loses a stray manual-only flag (SYS-SCRIPTS
   assert.deepEqual(validateState(state), []);
 });
 
+test("an imported save cannot hold two copies of one character", () => {
+  const roles = ["chef", "empath", "imp", "baron", "poisoner"] as const;
+  const legal = createGame(5);
+  legal.setup.roles = [...roles];
+  legal.order.forEach((id, index) => {
+    legal.players[id]!.roleId = roles[index]!;
+    legal.players[id]!.shownRoleId = roles[index]!;
+  });
+  assert.deepEqual(validateState(legal), []);
+  assert.equal(importGame(JSON.stringify(legal)).ok, true, "the legal save imports");
+
+  const duplicated = JSON.parse(JSON.stringify(legal)) as typeof legal;
+  const second = duplicated.order[1]!;
+  duplicated.players[second]!.roleId = "chef";
+  duplicated.players[second]!.shownRoleId = "chef";
+  assert.ok(
+    validateState(duplicated).some((error) => /Duplicate living character/.test(error)),
+    "two living seats with one character are refused",
+  );
+  assert.equal(importGame(JSON.stringify(duplicated)).ok, false);
+
+  const roster = JSON.parse(JSON.stringify(legal)) as typeof legal;
+  roster.setup.roles = ["chef", "chef", "imp", "baron", "poisoner"];
+  assert.ok(
+    validateState(roster).some((error) => /Duplicate setup roles/.test(error)),
+    "a roster naming one character twice is refused",
+  );
+  assert.equal(importGame(JSON.stringify(roster)).ok, false);
+});
+
 test("the export is the host's complete private history and public views omit it (SYS-STATE-06, SYS-PRIVACY-01)", () => {
   const state = createGame(7);
   state.notes = "host secret: the Spy is the Mayor";

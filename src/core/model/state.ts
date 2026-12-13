@@ -756,6 +756,14 @@ function validateStateStructure(value: unknown): string[] {
     check(player.shownRoleId === null || inScript(player.shownRoleId), "Invalid role: " + id);
     check(player.butlerMasterId == null || ref(player.butlerMasterId), "Invalid Butler master.");
   }
+  // A Fang Gu jump leaves the dead old Demon holding the Demon character
+  // beside the living new one, so only living holders must be unique.
+  const livingRoles: string[] = [];
+  for (const player of Object.values(players)) {
+    if (!object(player) || player.alive === false) continue;
+    if (typeof player.roleId === "string") livingRoles.push(player.roleId);
+  }
+  check(new Set(livingRoles).size === livingRoles.length, "Duplicate living character.");
   for (const key of ["log", "deaths", "executions", "effects", "corrections"]) {
     check(Array.isArray(value[key]) && value[key].every(object), "Invalid " + key + ".");
   }
@@ -892,6 +900,8 @@ function validateStateStructure(value: unknown): string[] {
     check(setup.count === order.length, "Invalid player count.");
     for (const key of ["roles", "bluffs"])
       check(Array.isArray(setup[key]) && setup[key].every(inScript), "Invalid setup " + key + ".");
+    if (Array.isArray(setup.roles))
+      check(new Set(setup.roles).size === setup.roles.length, "Duplicate setup roles.");
     check(object(setup.info), "Invalid setup information.");
     if (object(setup.info))
       for (const info of Object.values(setup.info)) {
