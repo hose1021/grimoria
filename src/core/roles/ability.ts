@@ -436,6 +436,11 @@ export interface InformationContext {
    */
   readonly twins: { readonly goodId: string; readonly evilId: string } | null;
   /**
+   * The seats the Bounty Hunter has already been shown, in journal order. The
+   * repeat names a different player (Bounty Hunter r3396).
+   */
+  readonly shownBountyHunterIds?: readonly string[];
+  /**
    * The characters the player may register as to this ability, their own
    * first: more than one only while the Storyteller may still register them
    * as another character.

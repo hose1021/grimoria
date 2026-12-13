@@ -1176,6 +1176,8 @@ export default {
   evilTwinGood: "Yaxşı Əkiz",
   evilTwinHint:
     "Pis və yaxşı Əkizlər bir-birinin rollarını bilir. Yaxşını edam etsələr, pis tərəf qazanır.",
+  bountyHunterEvil: "Hansı Sakin pisdir?",
+  bountyHunterHint: "Seçilmiş Sakin oyunu pis başlayır.",
   svHostWarning:
     "Tətbiq dəliliyi, rol dəyişmələrini, bütün zəhər və sərxoşluq effektlərini və bəzi qabiliyyətləri izləmir. Avtomatik effektlər və məlumat həqiqi vəziyyətdən fərqlənə bilər — əl ilə yoxlayın.",
   svHelpNote:
@@ -1418,6 +1420,8 @@ export default {
   "note.bmr.pukka":
     "Oyunçu seçin: zəhərlənir. Mühərrik əvvəlki qurbanın ölümünü həll edib yeni zəhəri tətbiq edir.",
   "note.bmr.grandmotherDeath": "Demon nəvəni öldürdü. Nənə ölür.",
+  "note.carousel.bountyhunter": "Baş ovçusuna bir pis oyunçu göstərin.",
+  infoPlayerResult: "Bilirsiniz ki, {player} pisdir.",
   "note.bmr.innkeeper":
     "İki oyunçu seçin: bu gecə təhlükəsizdirlər. Hansının gün batana qədər sərxoş olduğunu qərar verin.",
   "note.bmr.sailorChoice": "Seçim: {target}. Gün batana qədər sərxoş: {drunk}.",

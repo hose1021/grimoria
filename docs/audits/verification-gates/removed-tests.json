@@ -269,6 +269,8 @@
     "src/core/engine/draft-saves.test.ts::a new game uses .19 without changing the .12 or .16–.18 identities": "#217: renamed for .20; .19 remains asserted as the Godfather identity.",
     "src/application/intel/owner-role.test.ts::A recorded ordinary Minion attack confirms the Imp by the previous night's handoff while a Scarlet Woman may have inherited the following day": "#737 cites the intel rule in the test name by appending (SYS-INTEL-01).",
     "src/application/intel/analysis.test.ts::A proven public ability can disagree with the demonstrator's own claim while keeping the demonstrator good": "#737 cites the intel rules in the test name by appending (SYS-INTEL-02, SYS-INTEL-03).",
-    "src/application/intel/poison-ranking.test.ts::The same night's public ability demonstration outranks an unsupported claim and keeps the alternative visible": "#737 cites the intel rule in the test name by appending (SYS-INTEL-04)."
+    "src/application/intel/poison-ranking.test.ts::The same night's public ability demonstration outranks an unsupported claim and keeps the alternative visible": "#737 cites the intel rule in the test name by appending (SYS-INTEL-04).",
+    "src/core/engine/setup.test.ts::the Bounty Hunter makes one chosen Townsfolk evil (BMR-BOUNTYHUNTER-01)": "#481 renames the assertion to the carousel rule id CAR-BOUNTYHUNTER-02; the behavior is unchanged.",
+    "scripts/role-ownership.test.ts::the ledger covers all 72 supported roles once": "#481 adds the carousel engine module to the ledger, so the count becomes 73."
   }
 }

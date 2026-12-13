@@ -78,6 +78,7 @@ function recordPending(
 
 // Trouble Brewing domain: night. No DOM or persistence.
 import {
+  editionsIn,
   isBmrScript,
   isManualScript,
   isMixedEdition,
@@ -121,6 +122,7 @@ import { bmrCannotDie, isImpaired, mayorRedirects, protectionFor, soldierSafe } 
 
 import { infoForStep } from "./information.ts";
 import { characterChoices } from "./information-facts.ts";
+import { bountyHunterReveals } from "./information-facts.ts";
 import { demonKillerId } from "../roles/sv-common.ts";
 import { checkWin, evilTwinPartnerMissing } from "./death.ts";
 import { secretsErrors, setupErrors } from "./setup.ts";
@@ -268,6 +270,8 @@ export function buildNightQueue(
   // Defense in depth: an uncertified mixed pool must never fall through to one
   // edition's builder. The setup path rejects it before play.
   if (isMixedEdition(state.script.roles)) return [];
+  const editions = editionsIn(state.script.roles);
+  if (editions.size === 1 && editions.has("carousel")) return buildCarouselNightQueue(state);
   if (isBmrScript(state.script)) return buildBmrNightQueue(state, ports);
   if (isSnvScript(state.script)) return buildSvNightQueue(state, ports);
   return buildTbNightQueue(state);
@@ -323,6 +327,29 @@ function buildTbNightQueue(state: GameState): NightStep[] {
 }
 
 /**
+ * The carousel queue. The edition has one implemented character, and only the
+ * first night prints a step; the later reveal is triggered by the shown
+ * player's death, not by the printed order.
+ */
+export function buildCarouselNightQueue(state: GameState): NightStep[] {
+  const night = nightAt(state).number;
+  if (night !== 1) return [];
+  const sequence = nightSequence(night, "carousel");
+  const steps: NightStep[] = [];
+  const living = livingPlayers(state);
+  sequence.forEach((roleId, index) => {
+    const spec = nightStepFor(roleModule(roleId), night);
+    if (!spec) return;
+    const actor = spec.actor
+      ? spec.actor(state, night)
+      : (living.find((player) => effectiveRoleId(player) === roleId) ?? null);
+    if (!actor) return;
+    steps.push(makeRoleStep(state, index, roleId, actor, spec.extra?.(state, night) ?? {}));
+  });
+  return steps;
+}
+
+/**
  * Composes the queues of every supported edition present in a certified mixed
  * script. Each builder keeps its own role declarations and step keys; only the
  * merged order comes from the official nightsheet. An exact single-edition
@@ -338,6 +365,7 @@ export function buildMixedNightQueue(
     ...buildTbNightQueue(state),
     ...buildBmrNightQueue(state, ports),
     ...buildSvNightQueue(state, ports),
+    ...buildCarouselNightQueue(state),
   ].filter(
     // The introduction pair is rebuilt below at its official position. Every
     // other system step is a rule-driven reveal with its own pinned placement,
@@ -460,6 +488,35 @@ export function pruneDeadSteps(state: GameState, ports: CommandExecutionContext)
   }
 }
 
+/**
+ * Bounty Hunter r3396: "If the player you know dies, you learn another evil
+ * player tonight." The reveal is journaled, so the engine knows whom the host
+ * already named. A repeat is queued once per death, on a later night, at the
+ * character's printed other-night position. The information capability keeps
+ * every shown player out of the offered seats.
+ */
+export function appendCarouselConditionalSteps(state: GameState) {
+  const night = nightAt(state).number;
+  const holder = orderedPlayers(state).find(
+    (player) => player.alive && player.roleId === "bountyhunter",
+  );
+  if (!holder) return;
+  const reveals = bountyHunterReveals(state);
+  const latest = reveals[reveals.length - 1];
+  if (!latest || night <= latest.night) return;
+  const died = state.deaths.some(
+    (death) => death.playerId === latest.playerId && death.number >= latest.night,
+  );
+  if (!died) return;
+  if (state.night.queue.some((step) => step.roleId === "bountyhunter")) return;
+  const rank = nightOrderRank("bountyhunter", night);
+  const step = makeRoleStep(state, rank >= 0 ? rank : 1000, "bountyhunter", holder, {
+    infoKind: "player",
+    noteKey: "note.carousel.bountyhunter",
+  });
+  insertStepInto(state.night.queue, step);
+}
+
 export function appendConditionalSteps(
   state: GameState,
   ports: CommandExecutionContext = systemPorts,
@@ -473,7 +530,13 @@ export function appendConditionalSteps(
     appendSvConditionalSteps(state, ports);
     reconcileVigormortisPoison(state);
     appendTbConditionalSteps(state, ports, demonChangeCause);
+    appendCarouselConditionalSteps(state);
     normalizeMixedQueue(state.night.queue, nightAt(state).number);
+    return;
+  }
+  const editions = editionsIn(state.script.roles);
+  if (editions.size === 1 && editions.has("carousel")) {
+    appendCarouselConditionalSteps(state);
     return;
   }
   if (isBmrScript(state.script)) {
@@ -582,6 +645,7 @@ export function startNight(state: GameState, ports: CommandExecutionContext = sy
   state.day.number = state.night.number;
   state.night.demonChanged = false;
   state.night.queue = buildNightQueue(state, ports);
+  appendCarouselConditionalSteps(state);
   state.night.currentIndex = 0;
   state.setup.ready = true;
   addLog(

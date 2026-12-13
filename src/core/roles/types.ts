@@ -1,4 +1,4 @@
-import type { SupportedRoleId } from "../model/role-ids.ts";
+import type { EngineRoleId } from "../model/role-ids.ts";
 import type { DeadAt, GameState, Player, RoleId } from "../model/types.ts";
 import type { RoleCapability } from "./ability.ts";
 
@@ -62,7 +62,7 @@ export interface RoleIntel {
 }
 
 export interface RoleModule {
-  readonly id: SupportedRoleId;
+  readonly id: EngineRoleId;
   /** The notebook shape of this role, when it is an information role. */
   readonly intel?: RoleIntel;
   readonly nightStep?: NightStepSpec;

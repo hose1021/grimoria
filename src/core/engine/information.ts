@@ -336,6 +336,7 @@ function answerDomain(state: GameState, info: InfoResult): unknown[] {
   if (info.kind === "number")
     return Array.from({ length: orderedPlayers(state).length + 1 }, (_, index) => index);
   if (info.kind === "character") return ALL_ROLES.slice();
+  if (info.kind === "player") return orderedPlayers(state).map((player) => player.id);
   if (info.kind === "one-of-two") {
     const team = info.roleId ? roleTeam(info.roleId) : null;
     return team ? ALL_ROLES.filter((id) => roleTeam(id) === team) : ALL_ROLES.slice();
@@ -346,6 +347,7 @@ function answerDomain(state: GameState, info: InfoResult): unknown[] {
 /** Whether an offered option repeats the true answer the guard must hide. */
 function isTrueAnswer(info: InfoResult, option: unknown): boolean {
   if (info.kind === "number" || info.kind === "yes-no") return option === info.value;
+  if (info.kind === "player") return String(option) === String(info.value);
   if (info.kind === "one-of-two" && option === "zero") return info.zero === true;
   return info.roleId != null && String(option) === String(info.roleId);
 }
@@ -368,7 +370,7 @@ function crossEditionVortoxInfo(
   const role = step.roleId;
   if (!role || step.sv) return info;
   if (!falsifiesForeignVortoxInfo(ports.rulesetVersion)) return info;
-  if (!["number", "yes-no", "one-of-two", "character"].includes(info.kind)) return info;
+  if (!["number", "yes-no", "one-of-two", "character", "player"].includes(info.kind)) return info;
   if (!vortoxFalsifies(state, role)) return info;
   // Ask the role's own impaired branch for every value it may show, then drop
   // the true one. A role with no such branch falls back to its answer domain.

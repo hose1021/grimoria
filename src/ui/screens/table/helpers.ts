@@ -818,6 +818,12 @@ export function infoText(
       info.roleId ? roleName(info.roleId) : t("ui.unknown")
     }.`;
   }
+  if (info.kind === "player") {
+    const player = typeof info.value === "string" ? playerById(state, info.value) : null;
+    return player
+      ? t("infoPlayerResult", { player: displayName(player, t) })
+      : hint || t("ui.notSet");
+  }
   if (info.kind === "grimoire") return t("ui.showGrimoireHint");
   if (info.kind === "minion-info") {
     const demon = info.demonId ? playerById(state, info.demonId) : null;
@@ -852,6 +858,7 @@ export function infoPayload(info: StepInfo | null | undefined): Record<string, u
 export function givenLabelKey(info: StepInfo): "falseInfo" | "registration" | "ui.hostAnswer" {
   if (info.impaired) return "falseInfo";
   if (info.hostAnswer) return "ui.hostAnswer";
+  if (info.kind === "player") return "ui.hostAnswer";
   if (info.falsifiedSuffix) return "falseInfo";
   return "registration";
 }
@@ -865,6 +872,7 @@ export function applyGiven(
   if (kind === "number") return { ...info, value: Number(raw), needsChoice: false };
   if (kind === "bool") return { ...info, value: raw === "true", needsChoice: false };
   if (kind === "pair") return { ...info, pair: raw.split("|"), needsChoice: false };
+  if (kind === "player") return { ...info, value: raw, needsChoice: false };
   if (kind === "role" && raw === "zero") {
     return { ...info, zero: true, roleId: null, needsChoice: false };
   }

@@ -40,8 +40,14 @@ const LEVELS: Record<string, true> = {
   "host-choice": true,
   unsupported: true,
 };
-const ID = /^(TB|BMR|SNV|SYS)-[A-Z0-9]+-[0-9]{2}$/;
-const EDITION_PREFIX: Record<string, string> = { tb: "TB", bmr: "BMR", snv: "SNV", shared: "SYS" };
+const ID = /^(TB|BMR|SNV|CAR|SYS)-[A-Z0-9]+-[0-9]{2}$/;
+const EDITION_PREFIX: Record<string, string> = {
+  tb: "TB",
+  bmr: "BMR",
+  snv: "SNV",
+  carousel: "CAR",
+  shared: "SYS",
+};
 const REVISION = /^\S(?:.*\S)?$/;
 const RULE_KEYS = new Set([
   "id",

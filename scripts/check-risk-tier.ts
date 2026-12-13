@@ -128,7 +128,7 @@ function citedTestFiles(text: string): string[] {
 function ruleIds(text: string): string[] {
   return [
     ...new Set(
-      [...text.matchAll(/\b(?:TB|BMR|SNV|SYS)-[A-Z0-9]+-\d\d\b/g)].map((match) => match[0]),
+      [...text.matchAll(/\b(?:TB|BMR|SNV|CAR|SYS)-[A-Z0-9]+-\d\d\b/g)].map((match) => match[0]),
     ),
   ];
 }

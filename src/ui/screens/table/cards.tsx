@@ -628,6 +628,9 @@ function GivenSelect({
         : info.playerId
           ? shownRoleChoices(state, info.playerId)
           : ALL_ROLES;
+  } else if (info.kind === "player") {
+    kind = "player";
+    options = info.options ? (info.options as Array<string | number | boolean>) : [];
   } else if (info.kind === "one-of-two") {
     kind = "role";
     options =
@@ -689,11 +692,16 @@ function GivenSelect({
                 ? String(value) === "zero"
                   ? t("none")
                   : roleNameOf(String(value), ports.roles.byId)
-                : kind === "bool"
-                  ? value
-                    ? t("yes")
-                    : t("no")
-                  : String(value)}
+                : kind === "player"
+                  ? (() => {
+                      const player = playerById(state, String(value));
+                      return player ? `${displayName(player, t)} (${player.seat})` : String(value);
+                    })()
+                  : kind === "bool"
+                    ? value
+                      ? t("yes")
+                      : t("no")
+                    : String(value)}
           </option>
         ))}
       </select>

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "CAR-BOUNTYHUNTER-01",
+      "roleId": "bountyhunter",
+      "edition": "carousel",
+      "level": "host-choice",
+      "revision": "r3396",
+      "requirement": "You start knowing 1 evil player. If the player you know dies, you learn another evil player tonight. [1 Townsfolk is evil]",
+      "assertingTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Bounty Hunter starts knowing one evil player and offers only evil seats (CAR-BOUNTYHUNTER-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-01)"
+        }
+      ]
+    },
+    {
+      "id": "CAR-BOUNTYHUNTER-02",
+      "roleId": "bountyhunter",
+      "edition": "carousel",
+      "level": "host-choice",
+      "revision": "r3396",
+      "requirement": "You start knowing 1 evil player. If the player you know dies, you learn another evil player tonight. [1 Townsfolk is evil]",
+      "assertingTests": [
+        {
+          "file": "src/core/engine/setup.test.ts",
+          "name": "the Bounty Hunter makes one chosen Townsfolk evil (CAR-BOUNTYHUNTER-02)"
+        }
+      ]
+    },
+    {
+      "id": "CAR-BOUNTYHUNTER-03",
+      "roleId": "bountyhunter",
+      "edition": "carousel",
+      "level": "host-choice",
+      "revision": "r3396",
+      "requirement": "You start knowing 1 evil player. If the player you know dies, you learn another evil player tonight. [1 Townsfolk is evil]",
+      "assertingTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Bounty Hunter reveals one seat and never repeats it (CAR-BOUNTYHUNTER-01, CAR-BOUNTYHUNTER-03)"
+        }
+      ]
+    }
+  ]
+}

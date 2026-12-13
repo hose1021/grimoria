@@ -1,0 +1,138 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { applyCommand, createRuntime, infoForStep, kill } from "./index.ts";
+import { nightOrderRank } from "../model/night-order.ts";
+import { bountyHunterReveals } from "./information-facts.ts";
+import type { Command, GameState, NightStep, RoleId, Script } from "../model/types.ts";
+import { createGame } from "../model/state.ts";
+
+const SCRIPT: Script = {
+  id: "carousel-proof",
+  name: "Carousel proof",
+  edition: "carousel",
+  source: "file",
+  roles: ["bountyhunter", "chef", "empath", "poisoner", "imp"],
+};
+
+const ASSIGNMENT: Record<string, RoleId> = {
+  "1": "bountyhunter",
+  "2": "chef",
+  "3": "empath",
+  "4": "poisoner",
+  "5": "imp",
+};
+
+const AT = "2030-01-01T00:00:00.000Z";
+
+function poison(state: GameState, playerId: string, sourceId = "4") {
+  state.effects.push({
+    id: "test-poison-" + playerId,
+    kind: "poison",
+    sourceId,
+    targetId: playerId,
+    start: { phase: "night", number: 1 },
+    expires: null,
+    active: true,
+  });
+}
+
+function startCarouselGame(): {
+  state: GameState;
+  run: (type: Command["type"], payload?: Record<string, unknown>) => void;
+} {
+  const state = createGame(5);
+  const runtime = createRuntime();
+  let sent = 0;
+  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+    const result = applyCommand(
+      state,
+      { id: "carousel-" + ++sent, type, payload, at: AT } as Command,
+      runtime,
+    );
+    assert.equal(result.status, "allowed", type + ": " + JSON.stringify(result));
+  };
+  run("bagUpdate", {
+    patch: {
+      script: SCRIPT,
+      count: 5,
+      resetRoster: true,
+      roles: Object.values(ASSIGNMENT),
+      bluffs: [],
+      bountyHunterEvilId: "chef",
+    },
+  });
+  run("startGame", { options: { assignment: ASSIGNMENT } });
+  return { state, run };
+}
+
+function stepFor(state: GameState, roleId: string): NightStep {
+  const step = state.night.queue.find((candidate) => candidate.roleId === roleId);
+  assert.ok(step, roleId + " has no step");
+  return step;
+}
+
+function finishNight(state: GameState) {
+  for (const step of state.night.queue) if (!step.done) step.skipped = true;
+}
+
+test("the Bounty Hunter starts knowing one evil player and offers only evil seats (CAR-BOUNTYHUNTER-01)", () => {
+  const { state } = startCarouselGame();
+  assert.equal(state.phase, "night");
+  const step = stepFor(state, "bountyhunter");
+  assert.equal(step.infoKind, "player");
+  assert.equal(step.order, nightOrderRank("bountyhunter", 1));
+  const info = infoForStep(state, step);
+  assert.equal(info.kind, "player");
+  assert.equal(info.needsChoice, true, "the Storyteller chooses the evil player");
+  // The chosen Townsfolk starts evil, so the Chef joins the Minion and Demon.
+  assert.deepEqual((info.options as string[]).slice().sort(), ["2", "4", "5"]);
+});
+
+test("the Bounty Hunter reveals one seat and never repeats it (CAR-BOUNTYHUNTER-01, CAR-BOUNTYHUNTER-03)", () => {
+  const { state, run } = startCarouselGame();
+  const first = stepFor(state, "bountyhunter");
+  run("completeNightStep", { key: first.key, given: { kind: "player", value: "2" } });
+  assert.equal(stepFor(state, "bountyhunter").given?.value, "2");
+
+  // The shown evil Townsfolk dies on night 1; the next night names a different evil.
+  kill(state, "2", "ability", { phase: "night", number: 1 }, { ability: "imp" });
+  finishNight(state);
+  run("endNight", {});
+  run("endDay", {});
+  assert.deepEqual(bountyHunterReveals(state), [{ night: 1, playerId: "2" }]);
+  assert.equal(
+    state.deaths.some((death) => death.playerId === "2"),
+    true,
+  );
+  assert.equal(state.night.number, 2);
+  const second = stepFor(state, "bountyhunter");
+  assert.equal(second.order, nightOrderRank("bountyhunter", 2));
+  const info = infoForStep(state, second);
+  assert.deepEqual((info.options as string[]).slice().sort(), ["4", "5"]);
+  assert.equal((info.options as string[]).includes("2"), false, "a shown player stays out");
+  run("completeNightStep", { key: second.key, given: { kind: "player", value: "4" } });
+
+  // The second shown player dies; only the Demon remains.
+  kill(state, "4", "ability", { phase: "night", number: 2 }, { ability: "imp" });
+  finishNight(state);
+  run("endNight", {});
+  run("endDay", {});
+  const third = stepFor(state, "bountyhunter");
+  const thirdInfo = infoForStep(state, third);
+  assert.equal(thirdInfo.kind, "player");
+  assert.equal(thirdInfo.needsChoice, false, "one legal evil seat leaves no choice");
+  assert.equal(thirdInfo.value, "5");
+});
+
+test("an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-01)", () => {
+  const { state } = startCarouselGame();
+  // The Poisoner's step is earlier than the Bounty Hunter's own? The mixed
+  // order puts the Poisoner before the first-night information. Poison the
+  // Bounty Hunter through the engine's effect, not the Poisoner's step.
+  poison(state, "1");
+  const info = infoForStep(state, stepFor(state, "bountyhunter"));
+  assert.equal(info.impaired, true);
+  assert.equal(info.needsChoice, true);
+  assert.deepEqual((info.options as string[]).slice().sort(), ["1", "2", "3", "4", "5"]);
+});

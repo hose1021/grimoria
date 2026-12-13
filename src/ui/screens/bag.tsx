@@ -224,6 +224,7 @@ function restoreBag(state: GameState, changes: BagPatch = {}): BagPatch {
     lunaticBluffs: (setup.lunaticBluffs ?? []).filter((id) => lunaticChoices.includes(id)),
     godfatherOutsider: shiftOf(state),
     evilTwinGoodId: setup.evilTwinGoodId,
+    ...(setup.bountyHunterEvilId ? { bountyHunterEvilId: setup.bountyHunterEvilId } : {}),
     ...(script ? { script: { ...script, roles: script.roles.slice() } } : {}),
     ...changes,
   };
@@ -1521,6 +1522,37 @@ export function BagScreen() {
           })}
         </div>
         <p className={NOTE}>{t("evilTwinHint")}</p>
+      </div>
+    );
+  };
+
+  const bountyHunterMarkup = () => {
+    if (!state.setup.roles.includes("bountyhunter")) return null;
+    const townsfolk = state.setup.roles.filter((id) => roleTeam(id) === "townsfolk");
+    return (
+      <div className="bag-secret-row grid gap-1.5">
+        <span className={LABEL}>{t("bountyHunterEvil")}</span>
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-1.5">
+          {townsfolk.map((id) => {
+            const role = roleOf(id);
+            const on = state.setup.bountyHunterEvilId === id;
+            return secretToken(
+              on,
+              { key: id, "data-bounty-hunter": id },
+              <>
+                <img className="size-10 object-contain" src={ports.roles.image(role)} alt="" />
+                <span className="line-clamp-2 w-full hyphens-auto break-words text-center leading-[1.2]">
+                  {role.name}
+                </span>
+              </>,
+              () => {
+                if (!confirmSetupEdit()) return;
+                send({ bountyHunterEvilId: id });
+              },
+            );
+          })}
+        </div>
+        <p className={NOTE}>{t("bountyHunterHint")}</p>
       </div>
     );
   };
@@ -3034,6 +3066,7 @@ export function BagScreen() {
                     {godfatherMarkup()}
                     {lunaticMarkup()}
                     {evilTwinMarkup()}
+                    {bountyHunterMarkup()}
                     {isBmrScript(state.script) ? (
                       <p className={`${NOTE} bmr-warning border-t border-edge pt-3`}>
                         {t("bmrHostWarning")}

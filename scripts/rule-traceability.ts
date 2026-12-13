@@ -5,7 +5,7 @@
 // Pure functions so the rules can be tested without the repository.
 
 const CITATION = /`([^`]+\.test\.ts)`\s+"([^"]+)"/g;
-const IDENTIFIER = /\b(?:TB|BMR|SNV|SYS)-[A-Z0-9]+-\d{2}\b/g;
+const IDENTIFIER = /\b(?:TB|BMR|SNV|CAR|SYS)-[A-Z0-9]+-\d{2}\b/g;
 const LEVELS: Record<string, true> = {
   verified: true,
   "implemented-unverified": true,

@@ -40,7 +40,11 @@ import type { CommandExecutionContext } from "../model/ports.ts";
 import type { Juggler } from "../model/types.ts";
 import { systemPorts } from "../model/ports.ts";
 import { effectActive, isImpaired, butlerMaster } from "./effects.ts";
-import { appendConditionalSteps, buildNightQueue } from "./night.ts";
+import {
+  appendCarouselConditionalSteps,
+  appendConditionalSteps,
+  buildNightQueue,
+} from "./night.ts";
 import {
   enforcesSvCommandContracts,
   keepsLatestSavantVisit,
@@ -1479,6 +1483,7 @@ export function endDay(state: GameState, ports: CommandExecutionContext = system
   };
   state.phase = "night";
   state.night.queue = buildNightQueue(state, ports);
+  appendCarouselConditionalSteps(state);
   if (demonChanged) {
     appendConditionalSteps(state, ports, demonDiedToday ? "day" : "night");
     state.night.demonChanged = false;

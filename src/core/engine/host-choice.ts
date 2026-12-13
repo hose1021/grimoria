@@ -154,6 +154,9 @@ export function givenIsLegal(
   if (info.kind === "character" || info.kind === "one-of-two" || info.kind === "role") {
     return options.map(String).includes(String(given.roleId));
   }
+  if (info.kind === "player") {
+    return typeof given.value === "string" && options.map(String).includes(given.value);
+  }
   // Free-form cases (a note, a text announcement) have no option list to check.
   return options.length === 0;
 }
@@ -202,6 +205,10 @@ export function describeGiven(
         .join(" / ");
     }
     return pair.join(" / ");
+  }
+  if (given.kind === "player" && typeof given.value === "string" && state) {
+    const player = state.players[given.value];
+    return player ? player.name || "Игрок " + player.seat : given.value;
   }
   if (typeof given.value === "boolean") return given.value ? "да" : "нет";
   if (typeof given.value === "number") return String(given.value);

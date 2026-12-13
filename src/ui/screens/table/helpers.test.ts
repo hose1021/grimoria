@@ -93,6 +93,14 @@ test("applyGiven records a yes or no answer as a boolean", () => {
   });
 });
 
+test("applyGiven records a player answer as the player id", () => {
+  assert.deepEqual(applyGiven({ kind: "player", needsChoice: true }, "3", "player"), {
+    kind: "player",
+    value: "3",
+    needsChoice: false,
+  });
+});
+
 test("applyGiven records a role answer as the role id", () => {
   assert.deepEqual(applyGiven({ kind: "character", playerId: "p1" }, "empath", "role"), {
     kind: "character",
