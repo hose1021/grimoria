@@ -277,6 +277,11 @@
       "name": "a Verification section is the evidence when no Evidence line exists"
     },
     {
+      "key": "scripts/check-risk-tier.test.ts::an engine or model change is a gameplay R2, not an unknown R3",
+      "file": "scripts/check-risk-tier.test.ts",
+      "name": "an engine or model change is a gameplay R2, not an unknown R3"
+    },
+    {
       "key": "scripts/check-risk-tier.test.ts::cited evidence must resolve to a real test file and a registry rule",
       "file": "scripts/check-risk-tier.test.ts",
       "name": "cited evidence must resolve to a real test file and a registry rule"
@@ -292,9 +297,19 @@
       "name": "public seat and secret screens require privacy review"
     },
     {
+      "key": "scripts/check-risk-tier.test.ts::R2 and R3 need exactly one Rules check verdict",
+      "file": "scripts/check-risk-tier.test.ts",
+      "name": "R2 and R3 need exactly one Rules check verdict"
+    },
+    {
       "key": "scripts/check-risk-tier.test.ts::R2 rejects a body without pinned sources, revision or RED/GREEN",
       "file": "scripts/check-risk-tier.test.ts",
       "name": "R2 rejects a body without pinned sources, revision or RED/GREEN"
+    },
+    {
+      "key": "scripts/check-risk-tier.test.ts::R3 needs a rule statement and a concrete evidence bullet",
+      "file": "scripts/check-risk-tier.test.ts",
+      "name": "R3 needs a rule statement and a concrete evidence bullet"
     },
     {
       "key": "scripts/check-risk-tier.test.ts::the diff decides the tier from its highest-risk path",
