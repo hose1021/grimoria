@@ -225,7 +225,16 @@ export const VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION = "tb-bmr-snv-2026-12-12"
  * same seat on two nights keeps two effects. Older journals keep the old id.
  */
 export const WITCH_EFFECT_NIGHT_RULESET_VERSION = "tb-bmr-snv-2026-12-13";
-export const RULESET_VERSION = WITCH_EFFECT_NIGHT_RULESET_VERSION;
+/**
+ * The first version whose Gambler guess against a Spy or Recluse is the
+ * Storyteller's registration choice rather than an automatic match (Recluse
+ * r3229: "the Storyteller chooses whether the Recluse registers as that
+ * specific Minion or Demon"; Spy r3269). A journal recorded before it stored
+ * no such choice, so it keeps the printed-character comparison and replays as
+ * written.
+ */
+export const GAMBLER_REGISTRATION_RULESET_VERSION = "tb-bmr-snv-2026-12-14";
+export const RULESET_VERSION = GAMBLER_REGISTRATION_RULESET_VERSION;
 
 /**
  * Whether a command recorded under this version applies the mixed-game Vortox
@@ -235,13 +244,27 @@ export function falsifiesForeignVortoxInfo(version: string | undefined): boolean
   return (
     version == null ||
     version === VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION ||
-    version === WITCH_EFFECT_NIGHT_RULESET_VERSION
+    version === WITCH_EFFECT_NIGHT_RULESET_VERSION ||
+    version === GAMBLER_REGISTRATION_RULESET_VERSION
   );
 }
 
 /** Whether a Witch effect id recorded under this version carries the night. */
 export function includesNightInWitchEffectId(version: string | undefined): boolean {
-  return version == null || version === WITCH_EFFECT_NIGHT_RULESET_VERSION;
+  return (
+    version == null ||
+    version === WITCH_EFFECT_NIGHT_RULESET_VERSION ||
+    version === GAMBLER_REGISTRATION_RULESET_VERSION
+  );
+}
+
+/**
+ * Whether a Gambler guess that a Spy or Recluse may register as waits for the
+ * Storyteller's choice. A direct call without a version uses the new rule;
+ * older journals recorded no choice and keep the printed-character comparison.
+ */
+export function requiresGamblerRegistration(version: string | undefined): boolean {
+  return version == null || version === GAMBLER_REGISTRATION_RULESET_VERSION;
 }
 
 export function resolvesMinstrelExecutionCycle(version: string | undefined): boolean {
@@ -249,7 +272,8 @@ export function resolvesMinstrelExecutionCycle(version: string | undefined): boo
     version == null ||
     version === MINSTREL_EXECUTION_CYCLE_RULESET_VERSION ||
     version === VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION ||
-    version === WITCH_EFFECT_NIGHT_RULESET_VERSION
+    version === WITCH_EFFECT_NIGHT_RULESET_VERSION ||
+    version === GAMBLER_REGISTRATION_RULESET_VERSION
   );
 }
 
@@ -260,7 +284,8 @@ export function triggersBorrowedMinstrel(version: string | undefined): boolean {
     version === MIXED_AND_DAY_ACTION_RULESET_VERSION ||
     version === MINSTREL_EXECUTION_CYCLE_RULESET_VERSION ||
     version === VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION ||
-    version === WITCH_EFFECT_NIGHT_RULESET_VERSION
+    version === WITCH_EFFECT_NIGHT_RULESET_VERSION ||
+    version === GAMBLER_REGISTRATION_RULESET_VERSION
   );
 }
 
@@ -275,7 +300,8 @@ export function perHolderJugglerDays(version: string | undefined): boolean {
     version === MIXED_AND_DAY_ACTION_RULESET_VERSION ||
     version === MINSTREL_EXECUTION_CYCLE_RULESET_VERSION ||
     version === VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION ||
-    version === WITCH_EFFECT_NIGHT_RULESET_VERSION
+    version === WITCH_EFFECT_NIGHT_RULESET_VERSION ||
+    version === GAMBLER_REGISTRATION_RULESET_VERSION
   );
 }
 
@@ -426,6 +452,7 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   MINSTREL_EXECUTION_CYCLE_RULESET_VERSION,
   VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION,
   WITCH_EFFECT_NIGHT_RULESET_VERSION,
+  GAMBLER_REGISTRATION_RULESET_VERSION,
 ]);
 
 /** Whether a command recorded under this version answers a zero held for any role. */

@@ -63,8 +63,10 @@ test("the Gambler and the Pukka declare their resolver on the night-step capabil
   const gambler = facts.find((candidate) => candidate.id === "gambler");
   assert.ok(gambler);
   assert.deepEqual(gambler.declares, ["capability:night-step"]);
-  // The step builder still names the role for the list of characters to guess.
-  assert.deepEqual(engineLocations("gambler"), ["bmr.ts×1"]);
+  // The step builder still names the role for the list of characters to guess,
+  // and the information projection asks the Storyteller whether a Spy or
+  // Recluse registers as that guess.
+  assert.deepEqual(engineLocations("gambler"), ["bmr.ts×2"]);
   assert.equal(ownerOf(gambler, engineLocations("gambler")), "capability + engine reference");
   const pukka = facts.find((candidate) => candidate.id === "pukka");
   assert.ok(pukka);

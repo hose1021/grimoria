@@ -548,12 +548,17 @@ function oracleAfter(
     const target = before.players[targetId];
     const actor = step.actorId ? before.players[step.actorId] : null;
     if (target && actor && !isImpaired(before, actor.id)) {
-      // The engine resolves the guess against the target's real role. A wrong
-      // guess kills unless Innkeeper safety or the Tea Lady prevents it. A
-      // chosen Goon makes the Gambler drunk inside this command, so the guess
+      // The engine resolves the guess against the printed character unless the
+      // Storyteller answered that a Spy or Recluse registers as the guess. A
+      // wrong guess kills unless Innkeeper safety or the Tea Lady prevents it.
+      // A chosen Goon makes the Gambler drunk inside this command, so the guess
       // is skipped by the engine and there is nothing to judge.
       if (target.roleId === "goon" && target.alive) return;
-      const wrong = target.roleId !== payload.roleId;
+      const answer = payload.given as { kind?: string; value?: unknown } | undefined;
+      const registration =
+        answer?.kind === "yes-no" && typeof answer.value === "boolean" ? answer.value : null;
+      const mayRegister = characterChoices(before, target.id).includes(payload.roleId as RoleId);
+      const wrong = target.roleId !== payload.roleId && !(mayRegister && registration === true);
       const expectedDead = wrong && !deathPrevented(before, actor.id);
       const after = state.players[actor.id];
       oracleCheck(

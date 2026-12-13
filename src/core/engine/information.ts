@@ -1,7 +1,12 @@
 import type { GameState, InfoPair, NightStep, Player, RoleId } from "../model/types.ts";
 
 type Registrations = Record<string, string>;
-type InfoOptions = { targetIds?: string[]; registrations?: Registrations };
+type InfoOptions = {
+  targetIds?: string[];
+  registrations?: Registrations;
+  /** The Gambler's guess, when the step names a character as well as a player. */
+  roleId?: RoleId | null;
+};
 /** What a night step hands the Storyteller: computed, chosen or missing. */
 export type InfoResult = {
   kind: string;

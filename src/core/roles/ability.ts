@@ -52,6 +52,12 @@ export interface AbilityContext {
   actualRoleOf(playerId: string): RoleId | null;
   /** The characters the seat may register as to this ability, its own first. */
   mayRegisterAsCharacters?(playerId: string): readonly RoleId[];
+  /**
+   * The Storyteller's answer when the target may register as the named
+   * character: true when the registration applies, false when it does not,
+   * null when the step was recorded before the choice existed.
+   */
+  readonly registrationGuess?: boolean | null;
   /** False when the id names no seat. */
   hasPlayer(playerId: string): boolean;
   /** The seat's name, for a rule note. */

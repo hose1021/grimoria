@@ -20,17 +20,21 @@ export const role = {
         chosenRoleId,
         impaired,
         mayRegisterAsCharacters,
+        registrationGuess,
         actualRoleOf,
         hasPlayer,
       }) {
         if (impaired) return { kind: "suppressed" };
         const target = targetIds[0];
         if (!target || !chosenRoleId || !hasPlayer(target)) return { kind: "no-effect" };
-        // Glossary r3403: a registration counts as that character for game
-        // rules and other players' abilities. A Spy or Recluse therefore makes
-        // the guess correct when they may register as the guessed character.
-        const possible = mayRegisterAsCharacters?.(target) ?? [actualRoleOf(target)];
-        if (possible.includes(chosenRoleId)) return { kind: "no-effect" };
+        if (actualRoleOf(target) === chosenRoleId) return { kind: "no-effect" };
+        // Spy r3269 and Recluse r3229: the Storyteller chooses whether the
+        // target registers as the guessed character for this ability. A guess
+        // outside the possible registrations is wrong whatever the answer.
+        const possible = mayRegisterAsCharacters?.(target) ?? [];
+        if (possible.includes(chosenRoleId) && registrationGuess === true) {
+          return { kind: "no-effect" };
+        }
         return {
           kind: "effects",
           effects: [{ kind: "kill", playerId: actorId }],

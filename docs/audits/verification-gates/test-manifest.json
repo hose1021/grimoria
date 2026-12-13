@@ -2767,6 +2767,16 @@
       "name": "a Gambler command sent at the current ruleset version needs the guess (BMR-GAMBLER-01)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::a Gambler guess against a Spy or Recluse waits for the Storyteller (BMR-GAMBLER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Gambler guess against a Spy or Recluse waits for the Storyteller (BMR-GAMBLER-01)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a Gambler guess recorded before the registration choice keeps the printed comparison (BMR-GAMBLER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Gambler guess recorded before the registration choice keeps the printed comparison (BMR-GAMBLER-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)"
@@ -9642,9 +9652,9 @@
       "name": "a missing guess, a missing target or an unknown seat returns no effect"
     },
     {
-      "key": "src/core/roles/gambler/role.test.ts::a Spy or Recluse registration makes a matching Gambler guess correct (BMR-GAMBLER-01)",
+      "key": "src/core/roles/gambler/role.test.ts::a Spy or Recluse registration counts only when the Storyteller chooses it (BMR-GAMBLER-01)",
       "file": "src/core/roles/gambler/role.test.ts",
-      "name": "a Spy or Recluse registration makes a matching Gambler guess correct (BMR-GAMBLER-01)"
+      "name": "a Spy or Recluse registration counts only when the Storyteller chooses it (BMR-GAMBLER-01)"
     },
     {
       "key": "src/core/roles/gambler/role.test.ts::a wrong Gambler guess returns one fatal intent for the actor (BMR-GAMBLER-01)",
@@ -11340,6 +11350,11 @@
       "key": "src/ui/screens/table/step-context.test.ts::a death draft from the previous target is dropped after the target changes",
       "file": "src/ui/screens/table/step-context.test.ts",
       "name": "a death draft from the previous target is dropped after the target changes"
+    },
+    {
+      "key": "src/ui/screens/table/step-context.test.ts::a Gambler guess on a Recluse asks the Storyteller before completion",
+      "file": "src/ui/screens/table/step-context.test.ts",
+      "name": "a Gambler guess on a Recluse asks the Storyteller before completion"
     },
     {
       "key": "src/ui/screens/table/step-context.test.ts::a mandatory Demon death cannot be cleared by an empty stale draft",
