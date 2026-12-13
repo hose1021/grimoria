@@ -5,7 +5,7 @@ export const role = {
   capabilities: [
     {
       kind: "night-step",
-      // Evil Twin r3101: "During the first night, wake both Twins." The pair
+      // Evil Twin r3323: "During the first night, wake both Twins." The pair
       // is shown from `sv.ts`.
       timing: "first",
       step: { target: "none", infoKind: "note" },
@@ -13,7 +13,7 @@ export const role = {
     {
       kind: "information",
       infoKind: "eviltwin",
-      // Evil Twin r3101: point at the Evil Twin and show the Evil Twin token
+      // Evil Twin r3323: point at the Evil Twin and show the Evil Twin token
       // to the Good Twin; point at the Good Twin and show the Good Twin's
       // character token to the Evil Twin. The pair and its validation are the
       // engine's; the wording stays in `sv.ts`.

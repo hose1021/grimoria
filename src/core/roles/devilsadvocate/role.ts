@@ -1,7 +1,7 @@
 import type { AbilityContext, AbilityDecision, RoleEffect } from "../ability.ts";
 import type { RoleModule } from "../types.ts";
 
-// Devil's Advocate r2594: "Each night, choose a living player (different to
+// Devil's Advocate r3278: "Each night, choose a living player (different to
 // last night): if executed tomorrow, they don't die." The command path checks
 // that the player is living and was not last night's choice.
 function resolve({ targetIds, impaired, at }: AbilityContext): AbilityDecision {

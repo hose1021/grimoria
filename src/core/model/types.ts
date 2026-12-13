@@ -508,7 +508,7 @@ export interface Mastermind {
 
 // The Storyteller's ABNORMAL reminder for the Mathematician. One entry per
 // character whose ability worked abnormally because of another ability in the
-// current day/night window (Mathematician r3153).
+// current day/night window (Mathematician r3365).
 export interface AbnormalMark {
   playerId: string;
   reason: string;
@@ -526,7 +526,7 @@ declare global {
 }
 
 // The Artist's private answer. The Storyteller may answer "I don't know" when
-// a yes/no answer would be misleading (Artist r3156).
+// a yes/no answer would be misleading (Artist r3348).
 export type ArtistAnswer = "yes" | "no" | "unknown";
 
 export interface ArtistRecord {
@@ -539,7 +539,7 @@ export interface ArtistRecord {
 
 // Which of the Savant's two private statements is true. The four values cover
 // the printed one-true/one-false case and the impaired case where both may be
-// true or both false (Savant r2910).
+// true or both false (Savant r3356).
 export type SavantTruth = "first" | "second" | "both" | "neither";
 
 export interface SavantRecord {

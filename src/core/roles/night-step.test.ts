@@ -149,7 +149,7 @@ test("a night-step arm agrees with the printed night order of its edition", () =
     for (const timing of timings) {
       if (timing === "any") {
         // The Tinker never wakes; its first-night death step is appended
-        // outside the printed order (Tinker r1782).
+        // outside the printed order (Tinker r3282).
         assert.ok(
           id === "tinker" || id === "ravenkeeper" || (first && other),
           id + " is declared for any night but does not wake on both",

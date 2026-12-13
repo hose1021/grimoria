@@ -5,7 +5,7 @@ export const role = {
   capabilities: [
     {
       kind: "night-step",
-      // Gambler r3073: "Each night*". The Gambler does not act on the first
+      // Gambler r3304: "Each night*". The Gambler does not act on the first
       // night.
       timing: "other",
       step: {

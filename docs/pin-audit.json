@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "checked": "2026-12-13",
+  "note": "Pins kept after a drift review. A page is re-pinned when Summary, How to Run or Examples changed. An entry matches only its exact latest revision; a newer wiki revision is unreviewed drift.",
+  "kept": [
+    {
+      "title": "Cerenovus",
+      "revid": 3329,
+      "latest": 3752,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Clockmaker",
+      "revid": 3369,
+      "latest": 3792,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Devil's Advocate",
+      "revid": 3278,
+      "latest": 3803,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Dreamer",
+      "revid": 3368,
+      "latest": 3790,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Evil Twin",
+      "revid": 3323,
+      "latest": 3756,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Fang Gu",
+      "revid": 3320,
+      "latest": 3741,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Flowergirl",
+      "revid": 3362,
+      "latest": 3783,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Godfather",
+      "revid": 3279,
+      "latest": 3801,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Juggler",
+      "revid": 3347,
+      "latest": 3769,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Klutz",
+      "revid": 3335,
+      "latest": 3758,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Mastermind",
+      "revid": 3253,
+      "latest": 3806,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Mathematician",
+      "revid": 3365,
+      "latest": 3786,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Mutant",
+      "revid": 3344,
+      "latest": 3765,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "No Dashii",
+      "revid": 3317,
+      "latest": 3744,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Oracle",
+      "revid": 3358,
+      "latest": 3779,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Philosopher",
+      "revid": 3351,
+      "latest": 3773,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Pit-Hag",
+      "revid": 3326,
+      "latest": 3750,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Po",
+      "revid": 3266,
+      "latest": 3794,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Pukka",
+      "revid": 3249,
+      "latest": 3798,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Sage",
+      "revid": 3346,
+      "latest": 3767,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Savant",
+      "revid": 3356,
+      "latest": 3777,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Seamstress",
+      "revid": 3354,
+      "latest": 3775,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Shabaloth",
+      "revid": 3265,
+      "latest": 3796,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Snake Charmer",
+      "revid": 3367,
+      "latest": 3788,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Sweetheart",
+      "revid": 3338,
+      "latest": 3761,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Town Crier",
+      "revid": 3360,
+      "latest": 3781,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Vigormortis",
+      "revid": 3318,
+      "latest": 3743,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Vortox",
+      "revid": 3316,
+      "latest": 3746,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Witch",
+      "revid": 3332,
+      "latest": 3754,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    },
+    {
+      "title": "Zombuul",
+      "revid": 3263,
+      "latest": 3799,
+      "reason": "Only Tips & Tricks and Bluffing wording, links and punctuation changed; Summary, How to Run and Examples are identical."
+    }
+  ]
+}

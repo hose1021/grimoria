@@ -185,7 +185,7 @@ function preparedInfo(
         impaired,
         needsChoice: true,
         // The true zero answer stays legal: a drunk or poisoned player may
-        // still receive true information (Drunk r3165 "may give false").
+        // still receive true information (Drunk r3271 "may give false").
         options: [...options, "zero"],
         text: "Игрок отравлен или пьян: можно показать ложную пару или верный ответ «нет Изгоев».",
       };
@@ -245,7 +245,7 @@ function preparedInfo(
  * The role says what its ability learns and which answers exist. Whether the
  * ability works is the engine's fact: an impaired owner gets the host's answer
  * from the values the role says are possible, and the true one stays among
- * them (Drunk r3165: the information may be false). An answer the Storyteller
+ * them (Drunk r3271: the information may be false). An answer the Storyteller
  * prepared in setup is not the role's to compute: the role says so, and the
  * record is read from setup.
  */

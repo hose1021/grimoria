@@ -366,9 +366,9 @@ test("the madness copy names the decision window for both sources (Cerenovus r30
   setUiLang("ru");
 });
 
-// Mutant r1755 makes convincing the group a prohibition, not a duty, and a
+// Mutant r3344 makes convincing the group a prohibition, not a duty, and a
 // night execution neither uses that day's one execution nor costs the next
-// day's. Cerenovus r3048 keeps its next-day-and-night window, where a daytime
+// day's. Cerenovus r3329 keeps its next-day-and-night window, where a daytime
 // execution does use that day's one execution.
 const MUST_CONVINCE = /must convince|должен убедить|inandırmalıdır/i;
 const NOT_REQUIRED = /not required|не обязан|borclu deyil/i;

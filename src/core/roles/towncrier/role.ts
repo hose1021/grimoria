@@ -6,7 +6,7 @@ export const role = {
   capabilities: [
     {
       kind: "night-step",
-      // Town Crier r3145: "Each night except the first, wake the Town Crier."
+      // Town Crier r3360: "Each night except the first, wake the Town Crier."
       // Presentation stays in `sv.ts`.
       timing: "other",
       step: { target: "none", infoKind: "yes-no" },
@@ -14,7 +14,7 @@ export const role = {
     {
       kind: "information",
       infoKind: "towncrier",
-      // Town Crier r3145: whether a Minion nominated today. The engine records
+      // Town Crier r3360: whether a Minion nominated today. The engine records
       // the nominator's team at nomination time in the "today" fact.
       resolve(context: InformationContext): InformationDecision {
         return {

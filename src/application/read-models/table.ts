@@ -109,7 +109,7 @@ export function registrationChoicesProjection(
 }
 
 // Only an actual Mathematician wake reads the abnormal ledger
-// (Mathematician r3153). A script declaring the Mathematician, the Pit-Hag,
+// (Mathematician r3365). A script declaring the Mathematician, the Pit-Hag,
 // the Philosopher or the Professor does not consume anything by itself; a
 // queued Mathematician step covers a holder created mid-night before that
 // step resolves. An inert mark is busywork, so no consumer means no panel.
@@ -279,7 +279,7 @@ export function stepProjection(
     ? { targetIds, registrations: input.registrations, roleId: input.roleId ?? null }
     : { targetIds, roleId: input.roleId ?? null };
   const actorImpaired = step.actorId ? isImpaired(state, step.actorId) : false;
-  // A Sects & Violets Demon kills the player it chose (Fang Gu r2974). Only
+  // A Sects & Violets Demon kills the player it chose (Fang Gu r3320). Only
   // the chosen targets are legal, a living unprotected target must die, and an
   // impaired or dead-target night may record no death.
   const svDemon = Boolean(step.sv && DEMON_ROLES.has(step.roleId || ""));

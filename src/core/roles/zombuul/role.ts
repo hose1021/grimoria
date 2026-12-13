@@ -12,7 +12,7 @@ export const role = {
         target: "one-any",
         canKill: true,
         noteKey: "note.bmr.zombuul",
-        // Zombuul r3022: it does not wake when a player died today.
+        // Zombuul r3263: it does not wake when a player died today.
         actor(state, night) {
           const holder = roleHolder(state, "zombuul");
           if (!holder?.alive) return null;

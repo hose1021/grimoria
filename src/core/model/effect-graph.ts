@@ -149,7 +149,7 @@ function compareEffects(left: Effect, right: Effect): number {
 // impaired source loses it. A permanent effect does not: it stays active
 // whatever happens to its source (`resolveAt`), so it waits for nothing. This
 // is why the Goon's drunkenness on a chooser who is already poisoned by their
-// own ability is not a cycle (Goon r2977). The Vigormortis poison is the
+// own ability is not a cycle (Goon r3286). The Vigormortis poison is the
 // exception: it outlives its dead Minion but not that Minion's impairment
 // (`reconcileVigormortisPoison`, r3015), so it still waits for its source.
 function dependsOnSource(effect: Effect): boolean {

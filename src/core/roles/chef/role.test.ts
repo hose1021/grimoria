@@ -114,7 +114,7 @@ test("the Chef counts the team a player registers as, not the character (TB-CHEF
 });
 
 test("a player who may register either way gives the Chef a range of legal counts (TB-CHEF-02)", () => {
-  // Chef r2510, Example 4: the Recluse at 1 sits between the Imp at 2 and the
+  // Chef r3193, Example 4: the Recluse at 1 sits between the Imp at 2 and the
   // Poisoner at 8, and may register as evil for one pair and good for the other.
   const eight = ["1", "2", "3", "4", "5", "6", "7", "8"];
   const recluse = resolve(context(eight, { evil: ["2", "8"], mayBeEvil: ["1", "2", "8"] }));

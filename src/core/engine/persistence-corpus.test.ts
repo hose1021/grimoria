@@ -232,7 +232,7 @@ test("an old Gambler step recorded without a character still replays", () => {
   // Recorded at tb-bmr-snv-2026-12-05.1: the second night's Gambler step was
   // completed on a target alone, so the journal carries no guess and the step
   // has no mandatory-choice marker. A save made before PR #636 must replay to
-  // exactly that state (Gambler r3073, issue #629).
+  // exactly that state (Gambler r3304, issue #629).
   const file = ROOT + "src/core/engine/fixtures/legacy-gambler-guess-game.json";
   const game = gameOf(JSON.parse(readFileSync(file, "utf8")));
   const step = game.night.queue.find((candidate) => candidate.roleId === "gambler")!;

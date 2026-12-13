@@ -117,7 +117,7 @@ function toDay(state: GameState): void {
 }
 
 test("a skipped Po night does not consume the three-attack charge (BMR-PO-01, BMR-EXORCIST-01)", () => {
-  // Po r3104 and Exorcist r2973: the Exorcist's skipped night does not count;
+  // Po r3266 and Exorcist r3309: the Exorcist's skipped night does not count;
   // after a night with no Po choice, the next Po night still chooses three.
   const state = make(
     {
@@ -156,8 +156,8 @@ test("a skipped Po night does not consume the three-attack charge (BMR-PO-01, BM
 });
 
 test("a Tinker who dies during the day lets the Godfather kill that night (BMR-GODFATHER-02, BMR-TINKER-01)", () => {
-  // Godfather r2394: "If 1 died today, choose a player tonight: they die."
-  // Tinker r1782: the Storyteller may kill the Tinker during the day.
+  // Godfather r3279: "If 1 died today, choose a player tonight: they die."
+  // Tinker r3282: the Storyteller may kill the Tinker during the day.
   const state = make(
     {
       1: "godfather",
@@ -181,8 +181,8 @@ test("a Tinker who dies during the day lets the Godfather kill that night (BMR-G
 });
 
 test("the Assassin kills a Tea Lady-protected good neighbour (BMR-ASSASSIN-01, BMR-TEALADY-01)", () => {
-  // Assassin r1786: "they die, even if for some reason they could not."
-  // Tea Lady r1777: both good neighbours cannot die; the Assassin bypasses it.
+  // Assassin r3273: "they die, even if for some reason they could not."
+  // Tea Lady r3293: both good neighbours cannot die; the Assassin bypasses it.
   const state = make(
     {
       1: "tealady",

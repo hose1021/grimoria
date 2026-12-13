@@ -5,7 +5,7 @@ export const role = {
   capabilities: [
     {
       kind: "night-step",
-      // Shabaloth r1790: "Each night except the first, wake the Shabaloth."
+      // Shabaloth r3265: "Each night except the first, wake the Shabaloth."
       timing: "other",
       step: {
         target: "two",

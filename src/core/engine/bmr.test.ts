@@ -3401,7 +3401,7 @@ test("the Godfather learns the Outsiders in play on the first night (BMR-GODFATH
   assert.equal(completeStep(state, step.key).ok, true);
   const text = String(step.given!.text);
   // The ability shows the Outsider character tokens, not their seats
-  // (Godfather r2394).
+  // (Godfather r3279).
   for (const id of state.order) {
     assert.equal(text.includes("P" + id), false, "no seat names: " + text);
   }
@@ -3746,7 +3746,7 @@ test("a Moonchild sober at night kills the chosen good player even when poisoned
   assert.equal(isImpaired(state, "1"), true, "the Moonchild is poisoned when they choose");
   assert.equal(moonchildChoice(state, "2").ok, true);
   // A legacy save may still carry the old stored flag; the night-time state
-  // must decide (Moonchild r1783).
+  // must decide (Moonchild r3281).
   state.players["1"].used.moonchildImpaired = true;
   assert.equal(endDay(state).ok, true);
   assert.equal(isImpaired(state, "1"), false, "the poison has expired at the resolution");
@@ -4615,8 +4615,8 @@ test("a Pukka choosing the Goon completes without an effect cycle (BMR-PUKKA-01,
   assert.equal(isImpaired(state, "2"), false, "the Pukka's poison did not land");
 });
 
-// Goon r2977: "The Goon still changes alignment, and makes the player drunk, if
-// the player choosing the Goon was already drunk or poisoned." Pukka r3074: "If
+// Goon r3286: "The Goon still changes alignment, and makes the player drunk, if
+// the player choosing the Goon was already drunk or poisoned." Pukka r3249: "If
 // the Pukka was sober when they chose a player the previous night, but is drunk
 // at night, that player does not die. But when the Pukka sobers up, the poison
 // resumes." Night 1 the Pukka poisons the Chambermaid (3), night 2 itself, and
@@ -5968,7 +5968,7 @@ test("the Lunatic attacks as the Demon mask, with its target mode (BMR27)", () =
 });
 
 test("a Lunatic shown the Shabaloth brings no one back on their step (BMR-SHABALOTH-01)", () => {
-  // Shabaloth r1790: "A dead player you chose last night might be
+  // Shabaloth r3265: "A dead player you chose last night might be
   // regurgitated." The Lunatic only believes they are the Shabaloth: their step
   // targets as the Shabaloth does but has no ability, so it regurgitates no
   // one, while the real Po's kill stands.
@@ -6323,7 +6323,7 @@ test("a Gambler who names no character is rejected and spends nothing (BMR-GAMBL
 test("a Gambler command sent at the current ruleset version needs the guess (BMR-GAMBLER-01)", () => {
   // The mandatory guess arrives with `GAMBLER_GUESS_RULESET_VERSION`; a command
   // recorded under it, or sent without one, is rejected on a target alone
-  // (Gambler r3073, issue #629). A journal recorded before it keeps the old
+  // (Gambler r3304, issue #629). A journal recorded before it keeps the old
   // target-only completion, which the persistence corpus proves.
   const { state, step } = gamblerSecondNight();
   assert.equal(step.requiresRoleChoice, true, "the new queue stamps the marker");

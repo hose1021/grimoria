@@ -12,7 +12,7 @@ export const role = {
   capabilities: [
     {
       kind: "night-step",
-      // Empath r1724: "Each night, wake the Empath." The step takes no target
+      // Empath r3197: "Each night, wake the Empath." The step takes no target
       // and shows a number.
       timing: "any",
       step: { infoKind: "number" },
@@ -20,7 +20,7 @@ export const role = {
     {
       kind: "information",
       infoKind: "empath",
-      // Empath r1724: how many of the two nearest living neighbours are evil.
+      // Empath r3197: how many of the two nearest living neighbours are evil.
       // A Spy or a Recluse counts as the team it registers as. The host shows
       // 0, 1 or 2 fingers, so those are the possible answers.
       resolve(context) {

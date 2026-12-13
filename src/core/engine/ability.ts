@@ -319,7 +319,7 @@ function applyEffect(
         expires: { phase: effect.expires.phase, number: effect.expires.number },
         active: true,
       });
-      // Cerenovus r3048: "Wake this player, show them the THIS CHARACTER
+      // Cerenovus r3329: "Wake this player, show them the THIS CHARACTER
       // SELECTED YOU info token, then the Cerenovus token, then the character
       // token of the character they are mad about being." Only the Cerenovus
       // wakes the mad player; the Mutant's own ability card needs no card.

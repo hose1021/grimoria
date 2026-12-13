@@ -14,7 +14,7 @@ export const role = {
         // The Moonchild wakes only once already dead, to resolve the choice made
         // while alive. A second death is never resolved again. A borrowed ability
         // belongs to the Philosopher, and a Drunk's shown character does nothing,
-        // so only a real or borrowed holder wakes (Philosopher r2421, Drunk r3165).
+        // so only a real or borrowed holder wakes (Philosopher r3351, Drunk r3271).
         actor(state) {
           const holder = orderedPlayers(state).find((player) =>
             hasTrueAbility(player, "moonchild"),

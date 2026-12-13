@@ -5,7 +5,7 @@ export const role = {
   capabilities: [
     {
       kind: "night-step",
-      // Sailor r1768: "Each night, wake the Sailor", the first night included.
+      // Sailor r3311: "Each night, wake the Sailor", the first night included.
       timing: "any",
       step: { target: "one-any", noteKey: "note.bmr.sailor" },
       // "Either you or they are drunk until dusk": the Storyteller chooses

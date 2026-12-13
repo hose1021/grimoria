@@ -2,7 +2,7 @@ import { diedRecently } from "../sv-common.ts";
 import type { GameState, Player } from "../../model/types.ts";
 import type { RoleModule } from "../types.ts";
 
-// Sweetheart r2704: the choice follows the Sweetheart's own recent death.
+// Sweetheart r3338: the choice follows the Sweetheart's own recent death.
 function sweetheartAfterDeath(
   state: GameState,
   _night: number,

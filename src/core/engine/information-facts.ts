@@ -17,7 +17,7 @@ import { countsDeclinedWake } from "./command-versions.ts";
 
 export type Registrations = Record<string, string>;
 
-// Registration is an ability (Spy r3118, Recluse r3007): a drunk or poisoned
+// Registration is an ability (Spy r3269, Recluse r3229): a drunk or poisoned
 // registrant has no ability, so the override never reaches an information path.
 function registrationApplies(state: GameState, player: Player | null): boolean {
   return player ? !isImpaired(state, player.id) : false;
@@ -112,7 +112,7 @@ export function characterChoices(
   return [player.roleId as RoleId];
 }
 
-// Mathematician r3153: the count is the number of characters carrying an
+// Mathematician r3365: the count is the number of characters carrying an
 // ABNORMAL reminder since the last Mathematician wake. The Storyteller marks
 // each abnormal working; the engine only counts and never infers the cause.
 // The step clears the ledger, so the interval is exactly the live marks.
@@ -130,7 +130,7 @@ function executedOn(state: GameState, dayNumber: number): InformationContext["ex
   return death ? { playerId: death.playerId, roleId: death.roleId } : null;
 }
 
-// Flowergirl r2907 and Town Crier r3145: the day that just ended, read by the
+// Flowergirl r3362 and Town Crier r3360: the day that just ended, read by the
 // next night. Aggregate totals and token markers omit voter and nominator
 // identities, so their presence never answers from a partial ledger.
 export function votesOn(state: GameState, dayNumber: number): InformationContext["votesToday"] {
@@ -145,7 +145,7 @@ export function votesOn(state: GameState, dayNumber: number): InformationContext
     return null;
   }
   return {
-    // Flowergirl r2907: the Demon voters recorded at vote time, so a later
+    // Flowergirl r3362: the Demon voters recorded at vote time, so a later
     // character change neither hides the original Demon nor adds a new one.
     demonVoted: day.nominations.some((nomination) => {
       if (Array.isArray(nomination.demonVoters)) return nomination.demonVoters.length > 0;
@@ -154,7 +154,7 @@ export function votesOn(state: GameState, dayNumber: number): InformationContext
         return Boolean(voter && roleTeam(voter.roleId || "") === "demon");
       });
     }),
-    // Town Crier r3145: whether the nominator was a Minion when they nominated.
+    // Town Crier r3360: whether the nominator was a Minion when they nominated.
     minionNominated: day.nominations.some((nomination) => {
       if (typeof nomination.minionNomination === "boolean") return nomination.minionNomination;
       const nominator = playerById(state, nomination.nominatorId);
@@ -210,7 +210,7 @@ export function informationFacts(
     wokeTonight: (playerId: string) => wokeTonight(state, playerId, wakeRules),
     aliveNeighborIds: (playerId) => aliveNeighbors(state, playerId),
     registeredTeamOf: (playerId) => alignmentOf(state, playerById(state, playerId), registrations),
-    // Recluse r3007 and Spy r3118: a sober and healthy Recluse might register
+    // Recluse r3229 and Spy r3269: a sober and healthy Recluse might register
     // as evil and a sober and healthy Spy as good, whatever the host has
     // chosen for this step so far.
     mayRegisterAs: (playerId, team) => {
@@ -227,7 +227,7 @@ export function informationFacts(
     // The setup secret first, then the top-level field, as before the move.
     redHerringId:
       (state.setup && state.setup.herringId ? state.setup.herringId : state.herringId) ?? null,
-    // Undertaker r3115: the death by execution of the day that just ended.
+    // Undertaker r3202: the death by execution of the day that just ended.
     executedToday: executedOn(state, query.at.number - 1),
     // The Flowergirl and Town Crier read the votes of the day that just ended.
     votesToday: votesOn(state, query.at.number - 1),

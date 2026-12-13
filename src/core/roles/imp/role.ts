@@ -7,7 +7,7 @@ export const role = {
   capabilities: [
     {
       kind: "night-step",
-      // Imp r3116: each night except the first, choose a player: they die. Any
+      // Imp r3242: each night except the first, choose a player: they die. Any
       // player may be chosen, alive or dead, the Imp included.
       timing: "other",
       step: { target: "one-any" },
@@ -21,13 +21,13 @@ export const role = {
         return { kind: "attack", playerId: targetId, title: "Имп атакует" };
       },
     },
-    // Imp r3116 and Scarlet Woman r3117: the Scarlet Woman takes the role first;
+    // Imp r3242 and Scarlet Woman r3267: the Scarlet Woman takes the role first;
     // a self-kill with one Minion left passes the role to that Minion, and with
     // several Minions the host chooses the heir.
     {
       kind: "death-trigger",
       onDeath(context) {
-        // Fang Gu r2974 + Scarlet Woman r3117 jinx: if another Demon still
+        // Fang Gu r3320 + Scarlet Woman r3267 jinx: if another Demon still
         // lives (the Fang Gu's possession), the Scarlet Woman remains a Minion.
         if (
           context.livingPlayerIds.some(

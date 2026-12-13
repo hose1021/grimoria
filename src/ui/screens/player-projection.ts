@@ -1,7 +1,7 @@
 // The player handoff projection: only public seat data, the shown role and the
 // Goon's revealed alignment. No real role, reminder, effect, bluff or note may
 // reach the handoff, so the screen renders this projection instead of the saved
-// game. Goon r2977 §How to Run: when the Goon's alignment changes, wake them and
+// game. Goon r3286 §How to Run: when the Goon's alignment changes, wake them and
 // give a thumbs-up or thumbs-down indicating the new alignment. Only the Goon
 // gets that reveal; the Lunatic and every other masked role keep their mask.
 export type ShownAlignment = "good" | "evil";
