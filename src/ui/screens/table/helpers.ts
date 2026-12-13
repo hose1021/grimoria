@@ -19,6 +19,7 @@ import {
   abnormalLedgerConsumer,
   artistProjection,
   daySweetheartProjection,
+  fishermanProjection,
   jugglerProjections,
   klutzEntryProjection,
   madnessReviewProjection,
@@ -354,6 +355,7 @@ type DayHelpForm =
   | "virgin"
   | "slayer"
   | "artist"
+  | "fisherman"
   | "savant"
   | "gossip"
   | "juggler"
@@ -381,6 +383,7 @@ export function dayHelpForms(state: GameState): DayHelpForm[] {
     }
     const artist = artistProjection(state);
     if (artist && !artist.used) forms.push("artist");
+    if (fishermanProjection(state)) forms.push("fisherman");
     for (const holder of savantProjections(state)) {
       if (!holder.visitedToday) forms.push("savant");
     }

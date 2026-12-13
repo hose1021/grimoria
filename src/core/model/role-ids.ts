@@ -146,6 +146,11 @@ export const CAROUSEL_CHARACTERS = {
     edition: "carousel",
     support: "requires-storyteller-choice",
   },
+  fisherman: {
+    team: "townsfolk",
+    edition: "carousel",
+    support: "requires-storyteller-choice",
+  },
 } as const satisfies Record<string, CharacterRecord>;
 
 export type CarouselRoleId = keyof typeof CAROUSEL_CHARACTERS;

@@ -947,7 +947,7 @@ function dayAbilityHolder(
   state: GameState,
   playerId: string,
   roleId: RoleId,
-  type: "artistQuestion" | "savantVisit",
+  type: "artistQuestion" | "fishermanAdvice" | "savantVisit",
 ): DayAbilityLookup {
   const guard = lifecycleGuard(state, type);
   if (guard) return { ok: false, result: guard };
@@ -1004,6 +1004,38 @@ export function artistQuestion(
     ports,
   );
   return { ok: true, artist: state.artist };
+}
+
+// Fisherman r3414: once per game, during the day, visit the Storyteller for
+// advice. The advice is the Storyteller's; the engine records it and spends
+// the once-per-game, and never turns it into information.
+export function fishermanAdvice(
+  state: GameState,
+  playerId: string,
+  advice: string,
+  ports: CommandExecutionContext = systemPorts,
+) {
+  const lookup = dayAbilityHolder(state, playerId, "fisherman", "fishermanAdvice");
+  if (!lookup.ok) return lookup.result;
+  const player = lookup.player;
+  const action = dayActionFor(roleModule("fisherman"), "fisherman-advice");
+  if (!action)
+    return { ok: false, errorCode: "error.5", error: "Способность Рыбака не объявлена." };
+  const decision = action.resolve({ spent: Boolean(player.used.fisherman), advice });
+  if (!decision.ok) return decision;
+  player.used.fisherman = true;
+  addLog(
+    state,
+    {
+      secret: true,
+      kind: "ability",
+      title: "Рыбак: совет",
+      detail: decision.advice,
+      playerId: player.id,
+    },
+    ports,
+  );
+  return { ok: true };
 }
 
 function savantInformationContext(state: GameState, playerId: string): SavantInformationContext {

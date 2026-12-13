@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "CAR-FISHERMAN-01",
+      "roleId": "fisherman",
+      "edition": "carousel",
+      "level": "host-choice",
+      "revision": "r3414",
+      "requirement": "Once per game, during the day, visit the Storyteller for some advice to help your team win.",
+      "assertingTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Fisherman records one private advice per game (CAR-FISHERMAN-01)"
+        }
+      ]
+    }
+  ]
+}

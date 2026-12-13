@@ -479,6 +479,10 @@ export default {
   slayerHint: "Oyun ərzində bir dəfə, hamının qarşısında. Bu ölüm edam sayılmır.",
   useSlayer: "Qabiliyyətdən istifadə et",
   artist: "Rəssam",
+  fisherman: "Balıqçı",
+  fishermanHint: "Oyun ərzində bir dəfə Balıqçını kənara aparın və verdiyiniz məsləhəti qeyd edin.",
+  fishermanAdvice: "Balıqçıya məsləhət",
+  recordFisherman: "Məsləhəti qeyd et",
   artistHint:
     "Oyun ərzində bir dəfə Rəssamı kənara aparın. Onun bəli/xeyr sualını və verdiyiniz cavabı qeyd edin.",
   artistQuestion: "Rəssamın sualı",
@@ -1062,6 +1066,8 @@ export default {
   "error.79": "Yalnız aparıcı rejimi yalnız qarışıq nəşr ssenarisi üçün mövcuddur.",
   "error.80": "Yaşayan oyunçunun məcburi gecə addımı keçilə bilməz.",
   "error.81": "Ölüm hələ elan olunmayıb: Klutz seçimi gün ərzində yazılır.",
+  "error.82": "Balıqçı artıq məsləhət alıb.",
+  "error.83": "Balıqçıya verdiyiniz məsləhəti qeyd edin.",
   "error.73": "Bu dəlilik bu gecə verilib: qərar növbəti gün və ya ondan sonrakı gecə verilir.",
 
   "error.62": "Oyunçuda aktiv dəlilik yoxdur.",

@@ -466,6 +466,10 @@ export default {
   slayerHint: "Public attempt, once per game. A Slayer death is not an execution.",
   useSlayer: "Use ability",
   artist: "Artist",
+  fisherman: "Fisherman",
+  fishermanHint: "Once per game, take the Fisherman aside and record the advice you give.",
+  fishermanAdvice: "Advice given",
+  recordFisherman: "Record the advice",
   artistHint:
     "Once per game, take the Artist aside. Ask for a yes/no question and record the answer you gave.",
   artistQuestion: "The Artist's question",
@@ -1070,6 +1074,8 @@ export default {
   "error.79": "Manual mode is only available for a mixed-edition script.",
   "error.80": "A living player's mandatory night step cannot be skipped.",
   "error.81": "The death is not announced yet: the Klutz's choice is recorded on the day.",
+  "error.82": "The Fisherman has already received advice.",
+  "error.83": "Record the advice you gave the Fisherman.",
   "error.73": "This madness was given tonight: decide on the next day or the night after it.",
 
   "error.62": "The player has no active madness.",

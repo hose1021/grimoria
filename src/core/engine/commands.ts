@@ -52,6 +52,7 @@ import {
   endDay,
   execute,
   executeByDecision,
+  fishermanAdvice,
   gossipStatement,
   jugglerGuess,
   moonchildChoice,
@@ -423,6 +424,10 @@ const COMMANDS = {
   artistQuestion: {
     apply: (state, payload, ports) =>
       artistQuestion(state, payload.playerId, payload.question, payload.answer, ports),
+  },
+  fishermanAdvice: {
+    apply: (state, payload, ports) =>
+      fishermanAdvice(state, payload.playerId, payload.advice, ports),
   },
   savantVisit: {
     apply: (state, payload, ports) =>
