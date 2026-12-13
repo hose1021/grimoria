@@ -47,6 +47,7 @@ import type { Runtime } from "./runtime.ts";
 import { completeStep, endNight, skipStep, startNight, svDemonOutcomeMissing } from "./night.ts";
 import {
   applyMadnessPenalty,
+  alsaahirGuess,
   artistQuestion,
   cancelNomination,
   endDay,
@@ -428,6 +429,10 @@ const COMMANDS = {
   fishermanAdvice: {
     apply: (state, payload, ports) =>
       fishermanAdvice(state, payload.playerId, payload.advice, ports),
+  },
+  alsaahirGuess: {
+    apply: (state, payload, ports) =>
+      alsaahirGuess(state, payload.playerId, payload.minionIds, payload.demonIds, ports),
   },
   savantVisit: {
     apply: (state, payload, ports) =>

@@ -2,6 +2,7 @@
 // reads the published state and the draft hook; it keeps no state of its own.
 import {
   artistProjection,
+  alsaahirProjection,
   daySweetheartProjection,
   fishermanProjection,
   jugglerProjections,
@@ -994,6 +995,7 @@ export function DayCard({ view, sheet = false }: { view: TableView; sheet?: bool
       : null;
   const artist = !manual ? artistProjection(state) : null;
   const fisherman = !manual ? fishermanProjection(state) : null;
+  const alsaahir = !manual ? alsaahirProjection(state) : null;
   const savants = !manual ? savantProjections(state) : [];
   const forms = dayHelpForms(state);
   const jugglers = forms.includes("juggler") ? jugglerProjections(state) : [];
@@ -1132,6 +1134,9 @@ export function DayCard({ view, sheet = false }: { view: TableView; sheet?: bool
       ) : null}
       {forms.includes("fisherman") && fisherman ? (
         <FishermanPanel view={view} fishermanId={fisherman.playerId} />
+      ) : null}
+      {forms.includes("alsaahir") && alsaahir ? (
+        <AlsaahirPanel view={view} alsaahirId={alsaahir.playerId} />
       ) : null}
       {forms.includes("savant") &&
         savants
@@ -1555,6 +1560,64 @@ export function FishermanPanel({ view, fishermanId }: { view: TableView; fisherm
         }}
       >
         {t("recordFisherman")}
+      </button>
+    </div>
+  );
+}
+
+export function AlsaahirPanel({ view, alsaahirId }: { view: TableView; alsaahirId: string }) {
+  const { ports, actions, state } = view;
+  const t = ports.strings.t;
+  const [marks, setMarks] = useState<Record<string, "minion" | "demon">>({});
+  const minionIds = Object.entries(marks)
+    .filter(([, mark]) => mark === "minion")
+    .map(([id]) => id);
+  const demonIds = Object.entries(marks)
+    .filter(([, mark]) => mark === "demon")
+    .map(([id]) => id);
+  return (
+    <div className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5" data-alsaahir-panel>
+      <span className="label">{t("alsaahir")}</span>
+      <p className={MUTED}>{t("alsaahirHint")}</p>
+      <div className="grid gap-1">
+        {orderedPlayers(state).map((player) => (
+          <label key={player.id} className="flex items-center justify-between gap-2 text-[13px]">
+            <span>{displayName(player, t)}</span>
+            <select
+              className="field max-w-[160px]"
+              value={marks[player.id] || ""}
+              data-alsaahir-player={player.id}
+              onChange={(event) => {
+                const mark = event.target.value;
+                setMarks((current) => {
+                  const next = { ...current };
+                  if (mark === "minion" || mark === "demon") next[player.id] = mark;
+                  else delete next[player.id];
+                  return next;
+                });
+              }}
+            >
+              <option value="">{t("alsaahirNone")}</option>
+              <option value="minion">{t("alsaahirMinion")}</option>
+              <option value="demon">{t("alsaahirDemon")}</option>
+            </select>
+          </label>
+        ))}
+      </div>
+      <button
+        className="btn"
+        type="button"
+        data-act="alsaahir-guess"
+        disabled={!minionIds.length && !demonIds.length}
+        onClick={() => {
+          const result = actions.run({
+            type: "alsaahirGuess",
+            payload: { playerId: alsaahirId, minionIds, demonIds },
+          });
+          if (result.status === "allowed") setMarks({});
+        }}
+      >
+        {t("alsaahirGuess")}
       </button>
     </div>
   );

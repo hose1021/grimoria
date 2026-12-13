@@ -480,6 +480,13 @@ export default {
   useSlayer: "Qabiliyyətdən istifadə et",
   artist: "Rəssam",
   fisherman: "Balıqçı",
+  alsaahir: "Əl-Sahir",
+  alsaahirHint:
+    "Bütün Qulluqçuları və Demonu açıq şəkildə adlandırın. Düzgün təxmin dərhal yaxşıya qələbə verir.",
+  alsaahirMinion: "Qulluqçu",
+  alsaahirDemon: "Demon",
+  alsaahirNone: "—",
+  alsaahirGuess: "Təxmin et",
   fishermanHint: "Oyun ərzində bir dəfə Balıqçını kənara aparın və verdiyiniz məsləhəti qeyd edin.",
   fishermanAdvice: "Balıqçıya məsləhət",
   recordFisherman: "Məsləhəti qeyd et",
@@ -1068,6 +1075,8 @@ export default {
   "error.81": "Ölüm hələ elan olunmayıb: Klutz seçimi gün ərzində yazılır.",
   "error.82": "Balıqçı artıq məsləhət alıb.",
   "error.83": "Balıqçıya verdiyiniz məsləhəti qeyd edin.",
+  "error.84": "Əl-Sahir bu gün artıq təxmin edib.",
+  "error.85": "Təxmin naməlum oyunçu və ya eyni oyunçunu iki dəfə göstərir.",
   "error.73": "Bu dəlilik bu gecə verilib: qərar növbəti gün və ya ondan sonrakı gecə verilir.",
 
   "error.62": "Oyunçuda aktiv dəlilik yoxdur.",
@@ -1539,6 +1548,7 @@ export default {
   "winReason.vortox": "Vortoks sağ idi, edam olmadı və məlumat yalan idi.",
   "winReason.evil-twin": "Pis Əkizin xeyir əkizi edam edildi.",
   "winReason.klutz": "Klutz komandasına məğlubiyyət gətirən oyunçunu seçdi.",
+  "winReason.alsaahir": "Əl-Sahir bütün Qulluqçuları və Demonu düzgün adlandırdı.",
   "guide.lunatic.host":
     "Dəliyi oyadın və Demon qabiliyyətini onun Demon olduğu kimi aparın. Qabiliyyət işləmir; əsl Demona Dəlinin kimiseçdiyini və nə deyildiyini bildirin.",
   "guide.lunatic.grimoire": "Dəlinin yalançı Demon nişanı var, əsl vəziyyəti görmür.",
