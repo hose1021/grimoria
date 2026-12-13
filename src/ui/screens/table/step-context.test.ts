@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createGame } from "../../../core/model/state.ts";
-import type { GameState, NightStep } from "../../../core/model/types.ts";
+import type { GameState, NightStep, RoleId } from "../../../core/model/types.ts";
 import { stepContext } from "./step-context.ts";
 import type { StepDraftSource } from "./step-context.ts";
 
@@ -60,7 +60,12 @@ function svDemonStep(): NightStep {
   } as NightStep;
 }
 
-function drafts(key: string, selected: string[], deaths: string[] | undefined): StepDraftSource {
+function drafts(
+  key: string,
+  selected: string[],
+  deaths: string[] | undefined,
+  guess?: RoleId,
+): StepDraftSource {
   return {
     registrations: new Map(),
     targets: new Map([[key, selected]]),
@@ -68,7 +73,7 @@ function drafts(key: string, selected: string[], deaths: string[] | undefined): 
     givens: new Map(),
     bmrDeaths: new Map(deaths === undefined ? [] : [[key, deaths]]),
     bmrResurrect: new Map(),
-    bmrRoles: new Map(),
+    bmrRoles: new Map<string, RoleId>(guess ? [[key, guess]] : []),
     bmrDrunk: new Map(),
     bmrPoison: new Map(),
   };
@@ -77,6 +82,29 @@ function drafts(key: string, selected: string[], deaths: string[] | undefined): 
 function keyOf(state: GameState, step: NightStep): string {
   return `${state.createdAt}:${state.night.number}:${step.key}`;
 }
+
+test("a Gambler guess on a Recluse asks the Storyteller before completion", () => {
+  const state = svDemonState();
+  state.players["1"]!.roleId = "gambler";
+  state.players["2"]!.roleId = "recluse";
+  const step: NightStep = {
+    ...svDemonStep(),
+    key: "n2-9-gambler-1",
+    roleId: "gambler",
+    sv: false,
+    bmr: true,
+    canKill: false,
+    targetMode: "one-any",
+    requiresRoleChoice: true,
+    actorId: "1",
+  };
+  const key = keyOf(state, step);
+  const context = stepContext(state, drafts(key, ["2"], undefined, "imp"), step);
+  assert.equal(context.info.kind, "yes-no");
+  assert.equal(context.info.needsChoice, true, "the registration is the host's decision");
+  assert.equal(context.given, undefined);
+  assert.ok(context.blockers.includes("given"), "the step waits for the answer");
+});
 
 test("a death draft from the previous target is dropped after the target changes", () => {
   const state = svDemonState();

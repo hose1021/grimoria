@@ -249,6 +249,8 @@ export function madnessReviewProjection(state: GameState): MadnessReviewProjecti
 export interface StepProjectionInput {
   targetIds?: string[];
   registrations?: Record<string, string>;
+  /** The character a Courtier or Gambler step names. */
+  roleId?: string | null;
 }
 
 /** Everything the step card derives for one draft, computed once. */
@@ -274,8 +276,8 @@ export function stepProjection(
   const targetIds = input.targetIds || [];
   const ids = [step.actorId || "", ...targetIds];
   const options = input.registrations
-    ? { targetIds, registrations: input.registrations }
-    : { targetIds };
+    ? { targetIds, registrations: input.registrations, roleId: input.roleId ?? null }
+    : { targetIds, roleId: input.roleId ?? null };
   const actorImpaired = step.actorId ? isImpaired(state, step.actorId) : false;
   // A Sects & Violets Demon kills the player it chose (Fang Gu r2974). Only
   // the chosen targets are legal, a living unprotected target must die, and an

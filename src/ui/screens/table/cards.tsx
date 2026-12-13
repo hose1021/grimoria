@@ -390,7 +390,7 @@ function StepCard({
 
       <RegistrationStep view={view} step={step} context={context} />
 
-      {step.infoKind !== "none" ? (
+      {step.infoKind !== "none" || info.needsChoice ? (
         <div className={SECTION}>
           <span className="label">{t("computed")}</span>
           <div className={INFO_PREVIEW}>

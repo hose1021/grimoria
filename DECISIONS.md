@@ -97,3 +97,17 @@ Each entry is a dated heading followed by exactly four bullets: `Date`, `Decisio
 - Decision: Keep the physically living count for the number of votes needed to execute (owner, #573). With four visibly alive players and a first-dead Zombuul, two votes do not qualify and three do. The Zombuul still registers dead for nomination and votes with its one dead vote token.
 - Reason: [Zombuul r3263](https://wiki.bloodontheclocktower.com/index.php?title=Zombuul&oldid=3263) establishes the dead registration but does not separately specify this voting threshold; the chosen policy is recorded here and pinned by `BMR-ZOMBUUL-02`.
 - Consequence: Existing behavior is preserved, and this decision does not change win conditions or other roles.
+
+## 2026-12-13 - A green pull request merges without a separate owner message
+
+- Date: 2026-12-13
+- Decision: A pull request with green CI on the current HEAD squash-merges into `dev`; the owner's `merge PR #N` message is no longer required. Auto-merge, self-approval and bypassing a required check stay forbidden.
+- Reason: The owner removed the extra gate. The green gate and the independent review already prove the change.
+- Consequence: The agent merges its own green pull requests into `dev`. A `main` merge still bumps the version, tags the release and merges back into `dev`.
+
+## 2026-12-13 - The owner pre-authorizes repository operations
+
+- Date: 2026-12-13
+- Decision: Commits, pushes, tags and publication from this repository need no separate request. Destructive git and filesystem commands are allowed inside this repository and its `../grimoria-*` worktrees.
+- Reason: The owner removed the per-action confirmation. The repository and its worktrees are the owner's.
+- Consequence: Paths outside the repository keep the default caution, and the shared-checkout git guard still protects a checkout another session is using.

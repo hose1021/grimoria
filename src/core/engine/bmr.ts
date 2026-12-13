@@ -28,7 +28,12 @@ type BmrOptions = {
   deathIds?: string[];
   deaths?: Array<{ playerId: string }>;
 };
-type BmrInfoOptions = { targetIds?: string[]; registrations?: Record<string, string> };
+type BmrInfoOptions = {
+  targetIds?: string[];
+  registrations?: Record<string, string>;
+  /** The Gambler's guess, needed to know whether the target's registration matters. */
+  roleId?: RoleId | null;
+};
 
 // Bad Moon Rising scenario support. The Storyteller runs the printed
 // abilities; the engine owns the official night order, conditional wakes,
@@ -46,7 +51,7 @@ import {
 } from "../model/state.ts";
 
 import { applyRoleAbility } from "./ability.ts";
-import { moduleInfoForStep, type InfoResult } from "./information.ts";
+import { characterChoices, moduleInfoForStep, type InfoResult } from "./information.ts";
 import {
   addLog,
   currentAt,
@@ -79,6 +84,7 @@ import {
   recordsStepChoice,
   resolvesDeathsInChosenOrder,
   requiresGamblerGuess,
+  requiresGamblerRegistration,
   requiresBmrKillingOutcome,
   resurrectsOnAnyStep,
   wakesResurrectedKnowing,
@@ -695,13 +701,24 @@ export function completeBmrStep(
   if (module && nightResolverFor(module, at.number)) {
     // A migrated role never falls through to the branches below, so a missing
     // resolution is a visible test failure instead of a silent fallback.
+    const registrationGuess =
+      step.given &&
+      step.given.kind === "yes-no" &&
+      typeof step.given.value === "boolean" &&
+      options.roleId
+        ? step.given.value
+        : null;
     applyRoleAbility(
       state,
       module,
       step,
       targets,
       at,
-      { chosenRoleId: options.roleId ?? null, drunkId: options.drunkId || null },
+      {
+        chosenRoleId: options.roleId ?? null,
+        drunkId: options.drunkId || null,
+        registrationGuess,
+      },
       ports,
     );
     return;
@@ -1108,6 +1125,30 @@ export function bmrInfoForStep(
     impaired,
   );
   if (owned) return owned;
+  // Gambler r3304: the guess names a player and a character. A Spy or a
+  // Recluse "might register as" the guessed character, so the Storyteller
+  // decides whether that registration applies to this guess (Spy r3269,
+  // Recluse r3229). A correct printed character and an impossible guess need
+  // no answer, and an impaired Gambler's ability fails before the guess
+  // matters. Older journals recorded no such answer and keep the printed
+  // character comparison.
+  if (role === "gambler" && requiresGamblerRegistration(ports.rulesetVersion)) {
+    const target = targetIds[0] ? playerById(state, targetIds[0]) : null;
+    const guess = options.roleId ?? null;
+    if (target && guess && !impaired && target.roleId !== guess) {
+      if (characterChoices(state, target.id).includes(guess)) {
+        return {
+          kind: "yes-no",
+          impaired: false,
+          needsChoice: true,
+          options: [true, false],
+          hostAnswer: true,
+          textKey: "note.bmr.gamblerRegistration",
+          text: "Шпион или Отшельник может регистрироваться иначе: ведущий решает, считается ли цель названным персонажем.",
+        };
+      }
+    }
+  }
   if (role === "grandmother") {
     const target = targetIds[0] ? playerById(state, targetIds[0]) : null;
     return {

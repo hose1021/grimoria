@@ -17,6 +17,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- Ask the Storyteller whether a Spy or Recluse registers as the Gambler's guessed character instead of treating every possible registration as a match, and keep an older recorded guess on the printed-character comparison (BMR-GAMBLER-01).
 - Read the Loric script-import refusal in the host's language with the refused character named in `ru`, `en` and `az`, instead of the Russian sentence in every locale (#729).
 - Label a projected death list as the default until the Storyteller edits it, stop building a UI-invented number range for information answers, and name the home cast counter by its scenario (#738).
 - Ask the Storyteller for the false answer at every Trouble Brewing or Bad Moon Rising information step while a living, unimpaired Vortox is in play, including one created mid-game, and make the Storyteller choose a false pair and character for a one-of-two answer instead of the automatic queue showing true information. A journal recorded under an older ruleset keeps its automatic answer, so old saves still replay and undo.

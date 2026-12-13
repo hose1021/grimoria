@@ -807,6 +807,9 @@ export function infoText(
   }
   if (info.kind === "number") return t("numberResult", { value: String(info.value) });
   if (info.kind === "yes-no") {
+    // A host question that has no computed answer yet shows its reason, not
+    // the "no" a missing boolean would read as.
+    if (info.needsChoice && info.value === undefined) return hint || t("ui.notSet");
     return t("answerResult", { value: info.value ? t("yes") : t("no") });
   }
   if (info.kind === "character") {

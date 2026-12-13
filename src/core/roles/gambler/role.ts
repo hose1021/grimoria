@@ -14,13 +14,27 @@ export const role = {
         noteKey: "note.bmr.gambler",
         requiresRoleChoice: true,
       },
-      resolve({ actorId, targetIds, chosenRoleId, impaired, actualRoleOf, hasPlayer }) {
+      resolve({
+        actorId,
+        targetIds,
+        chosenRoleId,
+        impaired,
+        mayRegisterAsCharacters,
+        registrationGuess,
+        actualRoleOf,
+        hasPlayer,
+      }) {
         if (impaired) return { kind: "suppressed" };
         const target = targetIds[0];
         if (!target || !chosenRoleId || !hasPlayer(target)) return { kind: "no-effect" };
-        // The guess names a character, so the Recluse's registration as a Demon
-        // does not make a Demon guess correct.
         if (actualRoleOf(target) === chosenRoleId) return { kind: "no-effect" };
+        // Spy r3269 and Recluse r3229: the Storyteller chooses whether the
+        // target registers as the guessed character for this ability. A guess
+        // outside the possible registrations is wrong whatever the answer.
+        const possible = mayRegisterAsCharacters?.(target) ?? [];
+        if (possible.includes(chosenRoleId) && registrationGuess === true) {
+          return { kind: "no-effect" };
+        }
         return {
           kind: "effects",
           effects: [{ kind: "kill", playerId: actorId }],
