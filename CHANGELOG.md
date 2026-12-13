@@ -6,6 +6,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-14
+
 ### Changed
 
 - Fail the release gates on a `RELEASE_STATE.md` that still calls the released version a candidate or says nothing was published, and check its `Published:` line against `VERSION` in the Pages workflow, so the canonical handoff cannot hide a published release (#730).
@@ -14,7 +16,9 @@ All notable changes to Grimoria are recorded here. The format follows
 ### Added
 
 - Play the Marionette, Balloonist, Banshee, Harpy and Al-Hadikhia from the Al vs Al carousel: the engine records the Marionette's shown character and seat check, the Balloonist's nightly player, the Harpy's two targets, the Al-Hadikhia's three public targets and the Banshee's public Demon-kill announcement, while the Storyteller resolves the remaining table rules (#481).
+- Play the rest of the Al vs Al carousel and load its script: the General answers which side is winning each night, the Fisherman records one private piece of advice per game, the Plague Doctor announces once when a Minion ability is gained, the Alsaahir checks a public guess of every Minion and the Demon and awards the good win on a match, and the Bounty Hunter chooses an evil Townsfolk at setup, reveals an evil player on the first night and repeats on death; the Al vs Al 2.3 script is available and the engine runs it, with the Storyteller resolving the host-choice mechanics (#481).
 - Import community scripts with characters outside the official 72 as manual sandbox data: the catalog supplies name, team and ability for published characters, unknown ids require a full definition, Travellers stay out of the bag, Fabled characters stay data, and the Storyteller runs the game by hand with working teams, corrections, notes, winner and export/import.
+- Show the AL VS AL 2.3 beta scenario in the app: its card opens the setup from the home screen, the scenario appears in the script picker and the bag sidebar with a beta label, a host-choice mixed script says which interactions stay in the Storyteller's hands, and the carousel roles keep their names and images from the full catalog (#481).
 
 ### Fixed
 
@@ -22,6 +26,7 @@ All notable changes to Grimoria are recorded here. The format follows
 - Read the Loric script-import refusal in the host's language with the refused character named in `ru`, `en` and `az`, instead of the Russian sentence in every locale (#729).
 - Label a projected death list as the default until the Storyteller edits it, stop building a UI-invented number range for information answers, and name the home cast counter by its scenario (#738).
 - Ask the Storyteller for the false answer at every Trouble Brewing or Bad Moon Rising information step while a living, unimpaired Vortox is in play, including one created mid-game, and make the Storyteller choose a false pair and character for a one-of-two answer instead of the automatic queue showing true information. A journal recorded under an older ruleset keeps its automatic answer, so old saves still replay and undo.
+- Refuse a save or import where two living players hold the same character or the roster names one twice, so a duplicate role can no longer reach the game; a dead old holder beside a living one stays valid, as the Fang Gu jump produces it (#574).
 - Keep one queue entry per night step key and one effect id per Witch night, so a repeated conditional trigger (the Grandmother death card) or a repeated Witch curse on the same seat does not break the state invariants. A journal recorded under an older ruleset keeps the old Witch effect id, so old saves still replay and undo.
 
 ## [0.20.0] - 2026-12-11
@@ -523,7 +528,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 - Add the public and player projections that omit secret roles, bluffs and notes from shared views
 
-[Unreleased]: https://github.com/hose1021/grimoria/compare/v0.20.0...HEAD
+[Unreleased]: https://github.com/hose1021/grimoria/compare/v0.21.0...HEAD
+[0.21.0]: https://github.com/hose1021/grimoria/releases/tag/v0.21.0
 [0.20.0]: https://github.com/hose1021/grimoria/releases/tag/v0.20.0
 [0.15.0]: https://github.com/hose1021/grimoria/releases/tag/v0.15.0
 [0.14.0]: https://github.com/hose1021/grimoria/releases/tag/v0.14.0
