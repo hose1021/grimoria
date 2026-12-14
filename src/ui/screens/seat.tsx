@@ -341,6 +341,7 @@ function SeatEditor({ snapshot }: { snapshot: GameSnapshot }) {
               const name = nameOf(id);
               const roleId = state.players[id]?.roleId ?? null;
               const role = roleId ? ports.roles.byId(roleId) : null;
+              const labelSide = placement.y > 62 ? "above" : "below";
               const isSelected = selected === id;
               const isTarget = dragTarget === index;
               return (
@@ -388,7 +389,7 @@ function SeatEditor({ snapshot }: { snapshot: GameSnapshot }) {
                     ) : null}
                   </span>
                   <span
-                    className={`pointer-events-none absolute z-30 flex w-max max-w-[110px] flex-col gap-0.5 min-[620px]:max-w-[170px] ${SEAT_LABEL_SIDE[placement.side]}`}
+                    className={`pointer-events-none absolute z-30 flex w-max max-w-[110px] flex-col gap-0.5 min-[620px]:max-w-[170px] ${SEAT_LABEL_SIDE[labelSide]}`}
                   >
                     <b className="seat-name block max-w-full truncate text-[12px] font-semibold leading-tight text-text min-[620px]:text-[14px]">
                       {name}

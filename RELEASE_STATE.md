@@ -4,10 +4,10 @@ Canonical handoff for the owner-controlled release. Updated 2026-12-14.
 
 ## Current state
 
-- Published: Grimoria 0.22.0 on `main` at `86629180`, annotated tag `v0.22.0` (tag object `e4a45d54`), the GitHub Release published 2026-12-14T11:59:28Z at https://github.com/hose1021/grimoria/releases/tag/v0.22.0, a successful Pages deployment from the same commit (run 49281026986), back-merged into `dev` at `cb1f43e1`.
-- 0.22.0 completes the Al vs Al release: the full 24-character carousel plays with six `verified` carousel roles and the four Storyteller-judgment roles explicit, the AL VS AL 2.3 scenario has its own role sheet and reference pages with pinned advice in `ru` and `en`, and the table shows each seat's role in the sheet team colours.
+- Published: Grimoria 0.22.1, prepared in this release pull request from `dev` at `88275793`. The owner merges it into `main`, then tags `v0.22.1`, publishes the GitHub Release at the merge commit and deploys Pages.
+- 0.22.1 is the seat-order patch: the setup seat screen shows each player's role badge and team-coloured role name behind a Storyteller-only reveal, while the seat route stays names-only by default.
 - New games use ruleset `tb-bmr-snv-2026-12-15`; earlier journal identities keep their recorded behavior.
-- Previous release, historical and not current: Grimoria 0.21.0 on `main` at `64a45432`, annotated tag `v0.21.0` (tag object `cdf8c56d`), the GitHub Release published 2026-12-13T23:56:29Z at https://github.com/hose1021/grimoria/releases/tag/v0.21.0, a successful Pages deployment from the same commit (run 49181471468), back-merged into `dev` at `22def0ec`.
+- Previous release, historical and not current: Grimoria 0.22.0 on `main` at `86629180`, annotated tag `v0.22.0` (tag object `e4a45d54`), the GitHub Release published 2026-12-14T11:59:28Z at https://github.com/hose1021/grimoria/releases/tag/v0.22.0, a successful Pages deployment from the same commit (run 49281026986), back-merged into `dev` at `cb1f43e1` and `dea0ca4a`.
 
 ## Release order (#223)
 
@@ -18,13 +18,13 @@ One ordered release step; this file is written inside it, not after it.
 3. The Pages workflow deploys the same commit and fails when `Published:` here does not name `VERSION`.
 4. Record the merge commit, tag object, Release time and the `dev` back-merge here and in the checklist, then close the release issue.
 
-## Release checklist 0.22.0
+## Release checklist 0.22.1
 
-- [x] Prepare release metadata from `dev` at `142ea0f9`.
-- [x] Verify exact-head GitHub CI and independent release checks before signing off.
-- [x] Obtain the owner's explicit merge approval before updating `main` and triggering Pages.
-- [x] Verify the deployed Pages version.
-- [x] Tag, publish the GitHub Release and back-merge only as authorized.
+- [x] Prepare release metadata from `dev` at `88275793`.
+- [ ] Verify exact-head GitHub CI and independent release checks before signing off.
+- [ ] Obtain the owner's explicit merge approval before updating `main` and triggering Pages.
+- [ ] Verify the deployed Pages version.
+- [ ] Tag, publish the GitHub Release and back-merge only as authorized.
 - [ ] Owner-only: final integrated acceptance report in #223.
 
 ## Historical baselines (do not treat as current)
