@@ -1629,7 +1629,7 @@ export default {
     "The Lunatic sees the chosen players as Minions; the first-night choice is not reported to the Demon.",
   referenceTitle: "Storyteller Reference",
   referenceNav: "Reference",
-  referenceIntro: "All 72 characters: what the engine decides and what stays with the Storyteller.",
+  referenceIntro: "All 82 characters: what the engine decides and what stays with the Storyteller.",
   referenceNoMatch: "No matching characters.",
   referenceReset: "Reset filters",
   referenceFilter: "Find a character",
