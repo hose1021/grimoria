@@ -6,6 +6,7 @@ import { join } from "node:path";
 import test from "node:test";
 
 import { buildReference, type RoleReference } from "./build-reference.ts";
+import { AL_VS_AL_ROLES } from "../src/core/model/scripts.ts";
 
 const COMMITTED = JSON.parse(
   readFileSync(new URL("../public/assets/data/reference.json", import.meta.url), "utf8"),
@@ -39,6 +40,23 @@ test("the shipped reference dataset keeps the machine contract of a fresh build"
       id,
     );
   }
+});
+
+test("the bundled Al vs Al script joins the reference without touching a core entry", () => {
+  const built = buildReference();
+  const carousel = AL_VS_AL_ROLES.filter((id) =>
+    built[id]?.rules.some((rule) => rule.id.startsWith("CAR-")),
+  );
+  assert.equal(carousel.length, 10, "the script adds its ten carousel characters");
+  assert.ok(
+    built.plaguedoctor!.interactions.some((entry) => entry.roleId === "baron"),
+    "a carousel character keeps its official interactions",
+  );
+  assert.equal(
+    built.baron!.interactions.some((entry) => entry.roleId === "plaguedoctor"),
+    false,
+    "a carousel jinx does not reach a core character",
+  );
 });
 
 test("a rule row added to the matrix regenerates into the runtime dataset", () => {
