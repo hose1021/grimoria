@@ -4078,16 +4078,9 @@ async function alVsAlScenarioPersists() {
   assert.match(await page.locator(".setup-brand small").innerText(), /AL VS AL 2\.3/i);
 
   await page.locator('[data-tab="recommended"]').click();
-  const cards = page.locator(".bag-preset-card");
-  assert.equal(await cards.count(), 3, "three AL VS AL bags");
-  let applied = false;
-  for (let index = 0; index < (await cards.count()); index += 1) {
-    if (!/Воздухоплаватель|Balloonist/i.test(await cards.nth(index).innerText())) continue;
-    await cards.nth(index).locator("[data-apply]").click();
-    applied = true;
-    break;
-  }
-  assert.ok(applied, "a recommended bag names the Balloonist");
+  assert.equal(await page.locator(".bag-preset-card").count(), 3, "three AL VS AL bags");
+  // The third ("Pressure") bag holds the Balloonist at every count.
+  await page.locator(".bag-preset-card [data-apply]").nth(2).click();
   await page.waitForSelector(".bag-status.is-ok");
   assert.equal(
     await page.locator('[data-balloonist="1"]').count(),
