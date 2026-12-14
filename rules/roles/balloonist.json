@@ -12,6 +12,14 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "the Balloonist learns one player each night (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Balloonist's +1 Outsider choice changes the composition and is legal (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a Marionette shown as the Balloonist may add the Outsider (CAR-BALLOONIST-01)"
         }
       ]
     }

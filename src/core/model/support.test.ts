@@ -20,6 +20,7 @@ import {
   scriptSupport,
 } from "./support.ts";
 import { roleModule } from "../roles/registry.ts";
+import { CAROUSEL_ROLE_IDS } from "./role-ids.ts";
 import type { SupportLevel } from "./role-ids.ts";
 import type { RoleId } from "./types.ts";
 
@@ -44,6 +45,7 @@ const OFFICIAL_REASONS = new Map<string, string>(
     ]),
   ),
 );
+const ENGINE_ROLES = new Set<string>([...SUPPORTED_ROLES, ...CAROUSEL_ROLE_IDS]);
 const MATRIX_STATUSES = new Set([
   "verified",
   "implemented-unverified",
@@ -233,11 +235,11 @@ test("every character has a screen support entry, so no manual fallback is silen
 
 test("the jinx table is versioned and every applicable pair has a source and a reason (SYS-SCRIPTS-08)", () => {
   assert.equal(JINX_SNAPSHOT.committed, JINX_RESOURCES_VERSION);
-  assert.equal(JINX_PAIRS.length, 7);
+  assert.equal(JINX_PAIRS.length, 18);
   const expected = new Set();
   for (const entry of JINX_SNAPSHOT.jinxes) {
     for (const jinx of entry.jinx ?? []) {
-      if (!SUPPORTED_ROLES.includes(entry.id) || !SUPPORTED_ROLES.includes(jinx.id)) continue;
+      if (!ENGINE_ROLES.has(entry.id) || !ENGINE_ROLES.has(jinx.id)) continue;
       expected.add([entry.id, jinx.id].sort().join("+"));
     }
   }
@@ -249,7 +251,7 @@ test("the jinx table is versioned and every applicable pair has a source and a r
     assert.equal(expected.has(key), true, key + " is not an official pair");
     assert.ok(pair.reason.length > 10, key + " has no reason");
     assert.match(pair.source, /^docs\/official\/jinxes\.json#/, key + " has no versioned source");
-    for (const id of pair.roles) assert.ok(SUPPORTED_ROLES.includes(id), key + " names " + id);
+    for (const id of pair.roles) assert.ok(ENGINE_ROLES.has(id), key + " names " + id);
   }
   assert.deepEqual([...seen].sort(), [...expected].sort());
 });
@@ -259,8 +261,12 @@ for (const pair of JINX_PAIRS) {
   test(`the official jinx ${pair.roles.join(" + ")} is pinned with its source`, () => {
     const entry = interactionFor(pair.roles[0], pair.roles[1]);
     assert.ok(entry, key);
-    assert.equal(entry.status, "verified", key);
-    assert.ok(entry.test, key);
+    assert.ok(
+      ["verified", "requires-storyteller-choice", "unsupported"].includes(entry.status),
+      key,
+    );
+    if (entry.status === "unsupported") assert.equal(entry.test, null, key);
+    else assert.ok(entry.test, key);
     assert.equal(entry.reason, pair.reason, key);
     assert.equal(pair.reason, OFFICIAL_REASONS.get(key), key + " reason differs from the snapshot");
     assert.match(pair.source, /^docs\/official\/jinxes\.json#/);

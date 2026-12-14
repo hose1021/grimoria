@@ -1151,6 +1151,7 @@ export const browserCases: BrowserCase[] = [
   { name: "mobile-bag-order", run: mobileBagOrder, focused: true },
   { name: "random-swap", run: randomTabSwap, focused: true },
   { name: "no-beta-labels", run: officialScriptsAreNotBeta, focused: true },
+  { name: "alvsal-setup", run: alVsAlScenarioPersists, focused: true },
   { name: "role-corrections", run: currentScriptRoleCorrections, focused: true },
   { name: "madness-execution", run: madnessExecutionFromTable, focused: true },
   { name: "abnormal-ledger", run: abnormalLedgerNeedsAWake, focused: true },
@@ -4059,6 +4060,49 @@ async function officialScriptsAreNotBeta() {
     );
   }
   await page.keyboard.press("Escape");
+  await settled();
+}
+
+// #481: the beta scenario must survive a reload as the active script, offer
+// its three recommended bags, and expose the Balloonist's +0/+1 Outsider
+// choice at 390 px.
+async function alVsAlScenarioPersists() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/bag");
+  await page.waitForSelector(".setup");
+  await page.locator('[data-act="script"]').click();
+  await page.waitForSelector(".script-modal");
+  await page.locator('input[name="script-pick"][value="alvsal"]').check();
+  await page.locator('[data-act="apply-script"]').click();
+  await page.waitForSelector(".script-modal", { state: "detached" });
+  assert.match(await page.locator(".setup-brand small").innerText(), /AL VS AL 2\.3/i);
+
+  await page.locator('[data-tab="recommended"]').click();
+  const cards = page.locator(".bag-preset-card");
+  assert.equal(await cards.count(), 3, "three AL VS AL bags");
+  let applied = false;
+  for (let index = 0; index < (await cards.count()); index += 1) {
+    if (!/Воздухоплаватель|Balloonist/i.test(await cards.nth(index).innerText())) continue;
+    await cards.nth(index).locator("[data-apply]").click();
+    applied = true;
+    break;
+  }
+  assert.ok(applied, "a recommended bag names the Balloonist");
+  await page.waitForSelector(".bag-status.is-ok");
+  assert.equal(
+    await page.locator('[data-balloonist="1"]').count(),
+    1,
+    "the Balloonist's +1 Outsider choice is offered",
+  );
+  assert.equal(await page.locator('[data-act="deal"]').isDisabled(), false);
+
+  await page.reload();
+  await page.waitForSelector(".setup");
+  assert.match(
+    await page.locator(".setup-brand small").innerText(),
+    /AL VS AL 2\.3/i,
+    "the scenario survives a reload",
+  );
   await settled();
 }
 

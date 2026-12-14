@@ -182,6 +182,7 @@ interface AnyBag {
   lunaticShownExplicit?: boolean;
   lunaticBluffs?: string[];
   godfatherOutsider?: 1 | -1;
+  balloonistOutsider?: 0 | 1;
   evilTwinGoodId?: string | null;
   valid?: boolean;
 }
@@ -201,6 +202,10 @@ interface ScriptPreview {
 
 function shiftOf(state: { setup: { godfatherOutsider?: 1 | -1 | null } }): 1 | -1 {
   return state.setup.godfatherOutsider === -1 ? -1 : 1;
+}
+
+function balloonistShiftOf(state: { setup: { balloonistOutsider?: 0 | 1 | null } }): 0 | 1 {
+  return state.setup.balloonistOutsider === 1 ? 1 : 0;
 }
 
 // Resetting a roster clears its setup as well. Carry the host's selection
@@ -224,6 +229,7 @@ function restoreBag(state: GameState, changes: BagPatch = {}): BagPatch {
     lunaticShownExplicit: setup.lunaticShownExplicit ?? Boolean(setup.lunaticShownId),
     lunaticBluffs: (setup.lunaticBluffs ?? []).filter((id) => lunaticChoices.includes(id)),
     godfatherOutsider: shiftOf(state),
+    balloonistOutsider: balloonistShiftOf(state),
     evilTwinGoodId: setup.evilTwinGoodId,
     ...(setup.marionetteShownId ? { marionetteShownId: setup.marionetteShownId } : {}),
     ...(setup.bountyHunterEvilId ? { bountyHunterEvilId: setup.bountyHunterEvilId } : {}),
@@ -371,6 +377,7 @@ export function BagScreen() {
     try {
       const bag = randomBag(count, Math.random, scriptRoles, {
         godfatherOutsider: shiftOf(state),
+        balloonistOutsider: balloonistShiftOf(state),
         teamOf: scriptTeamOf,
       });
       setBagError("");
@@ -398,6 +405,7 @@ export function BagScreen() {
       lunaticShownExplicit: false,
       lunaticBluffs: bag.lunaticBluffs ?? [],
       godfatherOutsider: bag.godfatherOutsider ?? 1,
+      balloonistOutsider: bag.balloonistOutsider ?? 0,
       evilTwinGoodId: bag.evilTwinGoodId || null,
     });
     if (result.status !== "allowed") {
@@ -449,6 +457,7 @@ export function BagScreen() {
           roles: state.setup.roles,
           pool: scriptRoles,
           godfatherOutsider: shiftOf(state),
+          balloonistOutsider: balloonistShiftOf(state),
         });
     const result = sendUndoable({ count: next, roles: kept });
     if (result.status !== "allowed") {
@@ -553,6 +562,7 @@ export function BagScreen() {
       try {
         bag = randomBag(state.setup.count, Math.random, script.roles, {
           godfatherOutsider: shiftOf(state),
+          balloonistOutsider: balloonistShiftOf(state),
           teamOf: (id) => {
             const team = scriptRoleTeam(script, id);
             return team === "townsfolk" ||
@@ -582,6 +592,7 @@ export function BagScreen() {
       lunaticShownExplicit: false,
       lunaticBluffs: [],
       godfatherOutsider: bag ? (bag.godfatherOutsider ?? 1) : 1,
+      balloonistOutsider: bag?.balloonistOutsider ?? 0,
       evilTwinGoodId: null,
     });
     if (result.status !== "allowed") setBagError(commandRejectionText(result) || t("illegal"));
@@ -682,6 +693,7 @@ export function BagScreen() {
       roles: state.setup.roles,
       pool: scriptRoles,
       godfatherOutsider: shiftOf(state),
+      balloonistOutsider: balloonistShiftOf(state),
     });
     if (!bag) {
       setBagError(t("bag.noRepair"));
@@ -694,6 +706,7 @@ export function BagScreen() {
       lunaticShownId: bag.lunaticShownId,
       lunaticShownExplicit: false,
       lunaticBluffs: bag.lunaticBluffs ?? [],
+      balloonistOutsider: bag.balloonistOutsider ?? 0,
       evilTwinGoodId: bag.evilTwinGoodId,
     });
     setArmed(false);
@@ -737,6 +750,7 @@ export function BagScreen() {
       lunaticShownExplicit: state.setup.lunaticShownExplicit ?? Boolean(state.setup.lunaticShownId),
       ...(state.setup.lunaticBluffs ? { lunaticBluffs: state.setup.lunaticBluffs } : {}),
       godfatherOutsider: shiftOf(state),
+      balloonistOutsider: balloonistShiftOf(state),
       evilTwinGoodId: state.setup.evilTwinGoodId,
     };
     const result = await persistLibrary({
@@ -829,6 +843,7 @@ export function BagScreen() {
       lunaticShownExplicit: bag.lunaticShownExplicit ?? Boolean(bag.lunaticShownId),
       lunaticBluffs: bag.lunaticBluffs ?? [],
       godfatherOutsider: bag.godfatherOutsider,
+      balloonistOutsider: bag.balloonistOutsider ?? 0,
       evilTwinGoodId: bag.evilTwinGoodId,
     });
     if (result.status !== "allowed") {
@@ -1080,7 +1095,12 @@ export function BagScreen() {
   const compatibility = scriptCompatibility(state.script);
   const automaticMixed = mixed && compatibility.automatic;
   const manualOnly = Boolean(state.script?.manualOnly);
-  const composition = compositionFor(count, state.setup.roles, shiftOf(state));
+  const composition = compositionFor(
+    count,
+    state.setup.roles,
+    shiftOf(state),
+    balloonistShiftOf(state),
+  );
 
   const sectionHead = (
     numeral: string,
@@ -1179,7 +1199,12 @@ export function BagScreen() {
   };
 
   const compositionMarkup = () => {
-    const req = compositionFor(count, state.setup.roles, shiftOf(state)) || {
+    const req = compositionFor(
+      count,
+      state.setup.roles,
+      shiftOf(state),
+      balloonistShiftOf(state),
+    ) || {
       townsfolk: 0,
       outsider: 0,
       minion: 0,
@@ -1251,7 +1276,12 @@ export function BagScreen() {
       vars.count = count;
     } else if (code.startsWith("team-")) {
       const team = code.slice("team-".length) as (typeof TEAMS)[number];
-      const required = compositionFor(count, state.setup.roles, shiftOf(state));
+      const required = compositionFor(
+        count,
+        state.setup.roles,
+        shiftOf(state),
+        balloonistShiftOf(state),
+      );
       const got = countsOf(state.setup.roles);
       vars.count = got[team];
       vars.required = required ? required[team] : 0;
@@ -1526,6 +1556,31 @@ export function BagScreen() {
           })}
         </div>
         <p className={NOTE}>{t("godfatherHint")}</p>
+      </div>
+    );
+  };
+
+  const balloonistMarkup = () => {
+    if (!state.setup.roles.includes("balloonist") && state.setup.marionetteShownId !== "balloonist")
+      return null;
+    return (
+      <div className="bag-secret-row grid gap-1.5">
+        <span className={LABEL}>{t("balloonistSetup")}</span>
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-1.5">
+          {([0, 1] as const).map((value) => {
+            const on = (state.setup.balloonistOutsider ?? 0) === value;
+            return secretToken(
+              on,
+              { key: value, "data-balloonist": value },
+              <span>{value === 1 ? t("balloonistPlus") : t("balloonistZero")}</span>,
+              () => {
+                if (!confirmSetupEdit()) return;
+                send({ balloonistOutsider: value });
+              },
+            );
+          })}
+        </div>
+        <p className={NOTE}>{t("balloonistHint")}</p>
       </div>
     );
   };
@@ -2057,7 +2112,12 @@ export function BagScreen() {
         ) : null}
         <div className="grid gap-3">
           {groupedRoles().map((group) => {
-            const required = compositionFor(count, state.setup.roles, shiftOf(state));
+            const required = compositionFor(
+              count,
+              state.setup.roles,
+              shiftOf(state),
+              balloonistShiftOf(state),
+            );
             const selected = countsOf(state.setup.roles)[group.team];
             const wanted = required?.[group.team] ?? 0;
             const delta = selected - wanted;
@@ -2094,6 +2154,7 @@ export function BagScreen() {
       pool: scriptRoles,
       from: id,
       godfatherOutsider: shiftOf(state),
+      balloonistOutsider: balloonistShiftOf(state),
       teamOf: scriptTeamOf,
     });
 
@@ -2109,6 +2170,7 @@ export function BagScreen() {
         lunaticBluffs: state.setup.lunaticBluffs ?? [],
         evilTwinGoodId: state.setup.evilTwinGoodId ?? null,
         godfatherOutsider: shiftOf(state),
+        balloonistOutsider: balloonistShiftOf(state),
       },
       from,
       to,
@@ -3121,7 +3183,12 @@ export function BagScreen() {
               </section>
 
               {state.setup.roles.some(
-                (id) => id === "godfather" || id === "lunatic" || id === "eviltwin",
+                (id) =>
+                  id === "godfather" ||
+                  id === "lunatic" ||
+                  id === "eviltwin" ||
+                  id === "balloonist" ||
+                  id === "marionette",
               ) ||
               isBmrScript(state.script) ||
               isSnvScript(state.script) ? (
@@ -3132,6 +3199,7 @@ export function BagScreen() {
                   {sectionHead("", t("scenarioSecrets"), null, null, "h2", "bag-secrets")}
                   <div className="mt-3 grid gap-3">
                     {godfatherMarkup()}
+                    {balloonistMarkup()}
                     {lunaticMarkup()}
                     {evilTwinMarkup()}
                     {bountyHunterMarkup()}

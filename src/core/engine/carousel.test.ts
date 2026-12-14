@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { applyCommand, createRuntime, infoForStep, kill } from "./index.ts";
-import { ALL_ROLES, CAROUSEL_ALL, bagErrors } from "../model/rules.ts";
+import { applyCommand, canonicalState, createRuntime, infoForStep, kill, replay } from "./index.ts";
+import { journalIntegrity } from "./import-integrity.ts";
+import { ALL_ROLES, CAROUSEL_ALL, bagErrors, compositionFor } from "../model/rules.ts";
 import type { SetupProblem } from "../model/rules.ts";
 import { dealGame, setupErrors } from "./setup.ts";
 import { nightOrderRank } from "../model/night-order.ts";
@@ -10,7 +11,8 @@ import { appendCarouselConditionalSteps } from "./night.ts";
 import { bountyHunterReveals } from "./information-facts.ts";
 import type { Command, GameState, NightStep, RoleId, Script } from "../model/types.ts";
 import type { Runtime } from "./runtime.ts";
-import { createGame, publicGameView } from "../model/state.ts";
+import { createGame, exportGame, importGame, publicGameView } from "../model/state.ts";
+import { alVsAlScript } from "../model/scripts.ts";
 
 const SCRIPT: Script = {
   id: "carousel-proof",
@@ -396,6 +398,26 @@ test("the Fisherman records one private advice per game (CAR-FISHERMAN-01)", () 
   assert.equal(publicView.includes(advice), false, "the advice stays private");
 });
 
+test("the Vortox kill of the Banshee is announced publicly (JINX-BANSHEE-01)", () => {
+  const script: Script = {
+    id: "carousel-banshee-vortox",
+    name: "Carousel Banshee Vortox",
+    edition: "custom",
+    source: "file",
+    roles: ["banshee", "chef", "empath", "poisoner", "vortox"],
+  };
+  const { state } = startGameWith(
+    script,
+    { "1": "banshee", "2": "chef", "3": "empath", "4": "poisoner", "5": "vortox" },
+    {},
+  );
+  kill(state, "1", "ability", { phase: "night", number: 1 }, { demon: true, ability: "vortox" });
+  appendCarouselConditionalSteps(state);
+  const entries = state.log.filter((entry) => entry.title === "Банши: пробуждение");
+  assert.equal(entries.length, 1);
+  assert.equal(entries[0]!.secret, false, "the announcement is public");
+});
+
 test("the Demon's kill of the Banshee is announced publicly (CAR-BANSHEE-01)", () => {
   const { state } = startGameWith(BANSHEE_SCRIPT, BANSHEE_ASSIGNMENT, {});
   kill(state, "1", "ability", { phase: "night", number: 1 }, { demon: true, ability: "imp" });
@@ -565,6 +587,104 @@ test("a Marionette away from the Demon is rejected (CAR-MARIONETTE-01)", () => {
     ? setupErrors(state)
     : ((dealt as { errors?: SetupProblem[] }).errors ?? []);
   assert.ok(problems.some((error) => error.code === "marionette-neighbor"));
+});
+
+test("the AL VS AL 2.3 scenario deals, replays and reloads with its secrets private (SYS-SCRIPTS-05, SYS-PRIVACY-01)", () => {
+  const state = createGame(7);
+  const runtime = createRuntime();
+  let sent = 0;
+  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+    const result = applyCommand(
+      state,
+      { id: "alvsal-" + ++sent, type, payload, at: AT } as Command,
+      runtime,
+    );
+    assert.equal(result.status, "allowed", type + ": " + JSON.stringify(result));
+  };
+  run("bagUpdate", {
+    patch: {
+      script: alVsAlScript(),
+      count: 7,
+      resetRoster: true,
+      roles: ["marionette", "chef", "empath", "dreamer", "savant", "bountyhunter", "alhadikhia"],
+      bluffs: ["alsaahir", "fisherman", "general"],
+      marionetteShownId: "librarian",
+      bountyHunterEvilId: "chef",
+    },
+  });
+  run("startGame", {
+    options: {
+      assignment: {
+        "1": "marionette",
+        "2": "chef",
+        "3": "empath",
+        "4": "dreamer",
+        "5": "savant",
+        "6": "bountyhunter",
+        "7": "alhadikhia",
+      },
+    },
+  });
+  assert.equal(state.phase, "night");
+  const bounty = state.night.queue.find((step) => step.roleId === "bountyhunter");
+  assert.ok(bounty, "the carousel Bounty Hunter has a first-night step");
+  run("completeNightStep", { key: bounty.key, given: { kind: "player", value: "2" } });
+
+  const replayed = replay(state.journal, runtime);
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+  assert.equal(journalIntegrity(state), null, "the journal replays deterministically");
+
+  const imported = importGame(exportGame(state));
+  assert.equal(imported.ok, true, JSON.stringify(imported));
+  if (imported.ok) assert.deepEqual(canonicalState(imported.state), canonicalState(state));
+
+  const publicView = JSON.stringify(publicGameView(state));
+  assert.equal(publicView.includes("marionette"), false, "the Minion stays private");
+  assert.equal(publicView.includes("librarian"), false, "the Marionette mask stays private");
+});
+
+test("the Balloonist's +1 Outsider choice changes the composition and is legal (CAR-BALLOONIST-01)", () => {
+  assert.deepEqual(compositionFor(8, ["balloonist"], 1, 1), {
+    townsfolk: 4,
+    outsider: 2,
+    minion: 1,
+    demon: 1,
+  });
+  const pool = [...ALL_ROLES, ...CAROUSEL_ALL];
+  const roles = ["balloonist", "chef", "empath", "monk", "saint", "butler", "poisoner", "imp"];
+  const bluffs = ["mayor", "virgin", "soldier"];
+  assert.deepEqual(bagErrors({ count: 8, roles, bluffs, pool, balloonistOutsider: 1 }), []);
+  assert.ok(
+    bagErrors({ count: 8, roles, bluffs, pool }).some((error) => error.code.startsWith("team-")),
+    "the same bag is illegal without the +1 shift",
+  );
+  assert.ok(
+    bagErrors({
+      count: 8,
+      roles: ["chef", "empath", "monk", "soldier", "saint", "butler", "poisoner", "imp"],
+      bluffs,
+      pool,
+      balloonistOutsider: 1,
+    }).some((error) => error.code === "balloonist-unused"),
+    "the shift needs the character or its mask",
+  );
+});
+
+test("a Marionette shown as the Balloonist may add the Outsider (CAR-BALLOONIST-01)", () => {
+  const pool = [...ALL_ROLES, ...CAROUSEL_ALL];
+  const roles = ["marionette", "chef", "empath", "monk", "soldier", "saint", "butler", "imp"];
+  assert.deepEqual(
+    bagErrors({
+      count: 8,
+      roles,
+      bluffs: ["mayor", "virgin", "librarian"],
+      pool,
+      marionetteShownId: "balloonist",
+      balloonistOutsider: 1,
+    }),
+    [],
+  );
 });
 
 test("the Marionette mask must be a good character not in play (CAR-MARIONETTE-01)", () => {

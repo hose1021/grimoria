@@ -17,6 +17,7 @@ export type Bag = {
   lunaticShownExplicit?: boolean;
   lunaticBluffs?: RoleId[];
   godfatherOutsider: 1 | -1;
+  balloonistOutsider?: 0 | 1;
   evilTwinGoodId: RoleId | null;
   updatedAt: string;
 };
@@ -48,6 +49,7 @@ export type BagEntry = {
   lunaticShownExplicit?: unknown;
   lunaticBluffs?: unknown;
   godfatherOutsider?: unknown;
+  balloonistOutsider?: unknown;
   evilTwinGoodId?: unknown;
 };
 
@@ -122,6 +124,7 @@ export function normalizeLibrary(value: unknown): Library {
           ? {}
           : { lunaticBluffs: ids(entry.lunaticBluffs).filter(isGoodRole).slice(0, 3) }),
         godfatherOutsider: entry.godfatherOutsider === -1 ? -1 : 1,
+        ...(entry.balloonistOutsider === 1 ? { balloonistOutsider: 1 as const } : {}),
         evilTwinGoodId: isSupportedRole(entry.evilTwinGoodId) ? entry.evilTwinGoodId : null,
         updatedAt: typeof entry.updatedAt === "string" ? entry.updatedAt : stamp(),
       }))
@@ -349,6 +352,7 @@ export function upsertBag(library: unknown, entry: BagEntry): BagSave {
       ? {}
       : { lunaticBluffs: ids(entry.lunaticBluffs).filter(isGoodRole).slice(0, 3) }),
     godfatherOutsider: entry.godfatherOutsider === -1 ? -1 : 1,
+    ...(entry.balloonistOutsider === 1 ? { balloonistOutsider: 1 as const } : {}),
     evilTwinGoodId: isRoleId(entry.evilTwinGoodId) ? entry.evilTwinGoodId : null,
     updatedAt: stamp(),
   };

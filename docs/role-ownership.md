@@ -21,8 +21,8 @@ generator, then review the diff. `--check` fails on a stale ledger.
 
 | Owner | Roles |
 | --- | --- |
-| Typed capability only | 9 |
-| Typed capability with an engine reference | 58 |
+| Typed capability only | 8 |
+| Typed capability with an engine reference | 59 |
 | Engine branch | 14 |
 | Declarative shared mechanic | 1 |
 | Missing module | 0 |
@@ -36,7 +36,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `alsaahir` | unknown | capability:day-action | day.ts×3 | CAR-ALSAAHIR-01 (host-choice, r3386) | capability + engine reference |
 | `artist` | snv | capability:day-action | day.ts×2 | SNV-ARTIST-01 (host-choice, r3348) | capability + engine reference |
 | `assassin` | bmr | capability:night-step | bmr.ts×5 | BMR-ASSASSIN-01 (verified, r3273)<br>BMR-ASSASSIN-02 (verified, r3273) | capability + engine reference |
-| `balloonist` | unknown | capability:night-step, capability:information | — | CAR-BALLOONIST-01 (host-choice, r3392) | capability |
+| `balloonist` | unknown | capability:night-step, capability:information | model/state.ts×2 | CAR-BALLOONIST-01 (host-choice, r3392) | capability + engine reference |
 | `banshee` | unknown | — | night.ts×1 | CAR-BANSHEE-01 (host-choice, r3395) | engine branch |
 | `barber` | snv | capability:night-step, capability:death-step | sv.ts×5 | SNV-BARBER-01 (verified, r3341)<br>SNV-BARBER-02 (verified, r3341)<br>SNV-BARBER-03 (verified, r3341)<br>SNV-BARBER-04 (verified, r3341) | capability + engine reference |
 | `baron` | tb | — | — | TB-BARON-01 (verified, r3268) | declarative (shared mechanic) |

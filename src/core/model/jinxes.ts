@@ -54,6 +54,61 @@ export const JINX_PAIRS: readonly JinxPair[] = [
     "A Mastermind that has their ability keeps it if the Vigormortis dies.",
   ),
   pair("recluse", "sage", "The Recluse might register as the Demon to the Sage."),
+  pair(
+    "alhadikhia",
+    "mastermind",
+    "If the Al-Hadikhia dies by execution, and the Mastermind is alive, the Al-Hadikhia chooses 3 good players tonight: if all 3 choose to live, evil wins. Otherwise, good wins.",
+  ),
+  pair(
+    "alhadikhia",
+    "scarletwoman",
+    "If there would be two Demons, one of which was the Scarlet Woman, the Scarlet Woman becomes the Scarlet Woman again.",
+  ),
+  pair(
+    "banshee",
+    "vortox",
+    "If the Vortox kills the Banshee, all players learn that the Banshee has died.",
+  ),
+  pair(
+    "baron",
+    "plaguedoctor",
+    "If the Storyteller would gain the Baron ability, up to two players become Outsiders.",
+  ),
+  pair(
+    "balloonist",
+    "marionette",
+    "If the Marionette thinks that they are the Balloonist, an Outsider might have been added during setup.",
+  ),
+  pair(
+    "bountyhunter",
+    "philosopher",
+    "If the Philosopher gains the Bounty Hunter ability, a Townsfolk might turn evil.",
+  ),
+  pair(
+    "eviltwin",
+    "plaguedoctor",
+    "If the Storyteller would gain the Evil Twin ability, a player becomes the Evil Twin.",
+  ),
+  pair(
+    "marionette",
+    "mathematician",
+    "The Mathematician learns if the Marionette’s ability yielded false info or failed to work properly.",
+  ),
+  pair(
+    "marionette",
+    "plaguedoctor",
+    "If the Storyteller would gain the Marionette ability, one of the Demon's good neighbors becomes the Marionette.",
+  ),
+  pair(
+    "plaguedoctor",
+    "scarletwoman",
+    "If the Storyteller would gain the Scarlet Woman ability, a Minion gains it, and learns this.",
+  ),
+  pair(
+    "plaguedoctor",
+    "spy",
+    "If the Storyteller would gain the Spy ability, a Minion gains it, and learns this.",
+  ),
 ];
 
 const PAIRS_BY_KEY = new Map(JINX_PAIRS.map((entry) => [entry.roles.join("+"), entry]));

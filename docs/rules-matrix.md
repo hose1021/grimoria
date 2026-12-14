@@ -70,7 +70,7 @@ their own test citations and do not change the pinned sources below.
 | [States](https://wiki.bloodontheclocktower.com/index.php?title=States&oldid=1039)                       | r1039 | Drunk and poison behavior and timing.                                                               |
 | `docs/official/nightsheet.json`                                                                         | committed 2026-11-03 | Night order for all three scenarios.                                                                |
 | `docs/official/roles.json`                                                                              | committed 2026-11-03 | Role metadata and ability text (181 entries; 72 standard roles used here).                          |
-| `docs/official/jinxes.json`                                                                             | committed 2026-11-11 | Official jinx pairs; the 7 pairs whose two characters are supported are pinned in the engine table. |
+| `docs/official/jinxes.json`                                                                             | committed 2026-11-11 | Official jinx pairs; the 18 pairs whose two characters this build implements are pinned in the engine table. |
 
 Role rows link to the permanent `oldid` revision, for example
 [r2630](https://wiki.bloodontheclocktower.com/index.php?title=Washerwoman&oldid=2630).
@@ -78,9 +78,11 @@ Jinxes are published in the official resources `jinxes.json`; the app pins the
 pairs applicable to the supported characters in a versioned table (see "Custom
 scripts").
 
-The ruleset is the three core editions only: 22 Trouble Brewing, 25 Bad Moon
-Rising and 25 Sects & Violets roles. Travellers, Fabled, Loric and Carousel
-roles are outside this supported set.
+The standard ruleset is the three core editions: 22 Trouble Brewing, 25 Bad
+Moon Rising and 25 Sects & Violets roles. Ten Carousel roles join the engine
+as a fourth, imported-script edition; they carry their own rows below and stay
+outside the 72-character standard set. Travellers, Fabled and Loric remain
+outside the engine.
 
 ## Status legend
 
@@ -157,15 +159,15 @@ change.
 7. **Travellers, Fabled and Loric are not modeled; jinxes are now pinned.** An
    imported script may list Travellers; they are collected and ignored for the
    deal, and the script still needs five standard roles and all required teams.
-   Fabled and Loric stay outside the supported set. The seven official jinx
-   pairs whose two characters are supported are pinned in
+   Fabled and Loric stay outside the supported set. The 18 official jinx
+   pairs whose two characters this build implements are pinned in
    `docs/official/jinxes.json` and `src/core/model/jinxes.ts`; every pair has
-   its official reason, a snapshot source and a test:
-   `src/core/model/support.test.ts` "the jinx table is versioned and every applicable pair has a source and a reason (SYS-SCRIPTS-08)"; `src/core/engine/jinxes.test.ts`. The app lists the pair but does
-   not resolve it. A pair with no behavior and no asserting test is
-   `unsupported` for automatic play; a behavior-tested pair the host decides
-   would be `requires-storyteller-choice`. The interaction registry holds the
-   status and the test name.
+   its official reason and a snapshot source:
+   `src/core/model/support.test.ts` "the jinx table is versioned and every applicable pair has a source and a reason (SYS-SCRIPTS-08)". The interaction
+   registry holds the status and the asserting test. A `verified` pair runs
+   automatically, a `requires-storyteller-choice` pair has the host's command
+   path and a test, and an `unsupported` pair lowers its script to manual
+   play.
 8. **Fixed: several automated mechanics had no test.** Courtier, Innkeeper,
    Gambler and Shabaloth effects, the Sailor's drunk recipient, the Moonchild's
    next-night kill, and the Godfather's information and kill now have asserting
@@ -216,9 +218,11 @@ change.
 - The Pukka self-target resume interaction is a host-adjudicated default
   (`BMR-PUKKA-06`).
 - Registration after death is asserted for the Recluse and Spy lookup; other registration-dependent queries remain review tasks.
-- Jinx pairs among the supported characters are pinned in the versioned table;
-  the app lists the pair and the Storyteller resolves it, so no jinx is claimed
-  as automated.
+- Jinx pairs among the implemented characters are pinned in the versioned
+  table. The seven standard pairs were already automated; the carousel pairs
+  are `verified` when the engine produces the outcome, `requires-storyteller-choice`
+  when the host applies it through a recorded command, and `unsupported`
+  otherwise.
 
 ## Trouble Brewing
 
@@ -421,7 +425,7 @@ change.
 | SYS-SCRIPTS-05 Mixed-edition imported script | Accepted as a custom script; a certified pool composes its editions automatically, an uncertified pool requires explicit manual mode. | `src/core/engine/manual.test.ts` "a certified mixed pool without manual-only mode deals automatically (SYS-SCRIPTS-05)"; `src/core/engine/setup.test.ts` "script limits accept mixed editions while rejecting unknown roles and short rosters" | verified |
 | SYS-SCRIPTS-06 Mixed-edition manual pool             | Allowed only with `manualOnly: true`; no role or win automation.                                                                                                                                                                                                                                          | `src/core/engine/manual.test.ts` "a mixed-edition custom script deals and plays in manual-only mode (SYS-SCRIPTS-06)"                                                                                                                                                                                                                                                                                                                      | verified |
 | SYS-SCRIPTS-07 Support levels                        | Every supported character is `verified`, `requires-storyteller-choice` or `unsupported`, derived from this table's rows. A script reports its weakest level, the count in each level and the triggering roles; the setup screen shows all three counts.                                                   | `src/core/model/support.test.ts` "every supported role has an explicit support level that matches the rules matrix (SYS-SCRIPTS-07)"; `src/core/model/support.test.ts` "the three support levels name exactly the roles the matrix records"; `src/core/model/support.test.ts`; `scripts/browser-check.ts`                                                                                                                                  | verified |
-| SYS-SCRIPTS-08 Jinx interactions | A versioned table holds the seven official pairs whose two characters are supported; each pair carries its verbatim official reason, a snapshot source and an asserting behavioral test. All seven are `verified`; the setup screen lists every non-verified pair and no unknown pair is treated as none. | `src/core/model/support.test.ts` "the jinx table is versioned and every applicable pair has a source and a reason (SYS-SCRIPTS-08)" | verified |
+| SYS-SCRIPTS-08 Jinx interactions | A versioned table holds the 18 official pairs whose two characters this build implements; each pair carries its verbatim official reason and a snapshot source. A `verified` pair has an asserting behavioral test, a `requires-storyteller-choice` pair has the host's command path and a test, and an `unsupported` pair names the missing behavior and is not offered as automatic. | `src/core/model/support.test.ts` "the jinx table is versioned and every applicable pair has a source and a reason (SYS-SCRIPTS-08)"; `src/core/engine/jinxes.test.ts` | verified |
 | SYS-SCRIPTS-09 Unknown character or version conflict | Import rejects an unknown role with its name; the support classifier returns `unsupported` for an unknown character and the jinx lookup does not treat it as "no jinx"; an unsupported ruleset version is rejected before mutation. No path falls back silently to manual.                                | `src/core/model/support.test.ts`; `src/core/model/support.test.ts` "a script lists the jinxes its pooled roles can trigger"; `src/core/model/support.test.ts`; `src/core/model/scripts.test.ts` "rejects unknown, unsupported and traveller-only additions and accepts a mixed pool (SYS-SCRIPTS-02, SYS-SCRIPTS-03)"; `src/core/engine/commands.test.ts` "unsupported ruleset versions are rejected before any mutation (SYS-SCRIPTS-09)" | verified |
 | SYS-SCRIPTS-10 Manual-only boundary                  | `manualOnly: true` is accepted only for a mixed-edition pool; a same-edition script is rejected with `error.79` and a legacy flag is cleared on load.                                                                                                                                                     | `src/core/engine/manual.test.ts` "manual-only mode is rejected for a same-edition script (SYS-SCRIPTS-10)"; `src/core/model/state.test.ts` "a legacy single-edition script loses a stray manual-only flag (SYS-SCRIPTS-10)"                                                                                                                                                                                                                | verified |
 
@@ -451,7 +455,7 @@ standard scripts. Pinned source: Bounty Hunter r3396.
 | `bountyhunter` [r3396](https://wiki.bloodontheclocktower.com/index.php?title=Bounty_Hunter&oldid=3396) `CAR-BOUNTYHUNTER-02` | You start knowing 1 evil player. If the player you know dies, you learn another evil player tonight. [1 Townsfolk is evil] | Setup | `setup.bountyHunterEvilId` names the Townsfolk, the chosen seat starts evil, and the value survives export and import. | Pick the evil Townsfolk. | `src/core/engine/setup.test.ts` "the Bounty Hunter makes one chosen Townsfolk evil (CAR-BOUNTYHUNTER-02)" | host-choice |
 | `bountyhunter` [r3396](https://wiki.bloodontheclocktower.com/index.php?title=Bounty_Hunter&oldid=3396) `CAR-BOUNTYHUNTER-03` | You start knowing 1 evil player. If the player you know dies, you learn another evil player tonight. [1 Townsfolk is evil] | Later nights | The journal keeps the shown seats; the death trigger queues one repeat at the character's printed other-night position, and the offered seats exclude every shown player. | Pick another evil player. | `src/core/engine/carousel.test.ts` "the Bounty Hunter reveals one seat and never repeats it (CAR-BOUNTYHUNTER-01, CAR-BOUNTYHUNTER-03)" | host-choice |
 | `general` [r3417](https://wiki.bloodontheclocktower.com/index.php?title=General&oldid=3417) `CAR-GENERAL-01` | Each night, you learn which alignment the Storyteller believes is winning: good, evil, or neither. | Every night | The step offers good, evil and neither; the host records the judgment each night. | Judge which side is winning. | `src/core/engine/carousel.test.ts` "the General learns the Storyteller's judgment every night (CAR-GENERAL-01)" | host-choice |
-| `balloonist` [r3392](https://wiki.bloodontheclocktower.com/index.php?title=Balloonist&oldid=3392) `CAR-BALLOONIST-01` | Each night, you learn a player of a different character type than last night. [+0 or +1 Outsider] | Every night | The host points the shown player; the engine offers every seat and records the choice. The different-type sequence and any Spy or Recluse registration are the host's. | Point a player of a different character type than last night. | `src/core/engine/carousel.test.ts` "the Balloonist learns one player each night (CAR-BALLOONIST-01)" | host-choice |
+| `balloonist` [r3392](https://wiki.bloodontheclocktower.com/index.php?title=Balloonist&oldid=3392) `CAR-BALLOONIST-01` | Each night, you learn a player of a different character type than last night. [+0 or +1 Outsider] | Every night | The host points the shown player; the engine offers every seat and records the choice. The different-type sequence and any Spy or Recluse registration are the host's. | Point a player of a different character type than last night. | `src/core/engine/carousel.test.ts` "a Marionette shown as the Balloonist may add the Outsider (CAR-BALLOONIST-01)"; `src/core/engine/carousel.test.ts` "the Balloonist learns one player each night (CAR-BALLOONIST-01)"; `src/core/engine/carousel.test.ts` "the Balloonist's +1 Outsider choice changes the composition and is legal (CAR-BALLOONIST-01)" | host-choice |
 | `banshee` [r3395](https://wiki.bloodontheclocktower.com/index.php?title=Banshee&oldid=3395) `CAR-BANSHEE-01` | If the Demon kills you, all players learn this. From now on, you may nominate twice per day and vote twice per nomination. | On a Demon kill | The Demon's kill of a sober and healthy Banshee writes one public log line; a non-Demon or impaired kill stays silent. The extra nomination and vote are host-tracked table rules. | Announce the awakening and count the extra nomination and vote. | `src/core/engine/carousel.test.ts` "the Demon's kill of the Banshee is announced publicly (CAR-BANSHEE-01)"; `src/core/engine/carousel.test.ts` "a non-Demon or impaired Banshee death stays silent (CAR-BANSHEE-01)" | host-choice |
 | `fisherman` [r3414](https://wiki.bloodontheclocktower.com/index.php?title=Fisherman&oldid=3414) `CAR-FISHERMAN-01` | Once per game, during the day, visit the Storyteller for some advice to help your team win. | Once per game, during the day | The command records the Storyteller's advice as a private log line and spends `used.fisherman`; a second advice and empty advice are rejected. | Give the advice. | `src/core/engine/carousel.test.ts` "the Fisherman records one private advice per game (CAR-FISHERMAN-01)" | host-choice |
 | `plaguedoctor` [r3455](https://wiki.bloodontheclocktower.com/index.php?title=Plague_Doctor&oldid=3455) `CAR-PLAGUEDOCTOR-01` | When you die, the Storyteller gains a Minion ability. | On death | The carousel trigger writes one private log line when the Plague Doctor's death is recorded; the host gains and applies the Minion ability manually. | Choose and apply the gained Minion ability. | `src/core/engine/carousel.test.ts` "the dead Plague Doctor records the gained Minion ability once (CAR-PLAGUEDOCTOR-01)" | host-choice |

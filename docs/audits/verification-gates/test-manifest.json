@@ -3887,6 +3887,11 @@
       "name": "a Marionette away from the Demon is rejected (CAR-MARIONETTE-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::a Marionette shown as the Balloonist may add the Outsider (CAR-BALLOONIST-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a Marionette shown as the Balloonist may add the Outsider (CAR-BALLOONIST-01)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::a non-Demon or impaired Banshee death stays silent (CAR-BANSHEE-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "a non-Demon or impaired Banshee death stays silent (CAR-BANSHEE-01)"
@@ -3902,6 +3907,11 @@
       "name": "an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::the AL VS AL 2.3 scenario deals, replays and reloads with its secrets private (SYS-SCRIPTS-05, SYS-PRIVACY-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the AL VS AL 2.3 scenario deals, replays and reloads with its secrets private (SYS-SCRIPTS-05, SYS-PRIVACY-01)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::the Al-Hadikhia chooses three players on later nights (CAR-ALHADIKHIA-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "the Al-Hadikhia chooses three players on later nights (CAR-ALHADIKHIA-01)"
@@ -3915,6 +3925,11 @@
       "key": "src/core/engine/carousel.test.ts::the Balloonist learns one player each night (CAR-BALLOONIST-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "the Balloonist learns one player each night (CAR-BALLOONIST-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Balloonist's +1 Outsider choice changes the composition and is legal (CAR-BALLOONIST-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Balloonist's +1 Outsider choice changes the composition and is legal (CAR-BALLOONIST-01)"
     },
     {
       "key": "src/core/engine/carousel.test.ts::the Bounty Hunter reveals one seat and never repeats it (CAR-BOUNTYHUNTER-01, CAR-BOUNTYHUNTER-03)",
@@ -3960,6 +3975,11 @@
       "key": "src/core/engine/carousel.test.ts::the Marionette mask must be a good character not in play (CAR-MARIONETTE-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "the Marionette mask must be a good character not in play (CAR-MARIONETTE-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Vortox kill of the Banshee is announced publicly (JINX-BANSHEE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Vortox kill of the Banshee is announced publicly (JINX-BANSHEE-01)"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::.11 keeps the #630 contracts without the #629 rules, and 2026-12-06 keeps only the token reveals",
@@ -6137,6 +6157,21 @@
       "name": "the Mathematician's clear survives a later Lunatic completion (JINX-LUNATIC-09)"
     },
     {
+      "key": "src/core/engine/jinxes.test.ts::the Plague Doctor's gained Baron ability is applied by the host (JINX-PLAGUEDOCTOR-01)",
+      "file": "src/core/engine/jinxes.test.ts",
+      "name": "the Plague Doctor's gained Baron ability is applied by the host (JINX-PLAGUEDOCTOR-01)"
+    },
+    {
+      "key": "src/core/engine/jinxes.test.ts::the Plague Doctor's gained Marionette ability is applied by the host (JINX-PLAGUEDOCTOR-03)",
+      "file": "src/core/engine/jinxes.test.ts",
+      "name": "the Plague Doctor's gained Marionette ability is applied by the host (JINX-PLAGUEDOCTOR-03)"
+    },
+    {
+      "key": "src/core/engine/jinxes.test.ts::the Plague Doctor's gained Spy ability keeps the grimoire private (JINX-PLAGUEDOCTOR-05)",
+      "file": "src/core/engine/jinxes.test.ts",
+      "name": "the Plague Doctor's gained Spy ability keeps the grimoire private (JINX-PLAGUEDOCTOR-05)"
+    },
+    {
       "key": "src/core/engine/jinxes.test.ts::the Recluse can be the Demon in the Sage's pair (JINX-SAGE-01)",
       "file": "src/core/engine/jinxes.test.ts",
       "name": "the Recluse can be the Demon in the Sage's pair (JINX-SAGE-01)"
@@ -6150,6 +6185,11 @@
       "key": "src/core/engine/jinxes.test.ts::the Sage's Recluse pair records the implied registration (JINX-SAGE-02)",
       "file": "src/core/engine/jinxes.test.ts",
       "name": "the Sage's Recluse pair records the implied registration (JINX-SAGE-02)"
+    },
+    {
+      "key": "src/core/engine/jinxes.test.ts::the Scarlet Woman inherits the Al-Hadikhia (JINX-ALHADIKHIA-01)",
+      "file": "src/core/engine/jinxes.test.ts",
+      "name": "the Scarlet Woman inherits the Al-Hadikhia (JINX-ALHADIKHIA-01)"
     },
     {
       "key": "src/core/engine/journal-preview.test.ts::every journal entry previews exactly what it applies and preview stays pure",
@@ -9312,6 +9352,11 @@
       "name": "an effect without an interval is rejected"
     },
     {
+      "key": "src/core/model/state.test.ts::an imported save cannot claim a Balloonist shift without its trigger",
+      "file": "src/core/model/state.test.ts",
+      "name": "an imported save cannot claim a Balloonist shift without its trigger"
+    },
+    {
       "key": "src/core/model/state.test.ts::an imported save cannot hold two copies of one character",
       "file": "src/core/model/state.test.ts",
       "name": "an imported save cannot hold two copies of one character"
@@ -9360,6 +9405,11 @@
       "key": "src/core/model/state.test.ts::schema v4 saves without journals and with valid journal bases remain importable",
       "file": "src/core/model/state.test.ts",
       "name": "schema v4 saves without journals and with valid journal bases remain importable"
+    },
+    {
+      "key": "src/core/model/state.test.ts::the bundled AL VS AL scenario survives a save round trip (SYS-SCRIPTS-01)",
+      "file": "src/core/model/state.test.ts",
+      "name": "the bundled AL VS AL scenario survives a save round trip (SYS-SCRIPTS-01)"
     },
     {
       "key": "src/core/model/state.test.ts::the export is the host's complete private history and public views omit it (SYS-STATE-06, SYS-PRIVACY-01)",
@@ -11657,6 +11707,11 @@
       "key": "scripts/browser-check.ts::adjudication-persistence",
       "file": "scripts/browser-check.ts",
       "name": "adjudication-persistence"
+    },
+    {
+      "key": "scripts/browser-check.ts::alvsal-setup",
+      "file": "scripts/browser-check.ts",
+      "name": "alvsal-setup"
     },
     {
       "key": "scripts/browser-check.ts::artist-vortox",

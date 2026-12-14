@@ -1,6 +1,6 @@
 # ADR 0009: Bounty Hunter mechanics and the carousel edition
 
-- Status: Implemented for the Bounty Hunter in [#763](https://github.com/hose1021/grimoria/pull/763) and [#764](https://github.com/hose1021/grimoria/pull/764); the remaining carousel characters stay open in [#481](https://github.com/hose1021/grimoria/issues/481)
+- Status: Implemented for the Bounty Hunter in [#763](https://github.com/hose1021/grimoria/pull/763) and [#764](https://github.com/hose1021/grimoria/pull/764); the remaining carousel characters and their official pairs are implemented in [#481](https://github.com/hose1021/grimoria/issues/481). The script stays an automatic host-choice scenario, not a certified `verified` roster.
 - Date: 2026-12-13
 - Extends: [ADR 0003](0003-script-agnostic-engine.md), [ADR 0007](0007-manual-sandbox-scripts.md)
 - Sources: Bounty Hunter r3396, official nightsheet snapshot 2026-11-03
@@ -79,8 +79,20 @@ manual script leaves the ability to the host.
 
 Bounty Hunter + Philosopher is `unsupported`: the app does not turn a Townsfolk
 evil when the Philosopher gains the Bounty Hunter ability. A script carrying the
-pair stays manual. Bounty Hunter + Kazali, Balloonist + Marionette and the other
-pairs stay open in #481 until each has a behavior, a pinned source and a test.
+pair stays manual. The official pairs whose partner this build does not
+implement stay outside the registry. Al-Hadikhia + Mastermind, Evil Twin +
+Plague Doctor, Marionette + Mathematician, and Plague Doctor + Scarlet Woman are
+registered as `unsupported` until each has a behavior and a test.
+
+### 7. Two host setup choices carry the carousel jinxes
+
+`setup.balloonistOutsider` is the host's printed +0 or +1 Outsider choice for
+the Balloonist, or for a Marionette shown as the Balloonist (the jinx). It is
+additive and optional, like `bountyHunterOutsider`'s neighbour
+`bountyHunterEvilId`; `normalizeBag` clears it when neither trigger is in play.
+The Plague Doctor trigger records the gained Minion ability and the host applies
+it with the existing role and shown-role corrections, so the four pairs inside
+AL VS AL 2.3 are `requires-storyteller-choice`, not `unsupported`.
 
 ## Consequences
 
@@ -91,8 +103,8 @@ pairs stay open in #481 until each has a behavior, a pinned source and a test.
   saved journals are unchanged.
 - Old saves load unchanged. The field is absent, and the journal chain needs no
   migration.
-- A focused browser check of the carousel bag and table controls at 390 px is
-  still missing.
+- The `alvsal-setup` browser case covers the scenario picker, the recommended
+  bags, the Balloonist control and a reload at 390 px.
 - The engine's existing night queue, answer validation, effect graph and journal
   own the behavior; no parallel mechanism exists.
 
@@ -102,5 +114,6 @@ pairs stay open in #481 until each has a behavior, a pinned source and a test.
   `CAR-BOUNTYHUNTER-03` cite r3396 and an asserting test each.
 - RED then GREEN for the chain, plus `npm run verify`, the released-save corpus
   and the carousel engine tests.
-- An export and import round trip keeps the setup field and the journal chain.
-- Not run: the 390 px browser check of the carousel controls.
+- An export and import round trip keeps the setup fields and the journal chain;
+  the AL VS AL scenario now has its own replay, reload and privacy test.
+- The `alvsal-setup` browser case runs in the CI browser suite.

@@ -56,6 +56,7 @@ export function HomeScreen() {
       state.setup.count,
       state.setup.roles,
       state.setup.godfatherOutsider === -1 ? -1 : 1,
+      state.setup.balloonistOutsider === 1 ? 1 : 0,
     ) ?? composition;
   const scriptName = state.script?.name ?? t("sheetScenarioTb");
   const phase =
