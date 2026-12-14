@@ -391,7 +391,7 @@ export async function playNight(
       if (!(await control.count())) continue;
       // The console prefills a killing step's lawful death, so a plan that
       // names an already-marked seat must not toggle it off.
-      if (await control.getAttribute("aria-pressed")) continue;
+      if ((await control.getAttribute("aria-pressed")) === "true") continue;
       await control.click();
     }
     for (const { selector, value, index } of spec.selects || []) {
