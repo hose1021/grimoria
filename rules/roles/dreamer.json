@@ -31,6 +31,10 @@
         },
         {
           "file": "src/core/roles/dreamer/role.test.ts",
+          "name": "the Dreamer draws both pools from the script being played (SNV-DREAMER-01)"
+        },
+        {
+          "file": "src/core/roles/dreamer/role.test.ts",
           "name": "the Dreamer passes the Spy and Recluse registration facts through (SNV-DREAMER-01, TB-SPY-01, TB-RECLUSE-01)"
         },
         {

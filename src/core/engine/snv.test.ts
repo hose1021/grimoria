@@ -5578,9 +5578,15 @@ test("a sober Dreamer offers only the target's character with an opposite-kind c
     assert.ok(good === "clockmaker" || evil === "clockmaker", "exactly one true character");
   }
   assert.ok(options.some(([good, evil]) => good === "clockmaker" && evil === "fanggu"));
-  assert.ok(
-    options.some(([good, evil]) => good === "clockmaker" && evil === "imp"),
-    "a custom script does not restrict the false character to its own roles",
+  const scriptRoles = new Set(state.script?.roles ?? []);
+  for (const [good, evil] of options) {
+    assert.ok(scriptRoles.has(good), good + " is on the script");
+    assert.ok(scriptRoles.has(evil), evil + " is on the script");
+  }
+  assert.equal(
+    options.some(([, evil]) => evil === "imp"),
+    false,
+    "an off-script character is never offered",
   );
 
   const before = JSON.stringify(state.players) + JSON.stringify(state.effects);
@@ -5988,7 +5994,14 @@ test("the Sage shows the Demon who killed them after the Barber moves the Demon 
 });
 
 test("the Dreamer may show a registered Spy or Recluse character, and a Vortox forbids the true one (SNV-DREAMER-01, TB-SPY-01, TB-RECLUSE-01)", () => {
+  // A mixed script carries the Spy, the Recluse and the Imp with the Sects &
+  // Violets roster, so the registration pools and the Dreamer pools share it.
+  const withScript = (extra: RoleId[]) => ({
+    ...sectsAndVioletsScript(),
+    roles: [...sectsAndVioletsScript().roles, ...extra],
+  });
   const spy = make({ 1: "dreamer", 2: "clockmaker", 7: "cerenovus", 8: "fanggu" }, { count: 8 });
+  spy.script = withScript(["spy"]);
   startNight(spy);
   spy.players["2"].roleId = "spy";
   spy.players["2"].team = "evil";
@@ -6007,6 +6020,7 @@ test("the Dreamer may show a registered Spy or Recluse character, and a Vortox f
     { 1: "dreamer", 2: "clockmaker", 7: "cerenovus", 8: "fanggu" },
     { count: 8 },
   );
+  recluse.script = withScript(["recluse", "imp"]);
   startNight(recluse);
   recluse.players["2"].roleId = "recluse";
   const recluseInfo = infoForStep(recluse, stepFor(recluse, "dreamer"), { targetIds: ["2"] });
@@ -6017,6 +6031,7 @@ test("the Dreamer may show a registered Spy or Recluse character, and a Vortox f
   );
 
   const vortox = make({ 1: "dreamer", 2: "clockmaker", 7: "cerenovus", 8: "vortox" }, { count: 8 });
+  vortox.script = withScript(["spy"]);
   startNight(vortox);
   vortox.players["2"].roleId = "spy";
   vortox.players["2"].team = "evil";

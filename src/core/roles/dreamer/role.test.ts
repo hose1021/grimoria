@@ -37,6 +37,7 @@ function context(
     actualRoleOf: () => null,
     hasPlayer: (playerId) => seats.includes(playerId),
     isAlive: () => true,
+    scriptRoleIds: [],
     ...overrides,
   };
 }
@@ -77,6 +78,22 @@ test("the Dreamer names the target, the two pools and the registration facts, no
   assert.equal("pair" in decision, false, "the role does not choose the pair");
   assert.equal("value" in decision, false, "the role does not choose the correct character");
   assert.equal("options" in decision, false, "the role names no step option");
+});
+
+test("the Dreamer draws both pools from the script being played (SNV-DREAMER-01)", () => {
+  const decision = resolve(
+    context(["1", "2"], {
+      targetIds: ["2"],
+      scriptRoleIds: ["chef", "soldier", "poisoner", "imp"],
+    }),
+  );
+  assert.deepEqual(decision, {
+    kind: "role-pair",
+    subjectId: "2",
+    good: ["chef", "soldier"],
+    evil: ["poisoner", "imp"],
+    possible: [],
+  });
 });
 
 test("an impaired Dreamer gives the same pools and registration facts (SNV-DREAMER-01)", () => {
