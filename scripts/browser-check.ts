@@ -12410,20 +12410,20 @@ async function legacyPrivacyAndSeat() {
   await page.waitForSelector('.seat-item[data-index="0"]');
   assert.equal(
     await page.locator(".seat-item [data-seat-role]").count(),
+    7,
+    "the seat order shows each player's role badge by default",
+  );
+  await page.locator('[data-act="seat-roles"]').click();
+  assert.equal(
+    await page.locator(".seat-item [data-seat-role]").count(),
     0,
-    "the seat order stays names-only by default",
+    "the host can hide the roles before passing the device",
   );
   await page.locator('[data-act="seat-roles"]').click();
   assert.equal(
     await page.locator(".seat-item [data-seat-role]").count(),
     7,
-    "the host reveals each player's role badge",
-  );
-  await page.locator('[data-act="seat-roles"]').click();
-  assert.equal(
-    await page.locator(".seat-item [data-seat-role]").count(),
-    0,
-    "hiding the roles restores the names-only seat order",
+    "showing the roles again restores the badges",
   );
   const seatNames = () =>
     page

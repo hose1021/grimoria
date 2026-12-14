@@ -201,13 +201,15 @@ await runScenario("privacy-player-seat", async ({ page, url }) => {
     .map((id, index) => `P${index + 1}`)
     .filter((name) => !seatAfterDeal.includes(name));
   assert.deepEqual(missingNames, [], "the seat route lists every claimed name after a deal");
-  const seatAfterDealLeaks = (await roleNames(page, await secretRoleIds(page))).filter((name) =>
+  // The setup seat route is the Storyteller's host surface: it lists the roles
+  // so the host can place the Marionette and the Demon. The player handoff
+  // above and the locked route below remain names-only. Owner decision.
+  const seatAfterDealRoles = (await roleNames(page, await secretRoleIds(page))).filter((name) =>
     seatAfterDeal.includes(name),
   );
-  assert.deepEqual(
-    seatAfterDealLeaks,
-    [],
-    `the seat route stays names-only after a deal (leaked ${seatAfterDealLeaks.join(", ")})`,
+  assert.ok(
+    seatAfterDealRoles.length > 0,
+    "the setup seat route shows the roles to the Storyteller",
   );
 
   // Seal the order: the app moves the phase to seat and opens the secrets
