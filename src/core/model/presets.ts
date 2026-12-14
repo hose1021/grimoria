@@ -39,6 +39,7 @@ export type BagSuccess = {
   lunaticShownExplicit: boolean;
   lunaticBluffs: RoleId[];
   godfatherOutsider: 1 | -1;
+  balloonistOutsider?: 0 | 1;
   evilTwinGoodId: RoleId | null;
   errors: BagError[];
 };
@@ -49,6 +50,7 @@ export type BagExtras = {
   lunaticShownExplicit: boolean;
   lunaticBluffs: RoleId[];
   godfatherOutsider: 1 | -1;
+  balloonistOutsider?: 0 | 1;
   evilTwinGoodId: RoleId | null;
 };
 export type PresetBag = BagExtras & {
@@ -360,6 +362,7 @@ export function deriveBagExtras(count: number, roles: RoleId[], pool: RoleId[] =
     lunaticShownExplicit: false,
     lunaticBluffs: [],
     godfatherOutsider: 1,
+    balloonistOutsider: 0,
     evilTwinGoodId: used.has("eviltwin") ? roles.find((id) => isGoodRole(id)) || null : null,
   };
 }
@@ -712,6 +715,7 @@ export type BagOptions = {
   roles?: RoleId[];
   pool?: RoleId[];
   godfatherOutsider?: 1 | -1;
+  balloonistOutsider?: 0 | 1;
 };
 
 export type BagFixHint = {
@@ -726,10 +730,11 @@ export function bagFixHints({
   roles = [],
   pool = [],
   godfatherOutsider = 1,
+  balloonistOutsider = 0,
 }: BagOptions): BagFixHint[] {
   const hints: BagFixHint[] = [];
   if (isMixedEdition(pool)) hints.push({ code: "mixed-edition" });
-  const required = compositionFor(count, roles, godfatherOutsider);
+  const required = compositionFor(count, roles, godfatherOutsider, balloonistOutsider);
   if (!required) return hints;
   const got = bagCounts(roles);
   for (const team of TEAMS) {
@@ -751,6 +756,7 @@ export function resizeBag({
   roles = [],
   pool = [],
   godfatherOutsider = 1,
+  balloonistOutsider = 0,
 }: BagOptions): RoleId[] {
   const kept: RoleId[] = [];
   for (const id of roles) {
@@ -760,7 +766,7 @@ export function resizeBag({
   for (let index = kept.length - 1; index >= 0; index -= 1) {
     if (roleTeam(kept[index]!) === "demon" && kept[index] !== demons[0]) kept.splice(index, 1);
   }
-  const required = compositionFor(count, kept, godfatherOutsider);
+  const required = compositionFor(count, kept, godfatherOutsider, balloonistOutsider);
   if (!required) return kept.slice(0, count);
   for (const team of ["townsfolk", "outsider", "minion"] as RoleTeam[]) {
     let excess = bagCounts(kept)[team] - required[team];
@@ -787,6 +793,7 @@ export function repairBag({
   roles = [],
   pool = [],
   godfatherOutsider = 1,
+  balloonistOutsider = 0,
 }: BagOptions): RepairedBag | null {
   const allowed = new Set(pool);
   const kept: RoleId[] = [];
@@ -804,7 +811,7 @@ export function repairBag({
     kept.push(demon);
   }
 
-  let required = compositionFor(count, kept, godfatherOutsider);
+  let required = compositionFor(count, kept, godfatherOutsider, balloonistOutsider);
   if (!required) return null;
 
   if (
@@ -815,7 +822,7 @@ export function repairBag({
     const replacement = pool.find((id) => roleTeam(id) === "outsider" && !kept.includes(id));
     if (!replacement) return null;
     kept.push(replacement);
-    const nextRequired = compositionFor(count, kept, godfatherOutsider);
+    const nextRequired = compositionFor(count, kept, godfatherOutsider, balloonistOutsider);
     if (!nextRequired) return null;
     required = nextRequired;
   }
@@ -855,9 +862,10 @@ export function repairBag({
     lunaticShownId: extras.lunaticShownId,
     pool,
     godfatherOutsider,
+    balloonistOutsider,
   });
   if (errors.length) return null;
-  return { roles: kept, ...extras, errors: [] };
+  return { roles: kept, ...extras, balloonistOutsider, errors: [] };
 }
 
 export type BagMechanics = {

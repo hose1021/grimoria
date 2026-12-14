@@ -1124,6 +1124,9 @@ export default {
   "error.marionette-outside-script":
     "Marionetkaya göstərilən personaj seçilmiş ssenariyə daxil deyil.",
   "error.marionette-inplay": "Marionetkaya göstərilən personaj oyunda olmamalıdır.",
+  "error.balloonist-outsider": "Yanlış Balonçı Kənar sürüşməsi.",
+  "error.balloonist-unused":
+    "Kənarçı sürüşməsi üçün oyunda Balonçı və ya Balonçı kimi göstərilən Marionetka lazımdır.",
   "error.marionette-unused":
     "Marionetkanın göstərilən personajı təyin edilib, amma Marionetka oyunda deyil.",
   "error.marionette-neighbor": "Marionetka Demonun yanında oturmalıdır.",
@@ -1264,6 +1267,10 @@ export default {
   godfatherMinus: "−1 Kənar",
   godfatherHint:
     "Xaç atası bir Kənarı əlavə edir və ya çıxarır. Variantı seçin, sonra dəsti yığın.",
+  balloonistSetup: "Balonçı: heyət",
+  balloonistPlus: "+1 Kənar",
+  balloonistZero: "+0 Kənar",
+  balloonistHint: "Balonçı bir Kənar əlavə edə bilər. Variantı seçin, sonra dəsti yığın.",
   lunaticShown: "Dəli görür",
   lunaticBluffs: "Dəlinin blefləri",
   "ui.lunaticFollowDemon": "Seçilmiş Şeytanı izlə",

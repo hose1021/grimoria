@@ -1151,6 +1151,7 @@ export const browserCases: BrowserCase[] = [
   { name: "mobile-bag-order", run: mobileBagOrder, focused: true },
   { name: "random-swap", run: randomTabSwap, focused: true },
   { name: "no-beta-labels", run: officialScriptsAreNotBeta, focused: true },
+  { name: "alvsal-setup", run: alVsAlScenarioPersists, focused: true },
   { name: "role-corrections", run: currentScriptRoleCorrections, focused: true },
   { name: "madness-execution", run: madnessExecutionFromTable, focused: true },
   { name: "abnormal-ledger", run: abnormalLedgerNeedsAWake, focused: true },
@@ -4036,12 +4037,12 @@ async function mobileBagOrder() {
   await page.screenshot({ path: join(screenshots, "mobile-bag-order-390.png") });
 }
 
-// The certification removed the beta label: all three official scenarios are
-// production-ready, so neither the bag editor nor the picker may show Beta.
+// Every bundled scenario is production-ready, so neither the bag editor nor
+// the picker may show a maturity badge.
 async function officialScriptsAreNotBeta() {
   await page.setViewportSize({ width: 390, height: 844 });
   await route("/bag");
-  for (const id of ["tb", "bmr", "snv"]) {
+  for (const id of ["tb", "bmr", "snv", "alvsal"]) {
     assert.doesNotMatch(
       (await page.locator(`[data-scenario="${id}"]`).innerText()) ?? "",
       /beta|бета/i,
@@ -4050,7 +4051,7 @@ async function officialScriptsAreNotBeta() {
   }
   await page.locator('[data-act="script"]').click();
   await page.waitForSelector(".script-modal");
-  for (const id of ["tb", "bmr", "snv"]) {
+  for (const id of ["tb", "bmr", "snv", "alvsal"]) {
     const label = page.locator(`input[name="script-pick"][value="${id}"]`).locator("..");
     assert.doesNotMatch(
       await label.innerText(),
@@ -4059,6 +4060,42 @@ async function officialScriptsAreNotBeta() {
     );
   }
   await page.keyboard.press("Escape");
+  await settled();
+}
+
+// #481: the scenario must survive a reload as the active script, offer
+// its three recommended bags, and expose the Balloonist's +0/+1 Outsider
+// choice at 390 px.
+async function alVsAlScenarioPersists() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/bag");
+  await page.waitForSelector(".setup");
+  await page.locator('[data-act="script"]').click();
+  await page.waitForSelector(".script-modal");
+  await page.locator('input[name="script-pick"][value="alvsal"]').check();
+  await page.locator('[data-act="apply-script"]').click();
+  await page.waitForSelector(".script-modal", { state: "detached" });
+  assert.match(await page.locator(".setup-brand small").innerText(), /AL VS AL 2\.3/i);
+
+  await page.locator('[data-tab="recommended"]').click();
+  assert.equal(await page.locator(".bag-preset-card").count(), 3, "three AL VS AL bags");
+  // The third ("Pressure") bag holds the Balloonist at every count.
+  await page.locator(".bag-preset-card [data-apply]").nth(2).click();
+  await page.waitForSelector(".bag-status.is-ok");
+  assert.equal(
+    await page.locator('[data-balloonist="1"]').count(),
+    1,
+    "the Balloonist's +1 Outsider choice is offered",
+  );
+  assert.equal(await page.locator('[data-act="deal"]').isDisabled(), false);
+
+  await page.reload();
+  await page.waitForSelector(".setup");
+  assert.match(
+    await page.locator(".setup-brand small").innerText(),
+    /AL VS AL 2\.3/i,
+    "the scenario survives a reload",
+  );
   await settled();
 }
 
@@ -8933,18 +8970,18 @@ async function storefrontWelcomeAt390() {
       "each desktop scenario is visible and tappable",
     );
   }
-  const beta = sheets.nth(3);
-  const betaText = (await beta.innerText()).toLowerCase();
-  assert.ok(betaText.includes("al vs al 2.3"), "the Al vs Al beta scenario is listed");
-  assert.ok(betaText.includes("beta"), "the scenario shows its beta status");
+  const alvsal = sheets.nth(3);
+  const alvsalText = (await alvsal.innerText()).toLowerCase();
+  assert.ok(alvsalText.includes("al vs al 2.3"), "the Al vs Al scenario is listed");
+  assert.equal(alvsalText.includes("beta"), false, "the released scenario shows no beta label");
   assert.ok(
-    ((await beta.getAttribute("href")) ?? "").endsWith("/bag"),
-    "the beta scenario opens the setup",
+    ((await alvsal.getAttribute("href")) ?? "").endsWith("/bag"),
+    "the Al vs Al scenario opens the setup",
   );
-  const betaBox = await beta.boundingBox();
+  const alvsalBox = await alvsal.boundingBox();
   assert.ok(
-    betaBox && betaBox.height >= 44 && betaBox.y + betaBox.height <= 900,
-    "the beta scenario is visible and tappable",
+    alvsalBox && alvsalBox.height >= 44 && alvsalBox.y + alvsalBox.height <= 900,
+    "the Al vs Al scenario is visible and tappable",
   );
   await page.screenshot({ path: join(screenshots, "storefront-welcome-en-1440.png") });
   await page.setViewportSize({ width: 390, height: 844 });

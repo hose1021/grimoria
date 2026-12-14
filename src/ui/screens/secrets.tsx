@@ -200,6 +200,16 @@ export function SecretsScreen() {
                   </dd>
                 </div>
               ) : null}
+              {has("balloonist") || state.setup.marionetteShownId === "balloonist" ? (
+                <div>
+                  <dt className="inline text-muted">{t("balloonistSetup")}: </dt>
+                  <dd className="m-0 inline">
+                    {state.setup.balloonistOutsider === 1
+                      ? t("balloonistPlus")
+                      : t("balloonistZero")}
+                  </dd>
+                </div>
+              ) : null}
               {has("lunatic") ? (
                 <div>
                   <dt className="inline text-muted">{t("lunaticShown")}: </dt>

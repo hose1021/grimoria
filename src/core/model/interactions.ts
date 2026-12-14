@@ -30,7 +30,7 @@ export interface InteractionDefinition {
 
 const JINX_BEHAVIOR: Record<
   string,
-  { status: InteractionStatus; statusReason: string; test: string }
+  { status: InteractionStatus; statusReason: string; test: string | null }
 > = {
   "chambermaid+mathematician": {
     status: "verified",
@@ -73,6 +73,71 @@ const JINX_BEHAVIOR: Record<
     statusReason:
       "A Recluse pair is legal for the Sage and records the implied Demon registration.",
     test: "the Recluse can be the Demon in the Sage's pair (JINX-SAGE-01); the Sage's Recluse pair records the implied registration (JINX-SAGE-02); the implied registration replays (JINX-SAGE-06, JINX-REPLAY-02)",
+  },
+  "alhadikhia+mastermind": {
+    status: "unsupported",
+    statusReason:
+      "The Mastermind extra day exists, but the Al-Hadikhia's all-live evil win is not modeled: no command produces it.",
+    test: null,
+  },
+  "alhadikhia+scarletwoman": {
+    status: "verified",
+    statusReason:
+      "Demon death uses one inheritance path, so the Scarlet Woman inherits the Al-Hadikhia.",
+    test: "the Scarlet Woman inherits the Al-Hadikhia (JINX-ALHADIKHIA-01)",
+  },
+  "banshee+vortox": {
+    status: "verified",
+    statusReason: "The Banshee trigger covers every Demon kill, including a Vortox kill.",
+    test: "the Vortox kill of the Banshee is announced publicly (JINX-BANSHEE-01)",
+  },
+  "baron+plaguedoctor": {
+    status: "requires-storyteller-choice",
+    statusReason:
+      "The Plague Doctor trigger records the gained Baron ability; the host applies the Outsider shift by role corrections.",
+    test: "the Plague Doctor's gained Baron ability is applied by the host (JINX-PLAGUEDOCTOR-01)",
+  },
+  "balloonist+marionette": {
+    status: "requires-storyteller-choice",
+    statusReason:
+      "The host chooses the Balloonist's +0 or +1 Outsider and the Marionette's shown character.",
+    test: "a Marionette shown as the Balloonist may add the Outsider (CAR-BALLOONIST-01)",
+  },
+  "bountyhunter+philosopher": {
+    status: "unsupported",
+    statusReason:
+      "The engine does not turn a Townsfolk evil when the Philosopher gains the Bounty Hunter ability.",
+    test: null,
+  },
+  "eviltwin+plaguedoctor": {
+    status: "unsupported",
+    statusReason:
+      "The Plague Doctor trigger does not create an Evil Twin; the host has no command that pairs one.",
+    test: null,
+  },
+  "marionette+mathematician": {
+    status: "unsupported",
+    statusReason:
+      "The Marionette's false information is not written as an ABNORMAL mark for the Mathematician.",
+    test: null,
+  },
+  "marionette+plaguedoctor": {
+    status: "requires-storyteller-choice",
+    statusReason:
+      "The Plague Doctor trigger records the gained Marionette ability; the host changes one Demon neighbour and its mask by corrections.",
+    test: "the Plague Doctor's gained Marionette ability is applied by the host (JINX-PLAGUEDOCTOR-03)",
+  },
+  "plaguedoctor+scarletwoman": {
+    status: "unsupported",
+    statusReason:
+      "The Plague Doctor trigger does not grant a Scarlet Woman card or transfer it to a Minion.",
+    test: null,
+  },
+  "plaguedoctor+spy": {
+    status: "requires-storyteller-choice",
+    statusReason:
+      "The Plague Doctor trigger records the gained Spy ability; the host tells one Minion and keeps the grimoire private.",
+    test: "the Plague Doctor's gained Spy ability keeps the grimoire private (JINX-PLAGUEDOCTOR-05)",
   },
 };
 

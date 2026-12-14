@@ -10,6 +10,7 @@ import {
   validateState,
 } from "./state.ts";
 import { ALL_ROLES } from "./rules.ts";
+import { AL_VS_AL_ROLES, alVsAlScript } from "./scripts.ts";
 import type { Effect } from "./types.ts";
 
 // The saved game is an external boundary. `validateState` is the only gate
@@ -287,6 +288,36 @@ test("a legacy single-edition script loses a stray manual-only flag (SYS-SCRIPTS
   state.scriptId = state.script.id;
   normalizeScriptState(state);
   assert.equal(state.script.manualOnly, false);
+  assert.deepEqual(validateState(state), []);
+});
+
+test("the bundled AL VS AL scenario survives a save round trip (SYS-SCRIPTS-01)", () => {
+  const state = createGame(7);
+  state.script = alVsAlScript();
+  state.scriptId = state.script.id;
+  assert.deepEqual(validateState(state), []);
+  const imported = importGame(exportGame(state));
+  assert.equal(imported.ok, true, JSON.stringify(imported));
+  if (imported.ok) assert.equal(imported.state.script?.id, "alvsal");
+
+  const tampered = JSON.parse(exportGame(state)) as { game: typeof state };
+  tampered.game.script = { ...alVsAlScript(), roles: AL_VS_AL_ROLES.slice(0, 23) };
+  assert.ok(
+    validateState(tampered.game).some((error) => /Invalid Al vs Al roster/.test(error)),
+    "a saved Al vs Al game cannot claim a different roster",
+  );
+});
+
+test("an imported save cannot claim a Balloonist shift without its trigger", () => {
+  const state = createGame(8);
+  state.script = alVsAlScript();
+  state.scriptId = state.script.id;
+  state.setup.balloonistOutsider = 1;
+  assert.ok(
+    validateState(state).some((error) => /Balloonist shift/.test(error)),
+    "the shift needs the character or the Marionette mask",
+  );
+  state.setup.roles = ["balloonist"];
   assert.deepEqual(validateState(state), []);
 });
 

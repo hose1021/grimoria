@@ -450,12 +450,21 @@ function outsiderShiftModifier(id: RoleId): OutsiderShift | undefined {
   return (CHARACTERS as Record<string, CharacterRecord>)[id]?.setup?.outsiderShift;
 }
 
-export function outsiderShift(roles: RoleId[] = [], godfatherOutsider: 1 | -1 = 1): number {
-  let shift = 0;
+function shiftAmount(modifier: OutsiderShift, godfatherOutsider: 1 | -1): number {
+  if (modifier.choice === "godfather") return godfatherOutsider === -1 ? -1 : 1;
+  return modifier.amount;
+}
+
+export function outsiderShift(
+  roles: RoleId[] = [],
+  godfatherOutsider: 1 | -1 = 1,
+  balloonistOutsider: 0 | 1 = 0,
+): number {
+  let shift = balloonistOutsider === 1 ? 1 : 0;
   for (const id of new Set(roles)) {
     const modifier = outsiderShiftModifier(id);
     if (!modifier) continue;
-    shift += modifier.fromHost ? (godfatherOutsider === -1 ? -1 : 1) : modifier.amount;
+    shift += shiftAmount(modifier, godfatherOutsider);
   }
   return shift;
 }
@@ -466,15 +475,18 @@ export function compositionFor(
   count: number,
   roles: RoleId[] = [],
   godfatherOutsider: 1 | -1 = 1,
+  balloonistOutsider: 0 | 1 = 0,
 ): Composition | null {
   const base = COMPOSITION[count];
   if (!base) return null;
   const [townsfolk, baseOutsider, minion, demon] = base;
-  let outsider = baseOutsider;
+  // Balloonist r3392: the printed +0 or +1 Outsider is the host's choice and
+  // applies even when a Marionette is shown as the Balloonist.
+  let outsider = baseOutsider + (balloonistOutsider === 1 ? 1 : 0);
   const modifiers = [...new Set(roles)].flatMap((id) => outsiderShiftModifier(id) ?? []);
   for (const modifier of modifiers) {
     if (!modifier.onlyIfPositive) {
-      outsider += modifier.fromHost ? (godfatherOutsider === -1 ? -1 : 1) : modifier.amount;
+      outsider += shiftAmount(modifier, godfatherOutsider);
     }
   }
   // Vigormortis r3318: "if there are no Outsider tokens to remove, do not add
@@ -547,6 +559,7 @@ export function swapCandidates({
   pool,
   from,
   godfatherOutsider = 1,
+  balloonistOutsider = 0,
   teamOf = roleTeam,
 }: {
   count: number;
@@ -554,6 +567,7 @@ export function swapCandidates({
   pool: readonly RoleId[];
   from: RoleId;
   godfatherOutsider?: 1 | -1 | undefined;
+  balloonistOutsider?: 0 | 1 | undefined;
   teamOf?: TeamOf;
 }): RoleId[] {
   const team = teamOf(from);
@@ -561,7 +575,7 @@ export function swapCandidates({
   return [...new Set(pool)].filter((id) => {
     if (id === from || roles.includes(id) || teamOf(id) !== team) return false;
     const next = roles.map((role) => (role === from ? id : role));
-    const need = compositionFor(count, next, godfatherOutsider);
+    const need = compositionFor(count, next, godfatherOutsider, balloonistOutsider);
     if (!need) return false;
     const have = bagCounts(next, teamOf);
     return TEAMS.every((key) => have[key] === need[key]);
@@ -578,9 +592,13 @@ export type SwappableBag = {
   lunaticBluffs: RoleId[];
   evilTwinGoodId: RoleId | null;
   godfatherOutsider?: 1 | -1 | undefined;
+  balloonistOutsider?: 0 | 1 | undefined;
 };
 
-export type BagSwap = Omit<SwappableBag, "count" | "lunaticShownExplicit" | "godfatherOutsider">;
+export type BagSwap = Omit<
+  SwappableBag,
+  "count" | "lunaticShownExplicit" | "godfatherOutsider" | "balloonistOutsider"
+>;
 
 // Swap one role and repair what depended on the old bag: the Drunk's mask and
 // the Demon's bluffs must stay out of play (Drunk r3271), the Lunatic sees a
@@ -601,6 +619,7 @@ export function swapBagRole(
     pool,
     from,
     godfatherOutsider: bag.godfatherOutsider,
+    balloonistOutsider: bag.balloonistOutsider,
     teamOf,
   });
   if (!offered.includes(to)) return null;
@@ -684,13 +703,14 @@ export type RandomBag = {
   lunaticShownExplicit: boolean;
   lunaticBluffs: RoleId[];
   godfatherOutsider: 1 | -1;
+  balloonistOutsider: 0 | 1;
 };
 
 export function randomBag(
   count: number,
   rng: () => number = Math.random,
   pool: RoleId[] = ALL_ROLES,
-  options: { godfatherOutsider?: 1 | -1; teamOf?: TeamOf } = {},
+  options: { godfatherOutsider?: 1 | -1; balloonistOutsider?: 0 | 1; teamOf?: TeamOf } = {},
 ): RandomBag {
   const base = COMPOSITION[count];
   if (!base) {
@@ -717,6 +737,7 @@ export function randomBag(
       count,
       [...minions, candidate],
       options.godfatherOutsider,
+      options.balloonistOutsider,
     );
     if (!candidateRequired) continue;
     if (
@@ -772,6 +793,7 @@ export function randomBag(
     // The direction only applies while the Godfather is actually in the bag;
     // the bag screen copies it back so the applied counters match this bag.
     godfatherOutsider: minions.includes("godfather") && options.godfatherOutsider === -1 ? -1 : 1,
+    balloonistOutsider: options.balloonistOutsider === 1 ? 1 : 0,
   };
 }
 
@@ -795,6 +817,7 @@ export function bagErrors({
   herringId = null,
   pool = ALL_ROLES,
   godfatherOutsider = 1,
+  balloonistOutsider = 0,
   teamOf = roleTeam,
 }: {
   count: number;
@@ -809,6 +832,7 @@ export function bagErrors({
   herringId?: RoleId | null;
   pool?: RoleId[];
   godfatherOutsider?: 1 | -1;
+  balloonistOutsider?: 0 | 1;
   teamOf?: TeamOf;
 }): SetupProblem[] {
   const errors: SetupProblem[] = [];
@@ -841,7 +865,7 @@ export function bagErrors({
       add("outside-script", `${roleLabel(id)} не входит в выбранный сценарий.`, { role: id });
   }
 
-  const required = compositionFor(count, roles, godfatherOutsider);
+  const required = compositionFor(count, roles, godfatherOutsider, balloonistOutsider);
   const got = bagCounts(roles, teamOf);
   if (required) {
     const impossible =
@@ -953,6 +977,19 @@ export function bagErrors({
     add("marionette-unused", "Показанный персонаж Марионетки задан, но Марионетки нет в игре.", {
       shown: marionetteShownId,
     });
+  }
+
+  // Balloonist r3392 + the Balloonist/Marionette jinx: the +1 Outsider shift
+  // needs the real character or a Marionette shown as it.
+  if (
+    balloonistOutsider === 1 &&
+    !roles.includes("balloonist") &&
+    marionetteShownId !== "balloonist"
+  ) {
+    add(
+      "balloonist-unused",
+      "Сдвиг Изгоев задан, но Воздухоплавателя нет в игре и Марионетка его не изображает.",
+    );
   }
 
   const needed = requiredBluffs(count);

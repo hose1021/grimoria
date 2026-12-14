@@ -20,7 +20,7 @@ import {
   isTbRole,
   roleTeam,
 } from "./rules.ts";
-import { troubleBrewingScript } from "./scripts.ts";
+import { AL_VS_AL_ROLES, troubleBrewingScript } from "./scripts.ts";
 import { scriptRunsAutomatically } from "./script-definition.ts";
 import { effectGraph } from "./effect-graph.ts";
 import type { CommandExecutionContext } from "./ports.ts";
@@ -223,6 +223,7 @@ export function setRoster(state: GameState, count: number): GameState {
   if (state.setup.lunaticShownExplicit !== undefined) state.setup.lunaticShownExplicit = false;
   if (state.setup.lunaticBluffs !== undefined) state.setup.lunaticBluffs = [];
   state.setup.godfatherOutsider = 1;
+  delete state.setup.balloonistOutsider;
   state.setup.grandmotherId = null;
   delete state.setup.bountyHunterEvilId;
   delete state.setup.marionetteShownId;
@@ -655,8 +656,12 @@ function validateStateStructure(value: unknown): string[] {
     for (const id of Object.keys(characters))
       check(!isSupportedRole(id), "Script character overrides an implemented role: " + id);
     check(
-      !(script.id === "tb" || script.id === "bmr" || script.id === "snv") ||
-        Object.keys(characters).length === 0,
+      !(
+        script.id === "tb" ||
+        script.id === "bmr" ||
+        script.id === "snv" ||
+        script.id === "alvsal"
+      ) || Object.keys(characters).length === 0,
       "Official scripts cannot carry character definitions.",
     );
     if (script.id === "tb") {
@@ -677,6 +682,13 @@ function validateStateStructure(value: unknown): string[] {
       check(
         scriptRoles.length === SNV_ALL.length && SNV_ALL.every((id) => scriptRoles.includes(id)),
         "Invalid Sects and Violets roster.",
+      );
+    } else if (script.id === "alvsal") {
+      check(script.edition === "custom", "Invalid Al vs Al edition.");
+      check(
+        scriptRoles.length === AL_VS_AL_ROLES.length &&
+          AL_VS_AL_ROLES.every((id) => scriptRoles.includes(id)),
+        "Invalid Al vs Al roster.",
       );
     } else {
       check(
@@ -944,6 +956,17 @@ function validateStateStructure(value: unknown): string[] {
       setup.godfatherOutsider == null ||
         (isInt(setup.godfatherOutsider) && [1, -1].includes(setup.godfatherOutsider)),
       "Invalid Godfather setup.",
+    );
+    check(
+      setup.balloonistOutsider == null ||
+        (isInt(setup.balloonistOutsider) && [0, 1].includes(setup.balloonistOutsider)),
+      "Invalid Balloonist setup.",
+    );
+    check(
+      setup.balloonistOutsider !== 1 ||
+        (Array.isArray(setup.roles) && setup.roles.includes("balloonist")) ||
+        setup.marionetteShownId === "balloonist",
+      "The Balloonist shift needs the Balloonist or its Marionette mask.",
     );
     check(setup.grandmotherId == null || ref(setup.grandmotherId), "Invalid grandchild.");
     if (setup.bountyHunterEvilId != null) {
