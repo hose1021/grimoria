@@ -4398,9 +4398,11 @@ async function alsaahirGuess() {
   assert.equal(seeded.error, null, JSON.stringify(seeded));
   assert.equal(seeded.phase, "day");
   await route("/table");
-  if (await page.locator('[data-act="dawn-dismiss"]').count())
-    await page.locator('[data-act="dawn-dismiss"]').click();
-  await openDayHelp();
+  if (!(await page.locator("[data-alsaahir-panel]").count())) {
+    if (await page.locator('[data-act="dawn-dismiss"]').count())
+      await page.locator('[data-act="dawn-dismiss"]').click();
+    await openDayHelp();
+  }
   const panel = page.locator("[data-alsaahir-panel]");
   await panel.waitFor();
   await panel.locator('[data-alsaahir-player="4"]').selectOption("minion");
