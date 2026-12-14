@@ -13049,6 +13049,20 @@ async function legacyRoutesAndSheet() {
   await page.keyboard.press("Escape");
   await page.waitForSelector('[data-tips-dialog="philosopher"]', { state: "detached" });
 
+  // The Al vs Al sheet opens the same advice for its carousel rows.
+  await page.locator('[data-scenario="alvsal"]').click();
+  await page.waitForSelector('[data-role-tips="harpy"]');
+  await page.locator('[data-role-tips="harpy"]').scrollIntoViewIfNeeded();
+  await page.locator('[data-role-tips="harpy"]').click();
+  await page.waitForSelector('[data-tips-dialog="harpy"]');
+  assert.match(
+    (await page.locator('[data-tips-dialog="harpy"] p').first().textContent()) ?? "",
+    /Choose the same two players every night/,
+    "the Al vs Al scenario serves the Harpy advice",
+  );
+  await page.keyboard.press("Escape");
+  await page.waitForSelector('[data-tips-dialog="harpy"]', { state: "detached" });
+
   await sheetRoute("/sheet/ru");
   await page.waitForSelector(".sheet-page");
   await page.locator('[data-scenario="tb"]').click();

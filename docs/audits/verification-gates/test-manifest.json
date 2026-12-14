@@ -11277,9 +11277,19 @@
       "name": "the all-roles sheet lists every Traveller once"
     },
     {
-      "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the advice covers all 72 supported characters",
+      "key": "src/ui/screens/sheet-tips/tips-data.test.ts::each carousel character ships the wiki advice for its page",
       "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
-      "name": "the advice covers all 72 supported characters"
+      "name": "each carousel character ships the wiki advice for its page"
+    },
+    {
+      "key": "src/ui/screens/sheet-tips/tips-data.test.ts::every AL VS AL role carries advice in both languages",
+      "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
+      "name": "every AL VS AL role carries advice in both languages"
+    },
+    {
+      "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the advice covers all 82 supported characters",
+      "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
+      "name": "the advice covers all 82 supported characters"
     },
     {
       "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the lead tip is not repeated among the other tips",
