@@ -4150,6 +4150,18 @@ async function alHadikhiaChoices() {
       const phase = store.dispatch({ type, payload: {} });
       if (phase.status !== "allowed") return { error: type, phase };
     }
+    // Night two opens on the Poisoner and the Empath; the Al-Hadikhia wakes
+    // after them. Complete the earlier steps so the sheet shows its choices.
+    for (;;) {
+      const step = store.state.night.queue.find((entry) => !entry.done && !entry.skipped);
+      if (!step || step.roleId === "alhadikhia") break;
+      const payload: Record<string, unknown> = { key: step.key };
+      if (step.roleId === "poisoner") payload.targetIds = ["3"];
+      else if (step.roleId === "empath") payload.given = { kind: "number", value: 0 };
+      else return { error: "unexpected night step " + (step.roleId || step.system), step };
+      const done = store.dispatch({ type: "completeNightStep", payload });
+      if (done.status !== "allowed") return { error: "night two", done };
+    }
     return { error: null };
   });
   assert.equal(seeded.error, null, JSON.stringify(seeded));
