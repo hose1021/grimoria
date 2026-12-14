@@ -424,7 +424,7 @@ export default {
   confirmTarget: "Hədəfi təsdiqlə",
   skipWake: "Oyanışı keç",
   noOne: "Heç kim",
-  noOneHint: "Açıq «heç kim» seçimi: növbəti gecə Po üç hədəf seçə biləcək.",
+  noOneHintAlHadikhia: "Heç kim: elan yoxdur və bu gecə heç kim ölmür.",
   why: "Niyə?",
   hostAction: "Aparıcı",
   playerAction: "Oyunçu",
