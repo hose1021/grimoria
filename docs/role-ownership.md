@@ -33,7 +33,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | Role | Edition | Module facts | Engine references | Rules | Owner |
 | --- | --- | --- | --- | --- | --- |
 | `alhadikhia` | unknown | capability:night-step | night.ts×2 | CAR-ALHADIKHIA-01 (verified, r3492)<br>CAR-ALHADIKHIA-02 (verified, r3492) | capability + engine reference |
-| `alsaahir` | unknown | capability:day-action | day.ts×3 | CAR-ALSAAHIR-01 (host-choice, r3386) | capability + engine reference |
+| `alsaahir` | unknown | capability:day-action | day.ts×3 | CAR-ALSAAHIR-01 (verified, r3386) | capability + engine reference |
 | `artist` | snv | capability:day-action | day.ts×2 | SNV-ARTIST-01 (host-choice, r3348) | capability + engine reference |
 | `assassin` | bmr | capability:night-step | bmr.ts×5 | BMR-ASSASSIN-01 (verified, r3273)<br>BMR-ASSASSIN-02 (verified, r3273) | capability + engine reference |
 | `balloonist` | unknown | capability:night-step, capability:information | model/state.ts×2 | CAR-BALLOONIST-01 (host-choice, r3392) | capability + engine reference |
@@ -72,7 +72,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `klutz` | snv | capability:death-step | sv.ts×7 | SNV-KLUTZ-01 (verified, r3335)<br>SNV-KLUTZ-02 (verified, r3335) | capability + engine reference |
 | `librarian` | tb | capability:night-step, capability:information | setup.ts×4 | TB-LIBRARIAN-01 (verified, r3256) | capability + engine reference |
 | `lunatic` | bmr | capability:night-step | model/state.ts×1, night.ts×3, setup.ts×1, bmr.ts×11, sv.ts×3 | BMR-LUNATIC-01 (verified, r3112) | capability + engine reference |
-| `marionette` | unknown | — | setup.ts×2 | CAR-MARIONETTE-01 (host-choice, r3474) | engine branch |
+| `marionette` | unknown | — | setup.ts×2 | CAR-MARIONETTE-01 (verified, r3474) | engine branch |
 | `mastermind` | bmr | — | death.ts×2, night.ts×1, day.ts×4 | BMR-MASTERMIND-01 (verified, r3253) | engine branch |
 | `mathematician` | snv | capability:night-step, capability:information | night.ts×3, information-facts.ts×1, sv.ts×7 | SNV-MATHEMATICIAN-01 (verified, r3365)<br>SNV-MATHEMATICIAN-02 (host-choice, r3365)<br>SNV-MATHEMATICIAN-03 (host-choice, r3365)<br>SNV-MATHEMATICIAN-04 (verified, r3365) | capability + engine reference |
 | `mayor` | tb | — | effects.ts×1, death.ts×1, night.ts×1 | TB-MAYOR-01 (verified, r3261) | engine branch |

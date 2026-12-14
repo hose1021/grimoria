@@ -232,6 +232,15 @@ function main(): void {
     if (!Object.hasOwn(roles, id)) throw new Error(`Unknown Russian reference role: ${id}`);
     translated.oldid = roles[id].oldid;
     translated.url = roles[id].url;
+    // The level and the rule id are structure, not prose: keep the translated
+    // behavior text but follow the registry when a matrix level changes.
+    for (const rule of roles[id].rules) {
+      const local = translated.rules.find((candidate) => candidate.id === rule.id);
+      if (!local) throw new Error(`Missing Russian reference rule: ${id} ${rule.id}`);
+      local.status = rule.status;
+    }
+    if (translated.rules.length !== roles[id].rules.length)
+      throw new Error(`Russian reference rules differ from the registry: ${id}`);
   }
   for (const id of Object.keys(roles)) {
     if (!Object.hasOwn(russian.roles, id)) throw new Error(`Missing Russian reference role: ${id}`);

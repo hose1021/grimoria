@@ -11819,6 +11819,11 @@
       "name": "alhadikhia-choices"
     },
     {
+      "key": "scripts/browser-check.ts::alsaahir-guess",
+      "file": "scripts/browser-check.ts",
+      "name": "alsaahir-guess"
+    },
+    {
       "key": "scripts/browser-check.ts::alvsal-setup",
       "file": "scripts/browser-check.ts",
       "name": "alvsal-setup"
@@ -12007,6 +12012,11 @@
       "key": "scripts/browser-check.ts::manual play",
       "file": "scripts/browser-check.ts",
       "name": "manual play"
+    },
+    {
+      "key": "scripts/browser-check.ts::marionette-setup",
+      "file": "scripts/browser-check.ts",
+      "name": "marionette-setup"
     },
     {
       "key": "scripts/browser-check.ts::mayor-redirect",

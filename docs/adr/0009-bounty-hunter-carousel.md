@@ -127,6 +127,18 @@ The behavior is new state, so it starts at
 under an earlier identity completed the same step as a host-choice and replays
 with no effect and no reveal.
 
+### 10. The Alsaahir and the Marionette are verified
+
+The Alsaahir's public guess is player input: the host records the names, the
+engine compares them with the real Minion and Demon seats and sets the good win
+with reason `alsaahir`; a wrong guess spends the day. The Marionette's shown
+character is the Storyteller's choice: the host picks a good character outside
+the bag, and the deal validates the script membership, the good team, the
+absence from play and the Demon neighbour before it writes `shownRoleId` and
+the evil team. In both roles the engine owns the outcome; the host supplies
+only the input the printed text gives them. `CAR-ALSAAHIR-01` and
+`CAR-MARIONETTE-01` are `verified`, each with a browser case for its control.
+
 ## Consequences
 
 - The carousel edition, the catalog record, the role module, the setup field,
@@ -154,3 +166,6 @@ with no effect and no reveal.
 - The `alvsal-setup` browser case runs in the CI browser suite.
 - `CAR-HARPY-01` cites r3471 and the role, carousel, reveal and version tests;
   the `harpy-madness` browser case records a kill on the real day panel.
+- `CAR-ALSAAHIR-01` and `CAR-MARIONETTE-01` are `verified`: the engine resolves
+  the Alsaahir win and validates the Marionette setup, and the
+  `alsaahir-guess` and `marionette-setup` browser cases cover their controls.
