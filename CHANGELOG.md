@@ -6,6 +6,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Draw the Dreamer's character pair from the script being played instead of every supported character, so an off-script role is never offered (#219).
+
 ## [0.22.2] - 2026-12-14
 
 ### Fixed

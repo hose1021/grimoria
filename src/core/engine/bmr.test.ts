@@ -3334,7 +3334,7 @@ test("a Gambler guess against a Spy or Recluse waits for the Storyteller (BMR-GA
   const asked = gamblerSecondNight();
   asked.state.players["2"].roleId = "recluse";
   asked.state.players["2"].team = "good";
-  const guess = { targetIds: ["2"], roleId: "imp" as RoleId };
+  const guess = { targetIds: ["2"], roleId: "pukka" as RoleId };
   // completeStep unions its allowed and rejected results; this view reads the
   // rejection the store turns into a Storyteller choice.
   const raw: unknown = completeStep(asked.state, asked.step.key, guess);

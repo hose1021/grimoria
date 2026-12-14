@@ -485,6 +485,12 @@ export interface InformationContext {
   mayRegisterAsCharacters(playerId: string): readonly RoleId[];
   actualRoleOf(playerId: string): RoleId | null;
   hasPlayer(playerId: string): boolean;
+  /**
+   * The characters of the script being played. Empty or absent when the game
+   * has no script. An ability that draws a character token reads this list;
+   * the physical token bag holds only the script's characters.
+   */
+  readonly scriptRoleIds?: readonly RoleId[];
 }
 
 /** One value an information answer can take. */
