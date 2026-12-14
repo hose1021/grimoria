@@ -170,12 +170,12 @@ export const CAROUSEL_CHARACTERS = {
   alsaahir: {
     team: "townsfolk",
     edition: "carousel",
-    support: "requires-storyteller-choice",
+    support: "verified",
   },
   marionette: {
     team: "minion",
     edition: "carousel",
-    support: "requires-storyteller-choice",
+    support: "verified",
   },
   harpy: {
     team: "minion",

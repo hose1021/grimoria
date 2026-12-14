@@ -1686,6 +1686,44 @@
       "action": "Tap a choice; confirm the step.",
       "validation": "All three choices are required; zero targets is the legal no-one night.",
       "stateEffect": "Deaths, resurrections and the secret outcome log."
+    },
+    {
+      "id": "UI-089",
+      "surface": "Table / day actions",
+      "element": "Alsaahir public guess",
+      "mechanism": "host choice",
+      "ruleIds": [
+        "CAR-ALSAAHIR-01"
+      ],
+      "source": "src/ui/screens/table/cards.tsx AlsaahirPanel; src/application/read-models/table.ts alsaahirProjection; src/core/engine/day.ts alsaahirGuess",
+      "tests": "src/core/engine/carousel.test.ts; scripts/browser-check.ts alsaahir-guess",
+      "evidence": "BROWSER_VERIFIED",
+      "status": "COMPLIANT",
+      "note": "The panel lets the host name every Minion and the Demon once per day. The engine compares the guess with the real teams and sets the good win with reason alsaahir; a wrong guess spends the day.",
+      "command": "alsaahirGuess",
+      "display": "One select per player with Minion, Demon and none.",
+      "action": "Mark the public guess and submit it.",
+      "validation": "The guess needs at least one name and the ability is once per day.",
+      "stateEffect": "The public guess log and, when correct, the good winner."
+    },
+    {
+      "id": "UI-090",
+      "surface": "Setup / bag",
+      "element": "Marionette shown character and seat",
+      "mechanism": "host choice",
+      "ruleIds": [
+        "CAR-MARIONETTE-01"
+      ],
+      "source": "src/ui/screens/bag.tsx marionetteMarkup; src/core/engine/setup.ts dealGame",
+      "tests": "src/core/engine/carousel.test.ts; scripts/browser-check.ts marionette-setup",
+      "evidence": "BROWSER_VERIFIED",
+      "status": "COMPLIANT",
+      "note": "The host picks a good character outside the bag; the deal keeps the real Marionette role and evil team in the host data and rejects a seat that does not neighbour the Demon.",
+      "command": "bagUpdate / startGame",
+      "display": "Good-character tokens for the mask.",
+      "action": "Choose the shown character and deal.",
+      "validation": "The shown character must be good, in the script and outside the bag; the seat must neighbour the Demon.",
+      "stateEffect": "shownRoleId, the evil team and the hidden role."
     }
   ]
 }

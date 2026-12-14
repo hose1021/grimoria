@@ -5,7 +5,7 @@
       "id": "CAR-ALSAAHIR-01",
       "roleId": "alsaahir",
       "edition": "carousel",
-      "level": "host-choice",
+      "level": "verified",
       "revision": "r3386",
       "requirement": "Each day, if you publicly guess which players are Minion(s) and which are Demon(s), good wins.",
       "assertingTests": [

@@ -1154,6 +1154,8 @@ export const browserCases: BrowserCase[] = [
   { name: "alvsal-setup", run: alVsAlScenarioPersists, focused: true },
   { name: "alhadikhia-choices", run: alHadikhiaChoices, focused: true },
   { name: "harpy-madness", run: harpyMadness, focused: true },
+  { name: "alsaahir-guess", run: alsaahirGuess, focused: true },
+  { name: "marionette-setup", run: marionetteSetup, focused: true },
   { name: "role-corrections", run: currentScriptRoleCorrections, focused: true },
   { name: "madness-execution", run: madnessExecutionFromTable, focused: true },
   { name: "abnormal-ledger", run: abnormalLedgerNeedsAWake, focused: true },
@@ -4342,6 +4344,147 @@ async function harpyMadness() {
   assert.equal(after.execution, null, "the Harpy kill is not the day's execution");
   assert.equal(after.status, "killed");
   await page.screenshot({ path: join(screenshots, "harpy-madness-390.png") });
+}
+
+async function alsaahirGuess() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seeded = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const script = {
+      id: "carousel-alsaahir-browser",
+      name: "Carousel Alsaahir",
+      edition: "custom",
+      source: "file",
+      roles: ["alsaahir", "chef", "empath", "poisoner", "imp"],
+    };
+    const roles = ["alsaahir", "chef", "empath", "poisoner", "imp"];
+    const bag = store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: { script, count: 5, resetRoster: true, phase: "setup", roles, bluffs: [] },
+      },
+    });
+    if (bag.status !== "allowed") return { error: "bag", bag };
+    const start = store.dispatch({
+      type: "startGame",
+      payload: {
+        options: {
+          assignment: {
+            "1": "alsaahir",
+            "2": "chef",
+            "3": "empath",
+            "4": "poisoner",
+            "5": "imp",
+          },
+        },
+      },
+    });
+    if (start.status !== "allowed") return { error: "start", start };
+    for (;;) {
+      const step = store.state.night.queue.find((entry) => !entry.done && !entry.skipped);
+      if (!step) break;
+      const payload: Record<string, unknown> = { key: step.key };
+      if (step.roleId === "poisoner") payload.targetIds = ["2"];
+      else if (step.roleId === "imp") payload.targetIds = ["3"];
+      else if (step.roleId === "chef" || step.roleId === "empath")
+        payload.given = { kind: "number", value: 0 };
+      const done = store.dispatch({ type: "completeNightStep", payload });
+      if (done.status !== "allowed") return { error: "step " + (step.roleId || step.system), done };
+    }
+    const night = store.dispatch({ type: "endNight", payload: {} });
+    if (night.status !== "allowed") return { error: "endNight", night };
+    return { error: null, phase: store.state.phase };
+  });
+  assert.equal(seeded.error, null, JSON.stringify(seeded));
+  assert.equal(seeded.phase, "day");
+  await route("/table");
+  if (!(await page.locator("[data-alsaahir-panel]").count())) {
+    if (await page.locator('[data-act="dawn-dismiss"]').count())
+      await page.locator('[data-act="dawn-dismiss"]').click();
+    await openDayHelp();
+  }
+  const panel = page.locator("[data-alsaahir-panel]");
+  await panel.waitFor();
+  await panel.locator('[data-alsaahir-player="4"]').selectOption("minion");
+  await panel.locator('[data-alsaahir-player="5"]').selectOption("demon");
+  await panel.locator('[data-act="alsaahir-guess"]').click();
+  await page.waitForFunction(
+    async () => (await window.PG_MODULES()).store.state.winner?.reason === "alsaahir",
+  );
+  const after = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    return {
+      team: store.state.winner?.team,
+      reason: store.state.winner?.reason,
+      guess: store.state.log.filter((entry) => entry.title.startsWith("Аль-Сахир")).length,
+    };
+  });
+  assert.equal(after.team, "good", "a correct Alsaahir guess makes good win");
+  assert.equal(after.reason, "alsaahir");
+  assert.equal(after.guess, 1, "the public guess is recorded once");
+  await page.screenshot({ path: join(screenshots, "alsaahir-guess-390.png") });
+}
+
+async function marionetteSetup() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seeded = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const script = {
+      id: "carousel-marionette-browser",
+      name: "Carousel Marionette",
+      edition: "custom",
+      source: "file",
+      roles: ["chef", "marionette", "imp", "empath", "soldier", "mayor"],
+    };
+    const roles = ["chef", "marionette", "imp", "empath", "soldier"];
+    const bag = store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: { script, count: 5, resetRoster: true, phase: "setup", roles, bluffs: [] },
+      },
+    });
+    if (bag.status !== "allowed") return { error: "bag", bag };
+    return { error: null };
+  });
+  assert.equal(seeded.error, null, JSON.stringify(seeded));
+  await route("/bag");
+  const token = page.locator('[data-marionette-role="mayor"]');
+  await token.waitFor();
+  await token.click();
+  assert.equal(
+    await page.evaluate(
+      async () => (await window.PG_MODULES()).store.state.setup.marionetteShownId,
+    ),
+    "mayor",
+    "the Storyteller chooses the good character the Marionette sees",
+  );
+  const started = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    return store.dispatch({
+      type: "startGame",
+      payload: {
+        options: {
+          assignment: {
+            "1": "chef",
+            "2": "marionette",
+            "3": "imp",
+            "4": "empath",
+            "5": "soldier",
+          },
+        },
+      },
+    });
+  });
+  assert.equal(started.status, "allowed", JSON.stringify(started));
+  const after = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const player = store.state.players["2"];
+    return { role: player.roleId, shown: player.shownRoleId, team: player.team };
+  });
+  assert.equal(after.role, "marionette", "the Marionette keeps the real Minion role");
+  assert.equal(after.shown, "mayor", "the Marionette sees the chosen good character");
+  assert.equal(after.team, "evil", "the Marionette is evil in the host data");
+  await page.screenshot({ path: join(screenshots, "marionette-setup-390.png") });
 }
 
 async function savedCustomBagRestoresPool() {

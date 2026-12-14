@@ -5,7 +5,7 @@
       "id": "CAR-MARIONETTE-01",
       "roleId": "marionette",
       "edition": "carousel",
-      "level": "host-choice",
+      "level": "verified",
       "revision": "r3474",
       "requirement": "You think you are a good character, but you are not. The Demon knows who you are. [You neighbor the Demon]",
       "assertingTests": [
