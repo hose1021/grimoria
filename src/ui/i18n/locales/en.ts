@@ -409,7 +409,7 @@ export default {
   confirmTarget: "Confirm target",
   skipWake: "Skip wake",
   noOne: "No one",
-  noOneHint: "An explicit choice of no one: the next night the Po may choose three targets.",
+  noOneHintAlHadikhia: "No one: no announcement, and nobody dies tonight.",
   why: "Why?",
   hostAction: "Storyteller",
   playerAction: "Player",

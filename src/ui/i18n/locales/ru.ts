@@ -407,7 +407,7 @@ export default {
   confirmTarget: "Подтвердить цель",
   skipWake: "Пропустить ход",
   noOne: "Никого",
-  noOneHint: "Явный выбор «никого»: следующей ночью Po сможет выбрать три цели.",
+  noOneHintAlHadikhia: "Никого: объявления нет, этой ночью никто не умирает.",
   why: "Почему?",
   hostAction: "Ведущий",
   playerAction: "Игрок",

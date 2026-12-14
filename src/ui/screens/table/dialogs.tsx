@@ -403,7 +403,7 @@ function StepSheet({ view }: { view: TableView }) {
                     {player ? displayName(player, t) : id}
                   </span>
                   <button
-                    className="btn min-h-11 !justify-center"
+                    className={`btn min-h-11 !justify-center ${choice === true ? "border-table-primary bg-table-primary text-table-primary-ink !bg-none font-semibold" : ""}`}
                     type="button"
                     data-alhadikhia-live={id}
                     aria-pressed={choice === true}
@@ -412,7 +412,7 @@ function StepSheet({ view }: { view: TableView }) {
                     {t("alhadikhiaLive")}
                   </button>
                   <button
-                    className="btn min-h-11 !justify-center"
+                    className={`btn min-h-11 !justify-center ${choice === false ? "border-table-primary bg-table-primary text-table-primary-ink !bg-none font-semibold" : ""}`}
                     type="button"
                     data-alhadikhia-die={id}
                     aria-pressed={choice === false}
@@ -469,7 +469,7 @@ function StepSheet({ view }: { view: TableView }) {
                 }
               }}
             >
-              {t("ui.noOne")}
+              {t("noOne")}
             </button>
           ) : null}
           <button
@@ -495,7 +495,7 @@ function StepSheet({ view }: { view: TableView }) {
         </div>
         {poNoOne ? (
           <p className="m-0 text-[12px] leading-tight text-table-secondary" data-step-no-one-hint>
-            {t("ui.noOneHint")}
+            {t(step.roleId === "alhadikhia" ? "noOneHintAlHadikhia" : "noOneHint")}
           </p>
         ) : null}
       </div>

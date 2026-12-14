@@ -4175,6 +4175,23 @@ async function alHadikhiaChoices() {
   await page.locator('[data-alhadikhia-die="2"]').click();
   await page.locator('[data-alhadikhia-live="3"]').click();
   await page.locator('[data-alhadikhia-live="5"]').click();
+  assert.equal(
+    await page.locator('[data-alhadikhia-die="2"]').getAttribute("aria-pressed"),
+    "true",
+    "the die choice is pressed",
+  );
+  const selectedBg = await page
+    .locator('[data-alhadikhia-die="2"]')
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  const idleBg = await page
+    .locator('[data-alhadikhia-live="2"]')
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  assert.notEqual(selectedBg, idleBg, "the chosen option is visibly filled");
+  assert.match(
+    (await page.locator('[data-act="step-no-one"]').innerText()) ?? "",
+    /никого|no one/i,
+    "the no-one button is translated",
+  );
   await page.locator('[data-act="step-confirm"]').click();
   await settled();
   const after = await page.evaluate(async () => {

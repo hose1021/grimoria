@@ -484,7 +484,7 @@ export function TableDock({ view }: { view: TableView }) {
                       });
                     }}
                   >
-                    {t("ui.noOne")}
+                    {t("noOne")}
                   </DockButton>
                 ) : null}
               </div>
