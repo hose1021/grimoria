@@ -5,7 +5,7 @@
       "id": "CAR-BALLOONIST-01",
       "roleId": "balloonist",
       "edition": "carousel",
-      "level": "host-choice",
+      "level": "verified",
       "revision": "r3392",
       "requirement": "Each night, you learn a player of a different character type than last night. [+0 or +1 Outsider]",
       "assertingTests": [
@@ -20,6 +20,14 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "a Marionette shown as the Balloonist may add the Outsider (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "an impaired Balloonist may be shown any seat (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/ui/screens/table/step-context.test.ts",
+          "name": "the Balloonist sheet offers only a different character type (CAR-BALLOONIST-01)"
         }
       ]
     }

@@ -195,6 +195,28 @@ export function bountyHunterReveals(state: GameState): BountyHunterReveal[] {
   return reveals;
 }
 
+/**
+ * The players the Balloonist has been shown, in journal order. The journal is
+ * the only durable record of the previous night's type (Balloonist r3392).
+ */
+export function balloonistShows(state: GameState): string[] {
+  const entries =
+    state.journal && Array.isArray(state.journal.entries) ? state.journal.entries : [];
+  const shown: string[] = [];
+  const seen = new Set<string>();
+  for (const entry of entries) {
+    if (entry.type !== "completeNightStep" || !entry.payload) continue;
+    const payload = entry.payload as Record<string, unknown>;
+    const key = typeof payload.key === "string" ? payload.key : "";
+    if (!key.includes("-balloonist-") || seen.has(key)) continue;
+    seen.add(key);
+    const given = payload.given as Record<string, unknown> | null | undefined;
+    const value = given && typeof given.value === "string" ? given.value : null;
+    if (value) shown.push(value);
+  }
+  return shown;
+}
+
 /** The read-only facts an information capability resolves from. */
 export function informationFacts(
   state: GameState,
@@ -265,6 +287,7 @@ export function informationFacts(
     votesToday: votesOn(state, query.at.number - 1),
     twins: query.twins ?? null,
     shownBountyHunterIds: bountyHunterReveals(state).map((reveal) => reveal.playerId),
+    shownBalloonistIds: balloonistShows(state),
     // The seat's own character and, for a sober and healthy Spy or Recluse,
     // the characters it might register as, whatever the acting player's state.
     mayRegisterAsCharacters: (playerId) => characterChoices(state, playerId),

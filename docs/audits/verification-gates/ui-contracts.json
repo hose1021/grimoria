@@ -1724,6 +1724,25 @@
       "action": "Choose the shown character and deal.",
       "validation": "The shown character must be good, in the script and outside the bag; the seat must neighbour the Demon.",
       "stateEffect": "shownRoleId, the evil team and the hidden role."
+    },
+    {
+      "id": "UI-091",
+      "surface": "Table / night step sheet",
+      "element": "Balloonist different-type player",
+      "mechanism": "host choice",
+      "ruleIds": [
+        "CAR-BALLOONIST-01"
+      ],
+      "source": "src/ui/screens/table/dialogs.tsx; src/ui/screens/table/step-context.ts; src/core/roles/balloonist/role.ts",
+      "tests": "src/core/engine/carousel.test.ts; src/ui/screens/table/step-context.test.ts",
+      "evidence": "CONTRACT_TESTED",
+      "status": "COMPLIANT",
+      "note": "The sheet offers only the seats whose character type differs from the player shown last night; a drunk or poisoned Balloonist may be shown any seat. The host points the chosen seat.",
+      "command": "",
+      "display": "The filtered player options of the night step sheet.",
+      "action": "Point a player and complete the step.",
+      "validation": "The recorded player must be in the offered legal set.",
+      "stateEffect": "The journal shows the sequence; no other state changes."
     }
   ]
 }

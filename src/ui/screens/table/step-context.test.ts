@@ -238,3 +238,50 @@ test("a redirected Vigormortis kill requires a legal poison choice for the repla
   assert.deepEqual(dead.poisonChoices, []);
   assert.equal(dead.payload.poisonId, null);
 });
+
+test("the Balloonist sheet offers only a different character type (CAR-BALLOONIST-01)", () => {
+  const state = createGame(5);
+  const roles: RoleId[] = ["balloonist", "chef", "empath", "poisoner", "imp"];
+  state.setup.count = 5;
+  state.setup.roles = roles.slice();
+  state.order.forEach((id, index) => {
+    state.players[id].roleId = roles[index]!;
+    state.players[id].shownRoleId = roles[index]!;
+    state.players[id].claimed = true;
+  });
+  state.phase = "night";
+  state.night.number = 2;
+  state.journal = {
+    base: null,
+    entries: [
+      {
+        id: "balloonist-night-1",
+        type: "completeNightStep",
+        payload: { key: "n1-2-balloonist-1", given: { kind: "player", value: "2" } },
+        at: new Date(0).toISOString(),
+        rulesetVersion: "test",
+        fingerprint: "test",
+        undoable: true,
+      },
+    ],
+  };
+  const step: NightStep = {
+    ...svDemonStep(),
+    key: "n2-3-balloonist-1",
+    roleId: "balloonist",
+    actorId: "1",
+    actorName: "Player 1",
+    infoKind: "player",
+    targetMode: "none",
+    sv: false,
+    bmr: false,
+    canKill: false,
+  };
+  const info = stepContext(state, drafts(keyOf(state, step), [], undefined), step).info;
+  assert.equal(info.kind, "player");
+  assert.deepEqual(
+    info.options?.slice().sort(),
+    ["4", "5"],
+    "the sheet omits the Townsfolk shown the previous night",
+  );
+});
