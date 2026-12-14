@@ -22,6 +22,24 @@ import {
   expectAlive,
   assert,
 } from "../scenario-kit.ts";
+import type { Page } from "../playwright.ts";
+
+/** Resolves the Harpy madness on the day-help sheet: the first player is mad,
+ *  the second is marked to die, and the host records the reason. */
+async function resolveHarpy(page: Page) {
+  await page.locator('footer [data-act="day-help"]').click();
+  const card = page.locator('[data-madness-player="2"]');
+  await card.waitFor();
+  await card.locator('[data-madness-kill="3"]').click();
+  await card
+    .locator('[data-madness-reason="2"]')
+    .fill("The first player did not call the second evil.");
+  await card.locator('[data-madness-action="harpy"]').click();
+  await page.waitForFunction(
+    async () => !(await window.PG_MODULES()).store.state.players["3"].alive,
+  );
+  await page.keyboard.press("Escape");
+}
 
 await runScenario("alvsal-7-mixed", async ({ page }) => {
   await seedGame(page, {
@@ -39,6 +57,7 @@ await runScenario("alvsal-7-mixed", async ({ page }) => {
   });
 
   await playNight(page, { harpy: { targets: [2, 3] } }, { skipUnplanned: true });
+  await resolveHarpy(page);
   await playDay(page);
 
   await playNight(

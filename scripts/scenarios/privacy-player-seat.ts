@@ -265,13 +265,15 @@ await runScenario("privacy-player-seat", async ({ page, url }) => {
     [],
     "the seat route lists every claimed name after a role change",
   );
-  const seatAfterChangeLeaks = (await roleNames(page, await secretRoleIds(page))).filter((name) =>
+  // The setup seat route is the Storyteller's host surface and shows the roles
+  // by default; the player handoff and the locked route stay names-only. Owner
+  // decision from 0.22.2.
+  const seatAfterChangeRoles = (await roleNames(page, await secretRoleIds(page))).filter((name) =>
     seatAfterChange.includes(name),
   );
-  assert.deepEqual(
-    seatAfterChangeLeaks,
-    [],
-    `the seat route stays names-only after a role change (leaked ${seatAfterChangeLeaks.join(", ")})`,
+  assert.ok(
+    seatAfterChangeRoles.length > 0,
+    "the setup seat route shows the roles after a role change",
   );
 
   // A host note marks the projection: it must never leave the console.
