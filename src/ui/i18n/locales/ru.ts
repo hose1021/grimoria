@@ -1660,7 +1660,7 @@ export default {
   referenceStatusHost: "Решение ведущего",
   referenceVerifiedCount: "Проверено движком: {count}",
   referenceHostCount: "Решает ведущий: {count}",
-  referenceRulesVerified: "Проверено правил",
+  referenceRulesVerified: "Проверено движком",
   referenceTranslationNote: "Рабочий перевод описаний движка.",
   referenceClarifications: "Уточнения",
   referenceSpecial: "Особые условия",

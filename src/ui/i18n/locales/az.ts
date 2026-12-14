@@ -1651,7 +1651,7 @@ export default {
   referenceStatusHost: "Hekayəçi qərarı",
   referenceVerifiedCount: "Mühərrik yoxlayıb: {count}",
   referenceHostCount: "Hekayəçi qərar verir: {count}",
-  referenceRulesVerified: "Yoxlanılmış qaydalar",
+  referenceRulesVerified: "Mühərrik yoxlayıb",
   referenceTranslationNote: "Mühərrik qeydlərinin işçi tərcüməsi.",
   referenceClarifications: "Dəqiqləşdirmələr",
   referenceSpecial: "Xüsusi şərtlər",
