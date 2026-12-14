@@ -69,6 +69,7 @@ import {
   vortoxFalsifies,
 } from "./sv.ts";
 import { kill, resolveDemonDeath, checkWin, setWinner } from "./death.ts";
+import { bansheeAwake } from "./carousel.ts";
 import { applyDayCapability, resolveExecutionCapability } from "./ability.ts";
 import { dayActionFor, roleModule } from "../roles/registry.ts";
 import type { DayContext, SavantInformationContext } from "../roles/ability.ts";
@@ -125,11 +126,23 @@ export function nominate(
   }
   const nominator = playerById(state, nominatorId);
   const nominee = playerById(state, nomineeId);
-  if (!nominator || !registersAlive(nominator))
+  const awakened = bansheeAwake(state);
+  const banshee = Boolean(nominator && nominator.id === awakened);
+  if (!nominator || (!registersAlive(nominator) && !banshee))
     return { ok: false, errorCode: "error.11", error: "Номинировать может только живой." };
   if (!nominee) return { ok: false, errorCode: "error.12", error: "Номинант не найден." };
-  if (state.day.nominations.some((nomination) => nomination.nominatorId === nominator.id)) {
-    return { ok: false, errorCode: "error.13", error: "Этот игрок уже номинировал сегодня." };
+  const nominationsByNominator = state.day.nominations.filter(
+    (nomination) => nomination.nominatorId === nominator.id,
+  ).length;
+  const nominationLimit = banshee ? 2 : 1;
+  if (nominationsByNominator >= nominationLimit) {
+    return {
+      ok: false,
+      errorCode: "error.13",
+      error: banshee
+        ? "Банши уже номинировала дважды сегодня."
+        : "Этот игрок уже номинировал сегодня.",
+    };
   }
   if (state.day.nominations.some((nomination) => nomination.nomineeId === nominee.id)) {
     return { ok: false, errorCode: "error.14", error: "Этого игрока уже номинировали сегодня." };
@@ -494,11 +507,17 @@ export function recordVotes(
   const at = dayAt(state);
   const valid = new Set<string>();
   const warnings = [];
+  const awakened = bansheeAwake(state);
   for (const rawId of voterIds || []) {
     const id = String(rawId);
     const player = playerById(state, id);
     if (!player) continue;
     if (registersAlive(player)) {
+      valid.add(id);
+      continue;
+    }
+    // Banshee r3395: a dead awakened Banshee votes without a token.
+    if (awakened != null && id === awakened) {
       valid.add(id);
       continue;
     }
@@ -529,7 +548,9 @@ export function recordVotes(
     return seatOf(state, a) - seatOf(state, b);
   });
   nomination.votes = ordered;
-  nomination.count = ordered.length;
+  // The awakened Banshee raises both hands; each hand is a vote.
+  const bansheeSecond = awakened != null && valid.has(awakened) ? 1 : 0;
+  nomination.count = ordered.length + bansheeSecond;
   nomination.threshold = executionThreshold(livingPlayers(state).length);
   nomination.recorded = true;
   nomination.result = ordered.length >= nomination.threshold ? "qualified" : "failed";

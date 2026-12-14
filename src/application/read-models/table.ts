@@ -3,6 +3,7 @@
 import {
   activeEffects,
   attackNeedsRedirect,
+  bansheeAwake,
   bmrDrunkEffect,
   bmrKillableTargets,
   butlerMaster,
@@ -70,7 +71,8 @@ export function progressProjection(state: GameState): { done: number; total: num
 /** The phase-level facts the night, day and deal cards render. */
 /** Living players a nomination may start from; a registered-dead Zombuul cannot nominate. */
 export function nominatorChoices(state: GameState): Player[] {
-  return livingPlayers(state).filter(registersAlive);
+  const awake = bansheeAwake(state);
+  return orderedPlayers(state).filter((player) => registersAlive(player) || player.id === awake);
 }
 
 /**

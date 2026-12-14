@@ -37,7 +37,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `artist` | snv | capability:day-action | day.ts×2 | SNV-ARTIST-01 (host-choice, r3348) | capability + engine reference |
 | `assassin` | bmr | capability:night-step | bmr.ts×5 | BMR-ASSASSIN-01 (verified, r3273)<br>BMR-ASSASSIN-02 (verified, r3273) | capability + engine reference |
 | `balloonist` | unknown | capability:night-step, capability:information | model/state.ts×2 | CAR-BALLOONIST-01 (verified, r3392) | capability + engine reference |
-| `banshee` | unknown | — | night.ts×1 | CAR-BANSHEE-01 (host-choice, r3395) | engine branch |
+| `banshee` | unknown | — | night.ts×1 | CAR-BANSHEE-01 (verified, r3395) | engine branch |
 | `barber` | snv | capability:night-step, capability:death-step | sv.ts×5 | SNV-BARBER-01 (verified, r3341)<br>SNV-BARBER-02 (verified, r3341)<br>SNV-BARBER-03 (verified, r3341)<br>SNV-BARBER-04 (verified, r3341) | capability + engine reference |
 | `baron` | tb | — | — | TB-BARON-01 (verified, r3268) | declarative (shared mechanic) |
 | `bountyhunter` | unknown | capability:night-step, capability:information | night.ts×4, setup.ts×1 | CAR-BOUNTYHUNTER-01 (host-choice, r3396)<br>CAR-BOUNTYHUNTER-02 (host-choice, r3396)<br>CAR-BOUNTYHUNTER-03 (host-choice, r3396) | capability + engine reference |

@@ -145,6 +145,12 @@ character type differs from the last shown player's type; a drunk or poisoned
 Balloonist may still be shown any seat. `CAR-BALLOONIST-01` is `verified`, with
 the filtered options asserted in the engine and the sheet context.
 
+The Banshee's awakening is derived from the death record: only a Demon kill of
+a sober and healthy Banshee stores `demon: true` without `impaired`. From that
+record the engine offers the dead Banshee as a nominator twice per day, lets
+her vote without spending a token, and adds her second hand to the nomination
+count. `CAR-BANSHEE-01` is `verified`.
+
 ## Consequences
 
 - The carousel edition, the catalog record, the role module, the setup field,

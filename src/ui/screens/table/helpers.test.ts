@@ -15,7 +15,8 @@ import { systemPorts } from "../../../core/model/ports.ts";
 import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "../../../core/engine/command-versions.ts";
 import { sectsAndVioletsScript } from "../../../core/model/scripts.ts";
 import { createGame } from "../../../core/model/state.ts";
-import type { GameState, NightStep, Player, Role } from "../../../core/model/types.ts";
+import { nominatorChoices } from "../../../application/read-models/table.ts";
+import type { GameState, NightStep, Player, Role, RoleId } from "../../../core/model/types.ts";
 import { setUiLang, t as catalogT } from "../../i18n/strings.ts";
 import type { HistoryOutcome, PreviewOutcome } from "../../ports.ts";
 import {
@@ -1208,4 +1209,58 @@ test("starting or retargeting the countdown displays the new deadline before the
   assert.equal(countdownClock(Date.now() + 300_000).getSnapshot(), "05:00");
   assert.equal(countdownClock(Date.now() - 1).getSnapshot(), "00:00");
   assert.equal(countdownClock(null).getSnapshot(), "—");
+});
+
+test("the awakened Banshee joins the day's nominator choices (CAR-BANSHEE-01)", () => {
+  const roles: RoleId[] = ["banshee", "chef", "empath", "soldier", "imp"];
+  const state = createGame(5);
+  state.setup.count = 5;
+  state.setup.roles = roles.slice();
+  state.order.forEach((id, index) => {
+    state.players[id].roleId = roles[index]!;
+    state.players[id].shownRoleId = roles[index]!;
+  });
+  state.players["1"].alive = false;
+  state.deaths.push({
+    id: "death-banshee",
+    playerId: "1",
+    roleId: "banshee",
+    cause: "demon",
+    phase: "night",
+    number: 1,
+    at: "2026-01-01T00:00:00.000Z",
+    impaired: false,
+    livingBefore: 5,
+    demon: true,
+  });
+  assert.deepEqual(
+    nominatorChoices(state).map((player) => player.id),
+    ["1", "2", "3", "4", "5"],
+    "the dead awakened Banshee nominates while the living players still do",
+  );
+
+  const quiet = createGame(5);
+  quiet.setup.count = 5;
+  quiet.setup.roles = roles.slice();
+  quiet.order.forEach((id, index) => {
+    quiet.players[id].roleId = roles[index]!;
+    quiet.players[id].shownRoleId = roles[index]!;
+  });
+  quiet.players["1"].alive = false;
+  quiet.deaths.push({
+    id: "death-banshee-quiet",
+    playerId: "1",
+    roleId: "banshee",
+    cause: "ability",
+    phase: "night",
+    number: 1,
+    at: "2026-01-01T00:00:00.000Z",
+    impaired: false,
+    livingBefore: 5,
+  });
+  assert.equal(
+    nominatorChoices(quiet).some((player) => player.id === "1"),
+    false,
+    "a non-Demon kill leaves the Banshee unable to nominate",
+  );
 });

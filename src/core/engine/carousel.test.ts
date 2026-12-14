@@ -387,6 +387,97 @@ test("an impaired Balloonist may be shown any seat (CAR-BALLOONIST-01)", () => {
   );
 });
 
+test("the Demon's kill awakens the Banshee for two nominations (CAR-BANSHEE-01)", () => {
+  const { state, run, runtime } = startGameWith(BANSHEE_SCRIPT, BANSHEE_ASSIGNMENT, {});
+  kill(state, "1", "ability", { phase: "night", number: 1 }, { demon: true, ability: "imp" });
+  finishNight(state);
+  run("endNight", {});
+  run("openNominations", {});
+  assert.equal(state.phase, "day");
+  assert.equal(state.players["1"].alive, false);
+
+  run("nominate", { nominatorId: "1", nomineeId: "2" });
+  const first = state.day.nominations.at(-1)!;
+  run("recordVotes", { nominationId: first.id, voterIds: ["2"] });
+  run("nominate", { nominatorId: "1", nomineeId: "3" });
+  const second = state.day.nominations.at(-1)!;
+  run("recordVotes", { nominationId: second.id, voterIds: ["2"] });
+  assert.equal(state.day.nominations.length, 2, "the Banshee nominates twice");
+
+  const third = applyCommand(
+    state,
+    {
+      id: "banshee-third",
+      type: "nominate",
+      payload: { nominatorId: "1", nomineeId: "4" },
+      at: AT,
+    } as Command,
+    runtime,
+  );
+  assert.notEqual(third.status, "allowed", "a third nomination is refused");
+});
+
+test("a non-Demon kill or a poisoned Banshee never awakens (CAR-BANSHEE-01)", () => {
+  const nonDemon = startGameWith(BANSHEE_SCRIPT, BANSHEE_ASSIGNMENT, {});
+  kill(nonDemon.state, "1", "ability", { phase: "night", number: 1 }, { ability: "imp" });
+  finishNight(nonDemon.state);
+  nonDemon.run("endNight", {});
+  nonDemon.run("openNominations", {});
+  const rejected = applyCommand(
+    nonDemon.state,
+    {
+      id: "banshee-non-demon",
+      type: "nominate",
+      payload: { nominatorId: "1", nomineeId: "2" },
+      at: AT,
+    } as Command,
+    nonDemon.runtime,
+  );
+  assert.notEqual(rejected.status, "allowed", "a non-Demon kill does not awaken");
+
+  const poisoned = startGameWith(BANSHEE_SCRIPT, BANSHEE_ASSIGNMENT, {});
+  poison(poisoned.state, "1", "4");
+  kill(
+    poisoned.state,
+    "1",
+    "ability",
+    { phase: "night", number: 1 },
+    { demon: true, ability: "imp" },
+  );
+  finishNight(poisoned.state);
+  poisoned.run("endNight", {});
+  poisoned.run("openNominations", {});
+  const impaired = applyCommand(
+    poisoned.state,
+    {
+      id: "banshee-poisoned",
+      type: "nominate",
+      payload: { nominatorId: "1", nomineeId: "2" },
+      at: AT,
+    } as Command,
+    poisoned.runtime,
+  );
+  assert.notEqual(impaired.status, "allowed", "a poisoned Banshee does not awaken");
+});
+
+test("the awakened Banshee votes without a token and counts twice (CAR-BANSHEE-01)", () => {
+  const { state, run } = startGameWith(BANSHEE_SCRIPT, BANSHEE_ASSIGNMENT, {});
+  kill(state, "1", "ability", { phase: "night", number: 1 }, { demon: true, ability: "imp" });
+  finishNight(state);
+  run("endNight", {});
+  run("openNominations", {});
+  run("nominate", { nominatorId: "2", nomineeId: "3" });
+  const nomination = state.day.nominations.at(-1)!;
+  state.players["1"].voteToken = false;
+  run("recordVotes", { nominationId: nomination.id, voterIds: ["1", "2"] });
+  const stored = state.day.nominations.find((entry) => entry.id === nomination.id)!;
+  assert.equal(stored.count, 3, "two voters and the Banshee's second hand");
+  assert.deepEqual(stored.votes, ["1", "2"]);
+  assert.equal(state.players["1"].voteToken, false, "the Banshee spends no token");
+  assert.deepEqual(stored.deadVoters, ["1"]);
+  assert.deepEqual(stored.butlerWarning, []);
+});
+
 test("the Fisherman records one private advice per game (CAR-FISHERMAN-01)", () => {
   const { state, run, runtime } = startGameWith(FISHERMAN_SCRIPT, FISHERMAN_ASSIGNMENT, {});
   finishNight(state);

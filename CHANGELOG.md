@@ -18,6 +18,7 @@ All notable changes to Grimoria are recorded here. The format follows
 - Start new games under ruleset `tb-bmr-snv-2026-12-15`; earlier journal identities keep the Harpy step as the host-choice it recorded (#481).
 - Verify the Alsaahir's public guess and the Marionette's shown character: the engine sets the Alsaahir win from the real teams and validates the Marionette setup against the script, the bag and the Demon neighbour, and both rules carry a browser case (#481).
 - Verify the Balloonist's different-type sequence: the engine offers only seats whose character type differs from the player shown last night, while a drunk or poisoned Balloonist may be shown any seat (#481).
+- Verify the Banshee: after a Demon kill of a sober and healthy Banshee the engine offers her as a nominator twice per day, lets her vote without a token and counts her two hands in a nomination (#481).
 - Show the pinned wiki advice for the ten AL VS AL carousel characters in the role sheet, with a reviewed Russian translation and the tips builder's page aliases, so every scenario tab opens advice instead of an empty dialog (#481).
 
 ### Fixed
