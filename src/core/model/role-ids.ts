@@ -155,7 +155,7 @@ export const CAROUSEL_CHARACTERS = {
   banshee: {
     team: "townsfolk",
     edition: "carousel",
-    support: "requires-storyteller-choice",
+    support: "verified",
   },
   fisherman: {
     team: "townsfolk",

@@ -14,6 +14,19 @@ import { checkWin, kill, resolveDemonDeath } from "./death.ts";
 // choices, all three die. A player who chose to die but survived counts as
 // alive for that last check.
 
+/**
+ * Banshee r3395: "If the Demon kills you, all players learn this. From now on,
+ * you may nominate twice per day and vote twice per nomination." Only a Demon
+ * kill of a sober and healthy Banshee awakens the ability; the death record
+ * keeps both facts. Returns the awakened seat, or null.
+ */
+export function bansheeAwake(state: GameState): string | null {
+  const death = state.deaths.find(
+    (entry) => entry.roleId === "banshee" && entry.demon === true && entry.impaired !== true,
+  );
+  return death ? death.playerId : null;
+}
+
 export type AlHadikhiaOutcome =
   | { ok: true; deaths: Death[]; resurrected: string[] }
   | { ok: false; errorCode: string; error: string };

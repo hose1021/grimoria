@@ -3902,6 +3902,11 @@
       "name": "a Marionette shown as the Balloonist may add the Outsider (CAR-BALLOONIST-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::a non-Demon kill or a poisoned Banshee never awakens (CAR-BANSHEE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a non-Demon kill or a poisoned Banshee never awakens (CAR-BANSHEE-01)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::a non-Demon or impaired Banshee death stays silent (CAR-BANSHEE-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "a non-Demon or impaired Banshee death stays silent (CAR-BANSHEE-01)"
@@ -3967,6 +3972,11 @@
       "name": "the Alsaahir wins for good on a correct public guess (CAR-ALSAAHIR-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::the awakened Banshee votes without a token and counts twice (CAR-BANSHEE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the awakened Banshee votes without a token and counts twice (CAR-BANSHEE-01)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::the Balloonist learns one player each night (CAR-BALLOONIST-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "the Balloonist learns one player each night (CAR-BALLOONIST-01)"
@@ -3990,6 +4000,11 @@
       "key": "src/core/engine/carousel.test.ts::the dead Plague Doctor records the gained Minion ability once (CAR-PLAGUEDOCTOR-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "the dead Plague Doctor records the gained Minion ability once (CAR-PLAGUEDOCTOR-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Demon's kill awakens the Banshee for two nominations (CAR-BANSHEE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Demon's kill awakens the Banshee for two nominations (CAR-BANSHEE-01)"
     },
     {
       "key": "src/core/engine/carousel.test.ts::the Demon's kill of the Banshee is announced publicly (CAR-BANSHEE-01)",
@@ -11560,6 +11575,11 @@
       "key": "src/ui/screens/table/helpers.test.ts::stepTitle names the role, the system step or the generic step",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "stepTitle names the role, the system step or the generic step"
+    },
+    {
+      "key": "src/ui/screens/table/helpers.test.ts::the awakened Banshee joins the day's nominator choices (CAR-BANSHEE-01)",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "the awakened Banshee joins the day's nominator choices (CAR-BANSHEE-01)"
     },
     {
       "key": "src/ui/screens/table/helpers.test.ts::the day-help count names the role forms plus the host actions the sheet shows",

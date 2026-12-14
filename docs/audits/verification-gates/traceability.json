@@ -35549,7 +35549,7 @@
     {
       "id": "CAR-BANSHEE-01",
       "role": "banshee",
-      "level": "host-choice",
+      "level": "verified",
       "revision": "r3395",
       "citations": [
         {
@@ -35559,6 +35559,22 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "a non-Demon or impaired Banshee death stays silent (CAR-BANSHEE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Demon's kill awakens the Banshee for two nominations (CAR-BANSHEE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a non-Demon kill or a poisoned Banshee never awakens (CAR-BANSHEE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the awakened Banshee votes without a token and counts twice (CAR-BANSHEE-01)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "the awakened Banshee joins the day's nominator choices (CAR-BANSHEE-01)"
         }
       ],
       "source": "registry"
@@ -41605,12 +41621,37 @@
         "src/ui/screens/table/step-context.test.ts",
         "src/ui/screens/table/step-context.ts"
       ]
+    },
+    {
+      "id": "UI-092",
+      "surface": "Table / day nominations and votes",
+      "element": "Awakened Banshee nomination and double vote",
+      "mechanism": "host choice",
+      "ruleIds": [
+        "CAR-BANSHEE-01"
+      ],
+      "source": "src/application/read-models/table.ts nominatorChoices; src/ui/screens/table/dialogs.tsx player vote count; src/core/engine/day.ts nominate recordVotes",
+      "tests": "src/core/engine/carousel.test.ts; src/ui/screens/table/helpers.test.ts",
+      "evidence": "CONTRACT_TESTED",
+      "status": "COMPLIANT",
+      "note": "After a Demon kill of a sober and healthy Banshee, the day's nominator picker includes the dead Banshee, who may nominate twice; her vote needs no token and counts twice.",
+      "command": "nominate / recordVotes",
+      "display": "The nominator choices and the player vote count.",
+      "action": "Nominate twice and record the two hands.",
+      "validation": "Only an awakened Banshee may nominate dead and twice; the vote count adds her second hand.",
+      "stateEffect": "Two nominations, a tokenless vote and the doubled count.",
+      "testRefs": [
+        "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
+        "src/core/engine/day.ts",
+        "src/ui/screens/table/helpers.test.ts"
+      ]
     }
   ],
   "summary": {
     "officialRules": 523,
     "engineRules": 193,
-    "uiContracts": 89,
+    "uiContracts": 90,
     "ENGINE_VERIFIED": 392,
     "UI_COVERED": 210,
     "ROLE_LEVEL_ONLY": 107,
