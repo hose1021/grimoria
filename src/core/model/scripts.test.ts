@@ -56,7 +56,7 @@ function customScript(roles: RoleId[] = SCRIPT_ROLES): Script {
   };
 }
 
-test("bundled scripts list every playable scenario, including the Al vs Al beta", () => {
+test("bundled scripts list every playable scenario, including the released Al vs Al script", () => {
   assert.deepEqual(
     OFFICIAL_SCRIPTS.map((entry) => entry.id),
     ["tb", "bmr", "snv", "alvsal"],
@@ -68,7 +68,7 @@ test("bundled scripts list every playable scenario, including the Al vs Al beta"
   const alsa = OFFICIAL_SCRIPTS.find((entry) => entry.id === "alvsal")!;
   assert.equal(alsa.name, "AL VS AL 2.3");
   assert.equal(alsa.roleCount, 24);
-  assert.equal(alsa.status, "beta");
+  assert.equal(alsa.status, undefined, "the scenario is released");
 });
 
 test("the bundled Al vs Al scenario carries the 24-role roster", () => {

@@ -17,12 +17,13 @@ import {
   pruneDeadSteps,
   replaceCharacter,
   recordSvOutcome,
+  manualCorrection,
 } from "./index.ts";
 import { applyBmrGoonTrigger } from "./bmr.ts";
 import { EVIL_TWIN_SHOWN_RULESET_VERSION } from "./command-versions.ts";
 import { isImpaired } from "./effects.ts";
 import { buildMixedNightQueue, makeRoleStep } from "./night.ts";
-import { createGame } from "../model/state.ts";
+import { createGame, publicGameView } from "../model/state.ts";
 import { systemPorts } from "../model/ports.ts";
 import { roleTeam } from "../model/rules.ts";
 import type { GameState, NightStep, RoleId } from "../model/types.ts";
@@ -407,6 +408,132 @@ test("a second living Demon blocks the Scarlet Woman's inheritance (JINX-FANGGU-
   });
   assert.equal(outcome.inherited, false);
   assert.equal(state.players["3"].roleId, "scarletwoman");
+});
+
+test("the Scarlet Woman inherits the Al-Hadikhia (JINX-ALHADIKHIA-01)", () => {
+  const state = mixed(["alhadikhia", "scarletwoman", "chef", "empath", "librarian", "drunk"], {
+    "1": "alhadikhia",
+    "2": "scarletwoman",
+    "3": "chef",
+    "4": "empath",
+    "5": "librarian",
+    "6": "drunk",
+  });
+  state.players["1"]!.alive = false;
+  const outcome = resolveDemonDeath(state, {
+    playerId: "1",
+    roleId: "alhadikhia",
+    cause: "execution",
+    livingBefore: 6,
+  });
+  assert.equal(outcome.inherited, true);
+  assert.equal(state.players["2"]!.roleId, "alhadikhia");
+});
+
+test("the Plague Doctor's gained Baron ability is applied by the host (JINX-PLAGUEDOCTOR-01)", () => {
+  const state = mixed(
+    ["plaguedoctor", "baron", "chef", "empath", "soldier", "recluse", "drunk", "poisoner", "imp"],
+    {
+      "1": "plaguedoctor",
+      "2": "baron",
+      "3": "chef",
+      "4": "empath",
+      "5": "soldier",
+      "6": "recluse",
+      "7": "poisoner",
+      "8": "imp",
+    },
+  );
+  kill(state, "1", "ability", { phase: "night", number: 2 }, { ability: "imp" });
+  appendConditionalSteps(state);
+  assert.equal(
+    state.log.some((entry) => entry.title === "Чумной доктор: смерть"),
+    true,
+    "the trigger records the gained ability",
+  );
+  const change = manualCorrection(state, {
+    kind: "role",
+    playerId: "5",
+    value: "drunk",
+    reason: "Плагиат Барона: игрок становится Изгоем.",
+  });
+  assert.equal(change.ok, true);
+  assert.equal(state.players["5"]!.roleId, "drunk");
+  assert.equal(state.players["5"]!.team, "good");
+});
+
+test("the Plague Doctor's gained Marionette ability is applied by the host (JINX-PLAGUEDOCTOR-03)", () => {
+  const state = mixed(
+    [
+      "plaguedoctor",
+      "baron",
+      "chef",
+      "empath",
+      "soldier",
+      "recluse",
+      "poisoner",
+      "imp",
+      "marionette",
+    ],
+    {
+      "1": "plaguedoctor",
+      "2": "baron",
+      "3": "chef",
+      "4": "empath",
+      "5": "soldier",
+      "6": "recluse",
+      "7": "poisoner",
+      "8": "imp",
+    },
+  );
+  kill(state, "1", "ability", { phase: "night", number: 2 }, { ability: "imp" });
+  appendConditionalSteps(state);
+  assert.equal(
+    state.log.some((entry) => entry.title === "Чумной доктор: смерть"),
+    true,
+    "the trigger records the gained ability",
+  );
+  const roleChange = manualCorrection(state, {
+    kind: "role",
+    playerId: "4",
+    value: "marionette",
+    reason: "Плагиат Марионетки: сосед Демона становится Марионеткой.",
+  });
+  assert.equal(roleChange.ok, true);
+  const mask = manualCorrection(state, {
+    kind: "shown",
+    playerId: "4",
+    value: "chef",
+    reason: "Марионетка считает себя Горожанином.",
+  });
+  assert.equal(mask.ok, true);
+  assert.equal(state.players["4"]!.roleId, "marionette");
+  assert.equal(state.players["4"]!.shownRoleId, "chef");
+  assert.equal(state.players["4"]!.team, "evil");
+});
+
+test("the Plague Doctor's gained Spy ability keeps the grimoire private (JINX-PLAGUEDOCTOR-05)", () => {
+  const state = mixed(["plaguedoctor", "spy", "chef", "empath", "poisoner", "imp"], {
+    "1": "plaguedoctor",
+    "2": "spy",
+    "3": "chef",
+    "4": "empath",
+    "5": "poisoner",
+    "6": "imp",
+  });
+  kill(state, "1", "ability", { phase: "night", number: 2 }, { ability: "imp" });
+  appendConditionalSteps(state);
+  assert.equal(
+    state.log.some((entry) => entry.title === "Чумной доктор: смерть"),
+    true,
+    "the trigger records the gained ability",
+  );
+  assert.equal(state.players["2"]!.roleId, "spy");
+  assert.equal(
+    JSON.stringify(publicGameView(state)).includes("chef"),
+    false,
+    "the grimoire stays with the host and the informed Minion",
+  );
 });
 
 test("a Drunk's failed non-information ability is a Mathematician abnormality (JINX-DRUNK-02)", () => {

@@ -8,7 +8,13 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Added
 
-- Offer three recommended starting bags at every player count for the AL VS AL 2.3 beta scenario, so its Recommended tab opens ready-to-deal rosters instead of an empty list (#481).
+- Offer three recommended starting bags at every player count for the AL VS AL 2.3 scenario, so its Recommended tab opens ready-to-deal rosters instead of an empty list (#481).
+- Offer the Balloonist's printed +0 or +1 Outsider choice in the bag, including a Marionette shown as the Balloonist, so a legal AL VS AL or custom setup no longer fails on composition (#481).
+- Register the 18 official jinx pairs whose two characters the app implements, each with an explicit status and evidence; the four pairs inside AL VS AL 2.3 stay Storyteller-resolved, so the scenario keeps its automatic queue (#481).
+
+### Fixed
+
+- Reloading a saved AL VS AL game keeps its scenario and roster instead of opening a fresh setup (#481).
 
 ## [0.21.0] - 2026-12-14
 

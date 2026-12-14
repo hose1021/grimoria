@@ -36,6 +36,7 @@ export function setupErrors(state: GameState): SetupProblem[] {
     lunaticShownId: state.setup.lunaticShownId,
     pool: state.script.roles,
     godfatherOutsider: state.setup.godfatherOutsider || 1,
+    balloonistOutsider: state.setup.balloonistOutsider === 1 ? 1 : 0,
     teamOf,
   });
   if (

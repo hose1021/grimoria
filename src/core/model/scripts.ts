@@ -75,7 +75,6 @@ export const OFFICIAL_SCRIPTS: readonly BundledScript[] = [
     supported: true,
     roleCount: 24,
     author: "Ekin",
-    status: "beta",
   },
 ];
 

@@ -1133,6 +1133,9 @@ export default {
   "error.marionette-outside-script":
     "The Marionette's shown character is not in the selected script.",
   "error.marionette-inplay": "The Marionette's shown character must not be in play.",
+  "error.balloonist-outsider": "Invalid Balloonist Outsider shift.",
+  "error.balloonist-unused":
+    "The Outsider shift needs a Balloonist in play or a Marionette shown as the Balloonist.",
   "error.marionette-unused":
     "The Marionette's shown character is set but no Marionette is in play.",
   "error.marionette-neighbor": "The Marionette must sit next to the Demon.",
@@ -1279,6 +1282,10 @@ export default {
   godfatherMinus: "−1 Outsider",
   godfatherHint:
     "The Godfather adds or removes one Outsider. Choose the variant, then build the bag.",
+  balloonistSetup: "Balloonist setup",
+  balloonistPlus: "+1 Outsider",
+  balloonistZero: "+0 Outsiders",
+  balloonistHint: "The Balloonist may add one Outsider. Choose the variant, then build the bag.",
   lunaticShown: "Lunatic sees",
   lunaticBluffs: "Lunatic bluffs",
   "ui.lunaticFollowDemon": "Follow the selected Demon",
