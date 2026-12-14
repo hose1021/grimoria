@@ -4,7 +4,7 @@ import { parseSheetRoute, sheetPath } from "./sheet-route.ts";
 
 test("edition links preserve their language and select the named edition", () => {
   for (const lang of ["ru", "en", "az"]) {
-    for (const edition of ["tb", "bmr", "snv"] as const) {
+    for (const edition of ["tb", "bmr", "snv", "alvsal"] as const) {
       const path = sheetPath(lang, edition);
       assert.deepEqual(parseSheetRoute(path), { lang, edition });
     }

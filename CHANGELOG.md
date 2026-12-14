@@ -8,6 +8,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Added
 
+- Add the AL VS AL 2.3 scenario to the role sheet, so the read-only reference lists its 24 characters in every language beside the three core scenarios (#481).
 - Offer three recommended starting bags at every player count for the AL VS AL 2.3 scenario, so its Recommended tab opens ready-to-deal rosters instead of an empty list (#481).
 - Offer the Balloonist's printed +0 or +1 Outsider choice in the bag, including a Marionette shown as the Balloonist, so a legal AL VS AL or custom setup no longer fails on composition (#481).
 - Register the 18 official jinx pairs whose two characters the app implements, each with an explicit status and evidence; the four pairs inside AL VS AL 2.3 stay Storyteller-resolved, so the scenario keeps its automatic queue (#481).

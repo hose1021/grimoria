@@ -12685,6 +12685,33 @@ async function legacyRoutesAndSheet() {
     /Sects and Violets · 25 roles/,
   );
 
+  // The bundled AL VS AL 2.3 scenario reads its roster from the script, with no
+  // Travellers of its own, and the route opens it directly.
+  await page.locator('[data-scenario="alvsal"]').click();
+  await page.waitForFunction(() => document.querySelectorAll(".sheet-role").length === 24);
+  assert.equal(await page.locator('[data-scenario="alvsal"]').getAttribute("aria-pressed"), "true");
+  assert.deepEqual(await sheetTeamCounts(), { townsfolk: 13, outsider: 5, minion: 5, demon: 1 });
+  assert.equal(await page.locator('[data-role-id="alhadikhia"]').count(), 1);
+  assert.equal(await page.locator('[data-role-id="mayor"]').count(), 0);
+  assert.match(
+    (await page.locator("[data-sheet-summary]").textContent()) ?? "",
+    /AL VS AL 2\.3 · 24 roles/,
+  );
+  assert.equal(
+    await page.locator("[data-travellers]").count(),
+    0,
+    "the script prints no Travellers, so the toggle is absent",
+  );
+  await overflow();
+  await sheetRoute("/sheet/en/alvsal");
+  await page.waitForSelector(".sheet-page");
+  assert.equal(
+    await page.locator('[data-scenario="alvsal"]').getAttribute("aria-pressed"),
+    "true",
+    "the route selects the Al vs Al scenario",
+  );
+  assert.equal(await page.locator(".sheet-role").count(), 24);
+
   await page.locator('[data-scenario="all"]').click();
   await page.waitForFunction(() => document.querySelectorAll(".sheet-role").length === 72);
   assert.deepEqual(await sheetTeamCounts(), { townsfolk: 39, outsider: 12, minion: 12, demon: 9 });
