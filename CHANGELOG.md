@@ -6,6 +6,12 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.22.1] - 2026-12-14
+
+### Fixed
+
+- Show each player's role badge and team-coloured role name on the setup seat screen, behind a Storyteller-only "Show roles" control so the default seat route stays names-only (#481).
+
 ## [0.22.0] - 2026-12-14
 
 ### Added
