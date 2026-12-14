@@ -71,6 +71,7 @@ export interface StepOptions {
   resurrectId?: string | null;
   roleId?: string | null;
   drunkId?: string | null;
+  liveChoices?: Record<string, boolean>;
 }
 
 export interface NominationOptions {
@@ -172,6 +173,7 @@ export interface CommandPayloads {
     drunkId?: string | null;
     deathIds?: string[];
     poisonId?: string | null;
+    liveChoices?: Record<string, boolean>;
   };
   endNight: Record<string, never>;
   skipStep: { key: string; reason?: string };
@@ -309,6 +311,7 @@ export const PAYLOAD_SCHEMA = {
     drunkId: nullableString,
     deathIds: stringArray,
     poisonId: nullableString,
+    liveChoices: object,
   },
   endNight: {},
   skipStep: { key: requiredString, reason: string },

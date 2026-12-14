@@ -133,7 +133,8 @@ export type StepBlocker =
   | "drunk"
   | "given"
   | "redirect"
-  | "poison";
+  | "poison"
+  | "choices";
 
 export interface StepGate {
   needsSetup: boolean;
@@ -143,6 +144,7 @@ export interface StepGate {
   needsRole?: boolean;
   needsDrunk?: boolean;
   needsPoison?: boolean;
+  needsChoices?: boolean;
 }
 
 /** Every unanswered mandatory decision, in the order the card explains it. */
@@ -152,6 +154,7 @@ export function stepBlockers(gate: StepGate): StepBlocker[] {
   if (gate.targetsIncomplete) blockers.push("targets");
   if (gate.needsRole) blockers.push("role");
   if (gate.needsDrunk) blockers.push("drunk");
+  if (gate.needsChoices) blockers.push("choices");
   if (gate.needsGiven) blockers.push("given");
   if (gate.needsRedirect) blockers.push("redirect");
   if (gate.needsPoison) blockers.push("poison");
@@ -166,6 +169,7 @@ export function blockerText(blocker: StepBlocker, minTargets: number, t: Transla
   if (blocker === "drunk") return t("ui.blockDrunk");
   if (blocker === "given") return t("ui.blockGiven");
   if (blocker === "poison") return t("error.56");
+  if (blocker === "choices") return t("ui.blockChoices");
   return t("ui.blockRedirect");
 }
 
@@ -181,6 +185,7 @@ export function blockerActionText(blocker: StepBlocker, t: Translate): string {
   if (blocker === "drunk") return t("ui.needDrunk");
   if (blocker === "given") return t("ui.needGiven");
   if (blocker === "poison") return t("bmrPoisonChoice");
+  if (blocker === "choices") return t("ui.needChoices");
   return t("ui.needRedirect");
 }
 

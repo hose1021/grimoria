@@ -76,12 +76,41 @@ function drafts(
     bmrRoles: new Map<string, RoleId>(guess ? [[key, guess]] : []),
     bmrDrunk: new Map(),
     bmrPoison: new Map(),
+    alhadikhiaChoices: new Map(),
   };
 }
 
 function keyOf(state: GameState, step: NightStep): string {
   return `${state.createdAt}:${state.night.number}:${step.key}`;
 }
+
+test("an Al-Hadikhia step blocks until each of the three choices is recorded (CAR-ALHADIKHIA-02)", () => {
+  const state = svDemonState();
+  const step: NightStep = {
+    ...svDemonStep(),
+    key: "n2-1-alhadikhia-1",
+    roleId: "alhadikhia",
+    sv: false,
+    bmr: false,
+    targetMode: "po",
+    minTargets: 0,
+    maxTargets: 3,
+    actorId: "1",
+  };
+  const key = keyOf(state, step);
+  const source = drafts(key, ["2", "3", "5"], undefined);
+  const pending = stepContext(state, source, step);
+  assert.ok(pending.blockers.includes("choices"), "a missing choice blocks the step");
+  assert.deepEqual(pending.payload.liveChoices, {});
+
+  source.alhadikhiaChoices.set(key, { "2": true, "3": false });
+  assert.ok(stepContext(state, source, step).blockers.includes("choices"));
+
+  source.alhadikhiaChoices.set(key, { "2": true, "3": false, "5": true });
+  const ready = stepContext(state, source, step);
+  assert.deepEqual(ready.blockers, []);
+  assert.deepEqual(ready.payload.liveChoices, { "2": true, "3": false, "5": true });
+});
 
 test("a Gambler guess on a Recluse asks the Storyteller before completion", () => {
   const state = svDemonState();

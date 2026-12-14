@@ -120,6 +120,8 @@ export interface TableDrafts {
   putBmrDrunk(key: string, value: string | null): void;
   bmrPoison: Map<string, string | null>;
   putBmrPoison(key: string, value: string | null): void;
+  alhadikhiaChoices: Map<string, Record<string, boolean>>;
+  putAlhadikhiaChoices(key: string, value: Record<string, boolean>): void;
   /** Clears every draft a completed step leaves behind. */
   clearStep(key: string): void;
   /** Closes the overlay and resets the drafts it owned. */
@@ -162,6 +164,9 @@ export function useTableDrafts(
   const bmrRoles = useMap<string | null>(restoredMap(restored, restored?.bmrRoles));
   const bmrDrunk = useMap<string | null>(restoredMap(restored, restored?.bmrDrunk));
   const bmrPoison = useMap<string | null>(restoredMap(restored, restored?.bmrPoison));
+  const alhadikhiaChoices = useMap<Record<string, boolean>>(
+    restoredMap(restored, restored?.alhadikhiaChoices),
+  );
 
   const clearStep = useCallback(
     (key: string) => {
@@ -174,6 +179,7 @@ export function useTableDrafts(
       bmrRoles.drop(key);
       bmrDrunk.drop(key);
       bmrPoison.drop(key);
+      alhadikhiaChoices.drop(key);
     },
     [
       targets,
@@ -185,6 +191,7 @@ export function useTableDrafts(
       bmrRoles,
       bmrDrunk,
       bmrPoison,
+      alhadikhiaChoices,
     ],
   );
 
@@ -263,6 +270,8 @@ export function useTableDrafts(
     putBmrDrunk: bmrDrunk.put,
     bmrPoison: bmrPoison.map,
     putBmrPoison: bmrPoison.put,
+    alhadikhiaChoices: alhadikhiaChoices.map,
+    putAlhadikhiaChoices: alhadikhiaChoices.put,
     clearStep,
     closeOverlay,
   };

@@ -16,7 +16,7 @@ const MODEL_ROOT = join(SRC_ROOT, "core", "model");
 // The shared resolution writers and their engine owners. A new owner is a
 // reviewed line here; a writer call anywhere else is a broken boundary.
 const WRITER_OWNERS: Readonly<Record<string, readonly string[]>> = {
-  kill: ["ability.ts", "bmr.ts", "day.ts", "death.ts", "pukka.ts", "sv.ts"],
+  kill: ["ability.ts", "bmr.ts", "carousel.ts", "day.ts", "death.ts", "pukka.ts", "sv.ts"],
   setWinner: ["commands.ts", "day.ts", "death.ts", "sv.ts"],
   replaceCharacter: ["sv.ts"],
   swapCharacters: ["sv.ts"],

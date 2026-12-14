@@ -508,8 +508,118 @@ test("the Al-Hadikhia chooses three players on later nights (CAR-ALHADIKHIA-01)"
   );
   assert.notEqual(rejected.status, "allowed");
 
-  run("completeNightStep", { key: step.key, targetIds: ["2", "3", "4"] });
+  run("completeNightStep", {
+    key: step.key,
+    targetIds: ["2", "3", "4"],
+    liveChoices: { "2": true, "3": true, "4": true },
+  });
   assert.deepEqual(stepFor(state, "alhadikhia").targetIds, ["2", "3", "4"]);
+});
+
+test("the Al-Hadikhia resolves each player's live or die choice (CAR-ALHADIKHIA-02)", () => {
+  const { state, run, runtime } = startGameWith(ALHADIKHIA_SCRIPT, ALHADIKHIA_ASSIGNMENT, {});
+  // Complete the first night through the journal so the replay has every step
+  // resolved before the night-two Al-Hadikhia step.
+  const firstNight = Array.from(state.night.queue);
+  for (const step of firstNight) {
+    if (step.done || step.skipped) continue;
+    if (step.roleId === "poisoner") run("completeNightStep", { key: step.key, targetIds: ["2"] });
+    else if (step.roleId === "chef" || step.roleId === "empath")
+      run("completeNightStep", { key: step.key, given: { kind: "number", value: 0 } });
+    else run("completeNightStep", { key: step.key });
+  }
+  run("endNight", {});
+  run("endDay", {});
+  const step = stepFor(state, "alhadikhia");
+  run("completeNightStep", {
+    key: step.key,
+    targetIds: ["2", "3", "5"],
+    liveChoices: { "2": false, "3": true, "5": true },
+  });
+  assert.equal(state.players["2"]!.alive, false, "the player who chose death dies");
+  assert.equal(state.players["3"]!.alive, true, "the player who chose life lives");
+  assert.equal(state.players["5"]!.alive, true);
+  assert.deepEqual(stepFor(state, "alhadikhia").liveChoices, { "2": false, "3": true, "5": true });
+
+  const replayed = replay(state.journal, runtime);
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+});
+
+test("an all-live Al-Hadikhia choice kills all three (CAR-ALHADIKHIA-02)", () => {
+  const { state, run } = startGameWith(ALHADIKHIA_SCRIPT, ALHADIKHIA_ASSIGNMENT, {});
+  finishNight(state);
+  run("endNight", {});
+  run("endDay", {});
+  const step = stepFor(state, "alhadikhia");
+  run("completeNightStep", {
+    key: step.key,
+    targetIds: ["2", "3", "5"],
+    liveChoices: { "2": true, "3": true, "5": true },
+  });
+  for (const id of ["2", "3", "5"]) {
+    assert.equal(state.players[id]!.alive, false, id + " dies when all chose life");
+  }
+});
+
+test("an Al-Hadikhia life choice resurrects a dead player (CAR-ALHADIKHIA-02)", () => {
+  const { state, run } = startGameWith(ALHADIKHIA_SCRIPT, ALHADIKHIA_ASSIGNMENT, {});
+  finishNight(state);
+  run("endNight", {});
+  run("endDay", {});
+  kill(state, "2", "ability", { phase: "night", number: 2 });
+  const step = stepFor(state, "alhadikhia");
+  run("completeNightStep", {
+    key: step.key,
+    targetIds: ["2", "3", "5"],
+    liveChoices: { "2": true, "3": false, "5": true },
+  });
+  assert.equal(state.players["2"]!.alive, true, "the dead player who chose life returns");
+  assert.equal(state.players["3"]!.alive, false);
+  assert.equal(state.players["5"]!.alive, true);
+});
+
+test("a protected Al-Hadikhia target counts as alive for the all-live rule (CAR-ALHADIKHIA-02)", () => {
+  const { state, run } = startGameWith(ALHADIKHIA_SCRIPT, ALHADIKHIA_ASSIGNMENT, {});
+  finishNight(state);
+  run("endNight", {});
+  run("endDay", {});
+  const step = stepFor(state, "alhadikhia");
+  run("completeNightStep", {
+    key: step.key,
+    targetIds: ["2", "3", "4"],
+    liveChoices: { "2": true, "3": true, "4": false },
+  });
+  assert.equal(state.players["4"]!.alive, true, "the Soldier is safe from the Demon");
+  assert.equal(state.players["2"]!.alive, false, "the other live choices still all die");
+  assert.equal(state.players["3"]!.alive, false);
+});
+
+test("the Al-Hadikhia refuses a missing choice and accepts choosing no one (CAR-ALHADIKHIA-02)", () => {
+  const { state, run, runtime } = startGameWith(ALHADIKHIA_SCRIPT, ALHADIKHIA_ASSIGNMENT, {});
+  finishNight(state);
+  run("endNight", {});
+  run("endDay", {});
+  const step = stepFor(state, "alhadikhia");
+  const rejected = applyCommand(
+    state,
+    {
+      id: "alhadikhia-missing-choice",
+      type: "completeNightStep",
+      payload: { key: step.key, targetIds: ["2", "3", "5"], liveChoices: { "2": true } },
+      at: AT,
+    } as Command,
+    runtime,
+  );
+  assert.notEqual(rejected.status, "allowed");
+  assert.equal(stepFor(state, "alhadikhia").done, false);
+  assert.equal(state.players["2"]!.alive, true);
+
+  run("completeNightStep", { key: step.key, targetIds: [] });
+  assert.equal(stepFor(state, "alhadikhia").done, true);
+  assert.equal(state.players["2"]!.alive, true);
+  assert.equal(state.players["3"]!.alive, true);
+  assert.equal(state.players["5"]!.alive, true);
 });
 
 test("the dead Plague Doctor records the gained Minion ability once (CAR-PLAGUEDOCTOR-01)", () => {

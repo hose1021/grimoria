@@ -101,6 +101,7 @@ function draft(key: string, targets: string[]): StepDraft {
     bmrRoles: null,
     bmrDrunk: null,
     bmrPoison: null,
+    alhadikhiaChoices: null,
   };
 }
 

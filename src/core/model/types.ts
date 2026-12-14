@@ -310,6 +310,8 @@ export interface NightStep {
   /** The frozen redirect answer for a resolved Sects & Violets attack on the Mayor. */
   redirectId?: string | null;
   targetIds?: string[];
+  /** Al-Hadikhia r3492: each chosen player's secret live (true) or die choice. */
+  liveChoices?: Record<string, boolean>;
   done?: boolean;
   pending?: PendingStep | null;
   bmr?: boolean;

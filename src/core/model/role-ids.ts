@@ -185,7 +185,7 @@ export const CAROUSEL_CHARACTERS = {
   alhadikhia: {
     team: "demon",
     edition: "carousel",
-    support: "requires-storyteller-choice",
+    support: "verified",
   },
 } as const satisfies Record<string, CharacterRecord>;
 

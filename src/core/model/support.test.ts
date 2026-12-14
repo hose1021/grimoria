@@ -208,6 +208,24 @@ test("a script reports the three support levels instead of claiming full support
   assert.equal(mixed.roles.goon, "verified");
 });
 
+test("the screen support list reads the carousel edition, not unsupported (SYS-SCRIPTS-07)", () => {
+  for (const id of CAROUSEL_ROLE_IDS) {
+    const entry = roleSupportEntries([id])[0];
+    assert.ok(entry, id + " has no screen entry");
+    assert.equal(
+      entry.status,
+      (
+        {
+          verified: "verified",
+          "requires-storyteller-choice": "host-choice",
+          unsupported: "unsupported",
+        } as const
+      )[roleSupport(id).level],
+      id + " disagrees with its carousel record",
+    );
+  }
+});
+
 test("every character has a screen support entry, so no manual fallback is silent", () => {
   const expected = {
     verified: "verified",

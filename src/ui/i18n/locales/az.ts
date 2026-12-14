@@ -833,6 +833,7 @@ export default {
   "ui.blockSecrets": "Gizli quraşdırma tamamlanmayıb. Gizli bölməni açın.",
   "ui.blockTargets": "Əvvəlcə hədəf seçin: {count}.",
   "ui.blockGiven": "Məlumat üzrə məcburi qərar verilməyib.",
+  "ui.blockChoices": "Üç oyunçunun hər biri üçün seçimi qeyd edin.",
   "ui.hostAnswer": "Hekayəçinin cavabı",
   "ui.choosePair": "Cütü seçin",
   "hostChoice.false-information": "Yalan məlumat: Hekayəçi oyunçunun nə eşidəcəyini seçir.",
@@ -883,6 +884,7 @@ export default {
   "ui.needRole": "Rol seçin",
   "ui.needDrunk": "Sərxoşu seçin",
   "ui.needGiven": "Məlumatı seçin",
+  "ui.needChoices": "Yaşamaq və ya ölmək seçimini qeyd edin",
   "ui.needRedirect": "Mer üçün qərar verin",
   "ui.quietStep": "Effekt və nəticə yoxdur.",
   "ui.nextWake": "Sonra: {name}",
@@ -1124,6 +1126,7 @@ export default {
   "error.marionette-outside-script":
     "Marionetkaya göstərilən personaj seçilmiş ssenariyə daxil deyil.",
   "error.marionette-inplay": "Marionetkaya göstərilən personaj oyunda olmamalıdır.",
+  "error.alhadikhia-choices": "Hər oyunçunun yaşamaq və ya ölmək seçimini qeyd edin.",
   "error.balloonist-outsider": "Yanlış Balonçı Kənar sürüşməsi.",
   "error.balloonist-unused":
     "Kənarçı sürüşməsi üçün oyunda Balonçı və ya Balonçı kimi göstərilən Marionetka lazımdır.",
@@ -1470,6 +1473,9 @@ export default {
     "Balonçıya keçən gecəkindən fərqli personaj tipində olan oyunçu göstərin.",
   "note.carousel.harpy":
     "İki oyunçu seçin: sabah birinci ikincinin pis olduğuna dəlidir, ya da biri və ya hər ikisi ölə bilər.",
+  alhadikhiaChoices: "Kim yaşamağı, kim ölməyi seçdi",
+  alhadikhiaLive: "Yaşamaq",
+  alhadikhiaDie: "Ölmək",
   "note.carousel.alhadikhia":
     "Üç oyunçu seçin, hamı kimləri seçdiyinizi bilir. Hər biri səssizcə yaşamaq və ya ölmək qərarı verir; hamı yaşasa, hamı ölür.",
   alignmentGood: "Yaxşı qazanır",

@@ -1,6 +1,6 @@
 # ADR 0009: Bounty Hunter mechanics and the carousel edition
 
-- Status: Implemented for the Bounty Hunter in [#763](https://github.com/hose1021/grimoria/pull/763) and [#764](https://github.com/hose1021/grimoria/pull/764); the remaining carousel characters and their official pairs are implemented in [#481](https://github.com/hose1021/grimoria/issues/481). The AL VS AL 2.3 scenario is released as an automatic host-choice scenario, not as a certified `verified` roster.
+- Status: Implemented for the Bounty Hunter in [#763](https://github.com/hose1021/grimoria/pull/763) and [#764](https://github.com/hose1021/grimoria/pull/764); the remaining carousel characters and their official pairs are implemented in [#481](https://github.com/hose1021/grimoria/issues/481). The Al-Hadikhia resolves its three choices in the engine and is `verified`; the AL VS AL 2.3 scenario stays an automatic host-choice scenario because its other printed choices remain the Storyteller's.
 - Date: 2026-12-13
 - Extends: [ADR 0003](0003-script-agnostic-engine.md), [ADR 0007](0007-manual-sandbox-scripts.md)
 - Sources: Bounty Hunter r3396, official nightsheet snapshot 2026-11-03
@@ -93,6 +93,17 @@ additive and optional, like `bountyHunterOutsider`'s neighbour
 The Plague Doctor trigger records the gained Minion ability and the host applies
 it with the existing role and shown-role corrections, so the four pairs inside
 AL VS AL 2.3 are `requires-storyteller-choice`, not `unsupported`.
+
+### 8. The Al-Hadikhia resolves its three choices
+
+The Al-Hadikhia step takes zero or three public targets. The host records each
+chosen player's secret live or die choice; the engine then returns a dead
+player who chose life, kills a living player who chose death unless protection
+stops it, and kills all three when all three are alive after those choices. A
+protected player who chose death counts as alive for that last check. The
+choices stay out of public and player projections; the three chosen players are
+public. The role is `verified` because the only table input is each player's
+own decision, not a rule the engine could compute.
 
 ## Consequences
 

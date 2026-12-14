@@ -7,6 +7,7 @@ import {
   recordHostChoice,
   registrationError,
 } from "./host-choice.ts";
+import { alHadikhiaChoiceError, recordAlHadikhiaOutcome } from "./carousel.ts";
 
 type NightOptions = {
   given?: Record<string, unknown>;
@@ -17,6 +18,7 @@ type NightOptions = {
   roleId?: RoleId | null;
   drunkId?: string | null;
   deathIds?: string[];
+  liveChoices?: Record<string, boolean>;
 };
 
 const givenRejected = (info: unknown) => ({
@@ -168,6 +170,9 @@ export interface TargetBounds {
 }
 
 export function targetBounds(step: NightStep): TargetBounds {
+  // Al-Hadikhia r3492: "you may choose 3 players"; choosing no one is a legal
+  // quiet night, and one or two players are not a choice the ability allows.
+  if (step.roleId === "alhadikhia") return { min: 0, max: 3 };
   const min =
     step.bmr || step.sv
       ? step.minTargets || 0
@@ -863,8 +868,24 @@ export function completeStep(
   if (!step.bmr && !step.sv && step.targetMode === "two" && targets.length !== 2) {
     return { ok: false, errorCode: "error.41", error: "Выберите двух разных игроков." };
   }
-  if (!step.bmr && !step.sv && step.targetMode === "po" && targets.length !== 3) {
+  if (
+    !step.bmr &&
+    !step.sv &&
+    step.targetMode === "po" &&
+    targets.length !== 0 &&
+    targets.length !== 3
+  ) {
     return { ok: false, errorCode: "error.39", error: "Выберите трёх игроков." };
+  }
+
+  if (step.roleId === "alhadikhia" && step.kind === "role") {
+    const choiceError = alHadikhiaChoiceError(targets, options.liveChoices);
+    if (choiceError)
+      return { ok: false, errorCode: "error.alhadikhia-choices", error: choiceError };
+    const outcome = recordAlHadikhiaOutcome(state, step, targets, options.liveChoices ?? {}, ports);
+    if (outcome.ok === false) return outcome;
+    appendCarouselConditionalSteps(state, ports);
+    return finishStep(state, step, options, targets, at, ports);
   }
 
   if (step.kind === "system") {

@@ -1665,6 +1665,26 @@
       "action": "Navigate.",
       "validation": "Route table.",
       "stateEffect": "None."
+    },
+    {
+      "id": "UI-088",
+      "surface": "Table / night step sheet",
+      "element": "Al-Hadikhia three live or die choices",
+      "mechanism": "host choice",
+      "ruleIds": [
+        "CAR-ALHADIKHIA-01",
+        "CAR-ALHADIKHIA-02"
+      ],
+      "source": "src/ui/screens/table/dialogs.tsx; src/ui/screens/table/step-context.ts; src/core/engine/carousel.ts",
+      "tests": "src/ui/screens/table/step-context.test.ts; scripts/browser-check.ts alhadikhia-choices",
+      "evidence": "BROWSER_VERIFIED",
+      "status": "COMPLIANT",
+      "note": "The sheet records each chosen player's live or die choice; the engine applies the deaths and resurrections, and a missing choice blocks the step.",
+      "command": "",
+      "display": "Three rows, one per chosen player, with Live/Die toggles.",
+      "action": "Tap a choice; confirm the step.",
+      "validation": "All three choices are required; zero targets is the legal no-one night.",
+      "stateEffect": "Deaths, resurrections and the secret outcome log."
     }
   ]
 }
