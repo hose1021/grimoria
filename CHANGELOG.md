@@ -6,6 +6,27 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-14
+
+### Added
+
+- Give every AL VS AL 2.3 character a page in the Storyteller reference, so its carousel characters show their ability, reminders, night order, rules and interactions in every language (#481).
+- Add the AL VS AL 2.3 scenario to the role sheet, so the read-only reference lists its 24 characters in every language beside the three core scenarios (#481).
+- Offer three recommended starting bags at every player count for the AL VS AL 2.3 scenario, so its Recommended tab opens ready-to-deal rosters instead of an empty list (#481).
+- Offer the Balloonist's printed +0 or +1 Outsider choice in the bag, including a Marionette shown as the Balloonist, so a legal AL VS AL or custom setup no longer fails on composition (#481).
+- Register the 18 official jinx pairs whose two characters the app implements, each with an explicit status and evidence; the four pairs inside AL VS AL 2.3 stay Storyteller-resolved, so the scenario keeps its automatic queue (#481).
+- Resolve the Al-Hadikhia's three secret live or die choices: the engine returns a dead player who chose life, kills a living player who chose death unless protected, and kills all three when all three live; choosing no one stays legal (#481).
+- Play the Harpy from the Al vs Al carousel: the step stores the pair and the madness claim, the first player gets the private Harpy card naming the second, and the engine records the Storyteller's choice to kill one, both or neither without spending the day's execution (#481).
+- Start new games under ruleset `tb-bmr-snv-2026-12-15`; earlier journal identities keep the Harpy step as the host-choice it recorded (#481).
+- Verify the Alsaahir's public guess and the Marionette's shown character: the engine sets the Alsaahir win from the real teams and validates the Marionette setup against the script, the bag and the Demon neighbour, and both rules carry a browser case (#481).
+- Verify the Balloonist's different-type sequence: the engine offers only seats whose character type differs from the player shown last night, while a drunk or poisoned Balloonist may be shown any seat (#481).
+- Verify the Banshee: after a Demon kill of a sober and healthy Banshee the engine offers her as a nominator twice per day, lets her vote without a token and counts her two hands in a nomination (#481).
+- Show the pinned wiki advice for the ten AL VS AL carousel characters in the role sheet, with a reviewed Russian translation and the tips builder's page aliases, so every scenario tab opens advice instead of an empty dialog (#481).
+
+### Fixed
+
+- Reloading a saved AL VS AL game keeps its scenario and roster instead of opening a fresh setup (#481).
+
 ## [0.21.0] - 2026-12-14
 
 ### Changed

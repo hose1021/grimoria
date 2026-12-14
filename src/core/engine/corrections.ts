@@ -266,7 +266,12 @@ export function manualCorrection(
 export function bagSummary(state: GameState) {
   return {
     count: state.setup.count,
-    required: compositionFor(state.setup.count, state.setup.roles),
+    required: compositionFor(
+      state.setup.count,
+      state.setup.roles,
+      state.setup.godfatherOutsider || 1,
+      state.setup.balloonistOutsider === 1 ? 1 : 0,
+    ),
     errors: setupErrors(state),
     secrets: secretsErrors(state),
   };

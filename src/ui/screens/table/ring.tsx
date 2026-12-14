@@ -21,6 +21,16 @@ import type { DawnReport } from "./ring.ts";
 import { TableFelt, useTableLayout } from "./surface.tsx";
 import type { TableView } from "./view.ts";
 
+// The seat label names the player and the role; the role carries the team ink
+// of the sheet palette so a Demon reads red and a Townsfolk blue.
+const TEAM_TEXT: Record<string, string> = {
+  townsfolk: "text-townsfolk",
+  outsider: "text-outsider",
+  minion: "text-minion",
+  demon: "text-demon",
+  traveller: "text-traveller",
+};
+
 export interface TableRingProps {
   view: TableView;
   /** The dawn report the host has already dismissed, keyed by game and day. */
@@ -227,6 +237,16 @@ export function TableRing({ view, dismissedDawn, onDismissDawn }: TableRingProps
               >
                 {name}
               </b>
+              {role ? (
+                <span
+                  data-seat-role-name=""
+                  className={`block max-w-full truncate text-[11px] font-medium leading-tight min-[620px]:text-[12px] ${
+                    TEAM_TEXT[role.team] ?? ""
+                  }`}
+                >
+                  {roleName}
+                </span>
+              ) : null}
               {voteCount !== undefined ? (
                 <span
                   data-seat-vote-count={voteCount}

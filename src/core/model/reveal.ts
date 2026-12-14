@@ -49,6 +49,7 @@ export type RevealStepKind =
   | "rolechange"
   | "exorcist"
   | "cerenovus"
+  | "harpy"
   | "godfather"
   | "eviltwin"
   | "lunatic"
@@ -61,6 +62,7 @@ const REVEAL_STEPS: readonly string[] = [
   ...CHANGE_REVEALS,
   "exorcist",
   "cerenovus",
+  "harpy",
   "godfather",
   "eviltwin",
   "lunatic",
@@ -187,6 +189,31 @@ function derivedReveal(
         { kind: "placard", placard: "selected-you" },
         { kind: "role", roleId: "cerenovus" },
         { kind: "role", roleId: mad },
+      ],
+    };
+  }
+  if (step.system === "harpy") {
+    // Harpy r3471, How to Run: "Show the THIS CHARACTER SELECTED YOU info
+    // token, then the Harpy token, then point to the player marked 2nd."
+    const effect = state.effects
+      .filter(
+        (candidate) =>
+          candidate.kind === "madness" &&
+          candidate.madness === "harpy" &&
+          candidate.targetId === player.id &&
+          candidate.active !== false &&
+          typeof candidate.evilPlayerId === "string",
+      )
+      .at(-1);
+    const evil = effect ? playerById(state, String(effect.evilPlayerId)) : null;
+    if (!evil) return null;
+    return {
+      recipientId: player.id,
+      source,
+      parts: [
+        { kind: "placard", placard: "selected-you" },
+        { kind: "role", roleId: "harpy" },
+        { kind: "player", playerId: evil.id },
       ],
     };
   }

@@ -90,6 +90,7 @@ export interface PresetBag {
   lunaticShownExplicit?: boolean;
   lunaticBluffs?: string[];
   godfatherOutsider: 1 | -1;
+  balloonistOutsider?: 0 | 1;
   evilTwinGoodId: string | null;
 }
 
@@ -102,6 +103,7 @@ export interface BagOptions {
   roles?: string[];
   pool?: string[];
   godfatherOutsider?: 1 | -1;
+  balloonistOutsider?: 0 | 1;
 }
 
 export interface BagHint {
@@ -156,6 +158,7 @@ export interface LibraryBag {
   lunaticShownExplicit?: boolean;
   lunaticBluffs?: string[];
   godfatherOutsider: 1 | -1;
+  balloonistOutsider?: 0 | 1;
   evilTwinGoodId: string | null;
   updatedAt: string;
 }
@@ -177,6 +180,7 @@ export interface BagEntryInput {
   lunaticShownExplicit?: boolean;
   lunaticBluffs?: string[];
   godfatherOutsider: 1 | -1;
+  balloonistOutsider?: 0 | 1;
   evilTwinGoodId: string | null;
 }
 

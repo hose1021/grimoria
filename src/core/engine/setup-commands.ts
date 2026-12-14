@@ -297,6 +297,14 @@ function normalizeBag(state: GameState) {
     }
   }
 
+  // Balloonist r3392: the printed +0 or +1 Outsider is the host's choice. The
+  // shift applies to the real character or to a Marionette shown as it (jinx).
+  if (!roles.includes("balloonist") && state.setup.marionetteShownId !== "balloonist") {
+    delete state.setup.balloonistOutsider;
+  } else if (state.setup.balloonistOutsider !== 1) {
+    state.setup.balloonistOutsider = 0;
+  }
+
   const needed = requiredBluffs(state.setup.count);
   if (!needed) {
     state.setup.bluffs = [];
@@ -459,6 +467,15 @@ export function bagUpdate(
   }
   if (patch.godfatherOutsider !== undefined)
     state.setup.godfatherOutsider = patch.godfatherOutsider;
+  if (patch.balloonistOutsider !== undefined) {
+    if (patch.balloonistOutsider !== 0 && patch.balloonistOutsider !== 1)
+      return {
+        ok: false,
+        errorCode: "error.balloonist-outsider",
+        error: "Некорректный сдвиг Изгоев Воздухоплавателя.",
+      };
+    state.setup.balloonistOutsider = patch.balloonistOutsider;
+  }
   if (patch.bountyHunterEvilId !== undefined) {
     if (patch.bountyHunterEvilId !== null) {
       const team = scriptRoleTeam(state.script, patch.bountyHunterEvilId);

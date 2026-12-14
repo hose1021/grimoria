@@ -76,12 +76,41 @@ function drafts(
     bmrRoles: new Map<string, RoleId>(guess ? [[key, guess]] : []),
     bmrDrunk: new Map(),
     bmrPoison: new Map(),
+    alhadikhiaChoices: new Map(),
   };
 }
 
 function keyOf(state: GameState, step: NightStep): string {
   return `${state.createdAt}:${state.night.number}:${step.key}`;
 }
+
+test("an Al-Hadikhia step blocks until each of the three choices is recorded (CAR-ALHADIKHIA-02)", () => {
+  const state = svDemonState();
+  const step: NightStep = {
+    ...svDemonStep(),
+    key: "n2-1-alhadikhia-1",
+    roleId: "alhadikhia",
+    sv: false,
+    bmr: false,
+    targetMode: "po",
+    minTargets: 0,
+    maxTargets: 3,
+    actorId: "1",
+  };
+  const key = keyOf(state, step);
+  const source = drafts(key, ["2", "3", "5"], undefined);
+  const pending = stepContext(state, source, step);
+  assert.ok(pending.blockers.includes("choices"), "a missing choice blocks the step");
+  assert.deepEqual(pending.payload.liveChoices, {});
+
+  source.alhadikhiaChoices.set(key, { "2": true, "3": false });
+  assert.ok(stepContext(state, source, step).blockers.includes("choices"));
+
+  source.alhadikhiaChoices.set(key, { "2": true, "3": false, "5": true });
+  const ready = stepContext(state, source, step);
+  assert.deepEqual(ready.blockers, []);
+  assert.deepEqual(ready.payload.liveChoices, { "2": true, "3": false, "5": true });
+});
 
 test("a Gambler guess on a Recluse asks the Storyteller before completion", () => {
   const state = svDemonState();
@@ -208,4 +237,51 @@ test("a redirected Vigormortis kill requires a legal poison choice for the repla
   const dead = stepContext(state, choices, step);
   assert.deepEqual(dead.poisonChoices, []);
   assert.equal(dead.payload.poisonId, null);
+});
+
+test("the Balloonist sheet offers only a different character type (CAR-BALLOONIST-01)", () => {
+  const state = createGame(5);
+  const roles: RoleId[] = ["balloonist", "chef", "empath", "poisoner", "imp"];
+  state.setup.count = 5;
+  state.setup.roles = roles.slice();
+  state.order.forEach((id, index) => {
+    state.players[id].roleId = roles[index]!;
+    state.players[id].shownRoleId = roles[index]!;
+    state.players[id].claimed = true;
+  });
+  state.phase = "night";
+  state.night.number = 2;
+  state.journal = {
+    base: null,
+    entries: [
+      {
+        id: "balloonist-night-1",
+        type: "completeNightStep",
+        payload: { key: "n1-2-balloonist-1", given: { kind: "player", value: "2" } },
+        at: new Date(0).toISOString(),
+        rulesetVersion: "test",
+        fingerprint: "test",
+        undoable: true,
+      },
+    ],
+  };
+  const step: NightStep = {
+    ...svDemonStep(),
+    key: "n2-3-balloonist-1",
+    roleId: "balloonist",
+    actorId: "1",
+    actorName: "Player 1",
+    infoKind: "player",
+    targetMode: "none",
+    sv: false,
+    bmr: false,
+    canKill: false,
+  };
+  const info = stepContext(state, drafts(keyOf(state, step), [], undefined), step).info;
+  assert.equal(info.kind, "player");
+  assert.deepEqual(
+    info.options?.slice().sort(),
+    ["4", "5"],
+    "the sheet omits the Townsfolk shown the previous night",
+  );
 });

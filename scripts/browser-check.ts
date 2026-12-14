@@ -1151,6 +1151,11 @@ export const browserCases: BrowserCase[] = [
   { name: "mobile-bag-order", run: mobileBagOrder, focused: true },
   { name: "random-swap", run: randomTabSwap, focused: true },
   { name: "no-beta-labels", run: officialScriptsAreNotBeta, focused: true },
+  { name: "alvsal-setup", run: alVsAlScenarioPersists, focused: true },
+  { name: "alhadikhia-choices", run: alHadikhiaChoices, focused: true },
+  { name: "harpy-madness", run: harpyMadness, focused: true },
+  { name: "alsaahir-guess", run: alsaahirGuess, focused: true },
+  { name: "marionette-setup", run: marionetteSetup, focused: true },
   { name: "role-corrections", run: currentScriptRoleCorrections, focused: true },
   { name: "madness-execution", run: madnessExecutionFromTable, focused: true },
   { name: "abnormal-ledger", run: abnormalLedgerNeedsAWake, focused: true },
@@ -1569,6 +1574,36 @@ async function referenceReading() {
     await tab.getByRole("button", { name: "Reset filters" }).click();
     assert.equal(await search.inputValue(), "");
     await chef.waitFor();
+
+    // The bundled AL VS AL script is a scenario, not an edition: its tab lists
+    // the 24 script characters and its carousel pages carry rules in both
+    // reference datasets.
+    await tab.getByRole("button", { name: "AL VS AL 2.3" }).click();
+    assert.equal(
+      await tab.locator("[data-reference-summary]").innerText(),
+      "AL VS AL 2.3 · Ekin · 24 roles",
+      "the scenario names its script, author and roster size",
+    );
+    assert.equal(
+      await tab.locator("article section li").count(),
+      24,
+      "the scenario lists its 24 characters",
+    );
+    await tab.locator("a[href$='/reference/bountyhunter']").click();
+    await tab.getByRole("heading", { name: "Bounty Hunter" }).waitFor();
+    const reading = await tab.locator("article").innerText();
+    assert.match(reading, /AL VS AL 2\.3/, "the character page names its script");
+    assert.match(reading, /Know/, "the reminder token is listed");
+    await tab.getByRole("heading", { name: "Quick reference" }).waitFor();
+    assert.equal(await tab.getByRole("heading", { name: "Character interactions" }).count(), 1);
+    await tab.getByRole("button", { name: "RU" }).click();
+    await tab.getByRole("heading", { name: "Охотник за головами" }).waitFor();
+    await tab.getByRole("heading", { name: "Быстрая справка" }).waitFor();
+    assert.match(
+      await tab.locator("article").innerText(),
+      /Выберите одного злого игрока/,
+      "the Russian reference carries the carousel rule",
+    );
 
     for (const path of ["sheets", "sheet/en/nope", "reference/chef/extra"]) {
       await tab.goto(new URL(path, url).href);
@@ -4036,12 +4071,12 @@ async function mobileBagOrder() {
   await page.screenshot({ path: join(screenshots, "mobile-bag-order-390.png") });
 }
 
-// The certification removed the beta label: all three official scenarios are
-// production-ready, so neither the bag editor nor the picker may show Beta.
+// Every bundled scenario is production-ready, so neither the bag editor nor
+// the picker may show a maturity badge.
 async function officialScriptsAreNotBeta() {
   await page.setViewportSize({ width: 390, height: 844 });
   await route("/bag");
-  for (const id of ["tb", "bmr", "snv"]) {
+  for (const id of ["tb", "bmr", "snv", "alvsal"]) {
     assert.doesNotMatch(
       (await page.locator(`[data-scenario="${id}"]`).innerText()) ?? "",
       /beta|бета/i,
@@ -4050,7 +4085,7 @@ async function officialScriptsAreNotBeta() {
   }
   await page.locator('[data-act="script"]').click();
   await page.waitForSelector(".script-modal");
-  for (const id of ["tb", "bmr", "snv"]) {
+  for (const id of ["tb", "bmr", "snv", "alvsal"]) {
     const label = page.locator(`input[name="script-pick"][value="${id}"]`).locator("..");
     assert.doesNotMatch(
       await label.innerText(),
@@ -4060,6 +4095,396 @@ async function officialScriptsAreNotBeta() {
   }
   await page.keyboard.press("Escape");
   await settled();
+}
+
+// #481: the scenario must survive a reload as the active script, offer
+// its three recommended bags, and expose the Balloonist's +0/+1 Outsider
+// choice at 390 px.
+async function alVsAlScenarioPersists() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/bag");
+  await page.waitForSelector(".setup");
+  await page.locator('[data-act="script"]').click();
+  await page.waitForSelector(".script-modal");
+  await page.locator('input[name="script-pick"][value="alvsal"]').check();
+  await page.locator('[data-act="apply-script"]').click();
+  await page.waitForSelector(".script-modal", { state: "detached" });
+  assert.match(await page.locator(".setup-brand small").innerText(), /AL VS AL 2\.3/i);
+
+  await page.locator('[data-tab="recommended"]').click();
+  assert.equal(await page.locator(".bag-preset-card").count(), 3, "three AL VS AL bags");
+  // The third ("Pressure") bag holds the Balloonist at every count.
+  await page.locator(".bag-preset-card [data-apply]").nth(2).click();
+  await page.waitForSelector(".bag-status.is-ok");
+  assert.equal(
+    await page.locator('[data-balloonist="1"]').count(),
+    1,
+    "the Balloonist's +1 Outsider choice is offered",
+  );
+  assert.equal(await page.locator('[data-act="deal"]').isDisabled(), false);
+
+  await page.reload();
+  await page.waitForSelector(".setup");
+  assert.match(
+    await page.locator(".setup-brand small").innerText(),
+    /AL VS AL 2\.3/i,
+    "the scenario survives a reload",
+  );
+  await settled();
+}
+
+// #481: the Al-Hadikhia's three live or die choices are recorded through the
+// step sheet, and the engine applies the deaths from them.
+async function alHadikhiaChoices() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seeded = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const script = {
+      id: "carousel-alhadikhia-browser",
+      name: "Carousel Al-Hadikhia",
+      edition: "custom",
+      source: "file",
+      roles: ["alhadikhia", "chef", "empath", "soldier", "poisoner"],
+    };
+    const roles = ["alhadikhia", "chef", "empath", "soldier", "poisoner"];
+    const bag = store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: { script, count: 5, resetRoster: true, phase: "setup", roles, bluffs: [] },
+      },
+    });
+    if (bag.status !== "allowed") return { error: "bag", bag };
+    const start = store.dispatch({
+      type: "startGame",
+      payload: {
+        options: {
+          assignment: {
+            "1": "alhadikhia",
+            "2": "chef",
+            "3": "empath",
+            "4": "soldier",
+            "5": "poisoner",
+          },
+        },
+      },
+    });
+    if (start.status !== "allowed") return { error: "start", start };
+    const steps = Array.from(store.state.night.queue);
+    for (const step of steps) {
+      if (step.done || step.skipped) continue;
+      const payload: Record<string, unknown> = { key: step.key };
+      if (step.roleId === "poisoner") payload.targetIds = ["2"];
+      else if (step.roleId === "chef" || step.roleId === "empath")
+        payload.given = { kind: "number", value: 0 };
+      const done = store.dispatch({ type: "completeNightStep", payload });
+      if (done.status !== "allowed") return { error: "step " + (step.roleId || step.system), done };
+    }
+    for (const type of ["endNight", "endDay"]) {
+      const phase = store.dispatch({ type, payload: {} });
+      if (phase.status !== "allowed") return { error: type, phase };
+    }
+    // Night two opens on the Poisoner and the Empath; the Al-Hadikhia wakes
+    // after them. Complete the earlier steps so the sheet shows its choices.
+    for (;;) {
+      const step = store.state.night.queue.find((entry) => !entry.done && !entry.skipped);
+      if (!step || step.roleId === "alhadikhia") break;
+      const payload: Record<string, unknown> = { key: step.key };
+      if (step.roleId === "poisoner") payload.targetIds = ["3"];
+      else if (step.roleId === "empath") payload.given = { kind: "number", value: 0 };
+      else return { error: "unexpected night step " + (step.roleId || step.system), step };
+      const done = store.dispatch({ type: "completeNightStep", payload });
+      if (done.status !== "allowed") return { error: "night two", done };
+    }
+    return { error: null };
+  });
+  assert.equal(seeded.error, null, JSON.stringify(seeded));
+
+  await route("/table");
+  await page.locator('[data-target][data-id="2"]').click();
+  await page.locator('[data-target][data-id="3"]').click();
+  await page.locator('[data-target][data-id="5"]').click();
+  await page.locator('[data-act="complete"]').click();
+  await page.waitForSelector("[data-alhadikhia-choices]");
+  await page.locator('[data-alhadikhia-die="2"]').click();
+  await page.locator('[data-alhadikhia-live="3"]').click();
+  await page.locator('[data-alhadikhia-live="5"]').click();
+  assert.equal(
+    await page.locator('[data-alhadikhia-die="2"]').getAttribute("aria-pressed"),
+    "true",
+    "the die choice is pressed",
+  );
+  const selectedBg = await page
+    .locator('[data-alhadikhia-die="2"]')
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  const idleBg = await page
+    .locator('[data-alhadikhia-live="2"]')
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  assert.notEqual(selectedBg, idleBg, "the chosen option is visibly filled");
+  assert.match(
+    (await page.locator('[data-act="step-no-one"]').innerText()) ?? "",
+    /никого|no one/i,
+    "the no-one button is translated",
+  );
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  const after = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    return {
+      alive: ["2", "3", "5"].map((id) => store.state.players[id]?.alive),
+      choices: store.state.night.queue.find((step) => step.roleId === "alhadikhia")?.liveChoices,
+      secret: store.state.log.filter((entry) => entry.title === "Аль-Хадикха: итог").length,
+    };
+  });
+  assert.deepEqual(after.alive, [false, true, true], "the recorded choices decide who dies");
+  assert.deepEqual(after.choices, { "2": false, "3": true, "5": true });
+  assert.equal(after.secret, 1, "the host sees the secret outcome line");
+  await page.screenshot({ path: join(screenshots, "alhadikhia-choices-390.png") });
+}
+
+async function harpyMadness() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seeded = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const script = {
+      id: "carousel-harpy-browser",
+      name: "Carousel Harpy",
+      edition: "custom",
+      source: "file",
+      roles: ["harpy", "chef", "empath", "soldier", "imp"],
+    };
+    const roles = ["harpy", "chef", "empath", "soldier", "imp"];
+    const bag = store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: { script, count: 5, resetRoster: true, phase: "setup", roles, bluffs: [] },
+      },
+    });
+    if (bag.status !== "allowed") return { error: "bag", bag };
+    const start = store.dispatch({
+      type: "startGame",
+      payload: {
+        options: {
+          assignment: {
+            "1": "harpy",
+            "2": "chef",
+            "3": "empath",
+            "4": "soldier",
+            "5": "imp",
+          },
+        },
+      },
+    });
+    if (start.status !== "allowed") return { error: "start", start };
+    // The Harpy step queues its private card, so refetch the queue after
+    // every completion instead of walking a snapshot.
+    for (;;) {
+      const step = store.state.night.queue.find((entry) => !entry.done && !entry.skipped);
+      if (!step) break;
+      const payload: Record<string, unknown> = { key: step.key };
+      if (step.roleId === "harpy") payload.targetIds = ["2", "3"];
+      else if (step.roleId === "imp") payload.targetIds = ["4"];
+      else if (step.roleId === "chef" || step.roleId === "empath")
+        payload.given = { kind: "number", value: 0 };
+      const done = store.dispatch({ type: "completeNightStep", payload });
+      if (done.status !== "allowed") return { error: "step " + (step.roleId || step.system), done };
+    }
+    const night = store.dispatch({ type: "endNight", payload: {} });
+    if (night.status !== "allowed") return { error: "endNight", night };
+    return { error: null, phase: store.state.phase };
+  });
+  assert.equal(seeded.error, null, JSON.stringify(seeded));
+  assert.equal(seeded.phase, "day");
+  await route("/table");
+  await openDayHelp();
+  const card = page.locator('[data-madness-player="2"]');
+  await card.waitFor();
+  assert.equal(await card.getAttribute("data-madness-status"), "pending");
+  assert.match(
+    await card.innerText(),
+    /убедить|is mad|inandırmalıdır/i,
+    "the Harpy condition is translated",
+  );
+  await card.locator('[data-madness-kill="3"]').click();
+  assert.equal(
+    await card.locator('[data-madness-kill="3"]').getAttribute("aria-pressed"),
+    "true",
+    "the chosen kill is pressed",
+  );
+  const selectedBg = await card
+    .locator('[data-madness-kill="3"]')
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  const idleBg = await card
+    .locator('[data-madness-kill="2"]')
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  assert.notEqual(selectedBg, idleBg, "the chosen kill is visibly filled");
+  await card
+    .locator('[data-madness-reason="2"]')
+    .fill("The first player did not call the second evil.");
+  await card.locator('[data-madness-action="harpy"]').click();
+  await page.waitForFunction(
+    async () => !(await window.PG_MODULES()).store.state.players["3"].alive,
+  );
+  const after = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const effect = store.state.effects.find((candidate) => candidate.madness === "harpy");
+    const panel = document.querySelector('[data-madness-player="2"]');
+    return {
+      penalty: effect?.decidedPenalty,
+      kills: effect?.decidedKillIds,
+      execution: store.state.day.execution,
+      firstAlive: store.state.players["2"].alive,
+      secondAlive: store.state.players["3"].alive,
+      status: panel ? panel.getAttribute("data-madness-status") : null,
+    };
+  });
+  assert.equal(after.penalty, "kill");
+  assert.deepEqual(after.kills, ["3"]);
+  assert.equal(after.firstAlive, true, "the first player lives when only the second is killed");
+  assert.equal(after.secondAlive, false);
+  assert.equal(after.execution, null, "the Harpy kill is not the day's execution");
+  assert.equal(after.status, "killed");
+  await page.screenshot({ path: join(screenshots, "harpy-madness-390.png") });
+}
+
+async function alsaahirGuess() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seeded = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const script = {
+      id: "carousel-alsaahir-browser",
+      name: "Carousel Alsaahir",
+      edition: "custom",
+      source: "file",
+      roles: ["alsaahir", "chef", "empath", "poisoner", "imp"],
+    };
+    const roles = ["alsaahir", "chef", "empath", "poisoner", "imp"];
+    const bag = store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: { script, count: 5, resetRoster: true, phase: "setup", roles, bluffs: [] },
+      },
+    });
+    if (bag.status !== "allowed") return { error: "bag", bag };
+    const start = store.dispatch({
+      type: "startGame",
+      payload: {
+        options: {
+          assignment: {
+            "1": "alsaahir",
+            "2": "chef",
+            "3": "empath",
+            "4": "poisoner",
+            "5": "imp",
+          },
+        },
+      },
+    });
+    if (start.status !== "allowed") return { error: "start", start };
+    for (;;) {
+      const step = store.state.night.queue.find((entry) => !entry.done && !entry.skipped);
+      if (!step) break;
+      const payload: Record<string, unknown> = { key: step.key };
+      if (step.roleId === "poisoner") payload.targetIds = ["2"];
+      else if (step.roleId === "imp") payload.targetIds = ["3"];
+      else if (step.roleId === "chef" || step.roleId === "empath")
+        payload.given = { kind: "number", value: 0 };
+      const done = store.dispatch({ type: "completeNightStep", payload });
+      if (done.status !== "allowed") return { error: "step " + (step.roleId || step.system), done };
+    }
+    const night = store.dispatch({ type: "endNight", payload: {} });
+    if (night.status !== "allowed") return { error: "endNight", night };
+    return { error: null, phase: store.state.phase };
+  });
+  assert.equal(seeded.error, null, JSON.stringify(seeded));
+  assert.equal(seeded.phase, "day");
+  await route("/table");
+  if (!(await page.locator("[data-alsaahir-panel]").count())) {
+    if (await page.locator('[data-act="dawn-dismiss"]').count())
+      await page.locator('[data-act="dawn-dismiss"]').click();
+    await openDayHelp();
+  }
+  const panel = page.locator("[data-alsaahir-panel]");
+  await panel.waitFor();
+  await panel.locator('[data-alsaahir-player="4"]').selectOption("minion");
+  await panel.locator('[data-alsaahir-player="5"]').selectOption("demon");
+  await panel.locator('[data-act="alsaahir-guess"]').click();
+  await page.waitForFunction(
+    async () => (await window.PG_MODULES()).store.state.winner?.reason === "alsaahir",
+  );
+  const after = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    return {
+      team: store.state.winner?.team,
+      reason: store.state.winner?.reason,
+      guess: store.state.log.filter((entry) => entry.title.startsWith("Аль-Сахир")).length,
+    };
+  });
+  assert.equal(after.team, "good", "a correct Alsaahir guess makes good win");
+  assert.equal(after.reason, "alsaahir");
+  assert.equal(after.guess, 1, "the public guess is recorded once");
+  await page.screenshot({ path: join(screenshots, "alsaahir-guess-390.png") });
+}
+
+async function marionetteSetup() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seeded = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const script = {
+      id: "carousel-marionette-browser",
+      name: "Carousel Marionette",
+      edition: "custom",
+      source: "file",
+      roles: ["chef", "marionette", "imp", "empath", "soldier", "mayor"],
+    };
+    const roles = ["chef", "marionette", "imp", "empath", "soldier"];
+    const bag = store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: { script, count: 5, resetRoster: true, phase: "setup", roles, bluffs: [] },
+      },
+    });
+    if (bag.status !== "allowed") return { error: "bag", bag };
+    return { error: null };
+  });
+  assert.equal(seeded.error, null, JSON.stringify(seeded));
+  await route("/bag");
+  const token = page.locator('[data-marionette-role="mayor"]');
+  await token.waitFor();
+  await token.click();
+  assert.equal(
+    await page.evaluate(
+      async () => (await window.PG_MODULES()).store.state.setup.marionetteShownId,
+    ),
+    "mayor",
+    "the Storyteller chooses the good character the Marionette sees",
+  );
+  const started = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    return store.dispatch({
+      type: "startGame",
+      payload: {
+        options: {
+          assignment: {
+            "1": "chef",
+            "2": "marionette",
+            "3": "imp",
+            "4": "empath",
+            "5": "soldier",
+          },
+        },
+      },
+    });
+  });
+  assert.equal(started.status, "allowed", JSON.stringify(started));
+  const after = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const player = store.state.players["2"];
+    return { role: player.roleId, shown: player.shownRoleId, team: player.team };
+  });
+  assert.equal(after.role, "marionette", "the Marionette keeps the real Minion role");
+  assert.equal(after.shown, "mayor", "the Marionette sees the chosen good character");
+  assert.equal(after.team, "evil", "the Marionette is evil in the host data");
+  await page.screenshot({ path: join(screenshots, "marionette-setup-390.png") });
 }
 
 async function savedCustomBagRestoresPool() {
@@ -8933,18 +9358,18 @@ async function storefrontWelcomeAt390() {
       "each desktop scenario is visible and tappable",
     );
   }
-  const beta = sheets.nth(3);
-  const betaText = (await beta.innerText()).toLowerCase();
-  assert.ok(betaText.includes("al vs al 2.3"), "the Al vs Al beta scenario is listed");
-  assert.ok(betaText.includes("beta"), "the scenario shows its beta status");
+  const alvsal = sheets.nth(3);
+  const alvsalText = (await alvsal.innerText()).toLowerCase();
+  assert.ok(alvsalText.includes("al vs al 2.3"), "the Al vs Al scenario is listed");
+  assert.equal(alvsalText.includes("beta"), false, "the released scenario shows no beta label");
   assert.ok(
-    ((await beta.getAttribute("href")) ?? "").endsWith("/bag"),
-    "the beta scenario opens the setup",
+    ((await alvsal.getAttribute("href")) ?? "").endsWith("/bag"),
+    "the Al vs Al scenario opens the setup",
   );
-  const betaBox = await beta.boundingBox();
+  const alvsalBox = await alvsal.boundingBox();
   assert.ok(
-    betaBox && betaBox.height >= 44 && betaBox.y + betaBox.height <= 900,
-    "the beta scenario is visible and tappable",
+    alvsalBox && alvsalBox.height >= 44 && alvsalBox.y + alvsalBox.height <= 900,
+    "the Al vs Al scenario is visible and tappable",
   );
   await page.screenshot({ path: join(screenshots, "storefront-welcome-en-1440.png") });
   await page.setViewportSize({ width: 390, height: 844 });
@@ -12539,6 +12964,33 @@ async function legacyRoutesAndSheet() {
     /Sects and Violets · 25 roles/,
   );
 
+  // The bundled AL VS AL 2.3 scenario reads its roster from the script, with no
+  // Travellers of its own, and the route opens it directly.
+  await page.locator('[data-scenario="alvsal"]').click();
+  await page.waitForFunction(() => document.querySelectorAll(".sheet-role").length === 24);
+  assert.equal(await page.locator('[data-scenario="alvsal"]').getAttribute("aria-pressed"), "true");
+  assert.deepEqual(await sheetTeamCounts(), { townsfolk: 13, outsider: 5, minion: 5, demon: 1 });
+  assert.equal(await page.locator('[data-role-id="alhadikhia"]').count(), 1);
+  assert.equal(await page.locator('[data-role-id="mayor"]').count(), 0);
+  assert.match(
+    (await page.locator("[data-sheet-summary]").textContent()) ?? "",
+    /AL VS AL 2\.3 · 24 roles/,
+  );
+  assert.equal(
+    await page.locator("[data-travellers]").count(),
+    0,
+    "the script prints no Travellers, so the toggle is absent",
+  );
+  await overflow();
+  await sheetRoute("/sheet/en/alvsal");
+  await page.waitForSelector(".sheet-page");
+  assert.equal(
+    await page.locator('[data-scenario="alvsal"]').getAttribute("aria-pressed"),
+    "true",
+    "the route selects the Al vs Al scenario",
+  );
+  assert.equal(await page.locator(".sheet-role").count(), 24);
+
   await page.locator('[data-scenario="all"]').click();
   await page.waitForFunction(() => document.querySelectorAll(".sheet-role").length === 72);
   assert.deepEqual(await sheetTeamCounts(), { townsfolk: 39, outsider: 12, minion: 12, demon: 9 });
@@ -12769,6 +13221,20 @@ async function legacyRoutesAndSheet() {
   );
   await page.keyboard.press("Escape");
   await page.waitForSelector('[data-tips-dialog="philosopher"]', { state: "detached" });
+
+  // The Al vs Al sheet opens the same advice for its carousel rows.
+  await page.locator('[data-scenario="alvsal"]').click();
+  await page.waitForSelector('[data-role-tips="harpy"]');
+  await page.locator('[data-role-tips="harpy"]').scrollIntoViewIfNeeded();
+  await page.locator('[data-role-tips="harpy"]').click();
+  await page.waitForSelector('[data-tips-dialog="harpy"]');
+  assert.match(
+    (await page.locator('[data-tips-dialog="harpy"] p').first().textContent()) ?? "",
+    /Choose the same two players every night/,
+    "the Al vs Al scenario serves the Harpy advice",
+  );
+  await page.keyboard.press("Escape");
+  await page.waitForSelector('[data-tips-dialog="harpy"]', { state: "detached" });
 
   await sheetRoute("/sheet/ru");
   await page.waitForSelector(".sheet-page");

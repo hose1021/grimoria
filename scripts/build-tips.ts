@@ -36,11 +36,14 @@ const OUT_RU = join(ROOT, "public", "assets", "data", "tips.ru.json");
 
 /** Wiki page names that differ from the catalog id. */
 const ALIAS: Record<string, string> = {
+  "al-hadikhia": "alhadikhia",
+  bounty_hunter: "bountyhunter",
   "devil's_advocate": "devilsadvocate",
   evil_twin: "eviltwin",
   fang_gu: "fanggu",
   fortune_teller: "fortuneteller",
   no_dashii: "nodashii",
+  plague_doctor: "plaguedoctor",
   "pit-hag": "pithag",
   scarlet_woman: "scarletwoman",
   snake_charmer: "snakecharmer",

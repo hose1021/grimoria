@@ -29,7 +29,8 @@ export interface CharacterRecord {
   readonly setup?: {
     readonly outsiderShift?: {
       readonly amount: number;
-      readonly fromHost?: boolean;
+      /** The host's toggle that decides whether this shift applies. */
+      readonly choice?: "godfather";
       readonly onlyIfPositive?: boolean;
     };
   };
@@ -86,7 +87,7 @@ export const CHARACTERS = {
     team: "minion",
     edition: "bmr",
     support: "verified",
-    setup: { outsiderShift: { amount: 1, fromHost: true } },
+    setup: { outsiderShift: { amount: 1, choice: "godfather" } },
   },
   mastermind: { team: "minion", edition: "bmr", support: "verified" },
   po: { team: "demon", edition: "bmr", support: "verified" },
@@ -149,12 +150,12 @@ export const CAROUSEL_CHARACTERS = {
   balloonist: {
     team: "townsfolk",
     edition: "carousel",
-    support: "requires-storyteller-choice",
+    support: "verified",
   },
   banshee: {
     team: "townsfolk",
     edition: "carousel",
-    support: "requires-storyteller-choice",
+    support: "verified",
   },
   fisherman: {
     team: "townsfolk",
@@ -169,22 +170,22 @@ export const CAROUSEL_CHARACTERS = {
   alsaahir: {
     team: "townsfolk",
     edition: "carousel",
-    support: "requires-storyteller-choice",
+    support: "verified",
   },
   marionette: {
     team: "minion",
     edition: "carousel",
-    support: "requires-storyteller-choice",
+    support: "verified",
   },
   harpy: {
     team: "minion",
     edition: "carousel",
-    support: "requires-storyteller-choice",
+    support: "verified",
   },
   alhadikhia: {
     team: "demon",
     edition: "carousel",
-    support: "requires-storyteller-choice",
+    support: "verified",
   },
 } as const satisfies Record<string, CharacterRecord>;
 

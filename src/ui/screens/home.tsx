@@ -56,6 +56,7 @@ export function HomeScreen() {
       state.setup.count,
       state.setup.roles,
       state.setup.godfatherOutsider === -1 ? -1 : 1,
+      state.setup.balloonistOutsider === 1 ? 1 : 0,
     ) ?? composition;
   const scriptName = state.script?.name ?? t("sheetScenarioTb");
   const phase =
@@ -245,7 +246,7 @@ export function HomeScreen() {
                   </article>
                 );
               })}
-              {OFFICIAL_SCRIPTS.filter((entry) => entry.status).map((entry) => {
+              {OFFICIAL_SCRIPTS.filter((entry) => entry.edition === "custom").map((entry) => {
                 const role = ports.roles.byId(entry.id === "alvsal" ? "alhadikhia" : "");
                 return (
                   <article key={entry.id} className="bg-crypt">
@@ -274,9 +275,11 @@ export function HomeScreen() {
                           <span>
                             {entry.roleCount} {roleCount(entry.roleCount)}
                           </span>
-                          <small className="rounded-sm border border-edge px-1 py-0.5 text-[9px] font-semibold tracking-[.06em] text-brass">
-                            {t(entry.status === "beta" ? "statusBeta" : "statusAlpha")}
-                          </small>
+                          {entry.status ? (
+                            <small className="rounded-sm border border-edge px-1 py-0.5 text-[9px] font-semibold tracking-[.06em] text-brass">
+                              {t(entry.status === "beta" ? "statusBeta" : "statusAlpha")}
+                            </small>
+                          ) : null}
                           <span
                             aria-hidden="true"
                             className="font-pixel text-base leading-none transition-transform group-hover:translate-x-1 group-hover:text-accent-text"

@@ -384,6 +384,47 @@ function StepSheet({ view }: { view: TableView }) {
       <SheetClose onClose={actions.closeOverlay} label={t("close")} />
       <div className="grid gap-3 rounded-md border border-edge-2 bg-crypt-2 p-4 shadow-lg">
         <NightCard view={view} flat />
+        {step.roleId === "alhadikhia" && context.selected.length ? (
+          <div className="grid gap-2" data-alhadikhia-choices>
+            <p className="m-0 text-[12px] leading-tight text-table-secondary">
+              {t("alhadikhiaChoices")}
+            </p>
+            {context.selected.map((id) => {
+              const player = playerById(state, id);
+              const choice = context.liveChoices[id];
+              const set = (live: boolean) =>
+                drafts.putAlhadikhiaChoices(context.draftKey, {
+                  ...context.liveChoices,
+                  [id]: live,
+                });
+              return (
+                <div key={id} className="grid grid-cols-[1fr_auto_auto] items-center gap-2">
+                  <span className="min-w-0 truncate text-[13px] text-text">
+                    {player ? displayName(player, t) : id}
+                  </span>
+                  <button
+                    className={`btn min-h-11 !justify-center ${choice === true ? "border-table-primary bg-table-primary text-table-primary-ink !bg-none font-semibold" : ""}`}
+                    type="button"
+                    data-alhadikhia-live={id}
+                    aria-pressed={choice === true}
+                    onClick={() => set(true)}
+                  >
+                    {t("alhadikhiaLive")}
+                  </button>
+                  <button
+                    className={`btn min-h-11 !justify-center ${choice === false ? "border-table-primary bg-table-primary text-table-primary-ink !bg-none font-semibold" : ""}`}
+                    type="button"
+                    data-alhadikhia-die={id}
+                    aria-pressed={choice === false}
+                    onClick={() => set(false)}
+                  >
+                    {t("alhadikhiaDie")}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        ) : null}
         {context.blockers.length ? (
           <ul
             className="m-0 grid list-none gap-1 p-0 text-[12px] leading-tight text-table-secondary"
@@ -428,7 +469,7 @@ function StepSheet({ view }: { view: TableView }) {
                 }
               }}
             >
-              {t("ui.noOne")}
+              {t("noOne")}
             </button>
           ) : null}
           <button
@@ -454,7 +495,7 @@ function StepSheet({ view }: { view: TableView }) {
         </div>
         {poNoOne ? (
           <p className="m-0 text-[12px] leading-tight text-table-secondary" data-step-no-one-hint>
-            {t("ui.noOneHint")}
+            {t(step.roleId === "alhadikhia" ? "noOneHintAlHadikhia" : "noOneHint")}
           </p>
         ) : null}
       </div>

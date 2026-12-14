@@ -76,7 +76,8 @@ export type TimedEffectKind =
   | "butler"
   | "drunk"
   | "safe"
-  | "survives-execution";
+  | "survives-execution"
+  | "madness";
 
 /** An intent the engine applies through a shared mechanic. */
 export type RoleEffect =
@@ -152,12 +153,16 @@ export type RoleEffect =
    * first moment the madness no longer applies. The engine writes the
    * madness token under the acting ability, with an id made of the ability,
    * the acting seat, the player and the night, and the Storyteller reviews
-   * it on each day it applies. On the `suppressed` path nothing is written.
+   * it on each day it applies. The Harpy's madness names no character: it
+   * names the player the chosen player must call evil. On the `suppressed`
+   * path nothing is written.
    */
   | {
       readonly kind: "madness";
       readonly playerId: string;
-      readonly roleId: RoleId;
+      readonly roleId: RoleId | null;
+      /** Harpy r3471: the player the mad player must claim is evil. */
+      readonly evilPlayerId?: string;
       readonly expires: DeadAt;
     }
   /**
@@ -467,6 +472,11 @@ export interface InformationContext {
    * repeat names a different player (Bounty Hunter r3396).
    */
   readonly shownBountyHunterIds?: readonly string[];
+  /**
+   * The players the Balloonist has been shown, in journal order. The next
+   * night names a player of a different character type (Balloonist r3392).
+   */
+  readonly shownBalloonistIds?: readonly string[];
   /**
    * The characters the player may register as to this ability, their own
    * first: more than one only while the Storyteller may still register them

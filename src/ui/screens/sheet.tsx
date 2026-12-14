@@ -3,7 +3,8 @@
 // Styling is Tailwind only; `css/sheet.css` is gone. The legacy class names
 // remain as inert hooks for the browser checks.
 import { useEffect, useState } from "react";
-import { ALL_ROLES, BMR_ALL, COMPOSITION, SNV_ALL } from "../../core/model/rules.ts";
+import { COMPOSITION } from "../../core/model/rules.ts";
+import { AL_VS_AL_ROLES, alVsAlScript } from "../../core/model/scripts.ts";
 import type { Role } from "../../core/model/types.ts";
 import { RoleCard } from "../components/arcane/role-card.tsx";
 import { ArcaneAppBar } from "../components/arcane/app-bar.tsx";
@@ -11,29 +12,25 @@ import { useShellPorts } from "../ports.ts";
 import { TipsDialog } from "./sheet-tips/tips-dialog.tsx";
 import { sheetPath, type SheetEdition } from "../sheet-route.ts";
 import { useGame } from "../store/use-game.ts";
-import { ALL_TRAVELLER_IDS, SCENARIO_TRAVELLERS, type SheetScenario } from "./sheet-scenarios.ts";
+import {
+  ALL_TRAVELLER_IDS,
+  SCENARIO_ROLES,
+  SCENARIO_TRAVELLERS,
+  type SheetScenario,
+} from "./sheet-scenarios.ts";
 
 type ScenarioKey = SheetScenario;
 
-const TB_IDS = [...ALL_ROLES];
-const BMR_IDS = [...BMR_ALL];
-const SNV_IDS = [...SNV_ALL];
-
-const STANDARD_IDS = TB_IDS.concat(BMR_IDS, SNV_IDS);
-const SHEET_IDS = STANDARD_IDS.concat(ALL_TRAVELLER_IDS);
+const SHEET_IDS = SCENARIO_ROLES.all.concat(AL_VS_AL_ROLES, ALL_TRAVELLER_IDS);
 
 // The sheet filter is a reading preference: it never touches game setup.
-const SCENARIOS: Record<ScenarioKey, readonly string[]> = {
-  tb: TB_IDS,
-  bmr: BMR_IDS,
-  snv: SNV_IDS,
-  all: STANDARD_IDS,
-};
-const SCENARIO_ORDER: readonly ScenarioKey[] = ["tb", "bmr", "snv", "all"];
+const SCENARIO_ORDER: readonly ScenarioKey[] = ["tb", "bmr", "snv", "alvsal", "all"];
 const SCENARIO_LABELS: Record<ScenarioKey, string> = {
   tb: "sheetScenarioTb",
   bmr: "sheetScenarioBmr",
   snv: "sheetScenarioSnv",
+  // The script title reads the same in every language, so it is not a locale key.
+  alvsal: alVsAlScript().name,
   all: "sheetScenarioAll",
 };
 const SCENARIO_KEY = "pg.sheetScenario";
@@ -92,9 +89,9 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
   const [error, setError] = useState<string | null>(null);
   const [preferredScenario, setPreferredScenario] = useState<ScenarioKey>(() => {
     const saved = ports.prefs.read(SCENARIO_KEY);
-    if (saved && Object.hasOwn(SCENARIOS, saved)) return saved as ScenarioKey;
+    if (saved && Object.hasOwn(SCENARIO_ROLES, saved)) return saved as ScenarioKey;
     const scriptId = game.state.script?.id;
-    return scriptId === "bmr" || scriptId === "snv" ? scriptId : "tb";
+    return scriptId === "bmr" || scriptId === "snv" || scriptId === "alvsal" ? scriptId : "tb";
   });
   const scenario = edition ?? preferredScenario;
   const [showTravellers, setShowTravellers] = useState(
@@ -133,7 +130,7 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
   };
 
   const byId = new Map((catalog ?? []).map((role) => [role.id, role]));
-  const standard = SCENARIOS[scenario]
+  const standard = SCENARIO_ROLES[scenario]
     .map((id) => byId.get(id))
     .filter((role): role is Role => role !== undefined);
   const missing = catalog ? SHEET_IDS.filter((id) => !byId.has(id)) : [];
@@ -141,7 +138,7 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
   const travellers = travellerIds
     .map((id) => byId.get(id))
     .filter((role): role is Role => role !== undefined);
-  const summaryCount = SCENARIOS[scenario].length;
+  const summaryCount = SCENARIO_ROLES[scenario].length;
   const summary = `${ports.strings.t(SCENARIO_LABELS[scenario])} · ${summaryCount} ${ports.strings.roleCount(summaryCount)}`;
 
   return (
@@ -207,34 +204,36 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
                           : "sheet-filter-count tabular-nums text-[10.5px] text-muted"
                       }
                     >
-                      {SCENARIOS[id].length}
+                      {SCENARIO_ROLES[id].length}
                     </span>
                   </button>
                 );
               })}
             </div>
-            <button
-              type="button"
-              className={
-                showTravellers
-                  ? "sheet-travellers-btn is-on inline-flex min-h-11 items-center justify-center gap-1.75 rounded-sm border border-amber-dim bg-amber-dim px-2.5 py-1.75 text-[11px] uppercase tracking-[0.1em] text-accent-text no-underline disabled:cursor-not-allowed disabled:opacity-40 max-[680px]:grow max-[680px]:shrink-0 max-[680px]:basis-full"
-                  : "sheet-travellers-btn inline-flex min-h-11 items-center justify-center gap-1.75 rounded-sm border border-edge-2 bg-crypt-2 px-2.5 py-1.75 text-[11px] uppercase tracking-[0.1em] text-muted no-underline transition-colors hover:bg-crypt-3 hover:text-text disabled:cursor-not-allowed disabled:opacity-40 max-[680px]:grow max-[680px]:shrink-0 max-[680px]:basis-full"
-              }
-              data-travellers=""
-              aria-pressed={showTravellers}
-              onClick={toggleTravellers}
-            >
-              {ports.strings.t("sheetTravellersToggle")}
-              <span
+            {travellerIds.length ? (
+              <button
+                type="button"
                 className={
                   showTravellers
-                    ? "sheet-filter-count tabular-nums text-[10.5px] text-inherit opacity-75"
-                    : "sheet-filter-count tabular-nums text-[10.5px] text-muted"
+                    ? "sheet-travellers-btn is-on inline-flex min-h-11 items-center justify-center gap-1.75 rounded-sm border border-amber-dim bg-amber-dim px-2.5 py-1.75 text-[11px] uppercase tracking-[0.1em] text-accent-text no-underline disabled:cursor-not-allowed disabled:opacity-40 max-[680px]:grow max-[680px]:shrink-0 max-[680px]:basis-full"
+                    : "sheet-travellers-btn inline-flex min-h-11 items-center justify-center gap-1.75 rounded-sm border border-edge-2 bg-crypt-2 px-2.5 py-1.75 text-[11px] uppercase tracking-[0.1em] text-muted no-underline transition-colors hover:bg-crypt-3 hover:text-text disabled:cursor-not-allowed disabled:opacity-40 max-[680px]:grow max-[680px]:shrink-0 max-[680px]:basis-full"
                 }
+                data-travellers=""
+                aria-pressed={showTravellers}
+                onClick={toggleTravellers}
               >
-                {travellerIds.length}
-              </span>
-            </button>
+                {ports.strings.t("sheetTravellersToggle")}
+                <span
+                  className={
+                    showTravellers
+                      ? "sheet-filter-count tabular-nums text-[10.5px] text-inherit opacity-75"
+                      : "sheet-filter-count tabular-nums text-[10.5px] text-muted"
+                  }
+                >
+                  {travellerIds.length}
+                </span>
+              </button>
+            ) : null}
           </div>
         </header>
 

@@ -82,6 +82,11 @@
       "name": "a rule row added to the matrix regenerates into the runtime dataset"
     },
     {
+      "key": "scripts/build-reference.test.ts::the bundled Al vs Al script joins the reference without touching a core entry",
+      "file": "scripts/build-reference.test.ts",
+      "name": "the bundled Al vs Al script joins the reference without touching a core entry"
+    },
+    {
       "key": "scripts/build-reference.test.ts::the shipped reference dataset keeps the machine contract of a fresh build",
       "file": "scripts/build-reference.test.ts",
       "name": "the shipped reference dataset keeps the machine contract of a fresh build"
@@ -3882,9 +3887,24 @@
       "name": "two Outsider deaths in one day still give the Godfather one night kill (ROLE-GODFATHER-005)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::a dead player cannot be killed again by the Harpy (CAR-HARPY-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a dead player cannot be killed again by the Harpy (CAR-HARPY-01)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::a Marionette away from the Demon is rejected (CAR-MARIONETTE-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "a Marionette away from the Demon is rejected (CAR-MARIONETTE-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::a Marionette shown as the Balloonist may add the Outsider (CAR-BALLOONIST-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a Marionette shown as the Balloonist may add the Outsider (CAR-BALLOONIST-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::a non-Demon kill or a poisoned Banshee never awakens (CAR-BANSHEE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a non-Demon kill or a poisoned Banshee never awakens (CAR-BANSHEE-01)"
     },
     {
       "key": "src/core/engine/carousel.test.ts::a non-Demon or impaired Banshee death stays silent (CAR-BANSHEE-01)",
@@ -3892,9 +3912,29 @@
       "name": "a non-Demon or impaired Banshee death stays silent (CAR-BANSHEE-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::a protected Al-Hadikhia target counts as alive for the all-live rule (CAR-ALHADIKHIA-02)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a protected Al-Hadikhia target counts as alive for the all-live rule (CAR-ALHADIKHIA-02)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::a wrong Alsaahir guess spends the day and does not win (CAR-ALSAAHIR-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "a wrong Alsaahir guess spends the day and does not win (CAR-ALSAAHIR-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::an Al-Hadikhia life choice resurrects a dead player (CAR-ALHADIKHIA-02)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "an Al-Hadikhia life choice resurrects a dead player (CAR-ALHADIKHIA-02)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::an all-live Al-Hadikhia choice kills all three (CAR-ALHADIKHIA-02)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "an all-live Al-Hadikhia choice kills all three (CAR-ALHADIKHIA-02)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::an impaired Balloonist may be shown any seat (CAR-BALLOONIST-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "an impaired Balloonist may be shown any seat (CAR-BALLOONIST-01)"
     },
     {
       "key": "src/core/engine/carousel.test.ts::an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-01)",
@@ -3902,9 +3942,29 @@
       "name": "an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::an old Harpy journal replays its step without writing a madness (CAR-HARPY-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "an old Harpy journal replays its step without writing a madness (CAR-HARPY-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the AL VS AL 2.3 scenario deals, replays and reloads with its secrets private (SYS-SCRIPTS-05, SYS-PRIVACY-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the AL VS AL 2.3 scenario deals, replays and reloads with its secrets private (SYS-SCRIPTS-05, SYS-PRIVACY-01)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::the Al-Hadikhia chooses three players on later nights (CAR-ALHADIKHIA-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "the Al-Hadikhia chooses three players on later nights (CAR-ALHADIKHIA-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Al-Hadikhia refuses a missing choice and accepts choosing no one (CAR-ALHADIKHIA-02)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Al-Hadikhia refuses a missing choice and accepts choosing no one (CAR-ALHADIKHIA-02)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Al-Hadikhia resolves each player's live or die choice (CAR-ALHADIKHIA-02)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Al-Hadikhia resolves each player's live or die choice (CAR-ALHADIKHIA-02)"
     },
     {
       "key": "src/core/engine/carousel.test.ts::the Alsaahir wins for good on a correct public guess (CAR-ALSAAHIR-01)",
@@ -3912,9 +3972,19 @@
       "name": "the Alsaahir wins for good on a correct public guess (CAR-ALSAAHIR-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::the awakened Banshee votes without a token and counts twice (CAR-BANSHEE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the awakened Banshee votes without a token and counts twice (CAR-BANSHEE-01)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::the Balloonist learns one player each night (CAR-BALLOONIST-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "the Balloonist learns one player each night (CAR-BALLOONIST-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Balloonist's +1 Outsider choice changes the composition and is legal (CAR-BALLOONIST-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Balloonist's +1 Outsider choice changes the composition and is legal (CAR-BALLOONIST-01)"
     },
     {
       "key": "src/core/engine/carousel.test.ts::the Bounty Hunter reveals one seat and never repeats it (CAR-BOUNTYHUNTER-01, CAR-BOUNTYHUNTER-03)",
@@ -3930,6 +4000,11 @@
       "key": "src/core/engine/carousel.test.ts::the dead Plague Doctor records the gained Minion ability once (CAR-PLAGUEDOCTOR-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "the dead Plague Doctor records the gained Minion ability once (CAR-PLAGUEDOCTOR-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Demon's kill awakens the Banshee for two nominations (CAR-BANSHEE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Demon's kill awakens the Banshee for two nominations (CAR-BANSHEE-01)"
     },
     {
       "key": "src/core/engine/carousel.test.ts::the Demon's kill of the Banshee is announced publicly (CAR-BANSHEE-01)",
@@ -3952,6 +4027,16 @@
       "name": "the Harpy chooses two players every night (CAR-HARPY-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::the Harpy madness names the pair, reveals the claim to the first player, and waits for the day (CAR-HARPY-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Harpy madness names the pair, reveals the claim to the first player, and waits for the day (CAR-HARPY-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Harpy may kill both chosen players or neither, and rejects any other death (CAR-HARPY-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Harpy may kill both chosen players or neither, and rejects any other death (CAR-HARPY-01)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::the Marionette is shown a good character and neighbours the Demon (CAR-MARIONETTE-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "the Marionette is shown a good character and neighbours the Demon (CAR-MARIONETTE-01)"
@@ -3960,6 +4045,21 @@
       "key": "src/core/engine/carousel.test.ts::the Marionette mask must be a good character not in play (CAR-MARIONETTE-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "the Marionette mask must be a good character not in play (CAR-MARIONETTE-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the next Harpy night ends the previous madness and writes only the new one (CAR-HARPY-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the next Harpy night ends the previous madness and writes only the new one (CAR-HARPY-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Storyteller may kill one Harpy player, and that death is not the day's execution (CAR-HARPY-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Storyteller may kill one Harpy player, and that death is not the day's execution (CAR-HARPY-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Vortox kill of the Banshee is announced publicly (JINX-BANSHEE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Vortox kill of the Banshee is announced publicly (JINX-BANSHEE-01)"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::.11 keeps the #630 contracts without the #629 rules, and 2026-12-06 keeps only the token reveals",
@@ -6137,6 +6237,21 @@
       "name": "the Mathematician's clear survives a later Lunatic completion (JINX-LUNATIC-09)"
     },
     {
+      "key": "src/core/engine/jinxes.test.ts::the Plague Doctor's gained Baron ability is applied by the host (JINX-PLAGUEDOCTOR-01)",
+      "file": "src/core/engine/jinxes.test.ts",
+      "name": "the Plague Doctor's gained Baron ability is applied by the host (JINX-PLAGUEDOCTOR-01)"
+    },
+    {
+      "key": "src/core/engine/jinxes.test.ts::the Plague Doctor's gained Marionette ability is applied by the host (JINX-PLAGUEDOCTOR-03)",
+      "file": "src/core/engine/jinxes.test.ts",
+      "name": "the Plague Doctor's gained Marionette ability is applied by the host (JINX-PLAGUEDOCTOR-03)"
+    },
+    {
+      "key": "src/core/engine/jinxes.test.ts::the Plague Doctor's gained Spy ability keeps the grimoire private (JINX-PLAGUEDOCTOR-05)",
+      "file": "src/core/engine/jinxes.test.ts",
+      "name": "the Plague Doctor's gained Spy ability keeps the grimoire private (JINX-PLAGUEDOCTOR-05)"
+    },
+    {
       "key": "src/core/engine/jinxes.test.ts::the Recluse can be the Demon in the Sage's pair (JINX-SAGE-01)",
       "file": "src/core/engine/jinxes.test.ts",
       "name": "the Recluse can be the Demon in the Sage's pair (JINX-SAGE-01)"
@@ -6150,6 +6265,11 @@
       "key": "src/core/engine/jinxes.test.ts::the Sage's Recluse pair records the implied registration (JINX-SAGE-02)",
       "file": "src/core/engine/jinxes.test.ts",
       "name": "the Sage's Recluse pair records the implied registration (JINX-SAGE-02)"
+    },
+    {
+      "key": "src/core/engine/jinxes.test.ts::the Scarlet Woman inherits the Al-Hadikhia (JINX-ALHADIKHIA-01)",
+      "file": "src/core/engine/jinxes.test.ts",
+      "name": "the Scarlet Woman inherits the Al-Hadikhia (JINX-ALHADIKHIA-01)"
     },
     {
       "key": "src/core/engine/journal-preview.test.ts::every journal entry previews exactly what it applies and preview stays pure",
@@ -9037,6 +9157,11 @@
       "name": "repair keeps chosen roles and fills the missing teams"
     },
     {
+      "key": "src/core/model/presets.test.ts::the AL VS AL 2.3 presets give three legal bags at every player count",
+      "file": "src/core/model/presets.test.ts",
+      "name": "the AL VS AL 2.3 presets give three legal bags at every player count"
+    },
+    {
       "key": "src/core/model/role-ids.test.ts::an unknown or prototype-named id has no edition",
       "file": "src/core/model/role-ids.test.ts",
       "name": "an unknown or prototype-named id has no edition"
@@ -9207,9 +9332,9 @@
       "name": "an empty catalog still accepts implemented characters"
     },
     {
-      "key": "src/core/model/scripts.test.ts::bundled scripts list every playable scenario, including the Al vs Al beta",
+      "key": "src/core/model/scripts.test.ts::bundled scripts list every playable scenario, including the released Al vs Al script",
       "file": "src/core/model/scripts.test.ts",
-      "name": "bundled scripts list every playable scenario, including the Al vs Al beta"
+      "name": "bundled scripts list every playable scenario, including the released Al vs Al script"
     },
     {
       "key": "src/core/model/scripts.test.ts::parses the official script tool JSON and keeps its meta name and author (SYS-SCRIPTS-01)",
@@ -9307,6 +9432,11 @@
       "name": "an effect without an interval is rejected"
     },
     {
+      "key": "src/core/model/state.test.ts::an imported save cannot claim a Balloonist shift without its trigger",
+      "file": "src/core/model/state.test.ts",
+      "name": "an imported save cannot claim a Balloonist shift without its trigger"
+    },
+    {
       "key": "src/core/model/state.test.ts::an imported save cannot hold two copies of one character",
       "file": "src/core/model/state.test.ts",
       "name": "an imported save cannot hold two copies of one character"
@@ -9355,6 +9485,11 @@
       "key": "src/core/model/state.test.ts::schema v4 saves without journals and with valid journal bases remain importable",
       "file": "src/core/model/state.test.ts",
       "name": "schema v4 saves without journals and with valid journal bases remain importable"
+    },
+    {
+      "key": "src/core/model/state.test.ts::the bundled AL VS AL scenario survives a save round trip (SYS-SCRIPTS-01)",
+      "file": "src/core/model/state.test.ts",
+      "name": "the bundled AL VS AL scenario survives a save round trip (SYS-SCRIPTS-01)"
     },
     {
       "key": "src/core/model/state.test.ts::the export is the host's complete private history and public views omit it (SYS-STATE-06, SYS-PRIVACY-01)",
@@ -9415,6 +9550,11 @@
       "key": "src/core/model/support.test.ts::the known roster module equals the official ids in snapshot order",
       "file": "src/core/model/support.test.ts",
       "name": "the known roster module equals the official ids in snapshot order"
+    },
+    {
+      "key": "src/core/model/support.test.ts::the screen support list reads the carousel edition, not unsupported (SYS-SCRIPTS-07)",
+      "file": "src/core/model/support.test.ts",
+      "name": "the screen support list reads the carousel edition, not unsupported (SYS-SCRIPTS-07)"
     },
     {
       "key": "src/core/model/support.test.ts::the status split ignores the object prototype",
@@ -9820,6 +9960,21 @@
       "key": "src/core/roles/gambler/role.test.ts::the Gambler module declares its step and its resolver from the second night (BMR-GAMBLER-01)",
       "file": "src/core/roles/gambler/role.test.ts",
       "name": "the Gambler module declares its step and its resolver from the second night (BMR-GAMBLER-01)"
+    },
+    {
+      "key": "src/core/roles/harpy/role.test.ts::a Harpy without two players, or who is drunk or poisoned, makes no one mad (CAR-HARPY-01)",
+      "file": "src/core/roles/harpy/role.test.ts",
+      "name": "a Harpy without two players, or who is drunk or poisoned, makes no one mad (CAR-HARPY-01)"
+    },
+    {
+      "key": "src/core/roles/harpy/role.test.ts::a healthy Harpy makes the first player mad that the second is evil until the next night (CAR-HARPY-01)",
+      "file": "src/core/roles/harpy/role.test.ts",
+      "name": "a healthy Harpy makes the first player mad that the second is evil until the next night (CAR-HARPY-01)"
+    },
+    {
+      "key": "src/core/roles/harpy/role.test.ts::the Harpy declares one two-player step for every night and replaces its last madness (CAR-HARPY-01)",
+      "file": "src/core/roles/harpy/role.test.ts",
+      "name": "the Harpy declares one two-player step for every night and replaces its last madness (CAR-HARPY-01)"
     },
     {
       "key": "src/core/roles/imp/role.test.ts::an Imp step without a target returns no effect",
@@ -10997,6 +11152,11 @@
       "name": "concurrent reference requests share each attempt and a failed load can be retried"
     },
     {
+      "key": "src/ui/screens/reference/reference-data.test.ts::the bundled Al vs Al roster is readable in both reference datasets",
+      "file": "src/ui/screens/reference/reference-data.test.ts",
+      "name": "the bundled Al vs Al roster is readable in both reference datasets"
+    },
+    {
       "key": "src/ui/screens/reference/reference-data.test.ts::the reference shows only user-facing rule text, not internal rule ids",
       "file": "src/ui/screens/reference/reference-data.test.ts",
       "name": "the reference shows only user-facing rule text, not internal rule ids"
@@ -11137,14 +11297,29 @@
       "name": "every scenario lists exactly its own edition's Travellers"
     },
     {
+      "key": "src/ui/screens/sheet-scenarios.test.ts::the Al vs Al tab shows the bundled script roster, not a copy",
+      "file": "src/ui/screens/sheet-scenarios.test.ts",
+      "name": "the Al vs Al tab shows the bundled script roster, not a copy"
+    },
+    {
       "key": "src/ui/screens/sheet-scenarios.test.ts::the all-roles sheet lists every Traveller once",
       "file": "src/ui/screens/sheet-scenarios.test.ts",
       "name": "the all-roles sheet lists every Traveller once"
     },
     {
-      "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the advice covers all 72 supported characters",
+      "key": "src/ui/screens/sheet-tips/tips-data.test.ts::each carousel character ships the wiki advice for its page",
       "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
-      "name": "the advice covers all 72 supported characters"
+      "name": "each carousel character ships the wiki advice for its page"
+    },
+    {
+      "key": "src/ui/screens/sheet-tips/tips-data.test.ts::every AL VS AL role carries advice in both languages",
+      "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
+      "name": "every AL VS AL role carries advice in both languages"
+    },
+    {
+      "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the advice covers all 82 supported characters",
+      "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
+      "name": "the advice covers all 82 supported characters"
     },
     {
       "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the lead tip is not repeated among the other tips",
@@ -11402,6 +11577,11 @@
       "name": "stepTitle names the role, the system step or the generic step"
     },
     {
+      "key": "src/ui/screens/table/helpers.test.ts::the awakened Banshee joins the day's nominator choices (CAR-BANSHEE-01)",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "the awakened Banshee joins the day's nominator choices (CAR-BANSHEE-01)"
+    },
+    {
       "key": "src/ui/screens/table/helpers.test.ts::the day-help count names the role forms plus the host actions the sheet shows",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "the day-help count names the role forms plus the host actions the sheet shows"
@@ -11532,6 +11712,16 @@
       "name": "a redirected Vigormortis kill requires a legal poison choice for the replacement Minion"
     },
     {
+      "key": "src/ui/screens/table/step-context.test.ts::an Al-Hadikhia step blocks until each of the three choices is recorded (CAR-ALHADIKHIA-02)",
+      "file": "src/ui/screens/table/step-context.test.ts",
+      "name": "an Al-Hadikhia step blocks until each of the three choices is recorded (CAR-ALHADIKHIA-02)"
+    },
+    {
+      "key": "src/ui/screens/table/step-context.test.ts::the Balloonist sheet offers only a different character type (CAR-BALLOONIST-01)",
+      "file": "src/ui/screens/table/step-context.test.ts",
+      "name": "the Balloonist sheet offers only a different character type (CAR-BALLOONIST-01)"
+    },
+    {
       "key": "src/ui/screens/table/step-context.verification.test.ts::a healthy information step has no given blocker",
       "file": "src/ui/screens/table/step-context.verification.test.ts",
       "name": "a healthy information step has no given blocker"
@@ -11654,6 +11844,21 @@
       "name": "adjudication-persistence"
     },
     {
+      "key": "scripts/browser-check.ts::alhadikhia-choices",
+      "file": "scripts/browser-check.ts",
+      "name": "alhadikhia-choices"
+    },
+    {
+      "key": "scripts/browser-check.ts::alsaahir-guess",
+      "file": "scripts/browser-check.ts",
+      "name": "alsaahir-guess"
+    },
+    {
+      "key": "scripts/browser-check.ts::alvsal-setup",
+      "file": "scripts/browser-check.ts",
+      "name": "alvsal-setup"
+    },
+    {
       "key": "scripts/browser-check.ts::artist-vortox",
       "file": "scripts/browser-check.ts",
       "name": "artist-vortox"
@@ -11764,6 +11969,11 @@
       "name": "goon-alignment"
     },
     {
+      "key": "scripts/browser-check.ts::harpy-madness",
+      "file": "scripts/browser-check.ts",
+      "name": "harpy-madness"
+    },
+    {
       "key": "scripts/browser-check.ts::heir-question",
       "file": "scripts/browser-check.ts",
       "name": "heir-question"
@@ -11832,6 +12042,11 @@
       "key": "scripts/browser-check.ts::manual play",
       "file": "scripts/browser-check.ts",
       "name": "manual play"
+    },
+    {
+      "key": "scripts/browser-check.ts::marionette-setup",
+      "file": "scripts/browser-check.ts",
+      "name": "marionette-setup"
     },
     {
       "key": "scripts/browser-check.ts::mayor-redirect",

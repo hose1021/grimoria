@@ -99,7 +99,11 @@ const DETAIL_KEYS: Partial<Record<RoleId, string>> = {
 
 export function roleSupportEntries(roles: readonly RoleId[] = []): RoleSupportEntry[] {
   return roles.map((roleId) => {
-    const level = Object.hasOwn(ROLE_SUPPORT, roleId) ? ROLE_SUPPORT[roleId]! : "unsupported";
+    const level = Object.hasOwn(ROLE_SUPPORT, roleId)
+      ? ROLE_SUPPORT[roleId]!
+      : Object.hasOwn(CAROUSEL_CHARACTERS, roleId)
+        ? CAROUSEL_CHARACTERS[roleId as CarouselRoleId].support
+        : "unsupported";
     return {
       roleId,
       status: UI_STATUS[level],

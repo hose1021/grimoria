@@ -5556,6 +5556,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts",
         "src/core/engine/sv.ts"
@@ -5701,6 +5702,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts",
         "src/core/engine/sv.ts"
@@ -5846,6 +5848,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts",
         "src/core/engine/sv.ts"
@@ -5991,6 +5994,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts",
         "src/core/engine/sv.ts"
@@ -6136,6 +6140,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts",
         "src/core/engine/sv.ts"
@@ -6281,6 +6286,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts",
         "src/core/engine/sv.ts"
@@ -6426,6 +6432,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts",
         "src/core/engine/sv.ts"
@@ -19110,6 +19117,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts"
       ],
@@ -19173,6 +19181,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts"
       ],
@@ -19236,6 +19245,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts"
       ],
@@ -19299,6 +19309,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts"
       ],
@@ -19362,6 +19373,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts"
       ],
@@ -19425,6 +19437,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts"
       ],
@@ -35448,7 +35461,7 @@
     {
       "id": "CAR-ALHADIKHIA-01",
       "role": "alhadikhia",
-      "level": "host-choice",
+      "level": "verified",
       "revision": "r3492",
       "citations": [
         {
@@ -35459,9 +35472,38 @@
       "source": "registry"
     },
     {
+      "id": "CAR-ALHADIKHIA-02",
+      "role": "alhadikhia",
+      "level": "verified",
+      "revision": "r3492",
+      "citations": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Al-Hadikhia resolves each player's live or die choice (CAR-ALHADIKHIA-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "an all-live Al-Hadikhia choice kills all three (CAR-ALHADIKHIA-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "an Al-Hadikhia life choice resurrects a dead player (CAR-ALHADIKHIA-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a protected Al-Hadikhia target counts as alive for the all-live rule (CAR-ALHADIKHIA-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Al-Hadikhia refuses a missing choice and accepts choosing no one (CAR-ALHADIKHIA-02)"
+        }
+      ],
+      "source": "registry"
+    },
+    {
       "id": "CAR-ALSAAHIR-01",
       "role": "alsaahir",
-      "level": "host-choice",
+      "level": "verified",
       "revision": "r3386",
       "citations": [
         {
@@ -35478,12 +35520,28 @@
     {
       "id": "CAR-BALLOONIST-01",
       "role": "balloonist",
-      "level": "host-choice",
+      "level": "verified",
       "revision": "r3392",
       "citations": [
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "the Balloonist learns one player each night (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Balloonist's +1 Outsider choice changes the composition and is legal (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a Marionette shown as the Balloonist may add the Outsider (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "an impaired Balloonist may be shown any seat (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/ui/screens/table/step-context.test.ts",
+          "name": "the Balloonist sheet offers only a different character type (CAR-BALLOONIST-01)"
         }
       ],
       "source": "registry"
@@ -35491,7 +35549,7 @@
     {
       "id": "CAR-BANSHEE-01",
       "role": "banshee",
-      "level": "host-choice",
+      "level": "verified",
       "revision": "r3395",
       "citations": [
         {
@@ -35501,6 +35559,22 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "a non-Demon or impaired Banshee death stays silent (CAR-BANSHEE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Demon's kill awakens the Banshee for two nominations (CAR-BANSHEE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a non-Demon kill or a poisoned Banshee never awakens (CAR-BANSHEE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the awakened Banshee votes without a token and counts twice (CAR-BANSHEE-01)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "the awakened Banshee joins the day's nominator choices (CAR-BANSHEE-01)"
         }
       ],
       "source": "registry"
@@ -35577,12 +35651,48 @@
     {
       "id": "CAR-HARPY-01",
       "role": "harpy",
-      "level": "host-choice",
+      "level": "verified",
       "revision": "r3471",
       "citations": [
         {
+          "file": "src/core/roles/harpy/role.test.ts",
+          "name": "the Harpy declares one two-player step for every night and replaces its last madness (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/roles/harpy/role.test.ts",
+          "name": "a healthy Harpy makes the first player mad that the second is evil until the next night (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/roles/harpy/role.test.ts",
+          "name": "a Harpy without two players, or who is drunk or poisoned, makes no one mad (CAR-HARPY-01)"
+        },
+        {
           "file": "src/core/engine/carousel.test.ts",
           "name": "the Harpy chooses two players every night (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Harpy madness names the pair, reveals the claim to the first player, and waits for the day (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Storyteller may kill one Harpy player, and that death is not the day's execution (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Harpy may kill both chosen players or neither, and rejects any other death (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a dead player cannot be killed again by the Harpy (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "an old Harpy journal replays its step without writing a madness (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the next Harpy night ends the previous madness and writes only the new one (CAR-HARPY-01)"
         }
       ],
       "source": "registry"
@@ -35590,7 +35700,7 @@
     {
       "id": "CAR-MARIONETTE-01",
       "role": "marionette",
-      "level": "host-choice",
+      "level": "verified",
       "revision": "r3474",
       "citations": [
         {
@@ -40769,22 +40879,24 @@
       "mechanism": "action",
       "ruleIds": [
         "SNV-CERENOVUS-01",
-        "SNV-MUTANT-01"
+        "SNV-MUTANT-01",
+        "CAR-HARPY-01"
       ],
-      "source": "src/ui/screens/table/cards.tsx:1015-1180; src/application/read-models/table.ts madnessReviewProjection; src/core/engine/day.ts applyMadnessPenalty",
-      "tests": "src/core/engine/snv.test.ts; src/application/read-models/table.test.ts; scripts/browser-check.ts madness-execution",
+      "source": "src/ui/screens/table/cards.tsx:1270-1470; src/application/read-models/table.ts madnessReviewProjection; src/core/engine/day.ts applyMadnessPenalty",
+      "tests": "src/core/engine/snv.test.ts; src/core/engine/carousel.test.ts; src/application/read-models/table.test.ts; scripts/browser-check.ts madness-execution; scripts/browser-check.ts harpy-madness",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "The host judges the table; the app records execute/none with a reason. A Cerenovus token told this night waits for the next day.",
+      "note": "The host judges the table; the app records execute/none with a reason. A Cerenovus token told this night waits for the next day. The Harpy card lets the host mark one, both or neither of the pair; on a kill the app records the deaths and reports that the day's execution stays free.",
       "command": "madnessPenalty",
       "display": "Madness review cards.",
-      "action": "Execute or no penalty.",
-      "validation": "applyMadnessPenalty validates the effect, reason and day/night.",
-      "stateEffect": "token.decidedPenalty and possibly execution.",
+      "action": "Execute or no penalty; kill one or both Harpy players.",
+      "validation": "applyMadnessPenalty validates the effect, reason, day/night and the Harpy pair.",
+      "stateEffect": "token.decidedPenalty and possibly execution; token.decidedKillIds and the Harpy deaths.",
       "testRefs": [
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts"
       ]
@@ -41409,12 +41521,137 @@
         "src/entry/main.ts",
         "src/ui/screens/structure.test.ts"
       ]
+    },
+    {
+      "id": "UI-088",
+      "surface": "Table / night step sheet",
+      "element": "Al-Hadikhia three live or die choices",
+      "mechanism": "host choice",
+      "ruleIds": [
+        "CAR-ALHADIKHIA-01",
+        "CAR-ALHADIKHIA-02"
+      ],
+      "source": "src/ui/screens/table/dialogs.tsx; src/ui/screens/table/step-context.ts; src/core/engine/carousel.ts",
+      "tests": "src/ui/screens/table/step-context.test.ts; scripts/browser-check.ts alhadikhia-choices",
+      "evidence": "BROWSER_VERIFIED",
+      "status": "COMPLIANT",
+      "note": "The sheet records each chosen player's live or die choice; the engine applies the deaths and resurrections, and a missing choice blocks the step.",
+      "command": "",
+      "display": "Three rows, one per chosen player, with Live/Die toggles.",
+      "action": "Tap a choice; confirm the step.",
+      "validation": "All three choices are required; zero targets is the legal no-one night.",
+      "stateEffect": "Deaths, resurrections and the secret outcome log.",
+      "testRefs": [
+        "scripts/browser-check.ts",
+        "src/core/engine/carousel.ts",
+        "src/ui/screens/table/step-context.test.ts",
+        "src/ui/screens/table/step-context.ts"
+      ]
+    },
+    {
+      "id": "UI-089",
+      "surface": "Table / day actions",
+      "element": "Alsaahir public guess",
+      "mechanism": "host choice",
+      "ruleIds": [
+        "CAR-ALSAAHIR-01"
+      ],
+      "source": "src/ui/screens/table/cards.tsx AlsaahirPanel; src/application/read-models/table.ts alsaahirProjection; src/core/engine/day.ts alsaahirGuess",
+      "tests": "src/core/engine/carousel.test.ts; scripts/browser-check.ts alsaahir-guess",
+      "evidence": "BROWSER_VERIFIED",
+      "status": "COMPLIANT",
+      "note": "The panel lets the host name every Minion and the Demon once per day. The engine compares the guess with the real teams and sets the good win with reason alsaahir; a wrong guess spends the day.",
+      "command": "alsaahirGuess",
+      "display": "One select per player with Minion, Demon and none.",
+      "action": "Mark the public guess and submit it.",
+      "validation": "The guess needs at least one name and the ability is once per day.",
+      "stateEffect": "The public guess log and, when correct, the good winner.",
+      "testRefs": [
+        "scripts/browser-check.ts",
+        "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
+        "src/core/engine/day.ts"
+      ]
+    },
+    {
+      "id": "UI-090",
+      "surface": "Setup / bag",
+      "element": "Marionette shown character and seat",
+      "mechanism": "host choice",
+      "ruleIds": [
+        "CAR-MARIONETTE-01"
+      ],
+      "source": "src/ui/screens/bag.tsx marionetteMarkup; src/core/engine/setup.ts dealGame",
+      "tests": "src/core/engine/carousel.test.ts; scripts/browser-check.ts marionette-setup",
+      "evidence": "BROWSER_VERIFIED",
+      "status": "COMPLIANT",
+      "note": "The host picks a good character outside the bag; the deal keeps the real Marionette role and evil team in the host data and rejects a seat that does not neighbour the Demon.",
+      "command": "bagUpdate / startGame",
+      "display": "Good-character tokens for the mask.",
+      "action": "Choose the shown character and deal.",
+      "validation": "The shown character must be good, in the script and outside the bag; the seat must neighbour the Demon.",
+      "stateEffect": "shownRoleId, the evil team and the hidden role.",
+      "testRefs": [
+        "scripts/browser-check.ts",
+        "src/core/engine/carousel.test.ts",
+        "src/core/engine/setup.ts"
+      ]
+    },
+    {
+      "id": "UI-091",
+      "surface": "Table / night step sheet",
+      "element": "Balloonist different-type player",
+      "mechanism": "host choice",
+      "ruleIds": [
+        "CAR-BALLOONIST-01"
+      ],
+      "source": "src/ui/screens/table/dialogs.tsx; src/ui/screens/table/step-context.ts; src/core/roles/balloonist/role.ts",
+      "tests": "src/core/engine/carousel.test.ts; src/ui/screens/table/step-context.test.ts",
+      "evidence": "CONTRACT_TESTED",
+      "status": "COMPLIANT",
+      "note": "The sheet offers only the seats whose character type differs from the player shown last night; a drunk or poisoned Balloonist may be shown any seat. The host points the chosen seat.",
+      "command": "",
+      "display": "The filtered player options of the night step sheet.",
+      "action": "Point a player and complete the step.",
+      "validation": "The recorded player must be in the offered legal set.",
+      "stateEffect": "The journal shows the sequence; no other state changes.",
+      "testRefs": [
+        "src/core/engine/carousel.test.ts",
+        "src/core/roles/balloonist/role.ts",
+        "src/ui/screens/table/step-context.test.ts",
+        "src/ui/screens/table/step-context.ts"
+      ]
+    },
+    {
+      "id": "UI-092",
+      "surface": "Table / day nominations and votes",
+      "element": "Awakened Banshee nomination and double vote",
+      "mechanism": "host choice",
+      "ruleIds": [
+        "CAR-BANSHEE-01"
+      ],
+      "source": "src/application/read-models/table.ts nominatorChoices; src/ui/screens/table/dialogs.tsx player vote count; src/core/engine/day.ts nominate recordVotes",
+      "tests": "src/core/engine/carousel.test.ts; src/ui/screens/table/helpers.test.ts",
+      "evidence": "CONTRACT_TESTED",
+      "status": "COMPLIANT",
+      "note": "After a Demon kill of a sober and healthy Banshee, the day's nominator picker includes the dead Banshee, who may nominate twice; her vote needs no token and counts twice.",
+      "command": "nominate / recordVotes",
+      "display": "The nominator choices and the player vote count.",
+      "action": "Nominate twice and record the two hands.",
+      "validation": "Only an awakened Banshee may nominate dead and twice; the vote count adds her second hand.",
+      "stateEffect": "Two nominations, a tokenless vote and the doubled count.",
+      "testRefs": [
+        "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
+        "src/core/engine/day.ts",
+        "src/ui/screens/table/helpers.test.ts"
+      ]
     }
   ],
   "summary": {
     "officialRules": 523,
-    "engineRules": 192,
-    "uiContracts": 85,
+    "engineRules": 193,
+    "uiContracts": 90,
     "ENGINE_VERIFIED": 392,
     "UI_COVERED": 210,
     "ROLE_LEVEL_ONLY": 107,

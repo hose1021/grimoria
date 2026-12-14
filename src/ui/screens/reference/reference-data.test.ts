@@ -7,6 +7,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
+import { AL_VS_AL_ROLES } from "../../../core/model/scripts.ts";
+
 interface Rule {
   id: string;
   status: string;
@@ -68,11 +70,38 @@ test("the Russian reference mirrors the English structure and keeps its examples
   }
 });
 
+test("the bundled Al vs Al roster is readable in both reference datasets", () => {
+  const en = load("reference.json");
+  const ru = load("reference.ru.json");
+  assert.deepEqual(
+    AL_VS_AL_ROLES.filter((id) => !Object.hasOwn(en, id) || !Object.hasOwn(ru, id)),
+    [],
+    "every script character has a reference entry",
+  );
+  const carousel = AL_VS_AL_ROLES.filter((id) =>
+    en[id]!.rules.some((rule) => rule.id.startsWith("CAR-")),
+  );
+  assert.equal(carousel.length, 10, "the script adds its ten carousel characters");
+  for (const id of carousel) {
+    const entry = en[id]!;
+    assert.ok(entry.ability.length > 10, `${id} ability`);
+    assert.equal(
+      entry.url,
+      `https://wiki.bloodontheclocktower.com/index.php?title=${entry.name.replace(/ /g, "_")}&oldid=${entry.oldid}`,
+    );
+    assert.ok(
+      entry.rules.every((rule) => rule.id.startsWith("CAR-")),
+      `${id} keeps its carousel rule ids`,
+    );
+    assert.match(ru[id]!.rules[0]!.behavior, /[А-Яа-яЁё]/, `${id} behavior is translated`);
+  }
+});
+
 test("the reference shows only user-facing rule text, not internal rule ids", () => {
   const en = load("reference.json");
   const ru = load("reference.ru.json");
   const total = Object.values(en).reduce((count, entry) => count + entry.rules.length, 0);
-  assert.equal(total, 134);
+  assert.equal(total, 147);
   for (const [id, entry] of Object.entries(ru)) {
     for (const rule of entry.rules) {
       const text = [rule.when, rule.behavior, rule.decision, ...rule.examples].join(" ");

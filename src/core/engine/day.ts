@@ -69,6 +69,7 @@ import {
   vortoxFalsifies,
 } from "./sv.ts";
 import { kill, resolveDemonDeath, checkWin, setWinner } from "./death.ts";
+import { bansheeAwake } from "./carousel.ts";
 import { applyDayCapability, resolveExecutionCapability } from "./ability.ts";
 import { dayActionFor, roleModule } from "../roles/registry.ts";
 import type { DayContext, SavantInformationContext } from "../roles/ability.ts";
@@ -125,11 +126,23 @@ export function nominate(
   }
   const nominator = playerById(state, nominatorId);
   const nominee = playerById(state, nomineeId);
-  if (!nominator || !registersAlive(nominator))
+  const awakened = bansheeAwake(state);
+  const banshee = Boolean(nominator && nominator.id === awakened);
+  if (!nominator || (!registersAlive(nominator) && !banshee))
     return { ok: false, errorCode: "error.11", error: "Номинировать может только живой." };
   if (!nominee) return { ok: false, errorCode: "error.12", error: "Номинант не найден." };
-  if (state.day.nominations.some((nomination) => nomination.nominatorId === nominator.id)) {
-    return { ok: false, errorCode: "error.13", error: "Этот игрок уже номинировал сегодня." };
+  const nominationsByNominator = state.day.nominations.filter(
+    (nomination) => nomination.nominatorId === nominator.id,
+  ).length;
+  const nominationLimit = banshee ? 2 : 1;
+  if (nominationsByNominator >= nominationLimit) {
+    return {
+      ok: false,
+      errorCode: "error.13",
+      error: banshee
+        ? "Банши уже номинировала дважды сегодня."
+        : "Этот игрок уже номинировал сегодня.",
+    };
   }
   if (state.day.nominations.some((nomination) => nomination.nomineeId === nominee.id)) {
     return { ok: false, errorCode: "error.14", error: "Этого игрока уже номинировали сегодня." };
@@ -494,11 +507,17 @@ export function recordVotes(
   const at = dayAt(state);
   const valid = new Set<string>();
   const warnings = [];
+  const awakened = bansheeAwake(state);
   for (const rawId of voterIds || []) {
     const id = String(rawId);
     const player = playerById(state, id);
     if (!player) continue;
     if (registersAlive(player)) {
+      valid.add(id);
+      continue;
+    }
+    // Banshee r3395: a dead awakened Banshee votes without a token.
+    if (awakened != null && id === awakened) {
       valid.add(id);
       continue;
     }
@@ -529,7 +548,9 @@ export function recordVotes(
     return seatOf(state, a) - seatOf(state, b);
   });
   nomination.votes = ordered;
-  nomination.count = ordered.length;
+  // The awakened Banshee raises both hands; each hand is a vote.
+  const bansheeSecond = awakened != null && valid.has(awakened) ? 1 : 0;
+  nomination.count = ordered.length + bansheeSecond;
   nomination.threshold = executionThreshold(livingPlayers(state).length);
   nomination.recorded = true;
   nomination.result = ordered.length >= nomination.threshold ? "qualified" : "failed";
@@ -1377,6 +1398,10 @@ export function executeByDecision(
 // The madness penalty is a Storyteller decision, never an automatic effect of
 // a failed madness. The command records the chosen legal option and its reason
 // on the token, and an execution goes through the normal day execution path.
+// Harpy r3471 instead kills one or both of its chosen pair; a death is not an
+// execution, so it leaves the day's single execution free.
+const HARPY_PENALTIES = ["kill", "none"] as const;
+
 export function applyMadnessPenalty(
   state: GameState,
   playerId: string,
@@ -1384,6 +1409,7 @@ export function applyMadnessPenalty(
   reason: string,
   effectId?: string,
   ports: CommandExecutionContext = systemPorts,
+  killIds?: readonly unknown[],
 ) {
   const guard = lifecycleGuard(state, "madnessPenalty");
   if (guard) return guard;
@@ -1395,10 +1421,11 @@ export function applyMadnessPenalty(
     : activeMadness(state, playerId, at, ports.rulesetVersion);
   if (!effect)
     return { ok: false, errorCode: "error.62", error: "У игрока нет активного безумия." };
+  const harpy = effect.madness === "harpy";
   // A token told on this night covers the next day and night, not this one.
   if (
     state.phase === "night" &&
-    effect.madness === "cerenovus" &&
+    (effect.madness === "cerenovus" || harpy) &&
     effect.start &&
     effect.start.phase === "night" &&
     effect.start.number === state.night.number
@@ -1409,13 +1436,15 @@ export function applyMadnessPenalty(
       error: "Безумие назначено этой ночью: решение принимается на следующий день или ночь.",
     };
   }
-  if (!(MADNESS_PENALTIES as readonly string[]).includes(penalty)) {
+  if (!((harpy ? HARPY_PENALTIES : MADNESS_PENALTIES) as readonly string[]).includes(penalty)) {
     return {
       ok: false,
       errorCode: "error.63",
-      error: "Выберите законный штраф за безумие: казнь или без последствий.",
+      error: harpy
+        ? "Выберите: убить одного или обоих игроков, либо не применять последствий."
+        : "Выберите законный штраф за безумие: казнь или без последствий.",
       needsChoice: true,
-      info: { options: MADNESS_PENALTIES.slice() },
+      info: { options: (harpy ? HARPY_PENALTIES : MADNESS_PENALTIES).slice() },
     };
   }
   const text = String(reason == null ? "" : reason).trim();
@@ -1423,7 +1452,10 @@ export function applyMadnessPenalty(
     return { ok: false, errorCode: "error.64", error: "Укажите причину решения ведущего." };
   const number = state.day.number;
   const canUpgradeReview =
-    effect.decidedDay === number && effect.decidedPenalty === "none" && penalty === "execute";
+    !harpy &&
+    effect.decidedDay === number &&
+    effect.decidedPenalty === "none" &&
+    penalty === "execute";
   if (effect.decidedDay === number && !canUpgradeReview) {
     return {
       ok: false,
@@ -1431,15 +1463,51 @@ export function applyMadnessPenalty(
       error: "Решение по этому безумию уже записано сегодня.",
     };
   }
+  const pair = [effect.targetId, effect.evilPlayerId].filter(
+    (id): id is string => typeof id === "string" && id.length > 0,
+  );
+  const uniqueKills = harpy
+    ? [...new Set((Array.isArray(killIds) ? killIds : []).map(String))]
+    : [];
+  if (harpy && penalty === "kill") {
+    if (!uniqueKills.length || uniqueKills.some((id) => !pair.includes(id)))
+      return {
+        ok: false,
+        errorCode: "error.63",
+        error: "Убейте одного или обоих игроков из выбранной пары.",
+      };
+    for (const id of uniqueKills) {
+      const target = playerById(state, id);
+      if (!target || !target.alive)
+        return {
+          ok: false,
+          errorCode: "error.63",
+          error: "Мёртвого игрока нельзя убить снова.",
+        };
+    }
+  }
   let death = null;
+  const deaths: Death[] = [];
   if (penalty === "execute") {
     const result = executeByDecision(state, playerId, { cause: "madness" }, ports);
     if (result.ok === false) return result;
     death = result.death || null;
+    if (death) deaths.push(death);
+  }
+  if (harpy && penalty === "kill") {
+    for (const id of uniqueKills) {
+      const killed = kill(state, id, "harpy", currentAt(state), { ability: "harpy" }, ports);
+      if (killed) {
+        deaths.push(killed);
+        death ||= killed;
+      }
+    }
+    if (deaths.length) checkWin(state, {}, ports);
   }
   effect.decidedDay = number;
   effect.decidedPenalty = penalty;
   effect.decidedReason = text;
+  if (harpy) effect.decidedKillIds = uniqueKills;
   const player = playerById(state, playerId);
   addLog(
     state,
@@ -1447,14 +1515,20 @@ export function applyMadnessPenalty(
       secret: true,
       kind: "ability",
       title: "Безумие: " + (player ? player.name : playerId),
-      detail:
-        (penalty === "execute" ? "Ведущий казнил игрока. " : "Ведущий не стал казнить. ") + text,
+      detail: harpy
+        ? penalty === "kill"
+          ? "Ведущий убил: " +
+            (uniqueKills.map((id) => playerById(state, id)?.name || id).join(", ") || "никого") +
+            ". " +
+            text
+          : "Ведущий не стал убивать. " + text
+        : (penalty === "execute" ? "Ведущий казнил игрока. " : "Ведущий не стал казнить. ") + text,
       playerId,
       case: "madness-penalty",
     },
     ports,
   );
-  return { ok: true, penalty, reason: text, death };
+  return { ok: true, penalty, reason: text, death, deaths, killIds: uniqueKills };
 }
 
 // A holder who made no public guesses still learns zero that night.

@@ -226,6 +226,7 @@ function completeNightStep(
     resurrectId: payload.resurrectId ?? null,
     roleId: payload.roleId ?? null,
     drunkId: payload.drunkId ?? null,
+    ...(payload.liveChoices === undefined ? {} : { liveChoices: payload.liveChoices }),
   };
   if (payload.given != null) options.given = payload.given;
   const result = completeStep(state, payload.key, options, ports);
@@ -405,6 +406,7 @@ const COMMANDS = {
         payload.reason,
         payload.effectId,
         ports,
+        Array.isArray(payload.killIds) ? payload.killIds : undefined,
       ),
   },
   endDay: { apply: (state, _payload, ports) => endDay(state, ports) },

@@ -5,13 +5,43 @@
       "id": "CAR-ALHADIKHIA-01",
       "roleId": "alhadikhia",
       "edition": "carousel",
-      "level": "host-choice",
+      "level": "verified",
       "revision": "r3492",
       "requirement": "Each night*, you may choose 3 players (all players learn who): each silently chooses to live or die, but if all live, all die.",
       "assertingTests": [
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "the Al-Hadikhia chooses three players on later nights (CAR-ALHADIKHIA-01)"
+        }
+      ]
+    },
+    {
+      "id": "CAR-ALHADIKHIA-02",
+      "roleId": "alhadikhia",
+      "edition": "carousel",
+      "level": "verified",
+      "revision": "r3492",
+      "requirement": "Each night*, you may choose 3 players (all players learn who): each silently chooses to live or die, but if all live, all die.",
+      "assertingTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Al-Hadikhia resolves each player's live or die choice (CAR-ALHADIKHIA-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "an all-live Al-Hadikhia choice kills all three (CAR-ALHADIKHIA-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "an Al-Hadikhia life choice resurrects a dead player (CAR-ALHADIKHIA-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a protected Al-Hadikhia target counts as alive for the all-live rule (CAR-ALHADIKHIA-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Al-Hadikhia refuses a missing choice and accepts choosing no one (CAR-ALHADIKHIA-02)"
         }
       ]
     }

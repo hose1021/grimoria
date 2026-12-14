@@ -71,6 +71,7 @@ export interface StepOptions {
   resurrectId?: string | null;
   roleId?: string | null;
   drunkId?: string | null;
+  liveChoices?: Record<string, boolean>;
 }
 
 export interface NominationOptions {
@@ -110,6 +111,7 @@ export interface BagPatch {
   lunaticBluffs?: string[];
   shuffleBluffs?: "demon" | "lunatic";
   godfatherOutsider?: 1 | -1;
+  balloonistOutsider?: 0 | 1;
   bountyHunterEvilId?: string | null;
   evilTwinGoodId?: string | null;
 }
@@ -171,6 +173,7 @@ export interface CommandPayloads {
     drunkId?: string | null;
     deathIds?: string[];
     poisonId?: string | null;
+    liveChoices?: Record<string, boolean>;
   };
   endNight: Record<string, never>;
   skipStep: { key: string; reason?: string };
@@ -185,7 +188,13 @@ export interface CommandPayloads {
   resetVotes: { nominationId: string; reason: string };
   execute: { nominationId: string; options?: ExecutionOptions };
   executeByDecision: { playerId: string; options?: ExecutionOptions };
-  madnessPenalty: { playerId: string; effectId?: string; penalty: string; reason: string };
+  madnessPenalty: {
+    playerId: string;
+    effectId?: string;
+    penalty: string;
+    reason: string;
+    killIds?: string[];
+  };
   endDay: Record<string, never>;
   useSlayer: { slayerId: string; targetId: string; options?: SlayerOptions };
   gossipStatement: { truth: boolean };
@@ -308,6 +317,7 @@ export const PAYLOAD_SCHEMA = {
     drunkId: nullableString,
     deathIds: stringArray,
     poisonId: nullableString,
+    liveChoices: object,
   },
   endNight: {},
   skipStep: { key: requiredString, reason: string },
@@ -331,6 +341,7 @@ export const PAYLOAD_SCHEMA = {
     effectId: string,
     penalty: requiredString,
     reason: requiredString,
+    killIds: stringArray,
   },
   endDay: {},
   useSlayer: { slayerId: requiredString, targetId: requiredString, options: object },

@@ -1,9 +1,10 @@
+import { roleTeam } from "../../model/rules.ts";
 import type { RoleModule } from "../types.ts";
 
 // Balloonist r3392: "Each night, you learn a player of a different character
 // type than last night. [+0 or +1 Outsider]." The Storyteller points the
-// player, and the different-type sequence and any Spy/Recluse registration are
-// the host's. The engine offers every seat and records the chosen one.
+// player; the engine narrows the seats to a different character type than the
+// player shown last night and records the chosen one.
 export const role = {
   id: "balloonist",
   capabilities: [
@@ -21,14 +22,22 @@ export const role = {
       kind: "information",
       infoKind: "balloonist",
       resolve(context) {
-        const value = context.seatIds[0] ?? null;
+        const previousId = context.shownBalloonistIds?.at(-1) ?? null;
+        const previousRole = previousId ? context.actualRoleOf(previousId) : null;
+        const previousTeam = previousRole ? roleTeam(previousRole) : null;
+        // The character type is the token's team. A seat without a known
+        // character stays offerable, as before.
+        const legal = previousTeam
+          ? context.seatIds.filter((id) => {
+              const roleId = context.actualRoleOf(id);
+              return roleId == null || roleTeam(roleId) !== previousTeam;
+            })
+          : context.seatIds.slice();
+        const value = legal[0] ?? null;
         if (value == null) return { kind: "note", text: "Больше некого показать." };
-        return {
-          kind: "answer",
-          value,
-          legal: context.seatIds.slice(),
-          possible: context.seatIds.slice(),
-        };
+        // A working Balloonist picks a different type; an impaired one may be
+        // shown any seat, so the false answer keeps every seat possible.
+        return { kind: "answer", value, legal, possible: context.seatIds.slice() };
       },
     },
   ],
