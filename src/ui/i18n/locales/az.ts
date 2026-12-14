@@ -1416,6 +1416,13 @@ export default {
   "preset.snv.1.note": "Dəlilik, rol dəyişmələri və Fanq Qu keçidi; +1 Kənar.",
   "preset.snv.2.label": "Təzyiq",
   "preset.snv.2.note": "Vortoks edam tələb edir və Pis Əkiz oyunu itirə bilər.",
+  "preset.alvsal.0.label": "Məlumat",
+  "preset.alvsal.0.note":
+    "Məlumat verən Şəhər sakinləri; Zəhərləyici öyrəndiklərini təhrif edə bilər.",
+  "preset.alvsal.1.label": "Kənardakılar",
+  "preset.alvsal.1.note": "Kənardakılar və Casus: bəzi məlumat şərin içindən gəlir.",
+  "preset.alvsal.2.label": "Təzyiq",
+  "preset.alvsal.2.note": "Harpiya və riskli personajlar yaxşı komandaya təzyiq edir.",
   "custom.info.label": "Əvvəlcə məlumat",
   "custom.info.note": "Məlumat və qoruma, daha az mürəkkəb qarşılıqlı təsir.",
   "custom.balanced.label": "Balanslı təzyiq",

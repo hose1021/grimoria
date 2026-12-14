@@ -6,6 +6,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Offer three recommended starting bags at every player count for the AL VS AL 2.3 beta scenario, so its Recommended tab opens ready-to-deal rosters instead of an empty list (#481).
+
 ## [0.21.0] - 2026-12-14
 
 ### Changed

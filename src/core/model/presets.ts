@@ -17,6 +17,7 @@ import {
   requiredBluffs,
   roleTeam,
 } from "./rules.ts";
+import { AL_VS_AL_ROLES } from "./scripts.ts";
 import type { RoleId, Script } from "./types.ts";
 
 export type RoleTeam = "townsfolk" | "outsider" | "minion" | "demon";
@@ -56,18 +57,25 @@ export type PresetBag = BagExtras & {
   valid: boolean;
 };
 
-export const PRESET_POOLS: Record<string, RoleId[]> = { tb: ALL_ROLES, bmr: BMR_ALL, snv: SNV_ALL };
+export const PRESET_POOLS: Record<string, RoleId[]> = {
+  tb: ALL_ROLES,
+  bmr: BMR_ALL,
+  snv: SNV_ALL,
+  alvsal: AL_VS_AL_ROLES.slice(),
+};
 
 export const PRESET_LABELS: Record<string, string[]> = {
   tb: ["preset.tb.0.label", "preset.tb.1.label", "preset.tb.2.label"],
   bmr: ["preset.bmr.0.label", "preset.bmr.1.label", "preset.bmr.2.label"],
   snv: ["preset.snv.0.label", "preset.snv.1.label", "preset.snv.2.label"],
+  alvsal: ["preset.alvsal.0.label", "preset.alvsal.1.label", "preset.alvsal.2.label"],
 };
 
 export const PRESET_NOTES: Record<string, string[]> = {
   tb: ["preset.tb.0.note", "preset.tb.1.note", "preset.tb.2.note"],
   bmr: ["preset.bmr.0.note", "preset.bmr.1.note", "preset.bmr.2.note"],
   snv: ["preset.snv.0.note", "preset.snv.1.note", "preset.snv.2.note"],
+  alvsal: ["preset.alvsal.0.note", "preset.alvsal.1.note", "preset.alvsal.2.note"],
 };
 
 // Player count -> three rosters. Strings keep the table readable; each roster
@@ -242,6 +250,66 @@ const ROSTER_TEXT: Record<string, Record<number, string[]>> = {
       "clockmaker dreamer seamstress oracle artist flowergirl towncrier sage mathematician barber sweetheart witch cerenovus eviltwin nodashii",
       "dreamer philosopher snakecharmer savant artist oracle clockmaker seamstress mutant sweetheart barber cerenovus pithag witch fanggu",
       "mathematician flowergirl towncrier juggler sage dreamer savant seamstress philosopher klutz sweetheart eviltwin witch cerenovus vortox",
+    ],
+  },
+  alvsal: {
+    // The Baron, Marionette and Bounty Hunter stay out of these rosters: a
+    // shifted composition, a shown character and an evil Townsfolk each need
+    // setup data the card cannot carry, so every card deals in one step.
+    5: [
+      "chef empath dreamer poisoner alhadikhia",
+      "librarian investigator seamstress spy alhadikhia",
+      "general fisherman balloonist harpy alhadikhia",
+    ],
+    6: [
+      "chef empath dreamer sweetheart poisoner alhadikhia",
+      "librarian investigator seamstress recluse spy alhadikhia",
+      "general fisherman balloonist drunk harpy alhadikhia",
+    ],
+    7: [
+      "librarian investigator chef empath dreamer poisoner alhadikhia",
+      "chef empath seamstress general fisherman spy alhadikhia",
+      "savant balloonist alsaahir banshee dreamer harpy alhadikhia",
+    ],
+    8: [
+      "librarian investigator chef empath dreamer sweetheart poisoner alhadikhia",
+      "chef empath seamstress general fisherman recluse spy alhadikhia",
+      "savant balloonist alsaahir banshee dreamer drunk harpy alhadikhia",
+    ],
+    9: [
+      "librarian investigator chef empath dreamer sweetheart recluse poisoner alhadikhia",
+      "chef empath seamstress general fisherman barber plaguedoctor spy alhadikhia",
+      "savant balloonist alsaahir banshee dreamer drunk plaguedoctor harpy alhadikhia",
+    ],
+    10: [
+      "librarian investigator chef empath dreamer savant seamstress poisoner spy alhadikhia",
+      "chef empath savant seamstress general balloonist fisherman poisoner harpy alhadikhia",
+      "investigator dreamer alsaahir banshee general balloonist fisherman spy harpy alhadikhia",
+    ],
+    11: [
+      "librarian investigator chef empath dreamer savant seamstress sweetheart poisoner spy alhadikhia",
+      "chef empath savant seamstress general balloonist fisherman barber poisoner harpy alhadikhia",
+      "investigator dreamer alsaahir banshee general balloonist fisherman drunk spy harpy alhadikhia",
+    ],
+    12: [
+      "librarian investigator chef empath dreamer savant seamstress sweetheart recluse poisoner spy alhadikhia",
+      "chef empath savant seamstress general balloonist fisherman barber plaguedoctor poisoner harpy alhadikhia",
+      "investigator dreamer alsaahir banshee general balloonist fisherman drunk plaguedoctor spy harpy alhadikhia",
+    ],
+    13: [
+      "librarian investigator chef empath dreamer savant seamstress general fisherman poisoner spy harpy alhadikhia",
+      "chef empath dreamer savant seamstress general balloonist alsaahir fisherman poisoner spy harpy alhadikhia",
+      "librarian investigator dreamer balloonist alsaahir fisherman banshee general seamstress poisoner spy harpy alhadikhia",
+    ],
+    14: [
+      "librarian investigator chef empath dreamer savant seamstress general fisherman sweetheart poisoner spy harpy alhadikhia",
+      "chef empath dreamer savant seamstress general balloonist alsaahir fisherman barber poisoner spy harpy alhadikhia",
+      "librarian investigator dreamer balloonist alsaahir fisherman banshee general seamstress plaguedoctor poisoner spy harpy alhadikhia",
+    ],
+    15: [
+      "librarian investigator chef empath dreamer savant seamstress general fisherman sweetheart recluse poisoner spy harpy alhadikhia",
+      "chef empath dreamer savant seamstress general balloonist alsaahir fisherman barber plaguedoctor poisoner spy harpy alhadikhia",
+      "librarian investigator dreamer balloonist alsaahir fisherman banshee general seamstress drunk plaguedoctor poisoner spy harpy alhadikhia",
     ],
   },
 };
