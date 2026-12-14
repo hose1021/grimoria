@@ -18,6 +18,7 @@ function drafts(): StepDraftSource {
     bmrRoles: new Map(),
     bmrDrunk: new Map(),
     bmrPoison: new Map(),
+    alhadikhiaChoices: new Map(),
   };
 }
 

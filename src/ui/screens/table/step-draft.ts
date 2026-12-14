@@ -18,6 +18,8 @@ export interface StepDraft {
   bmrDrunk: string | null;
   /** The host-chosen Vigormortis poison neighbour. */
   bmrPoison: string | null;
+  /** Al-Hadikhia r3492: each chosen player's live (true) or die (false) choice. */
+  alhadikhiaChoices: Record<string, boolean> | null;
 }
 
 export type StepDraftReader = (key: string) => string | null;
@@ -42,6 +44,16 @@ function isRegistrations(value: unknown): value is Record<string, string> {
 
 // The restored value reaches `dialogs.tsx` and `helpers.ts`, which call
 // `bluffs.map` and `pair.map`; a wrong-typed field must never get there.
+function isChoices(value: unknown): value is Record<string, boolean> | null {
+  return (
+    value === null ||
+    (typeof value === "object" &&
+      value !== null &&
+      !Array.isArray(value) &&
+      Object.values(value).every((item) => typeof item === "boolean"))
+  );
+}
+
 function isGiven(value: unknown): value is StepInfo | null {
   if (value === null) return true;
   if (typeof value !== "object" || Array.isArray(value)) return false;
@@ -87,7 +99,8 @@ export function parseStepDraft(raw: string | null): StepDraft | null {
     !isNullableString(record.bmrResurrect) ||
     !isNullableString(record.bmrRoles) ||
     !isNullableString(record.bmrDrunk) ||
-    (record.bmrPoison !== undefined && !isNullableString(record.bmrPoison))
+    (record.bmrPoison !== undefined && !isNullableString(record.bmrPoison)) ||
+    (record.alhadikhiaChoices !== undefined && !isChoices(record.alhadikhiaChoices))
   ) {
     return null;
   }
@@ -103,6 +116,8 @@ export function parseStepDraft(raw: string | null): StepDraft | null {
     bmrRoles: record.bmrRoles,
     bmrDrunk: record.bmrDrunk,
     bmrPoison: (record.bmrPoison as string | null | undefined) ?? null,
+    alhadikhiaChoices:
+      (record.alhadikhiaChoices as Record<string, boolean> | null | undefined) ?? null,
   };
 }
 

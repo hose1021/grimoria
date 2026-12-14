@@ -1152,6 +1152,7 @@ export const browserCases: BrowserCase[] = [
   { name: "random-swap", run: randomTabSwap, focused: true },
   { name: "no-beta-labels", run: officialScriptsAreNotBeta, focused: true },
   { name: "alvsal-setup", run: alVsAlScenarioPersists, focused: true },
+  { name: "alhadikhia-choices", run: alHadikhiaChoices, focused: true },
   { name: "role-corrections", run: currentScriptRoleCorrections, focused: true },
   { name: "madness-execution", run: madnessExecutionFromTable, focused: true },
   { name: "abnormal-ledger", run: abnormalLedgerNeedsAWake, focused: true },
@@ -4097,6 +4098,97 @@ async function alVsAlScenarioPersists() {
     "the scenario survives a reload",
   );
   await settled();
+}
+
+// #481: the Al-Hadikhia's three live or die choices are recorded through the
+// step sheet, and the engine applies the deaths from them.
+async function alHadikhiaChoices() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seeded = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const script = {
+      id: "carousel-alhadikhia-browser",
+      name: "Carousel Al-Hadikhia",
+      edition: "custom",
+      source: "file",
+      roles: ["alhadikhia", "chef", "empath", "soldier", "poisoner"],
+    };
+    const roles = ["alhadikhia", "chef", "empath", "soldier", "poisoner"];
+    const bag = store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: { script, count: 5, resetRoster: true, phase: "setup", roles, bluffs: [] },
+      },
+    });
+    if (bag.status !== "allowed") return { error: "bag", bag };
+    const start = store.dispatch({
+      type: "startGame",
+      payload: {
+        options: {
+          assignment: {
+            "1": "alhadikhia",
+            "2": "chef",
+            "3": "empath",
+            "4": "soldier",
+            "5": "poisoner",
+          },
+        },
+      },
+    });
+    if (start.status !== "allowed") return { error: "start", start };
+    const steps = Array.from(store.state.night.queue);
+    for (const step of steps) {
+      if (step.done || step.skipped) continue;
+      const payload: Record<string, unknown> = { key: step.key };
+      if (step.roleId === "poisoner") payload.targetIds = ["2"];
+      else if (step.roleId === "chef" || step.roleId === "empath")
+        payload.given = { kind: "number", value: 0 };
+      const done = store.dispatch({ type: "completeNightStep", payload });
+      if (done.status !== "allowed") return { error: "step " + (step.roleId || step.system), done };
+    }
+    for (const type of ["endNight", "endDay"]) {
+      const phase = store.dispatch({ type, payload: {} });
+      if (phase.status !== "allowed") return { error: type, phase };
+    }
+    // Night two opens on the Poisoner and the Empath; the Al-Hadikhia wakes
+    // after them. Complete the earlier steps so the sheet shows its choices.
+    for (;;) {
+      const step = store.state.night.queue.find((entry) => !entry.done && !entry.skipped);
+      if (!step || step.roleId === "alhadikhia") break;
+      const payload: Record<string, unknown> = { key: step.key };
+      if (step.roleId === "poisoner") payload.targetIds = ["3"];
+      else if (step.roleId === "empath") payload.given = { kind: "number", value: 0 };
+      else return { error: "unexpected night step " + (step.roleId || step.system), step };
+      const done = store.dispatch({ type: "completeNightStep", payload });
+      if (done.status !== "allowed") return { error: "night two", done };
+    }
+    return { error: null };
+  });
+  assert.equal(seeded.error, null, JSON.stringify(seeded));
+
+  await route("/table");
+  await page.locator('[data-target][data-id="2"]').click();
+  await page.locator('[data-target][data-id="3"]').click();
+  await page.locator('[data-target][data-id="5"]').click();
+  await page.locator('[data-act="complete"]').click();
+  await page.waitForSelector("[data-alhadikhia-choices]");
+  await page.locator('[data-alhadikhia-die="2"]').click();
+  await page.locator('[data-alhadikhia-live="3"]').click();
+  await page.locator('[data-alhadikhia-live="5"]').click();
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  const after = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    return {
+      alive: ["2", "3", "5"].map((id) => store.state.players[id]?.alive),
+      choices: store.state.night.queue.find((step) => step.roleId === "alhadikhia")?.liveChoices,
+      secret: store.state.log.filter((entry) => entry.title === "Аль-Хадикха: итог").length,
+    };
+  });
+  assert.deepEqual(after.alive, [false, true, true], "the recorded choices decide who dies");
+  assert.deepEqual(after.choices, { "2": false, "3": true, "5": true });
+  assert.equal(after.secret, 1, "the host sees the secret outcome line");
+  await page.screenshot({ path: join(screenshots, "alhadikhia-choices-390.png") });
 }
 
 async function savedCustomBagRestoresPool() {

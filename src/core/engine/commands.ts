@@ -226,6 +226,7 @@ function completeNightStep(
     resurrectId: payload.resurrectId ?? null,
     roleId: payload.roleId ?? null,
     drunkId: payload.drunkId ?? null,
+    ...(payload.liveChoices === undefined ? {} : { liveChoices: payload.liveChoices }),
   };
   if (payload.given != null) options.given = payload.given;
   const result = completeStep(state, payload.key, options, ports);

@@ -835,6 +835,7 @@ export default {
   "ui.blockSecrets": "Secret setup is incomplete. Open secret setup.",
   "ui.blockTargets": "Choose {count} target(s) first.",
   "ui.blockGiven": "The mandatory information decision is unanswered.",
+  "ui.blockChoices": "Record each of the three live or die choices.",
   "ui.hostAnswer": "Storyteller answer",
   "ui.choosePair": "Choose the pair",
   "hostChoice.false-information":
@@ -887,6 +888,7 @@ export default {
   "ui.needRole": "Choose a role",
   "ui.needDrunk": "Choose the drunk player",
   "ui.needGiven": "Choose the info",
+  "ui.needChoices": "Record the live or die choices",
   "ui.needRedirect": "Resolve the Mayor",
   "ui.quietStep": "No effects or consequences.",
   "ui.nextWake": "Next: {name}",
@@ -1133,6 +1135,7 @@ export default {
   "error.marionette-outside-script":
     "The Marionette's shown character is not in the selected script.",
   "error.marionette-inplay": "The Marionette's shown character must not be in play.",
+  "error.alhadikhia-choices": "Record each player's live or die choice.",
   "error.balloonist-outsider": "Invalid Balloonist Outsider shift.",
   "error.balloonist-unused":
     "The Outsider shift needs a Balloonist in play or a Marionette shown as the Balloonist.",
@@ -1483,6 +1486,9 @@ export default {
     "Show the Balloonist a player of a different character type than last night.",
   "note.carousel.harpy":
     "Choose two players: tomorrow the first is mad that the second is evil, or one or both might die.",
+  alhadikhiaChoices: "Who chose to live and who chose to die",
+  alhadikhiaLive: "Live",
+  alhadikhiaDie: "Die",
   "note.carousel.alhadikhia":
     "Choose three players; all players learn who. Each silently chooses to live or die; if all live, all die.",
   alignmentGood: "Good is winning",

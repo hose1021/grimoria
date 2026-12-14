@@ -216,6 +216,7 @@ function StepCard({
     bmrRoles: drafts.bmrRoles.get(draftKey) || null,
     bmrDrunk: drafts.bmrDrunk.get(draftKey) || null,
     bmrPoison: context.payload.poisonId ?? null,
+    alhadikhiaChoices: drafts.alhadikhiaChoices.get(draftKey) || null,
   };
   const storedDraftText = JSON.stringify(storedDraft);
   useEffect(() => {

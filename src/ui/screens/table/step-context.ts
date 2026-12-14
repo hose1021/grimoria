@@ -29,6 +29,7 @@ export interface StepDraftSource {
   bmrRoles: Map<string, string | null>;
   bmrDrunk: Map<string, string | null>;
   bmrPoison: Map<string, string | null>;
+  alhadikhiaChoices: Map<string, Record<string, boolean>>;
 }
 
 export interface StepContext {
@@ -48,6 +49,7 @@ export interface StepContext {
   targetsMayor: boolean;
   blockers: StepBlocker[];
   poisonChoices: string[];
+  liveChoices: Record<string, boolean>;
   /** The projected death list is shown because the host has not edited one. */
   deathsAreDefault: boolean;
   /** The command payload; preview and apply both read it. */
@@ -116,6 +118,14 @@ export function stepContext(
     (step.roleId === "sailor" || step.roleId === "innkeeper") &&
     !targetsIncomplete &&
     !drafts.bmrDrunk.get(draftKey);
+  const storedChoices = drafts.alhadikhiaChoices.get(draftKey) ?? {};
+  const liveChoices: Record<string, boolean> = {};
+  for (const id of selected) {
+    const value = storedChoices[id];
+    if (typeof value === "boolean") liveChoices[id] = value;
+  }
+  const needsChoices =
+    step.roleId === "alhadikhia" && selected.some((id) => typeof liveChoices[id] !== "boolean");
   const poisonChoices =
     step.roleId === "vigormortis" ? poisonChoicesProjection(state, deaths, redirect) : [];
   const storedPoison = drafts.bmrPoison.get(draftKey);
@@ -137,6 +147,7 @@ export function stepContext(
     drunkId: drafts.bmrDrunk.get(draftKey) || null,
     poisonId,
     deathIds: deaths,
+    ...(step.roleId === "alhadikhia" && selected.length ? { liveChoices } : {}),
   };
   return {
     draftKey,
@@ -158,11 +169,13 @@ export function stepContext(
       targetsIncomplete,
       needsRole,
       needsDrunk,
+      needsChoices,
       needsGiven: Boolean(info.needsChoice && !given && !targetsIncomplete),
       needsRedirect,
       needsPoison: needsPoisonChoice && !poisonId,
     }),
     poisonChoices,
+    liveChoices,
     deathsAreDefault,
     payload,
   };

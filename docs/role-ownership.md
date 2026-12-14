@@ -21,8 +21,8 @@ generator, then review the diff. `--check` fails on a stale ledger.
 
 | Owner | Roles |
 | --- | --- |
-| Typed capability only | 8 |
-| Typed capability with an engine reference | 59 |
+| Typed capability only | 7 |
+| Typed capability with an engine reference | 60 |
 | Engine branch | 14 |
 | Declarative shared mechanic | 1 |
 | Missing module | 0 |
@@ -32,7 +32,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 
 | Role | Edition | Module facts | Engine references | Rules | Owner |
 | --- | --- | --- | --- | --- | --- |
-| `alhadikhia` | unknown | capability:night-step | — | CAR-ALHADIKHIA-01 (host-choice, r3492) | capability |
+| `alhadikhia` | unknown | capability:night-step | night.ts×2 | CAR-ALHADIKHIA-01 (verified, r3492)<br>CAR-ALHADIKHIA-02 (verified, r3492) | capability + engine reference |
 | `alsaahir` | unknown | capability:day-action | day.ts×3 | CAR-ALSAAHIR-01 (host-choice, r3386) | capability + engine reference |
 | `artist` | snv | capability:day-action | day.ts×2 | SNV-ARTIST-01 (host-choice, r3348) | capability + engine reference |
 | `assassin` | bmr | capability:night-step | bmr.ts×5 | BMR-ASSASSIN-01 (verified, r3273)<br>BMR-ASSASSIN-02 (verified, r3273) | capability + engine reference |
