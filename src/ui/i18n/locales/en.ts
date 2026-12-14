@@ -1668,7 +1668,7 @@ export default {
   referenceStatusHost: "Storyteller decision",
   referenceVerifiedCount: "Engine-verified: {count}",
   referenceHostCount: "Storyteller decides: {count}",
-  referenceRulesVerified: "Verified rules",
+  referenceRulesVerified: "Verified by the engine",
   referenceTranslationNote: "Working translation of the engine notes.",
   referenceClarifications: "Clarifications",
   referenceSpecial: "Special conditions",
