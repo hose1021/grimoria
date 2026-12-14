@@ -7,7 +7,7 @@ Canonical handoff for the owner-controlled release. Updated 2026-12-14.
 - Published: Grimoria 0.22.0, prepared in this release pull request from `dev` at `a0676e64`. The owner merges it into `main`, then tags `v0.22.0`, publishes the GitHub Release at the merge commit and deploys Pages; none of those exists yet.
 - 0.22.0 finishes the AL VS AL 2.3 beta scenario: three recommended bags at every count, the Balloonist's +0/+1 Outsider setup for the real character and the Marionette jinx, the 18 official jinx pairs with an explicit `verified`, `requires-storyteller-choice` or `unsupported` status, and a reload fix that keeps a saved scenario. It also adds an AL VS AL full-game replay, reload and privacy test and a focused 390 px browser case.
 - New games use ruleset `tb-bmr-snv-2026-12-14`; earlier journal identities keep their recorded behavior.
-- Previous release, historical and not current: Grimoria 0.21.0 on `main` at `64a45432`, annotated tag `v0.21.0`, the GitHub Release published 2026-12-13T23:56:29Z and a successful Pages deployment; back-merged into `dev` at `22def0ec`.
+- Previous release, historical and not current: Grimoria 0.21.0 on `main` at `64a45432`, annotated tag `v0.21.0` (tag object `cdf8c56d`), the GitHub Release published 2026-12-13T23:56:29Z at https://github.com/hose1021/grimoria/releases/tag/v0.21.0, and a successful Pages deployment from the same commit (run 49181471468). Back-merged into `dev` at `22def0ec`.
 - Earlier, historical: Grimoria 0.20.0 on `main` at `ec34db86`, with annotated tag `v0.20.0`, the GitHub Release published 2026-12-12T02:54:30Z and a successful Pages deployment.
 
 ## Release order (#223)
@@ -21,7 +21,7 @@ One ordered release step; this file is written inside it, not after it.
 
 ## Release checklist 0.22.0
 
-- [x] Prepare release metadata from `dev` at `a0676e64`.
+- [x] Prepare release metadata from `dev` at `a0676e64`, with `main` merged in before the release PR.
 - [ ] Verify exact-head GitHub CI and independent release checks before signing off.
 - [ ] Obtain the owner's explicit merge approval before updating `main` and triggering Pages.
 - [ ] Verify the deployed Pages version.
