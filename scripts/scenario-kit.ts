@@ -72,7 +72,7 @@ export async function bootScenario({
 }
 
 /** The editions a scenario deals; "sv" is the shorthand the engine does not route on. */
-export type SeedEdition = "bmr" | "snv" | "sv" | "tb";
+export type SeedEdition = "alvsal" | "bmr" | "snv" | "sv" | "tb";
 
 /** What one scenario deals: the edition, the seat-to-role map and the setup choices. */
 export interface SeedOptions {
@@ -123,11 +123,14 @@ export async function seedGame(
       lunaticShown,
     }: ResolvedSeed) => {
       // "sv" is a common shorthand; the engine routes only on "snv".
-      const { model, engine, store, rules } = await window.PG_MODULES();
+      const { model, scripts, engine, store, rules } = await window.PG_MODULES();
       const seats = Object.keys(assignment);
       const game = model.createGame(seats.length);
       const scriptEdition = edition === "sv" ? "snv" : edition;
-      if (scriptEdition !== "tb") {
+      if (scriptEdition === "alvsal") {
+        game.script = scripts.alVsAlScript();
+        game.scriptId = "alvsal";
+      } else if (scriptEdition !== "tb") {
         const all = scriptEdition === "bmr" ? rules.BMR_ALL : rules.SNV_ALL;
         game.scriptId = scriptEdition;
         game.script = {

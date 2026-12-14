@@ -36,7 +36,7 @@ import {
   TOKEN_REVEALS_RULESET_VERSION,
   VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION,
 } from "../../core/engine/command-versions.ts";
-import { sectsAndVioletsScript } from "../../core/model/scripts.ts";
+import { alVsAlScript, sectsAndVioletsScript } from "../../core/model/scripts.ts";
 import { playerSnapshot } from "../read-models/index.ts";
 import { systemPorts } from "../../core/model/ports.ts";
 import { fingerprintOf } from "../../core/engine/command-state.ts";
@@ -173,6 +173,43 @@ test("Juggler guesses keep their holder through preview, reload, undo and redo (
   assert.deepEqual(
     reloaded.state.order.map((_, seat) => playerSnapshot(reloaded.state, seat)),
     seatsBefore,
+  );
+});
+
+test("the Harpy's carousel step survives undo and redo (SYS-STATE-03)", () => {
+  const state = createGame(5);
+  state.script = alVsAlScript();
+  state.scriptId = "alvsal";
+  state.setup.roles = ["harpy", "chef", "empath", "dreamer", "alhadikhia"];
+  state.setup.bluffs = [];
+  const assignment = Object.fromEntries(
+    state.order.map((id, index) => [id, state.setup.roles[index]!]),
+  );
+  const dealt = dealGame(state, { assignment });
+  assert.ok(dealt.ok, JSON.stringify(dealt));
+  autoSecrets(state);
+  assert.ok(startNight(state).ok);
+  const { game, storage } = store();
+  assert.ok(game.replaceState(state).ok);
+  const step = game.state.night.queue.find((entry) => entry.roleId === "harpy");
+  assert.ok(step, "the Harpy wakes on the first night");
+  const madness = () => game.state.effects.find((effect) => effect.madness === "harpy");
+  const night = command(game, {
+    type: "completeNightStep",
+    payload: { key: step.key, targetIds: ["2", "3"] },
+  });
+  const writes = storage.writes;
+  assert.equal(game.dispatch(night).status, "allowed");
+  assert.ok(madness(), "the step writes the Harpy madness token");
+  assert.ok(storage.writes > writes, "the accepted step is persisted");
+  assert.ok(game.undo().ok);
+  assert.equal(madness(), undefined, "undo removes the token");
+  assert.ok(game.redo().ok);
+  assert.ok(madness(), "redo restores the token");
+  assert.deepEqual(
+    game.state.effects.filter((effect) => effect.madness === "harpy").length,
+    1,
+    "redoing once restores one token",
   );
 });
 
