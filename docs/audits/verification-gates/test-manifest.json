@@ -3882,6 +3882,11 @@
       "name": "two Outsider deaths in one day still give the Godfather one night kill (ROLE-GODFATHER-005)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::a dead player cannot be killed again by the Harpy (CAR-HARPY-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a dead player cannot be killed again by the Harpy (CAR-HARPY-01)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::a Marionette away from the Demon is rejected (CAR-MARIONETTE-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "a Marionette away from the Demon is rejected (CAR-MARIONETTE-01)"
@@ -3920,6 +3925,11 @@
       "key": "src/core/engine/carousel.test.ts::an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::an old Harpy journal replays its step without writing a madness (CAR-HARPY-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "an old Harpy journal replays its step without writing a madness (CAR-HARPY-01)"
     },
     {
       "key": "src/core/engine/carousel.test.ts::the AL VS AL 2.3 scenario deals, replays and reloads with its secrets private (SYS-SCRIPTS-05, SYS-PRIVACY-01)",
@@ -3992,6 +4002,16 @@
       "name": "the Harpy chooses two players every night (CAR-HARPY-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::the Harpy madness names the pair, reveals the claim to the first player, and waits for the day (CAR-HARPY-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Harpy madness names the pair, reveals the claim to the first player, and waits for the day (CAR-HARPY-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Harpy may kill both chosen players or neither, and rejects any other death (CAR-HARPY-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Harpy may kill both chosen players or neither, and rejects any other death (CAR-HARPY-01)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::the Marionette is shown a good character and neighbours the Demon (CAR-MARIONETTE-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "the Marionette is shown a good character and neighbours the Demon (CAR-MARIONETTE-01)"
@@ -4000,6 +4020,16 @@
       "key": "src/core/engine/carousel.test.ts::the Marionette mask must be a good character not in play (CAR-MARIONETTE-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "the Marionette mask must be a good character not in play (CAR-MARIONETTE-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the next Harpy night ends the previous madness and writes only the new one (CAR-HARPY-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the next Harpy night ends the previous madness and writes only the new one (CAR-HARPY-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Storyteller may kill one Harpy player, and that death is not the day's execution (CAR-HARPY-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Storyteller may kill one Harpy player, and that death is not the day's execution (CAR-HARPY-01)"
     },
     {
       "key": "src/core/engine/carousel.test.ts::the Vortox kill of the Banshee is announced publicly (JINX-BANSHEE-01)",
@@ -9907,6 +9937,21 @@
       "name": "the Gambler module declares its step and its resolver from the second night (BMR-GAMBLER-01)"
     },
     {
+      "key": "src/core/roles/harpy/role.test.ts::a Harpy without two players, or who is drunk or poisoned, makes no one mad (CAR-HARPY-01)",
+      "file": "src/core/roles/harpy/role.test.ts",
+      "name": "a Harpy without two players, or who is drunk or poisoned, makes no one mad (CAR-HARPY-01)"
+    },
+    {
+      "key": "src/core/roles/harpy/role.test.ts::a healthy Harpy makes the first player mad that the second is evil until the next night (CAR-HARPY-01)",
+      "file": "src/core/roles/harpy/role.test.ts",
+      "name": "a healthy Harpy makes the first player mad that the second is evil until the next night (CAR-HARPY-01)"
+    },
+    {
+      "key": "src/core/roles/harpy/role.test.ts::the Harpy declares one two-player step for every night and replaces its last madness (CAR-HARPY-01)",
+      "file": "src/core/roles/harpy/role.test.ts",
+      "name": "the Harpy declares one two-player step for every night and replaces its last madness (CAR-HARPY-01)"
+    },
+    {
       "key": "src/core/roles/imp/role.test.ts::an Imp step without a target returns no effect",
       "file": "src/core/roles/imp/role.test.ts",
       "name": "an Imp step without a target returns no effect"
@@ -11867,6 +11912,11 @@
       "key": "scripts/browser-check.ts::goon-alignment",
       "file": "scripts/browser-check.ts",
       "name": "goon-alignment"
+    },
+    {
+      "key": "scripts/browser-check.ts::harpy-madness",
+      "file": "scripts/browser-check.ts",
+      "name": "harpy-madness"
     },
     {
       "key": "scripts/browser-check.ts::heir-question",

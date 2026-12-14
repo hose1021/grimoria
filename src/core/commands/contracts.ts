@@ -188,7 +188,13 @@ export interface CommandPayloads {
   resetVotes: { nominationId: string; reason: string };
   execute: { nominationId: string; options?: ExecutionOptions };
   executeByDecision: { playerId: string; options?: ExecutionOptions };
-  madnessPenalty: { playerId: string; effectId?: string; penalty: string; reason: string };
+  madnessPenalty: {
+    playerId: string;
+    effectId?: string;
+    penalty: string;
+    reason: string;
+    killIds?: string[];
+  };
   endDay: Record<string, never>;
   useSlayer: { slayerId: string; targetId: string; options?: SlayerOptions };
   gossipStatement: { truth: boolean };
@@ -335,6 +341,7 @@ export const PAYLOAD_SCHEMA = {
     effectId: string,
     penalty: requiredString,
     reason: requiredString,
+    killIds: stringArray,
   },
   endDay: {},
   useSlayer: { slayerId: requiredString, targetId: requiredString, options: object },

@@ -21,8 +21,8 @@ generator, then review the diff. `--check` fails on a stale ledger.
 
 | Owner | Roles |
 | --- | --- |
-| Typed capability only | 7 |
-| Typed capability with an engine reference | 60 |
+| Typed capability only | 6 |
+| Typed capability with an engine reference | 61 |
 | Engine branch | 14 |
 | Declarative shared mechanic | 1 |
 | Missing module | 0 |
@@ -64,7 +64,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `goon` | bmr | — | effects.ts×1, bmr.ts×6, sv.ts×1 | BMR-GOON-01 (verified, r3286) | engine branch |
 | `gossip` | bmr | capability:night-step | day.ts×1 | BMR-GOSSIP-01 (verified, r3302) | capability + engine reference |
 | `grandmother` | bmr | capability:night-step | night.ts×1, bmr.ts×11 | BMR-GRANDMOTHER-01 (verified, r3313)<br>BMR-GRANDMOTHER-02 (verified, r3313) | capability + engine reference |
-| `harpy` | unknown | capability:night-step | — | CAR-HARPY-01 (host-choice, r3471) | capability |
+| `harpy` | unknown | capability:night-step | effects.ts×1, day.ts×2, ability.ts×3 | CAR-HARPY-01 (verified, r3471) | capability + engine reference |
 | `imp` | tb | capability:night-step, capability:death-trigger | death.ts×2, night.ts×1, becoming.ts×1 | TB-IMP-01 (verified, r3242) | capability + engine reference |
 | `innkeeper` | bmr | capability:night-step | effects.ts×2, night.ts×1 | BMR-INNKEEPER-01 (verified, r3305) | capability + engine reference |
 | `investigator` | tb | capability:night-step, capability:information | setup.ts×2 | TB-INVESTIGATOR-01 (verified, r3194) | capability + engine reference |

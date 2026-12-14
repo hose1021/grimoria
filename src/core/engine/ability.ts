@@ -19,7 +19,7 @@ import { nightArmFor } from "../roles/night-step.ts";
 import { dayActionFor } from "../roles/registry.ts";
 import type { RoleModule } from "../roles/types.ts";
 import { insertRevealStep, setStepNote } from "./context.ts";
-import { queuesTokenReveals } from "./command-versions.ts";
+import { harpyMadness, queuesTokenReveals } from "./command-versions.ts";
 import { idSuffix, systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { checkWin, kill, resolveAttack, resolveDemonDeath } from "./death.ts";
@@ -103,6 +103,9 @@ export function applyRoleAbility(
     hasPlayer: (playerId) => playerById(state, playerId) != null,
     nameOf: (playerId) => seatName(state, playerId),
   });
+  // The Harpy's madness is new state. A journal recorded before the identity
+  // completed the same step with no effect, so replay must not write one.
+  if (module.id === "harpy" && !harpyMadness(ports.rulesetVersion)) return APPLIED;
   return applyDecision(
     state,
     module,
@@ -313,6 +316,7 @@ function applyEffect(
         kind: "madness",
         madness: module.id,
         roleId: effect.roleId,
+        ...(effect.evilPlayerId ? { evilPlayerId: effect.evilPlayerId } : {}),
         sourceId: actorId,
         targetId: effect.playerId,
         start: at,
@@ -323,12 +327,17 @@ function applyEffect(
       // SELECTED YOU info token, then the Cerenovus token, then the character
       // token of the character they are mad about being." Only the Cerenovus
       // wakes the mad player; the Mutant's own ability card needs no card.
-      if (module.id === "cerenovus" && queuesTokenReveals(ports.rulesetVersion)) {
+      // Harpy r3471 wakes the first player the same way and points at the
+      // second, so both abilities queue one reveal step.
+      if (
+        (module.id === "cerenovus" || module.id === "harpy") &&
+        queuesTokenReveals(ports.rulesetVersion)
+      ) {
         const target = playerById(state, effect.playerId);
         if (target)
           insertRevealStep(
             state,
-            "cerenovus",
+            module.id === "harpy" ? "harpy" : "cerenovus",
             target,
             (step.order || 0) + 0.05,
             [],

@@ -1153,6 +1153,7 @@ export const browserCases: BrowserCase[] = [
   { name: "no-beta-labels", run: officialScriptsAreNotBeta, focused: true },
   { name: "alvsal-setup", run: alVsAlScenarioPersists, focused: true },
   { name: "alhadikhia-choices", run: alHadikhiaChoices, focused: true },
+  { name: "harpy-madness", run: harpyMadness, focused: true },
   { name: "role-corrections", run: currentScriptRoleCorrections, focused: true },
   { name: "madness-execution", run: madnessExecutionFromTable, focused: true },
   { name: "abnormal-ledger", run: abnormalLedgerNeedsAWake, focused: true },
@@ -4206,6 +4207,108 @@ async function alHadikhiaChoices() {
   assert.deepEqual(after.choices, { "2": false, "3": true, "5": true });
   assert.equal(after.secret, 1, "the host sees the secret outcome line");
   await page.screenshot({ path: join(screenshots, "alhadikhia-choices-390.png") });
+}
+
+async function harpyMadness() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seeded = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const script = {
+      id: "carousel-harpy-browser",
+      name: "Carousel Harpy",
+      edition: "custom",
+      source: "file",
+      roles: ["harpy", "chef", "empath", "soldier", "imp"],
+    };
+    const roles = ["harpy", "chef", "empath", "soldier", "imp"];
+    const bag = store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: { script, count: 5, resetRoster: true, phase: "setup", roles, bluffs: [] },
+      },
+    });
+    if (bag.status !== "allowed") return { error: "bag", bag };
+    const start = store.dispatch({
+      type: "startGame",
+      payload: {
+        options: {
+          assignment: {
+            "1": "harpy",
+            "2": "chef",
+            "3": "empath",
+            "4": "soldier",
+            "5": "imp",
+          },
+        },
+      },
+    });
+    if (start.status !== "allowed") return { error: "start", start };
+    for (const step of Array.from(store.state.night.queue)) {
+      if (step.done || step.skipped) continue;
+      const payload: Record<string, unknown> = { key: step.key };
+      if (step.roleId === "harpy") payload.targetIds = ["2", "3"];
+      else if (step.roleId === "imp") payload.targetIds = ["4"];
+      else if (step.roleId === "chef" || step.roleId === "empath")
+        payload.given = { kind: "number", value: 0 };
+      const done = store.dispatch({ type: "completeNightStep", payload });
+      if (done.status !== "allowed") return { error: "step " + (step.roleId || step.system), done };
+    }
+    const night = store.dispatch({ type: "endNight", payload: {} });
+    if (night.status !== "allowed") return { error: "endNight", night };
+    return { error: null, phase: store.state.phase };
+  });
+  assert.equal(seeded.error, null, JSON.stringify(seeded));
+  assert.equal(seeded.phase, "day");
+  await route("/table");
+  await openDayHelp();
+  const card = page.locator('[data-madness-player="2"]');
+  await card.waitFor();
+  assert.equal(await card.getAttribute("data-madness-status"), "pending");
+  assert.match(
+    await card.innerText(),
+    /безумен|is mad|dəlidir/i,
+    "the Harpy condition is translated",
+  );
+  await card.locator('[data-madness-kill="3"]').click();
+  assert.equal(
+    await card.locator('[data-madness-kill="3"]').getAttribute("aria-pressed"),
+    "true",
+    "the chosen kill is pressed",
+  );
+  const selectedBg = await card
+    .locator('[data-madness-kill="3"]')
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  const idleBg = await card
+    .locator('[data-madness-kill="2"]')
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  assert.notEqual(selectedBg, idleBg, "the chosen kill is visibly filled");
+  await card
+    .locator('[data-madness-reason="2"]')
+    .fill("The first player did not call the second evil.");
+  await card.locator('[data-madness-action="harpy"]').click();
+  await page.waitForFunction(
+    async () => !(await window.PG_MODULES()).store.state.players["3"].alive,
+  );
+  const after = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const effect = store.state.effects.find((candidate) => candidate.madness === "harpy");
+    const panel = document.querySelector('[data-madness-player="2"]');
+    return {
+      penalty: effect?.decidedPenalty,
+      kills: effect?.decidedKillIds,
+      execution: store.state.day.execution,
+      firstAlive: store.state.players["2"].alive,
+      secondAlive: store.state.players["3"].alive,
+      status: panel ? panel.getAttribute("data-madness-status") : null,
+    };
+  });
+  assert.equal(after.penalty, "kill");
+  assert.deepEqual(after.kills, ["3"]);
+  assert.equal(after.firstAlive, true, "the first player lives when only the second is killed");
+  assert.equal(after.secondAlive, false);
+  assert.equal(after.execution, null, "the Harpy kill is not the day's execution");
+  assert.equal(after.status, "killed");
+  await page.screenshot({ path: join(screenshots, "harpy-madness-390.png") });
 }
 
 async function savedCustomBagRestoresPool() {

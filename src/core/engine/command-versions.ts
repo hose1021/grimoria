@@ -234,7 +234,19 @@ export const WITCH_EFFECT_NIGHT_RULESET_VERSION = "tb-bmr-snv-2026-12-13";
  * written.
  */
 export const GAMBLER_REGISTRATION_RULESET_VERSION = "tb-bmr-snv-2026-12-14";
-export const RULESET_VERSION = GAMBLER_REGISTRATION_RULESET_VERSION;
+/**
+ * The first version whose Harpy step stores the madness token and its private
+ * reveal (Harpy r3471: "tomorrow, the 1st player is mad that the 2nd is
+ * evil"). Older journals completed the same step as a host-choice with no
+ * effect, so replay must not add one.
+ */
+export const HARPY_MADNESS_RULESET_VERSION = "tb-bmr-snv-2026-12-15";
+export const RULESET_VERSION = HARPY_MADNESS_RULESET_VERSION;
+
+/** Whether a Harpy step recorded under this version writes the madness. */
+export function harpyMadness(version: string | undefined): boolean {
+  return version == null || version === HARPY_MADNESS_RULESET_VERSION;
+}
 
 /**
  * Whether a command recorded under this version applies the mixed-game Vortox
@@ -245,7 +257,8 @@ export function falsifiesForeignVortoxInfo(version: string | undefined): boolean
     version == null ||
     version === VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION ||
     version === WITCH_EFFECT_NIGHT_RULESET_VERSION ||
-    version === GAMBLER_REGISTRATION_RULESET_VERSION
+    version === GAMBLER_REGISTRATION_RULESET_VERSION ||
+    version === HARPY_MADNESS_RULESET_VERSION
   );
 }
 
@@ -254,7 +267,8 @@ export function includesNightInWitchEffectId(version: string | undefined): boole
   return (
     version == null ||
     version === WITCH_EFFECT_NIGHT_RULESET_VERSION ||
-    version === GAMBLER_REGISTRATION_RULESET_VERSION
+    version === GAMBLER_REGISTRATION_RULESET_VERSION ||
+    version === HARPY_MADNESS_RULESET_VERSION
   );
 }
 
@@ -264,7 +278,11 @@ export function includesNightInWitchEffectId(version: string | undefined): boole
  * older journals recorded no choice and keep the printed-character comparison.
  */
 export function requiresGamblerRegistration(version: string | undefined): boolean {
-  return version == null || version === GAMBLER_REGISTRATION_RULESET_VERSION;
+  return (
+    version == null ||
+    version === GAMBLER_REGISTRATION_RULESET_VERSION ||
+    version === HARPY_MADNESS_RULESET_VERSION
+  );
 }
 
 export function resolvesMinstrelExecutionCycle(version: string | undefined): boolean {
@@ -273,7 +291,8 @@ export function resolvesMinstrelExecutionCycle(version: string | undefined): boo
     version === MINSTREL_EXECUTION_CYCLE_RULESET_VERSION ||
     version === VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION ||
     version === WITCH_EFFECT_NIGHT_RULESET_VERSION ||
-    version === GAMBLER_REGISTRATION_RULESET_VERSION
+    version === GAMBLER_REGISTRATION_RULESET_VERSION ||
+    version === HARPY_MADNESS_RULESET_VERSION
   );
 }
 
@@ -285,7 +304,8 @@ export function triggersBorrowedMinstrel(version: string | undefined): boolean {
     version === MINSTREL_EXECUTION_CYCLE_RULESET_VERSION ||
     version === VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION ||
     version === WITCH_EFFECT_NIGHT_RULESET_VERSION ||
-    version === GAMBLER_REGISTRATION_RULESET_VERSION
+    version === GAMBLER_REGISTRATION_RULESET_VERSION ||
+    version === HARPY_MADNESS_RULESET_VERSION
   );
 }
 
@@ -301,7 +321,8 @@ export function perHolderJugglerDays(version: string | undefined): boolean {
     version === MINSTREL_EXECUTION_CYCLE_RULESET_VERSION ||
     version === VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION ||
     version === WITCH_EFFECT_NIGHT_RULESET_VERSION ||
-    version === GAMBLER_REGISTRATION_RULESET_VERSION
+    version === GAMBLER_REGISTRATION_RULESET_VERSION ||
+    version === HARPY_MADNESS_RULESET_VERSION
   );
 }
 
@@ -357,6 +378,7 @@ function usesIntegratedRules(version: string | undefined): boolean {
     version === GODFATHER_RETURN_CARD_RULESET_VERSION ||
     version === LIBRARIAN_WAKE_ZERO_RULESET_VERSION ||
     version === LATE_TWIN_WIN_RULESET_VERSION ||
+    version === HARPY_MADNESS_RULESET_VERSION ||
     (version != null && comparesSeamstressRegistrations(version))
   );
 }
@@ -453,6 +475,7 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION,
   WITCH_EFFECT_NIGHT_RULESET_VERSION,
   GAMBLER_REGISTRATION_RULESET_VERSION,
+  HARPY_MADNESS_RULESET_VERSION,
 ]);
 
 /** Whether a command recorded under this version answers a zero held for any role. */

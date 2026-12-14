@@ -13,6 +13,8 @@ All notable changes to Grimoria are recorded here. The format follows
 - Offer the Balloonist's printed +0 or +1 Outsider choice in the bag, including a Marionette shown as the Balloonist, so a legal AL VS AL or custom setup no longer fails on composition (#481).
 - Register the 18 official jinx pairs whose two characters the app implements, each with an explicit status and evidence; the four pairs inside AL VS AL 2.3 stay Storyteller-resolved, so the scenario keeps its automatic queue (#481).
 - Resolve the Al-Hadikhia's three secret live or die choices: the engine returns a dead player who chose life, kills a living player who chose death unless protected, and kills all three when all three live; choosing no one stays legal (#481).
+- Play the Harpy from the Al vs Al carousel: the step stores the pair and the madness claim, the first player gets the private Harpy card naming the second, and the engine records the Storyteller's choice to kill one, both or neither without spending the day's execution (#481).
+- Start new games under ruleset `tb-bmr-snv-2026-12-15`; earlier journal identities keep the Harpy step as the host-choice it recorded (#481).
 
 ### Fixed
 
