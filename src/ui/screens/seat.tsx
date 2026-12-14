@@ -48,7 +48,7 @@ function SeatEditor({ snapshot }: { snapshot: GameSnapshot }) {
   const t = ports.strings.t;
   const [edited, setDraft] = useState<string[]>([]);
   const [history, setHistory] = useState<string[][]>([]);
-  const [showRoles, setShowRoles] = useState(false);
+  const [showRoles, setShowRoles] = useState(true);
   const { order: draft, conflict } = seatOrderDraft(orderOf(state), edited, history[0]);
   const [selected, setSelected] = useState<string | null>(null);
   const selectedRef = useRef<string | null>(null);
