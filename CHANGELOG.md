@@ -6,6 +6,12 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.22.2] - 2026-12-14
+
+### Fixed
+
+- Show each player's role badge and team-coloured role name on the setup seat screen by default; the footer "Hide roles" control still switches them off before passing the device (#481).
+
 ## [0.22.1] - 2026-12-14
 
 ### Fixed
