@@ -377,6 +377,15 @@ export async function playNight(
     await page.locator('[data-act="complete"]').click();
     await page.waitForSelector('[data-act="step-confirm"]');
     await pickGiven(page, spec.given);
+    // A delayed panel (the Al-Hadikhia live/die choices) may mount after the
+    // confirm control; wait for the first planned control before clicking.
+    if (spec.click?.length) {
+      await page
+        .locator(spec.click[0]!)
+        .first()
+        .waitFor({ state: "attached", timeout: 3000 })
+        .catch(() => {});
+    }
     for (const selector of spec.click || []) {
       const control = page.locator(selector).first();
       if (!(await control.count())) continue;
