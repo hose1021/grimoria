@@ -14,6 +14,16 @@ import { commandRejectionText } from "./setup-messages.ts";
 import { SEAT_LABEL_SIDE } from "./table/ring.ts";
 import { TableFelt, useTableLayout } from "./table/surface.tsx";
 
+// The seat label carries the role badge and the role name in the sheet team
+// ink, so the host places the seats with the roles in view.
+const TEAM_TEXT: Record<string, string> = {
+  townsfolk: "text-townsfolk",
+  outsider: "text-outsider",
+  minion: "text-minion",
+  demon: "text-demon",
+  traveller: "text-traveller",
+};
+
 function orderOf(state: GameSnapshot["state"]): string[] {
   return state.order.filter((id) => state.players[id]);
 }
@@ -38,6 +48,7 @@ function SeatEditor({ snapshot }: { snapshot: GameSnapshot }) {
   const t = ports.strings.t;
   const [edited, setDraft] = useState<string[]>([]);
   const [history, setHistory] = useState<string[][]>([]);
+  const [showRoles, setShowRoles] = useState(false);
   const { order: draft, conflict } = seatOrderDraft(orderOf(state), edited, history[0]);
   const [selected, setSelected] = useState<string | null>(null);
   const selectedRef = useRef<string | null>(null);
@@ -328,6 +339,9 @@ function SeatEditor({ snapshot }: { snapshot: GameSnapshot }) {
               const placement = layout.seats[index];
               if (!placement) return null;
               const name = nameOf(id);
+              const roleId = state.players[id]?.roleId ?? null;
+              const role = roleId ? ports.roles.byId(roleId) : null;
+              const labelSide = placement.y > 62 ? "above" : "below";
               const isSelected = selected === id;
               const isTarget = dragTarget === index;
               return (
@@ -375,11 +389,28 @@ function SeatEditor({ snapshot }: { snapshot: GameSnapshot }) {
                     ) : null}
                   </span>
                   <span
-                    className={`pointer-events-none absolute z-30 flex w-max max-w-[110px] flex-col gap-0.5 min-[620px]:max-w-[170px] ${SEAT_LABEL_SIDE[placement.side]}`}
+                    className={`pointer-events-none absolute z-30 flex w-max max-w-[110px] flex-col gap-0.5 min-[620px]:max-w-[170px] ${SEAT_LABEL_SIDE[labelSide]}`}
                   >
                     <b className="seat-name block max-w-full truncate text-[12px] font-semibold leading-tight text-text min-[620px]:text-[14px]">
                       {name}
                     </b>
+                    {showRoles && role ? (
+                      <span className="flex min-w-0 items-center justify-center gap-1">
+                        <img
+                          alt=""
+                          className="size-4 shrink-0 rounded-full object-contain min-[620px]:size-5"
+                          data-seat-role={role.id}
+                          src={ports.roles.image(role)}
+                        />
+                        <span
+                          className={`truncate text-[11px] font-medium leading-tight min-[620px]:text-[12px] ${
+                            TEAM_TEXT[role.team] ?? ""
+                          }`}
+                        >
+                          {role.name}
+                        </span>
+                      </span>
+                    ) : null}
                   </span>
                 </button>
               );
@@ -447,6 +478,16 @@ function SeatEditor({ snapshot }: { snapshot: GameSnapshot }) {
                 onClick={undo}
               >
                 {ports.strings.text("Undo")}
+              </button>
+              <button
+                className={`btn btn--quiet min-h-11 !justify-center ${showRoles ? "is-on" : ""}`}
+                type="button"
+                data-act="seat-roles"
+                aria-pressed={showRoles}
+                title={t("ui.seatRolesHostOnly")}
+                onClick={() => setShowRoles((current) => !current)}
+              >
+                {showRoles ? t("ui.seatHideRoles") : t("ui.seatShowRoles")}
               </button>
               <button
                 className="btn btn--quiet min-h-11 !justify-center"
