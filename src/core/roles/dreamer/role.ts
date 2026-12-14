@@ -1,15 +1,15 @@
 import { SUPPORTED_ROLES, roleTeam } from "../../model/rules.ts";
+import type { RoleId } from "../../model/types.ts";
 import type { RoleModule } from "../types.ts";
 
 // Dreamer r3368: "you learn 1 good & 1 evil character, 1 of which is
-// correct." The official text names a kind, not the script, so a custom
-// script does not reduce the legal answers.
-const goodCharacters = SUPPORTED_ROLES.filter(
-  (id) => roleTeam(id) === "townsfolk" || roleTeam(id) === "outsider",
-);
-const evilCharacters = SUPPORTED_ROLES.filter(
-  (id) => roleTeam(id) === "minion" || roleTeam(id) === "demon",
-);
+// correct." The Storyteller shows character tokens, and the token bag holds
+// only the characters of the script being played; the pools are that script.
+// A game without a script keeps every supported character.
+const goodCharacters = (script: readonly RoleId[]): RoleId[] =>
+  script.filter((id) => roleTeam(id) === "townsfolk" || roleTeam(id) === "outsider");
+const evilCharacters = (script: readonly RoleId[]): RoleId[] =>
+  script.filter((id) => roleTeam(id) === "minion" || roleTeam(id) === "demon");
 
 export const role = {
   id: "dreamer",
@@ -31,11 +31,12 @@ export const role = {
       resolve(context) {
         const targetId = context.targetIds[0];
         if (!targetId || !context.hasPlayer(targetId)) return { kind: "no-effect" };
+        const script = context.scriptRoleIds?.length ? context.scriptRoleIds : SUPPORTED_ROLES;
         return {
           kind: "role-pair",
           subjectId: targetId,
-          good: goodCharacters,
-          evil: evilCharacters,
+          good: goodCharacters(script),
+          evil: evilCharacters(script),
           possible: context.mayRegisterAsCharacters(targetId),
         };
       },

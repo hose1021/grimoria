@@ -9787,6 +9787,11 @@
       "name": "the Dreamer asks for no pair without a seat to read (SNV-DREAMER-01)"
     },
     {
+      "key": "src/core/roles/dreamer/role.test.ts::the Dreamer draws both pools from the script being played (SNV-DREAMER-01)",
+      "file": "src/core/roles/dreamer/role.test.ts",
+      "name": "the Dreamer draws both pools from the script being played (SNV-DREAMER-01)"
+    },
+    {
       "key": "src/core/roles/dreamer/role.test.ts::the Dreamer module declares its step on every night and owns the role-pair answer (SNV-DREAMER-01)",
       "file": "src/core/roles/dreamer/role.test.ts",
       "name": "the Dreamer module declares its step on every night and owns the role-pair answer (SNV-DREAMER-01)"

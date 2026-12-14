@@ -4,7 +4,7 @@
 // without importing the dispatcher and closing a cycle.
 import type { DeadAt, GameState, Player, RoleId } from "../model/types.ts";
 
-import { ALL_ROLES, roleTeam } from "../model/rules.ts";
+import { SUPPORTED_ROLES, roleTeam } from "../model/rules.ts";
 import { playerById, realTeamOf, executionDeathForDay, registersAlive } from "../model/state.ts";
 
 import { aliveNeighbors } from "./context.ts";
@@ -94,19 +94,22 @@ export function characterChoices(
   targetId: string,
   actorImpaired: boolean = false,
 ): RoleId[] {
-  if (actorImpaired) return ALL_ROLES.slice();
+  // The token bag holds the script's characters; a game without a script
+  // keeps every supported character.
+  const scriptRoles = state.script?.roles?.length ? state.script.roles : SUPPORTED_ROLES;
+  if (actorImpaired) return scriptRoles.slice();
   const player = playerById(state, targetId);
   if (!player) return [];
   // A drunk or poisoned Spy or Recluse has no registration to show.
   if (isImpaired(state, targetId)) return [player.roleId as RoleId];
   if (player.roleId === "recluse") {
     return [player.roleId].concat(
-      ALL_ROLES.filter((id) => roleTeam(id) === "minion" || roleTeam(id) === "demon"),
+      scriptRoles.filter((id) => roleTeam(id) === "minion" || roleTeam(id) === "demon"),
     );
   }
   if (player.roleId === "spy") {
     return [player.roleId].concat(
-      ALL_ROLES.filter((id) => roleTeam(id) === "townsfolk" || roleTeam(id) === "outsider"),
+      scriptRoles.filter((id) => roleTeam(id) === "townsfolk" || roleTeam(id) === "outsider"),
     );
   }
   return [player.roleId as RoleId];
@@ -293,5 +296,6 @@ export function informationFacts(
     mayRegisterAsCharacters: (playerId) => characterChoices(state, playerId),
     actualRoleOf: (playerId) => playerById(state, playerId)?.roleId ?? null,
     hasPlayer: (playerId) => playerById(state, playerId) != null,
+    scriptRoleIds: state.script?.roles ?? [],
   };
 }
