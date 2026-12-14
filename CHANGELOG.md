@@ -6,6 +6,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-14
+
 ### Added
 
 - Give every AL VS AL 2.3 character a page in the Storyteller reference, so its carousel characters show their ability, reminders, night order, rules and interactions in every language (#481).
