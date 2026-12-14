@@ -7,7 +7,7 @@ Canonical handoff for the owner-controlled release. Updated 2026-12-14.
 - Published: Grimoria 0.22.0, prepared in this release pull request from `dev` at `142ea0f9`. The owner merges it into `main`, then tags `v0.22.0`, publishes the GitHub Release at the merge commit and deploys Pages.
 - 0.22.0 completes the Al vs Al release: the full 24-character carousel plays with six `verified` carousel roles and the four Storyteller-judgment roles explicit, the AL VS AL 2.3 scenario has its own role sheet and reference pages with pinned advice in `ru` and `en`, and the table shows each seat's role in the sheet team colours.
 - New games use ruleset `tb-bmr-snv-2026-12-15`; earlier journal identities keep their recorded behavior.
-- Previous release, historical and not current: Grimoria 0.21.0 on `main` at `64a45432`, with annotated tag `v0.21.0`, the GitHub Release published 2026-12-13T23:56:29Z and a successful Pages deployment.
+- Previous release, historical and not current: Grimoria 0.21.0 on `main` at `64a45432`, annotated tag `v0.21.0` (tag object `cdf8c56d`), the GitHub Release published 2026-12-13T23:56:29Z at https://github.com/hose1021/grimoria/releases/tag/v0.21.0, a successful Pages deployment from the same commit (run 49181471468), back-merged into `dev` at `22def0ec`.
 
 ## Release order (#223)
 
