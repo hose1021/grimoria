@@ -4243,8 +4243,11 @@ async function harpyMadness() {
       },
     });
     if (start.status !== "allowed") return { error: "start", start };
-    for (const step of Array.from(store.state.night.queue)) {
-      if (step.done || step.skipped) continue;
+    // The Harpy step queues its private card, so refetch the queue after
+    // every completion instead of walking a snapshot.
+    for (;;) {
+      const step = store.state.night.queue.find((entry) => !entry.done && !entry.skipped);
+      if (!step) break;
       const payload: Record<string, unknown> = { key: step.key };
       if (step.roleId === "harpy") payload.targetIds = ["2", "3"];
       else if (step.roleId === "imp") payload.targetIds = ["4"];
