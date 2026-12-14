@@ -4269,7 +4269,7 @@ async function harpyMadness() {
   assert.equal(await card.getAttribute("data-madness-status"), "pending");
   assert.match(
     await card.innerText(),
-    /безумен|is mad|dəlidir/i,
+    /убедить|is mad|inandırmalıdır/i,
     "the Harpy condition is translated",
   );
   await card.locator('[data-madness-kill="3"]').click();
