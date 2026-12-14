@@ -12408,6 +12408,23 @@ async function legacyPrivacyAndSeat() {
   await seed(7, "deal");
   await route("/seat");
   await page.waitForSelector('.seat-item[data-index="0"]');
+  assert.equal(
+    await page.locator(".seat-item [data-seat-role]").count(),
+    0,
+    "the seat order stays names-only by default",
+  );
+  await page.locator('[data-act="seat-roles"]').click();
+  assert.equal(
+    await page.locator(".seat-item [data-seat-role]").count(),
+    7,
+    "the host reveals each player's role badge",
+  );
+  await page.locator('[data-act="seat-roles"]').click();
+  assert.equal(
+    await page.locator(".seat-item [data-seat-role]").count(),
+    0,
+    "hiding the roles restores the names-only seat order",
+  );
   const seatNames = () =>
     page
       .locator(".seat-item .seat-name")
@@ -12662,7 +12679,7 @@ async function legacyPrivacyAndSeat() {
   const actionHeights = await page
     .locator(".seat-actions .btn")
     .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height));
-  assert.equal(actionHeights.length, 4, "four actions render in the dock");
+  assert.equal(actionHeights.length, 5, "five actions render in the dock");
   assert.deepEqual(
     actionHeights.filter((height) => height < 44),
     [],
