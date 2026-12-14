@@ -82,6 +82,11 @@
       "name": "a rule row added to the matrix regenerates into the runtime dataset"
     },
     {
+      "key": "scripts/build-reference.test.ts::the bundled Al vs Al script joins the reference without touching a core entry",
+      "file": "scripts/build-reference.test.ts",
+      "name": "the bundled Al vs Al script joins the reference without touching a core entry"
+    },
+    {
       "key": "scripts/build-reference.test.ts::the shipped reference dataset keeps the machine contract of a fresh build",
       "file": "scripts/build-reference.test.ts",
       "name": "the shipped reference dataset keeps the machine contract of a fresh build"
@@ -11125,6 +11130,11 @@
       "key": "src/ui/screens/reference/reference-data.test.ts::concurrent reference requests share each attempt and a failed load can be retried",
       "file": "src/ui/screens/reference/reference-data.test.ts",
       "name": "concurrent reference requests share each attempt and a failed load can be retried"
+    },
+    {
+      "key": "src/ui/screens/reference/reference-data.test.ts::the bundled Al vs Al roster is readable in both reference datasets",
+      "file": "src/ui/screens/reference/reference-data.test.ts",
+      "name": "the bundled Al vs Al roster is readable in both reference datasets"
     },
     {
       "key": "src/ui/screens/reference/reference-data.test.ts::the reference shows only user-facing rule text, not internal rule ids",

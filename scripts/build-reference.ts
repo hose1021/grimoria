@@ -6,6 +6,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { AL_VS_AL_ROLES } from "../src/core/model/scripts.ts";
 
 interface OfficialRole {
   id: string;
@@ -51,8 +52,10 @@ const OUT = join(ROOT, "public/assets/data/reference.json");
 const RU_OUT = join(ROOT, "public/assets/data/reference.ru.json");
 
 const SUPPORTED_EDITIONS: Record<string, true> = { tb: true, bmr: true, snv: true };
-const RULE_ID = /\b(?:TB|BMR|SNV|ROLE)-[A-Z0-9]+-\d+\b/;
-const ANY_RULE_ID = /\b(?:(?:TB|BMR|SNV|ROLE|SYS|INFO)-[A-Z0-9]+-\d+|(?:INFO|SYS)-\d+)\b/g;
+/** The bundled AL VS AL roster: its carousel characters join the reference. */
+const AL_VS_AL = new Set<string>(AL_VS_AL_ROLES);
+const RULE_ID = /\b(?:TB|BMR|SNV|ROLE|CAR)-[A-Z0-9]+-\d+\b/;
+const ANY_RULE_ID = /\b(?:(?:TB|BMR|SNV|ROLE|CAR|SYS|INFO)-[A-Z0-9]+-\d+|(?:INFO|SYS)-\d+)\b/g;
 
 function cleanText(value: string): string {
   return value
@@ -175,16 +178,31 @@ export interface ReferenceSources {
 export function buildReference(sources: ReferenceSources = {}): Record<string, RoleReference> {
   const matrix = readFileSync(sources.matrix ?? MATRIX, "utf8");
   const official = JSON.parse(readFileSync(sources.roles ?? ROLES, "utf8")) as OfficialRole[];
-  const supported = new Map(
+  const core = new Map(
     official
       .filter((role) => SUPPORTED_EDITIONS[role.edition] === true && role.team !== "traveller")
-      .map((role) => [role.id, role]),
+      .map((role) => [role.id, role] as const),
+  );
+  // The Al vs Al carousel characters are not an edition, so the bundled
+  // script names them. Every other carousel character stays out of the page.
+  const carousel = new Map(
+    official
+      .filter((role) => AL_VS_AL.has(role.id) && !core.has(role.id) && role.team !== "traveller")
+      .map((role) => [role.id, role] as const),
   );
   const parsed = parseRules(matrix);
   const rowSources = sourceOf(matrix);
-  const interactions = interactionsByRole(supported, official, sources.jinxes ?? JINXES);
+  const jinxes = sources.jinxes ?? JINXES;
+  // Core entries keep their own interaction set, so adding the script leaves
+  // the three core scenarios unchanged.
+  const coreInteractions = interactionsByRole(core, official, jinxes);
+  const carouselInteractions = interactionsByRole(
+    new Map([...core, ...carousel]),
+    official,
+    jinxes,
+  );
   const roles: Record<string, RoleReference> = {};
-  for (const [id, role] of supported) {
+  const add = (id: string, role: OfficialRole, interactions: Map<string, Interaction[]>): void => {
     const source = rowSources.get(id);
     const entry = parsed.rules.get(id);
     const ability = parsed.abilities.get(id);
@@ -197,7 +215,9 @@ export function buildReference(sources: ReferenceSources = {}): Record<string, R
       rules: entry,
       interactions: interactions.get(id) ?? [],
     };
-  }
+  };
+  for (const [id, role] of core) add(id, role, coreInteractions);
+  for (const [id, role] of carousel) add(id, role, carouselInteractions);
   return roles;
 }
 

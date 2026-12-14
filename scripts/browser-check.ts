@@ -1573,6 +1573,36 @@ async function referenceReading() {
     assert.equal(await search.inputValue(), "");
     await chef.waitFor();
 
+    // The bundled AL VS AL script is a scenario, not an edition: its tab lists
+    // the 24 script characters and its carousel pages carry rules in both
+    // reference datasets.
+    await tab.getByRole("button", { name: "AL VS AL 2.3" }).click();
+    assert.equal(
+      await tab.locator("[data-reference-summary]").innerText(),
+      "AL VS AL 2.3 · Ekin · 24 roles",
+      "the scenario names its script, author and roster size",
+    );
+    assert.equal(
+      await tab.locator("article section li").count(),
+      24,
+      "the scenario lists its 24 characters",
+    );
+    await tab.locator("a[href$='/reference/bountyhunter']").click();
+    await tab.getByRole("heading", { name: "Bounty Hunter" }).waitFor();
+    const reading = await tab.locator("article").innerText();
+    assert.match(reading, /AL VS AL 2\.3/, "the character page names its script");
+    assert.match(reading, /Know/, "the reminder token is listed");
+    await tab.getByRole("heading", { name: "Quick reference" }).waitFor();
+    assert.equal(await tab.getByRole("heading", { name: "Character interactions" }).count(), 1);
+    await tab.getByRole("button", { name: "RU" }).click();
+    await tab.getByRole("heading", { name: "Охотник за головами" }).waitFor();
+    await tab.getByRole("heading", { name: "Быстрая справка" }).waitFor();
+    assert.match(
+      await tab.locator("article").innerText(),
+      /Выберите одного злого игрока/,
+      "the Russian reference carries the carousel rule",
+    );
+
     for (const path of ["sheets", "sheet/en/nope", "reference/chef/extra"]) {
       await tab.goto(new URL(path, url).href);
       await tab.waitForSelector("body[data-route=table]");

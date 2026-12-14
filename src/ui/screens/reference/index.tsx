@@ -4,6 +4,7 @@
 // cards and no decorative chrome.
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { RoleFacts, ReferenceTarget } from "../../../application/reference/role-facts.ts";
+import { alVsAlScript } from "../../../core/model/scripts.ts";
 import type { Role } from "../../../core/model/types.ts";
 import { useShellPorts } from "../../ports.ts";
 import { APP_VERSION } from "../../version.ts";
@@ -16,12 +17,16 @@ import {
   type ReferenceRule,
 } from "./data.ts";
 
-const EDITIONS = ["tb", "bmr", "snv"] as const;
+const EDITIONS = ["tb", "bmr", "snv", "alvsal"] as const;
 const SCENARIO_KEYS: Record<string, string> = {
   tb: "sheetScenarioTb",
   bmr: "sheetScenarioBmr",
   snv: "sheetScenarioSnv",
 };
+// AL VS AL is a script, not an edition: its roster, title and author come
+// from the bundled script data and its characters are labelled with its title.
+const AL_VS_AL = alVsAlScript();
+const AL_VS_AL_ROSTER: ReadonlySet<string> = new Set(AL_VS_AL.roles);
 const TEAM_TEXT: Record<string, string> = {
   townsfolk: "text-townsfolk",
   outsider: "text-outsider",
@@ -269,7 +274,10 @@ function RoleHeader({
 }) {
   const ports = useShellPorts();
   const t = ports.strings.t;
-  const scenario = SCENARIO_KEYS[role.edition] ?? "sheetScenarioAll";
+  const scenario =
+    role.edition === "carousel" && AL_VS_AL_ROSTER.has(role.id)
+      ? AL_VS_AL.name
+      : t(SCENARIO_KEYS[role.edition] ?? "sheetScenarioAll");
   return (
     <header>
       <div className="flex items-start gap-5">
@@ -583,16 +591,29 @@ function ReferenceIndex({
       .filter(
         (role) =>
           role.team !== "traveller" &&
-          (role.edition === "tb" || role.edition === "bmr" || role.edition === "snv"),
+          (role.edition === "tb" ||
+            role.edition === "bmr" ||
+            role.edition === "snv" ||
+            AL_VS_AL_ROSTER.has(role.id)),
       );
-    return list.filter((role) => matchesReference(role, query, edition, lang));
+    return list.filter(
+      (role) =>
+        (edition !== "alvsal" || AL_VS_AL_ROSTER.has(role.id)) &&
+        matchesReference(role, query, edition === "alvsal" ? "all" : edition, lang),
+    );
   }, [ports, query, edition, lang]);
-  const grouped = EDITIONS.map((edition) => ({
-    edition,
-    roles: roles
-      .filter((role) => role.edition === edition)
-      .sort((left, right) => left.name.localeCompare(right.name, lang)),
-  }));
+  // "All" shows each character once, so its script group holds the carousel
+  // characters only; the script tab shows the whole 24-character roster alone.
+  const grouped = EDITIONS.map((key) => {
+    const inGroup = (role: Role): boolean => {
+      if (edition === "alvsal") return key === "alvsal" && AL_VS_AL_ROSTER.has(role.id);
+      return key === "alvsal" ? role.edition === "carousel" : role.edition === key;
+    };
+    return {
+      key,
+      roles: roles.filter(inGroup).sort((left, right) => left.name.localeCompare(right.name, lang)),
+    };
+  });
 
   return (
     <div className={PAGE}>
@@ -653,16 +674,29 @@ function ReferenceIndex({
                   onClick={() => onEdition(id)}
                   className={`min-h-11 border px-3 text-sm font-medium ${id === edition ? "border-amber bg-selected text-accent-text" : "border-ref-edge text-ref-muted hover:text-ref-ink"}`}
                 >
-                  {id === "all" ? t("sheetScenarioAll") : t(SCENARIO_KEYS[id]!)}
+                  {id === "all"
+                    ? t("sheetScenarioAll")
+                    : id === "alvsal"
+                      ? AL_VS_AL.name
+                      : t(SCENARIO_KEYS[id]!)}
                 </button>
               ))}
             </div>
+            {edition === "alvsal" && (
+              <p
+                className="m-0 mt-3 text-[13px] leading-[20px] text-ref-muted"
+                data-reference-summary=""
+              >
+                {AL_VS_AL.name} · {AL_VS_AL.author} · {AL_VS_AL.roles.length}{" "}
+                {ports.strings.roleCount(AL_VS_AL.roles.length)}
+              </p>
+            )}
           </header>
-          {grouped.map(({ edition, roles: group }) =>
+          {grouped.map(({ key, roles: group }) =>
             group.length ? (
-              <section key={edition} className="mt-6 border-t border-ref-divider pt-6">
+              <section key={key} className="mt-6 border-t border-ref-divider pt-6">
                 <h2 className="m-0 mb-3 text-[16px] font-semibold leading-[26px]">
-                  {t(SCENARIO_KEYS[edition] ?? "sheetScenarioAll")}
+                  {key === "alvsal" ? AL_VS_AL.name : t(SCENARIO_KEYS[key] ?? "sheetScenarioAll")}
                 </h2>
                 <ul className="m-0 grid list-none grid-cols-1 gap-1 p-0 min-[560px]:grid-cols-2">
                   {group.map((role) => (
