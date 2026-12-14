@@ -253,9 +253,9 @@ const ROSTER_TEXT: Record<string, Record<number, string[]>> = {
     ],
   },
   alvsal: {
-    // The Baron, Marionette and Bounty Hunter stay out of these rosters: a
-    // shifted composition, a shown character and an evil Townsfolk each need
-    // setup data the card cannot carry, so every card deals in one step.
+    // The Marionette and Bounty Hunter stay out of these rosters: a shown
+    // character and an evil Townsfolk each need setup data the card cannot
+    // carry, so every card deals in one step.
     5: [
       "chef empath dreamer poisoner alhadikhia",
       "librarian investigator seamstress spy alhadikhia",

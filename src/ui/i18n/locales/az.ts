@@ -1419,8 +1419,8 @@ export default {
   "preset.alvsal.0.label": "Məlumat",
   "preset.alvsal.0.note":
     "Məlumat verən Şəhər sakinləri; Zəhərləyici öyrəndiklərini təhrif edə bilər.",
-  "preset.alvsal.1.label": "Kənardakılar",
-  "preset.alvsal.1.note": "Kənardakılar və Casus: bəzi məlumat şərin içindən gəlir.",
+  "preset.alvsal.1.label": "Hiylə",
+  "preset.alvsal.1.note": "Gizli qabiliyyətlər və hiylə yaxşının öyrəndiklərini təhrif edir.",
   "preset.alvsal.2.label": "Təzyiq",
   "preset.alvsal.2.note": "Harpiya və riskli personajlar yaxşı komandaya təzyiq edir.",
   "custom.info.label": "Əvvəlcə məlumat",
