@@ -57,6 +57,8 @@ export function effectActive(
       !hasAbility(source, "cerenovus")
     )
       return false;
+    if (effect.kind === "madness" && effect.madness === "harpy" && !hasAbility(source, "harpy"))
+      return false;
   }
   return !resolved.impaired.has(String(source.id));
 }

@@ -5556,6 +5556,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts",
         "src/core/engine/sv.ts"
@@ -5701,6 +5702,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts",
         "src/core/engine/sv.ts"
@@ -5846,6 +5848,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts",
         "src/core/engine/sv.ts"
@@ -5991,6 +5994,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts",
         "src/core/engine/sv.ts"
@@ -6136,6 +6140,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts",
         "src/core/engine/sv.ts"
@@ -6281,6 +6286,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts",
         "src/core/engine/sv.ts"
@@ -6426,6 +6432,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts",
         "src/core/engine/sv.ts"
@@ -19110,6 +19117,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts"
       ],
@@ -19173,6 +19181,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts"
       ],
@@ -19236,6 +19245,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts"
       ],
@@ -19299,6 +19309,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts"
       ],
@@ -19362,6 +19373,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts"
       ],
@@ -19425,6 +19437,7 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts"
       ],
@@ -35614,12 +35627,48 @@
     {
       "id": "CAR-HARPY-01",
       "role": "harpy",
-      "level": "host-choice",
+      "level": "verified",
       "revision": "r3471",
       "citations": [
         {
+          "file": "src/core/roles/harpy/role.test.ts",
+          "name": "the Harpy declares one two-player step for every night and replaces its last madness (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/roles/harpy/role.test.ts",
+          "name": "a healthy Harpy makes the first player mad that the second is evil until the next night (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/roles/harpy/role.test.ts",
+          "name": "a Harpy without two players, or who is drunk or poisoned, makes no one mad (CAR-HARPY-01)"
+        },
+        {
           "file": "src/core/engine/carousel.test.ts",
           "name": "the Harpy chooses two players every night (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Harpy madness names the pair, reveals the claim to the first player, and waits for the day (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Storyteller may kill one Harpy player, and that death is not the day's execution (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Harpy may kill both chosen players or neither, and rejects any other death (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a dead player cannot be killed again by the Harpy (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "an old Harpy journal replays its step without writing a madness (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the next Harpy night ends the previous madness and writes only the new one (CAR-HARPY-01)"
         }
       ],
       "source": "registry"
@@ -40806,22 +40855,24 @@
       "mechanism": "action",
       "ruleIds": [
         "SNV-CERENOVUS-01",
-        "SNV-MUTANT-01"
+        "SNV-MUTANT-01",
+        "CAR-HARPY-01"
       ],
-      "source": "src/ui/screens/table/cards.tsx:1015-1180; src/application/read-models/table.ts madnessReviewProjection; src/core/engine/day.ts applyMadnessPenalty",
-      "tests": "src/core/engine/snv.test.ts; src/application/read-models/table.test.ts; scripts/browser-check.ts madness-execution",
+      "source": "src/ui/screens/table/cards.tsx:1270-1470; src/application/read-models/table.ts madnessReviewProjection; src/core/engine/day.ts applyMadnessPenalty",
+      "tests": "src/core/engine/snv.test.ts; src/core/engine/carousel.test.ts; src/application/read-models/table.test.ts; scripts/browser-check.ts madness-execution; scripts/browser-check.ts harpy-madness",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "The host judges the table; the app records execute/none with a reason. A Cerenovus token told this night waits for the next day.",
+      "note": "The host judges the table; the app records execute/none with a reason. A Cerenovus token told this night waits for the next day. The Harpy card lets the host mark one, both or neither of the pair; on a kill the app records the deaths and reports that the day's execution stays free.",
       "command": "madnessPenalty",
       "display": "Madness review cards.",
-      "action": "Execute or no penalty.",
-      "validation": "applyMadnessPenalty validates the effect, reason and day/night.",
-      "stateEffect": "token.decidedPenalty and possibly execution.",
+      "action": "Execute or no penalty; kill one or both Harpy players.",
+      "validation": "applyMadnessPenalty validates the effect, reason, day/night and the Harpy pair.",
+      "stateEffect": "token.decidedPenalty and possibly execution; token.decidedKillIds and the Harpy deaths.",
       "testRefs": [
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts"
       ]

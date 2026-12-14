@@ -825,6 +825,17 @@ export default {
   "ui.madnessReason": "Storyteller's reason",
   "ui.madnessExecute": "Execute for breaking madness",
   "ui.madnessNone": "No penalty",
+  "ui.madnessHarpy":
+    "{name} must convince the group that {evil} is evil. The Storyteller decides whether the attempt was convincing.",
+  "ui.madnessHarpyHint":
+    "Mark whom the Storyteller kills: one, both or no one. A death from the ability does not use the day's execution.",
+  "ui.madnessHarpyPending":
+    "Review the madness before the day ends: the Storyteller chooses which of the pair die.",
+  "ui.madnessKill": "Kill {name}",
+  "ui.madnessKillChosen": "Record the deaths ({count})",
+  "ui.madnessNoneHarpy": "Kill no one",
+  "ui.madnessReviewedKill": "Reviewed: the Storyteller killed {names}.",
+  "ui.madnessReviewedHarpyNone": "Reviewed: the Storyteller killed no one.",
   "ui.chosenTargets": "Chosen: {names}",
   "ui.target": "Target",
   "ui.targetChosen": "Chosen: {count}",
@@ -1579,6 +1590,7 @@ export default {
   "note.klutzNotEvil": "{name} is not evil: the Klutz's team does not lose.",
   "note.klutzEvil": "{name} is evil: the Klutz's team loses.",
   "note.madness": "{name} must be mad about the {role} role until the next night.",
+  "note.harpy": "{first} is mad that {second} is evil until the next night.",
   "note.actorDied": "The player died before their step.",
   "note.poisoned": "Poisoned: {name}.",
   "note.protected": "Protected tonight: {name}.",

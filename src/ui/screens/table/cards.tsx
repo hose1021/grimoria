@@ -1177,6 +1177,7 @@ export function DayActionsPanel({ view }: { view: TableView }) {
   const { state, ports, drafts, actions } = view;
   const t = ports.strings.t;
   const [madnessReasons, setMadnessReasons] = useState<Record<string, string>>({});
+  const [harpyKills, setHarpyKills] = useState<Record<string, string[]>>({});
   const [abnormalPlayer, setAbnormalPlayer] = useState("");
   const [abnormalReason, setAbnormalReason] = useState("");
   // One projection decides which sections exist, so the dock count and the
@@ -1269,8 +1270,14 @@ export function DayActionsPanel({ view }: { view: TableView }) {
           <p className={`${MUTED} m-0`}>{t("ui.madnessReviewHint")}</p>
           {madnessReviews.map(({ effect, playerId, pending }) => {
             const playerName = displayName(playerById(state, playerId), t);
-            const condition =
-              effect.madness === "mutant"
+            const harpy = effect.madness === "harpy";
+            const evil = harpy ? playerById(state, String(effect.evilPlayerId || "")) : null;
+            const condition = harpy
+              ? t("ui.madnessHarpy", {
+                  name: playerName,
+                  evil: evil ? displayName(evil, t) : "",
+                })
+              : effect.madness === "mutant"
                 ? t("ui.madnessMutant", { name: playerName })
                 : t("ui.madnessCerenovus", {
                     name: playerName,
@@ -1278,86 +1285,197 @@ export function DayActionsPanel({ view }: { view: TableView }) {
                   });
             const reason = madnessReasons[effect.id] || "";
             const executed = effect.decidedPenalty === "execute";
+            const killed = harpy && effect.decidedPenalty === "kill";
+            const decidedKills = Array.isArray(effect.decidedKillIds)
+              ? effect.decidedKillIds.map(String)
+              : [];
+            const pair = harpy
+              ? [effect.targetId, effect.evilPlayerId].filter(
+                  (id): id is string => typeof id === "string" && id.length > 0,
+                )
+              : [];
+            const livingPair = pair.filter((id) => playerById(state, id)?.alive);
+            const chosenKills = harpyKills[effect.id] || [];
+            const toggleKill = (id: string) =>
+              setHarpyKills((current) => ({
+                ...current,
+                [effect.id]: chosenKills.includes(id)
+                  ? chosenKills.filter((candidate) => candidate !== id)
+                  : [...chosenKills, id],
+              }));
             return (
               <div
                 key={effect.id}
                 className="grid gap-1.5 rounded-sm border border-edge bg-crypt-2 p-2.5"
                 data-madness-player={effect.targetId || ""}
-                data-madness-status={pending ? "pending" : executed ? "executed" : "reviewed"}
+                data-madness-status={
+                  harpy
+                    ? pending
+                      ? "pending"
+                      : killed
+                        ? "killed"
+                        : "reviewed"
+                    : pending
+                      ? "pending"
+                      : executed
+                        ? "executed"
+                        : "reviewed"
+                }
               >
                 <b>{condition}</b>
                 <p className={`${MUTED} m-0`}>
-                  {night && !executed
-                    ? t("ui.madnessNightActive")
-                    : pending
-                      ? t("ui.madnessPending")
-                      : executed
-                        ? t("ui.madnessReviewedExecute")
-                        : t("ui.madnessReviewedNone")}
+                  {harpy
+                    ? pending
+                      ? t("ui.madnessHarpyPending")
+                      : killed
+                        ? t("ui.madnessReviewedKill", {
+                            names:
+                              decidedKills
+                                .map((id) => displayName(playerById(state, id), t))
+                                .join(", ") || "—",
+                          })
+                        : t("ui.madnessReviewedHarpyNone")
+                    : night && !executed
+                      ? t("ui.madnessNightActive")
+                      : pending
+                        ? t("ui.madnessPending")
+                        : executed
+                          ? t("ui.madnessReviewedExecute")
+                          : t("ui.madnessReviewedNone")}
                 </p>
-                {!executed ? (
-                  <label className="grid gap-1 text-[13px] text-muted">
-                    {t("ui.madnessReason")}
-                    <input
-                      className="field"
-                      value={reason}
-                      aria-label={t("ui.madnessReason") + ": " + playerName}
-                      data-madness-reason={effect.targetId || ""}
-                      onChange={(event) =>
-                        setMadnessReasons((current) => ({
-                          ...current,
-                          [effect.id]: event.target.value,
-                        }))
-                      }
-                    />
-                  </label>
-                ) : null}
-                <div className={INLINE}>
-                  {!executed ? (
-                    <button
-                      className="btn"
-                      type="button"
-                      data-madness-action="execute"
-                      disabled={!reason.trim() || (!night && (Boolean(day.execution) || day.ended))}
-                      onClick={() =>
-                        actions.run({
-                          type: "madnessPenalty",
-                          payload: {
-                            playerId: String(effect.targetId || ""),
-                            effectId: effect.id,
-                            penalty: "execute",
-                            reason,
-                          },
-                        })
-                      }
-                    >
-                      {t("ui.madnessExecute")}
-                    </button>
-                  ) : null}
-                  {!executed &&
-                  !night &&
-                  (effect.decidedPenalty !== "none" || effect.decidedDay !== day.number) ? (
-                    <button
-                      className="btn"
-                      type="button"
-                      data-madness-action="none"
-                      disabled={!reason.trim()}
-                      onClick={() =>
-                        actions.run({
-                          type: "madnessPenalty",
-                          payload: {
-                            playerId: String(effect.targetId || ""),
-                            effectId: effect.id,
-                            penalty: "none",
-                            reason,
-                          },
-                        })
-                      }
-                    >
-                      {t("ui.madnessNone")}
-                    </button>
-                  ) : null}
-                </div>
+                {harpy ? (
+                  pending ? (
+                    <>
+                      <p className={`${MUTED} m-0`}>{t("ui.madnessHarpyHint")}</p>
+                      <div className={INLINE}>
+                        {livingPair.map((id) => {
+                          const chosen = chosenKills.includes(id);
+                          return (
+                            <button
+                              key={id}
+                              className={`btn ${chosen ? "border-table-primary bg-table-primary text-table-primary-ink !bg-none font-semibold" : ""}`}
+                              type="button"
+                              aria-pressed={chosen}
+                              data-madness-kill={id}
+                              onClick={() => toggleKill(id)}
+                            >
+                              {t("ui.madnessKill", {
+                                name: displayName(playerById(state, id), t),
+                              })}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <label className="grid gap-1 text-[13px] text-muted">
+                        {t("ui.madnessReason")}
+                        <input
+                          className="field"
+                          value={reason}
+                          aria-label={t("ui.madnessReason") + ": " + playerName}
+                          data-madness-reason={effect.targetId || ""}
+                          onChange={(event) =>
+                            setMadnessReasons((current) => ({
+                              ...current,
+                              [effect.id]: event.target.value,
+                            }))
+                          }
+                        />
+                      </label>
+                      <button
+                        className="btn"
+                        type="button"
+                        data-madness-action="harpy"
+                        disabled={!reason.trim()}
+                        onClick={() => {
+                          const result = actions.run({
+                            type: "madnessPenalty",
+                            payload: {
+                              playerId: String(effect.targetId || ""),
+                              effectId: effect.id,
+                              penalty: chosenKills.length ? "kill" : "none",
+                              killIds: chosenKills,
+                              reason,
+                            },
+                          });
+                          if (result.status === "allowed")
+                            setHarpyKills((current) => ({ ...current, [effect.id]: [] }));
+                        }}
+                      >
+                        {chosenKills.length
+                          ? t("ui.madnessKillChosen", { count: chosenKills.length })
+                          : t("ui.madnessNoneHarpy")}
+                      </button>
+                    </>
+                  ) : null
+                ) : (
+                  <>
+                    {!executed ? (
+                      <label className="grid gap-1 text-[13px] text-muted">
+                        {t("ui.madnessReason")}
+                        <input
+                          className="field"
+                          value={reason}
+                          aria-label={t("ui.madnessReason") + ": " + playerName}
+                          data-madness-reason={effect.targetId || ""}
+                          onChange={(event) =>
+                            setMadnessReasons((current) => ({
+                              ...current,
+                              [effect.id]: event.target.value,
+                            }))
+                          }
+                        />
+                      </label>
+                    ) : null}
+                    <div className={INLINE}>
+                      {!executed ? (
+                        <button
+                          className="btn"
+                          type="button"
+                          data-madness-action="execute"
+                          disabled={
+                            !reason.trim() || (!night && (Boolean(day.execution) || day.ended))
+                          }
+                          onClick={() =>
+                            actions.run({
+                              type: "madnessPenalty",
+                              payload: {
+                                playerId: String(effect.targetId || ""),
+                                effectId: effect.id,
+                                penalty: "execute",
+                                reason,
+                              },
+                            })
+                          }
+                        >
+                          {t("ui.madnessExecute")}
+                        </button>
+                      ) : null}
+                      {!executed &&
+                      !night &&
+                      (effect.decidedPenalty !== "none" || effect.decidedDay !== day.number) ? (
+                        <button
+                          className="btn"
+                          type="button"
+                          data-madness-action="none"
+                          disabled={!reason.trim()}
+                          onClick={() =>
+                            actions.run({
+                              type: "madnessPenalty",
+                              payload: {
+                                playerId: String(effect.targetId || ""),
+                                effectId: effect.id,
+                                penalty: "none",
+                                reason,
+                              },
+                            })
+                          }
+                        >
+                          {t("ui.madnessNone")}
+                        </button>
+                      ) : null}
+                    </div>
+                  </>
+                )}
               </div>
             );
           })}

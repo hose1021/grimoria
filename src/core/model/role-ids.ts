@@ -180,7 +180,7 @@ export const CAROUSEL_CHARACTERS = {
   harpy: {
     team: "minion",
     edition: "carousel",
-    support: "requires-storyteller-choice",
+    support: "verified",
   },
   alhadikhia: {
     team: "demon",

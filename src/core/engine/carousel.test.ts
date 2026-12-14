@@ -480,10 +480,270 @@ test("the Harpy chooses two players every night (CAR-HARPY-01)", () => {
 
   finishNight(state);
   run("endNight", {});
+  const effect = state.effects.find(
+    (candidate) => candidate.kind === "madness" && candidate.madness === "harpy",
+  );
+  assert.ok(effect, "the pair writes the madness");
+  run("madnessPenalty", {
+    playerId: "2",
+    effectId: effect.id,
+    penalty: "none",
+    reason: "The chosen player stayed mad.",
+  });
   run("endDay", {});
   const second = stepFor(state, "harpy");
   assert.equal(second.order, nightOrderRank("harpy", 2));
   assert.equal(second.targetMode, "two");
+});
+
+test("the Harpy madness names the pair, reveals the claim to the first player, and waits for the day (CAR-HARPY-01)", () => {
+  const { state, run, runtime } = startGameWith(HARPY_SCRIPT, HARPY_ASSIGNMENT, {});
+  const step = stepFor(state, "harpy");
+  run("completeNightStep", { key: step.key, targetIds: ["2", "3"] });
+
+  const effect = state.effects.find(
+    (candidate) => candidate.kind === "madness" && candidate.madness === "harpy",
+  );
+  assert.ok(effect, "the step writes the madness");
+  assert.equal(effect.targetId, "2", "the first player is the mad player");
+  assert.equal(effect.evilPlayerId, "3", "the second player is the claim");
+  assert.equal(effect.roleId, null, "the claim is a player, not a character");
+  assert.deepEqual(effect.expires, { phase: "night", number: 2 });
+  assert.equal(effect.sourceId, "1", "the Harpy owns the token");
+
+  const reveal = state.night.queue.find((candidate) => candidate.system === "harpy");
+  assert.ok(reveal, "the first player is woken");
+  assert.equal(reveal.actorId, "2");
+  assert.deepEqual(reveal.revealParts, [
+    { kind: "placard", placard: "selected-you" },
+    { kind: "role", roleId: "harpy" },
+    { kind: "player", playerId: "3" },
+  ]);
+
+  assert.equal(
+    state.night.queue.filter((candidate) => candidate.system === "harpy").length,
+    1,
+    "only the first player gets a card",
+  );
+
+  finishNight(state);
+  run("endNight", {});
+  assert.equal(state.phase, "day");
+  const blocked = applyCommand(
+    state,
+    { id: "harpy-end-before-review", type: "endDay", payload: {}, at: AT } as Command,
+    runtime,
+  );
+  assert.equal(blocked.status, "rejected", "the unreviewed madness blocks the day end");
+});
+
+test("the Storyteller may kill one Harpy player, and that death is not the day's execution (CAR-HARPY-01)", () => {
+  const { state, run, runtime } = startGameWith(HARPY_SCRIPT, HARPY_ASSIGNMENT, {});
+  const step = stepFor(state, "harpy");
+  run("completeNightStep", { key: step.key, targetIds: ["2", "3"] });
+  finishNight(state);
+  run("endNight", {});
+  const effect = state.effects.find(
+    (candidate) => candidate.kind === "madness" && candidate.madness === "harpy",
+  );
+  assert.ok(effect);
+
+  const result = applyCommand(
+    state,
+    {
+      id: "harpy-kill-second",
+      type: "madnessPenalty",
+      payload: {
+        playerId: "2",
+        effectId: effect.id,
+        penalty: "kill",
+        killIds: ["3"],
+        reason: "The first player did not call the second evil.",
+      },
+      at: AT,
+    } as Command,
+    runtime,
+  );
+  assert.equal(result.status, "allowed", JSON.stringify(result));
+  assert.equal(state.players["3"].alive, false);
+  assert.equal(state.players["2"].alive, true);
+  assert.equal(state.day.execution, null, "the Harpy kill uses no execution");
+  const stored = state.effects.find((candidate) => candidate.id === effect.id);
+  assert.ok(stored);
+  assert.equal(stored.decidedPenalty, "kill");
+  assert.deepEqual(stored.decidedKillIds, ["3"]);
+  assert.equal(state.phase, "day", "the game continues");
+
+  run("endDay", {});
+});
+
+test("the Harpy may kill both chosen players or neither, and rejects any other death (CAR-HARPY-01)", () => {
+  const both = startGameWith(HARPY_SCRIPT, HARPY_ASSIGNMENT, {});
+  const step = stepFor(both.state, "harpy");
+  both.run("completeNightStep", { key: step.key, targetIds: ["2", "3"] });
+  finishNight(both.state);
+  both.run("endNight", {});
+  const bothEffect = both.state.effects.find(
+    (candidate) => candidate.kind === "madness" && candidate.madness === "harpy",
+  );
+  assert.ok(bothEffect);
+  const rejected = applyCommand(
+    both.state,
+    {
+      id: "harpy-outside-pair",
+      type: "madnessPenalty",
+      payload: {
+        playerId: "2",
+        effectId: bothEffect.id,
+        penalty: "kill",
+        killIds: ["4"],
+        reason: "Wrong pair.",
+      },
+      at: AT,
+    } as Command,
+    both.runtime,
+  );
+  assert.equal(rejected.status, "rejected");
+  const execute = applyCommand(
+    both.state,
+    {
+      id: "harpy-execute",
+      type: "madnessPenalty",
+      payload: {
+        playerId: "2",
+        effectId: bothEffect.id,
+        penalty: "execute",
+        reason: "The Harpy never executes.",
+      },
+      at: AT,
+    } as Command,
+    both.runtime,
+  );
+  assert.equal(
+    execute.status,
+    "requires-storyteller-choice",
+    "an execution is not a Harpy option; the command offers kill or none",
+  );
+  if (execute.status === "requires-storyteller-choice")
+    assert.deepEqual(execute.choice.options, ["kill", "none"]);
+  both.run("madnessPenalty", {
+    playerId: "2",
+    effectId: bothEffect.id,
+    penalty: "kill",
+    killIds: ["2", "3"],
+    reason: "The first player broke madness.",
+  });
+  assert.equal(both.state.players["2"].alive, false);
+  assert.equal(both.state.players["3"].alive, false);
+
+  const neither = startGameWith(HARPY_SCRIPT, HARPY_ASSIGNMENT, {});
+  const other = stepFor(neither.state, "harpy");
+  neither.run("completeNightStep", { key: other.key, targetIds: ["2", "3"] });
+  finishNight(neither.state);
+  neither.run("endNight", {});
+  const noneEffect = neither.state.effects.find(
+    (candidate) => candidate.kind === "madness" && candidate.madness === "harpy",
+  );
+  assert.ok(noneEffect);
+  neither.run("madnessPenalty", {
+    playerId: "2",
+    effectId: noneEffect.id,
+    penalty: "none",
+    reason: "The first player was mad.",
+  });
+  assert.equal(neither.state.players["2"].alive, true);
+  assert.equal(neither.state.players["3"].alive, true);
+  const storedNone = neither.state.effects.find((candidate) => candidate.id === noneEffect.id);
+  assert.ok(storedNone);
+  assert.deepEqual(storedNone.decidedKillIds, []);
+});
+
+test("a dead player cannot be killed again by the Harpy (CAR-HARPY-01)", () => {
+  const { state, run, runtime } = startGameWith(HARPY_SCRIPT, HARPY_ASSIGNMENT, {});
+  const step = stepFor(state, "harpy");
+  run("completeNightStep", { key: step.key, targetIds: ["2", "3"] });
+  finishNight(state);
+  run("endNight", {});
+  const effect = state.effects.find(
+    (candidate) => candidate.kind === "madness" && candidate.madness === "harpy",
+  );
+  assert.ok(effect);
+  kill(state, "3", "test", { phase: "day", number: 1 });
+  const result = applyCommand(
+    state,
+    {
+      id: "harpy-dead-second",
+      type: "madnessPenalty",
+      payload: {
+        playerId: "2",
+        effectId: effect.id,
+        penalty: "kill",
+        killIds: ["3"],
+        reason: "The second player is already dead.",
+      },
+      at: AT,
+    } as Command,
+    runtime,
+  );
+  assert.equal(result.status, "rejected");
+  assert.equal(state.players["3"].alive, false);
+});
+
+test("an old Harpy journal replays its step without writing a madness (CAR-HARPY-01)", () => {
+  const { state, runtime } = startGameWith(HARPY_SCRIPT, HARPY_ASSIGNMENT, {});
+  const step = stepFor(state, "harpy");
+  const result = applyCommand(
+    state,
+    {
+      id: "harpy-old-journal",
+      type: "completeNightStep",
+      payload: { key: step.key, targetIds: ["2", "3"] },
+      at: AT,
+      rulesetVersion: "tb-bmr-snv-2026-12-14",
+    } as Command,
+    runtime,
+  );
+  assert.equal(result.status, "allowed", JSON.stringify(result));
+  assert.equal(
+    state.effects.some((candidate) => candidate.madness === "harpy"),
+    false,
+    "the recorded ruleset wrote no effect",
+  );
+  assert.equal(
+    state.night.queue.some((candidate) => candidate.system === "harpy"),
+    false,
+    "the recorded ruleset queued no reveal",
+  );
+});
+
+test("the next Harpy night ends the previous madness and writes only the new one (CAR-HARPY-01)", () => {
+  const { state, run } = startGameWith(HARPY_SCRIPT, HARPY_ASSIGNMENT, {});
+  const first = stepFor(state, "harpy");
+  run("completeNightStep", { key: first.key, targetIds: ["2", "3"] });
+  finishNight(state);
+  run("endNight", {});
+  const firstEffect = state.effects.find(
+    (candidate) => candidate.kind === "madness" && candidate.madness === "harpy",
+  );
+  assert.ok(firstEffect);
+  run("madnessPenalty", {
+    playerId: "2",
+    effectId: firstEffect.id,
+    penalty: "none",
+    reason: "The chosen player stayed mad.",
+  });
+  run("endDay", {});
+  const second = stepFor(state, "harpy");
+  run("completeNightStep", { key: second.key, targetIds: ["3", "4"] });
+  const harpy = state.effects.filter(
+    (candidate) => candidate.kind === "madness" && candidate.madness === "harpy",
+  );
+  assert.equal(harpy.length, 2, "the record of both tellings stays");
+  const storedFirst = state.effects.find((candidate) => candidate.id === firstEffect.id);
+  assert.ok(storedFirst);
+  assert.equal(storedFirst.active, false, "the previous token ends when the Harpy acts again");
+  assert.equal(harpy.at(-1)?.targetId, "3");
+  assert.equal(harpy.at(-1)?.evilPlayerId, "4");
 });
 
 test("the Al-Hadikhia chooses three players on later nights (CAR-ALHADIKHIA-01)", () => {

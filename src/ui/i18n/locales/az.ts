@@ -823,6 +823,17 @@ export default {
   "ui.madnessReason": "Aparıcının qərar səbəbi",
   "ui.madnessExecute": "Dəliliyi pozduğuna görə edam et",
   "ui.madnessNone": "Cəza tətbiq etmə",
+  "ui.madnessHarpy":
+    "{name} qrupu {evil} oyunçusunun pis olduğuna inandırmalıdır. Aparıcı cəhdin inandırıcı olub-olmadığını qərar verir.",
+  "ui.madnessHarpyHint":
+    "Aparıcının kimləri öldürdüyünü işarələyin: birini, ikisini və ya heç kimi. Qabiliyyətdən ölüm günün edamını istifadə etmir.",
+  "ui.madnessHarpyPending":
+    "Gün bitməzdən əvvəl dəliliyi yoxlayın: aparıcı cütdən kimin öləcəyini seçir.",
+  "ui.madnessKill": "{name} öldür",
+  "ui.madnessKillChosen": "Ölümləri yaz ({count})",
+  "ui.madnessNoneHarpy": "Heç kimi öldürmə",
+  "ui.madnessReviewedKill": "Yoxlanıldı: aparıcı {names} öldürdü.",
+  "ui.madnessReviewedHarpyNone": "Yoxlanıldı: aparıcı heç kimi öldürmədi.",
   "ui.chosenTargets": "Seçildi: {names}",
   "ui.target": "Hədəf",
   "ui.targetChosen": "Seçildi: {count}",
@@ -1562,6 +1573,7 @@ export default {
   "note.klutzNotEvil": "{name} pis deyil: Qıcın komandası uduzmur.",
   "note.klutzEvil": "{name} pisdir: Qıcın komandası uduzur.",
   "note.madness": "{name} növbəti gecəyə qədər {role} rolu haqqında dəli olmalıdır.",
+  "note.harpy": "{first} növbəti gecəyə qədər {second} oyunçusunun pis olduğuna dəlidir.",
   "note.actorDied": "Oyunçu öz addımından əvvəl öldü.",
   "note.poisoned": "Zəhərli: {name}.",
   "note.protected": "Bu gecə qorunur: {name}.",

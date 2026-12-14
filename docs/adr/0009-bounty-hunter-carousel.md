@@ -1,6 +1,6 @@
 # ADR 0009: Bounty Hunter mechanics and the carousel edition
 
-- Status: Implemented for the Bounty Hunter in [#763](https://github.com/hose1021/grimoria/pull/763) and [#764](https://github.com/hose1021/grimoria/pull/764); the remaining carousel characters and their official pairs are implemented in [#481](https://github.com/hose1021/grimoria/issues/481). The Al-Hadikhia resolves its three choices in the engine and is `verified`; the AL VS AL 2.3 scenario stays an automatic host-choice scenario because its other printed choices remain the Storyteller's.
+- Status: Implemented for the Bounty Hunter in [#763](https://github.com/hose1021/grimoria/pull/763) and [#764](https://github.com/hose1021/grimoria/pull/764); the remaining carousel characters and their official pairs are implemented in [#481](https://github.com/hose1021/grimoria/issues/481). The Al-Hadikhia resolves its three choices and the Harpy resolves its pair and the Storyteller's deaths; both are `verified`. The AL VS AL 2.3 scenario stays an automatic host-choice scenario because its other printed choices remain the Storyteller's.
 - Date: 2026-12-13
 - Extends: [ADR 0003](0003-script-agnostic-engine.md), [ADR 0007](0007-manual-sandbox-scripts.md)
 - Sources: Bounty Hunter r3396, official nightsheet snapshot 2026-11-03
@@ -105,6 +105,28 @@ choices stay out of public and player projections; the three chosen players are
 public. The role is `verified` because the only table input is each player's
 own decision, not a rule the engine could compute.
 
+### 9. The Harpy stores the claim and leaves the deaths to the Storyteller
+
+The Harpy step keeps its two targets and writes one `madness` effect on the
+first player. The effect names the second player in `evilPlayerId`; its
+`roleId` is null because the claim is a player, not a character. The effect
+expires at the next night and the next Harpy action also ends it, so the token
+covers exactly the day after the telling. The first player gets the rule-driven
+reveal `THIS CHARACTER SELECTED YOU`, the Harpy token and the second player's
+seat, frozen on its step like the Cerenovus card.
+
+On that day the madness review blocks the day end until the host records a
+decision. The host may kill the first player, the second, both or neither; the
+engine applies each death through the shared `kill` path with cause `harpy`,
+which is not an execution and leaves the day's single execution free. A dead
+player cannot be chosen again. The decision and the killed seats are stored on
+the token, and the public projection carries none of them.
+
+The behavior is new state, so it starts at
+`HARPY_MADNESS_RULESET_VERSION = tb-bmr-snv-2026-12-15`. A journal recorded
+under an earlier identity completed the same step as a host-choice and replays
+with no effect and no reveal.
+
 ## Consequences
 
 - The carousel edition, the catalog record, the role module, the setup field,
@@ -116,6 +138,8 @@ own decision, not a rule the engine could compute.
   migration.
 - The `alvsal-setup` browser case covers the scenario picker, the recommended
   bags, the Balloonist control and a reload at 390 px.
+- The Harpy token, its private card and its day review reuse the existing
+  madness effect, reveal step and kill path; `harpy` records the cause.
 - The engine's existing night queue, answer validation, effect graph and journal
   own the behavior; no parallel mechanism exists.
 
@@ -128,3 +152,5 @@ own decision, not a rule the engine could compute.
 - An export and import round trip keeps the setup fields and the journal chain;
   the AL VS AL scenario now has its own replay, reload and privacy test.
 - The `alvsal-setup` browser case runs in the CI browser suite.
+- `CAR-HARPY-01` cites r3471 and the role, carousel, reveal and version tests;
+  the `harpy-madness` browser case records a kill on the real day panel.

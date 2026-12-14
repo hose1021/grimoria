@@ -1151,18 +1151,19 @@
       "mechanism": "action",
       "ruleIds": [
         "SNV-CERENOVUS-01",
-        "SNV-MUTANT-01"
+        "SNV-MUTANT-01",
+        "CAR-HARPY-01"
       ],
-      "source": "src/ui/screens/table/cards.tsx:1015-1180; src/application/read-models/table.ts madnessReviewProjection; src/core/engine/day.ts applyMadnessPenalty",
-      "tests": "src/core/engine/snv.test.ts; src/application/read-models/table.test.ts; scripts/browser-check.ts madness-execution",
+      "source": "src/ui/screens/table/cards.tsx:1270-1470; src/application/read-models/table.ts madnessReviewProjection; src/core/engine/day.ts applyMadnessPenalty",
+      "tests": "src/core/engine/snv.test.ts; src/core/engine/carousel.test.ts; src/application/read-models/table.test.ts; scripts/browser-check.ts madness-execution; scripts/browser-check.ts harpy-madness",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "The host judges the table; the app records execute/none with a reason. A Cerenovus token told this night waits for the next day.",
+      "note": "The host judges the table; the app records execute/none with a reason. A Cerenovus token told this night waits for the next day. The Harpy card lets the host mark one, both or neither of the pair; on a kill the app records the deaths and reports that the day's execution stays free.",
       "command": "madnessPenalty",
       "display": "Madness review cards.",
-      "action": "Execute or no penalty.",
-      "validation": "applyMadnessPenalty validates the effect, reason and day/night.",
-      "stateEffect": "token.decidedPenalty and possibly execution."
+      "action": "Execute or no penalty; kill one or both Harpy players.",
+      "validation": "applyMadnessPenalty validates the effect, reason, day/night and the Harpy pair.",
+      "stateEffect": "token.decidedPenalty and possibly execution; token.decidedKillIds and the Harpy deaths."
     },
     {
       "id": "UI-060",

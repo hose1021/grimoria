@@ -406,6 +406,7 @@ const COMMANDS = {
         payload.reason,
         payload.effectId,
         ports,
+        Array.isArray(payload.killIds) ? payload.killIds : undefined,
       ),
   },
   endDay: { apply: (state, _payload, ports) => endDay(state, ports) },

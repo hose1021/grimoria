@@ -5,13 +5,49 @@
       "id": "CAR-HARPY-01",
       "roleId": "harpy",
       "edition": "carousel",
-      "level": "host-choice",
+      "level": "verified",
       "revision": "r3471",
       "requirement": "Each night, choose 2 players: tomorrow, the 1st player is mad that the 2nd is evil, or one or both might die.",
       "assertingTests": [
         {
+          "file": "src/core/roles/harpy/role.test.ts",
+          "name": "the Harpy declares one two-player step for every night and replaces its last madness (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/roles/harpy/role.test.ts",
+          "name": "a healthy Harpy makes the first player mad that the second is evil until the next night (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/roles/harpy/role.test.ts",
+          "name": "a Harpy without two players, or who is drunk or poisoned, makes no one mad (CAR-HARPY-01)"
+        },
+        {
           "file": "src/core/engine/carousel.test.ts",
           "name": "the Harpy chooses two players every night (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Harpy madness names the pair, reveals the claim to the first player, and waits for the day (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Storyteller may kill one Harpy player, and that death is not the day's execution (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Harpy may kill both chosen players or neither, and rejects any other death (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a dead player cannot be killed again by the Harpy (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "an old Harpy journal replays its step without writing a madness (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the next Harpy night ends the previous madness and writes only the new one (CAR-HARPY-01)"
         }
       ]
     }

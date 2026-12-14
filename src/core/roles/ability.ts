@@ -76,7 +76,8 @@ export type TimedEffectKind =
   | "butler"
   | "drunk"
   | "safe"
-  | "survives-execution";
+  | "survives-execution"
+  | "madness";
 
 /** An intent the engine applies through a shared mechanic. */
 export type RoleEffect =
@@ -152,12 +153,16 @@ export type RoleEffect =
    * first moment the madness no longer applies. The engine writes the
    * madness token under the acting ability, with an id made of the ability,
    * the acting seat, the player and the night, and the Storyteller reviews
-   * it on each day it applies. On the `suppressed` path nothing is written.
+   * it on each day it applies. The Harpy's madness names no character: it
+   * names the player the chosen player must call evil. On the `suppressed`
+   * path nothing is written.
    */
   | {
       readonly kind: "madness";
       readonly playerId: string;
-      readonly roleId: RoleId;
+      readonly roleId: RoleId | null;
+      /** Harpy r3471: the player the mad player must claim is evil. */
+      readonly evilPlayerId?: string;
       readonly expires: DeadAt;
     }
   /**
