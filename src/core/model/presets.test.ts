@@ -40,8 +40,27 @@ test("all 99 official presets pass bag validation", () => {
   assert.equal(checked, 99);
 });
 
+test("the AL VS AL 2.3 presets give three legal bags at every player count", () => {
+  let checked = 0;
+  for (const count of COUNTS) {
+    for (let variant = 0; variant < 3; variant += 1) {
+      const bag = presetBag("alvsal", count, variant);
+      assert.ok(bag, `alvsal ${count} variant ${variant} is missing`);
+      assert.deepEqual(
+        bag.errors,
+        [],
+        `alvsal ${count} variant ${variant}: ${bag.errors.map((error) => error.message).join(", ")}`,
+      );
+      assert.equal(bag.valid, true);
+      assert.ok(bag.roles.includes("alhadikhia"), `alvsal ${count}/${variant} has the Demon`);
+      checked += 1;
+    }
+  }
+  assert.equal(checked, 33);
+});
+
 test("every official preset has the exact count, pool membership and team composition", () => {
-  for (const scriptId of ["tb", "bmr", "snv"]) {
+  for (const scriptId of ["tb", "bmr", "snv", "alvsal"]) {
     const pool = new Set(PRESET_POOLS[scriptId]);
     for (const count of COUNTS) {
       const seen = new Set();
