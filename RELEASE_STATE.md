@@ -4,7 +4,7 @@ Canonical handoff for the owner-controlled release. Updated 2026-12-14.
 
 ## Current state
 
-- Published: Grimoria 0.22.3, prepared in this release pull request from `dev` at `b176a9be`. The owner merges it into `main`, then tags `v0.22.3`, publishes the GitHub Release at the merge commit and deploys Pages.
+- Published: Grimoria 0.22.3 on `main` at `d93923ab`, annotated tag `v0.22.3` (tag object `bb0fc9e2`), the GitHub Release published 2026-12-14T14:54:03Z at https://github.com/hose1021/grimoria/releases/tag/v0.22.3, a successful Pages deployment from the same commit (run 49314578817), back-merged into `dev` at `da7e1577`.
 - 0.22.3 draws the Dreamer's character pair from the script being played; the Spy and Recluse registration choices follow the same script, so an off-script character is never offered.
 - New games use ruleset `tb-bmr-snv-2026-12-15`; earlier journal identities keep their recorded behavior.
 - Previous release, historical and not current: Grimoria 0.22.2 on `main` at `ca6b62fc`, annotated tag `v0.22.2` (tag object `a4c6f337`), the GitHub Release published 2026-12-14T14:04:45Z at https://github.com/hose1021/grimoria/releases/tag/v0.22.2, a successful Pages deployment from the same commit (run 49304317300), back-merged into `dev` at `34f4faa7` and `eba0d1d0`.
@@ -21,10 +21,10 @@ One ordered release step; this file is written inside it, not after it.
 ## Release checklist 0.22.3
 
 - [x] Prepare release metadata from `dev` at `b176a9be`.
-- [ ] Verify exact-head GitHub CI and independent release checks before signing off.
-- [ ] Obtain the owner's explicit merge approval before updating `main` and triggering Pages.
-- [ ] Verify the deployed Pages version.
-- [ ] Tag, publish the GitHub Release and back-merge only as authorized.
+- [x] Verify exact-head GitHub CI and independent release checks before signing off.
+- [x] Obtain the owner's explicit merge approval before updating `main` and triggering Pages.
+- [x] Verify the deployed Pages version.
+- [x] Tag, publish the GitHub Release and back-merge only as authorized.
 - [ ] Owner-only: final integrated acceptance report in #223.
 
 ## Historical baselines (do not treat as current)
