@@ -64,18 +64,18 @@ await runScenario("alvsal-7-mixed", async ({ page }) => {
     page,
     {
       alhadikhia: {
-        targets: [2, 3, 4],
+        targets: [4, 5, 6],
         click: [
-          '[data-alhadikhia-live="2"]',
-          '[data-alhadikhia-live="3"]',
           '[data-alhadikhia-live="4"]',
+          '[data-alhadikhia-live="5"]',
+          '[data-alhadikhia-live="6"]',
         ],
       },
     },
     { skipUnplanned: true },
   );
   const afterNight = await snapshot(page);
-  expectAlive(afterNight, [2, 3, 4], false);
+  expectAlive(afterNight, [3, 4, 5, 6], false);
   expectAlive(afterNight, [1], true);
 
   await playDay(page, { execute: 1 });
