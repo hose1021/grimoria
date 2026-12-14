@@ -2512,6 +2512,11 @@
       "name": "the committed state stays visible throughout a dispatch that fails its storage write"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::the Harpy's carousel step survives undo and redo (SYS-STATE-03)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "the Harpy's carousel step survives undo and redo (SYS-STATE-03)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::the import command rejects a non-reproducing journal",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "the import command rejects a non-reproducing journal"

@@ -7,6 +7,7 @@
 import type * as engineModule from "../src/core/engine/index.ts";
 import type * as rules from "../src/core/model/rules.ts";
 import type * as model from "../src/core/model/state.ts";
+import type * as scripts from "../src/core/model/scripts.ts";
 import type * as store from "../src/entry/store.ts";
 import type { GameState } from "../src/core/model/types.ts";
 
@@ -14,6 +15,7 @@ declare global {
   interface Window {
     PG_MODULES: () => Promise<{
       model: typeof model;
+      scripts: typeof scripts;
       engine: typeof engineModule;
       store: typeof store;
       rules: typeof rules;

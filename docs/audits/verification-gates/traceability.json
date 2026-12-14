@@ -38181,6 +38181,10 @@
         {
           "file": "src/core/engine/commands.test.ts",
           "name": "replay rebuilds the saved state from the recorded journal (SYS-STATE-03)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Harpy's carousel step survives undo and redo (SYS-STATE-03)"
         }
       ],
       "source": "shared"
