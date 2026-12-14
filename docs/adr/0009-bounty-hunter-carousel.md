@@ -139,6 +139,12 @@ the evil team. In both roles the engine owns the outcome; the host supplies
 only the input the printed text gives them. `CAR-ALSAAHIR-01` and
 `CAR-MARIONETTE-01` are `verified`, each with a browser case for its control.
 
+The Balloonist's different-type sequence is engine state as well: the journal
+records each shown player, and the next night offers only the seats whose
+character type differs from the last shown player's type; a drunk or poisoned
+Balloonist may still be shown any seat. `CAR-BALLOONIST-01` is `verified`, with
+the filtered options asserted in the engine and the sheet context.
+
 ## Consequences
 
 - The carousel edition, the catalog record, the role module, the setup field,

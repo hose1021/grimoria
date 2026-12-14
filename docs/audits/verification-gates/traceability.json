@@ -35520,7 +35520,7 @@
     {
       "id": "CAR-BALLOONIST-01",
       "role": "balloonist",
-      "level": "host-choice",
+      "level": "verified",
       "revision": "r3392",
       "citations": [
         {
@@ -35534,6 +35534,14 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "a Marionette shown as the Balloonist may add the Outsider (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "an impaired Balloonist may be shown any seat (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/ui/screens/table/step-context.test.ts",
+          "name": "the Balloonist sheet offers only a different character type (CAR-BALLOONIST-01)"
         }
       ],
       "source": "registry"
@@ -41572,12 +41580,37 @@
         "src/core/engine/carousel.test.ts",
         "src/core/engine/setup.ts"
       ]
+    },
+    {
+      "id": "UI-091",
+      "surface": "Table / night step sheet",
+      "element": "Balloonist different-type player",
+      "mechanism": "host choice",
+      "ruleIds": [
+        "CAR-BALLOONIST-01"
+      ],
+      "source": "src/ui/screens/table/dialogs.tsx; src/ui/screens/table/step-context.ts; src/core/roles/balloonist/role.ts",
+      "tests": "src/core/engine/carousel.test.ts; src/ui/screens/table/step-context.test.ts",
+      "evidence": "CONTRACT_TESTED",
+      "status": "COMPLIANT",
+      "note": "The sheet offers only the seats whose character type differs from the player shown last night; a drunk or poisoned Balloonist may be shown any seat. The host points the chosen seat.",
+      "command": "",
+      "display": "The filtered player options of the night step sheet.",
+      "action": "Point a player and complete the step.",
+      "validation": "The recorded player must be in the offered legal set.",
+      "stateEffect": "The journal shows the sequence; no other state changes.",
+      "testRefs": [
+        "src/core/engine/carousel.test.ts",
+        "src/core/roles/balloonist/role.ts",
+        "src/ui/screens/table/step-context.test.ts",
+        "src/ui/screens/table/step-context.ts"
+      ]
     }
   ],
   "summary": {
     "officialRules": 523,
     "engineRules": 193,
-    "uiContracts": 88,
+    "uiContracts": 89,
     "ENGINE_VERIFIED": 392,
     "UI_COVERED": 210,
     "ROLE_LEVEL_ONLY": 107,

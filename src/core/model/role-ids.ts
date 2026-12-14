@@ -150,7 +150,7 @@ export const CAROUSEL_CHARACTERS = {
   balloonist: {
     team: "townsfolk",
     edition: "carousel",
-    support: "requires-storyteller-choice",
+    support: "verified",
   },
   banshee: {
     team: "townsfolk",

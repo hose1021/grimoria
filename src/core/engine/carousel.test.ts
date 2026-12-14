@@ -360,6 +360,31 @@ test("the Balloonist learns one player each night (CAR-BALLOONIST-01)", () => {
   const second = stepFor(state, "balloonist");
   assert.equal(second.order, nightOrderRank("balloonist", 2));
   assert.equal(second.infoKind, "player");
+  const secondInfo = infoForStep(state, second);
+  assert.equal(secondInfo.kind, "player");
+  assert.deepEqual(
+    secondInfo.options?.slice().sort(),
+    ["4", "5"],
+    "the second night offers only the seats of a different character type",
+  );
+});
+
+test("an impaired Balloonist may be shown any seat (CAR-BALLOONIST-01)", () => {
+  const { state, run } = startGameWith(BALLOONIST_SCRIPT, BALLOONIST_ASSIGNMENT, {});
+  poison(state, "1", "4");
+  const first = stepFor(state, "balloonist");
+  run("completeNightStep", { key: first.key, given: { kind: "player", value: "2" } });
+  finishNight(state);
+  run("endNight", {});
+  run("endDay", {});
+  const second = stepFor(state, "balloonist");
+  const info = infoForStep(state, second);
+  assert.equal(info.kind, "player");
+  assert.deepEqual(
+    info.options?.slice().sort(),
+    ["1", "2", "3", "4", "5"],
+    "a drunk or poisoned Balloonist may be shown the same type again",
+  );
 });
 
 test("the Fisherman records one private advice per game (CAR-FISHERMAN-01)", () => {

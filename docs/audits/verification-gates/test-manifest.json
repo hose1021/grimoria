@@ -3927,6 +3927,11 @@
       "name": "an all-live Al-Hadikhia choice kills all three (CAR-ALHADIKHIA-02)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::an impaired Balloonist may be shown any seat (CAR-BALLOONIST-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "an impaired Balloonist may be shown any seat (CAR-BALLOONIST-01)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-01)"
@@ -11690,6 +11695,11 @@
       "key": "src/ui/screens/table/step-context.test.ts::an Al-Hadikhia step blocks until each of the three choices is recorded (CAR-ALHADIKHIA-02)",
       "file": "src/ui/screens/table/step-context.test.ts",
       "name": "an Al-Hadikhia step blocks until each of the three choices is recorded (CAR-ALHADIKHIA-02)"
+    },
+    {
+      "key": "src/ui/screens/table/step-context.test.ts::the Balloonist sheet offers only a different character type (CAR-BALLOONIST-01)",
+      "file": "src/ui/screens/table/step-context.test.ts",
+      "name": "the Balloonist sheet offers only a different character type (CAR-BALLOONIST-01)"
     },
     {
       "key": "src/ui/screens/table/step-context.verification.test.ts::a healthy information step has no given blocker",

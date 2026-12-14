@@ -473,6 +473,11 @@ export interface InformationContext {
    */
   readonly shownBountyHunterIds?: readonly string[];
   /**
+   * The players the Balloonist has been shown, in journal order. The next
+   * night names a player of a different character type (Balloonist r3392).
+   */
+  readonly shownBalloonistIds?: readonly string[];
+  /**
    * The characters the player may register as to this ability, their own
    * first: more than one only while the Storyteller may still register them
    * as another character.
