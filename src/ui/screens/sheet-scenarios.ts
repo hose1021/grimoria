@@ -1,13 +1,26 @@
-// The role sheet's Travellers: each edition prints its own five, so the sheet
-// shows the Travellers of the selected scenario instead of the TB five on
-// every scenario.
+// The role sheet's tabs read their roster from the bundled script data, so the
+// sheet never keeps a second copy of a script. The Travellers are separate:
+// each edition prints its own five, so the sheet shows the Travellers of the
+// selected scenario instead of the TB five on every scenario. The AL VS AL
+// script prints no Travellers of its own.
+import { ALL_ROLES, BMR_ALL, SNV_ALL } from "../../core/model/rules.ts";
+import { AL_VS_AL_ROLES } from "../../core/model/scripts.ts";
 
-export type SheetScenario = "tb" | "bmr" | "snv" | "all";
+export type SheetScenario = "tb" | "bmr" | "snv" | "alvsal" | "all";
+
+export const SCENARIO_ROLES: Record<SheetScenario, readonly string[]> = {
+  tb: ALL_ROLES,
+  bmr: BMR_ALL,
+  snv: SNV_ALL,
+  alvsal: AL_VS_AL_ROLES,
+  all: [...ALL_ROLES, ...BMR_ALL, ...SNV_ALL],
+};
 
 export const SCENARIO_TRAVELLERS: Record<SheetScenario, readonly string[]> = {
   tb: ["scapegoat", "gunslinger", "beggar", "bureaucrat", "thief"],
   bmr: ["apprentice", "bishop", "judge", "matron", "voudon"],
   snv: ["barista", "bonecollector", "butcher", "deviant", "harlot"],
+  alvsal: [],
   all: [
     "scapegoat",
     "gunslinger",

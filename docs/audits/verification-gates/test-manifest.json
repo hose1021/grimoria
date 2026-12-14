@@ -11222,6 +11222,11 @@
       "name": "every scenario lists exactly its own edition's Travellers"
     },
     {
+      "key": "src/ui/screens/sheet-scenarios.test.ts::the Al vs Al tab shows the bundled script roster, not a copy",
+      "file": "src/ui/screens/sheet-scenarios.test.ts",
+      "name": "the Al vs Al tab shows the bundled script roster, not a copy"
+    },
+    {
       "key": "src/ui/screens/sheet-scenarios.test.ts::the all-roles sheet lists every Traveller once",
       "file": "src/ui/screens/sheet-scenarios.test.ts",
       "name": "the all-roles sheet lists every Traveller once"

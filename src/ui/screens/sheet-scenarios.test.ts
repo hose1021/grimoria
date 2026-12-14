@@ -6,7 +6,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { ALL_TRAVELLER_IDS, SCENARIO_TRAVELLERS } from "./sheet-scenarios.ts";
+import { AL_VS_AL_ROLES } from "../../core/model/scripts.ts";
+import { ALL_TRAVELLER_IDS, SCENARIO_ROLES, SCENARIO_TRAVELLERS } from "./sheet-scenarios.ts";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const official = JSON.parse(readFileSync(ROOT + "docs/official/roles.json", "utf8")) as Array<{
@@ -38,4 +39,15 @@ test("a scenario never mixes another edition's Travellers in", () => {
   assert.equal(SCENARIO_TRAVELLERS.bmr.includes("scapegoat"), false);
   assert.equal(SCENARIO_TRAVELLERS.snv.includes("apprentice"), false);
   assert.equal(SCENARIO_TRAVELLERS.tb.includes("voudon"), false);
+});
+
+test("the Al vs Al tab shows the bundled script roster, not a copy", () => {
+  assert.deepEqual([...SCENARIO_ROLES.alvsal], [...AL_VS_AL_ROLES]);
+  assert.equal(new Set(SCENARIO_ROLES.alvsal).size, SCENARIO_ROLES.alvsal.length);
+  assert.equal(
+    SCENARIO_ROLES.alvsal.some((id) => ALL_TRAVELLER_IDS.includes(id)),
+    false,
+    "Travellers stay out of the scenario",
+  );
+  assert.deepEqual([...SCENARIO_TRAVELLERS.alvsal], [], "the script prints no Travellers");
 });
