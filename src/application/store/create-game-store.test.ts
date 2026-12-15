@@ -36,7 +36,7 @@ import {
   TOKEN_REVEALS_RULESET_VERSION,
   VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION,
 } from "../../core/engine/command-versions.ts";
-import { sectsAndVioletsScript } from "../../core/model/scripts.ts";
+import { alVsAlScript, sectsAndVioletsScript } from "../../core/model/scripts.ts";
 import { playerSnapshot } from "../read-models/index.ts";
 import { systemPorts } from "../../core/model/ports.ts";
 import { fingerprintOf } from "../../core/engine/command-state.ts";
@@ -44,6 +44,7 @@ import { defaultRuntime } from "../../core/engine/runtime.ts";
 import { createGameStore } from "./create-game-store.ts";
 import type { GameStore } from "./create-game-store.ts";
 import type { StorePorts } from "../ports/index.ts";
+import type { GameState } from "../../core/model/types.ts";
 
 const KEY = "pg.game.v4";
 
@@ -173,6 +174,43 @@ test("Juggler guesses keep their holder through preview, reload, undo and redo (
   assert.deepEqual(
     reloaded.state.order.map((_, seat) => playerSnapshot(reloaded.state, seat)),
     seatsBefore,
+  );
+});
+
+test("the Harpy's carousel step survives undo and redo (SYS-STATE-03)", () => {
+  const state = createGame(5);
+  state.script = alVsAlScript();
+  state.scriptId = "alvsal";
+  state.setup.roles = ["harpy", "chef", "empath", "dreamer", "alhadikhia"];
+  state.setup.bluffs = [];
+  const assignment = Object.fromEntries(
+    state.order.map((id, index) => [id, state.setup.roles[index]!]),
+  );
+  const dealt = dealGame(state, { assignment });
+  assert.ok(dealt.ok, JSON.stringify(dealt));
+  autoSecrets(state);
+  assert.ok(startNight(state).ok);
+  const { game, storage } = store();
+  assert.ok(game.replaceState(state).ok);
+  const step = game.state.night.queue.find((entry) => entry.roleId === "harpy");
+  assert.ok(step, "the Harpy wakes on the first night");
+  const madness = () => game.state.effects.find((effect) => effect.madness === "harpy");
+  const night = command(game, {
+    type: "completeNightStep",
+    payload: { key: step.key, targetIds: ["2", "3"] },
+  });
+  const writes = storage.writes;
+  assert.equal(game.dispatch(night).status, "allowed");
+  assert.ok(madness(), "the step writes the Harpy madness token");
+  assert.ok(storage.writes > writes, "the accepted step is persisted");
+  assert.ok(game.undo().ok);
+  assert.equal(madness(), undefined, "undo removes the token");
+  assert.ok(game.redo().ok);
+  assert.ok(madness(), "redo restores the token");
+  assert.deepEqual(
+    game.state.effects.filter((effect) => effect.madness === "harpy").length,
+    1,
+    "redoing once restores one token",
   );
 });
 
@@ -757,6 +795,90 @@ test("a loaded journal that no longer reproduces its state keeps undo off and na
   assert.equal(second.hasLocalChanges(), false);
 });
 
+test("undo after a divergent loaded journal preserves external top-level edits", () => {
+  const storage = memoryStorage();
+  const first = createGameStore(ports(storage));
+  const original = [...first.getSnapshot().state.order];
+  assert.equal(first.dispatch(orderCommand(first, [...original].reverse())).status, "allowed");
+  const loaded = [...first.getSnapshot().state.order];
+  const saved = JSON.parse(storage.readRaw() as string) as Record<string, unknown>;
+  saved.notes = "edited outside the journal";
+  storage.values.set(KEY, JSON.stringify(saved));
+
+  const second = createGameStore(ports(storage));
+  assert.equal(second.canUndo(), false, "the divergent loaded journal stays read-only");
+  assert.equal(second.undoBlockedReason(), "journal-dependency");
+
+  const next = [...original];
+  assert.equal(second.dispatch(orderCommand(second, next)).status, "allowed");
+  assert.equal(second.canUndo(), true);
+  assert.equal(second.undoBlockedReason(), null);
+
+  const undone = second.undo();
+  assert.equal(undone.ok, true, undone.ok ? "" : `${undone.errorCode}: ${undone.error}`);
+  assert.deepEqual(second.getSnapshot().state.order, loaded);
+  assert.equal(second.getSnapshot().state.notes, "edited outside the journal");
+  assert.equal(second.canUndo(), false);
+  assert.equal(second.canRedo(), true);
+
+  const redone = second.redo();
+  assert.equal(redone.ok, true, redone.ok ? "" : `${redone.errorCode}: ${redone.error}`);
+  assert.deepEqual(second.getSnapshot().state.order, next);
+  assert.equal(second.getSnapshot().state.notes, "edited outside the journal");
+  assert.equal(second.canRedo(), false);
+});
+
+test("commands after a divergent loaded journal stay undoable across reload and export-import", () => {
+  const storage = memoryStorage();
+  const first = createGameStore(ports(storage));
+  const original = [...first.getSnapshot().state.order];
+  const loadedOrder = [...original].reverse();
+  assert.equal(first.dispatch(orderCommand(first, loadedOrder)).status, "allowed");
+  const saved = JSON.parse(storage.readRaw() as string) as Record<string, unknown>;
+  saved.notes = "edited outside the journal";
+  storage.values.set(KEY, JSON.stringify(saved));
+
+  const second = createGameStore(ports(storage));
+  const nextOrder = [...original];
+  const thirdOrder = [original[1], original[0], ...original.slice(2)];
+  assert.equal(second.dispatch(orderCommand(second, nextOrder)).status, "allowed");
+  assert.equal(second.dispatch(orderCommand(second, thirdOrder)).status, "allowed");
+  assert.equal(second.canUndo(), true);
+
+  assert.equal(second.undo().ok, true);
+  assert.deepEqual(second.getSnapshot().state.order, nextOrder);
+  assert.equal(second.getSnapshot().state.notes, "edited outside the journal");
+  assert.equal(second.undo().ok, true);
+  assert.deepEqual(second.getSnapshot().state.order, loadedOrder);
+  assert.equal(second.getSnapshot().state.notes, "edited outside the journal");
+  assert.equal(second.canUndo(), false);
+  assert.equal(second.undoBlockedReason(), null);
+
+  assert.equal(second.redo().ok, true);
+  assert.deepEqual(second.getSnapshot().state.order, nextOrder);
+  assert.equal(second.getSnapshot().state.notes, "edited outside the journal");
+  assert.equal(second.redo().ok, true);
+  assert.deepEqual(second.getSnapshot().state.order, thirdOrder);
+  assert.equal(second.getSnapshot().state.notes, "edited outside the journal");
+  assert.equal(second.canRedo(), false);
+
+  const reloaded = createGameStore(ports(storage));
+  assert.deepEqual(reloaded.getSnapshot().state.order, thirdOrder);
+  assert.equal(reloaded.getSnapshot().state.notes, "edited outside the journal");
+  assert.equal(reloaded.canUndo(), true);
+  assert.equal(reloaded.undoBlockedReason(), null);
+  assert.equal(reloaded.undo().ok, true);
+  assert.deepEqual(reloaded.getSnapshot().state.order, nextOrder);
+  assert.equal(reloaded.getSnapshot().state.notes, "edited outside the journal");
+
+  const exported = reloaded.exportGame();
+  const imported = createGameStore(ports(memoryStorage()));
+  assert.equal(imported.importGame(exported).ok, true);
+  assert.deepEqual(imported.getSnapshot().state.order, nextOrder);
+  assert.equal(imported.getSnapshot().state.notes, "edited outside the journal");
+  assert.equal(imported.canUndo(), false, "an import starts a new history");
+});
+
 test("legacy run undo restores the loaded undo floor", () => {
   const storage = memoryStorage();
   const first = createGameStore(ports(storage));
@@ -1184,6 +1306,125 @@ test("an imported own __proto__ key stays data and never changes the prototype",
   const exported = JSON.parse(game.exportGame()) as { game: Record<string, unknown> };
   assert.equal(Object.hasOwn(exported.game, "__proto__"), true);
   assert.deepEqual(exported.game["__proto__"], { notes: "POLLUTED" });
+});
+
+test("replaceState with the live state object keeps the game instead of emptying it", () => {
+  const { game, storage } = store();
+  assert.equal(
+    game.dispatch(command(game, { type: "setNotes", payload: { notes: "kept" } })).status,
+    "allowed",
+  );
+  const before = JSON.parse(JSON.stringify(game.state)) as GameState;
+  const result = game.replaceState(game.state);
+  assert.equal(result.ok, true, result.ok ? "" : result.error);
+  assert.equal(game.state.notes, "kept");
+  assert.deepEqual(game.state.order, before.order);
+  assert.deepEqual(Object.keys(game.state.players), before.order);
+  assert.deepEqual(validateState(game.state), []);
+  assert.deepEqual(validateState(JSON.parse(storage.readRaw()!)), []);
+});
+
+test("an invalid replacement is rejected without writing or publishing", () => {
+  const { game, storage } = store();
+  assert.equal(
+    game.dispatch(command(game, { type: "setNotes", payload: { notes: "before" } })).status,
+    "allowed",
+  );
+  const before = game.getSnapshot();
+  const disk = storage.readRaw();
+  const writes = storage.writes;
+  let published = 0;
+  game.subscribe(() => {
+    published += 1;
+  });
+
+  const malformed = game.replaceState({} as GameState);
+  assert.equal(malformed.ok, false);
+  assert.match(malformed.ok ? "" : malformed.error, /Unsupported schema version|Invalid phase/);
+  assert.equal(game.getSnapshot().state, before.state);
+  assert.equal(storage.readRaw(), disk);
+
+  const violatesInvariants = clone(game.state);
+  violatesInvariants.winner = { team: "good", reason: "manual" };
+  assert.deepEqual(validateState(violatesInvariants), []);
+  const invalid = game.replaceState(violatesInvariants);
+  assert.equal(invalid.ok, false);
+  assert.equal(invalid.ok ? null : invalid.errorCode, "persist-failed");
+  assert.equal(game.state.notes, "before");
+  assert.equal(game.state.winner, null);
+  assert.equal(storage.readRaw(), disk);
+  assert.equal(storage.writes, writes);
+  assert.equal(published, 0, "a rejected replacement publishes nothing");
+});
+
+test("a legacy run that breaks state validation rolls back without saving or publishing", () => {
+  const cases: Array<(state: GameState) => void> = [
+    (state) => {
+      state.winner = { team: "good", reason: "manual" };
+    },
+    (state) => {
+      Object.assign(state, { effects: {} });
+    },
+  ];
+  for (const mutate of cases) {
+    const { game, storage } = store();
+    const before = game.getSnapshot();
+    const disk = storage.readRaw();
+    const writes = storage.writes;
+    let published = 0;
+    game.subscribe(() => {
+      published += 1;
+    });
+    const result = game.run(mutate);
+    assert.equal(result.ok, false);
+    assert.equal(result.persisted, false);
+    assert.equal(game.getSnapshot().state, before.state);
+    assert.deepEqual(game.state.winner, null);
+    assert.ok(Array.isArray(game.state.effects));
+    assert.equal(storage.readRaw(), disk);
+    assert.equal(storage.writes, writes);
+    assert.equal(published, 0);
+  }
+});
+
+test("fresh, reset, export and legacy migration use the injected clock and ids", () => {
+  const fixed = "2026-11-11T12:00:00.000Z";
+  const { game, storage } = store();
+  assert.equal(game.state.createdAt, fixed);
+  assert.equal(game.state.updatedAt, fixed);
+
+  const reset = game.reset(7);
+  assert.equal(reset.ok, true, reset.ok ? "" : reset.error);
+  if (!reset.ok) return;
+  assert.equal(reset.snapshot.state.createdAt, fixed);
+  assert.equal(reset.snapshot.state.updatedAt, fixed);
+
+  const exported = JSON.parse(game.exportGame()) as { exportedAt: string };
+  assert.equal(exported.exportedAt, fixed);
+  const edited = JSON.parse(game.exportGame("pending notes")) as {
+    exportedAt: string;
+    game: GameState;
+  };
+  assert.equal(edited.exportedAt, fixed);
+  assert.equal(edited.game.notes, "pending notes");
+
+  const fixedId = createGameStore({
+    ...ports(storage),
+    ids: { next: () => "cmd-fixed" },
+  });
+  const withNotes = JSON.parse(fixedId.exportGame("pending")) as {
+    game: { journal: { entries: Array<{ id: string }> } };
+  };
+  assert.equal(withNotes.game.journal.entries[0]?.id, "cmd-fixed");
+
+  const legacy = { ...createGame(7), v: 2, night: 1, notes: "legacy" } as Record<string, unknown>;
+  Reflect.deleteProperty(legacy, "createdAt");
+  Reflect.deleteProperty(legacy, "updatedAt");
+  const migratedStorage = memoryStorage(null, { "pg.game.v2": JSON.stringify(legacy) });
+  const migrated = store(migratedStorage).game;
+  assert.equal(migrated.loadStatus.migrated, true);
+  assert.equal(migrated.state.createdAt, fixed);
+  assert.equal(migrated.state.updatedAt, fixed);
 });
 
 test("replaceState keeps an own __proto__ key as data", () => {

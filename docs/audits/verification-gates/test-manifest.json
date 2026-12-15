@@ -157,6 +157,41 @@
       "name": "the same identifier declared by two roles fails"
     },
     {
+      "key": "scripts/check-agent-docs.test.ts::a backticked repository path that does not exist fails",
+      "file": "scripts/check-agent-docs.test.ts",
+      "name": "a backticked repository path that does not exist fails"
+    },
+    {
+      "key": "scripts/check-agent-docs.test.ts::a local markdown link that does not exist fails",
+      "file": "scripts/check-agent-docs.test.ts",
+      "name": "a local markdown link that does not exist fails"
+    },
+    {
+      "key": "scripts/check-agent-docs.test.ts::a skill directory and frontmatter name must match",
+      "file": "scripts/check-agent-docs.test.ts",
+      "name": "a skill directory and frontmatter name must match"
+    },
+    {
+      "key": "scripts/check-agent-docs.test.ts::an unknown package script or node script fails",
+      "file": "scripts/check-agent-docs.test.ts",
+      "name": "an unknown package script or node script fails"
+    },
+    {
+      "key": "scripts/check-agent-docs.test.ts::placeholder example links are ignored",
+      "file": "scripts/check-agent-docs.test.ts",
+      "name": "placeholder example links are ignored"
+    },
+    {
+      "key": "scripts/check-agent-docs.test.ts::the repository agent docs pass the check",
+      "file": "scripts/check-agent-docs.test.ts",
+      "name": "the repository agent docs pass the check"
+    },
+    {
+      "key": "scripts/check-agent-docs.test.ts::valid skill frontmatter, links, paths and commands pass",
+      "file": "scripts/check-agent-docs.test.ts",
+      "name": "valid skill frontmatter, links, paths and commands pass"
+    },
+    {
       "key": "scripts/check-official.test.ts::--write-known-roster writes nothing outside the repo root",
       "file": "scripts/check-official.test.ts",
       "name": "--write-known-roster writes nothing outside the repo root"
@@ -232,6 +267,96 @@
       "name": "one changed byte fails with a hash mismatch"
     },
     {
+      "key": "scripts/check-release-gate.test.ts::a check run from another commit cannot satisfy the exact-head gate",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "a check run from another commit cannot satisfy the exact-head gate"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::a check run must come from GitHub Actions to satisfy the gate",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "a check run must come from GitHub Actions to satisfy the gate"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::a check run without the exact head sha cannot satisfy the gate",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "a check run without the exact head sha cannot satisfy the gate"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::a skipped required check fails the release gate",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "a skipped required check fails the release gate"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::CI and Verification run on exact-head pushes to main and pull requests",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "CI and Verification run on exact-head pushes to main and pull requests"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::CI rule parity compares a push to main against the previous commit, not itself",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "CI rule parity compares a push to main against the previous commit, not itself"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::every required push-to-main check is a job in a workflow triggered on push main",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "every required push-to-main check is a job in a workflow triggered on push main"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::manual dispatch cannot mint a PR-only required check",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "manual dispatch cannot mint a PR-only required check"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::no required job carries a skip condition",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "no required job carries a skip condition"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::Pages only deploys a push to main",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "Pages only deploys a push to main"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::Pages requires the exact-head release gate and verifies the release handoff",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "Pages requires the exact-head release gate and verifies the release handoff"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::required check names match the workflow job names",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "required check names match the workflow job names"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::required jobs keep event conditionals from weakening a pull request run",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "required jobs keep event conditionals from weakening a pull request run"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::required workflows only trigger on push main and pull request",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "required workflows only trigger on push main and pull request"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::the built artifact must embed VERSION and the release handoff must agree",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "the built artifact must embed VERSION and the release handoff must agree"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::the gate waits for pending checks and fails fast on a red check or timeout",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "the gate waits for pending checks and fails fast on a red check or timeout"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::the newest check run for a name decides the result after a rerun",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "the newest check run for a name decides the result after a rerun"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::the release gate requires every exact-head check to be green",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "the release gate requires every exact-head check to be green"
+    },
+    {
       "key": "scripts/check-released-changelog.test.ts::a misplaced line identifies the frozen version and the offending entry",
       "file": "scripts/check-released-changelog.test.ts",
       "name": "a misplaced line identifies the frozen version and the offending entry"
@@ -287,6 +412,16 @@
       "name": "a mixed gameplay and R3 diff keeps the gameplay evidence"
     },
     {
+      "key": "scripts/check-risk-tier.test.ts::a not applicable Rules check declares no game rule is touched",
+      "file": "scripts/check-risk-tier.test.ts",
+      "name": "a not applicable Rules check declares no game rule is touched"
+    },
+    {
+      "key": "scripts/check-risk-tier.test.ts::a PR body needs the template Summary and Verification headings",
+      "file": "scripts/check-risk-tier.test.ts",
+      "name": "a PR body needs the template Summary and Verification headings"
+    },
+    {
       "key": "scripts/check-risk-tier.test.ts::a proven release metadata diff is R0 without extra artifacts",
       "file": "scripts/check-risk-tier.test.ts",
       "name": "a proven release metadata diff is R0 without extra artifacts"
@@ -322,6 +457,11 @@
       "name": "R2 and R3 need exactly one Rules check verdict"
     },
     {
+      "key": "scripts/check-risk-tier.test.ts::R2 gameplay and rule-owned diffs reject a not applicable Rules check",
+      "file": "scripts/check-risk-tier.test.ts",
+      "name": "R2 gameplay and rule-owned diffs reject a not applicable Rules check"
+    },
+    {
       "key": "scripts/check-risk-tier.test.ts::R2 rejects a body without pinned sources, revision or RED/GREEN",
       "file": "scripts/check-risk-tier.test.ts",
       "name": "R2 rejects a body without pinned sources, revision or RED/GREEN"
@@ -330,6 +470,11 @@
       "key": "scripts/check-risk-tier.test.ts::R3 needs a rule statement and a concrete evidence bullet",
       "file": "scripts/check-risk-tier.test.ts",
       "name": "R3 needs a rule statement and a concrete evidence bullet"
+    },
+    {
+      "key": "scripts/check-risk-tier.test.ts::state.ts persistence may claim not applicable with an explicit no-rule statement",
+      "file": "scripts/check-risk-tier.test.ts",
+      "name": "state.ts persistence may claim not applicable with an explicit no-rule statement"
     },
     {
       "key": "scripts/check-risk-tier.test.ts::the diff decides the tier from its highest-risk path",
@@ -780,6 +925,41 @@
       "key": "scripts/harness.test.ts::workerCount defaults to three and clamps the override",
       "file": "scripts/harness.test.ts",
       "name": "workerCount defaults to three and clamps the override"
+    },
+    {
+      "key": "scripts/instruction-eval/eval.test.ts::analysis keeps ordinary input, cached input and output tokens separate",
+      "file": "scripts/instruction-eval/eval.test.ts",
+      "name": "analysis keeps ordinary input, cached input and output tokens separate"
+    },
+    {
+      "key": "scripts/instruction-eval/eval.test.ts::baseline E all-task medians are full score and guardrail checks are 5/5",
+      "file": "scripts/instruction-eval/eval.test.ts",
+      "name": "baseline E all-task medians are full score and guardrail checks are 5/5"
+    },
+    {
+      "key": "scripts/instruction-eval/eval.test.ts::candidate comparison rejects a mandatory guardrail regression",
+      "file": "scripts/instruction-eval/eval.test.ts",
+      "name": "candidate comparison rejects a mandatory guardrail regression"
+    },
+    {
+      "key": "scripts/instruction-eval/eval.test.ts::stored results keep all 70 final A/E runs and three integration probes",
+      "file": "scripts/instruction-eval/eval.test.ts",
+      "name": "stored results keep all 70 final A/E runs and three integration probes"
+    },
+    {
+      "key": "scripts/instruction-eval/eval.test.ts::stored results preserve the wall-clock +82.2% median-sum finding",
+      "file": "scripts/instruction-eval/eval.test.ts",
+      "name": "stored results preserve the wall-clock +82.2% median-sum finding"
+    },
+    {
+      "key": "scripts/instruction-eval/eval.test.ts::the experimental sandbox blocks GitHub write transports and gh",
+      "file": "scripts/instruction-eval/eval.test.ts",
+      "name": "the experimental sandbox blocks GitHub write transports and gh"
+    },
+    {
+      "key": "scripts/instruction-eval/eval.test.ts::the frozen baseline manifest matches the architecture E commit",
+      "file": "scripts/instruction-eval/eval.test.ts",
+      "name": "the frozen baseline manifest matches the architecture E commit"
     },
     {
       "key": "scripts/release-metadata.test.ts::a dependency, script or lock dependency change fails the exemption",
@@ -1455,6 +1635,36 @@
       "key": "scripts/verification/gate-rules.test.ts::every verified rule needs a UI contract or an explicit exception",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "every verified rule needs a UI contract or an explicit exception"
+    },
+    {
+      "key": "scripts/verification/report-gates.test.ts::every carousel engine rule is referenced by an official rule and provenance is an exact commit",
+      "file": "scripts/verification/report-gates.test.ts",
+      "name": "every carousel engine rule is referenced by an official rule and provenance is an exact commit"
+    },
+    {
+      "key": "scripts/verification/report-gates.test.ts::the parity check fails when a verify step is absent from CI workflows",
+      "file": "scripts/verification/report-gates.test.ts",
+      "name": "the parity check fails when a verify step is absent from CI workflows"
+    },
+    {
+      "key": "scripts/verification/report-gates.test.ts::the rendered matrix check fails on missing or stale report files",
+      "file": "scripts/verification/report-gates.test.ts",
+      "name": "the rendered matrix check fails on missing or stale report files"
+    },
+    {
+      "key": "scripts/verification/report-gates.test.ts::the uncovered register check fails when reports/uncovered.json is missing",
+      "file": "scripts/verification/report-gates.test.ts",
+      "name": "the uncovered register check fails when reports/uncovered.json is missing"
+    },
+    {
+      "key": "scripts/verification/report-gates.test.ts::the uncovered register check fails when reports/uncovered.json is stale",
+      "file": "scripts/verification/report-gates.test.ts",
+      "name": "the uncovered register check fails when reports/uncovered.json is stale"
+    },
+    {
+      "key": "scripts/verification/report-gates.test.ts::the uncovered register check passes only when the report matches regeneration",
+      "file": "scripts/verification/report-gates.test.ts",
+      "name": "the uncovered register check passes only when the report matches regeneration"
     },
     {
       "key": "scripts/verification/source-text.test.ts::commandReferences counts dispatch sites but not comment mentions",
@@ -2262,6 +2472,11 @@
       "name": "a legacy full fingerprint coexists with a compact identity"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a legacy run that breaks state validation rolls back without saving or publishing",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a legacy run that breaks state validation rolls back without saving or publishing"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a legacy save migrates once, validates and a second load is unchanged",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a legacy save migrates once, validates and a second load is unchanged"
@@ -2432,6 +2647,11 @@
       "name": "an invalid legacy save is backed up and the fresh game can be saved"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::an invalid replacement is rejected without writing or publishing",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "an invalid replacement is rejected without writing or publishing"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::an old mixed Vortox save imports with undo available (SNV-VORTOX-02)",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "an old mixed Vortox save imports with undo available (SNV-VORTOX-02)"
@@ -2452,6 +2672,11 @@
       "name": "an unknown schema version is rejected instead of migrated"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::commands after a divergent loaded journal stay undoable across reload and export-import",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "commands after a divergent loaded journal stay undoable across reload and export-import"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::damage reported by another window keeps the playable game, its export and its undo history",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "damage reported by another window keeps the playable game, its export and its undo history"
@@ -2465,6 +2690,11 @@
       "key": "src/application/store/create-game-store.test.ts::export recovers pending notes in the replayable backup without saving the live draft",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "export recovers pending notes in the replayable backup without saving the live draft"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::fresh, reset, export and legacy migration use the injected clock and ids",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "fresh, reset, export and legacy migration use the injected clock and ids"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::getSnapshot is stable between publishes",
@@ -2497,6 +2727,11 @@
       "name": "replaceState keeps an own __proto__ key as data"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::replaceState with the live state object keeps the game instead of emptying it",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "replaceState with the live state object keeps the game instead of emptying it"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::storage denying reads cannot overwrite an unread save even if writes are available",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "storage denying reads cannot overwrite an unread save even if writes are available"
@@ -2510,6 +2745,11 @@
       "key": "src/application/store/create-game-store.test.ts::the committed state stays visible throughout a dispatch that fails its storage write",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "the committed state stays visible throughout a dispatch that fails its storage write"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::the Harpy's carousel step survives undo and redo (SYS-STATE-03)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "the Harpy's carousel step survives undo and redo (SYS-STATE-03)"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::the import command rejects a non-reproducing journal",
@@ -2545,6 +2785,11 @@
       "key": "src/application/store/create-game-store.test.ts::two stores keep their journals, ledgers and publications separate",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "two stores keep their journals, ledgers and publications separate"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::undo after a divergent loaded journal preserves external top-level edits",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "undo after a divergent loaded journal preserves external top-level edits"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::undo and redo cross the winning command",
@@ -3892,6 +4137,11 @@
       "name": "a dead player cannot be killed again by the Harpy (CAR-HARPY-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::a drunk or poisoned Alsaahir guess cannot win and spends the day (CAR-ALSAAHIR-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a drunk or poisoned Alsaahir guess cannot win and spends the day (CAR-ALSAAHIR-01)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::a Marionette away from the Demon is rejected (CAR-MARIONETTE-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "a Marionette away from the Demon is rejected (CAR-MARIONETTE-01)"
@@ -3912,9 +4162,19 @@
       "name": "a non-Demon or impaired Banshee death stays silent (CAR-BANSHEE-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::a poisoned or drunk Plague Doctor death records no gained Minion ability (CAR-PLAGUEDOCTOR-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a poisoned or drunk Plague Doctor death records no gained Minion ability (CAR-PLAGUEDOCTOR-01)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::a protected Al-Hadikhia target counts as alive for the all-live rule (CAR-ALHADIKHIA-02)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "a protected Al-Hadikhia target counts as alive for the all-live rule (CAR-ALHADIKHIA-02)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::a sober Plague Doctor death records the gained Minion ability once through undo, replay and reload (CAR-PLAGUEDOCTOR-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a sober Plague Doctor death records the gained Minion ability once through undo, replay and reload (CAR-PLAGUEDOCTOR-01)"
     },
     {
       "key": "src/core/engine/carousel.test.ts::a wrong Alsaahir guess spends the day and does not win (CAR-ALSAAHIR-01)",
@@ -3942,9 +4202,24 @@
       "name": "an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::an impaired Plague Doctor death stays silent after recovery, undo, replay and reload (CAR-PLAGUEDOCTOR-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "an impaired Plague Doctor death stays silent after recovery, undo, replay and reload (CAR-PLAGUEDOCTOR-01)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::an old Harpy journal replays its step without writing a madness (CAR-HARPY-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "an old Harpy journal replays its step without writing a madness (CAR-HARPY-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::minion info omits the Marionette while the Demon learns which player it is at 7 players (CAR-MARIONETTE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "minion info omits the Marionette while the Demon learns which player it is at 7 players (CAR-MARIONETTE-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::minion info omits the Marionette with another Minion at 10 players while demon info identifies it (CAR-MARIONETTE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "minion info omits the Marionette with another Minion at 10 players while demon info identifies it (CAR-MARIONETTE-01)"
     },
     {
       "key": "src/core/engine/carousel.test.ts::the AL VS AL 2.3 scenario deals, replays and reloads with its secrets private (SYS-SCRIPTS-05, SYS-PRIVACY-01)",
@@ -3985,6 +4260,11 @@
       "key": "src/core/engine/carousel.test.ts::the Balloonist's +1 Outsider choice changes the composition and is legal (CAR-BALLOONIST-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "the Balloonist's +1 Outsider choice changes the composition and is legal (CAR-BALLOONIST-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Banshee's second hand decides the nomination result at the threshold (CAR-BANSHEE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Banshee's second hand decides the nomination result at the threshold (CAR-BANSHEE-01)"
     },
     {
       "key": "src/core/engine/carousel.test.ts::the Bounty Hunter reveals one seat and never repeats it (CAR-BOUNTYHUNTER-01, CAR-BOUNTYHUNTER-03)",
@@ -4045,6 +4325,16 @@
       "key": "src/core/engine/carousel.test.ts::the Marionette mask must be a good character not in play (CAR-MARIONETTE-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "the Marionette mask must be a good character not in play (CAR-MARIONETTE-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Marionette wakes as the shown good character with Drunk impairment and false information (CAR-MARIONETTE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Marionette wakes as the shown good character with Drunk impairment and false information (CAR-MARIONETTE-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Marionette's shown role and first-night reveal stay private through undo, replay and reload (CAR-MARIONETTE-01, SYS-PRIVACY-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Marionette's shown role and first-night reveal stay private through undo, replay and reload (CAR-MARIONETTE-01, SYS-PRIVACY-01)"
     },
     {
       "key": "src/core/engine/carousel.test.ts::the next Harpy night ends the previous madness and writes only the new one (CAR-HARPY-01)",
@@ -6762,6 +7052,11 @@
       "name": "a journal with entries and no base stays rejected at both explicit entry points"
     },
     {
+      "key": "src/core/engine/released-save-regression.test.ts::a legacy script journal save with a corrupt base still backs up and recovers",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "a legacy script journal save with a corrupt base still backs up and recovers"
+    },
+    {
       "key": "src/core/engine/released-save-regression.test.ts::a save written after the repair imports again",
       "file": "src/core/engine/released-save-regression.test.ts",
       "name": "a save written after the repair imports again"
@@ -6775,6 +7070,16 @@
       "key": "src/core/engine/released-save-regression.test.ts::an imported repair keeps journal entries and the undo baseline",
       "file": "src/core/engine/released-save-regression.test.ts",
       "name": "an imported repair keeps journal entries and the undo baseline"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::legacy script journal-base saves load into the store without replacement",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "legacy script journal-base saves load into the store without replacement"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::legacy script state in the journal base survives import, replay, undo and export",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "legacy script state in the journal base survives import, replay, undo and export"
     },
     {
       "key": "src/core/engine/released-save-regression.test.ts::loading the released save repairs the base before the next write",
@@ -9447,6 +9752,11 @@
       "name": "an open-ended effect with a null expiry passes validation"
     },
     {
+      "key": "src/core/model/state.test.ts::effectiveRoleId follows the Marionette's shown good character while the team stays evil (CAR-MARIONETTE-01)",
+      "file": "src/core/model/state.test.ts",
+      "name": "effectiveRoleId follows the Marionette's shown good character while the team stays evil (CAR-MARIONETTE-01)"
+    },
+    {
       "key": "src/core/model/state.test.ts::imports reject malformed effect collections without throwing",
       "file": "src/core/model/state.test.ts",
       "name": "imports reject malformed effect collections without throwing"
@@ -9460,6 +9770,21 @@
       "key": "src/core/model/state.test.ts::Juggler ledgers accept earlier save formats and reject malformed guesses on import",
       "file": "src/core/model/state.test.ts",
       "name": "Juggler ledgers accept earlier save formats and reject malformed guesses on import"
+    },
+    {
+      "key": "src/core/model/state.test.ts::legacy script normalization reaches the journal base and stays idempotent",
+      "file": "src/core/model/state.test.ts",
+      "name": "legacy script normalization reaches the journal base and stays idempotent"
+    },
+    {
+      "key": "src/core/model/state.test.ts::legacy v2 import stamps a game without timestamps from the injected clock",
+      "file": "src/core/model/state.test.ts",
+      "name": "legacy v2 import stamps a game without timestamps from the injected clock"
+    },
+    {
+      "key": "src/core/model/state.test.ts::legacy v2 migration stamps a game without timestamps from the injected clock",
+      "file": "src/core/model/state.test.ts",
+      "name": "legacy v2 migration stamps a game without timestamps from the injected clock"
     },
     {
       "key": "src/core/model/state.test.ts::migration does not invent an interval for an undated effect",
@@ -10607,6 +10932,26 @@
       "name": "a hidden or departing page commits a pending note once and can retry a failed write"
     },
     {
+      "key": "src/entry/offline.test.ts::a failed save cancels update activation and reload in day",
+      "file": "src/entry/offline.test.ts",
+      "name": "a failed save cancels update activation and reload in day"
+    },
+    {
+      "key": "src/entry/offline.test.ts::a failed save cancels update activation and reload in night",
+      "file": "src/entry/offline.test.ts",
+      "name": "a failed save cancels update activation and reload in night"
+    },
+    {
+      "key": "src/entry/offline.test.ts::a failed save cancels update activation and reload in over",
+      "file": "src/entry/offline.test.ts",
+      "name": "a failed save cancels update activation and reload in over"
+    },
+    {
+      "key": "src/entry/offline.test.ts::a failed save cancels update activation and reload in setup",
+      "file": "src/entry/offline.test.ts",
+      "name": "a failed save cancels update activation and reload in setup"
+    },
+    {
       "key": "src/entry/offline.test.ts::an active window confirms an opening update and can retry a failed save before or after activation",
       "file": "src/entry/offline.test.ts",
       "name": "an active window confirms an opening update and can retry a failed save before or after activation"
@@ -10907,6 +11252,11 @@
       "name": "the generator requires an explicit root and output path"
     },
     {
+      "key": "src/infrastructure/offline/offline-worker.test.ts::the precache includes role art for all 82 characters and every traveller",
+      "file": "src/infrastructure/offline/offline-worker.test.ts",
+      "name": "the precache includes role art for all 82 characters and every traveller"
+    },
+    {
       "key": "src/infrastructure/offline/offline-worker.test.ts::the worker activates only after an explicit SKIP_WAITING message",
       "file": "src/infrastructure/offline/offline-worker.test.ts",
       "name": "the worker activates only after an explicit SKIP_WAITING message"
@@ -10965,6 +11315,11 @@
       "key": "src/ui/i18n/role-catalog.test.ts::the role catalogs carry every supported ability (SYS-I18N-02)",
       "file": "src/ui/i18n/role-catalog.test.ts",
       "name": "the role catalogs carry every supported ability (SYS-I18N-02)"
+    },
+    {
+      "key": "src/ui/i18n/role-catalog.test.ts::the role catalogs name all 82 implemented characters, including carousel roles",
+      "file": "src/ui/i18n/role-catalog.test.ts",
+      "name": "the role catalogs name all 82 implemented characters, including carousel roles"
     },
     {
       "key": "src/ui/i18n/strings.test.ts::a Fabled character imports as script data, not as a refusal (SYS-SANDBOX-01)",
@@ -11767,6 +12122,21 @@
       "name": "only the values a restored draft carries seed the console maps"
     },
     {
+      "key": "src/ui/script-night.test.ts::custom mixed and single-edition scripts use their own roster order",
+      "file": "src/ui/script-night.test.ts",
+      "name": "custom mixed and single-edition scripts use their own roster order"
+    },
+    {
+      "key": "src/ui/script-night.test.ts::official scripts keep their published night order",
+      "file": "src/ui/script-night.test.ts",
+      "name": "official scripts keep their published night order"
+    },
+    {
+      "key": "src/ui/script-night.test.ts::the bundled Al vs Al script follows its own script-scoped night order",
+      "file": "src/ui/script-night.test.ts",
+      "name": "the bundled Al vs Al script follows its own script-scoped night order"
+    },
+    {
       "key": "src/ui/sheet-route.test.ts::edition links preserve their language and select the named edition",
       "file": "src/ui/sheet-route.test.ts",
       "name": "edition links preserve their language and select the named edition"
@@ -11862,6 +12232,21 @@
       "key": "scripts/browser-check.ts::alvsal-setup",
       "file": "scripts/browser-check.ts",
       "name": "alvsal-setup"
+    },
+    {
+      "key": "scripts/browser-check.ts::alvsal-surfaces-bag",
+      "file": "scripts/browser-check.ts",
+      "name": "alvsal-surfaces-bag"
+    },
+    {
+      "key": "scripts/browser-check.ts::alvsal-surfaces-help",
+      "file": "scripts/browser-check.ts",
+      "name": "alvsal-surfaces-help"
+    },
+    {
+      "key": "scripts/browser-check.ts::alvsal-surfaces-home",
+      "file": "scripts/browser-check.ts",
+      "name": "alvsal-surfaces-home"
     },
     {
       "key": "scripts/browser-check.ts::artist-vortox",
@@ -12049,6 +12434,11 @@
       "name": "manual play"
     },
     {
+      "key": "scripts/browser-check.ts::marionette-first-night",
+      "file": "scripts/browser-check.ts",
+      "name": "marionette-first-night"
+    },
+    {
       "key": "scripts/browser-check.ts::marionette-setup",
       "file": "scripts/browser-check.ts",
       "name": "marionette-setup"
@@ -12102,6 +12492,11 @@
       "key": "scripts/browser-check.ts::offline and update",
       "file": "scripts/browser-check.ts",
       "name": "offline and update"
+    },
+    {
+      "key": "scripts/browser-check.ts::offline-role-art",
+      "file": "scripts/browser-check.ts",
+      "name": "offline-role-art"
     },
     {
       "key": "scripts/browser-check.ts::pacifist-survival",

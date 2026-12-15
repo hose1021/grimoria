@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "commit": "491ecac5caa48192e2f96e0d906d6b8866dbc01b",
-  "generatedAt": "2026-11-19",
+  "commit": "8e57abce12f05655dd0cfdfadf329d6dc5f48528",
+  "generatedAt": "2026-12-15",
   "contracts": [
     {
       "id": "UI-001",
@@ -1409,11 +1409,11 @@
         "SYS-NIGHT-01",
         "SYS-I18N-01"
       ],
-      "source": "src/entry/screens/help.ts:1-90; src/infrastructure/catalog/role-catalog.ts filter",
-      "tests": "scripts/browser-check.ts",
+      "source": "src/entry/screens/help.ts; src/ui/script-night.ts; src/infrastructure/catalog/role-catalog.ts allRoles roleById",
+      "tests": "scripts/browser-check.ts alvsal-surfaces-help; src/ui/script-night.test.ts",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "Uses the supported 72-role catalog (the variable name TB is legacy) and the current edition night order. No saved-game secrets.",
+      "note": "Lists the 82 implemented characters (including the ten carousel roles) with localized names and the active script's night order: official editions keep their printed order while AL VS AL and custom scripts follow their roster. No saved-game secrets.",
       "command": "",
       "display": "Rules, night order, all roles.",
       "action": "Read.",

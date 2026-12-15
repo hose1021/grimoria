@@ -1278,6 +1278,7 @@ export default {
   "roleSupport.detail.unsupported":
     "The engine does not model this ability; resolve it at the table.",
   lunaticReveal: "Lunatic: {name}.",
+  marionetteReveal: "Marionette: {name}.",
 
   bmrOutcome: "Night outcome",
   bmrHostRuns: "The Storyteller runs the ability. Record deaths and resurrections.",

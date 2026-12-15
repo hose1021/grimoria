@@ -82,8 +82,9 @@ from test names or aggregate passing-test counts.
 npm ci
 node scripts/verification/test-index.ts
 node scripts/verification/build-trace.ts
-node scripts/verification/build-uncovered.ts
-node scripts/verification/render-matrix.ts
+npm run verification:reports
+node scripts/verification/build-uncovered.ts --check
+node scripts/verification/render-matrix.ts --check
 node scripts/verification/gates.ts --scope=verified
 node scripts/verification/findings-gate.ts
 node scripts/verification/mutation.ts
@@ -91,10 +92,14 @@ node --test scripts/verification/source-text.test.ts scripts/verification/gate-r
 ```
 
 `traceability.json` and `test-manifest.json` are committed. `reports/` is
-ignored: `build-uncovered.ts` and `render-matrix.ts` regenerate it on demand, and
-their `--check` mode compares the result. The gate fails when a committed file is
-stale or a regenerated file differs, so a rule ID, contract ID or test cannot
-disappear silently.
+ignored: `npm run verification:reports` regenerates it, and the `--check` modes
+of `build-uncovered.ts` and `render-matrix.ts` fail when a report is missing or
+differs from fresh regeneration. `npm run verify` and the Verification workflow
+run the same report generation and check set, and `check-verify-parity.ts` proves
+every verify step is present in CI or in a documented equivalent. `traceability.json`
+and `ui-contracts.json` pin an exact commit; `--check` rejects a floating
+`working-tree` label. `check-rule-exceptions.ts` validates the rule-exception
+registers, including their recorded counts, and runs in verify and CI.
 
 ## Test layers
 
@@ -112,8 +117,10 @@ disappear silently.
    holds an open entry, a red regression case included. The acceptance check
    separately cites single test names, so it does not turn that red case into a
    failure of an unrelated verified rule.
-6. **Mutation** (weekly/dispatch): probes on critical selectors and gates; see
-   `scripts/verification/mutation.ts` for the current inventory.
+6. **Mutation** (every PR and push to `main`): probes on critical
+   selectors and gates; see `scripts/verification/mutation.ts` for the current
+   inventory. The required check is never skipped, and a skipped or missing
+   check fails the Pages release gate.
 
 ## Limits
 

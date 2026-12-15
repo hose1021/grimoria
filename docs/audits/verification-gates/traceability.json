@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "working-tree",
+  "commit": "074cebf8167c56a8c35a00e2c81420248461d18a",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",
@@ -3248,7 +3248,9 @@
         "src/infrastructure/catalog/role-catalog.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
-        "src/ui/screens/table/step-context.ts"
+        "src/ui/screens/table/step-context.ts",
+        "src/ui/script-night.test.ts",
+        "src/ui/script-night.ts"
       ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
@@ -3328,7 +3330,9 @@
         "src/infrastructure/catalog/role-catalog.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
-        "src/ui/screens/table/step-context.ts"
+        "src/ui/screens/table/step-context.ts",
+        "src/ui/script-night.test.ts",
+        "src/ui/script-night.ts"
       ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
@@ -3408,7 +3412,9 @@
         "src/infrastructure/catalog/role-catalog.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
-        "src/ui/screens/table/step-context.ts"
+        "src/ui/screens/table/step-context.ts",
+        "src/ui/script-night.test.ts",
+        "src/ui/script-night.ts"
       ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
@@ -3555,7 +3561,9 @@
         "src/infrastructure/catalog/role-catalog.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
-        "src/ui/screens/table/step-context.ts"
+        "src/ui/screens/table/step-context.ts",
+        "src/ui/script-night.test.ts",
+        "src/ui/script-night.ts"
       ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
@@ -3611,7 +3619,147 @@
         "src/infrastructure/catalog/role-catalog.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
+        "src/ui/screens/table/step-context.ts",
+        "src/ui/script-night.test.ts",
+        "src/ui/script-night.ts"
+      ],
+      "mapping": "atomic",
+      "status": "ENGINE_VERIFIED",
+      "uiCoverage": "UI_COVERED",
+      "note": ""
+    },
+    {
+      "id": "ROLE-ALHADIKHIA-001",
+      "statement": "Each night*, you may choose 3 players (all players learn who): each silently chooses to live or die, but if all live, all die.",
+      "category": "ROLE-ALHADIKHIA",
+      "classification": "MANDATORY",
+      "role": "alhadikhia",
+      "source": {
+        "file": "docs/official/wiki/Al-Hadikhia.r3492.wikitext",
+        "page": "Al-Hadikhia",
+        "revision": 3492,
+        "section": "Summary"
+      },
+      "engineRuleIds": [
+        "CAR-ALHADIKHIA-01"
+      ],
+      "engineTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Al-Hadikhia chooses three players on later nights (CAR-ALHADIKHIA-01)"
+        }
+      ],
+      "engineLevels": [
+        "verified"
+      ],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "scripts/browser-check.ts",
+        "src/core/engine/carousel.ts",
+        "src/ui/screens/table/step-context.test.ts",
         "src/ui/screens/table/step-context.ts"
+      ],
+      "mapping": "atomic",
+      "status": "ENGINE_VERIFIED",
+      "uiCoverage": "UI_COVERED",
+      "note": ""
+    },
+    {
+      "id": "ROLE-ALHADIKHIA-002",
+      "statement": "Each night*, you may choose 3 players (all players learn who): each silently chooses to live or die, but if all live, all die.",
+      "category": "ROLE-ALHADIKHIA",
+      "classification": "MANDATORY",
+      "role": "alhadikhia",
+      "source": {
+        "file": "docs/official/wiki/Al-Hadikhia.r3492.wikitext",
+        "page": "Al-Hadikhia",
+        "revision": 3492,
+        "section": "Summary"
+      },
+      "engineRuleIds": [
+        "CAR-ALHADIKHIA-02"
+      ],
+      "engineTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a protected Al-Hadikhia target counts as alive for the all-live rule (CAR-ALHADIKHIA-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "an Al-Hadikhia life choice resurrects a dead player (CAR-ALHADIKHIA-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "an all-live Al-Hadikhia choice kills all three (CAR-ALHADIKHIA-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Al-Hadikhia refuses a missing choice and accepts choosing no one (CAR-ALHADIKHIA-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Al-Hadikhia resolves each player's live or die choice (CAR-ALHADIKHIA-02)"
+        }
+      ],
+      "engineLevels": [
+        "verified"
+      ],
+      "uiContractIds": [
+        "UI-088"
+      ],
+      "uiTests": [
+        "scripts/browser-check.ts",
+        "src/core/engine/carousel.ts",
+        "src/ui/screens/table/step-context.test.ts",
+        "src/ui/screens/table/step-context.ts"
+      ],
+      "mapping": "atomic",
+      "status": "ENGINE_VERIFIED",
+      "uiCoverage": "UI_COVERED",
+      "note": ""
+    },
+    {
+      "id": "ROLE-ALSAAHIR-001",
+      "statement": "Each day, if you publicly guess which players are Minion(s) and which are Demon(s), good wins.",
+      "category": "ROLE-ALSAAHIR",
+      "classification": "MANDATORY",
+      "role": "alsaahir",
+      "source": {
+        "file": "docs/official/wiki/Alsaahir.r3386.wikitext",
+        "page": "Alsaahir",
+        "revision": 3386,
+        "section": "Summary"
+      },
+      "engineRuleIds": [
+        "CAR-ALSAAHIR-01"
+      ],
+      "engineTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a drunk or poisoned Alsaahir guess cannot win and spends the day (CAR-ALSAAHIR-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a wrong Alsaahir guess spends the day and does not win (CAR-ALSAAHIR-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Alsaahir wins for good on a correct public guess (CAR-ALSAAHIR-01)"
+        }
+      ],
+      "engineLevels": [
+        "verified"
+      ],
+      "uiContractIds": [
+        "UI-089"
+      ],
+      "uiTests": [
+        "scripts/browser-check.ts",
+        "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
+        "src/core/engine/day.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -4196,6 +4344,122 @@
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
       "uiCoverage": "NO_UI_CONTRACT",
+      "note": ""
+    },
+    {
+      "id": "ROLE-BALLOONIST-001",
+      "statement": "Each night, you learn a player of a different character type than last night. [+0 or +1 Outsider]",
+      "category": "ROLE-BALLOONIST",
+      "classification": "MANDATORY",
+      "role": "balloonist",
+      "source": {
+        "file": "docs/official/wiki/Balloonist.r3392.wikitext",
+        "page": "Balloonist",
+        "revision": 3392,
+        "section": "Summary"
+      },
+      "engineRuleIds": [
+        "CAR-BALLOONIST-01"
+      ],
+      "engineTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a Marionette shown as the Balloonist may add the Outsider (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "an impaired Balloonist may be shown any seat (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Balloonist learns one player each night (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Balloonist's +1 Outsider choice changes the composition and is legal (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/ui/screens/table/step-context.test.ts",
+          "name": "the Balloonist sheet offers only a different character type (CAR-BALLOONIST-01)"
+        }
+      ],
+      "engineLevels": [
+        "verified"
+      ],
+      "uiContractIds": [
+        "UI-091"
+      ],
+      "uiTests": [
+        "src/core/engine/carousel.test.ts",
+        "src/core/roles/balloonist/role.ts",
+        "src/ui/screens/table/step-context.test.ts",
+        "src/ui/screens/table/step-context.ts"
+      ],
+      "mapping": "atomic",
+      "status": "ENGINE_VERIFIED",
+      "uiCoverage": "UI_COVERED",
+      "note": ""
+    },
+    {
+      "id": "ROLE-BANSHEE-001",
+      "statement": "If the Demon kills you, all players learn this. From now on, you may nominate twice per day and vote twice per nomination.",
+      "category": "ROLE-BANSHEE",
+      "classification": "MANDATORY",
+      "role": "banshee",
+      "source": {
+        "file": "docs/official/wiki/Banshee.r3395.wikitext",
+        "page": "Banshee",
+        "revision": 3395,
+        "section": "Summary"
+      },
+      "engineRuleIds": [
+        "CAR-BANSHEE-01"
+      ],
+      "engineTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a non-Demon kill or a poisoned Banshee never awakens (CAR-BANSHEE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a non-Demon or impaired Banshee death stays silent (CAR-BANSHEE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the awakened Banshee votes without a token and counts twice (CAR-BANSHEE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Banshee's second hand decides the nomination result at the threshold (CAR-BANSHEE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Demon's kill awakens the Banshee for two nominations (CAR-BANSHEE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Demon's kill of the Banshee is announced publicly (CAR-BANSHEE-01)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "the awakened Banshee joins the day's nominator choices (CAR-BANSHEE-01)"
+        }
+      ],
+      "engineLevels": [
+        "verified"
+      ],
+      "uiContractIds": [
+        "UI-092"
+      ],
+      "uiTests": [
+        "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
+        "src/core/engine/day.ts",
+        "src/ui/screens/table/helpers.test.ts"
+      ],
+      "mapping": "atomic",
+      "status": "ENGINE_VERIFIED",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -4887,6 +5151,103 @@
       "status": "ENGINE_VERIFIED",
       "uiCoverage": "NO_UI_CONTRACT",
       "note": ""
+    },
+    {
+      "id": "ROLE-BOUNTY-HUNTER-001",
+      "statement": "You start knowing 1 evil player. If the player you know dies, you learn another evil player tonight. [1 Townsfolk is evil]",
+      "category": "ROLE-BOUNTY-HUNTER",
+      "classification": "MANDATORY",
+      "role": "bountyhunter",
+      "source": {
+        "file": "docs/official/wiki/Bounty_Hunter.r3396.wikitext",
+        "page": "Bounty Hunter",
+        "revision": 3396,
+        "section": "Summary"
+      },
+      "engineRuleIds": [
+        "CAR-BOUNTYHUNTER-01"
+      ],
+      "engineTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Bounty Hunter starts knowing one evil player and offers only evil seats (CAR-BOUNTYHUNTER-01)"
+        }
+      ],
+      "engineLevels": [
+        "host-choice"
+      ],
+      "uiContractIds": [],
+      "uiTests": [],
+      "mapping": "atomic",
+      "status": "ENGINE_PARTIAL",
+      "uiCoverage": "NO_UI_CONTRACT",
+      "note": "Part of the rule is left to the Storyteller (host-choice); the engine offers the legal options."
+    },
+    {
+      "id": "ROLE-BOUNTY-HUNTER-002",
+      "statement": "You start knowing 1 evil player. If the player you know dies, you learn another evil player tonight. [1 Townsfolk is evil]",
+      "category": "ROLE-BOUNTY-HUNTER",
+      "classification": "MANDATORY",
+      "role": "bountyhunter",
+      "source": {
+        "file": "docs/official/wiki/Bounty_Hunter.r3396.wikitext",
+        "page": "Bounty Hunter",
+        "revision": 3396,
+        "section": "Summary"
+      },
+      "engineRuleIds": [
+        "CAR-BOUNTYHUNTER-02"
+      ],
+      "engineTests": [
+        {
+          "file": "src/core/engine/setup.test.ts",
+          "name": "the Bounty Hunter makes one chosen Townsfolk evil (CAR-BOUNTYHUNTER-02)"
+        }
+      ],
+      "engineLevels": [
+        "host-choice"
+      ],
+      "uiContractIds": [],
+      "uiTests": [],
+      "mapping": "atomic",
+      "status": "ENGINE_PARTIAL",
+      "uiCoverage": "NO_UI_CONTRACT",
+      "note": "Part of the rule is left to the Storyteller (host-choice); the engine offers the legal options."
+    },
+    {
+      "id": "ROLE-BOUNTY-HUNTER-003",
+      "statement": "You start knowing 1 evil player. If the player you know dies, you learn another evil player tonight. [1 Townsfolk is evil]",
+      "category": "ROLE-BOUNTY-HUNTER",
+      "classification": "MANDATORY",
+      "role": "bountyhunter",
+      "source": {
+        "file": "docs/official/wiki/Bounty_Hunter.r3396.wikitext",
+        "page": "Bounty Hunter",
+        "revision": 3396,
+        "section": "Summary"
+      },
+      "engineRuleIds": [
+        "CAR-BOUNTYHUNTER-03"
+      ],
+      "engineTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Bounty Hunter reveals one seat and never repeats it (CAR-BOUNTYHUNTER-01, CAR-BOUNTYHUNTER-03)"
+        }
+      ],
+      "engineLevels": [
+        "host-choice"
+      ],
+      "uiContractIds": [],
+      "uiTests": [],
+      "mapping": "atomic",
+      "status": "ENGINE_PARTIAL",
+      "uiCoverage": "NO_UI_CONTRACT",
+      "note": "Part of the rule is left to the Storyteller (host-choice); the engine offers the legal options."
     },
     {
       "id": "ROLE-BUTLER-001",
@@ -8978,7 +9339,9 @@
         "src/infrastructure/catalog/role-catalog.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
-        "src/ui/screens/table/step-context.ts"
+        "src/ui/screens/table/step-context.ts",
+        "src/ui/script-night.test.ts",
+        "src/ui/script-night.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -10338,6 +10701,37 @@
       "status": "ENGINE_VERIFIED",
       "uiCoverage": "NO_UI_CONTRACT",
       "note": ""
+    },
+    {
+      "id": "ROLE-FISHERMAN-001",
+      "statement": "Once per game, during the day, visit the Storyteller for some advice to help your team win.",
+      "category": "ROLE-FISHERMAN",
+      "classification": "MANDATORY",
+      "role": "fisherman",
+      "source": {
+        "file": "docs/official/wiki/Fisherman.r3414.wikitext",
+        "page": "Fisherman",
+        "revision": 3414,
+        "section": "Summary"
+      },
+      "engineRuleIds": [
+        "CAR-FISHERMAN-01"
+      ],
+      "engineTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Fisherman records one private advice per game (CAR-FISHERMAN-01)"
+        }
+      ],
+      "engineLevels": [
+        "host-choice"
+      ],
+      "uiContractIds": [],
+      "uiTests": [],
+      "mapping": "atomic",
+      "status": "ENGINE_PARTIAL",
+      "uiCoverage": "NO_UI_CONTRACT",
+      "note": "Part of the rule is left to the Storyteller (host-choice); the engine offers the legal options."
     },
     {
       "id": "ROLE-FLOWERGIRL-001",
@@ -11885,6 +12279,37 @@
       "note": ""
     },
     {
+      "id": "ROLE-GENERAL-001",
+      "statement": "Each night, you learn which alignment the Storyteller believes is winning: good, evil, or neither.",
+      "category": "ROLE-GENERAL",
+      "classification": "MANDATORY",
+      "role": "general",
+      "source": {
+        "file": "docs/official/wiki/General.r3417.wikitext",
+        "page": "General",
+        "revision": 3417,
+        "section": "Summary"
+      },
+      "engineRuleIds": [
+        "CAR-GENERAL-01"
+      ],
+      "engineTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the General learns the Storyteller's judgment every night (CAR-GENERAL-01)"
+        }
+      ],
+      "engineLevels": [
+        "host-choice"
+      ],
+      "uiContractIds": [],
+      "uiTests": [],
+      "mapping": "atomic",
+      "status": "ENGINE_PARTIAL",
+      "uiCoverage": "NO_UI_CONTRACT",
+      "note": "Part of the rule is left to the Storyteller (host-choice); the engine offers the legal options."
+    },
+    {
       "id": "ROLE-GODFATHER-001",
       "statement": "При подготовке Godfather добавляет одного Outsider и убирает одного Townsfolk либо убирает одного Outsider и добавляет одного Townsfolk.",
       "category": "ROLE-GODFATHER",
@@ -13032,6 +13457,82 @@
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
       "uiCoverage": "NO_UI_CONTRACT",
+      "note": ""
+    },
+    {
+      "id": "ROLE-HARPY-001",
+      "statement": "Each night, choose 2 players: tomorrow, the 1st player is mad that the 2nd is evil, or one or both might die.",
+      "category": "ROLE-HARPY",
+      "classification": "MANDATORY",
+      "role": "harpy",
+      "source": {
+        "file": "docs/official/wiki/Harpy.r3471.wikitext",
+        "page": "Harpy",
+        "revision": 3471,
+        "section": "Summary"
+      },
+      "engineRuleIds": [
+        "CAR-HARPY-01"
+      ],
+      "engineTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a dead player cannot be killed again by the Harpy (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "an old Harpy journal replays its step without writing a madness (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Harpy chooses two players every night (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Harpy madness names the pair, reveals the claim to the first player, and waits for the day (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Harpy may kill both chosen players or neither, and rejects any other death (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the next Harpy night ends the previous madness and writes only the new one (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Storyteller may kill one Harpy player, and that death is not the day's execution (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/roles/harpy/role.test.ts",
+          "name": "a Harpy without two players, or who is drunk or poisoned, makes no one mad (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/roles/harpy/role.test.ts",
+          "name": "a healthy Harpy makes the first player mad that the second is evil until the next night (CAR-HARPY-01)"
+        },
+        {
+          "file": "src/core/roles/harpy/role.test.ts",
+          "name": "the Harpy declares one two-player step for every night and replaces its last madness (CAR-HARPY-01)"
+        }
+      ],
+      "engineLevels": [
+        "verified"
+      ],
+      "uiContractIds": [
+        "UI-059"
+      ],
+      "uiTests": [
+        "scripts/browser-check.ts",
+        "src/application/read-models/table.test.ts",
+        "src/application/read-models/table.ts",
+        "src/core/engine/carousel.test.ts",
+        "src/core/engine/day.ts",
+        "src/core/engine/snv.test.ts"
+      ],
+      "mapping": "atomic",
+      "status": "ENGINE_VERIFIED",
+      "uiCoverage": "UI_COVERED",
       "note": ""
     },
     {
@@ -16726,6 +17227,71 @@
         "src/core/engine/bmr.test.ts",
         "src/core/engine/bmr.ts",
         "src/core/engine/setup-commands.ts"
+      ],
+      "mapping": "atomic",
+      "status": "ENGINE_VERIFIED",
+      "uiCoverage": "UI_COVERED",
+      "note": ""
+    },
+    {
+      "id": "ROLE-MARIONETTE-001",
+      "statement": "You think you are a good character, but you are not. The Demon knows who you are. [You neighbor the Demon]",
+      "category": "ROLE-MARIONETTE",
+      "classification": "MANDATORY",
+      "role": "marionette",
+      "source": {
+        "file": "docs/official/wiki/Marionette.r3474.wikitext",
+        "page": "Marionette",
+        "revision": 3474,
+        "section": "Summary"
+      },
+      "engineRuleIds": [
+        "CAR-MARIONETTE-01"
+      ],
+      "engineTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a Marionette away from the Demon is rejected (CAR-MARIONETTE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "minion info omits the Marionette while the Demon learns which player it is at 7 players (CAR-MARIONETTE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "minion info omits the Marionette with another Minion at 10 players while demon info identifies it (CAR-MARIONETTE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Marionette is shown a good character and neighbours the Demon (CAR-MARIONETTE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Marionette mask must be a good character not in play (CAR-MARIONETTE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Marionette wakes as the shown good character with Drunk impairment and false information (CAR-MARIONETTE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Marionette's shown role and first-night reveal stay private through undo, replay and reload (CAR-MARIONETTE-01, SYS-PRIVACY-01)"
+        },
+        {
+          "file": "src/core/model/state.test.ts",
+          "name": "effectiveRoleId follows the Marionette's shown good character while the team stays evil (CAR-MARIONETTE-01)"
+        }
+      ],
+      "engineLevels": [
+        "verified"
+      ],
+      "uiContractIds": [
+        "UI-090"
+      ],
+      "uiTests": [
+        "scripts/browser-check.ts",
+        "src/core/engine/carousel.test.ts",
+        "src/core/engine/setup.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -21153,6 +21719,49 @@
       "status": "ROLE_LEVEL_ONLY",
       "uiCoverage": "NO_UI_CONTRACT",
       "note": "Mapped only at role/topic level; no explicit official-rule mapping yet, so this rule is not verified."
+    },
+    {
+      "id": "ROLE-PLAGUE-DOCTOR-001",
+      "statement": "When you die, the Storyteller gains a Minion ability.",
+      "category": "ROLE-PLAGUE-DOCTOR",
+      "classification": "MANDATORY",
+      "role": "plaguedoctor",
+      "source": {
+        "file": "docs/official/wiki/Plague_Doctor.r3455.wikitext",
+        "page": "Plague Doctor",
+        "revision": 3455,
+        "section": "Summary"
+      },
+      "engineRuleIds": [
+        "CAR-PLAGUEDOCTOR-01"
+      ],
+      "engineTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a poisoned or drunk Plague Doctor death records no gained Minion ability (CAR-PLAGUEDOCTOR-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a sober Plague Doctor death records the gained Minion ability once through undo, replay and reload (CAR-PLAGUEDOCTOR-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "an impaired Plague Doctor death stays silent after recovery, undo, replay and reload (CAR-PLAGUEDOCTOR-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the dead Plague Doctor records the gained Minion ability once (CAR-PLAGUEDOCTOR-01)"
+        }
+      ],
+      "engineLevels": [
+        "host-choice"
+      ],
+      "uiContractIds": [],
+      "uiTests": [],
+      "mapping": "atomic",
+      "status": "ENGINE_PARTIAL",
+      "uiCoverage": "NO_UI_CONTRACT",
+      "note": "Part of the rule is left to the Storyteller (host-choice); the engine offers the legal options."
     },
     {
       "id": "ROLE-PO-001",
@@ -35537,6 +36146,10 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "a wrong Alsaahir guess spends the day and does not win (CAR-ALSAAHIR-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a drunk or poisoned Alsaahir guess cannot win and spends the day (CAR-ALSAAHIR-01)"
         }
       ],
       "source": "registry"
@@ -35595,6 +36208,10 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "the awakened Banshee votes without a token and counts twice (CAR-BANSHEE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Banshee's second hand decides the nomination result at the threshold (CAR-BANSHEE-01)"
         },
         {
           "file": "src/ui/screens/table/helpers.test.ts",
@@ -35738,6 +36355,26 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "the Marionette mask must be a good character not in play (CAR-MARIONETTE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "minion info omits the Marionette while the Demon learns which player it is at 7 players (CAR-MARIONETTE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "minion info omits the Marionette with another Minion at 10 players while demon info identifies it (CAR-MARIONETTE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Marionette wakes as the shown good character with Drunk impairment and false information (CAR-MARIONETTE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Marionette's shown role and first-night reveal stay private through undo, replay and reload (CAR-MARIONETTE-01, SYS-PRIVACY-01)"
+        },
+        {
+          "file": "src/core/model/state.test.ts",
+          "name": "effectiveRoleId follows the Marionette's shown good character while the team stays evil (CAR-MARIONETTE-01)"
         }
       ],
       "source": "registry"
@@ -35751,6 +36388,18 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "the dead Plague Doctor records the gained Minion ability once (CAR-PLAGUEDOCTOR-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a poisoned or drunk Plague Doctor death records no gained Minion ability (CAR-PLAGUEDOCTOR-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "an impaired Plague Doctor death stays silent after recovery, undo, replay and reload (CAR-PLAGUEDOCTOR-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a sober Plague Doctor death records the gained Minion ability once through undo, replay and reload (CAR-PLAGUEDOCTOR-01)"
         }
       ],
       "source": "registry"
@@ -38181,6 +38830,10 @@
         {
           "file": "src/core/engine/commands.test.ts",
           "name": "replay rebuilds the saved state from the recorded journal (SYS-STATE-03)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Harpy's carousel step survives undo and redo (SYS-STATE-03)"
         }
       ],
       "source": "shared"
@@ -41229,11 +41882,11 @@
         "SYS-NIGHT-01",
         "SYS-I18N-01"
       ],
-      "source": "src/entry/screens/help.ts:1-90; src/infrastructure/catalog/role-catalog.ts filter",
-      "tests": "scripts/browser-check.ts",
+      "source": "src/entry/screens/help.ts; src/ui/script-night.ts; src/infrastructure/catalog/role-catalog.ts allRoles roleById",
+      "tests": "scripts/browser-check.ts alvsal-surfaces-help; src/ui/script-night.test.ts",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "Uses the supported 72-role catalog (the variable name TB is legacy) and the current edition night order. No saved-game secrets.",
+      "note": "Lists the 82 implemented characters (including the ten carousel roles) with localized names and the active script's night order: official editions keep their printed order while AL VS AL and custom scripts follow their roster. No saved-game secrets.",
       "command": "",
       "display": "Rules, night order, all roles.",
       "action": "Read.",
@@ -41242,7 +41895,9 @@
       "testRefs": [
         "scripts/browser-check.ts",
         "src/entry/screens/help.ts",
-        "src/infrastructure/catalog/role-catalog.ts"
+        "src/infrastructure/catalog/role-catalog.ts",
+        "src/ui/script-night.test.ts",
+        "src/ui/script-night.ts"
       ]
     },
     {
@@ -41677,14 +42332,14 @@
     }
   ],
   "summary": {
-    "officialRules": 523,
+    "officialRules": 536,
     "engineRules": 193,
     "uiContracts": 90,
-    "ENGINE_VERIFIED": 392,
-    "UI_COVERED": 210,
+    "ENGINE_VERIFIED": 399,
+    "UI_COVERED": 217,
     "ROLE_LEVEL_ONLY": 107,
     "UI_CANDIDATE_ONLY": 89,
-    "NO_UI_CONTRACT": 224,
-    "ENGINE_PARTIAL": 24
+    "NO_UI_CONTRACT": 230,
+    "ENGINE_PARTIAL": 30
   }
 }

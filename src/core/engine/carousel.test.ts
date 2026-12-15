@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { applyCommand, canonicalState, createRuntime, infoForStep, kill, replay } from "./index.ts";
+import {
+  applyCommand,
+  canonicalState,
+  createRuntime,
+  infoForStep,
+  isImpaired,
+  kill,
+  replay,
+} from "./index.ts";
 import { journalIntegrity } from "./import-integrity.ts";
 import { ALL_ROLES, CAROUSEL_ALL, bagErrors, compositionFor } from "../model/rules.ts";
 import type { SetupProblem } from "../model/rules.ts";
@@ -11,8 +19,20 @@ import { appendCarouselConditionalSteps } from "./night.ts";
 import { bountyHunterReveals } from "./information-facts.ts";
 import type { Command, GameState, NightStep, RoleId, Script } from "../model/types.ts";
 import type { Runtime } from "./runtime.ts";
-import { createGame, exportGame, importGame, publicGameView } from "../model/state.ts";
+import {
+  createGame,
+  effectiveRoleId,
+  exportGame,
+  hasAbility,
+  hasTrueAbility,
+  importGame,
+  publicGameView,
+} from "../model/state.ts";
 import { alVsAlScript } from "../model/scripts.ts";
+import { createGameStore } from "../../application/store/create-game-store.ts";
+import type { GameStore } from "../../application/store/create-game-store.ts";
+import type { GameStorage, StorePorts } from "../../application/ports/index.ts";
+import { playerSnapshot } from "../../application/read-models/index.ts";
 
 const SCRIPT: Script = {
   id: "carousel-proof",
@@ -239,6 +259,25 @@ function stepFor(state: GameState, roleId: string): NightStep {
 
 function finishNight(state: GameState) {
   for (const step of state.night.queue) if (!step.done) step.skipped = true;
+}
+
+function completeNightThroughJournal(
+  state: GameState,
+  run: (type: Command["type"], payload?: Record<string, unknown>) => void,
+  options: { poisonTarget?: string; demonTarget?: string } = {},
+) {
+  for (const step of Array.from(state.night.queue)) {
+    if (step.done || step.skipped) continue;
+    if (step.roleId === "poisoner")
+      run("completeNightStep", { key: step.key, targetIds: [options.poisonTarget ?? "2"] });
+    else if (step.roleId === "imp" && options.demonTarget)
+      run("completeNightStep", { key: step.key, targetIds: [options.demonTarget] });
+    else if (step.roleId === "chef" || step.roleId === "empath")
+      run("completeNightStep", { key: step.key, given: { kind: "number", value: 0 } });
+    else if (step.infoKind === "number")
+      run("completeNightStep", { key: step.key, given: { kind: "number", value: 0 } });
+    else run("completeNightStep", { key: step.key });
+  }
 }
 
 test("the Bounty Hunter starts knowing one evil player and offers only evil seats (CAR-BOUNTYHUNTER-01)", () => {
@@ -476,6 +515,43 @@ test("the awakened Banshee votes without a token and counts twice (CAR-BANSHEE-0
   assert.equal(state.players["1"].voteToken, false, "the Banshee spends no token");
   assert.deepEqual(stored.deadVoters, ["1"]);
   assert.deepEqual(stored.butlerWarning, []);
+});
+
+test("the Banshee's second hand decides the nomination result at the threshold (CAR-BANSHEE-01)", () => {
+  // Banshee r3395: "When counting the votes, count each hand as a vote."
+  // Four living players need two votes (ceil(4 / 2)) to qualify.
+  const runCase = (voterIds: string[]) => {
+    const { state, run, runtime } = startGameWith(BANSHEE_SCRIPT, BANSHEE_ASSIGNMENT, {});
+    completeNightThroughJournal(state, run);
+    run("endNight", {});
+    run("endDay", {});
+    assert.equal(state.night.number, 2);
+    completeNightThroughJournal(state, run, { demonTarget: "1" });
+    run("endNight", {});
+    assert.equal(state.players["1"]!.alive, false);
+    run("openNominations", {});
+    run("nominate", { nominatorId: "2", nomineeId: "3" });
+    const nomination = state.day.nominations.at(-1)!;
+    assert.equal(nomination.threshold, 2);
+    run("recordVotes", { nominationId: nomination.id, voterIds });
+    const stored = state.day.nominations.find((entry) => entry.id === nomination.id)!;
+    const replayed = replay(state.journal, runtime);
+    assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+    if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+    return stored;
+  };
+
+  const below = runCase(["2"]);
+  assert.equal(below.count, 1, "one ordinary voter is below the threshold");
+  assert.equal(below.result, "failed", "a vote below the threshold fails");
+
+  const exact = runCase(["1"]);
+  assert.equal(exact.count, 2, "the Banshee's two hands reach the threshold");
+  assert.equal(exact.result, "qualified", "the Banshee's second hand qualifies the nomination");
+
+  const above = runCase(["1", "2"]);
+  assert.equal(above.count, 3, "the Banshee and an ordinary voter are above the threshold");
+  assert.equal(above.result, "qualified", "a vote above the threshold qualifies");
 });
 
 test("the Fisherman records one private advice per game (CAR-FISHERMAN-01)", () => {
@@ -1013,6 +1089,182 @@ test("the dead Plague Doctor records the gained Minion ability once (CAR-PLAGUED
   assert.equal(JSON.stringify(publicGameView(state)).includes("Чумной доктор"), false);
 });
 
+test("a poisoned or drunk Plague Doctor death records no gained Minion ability (CAR-PLAGUEDOCTOR-01)", () => {
+  const poisoned = startGameWith(PLAGUE_SCRIPT, PLAGUE_ASSIGNMENT, {});
+  poison(poisoned.state, "1");
+  const poisonedDeath = kill(
+    poisoned.state,
+    "1",
+    "ability",
+    { phase: "night", number: 1 },
+    { ability: "imp" },
+  );
+  assert.equal(poisonedDeath?.impaired, true, "the death records the poisoning");
+  appendCarouselConditionalSteps(poisoned.state);
+  assert.equal(
+    poisoned.state.log.some((entry) => entry.title === "Чумной доктор: смерть"),
+    false,
+    "a poisoned death adds no trigger",
+  );
+
+  // Recovery after death does not revive the trigger.
+  poisoned.state.effects.find((effect) => effect.id === "test-poison-1")!.active = false;
+  assert.equal(isImpaired(poisoned.state, "1"), false, "the dead Plague Doctor is healthy");
+  appendCarouselConditionalSteps(poisoned.state);
+  assert.equal(
+    poisoned.state.log.some((entry) => entry.title === "Чумной доктор: смерть"),
+    false,
+    "becoming healthy after an impaired death adds no trigger",
+  );
+
+  const drunk = startGameWith(PLAGUE_SCRIPT, PLAGUE_ASSIGNMENT, {});
+  drunk.state.effects.push({
+    id: "test-drunk-1",
+    kind: "drunk",
+    sourceId: "5",
+    targetId: "1",
+    start: { phase: "night", number: 1 },
+    expires: null,
+    active: true,
+  });
+  const drunkDeath = kill(
+    drunk.state,
+    "1",
+    "ability",
+    { phase: "night", number: 1 },
+    { ability: "imp" },
+  );
+  assert.equal(drunkDeath?.impaired, true, "the death records the drunkenness");
+  appendCarouselConditionalSteps(drunk.state);
+  assert.equal(
+    drunk.state.log.some((entry) => entry.title === "Чумной доктор: смерть"),
+    false,
+    "a drunk death adds no trigger",
+  );
+});
+
+function plagueDoctorStoreGame(poisonDoctor: boolean) {
+  const saved = marionetteStorage();
+  const game = createGameStore(saved.ports());
+  const assignment: Record<string, RoleId> = {
+    "1": "plaguedoctor",
+    "2": "chef",
+    "3": "empath",
+    "4": "banshee",
+    "5": "poisoner",
+    "6": "alhadikhia",
+  };
+  const command = (input: Parameters<GameStore["prepare"]>[0]) => {
+    const prepared = game.prepare(input);
+    assert.equal(prepared.ok, true, prepared.ok ? "" : prepared.reason);
+    if (!prepared.ok) return;
+    const result = game.dispatch(prepared.command);
+    assert.equal(result.status, "allowed", JSON.stringify(result));
+  };
+  command({
+    type: "bagUpdate",
+    payload: {
+      patch: {
+        script: alVsAlScript(),
+        count: 6,
+        resetRoster: true,
+        roles: Object.values(assignment),
+        bluffs: [],
+      },
+    },
+  });
+  command({ type: "startGame", payload: { options: { assignment } } });
+  const step = (roleId: string) => {
+    const found = game.state.night.queue.find((candidate) => candidate.roleId === roleId);
+    assert.ok(found, roleId + " has a night step");
+    return found;
+  };
+  command({
+    type: "completeNightStep",
+    payload: { key: step("poisoner").key, targetIds: [poisonDoctor ? "1" : "2"] },
+  });
+  for (const roleId of ["chef", "empath"]) {
+    const found = step(roleId);
+    const info = infoForStep(game.state, found);
+    command({
+      type: "completeNightStep",
+      payload: {
+        key: found.key,
+        ...(info.needsChoice
+          ? { given: { kind: "number", value: Number(info.options?.[0] ?? 0) } }
+          : {}),
+      },
+    });
+  }
+  command({ type: "endNight", payload: {} });
+  command({ type: "executeByDecision", payload: { playerId: "1" } });
+  const trigger = () =>
+    game.state.log.filter((entry) => entry.title === "Чумной доктор: смерть").length;
+  return { saved, game, command, trigger };
+}
+
+test("an impaired Plague Doctor death stays silent after recovery, undo, replay and reload (CAR-PLAGUEDOCTOR-01)", () => {
+  const { saved, game, command, trigger } = plagueDoctorStoreGame(true);
+  const death = game.state.deaths.find((entry) => entry.roleId === "plaguedoctor");
+  assert.equal(death?.impaired, true, "the death records the poisoning");
+  assert.equal(trigger(), 0, "the death adds no trigger");
+
+  command({ type: "endDay", payload: {} });
+  assert.equal(game.state.night.number, 2);
+  assert.equal(isImpaired(game.state, "1"), false, "the dead Plague Doctor is healthy by night 2");
+  assert.equal(trigger(), 0, "becoming healthy does not add the trigger");
+  const completed = canonicalState(game.state);
+  const publicBefore = publicGameView(game.state);
+
+  assert.equal(game.undo().ok, true, "undo reverts the next night");
+  assert.equal(game.state.phase, "day");
+  assert.equal(trigger(), 0);
+  assert.equal(game.redo().ok, true, "redo restores the next night");
+  assert.equal(trigger(), 0);
+  assert.deepEqual(canonicalState(game.state), completed);
+
+  const replayed = replay(game.state.journal, createRuntime());
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), completed);
+  const reloaded = createGameStore(saved.ports());
+  assert.deepEqual(canonicalState(reloaded.state), completed);
+  assert.deepEqual(publicGameView(reloaded.state), publicBefore);
+  assert.equal(
+    reloaded.state.log.some((entry) => entry.title === "Чумной доктор: смерть"),
+    false,
+  );
+});
+
+test("a sober Plague Doctor death records the gained Minion ability once through undo, replay and reload (CAR-PLAGUEDOCTOR-01)", () => {
+  const { saved, game, command, trigger } = plagueDoctorStoreGame(false);
+  const death = game.state.deaths.find((entry) => entry.roleId === "plaguedoctor");
+  assert.equal(death?.impaired, false, "the death records a sober Plague Doctor");
+  assert.equal(trigger(), 0, "the execution itself adds no trigger");
+
+  command({ type: "endDay", payload: {} });
+  assert.equal(trigger(), 1, "the sober death records one gained Minion ability");
+  const completed = canonicalState(game.state);
+  const publicBefore = publicGameView(game.state);
+
+  assert.equal(game.undo().ok, true, "undo reverts the next night");
+  assert.equal(game.state.phase, "day");
+  assert.equal(trigger(), 0);
+  assert.equal(game.redo().ok, true, "redo restores the next night");
+  assert.equal(trigger(), 1, "redo keeps one trigger");
+  assert.deepEqual(canonicalState(game.state), completed);
+
+  const replayed = replay(game.state.journal, createRuntime());
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), completed);
+  const reloaded = createGameStore(saved.ports());
+  assert.deepEqual(canonicalState(reloaded.state), completed);
+  assert.deepEqual(publicGameView(reloaded.state), publicBefore);
+  assert.equal(
+    reloaded.state.log.filter((entry) => entry.title === "Чумной доктор: смерть").length,
+    1,
+  );
+});
+
 test("the Alsaahir wins for good on a correct public guess (CAR-ALSAAHIR-01)", () => {
   const { state, run } = startGameWith(ALSA_SCRIPT, ALSA_ASSIGNMENT, {});
   finishNight(state);
@@ -1042,6 +1294,61 @@ test("a wrong Alsaahir guess spends the day and does not win (CAR-ALSAAHIR-01)",
     runtime,
   );
   assert.notEqual(second.status, "allowed");
+});
+
+test("a drunk or poisoned Alsaahir guess cannot win and spends the day (CAR-ALSAAHIR-01)", () => {
+  // Alsaahir r3386: a drunk Alsaahir's correct guess does nothing and the
+  // game continues; the once-per-day guess is still spent.
+  const assertImpairedGuess = (
+    kind: "drunk" | "poison",
+    state: GameState,
+    run: (type: Command["type"], payload?: Record<string, unknown>) => void,
+    runtime: Runtime,
+    replayable: boolean,
+  ) => {
+    assert.equal(isImpaired(state, "1", { phase: "day", number: 1 }), true, kind);
+    run("alsaahirGuess", { playerId: "1", minionIds: ["4"], demonIds: ["5"] });
+    assert.equal(state.winner, null, kind + " Alsaahir cannot win");
+    assert.equal(state.phase, "day", kind + " Alsaahir leaves the game running");
+    assert.equal(state.day.ended, false, kind + " day has not ended");
+    assert.equal(state.players["1"]!.used.alsaahirDay, state.day.number, kind + " spends the day");
+    const again = applyCommand(
+      state,
+      {
+        id: "alsa-again-" + kind,
+        type: "alsaahirGuess",
+        payload: { playerId: "1", minionIds: ["4"], demonIds: ["5"] },
+        at: AT,
+      } as Command,
+      runtime,
+    );
+    assert.notEqual(again.status, "allowed", kind + " cannot guess again that day");
+    if (!replayable) return;
+    const replayed = replay(state.journal, runtime);
+    assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+    if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+  };
+
+  const poisoned = startGameWith(ALSA_SCRIPT, ALSA_ASSIGNMENT, {});
+  completeNightThroughJournal(poisoned.state, poisoned.run, { poisonTarget: "1" });
+  poisoned.run("endNight", {});
+  assert.equal(poisoned.state.phase, "day");
+  assertImpairedGuess("poison", poisoned.state, poisoned.run, poisoned.runtime, true);
+
+  const drunk = startGameWith(ALSA_SCRIPT, ALSA_ASSIGNMENT, {});
+  finishNight(drunk.state);
+  drunk.run("endNight", {});
+  assert.equal(drunk.state.phase, "day");
+  drunk.state.effects.push({
+    id: "test-drunk-1",
+    kind: "drunk",
+    sourceId: "4",
+    targetId: "1",
+    start: { phase: "night", number: 1 },
+    expires: null,
+    active: true,
+  });
+  assertImpairedGuess("drunk", drunk.state, drunk.run, drunk.runtime, false);
 });
 
 test("the Marionette is shown a good character and neighbours the Demon (CAR-MARIONETTE-01)", () => {
@@ -1195,4 +1502,245 @@ test("the Marionette mask must be a good character not in play (CAR-MARIONETTE-0
       (error) => error.code === "marionette-inplay",
     ),
   );
+});
+
+const MARIONETTE_ALVSAL_7 = {
+  roles: ["marionette", "chef", "empath", "dreamer", "savant", "seamstress", "alhadikhia"],
+  assignment: {
+    "1": "marionette",
+    "2": "alhadikhia",
+    "3": "chef",
+    "4": "empath",
+    "5": "dreamer",
+    "6": "savant",
+    "7": "seamstress",
+  } as Record<string, RoleId>,
+  bluffs: ["alsaahir", "fisherman", "general"] as RoleId[],
+  shownId: "librarian" as RoleId,
+};
+
+const MARIONETTE_ALVSAL_10 = {
+  roles: [
+    "marionette",
+    "poisoner",
+    "chef",
+    "empath",
+    "dreamer",
+    "savant",
+    "seamstress",
+    "general",
+    "fisherman",
+    "alhadikhia",
+  ],
+  assignment: {
+    "1": "marionette",
+    "2": "alhadikhia",
+    "3": "poisoner",
+    "4": "chef",
+    "5": "empath",
+    "6": "dreamer",
+    "7": "savant",
+    "8": "seamstress",
+    "9": "general",
+    "10": "fisherman",
+  } as Record<string, RoleId>,
+  bluffs: ["investigator", "alsaahir", "bountyhunter"] as RoleId[],
+  shownId: "librarian" as RoleId,
+};
+
+function actorIdsOf(step: NightStep | undefined): string[] {
+  return step && Array.isArray(step.actorIds) ? step.actorIds.map(String) : [];
+}
+
+function alvsalMarionetteGame(setup: typeof MARIONETTE_ALVSAL_7 | typeof MARIONETTE_ALVSAL_10): {
+  state: GameState;
+  run: (type: Command["type"], payload?: Record<string, unknown>) => void;
+  runtime: Runtime;
+} {
+  const count = Object.keys(setup.assignment).length;
+  const state = createGame(count);
+  const runtime = createRuntime();
+  let sent = 0;
+  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+    const result = applyCommand(
+      state,
+      { id: "alvsal-marionette-" + ++sent, type, payload, at: AT } as Command,
+      runtime,
+    );
+    assert.equal(result.status, "allowed", type + ": " + JSON.stringify(result));
+  };
+  run("bagUpdate", {
+    patch: {
+      script: alVsAlScript(),
+      count,
+      resetRoster: true,
+      roles: setup.roles,
+      bluffs: setup.bluffs,
+      marionetteShownId: setup.shownId,
+    },
+  });
+  run("startGame", { options: { assignment: setup.assignment } });
+  return { state, run, runtime };
+}
+
+test("minion info omits the Marionette while the Demon learns which player it is at 7 players (CAR-MARIONETTE-01)", () => {
+  const { state, run } = alvsalMarionetteGame(MARIONETTE_ALVSAL_7);
+  assert.equal(state.players["1"]!.roleId, "marionette");
+  const minion = state.night.queue.find((step) => step.system === "minioninfo");
+  assert.equal(
+    actorIdsOf(minion).includes("1"),
+    false,
+    "the Marionette never wakes for minion info",
+  );
+  assert.equal(minion, undefined, "with no other Minion nobody wakes for minion info");
+  const demon = state.night.queue.find((step) => step.system === "demoninfo");
+  assert.ok(demon, "the Demon wakes on the first night");
+  assert.equal(demon.marionetteId, "1", "the Demon's step names the Marionette player");
+  assert.equal(infoForStep(state, demon).marionetteId, "1");
+  run("completeNightStep", { key: demon.key });
+  const completedDemon = state.night.queue.find((step) => step.system === "demoninfo");
+  assert.equal(
+    completedDemon?.given?.marionetteId,
+    "1",
+    "the recorded reveal keeps the Marionette pointer",
+  );
+  const publicText = JSON.stringify(publicGameView(state));
+  assert.equal(publicText.includes("marionette"), false, "the real role stays private");
+  assert.equal(publicText.includes("librarian"), false, "the shown role stays private");
+});
+
+test("minion info omits the Marionette with another Minion at 10 players while demon info identifies it (CAR-MARIONETTE-01)", () => {
+  const { state } = alvsalMarionetteGame(MARIONETTE_ALVSAL_10);
+  const minion = state.night.queue.find((step) => step.system === "minioninfo");
+  assert.ok(minion, "the other Minion still learns the Demon and each other");
+  assert.deepEqual(actorIdsOf(minion), ["3"], "only the other Minion wakes for minion info");
+  assert.equal(
+    actorIdsOf(minion).includes("1"),
+    false,
+    "the Marionette is not a minion-info actor",
+  );
+  const demon = state.night.queue.find((step) => step.system === "demoninfo");
+  assert.ok(demon, "the Demon wakes on the first night");
+  assert.equal(infoForStep(state, demon).marionetteId, "1");
+});
+
+test("the Marionette wakes as the shown good character with Drunk impairment and false information (CAR-MARIONETTE-01)", () => {
+  const { state, run } = alvsalMarionetteGame(MARIONETTE_ALVSAL_7);
+  const marionette = state.players["1"]!;
+  assert.equal(effectiveRoleId(marionette), "librarian");
+  assert.equal(hasAbility(marionette, "librarian"), true);
+  assert.equal(hasTrueAbility(marionette, "librarian"), false, "the shown ability does not work");
+  assert.equal(isImpaired(state, "1"), true, "the Marionette is treated as drunk");
+  const step = state.night.queue.find((candidate) => candidate.roleId === "librarian");
+  assert.ok(step, "the shown good character's wake is queued");
+  assert.equal(step.actorId, "1");
+  assert.equal(step.order, nightOrderRank("librarian", 1));
+  const info = infoForStep(state, step);
+  assert.equal(info.kind, "one-of-two");
+  assert.equal(info.impaired, true);
+  assert.equal(info.needsChoice, true, "the Storyteller chooses the false information");
+  assert.ok(Array.isArray(info.options) && info.options.length > 0);
+  const given = {
+    kind: "one-of-two",
+    roleId: String(info.options![0]),
+    pair: ["2", "3"],
+  };
+  run("completeNightStep", { key: step.key, given });
+  const completed = state.night.queue.find((candidate) => candidate.key === step.key);
+  assert.equal(completed?.impaired, true);
+  assert.deepEqual(completed?.given, given);
+  assert.equal(JSON.stringify(publicGameView(state)).includes("librarian"), false);
+});
+
+function marionetteStorage(): {
+  storage: GameStorage;
+  ports(): StorePorts;
+} {
+  const values = new Map<string, string>();
+  const storage: GameStorage = {
+    read: () => (values.has("pg.game.v4") ? JSON.parse(values.get("pg.game.v4")!) : null),
+    readRaw: () => values.get("pg.game.v4") ?? null,
+    write: (text: string) => {
+      values.set("pg.game.v4", text);
+    },
+    remove: () => {
+      values.delete("pg.game.v4");
+    },
+    backup: () => null,
+    watch: () => () => {},
+  };
+  let sent = 0;
+  return {
+    storage,
+    ports: () => ({
+      storage,
+      clock: { now: () => new Date(AT) },
+      ids: { next: (prefix = "cmd") => `${prefix}-${++sent}` },
+      random: { seed: () => 12345 },
+    }),
+  };
+}
+
+test("the Marionette's shown role and first-night reveal stay private through undo, replay and reload (CAR-MARIONETTE-01, SYS-PRIVACY-01)", () => {
+  const saved = marionetteStorage();
+  const game = createGameStore(saved.ports());
+  const command = (input: Parameters<GameStore["prepare"]>[0]) => {
+    const prepared = game.prepare(input);
+    assert.equal(prepared.ok, true, prepared.ok ? "" : prepared.reason);
+    if (!prepared.ok) return;
+    const result = game.dispatch(prepared.command);
+    assert.equal(result.status, "allowed", JSON.stringify(result));
+  };
+  command({
+    type: "bagUpdate",
+    payload: {
+      patch: {
+        script: alVsAlScript(),
+        count: 7,
+        resetRoster: true,
+        roles: MARIONETTE_ALVSAL_7.roles,
+        bluffs: MARIONETTE_ALVSAL_7.bluffs,
+        marionetteShownId: MARIONETTE_ALVSAL_7.shownId,
+      },
+    },
+  });
+  command({
+    type: "startGame",
+    payload: { options: { assignment: MARIONETTE_ALVSAL_7.assignment } },
+  });
+  const demon = game.state.night.queue.find((step) => step.system === "demoninfo");
+  assert.ok(demon);
+  command({ type: "completeNightStep", payload: { key: demon.key } });
+  const librarian = game.state.night.queue.find((step) => step.roleId === "librarian");
+  assert.ok(librarian);
+  const info = infoForStep(game.state, librarian);
+  command({
+    type: "completeNightStep",
+    payload: {
+      key: librarian.key,
+      given: { kind: "one-of-two", roleId: String(info.options![0]), pair: ["2", "3"] },
+    },
+  });
+  const completed = canonicalState(game.state);
+  const publicBefore = publicGameView(game.state);
+  const seats = Array.from({ length: 7 }, (_, seat) => playerSnapshot(game.state, seat));
+  assert.equal(seats[0]!.shownRoleId, "librarian", "the player handoff shows the masked role");
+  assert.equal(JSON.stringify(seats).includes("marionette"), false, "no seat handoff exposes it");
+
+  assert.equal(game.undo().ok, true, "undo reverts the shown-role step");
+  const undone = game.state.night.queue.find((step) => step.key === librarian.key);
+  assert.equal(undone?.done, false);
+  assert.equal(game.redo().ok, true, "redo restores the shown-role step");
+  assert.deepEqual(canonicalState(game.state), completed);
+
+  const replayed = replay(game.state.journal, createRuntime());
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), completed);
+
+  const reloaded = createGameStore(saved.ports());
+  assert.deepEqual(canonicalState(reloaded.state), completed);
+  assert.deepEqual(publicGameView(reloaded.state), publicBefore);
+  const publicText = JSON.stringify(publicGameView(reloaded.state));
+  assert.equal(publicText.includes("marionette"), false, "the real Minion stays private");
+  assert.equal(publicText.includes("librarian"), false, "the shown role stays private");
 });

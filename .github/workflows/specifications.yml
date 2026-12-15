@@ -1,10 +1,11 @@
 name: Specifications
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main, dev]
     types: [opened, synchronize, reopened, edited]
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -17,20 +18,18 @@ concurrency:
 jobs:
   specifications:
     name: Specifications
-    # A release or back-merge pull request carries no issue line: the release
-    # body is metadata, and `dev` already validated its commits. The exemption
-    # needs the repository's own branch named dev or main; a fork cannot skip
-    # the check by naming its head branch the same way.
-    if: >-
-      github.event_name != 'pull_request' ||
-      !(github.event.pull_request.head.repo.full_name == github.repository &&
-        (github.head_ref == 'dev' || github.head_ref == 'main'))
+    # Every pull request, including release pull requests into main and any
+    # dev/main head, is checked against its actual diff. Push-to-main runs the
+    # self-tests so the required Specifications context is a real job there too.
+    # A skipped job would satisfy a required check, so this job never carries a
+    # job-level skip condition and no manual dispatch can mint the context.
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v7
         with:
           node-version: 26
@@ -42,6 +41,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_BODY: ${{ github.event.pull_request.body }}
         run: |
+          git fetch --no-tags origin "$BASE_SHA" || git fetch --no-tags origin "${{ github.base_ref }}"
           printf '%s' "$PR_BODY" > "$RUNNER_TEMP/pr-body.md"
           git -c core.quotePath=false diff -z --no-renames --name-only "$BASE_SHA"...HEAD > "$RUNNER_TEMP/changed-files.txt"
           node scripts/check-risk-tier.ts "$RUNNER_TEMP/pr-body.md" "$RUNNER_TEMP/changed-files.txt" --base "$BASE_SHA"

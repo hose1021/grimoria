@@ -72,7 +72,7 @@ export async function bootScenario({
 }
 
 /** The editions a scenario deals; "sv" is the shorthand the engine does not route on. */
-export type SeedEdition = "bmr" | "snv" | "sv" | "tb";
+export type SeedEdition = "alvsal" | "bmr" | "snv" | "sv" | "tb";
 
 /** What one scenario deals: the edition, the seat-to-role map and the setup choices. */
 export interface SeedOptions {
@@ -123,11 +123,14 @@ export async function seedGame(
       lunaticShown,
     }: ResolvedSeed) => {
       // "sv" is a common shorthand; the engine routes only on "snv".
-      const { model, engine, store, rules } = await window.PG_MODULES();
+      const { model, scripts, engine, store, rules } = await window.PG_MODULES();
       const seats = Object.keys(assignment);
       const game = model.createGame(seats.length);
       const scriptEdition = edition === "sv" ? "snv" : edition;
-      if (scriptEdition !== "tb") {
+      if (scriptEdition === "alvsal") {
+        game.script = scripts.alVsAlScript();
+        game.scriptId = "alvsal";
+      } else if (scriptEdition !== "tb") {
         const all = scriptEdition === "bmr" ? rules.BMR_ALL : rules.SNV_ALL;
         game.scriptId = scriptEdition;
         game.script = {
@@ -374,12 +377,21 @@ export async function playNight(
     await page.locator('[data-act="complete"]').click();
     await page.waitForSelector('[data-act="step-confirm"]');
     await pickGiven(page, spec.given);
+    // A delayed panel (the Al-Hadikhia live/die choices) may mount after the
+    // confirm control; wait for the first planned control before clicking.
+    if (spec.click?.length) {
+      await page
+        .locator(spec.click[0]!)
+        .first()
+        .waitFor({ state: "attached", timeout: 3000 })
+        .catch(() => {});
+    }
     for (const selector of spec.click || []) {
       const control = page.locator(selector).first();
       if (!(await control.count())) continue;
       // The console prefills a killing step's lawful death, so a plan that
       // names an already-marked seat must not toggle it off.
-      if (await control.getAttribute("aria-pressed")) continue;
+      if ((await control.getAttribute("aria-pressed")) === "true") continue;
       await control.click();
     }
     for (const { selector, value, index } of spec.selects || []) {

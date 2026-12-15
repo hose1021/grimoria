@@ -5,11 +5,13 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { SUPPORTED_ROLES } from "../../core/model/rules.ts";
+import { CAROUSEL_ROLE_IDS } from "../../core/model/role-ids.ts";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 
 interface CatalogRole {
   id: string;
+  name?: string;
   ability?: string;
 }
 
@@ -36,6 +38,16 @@ test("the role catalogs carry every supported ability (SYS-I18N-02)", () => {
         role.ability && role.ability.trim().length > 0,
         locale + " catalog states the ability of " + id,
       );
+    }
+  }
+});
+
+test("the role catalogs name all 82 implemented characters, including carousel roles", () => {
+  for (const [locale, roles] of Object.entries(catalogs)) {
+    for (const id of [...SUPPORTED_ROLES, ...CAROUSEL_ROLE_IDS]) {
+      const role = roles.get(id);
+      assert.ok(role, locale + " catalog has " + id);
+      assert.ok(role.name && role.name.trim().length > 0, locale + " catalog names " + id);
     }
   }
 });

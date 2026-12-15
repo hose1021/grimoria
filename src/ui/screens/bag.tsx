@@ -12,6 +12,7 @@ import {
   isBmrScript,
   isMixedEdition,
   isSnvScript,
+  isSupportedRole,
   randomBag,
   requiredBluffs,
   roleEdition,
@@ -309,9 +310,7 @@ export function BagScreen() {
   const countsOf = (ids: RoleId[]) => bagCounts(ids, scriptTeamOf);
 
   const catalog = (): Role[] =>
-    ports.roles
-      .all()
-      .filter((role) => SCRIPT_IDS.includes(role.edition) && role.team !== "traveller");
+    ports.roles.all().filter((role) => isSupportedRole(role.id) && role.team !== "traveller");
   const characterRoles = (): Role[] =>
     Object.keys(state.script?.characters ?? {})
       .map((id) => scriptCharacterRole(state.script, id))

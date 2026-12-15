@@ -7319,5 +7319,174 @@
       "revision": 2630,
       "section": "How to Run"
     }
+  },
+  {
+    "id": "ROLE-ALHADIKHIA-001",
+    "statement": "Each night*, you may choose 3 players (all players learn who): each silently chooses to live or die, but if all live, all die.",
+    "category": "ROLE-ALHADIKHIA",
+    "classification": "MANDATORY",
+    "role": "alhadikhia",
+    "source": {
+      "file": "docs/official/wiki/Al-Hadikhia.r3492.wikitext",
+      "page": "Al-Hadikhia",
+      "revision": 3492,
+      "section": "Summary"
+    }
+  },
+  {
+    "id": "ROLE-ALHADIKHIA-002",
+    "statement": "Each night*, you may choose 3 players (all players learn who): each silently chooses to live or die, but if all live, all die.",
+    "category": "ROLE-ALHADIKHIA",
+    "classification": "MANDATORY",
+    "role": "alhadikhia",
+    "source": {
+      "file": "docs/official/wiki/Al-Hadikhia.r3492.wikitext",
+      "page": "Al-Hadikhia",
+      "revision": 3492,
+      "section": "Summary"
+    }
+  },
+  {
+    "id": "ROLE-ALSAAHIR-001",
+    "statement": "Each day, if you publicly guess which players are Minion(s) and which are Demon(s), good wins.",
+    "category": "ROLE-ALSAAHIR",
+    "classification": "MANDATORY",
+    "role": "alsaahir",
+    "source": {
+      "file": "docs/official/wiki/Alsaahir.r3386.wikitext",
+      "page": "Alsaahir",
+      "revision": 3386,
+      "section": "Summary"
+    }
+  },
+  {
+    "id": "ROLE-BALLOONIST-001",
+    "statement": "Each night, you learn a player of a different character type than last night. [+0 or +1 Outsider]",
+    "category": "ROLE-BALLOONIST",
+    "classification": "MANDATORY",
+    "role": "balloonist",
+    "source": {
+      "file": "docs/official/wiki/Balloonist.r3392.wikitext",
+      "page": "Balloonist",
+      "revision": 3392,
+      "section": "Summary"
+    }
+  },
+  {
+    "id": "ROLE-BANSHEE-001",
+    "statement": "If the Demon kills you, all players learn this. From now on, you may nominate twice per day and vote twice per nomination.",
+    "category": "ROLE-BANSHEE",
+    "classification": "MANDATORY",
+    "role": "banshee",
+    "source": {
+      "file": "docs/official/wiki/Banshee.r3395.wikitext",
+      "page": "Banshee",
+      "revision": 3395,
+      "section": "Summary"
+    }
+  },
+  {
+    "id": "ROLE-BOUNTY-HUNTER-001",
+    "statement": "You start knowing 1 evil player. If the player you know dies, you learn another evil player tonight. [1 Townsfolk is evil]",
+    "category": "ROLE-BOUNTY-HUNTER",
+    "classification": "MANDATORY",
+    "role": "bountyhunter",
+    "source": {
+      "file": "docs/official/wiki/Bounty_Hunter.r3396.wikitext",
+      "page": "Bounty Hunter",
+      "revision": 3396,
+      "section": "Summary"
+    }
+  },
+  {
+    "id": "ROLE-BOUNTY-HUNTER-002",
+    "statement": "You start knowing 1 evil player. If the player you know dies, you learn another evil player tonight. [1 Townsfolk is evil]",
+    "category": "ROLE-BOUNTY-HUNTER",
+    "classification": "MANDATORY",
+    "role": "bountyhunter",
+    "source": {
+      "file": "docs/official/wiki/Bounty_Hunter.r3396.wikitext",
+      "page": "Bounty Hunter",
+      "revision": 3396,
+      "section": "Summary"
+    }
+  },
+  {
+    "id": "ROLE-BOUNTY-HUNTER-003",
+    "statement": "You start knowing 1 evil player. If the player you know dies, you learn another evil player tonight. [1 Townsfolk is evil]",
+    "category": "ROLE-BOUNTY-HUNTER",
+    "classification": "MANDATORY",
+    "role": "bountyhunter",
+    "source": {
+      "file": "docs/official/wiki/Bounty_Hunter.r3396.wikitext",
+      "page": "Bounty Hunter",
+      "revision": 3396,
+      "section": "Summary"
+    }
+  },
+  {
+    "id": "ROLE-FISHERMAN-001",
+    "statement": "Once per game, during the day, visit the Storyteller for some advice to help your team win.",
+    "category": "ROLE-FISHERMAN",
+    "classification": "MANDATORY",
+    "role": "fisherman",
+    "source": {
+      "file": "docs/official/wiki/Fisherman.r3414.wikitext",
+      "page": "Fisherman",
+      "revision": 3414,
+      "section": "Summary"
+    }
+  },
+  {
+    "id": "ROLE-GENERAL-001",
+    "statement": "Each night, you learn which alignment the Storyteller believes is winning: good, evil, or neither.",
+    "category": "ROLE-GENERAL",
+    "classification": "MANDATORY",
+    "role": "general",
+    "source": {
+      "file": "docs/official/wiki/General.r3417.wikitext",
+      "page": "General",
+      "revision": 3417,
+      "section": "Summary"
+    }
+  },
+  {
+    "id": "ROLE-HARPY-001",
+    "statement": "Each night, choose 2 players: tomorrow, the 1st player is mad that the 2nd is evil, or one or both might die.",
+    "category": "ROLE-HARPY",
+    "classification": "MANDATORY",
+    "role": "harpy",
+    "source": {
+      "file": "docs/official/wiki/Harpy.r3471.wikitext",
+      "page": "Harpy",
+      "revision": 3471,
+      "section": "Summary"
+    }
+  },
+  {
+    "id": "ROLE-MARIONETTE-001",
+    "statement": "You think you are a good character, but you are not. The Demon knows who you are. [You neighbor the Demon]",
+    "category": "ROLE-MARIONETTE",
+    "classification": "MANDATORY",
+    "role": "marionette",
+    "source": {
+      "file": "docs/official/wiki/Marionette.r3474.wikitext",
+      "page": "Marionette",
+      "revision": 3474,
+      "section": "Summary"
+    }
+  },
+  {
+    "id": "ROLE-PLAGUE-DOCTOR-001",
+    "statement": "When you die, the Storyteller gains a Minion ability.",
+    "category": "ROLE-PLAGUE-DOCTOR",
+    "classification": "MANDATORY",
+    "role": "plaguedoctor",
+    "source": {
+      "file": "docs/official/wiki/Plague_Doctor.r3455.wikitext",
+      "page": "Plague Doctor",
+      "revision": 3455,
+      "section": "Summary"
+    }
   }
 ]

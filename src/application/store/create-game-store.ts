@@ -9,6 +9,7 @@ import {
   RULESET_VERSION,
   SUPPORTED_RULESET_VERSIONS,
   applyCommand,
+  checkInvariants,
   previewCommand,
   replay,
 } from "../../core/engine/index.ts";
@@ -103,6 +104,7 @@ function serialize(value: GameState): string {
 }
 
 function replaceContents(target: GameState, source: GameState): void {
+  if (target === source) return;
   for (const key of Object.keys(target)) Reflect.deleteProperty(target, key);
   copyOwnProperties(target, source);
 }
@@ -111,8 +113,26 @@ function clone(value: ValidatedState): ValidatedState {
   return cloneValidated(value);
 }
 
+function validateCandidate(
+  value: unknown,
+): { ok: true; state: ValidatedState } | { ok: false; error: string } {
+  const outcome = validatedFromUnknown(value, validateState);
+  if (!outcome.ok) {
+    return { ok: false, error: outcome.errors.map((problem) => problem.message).join(" ") };
+  }
+  let violations: string[];
+  try {
+    violations = checkInvariants(outcome.state);
+  } catch (error) {
+    violations = [messageOf(error)];
+  }
+  if (violations.length) return { ok: false, error: violations.join(" ") };
+  return { ok: true, state: outcome.state };
+}
+
 export function createGameStore(ports: StorePorts): GameStore {
   const { storage, clock, ids } = ports;
+  const lifecyclePorts = { clock: { now: () => clock.now().toISOString() } };
   const listeners = new Set<() => void>();
   // Undo and redo are journal replays; only the legacy run(mutator) path keeps
   // one pre-mutation snapshot because an arbitrary mutation cannot be replayed.
@@ -260,7 +280,7 @@ export function createGameStore(ports: StorePorts): GameStore {
   // A saved value may be a v2/v3 legacy record; importGame migrates it and
   // validateState proves the result before it reaches the store.
   function parseSaved(value: unknown): ReturnType<typeof validatedFromUnknown> {
-    const imported = importGame(value);
+    const imported = importGame(value, lifecyclePorts);
     if (!imported.ok) {
       return {
         ok: false,
@@ -285,7 +305,7 @@ export function createGameStore(ports: StorePorts): GameStore {
   }
 
   function fresh(error: string | null, disk: string | null, corruptRaw = disk) {
-    const created = validatedFromUnknown(createGame(8), validateState);
+    const created = validatedFromUnknown(createGame(8, lifecyclePorts), validateState);
     if (!created.ok) throw new Error("A fresh game failed validation: " + outcomeMessage(created));
     if (corruptRaw !== null) reportDamage(created.state, error, corruptRaw, corruptRaw === disk);
     else if (error) {
@@ -414,9 +434,13 @@ export function createGameStore(ports: StorePorts): GameStore {
     clearHistory: boolean,
     error: string | null,
   ): StoreMutationResult {
+    const validation = validateCandidate(next);
+    if (!validation.ok) {
+      return { ok: false, errorCode: "persist-failed", error: validation.error, snapshot };
+    }
     const before = clone(state);
     const floorBefore = undoFloor;
-    replaceContents(state, next);
+    replaceContents(state, validation.state);
     if (error) state.storageError = error;
     if (clearHistory) {
       resetJournal();
@@ -526,6 +550,16 @@ export function createGameStore(ports: StorePorts): GameStore {
       // applyCommand checks identity, validates and edits its own deep draft.
       // Its destination receives new top-level fields only after those checks.
       const next = { ...state };
+      // A divergent or adopted journal has a read-only prefix its stored base
+      // cannot rebuild. Rebase at the pre-command state so undo and redo replay
+      // from what is on screen, including external top-level edits.
+      const rebase = undoFloor > 0;
+      if (rebase) {
+        const base = clone(state);
+        delete (base as Partial<GameState>).journal;
+        base.applied = base.applied || {};
+        next.journal = { base, entries: [] };
+      }
       const outcome = asDomainOutcome(applyCommand(next, command));
       if (outcome.status !== "allowed") return outcome as DispatchResult;
       if (outcome.idempotent) return { ...outcome, persisted: true };
@@ -547,11 +581,14 @@ export function createGameStore(ports: StorePorts): GameStore {
         undoFloor = 0;
         legacyUndo = null;
         redoStack.length = 0;
-      } else if (outcome.undoable !== false) {
-        // A record-only command (notes, review, secret normalisation) changes
-        // the state without adding a history step, so it must not destroy the
-        // forward step.
-        redoStack.length = 0;
+      } else {
+        if (rebase) undoFloor = 0;
+        if (outcome.undoable !== false) {
+          // A record-only command (notes, review, secret normalisation) changes
+          // the state without adding a history step, so it must not destroy the
+          // forward step.
+          redoStack.length = 0;
+        }
       }
       publish();
       return { ...outcome, persisted: true };
@@ -640,7 +677,7 @@ export function createGameStore(ports: StorePorts): GameStore {
     },
 
     reset(count: number) {
-      return runReplacement(createGame(count), true, null);
+      return runReplacement(createGame(count, lifecyclePorts), true, null);
     },
 
     replaceState(next: GameState) {
@@ -659,6 +696,11 @@ export function createGameStore(ports: StorePorts): GameStore {
         if (rejected) {
           replaceContents(state, before);
           return { ok: false, error: "Rejected.", persisted: false, result };
+        }
+        const validation = validateCandidate(state);
+        if (!validation.ok) {
+          replaceContents(state, before);
+          return { ok: false, error: validation.error, persisted: false, result };
         }
         // Legacy escape hatch: an arbitrary mutation cannot be replayed, so it
         // keeps one snapshot and starts a fresh journal at the mutated state.
@@ -687,7 +729,7 @@ export function createGameStore(ports: StorePorts): GameStore {
     },
 
     importGame(text: string) {
-      const imported = importGame(text);
+      const imported = importGame(text, lifecyclePorts);
       if (!imported.ok) return imported;
       const integrity = journalIntegrity(imported.state);
       if (integrity) return { ok: false, error: integrity };
@@ -696,7 +738,7 @@ export function createGameStore(ports: StorePorts): GameStore {
     },
 
     exportGame(notes = state.notes) {
-      if (notes === state.notes) return exportGame(state);
+      if (notes === state.notes) return exportGame(state, lifecyclePorts);
       // The pending editor text belongs in the backup's journal as well as
       // its state, so importing or replaying the exported game recovers it.
       const backup = { ...state, storageError: null };
@@ -708,7 +750,7 @@ export function createGameStore(ports: StorePorts): GameStore {
         rulesetVersion: RULESET_VERSION,
       });
       if (result.status !== "allowed") throw new Error(result.reason);
-      return exportGame(backup);
+      return exportGame(backup, lifecyclePorts);
     },
 
     getSnapshot() {

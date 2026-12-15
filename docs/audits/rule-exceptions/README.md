@@ -4,7 +4,7 @@ Every official sentence that is not sentence-verified is either a recorded
 mechanical gap or a documented non-mechanical exception. The registers are
 split by edition and shared group:
 
-- `tb.json`, `bmr.json`, `snv.json` — role-scoped rules.
+- `tb.json`, `bmr.json`, `snv.json`, `carousel.json` — role-scoped rules.
 - `shared.json` — `role === null` categories (CORE, SETUP, NIGHT, DAY, VOTE,
   EXEC, DEATH, STATUS, INFO, WIN, ST).
 
@@ -36,7 +36,9 @@ Statuses:
 `node scripts/check-rule-exceptions.ts` proves the union of the registers
 covers exactly every official rule whose status is `ROLE_LEVEL_ONLY` or
 `ENGINE_PARTIAL`, rejects duplicates and extras, requires a pinned source and
-a non-empty reason, and requires test evidence for `covered-but-unmapped`.
+a non-empty reason, requires test evidence for `covered-but-unmapped`, and
+checks any recorded `counts`/`count` metadata against the entries. It runs in
+`npm run verify` and CI.
 
 The register does not claim 523/523. It makes every remaining sentence either
 evidenced or explicitly non-mechanical with a pinned source.

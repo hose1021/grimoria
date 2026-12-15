@@ -1,14 +1,12 @@
 ---
 name: verify-grimoria
 description: >
-  Project-local verification for Grimoria, the Blood on the Clocktower
-  Storyteller app. Drive the real built artifact at http://127.0.0.1:<port>/pocket/
-  and prove a change at three levels: focused (one browser case), PR (typecheck,
-  lint, unit tests, semantic gates, the browser cases the change touches) and
-  release (npm run verify, the full gates, all full-game scenarios, the full
-  Playwright suite, version and release preflight). Use when asked to verify,
-  prove, reproduce or smoke-test a Grimoria change, to confirm a UI fix at
-  390 px, to check a PR before review, or to validate a release candidate.
+  EXPLICIT TRIGGER: read this skill before answering any request to verify,
+  prove, reproduce, smoke-test or check a Grimoria change, run a focused browser
+  case such as seat-lock, report evidence, confirm a UI fix at 390 px, or prepare
+  PR or release verification. It names the verify.ts commands, Playwright setup,
+  evidence proof rules and feature recipes for the built artifact at
+  http://127.0.0.1:<port>/pocket/ across focused, PR and release levels.
 argument-hint: doctor | focused <check>... | pr [check]... | release
 ---
 
@@ -21,8 +19,8 @@ the proof.
 
 **Never invent a check.** If a proof needs a selector or a step the repository
 does not already exercise, add the case to `scripts/browser-check.ts` in a
-normal PR, then reference it here. The map in `features/` names the entry points;
-it never replaces the assertions.
+normal PR, then reference it here. [Features and recipes](./features.md) names
+the entry points; it never replaces the assertions.
 
 ## Launch
 
@@ -44,7 +42,18 @@ Nothing to start by hand. Each level boots the app itself:
   the only state.
 
 Playwright is external to the repository. The helper resolves it from the
-repo's own `node_modules`, or from `PLAYWRIGHT_MODULE` when set.
+repo's own `node_modules`, or from `PLAYWRIGHT_MODULE` when set. If the doctor
+fails on `playwright resolvable`, install CI's pinned version outside the repo
+and export its ESM entry:
+
+```sh
+npm install --no-save --prefix "$TMPDIR/playwright" playwright@1.65.0
+"$TMPDIR/playwright/node_modules/.bin/playwright" install chromium
+export PLAYWRIGHT_MODULE="$TMPDIR/playwright/node_modules/playwright/index.mjs"
+```
+
+Check for an existing install before downloading: on this workstation one may
+already live under `%LOCALAPPDATA%/grimoria-verify-tools/node_modules/playwright/index.mjs`.
 
 ## Doctor
 
@@ -162,20 +171,19 @@ except a manual `serve-dist.ts` you started, which `Ctrl-C` ends.
 
 ## Features
 
-- [Setup and bag](./features/setup-and-bag.md) covers building a script, seat
-  count and dealing.
-- [Seats and roles](./features/seats-and-roles.md) covers the seat ring, role
-  assignment and the locked order after the game starts.
-- [Secrets and obligations](./features/secrets-and-obligations.md) covers the
-  Storyteller secret setup and its obligation checkmarks.
-- [Night console](./features/night-console.md) covers playing a night step by
-  step and the private handoffs.
-- [Day, vote and result](./features/day-vote-result.md) covers dawn, nomination,
-  voting, execution and the game-end chronicle.
+- [Features and recipes](./features.md) merges the baseline conventions and all
+  six feature recipes (setup/bag, seats, secrets, night, day/vote/result, intel
+  notebook) with selectors, proofs and gotchas in one file.
 
-## Maintaining this helper
+## Helpers
 
-`verify.ts` exports `planSteps`, `baseEnv`, `readTree` and `proofOf`.
+`verify.ts` is the only helper. Run it from the repo root:
+
+```sh
+node .omp/skills/verify-grimoria/verify.ts <doctor|focused|pr|release> [args]
+```
+
+It exports `planSteps`, `baseEnv`, `readTree` and `proofOf`.
 `scripts/verification/verify-grimoria.test.ts` pins the plan against a hostile
 inherited environment and the provenance labels. The verification workflow runs
 that test, the `pr` and `release` levels run it as `helper-tests`, and the helper
@@ -200,4 +208,4 @@ the existing owner of each behavior:
 - `scripts/browser-check.ts` owns every browser assertion.
 - `scripts/scenarios/` owns the full-game rule scenarios.
 - `scripts/verification/gates.ts` owns the semantic trace.
-- `AGENTS.md` "Done checklist" names the checks a change must report.
+- `AGENTS.md` "Completion" names the checks a change must report.

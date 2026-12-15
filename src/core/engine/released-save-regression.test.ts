@@ -13,6 +13,7 @@ import {
   exportGame as exportSavedGame,
   importGame as parseImport,
 } from "../model/state.ts";
+import { ALL_ROLES } from "../model/rules.ts";
 import type { GameState } from "../model/types.ts";
 
 const KEY = "pg.game.v4";
@@ -37,6 +38,7 @@ function pairOf(state: TwinPairState): [string | null, string | null] {
 interface MemoryStorage extends GameStorage {
   values: Map<string, string>;
   writes: number;
+  backupText: string | null;
 }
 
 function memoryStorage(initial: string | null = null): MemoryStorage {
@@ -45,6 +47,7 @@ function memoryStorage(initial: string | null = null): MemoryStorage {
   const storage: MemoryStorage = {
     values,
     writes: 0,
+    backupText: null,
     read: () => (values.has(KEY) ? JSON.parse(values.get(KEY)!) : null),
     readRaw: () => values.get(KEY) ?? null,
     write(value: string) {
@@ -52,7 +55,10 @@ function memoryStorage(initial: string | null = null): MemoryStorage {
       values.set(KEY, value);
     },
     remove: () => void values.delete(KEY),
-    backup: () => "pg.game.broken.1",
+    backup(text: string) {
+      storage.backupText = text;
+      return "pg.game.broken.1";
+    },
     readFallback: () => null,
     readFallbacks: () => [],
     watch: () => () => {},
@@ -73,6 +79,123 @@ function storePorts(storage: GameStorage): StorePorts {
 function importCommand(text: string, id: string) {
   return applyCommand(createGame(8), { id, type: "importGame", payload: { text } });
 }
+
+type LegacyScriptCase = "manual-only" | "custom-id";
+
+// A valid v4 save whose script was written by the older engine: the legacy
+// marker sits in both the top-level state and the non-empty journal base.
+function legacyJournalSave(kind: LegacyScriptCase): string {
+  const state = createGame(7);
+  state.script =
+    kind === "manual-only"
+      ? {
+          id: "custom-tb-legacy",
+          name: "Custom TB legacy",
+          edition: "custom",
+          source: "manual",
+          author: "",
+          roles: ALL_ROLES.slice(),
+          manualOnly: false,
+        }
+      : {
+          id: "custom-draft",
+          name: "Old draft",
+          edition: "custom",
+          source: "manual",
+          author: "",
+          roles: [],
+        };
+  state.scriptId = state.script.id;
+  const applied = applyCommand(state, {
+    id: "legacy-order",
+    type: "setOrder",
+    payload: { order: state.order.slice().reverse() },
+  });
+  assert.equal(applied.status, "allowed", JSON.stringify(applied));
+  for (const target of [state, state.journal.base!]) {
+    if (kind === "manual-only") target.script.manualOnly = true;
+    else {
+      target.script.id = "custom";
+      target.scriptId = "custom";
+    }
+  }
+  return JSON.stringify(state);
+}
+
+test("legacy script state in the journal base survives import, replay, undo and export", () => {
+  for (const kind of ["manual-only", "custom-id"] as const) {
+    const text = legacyJournalSave(kind);
+    const imported = parseImport(text);
+    assert.equal(imported.ok, true, imported.ok ? "" : imported.error);
+    if (!imported.ok) continue;
+    const state = imported.state;
+    const base = state.journal.base!;
+    if (kind === "manual-only") {
+      assert.equal(state.script.manualOnly, false);
+      assert.equal(base.script.manualOnly, false);
+    } else {
+      assert.equal(state.script.id, "custom-draft");
+      assert.equal(state.scriptId, "custom-draft");
+      assert.equal(base.script.id, "custom-draft");
+      assert.equal(base.scriptId, "custom-draft");
+    }
+    assert.equal(state.journal.entries.length, 1, "journal entry survives");
+
+    const replayed = replay(state.journal);
+    assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+    if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+
+    const undone = replay({ base: state.journal.base, entries: [] });
+    assert.equal(undone.ok, true, undone.ok ? "" : undone.error);
+    if (undone.ok) assert.deepEqual(undone.state.order, createGame(7).order);
+
+    const reimported = parseImport(exportSavedGame(state));
+    assert.equal(reimported.ok, true, reimported.ok ? "" : reimported.error);
+    if (reimported.ok)
+      assert.deepEqual(canonicalState(reimported.state), canonicalState(state), "idempotent");
+    assert.equal(importCommand(text, `legacy-base-${kind}`).status, "allowed");
+  }
+});
+
+test("legacy script journal-base saves load into the store without replacement", () => {
+  for (const kind of ["manual-only", "custom-id"] as const) {
+    const text = legacyJournalSave(kind);
+    const storage = memoryStorage(text);
+    const game = createGameStore(storePorts(storage));
+    assert.equal(game.loadStatus.ok, true, game.loadStatus.error ?? "");
+    assert.equal(game.loadStatus.backupKey, null);
+    assert.equal(game.loadStatus.migrated, false);
+    assert.equal(game.state.journal.entries.length, 1, "history entries survive");
+    assert.equal(game.canUndo(), true, game.undoBlockedReason() ?? "");
+
+    assert.equal(game.undo().ok, true);
+    assert.deepEqual(game.state.order, createGame(7).order);
+    assert.equal(game.redo().ok, true);
+    assert.deepEqual(game.state.order, createGame(7).order.slice().reverse());
+
+    const exported = game.exportGame();
+    const imported = createGameStore(storePorts(memoryStorage()));
+    const result = imported.importGame(exported);
+    assert.equal(result.ok, true, result.ok ? "" : result.error);
+
+    const disk = JSON.parse(storage.readRaw()!) as GameState;
+    assert.equal(parseImport(JSON.stringify(disk)).ok, true, "written save reimports");
+  }
+});
+
+test("a legacy script journal save with a corrupt base still backs up and recovers", () => {
+  for (const kind of ["manual-only", "custom-id"] as const) {
+    const corrupted = JSON.parse(legacyJournalSave(kind)) as GameState;
+    corrupted.journal.base = { ...corrupted.journal.base!, players: null } as never;
+    const raw = JSON.stringify(corrupted);
+    const storage = memoryStorage(raw);
+    const game = createGameStore(storePorts(storage));
+    assert.equal(game.loadStatus.ok, false);
+    assert.equal(storage.backupText, raw);
+    assert.match(game.loadStatus.error ?? "", /pg\.game\.broken\.1/);
+    assert.equal(game.state.order.length, 8, "a fresh 8-player setup replaces the corrupt save");
+  }
+});
 
 test("the v0.14.0 repaired-pair save stores the repaired pair over the old journal base", () => {
   assert.deepEqual(pairOf(GAME), ["1", "6"]);

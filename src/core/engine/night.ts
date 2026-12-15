@@ -296,7 +296,9 @@ function buildTbNightQueue(state: GameState): NightStep[] {
   sequence.forEach((roleId, index) => {
     if (roleId === "minioninfo") {
       if (night !== 1 || size < 7) return;
-      const minions = living.filter((p) => roleTeam(p.roleId || "") === "minion");
+      const minions = living.filter(
+        (p) => roleTeam(p.roleId || "") === "minion" && p.roleId !== "marionette",
+      );
       const demon = living.find((p) => roleTeam(p.roleId || "") === "demon");
       if (!minions.length || !demon) return;
       steps.push(
@@ -312,11 +314,13 @@ function buildTbNightQueue(state: GameState): NightStep[] {
       if (night !== 1 || size < 7) return;
       const demon = living.find((p) => roleTeam(p.roleId || "") === "demon");
       if (!demon) return;
+      const marionette = living.find((p) => p.roleId === "marionette");
       steps.push(
         makeSystemStep(state, index, "demoninfo", {
           actorIds: [demon.id],
           demonId: demon.id,
           bluffs: (state.bluffs || []).slice(),
+          ...(marionette ? { marionetteId: marionette.id } : {}),
         }),
       );
       return;
@@ -386,21 +390,29 @@ export function buildMixedNightQueue(
 function buildMixedSystemSteps(state: GameState, night: number): NightStep[] {
   if (night !== 1 || orderedPlayers(state).length < 7) return [];
   const living = livingPlayers(state);
-  const minions = living.filter((player) => roleTeam(player.roleId || "") === "minion");
+  const minions = living.filter(
+    (player) => roleTeam(player.roleId || "") === "minion" && player.roleId !== "marionette",
+  );
   const demon = living.find((player) => roleTeam(player.roleId || "") === "demon");
-  if (!minions.length || !demon) return [];
+  const marionette = living.find((player) => player.roleId === "marionette");
+  if (!demon) return [];
   const order = officialNightOrder(1);
   const lunatic = living.find((player) => player.roleId === "lunatic") ?? null;
   return [
-    makeSystemStep(state, order.indexOf("minioninfo"), "minioninfo", {
-      actorIds: minions.map((player) => player.id),
-      demonId: demon.id,
-    }),
+    ...(minions.length
+      ? [
+          makeSystemStep(state, order.indexOf("minioninfo"), "minioninfo", {
+            actorIds: minions.map((player) => player.id),
+            demonId: demon.id,
+          }),
+        ]
+      : []),
     makeSystemStep(state, order.indexOf("demoninfo"), "demoninfo", {
       actorIds: [demon.id],
       demonId: demon.id,
       bluffs: (state.bluffs || []).slice(),
       lunaticId: lunatic ? lunatic.id : null,
+      ...(marionette ? { marionetteId: marionette.id } : {}),
     }),
   ];
 }
@@ -495,12 +507,15 @@ export function pruneDeadSteps(state: GameState, ports: CommandExecutionContext)
 }
 
 /**
- * Plague Doctor r3455: when the Plague Doctor dies, the Storyteller gains a
- * Minion ability. The engine cannot use that ability; it records the trigger
- * for the host, once per death.
+ * Plague Doctor r3455: when a sober and healthy Plague Doctor dies, the
+ * Storyteller gains a Minion ability. An impaired death adds no trigger, even
+ * when the Plague Doctor becomes healthy later. The engine cannot use that
+ * ability; it records the trigger for the host, once per death.
  */
 function logPlagueDoctorDeath(state: GameState, ports: CommandExecutionContext) {
-  const death = state.deaths.find((entry) => entry.roleId === "plaguedoctor");
+  const death = state.deaths.find(
+    (entry) => entry.roleId === "plaguedoctor" && entry.impaired !== true,
+  );
   if (!death) return;
   const title = "Чумной доктор: смерть";
   if (state.log.some((entry) => entry.title === title)) return;
@@ -1327,6 +1342,7 @@ export function completeSystemStep(
       kind: "demon-info",
       bluffs: step.bluffs,
       lunaticId: step.lunaticId ?? null,
+      ...(typeof step.marionetteId === "string" ? { marionetteId: step.marionetteId } : {}),
       actorIds: step.actorIds,
     };
   } else {

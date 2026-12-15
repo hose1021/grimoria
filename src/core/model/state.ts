@@ -23,7 +23,7 @@ import {
 import { AL_VS_AL_ROLES, troubleBrewingScript } from "./scripts.ts";
 import { scriptRunsAutomatically } from "./script-definition.ts";
 import { effectGraph } from "./effect-graph.ts";
-import type { CommandExecutionContext } from "./ports.ts";
+import type { ClockPort } from "./ports.ts";
 import { systemPorts } from "./ports.ts";
 import { cloneValidated, legacyArray, legacyRecord, validatedFromUnknown } from "./validated.ts";
 
@@ -42,7 +42,7 @@ export const STORAGE_KEY = "pg.game.v4";
 export const LEGACY_KEY = "pg.game.v3";
 export const LEGACY_V2_KEY = "pg.game.v2";
 
-export function nowIso(ports: CommandExecutionContext = systemPorts) {
+export function nowIso(ports: ClockPort = systemPorts) {
   return ports.clock.now();
 }
 
@@ -118,10 +118,7 @@ export function placeJournal(state: GameState, journal: GameJournal): void {
   if (!placed) setOwnProperty(state, "journal", journal);
 }
 
-export function createGame(
-  count: number = 8,
-  ports: CommandExecutionContext = systemPorts,
-): GameState {
+export function createGame(count: number = 8, ports: ClockPort = systemPorts): GameState {
   const size = Math.max(5, Math.min(15, Number(count) || 8));
   const players: Record<string, Player> = {};
   const order = [];
@@ -341,7 +338,7 @@ export function realTeamOf(player: Player | null | undefined): Alignment | null 
 
 export function effectiveRoleId(player: Player | null | undefined): RoleId | null {
   if (!player) return null;
-  if (player.roleId === "drunk") return player.shownRoleId;
+  if (player.roleId === "drunk" || player.roleId === "marionette") return player.shownRoleId;
   return player.roleId;
 }
 
@@ -399,13 +396,13 @@ export function publicGameView(state: GameState) {
 // Migration and validation
 
 // Legacy saves are an untyped external boundary; the migration normalizes them.
-export function migrateV2(old: Record<string, unknown>): GameState {
+export function migrateV2(old: Record<string, unknown>, ports: ClockPort = systemPorts): GameState {
   const oldPlayers = object(old.players) ? old.players : {};
   const count =
     Array.isArray(old.order) && old.order.length
       ? old.order.length
       : Object.keys(oldPlayers).length || 8;
-  const state = createGame(count);
+  const state = createGame(count, ports);
   state.migratedFrom = "v2";
   state.createdAt = typeof old.updatedAt === "string" ? old.updatedAt : state.createdAt;
   state.notes = typeof old.notes === "string" ? old.notes : "";
@@ -537,7 +534,7 @@ function scriptOf(value: Record<string, unknown>, roles: RoleId[]): Script | nul
   };
 }
 
-export function normalizeScriptState(value: unknown): unknown {
+function normalizeOwnScriptState(value: unknown): unknown {
   if (!object(value)) return value;
   const script = value.script;
   if (!object(script)) return value;
@@ -558,6 +555,13 @@ export function normalizeScriptState(value: unknown): unknown {
     if (!candidate || !scriptRunsAutomatically(candidate)) script.manualOnly = true;
   }
   return value;
+}
+
+export function normalizeScriptState(value: unknown): unknown {
+  const normalized = normalizeOwnScriptState(value);
+  if (object(normalized) && object(normalized.journal) && object(normalized.journal.base))
+    normalizeOwnScriptState(normalized.journal.base);
+  return normalized;
 }
 
 // Check the external shape before running algorithms that require a game state.
@@ -1150,6 +1154,7 @@ function repairEvilTwinPair(state: GameState) {
 // Imported files are an untyped external boundary; every field is validated.
 export function importGame(
   value: unknown,
+  ports: ClockPort = systemPorts,
 ):
   | { ok: true; state: GameState }
   | { ok: false; error: string; errorCode?: string; errors?: string[] } {
@@ -1172,7 +1177,7 @@ export function importGame(
   }
   if (candidate.v === 2 || candidate.v === 3) {
     try {
-      const migrated = candidate.v === 2 ? migrateV2(candidate) : migrateV3(candidate);
+      const migrated = candidate.v === 2 ? migrateV2(candidate, ports) : migrateV3(candidate);
       const errors = validateStateStructure(migrated);
       if (errors.length) return { ok: false, error: errors.join(" ") };
       const graph = effectGraph(migrated);
@@ -1222,7 +1227,7 @@ export function importGame(
  * `state.applied` identities sanitize nothing. The envelope and the console
  * warn that the file holds secrets.
  */
-export function exportGame(state: GameState, ports: CommandExecutionContext = systemPorts): string {
+export function exportGame(state: GameState, ports: ClockPort = systemPorts): string {
   return JSON.stringify(
     {
       format: "pocket-grimoire",

@@ -127,7 +127,7 @@ function impairing(effect: Effect): boolean {
 
 function validSource(effect: Effect, players: Record<string, Player>): boolean {
   const source = effect.sourceId == null ? null : players[effect.sourceId];
-  if (!source || source.roleId === "drunk") return false;
+  if (!source || source.roleId === "drunk" || source.roleId === "marionette") return false;
   // A permanent effect outlives its source (the Snake Charmer's poison, the
   // Goon's drunk).
   if (effect.permanent === true) return true;
@@ -237,7 +237,8 @@ function resolveOrdered(
 ): ResolveResult {
   const impaired: Set<string> = new Set();
   for (const player of Object.values(players)) {
-    if (player && player.roleId === "drunk") impaired.add(String(player.id));
+    if (player && (player.roleId === "drunk" || player.roleId === "marionette"))
+      impaired.add(String(player.id));
   }
 
   const sorted = topological(list, assumedActive);

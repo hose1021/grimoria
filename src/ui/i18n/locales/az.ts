@@ -1264,6 +1264,7 @@ export default {
     "Hekayəçi bu qabiliyyəti həll edir və ya yoxlayır; tətbiq yalnız seçimi qeyd edir.",
   "roleSupport.detail.unsupported": "Mühərrik bu qabiliyyəti modelləşdirmir; onu masada həll edin.",
   lunaticReveal: "Dəli: {name}.",
+  marionetteReveal: "Marionet: {name}.",
 
   bmrOutcome: "Gecənin nəticəsi",
   bmrHostRuns: "Qabiliyyəti hekayəçi icra edir. Ölümləri və dirilmələri qeyd edin.",

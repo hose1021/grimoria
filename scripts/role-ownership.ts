@@ -5,7 +5,11 @@
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CHARACTERS, type SupportedRoleId } from "../src/core/model/role-ids.ts";
+import {
+  CHARACTERS,
+  CAROUSEL_CHARACTERS,
+  type SupportedRoleId,
+} from "../src/core/model/role-ids.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const output = join(root, "docs/role-ownership.md");
@@ -70,9 +74,11 @@ export function roleModules(): ModuleFacts[] {
     const declaration = /id:\s*"([^"]+)"/.exec(source);
     if (!declaration) continue;
     // The edition lives in the character registry, not in the module.
-    const edition = Object.hasOwn(CHARACTERS, declaration[1]!)
-      ? CHARACTERS[declaration[1]! as SupportedRoleId].edition
-      : "unknown";
+    const edition = Object.hasOwn(CAROUSEL_CHARACTERS, declaration[1]!)
+      ? CAROUSEL_CHARACTERS[declaration[1]! as keyof typeof CAROUSEL_CHARACTERS].edition
+      : Object.hasOwn(CHARACTERS, declaration[1]!)
+        ? CHARACTERS[declaration[1]! as SupportedRoleId].edition
+        : "unknown";
     const declares: string[] = [];
     if (/\bnightStep\s*:/.test(source)) declares.push("nightStep");
     if (/\bfirstNightStep\s*:/.test(source)) declares.push("firstNightStep");

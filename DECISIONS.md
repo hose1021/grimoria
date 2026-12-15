@@ -111,3 +111,10 @@ Each entry is a dated heading followed by exactly four bullets: `Date`, `Decisio
 - Decision: Commits, pushes, tags and publication from this repository need no separate request. Destructive git and filesystem commands are allowed inside this repository and its `../grimoria-*` worktrees.
 - Reason: The owner removed the per-action confirmation. The repository and its worktrees are the owner's.
 - Consequence: Paths outside the repository keep the default caution, and the shared-checkout git guard still protects a checkout another session is using.
+
+## 2026-12-15 - Exact-head green checks gate merges and Pages
+
+- Date: 2026-12-15
+- Decision: Required checks run on the exact pull request head and on pushes to `main`; required status checks are enforced on `dev` and `main` with admin enforcement; the Specifications risk check no longer exempts `dev` or `main` heads; the Pages workflow requires green exact-head check runs and verifies the built `VERSION` and release handoff before deploy.
+- Reason: Failed jobs merged into `dev` and `main` and a release PR described a metadata-only diff that included gameplay code. A skipped required check also counted as passing.
+- Consequence: No required job may carry a skip condition; every required job, including mutation probes, must be green on the verified head before merge, and Pages refuses to deploy a commit without that evidence.

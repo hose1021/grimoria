@@ -36,6 +36,7 @@ export type InfoResult = {
   bluffs?: string[];
   demonId?: string | null;
   lunaticId?: string | null;
+  marionetteId?: string | null;
   playerId?: string | null;
 };
 
@@ -149,7 +150,8 @@ function preparedInfo(
   if (!setup) {
     // The night start refuses a Drunk without a prepared false answer, so only
     // a game saved before that check has none: the host is offered a default.
-    if (actor && actor.roleId === "drunk") {
+    // A Marionette shown this role has the same masked false answer.
+    if (actor && (actor.roleId === "drunk" || actor.roleId === "marionette")) {
       const options = [...possible];
       if (zeroAnswered) options.push("zero");
       return {
@@ -442,6 +444,7 @@ function rawInfoForStep(
         kind: "demon-info",
         bluffs: step.bluffs || [],
         lunaticId: (step.lunaticId as string | null | undefined) ?? null,
+        marionetteId: typeof step.marionetteId === "string" ? step.marionetteId : null,
       };
     }
     if (step.system === "minioninfo") {

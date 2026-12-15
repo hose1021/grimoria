@@ -1138,6 +1138,7 @@ export const browserCases: BrowserCase[] = [
   { name: "privacy and seat", run: legacyPrivacyAndSeat, focused: false },
   { name: "routes and sheet", run: legacyRoutesAndSheet, focused: false },
   { name: "offline and update", run: legacyOfflineAndUpdate, focused: false },
+  { name: "offline-role-art", run: offlineRoleArt, focused: true },
   { name: "phone acceptance", run: legacyPhoneAcceptance, focused: false },
   { name: "reference-reading", run: referenceReading, focused: true },
   { name: "language-retry", run: languageRetry, focused: true },
@@ -1152,10 +1153,14 @@ export const browserCases: BrowserCase[] = [
   { name: "random-swap", run: randomTabSwap, focused: true },
   { name: "no-beta-labels", run: officialScriptsAreNotBeta, focused: true },
   { name: "alvsal-setup", run: alVsAlScenarioPersists, focused: true },
+  { name: "alvsal-surfaces-bag", run: alVsAlSurfacesBag, focused: true },
+  { name: "alvsal-surfaces-home", run: alVsAlSurfacesHome, focused: true },
+  { name: "alvsal-surfaces-help", run: alVsAlSurfacesHelp, focused: true },
   { name: "alhadikhia-choices", run: alHadikhiaChoices, focused: true },
   { name: "harpy-madness", run: harpyMadness, focused: true },
   { name: "alsaahir-guess", run: alsaahirGuess, focused: true },
   { name: "marionette-setup", run: marionetteSetup, focused: true },
+  { name: "marionette-first-night", run: marionetteFirstNight, focused: true },
   { name: "role-corrections", run: currentScriptRoleCorrections, focused: true },
   { name: "madness-execution", run: madnessExecutionFromTable, focused: true },
   { name: "abnormal-ledger", run: abnormalLedgerNeedsAWake, focused: true },
@@ -4133,6 +4138,296 @@ async function alVsAlScenarioPersists() {
   await settled();
 }
 
+// #816 F-07: the custom manual picker and pool editor list all 82 implemented
+// characters, including the ten carousel roles, while official scripts stay
+// scoped to their own role pool.
+async function alVsAlSurfacesBag() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const custom = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const script = {
+      id: "custom-alvsal-surfaces",
+      name: "Custom surfaces",
+      edition: "custom",
+      source: "file",
+      roles: ["chef", "empath", "monk", "poisoner", "imp"],
+    };
+    const roles = ["chef", "empath", "monk", "poisoner", "imp"];
+    const result = store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: { script, count: 5, resetRoster: true, phase: "setup", roles, bluffs: [] },
+      },
+    });
+    return result.status;
+  });
+  assert.equal(custom, "allowed", "the custom script seeds cleanly");
+  await route("/bag");
+  await page.locator('[data-tab="manual"]').click();
+  assert.equal(
+    await page.locator(".bag-role").count(),
+    82,
+    "the custom manual picker lists all 82 implemented characters",
+  );
+  for (const id of ["harpy", "marionette", "alhadikhia", "general"]) {
+    assert.equal(
+      await page.locator(`.bag-role[data-role="${id}"]`).count(),
+      1,
+      `the custom manual picker offers ${id}`,
+    );
+  }
+  const harpy = page.locator('.bag-role[data-role="harpy"]');
+  await harpy.scrollIntoViewIfNeeded();
+  await harpy.click();
+  const picked = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    return { roles: store.state.setup.roles.slice(), pool: store.state.script.roles.slice() };
+  });
+  assert.ok(picked.roles.includes("harpy"), "the custom picker adds Harpy to the bag");
+  assert.ok(picked.pool.includes("harpy"), "the custom picker adds Harpy to the pool");
+
+  await page.locator('[data-act="edit-pool"]').click();
+  assert.equal(
+    await page.locator(".bag-role").count(),
+    82,
+    "the custom pool editor lists all 82 implemented characters",
+  );
+  const pooledHarpy = page.locator('.bag-role[data-role="harpy"]');
+  await pooledHarpy.scrollIntoViewIfNeeded();
+  await pooledHarpy.click();
+  const marionette = page.locator('.bag-role[data-role="marionette"]');
+  await marionette.scrollIntoViewIfNeeded();
+  await marionette.click();
+  const pooled = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    return { roles: store.state.setup.roles.slice(), pool: store.state.script.roles.slice() };
+  });
+  assert.equal(pooled.pool.includes("harpy"), false, "the pool editor removes Harpy");
+  assert.equal(pooled.roles.includes("harpy"), false, "removing from the pool drops the bag pick");
+  assert.equal(pooled.pool.includes("marionette"), true, "the pool editor adds Marionette");
+
+  const official = await page.evaluate(async () => {
+    const { store, scripts } = await window.PG_MODULES();
+    const result = store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: {
+          script: scripts.alVsAlScript(),
+          count: 7,
+          resetRoster: true,
+          phase: "setup",
+          roles: ["marionette", "chef", "empath", "dreamer", "savant", "seamstress", "alhadikhia"],
+          bluffs: ["alsaahir", "fisherman", "general"],
+          marionetteShownId: "librarian",
+        },
+      },
+    });
+    return result.status;
+  });
+  assert.equal(official, "allowed", "the official AL VS AL script seeds cleanly");
+  await route("/bag");
+  await page.locator('[data-tab="manual"]').click();
+  assert.equal(
+    await page.locator(".bag-role").count(),
+    24,
+    "an official script picker stays scoped to its 24 roles",
+  );
+  assert.equal(
+    await page.locator('.bag-role[data-role="monk"]').count(),
+    0,
+    "the official AL VS AL picker does not offer an off-script role",
+  );
+}
+
+// #816 F-09: the home first-night list follows the active script's roster for
+// AL VS AL and custom scripts instead of printing the Trouble Brewing order.
+async function alVsAlSurfacesHome() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const openHome = async () => {
+    await page.evaluate(() => {
+      history.pushState(null, "", "/pocket/");
+      dispatchEvent(new PopStateEvent("popstate"));
+    });
+    await page.waitForFunction(() => document.body.dataset.route === "home");
+    await settled();
+  };
+  const nightIds = () =>
+    page.evaluate(() => {
+      const byName = new Map((window.PG?.roles ?? []).map((role) => [role.name, role.id]));
+      return [...document.querySelectorAll('section[aria-labelledby="home-night"] ol li')].map(
+        (node) => {
+          const name =
+            node.querySelector(":scope > span:nth-child(3) > span")?.textContent?.trim() ?? "";
+          return byName.get(name) ?? name;
+        },
+      );
+    });
+
+  const seeded = await page.evaluate(async () => {
+    const { store, scripts } = await window.PG_MODULES();
+    const result = store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: {
+          script: scripts.alVsAlScript(),
+          count: 7,
+          resetRoster: true,
+          phase: "setup",
+          roles: ["marionette", "chef", "empath", "dreamer", "savant", "seamstress", "alhadikhia"],
+          bluffs: ["alsaahir", "fisherman", "general"],
+          marionetteShownId: "librarian",
+        },
+      },
+    });
+    return result.status;
+  });
+  assert.equal(seeded, "allowed", "the AL VS AL state seeds cleanly");
+  await openHome();
+  assert.deepEqual(
+    await nightIds(),
+    [
+      "marionette",
+      "poisoner",
+      "harpy",
+      "librarian",
+      "investigator",
+      "chef",
+      "empath",
+      "dreamer",
+      "seamstress",
+      "balloonist",
+      "bountyhunter",
+      "spy",
+      "general",
+    ],
+    "home shows the AL VS AL first-night order",
+  );
+
+  const custom = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const result = store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: {
+          script: {
+            id: "custom-home-order",
+            name: "Custom home order",
+            edition: "custom",
+            source: "file",
+            roles: ["chef", "empath", "soldier", "poisoner", "imp"],
+          },
+          count: 5,
+          resetRoster: true,
+          phase: "setup",
+          roles: ["chef", "empath", "soldier", "poisoner", "imp"],
+          bluffs: [],
+        },
+      },
+    });
+    return result.status;
+  });
+  assert.equal(custom, "allowed", "the custom single-edition script seeds cleanly");
+  await openHome();
+  assert.deepEqual(
+    await nightIds(),
+    ["poisoner", "chef", "empath"],
+    "home shows the custom script's own first-night order",
+  );
+}
+
+// #816 F-10: /help names every supported role and the current carousel roles in
+// RU, EN and AZ without leaving raw system.* keys in the night orders.
+async function alVsAlSurfacesHelp() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const expected = {
+    ru: {
+      harpy: "Гарпия",
+      marionette: "Марионетка",
+      alhadikhia: "Аль-Адихия",
+      general: "Генерал",
+    },
+    en: { harpy: "Harpy", marionette: "Marionette", alhadikhia: "Al-Hadikhia", general: "General" },
+    az: {
+      harpy: "Harpiya",
+      marionette: "Marionetka",
+      alhadikhia: "Əl-Hadixiya",
+      general: "General",
+    },
+  } as const;
+  const seeded = await page.evaluate(async () => {
+    const { store, scripts } = await window.PG_MODULES();
+    const result = store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: {
+          script: scripts.alVsAlScript(),
+          count: 7,
+          resetRoster: true,
+          phase: "setup",
+          roles: ["marionette", "chef", "empath", "dreamer", "savant", "seamstress", "alhadikhia"],
+          bluffs: ["alsaahir", "fisherman", "general"],
+          marionetteShownId: "librarian",
+        },
+      },
+    });
+    return result.status;
+  });
+  assert.equal(seeded, "allowed", "the AL VS AL state seeds cleanly");
+  await route("/help");
+  await page.waitForSelector(".help");
+  const setHelpLang = async (lang: string) => {
+    if ((await page.evaluate(() => document.documentElement.lang)) === lang) return;
+    const toggle = page.locator("[data-app-bar-toggle]");
+    if ((await toggle.isVisible()) && (await toggle.getAttribute("aria-expanded")) !== "true") {
+      await toggle.click();
+    }
+    await page.locator("[data-app-bar-menu] .lang-switch").selectOption(lang);
+    await page.waitForFunction((code) => document.documentElement.lang === code, lang);
+    await page.waitForSelector(".help");
+    await settled();
+  };
+  const initialLang = await page.evaluate(() => document.documentElement.lang);
+  try {
+    for (const lang of ["ru", "en", "az"] as const) {
+      await setHelpLang(lang);
+      await page.waitForSelector(".help");
+      await settled();
+      const names = expected[lang];
+      const text = await page.locator(".help").innerText();
+      assert.doesNotMatch(text, /\bsystem\.[a-z]/i, lang + ": /help shows no raw system.* keys");
+      assert.equal(
+        await page.locator(".help-role").count(),
+        82,
+        lang + ": /help lists all 82 implemented roles",
+      );
+      const roles = await page.locator(".help-roles").innerText();
+      for (const id of ["harpy", "marionette", "alhadikhia", "general"] as const) {
+        assert.ok(roles.includes(names[id]), `${lang}: /help names ${id} as ${names[id]}`);
+      }
+      const orders = page.locator(".help-order");
+      const first = await orders.nth(0).innerText();
+      const other = await orders.nth(1).innerText();
+      const positions = [names.marionette, names.harpy, names.general].map((name) =>
+        first.indexOf(name),
+      );
+      assert.ok(
+        positions.every((index) => index >= 0),
+        lang + ": the first-night list names the carousel roles",
+      );
+      assert.ok(
+        positions[0]! < positions[1]! && positions[1]! < positions[2]!,
+        lang + ": the first-night list keeps the AL VS AL order",
+      );
+      assert.ok(
+        other.includes(names.alhadikhia),
+        lang + ": the other-night list names Al-Hadikhia",
+      );
+    }
+  } finally {
+    await setHelpLang(initialLang);
+  }
+}
+
 // #481: the Al-Hadikhia's three live or die choices are recorded through the
 // step sheet, and the engine applies the deaths from them.
 async function alHadikhiaChoices() {
@@ -4485,6 +4780,103 @@ async function marionetteSetup() {
   assert.equal(after.shown, "mayor", "the Marionette sees the chosen good character");
   assert.equal(after.team, "evil", "the Marionette is evil in the host data");
   await page.screenshot({ path: join(screenshots, "marionette-setup-390.png") });
+}
+
+async function marionetteFirstNight() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seeded = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const roles = [
+      "librarian",
+      "investigator",
+      "chef",
+      "empath",
+      "dreamer",
+      "savant",
+      "seamstress",
+      "sweetheart",
+      "barber",
+      "recluse",
+      "drunk",
+      "poisoner",
+      "spy",
+      "baron",
+      "bountyhunter",
+      "general",
+      "balloonist",
+      "alsaahir",
+      "fisherman",
+      "banshee",
+      "plaguedoctor",
+      "harpy",
+      "marionette",
+      "alhadikhia",
+    ];
+    const script = {
+      id: "alvsal",
+      name: "AL VS AL 2.3",
+      edition: "custom",
+      source: "official",
+      author: "Ekin",
+      roles,
+    };
+    const bag = store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: {
+          script,
+          count: 7,
+          resetRoster: true,
+          roles: ["marionette", "chef", "empath", "dreamer", "savant", "seamstress", "alhadikhia"],
+          bluffs: ["alsaahir", "fisherman", "general"],
+          marionetteShownId: "librarian",
+        },
+      },
+    });
+    if (bag.status !== "allowed") return { error: "bag", bag };
+    const started = store.dispatch({
+      type: "startGame",
+      payload: {
+        options: {
+          assignment: {
+            "1": "marionette",
+            "2": "alhadikhia",
+            "3": "chef",
+            "4": "empath",
+            "5": "dreamer",
+            "6": "savant",
+            "7": "seamstress",
+          },
+        },
+      },
+    });
+    if (started.status !== "allowed") return { error: "start", started };
+    const state = store.state;
+    return {
+      error: null,
+      hasMinionInfo: state.night.queue.some((step) => step.system === "minioninfo"),
+      librarianActor:
+        state.night.queue.find((step) => step.roleId === "librarian")?.actorId ?? null,
+      marionetteId:
+        state.night.queue.find((step) => step.system === "demoninfo")?.marionetteId ?? null,
+    };
+  });
+  assert.equal(seeded.error, null, JSON.stringify(seeded));
+  assert.equal(seeded.hasMinionInfo, false, "the Marionette alone has no minion-info wake");
+  assert.equal(seeded.librarianActor, "1", "the Marionette wakes as the shown Librarian");
+  assert.equal(seeded.marionetteId, "1", "the Demon's step names the Marionette player");
+  await route("/table");
+  await settled();
+  await page.locator('[data-act="complete"]').click();
+  await settled();
+  await page.locator('[data-act="show-info"]').click();
+  await page.waitForSelector("[data-info-marionette]");
+  assert.match(
+    await page.locator("[data-info-marionette]").innerText(),
+    /Игрок 1|Player 1/,
+    "the Demon card identifies the Marionette seat",
+  );
+  await page.screenshot({ path: join(screenshots, "marionette-first-night-390.png") });
 }
 
 async function savedCustomBagRestoresPool() {
@@ -9715,7 +10107,7 @@ async function artistVortoxWarning() {
           expires: null,
           active: true,
         });
-      if (variant === "artist-alone") game.players["4"].roleId = "mutant";
+      if (variant === "artist-alone") game.players["4"].roleId = "barber";
       return store.replaceState(game);
     }, variant);
     assert.equal(result.ok, true, variant + ": " + JSON.stringify(result));
@@ -11115,8 +11507,8 @@ async function legacyScriptSwitching() {
   assert.match(await page.locator(".setup-brand small").innerText(), /browser script/i);
   assert.equal(
     await page.locator(".bag-role").count(),
-    72,
-    "custom mode exposes the full 72-role catalog",
+    82,
+    "custom mode exposes the full 82-role catalog",
   );
   const shownRoles = await page
     .locator(".bag-role")
@@ -13382,6 +13774,60 @@ async function legacyRoutesAndSheet() {
   await route("/table");
 }
 
+async function offlineRoleArt() {
+  await page.waitForFunction(
+    async () => !!(await navigator.serviceWorker.getRegistration())?.active,
+    { timeout: 30000 },
+  );
+  await page.reload();
+  await page.waitForSelector(".host");
+  const carousel = [
+    "harpy",
+    "marionette",
+    "alhadikhia",
+    "bountyhunter",
+    "alsaahir",
+    "balloonist",
+    "plaguedoctor",
+    "banshee",
+    "fisherman",
+    "general",
+  ];
+  try {
+    await context.setOffline(true);
+    await page.goto(new URL("sheet/en/alvsal", url).href);
+    await page.waitForSelector('[data-role-id="alhadikhia"]');
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll(".sheet-role img")].every(
+        (img) => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0,
+      ),
+    );
+    const sheetImages = await page
+      .locator(".sheet-role img")
+      .evaluateAll((images) => images.map((img) => img.getAttribute("src") ?? ""));
+    assert.equal(sheetImages.length, 24, "the offline AL VS AL sheet shows all 24 characters");
+    for (const id of carousel) {
+      assert.ok(
+        sheetImages.some((src) => src.includes(`/assets/img/roles/${id}_`)),
+        `${id} art is read from the offline cache`,
+      );
+    }
+    await page.goto(new URL("reference/harpy", url).href);
+    await page.waitForSelector("article img");
+    await page.waitForFunction(() => {
+      const image = document.querySelector("article img") as HTMLImageElement | null;
+      return Boolean(image?.complete && image.naturalWidth > 0);
+    });
+    assert.match(
+      (await page.locator("article img").getAttribute("src")) ?? "",
+      /\/assets\/img\/roles\/harpy_e\.webp$/,
+      "the offline reference shows the carousel role art",
+    );
+  } finally {
+    await context.setOffline(false);
+  }
+}
+
 async function legacyOfflineAndUpdate() {
   // Project-subpath offline bootstrap, including dynamically imported engine modules.
   await page.waitForFunction(
@@ -13416,10 +13862,10 @@ async function legacyOfflineAndUpdate() {
   );
   await context.setOffline(false);
 
-  // Fast update (issue #156): the app checks for a deploy as soon as it opens,
-  // applies what that check installs without a prompt, and never lets a failed
-  // save hold the update back. A deploy found while the page stays open keeps
-  // the prompt.
+  // Fast update (issue #156): the app checks for a deploy as soon as it opens
+  // and applies what that check installs without a prompt once its save
+  // preflight succeeds. A deploy found while the page stays open keeps the
+  // prompt, and a failed save holds the update back in every phase (#814).
   const swSource = await readFile(join(dist, "sw.js"), "utf8");
   const baseCache = /const CACHE = "([^"]+)";/.exec(swSource)![1];
   const versionSource = (cache: string) => swSource.replace(baseCache, cache);
@@ -13804,6 +14250,60 @@ async function legacyOfflineAndUpdate() {
   assert.equal(await workerVersion(), fifthCache, "the new worker controls the reloaded app");
   assert.equal(await workerVersion(otherTab), fifthCache, "every window runs the new worker");
   await otherTab.close();
+
+  // Issue #814: setup and over are not active games, yet a failed save still
+  // cancels the update reload and keeps the pending note in the editor.
+  const setupPrepared = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const result = store.dispatch({ type: "newGame", payload: { count: 8 } });
+    return result.status;
+  });
+  assert.equal(setupPrepared, "allowed", "the setup game is prepared for the update preflight");
+  const sixthCache = "pg-static-browsercheck-v6";
+  await deploy(sixthCache);
+  const setupLoads = await loadCount();
+  await page.evaluate(async () => {
+    const { KEY } = (await window.PG_MODULES()).store;
+    window.__pgSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === KEY) throw new Error("Quota exceeded");
+      return window.__pgSetItem!.call(this, key, value);
+    };
+  });
+  await page.locator('[data-act="menu"]').focus();
+  await page.keyboard.press("Enter");
+  await page.locator("[data-notes]").fill("Unsaved setup update note");
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("[data-notes]", { state: "detached" });
+  await page.locator("#update-now").click();
+  await page.waitForSelector('#update-banner[data-state="saveFailed"]');
+  assert.equal(await loadCount(), setupLoads, "a failed setup save keeps the page open");
+  assert.equal(await workerVersion(), fifthCache);
+  assert.notEqual(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.notes),
+    "Unsaved setup update note",
+    "a rejected setup note is still a draft",
+  );
+  await page.locator('[data-act="menu"]').focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await page.locator("[data-notes]").inputValue(), "Unsaved setup update note");
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("[data-notes]", { state: "detached" });
+  await page.evaluate(() => {
+    if (!window.__pgSetItem) return;
+    Storage.prototype.setItem = window.__pgSetItem;
+    delete window.__pgSetItem;
+  });
+  const setupLoadsBeforeRetry = await loadCount();
+  await page.locator("#update-now").click();
+  await waitForLoads(page, setupLoadsBeforeRetry + 1);
+  await page.waitForSelector(".host");
+  assert.equal(await workerVersion(), sixthCache);
+  assert.equal(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.notes),
+    "Unsaved setup update note",
+    "the setup retry persists the note before reload",
+  );
 
   // The pre-#11 client scenario needed the unbundled source tree. The worker
   // protocol it exercised (activation, cache pruning) is covered by

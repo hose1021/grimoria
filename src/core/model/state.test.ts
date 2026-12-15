@@ -2,16 +2,28 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   createGame,
+  effectiveRoleId,
   exportGame,
+  hasAbility,
+  hasTrueAbility,
   importGame,
+  migrateV2,
   migrateV3,
   normalizeScriptState,
   publicGameView,
+  realTeamOf,
   validateState,
 } from "./state.ts";
 import { ALL_ROLES } from "./rules.ts";
 import { AL_VS_AL_ROLES, alVsAlScript } from "./scripts.ts";
+import { createExecutionContext } from "./ports.ts";
 import type { Effect } from "./types.ts";
+
+const FIXED_NOW = "2030-01-02T03:04:05.000Z";
+const fixedPorts = createExecutionContext(
+  () => FIXED_NOW,
+  () => 0.5,
+);
 
 // The saved game is an external boundary. `validateState` is the only gate
 // between a saved or imported game and the engine, so an effect that reaches
@@ -291,6 +303,68 @@ test("a legacy single-edition script loses a stray manual-only flag (SYS-SCRIPTS
   assert.deepEqual(validateState(state), []);
 });
 
+test("legacy script normalization reaches the journal base and stays idempotent", () => {
+  const cases = [
+    {
+      script: {
+        id: "custom-tb-legacy",
+        name: "Custom TB legacy",
+        edition: "custom" as const,
+        source: "manual",
+        author: "",
+        roles: ALL_ROLES.slice(),
+        manualOnly: true,
+      },
+      check: (target: { script: { id: string; manualOnly?: boolean }; scriptId: string }) => {
+        assert.equal(target.script.manualOnly, false);
+      },
+    },
+    {
+      script: {
+        id: "custom",
+        name: "Old draft",
+        edition: "custom" as const,
+        source: "manual",
+        author: "",
+        roles: [],
+      },
+      check: (target: { script: { id: string }; scriptId: string }) => {
+        assert.equal(target.script.id, "custom-draft");
+        assert.equal(target.scriptId, "custom-draft");
+      },
+    },
+  ];
+  for (const { script, check } of cases) {
+    const state = createGame(7);
+    state.script = { ...script, roles: script.roles.slice() };
+    state.scriptId = script.id;
+    const base = createGame(7);
+    delete (base as Partial<typeof base>).journal;
+    base.script = { ...script, roles: script.roles.slice() };
+    base.scriptId = script.id;
+    state.journal = { base, entries: [] };
+    normalizeScriptState(state);
+    check(state);
+    check(base);
+    assert.deepEqual(validateState(state), []);
+    const once = JSON.stringify(state);
+    normalizeScriptState(state);
+    assert.equal(JSON.stringify(state), once, "normalization is idempotent");
+  }
+});
+
+test("effectiveRoleId follows the Marionette's shown good character while the team stays evil (CAR-MARIONETTE-01)", () => {
+  const state = createGame(5);
+  const marionette = state.players["1"]!;
+  marionette.roleId = "marionette";
+  marionette.shownRoleId = "librarian";
+  marionette.team = "evil";
+  assert.equal(effectiveRoleId(marionette), "librarian");
+  assert.equal(realTeamOf(marionette), "evil");
+  assert.equal(hasAbility(marionette, "librarian"), true);
+  assert.equal(hasTrueAbility(marionette, "librarian"), false);
+});
+
 test("the bundled AL VS AL scenario survives a save round trip (SYS-SCRIPTS-01)", () => {
   const state = createGame(7);
   state.script = alVsAlScript();
@@ -349,6 +423,24 @@ test("an imported save cannot hold two copies of one character", () => {
     "a roster naming one character twice is refused",
   );
   assert.equal(importGame(JSON.stringify(roster)).ok, false);
+});
+
+test("legacy v2 migration stamps a game without timestamps from the injected clock", () => {
+  const legacy = { v: 2, order: ["1", "2", "3", "4", "5"], players: {}, nightOrder: [] };
+  const migrated = migrateV2(legacy, fixedPorts);
+  assert.equal(migrated.createdAt, FIXED_NOW);
+  assert.equal(migrated.updatedAt, FIXED_NOW);
+});
+
+test("legacy v2 import stamps a game without timestamps from the injected clock", () => {
+  const imported = importGame(
+    { v: 2, order: ["1", "2", "3", "4", "5"], players: {}, nightOrder: [] },
+    fixedPorts,
+  );
+  assert.equal(imported.ok, true, imported.ok ? "" : imported.error);
+  if (!imported.ok) return;
+  assert.equal(imported.state.createdAt, FIXED_NOW);
+  assert.equal(imported.state.updatedAt, FIXED_NOW);
 });
 
 test("the export is the host's complete private history and public views omit it (SYS-STATE-06, SYS-PRIVACY-01)", () => {
