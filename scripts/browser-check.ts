@@ -4375,44 +4375,56 @@ async function alVsAlSurfacesHelp() {
   assert.equal(seeded, "allowed", "the AL VS AL state seeds cleanly");
   await route("/help");
   await page.waitForSelector(".help");
-  for (const lang of ["ru", "en", "az"] as const) {
-    if ((await page.evaluate(() => document.documentElement.lang)) !== lang) {
-      const toggle = page.locator("[data-app-bar-toggle]");
-      if ((await toggle.isVisible()) && (await toggle.getAttribute("aria-expanded")) !== "true") {
-        await toggle.click();
-      }
-      await page.locator("[data-app-bar-menu] .lang-switch").selectOption(lang);
-      await page.waitForFunction((code) => document.documentElement.lang === code, lang);
+  const setHelpLang = async (lang: string) => {
+    if ((await page.evaluate(() => document.documentElement.lang)) === lang) return;
+    const toggle = page.locator("[data-app-bar-toggle]");
+    if ((await toggle.isVisible()) && (await toggle.getAttribute("aria-expanded")) !== "true") {
+      await toggle.click();
     }
+    await page.locator("[data-app-bar-menu] .lang-switch").selectOption(lang);
+    await page.waitForFunction((code) => document.documentElement.lang === code, lang);
     await page.waitForSelector(".help");
     await settled();
-    const names = expected[lang];
-    const text = await page.locator(".help").innerText();
-    assert.doesNotMatch(text, /\bsystem\.[a-z]/i, lang + ": /help shows no raw system.* keys");
-    assert.equal(
-      await page.locator(".help-role").count(),
-      82,
-      lang + ": /help lists all 82 implemented roles",
-    );
-    const roles = await page.locator(".help-roles").innerText();
-    for (const id of ["harpy", "marionette", "alhadikhia", "general"] as const) {
-      assert.ok(roles.includes(names[id]), `${lang}: /help names ${id} as ${names[id]}`);
+  };
+  const initialLang = await page.evaluate(() => document.documentElement.lang);
+  try {
+    for (const lang of ["ru", "en", "az"] as const) {
+      await setHelpLang(lang);
+      await page.waitForSelector(".help");
+      await settled();
+      const names = expected[lang];
+      const text = await page.locator(".help").innerText();
+      assert.doesNotMatch(text, /\bsystem\.[a-z]/i, lang + ": /help shows no raw system.* keys");
+      assert.equal(
+        await page.locator(".help-role").count(),
+        82,
+        lang + ": /help lists all 82 implemented roles",
+      );
+      const roles = await page.locator(".help-roles").innerText();
+      for (const id of ["harpy", "marionette", "alhadikhia", "general"] as const) {
+        assert.ok(roles.includes(names[id]), `${lang}: /help names ${id} as ${names[id]}`);
+      }
+      const orders = page.locator(".help-order");
+      const first = await orders.nth(0).innerText();
+      const other = await orders.nth(1).innerText();
+      const positions = [names.marionette, names.harpy, names.general].map((name) =>
+        first.indexOf(name),
+      );
+      assert.ok(
+        positions.every((index) => index >= 0),
+        lang + ": the first-night list names the carousel roles",
+      );
+      assert.ok(
+        positions[0]! < positions[1]! && positions[1]! < positions[2]!,
+        lang + ": the first-night list keeps the AL VS AL order",
+      );
+      assert.ok(
+        other.includes(names.alhadikhia),
+        lang + ": the other-night list names Al-Hadikhia",
+      );
     }
-    const orders = page.locator(".help-order");
-    const first = await orders.nth(0).innerText();
-    const other = await orders.nth(1).innerText();
-    const positions = [names.marionette, names.harpy, names.general].map((name) =>
-      first.indexOf(name),
-    );
-    assert.ok(
-      positions.every((index) => index >= 0),
-      lang + ": the first-night list names the carousel roles",
-    );
-    assert.ok(
-      positions[0]! < positions[1]! && positions[1]! < positions[2]!,
-      lang + ": the first-night list keeps the AL VS AL order",
-    );
-    assert.ok(other.includes(names.alhadikhia), lang + ": the other-night list names Al-Hadikhia");
+  } finally {
+    await setHelpLang(initialLang);
   }
 }
 
@@ -11495,8 +11507,8 @@ async function legacyScriptSwitching() {
   assert.match(await page.locator(".setup-brand small").innerText(), /browser script/i);
   assert.equal(
     await page.locator(".bag-role").count(),
-    72,
-    "custom mode exposes the full 72-role catalog",
+    82,
+    "custom mode exposes the full 82-role catalog",
   );
   const shownRoles = await page
     .locator(".bag-role")
