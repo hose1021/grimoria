@@ -32,8 +32,5 @@ jobs:
           HEAD_REF: ${{ github.head_ref || github.ref_name }}
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            node scripts/check-git-conventions.ts
-          else
-            PR_TITLE="$(git log -1 --format=%s)" node scripts/check-git-conventions.ts
-          fi
+          title="${PR_TITLE:-$(git log -1 --format=%s)}"
+          PR_TITLE="$title" node scripts/check-git-conventions.ts

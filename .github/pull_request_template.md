@@ -27,8 +27,9 @@ Risk:
 Rules check: not applicable
 
 <!-- Keep exactly one `Rules check:` line: compliant, conflict, unverified or
-     not applicable. A compliant verdict cites the pinned wiki oldid and rule
-     ID, or states that no game rule is touched. -->
+     not applicable. An R2 gameplay or rule-owned change needs compliant,
+     conflict or unverified; compliant cites the pinned wiki oldid and rule ID.
+     Only a change that touches no game rule may say not applicable. -->
 
 ## Verification
 

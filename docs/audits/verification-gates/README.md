@@ -112,7 +112,7 @@ disappear silently.
    holds an open entry, a red regression case included. The acceptance check
    separately cites single test names, so it does not turn that red case into a
    failure of an unrelated verified rule.
-6. **Mutation** (every PR, push to `main` and dispatch): probes on critical
+6. **Mutation** (every PR and push to `main`): probes on critical
    selectors and gates; see `scripts/verification/mutation.ts` for the current
    inventory. The required check is never skipped, and a skipped or missing
    check fails the Pages release gate.

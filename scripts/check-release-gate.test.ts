@@ -251,14 +251,56 @@ test("every required push-to-main check is a job in a workflow triggered on push
 });
 
 test("manual dispatch cannot mint a PR-only required check", () => {
-  for (const file of ["specifications.yml", "git-conventions.yml"]) {
-    assert.doesNotMatch(workflow(file), /workflow_dispatch:/, `${file} exposes workflow_dispatch`);
+  for (const file of ["ci.yml", "verification.yml", "specifications.yml", "git-conventions.yml"]) {
+    const text = workflow(file);
+    assert.doesNotMatch(text, /^\s*workflow_dispatch:/m, `${file} exposes workflow_dispatch`);
+    assert.doesNotMatch(text, /^\s*schedule:/m, `${file} exposes schedule triggers`);
   }
   const specifications = workflow("specifications.yml");
   assert.match(specifications, /if: github\.event_name == 'pull_request'/);
   assert.match(specifications, /node --test scripts\/check-risk-tier\.test\.ts/);
   const conventions = workflow("git-conventions.yml");
   assert.match(conventions, /git log -1 --format=%s/);
+});
+
+test("required workflows only trigger on push main and pull request", () => {
+  for (const file of ["ci.yml", "verification.yml", "specifications.yml", "git-conventions.yml"]) {
+    const lines = workflow(file).split("\n");
+    const start = lines.indexOf("on:");
+    assert.ok(start >= 0, `${file} has no on: block`);
+    const triggers: string[] = [];
+    for (let index = start + 1; index < lines.length; index += 1) {
+      const line = lines[index]!;
+      if (!line.startsWith(" ")) break;
+      const trigger = /^  ([a-z_]+):/.exec(line);
+      if (trigger) triggers.push(trigger[1]!);
+    }
+    assert.deepEqual(
+      triggers,
+      ["push", "pull_request"],
+      `${file} exposes triggers beyond push main and pull request`,
+    );
+    assert.match(workflow(file), /^on:\n  push:\n    branches: \[main\]\n/m);
+  }
+});
+
+test("required jobs keep event conditionals from weakening a pull request run", () => {
+  for (const file of ["ci.yml", "verification.yml", "specifications.yml", "git-conventions.yml"]) {
+    const text = workflow(file);
+    for (const match of text.matchAll(/^\s*if:\s*(.+)$/gm)) {
+      assert.equal(
+        match[1]!.trim(),
+        "github.event_name == 'pull_request'",
+        `${file} has an event-conditional step that can weaken a non-PR run`,
+      );
+    }
+  }
+  for (const file of ["ci.yml", "verification.yml"]) {
+    const text = workflow(file);
+    assert.doesNotMatch(text, /^\s*if:/m, `${file} has an event-conditional step`);
+    assert.doesNotMatch(text, /HEAD\^/, `${file} falls back to a weak verification base`);
+    assert.doesNotMatch(text, /github\.event_name/, `${file} still branches on the event name`);
+  }
 });
 
 test("Pages only deploys a push to main", () => {

@@ -287,6 +287,16 @@
       "name": "required check names match the workflow job names"
     },
     {
+      "key": "scripts/check-release-gate.test.ts::required jobs keep event conditionals from weakening a pull request run",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "required jobs keep event conditionals from weakening a pull request run"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::required workflows only trigger on push main and pull request",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "required workflows only trigger on push main and pull request"
+    },
+    {
       "key": "scripts/check-release-gate.test.ts::the built artifact must embed VERSION and the release handoff must agree",
       "file": "scripts/check-release-gate.test.ts",
       "name": "the built artifact must embed VERSION and the release handoff must agree"
@@ -400,6 +410,11 @@
       "key": "scripts/check-risk-tier.test.ts::R2 and R3 need exactly one Rules check verdict",
       "file": "scripts/check-risk-tier.test.ts",
       "name": "R2 and R3 need exactly one Rules check verdict"
+    },
+    {
+      "key": "scripts/check-risk-tier.test.ts::R2 gameplay and rule-owned diffs reject a not applicable Rules check",
+      "file": "scripts/check-risk-tier.test.ts",
+      "name": "R2 gameplay and rule-owned diffs reject a not applicable Rules check"
     },
     {
       "key": "scripts/check-risk-tier.test.ts::R2 rejects a body without pinned sources, revision or RED/GREEN",
