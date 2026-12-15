@@ -263,6 +263,8 @@ export function checkRisk(
     errors.push(`declared ${declared} is lower than the diff's ${computed}`);
   if (!/^Evidence:/m.test(body) && !/^## Verification\b/m.test(body))
     errors.push("PR body has no Evidence line or Verification section");
+  if (!/^##\s+Summary\b/m.test(body) || !/^##\s+Verification\b/m.test(body))
+    errors.push("PR body needs the template headings `## Summary` and `## Verification`");
   // Each tier the diff touches keeps its own evidence obligation: a gameplay
   // path in an R3 change still needs its source, rule id, test and RED/GREEN.
   const verdict = /^Rules check:\s*(.*)$/m.exec(body)?.[1]?.trim();
