@@ -2552,6 +2552,11 @@
       "name": "an unknown schema version is rejected instead of migrated"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::commands after a divergent loaded journal stay undoable across reload and export-import",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "commands after a divergent loaded journal stay undoable across reload and export-import"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::damage reported by another window keeps the playable game, its export and its undo history",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "damage reported by another window keeps the playable game, its export and its undo history"
@@ -2650,6 +2655,11 @@
       "key": "src/application/store/create-game-store.test.ts::two stores keep their journals, ledgers and publications separate",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "two stores keep their journals, ledgers and publications separate"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::undo after a divergent loaded journal preserves external top-level edits",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "undo after a divergent loaded journal preserves external top-level edits"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::undo and redo cross the winning command",

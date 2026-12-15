@@ -526,6 +526,16 @@ export function createGameStore(ports: StorePorts): GameStore {
       // applyCommand checks identity, validates and edits its own deep draft.
       // Its destination receives new top-level fields only after those checks.
       const next = { ...state };
+      // A divergent or adopted journal has a read-only prefix its stored base
+      // cannot rebuild. Rebase at the pre-command state so undo and redo replay
+      // from what is on screen, including external top-level edits.
+      const rebase = undoFloor > 0;
+      if (rebase) {
+        const base = clone(state);
+        delete (base as Partial<GameState>).journal;
+        base.applied = base.applied || {};
+        next.journal = { base, entries: [] };
+      }
       const outcome = asDomainOutcome(applyCommand(next, command));
       if (outcome.status !== "allowed") return outcome as DispatchResult;
       if (outcome.idempotent) return { ...outcome, persisted: true };
@@ -547,11 +557,14 @@ export function createGameStore(ports: StorePorts): GameStore {
         undoFloor = 0;
         legacyUndo = null;
         redoStack.length = 0;
-      } else if (outcome.undoable !== false) {
-        // A record-only command (notes, review, secret normalisation) changes
-        // the state without adding a history step, so it must not destroy the
-        // forward step.
-        redoStack.length = 0;
+      } else {
+        if (rebase) undoFloor = 0;
+        if (outcome.undoable !== false) {
+          // A record-only command (notes, review, secret normalisation) changes
+          // the state without adding a history step, so it must not destroy the
+          // forward step.
+          redoStack.length = 0;
+        }
       }
       publish();
       return { ...outcome, persisted: true };
