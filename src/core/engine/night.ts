@@ -507,12 +507,15 @@ export function pruneDeadSteps(state: GameState, ports: CommandExecutionContext)
 }
 
 /**
- * Plague Doctor r3455: when the Plague Doctor dies, the Storyteller gains a
- * Minion ability. The engine cannot use that ability; it records the trigger
- * for the host, once per death.
+ * Plague Doctor r3455: when a sober and healthy Plague Doctor dies, the
+ * Storyteller gains a Minion ability. An impaired death adds no trigger, even
+ * when the Plague Doctor becomes healthy later. The engine cannot use that
+ * ability; it records the trigger for the host, once per death.
  */
 function logPlagueDoctorDeath(state: GameState, ports: CommandExecutionContext) {
-  const death = state.deaths.find((entry) => entry.roleId === "plaguedoctor");
+  const death = state.deaths.find(
+    (entry) => entry.roleId === "plaguedoctor" && entry.impaired !== true,
+  );
   if (!death) return;
   const title = "Чумной доктор: смерть";
   if (state.log.some((entry) => entry.title === title)) return;
