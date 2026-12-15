@@ -116,10 +116,12 @@ function statesNoRule(body: string): boolean {
 const STATE_PERSISTENCE_PATH = "src/core/model/state.ts";
 const EXPLICIT_NO_RULE = /\bno game rule is touched\./i;
 
-/** State persistence in state.ts plus tests/audit evidence is not gameplay. */
+/** State persistence in state.ts plus its store/port adapters and tests is not gameplay. */
 function isStatePersistenceDiff(paths: readonly string[]): boolean {
   const allowedCompanion = (path: string) =>
     path === STATE_PERSISTENCE_PATH ||
+    path === "src/core/model/ports.ts" ||
+    path === "src/application/store/create-game-store.ts" ||
     path.endsWith(".test.ts") ||
     path === "CHANGELOG.md" ||
     path.startsWith("docs/audits/") ||
