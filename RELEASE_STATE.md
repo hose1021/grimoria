@@ -4,7 +4,7 @@ Canonical handoff for the owner-controlled release. Updated 2026-12-15.
 
 ## Current state
 
-- Published: Grimoria 0.22.4, prepared in this release pull request from `dev` at `0e34acce`. The owner merges it into `main`, then tags `v0.22.4`, publishes the GitHub Release at the merge commit and deploys Pages.
+- Published: Grimoria 0.22.4 on `main` at `8fad996d`, annotated tag `v0.22.4` (tag object `35dbde2d`), the GitHub Release published 2026-12-15T18:14:35Z at https://github.com/hose1021/grimoria/releases/tag/v0.22.4, a successful Pages deployment from the same commit (run 49612296474), back-merged into `dev` at `d95ec8f8`.
 - 0.22.4 is the stability patch: it fixes the AL VS AL and custom script surfaces, guards state replacements and lifecycle clocks, caches every role portrait offline, holds an unsaved offline update back, corrects the Alsaahir, Banshee, Plague Doctor and Marionette behavior, and loads legacy custom-script saves.
 - New games use ruleset `tb-bmr-snv-2026-12-15`; earlier journal identities keep their recorded behavior.
 - Previous release, historical and not current: Grimoria 0.22.3 on `main` at `d93923ab`, annotated tag `v0.22.3` (tag object `bb0fc9e2`), the GitHub Release published 2026-12-14T14:54:03Z at https://github.com/hose1021/grimoria/releases/tag/v0.22.3, a successful Pages deployment from the same commit (run 49314578817), back-merged into `dev` at `da7e1577`.
@@ -21,10 +21,10 @@ One ordered release step; this file is written inside it, not after it.
 ## Release checklist 0.22.4
 
 - [x] Prepare release metadata from `dev` at `0e34acce`.
-- [ ] Verify exact-head GitHub CI and independent release checks before signing off.
-- [ ] Obtain the owner's explicit merge approval before updating `main` and triggering Pages.
-- [ ] Verify the deployed Pages version.
-- [ ] Tag, publish the GitHub Release and back-merge only as authorized.
+- [x] Verify exact-head GitHub CI and independent release checks before signing off.
+- [x] Obtain the owner's explicit merge approval before updating `main` and triggering Pages.
+- [x] Verify the deployed Pages version.
+- [x] Tag, publish the GitHub Release and back-merge only as authorized.
 - [ ] Owner-only: final integrated acceptance report in #223.
 
 ## Historical baselines (do not treat as current)
