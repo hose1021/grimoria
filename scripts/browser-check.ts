@@ -1138,6 +1138,7 @@ export const browserCases: BrowserCase[] = [
   { name: "privacy and seat", run: legacyPrivacyAndSeat, focused: false },
   { name: "routes and sheet", run: legacyRoutesAndSheet, focused: false },
   { name: "offline and update", run: legacyOfflineAndUpdate, focused: false },
+  { name: "offline-role-art", run: offlineRoleArt, focused: true },
   { name: "phone acceptance", run: legacyPhoneAcceptance, focused: false },
   { name: "reference-reading", run: referenceReading, focused: true },
   { name: "language-retry", run: languageRetry, focused: true },
@@ -13478,6 +13479,60 @@ async function legacyRoutesAndSheet() {
     "demo must not change the saved game",
   );
   await route("/table");
+}
+
+async function offlineRoleArt() {
+  await page.waitForFunction(
+    async () => !!(await navigator.serviceWorker.getRegistration())?.active,
+    { timeout: 30000 },
+  );
+  await page.reload();
+  await page.waitForSelector(".host");
+  const carousel = [
+    "harpy",
+    "marionette",
+    "alhadikhia",
+    "bountyhunter",
+    "alsaahir",
+    "balloonist",
+    "plaguedoctor",
+    "banshee",
+    "fisherman",
+    "general",
+  ];
+  try {
+    await context.setOffline(true);
+    await page.goto(new URL("sheet/en/alvsal", url).href);
+    await page.waitForSelector('[data-role-id="alhadikhia"]');
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll(".sheet-role img")].every(
+        (img) => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0,
+      ),
+    );
+    const sheetImages = await page
+      .locator(".sheet-role img")
+      .evaluateAll((images) => images.map((img) => img.getAttribute("src") ?? ""));
+    assert.equal(sheetImages.length, 24, "the offline AL VS AL sheet shows all 24 characters");
+    for (const id of carousel) {
+      assert.ok(
+        sheetImages.some((src) => src.includes(`/assets/img/roles/${id}_`)),
+        `${id} art is read from the offline cache`,
+      );
+    }
+    await page.goto(new URL("reference/harpy", url).href);
+    await page.waitForSelector("article img");
+    await page.waitForFunction(() => {
+      const image = document.querySelector("article img") as HTMLImageElement | null;
+      return Boolean(image?.complete && image.naturalWidth > 0);
+    });
+    assert.match(
+      (await page.locator("article img").getAttribute("src")) ?? "",
+      /\/assets\/img\/roles\/harpy_e\.webp$/,
+      "the offline reference shows the carousel role art",
+    );
+  } finally {
+    await context.setOffline(false);
+  }
 }
 
 async function legacyOfflineAndUpdate() {

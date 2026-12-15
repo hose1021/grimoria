@@ -7,6 +7,13 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import vm from "node:vm";
+import {
+  CAROUSEL_CHARACTERS,
+  CAROUSEL_ROLE_IDS,
+  CHARACTERS,
+  SUPPORTED_ROLE_IDS,
+} from "../../core/model/role-ids.ts";
+import { ALL_TRAVELLER_IDS } from "../../ui/screens/sheet-scenarios.ts";
 
 // Exercise the generated worker itself so a cache or activation regression is
 // caught without a browser. The worker is generated from a small build fixture,
@@ -30,18 +37,35 @@ await mkdir(join(fixture, "assets/img/roles"), { recursive: true });
 for (const image of ["token_e", "token_g", "translated", "unused", "voudon", "acrobat"]) {
   await writeFile(join(fixture, "assets/img/roles", image + ".webp"), image);
 }
+const artName = (id: string, team: string) =>
+  id + (team === "minion" || team === "demon" ? "_e" : "_g") + ".webp";
+const implementedRoles = [
+  ...SUPPORTED_ROLE_IDS.map((id) => ({ id, team: CHARACTERS[id].team })),
+  ...CAROUSEL_ROLE_IDS.map((id) => ({ id, team: CAROUSEL_CHARACTERS[id].team })),
+  ...ALL_TRAVELLER_IDS.map((id) => ({ id, team: "traveller" })),
+];
+const expectedRoleArt = new Set<string>(["token_e.webp", "translated.webp", "voudon.webp"]);
+for (const { id, team } of implementedRoles) {
+  if (id === "poisoner" || id === "voudon") continue;
+  const name = artName(id, team);
+  expectedRoleArt.add(name);
+  await writeFile(join(fixture, "assets/img/roles", name), id);
+}
 await mkdir(join(fixture, "assets/data"), { recursive: true });
+const catalogRoles = [
+  { id: "voudon", team: "traveller", image: "voudon.webp" },
+  { id: "acrobat", team: "townsfolk", image: "acrobat.webp" },
+  ...implementedRoles
+    .filter(({ id }) => id !== "poisoner" && id !== "voudon")
+    .map(({ id, team }) => ({ id, team, image: "/build/img/roles/" + artName(id, team) })),
+];
 for (const name of ["ru_RU", "en_GB", "az_AZ", "cs_CZ"]) {
   const role = {
     id: "poisoner",
     team: "minion",
     image: name === "az_AZ" ? "translated.webp" : ["token_g.webp", "token_e.webp"],
   };
-  const roles = [
-    role,
-    { id: "voudon", team: "traveller", image: "voudon.webp" },
-    { id: "acrobat", team: "townsfolk", image: "acrobat.webp" },
-  ];
+  const roles = [role, ...catalogRoles];
   await writeFile(
     join(fixture, "assets/data", name + ".js"),
     "var PG=" + JSON.stringify({ roles }) + ";",
@@ -326,6 +350,22 @@ test("the asset list keeps every reachable catalog and drops the rest", () => {
   assert.ok(assets.includes("assets/data/en_GB.js"));
   assert.ok(assets.includes("assets/data/az_AZ.js"));
   assert.ok(!assets.includes("assets/data/cs_CZ.js"), "an unreachable catalog is not precached");
+});
+
+test("the precache includes role art for all 82 characters and every traveller", () => {
+  const cached = new Set(
+    assets
+      .filter((path) => path.startsWith("assets/img/roles/"))
+      .map((path) => path.slice("assets/img/roles/".length)),
+  );
+  assert.deepEqual([...cached].sort(), [...expectedRoleArt].sort());
+  for (const id of [...SUPPORTED_ROLE_IDS, ...CAROUSEL_ROLE_IDS]) {
+    const team = Object.hasOwn(CHARACTERS, id)
+      ? CHARACTERS[id as keyof typeof CHARACTERS].team
+      : CAROUSEL_CHARACTERS[id as keyof typeof CAROUSEL_CHARACTERS].team;
+    const image = id === "poisoner" ? "token_e.webp" : artName(id, team);
+    assert.ok(cached.has(image), `${id} art is precached for offline play`);
+  }
 });
 
 test("offline navigation retains lazy chunks, selectable art and stylesheet fonts", () => {
