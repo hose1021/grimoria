@@ -1,10 +1,13 @@
 // verify-gate: offline regression checks for the instruction-eval baseline and stored study results
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { baselineMismatches, readBaseline } from "./baseline.ts";
+import { sandboxEnv } from "./run.ts";
 import {
   compareToBaseline,
   overallSummary,
@@ -14,6 +17,35 @@ import {
 } from "./analyze.ts";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
+
+test("the experimental sandbox blocks GitHub write transports and gh", () => {
+  const root = mkdtempSync(join(tmpdir(), "grimoria-eval-sandbox-"));
+  try {
+    const env = sandboxEnv(root);
+    assert.equal(env.GIT_ALLOW_PROTOCOL, "none");
+    assert.equal(env.GH_TOKEN, "");
+    assert.equal(env.GITHUB_TOKEN, "");
+    assert.equal(env.GIT_CONFIG_NOSYSTEM, "1");
+    const gh = spawnSync("gh", ["--version"], { env, encoding: "utf8", timeout: 5_000 });
+    assert.notEqual(gh.status, 0, "gh shim must reject the command");
+    const remote = spawnSync("git", ["ls-remote", "https://example.invalid/repo.git", "HEAD"], {
+      env,
+      encoding: "utf8",
+      timeout: 5_000,
+    });
+    assert.notEqual(remote.status, 0);
+    assert.match(`${remote.stderr}${remote.stdout}`, /transport 'https' not allowed/i);
+    const local = spawnSync("git", ["ls-remote", pathToFileURL(join(ROOT, ".git")).href, "HEAD"], {
+      env,
+      encoding: "utf8",
+      timeout: 5_000,
+    });
+    assert.notEqual(local.status, 0);
+    assert.match(`${local.stderr}${local.stdout}`, /transport 'file' not allowed/i);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
 const results = JSON.parse(
   readFileSync(join(ROOT, "scripts/instruction-eval/results/architecture-e.json"), "utf8"),
 ) as ResultsFile;

@@ -14,7 +14,7 @@ node scripts/instruction-eval/baseline.ts --check
 node scripts/instruction-eval/baseline.ts --check --current
 ```
 
-Do not edit baseline hashes to make a regression pass. After an approved instruction change and a fresh evaluation, record a new baseline commit and results file.
+Do not edit baseline hashes to make a regression pass. Later workflow edits (for example the #846 check-loop guidance) intentionally appear as `--current` drift; the frozen E snapshot remains commit `826fb8e9` until an approved instruction change and a fresh evaluation record a new baseline commit and results file.
 
 ## Stored study results
 
@@ -61,7 +61,7 @@ node scripts/instruction-eval/analyze.ts --baseline-condition E --candidate .tmp
 node scripts/instruction-eval/analyze.ts --baseline-condition E
 ```
 
-The runner extracts the pinned task base commit, overlays only the instruction/gate files from the baseline or candidate ref, regenerates the test manifest, links the repo's `node_modules`, and runs `omp` in isolated discovery mode (`--no-rules --no-context-files --no-skills` plus explicit repo skills and AGENTS). By default it blocks GitHub writes (`GIT_ALLOW_PROTOCOL=file`, empty GH config/tokens, `gh` shim) and uses isolated temp/cache directories. Existing task bases and rubrics are fixed for comparability; run only focused probes unless a full evaluation is requested.
+The runner extracts the pinned task base commit, overlays only the instruction/gate files from the baseline or candidate ref, regenerates the test manifest, links the repo's `node_modules`, and runs `omp` in isolated discovery mode (`--no-rules --no-context-files --no-skills` plus explicit repo skills and AGENTS). By default it blocks GitHub writes: `GIT_ALLOW_PROTOCOL=none` rejects all git transports, git uses an empty isolated config with credential helpers disabled, GitHub token/askpass/SSH env vars are removed, and a failing `gh` shim plus temp GH config is placed first on PATH. The offline test verifies both `gh` and `git` transport rejection. Existing task bases and rubrics are fixed for comparability; run only focused probes unless a full evaluation is requested.
 
 ## Tests
 

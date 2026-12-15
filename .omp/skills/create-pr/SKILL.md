@@ -27,7 +27,8 @@ repository checks:
   RED/GREEN evidence as required by the script; R0/R1 need executed evidence.
 - Feature/fix change: add a `## [Unreleased]` entry to `CHANGELOG.md` and do not
   change `VERSION` in the feature/fix PR. `DECISIONS.md` is append-only.
-- Before reporting done, run `npm run completion` and the relevant tests; report
-  only executed checks, and report an unrun check as not run.
+- During iterative edits run targeted tests or `npm run check:fast`; after final
+  edits run `npm run completion` once and the relevant tests. Report only executed
+  checks, and report an unrun check as not run.
 - Stop before merge unless the user or PStack explicitly asks to merge; never
   enable auto-merge, self-approve or bypass a required check.

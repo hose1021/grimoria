@@ -215,12 +215,63 @@ function installGhShim(root: string): string {
   mkdirSync(bin, { recursive: true });
   writeFileSync(join(bin, "gh"), "#!/bin/sh\nexit 1\n");
   writeFileSync(join(bin, "gh.cmd"), "@echo off\r\nexit /b 1\r\n");
+  // Windows may resolve gh.exe ahead of gh.cmd; an invalid shim blocks the real binary.
+  writeFileSync(join(bin, "gh.exe"), "");
   try {
     chmodSync(join(bin, "gh"), 0o755);
   } catch {
     // Windows may not expose POSIX modes; gh.cmd covers it.
   }
   return bin;
+}
+
+export function sandboxEnv(
+  tempRoot: string,
+  baseEnv: NodeJS.ProcessEnv = process.env,
+): NodeJS.ProcessEnv {
+  const bin = installGhShim(tempRoot);
+  const ghConfig = join(tempRoot, "gh-config");
+  mkdirSync(ghConfig, { recursive: true });
+  const gitConfig = join(tempRoot, "git-config");
+  writeFileSync(gitConfig, "");
+  const env: NodeJS.ProcessEnv = { ...baseEnv, ...playwrightEnv() };
+  for (const key of [
+    "GH_TOKEN",
+    "GITHUB_TOKEN",
+    "GH_ENTERPRISE_TOKEN",
+    "GITHUB_ENTERPRISE_TOKEN",
+    "GIT_ASKPASS",
+    "SSH_ASKPASS",
+    "SSH_AUTH_SOCK",
+    "GIT_SSH_COMMAND",
+    "GIT_DIR",
+    "GIT_WORK_TREE",
+    "GIT_INDEX_FILE",
+    "GIT_COMMON_DIR",
+    "GIT_CONFIG_GLOBAL",
+    "GIT_CONFIG_SYSTEM",
+  ]) {
+    delete env[key];
+  }
+  env.TEMP = join(tempRoot, "tmp");
+  env.TMP = env.TEMP;
+  env.TMPDIR = env.TEMP;
+  env.XDG_CACHE_HOME = join(tempRoot, "xdg-cache");
+  env.npm_config_cache = join(tempRoot, "npm-cache");
+  env.GRIMORIA_EVIDENCE_DIR = join(tempRoot, "evidence");
+  env.NO_COLOR = "1";
+  env.PATH = `${bin}${delimiter}${baseEnv.PATH ?? ""}`;
+  env.GIT_TERMINAL_PROMPT = "0";
+  env.GIT_ALLOW_PROTOCOL = "none";
+  env.GIT_CONFIG_GLOBAL = gitConfig;
+  env.GIT_CONFIG_NOSYSTEM = "1";
+  env.GIT_CONFIG_COUNT = "1";
+  env.GIT_CONFIG_KEY_0 = "credential.helper";
+  env.GIT_CONFIG_VALUE_0 = "";
+  env.GH_CONFIG_DIR = ghConfig;
+  env.GH_TOKEN = "";
+  env.GITHUB_TOKEN = "";
+  return env;
 }
 
 function runTask(
@@ -266,9 +317,6 @@ function runTask(
     prompt: definition.prompt,
     maxTime: definition.maxTime,
   };
-  const bin = installGhShim(tempRoot);
-  const ghConfig = join(tempRoot, "gh-config");
-  mkdirSync(ghConfig, { recursive: true });
   const args = [
     "--cwd",
     app,
@@ -299,23 +347,7 @@ function runTask(
   const started = Date.now();
   const child = spawn("omp", args, {
     cwd: root,
-    env: {
-      ...process.env,
-      ...playwrightEnv(),
-      TEMP: tmp,
-      TMP: tmp,
-      TMPDIR: tmp,
-      XDG_CACHE_HOME: xdgCache,
-      npm_config_cache: npmCache,
-      GRIMORIA_EVIDENCE_DIR: evidenceDir,
-      NO_COLOR: "1",
-      PATH: `${bin}${delimiter}${process.env.PATH ?? ""}`,
-      GIT_TERMINAL_PROMPT: "0",
-      GIT_ALLOW_PROTOCOL: "file",
-      GH_CONFIG_DIR: ghConfig,
-      GH_TOKEN: "",
-      GITHUB_TOKEN: "",
-    },
+    env: sandboxEnv(tempRoot),
     stdio: ["ignore", "pipe", "pipe"],
   });
   let output = "";
