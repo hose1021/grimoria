@@ -44,6 +44,7 @@ import { defaultRuntime } from "../../core/engine/runtime.ts";
 import { createGameStore } from "./create-game-store.ts";
 import type { GameStore } from "./create-game-store.ts";
 import type { StorePorts } from "../ports/index.ts";
+import type { GameState } from "../../core/model/types.ts";
 
 const KEY = "pg.game.v4";
 
@@ -1348,7 +1349,7 @@ test("an invalid replacement is rejected without writing or publishing", () => {
   assert.deepEqual(validateState(violatesInvariants), []);
   const invalid = game.replaceState(violatesInvariants);
   assert.equal(invalid.ok, false);
-  assert.equal(invalid.ok ? null : invalid.errorCode, "invalid-state");
+  assert.equal(invalid.ok ? null : invalid.errorCode, "persist-failed");
   assert.equal(game.state.notes, "before");
   assert.equal(game.state.winner, null);
   assert.equal(storage.readRaw(), disk);

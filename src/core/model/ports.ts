@@ -11,6 +11,9 @@ export interface CommandExecutionContext {
   readonly idFactory: { readonly suffix: (length: number) => string };
 }
 
+/** The clock slice state creation, export and migration actually read. */
+export type ClockPort = Pick<CommandExecutionContext, "clock">;
+
 export function createExecutionContext(
   clock: () => string,
   rng: () => number,

@@ -20,7 +20,10 @@ import { createExecutionContext } from "./ports.ts";
 import type { Effect } from "./types.ts";
 
 const FIXED_NOW = "2030-01-02T03:04:05.000Z";
-const fixedPorts = () => createExecutionContext(() => FIXED_NOW, () => 0.5);
+const fixedPorts = createExecutionContext(
+  () => FIXED_NOW,
+  () => 0.5,
+);
 
 // The saved game is an external boundary. `validateState` is the only gate
 // between a saved or imported game and the engine, so an effect that reaches
@@ -424,7 +427,7 @@ test("an imported save cannot hold two copies of one character", () => {
 
 test("legacy v2 migration stamps a game without timestamps from the injected clock", () => {
   const legacy = { v: 2, order: ["1", "2", "3", "4", "5"], players: {}, nightOrder: [] };
-  const migrated = migrateV2(legacy, fixedPorts());
+  const migrated = migrateV2(legacy, fixedPorts);
   assert.equal(migrated.createdAt, FIXED_NOW);
   assert.equal(migrated.updatedAt, FIXED_NOW);
 });
@@ -432,7 +435,7 @@ test("legacy v2 migration stamps a game without timestamps from the injected clo
 test("legacy v2 import stamps a game without timestamps from the injected clock", () => {
   const imported = importGame(
     { v: 2, order: ["1", "2", "3", "4", "5"], players: {}, nightOrder: [] },
-    fixedPorts(),
+    fixedPorts,
   );
   assert.equal(imported.ok, true, imported.ok ? "" : imported.error);
   if (!imported.ok) return;

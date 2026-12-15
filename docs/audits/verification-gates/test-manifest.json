@@ -2407,6 +2407,11 @@
       "name": "a legacy full fingerprint coexists with a compact identity"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a legacy run that breaks state validation rolls back without saving or publishing",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a legacy run that breaks state validation rolls back without saving or publishing"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a legacy save migrates once, validates and a second load is unchanged",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a legacy save migrates once, validates and a second load is unchanged"
@@ -2577,6 +2582,11 @@
       "name": "an invalid legacy save is backed up and the fresh game can be saved"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::an invalid replacement is rejected without writing or publishing",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "an invalid replacement is rejected without writing or publishing"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::an old mixed Vortox save imports with undo available (SNV-VORTOX-02)",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "an old mixed Vortox save imports with undo available (SNV-VORTOX-02)"
@@ -2617,6 +2627,11 @@
       "name": "export recovers pending notes in the replayable backup without saving the live draft"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::fresh, reset, export and legacy migration use the injected clock and ids",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "fresh, reset, export and legacy migration use the injected clock and ids"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::getSnapshot is stable between publishes",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "getSnapshot is stable between publishes"
@@ -2645,6 +2660,11 @@
       "key": "src/application/store/create-game-store.test.ts::replaceState keeps an own __proto__ key as data",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "replaceState keeps an own __proto__ key as data"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::replaceState with the live state object keeps the game instead of emptying it",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "replaceState with the live state object keeps the game instead of emptying it"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::storage denying reads cannot overwrite an unread save even if writes are available",
@@ -9690,6 +9710,16 @@
       "key": "src/core/model/state.test.ts::legacy script normalization reaches the journal base and stays idempotent",
       "file": "src/core/model/state.test.ts",
       "name": "legacy script normalization reaches the journal base and stays idempotent"
+    },
+    {
+      "key": "src/core/model/state.test.ts::legacy v2 import stamps a game without timestamps from the injected clock",
+      "file": "src/core/model/state.test.ts",
+      "name": "legacy v2 import stamps a game without timestamps from the injected clock"
+    },
+    {
+      "key": "src/core/model/state.test.ts::legacy v2 migration stamps a game without timestamps from the injected clock",
+      "file": "src/core/model/state.test.ts",
+      "name": "legacy v2 migration stamps a game without timestamps from the injected clock"
     },
     {
       "key": "src/core/model/state.test.ts::migration does not invent an interval for an undated effect",
