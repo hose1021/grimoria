@@ -20,6 +20,26 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "the Marionette mask must be a good character not in play (CAR-MARIONETTE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "minion info omits the Marionette while the Demon learns which player it is at 7 players (CAR-MARIONETTE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "minion info omits the Marionette with another Minion at 10 players while demon info identifies it (CAR-MARIONETTE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Marionette wakes as the shown good character with Drunk impairment and false information (CAR-MARIONETTE-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Marionette's shown role and first-night reveal stay private through undo, replay and reload (CAR-MARIONETTE-01, SYS-PRIVACY-01)"
+        },
+        {
+          "file": "src/core/model/state.test.ts",
+          "name": "effectiveRoleId follows the Marionette's shown good character while the team stays evil (CAR-MARIONETTE-01)"
         }
       ]
     }

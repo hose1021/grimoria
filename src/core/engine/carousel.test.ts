@@ -1265,9 +1265,7 @@ function actorIdsOf(step: NightStep | undefined): string[] {
   return step && Array.isArray(step.actorIds) ? step.actorIds.map(String) : [];
 }
 
-function alvsalMarionetteGame(
-  setup: typeof MARIONETTE_ALVSAL_7 | typeof MARIONETTE_ALVSAL_10,
-): {
+function alvsalMarionetteGame(setup: typeof MARIONETTE_ALVSAL_7 | typeof MARIONETTE_ALVSAL_10): {
   state: GameState;
   run: (type: Command["type"], payload?: Record<string, unknown>) => void;
   runtime: Runtime;
@@ -1302,14 +1300,23 @@ test("minion info omits the Marionette while the Demon learns which player it is
   const { state, run } = alvsalMarionetteGame(MARIONETTE_ALVSAL_7);
   assert.equal(state.players["1"]!.roleId, "marionette");
   const minion = state.night.queue.find((step) => step.system === "minioninfo");
-  assert.equal(actorIdsOf(minion).includes("1"), false, "the Marionette never wakes for minion info");
+  assert.equal(
+    actorIdsOf(minion).includes("1"),
+    false,
+    "the Marionette never wakes for minion info",
+  );
   assert.equal(minion, undefined, "with no other Minion nobody wakes for minion info");
   const demon = state.night.queue.find((step) => step.system === "demoninfo");
   assert.ok(demon, "the Demon wakes on the first night");
   assert.equal(demon.marionetteId, "1", "the Demon's step names the Marionette player");
   assert.equal(infoForStep(state, demon).marionetteId, "1");
   run("completeNightStep", { key: demon.key });
-  assert.equal(demon.given?.marionetteId, "1", "the recorded reveal keeps the Marionette pointer");
+  const completedDemon = state.night.queue.find((step) => step.system === "demoninfo");
+  assert.equal(
+    completedDemon?.given?.marionetteId,
+    "1",
+    "the recorded reveal keeps the Marionette pointer",
+  );
   const publicText = JSON.stringify(publicGameView(state));
   assert.equal(publicText.includes("marionette"), false, "the real role stays private");
   assert.equal(publicText.includes("librarian"), false, "the shown role stays private");
@@ -1320,7 +1327,11 @@ test("minion info omits the Marionette with another Minion at 10 players while d
   const minion = state.night.queue.find((step) => step.system === "minioninfo");
   assert.ok(minion, "the other Minion still learns the Demon and each other");
   assert.deepEqual(actorIdsOf(minion), ["3"], "only the other Minion wakes for minion info");
-  assert.equal(actorIdsOf(minion).includes("1"), false, "the Marionette is not a minion-info actor");
+  assert.equal(
+    actorIdsOf(minion).includes("1"),
+    false,
+    "the Marionette is not a minion-info actor",
+  );
   const demon = state.night.queue.find((step) => step.system === "demoninfo");
   assert.ok(demon, "the Demon wakes on the first night");
   assert.equal(infoForStep(state, demon).marionetteId, "1");
@@ -1348,8 +1359,9 @@ test("the Marionette wakes as the shown good character with Drunk impairment and
     pair: ["2", "3"],
   };
   run("completeNightStep", { key: step.key, given });
-  assert.equal(step.impaired, true);
-  assert.deepEqual(step.given, given);
+  const completed = state.night.queue.find((candidate) => candidate.key === step.key);
+  assert.equal(completed?.impaired, true);
+  assert.deepEqual(completed?.given, given);
   assert.equal(JSON.stringify(publicGameView(state)).includes("librarian"), false);
 });
 

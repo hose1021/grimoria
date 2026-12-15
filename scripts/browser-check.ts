@@ -1156,6 +1156,7 @@ export const browserCases: BrowserCase[] = [
   { name: "harpy-madness", run: harpyMadness, focused: true },
   { name: "alsaahir-guess", run: alsaahirGuess, focused: true },
   { name: "marionette-setup", run: marionetteSetup, focused: true },
+  { name: "marionette-first-night", run: marionetteFirstNight, focused: true },
   { name: "role-corrections", run: currentScriptRoleCorrections, focused: true },
   { name: "madness-execution", run: madnessExecutionFromTable, focused: true },
   { name: "abnormal-ledger", run: abnormalLedgerNeedsAWake, focused: true },
@@ -4485,6 +4486,103 @@ async function marionetteSetup() {
   assert.equal(after.shown, "mayor", "the Marionette sees the chosen good character");
   assert.equal(after.team, "evil", "the Marionette is evil in the host data");
   await page.screenshot({ path: join(screenshots, "marionette-setup-390.png") });
+}
+
+async function marionetteFirstNight() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seeded = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const roles = [
+      "librarian",
+      "investigator",
+      "chef",
+      "empath",
+      "dreamer",
+      "savant",
+      "seamstress",
+      "sweetheart",
+      "barber",
+      "recluse",
+      "drunk",
+      "poisoner",
+      "spy",
+      "baron",
+      "bountyhunter",
+      "general",
+      "balloonist",
+      "alsaahir",
+      "fisherman",
+      "banshee",
+      "plaguedoctor",
+      "harpy",
+      "marionette",
+      "alhadikhia",
+    ];
+    const script = {
+      id: "alvsal",
+      name: "AL VS AL 2.3",
+      edition: "custom",
+      source: "official",
+      author: "Ekin",
+      roles,
+    };
+    const bag = store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: {
+          script,
+          count: 7,
+          resetRoster: true,
+          roles: ["marionette", "chef", "empath", "dreamer", "savant", "seamstress", "alhadikhia"],
+          bluffs: ["alsaahir", "fisherman", "general"],
+          marionetteShownId: "librarian",
+        },
+      },
+    });
+    if (bag.status !== "allowed") return { error: "bag", bag };
+    const started = store.dispatch({
+      type: "startGame",
+      payload: {
+        options: {
+          assignment: {
+            "1": "marionette",
+            "2": "alhadikhia",
+            "3": "chef",
+            "4": "empath",
+            "5": "dreamer",
+            "6": "savant",
+            "7": "seamstress",
+          },
+        },
+      },
+    });
+    if (started.status !== "allowed") return { error: "start", started };
+    const state = store.state;
+    return {
+      error: null,
+      hasMinionInfo: state.night.queue.some((step) => step.system === "minioninfo"),
+      librarianActor:
+        state.night.queue.find((step) => step.roleId === "librarian")?.actorId ?? null,
+      marionetteId:
+        state.night.queue.find((step) => step.system === "demoninfo")?.marionetteId ?? null,
+    };
+  });
+  assert.equal(seeded.error, null, JSON.stringify(seeded));
+  assert.equal(seeded.hasMinionInfo, false, "the Marionette alone has no minion-info wake");
+  assert.equal(seeded.librarianActor, "1", "the Marionette wakes as the shown Librarian");
+  assert.equal(seeded.marionetteId, "1", "the Demon's step names the Marionette player");
+  await route("/table");
+  await settled();
+  await page.locator('[data-act="complete"]').click();
+  await settled();
+  await page.locator('[data-act="show-info"]').click();
+  await page.waitForSelector("[data-info-marionette]");
+  assert.match(
+    await page.locator("[data-info-marionette]").innerText(),
+    /Игрок 1|Player 1/,
+    "the Demon card identifies the Marionette seat",
+  );
+  await page.screenshot({ path: join(screenshots, "marionette-first-night-390.png") });
 }
 
 async function savedCustomBagRestoresPool() {
