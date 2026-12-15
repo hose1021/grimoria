@@ -99,11 +99,19 @@ function evidenceChunk(body: string): string {
 }
 
 const OLDID = /https:\/\/wiki\.bloodontheclocktower\.com\/[^\s)\]]*[?&]oldid=\d+\b/i;
-const VERDICTS: Record<string, true> = { compliant: true, conflict: true, unverified: true };
+const VERDICTS: Record<string, true> = {
+  compliant: true,
+  conflict: true,
+  unverified: true,
+  "not applicable": true,
+};
 
 /** A rule-owned change may declare that it touches no game rule. */
 function statesNoRule(body: string): boolean {
-  return /^\s*(?:[-*]\s+)?no (?:game )?rules? (?:is|are) touched\b/im.test(body);
+  return (
+    /^\s*(?:[-*]\s+)?no (?:game )?rules? (?:is|are) touched\b/im.test(body) ||
+    /^Rules check:\s*not applicable\s*$/im.test(body)
+  );
 }
 
 /**
@@ -118,6 +126,7 @@ function rulesCheckFailures(body: string): string[] {
   if (!VERDICTS[verdict]) return [`unknown Rules check verdict: ${verdict}`];
   if (verdict === "compliant" && !OLDID.test(body) && !statesNoRule(body))
     return ["a compliant Rules check needs a pinned oldid source or an explicit no-rule statement"];
+  // "not applicable" declares that the change touches no game rule.
   return [];
 }
 

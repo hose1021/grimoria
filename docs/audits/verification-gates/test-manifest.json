@@ -232,6 +232,56 @@
       "name": "one changed byte fails with a hash mismatch"
     },
     {
+      "key": "scripts/check-release-gate.test.ts::a check run from another commit cannot satisfy the exact-head gate",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "a check run from another commit cannot satisfy the exact-head gate"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::a skipped required check fails the release gate",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "a skipped required check fails the release gate"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::CI and Verification run on exact-head pushes to main and pull requests",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "CI and Verification run on exact-head pushes to main and pull requests"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::no required job carries a skip condition",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "no required job carries a skip condition"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::Pages requires the exact-head release gate and verifies the release handoff",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "Pages requires the exact-head release gate and verifies the release handoff"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::required check names match the workflow job names",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "required check names match the workflow job names"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::the built artifact must embed VERSION and the release handoff must agree",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "the built artifact must embed VERSION and the release handoff must agree"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::the gate waits for pending checks and fails fast on a red check or timeout",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "the gate waits for pending checks and fails fast on a red check or timeout"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::the newest check run for a name decides the result after a rerun",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "the newest check run for a name decides the result after a rerun"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::the release gate requires every exact-head check to be green",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "the release gate requires every exact-head check to be green"
+    },
+    {
       "key": "scripts/check-released-changelog.test.ts::a misplaced line identifies the frozen version and the offending entry",
       "file": "scripts/check-released-changelog.test.ts",
       "name": "a misplaced line identifies the frozen version and the offending entry"
@@ -285,6 +335,11 @@
       "key": "scripts/check-risk-tier.test.ts::a mixed gameplay and R3 diff keeps the gameplay evidence",
       "file": "scripts/check-risk-tier.test.ts",
       "name": "a mixed gameplay and R3 diff keeps the gameplay evidence"
+    },
+    {
+      "key": "scripts/check-risk-tier.test.ts::a not applicable Rules check declares no game rule is touched",
+      "file": "scripts/check-risk-tier.test.ts",
+      "name": "a not applicable Rules check declares no game rule is touched"
     },
     {
       "key": "scripts/check-risk-tier.test.ts::a proven release metadata diff is R0 without extra artifacts",

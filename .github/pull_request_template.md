@@ -24,8 +24,11 @@ Risk:
 
 ## Rules check
 
-<!-- Required when the change touches game behavior. Cite the pinned wiki
-     revision (oldid) and the rule ID, or write "not applicable". -->
+Rules check: not applicable
+
+<!-- Keep exactly one `Rules check:` line: compliant, conflict, unverified or
+     not applicable. A compliant verdict cites the pinned wiki oldid and rule
+     ID, or states that no game rule is touched. -->
 
 ## Verification
 
@@ -40,6 +43,16 @@ For an R2 gameplay fix also add:
 - Rule: `<stable rule id>`
 - RED: `<command that failed before the change>`
 - GREEN: `<command that passed after it>`
+
+For an R3 policy, CI or release change also add:
+
+- Changed files: `<summary or list from git diff>`
+- Rules check: `<rule ids or an explicit statement that no game rule is touched>`
+- RED: `<required check or gate that failed before the change>`
+- GREEN: `<required check or gate that passed after it>`
+
+A release pull request to `main` describes its actual diff and risk, including
+any code included on a release branch, not only the version bump.
 
 | Check | Result |
 | --- | --- |

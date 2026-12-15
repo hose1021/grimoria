@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  checks: read
   pages: write
   id-token: write
 
@@ -16,7 +17,29 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Require green exact-head required checks
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
+          # A push waits for CI and Verification gates on this exact commit.
+          # A manual dispatch uses the checks already recorded for this commit.
+          RELEASE_GATE_TIMEOUT_SECONDS: ${{ github.event_name == 'push' && '1800' || '0' }}
+        run: node scripts/check-release-gate.ts checks
+
   build:
+    needs: verify
     runs-on: ubuntu-24.04
     env:
       # Project Pages serve under the repository name; one artifact still
@@ -24,6 +47,9 @@ jobs:
       BASE_PATH: /${{ github.event.repository.name }}/
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.sha }}
       - uses: actions/setup-node@v7
         with:
           node-version: 26
@@ -34,6 +60,8 @@ jobs:
       - run: npm run build
       - run: npm run fallback
       - run: npm run offline
+      - name: Verify release handoff and built VERSION
+        run: node scripts/check-release-gate.ts handoff --dist dist
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

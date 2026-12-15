@@ -1,6 +1,8 @@
 name: CI
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main, dev]
     types: [opened, synchronize, reopened, edited]
@@ -48,6 +50,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v7
         with:
           node-version: 26
@@ -71,6 +75,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v7
         with:
           node-version: 26
@@ -85,6 +91,8 @@ jobs:
       PLAYWRIGHT_VERSION: 1.65.0
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v7
         with:
           node-version: 26
@@ -111,6 +119,8 @@ jobs:
       PLAYWRIGHT_VERSION: 1.65.0
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v7
         with:
           node-version: 26
@@ -120,9 +130,9 @@ jobs:
         run: |
           npm install --no-save --prefix "$RUNNER_TEMP/playwright" "playwright@$PLAYWRIGHT_VERSION"
           # The apt mirror is a single point of failure: when it is unreachable the
-          # whole job dies before a single scenario runs. The GitHub runner image
-          # already ships Chrome and the shared libraries Chromium needs, and the
-          # browser-only install passed every check, so never depend on apt here.
+          # whole scenario job dies before a single scenario runs. The GitHub runner
+          # image already ships Chrome and the shared libraries Chromium needs, and
+          # the browser-only install passed every check, so never depend on apt here.
           "$RUNNER_TEMP/playwright/node_modules/.bin/playwright" install chromium
       - name: Run full-game scenarios
         env:

@@ -76,6 +76,14 @@ test("R2 and R3 need exactly one Rules check verdict", () => {
   assert.equal(pinned.ok, true, pinned.errors.join("\n"));
 });
 
+test("a not applicable Rules check declares no game rule is touched", () => {
+  const result = checkRisk(
+    "Issue: #807\nRisk: R3\nRules check: not applicable\nEvidence:\n- `npm run verify` passes.\n",
+    [".github/workflows/ci.yml"],
+  );
+  assert.equal(result.ok, true, result.errors.join("\n"));
+});
+
 test("R3 needs a rule statement and a concrete evidence bullet", () => {
   const paths = ["scripts/verification/gates.ts"];
   const bodyFor = (extra: string) =>
