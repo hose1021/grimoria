@@ -10747,6 +10747,26 @@
       "name": "a hidden or departing page commits a pending note once and can retry a failed write"
     },
     {
+      "key": "src/entry/offline.test.ts::a failed save cancels update activation and reload in day",
+      "file": "src/entry/offline.test.ts",
+      "name": "a failed save cancels update activation and reload in day"
+    },
+    {
+      "key": "src/entry/offline.test.ts::a failed save cancels update activation and reload in night",
+      "file": "src/entry/offline.test.ts",
+      "name": "a failed save cancels update activation and reload in night"
+    },
+    {
+      "key": "src/entry/offline.test.ts::a failed save cancels update activation and reload in over",
+      "file": "src/entry/offline.test.ts",
+      "name": "a failed save cancels update activation and reload in over"
+    },
+    {
+      "key": "src/entry/offline.test.ts::a failed save cancels update activation and reload in setup",
+      "file": "src/entry/offline.test.ts",
+      "name": "a failed save cancels update activation and reload in setup"
+    },
+    {
       "key": "src/entry/offline.test.ts::an active window confirms an opening update and can retry a failed save before or after activation",
       "file": "src/entry/offline.test.ts",
       "name": "an active window confirms an opening update and can retry a failed save before or after activation"

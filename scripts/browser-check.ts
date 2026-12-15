@@ -13514,10 +13514,10 @@ async function legacyOfflineAndUpdate() {
   );
   await context.setOffline(false);
 
-  // Fast update (issue #156): the app checks for a deploy as soon as it opens,
-  // applies what that check installs without a prompt, and never lets a failed
-  // save hold the update back. A deploy found while the page stays open keeps
-  // the prompt.
+  // Fast update (issue #156): the app checks for a deploy as soon as it opens
+  // and applies what that check installs without a prompt once its save
+  // preflight succeeds. A deploy found while the page stays open keeps the
+  // prompt, and a failed save holds the update back in every phase (#814).
   const swSource = await readFile(join(dist, "sw.js"), "utf8");
   const baseCache = /const CACHE = "([^"]+)";/.exec(swSource)![1];
   const versionSource = (cache: string) => swSource.replace(baseCache, cache);
@@ -13902,6 +13902,60 @@ async function legacyOfflineAndUpdate() {
   assert.equal(await workerVersion(), fifthCache, "the new worker controls the reloaded app");
   assert.equal(await workerVersion(otherTab), fifthCache, "every window runs the new worker");
   await otherTab.close();
+
+  // Issue #814: setup and over are not active games, yet a failed save still
+  // cancels the update reload and keeps the pending note in the editor.
+  const setupPrepared = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const result = store.dispatch({ type: "newGame", payload: { count: 8 } });
+    return result.status;
+  });
+  assert.equal(setupPrepared, "allowed", "the setup game is prepared for the update preflight");
+  const sixthCache = "pg-static-browsercheck-v6";
+  await deploy(sixthCache);
+  const setupLoads = await loadCount();
+  await page.evaluate(async () => {
+    const { KEY } = (await window.PG_MODULES()).store;
+    window.__pgSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === KEY) throw new Error("Quota exceeded");
+      return window.__pgSetItem!.call(this, key, value);
+    };
+  });
+  await page.locator('[data-act="menu"]').focus();
+  await page.keyboard.press("Enter");
+  await page.locator("[data-notes]").fill("Unsaved setup update note");
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("[data-notes]", { state: "detached" });
+  await page.locator("#update-now").click();
+  await page.waitForSelector('#update-banner[data-state="saveFailed"]');
+  assert.equal(await loadCount(), setupLoads, "a failed setup save keeps the page open");
+  assert.equal(await workerVersion(), fifthCache);
+  assert.notEqual(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.notes),
+    "Unsaved setup update note",
+    "a rejected setup note is still a draft",
+  );
+  await page.locator('[data-act="menu"]').focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await page.locator("[data-notes]").inputValue(), "Unsaved setup update note");
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("[data-notes]", { state: "detached" });
+  await page.evaluate(() => {
+    if (!window.__pgSetItem) return;
+    Storage.prototype.setItem = window.__pgSetItem;
+    delete window.__pgSetItem;
+  });
+  const setupLoadsBeforeRetry = await loadCount();
+  await page.locator("#update-now").click();
+  await waitForLoads(page, setupLoadsBeforeRetry + 1);
+  await page.waitForSelector(".host");
+  assert.equal(await workerVersion(), sixthCache);
+  assert.equal(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.notes),
+    "Unsaved setup update note",
+    "the setup retry persists the note before reload",
+  );
 
   // The pre-#11 client scenario needed the unbundled source tree. The worker
   // protocol it exercised (activation, cache pruning) is covered by
