@@ -537,7 +537,7 @@ function scriptOf(value: Record<string, unknown>, roles: RoleId[]): Script | nul
   };
 }
 
-export function normalizeScriptState(value: unknown): unknown {
+function normalizeOwnScriptState(value: unknown): unknown {
   if (!object(value)) return value;
   const script = value.script;
   if (!object(script)) return value;
@@ -558,6 +558,13 @@ export function normalizeScriptState(value: unknown): unknown {
     if (!candidate || !scriptRunsAutomatically(candidate)) script.manualOnly = true;
   }
   return value;
+}
+
+export function normalizeScriptState(value: unknown): unknown {
+  const normalized = normalizeOwnScriptState(value);
+  if (object(normalized) && object(normalized.journal) && object(normalized.journal.base))
+    normalizeOwnScriptState(normalized.journal.base);
+  return normalized;
 }
 
 // Check the external shape before running algorithms that require a game state.

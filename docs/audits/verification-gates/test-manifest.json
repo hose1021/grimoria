@@ -6912,6 +6912,11 @@
       "name": "a journal with entries and no base stays rejected at both explicit entry points"
     },
     {
+      "key": "src/core/engine/released-save-regression.test.ts::a legacy script journal save with a corrupt base still backs up and recovers",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "a legacy script journal save with a corrupt base still backs up and recovers"
+    },
+    {
       "key": "src/core/engine/released-save-regression.test.ts::a save written after the repair imports again",
       "file": "src/core/engine/released-save-regression.test.ts",
       "name": "a save written after the repair imports again"
@@ -6925,6 +6930,16 @@
       "key": "src/core/engine/released-save-regression.test.ts::an imported repair keeps journal entries and the undo baseline",
       "file": "src/core/engine/released-save-regression.test.ts",
       "name": "an imported repair keeps journal entries and the undo baseline"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::legacy script journal-base saves load into the store without replacement",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "legacy script journal-base saves load into the store without replacement"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::legacy script state in the journal base survives import, replay, undo and export",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "legacy script state in the journal base survives import, replay, undo and export"
     },
     {
       "key": "src/core/engine/released-save-regression.test.ts::loading the released save repairs the base before the next write",
@@ -9615,6 +9630,11 @@
       "key": "src/core/model/state.test.ts::Juggler ledgers accept earlier save formats and reject malformed guesses on import",
       "file": "src/core/model/state.test.ts",
       "name": "Juggler ledgers accept earlier save formats and reject malformed guesses on import"
+    },
+    {
+      "key": "src/core/model/state.test.ts::legacy script normalization reaches the journal base and stays idempotent",
+      "file": "src/core/model/state.test.ts",
+      "name": "legacy script normalization reaches the journal base and stays idempotent"
     },
     {
       "key": "src/core/model/state.test.ts::migration does not invent an interval for an undated effect",

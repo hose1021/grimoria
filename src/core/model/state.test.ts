@@ -295,6 +295,56 @@ test("a legacy single-edition script loses a stray manual-only flag (SYS-SCRIPTS
   assert.deepEqual(validateState(state), []);
 });
 
+test("legacy script normalization reaches the journal base and stays idempotent", () => {
+  const cases = [
+    {
+      script: {
+        id: "custom-tb-legacy",
+        name: "Custom TB legacy",
+        edition: "custom" as const,
+        source: "manual",
+        author: "",
+        roles: ALL_ROLES.slice(),
+        manualOnly: true,
+      },
+      check: (target: { script: { id: string; manualOnly?: boolean }; scriptId: string }) => {
+        assert.equal(target.script.manualOnly, false);
+      },
+    },
+    {
+      script: {
+        id: "custom",
+        name: "Old draft",
+        edition: "custom" as const,
+        source: "manual",
+        author: "",
+        roles: [],
+      },
+      check: (target: { script: { id: string }; scriptId: string }) => {
+        assert.equal(target.script.id, "custom-draft");
+        assert.equal(target.scriptId, "custom-draft");
+      },
+    },
+  ];
+  for (const { script, check } of cases) {
+    const state = createGame(7);
+    state.script = { ...script, roles: script.roles.slice() };
+    state.scriptId = script.id;
+    const base = createGame(7);
+    delete (base as Partial<typeof base>).journal;
+    base.script = { ...script, roles: script.roles.slice() };
+    base.scriptId = script.id;
+    state.journal = { base, entries: [] };
+    normalizeScriptState(state);
+    check(state);
+    check(base);
+    assert.deepEqual(validateState(state), []);
+    const once = JSON.stringify(state);
+    normalizeScriptState(state);
+    assert.equal(JSON.stringify(state), once, "normalization is idempotent");
+  }
+});
+
 test("effectiveRoleId follows the Marionette's shown good character while the team stays evil (CAR-MARIONETTE-01)", () => {
   const state = createGame(5);
   const marionette = state.players["1"]!;
