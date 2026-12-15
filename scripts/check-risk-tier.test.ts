@@ -143,7 +143,7 @@ test("state.ts persistence may claim not applicable with an explicit no-rule sta
     "CHANGELOG.md",
   ];
   const persistence = (evidence: string, sentence = "No game rule is touched.\n") =>
-    `Issue: #812\nRisk: R3\nRules check: not applicable\n${sentence}## Verification\nEvidence:\n${evidence}`;
+    `Issue: #812\nRisk: R3\nRules check: not applicable\n${sentence}## Summary\nSummary.\n## Verification\nEvidence:\n${evidence}`;
   const complete = persistence(
     "- RED: legacy base failed src/core/model/state.test.ts.\n- GREEN: src/core/engine/released-save-regression.test.ts passes.\n- `npm run verify` passes.\n",
   );
