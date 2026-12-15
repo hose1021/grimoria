@@ -1,8 +1,9 @@
 # Night console
 
 The night is a queue of steps played from the table. The dock names the waking
-character and its ability, the step sheet collects targets and given answers, and
-a private handoff shows a player their card without exposing it to the table.
+character and its ability, the step sheet collects targets and given answers,
+and a private handoff shows a player their card without exposing it to the
+table.
 
 ## Sub-features
 
@@ -13,7 +14,8 @@ a private handoff shows a player their card without exposing it to the table.
   none.
 - `night-queue` lists the remaining order from the table menu.
 - `night-handoff` shows a private card (YOU ARE, bluffs, info) to one player.
-- `night-reveal` queues a private reveal after a character or alignment change.
+- `night-reveal` shows a queued reveal placard through
+  `[data-act="show-step-reveal"]`; covered by `step-reveal` and `token-reveal`.
 
 ## How to get to it (user POV)
 
@@ -38,15 +40,23 @@ Preconditions:
 - **Private handoff.** Open the demon info card with `[data-act="show-info"]`;
   `[data-info-bluffs]` holds exactly the bluffs. Close with
   `[data-act="hide-card"]`.
+- **Reveal.** On a queued reveal step, click `[data-act="show-step-reveal"]` in
+  the step sheet. The private card renders `[data-reveal-part]` entries
+  (`placard`, `alignment`, `role`, `player`) with `[data-reveal-placard]` and
+  `[data-reveal-alignment]` values; close with `[data-act="hide-card"]`.
 - **Proof.** `node .omp/skills/verify-grimoria/verify.ts focused mandatory-skip
-  queue-panel` passes, and `evidence.json` records both steps with exit code 0.
+  queue-panel step-reveal token-reveal` passes, and `evidence.json` records each
+  step with exit code 0.
 
 ## Gotchas
 
 - The private card is read-only and frozen; editing the game while it is open
   replaces the covered surface instead of redrawing it.
-- A reveal step is not part of this surface yet; it lands with #594 and #595.
+- Reveal steps render only when a step carries a reveal
+  (`[data-act="show-step-reveal"]`); `step-reveal` and `token-reveal` cover the
+  character-swap and token paths. Reveal steps exist only at ruleset versions
+  that queue them; an older journal replays with none, which is correct.
 - The dock count includes host actions from the day-help sheet, so a count is
   not a role-form count.
-- Reveal steps exist only at ruleset versions that queue them; an older journal
-  replays with none, which is correct.
+- The private card root is `[data-player-card]` and a reveal root is
+  `[data-reveal-card]`; both close through `[data-act="hide-card"]`.

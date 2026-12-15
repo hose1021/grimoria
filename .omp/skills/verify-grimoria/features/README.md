@@ -53,3 +53,5 @@ sections in this order: `Sub-features`, `How to get to it (user POV)`,
   dock, the queue and the private handoffs.
 - [Day, vote and result](./day-vote-result.md) covers dawn, nomination, voting,
   execution and the game-end chronicle.
+- [Intel notebook](./intel-notebook.md) covers the private Trouble Brewing
+  notebook at `/intel`.
