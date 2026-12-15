@@ -1,10 +1,11 @@
 name: CI
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main, dev]
     types: [opened, synchronize, reopened, edited]
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -28,8 +29,10 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - run: git fetch origin ${{ github.base_ref }}
-        if: github.event_name == 'pull_request'
+      - name: Fetch comparison base
+        env:
+          BASE_BRANCH: ${{ github.base_ref || 'main' }}
+        run: git fetch --no-tags origin "$BASE_BRANCH"
       - run: npm run typecheck
       - run: node scripts/check-released-changelog.ts
       - run: node --test scripts/gate-tests.test.ts
@@ -37,8 +40,10 @@ jobs:
       - run: node --test scripts/check-types-policy.test.ts
       - run: npm run release:preflight
       - run: npm run rules:check
-      - run: npm run rules:check -- --against origin/${{ github.base_ref }}
-        if: github.event_name == 'pull_request'
+      - name: Check rule changes against the base branch
+        env:
+          BASE_BRANCH: ${{ github.base_ref || 'main' }}
+        run: npm run rules:check -- --against "origin/$BASE_BRANCH"
       - run: npm run rules:matrix
       - run: node scripts/check-types-policy.ts
 
@@ -48,6 +53,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v7
         with:
           node-version: 26
@@ -71,6 +78,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v7
         with:
           node-version: 26
@@ -85,6 +94,8 @@ jobs:
       PLAYWRIGHT_VERSION: 1.65.0
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v7
         with:
           node-version: 26
@@ -111,6 +122,8 @@ jobs:
       PLAYWRIGHT_VERSION: 1.65.0
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v7
         with:
           node-version: 26
@@ -120,9 +133,9 @@ jobs:
         run: |
           npm install --no-save --prefix "$RUNNER_TEMP/playwright" "playwright@$PLAYWRIGHT_VERSION"
           # The apt mirror is a single point of failure: when it is unreachable the
-          # whole job dies before a single scenario runs. The GitHub runner image
-          # already ships Chrome and the shared libraries Chromium needs, and the
-          # browser-only install passed every check, so never depend on apt here.
+          # whole scenario job dies before a single scenario runs. The GitHub runner
+          # image already ships Chrome and the shared libraries Chromium needs, and
+          # the browser-only install passed every check, so never depend on apt here.
           "$RUNNER_TEMP/playwright/node_modules/.bin/playwright" install chromium
       - name: Run full-game scenarios
         env:

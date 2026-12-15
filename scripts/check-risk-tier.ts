@@ -99,25 +99,51 @@ function evidenceChunk(body: string): string {
 }
 
 const OLDID = /https:\/\/wiki\.bloodontheclocktower\.com\/[^\s)\]]*[?&]oldid=\d+\b/i;
-const VERDICTS: Record<string, true> = { compliant: true, conflict: true, unverified: true };
+const VERDICTS: Record<string, true> = {
+  compliant: true,
+  conflict: true,
+  unverified: true,
+  "not applicable": true,
+};
 
-/** A rule-owned change may declare that it touches no game rule. */
 function statesNoRule(body: string): boolean {
-  return /^\s*(?:[-*]\s+)?no (?:game )?rules? (?:is|are) touched\b/im.test(body);
+  return (
+    /^\s*(?:[-*]\s+)?no (?:game )?rules? (?:is|are) touched\b/im.test(body) ||
+    /^Rules check:\s*not applicable\s*$/im.test(body)
+  );
+}
+
+/** A path owns rule behavior or rule metadata, not just process or UI wiring. */
+function ruleOwnedPath(path: string): boolean {
+  return (
+    tierOf(path) === "R2" || matches(path, ["rules/", "docs/rules-"]) || path.endsWith("/rule.md")
+  );
 }
 
 /**
- * A change at R2 or above names the Rules check verdict exactly once. A
- * compliant verdict pins the source, unless the change states that it touches
- * no game rule.
+ * A change at R2 or above names the Rules check verdict exactly once. Gameplay
+ * and rule-owned changes cannot claim "not applicable"; a compliant verdict
+ * there pins the source oldid. Process-only changes may state no rule is touched.
  */
-function rulesCheckFailures(body: string): string[] {
+function rulesCheckFailures(body: string, ruleOwned: boolean): string[] {
   const lines = [...body.matchAll(/^Rules check:\s*(.*)$/gm)];
   if (lines.length !== 1) return ["the body needs exactly one `Rules check:` line"];
   const verdict = lines[0]![1]!.trim();
   if (!VERDICTS[verdict]) return [`unknown Rules check verdict: ${verdict}`];
-  if (verdict === "compliant" && !OLDID.test(body) && !statesNoRule(body))
-    return ["a compliant Rules check needs a pinned oldid source or an explicit no-rule statement"];
+  if (verdict === "not applicable" && ruleOwned)
+    return [
+      "a Rules check verdict of not applicable cannot cover R2 gameplay or rule-owned changes",
+    ];
+  if (verdict === "compliant" && !OLDID.test(body)) {
+    if (ruleOwned)
+      return [
+        "a compliant Rules check needs a pinned oldid source for R2 gameplay or rule-owned changes",
+      ];
+    if (!statesNoRule(body))
+      return [
+        "a compliant Rules check needs a pinned oldid source or an explicit no-rule statement",
+      ];
+  }
   return [];
 }
 
@@ -218,8 +244,15 @@ export function checkRisk(
       for (const error of evidenceFailures(tier, body, context))
         if (!errors.includes(error)) errors.push(error);
   // Every obligation at R2 and above reports the Rules check verdict.
-  if ([...obligations].some((tier) => ORDER.indexOf(tier) >= ORDER.indexOf("R2")))
-    for (const error of rulesCheckFailures(body)) if (!errors.includes(error)) errors.push(error);
+  if ([...obligations].some((tier) => ORDER.indexOf(tier) >= ORDER.indexOf("R2"))) {
+    const ruleOwned =
+      computed === "R2" ||
+      declared === "R2" ||
+      obligations.has("R2") ||
+      paths.some((path) => ruleOwnedPath(path));
+    for (const error of rulesCheckFailures(body, ruleOwned))
+      if (!errors.includes(error)) errors.push(error);
+  }
   return { ok: errors.length === 0, errors };
 }
 

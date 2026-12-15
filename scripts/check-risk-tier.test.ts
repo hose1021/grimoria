@@ -76,6 +76,51 @@ test("R2 and R3 need exactly one Rules check verdict", () => {
   assert.equal(pinned.ok, true, pinned.errors.join("\n"));
 });
 
+test("a not applicable Rules check declares no game rule is touched", () => {
+  const result = checkRisk(
+    "Issue: #807\nRisk: R3\nRules check: not applicable\nEvidence:\n- `npm run verify` passes.\n",
+    [".github/workflows/ci.yml"],
+  );
+  assert.equal(result.ok, true, result.errors.join("\n"));
+});
+
+test("R2 gameplay and rule-owned diffs reject a not applicable Rules check", () => {
+  const gameplay =
+    "Issue: #519\nRisk: R2\nRules check: not applicable\nEvidence:\n- BMR-SAILOR-01 [Sailor r1768](https://wiki.bloodontheclocktower.com/index.php?title=Sailor&oldid=1768) covered by src/core/roles/sailor/role.test.ts\n- RED: failed.\n- GREEN: passes.\n";
+  const gameplayResult = checkRisk(gameplay, ["src/core/roles/sailor/role.ts"]);
+  assert.equal(gameplayResult.ok, false);
+  assert.ok(
+    gameplayResult.errors.some((error) =>
+      error.includes("not applicable cannot cover R2 gameplay or rule-owned changes"),
+    ),
+    gameplayResult.errors.join("\n"),
+  );
+  for (const path of ["rules/roles/sailor.json", "src/core/roles/sailor/rule.md"]) {
+    const owned = checkRisk(
+      "Issue: #519\nRisk: R3\nRules check: not applicable\nEvidence:\n- `npm run verify` passes.\n",
+      [path],
+    );
+    assert.equal(owned.ok, false, `${path} accepted not applicable`);
+    assert.ok(
+      owned.errors.some((error) => error.includes("not applicable cannot cover")),
+      owned.errors.join("\n"),
+    );
+  }
+  const noRuleClaim = checkRisk(
+    "Issue: #519\nRisk: R3\nRules check: compliant\nNo game rule is touched.\nEvidence:\n- `npm run verify` passes.\n",
+    ["rules/roles/sailor.json"],
+  );
+  assert.ok(
+    noRuleClaim.errors.some((error) => error.includes("needs a pinned oldid source")),
+    "a rule-owned compliant verdict still pins the source oldid",
+  );
+  const process = checkRisk(
+    "Issue: #519\nRisk: R3\nRules check: not applicable\nEvidence:\n- `npm run verify` passes.\n",
+    ["scripts/check-release-gate.ts"],
+  );
+  assert.equal(process.ok, true, process.errors.join("\n"));
+});
+
 test("R3 needs a rule statement and a concrete evidence bullet", () => {
   const paths = ["scripts/verification/gates.ts"];
   const bodyFor = (extra: string) =>

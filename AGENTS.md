@@ -45,7 +45,10 @@ asserting tests; `docs/rules-shared.md` holds shared rule identifiers.
 `package.json` is the canonical command list. PR gates: `npm run verify` and
 `node scripts/check-risk-tier.ts <pr-body> <changed-files> --base <ref>`
 (CI runs the risk check on the PR body; `--base` proves the release-metadata
-exemption). `npm run release:preflight` checks the frozen archive commit, tag
+exemption). `node scripts/check-release-gate.ts checks` proves the exact-head
+required checks before Pages deploys, and `node scripts/check-release-gate.ts
+handoff --dist dist` proves the built artifact matches `VERSION` and
+`RELEASE_STATE.md`. `npm run release:preflight` checks the frozen archive commit, tag
 and digests; `npm run reference` regenerates the shipped reference dataset and
 its Russian translation shares the rule structure. Only what the scripts cannot express:
 
@@ -110,7 +113,9 @@ The owner gives a standing authorization for this repository:
 ### Never
 
 - Enable auto-merge, approve your own changes or bypass a required check. A PR
-  merges only with green CI on the verified HEAD.
+  merges only with green CI on the verified HEAD; required checks are enforced
+  on `dev` and `main`, and a skipped or missing required check fails the release
+  gate and Pages deploy.
 - Commit directly to `main` or `dev`, or create long-lived branches other than
   `dev` (`develop`, `release/*`).
 - Edit a requirement or weaken/delete a test to make CI pass.
