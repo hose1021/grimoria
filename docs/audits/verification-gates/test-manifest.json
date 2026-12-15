@@ -952,6 +952,11 @@
       "name": "stored results preserve the wall-clock +82.2% median-sum finding"
     },
     {
+      "key": "scripts/instruction-eval/eval.test.ts::the experimental sandbox blocks GitHub write transports and gh",
+      "file": "scripts/instruction-eval/eval.test.ts",
+      "name": "the experimental sandbox blocks GitHub write transports and gh"
+    },
+    {
       "key": "scripts/instruction-eval/eval.test.ts::the frozen baseline manifest matches the architecture E commit",
       "file": "scripts/instruction-eval/eval.test.ts",
       "name": "the frozen baseline manifest matches the architecture E commit"

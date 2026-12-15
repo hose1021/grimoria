@@ -70,8 +70,9 @@ source decides), a new dependency (with a reason), a schema change
 
 ## Completion
 
-Before reporting done run `npm run completion` (existing Quality Gates:
-manifest, rules registry/matrix, agent docs, acceptance) and relevant tests;
-`npm run verify` is the full local gate. Report an unrun gate as not run, never
-as a pass. `DECISIONS.md` is append-only; architecture decisions live in
-`docs/adr/`.
+During iterative edits run targeted tests or `npm run check:fast` (manifest,
+rules registry/matrix and agent docs; a few seconds). After final edits run
+`npm run completion` once (fast gates plus acceptance) and relevant tests;
+`npm run verify` is the full local gate for a PR or release. Report an unrun
+gate as not run, never as a pass. `DECISIONS.md` is append-only; architecture
+decisions live in `docs/adr/`.
