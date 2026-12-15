@@ -31,8 +31,9 @@ jobs:
       - run: npm ci
       - name: Fetch comparison base
         env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           BASE_BRANCH: ${{ github.base_ref || 'main' }}
-        run: git fetch --no-tags origin "$BASE_BRANCH"
+        run: git fetch --no-tags origin "$BASE_SHA" || git fetch --no-tags origin "$BASE_BRANCH"
       - run: npm run typecheck
       - run: node scripts/check-released-changelog.ts
       - run: node --test scripts/gate-tests.test.ts
@@ -42,8 +43,8 @@ jobs:
       - run: npm run rules:check
       - name: Check rule changes against the base branch
         env:
-          BASE_BRANCH: ${{ github.base_ref || 'main' }}
-        run: npm run rules:check -- --against "origin/$BASE_BRANCH"
+          BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: npm run rules:check -- --against "$BASE_REF"
       - run: npm run rules:matrix
       - run: node scripts/check-types-policy.ts
 

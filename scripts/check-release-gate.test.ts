@@ -303,6 +303,30 @@ test("required jobs keep event conditionals from weakening a pull request run", 
   }
 });
 
+test("CI rule parity compares a push to main against the previous commit, not itself", () => {
+  const text = workflow("ci.yml");
+  assert.match(
+    text,
+    /BASE_SHA: \$\{\{ github\.event\.pull_request\.base\.sha \|\| github\.event\.before \}\}/,
+    "ci.yml does not fetch github.event.before on push to main",
+  );
+  assert.match(
+    text,
+    /BASE_REF: \$\{\{ github\.event\.pull_request\.base\.sha \|\| github\.event\.before \}\}/,
+    "ci.yml does not pass github.event.before as the rules comparison base",
+  );
+  assert.match(
+    text,
+    /npm run rules:check -- --against "\$BASE_REF"/,
+    "ci.yml does not compare rule changes against the resolved base ref",
+  );
+  assert.doesNotMatch(
+    text,
+    /--against "origin\/\$BASE_BRANCH"/,
+    "ci.yml compares rule changes against origin/main updated to the pushed commit",
+  );
+});
+
 test("Pages only deploys a push to main", () => {
   const text = workflow("pages.yml");
   assert.match(text, /^on:\n  push:\n    branches: \[main\]\n\n/m);
