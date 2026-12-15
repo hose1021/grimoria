@@ -7,6 +7,7 @@ import {
   hasAbility,
   hasTrueAbility,
   importGame,
+  migrateV2,
   migrateV3,
   normalizeScriptState,
   publicGameView,
@@ -15,7 +16,11 @@ import {
 } from "./state.ts";
 import { ALL_ROLES } from "./rules.ts";
 import { AL_VS_AL_ROLES, alVsAlScript } from "./scripts.ts";
+import { createExecutionContext } from "./ports.ts";
 import type { Effect } from "./types.ts";
+
+const FIXED_NOW = "2030-01-02T03:04:05.000Z";
+const fixedPorts = () => createExecutionContext(() => FIXED_NOW, () => 0.5);
 
 // The saved game is an external boundary. `validateState` is the only gate
 // between a saved or imported game and the engine, so an effect that reaches
@@ -415,6 +420,24 @@ test("an imported save cannot hold two copies of one character", () => {
     "a roster naming one character twice is refused",
   );
   assert.equal(importGame(JSON.stringify(roster)).ok, false);
+});
+
+test("legacy v2 migration stamps a game without timestamps from the injected clock", () => {
+  const legacy = { v: 2, order: ["1", "2", "3", "4", "5"], players: {}, nightOrder: [] };
+  const migrated = migrateV2(legacy, fixedPorts());
+  assert.equal(migrated.createdAt, FIXED_NOW);
+  assert.equal(migrated.updatedAt, FIXED_NOW);
+});
+
+test("legacy v2 import stamps a game without timestamps from the injected clock", () => {
+  const imported = importGame(
+    { v: 2, order: ["1", "2", "3", "4", "5"], players: {}, nightOrder: [] },
+    fixedPorts(),
+  );
+  assert.equal(imported.ok, true, imported.ok ? "" : imported.error);
+  if (!imported.ok) return;
+  assert.equal(imported.state.createdAt, FIXED_NOW);
+  assert.equal(imported.state.updatedAt, FIXED_NOW);
 });
 
 test("the export is the host's complete private history and public views omit it (SYS-STATE-06, SYS-PRIVACY-01)", () => {
