@@ -794,6 +794,90 @@ test("a loaded journal that no longer reproduces its state keeps undo off and na
   assert.equal(second.hasLocalChanges(), false);
 });
 
+test("undo after a divergent loaded journal preserves external top-level edits", () => {
+  const storage = memoryStorage();
+  const first = createGameStore(ports(storage));
+  const original = [...first.getSnapshot().state.order];
+  assert.equal(first.dispatch(orderCommand(first, [...original].reverse())).status, "allowed");
+  const loaded = [...first.getSnapshot().state.order];
+  const saved = JSON.parse(storage.readRaw() as string) as Record<string, unknown>;
+  saved.notes = "edited outside the journal";
+  storage.values.set(KEY, JSON.stringify(saved));
+
+  const second = createGameStore(ports(storage));
+  assert.equal(second.canUndo(), false, "the divergent loaded journal stays read-only");
+  assert.equal(second.undoBlockedReason(), "journal-dependency");
+
+  const next = [...original];
+  assert.equal(second.dispatch(orderCommand(second, next)).status, "allowed");
+  assert.equal(second.canUndo(), true);
+  assert.equal(second.undoBlockedReason(), null);
+
+  const undone = second.undo();
+  assert.equal(undone.ok, true, undone.ok ? "" : `${undone.errorCode}: ${undone.error}`);
+  assert.deepEqual(second.getSnapshot().state.order, loaded);
+  assert.equal(second.getSnapshot().state.notes, "edited outside the journal");
+  assert.equal(second.canUndo(), false);
+  assert.equal(second.canRedo(), true);
+
+  const redone = second.redo();
+  assert.equal(redone.ok, true, redone.ok ? "" : `${redone.errorCode}: ${redone.error}`);
+  assert.deepEqual(second.getSnapshot().state.order, next);
+  assert.equal(second.getSnapshot().state.notes, "edited outside the journal");
+  assert.equal(second.canRedo(), false);
+});
+
+test("commands after a divergent loaded journal stay undoable across reload and export-import", () => {
+  const storage = memoryStorage();
+  const first = createGameStore(ports(storage));
+  const original = [...first.getSnapshot().state.order];
+  const loadedOrder = [...original].reverse();
+  assert.equal(first.dispatch(orderCommand(first, loadedOrder)).status, "allowed");
+  const saved = JSON.parse(storage.readRaw() as string) as Record<string, unknown>;
+  saved.notes = "edited outside the journal";
+  storage.values.set(KEY, JSON.stringify(saved));
+
+  const second = createGameStore(ports(storage));
+  const nextOrder = [...original];
+  const thirdOrder = [original[1], original[0], ...original.slice(2)];
+  assert.equal(second.dispatch(orderCommand(second, nextOrder)).status, "allowed");
+  assert.equal(second.dispatch(orderCommand(second, thirdOrder)).status, "allowed");
+  assert.equal(second.canUndo(), true);
+
+  assert.equal(second.undo().ok, true);
+  assert.deepEqual(second.getSnapshot().state.order, nextOrder);
+  assert.equal(second.getSnapshot().state.notes, "edited outside the journal");
+  assert.equal(second.undo().ok, true);
+  assert.deepEqual(second.getSnapshot().state.order, loadedOrder);
+  assert.equal(second.getSnapshot().state.notes, "edited outside the journal");
+  assert.equal(second.canUndo(), false);
+  assert.equal(second.undoBlockedReason(), null);
+
+  assert.equal(second.redo().ok, true);
+  assert.deepEqual(second.getSnapshot().state.order, nextOrder);
+  assert.equal(second.getSnapshot().state.notes, "edited outside the journal");
+  assert.equal(second.redo().ok, true);
+  assert.deepEqual(second.getSnapshot().state.order, thirdOrder);
+  assert.equal(second.getSnapshot().state.notes, "edited outside the journal");
+  assert.equal(second.canRedo(), false);
+
+  const reloaded = createGameStore(ports(storage));
+  assert.deepEqual(reloaded.getSnapshot().state.order, thirdOrder);
+  assert.equal(reloaded.getSnapshot().state.notes, "edited outside the journal");
+  assert.equal(reloaded.canUndo(), true);
+  assert.equal(reloaded.undoBlockedReason(), null);
+  assert.equal(reloaded.undo().ok, true);
+  assert.deepEqual(reloaded.getSnapshot().state.order, nextOrder);
+  assert.equal(reloaded.getSnapshot().state.notes, "edited outside the journal");
+
+  const exported = reloaded.exportGame();
+  const imported = createGameStore(ports(memoryStorage()));
+  assert.equal(imported.importGame(exported).ok, true);
+  assert.deepEqual(imported.getSnapshot().state.order, nextOrder);
+  assert.equal(imported.getSnapshot().state.notes, "edited outside the journal");
+  assert.equal(imported.canUndo(), false, "an import starts a new history");
+});
+
 test("legacy run undo restores the loaded undo floor", () => {
   const storage = memoryStorage();
   const first = createGameStore(ports(storage));
