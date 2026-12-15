@@ -9814,7 +9814,7 @@ async function artistVortoxWarning() {
           expires: null,
           active: true,
         });
-      if (variant === "artist-alone") game.players["4"].roleId = "mutant";
+      if (variant === "artist-alone") game.players["4"].roleId = "barber";
       return store.replaceState(game);
     }, variant);
     assert.equal(result.ok, true, variant + ": " + JSON.stringify(result));
