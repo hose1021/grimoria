@@ -1153,6 +1153,9 @@ export const browserCases: BrowserCase[] = [
   { name: "random-swap", run: randomTabSwap, focused: true },
   { name: "no-beta-labels", run: officialScriptsAreNotBeta, focused: true },
   { name: "alvsal-setup", run: alVsAlScenarioPersists, focused: true },
+  { name: "alvsal-surfaces-bag", run: alVsAlSurfacesBag, focused: true },
+  { name: "alvsal-surfaces-home", run: alVsAlSurfacesHome, focused: true },
+  { name: "alvsal-surfaces-help", run: alVsAlSurfacesHelp, focused: true },
   { name: "alhadikhia-choices", run: alHadikhiaChoices, focused: true },
   { name: "harpy-madness", run: harpyMadness, focused: true },
   { name: "alsaahir-guess", run: alsaahirGuess, focused: true },
@@ -4133,6 +4136,302 @@ async function alVsAlScenarioPersists() {
     "the scenario survives a reload",
   );
   await settled();
+}
+
+// #816 F-07: the custom manual picker and pool editor list all 82 implemented
+// characters, including the ten carousel roles, while official scripts stay
+// scoped to their own role pool.
+async function alVsAlSurfacesBag() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const custom = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const script = {
+      id: "custom-alvsal-surfaces",
+      name: "Custom surfaces",
+      edition: "custom",
+      source: "file",
+      roles: ["chef", "empath", "monk", "poisoner", "imp"],
+    };
+    const roles = ["chef", "empath", "monk", "poisoner", "imp"];
+    const result = store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: { script, count: 5, resetRoster: true, phase: "setup", roles, bluffs: [] },
+      },
+    });
+    return result.status;
+  });
+  assert.equal(custom, "allowed", "the custom script seeds cleanly");
+  await route("/bag");
+  await page.locator('[data-tab="manual"]').click();
+  assert.equal(
+    await page.locator(".bag-role").count(),
+    82,
+    "the custom manual picker lists all 82 implemented characters",
+  );
+  for (const id of ["harpy", "marionette", "alhadikhia", "general"]) {
+    assert.equal(
+      await page.locator(`.bag-role[data-role="${id}"]`).count(),
+      1,
+      `the custom manual picker offers ${id}`,
+    );
+  }
+  const harpy = page.locator('.bag-role[data-role="harpy"]');
+  await harpy.scrollIntoViewIfNeeded();
+  await harpy.click();
+  const picked = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    return { roles: store.state.setup.roles.slice(), pool: store.state.script.roles.slice() };
+  });
+  assert.ok(picked.roles.includes("harpy"), "the custom picker adds Harpy to the bag");
+  assert.ok(picked.pool.includes("harpy"), "the custom picker adds Harpy to the pool");
+
+  await page.locator('[data-act="edit-pool"]').click();
+  assert.equal(
+    await page.locator(".bag-role").count(),
+    82,
+    "the custom pool editor lists all 82 implemented characters",
+  );
+  const pooledHarpy = page.locator('.bag-role[data-role="harpy"]');
+  await pooledHarpy.scrollIntoViewIfNeeded();
+  await pooledHarpy.click();
+  const marionette = page.locator('.bag-role[data-role="marionette"]');
+  await marionette.scrollIntoViewIfNeeded();
+  await marionette.click();
+  const pooled = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    return { roles: store.state.setup.roles.slice(), pool: store.state.script.roles.slice() };
+  });
+  assert.equal(pooled.pool.includes("harpy"), false, "the pool editor removes Harpy");
+  assert.equal(pooled.roles.includes("harpy"), false, "removing from the pool drops the bag pick");
+  assert.equal(pooled.pool.includes("marionette"), true, "the pool editor adds Marionette");
+
+  const official = await page.evaluate(async () => {
+    const { store, scripts } = await window.PG_MODULES();
+    const result = store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: {
+          script: scripts.alVsAlScript(),
+          count: 7,
+          resetRoster: true,
+          phase: "setup",
+          roles: [
+            "marionette",
+            "chef",
+            "empath",
+            "dreamer",
+            "savant",
+            "seamstress",
+            "alhadikhia",
+          ],
+          bluffs: ["alsaahir", "fisherman", "general"],
+          marionetteShownId: "librarian",
+        },
+      },
+    });
+    return result.status;
+  });
+  assert.equal(official, "allowed", "the official AL VS AL script seeds cleanly");
+  await route("/bag");
+  await page.locator('[data-tab="manual"]').click();
+  assert.equal(
+    await page.locator(".bag-role").count(),
+    24,
+    "an official script picker stays scoped to its 24 roles",
+  );
+  assert.equal(
+    await page.locator('.bag-role[data-role="monk"]').count(),
+    0,
+    "the official AL VS AL picker does not offer an off-script role",
+  );
+}
+
+// #816 F-09: the home first-night list follows the active script's roster for
+// AL VS AL and custom scripts instead of printing the Trouble Brewing order.
+async function alVsAlSurfacesHome() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const openHome = async () => {
+    await page.evaluate(() => {
+      history.pushState(null, "", "/pocket/");
+      dispatchEvent(new PopStateEvent("popstate"));
+    });
+    await page.waitForFunction(() => document.body.dataset.route === "home");
+    await settled();
+  };
+  const nightIds = () =>
+    page.evaluate(() => {
+      const byName = new Map((window.PG?.roles ?? []).map((role) => [role.name, role.id]));
+      return [
+        ...document.querySelectorAll('section[aria-labelledby="home-night"] ol li'),
+      ].map((node) => {
+        const name =
+          node.querySelector(":scope > span:nth-child(3) > span")?.textContent?.trim() ?? "";
+        return byName.get(name) ?? name;
+      });
+    });
+
+  const seeded = await page.evaluate(async () => {
+    const { store, scripts } = await window.PG_MODULES();
+    const result = store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: {
+          script: scripts.alVsAlScript(),
+          count: 7,
+          resetRoster: true,
+          phase: "setup",
+          roles: [
+            "marionette",
+            "chef",
+            "empath",
+            "dreamer",
+            "savant",
+            "seamstress",
+            "alhadikhia",
+          ],
+          bluffs: ["alsaahir", "fisherman", "general"],
+          marionetteShownId: "librarian",
+        },
+      },
+    });
+    return result.status;
+  });
+  assert.equal(seeded, "allowed", "the AL VS AL state seeds cleanly");
+  await openHome();
+  assert.deepEqual(
+    await nightIds(),
+    [
+      "marionette",
+      "poisoner",
+      "harpy",
+      "librarian",
+      "investigator",
+      "chef",
+      "empath",
+      "dreamer",
+      "seamstress",
+      "balloonist",
+      "bountyhunter",
+      "spy",
+      "general",
+    ],
+    "home shows the AL VS AL first-night order",
+  );
+
+  const custom = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const result = store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: {
+          script: {
+            id: "custom-home-order",
+            name: "Custom home order",
+            edition: "custom",
+            source: "file",
+            roles: ["chef", "empath", "soldier", "poisoner", "imp"],
+          },
+          count: 5,
+          resetRoster: true,
+          phase: "setup",
+          roles: ["chef", "empath", "soldier", "poisoner", "imp"],
+          bluffs: [],
+        },
+      },
+    });
+    return result.status;
+  });
+  assert.equal(custom, "allowed", "the custom single-edition script seeds cleanly");
+  await openHome();
+  assert.deepEqual(
+    await nightIds(),
+    ["poisoner", "chef", "empath"],
+    "home shows the custom script's own first-night order",
+  );
+}
+
+// #816 F-10: /help names every supported role and the current carousel roles in
+// RU, EN and AZ without leaving raw system.* keys in the night orders.
+async function alVsAlSurfacesHelp() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const expected = {
+    ru: {
+      harpy: "Гарпия",
+      marionette: "Марионетка",
+      alhadikhia: "Аль-Адихия",
+      general: "Генерал",
+    },
+    en: { harpy: "Harpy", marionette: "Marionette", alhadikhia: "Al-Hadikhia", general: "General" },
+    az: { harpy: "Harpiya", marionette: "Marionetka", alhadikhia: "Əl-Hadixiya", general: "General" },
+  } as const;
+  const seeded = await page.evaluate(async () => {
+    const { store, scripts } = await window.PG_MODULES();
+    const result = store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: {
+          script: scripts.alVsAlScript(),
+          count: 7,
+          resetRoster: true,
+          phase: "setup",
+          roles: [
+            "marionette",
+            "chef",
+            "empath",
+            "dreamer",
+            "savant",
+            "seamstress",
+            "alhadikhia",
+          ],
+          bluffs: ["alsaahir", "fisherman", "general"],
+          marionetteShownId: "librarian",
+        },
+      },
+    });
+    return result.status;
+  });
+  assert.equal(seeded, "allowed", "the AL VS AL state seeds cleanly");
+  await route("/help");
+  await page.waitForSelector(".help");
+  for (const lang of ["ru", "en", "az"] as const) {
+    if ((await page.evaluate(() => document.documentElement.lang)) !== lang) {
+      await chooseLanguage(lang);
+    }
+    await page.waitForSelector(".help");
+    await settled();
+    const names = expected[lang];
+    const text = await page.locator(".help").innerText();
+    assert.doesNotMatch(
+      text,
+      /\bsystem\.[a-z]/i,
+      lang + ": /help shows no raw system.* keys",
+    );
+    assert.equal(
+      await page.locator(".help-role").count(),
+      82,
+      lang + ": /help lists all 82 implemented roles",
+    );
+    const roles = await page.locator(".help-roles").innerText();
+    for (const id of ["harpy", "marionette", "alhadikhia", "general"] as const) {
+      assert.ok(roles.includes(names[id]), `${lang}: /help names ${id} as ${names[id]}`);
+    }
+    const orders = page.locator(".help-order");
+    const first = await orders.nth(0).innerText();
+    const other = await orders.nth(1).innerText();
+    const positions = [names.marionette, names.harpy, names.general].map((name) =>
+      first.indexOf(name),
+    );
+    assert.ok(
+      positions.every((index) => index >= 0),
+      lang + ": the first-night list names the carousel roles",
+    );
+    assert.ok(
+      positions[0]! < positions[1]! && positions[1]! < positions[2]!,
+      lang + ": the first-night list keeps the AL VS AL order",
+    );
+    assert.ok(other.includes(names.alhadikhia), lang + ": the other-night list names Al-Hadikhia");
+  }
 }
 
 // #481: the Al-Hadikhia's three live or die choices are recorded through the
