@@ -44,7 +44,18 @@ Nothing to start by hand. Each level boots the app itself:
   the only state.
 
 Playwright is external to the repository. The helper resolves it from the
-repo's own `node_modules`, or from `PLAYWRIGHT_MODULE` when set.
+repo's own `node_modules`, or from `PLAYWRIGHT_MODULE` when set. If the doctor
+fails on `playwright resolvable`, install CI's pinned version outside the repo
+and export its ESM entry:
+
+```sh
+npm install --no-save --prefix "$TMPDIR/playwright" playwright@1.65.0
+"$TMPDIR/playwright/node_modules/.bin/playwright" install chromium
+export PLAYWRIGHT_MODULE="$TMPDIR/playwright/node_modules/playwright/index.mjs"
+```
+
+Check for an existing install before downloading: on this workstation one may
+already live under `%LOCALAPPDATA%/grimoria-verify-tools/node_modules/playwright/index.mjs`.
 
 ## Doctor
 
@@ -173,9 +184,15 @@ except a manual `serve-dist.ts` you started, which `Ctrl-C` ends.
 - [Day, vote and result](./features/day-vote-result.md) covers dawn, nomination,
   voting, execution and the game-end chronicle.
 
-## Maintaining this helper
+## Helpers
 
-`verify.ts` exports `planSteps`, `baseEnv`, `readTree` and `proofOf`.
+`verify.ts` is the only helper. Run it from the repo root:
+
+```sh
+node .omp/skills/verify-grimoria/verify.ts <doctor|focused|pr|release> [args]
+```
+
+It exports `planSteps`, `baseEnv`, `readTree` and `proofOf`.
 `scripts/verification/verify-grimoria.test.ts` pins the plan against a hostile
 inherited environment and the provenance labels. The verification workflow runs
 that test, the `pr` and `release` levels run it as `helper-tests`, and the helper
