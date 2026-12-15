@@ -35771,6 +35771,18 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "the dead Plague Doctor records the gained Minion ability once (CAR-PLAGUEDOCTOR-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a poisoned or drunk Plague Doctor death records no gained Minion ability (CAR-PLAGUEDOCTOR-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "an impaired Plague Doctor death stays silent after recovery, undo, replay and reload (CAR-PLAGUEDOCTOR-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a sober Plague Doctor death records the gained Minion ability once through undo, replay and reload (CAR-PLAGUEDOCTOR-01)"
         }
       ],
       "source": "registry"
