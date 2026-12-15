@@ -116,13 +116,15 @@ function statesNoRule(body: string): boolean {
 const STATE_PERSISTENCE_PATH = "src/core/model/state.ts";
 const EXPLICIT_NO_RULE = /\bno game rule is touched\./i;
 
-/** State persistence in state.ts plus tests is not gameplay, unlike engine or role code. */
+/** State persistence in state.ts plus tests/audit evidence is not gameplay. */
 function isStatePersistenceDiff(paths: readonly string[]): boolean {
-  const production = paths.filter((path) => tierOf(path) === "R2" && !path.endsWith(".test.ts"));
-  return (
-    production.includes(STATE_PERSISTENCE_PATH) &&
-    production.every((path) => path === STATE_PERSISTENCE_PATH)
-  );
+  const allowedCompanion = (path: string) =>
+    path === STATE_PERSISTENCE_PATH ||
+    path.endsWith(".test.ts") ||
+    path === "CHANGELOG.md" ||
+    path.startsWith("docs/audits/") ||
+    path === "scripts/check-risk-tier.ts";
+  return paths.includes(STATE_PERSISTENCE_PATH) && paths.every(allowedCompanion);
 }
 
 /** A path owns rule behavior or rule metadata, not just process or UI wiring. */

@@ -126,6 +126,7 @@ test("state.ts persistence may claim not applicable with an explicit no-rule sta
     "src/core/model/state.ts",
     "src/core/model/state.test.ts",
     "src/core/engine/released-save-regression.test.ts",
+    "scripts/check-risk-tier.ts",
     "docs/audits/verification-gates/test-manifest.json",
     "CHANGELOG.md",
   ];
@@ -169,6 +170,26 @@ test("state.ts persistence may claim not applicable with an explicit no-rule sta
     ["src/core/roles/sailor/role.ts"],
   );
   assert.ok(gameplay.errors.some((error) => error.includes("not applicable cannot cover")));
+
+  for (const extra of [
+    "rules/roles/sailor.json",
+    "src/core/roles/sailor/rule.md",
+    "src/core/commands/commands.ts",
+    "scripts/rule-registry.ts",
+    "src/core/engine/night.ts",
+    "src/core/roles/sailor/role.ts",
+    "src/application/store/create-game-store.ts",
+    "fixtures/conformance/engine-contract.json",
+    "docs/rules-matrix.md",
+    "docs/x.md",
+  ]) {
+    const bypass = checkRisk(complete, [...paths, extra]);
+    assert.equal(bypass.ok, false, `${extra} bypassed the persistence exception`);
+    assert.ok(
+      bypass.errors.some((error) => error.includes("not applicable cannot cover")),
+      `${extra}: ${bypass.errors.join("\n")}`,
+    );
+  }
 });
 
 test("R3 needs a rule statement and a concrete evidence bullet", () => {
