@@ -1033,6 +1033,182 @@ test("the dead Plague Doctor records the gained Minion ability once (CAR-PLAGUED
   assert.equal(JSON.stringify(publicGameView(state)).includes("Чумной доктор"), false);
 });
 
+test("a poisoned or drunk Plague Doctor death records no gained Minion ability (CAR-PLAGUEDOCTOR-01)", () => {
+  const poisoned = startGameWith(PLAGUE_SCRIPT, PLAGUE_ASSIGNMENT, {});
+  poison(poisoned.state, "1");
+  const poisonedDeath = kill(
+    poisoned.state,
+    "1",
+    "ability",
+    { phase: "night", number: 1 },
+    { ability: "imp" },
+  );
+  assert.equal(poisonedDeath?.impaired, true, "the death records the poisoning");
+  appendCarouselConditionalSteps(poisoned.state);
+  assert.equal(
+    poisoned.state.log.some((entry) => entry.title === "Чумной доктор: смерть"),
+    false,
+    "a poisoned death adds no trigger",
+  );
+
+  // Recovery after death does not revive the trigger.
+  poisoned.state.effects.find((effect) => effect.id === "test-poison-1")!.active = false;
+  assert.equal(isImpaired(poisoned.state, "1"), false, "the dead Plague Doctor is healthy");
+  appendCarouselConditionalSteps(poisoned.state);
+  assert.equal(
+    poisoned.state.log.some((entry) => entry.title === "Чумной доктор: смерть"),
+    false,
+    "becoming healthy after an impaired death adds no trigger",
+  );
+
+  const drunk = startGameWith(PLAGUE_SCRIPT, PLAGUE_ASSIGNMENT, {});
+  drunk.state.effects.push({
+    id: "test-drunk-1",
+    kind: "drunk",
+    sourceId: "5",
+    targetId: "1",
+    start: { phase: "night", number: 1 },
+    expires: null,
+    active: true,
+  });
+  const drunkDeath = kill(
+    drunk.state,
+    "1",
+    "ability",
+    { phase: "night", number: 1 },
+    { ability: "imp" },
+  );
+  assert.equal(drunkDeath?.impaired, true, "the death records the drunkenness");
+  appendCarouselConditionalSteps(drunk.state);
+  assert.equal(
+    drunk.state.log.some((entry) => entry.title === "Чумной доктор: смерть"),
+    false,
+    "a drunk death adds no trigger",
+  );
+});
+
+function plagueDoctorStoreGame(poisonDoctor: boolean) {
+  const saved = marionetteStorage();
+  const game = createGameStore(saved.ports());
+  const assignment: Record<string, RoleId> = {
+    "1": "plaguedoctor",
+    "2": "chef",
+    "3": "empath",
+    "4": "banshee",
+    "5": "poisoner",
+    "6": "alhadikhia",
+  };
+  const command = (input: Parameters<GameStore["prepare"]>[0]) => {
+    const prepared = game.prepare(input);
+    assert.equal(prepared.ok, true, prepared.ok ? "" : prepared.reason);
+    if (!prepared.ok) return;
+    const result = game.dispatch(prepared.command);
+    assert.equal(result.status, "allowed", JSON.stringify(result));
+  };
+  command({
+    type: "bagUpdate",
+    payload: {
+      patch: {
+        script: alVsAlScript(),
+        count: 6,
+        resetRoster: true,
+        roles: Object.values(assignment),
+        bluffs: [],
+      },
+    },
+  });
+  command({ type: "startGame", payload: { options: { assignment } } });
+  const step = (roleId: string) => {
+    const found = game.state.night.queue.find((candidate) => candidate.roleId === roleId);
+    assert.ok(found, roleId + " has a night step");
+    return found;
+  };
+  command({
+    type: "completeNightStep",
+    payload: { key: step("poisoner").key, targetIds: [poisonDoctor ? "1" : "2"] },
+  });
+  for (const roleId of ["chef", "empath"]) {
+    const found = step(roleId);
+    const info = infoForStep(game.state, found);
+    command({
+      type: "completeNightStep",
+      payload: {
+        key: found.key,
+        ...(info.needsChoice
+          ? { given: { kind: "number", value: Number(info.options?.[0] ?? 0) } }
+          : {}),
+      },
+    });
+  }
+  command({ type: "endNight", payload: {} });
+  command({ type: "executeByDecision", payload: { playerId: "1" } });
+  const trigger = () =>
+    game.state.log.filter((entry) => entry.title === "Чумной доктор: смерть").length;
+  return { saved, game, command, trigger };
+}
+
+test("an impaired Plague Doctor death stays silent after recovery, undo, replay and reload (CAR-PLAGUEDOCTOR-01)", () => {
+  const { saved, game, command, trigger } = plagueDoctorStoreGame(true);
+  const death = game.state.deaths.find((entry) => entry.roleId === "plaguedoctor");
+  assert.equal(death?.impaired, true, "the death records the poisoning");
+  assert.equal(trigger(), 0, "the death adds no trigger");
+
+  command({ type: "endDay", payload: {} });
+  assert.equal(game.state.night.number, 2);
+  assert.equal(isImpaired(game.state, "1"), false, "the dead Plague Doctor is healthy by night 2");
+  assert.equal(trigger(), 0, "becoming healthy does not add the trigger");
+  const completed = canonicalState(game.state);
+  const publicBefore = publicGameView(game.state);
+
+  assert.equal(game.undo().ok, true, "undo reverts the next night");
+  assert.equal(game.state.phase, "day");
+  assert.equal(trigger(), 0);
+  assert.equal(game.redo().ok, true, "redo restores the next night");
+  assert.equal(trigger(), 0);
+  assert.deepEqual(canonicalState(game.state), completed);
+
+  const replayed = replay(game.state.journal, createRuntime());
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), completed);
+  const reloaded = createGameStore(saved.ports());
+  assert.deepEqual(canonicalState(reloaded.state), completed);
+  assert.deepEqual(publicGameView(reloaded.state), publicBefore);
+  assert.equal(
+    reloaded.state.log.some((entry) => entry.title === "Чумной доктор: смерть"),
+    false,
+  );
+});
+
+test("a sober Plague Doctor death records the gained Minion ability once through undo, replay and reload (CAR-PLAGUEDOCTOR-01)", () => {
+  const { saved, game, command, trigger } = plagueDoctorStoreGame(false);
+  const death = game.state.deaths.find((entry) => entry.roleId === "plaguedoctor");
+  assert.equal(death?.impaired, false, "the death records a sober Plague Doctor");
+  assert.equal(trigger(), 0, "the execution itself adds no trigger");
+
+  command({ type: "endDay", payload: {} });
+  assert.equal(trigger(), 1, "the sober death records one gained Minion ability");
+  const completed = canonicalState(game.state);
+  const publicBefore = publicGameView(game.state);
+
+  assert.equal(game.undo().ok, true, "undo reverts the next night");
+  assert.equal(game.state.phase, "day");
+  assert.equal(trigger(), 0);
+  assert.equal(game.redo().ok, true, "redo restores the next night");
+  assert.equal(trigger(), 1, "redo keeps one trigger");
+  assert.deepEqual(canonicalState(game.state), completed);
+
+  const replayed = replay(game.state.journal, createRuntime());
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), completed);
+  const reloaded = createGameStore(saved.ports());
+  assert.deepEqual(canonicalState(reloaded.state), completed);
+  assert.deepEqual(publicGameView(reloaded.state), publicBefore);
+  assert.equal(
+    reloaded.state.log.filter((entry) => entry.title === "Чумной доктор: смерть").length,
+    1,
+  );
+});
+
 test("the Alsaahir wins for good on a correct public guess (CAR-ALSAAHIR-01)", () => {
   const { state, run } = startGameWith(ALSA_SCRIPT, ALSA_ASSIGNMENT, {});
   finishNight(state);
