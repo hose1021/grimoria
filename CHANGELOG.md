@@ -8,6 +8,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- List all 82 implemented characters (including the ten carousel roles) in the custom manual picker and pool editor, show script-scoped first-night order on the home screen, and render localized role names and all implemented roles on `/help` for AL VS AL and custom scripts (#816).
 - Validate game replacements and legacy mutations before saving or publishing, keep a self-replacement from emptying the game, and create, reset, export and migrate games with the injected clock so persisted timestamps stay deterministic (#815).
 - Cache the role art of all 82 implemented characters, including the ten AL VS AL carousel characters, so the offline role sheet and reference show every portrait without a network (#817).
 - Stop a drunk or poisoned Alsaahir's correct public guess from winning for good, and count the Banshee's second hand toward a nomination's qualified result, so the threshold is decided from the total vote count (#810).

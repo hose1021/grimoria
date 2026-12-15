@@ -11317,6 +11317,11 @@
       "name": "the role catalogs carry every supported ability (SYS-I18N-02)"
     },
     {
+      "key": "src/ui/i18n/role-catalog.test.ts::the role catalogs name all 82 implemented characters, including carousel roles",
+      "file": "src/ui/i18n/role-catalog.test.ts",
+      "name": "the role catalogs name all 82 implemented characters, including carousel roles"
+    },
+    {
       "key": "src/ui/i18n/strings.test.ts::a Fabled character imports as script data, not as a refusal (SYS-SANDBOX-01)",
       "file": "src/ui/i18n/strings.test.ts",
       "name": "a Fabled character imports as script data, not as a refusal (SYS-SANDBOX-01)"
@@ -12117,6 +12122,21 @@
       "name": "only the values a restored draft carries seed the console maps"
     },
     {
+      "key": "src/ui/script-night.test.ts::custom mixed and single-edition scripts use their own roster order",
+      "file": "src/ui/script-night.test.ts",
+      "name": "custom mixed and single-edition scripts use their own roster order"
+    },
+    {
+      "key": "src/ui/script-night.test.ts::official scripts keep their published night order",
+      "file": "src/ui/script-night.test.ts",
+      "name": "official scripts keep their published night order"
+    },
+    {
+      "key": "src/ui/script-night.test.ts::the bundled Al vs Al script follows its own script-scoped night order",
+      "file": "src/ui/script-night.test.ts",
+      "name": "the bundled Al vs Al script follows its own script-scoped night order"
+    },
+    {
       "key": "src/ui/sheet-route.test.ts::edition links preserve their language and select the named edition",
       "file": "src/ui/sheet-route.test.ts",
       "name": "edition links preserve their language and select the named edition"
@@ -12212,6 +12232,21 @@
       "key": "scripts/browser-check.ts::alvsal-setup",
       "file": "scripts/browser-check.ts",
       "name": "alvsal-setup"
+    },
+    {
+      "key": "scripts/browser-check.ts::alvsal-surfaces-bag",
+      "file": "scripts/browser-check.ts",
+      "name": "alvsal-surfaces-bag"
+    },
+    {
+      "key": "scripts/browser-check.ts::alvsal-surfaces-help",
+      "file": "scripts/browser-check.ts",
+      "name": "alvsal-surfaces-help"
+    },
+    {
+      "key": "scripts/browser-check.ts::alvsal-surfaces-home",
+      "file": "scripts/browser-check.ts",
+      "name": "alvsal-surfaces-home"
     },
     {
       "key": "scripts/browser-check.ts::artist-vortox",

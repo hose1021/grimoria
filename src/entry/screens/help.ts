@@ -3,16 +3,11 @@ import { esc } from "../../ui/dom.ts";
 import { assetUrl } from "../../infrastructure/platform/asset-url.ts";
 import { appBarMarkup } from "../../ui/components/arcane/app-bar-html.ts";
 import { initAppBarMenu } from "../../ui/components/arcane/app-bar-menu.ts";
-import { TB, imageFor } from "../../infrastructure/catalog/role-catalog.ts";
-import {
-  NIGHT_FIRST,
-  NIGHT_OTHER,
-  isBmrScript,
-  isMixedEdition,
-  isSnvScript,
-  nightSequence,
-} from "../../core/model/rules.ts";
-import { orderedScriptRoles } from "../../core/model/night-order.ts";
+import { allRoles, imageFor, roleById } from "../../infrastructure/catalog/role-catalog.ts";
+import { isBmrScript, isSupportedRole } from "../../core/model/rules.ts";
+import { scriptCharacterRole } from "../../core/model/scripts.ts";
+import type { Role } from "../../core/model/types.ts";
+import { scriptNightOrder } from "../../ui/script-night.ts";
 import { t, teamText } from "../../ui/i18n/strings.ts";
 import { path } from "../../infrastructure/routing/history-router.ts";
 import { state } from "../store.ts";
@@ -31,7 +26,7 @@ const STAGES: Array<readonly [string, string]> = [
 ];
 function roleName(id: string): string {
   if (id === "info") return t("system.info");
-  return TB.find((role) => role.id === id)?.name || t("system." + id);
+  return roleById(id)?.name || scriptCharacterRole(state.script, id)?.name || t("system." + id);
 }
 function nightList(sequence: string[]): string {
   return sequence
@@ -46,19 +41,22 @@ export function mount(root: HTMLElement): () => void {
   unmount();
   abort = new AbortController();
   const bmr = isBmrScript(state.script);
-  const snv = isSnvScript(state.script);
-  const mixed = isMixedEdition(state.script?.roles ?? []);
-  const edition = snv ? "snv" : bmr ? "bmr" : "tb";
-  const first = mixed
-    ? orderedScriptRoles(state.script.roles, 1)
-    : edition === "tb"
-      ? NIGHT_FIRST
-      : nightSequence(1, edition);
-  const other = mixed
-    ? orderedScriptRoles(state.script.roles, 2)
-    : edition === "tb"
-      ? NIGHT_OTHER
-      : nightSequence(2, edition);
+  const first = scriptNightOrder(state.script, 1);
+  const other = scriptNightOrder(state.script, 2);
+  const listed: Role[] = [];
+  const seen = new Set<string>();
+  for (const role of allRoles()) {
+    if (!isSupportedRole(role.id) || role.team === "traveller" || seen.has(role.id)) continue;
+    seen.add(role.id);
+    listed.push(role);
+  }
+  for (const id of state.script?.roles ?? []) {
+    if (seen.has(id)) continue;
+    const role = roleById(id) ?? scriptCharacterRole(state.script, id);
+    if (!role) continue;
+    seen.add(id);
+    listed.push(role);
+  }
   const phase =
     state.phase === "night"
       ? `${t("night")} ${state.night.number}`
@@ -90,13 +88,15 @@ export function mount(root: HTMLElement): () => void {
         ${["help.nominationRules", "voteRule", "help.deadVotes"].map((key) => `<li class="my-[3px]">${esc(t(key))}</li>`).join("")}
       </ul></section>
       <section class="help-section min-w-0 rounded-md border border-edge bg-crypt-2 p-4"><h2 class="m-0 mb-2.5 font-role text-[17px] font-normal text-brass">${esc(t("roleList"))}</h2><div class="help-roles grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-1.5 max-[640px]:grid-cols-1">
-        ${TB.map(
-          (
-            role,
-          ) => `<details class="help-role min-w-0 rounded-sm border border-edge-2 bg-crypt-3 p-[7px]"><summary class="flex min-h-11 cursor-pointer list-none items-center gap-[7px] [&::-webkit-details-marker]:hidden">
+        ${listed
+          .map(
+            (
+              role,
+            ) => `<details class="help-role min-w-0 rounded-sm border border-edge-2 bg-crypt-3 p-[7px]"><summary class="flex min-h-11 cursor-pointer list-none items-center gap-[7px] [&::-webkit-details-marker]:hidden">
           <img class="h-[26px] w-[26px] object-contain" src="${esc(imageFor(role))}" alt=""><b class="font-role text-[12px] font-normal leading-tight text-player-role-text max-[640px]:text-[13px]">${esc(role.name)}</b><span class="ml-auto text-[9px] uppercase tracking-[0.14em] text-brass max-[640px]:text-[10px]">${esc(teamText(role.team))}</span>
         </summary><p class="mt-1.5 mb-0 text-[11px] leading-[1.45] text-muted max-[640px]:text-[12.5px]">${esc(role.ability)}</p></details>`,
-        ).join("")}
+          )
+          .join("")}
       </div></section>
     </main>
     <p class="m-0 mt-4 text-center text-[10px] font-[650] uppercase tracking-[0.18em] text-muted">Grimoria v${esc(__APP_VERSION__)} · <a class="underline underline-offset-2 hover:text-text" href="${esc(path("changelog"))}">${esc(t("changelog"))}</a></p>

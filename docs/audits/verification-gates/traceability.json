@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "8e57abce12f05655dd0cfdfadf329d6dc5f48528",
+  "commit": "074cebf8167c56a8c35a00e2c81420248461d18a",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",
@@ -3248,7 +3248,9 @@
         "src/infrastructure/catalog/role-catalog.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
-        "src/ui/screens/table/step-context.ts"
+        "src/ui/screens/table/step-context.ts",
+        "src/ui/script-night.test.ts",
+        "src/ui/script-night.ts"
       ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
@@ -3328,7 +3330,9 @@
         "src/infrastructure/catalog/role-catalog.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
-        "src/ui/screens/table/step-context.ts"
+        "src/ui/screens/table/step-context.ts",
+        "src/ui/script-night.test.ts",
+        "src/ui/script-night.ts"
       ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
@@ -3408,7 +3412,9 @@
         "src/infrastructure/catalog/role-catalog.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
-        "src/ui/screens/table/step-context.ts"
+        "src/ui/screens/table/step-context.ts",
+        "src/ui/script-night.test.ts",
+        "src/ui/script-night.ts"
       ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
@@ -3555,7 +3561,9 @@
         "src/infrastructure/catalog/role-catalog.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
-        "src/ui/screens/table/step-context.ts"
+        "src/ui/screens/table/step-context.ts",
+        "src/ui/script-night.test.ts",
+        "src/ui/script-night.ts"
       ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
@@ -3611,7 +3619,9 @@
         "src/infrastructure/catalog/role-catalog.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
-        "src/ui/screens/table/step-context.ts"
+        "src/ui/screens/table/step-context.ts",
+        "src/ui/script-night.test.ts",
+        "src/ui/script-night.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -9329,7 +9339,9 @@
         "src/infrastructure/catalog/role-catalog.ts",
         "src/ui/screens/table/helpers.test.ts",
         "src/ui/screens/table/helpers.ts",
-        "src/ui/screens/table/step-context.ts"
+        "src/ui/screens/table/step-context.ts",
+        "src/ui/script-night.test.ts",
+        "src/ui/script-night.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -41870,11 +41882,11 @@
         "SYS-NIGHT-01",
         "SYS-I18N-01"
       ],
-      "source": "src/entry/screens/help.ts:1-90; src/infrastructure/catalog/role-catalog.ts filter",
-      "tests": "scripts/browser-check.ts",
+      "source": "src/entry/screens/help.ts; src/ui/script-night.ts; src/infrastructure/catalog/role-catalog.ts allRoles roleById",
+      "tests": "scripts/browser-check.ts alvsal-surfaces-help; src/ui/script-night.test.ts",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "Uses the supported 72-role catalog (the variable name TB is legacy) and the current edition night order. No saved-game secrets.",
+      "note": "Lists the 82 implemented characters (including the ten carousel roles) with localized names and the active script's night order: official editions keep their printed order while AL VS AL and custom scripts follow their roster. No saved-game secrets.",
       "command": "",
       "display": "Rules, night order, all roles.",
       "action": "Read.",
@@ -41883,7 +41895,9 @@
       "testRefs": [
         "scripts/browser-check.ts",
         "src/entry/screens/help.ts",
-        "src/infrastructure/catalog/role-catalog.ts"
+        "src/infrastructure/catalog/role-catalog.ts",
+        "src/ui/script-night.test.ts",
+        "src/ui/script-night.ts"
       ]
     },
     {

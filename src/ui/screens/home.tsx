@@ -1,7 +1,7 @@
 // The session entry. Composition follows the reference poster: a full-bleed
 // hero with the script's seals behind the display type, a status board, a
 // full-width action bar, then the scripts, the opening night and the materials.
-import { bagCounts, compositionFor, nightSequence } from "../../core/model/rules.ts";
+import { bagCounts, compositionFor } from "../../core/model/rules.ts";
 import { OFFICIAL_SCRIPTS } from "../../core/model/scripts.ts";
 import { livingPlayers, orderedPlayers } from "../../core/model/state.ts";
 import type { Role } from "../../core/model/types.ts";
@@ -9,6 +9,7 @@ import { progressProjection, tableProjection } from "../../application/read-mode
 import { ArcaneAppBar } from "../components/arcane/index.ts";
 import { useShellPorts } from "../ports.ts";
 import { sheetPath } from "../sheet-route.ts";
+import { scriptNightOrder } from "../script-night.ts";
 import { useGame } from "../store/use-game.ts";
 import { APP_VERSION } from "../version.ts";
 
@@ -82,7 +83,7 @@ export function HomeScreen() {
   const scenarioLabel = custom
     ? state.script?.name || t("scriptUntitled")
     : t(EDITIONS.find((item) => item.id === edition)?.name ?? "sheetScenarioTb");
-  const order = nightSequence(1, edition)
+  const order = scriptNightOrder(state.script, 1)
     .map((id) => ports.roles.byId(id))
     .filter((role): role is Role => role !== null);
   const stats: Array<[string | number, string, string]> = custom
