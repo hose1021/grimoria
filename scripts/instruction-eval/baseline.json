@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "name": "E",
+  "commit": "826fb8e913365fd56896817f64cceffa514624cc",
+  "recordedAt": "2026-12-15",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "files": {
+    "AGENTS.md": {
+      "sha256": "df7764b0c5c28381b93cd8b92f1e5c3de70d267068d865c8154bf26ab17da0af",
+      "bytes": 4107
+    },
+    ".omp/skills/authoring-skills/SKILL.md": {
+      "sha256": "bf976b8d0473dd2f4e790a15d4af3d322ef3c6e87194faeff4bbdf4f96a1c79a",
+      "bytes": 1303
+    },
+    ".omp/skills/create-pr/SKILL.md": {
+      "sha256": "344725e6281e9e584f954562aab5e531df2cd9ffdd9455381995a47630145413",
+      "bytes": 1669
+    },
+    ".omp/skills/verify-grimoria/SKILL.md": {
+      "sha256": "dcf7cc57d3b321cd4973c2f384801ab9c995bd07fdd4510dc968a389a3449a28",
+      "bytes": 9211
+    },
+    ".omp/skills/verify-grimoria/features.md": {
+      "sha256": "3d07677c22fca6a131b7a97bc3d9c62d400706dcf4b4360b5ee2505de73401b0",
+      "bytes": 22248
+    },
+    ".omp/skills/verify-grimoria/verify.ts": {
+      "sha256": "84482345b6641cabc153f947577f3822bb032e681c38ce104e99b8cb230201a6",
+      "bytes": 15452
+    },
+    "scripts/check-agent-docs.ts": {
+      "sha256": "7fe81262f5b7770e3ee6469524a292b362f1e9d189ecc30a2e9240950b02f3d2",
+      "bytes": 5936
+    },
+    "scripts/check-risk-tier.ts": {
+      "sha256": "a3ef0aa1ce64179a9e4a724d56f462c54cab173d0f4d856b17b2de1e8f597565",
+      "bytes": 14125
+    },
+    ".github/pull_request_template.md": {
+      "sha256": "3898a78c8e7621ee54656ddd47b367750e69f4fe640647eac7355239a9943d9a",
+      "bytes": 2148
+    }
+  },
+  "packageScripts": {
+    "pretest": "node scripts/verification/test-index.ts --check && npm run rules:check && npm run rules:matrix && node scripts/check-agent-docs.ts",
+    "completion": "node scripts/verification/test-index.ts --check && npm run rules:check && npm run rules:matrix && node scripts/check-agent-docs.ts && node scripts/check-acceptance.ts",
+    "verify": "node scripts/verification/sync-ui-contracts.ts --check && npm run rules:check && npm run rules:matrix && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build && npm run fallback && npm run offline && node scripts/check-types-policy.ts && node scripts/check-agent-docs.ts && node scripts/check-revision-comments.ts && node --test scripts/gate-tests.test.ts && npm run test:gates && node scripts/check-official.ts && node scripts/build-official-roles.ts --check && node scripts/check-acceptance.ts && npm run verification:findings && node scripts/archive-freeze.ts && node scripts/check-version.ts && node scripts/check-released-changelog.ts && node scripts/role-ownership.ts --check"
+  },
+  "resultsFile": "results/architecture-e.json",
+  "notes": "Frozen from the merged architecture E commit (#844). Use baseline.ts --check before running candidates or comparing regressions."
+}
