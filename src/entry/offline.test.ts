@@ -19,6 +19,19 @@ test("an update cannot write a pending note over a replacement game or an extern
   }
 });
 
+// The store singleton persists to one storage object, so every test in this
+// file drives the same mock disk; a fresh Map per test would look like another
+// tab replaced the save.
+const storageValues = new Map<string, string>();
+let storageWritable = true;
+const testStorage = {
+  getItem: (key: string) => storageValues.get(key) ?? null,
+  setItem(key: string, value: string) {
+    if (!storageWritable) throw new Error("Quota exceeded");
+    storageValues.set(key, value);
+  },
+};
+
 function mockPage(
   t: TestContext,
   serviceWorker: EventTarget,
@@ -54,8 +67,7 @@ function mockPage(
 }
 
 test("an active window confirms an opening update and can retry a failed save before or after activation", async (t) => {
-  const values = new Map<string, string>();
-  let writable = true;
+  storageWritable = true;
   let activations = 0;
   let reloads = 0;
   const worker = Object.assign(new EventTarget(), {
@@ -80,20 +92,9 @@ test("an active window confirms an opening update and can retry a failed save be
     controller: {},
     register: async () => registration,
   });
-  const elements = mockPage(
-    t,
-    serviceWorker,
-    {
-      getItem: (key: string) => values.get(key) ?? null,
-      setItem(key: string, value: string) {
-        if (!writable) throw new Error("Quota exceeded");
-        values.set(key, value);
-      },
-    },
-    () => {
-      reloads++;
-    },
-  );
+  const elements = mockPage(t, serviceWorker, testStorage, () => {
+    reloads++;
+  });
   // The production browser target includes Safari versions without Promise.withResolvers.
   const resolver = Object.getOwnPropertyDescriptor(Promise, "withResolvers")!;
   Reflect.deleteProperty(Promise, "withResolvers");
@@ -128,7 +129,7 @@ test("an active window confirms an opening update and can retry a failed save be
   assert.equal(activations, 0, "opening an active game asks first");
   assert.equal(banner.dataset.state, "available");
 
-  writable = false;
+  storageWritable = false;
   notesDraft.edit("Pending note");
   assert.equal(flushNotes(), false, "a rejected edit stays in the editor");
   assert.equal(notesDraft.read(), "Pending note");
@@ -136,24 +137,24 @@ test("an active window confirms an opening update and can retry a failed save be
   assert.equal(activations, 0, "a failed save keeps the worker waiting");
   assert.equal(banner.dataset.state, "saveFailed");
 
-  writable = true;
+  storageWritable = true;
   await pressUpdate();
   assert.equal(activations, 1);
-  assert.equal(JSON.parse(values.get("pg.game.v4")!).notes, "Pending note");
+  assert.equal(JSON.parse(storageValues.get("pg.game.v4")!).notes, "Pending note");
   openingCheck.resolve();
   await prepared;
   registration.waiting = null;
   serviceWorker.controller = worker;
   state.notes = "New note before reload";
-  writable = false;
+  storageWritable = false;
   serviceWorker.dispatchEvent(new Event("controllerchange"));
   assert.equal(reloads, 0, "a later failed save keeps the active tab open");
   assert.equal(banner.dataset.state, "saveFailed");
 
-  writable = true;
+  storageWritable = true;
   await pressUpdate();
   assert.equal(reloads, 1, "a retry also works after the worker took control");
-  assert.equal(JSON.parse(values.get("pg.game.v4")!).notes, state.notes);
+  assert.equal(JSON.parse(storageValues.get("pg.game.v4")!).notes, state.notes);
 
   state.phase = "setup";
   serviceWorker.controller = {};
@@ -171,6 +172,82 @@ test("an active window confirms an opening update and can retry a failed save be
   nextCheck.resolve();
   await inactive;
 });
+
+async function phaseUpdatePreflight(t: TestContext, phase: "setup" | "over" | "night" | "day") {
+  storageWritable = true;
+  let activations = 0;
+  let reloads = 0;
+  const worker = Object.assign(new EventTarget(), {
+    state: "installed",
+    postMessage() {
+      activations++;
+    },
+  });
+  const registration = Object.assign(new EventTarget(), {
+    installing: null as typeof worker | null,
+    waiting: null as typeof worker | null,
+    update: () => Promise.resolve(),
+  });
+  const serviceWorker = Object.assign(new EventTarget(), {
+    controller: {},
+    register: async () => registration,
+  });
+  const elements = mockPage(t, serviceWorker, testStorage, () => {
+    reloads++;
+  });
+  t.mock.timers.enable({ apis: ["setTimeout", "setInterval"] });
+  const { state, dispatch, save } = await import("./store.ts");
+  const { prepareOffline } = await import("./offline.ts");
+  state.phase = phase;
+  assert.ok(save());
+  const notesDraft = createNotesDraft(() => state);
+  const flushNotes = () =>
+    notesDraft.flush(
+      (notes) => dispatch({ type: "setNotes", payload: { notes } }).status === "allowed",
+    );
+  const banner = elements.get("update-banner")!;
+  await prepareOffline(flushNotes);
+  t.mock.timers.tick(250);
+  registration.waiting = worker;
+  registration.dispatchEvent(new Event("updatefound"));
+  assert.equal(banner.dataset.state, "available");
+  const beforeNotes = state.notes;
+  storageWritable = false;
+  notesDraft.edit("Pending " + phase);
+  const pressUpdate = async () => {
+    elements.get("update-now")!.dispatchEvent(new Event("click"));
+    t.mock.timers.tick(0);
+    await Promise.resolve();
+  };
+  await pressUpdate();
+  assert.equal(activations, 0, "a failed save keeps the worker waiting");
+  assert.equal(reloads, 0, "a failed save keeps the page open");
+  assert.equal(banner.dataset.state, "saveFailed");
+  assert.equal(notesDraft.read(), "Pending " + phase);
+  assert.equal(state.notes, beforeNotes, "the rejected note stays out of the saved state");
+
+  storageWritable = true;
+  await pressUpdate();
+  assert.equal(activations, 1, "a successful retry activates the worker");
+  assert.equal(JSON.parse(storageValues.get("pg.game.v4")!).notes, "Pending " + phase);
+  registration.waiting = null;
+  serviceWorker.controller = worker;
+  serviceWorker.dispatchEvent(new Event("controllerchange"));
+  assert.equal(reloads, 1, "a successful save reloads the active page");
+  assert.equal(state.notes, "Pending " + phase);
+}
+
+test("a failed save cancels update activation and reload in setup", (t) =>
+  phaseUpdatePreflight(t, "setup"));
+
+test("a failed save cancels update activation and reload in over", (t) =>
+  phaseUpdatePreflight(t, "over"));
+
+test("a failed save cancels update activation and reload in night", (t) =>
+  phaseUpdatePreflight(t, "night"));
+
+test("a failed save cancels update activation and reload in day", (t) =>
+  phaseUpdatePreflight(t, "day"));
 
 test("deferring a worker during the opening check keeps it hidden while a different update can still be offered", async (t) => {
   const opening = Promise.withResolvers<void>();

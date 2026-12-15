@@ -62,7 +62,7 @@ export async function prepareOffline(flushNotes: () => boolean): Promise<void> {
     } catch {
       // Treat a throwing storage adapter the same as a rejected write.
     }
-    if (ok || !activeGame()) return true;
+    if (ok) return true;
     setPhase("saveFailed");
     return false;
   }
