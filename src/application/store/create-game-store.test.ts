@@ -44,6 +44,7 @@ import { defaultRuntime } from "../../core/engine/runtime.ts";
 import { createGameStore } from "./create-game-store.ts";
 import type { GameStore } from "./create-game-store.ts";
 import type { StorePorts } from "../ports/index.ts";
+import type { GameState } from "../../core/model/types.ts";
 
 const KEY = "pg.game.v4";
 
@@ -1305,6 +1306,125 @@ test("an imported own __proto__ key stays data and never changes the prototype",
   const exported = JSON.parse(game.exportGame()) as { game: Record<string, unknown> };
   assert.equal(Object.hasOwn(exported.game, "__proto__"), true);
   assert.deepEqual(exported.game["__proto__"], { notes: "POLLUTED" });
+});
+
+test("replaceState with the live state object keeps the game instead of emptying it", () => {
+  const { game, storage } = store();
+  assert.equal(
+    game.dispatch(command(game, { type: "setNotes", payload: { notes: "kept" } })).status,
+    "allowed",
+  );
+  const before = JSON.parse(JSON.stringify(game.state)) as GameState;
+  const result = game.replaceState(game.state);
+  assert.equal(result.ok, true, result.ok ? "" : result.error);
+  assert.equal(game.state.notes, "kept");
+  assert.deepEqual(game.state.order, before.order);
+  assert.deepEqual(Object.keys(game.state.players), before.order);
+  assert.deepEqual(validateState(game.state), []);
+  assert.deepEqual(validateState(JSON.parse(storage.readRaw()!)), []);
+});
+
+test("an invalid replacement is rejected without writing or publishing", () => {
+  const { game, storage } = store();
+  assert.equal(
+    game.dispatch(command(game, { type: "setNotes", payload: { notes: "before" } })).status,
+    "allowed",
+  );
+  const before = game.getSnapshot();
+  const disk = storage.readRaw();
+  const writes = storage.writes;
+  let published = 0;
+  game.subscribe(() => {
+    published += 1;
+  });
+
+  const malformed = game.replaceState({} as GameState);
+  assert.equal(malformed.ok, false);
+  assert.match(malformed.ok ? "" : malformed.error, /Unsupported schema version|Invalid phase/);
+  assert.equal(game.getSnapshot().state, before.state);
+  assert.equal(storage.readRaw(), disk);
+
+  const violatesInvariants = clone(game.state);
+  violatesInvariants.winner = { team: "good", reason: "manual" };
+  assert.deepEqual(validateState(violatesInvariants), []);
+  const invalid = game.replaceState(violatesInvariants);
+  assert.equal(invalid.ok, false);
+  assert.equal(invalid.ok ? null : invalid.errorCode, "persist-failed");
+  assert.equal(game.state.notes, "before");
+  assert.equal(game.state.winner, null);
+  assert.equal(storage.readRaw(), disk);
+  assert.equal(storage.writes, writes);
+  assert.equal(published, 0, "a rejected replacement publishes nothing");
+});
+
+test("a legacy run that breaks state validation rolls back without saving or publishing", () => {
+  const cases: Array<(state: GameState) => void> = [
+    (state) => {
+      state.winner = { team: "good", reason: "manual" };
+    },
+    (state) => {
+      Object.assign(state, { effects: {} });
+    },
+  ];
+  for (const mutate of cases) {
+    const { game, storage } = store();
+    const before = game.getSnapshot();
+    const disk = storage.readRaw();
+    const writes = storage.writes;
+    let published = 0;
+    game.subscribe(() => {
+      published += 1;
+    });
+    const result = game.run(mutate);
+    assert.equal(result.ok, false);
+    assert.equal(result.persisted, false);
+    assert.equal(game.getSnapshot().state, before.state);
+    assert.deepEqual(game.state.winner, null);
+    assert.ok(Array.isArray(game.state.effects));
+    assert.equal(storage.readRaw(), disk);
+    assert.equal(storage.writes, writes);
+    assert.equal(published, 0);
+  }
+});
+
+test("fresh, reset, export and legacy migration use the injected clock and ids", () => {
+  const fixed = "2026-11-11T12:00:00.000Z";
+  const { game, storage } = store();
+  assert.equal(game.state.createdAt, fixed);
+  assert.equal(game.state.updatedAt, fixed);
+
+  const reset = game.reset(7);
+  assert.equal(reset.ok, true, reset.ok ? "" : reset.error);
+  if (!reset.ok) return;
+  assert.equal(reset.snapshot.state.createdAt, fixed);
+  assert.equal(reset.snapshot.state.updatedAt, fixed);
+
+  const exported = JSON.parse(game.exportGame()) as { exportedAt: string };
+  assert.equal(exported.exportedAt, fixed);
+  const edited = JSON.parse(game.exportGame("pending notes")) as {
+    exportedAt: string;
+    game: GameState;
+  };
+  assert.equal(edited.exportedAt, fixed);
+  assert.equal(edited.game.notes, "pending notes");
+
+  const fixedId = createGameStore({
+    ...ports(storage),
+    ids: { next: () => "cmd-fixed" },
+  });
+  const withNotes = JSON.parse(fixedId.exportGame("pending")) as {
+    game: { journal: { entries: Array<{ id: string }> } };
+  };
+  assert.equal(withNotes.game.journal.entries[0]?.id, "cmd-fixed");
+
+  const legacy = { ...createGame(7), v: 2, night: 1, notes: "legacy" } as Record<string, unknown>;
+  Reflect.deleteProperty(legacy, "createdAt");
+  Reflect.deleteProperty(legacy, "updatedAt");
+  const migratedStorage = memoryStorage(null, { "pg.game.v2": JSON.stringify(legacy) });
+  const migrated = store(migratedStorage).game;
+  assert.equal(migrated.loadStatus.migrated, true);
+  assert.equal(migrated.state.createdAt, fixed);
+  assert.equal(migrated.state.updatedAt, fixed);
 });
 
 test("replaceState keeps an own __proto__ key as data", () => {

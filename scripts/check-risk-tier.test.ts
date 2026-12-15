@@ -149,6 +149,14 @@ test("state.ts persistence may claim not applicable with an explicit no-rule sta
   );
   const ok = checkRisk(complete, paths);
   assert.equal(ok.ok, true, ok.errors.join("\n"));
+  for (const companion of [
+    "src/core/model/ports.ts",
+    "src/application/store/create-game-store.ts",
+    "scripts/browser-check.ts",
+  ]) {
+    const allowed = checkRisk(complete, [...paths, companion]);
+    assert.equal(allowed.ok, true, `${companion}: ${allowed.errors.join("\n")}`);
+  }
 
   const silent = checkRisk(
     persistence(
@@ -190,7 +198,9 @@ test("state.ts persistence may claim not applicable with an explicit no-rule sta
     "scripts/rule-registry.ts",
     "src/core/engine/night.ts",
     "src/core/roles/sailor/role.ts",
-    "src/application/store/create-game-store.ts",
+    "src/core/model/rules.ts",
+    "src/application/store/other-store.ts",
+    "src/application/read-models/index.ts",
     "fixtures/conformance/engine-contract.json",
     "docs/rules-matrix.md",
     "docs/x.md",
