@@ -2,7 +2,7 @@
 // Render the human-readable trace matrices from traceability.json.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const DIR = join(ROOT, "docs", "audits", "verification-gates");
@@ -94,21 +94,56 @@ ${trace.uiContracts
   .join("\n")}
 `;
 
-if (process.argv.includes("--check")) {
-  const current = existsSync(OFFICIAL_OUT) ? readFileSync(OFFICIAL_OUT, "utf8") : official;
-  const currentUi = existsSync(UI_OUT) ? readFileSync(UI_OUT, "utf8") : ui;
-  if (current !== official || currentUi !== ui) {
-    console.error(
-      "traceability matrices are stale; run node scripts/verification/render-matrix.ts",
+/** Failures for missing or stale generated trace matrices; empty when both are current. */
+export function matrixOutputFailures(input: {
+  officialPath: string;
+  uiPath: string;
+  official: string;
+  ui: string;
+}): string[] {
+  const failures: string[] = [];
+  if (!existsSync(input.officialPath)) {
+    failures.push(
+      `reports/traceability-matrix.md is missing; run node scripts/verification/render-matrix.ts`,
     );
-    process.exit(1);
+  } else if (readFileSync(input.officialPath, "utf8") !== input.official) {
+    failures.push(
+      "reports/traceability-matrix.md is stale; run node scripts/verification/render-matrix.ts",
+    );
   }
-  console.log(
-    `Trace matrices regenerate: ${trace.officialRules.length} official rules, ${trace.uiContracts.length} UI contracts.`,
-  );
-} else {
-  mkdirSync(dirname(OFFICIAL_OUT), { recursive: true });
-  writeFileSync(OFFICIAL_OUT, official);
-  writeFileSync(UI_OUT, ui);
-  console.log(`Wrote ${OFFICIAL_OUT} and ${UI_OUT}`);
+  if (!existsSync(input.uiPath)) {
+    failures.push(
+      `reports/ui-contract-test-matrix.md is missing; run node scripts/verification/render-matrix.ts`,
+    );
+  } else if (readFileSync(input.uiPath, "utf8") !== input.ui) {
+    failures.push(
+      "reports/ui-contract-test-matrix.md is stale; run node scripts/verification/render-matrix.ts",
+    );
+  }
+  return failures;
 }
+
+function main(): void {
+  if (process.argv.includes("--check")) {
+    const failures = matrixOutputFailures({
+      officialPath: OFFICIAL_OUT,
+      uiPath: UI_OUT,
+      official,
+      ui,
+    });
+    if (failures.length) {
+      for (const failure of failures) console.error(failure);
+      process.exit(1);
+    }
+    console.log(
+      `Trace matrices regenerate: ${trace.officialRules.length} official rules, ${trace.uiContracts.length} UI contracts.`,
+    );
+  } else {
+    mkdirSync(dirname(OFFICIAL_OUT), { recursive: true });
+    writeFileSync(OFFICIAL_OUT, official);
+    writeFileSync(UI_OUT, ui);
+    console.log(`Wrote ${OFFICIAL_OUT} and ${UI_OUT}`);
+  }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main();

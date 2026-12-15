@@ -6,8 +6,8 @@
   ],
   "generatedFrom": "docs/audits/verification-gates/traceability.json",
   "counts": {
-    "total": 71,
-    "covered-but-unmapped": 40,
+    "total": 52,
+    "covered-but-unmapped": 21,
     "non-mechanical-exception": 31,
     "mechanical-gap": 0
   },

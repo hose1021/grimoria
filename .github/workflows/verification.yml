@@ -37,8 +37,17 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           BASE_BRANCH: ${{ github.base_ref || 'main' }}
         run: git fetch --no-tags origin "$BASE_SHA" || git fetch --no-tags origin "$BASE_BRANCH"
+      - name: Generate ignored verification reports
+        run: npm run verification:reports
       - name: Trace, architecture and action scope
         run: node scripts/verification/gates.ts --scope=verified
+      - name: Verification policy checks
+        run: |
+          node scripts/verification/sync-ui-contracts.ts --check
+          node scripts/check-rule-exceptions.ts
+          node scripts/check-revision-comments.ts
+          node scripts/role-ownership.ts --check
+          node scripts/verification/check-verify-parity.ts
       - name: Gate self-tests
         run: |
           node --test \
@@ -74,6 +83,8 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           BASE_BRANCH: ${{ github.base_ref || 'main' }}
         run: git fetch --no-tags origin "$BASE_SHA" || git fetch --no-tags origin "$BASE_BRANCH"
+      - name: Generate ignored verification reports
+        run: npm run verification:reports
       - name: Known non-compliant contracts and regressions
         run: node scripts/verification/gates.ts --scope=findings
 

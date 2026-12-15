@@ -5,7 +5,7 @@
 // still fails while any UI contract is non-compliant or only static.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const DIR = join(ROOT, "docs", "audits", "verification-gates");
@@ -169,14 +169,24 @@ function build(): unknown {
   };
 }
 
+/** Failure for a missing or stale generated uncovered register, or null when current. */
+export function uncoveredCheckFailure(out: string, text: string): string | null {
+  if (!existsSync(out)) {
+    return "reports/uncovered.json is missing; run node scripts/verification/build-uncovered.ts";
+  }
+  if (readFileSync(out, "utf8") !== text) {
+    return "reports/uncovered.json is stale; run node scripts/verification/build-uncovered.ts";
+  }
+  return null;
+}
+
 function main(): void {
   const value = build();
   const text = JSON.stringify(value, null, 2) + "\n";
   if (process.argv.includes("--check")) {
-    if (existsSync(OUT) && readFileSync(OUT, "utf8") !== text) {
-      console.error(
-        "reports/uncovered.json is stale; run node scripts/verification/build-uncovered.ts",
-      );
+    const failure = uncoveredCheckFailure(OUT, text);
+    if (failure) {
+      console.error(failure);
       process.exit(1);
     }
     const parsed = JSON.parse(text) as {
@@ -193,4 +203,4 @@ function main(): void {
   console.log(JSON.stringify(JSON.parse(text).summary, null, 2));
 }
 
-main();
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main();

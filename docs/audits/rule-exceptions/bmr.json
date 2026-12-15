@@ -14,9 +14,9 @@
     "covered-but-unmapped": "A current test already asserts the sentence's behaviour, but the mapping/citation is absent or cannot reach a verified row; no product change is needed."
   },
   "counts": {
-    "total": 65,
+    "total": 20,
     "mechanical-gap": 0,
-    "covered-but-unmapped": 49,
+    "covered-but-unmapped": 4,
     "non-mechanical-exception": 16
   },
   "rules": [

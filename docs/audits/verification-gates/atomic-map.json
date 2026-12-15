@@ -51,6 +51,15 @@
     "NIGHT-006": [
       "SYS-NIGHT-01"
     ],
+    "ROLE-ALHADIKHIA-001": [
+      "CAR-ALHADIKHIA-01"
+    ],
+    "ROLE-ALHADIKHIA-002": [
+      "CAR-ALHADIKHIA-02"
+    ],
+    "ROLE-ALSAAHIR-001": [
+      "CAR-ALSAAHIR-01"
+    ],
     "ROLE-ARTIST-001": [
       "SNV-ARTIST-01"
     ],
@@ -63,6 +72,36 @@
     "ROLE-ASSASSIN-001": [
       "BMR-ASSASSIN-01",
       "BMR-ASSASSIN-02"
+    ],
+    "ROLE-BALLOONIST-001": [
+      "CAR-BALLOONIST-01"
+    ],
+    "ROLE-BANSHEE-001": [
+      "CAR-BANSHEE-01"
+    ],
+    "ROLE-BOUNTY-HUNTER-001": [
+      "CAR-BOUNTYHUNTER-01"
+    ],
+    "ROLE-BOUNTY-HUNTER-002": [
+      "CAR-BOUNTYHUNTER-02"
+    ],
+    "ROLE-BOUNTY-HUNTER-003": [
+      "CAR-BOUNTYHUNTER-03"
+    ],
+    "ROLE-FISHERMAN-001": [
+      "CAR-FISHERMAN-01"
+    ],
+    "ROLE-GENERAL-001": [
+      "CAR-GENERAL-01"
+    ],
+    "ROLE-HARPY-001": [
+      "CAR-HARPY-01"
+    ],
+    "ROLE-MARIONETTE-001": [
+      "CAR-MARIONETTE-01"
+    ],
+    "ROLE-PLAGUE-DOCTOR-001": [
+      "CAR-PLAGUEDOCTOR-01"
     ],
     "ROLE-ASSASSIN-002": [
       "BMR-ASSASSIN-01"

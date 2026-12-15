@@ -1632,6 +1632,36 @@
       "name": "every verified rule needs a UI contract or an explicit exception"
     },
     {
+      "key": "scripts/verification/report-gates.test.ts::every carousel engine rule is referenced by an official rule and provenance is an exact commit",
+      "file": "scripts/verification/report-gates.test.ts",
+      "name": "every carousel engine rule is referenced by an official rule and provenance is an exact commit"
+    },
+    {
+      "key": "scripts/verification/report-gates.test.ts::the parity check fails when a verify step is absent from CI workflows",
+      "file": "scripts/verification/report-gates.test.ts",
+      "name": "the parity check fails when a verify step is absent from CI workflows"
+    },
+    {
+      "key": "scripts/verification/report-gates.test.ts::the rendered matrix check fails on missing or stale report files",
+      "file": "scripts/verification/report-gates.test.ts",
+      "name": "the rendered matrix check fails on missing or stale report files"
+    },
+    {
+      "key": "scripts/verification/report-gates.test.ts::the uncovered register check fails when reports/uncovered.json is missing",
+      "file": "scripts/verification/report-gates.test.ts",
+      "name": "the uncovered register check fails when reports/uncovered.json is missing"
+    },
+    {
+      "key": "scripts/verification/report-gates.test.ts::the uncovered register check fails when reports/uncovered.json is stale",
+      "file": "scripts/verification/report-gates.test.ts",
+      "name": "the uncovered register check fails when reports/uncovered.json is stale"
+    },
+    {
+      "key": "scripts/verification/report-gates.test.ts::the uncovered register check passes only when the report matches regeneration",
+      "file": "scripts/verification/report-gates.test.ts",
+      "name": "the uncovered register check passes only when the report matches regeneration"
+    },
+    {
       "key": "scripts/verification/source-text.test.ts::commandReferences counts dispatch sites but not comment mentions",
       "file": "scripts/verification/source-text.test.ts",
       "name": "commandReferences counts dispatch sites but not comment mentions"

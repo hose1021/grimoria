@@ -60,11 +60,12 @@ export function contractCoverageFailures(input: {
 }
 
 function main(): void {
-  const contracts = (
-    JSON.parse(readFileSync(UI, "utf8")) as {
-      contracts: Array<{ id: string; ruleIds?: string[] }>;
-    }
-  ).contracts;
+  const uiFile = JSON.parse(readFileSync(UI, "utf8")) as {
+    commit?: unknown;
+    generatedAt?: unknown;
+    contracts: Array<{ id: string; ruleIds?: string[] }>;
+  };
+  const contracts = uiFile.contracts;
   const exceptions = (
     JSON.parse(readFileSync(RULE_EXCEPTIONS, "utf8")) as { exceptions: UiException[] }
   ).exceptions;
@@ -80,6 +81,12 @@ function main(): void {
     contractExceptions,
     exceptions,
   });
+  if (typeof uiFile.commit !== "string" || !/^[0-9a-f]{40}$/.test(uiFile.commit)) {
+    failures.push("ui-contracts.json commit must be an exact 40-character commit sha");
+  }
+  if (typeof uiFile.generatedAt !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(uiFile.generatedAt)) {
+    failures.push("ui-contracts.json generatedAt must be an ISO date");
+  }
   if (failures.length) {
     for (const failure of failures) console.error(failure);
     console.error(`UI rule coverage failed for ${failures.length} rule(s)`);
