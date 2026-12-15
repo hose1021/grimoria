@@ -9,6 +9,7 @@ All notable changes to Grimoria are recorded here. The format follows
 ### Fixed
 
 - Cache the role art of all 82 implemented characters, including the ten AL VS AL carousel characters, so the offline role sheet and reference show every portrait without a network (#817).
+- Stop a drunk or poisoned Alsaahir's correct public guess from winning for good, and count the Banshee's second hand toward a nomination's qualified result, so the threshold is decided from the total vote count (#810).
 - Hold an offline update back and show the save error when pending notes or game state cannot be saved in the setup or over phases, so the reload never discards them (#814).
 - Stop the Plague Doctor's death trigger when the Plague Doctor was drunk or poisoned at death; an impaired death gives no gained Minion ability even after recovery (#811).
 - Implemented the Marionette's first-night behavior: Minion info excludes it, Demon info identifies it privately, and the Marionette wakes as its shown good character with Drunk-equivalent impairment and false information (#809).
