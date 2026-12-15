@@ -123,6 +123,7 @@ function isStatePersistenceDiff(paths: readonly string[]): boolean {
     path === "src/core/model/ports.ts" ||
     path === "src/application/store/create-game-store.ts" ||
     path.endsWith(".test.ts") ||
+    path === "scripts/browser-check.ts" ||
     path === "CHANGELOG.md" ||
     path.startsWith("docs/audits/") ||
     path === "scripts/check-risk-tier.ts";

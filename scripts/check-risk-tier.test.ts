@@ -152,6 +152,7 @@ test("state.ts persistence may claim not applicable with an explicit no-rule sta
   for (const companion of [
     "src/core/model/ports.ts",
     "src/application/store/create-game-store.ts",
+    "scripts/browser-check.ts",
   ]) {
     const allowed = checkRisk(complete, [...paths, companion]);
     assert.equal(allowed.ok, true, `${companion}: ${allowed.errors.join("\n")}`);
