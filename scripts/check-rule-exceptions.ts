@@ -69,6 +69,7 @@ for (const file of files) {
   const raw = JSON.parse(readFileSync(join(DIR, file), "utf8")) as unknown;
   const entries = entriesOf(raw);
   if (!entries.length) errors.push(`${file}: no entries`);
+  const fileStatusCounts: Record<string, number> = {};
   for (const entry of entries) {
     const id = typeof entry.id === "string" ? entry.id : "";
     const rule = required[id];
@@ -84,6 +85,7 @@ for (const file of files) {
     const status = typeof entry.status === "string" ? entry.status : "";
     if (!STATUSES.has(status)) errors.push(`${id}: invalid status ${status || "(missing)"}`);
     counts[status] = (counts[status] ?? 0) + 1;
+    fileStatusCounts[status] = (fileStatusCounts[status] ?? 0) + 1;
     if (typeof entry.reason !== "string" || !entry.reason.trim()) {
       errors.push(`${id}: reason is empty`);
     }
@@ -108,6 +110,28 @@ for (const file of files) {
       if (!evidence.includes("::")) {
         errors.push(`${id}: covered-but-unmapped needs evidence of the form file::test`);
       }
+    }
+  }
+  if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+    const meta = raw as { counts?: Record<string, unknown>; count?: unknown };
+    if (meta.counts !== undefined) {
+      if (!meta.counts || typeof meta.counts !== "object") {
+        errors.push(`${file}: counts must be an object`);
+      } else {
+        const expected: Record<string, number> = { total: entries.length, ...fileStatusCounts };
+        for (const key of new Set([...Object.keys(meta.counts), ...Object.keys(expected)])) {
+          const declared = meta.counts[key];
+          const actual = expected[key] ?? 0;
+          if (declared !== actual) {
+            errors.push(
+              `${file}: counts.${key} is ${String(declared ?? "missing")} but entries have ${actual}`,
+            );
+          }
+        }
+      }
+    }
+    if (meta.count !== undefined && meta.count !== entries.length) {
+      errors.push(`${file}: count is ${String(meta.count)} but entries have ${entries.length}`);
     }
   }
 }

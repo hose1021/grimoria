@@ -10,6 +10,7 @@
 // The mapping is deliberately rule/topic level, not a proof that one official
 // sentence equals one engine branch. A mapping with no engine rule or no test
 // is recorded as UNMAPPED/UNVERIFIED with a reason; it is not hidden.
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -103,6 +104,23 @@ interface Trace {
 
 const read = (path: string): string => readFileSync(path, "utf8");
 const json = <T>(path: string): T => JSON.parse(read(path)) as T;
+const COMMIT = /^[0-9a-f]{40}$/;
+
+/** The checked-out commit, never a floating "working-tree" label. */
+function sourceCommit(): string {
+  try {
+    const sha = execFileSync("git", ["rev-parse", "HEAD"], {
+      cwd: ROOT,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    }).trim();
+    if (COMMIT.test(sha)) return sha;
+  } catch {
+    // fall through to the CI-provided head sha or fail the check
+  }
+  const provided = process.env.GITHUB_SHA?.trim() ?? "";
+  return COMMIT.test(provided) ? provided : "unknown";
+}
 
 function roleDocs(): EngineRule[] {
   const base = join(ROOT, "src", "core", "roles");
@@ -319,7 +337,7 @@ function build(): Trace {
   }
   return {
     version: 1,
-    commit: process.env.GITHUB_SHA || "working-tree",
+    commit: sourceCommit(),
     sources: [
       "docs/audits/verification-gates/official-rules.json",
       "docs/audits/verification-gates/atomic-map.json",
@@ -344,9 +362,16 @@ function main(): void {
       process.exit(1);
     }
     const current = read(OUT);
+    const parsed = JSON.parse(current) as Trace;
+    if (!COMMIT.test(parsed.commit)) {
+      console.error(
+        "traceability.json provenance is not an exact commit; run node scripts/verification/build-trace.ts",
+      );
+      process.exit(1);
+    }
     // The commit field changes per run; compare the payload without it.
     const strip = (value: string): string =>
-      JSON.stringify({ ...(JSON.parse(value) as Trace), commit: "working-tree" }, null, 2) + "\n";
+      JSON.stringify({ ...(JSON.parse(value) as Trace), commit: "" }, null, 2) + "\n";
     if (strip(current) !== strip(text)) {
       console.error("traceability.json is stale; run node scripts/verification/build-trace.ts");
       process.exit(1);

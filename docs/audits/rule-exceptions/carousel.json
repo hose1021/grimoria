@@ -1,0 +1,94 @@
+{
+  "edition": "carousel",
+  "statuses": [
+    "ROLE_LEVEL_ONLY",
+    "ENGINE_PARTIAL"
+  ],
+  "generatedFrom": "docs/audits/verification-gates/traceability.json",
+  "counts": {
+    "total": 6,
+    "covered-but-unmapped": 6,
+    "non-mechanical-exception": 0,
+    "mechanical-gap": 0
+  },
+  "rules": [
+    {
+      "id": "ROLE-BOUNTY-HUNTER-001",
+      "statement": "You start knowing 1 evil player. If the player you know dies, you learn another evil player tonight. [1 Townsfolk is evil]",
+      "source": {
+        "file": "docs/official/wiki/Bounty_Hunter.r3396.wikitext",
+        "page": "Bounty Hunter",
+        "revision": 3396,
+        "section": "Summary"
+      },
+      "status": "covered-but-unmapped",
+      "reason": "The Storyteller chooses which evil player the Bounty Hunter learns, so the row is host-choice; the cited tests assert the first-night offer lists only evil or registering-evil seats, the impaired branch may show an unseen seat, and a shown seat is never offered twice.",
+      "evidence": "src/core/engine/carousel.test.ts::the Bounty Hunter starts knowing one evil player and offers only evil seats (CAR-BOUNTYHUNTER-01) | src/core/engine/carousel.test.ts::an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-01)"
+    },
+    {
+      "id": "ROLE-BOUNTY-HUNTER-002",
+      "statement": "You start knowing 1 evil player. If the player you know dies, you learn another evil player tonight. [1 Townsfolk is evil]",
+      "source": {
+        "file": "docs/official/wiki/Bounty_Hunter.r3396.wikitext",
+        "page": "Bounty Hunter",
+        "revision": 3396,
+        "section": "Summary"
+      },
+      "status": "covered-but-unmapped",
+      "reason": "The Storyteller picks which Townsfolk turns evil during setup, so the row is host-choice; the cited test asserts the chosen Townsfolk starts evil and the setup value survives export and import.",
+      "evidence": "src/core/engine/setup.test.ts::the Bounty Hunter makes one chosen Townsfolk evil (CAR-BOUNTYHUNTER-02)"
+    },
+    {
+      "id": "ROLE-BOUNTY-HUNTER-003",
+      "statement": "You start knowing 1 evil player. If the player you know dies, you learn another evil player tonight. [1 Townsfolk is evil]",
+      "source": {
+        "file": "docs/official/wiki/Bounty_Hunter.r3396.wikitext",
+        "page": "Bounty Hunter",
+        "revision": 3396,
+        "section": "Summary"
+      },
+      "status": "covered-but-unmapped",
+      "reason": "The Storyteller picks the replacement evil player after the known player dies, so the row is host-choice; the cited test asserts the death trigger reveals one new seat and never repeats a shown seat.",
+      "evidence": "src/core/engine/carousel.test.ts::the Bounty Hunter reveals one seat and never repeats it (CAR-BOUNTYHUNTER-01, CAR-BOUNTYHUNTER-03)"
+    },
+    {
+      "id": "ROLE-FISHERMAN-001",
+      "statement": "Once per game, during the day, visit the Storyteller for some advice to help your team win.",
+      "source": {
+        "file": "docs/official/wiki/Fisherman.r3414.wikitext",
+        "page": "Fisherman",
+        "revision": 3414,
+        "section": "Summary"
+      },
+      "status": "covered-but-unmapped",
+      "reason": "The Storyteller gives the advice, so the row is host-choice; the cited test asserts one private advice is recorded per game, spends used.fisherman, and rejects a second or empty advice.",
+      "evidence": "src/core/engine/carousel.test.ts::the Fisherman records one private advice per game (CAR-FISHERMAN-01)"
+    },
+    {
+      "id": "ROLE-GENERAL-001",
+      "statement": "Each night, you learn which alignment the Storyteller believes is winning: good, evil, or neither.",
+      "source": {
+        "file": "docs/official/wiki/General.r3417.wikitext",
+        "page": "General",
+        "revision": 3417,
+        "section": "Summary"
+      },
+      "status": "covered-but-unmapped",
+      "reason": "The Storyteller judges which side is winning, so the row is host-choice; the cited test asserts the step offers good, evil and neither and records the host's judgment each night.",
+      "evidence": "src/core/engine/carousel.test.ts::the General learns the Storyteller's judgment every night (CAR-GENERAL-01)"
+    },
+    {
+      "id": "ROLE-PLAGUE-DOCTOR-001",
+      "statement": "When you die, the Storyteller gains a Minion ability.",
+      "source": {
+        "file": "docs/official/wiki/Plague_Doctor.r3455.wikitext",
+        "page": "Plague Doctor",
+        "revision": 3455,
+        "section": "Summary"
+      },
+      "status": "covered-but-unmapped",
+      "reason": "The Storyteller chooses and applies the gained Minion ability, so the row is host-choice; the cited tests assert a sober healthy death records one private gained-ability line through undo, replay and reload, while an impaired death records none.",
+      "evidence": "src/core/engine/carousel.test.ts::the dead Plague Doctor records the gained Minion ability once (CAR-PLAGUEDOCTOR-01) | src/core/engine/carousel.test.ts::a poisoned or drunk Plague Doctor death records no gained Minion ability (CAR-PLAGUEDOCTOR-01)"
+    }
+  ]
+}
