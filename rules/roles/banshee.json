@@ -30,6 +30,10 @@
           "name": "the awakened Banshee votes without a token and counts twice (CAR-BANSHEE-01)"
         },
         {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Banshee's second hand decides the nomination result at the threshold (CAR-BANSHEE-01)"
+        },
+        {
           "file": "src/ui/screens/table/helpers.test.ts",
           "name": "the awakened Banshee joins the day's nominator choices (CAR-BANSHEE-01)"
         }

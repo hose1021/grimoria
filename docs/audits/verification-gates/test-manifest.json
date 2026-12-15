@@ -4012,6 +4012,11 @@
       "name": "a dead player cannot be killed again by the Harpy (CAR-HARPY-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::a drunk or poisoned Alsaahir guess cannot win and spends the day (CAR-ALSAAHIR-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a drunk or poisoned Alsaahir guess cannot win and spends the day (CAR-ALSAAHIR-01)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::a Marionette away from the Demon is rejected (CAR-MARIONETTE-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "a Marionette away from the Demon is rejected (CAR-MARIONETTE-01)"
@@ -4130,6 +4135,11 @@
       "key": "src/core/engine/carousel.test.ts::the Balloonist's +1 Outsider choice changes the composition and is legal (CAR-BALLOONIST-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "the Balloonist's +1 Outsider choice changes the composition and is legal (CAR-BALLOONIST-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::the Banshee's second hand decides the nomination result at the threshold (CAR-BANSHEE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Banshee's second hand decides the nomination result at the threshold (CAR-BANSHEE-01)"
     },
     {
       "key": "src/core/engine/carousel.test.ts::the Bounty Hunter reveals one seat and never repeats it (CAR-BOUNTYHUNTER-01, CAR-BOUNTYHUNTER-03)",

@@ -261,6 +261,25 @@ function finishNight(state: GameState) {
   for (const step of state.night.queue) if (!step.done) step.skipped = true;
 }
 
+function completeNightThroughJournal(
+  state: GameState,
+  run: (type: Command["type"], payload?: Record<string, unknown>) => void,
+  options: { poisonTarget?: string; demonTarget?: string } = {},
+) {
+  for (const step of Array.from(state.night.queue)) {
+    if (step.done || step.skipped) continue;
+    if (step.roleId === "poisoner")
+      run("completeNightStep", { key: step.key, targetIds: [options.poisonTarget ?? "2"] });
+    else if (step.roleId === "imp" && options.demonTarget)
+      run("completeNightStep", { key: step.key, targetIds: [options.demonTarget] });
+    else if (step.roleId === "chef" || step.roleId === "empath")
+      run("completeNightStep", { key: step.key, given: { kind: "number", value: 0 } });
+    else if (step.infoKind === "number")
+      run("completeNightStep", { key: step.key, given: { kind: "number", value: 0 } });
+    else run("completeNightStep", { key: step.key });
+  }
+}
+
 test("the Bounty Hunter starts knowing one evil player and offers only evil seats (CAR-BOUNTYHUNTER-01)", () => {
   const { state } = startCarouselGame();
   assert.equal(state.phase, "night");
@@ -496,6 +515,43 @@ test("the awakened Banshee votes without a token and counts twice (CAR-BANSHEE-0
   assert.equal(state.players["1"].voteToken, false, "the Banshee spends no token");
   assert.deepEqual(stored.deadVoters, ["1"]);
   assert.deepEqual(stored.butlerWarning, []);
+});
+
+test("the Banshee's second hand decides the nomination result at the threshold (CAR-BANSHEE-01)", () => {
+  // Banshee r3395: "When counting the votes, count each hand as a vote."
+  // Four living players need two votes (ceil(4 / 2)) to qualify.
+  const runCase = (voterIds: string[]) => {
+    const { state, run, runtime } = startGameWith(BANSHEE_SCRIPT, BANSHEE_ASSIGNMENT, {});
+    completeNightThroughJournal(state, run);
+    run("endNight", {});
+    run("endDay", {});
+    assert.equal(state.night.number, 2);
+    completeNightThroughJournal(state, run, { demonTarget: "1" });
+    run("endNight", {});
+    assert.equal(state.players["1"]!.alive, false);
+    run("openNominations", {});
+    run("nominate", { nominatorId: "2", nomineeId: "3" });
+    const nomination = state.day.nominations.at(-1)!;
+    assert.equal(nomination.threshold, 2);
+    run("recordVotes", { nominationId: nomination.id, voterIds });
+    const stored = state.day.nominations.find((entry) => entry.id === nomination.id)!;
+    const replayed = replay(state.journal, runtime);
+    assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+    if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+    return stored;
+  };
+
+  const below = runCase(["2"]);
+  assert.equal(below.count, 1, "one ordinary voter is below the threshold");
+  assert.equal(below.result, "failed", "a vote below the threshold fails");
+
+  const exact = runCase(["1"]);
+  assert.equal(exact.count, 2, "the Banshee's two hands reach the threshold");
+  assert.equal(exact.result, "qualified", "the Banshee's second hand qualifies the nomination");
+
+  const above = runCase(["1", "2"]);
+  assert.equal(above.count, 3, "the Banshee and an ordinary voter are above the threshold");
+  assert.equal(above.result, "qualified", "a vote above the threshold qualifies");
 });
 
 test("the Fisherman records one private advice per game (CAR-FISHERMAN-01)", () => {
@@ -1238,6 +1294,61 @@ test("a wrong Alsaahir guess spends the day and does not win (CAR-ALSAAHIR-01)",
     runtime,
   );
   assert.notEqual(second.status, "allowed");
+});
+
+test("a drunk or poisoned Alsaahir guess cannot win and spends the day (CAR-ALSAAHIR-01)", () => {
+  // Alsaahir r3386: a drunk Alsaahir's correct guess does nothing and the
+  // game continues; the once-per-day guess is still spent.
+  const assertImpairedGuess = (
+    kind: "drunk" | "poison",
+    state: GameState,
+    run: (type: Command["type"], payload?: Record<string, unknown>) => void,
+    runtime: Runtime,
+    replayable: boolean,
+  ) => {
+    assert.equal(isImpaired(state, "1", { phase: "day", number: 1 }), true, kind);
+    run("alsaahirGuess", { playerId: "1", minionIds: ["4"], demonIds: ["5"] });
+    assert.equal(state.winner, null, kind + " Alsaahir cannot win");
+    assert.equal(state.phase, "day", kind + " Alsaahir leaves the game running");
+    assert.equal(state.day.ended, false, kind + " day has not ended");
+    assert.equal(state.players["1"]!.used.alsaahirDay, state.day.number, kind + " spends the day");
+    const again = applyCommand(
+      state,
+      {
+        id: "alsa-again-" + kind,
+        type: "alsaahirGuess",
+        payload: { playerId: "1", minionIds: ["4"], demonIds: ["5"] },
+        at: AT,
+      } as Command,
+      runtime,
+    );
+    assert.notEqual(again.status, "allowed", kind + " cannot guess again that day");
+    if (!replayable) return;
+    const replayed = replay(state.journal, runtime);
+    assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+    if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+  };
+
+  const poisoned = startGameWith(ALSA_SCRIPT, ALSA_ASSIGNMENT, {});
+  completeNightThroughJournal(poisoned.state, poisoned.run, { poisonTarget: "1" });
+  poisoned.run("endNight", {});
+  assert.equal(poisoned.state.phase, "day");
+  assertImpairedGuess("poison", poisoned.state, poisoned.run, poisoned.runtime, true);
+
+  const drunk = startGameWith(ALSA_SCRIPT, ALSA_ASSIGNMENT, {});
+  finishNight(drunk.state);
+  drunk.run("endNight", {});
+  assert.equal(drunk.state.phase, "day");
+  drunk.state.effects.push({
+    id: "test-drunk-1",
+    kind: "drunk",
+    sourceId: "4",
+    targetId: "1",
+    start: { phase: "night", number: 1 },
+    expires: null,
+    active: true,
+  });
+  assertImpairedGuess("drunk", drunk.state, drunk.run, drunk.runtime, false);
 });
 
 test("the Marionette is shown a good character and neighbours the Demon (CAR-MARIONETTE-01)", () => {

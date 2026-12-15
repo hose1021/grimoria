@@ -16,6 +16,10 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "a wrong Alsaahir guess spends the day and does not win (CAR-ALSAAHIR-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a drunk or poisoned Alsaahir guess cannot win and spends the day (CAR-ALSAAHIR-01)"
         }
       ]
     }
