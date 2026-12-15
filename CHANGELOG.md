@@ -6,6 +6,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.22.4] - 2026-12-15
+
 ### Fixed
 
 - List all 82 implemented characters (including the ten carousel roles) in the custom manual picker and pool editor, show script-scoped first-night order on the home screen, and render localized role names and all implemented roles on `/help` for AL VS AL and custom scripts (#816).
