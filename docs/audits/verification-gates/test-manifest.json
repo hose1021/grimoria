@@ -257,6 +257,11 @@
       "name": "CI and Verification run on exact-head pushes to main and pull requests"
     },
     {
+      "key": "scripts/check-release-gate.test.ts::CI rule parity compares a push to main against the previous commit, not itself",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "CI rule parity compares a push to main against the previous commit, not itself"
+    },
+    {
       "key": "scripts/check-release-gate.test.ts::every required push-to-main check is a job in a workflow triggered on push main",
       "file": "scripts/check-release-gate.test.ts",
       "name": "every required push-to-main check is a job in a workflow triggered on push main"
