@@ -4216,15 +4216,7 @@ async function alVsAlSurfacesBag() {
           count: 7,
           resetRoster: true,
           phase: "setup",
-          roles: [
-            "marionette",
-            "chef",
-            "empath",
-            "dreamer",
-            "savant",
-            "seamstress",
-            "alhadikhia",
-          ],
+          roles: ["marionette", "chef", "empath", "dreamer", "savant", "seamstress", "alhadikhia"],
           bluffs: ["alsaahir", "fisherman", "general"],
           marionetteShownId: "librarian",
         },
@@ -4262,13 +4254,13 @@ async function alVsAlSurfacesHome() {
   const nightIds = () =>
     page.evaluate(() => {
       const byName = new Map((window.PG?.roles ?? []).map((role) => [role.name, role.id]));
-      return [
-        ...document.querySelectorAll('section[aria-labelledby="home-night"] ol li'),
-      ].map((node) => {
-        const name =
-          node.querySelector(":scope > span:nth-child(3) > span")?.textContent?.trim() ?? "";
-        return byName.get(name) ?? name;
-      });
+      return [...document.querySelectorAll('section[aria-labelledby="home-night"] ol li')].map(
+        (node) => {
+          const name =
+            node.querySelector(":scope > span:nth-child(3) > span")?.textContent?.trim() ?? "";
+          return byName.get(name) ?? name;
+        },
+      );
     });
 
   const seeded = await page.evaluate(async () => {
@@ -4281,15 +4273,7 @@ async function alVsAlSurfacesHome() {
           count: 7,
           resetRoster: true,
           phase: "setup",
-          roles: [
-            "marionette",
-            "chef",
-            "empath",
-            "dreamer",
-            "savant",
-            "seamstress",
-            "alhadikhia",
-          ],
+          roles: ["marionette", "chef", "empath", "dreamer", "savant", "seamstress", "alhadikhia"],
           bluffs: ["alsaahir", "fisherman", "general"],
           marionetteShownId: "librarian",
         },
@@ -4363,7 +4347,12 @@ async function alVsAlSurfacesHelp() {
       general: "Генерал",
     },
     en: { harpy: "Harpy", marionette: "Marionette", alhadikhia: "Al-Hadikhia", general: "General" },
-    az: { harpy: "Harpiya", marionette: "Marionetka", alhadikhia: "Əl-Hadixiya", general: "General" },
+    az: {
+      harpy: "Harpiya",
+      marionette: "Marionetka",
+      alhadikhia: "Əl-Hadixiya",
+      general: "General",
+    },
   } as const;
   const seeded = await page.evaluate(async () => {
     const { store, scripts } = await window.PG_MODULES();
@@ -4375,15 +4364,7 @@ async function alVsAlSurfacesHelp() {
           count: 7,
           resetRoster: true,
           phase: "setup",
-          roles: [
-            "marionette",
-            "chef",
-            "empath",
-            "dreamer",
-            "savant",
-            "seamstress",
-            "alhadikhia",
-          ],
+          roles: ["marionette", "chef", "empath", "dreamer", "savant", "seamstress", "alhadikhia"],
           bluffs: ["alsaahir", "fisherman", "general"],
           marionetteShownId: "librarian",
         },
@@ -4396,17 +4377,18 @@ async function alVsAlSurfacesHelp() {
   await page.waitForSelector(".help");
   for (const lang of ["ru", "en", "az"] as const) {
     if ((await page.evaluate(() => document.documentElement.lang)) !== lang) {
-      await chooseLanguage(lang);
+      const toggle = page.locator("[data-app-bar-toggle]");
+      if ((await toggle.isVisible()) && (await toggle.getAttribute("aria-expanded")) !== "true") {
+        await toggle.click();
+      }
+      await page.locator("[data-app-bar-menu] .lang-switch").selectOption(lang);
+      await page.waitForFunction((code) => document.documentElement.lang === code, lang);
     }
     await page.waitForSelector(".help");
     await settled();
     const names = expected[lang];
     const text = await page.locator(".help").innerText();
-    assert.doesNotMatch(
-      text,
-      /\bsystem\.[a-z]/i,
-      lang + ": /help shows no raw system.* keys",
-    );
+    assert.doesNotMatch(text, /\bsystem\.[a-z]/i, lang + ": /help shows no raw system.* keys");
     assert.equal(
       await page.locator(".help-role").count(),
       82,
