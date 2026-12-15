@@ -157,6 +157,41 @@
       "name": "the same identifier declared by two roles fails"
     },
     {
+      "key": "scripts/check-agent-docs.test.ts::a backticked repository path that does not exist fails",
+      "file": "scripts/check-agent-docs.test.ts",
+      "name": "a backticked repository path that does not exist fails"
+    },
+    {
+      "key": "scripts/check-agent-docs.test.ts::a local markdown link that does not exist fails",
+      "file": "scripts/check-agent-docs.test.ts",
+      "name": "a local markdown link that does not exist fails"
+    },
+    {
+      "key": "scripts/check-agent-docs.test.ts::a skill directory and frontmatter name must match",
+      "file": "scripts/check-agent-docs.test.ts",
+      "name": "a skill directory and frontmatter name must match"
+    },
+    {
+      "key": "scripts/check-agent-docs.test.ts::an unknown package script or node script fails",
+      "file": "scripts/check-agent-docs.test.ts",
+      "name": "an unknown package script or node script fails"
+    },
+    {
+      "key": "scripts/check-agent-docs.test.ts::placeholder example links are ignored",
+      "file": "scripts/check-agent-docs.test.ts",
+      "name": "placeholder example links are ignored"
+    },
+    {
+      "key": "scripts/check-agent-docs.test.ts::the repository agent docs pass the check",
+      "file": "scripts/check-agent-docs.test.ts",
+      "name": "the repository agent docs pass the check"
+    },
+    {
+      "key": "scripts/check-agent-docs.test.ts::valid skill frontmatter, links, paths and commands pass",
+      "file": "scripts/check-agent-docs.test.ts",
+      "name": "valid skill frontmatter, links, paths and commands pass"
+    },
+    {
       "key": "scripts/check-official.test.ts::--write-known-roster writes nothing outside the repo root",
       "file": "scripts/check-official.test.ts",
       "name": "--write-known-roster writes nothing outside the repo root"
@@ -380,6 +415,11 @@
       "key": "scripts/check-risk-tier.test.ts::a not applicable Rules check declares no game rule is touched",
       "file": "scripts/check-risk-tier.test.ts",
       "name": "a not applicable Rules check declares no game rule is touched"
+    },
+    {
+      "key": "scripts/check-risk-tier.test.ts::a PR body needs the template Summary and Verification headings",
+      "file": "scripts/check-risk-tier.test.ts",
+      "name": "a PR body needs the template Summary and Verification headings"
     },
     {
       "key": "scripts/check-risk-tier.test.ts::a proven release metadata diff is R0 without extra artifacts",
