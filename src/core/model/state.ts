@@ -341,7 +341,7 @@ export function realTeamOf(player: Player | null | undefined): Alignment | null 
 
 export function effectiveRoleId(player: Player | null | undefined): RoleId | null {
   if (!player) return null;
-  if (player.roleId === "drunk") return player.shownRoleId;
+  if (player.roleId === "drunk" || player.roleId === "marionette") return player.shownRoleId;
   return player.roleId;
 }
 

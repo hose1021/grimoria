@@ -1292,7 +1292,7 @@ export function svInfoForStep(
     const actor = step.actorId ? playerById(state, step.actorId) : null;
     // Drunk r3271: a Drunk shown the Sage wakes as the Sage but has no ability,
     // so the Storyteller may give them false information.
-    const drunk = actor?.roleId === "drunk";
+    const drunk = actor?.roleId === "drunk" || actor?.roleId === "marionette";
     const falsified = impaired || vortox || drunk;
     if (!requiresInfoPair(version)) {
       return {
@@ -2528,7 +2528,8 @@ export function appendSvConditionalSteps(
     for (const holder of orderedPlayers(state)) {
       if (
         holder.roleId === "sage" ||
-        (holder.roleId === "drunk" && holder.shownRoleId === "sage")
+        ((holder.roleId === "drunk" || holder.roleId === "marionette") &&
+          holder.shownRoleId === "sage")
       ) {
         add("sage", sage, holder);
       }

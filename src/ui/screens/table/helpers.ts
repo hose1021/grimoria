@@ -743,7 +743,7 @@ export function guideForStep(
   step: NightStep,
 ): Guide {
   const actor = step.actorId ? playerById(state, step.actorId) : null;
-  if (actor?.roleId === "drunk" && step.kind !== "system") {
+  if ((actor?.roleId === "drunk" || actor?.roleId === "marionette") && step.kind !== "system") {
     return {
       host: t("guide.drunk.host"),
       player: t("guide.player"),
@@ -849,7 +849,10 @@ export function infoText(
     const bluffs = (info.bluffs || state.bluffs || []).map(roleName).join(", ");
     const base = t("demonInfoResult", { minions: minions || "—", bluffs: bluffs || "—" });
     const lunatic = info.lunaticId ? playerById(state, info.lunaticId) : null;
-    return lunatic ? base + " " + t("lunaticReveal", { name: displayName(lunatic, t) }) : base;
+    const marionette = info.marionetteId ? playerById(state, info.marionetteId) : null;
+    let text = lunatic ? base + " " + t("lunaticReveal", { name: displayName(lunatic, t) }) : base;
+    if (marionette) text += " " + t("marionetteReveal", { name: displayName(marionette, t) });
+    return text;
   }
   return hint || t("none");
 }

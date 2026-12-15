@@ -226,7 +226,15 @@ function PlayerInfoCard({ view }: { view: TableView }) {
         ? actorIds
             .map((id) => playerById(state, id))
             .filter((player): player is NonNullable<typeof player> => Boolean(player))
-        : players.filter((player) => roleTeam(player.roleId || "") === "minion");
+        : players.filter(
+            (player) =>
+              roleTeam(player.roleId || "") === "minion" && player.roleId !== "marionette",
+          );
+    const marionetteId = shown?.marionetteId ?? step.marionetteId;
+    const marionette =
+      generic === "demoninfo" && typeof marionetteId === "string"
+        ? playerById(state, marionetteId)
+        : null;
     const demon =
       (step.demonId ? playerById(state, step.demonId) : null) ??
       players.find((player) => roleTeam(player.roleId || "") === "demon");
@@ -273,6 +281,11 @@ function PlayerInfoCard({ view }: { view: TableView }) {
                 </li>
               ))}
             </ul>
+            {marionette ? (
+              <p className="m-0 text-[15px] text-ink-2" data-info-marionette>
+                {t("marionetteReveal", { name: displayName(marionette, t) })}
+              </p>
+            ) : null}
           </div>
           {generic === "demoninfo" && bluffRoles.length ? (
             <div className="grid gap-1.5">

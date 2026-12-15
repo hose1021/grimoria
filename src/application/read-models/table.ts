@@ -386,7 +386,9 @@ export function seatProjection(state: GameState, playerId: string): SeatProjecti
   const player = playerById(state, playerId);
   return {
     impaired: isImpaired(state, playerId),
-    drunk: Boolean(drunkEffect) || Boolean(player && player.roleId === "drunk"),
+    drunk:
+      Boolean(drunkEffect) ||
+      Boolean(player && (player.roleId === "drunk" || player.roleId === "marionette")),
     poisoned: Boolean(poisonEffect),
     protected: Boolean(protection),
     safeFromAttack: Boolean(protection) || soldierSafe(state, playerId),
