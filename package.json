@@ -14,6 +14,8 @@
     "test": "node --test \"src/**/*.test.ts\"",
     "pretest": "node scripts/verification/test-index.ts --check && npm run rules:check && npm run rules:matrix && node scripts/check-agent-docs.ts",
     "completion": "node scripts/verification/test-index.ts --check && npm run rules:check && npm run rules:matrix && node scripts/check-agent-docs.ts && node scripts/check-acceptance.ts",
+    "instructions:baseline": "node scripts/instruction-eval/baseline.ts --check",
+    "instructions:eval": "node scripts/instruction-eval/run.ts",
     "test:gates": "node scripts/run-gate-tests.ts",
     "rules:check": "node scripts/rule-registry.ts",
     "risk:check": "node scripts/check-risk-tier.ts",

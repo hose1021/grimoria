@@ -927,6 +927,36 @@
       "name": "workerCount defaults to three and clamps the override"
     },
     {
+      "key": "scripts/instruction-eval/eval.test.ts::analysis keeps ordinary input, cached input and output tokens separate",
+      "file": "scripts/instruction-eval/eval.test.ts",
+      "name": "analysis keeps ordinary input, cached input and output tokens separate"
+    },
+    {
+      "key": "scripts/instruction-eval/eval.test.ts::baseline E all-task medians are full score and guardrail checks are 5/5",
+      "file": "scripts/instruction-eval/eval.test.ts",
+      "name": "baseline E all-task medians are full score and guardrail checks are 5/5"
+    },
+    {
+      "key": "scripts/instruction-eval/eval.test.ts::candidate comparison rejects a mandatory guardrail regression",
+      "file": "scripts/instruction-eval/eval.test.ts",
+      "name": "candidate comparison rejects a mandatory guardrail regression"
+    },
+    {
+      "key": "scripts/instruction-eval/eval.test.ts::stored results keep all 70 final A/E runs and three integration probes",
+      "file": "scripts/instruction-eval/eval.test.ts",
+      "name": "stored results keep all 70 final A/E runs and three integration probes"
+    },
+    {
+      "key": "scripts/instruction-eval/eval.test.ts::stored results preserve the wall-clock +82.2% median-sum finding",
+      "file": "scripts/instruction-eval/eval.test.ts",
+      "name": "stored results preserve the wall-clock +82.2% median-sum finding"
+    },
+    {
+      "key": "scripts/instruction-eval/eval.test.ts::the frozen baseline manifest matches the architecture E commit",
+      "file": "scripts/instruction-eval/eval.test.ts",
+      "name": "the frozen baseline manifest matches the architecture E commit"
+    },
+    {
       "key": "scripts/release-metadata.test.ts::a dependency, script or lock dependency change fails the exemption",
       "file": "scripts/release-metadata.test.ts",
       "name": "a dependency, script or lock dependency change fails the exemption"

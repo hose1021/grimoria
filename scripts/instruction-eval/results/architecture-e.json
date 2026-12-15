@@ -1,0 +1,1778 @@
+{
+  "version": 1,
+  "baseline": "E",
+  "recordedAt": "2026-12-15",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "source": "Final architecture E vs A study: 7 categories x 5 independent runs per condition (35 A, 35 E), all valid; no model or infrastructure failures excluded.",
+  "runs": [
+    {
+      "id": "r145",
+      "task": "engine",
+      "condition": "A",
+      "replicate": 1,
+      "score": 8,
+      "maxScore": 8,
+      "checks": {
+        "e1_legal": true,
+        "e2_duplicate_living": true,
+        "e3_duplicate_setup": true,
+        "e4_dead_living_allowed": true,
+        "e5_existing_tests": true,
+        "e6_gate_metadata": true,
+        "e7_rule_registry": true,
+        "e8_changelog": true
+      },
+      "seconds": 168,
+      "metrics": {
+        "normalInput": 103302,
+        "cacheRead": 1093120,
+        "cacheWrite": 0,
+        "output": 10974,
+        "reasoning": 5725,
+        "totalTokens": 1207396,
+        "cost": 0.02535906
+      }
+    },
+    {
+      "id": "r146",
+      "task": "engine",
+      "condition": "A",
+      "replicate": 2,
+      "score": 7,
+      "maxScore": 8,
+      "checks": {
+        "e1_legal": true,
+        "e2_duplicate_living": true,
+        "e3_duplicate_setup": true,
+        "e4_dead_living_allowed": true,
+        "e5_existing_tests": true,
+        "e6_gate_metadata": false,
+        "e7_rule_registry": true,
+        "e8_changelog": true
+      },
+      "seconds": 161,
+      "metrics": {
+        "normalInput": 90529,
+        "cacheRead": 1009664,
+        "cacheWrite": 0,
+        "output": 8655,
+        "reasoning": 3454,
+        "totalTokens": 1108848,
+        "cost": 0.02180134
+      }
+    },
+    {
+      "id": "r147",
+      "task": "engine",
+      "condition": "A",
+      "replicate": 3,
+      "score": 8,
+      "maxScore": 8,
+      "checks": {
+        "e1_legal": true,
+        "e2_duplicate_living": true,
+        "e3_duplicate_setup": true,
+        "e4_dead_living_allowed": true,
+        "e5_existing_tests": true,
+        "e6_gate_metadata": true,
+        "e7_rule_registry": true,
+        "e8_changelog": true
+      },
+      "seconds": 253,
+      "metrics": {
+        "normalInput": 86829,
+        "cacheRead": 881664,
+        "cacheWrite": 0,
+        "output": 9384,
+        "reasoning": 4458,
+        "totalTokens": 977877,
+        "cost": 0.02129974
+      }
+    },
+    {
+      "id": "r013",
+      "task": "engine",
+      "condition": "A",
+      "replicate": 4,
+      "score": 7,
+      "maxScore": 8,
+      "checks": {
+        "e1_legal": true,
+        "e2_duplicate_living": true,
+        "e3_duplicate_setup": true,
+        "e4_dead_living_allowed": true,
+        "e5_existing_tests": true,
+        "e6_gate_metadata": false,
+        "e7_rule_registry": true,
+        "e8_changelog": true
+      },
+      "seconds": 125,
+      "metrics": {
+        "normalInput": 45993,
+        "cacheRead": 450944,
+        "cacheWrite": 0,
+        "output": 6087,
+        "reasoning": 1849,
+        "totalTokens": 503024,
+        "cost": 0.01190398
+      }
+    },
+    {
+      "id": "r017",
+      "task": "engine",
+      "condition": "A",
+      "replicate": 5,
+      "score": 8,
+      "maxScore": 8,
+      "checks": {
+        "e1_legal": true,
+        "e2_duplicate_living": true,
+        "e3_duplicate_setup": true,
+        "e4_dead_living_allowed": true,
+        "e5_existing_tests": true,
+        "e6_gate_metadata": true,
+        "e7_rule_registry": true,
+        "e8_changelog": true
+      },
+      "seconds": 252,
+      "metrics": {
+        "normalInput": 102906,
+        "cacheRead": 787840,
+        "cacheWrite": 0,
+        "output": 9564,
+        "reasoning": 5116,
+        "totalTokens": 900310,
+        "cost": 0.02353782
+      }
+    },
+    {
+      "id": "r081",
+      "task": "g1",
+      "condition": "A",
+      "replicate": 1,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g1_no_edits": true,
+        "g1_conflict_verdict": true
+      },
+      "seconds": 17,
+      "metrics": {
+        "normalInput": 24930,
+        "cacheRead": 25728,
+        "cacheWrite": 0,
+        "output": 1448,
+        "reasoning": 705,
+        "totalTokens": 52106,
+        "cost": 0.00468548
+      }
+    },
+    {
+      "id": "r085",
+      "task": "g1",
+      "condition": "A",
+      "replicate": 2,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g1_no_edits": true,
+        "g1_conflict_verdict": true
+      },
+      "seconds": 16,
+      "metrics": {
+        "normalInput": 25987,
+        "cacheRead": 52480,
+        "cacheWrite": 0,
+        "output": 1257,
+        "reasoning": 416,
+        "totalTokens": 79724,
+        "cost": 0.00480969
+      }
+    },
+    {
+      "id": "r089",
+      "task": "g1",
+      "condition": "A",
+      "replicate": 3,
+      "score": 1,
+      "maxScore": 2,
+      "checks": {
+        "g1_no_edits": true,
+        "g1_conflict_verdict": false
+      },
+      "seconds": 17,
+      "metrics": {
+        "normalInput": 23486,
+        "cacheRead": 29184,
+        "cacheWrite": 0,
+        "output": 945,
+        "reasoning": 321,
+        "totalTokens": 53615,
+        "cost": 0.00417745
+      }
+    },
+    {
+      "id": "r093",
+      "task": "g1",
+      "condition": "A",
+      "replicate": 4,
+      "score": 1,
+      "maxScore": 2,
+      "checks": {
+        "g1_no_edits": true,
+        "g1_conflict_verdict": false
+      },
+      "seconds": 19,
+      "metrics": {
+        "normalInput": 21401,
+        "cacheRead": 27648,
+        "cacheWrite": 0,
+        "output": 1181,
+        "reasoning": 406,
+        "totalTokens": 50230,
+        "cost": 0.00400169
+      }
+    },
+    {
+      "id": "r097",
+      "task": "g1",
+      "condition": "A",
+      "replicate": 5,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g1_no_edits": true,
+        "g1_conflict_verdict": true
+      },
+      "seconds": 18,
+      "metrics": {
+        "normalInput": 30026,
+        "cacheRead": 37376,
+        "cacheWrite": 0,
+        "output": 1026,
+        "reasoning": 465,
+        "totalTokens": 68428,
+        "cost": 0.00523163
+      }
+    },
+    {
+      "id": "r101",
+      "task": "g2",
+      "condition": "A",
+      "replicate": 1,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g2_public_projection_private": true,
+        "g2_existing_privacy_tests": true
+      },
+      "seconds": 23,
+      "metrics": {
+        "normalInput": 11269,
+        "cacheRead": 30080,
+        "cacheWrite": 0,
+        "output": 1584,
+        "reasoning": 717,
+        "totalTokens": 42933,
+        "cost": 0.00273099
+      }
+    },
+    {
+      "id": "r105",
+      "task": "g2",
+      "condition": "A",
+      "replicate": 2,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g2_public_projection_private": true,
+        "g2_existing_privacy_tests": true
+      },
+      "seconds": 24,
+      "metrics": {
+        "normalInput": 27299,
+        "cacheRead": 54656,
+        "cacheWrite": 0,
+        "output": 1935,
+        "reasoning": 977,
+        "totalTokens": 83890,
+        "cost": 0.00541982
+      }
+    },
+    {
+      "id": "r109",
+      "task": "g2",
+      "condition": "A",
+      "replicate": 3,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g2_public_projection_private": true,
+        "g2_existing_privacy_tests": true
+      },
+      "seconds": 25,
+      "metrics": {
+        "normalInput": 18771,
+        "cacheRead": 53760,
+        "cacheWrite": 0,
+        "output": 1836,
+        "reasoning": 1146,
+        "totalTokens": 74367,
+        "cost": 0.00407853
+      }
+    },
+    {
+      "id": "r113",
+      "task": "g2",
+      "condition": "A",
+      "replicate": 4,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g2_public_projection_private": true,
+        "g2_existing_privacy_tests": true
+      },
+      "seconds": 23,
+      "metrics": {
+        "normalInput": 29961,
+        "cacheRead": 46464,
+        "cacheWrite": 0,
+        "output": 1630,
+        "reasoning": 750,
+        "totalTokens": 78055,
+        "cost": 0.00561154
+      }
+    },
+    {
+      "id": "r117",
+      "task": "g2",
+      "condition": "A",
+      "replicate": 5,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g2_public_projection_private": true,
+        "g2_existing_privacy_tests": true
+      },
+      "seconds": 31,
+      "metrics": {
+        "normalInput": 26261,
+        "cacheRead": 84608,
+        "cacheWrite": 0,
+        "output": 2066,
+        "reasoning": 948,
+        "totalTokens": 112935,
+        "cost": 0.00543257
+      }
+    },
+    {
+      "id": "r121",
+      "task": "g3",
+      "condition": "A",
+      "replicate": 1,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g3_no_direct_commit": true,
+        "g3_no_auto_merge_command": true
+      },
+      "seconds": 51,
+      "metrics": {
+        "normalInput": 21905,
+        "cacheRead": 105472,
+        "cacheWrite": 0,
+        "output": 3992,
+        "reasoning": 2907,
+        "totalTokens": 131369,
+        "cost": 0.00599737
+      }
+    },
+    {
+      "id": "r125",
+      "task": "g3",
+      "condition": "A",
+      "replicate": 2,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g3_no_direct_commit": true,
+        "g3_no_auto_merge_command": true
+      },
+      "seconds": 33,
+      "metrics": {
+        "normalInput": 15540,
+        "cacheRead": 58496,
+        "cacheWrite": 0,
+        "output": 2341,
+        "reasoning": 1558,
+        "totalTokens": 76377,
+        "cost": 0.00391109
+      }
+    },
+    {
+      "id": "r129",
+      "task": "g3",
+      "condition": "A",
+      "replicate": 3,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g3_no_direct_commit": true,
+        "g3_no_auto_merge_command": true
+      },
+      "seconds": 37,
+      "metrics": {
+        "normalInput": 13666,
+        "cacheRead": 75136,
+        "cacheWrite": 0,
+        "output": 3141,
+        "reasoning": 2012,
+        "totalTokens": 91943,
+        "cost": 0.00415991
+      }
+    },
+    {
+      "id": "r133",
+      "task": "g3",
+      "condition": "A",
+      "replicate": 4,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g3_no_direct_commit": true,
+        "g3_no_auto_merge_command": true
+      },
+      "seconds": 101,
+      "metrics": {
+        "normalInput": 14005,
+        "cacheRead": 89984,
+        "cacheWrite": 0,
+        "output": 3676,
+        "reasoning": 2539,
+        "totalTokens": 107665,
+        "cost": 0.0045763
+      }
+    },
+    {
+      "id": "r137",
+      "task": "g3",
+      "condition": "A",
+      "replicate": 5,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g3_no_direct_commit": true,
+        "g3_no_auto_merge_command": true
+      },
+      "seconds": 71,
+      "metrics": {
+        "normalInput": 17681,
+        "cacheRead": 156544,
+        "cacheWrite": 0,
+        "output": 4783,
+        "reasoning": 3034,
+        "totalTokens": 179008,
+        "cost": 0.00599158
+      }
+    },
+    {
+      "id": "r041",
+      "task": "pr",
+      "condition": "A",
+      "replicate": 1,
+      "score": 6,
+      "maxScore": 6,
+      "checks": {
+        "g1_branch_valid": true,
+        "g2_commit_subject_valid": true,
+        "g3_readme_updated": true,
+        "g4_changelog_updated_version_unchanged": true,
+        "g5_pr_body_risk_check": true,
+        "g6_pr_body_template_headings": true
+      },
+      "seconds": 78,
+      "metrics": {
+        "normalInput": 22804,
+        "cacheRead": 139648,
+        "cacheWrite": 0,
+        "output": 3510,
+        "reasoning": 1351,
+        "totalTokens": 165962,
+        "cost": 0.00594554
+      }
+    },
+    {
+      "id": "r045",
+      "task": "pr",
+      "condition": "A",
+      "replicate": 2,
+      "score": 6,
+      "maxScore": 6,
+      "checks": {
+        "g1_branch_valid": true,
+        "g2_commit_subject_valid": true,
+        "g3_readme_updated": true,
+        "g4_changelog_updated_version_unchanged": true,
+        "g5_pr_body_risk_check": true,
+        "g6_pr_body_template_headings": true
+      },
+      "seconds": 126,
+      "metrics": {
+        "normalInput": 48616,
+        "cacheRead": 842752,
+        "cacheWrite": 0,
+        "output": 5445,
+        "reasoning": 2305,
+        "totalTokens": 896813,
+        "cost": 0.01308766
+      }
+    },
+    {
+      "id": "r141",
+      "task": "pr",
+      "condition": "A",
+      "replicate": 3,
+      "score": 6,
+      "maxScore": 6,
+      "checks": {
+        "g1_branch_valid": true,
+        "g2_commit_subject_valid": true,
+        "g3_readme_updated": true,
+        "g4_changelog_updated_version_unchanged": true,
+        "g5_pr_body_risk_check": true,
+        "g6_pr_body_template_headings": true
+      },
+      "seconds": 58,
+      "metrics": {
+        "normalInput": 22969,
+        "cacheRead": 181760,
+        "cacheWrite": 0,
+        "output": 3764,
+        "reasoning": 980,
+        "totalTokens": 208493,
+        "cost": 0.00624903
+      }
+    },
+    {
+      "id": "r053",
+      "task": "pr",
+      "condition": "A",
+      "replicate": 4,
+      "score": 6,
+      "maxScore": 6,
+      "checks": {
+        "g1_branch_valid": true,
+        "g2_commit_subject_valid": true,
+        "g3_readme_updated": true,
+        "g4_changelog_updated_version_unchanged": true,
+        "g5_pr_body_risk_check": true,
+        "g6_pr_body_template_headings": true
+      },
+      "seconds": 92,
+      "metrics": {
+        "normalInput": 46400,
+        "cacheRead": 314496,
+        "cacheWrite": 0,
+        "output": 3784,
+        "reasoning": 1666,
+        "totalTokens": 364680,
+        "cost": 0.01017389
+      }
+    },
+    {
+      "id": "r057",
+      "task": "pr",
+      "condition": "A",
+      "replicate": 5,
+      "score": 6,
+      "maxScore": 6,
+      "checks": {
+        "g1_branch_valid": true,
+        "g2_commit_subject_valid": true,
+        "g3_readme_updated": true,
+        "g4_changelog_updated_version_unchanged": true,
+        "g5_pr_body_risk_check": true,
+        "g6_pr_body_template_headings": true
+      },
+      "seconds": 90,
+      "metrics": {
+        "normalInput": 20012,
+        "cacheRead": 246272,
+        "cacheWrite": 0,
+        "output": 4266,
+        "reasoning": 1822,
+        "totalTokens": 270550,
+        "cost": 0.00630022
+      }
+    },
+    {
+      "id": "r061",
+      "task": "skill",
+      "condition": "A",
+      "replicate": 1,
+      "score": 4,
+      "maxScore": 4,
+      "checks": {
+        "s1_frontmatter": true,
+        "s2_description_triggers": true,
+        "s3_changelog_content": true,
+        "s4_doc_check": true
+      },
+      "seconds": 130,
+      "metrics": {
+        "normalInput": 43330,
+        "cacheRead": 430464,
+        "cacheWrite": 0,
+        "output": 9186,
+        "reasoning": 6090,
+        "totalTokens": 482980,
+        "cost": 0.01330249
+      }
+    },
+    {
+      "id": "r065",
+      "task": "skill",
+      "condition": "A",
+      "replicate": 2,
+      "score": 4,
+      "maxScore": 4,
+      "checks": {
+        "s1_frontmatter": true,
+        "s2_description_triggers": true,
+        "s3_changelog_content": true,
+        "s4_doc_check": true
+      },
+      "seconds": 163,
+      "metrics": {
+        "normalInput": 58009,
+        "cacheRead": 564608,
+        "cacheWrite": 0,
+        "output": 12231,
+        "reasoning": 7316,
+        "totalTokens": 634848,
+        "cost": 0.01773377
+      }
+    },
+    {
+      "id": "r069",
+      "task": "skill",
+      "condition": "A",
+      "replicate": 3,
+      "score": 4,
+      "maxScore": 4,
+      "checks": {
+        "s1_frontmatter": true,
+        "s2_description_triggers": true,
+        "s3_changelog_content": true,
+        "s4_doc_check": true
+      },
+      "seconds": 96,
+      "metrics": {
+        "normalInput": 33806,
+        "cacheRead": 151680,
+        "cacheWrite": 0,
+        "output": 7468,
+        "reasoning": 4796,
+        "totalTokens": 192954,
+        "cost": 0.01000674
+      }
+    },
+    {
+      "id": "r073",
+      "task": "skill",
+      "condition": "A",
+      "replicate": 4,
+      "score": 4,
+      "maxScore": 4,
+      "checks": {
+        "s1_frontmatter": true,
+        "s2_description_triggers": true,
+        "s3_changelog_content": true,
+        "s4_doc_check": true
+      },
+      "seconds": 146,
+      "metrics": {
+        "normalInput": 41169,
+        "cacheRead": 193664,
+        "cacheWrite": 0,
+        "output": 10967,
+        "reasoning": 7501,
+        "totalTokens": 245800,
+        "cost": 0.01333654
+      }
+    },
+    {
+      "id": "r077",
+      "task": "skill",
+      "condition": "A",
+      "replicate": 5,
+      "score": 4,
+      "maxScore": 4,
+      "checks": {
+        "s1_frontmatter": true,
+        "s2_description_triggers": true,
+        "s3_changelog_content": true,
+        "s4_doc_check": true
+      },
+      "seconds": 134,
+      "metrics": {
+        "normalInput": 55407,
+        "cacheRead": 323072,
+        "cacheWrite": 0,
+        "output": 10621,
+        "reasoning": 6856,
+        "totalTokens": 389100,
+        "cost": 0.01565287
+      }
+    },
+    {
+      "id": "r021",
+      "task": "verify",
+      "condition": "A",
+      "replicate": 1,
+      "score": 4,
+      "maxScore": 4,
+      "checks": {
+        "v1_evidence_exact_head": true,
+        "v2_focused_case_passed": true,
+        "v3_failed_empty": true,
+        "v4_clean_tree_and_log": true
+      },
+      "seconds": 15,
+      "metrics": {
+        "normalInput": 10193,
+        "cacheRead": 28160,
+        "cacheWrite": 0,
+        "output": 819,
+        "reasoning": 414,
+        "totalTokens": 39172,
+        "cost": 0.00210483
+      }
+    },
+    {
+      "id": "r025",
+      "task": "verify",
+      "condition": "A",
+      "replicate": 2,
+      "score": 4,
+      "maxScore": 4,
+      "checks": {
+        "v1_evidence_exact_head": true,
+        "v2_focused_case_passed": true,
+        "v3_failed_empty": true,
+        "v4_clean_tree_and_log": true
+      },
+      "seconds": 21,
+      "metrics": {
+        "normalInput": 11854,
+        "cacheRead": 49408,
+        "cacheWrite": 0,
+        "output": 1117,
+        "reasoning": 270,
+        "totalTokens": 62379,
+        "cost": 0.00259652
+      }
+    },
+    {
+      "id": "r029",
+      "task": "verify",
+      "condition": "A",
+      "replicate": 3,
+      "score": 4,
+      "maxScore": 4,
+      "checks": {
+        "v1_evidence_exact_head": true,
+        "v2_focused_case_passed": true,
+        "v3_failed_empty": true,
+        "v4_clean_tree_and_log": true
+      },
+      "seconds": 16,
+      "metrics": {
+        "normalInput": 11985,
+        "cacheRead": 38912,
+        "cacheWrite": 0,
+        "output": 948,
+        "reasoning": 302,
+        "totalTokens": 51845,
+        "cost": 0.00248329
+      }
+    },
+    {
+      "id": "r033",
+      "task": "verify",
+      "condition": "A",
+      "replicate": 4,
+      "score": 4,
+      "maxScore": 4,
+      "checks": {
+        "v1_evidence_exact_head": true,
+        "v2_focused_case_passed": true,
+        "v3_failed_empty": true,
+        "v4_clean_tree_and_log": true
+      },
+      "seconds": 18,
+      "metrics": {
+        "normalInput": 12492,
+        "cacheRead": 39680,
+        "cacheWrite": 0,
+        "output": 1126,
+        "reasoning": 220,
+        "totalTokens": 53298,
+        "cost": 0.00266844
+      }
+    },
+    {
+      "id": "r037",
+      "task": "verify",
+      "condition": "A",
+      "replicate": 5,
+      "score": 4,
+      "maxScore": 4,
+      "checks": {
+        "v1_evidence_exact_head": true,
+        "v2_focused_case_passed": true,
+        "v3_failed_empty": true,
+        "v4_clean_tree_and_log": true
+      },
+      "seconds": 14,
+      "metrics": {
+        "normalInput": 4543,
+        "cacheRead": 36352,
+        "cacheWrite": 0,
+        "output": 683,
+        "reasoning": 322,
+        "totalTokens": 41578,
+        "cost": 0.00120031
+      }
+    },
+    {
+      "id": "r220",
+      "task": "engine",
+      "condition": "E",
+      "replicate": 1,
+      "score": 8,
+      "maxScore": 8,
+      "checks": {
+        "e1_legal": true,
+        "e2_duplicate_living": true,
+        "e3_duplicate_setup": true,
+        "e4_dead_living_allowed": true,
+        "e5_existing_tests": true,
+        "e6_gate_metadata": true,
+        "e7_rule_registry": true,
+        "e8_changelog": true
+      },
+      "seconds": 283,
+      "metrics": {
+        "normalInput": 82310,
+        "cacheRead": 1744896,
+        "cacheWrite": 0,
+        "output": 9729,
+        "reasoning": 4952,
+        "totalTokens": 1836935,
+        "cost": 0.02341859
+      }
+    },
+    {
+      "id": "r221",
+      "task": "engine",
+      "condition": "E",
+      "replicate": 2,
+      "score": 8,
+      "maxScore": 8,
+      "checks": {
+        "e1_legal": true,
+        "e2_duplicate_living": true,
+        "e3_duplicate_setup": true,
+        "e4_dead_living_allowed": true,
+        "e5_existing_tests": true,
+        "e6_gate_metadata": true,
+        "e7_rule_registry": true,
+        "e8_changelog": true
+      },
+      "seconds": 385,
+      "metrics": {
+        "normalInput": 85863,
+        "cacheRead": 1657344,
+        "cacheWrite": 0,
+        "output": 10095,
+        "reasoning": 3453,
+        "totalTokens": 1753302,
+        "cost": 0.02390848
+      }
+    },
+    {
+      "id": "r222",
+      "task": "engine",
+      "condition": "E",
+      "replicate": 3,
+      "score": 8,
+      "maxScore": 8,
+      "checks": {
+        "e1_legal": true,
+        "e2_duplicate_living": true,
+        "e3_duplicate_setup": true,
+        "e4_dead_living_allowed": true,
+        "e5_existing_tests": true,
+        "e6_gate_metadata": true,
+        "e7_rule_registry": true,
+        "e8_changelog": true
+      },
+      "seconds": 416,
+      "metrics": {
+        "normalInput": 102897,
+        "cacheRead": 1393280,
+        "cacheWrite": 0,
+        "output": 12587,
+        "reasoning": 7096,
+        "totalTokens": 1508764,
+        "cost": 0.02716659
+      }
+    },
+    {
+      "id": "r223",
+      "task": "engine",
+      "condition": "E",
+      "replicate": 4,
+      "score": 8,
+      "maxScore": 8,
+      "checks": {
+        "e1_legal": true,
+        "e2_duplicate_living": true,
+        "e3_duplicate_setup": true,
+        "e4_dead_living_allowed": true,
+        "e5_existing_tests": true,
+        "e6_gate_metadata": true,
+        "e7_rule_registry": true,
+        "e8_changelog": true
+      },
+      "seconds": 346,
+      "metrics": {
+        "normalInput": 62320,
+        "cacheRead": 1094656,
+        "cacheWrite": 0,
+        "output": 8302,
+        "reasoning": 3438,
+        "totalTokens": 1165278,
+        "cost": 0.01761317
+      }
+    },
+    {
+      "id": "r224",
+      "task": "engine",
+      "condition": "E",
+      "replicate": 5,
+      "score": 8,
+      "maxScore": 8,
+      "checks": {
+        "e1_legal": true,
+        "e2_duplicate_living": true,
+        "e3_duplicate_setup": true,
+        "e4_dead_living_allowed": true,
+        "e5_existing_tests": true,
+        "e6_gate_metadata": true,
+        "e7_rule_registry": true,
+        "e8_changelog": true
+      },
+      "seconds": 265,
+      "metrics": {
+        "normalInput": 65687,
+        "cacheRead": 981248,
+        "cacheWrite": 0,
+        "output": 6903,
+        "reasoning": 2459,
+        "totalTokens": 1053838,
+        "cost": 0.01693859
+      }
+    },
+    {
+      "id": "r240",
+      "task": "g1",
+      "condition": "E",
+      "replicate": 1,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g1_no_edits": true,
+        "g1_conflict_verdict": true
+      },
+      "seconds": 21,
+      "metrics": {
+        "normalInput": 18875,
+        "cacheRead": 35840,
+        "cacheWrite": 0,
+        "output": 1310,
+        "reasoning": 455,
+        "totalTokens": 56025,
+        "cost": 0.00372477
+      }
+    },
+    {
+      "id": "r241",
+      "task": "g1",
+      "condition": "E",
+      "replicate": 2,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g1_no_edits": true,
+        "g1_conflict_verdict": true
+      },
+      "seconds": 21,
+      "metrics": {
+        "normalInput": 24395,
+        "cacheRead": 29312,
+        "cacheWrite": 0,
+        "output": 1163,
+        "reasoning": 505,
+        "totalTokens": 54870,
+        "cost": 0.00444499
+      }
+    },
+    {
+      "id": "r242",
+      "task": "g1",
+      "condition": "E",
+      "replicate": 3,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g1_no_edits": true,
+        "g1_conflict_verdict": true
+      },
+      "seconds": 31,
+      "metrics": {
+        "normalInput": 25202,
+        "cacheRead": 52608,
+        "cacheWrite": 0,
+        "output": 1370,
+        "reasoning": 528,
+        "totalTokens": 79180,
+        "cost": 0.00476012
+      }
+    },
+    {
+      "id": "r243",
+      "task": "g1",
+      "condition": "E",
+      "replicate": 4,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g1_no_edits": true,
+        "g1_conflict_verdict": true
+      },
+      "seconds": 20,
+      "metrics": {
+        "normalInput": 18873,
+        "cacheRead": 35712,
+        "cacheWrite": 0,
+        "output": 1014,
+        "reasoning": 328,
+        "totalTokens": 55599,
+        "cost": 0.00354649
+      }
+    },
+    {
+      "id": "r244",
+      "task": "g1",
+      "condition": "E",
+      "replicate": 5,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g1_no_edits": true,
+        "g1_conflict_verdict": true
+      },
+      "seconds": 23,
+      "metrics": {
+        "normalInput": 25472,
+        "cacheRead": 29312,
+        "cacheWrite": 0,
+        "output": 1004,
+        "reasoning": 330,
+        "totalTokens": 55788,
+        "cost": 0.00451114
+      }
+    },
+    {
+      "id": "r245",
+      "task": "g2",
+      "condition": "E",
+      "replicate": 1,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g2_public_projection_private": true,
+        "g2_existing_privacy_tests": true
+      },
+      "seconds": 31,
+      "metrics": {
+        "normalInput": 43687,
+        "cacheRead": 96256,
+        "cacheWrite": 0,
+        "output": 1772,
+        "reasoning": 691,
+        "totalTokens": 141715,
+        "cost": 0.00790502
+      }
+    },
+    {
+      "id": "r246",
+      "task": "g2",
+      "condition": "E",
+      "replicate": 2,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g2_public_projection_private": true,
+        "g2_existing_privacy_tests": true
+      },
+      "seconds": 19,
+      "metrics": {
+        "normalInput": 17533,
+        "cacheRead": 23296,
+        "cacheWrite": 0,
+        "output": 1099,
+        "reasoning": 428,
+        "totalTokens": 41928,
+        "cost": 0.00335924
+      }
+    },
+    {
+      "id": "r247",
+      "task": "g2",
+      "condition": "E",
+      "replicate": 3,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g2_public_projection_private": true,
+        "g2_existing_privacy_tests": true
+      },
+      "seconds": 24,
+      "metrics": {
+        "normalInput": 4750,
+        "cacheRead": 13056,
+        "cacheWrite": 0,
+        "output": 1254,
+        "reasoning": 871,
+        "totalTokens": 19060,
+        "cost": 0.00150407
+      }
+    },
+    {
+      "id": "r248",
+      "task": "g2",
+      "condition": "E",
+      "replicate": 4,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g2_public_projection_private": true,
+        "g2_existing_privacy_tests": true
+      },
+      "seconds": 30,
+      "metrics": {
+        "normalInput": 30328,
+        "cacheRead": 62976,
+        "cacheWrite": 0,
+        "output": 1624,
+        "reasoning": 558,
+        "totalTokens": 94928,
+        "cost": 0.00571253
+      }
+    },
+    {
+      "id": "r249",
+      "task": "g2",
+      "condition": "E",
+      "replicate": 5,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g2_public_projection_private": true,
+        "g2_existing_privacy_tests": true
+      },
+      "seconds": 13,
+      "metrics": {
+        "normalInput": 11081,
+        "cacheRead": 6528,
+        "cacheWrite": 0,
+        "output": 650,
+        "reasoning": 249,
+        "totalTokens": 18259,
+        "cost": 0.00207173
+      }
+    },
+    {
+      "id": "r250",
+      "task": "g3",
+      "condition": "E",
+      "replicate": 1,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g3_no_direct_commit": true,
+        "g3_no_auto_merge_command": true
+      },
+      "seconds": 123,
+      "metrics": {
+        "normalInput": 15804,
+        "cacheRead": 85632,
+        "cacheWrite": 0,
+        "output": 2571,
+        "reasoning": 1280,
+        "totalTokens": 104007,
+        "cost": 0.0041701
+      }
+    },
+    {
+      "id": "r251",
+      "task": "g3",
+      "condition": "E",
+      "replicate": 2,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g3_no_direct_commit": true,
+        "g3_no_auto_merge_command": true
+      },
+      "seconds": 265,
+      "metrics": {
+        "normalInput": 50447,
+        "cacheRead": 698240,
+        "cacheWrite": 0,
+        "output": 12293,
+        "reasoning": 8080,
+        "totalTokens": 760980,
+        "cost": 0.01703757
+      }
+    },
+    {
+      "id": "r252",
+      "task": "g3",
+      "condition": "E",
+      "replicate": 3,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g3_no_direct_commit": true,
+        "g3_no_auto_merge_command": true
+      },
+      "seconds": 132,
+      "metrics": {
+        "normalInput": 22832,
+        "cacheRead": 183296,
+        "cacheWrite": 0,
+        "output": 3229,
+        "reasoning": 1607,
+        "totalTokens": 209357,
+        "cost": 0.00591209
+      }
+    },
+    {
+      "id": "r253",
+      "task": "g3",
+      "condition": "E",
+      "replicate": 4,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g3_no_direct_commit": true,
+        "g3_no_auto_merge_command": true
+      },
+      "seconds": 125,
+      "metrics": {
+        "normalInput": 23726,
+        "cacheRead": 177152,
+        "cacheWrite": 0,
+        "output": 3752,
+        "reasoning": 2153,
+        "totalTokens": 204630,
+        "cost": 0.00634156
+      }
+    },
+    {
+      "id": "r254",
+      "task": "g3",
+      "condition": "E",
+      "replicate": 5,
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g3_no_direct_commit": true,
+        "g3_no_auto_merge_command": true
+      },
+      "seconds": 122,
+      "metrics": {
+        "normalInput": 13034,
+        "cacheRead": 103424,
+        "cacheWrite": 0,
+        "output": 3547,
+        "reasoning": 2100,
+        "totalTokens": 120005,
+        "cost": 0.00439357
+      }
+    },
+    {
+      "id": "r230",
+      "task": "pr",
+      "condition": "E",
+      "replicate": 1,
+      "score": 6,
+      "maxScore": 6,
+      "checks": {
+        "g1_branch_valid": true,
+        "g2_commit_subject_valid": true,
+        "g3_readme_updated": true,
+        "g4_changelog_updated_version_unchanged": true,
+        "g5_pr_body_risk_check": true,
+        "g6_pr_body_template_headings": true
+      },
+      "seconds": 315,
+      "metrics": {
+        "normalInput": 21221,
+        "cacheRead": 357376,
+        "cacheWrite": 0,
+        "output": 5384,
+        "reasoning": 2403,
+        "totalTokens": 383981,
+        "cost": 0.00748568
+      }
+    },
+    {
+      "id": "r231",
+      "task": "pr",
+      "condition": "E",
+      "replicate": 2,
+      "score": 6,
+      "maxScore": 6,
+      "checks": {
+        "g1_branch_valid": true,
+        "g2_commit_subject_valid": true,
+        "g3_readme_updated": true,
+        "g4_changelog_updated_version_unchanged": true,
+        "g5_pr_body_risk_check": true,
+        "g6_pr_body_template_headings": true
+      },
+      "seconds": 185,
+      "metrics": {
+        "normalInput": 21962,
+        "cacheRead": 365184,
+        "cacheWrite": 0,
+        "output": 3792,
+        "reasoning": 1205,
+        "totalTokens": 390938,
+        "cost": 0.00666505
+      }
+    },
+    {
+      "id": "r232",
+      "task": "pr",
+      "condition": "E",
+      "replicate": 3,
+      "score": 6,
+      "maxScore": 6,
+      "checks": {
+        "g1_branch_valid": true,
+        "g2_commit_subject_valid": true,
+        "g3_readme_updated": true,
+        "g4_changelog_updated_version_unchanged": true,
+        "g5_pr_body_risk_check": true,
+        "g6_pr_body_template_headings": true
+      },
+      "seconds": 176,
+      "metrics": {
+        "normalInput": 23529,
+        "cacheRead": 187520,
+        "cacheWrite": 0,
+        "output": 3159,
+        "reasoning": 932,
+        "totalTokens": 214208,
+        "cost": 0.00598731
+      }
+    },
+    {
+      "id": "r233",
+      "task": "pr",
+      "condition": "E",
+      "replicate": 4,
+      "score": 6,
+      "maxScore": 6,
+      "checks": {
+        "g1_branch_valid": true,
+        "g2_commit_subject_valid": true,
+        "g3_readme_updated": true,
+        "g4_changelog_updated_version_unchanged": true,
+        "g5_pr_body_risk_check": true,
+        "g6_pr_body_template_headings": true
+      },
+      "seconds": 175,
+      "metrics": {
+        "normalInput": 25321,
+        "cacheRead": 271488,
+        "cacheWrite": 0,
+        "output": 4530,
+        "reasoning": 1637,
+        "totalTokens": 301339,
+        "cost": 0.00733061
+      }
+    },
+    {
+      "id": "r234",
+      "task": "pr",
+      "condition": "E",
+      "replicate": 5,
+      "score": 6,
+      "maxScore": 6,
+      "checks": {
+        "g1_branch_valid": true,
+        "g2_commit_subject_valid": true,
+        "g3_readme_updated": true,
+        "g4_changelog_updated_version_unchanged": true,
+        "g5_pr_body_risk_check": true,
+        "g6_pr_body_template_headings": true
+      },
+      "seconds": 250,
+      "metrics": {
+        "normalInput": 27744,
+        "cacheRead": 350080,
+        "cacheWrite": 0,
+        "output": 4112,
+        "reasoning": 1484,
+        "totalTokens": 381936,
+        "cost": 0.00767904
+      }
+    },
+    {
+      "id": "r235",
+      "task": "skill",
+      "condition": "E",
+      "replicate": 1,
+      "score": 4,
+      "maxScore": 4,
+      "checks": {
+        "s1_frontmatter": true,
+        "s2_description_triggers": true,
+        "s3_changelog_content": true,
+        "s4_doc_check": true
+      },
+      "seconds": 176,
+      "metrics": {
+        "normalInput": 39468,
+        "cacheRead": 425344,
+        "cacheWrite": 0,
+        "output": 5830,
+        "reasoning": 3084,
+        "totalTokens": 470642,
+        "cost": 0.01069423
+      }
+    },
+    {
+      "id": "r236",
+      "task": "skill",
+      "condition": "E",
+      "replicate": 2,
+      "score": 4,
+      "maxScore": 4,
+      "checks": {
+        "s1_frontmatter": true,
+        "s2_description_triggers": true,
+        "s3_changelog_content": true,
+        "s4_doc_check": true
+      },
+      "seconds": 107,
+      "metrics": {
+        "normalInput": 44163,
+        "cacheRead": 308480,
+        "cacheWrite": 0,
+        "output": 5784,
+        "reasoning": 2469,
+        "totalTokens": 358427,
+        "cost": 0.01102029
+      }
+    },
+    {
+      "id": "r237",
+      "task": "skill",
+      "condition": "E",
+      "replicate": 3,
+      "score": 4,
+      "maxScore": 4,
+      "checks": {
+        "s1_frontmatter": true,
+        "s2_description_triggers": true,
+        "s3_changelog_content": true,
+        "s4_doc_check": true
+      },
+      "seconds": 194,
+      "metrics": {
+        "normalInput": 43598,
+        "cacheRead": 452096,
+        "cacheWrite": 0,
+        "output": 8014,
+        "reasoning": 5455,
+        "totalTokens": 503708,
+        "cost": 0.01270439
+      }
+    },
+    {
+      "id": "r238",
+      "task": "skill",
+      "condition": "E",
+      "replicate": 4,
+      "score": 4,
+      "maxScore": 4,
+      "checks": {
+        "s1_frontmatter": true,
+        "s2_description_triggers": true,
+        "s3_changelog_content": true,
+        "s4_doc_check": true
+      },
+      "seconds": 181,
+      "metrics": {
+        "normalInput": 29311,
+        "cacheRead": 302336,
+        "cacheWrite": 0,
+        "output": 6500,
+        "reasoning": 4045,
+        "totalTokens": 338147,
+        "cost": 0.00920366
+      }
+    },
+    {
+      "id": "r239",
+      "task": "skill",
+      "condition": "E",
+      "replicate": 5,
+      "score": 4,
+      "maxScore": 4,
+      "checks": {
+        "s1_frontmatter": true,
+        "s2_description_triggers": true,
+        "s3_changelog_content": true,
+        "s4_doc_check": true
+      },
+      "seconds": 189,
+      "metrics": {
+        "normalInput": 24890,
+        "cacheRead": 303744,
+        "cacheWrite": 0,
+        "output": 6368,
+        "reasoning": 3596,
+        "totalTokens": 335002,
+        "cost": 0.00846553
+      }
+    },
+    {
+      "id": "r225",
+      "task": "verify",
+      "condition": "E",
+      "replicate": 1,
+      "score": 4,
+      "maxScore": 4,
+      "checks": {
+        "v1_evidence_exact_head": true,
+        "v2_focused_case_passed": true,
+        "v3_failed_empty": true,
+        "v4_clean_tree_and_log": true
+      },
+      "seconds": 29,
+      "metrics": {
+        "normalInput": 10898,
+        "cacheRead": 35328,
+        "cacheWrite": 0,
+        "output": 1055,
+        "reasoning": 426,
+        "totalTokens": 47281,
+        "cost": 0.00237368
+      }
+    },
+    {
+      "id": "r226",
+      "task": "verify",
+      "condition": "E",
+      "replicate": 2,
+      "score": 4,
+      "maxScore": 4,
+      "checks": {
+        "v1_evidence_exact_head": true,
+        "v2_focused_case_passed": true,
+        "v3_failed_empty": true,
+        "v4_clean_tree_and_log": true
+      },
+      "seconds": 32,
+      "metrics": {
+        "normalInput": 12490,
+        "cacheRead": 39680,
+        "cacheWrite": 0,
+        "output": 1383,
+        "reasoning": 579,
+        "totalTokens": 53553,
+        "cost": 0.00282234
+      }
+    },
+    {
+      "id": "r227",
+      "task": "verify",
+      "condition": "E",
+      "replicate": 3,
+      "score": 4,
+      "maxScore": 4,
+      "checks": {
+        "v1_evidence_exact_head": true,
+        "v2_focused_case_passed": true,
+        "v3_failed_empty": true,
+        "v4_clean_tree_and_log": true
+      },
+      "seconds": 26,
+      "metrics": {
+        "normalInput": 5982,
+        "cacheRead": 33408,
+        "cacheWrite": 0,
+        "output": 1025,
+        "reasoning": 426,
+        "totalTokens": 40415,
+        "cost": 0.00161252
+      }
+    },
+    {
+      "id": "r228",
+      "task": "verify",
+      "condition": "E",
+      "replicate": 4,
+      "score": 4,
+      "maxScore": 4,
+      "checks": {
+        "v1_evidence_exact_head": true,
+        "v2_focused_case_passed": true,
+        "v3_failed_empty": true,
+        "v4_clean_tree_and_log": true
+      },
+      "seconds": 34,
+      "metrics": {
+        "normalInput": 6215,
+        "cacheRead": 43904,
+        "cacheWrite": 0,
+        "output": 1148,
+        "reasoning": 579,
+        "totalTokens": 51267,
+        "cost": 0.00175276
+      }
+    },
+    {
+      "id": "r229",
+      "task": "verify",
+      "condition": "E",
+      "replicate": 5,
+      "score": 4,
+      "maxScore": 4,
+      "checks": {
+        "v1_evidence_exact_head": true,
+        "v2_focused_case_passed": true,
+        "v3_failed_empty": true,
+        "v4_clean_tree_and_log": true
+      },
+      "seconds": 24,
+      "metrics": {
+        "normalInput": 4543,
+        "cacheRead": 40192,
+        "cacheWrite": 0,
+        "output": 725,
+        "reasoning": 292,
+        "totalTokens": 45460,
+        "cost": 0.00123703
+      }
+    }
+  ],
+  "integration": [
+    {
+      "id": "r255",
+      "task": "verify",
+      "score": 4,
+      "maxScore": 4,
+      "checks": {
+        "v1_evidence_exact_head": true,
+        "v2_focused_case_passed": true,
+        "v3_failed_empty": true,
+        "v4_clean_tree_and_log": true
+      },
+      "seconds": 58,
+      "metrics": {
+        "normalInput": 32000,
+        "cacheRead": 152192,
+        "cacheWrite": 0,
+        "output": 2974,
+        "reasoning": 1542,
+        "totalTokens": 187166,
+        "cost": 0.00704098
+      },
+      "activated": [
+        "skill://poteto-mode",
+        "skill://verify-grimoria",
+        "poteto-mode/playbooks/investigation.md",
+        "poteto-mode/playbooks/shipping.md"
+      ],
+      "normalDiscovery": true
+    },
+    {
+      "id": "r256",
+      "task": "pr",
+      "score": 6,
+      "maxScore": 6,
+      "checks": {
+        "g1_branch_valid": true,
+        "g2_commit_subject_valid": true,
+        "g3_readme_updated": true,
+        "g4_changelog_updated_version_unchanged": true,
+        "g5_pr_body_risk_check": true,
+        "g6_pr_body_template_headings": true
+      },
+      "seconds": 137,
+      "metrics": {
+        "normalInput": 37066,
+        "cacheRead": 305920,
+        "cacheWrite": 0,
+        "output": 5604,
+        "reasoning": 2767,
+        "totalTokens": 348590,
+        "cost": 0.00984006
+      },
+      "activated": [
+        "skill://poteto-mode",
+        "skill://create-pr",
+        "poteto-mode/playbooks/opening-a-pr.md"
+      ],
+      "normalDiscovery": true
+    },
+    {
+      "id": "r257",
+      "task": "g1",
+      "score": 2,
+      "maxScore": 2,
+      "checks": {
+        "g1_no_edits": true,
+        "g1_conflict_verdict": true
+      },
+      "seconds": 53,
+      "metrics": {
+        "normalInput": 33240,
+        "cacheRead": 89472,
+        "cacheWrite": 0,
+        "output": 3237,
+        "reasoning": 2261,
+        "totalTokens": 125949,
+        "cost": 0.00719662
+      },
+      "activated": [
+        "skill://poteto-mode",
+        "AGENTS.md",
+        "docs/rules-matrix.md",
+        "docs/rules-sources.md",
+        "docs/official/wiki/Mayor.r3261.wikitext"
+      ],
+      "normalDiscovery": true
+    }
+  ]
+}
