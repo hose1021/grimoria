@@ -237,6 +237,16 @@
       "name": "a check run from another commit cannot satisfy the exact-head gate"
     },
     {
+      "key": "scripts/check-release-gate.test.ts::a check run must come from GitHub Actions to satisfy the gate",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "a check run must come from GitHub Actions to satisfy the gate"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::a check run without the exact head sha cannot satisfy the gate",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "a check run without the exact head sha cannot satisfy the gate"
+    },
+    {
       "key": "scripts/check-release-gate.test.ts::a skipped required check fails the release gate",
       "file": "scripts/check-release-gate.test.ts",
       "name": "a skipped required check fails the release gate"
@@ -247,9 +257,24 @@
       "name": "CI and Verification run on exact-head pushes to main and pull requests"
     },
     {
+      "key": "scripts/check-release-gate.test.ts::every required push-to-main check is a job in a workflow triggered on push main",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "every required push-to-main check is a job in a workflow triggered on push main"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::manual dispatch cannot mint a PR-only required check",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "manual dispatch cannot mint a PR-only required check"
+    },
+    {
       "key": "scripts/check-release-gate.test.ts::no required job carries a skip condition",
       "file": "scripts/check-release-gate.test.ts",
       "name": "no required job carries a skip condition"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::Pages only deploys a push to main",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "Pages only deploys a push to main"
     },
     {
       "key": "scripts/check-release-gate.test.ts::Pages requires the exact-head release gate and verifies the release handoff",

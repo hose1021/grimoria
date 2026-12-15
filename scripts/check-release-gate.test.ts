@@ -19,6 +19,7 @@ const green = (name: string): CheckRun => ({
   name,
   status: "completed",
   conclusion: "success",
+  app: { id: 15368, slug: "github-actions" },
 });
 
 const workflow = (name: string) =>
@@ -63,6 +64,37 @@ test("a check run from another commit cannot satisfy the exact-head gate", () =>
   assert.equal(result.pending.length, PUSH_REQUIRED_CHECKS.length);
 });
 
+test("a check run must come from GitHub Actions to satisfy the gate", () => {
+  const trusted = green("Type check");
+  const untrusted = { ...green("Type check"), app: { id: 999, slug: "other-app" } };
+  const noApp = { ...green("Type check"), app: undefined };
+  assert.equal(evaluateChecks([trusted], ["Type check"]).ok, true);
+  assert.equal(
+    evaluateChecks([{ ...trusted, app: { slug: "github-actions" } }], ["Type check"]).ok,
+    true,
+  );
+  assert.equal(evaluateChecks([{ ...trusted, app: { id: 15368 } }], ["Type check"]).ok, true);
+  assert.deepEqual(evaluateChecks([untrusted], ["Type check"]).pending, ["Type check"]);
+  assert.deepEqual(evaluateChecks([noApp], ["Type check"]).pending, ["Type check"]);
+});
+
+test("a check run without the exact head sha cannot satisfy the gate", () => {
+  const trusted = { ...green("Type check"), head_sha: "expected" };
+  assert.equal(evaluateChecks([trusted], ["Type check"], "expected").ok, true);
+  for (const head_sha of [undefined, null, 123, "other"]) {
+    const result = evaluateChecks(
+      [{ ...green("Type check"), head_sha }],
+      ["Type check"],
+      "expected",
+    );
+    assert.deepEqual(
+      result.pending,
+      ["Type check"],
+      `head_sha ${String(head_sha)} satisfied the gate`,
+    );
+  }
+});
+
 test("the newest check run for a name decides the result after a rerun", () => {
   const runs = [
     { id: 1, ...green("Type check"), conclusion: "failure" },
@@ -78,8 +110,8 @@ test("the gate waits for pending checks and fails fast on a red check or timeout
   const runsFor = (pending: boolean): CheckRun[] =>
     PUSH_REQUIRED_CHECKS.map((name) =>
       pending && name === "Full-game scenarios"
-        ? { id: 1, name, status: "in_progress", conclusion: null }
-        : green(name),
+        ? { id: 1, name, status: "in_progress", conclusion: null, head_sha: "abc" }
+        : { ...green(name), head_sha: "abc" },
     );
   await waitForChecks({
     repository: "owner/repo",
@@ -113,7 +145,9 @@ test("the gate waits for pending checks and fails fast on a red check or timeout
       },
       fetchRuns: async () =>
         PUSH_REQUIRED_CHECKS.map((name) =>
-          name === "Type check" ? { ...green(name), conclusion: "failure" } : green(name),
+          name === "Type check"
+            ? { ...green(name), conclusion: "failure", head_sha: "abc" }
+            : { ...green(name), head_sha: "abc" },
         ),
     }),
     /Type check: required check concluded failure/,
@@ -191,6 +225,46 @@ test("no required job carries a skip condition", () => {
     assert.doesNotMatch(text, /^    if:/m, `${file} has a job-level skip condition`);
   }
   assert.doesNotMatch(workflow("specifications.yml"), /head_ref == 'dev'/);
+});
+
+test("every required push-to-main check is a job in a workflow triggered on push main", () => {
+  const files = ["ci.yml", "verification.yml", "specifications.yml", "git-conventions.yml"];
+  for (const name of PUSH_REQUIRED_CHECKS) {
+    const owners = files.filter((file) => workflow(file).includes(`    name: ${name}\n`));
+    assert.equal(owners.length, 1, `${name} is not a single workflow job name`);
+    assert.match(
+      workflow(owners[0]),
+      /on:\n  push:\n    branches: \[main\]/,
+      `${owners[0]} does not run ${name} on push to main`,
+    );
+    assert.match(
+      workflow(owners[0]),
+      /ref: \$\{\{ github\.event\.pull_request\.head\.sha \|\| github\.sha \}\}/,
+      `${owners[0]} does not pin the exact head for ${name}`,
+    );
+  }
+  const jobNames = files.flatMap((file) =>
+    [...workflow(file).matchAll(/^    name: (.+)$/gm)].map((match) => match[1].trim()),
+  );
+  assert.deepEqual([...PUSH_REQUIRED_CHECKS].sort(), jobNames.sort());
+  assert.deepEqual([...PULL_REQUEST_REQUIRED_CHECKS], [...PUSH_REQUIRED_CHECKS]);
+});
+
+test("manual dispatch cannot mint a PR-only required check", () => {
+  for (const file of ["specifications.yml", "git-conventions.yml"]) {
+    assert.doesNotMatch(workflow(file), /workflow_dispatch:/, `${file} exposes workflow_dispatch`);
+  }
+  const specifications = workflow("specifications.yml");
+  assert.match(specifications, /if: github\.event_name == 'pull_request'/);
+  assert.match(specifications, /node --test scripts\/check-risk-tier\.test\.ts/);
+  const conventions = workflow("git-conventions.yml");
+  assert.match(conventions, /git log -1 --format=%s/);
+});
+
+test("Pages only deploys a push to main", () => {
+  const text = workflow("pages.yml");
+  assert.match(text, /^on:\n  push:\n    branches: \[main\]\n\n/m);
+  assert.doesNotMatch(text, /workflow_dispatch|pull_request:/);
 });
 
 test("Pages requires the exact-head release gate and verifies the release handoff", () => {

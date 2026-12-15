@@ -3,7 +3,6 @@ name: Pages
 on:
   push:
     branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -33,9 +32,9 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_SHA: ${{ github.sha }}
-          # A push waits for CI and Verification gates on this exact commit.
-          # A manual dispatch uses the checks already recorded for this commit.
-          RELEASE_GATE_TIMEOUT_SECONDS: ${{ github.event_name == 'push' && '1800' || '0' }}
+          # Only a main push reaches this workflow, and it waits for CI,
+          # Verification, Specifications and Git conventions on this commit.
+          RELEASE_GATE_TIMEOUT_SECONDS: "1800"
         run: node scripts/check-release-gate.ts checks
 
   build:

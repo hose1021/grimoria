@@ -8,7 +8,11 @@ import { fileURLToPath } from "node:url";
 import { versionProblems } from "./check-version.ts";
 import { releaseStateProblems } from "./release-state.ts";
 
-/** Jobs that run for a commit pushed to main (CI and Verification workflows). */
+/**
+ * Jobs that run for a commit pushed to main. Every workflow that defines one of
+ * these job names also triggers on push to main, so a Pages deploy sees the
+ * complete set. Branch protection requires the same contexts on dev and main.
+ */
 export const PUSH_REQUIRED_CHECKS = [
   "Type check",
   "Lint and format",
@@ -18,14 +22,12 @@ export const PUSH_REQUIRED_CHECKS = [
   "Semantic contracts and traceability",
   "Known findings register",
   "Critical mutation probes",
-] as const;
-
-/** Jobs required on a pull request, including the PR metadata gates. */
-export const PULL_REQUEST_REQUIRED_CHECKS = [
-  ...PUSH_REQUIRED_CHECKS,
   "Specifications",
   "Branch and pull request title",
 ] as const;
+
+/** A pull request runs the same complete set as a push to main. */
+export const PULL_REQUEST_REQUIRED_CHECKS = PUSH_REQUIRED_CHECKS;
 
 export interface CheckRun {
   id?: unknown;
@@ -33,6 +35,16 @@ export interface CheckRun {
   status?: unknown;
   conclusion?: unknown;
   head_sha?: unknown;
+  app?: unknown;
+}
+
+const GITHUB_ACTIONS_APP_ID = 15368;
+
+function isGithubActionsRun(run: CheckRun): boolean {
+  const app = run.app;
+  if (typeof app !== "object" || app === null) return false;
+  const { id, slug } = app as { id?: unknown; slug?: unknown };
+  return slug === "github-actions" || id === GITHUB_ACTIONS_APP_ID;
 }
 
 export interface CheckEvaluation {
@@ -50,7 +62,8 @@ export function evaluateChecks(
   const pending: string[] = [];
   const latestById = new Map<string, CheckRun>();
   for (const run of runs) {
-    if (sha && typeof run.head_sha === "string" && run.head_sha !== sha) continue;
+    if (!isGithubActionsRun(run)) continue;
+    if (sha && run.head_sha !== sha) continue;
     if (typeof run.name !== "string") continue;
     const id = typeof run.id === "number" ? run.id : 0;
     const current = latestById.get(run.name);

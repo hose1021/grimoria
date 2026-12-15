@@ -1,10 +1,11 @@
 name: Specifications
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main, dev]
     types: [opened, synchronize, reopened, edited]
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,8 +19,10 @@ jobs:
   specifications:
     name: Specifications
     # Every pull request, including release pull requests into main and any
-    # dev/main head, is checked against its actual diff. A skipped job would
-    # satisfy a required check, so this job never carries a skip condition.
+    # dev/main head, is checked against its actual diff. Push-to-main runs the
+    # self-tests so the required Specifications context is a real job there too.
+    # A skipped job would satisfy a required check, so this job never carries a
+    # job-level skip condition and no manual dispatch can mint the context.
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
