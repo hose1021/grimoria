@@ -25,7 +25,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL Vite prints. Routes use real paths (`/table`, `/seat`). `npm run
+Requires Node 26. Open the URL Vite prints. Routes use real paths (`/table`, `/seat`). `npm run
 build` emits `dist/`; `node scripts/serve-dist.ts --root dist` serves it with a
 real 404 fallback, like GitHub Pages. A `file://` page does not load the modules
 and language catalogs reliably.
