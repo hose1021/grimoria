@@ -20,6 +20,8 @@ Game state stays in `localStorage`.
 
 ## Run
 
+Requires Node.js 26 or newer.
+
 ```sh
 npm ci
 npm run dev
