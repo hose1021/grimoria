@@ -553,7 +553,7 @@ export function recordVotes(
   nomination.count = ordered.length + bansheeSecond;
   nomination.threshold = executionThreshold(livingPlayers(state).length);
   nomination.recorded = true;
-  nomination.result = ordered.length >= nomination.threshold ? "qualified" : "failed";
+  nomination.result = nomination.count >= nomination.threshold ? "qualified" : "failed";
   nomination.butlerWarning = warnings;
   nomination.deadVoters = ordered.filter((id) => {
     const player = playerById(state, id);
@@ -1092,6 +1092,9 @@ export function alsaahirGuess(
     guessed.length === actual.length && guessed.every((id) => actual.includes(id));
   const correct =
     sameSet(decision.minionIds, idsOf("minion")) && sameSet(decision.demonIds, idsOf("demon"));
+  // Alsaahir r3386: a drunk Alsaahir's correct guess does nothing and the
+  // game continues, though the guess still spends the day.
+  const impaired = isImpaired(state, player.id, dayAt(state));
 
   addLog(
     state,
@@ -1105,12 +1108,12 @@ export function alsaahirGuess(
         "; Демон: " +
         (decision.demonIds.join(", ") || "—") +
         "; " +
-        (correct ? "верно." : "неверно."),
+        (correct ? (impaired ? "верно, но способность подавлена." : "верно.") : "неверно."),
       playerId: player.id,
     },
     ports,
   );
-  if (correct) return setWinner(state, "good", "alsaahir", ports);
+  if (correct && !impaired) return setWinner(state, "good", "alsaahir", ports);
   return { ok: true, correct: false };
 }
 
