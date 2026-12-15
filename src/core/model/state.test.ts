@@ -2,11 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   createGame,
+  effectiveRoleId,
   exportGame,
+  hasAbility,
+  hasTrueAbility,
   importGame,
   migrateV3,
   normalizeScriptState,
   publicGameView,
+  realTeamOf,
   validateState,
 } from "./state.ts";
 import { ALL_ROLES } from "./rules.ts";
@@ -289,6 +293,18 @@ test("a legacy single-edition script loses a stray manual-only flag (SYS-SCRIPTS
   normalizeScriptState(state);
   assert.equal(state.script.manualOnly, false);
   assert.deepEqual(validateState(state), []);
+});
+
+test("effectiveRoleId follows the Marionette's shown good character while the team stays evil (CAR-MARIONETTE-01)", () => {
+  const state = createGame(5);
+  const marionette = state.players["1"]!;
+  marionette.roleId = "marionette";
+  marionette.shownRoleId = "librarian";
+  marionette.team = "evil";
+  assert.equal(effectiveRoleId(marionette), "librarian");
+  assert.equal(realTeamOf(marionette), "evil");
+  assert.equal(hasAbility(marionette, "librarian"), true);
+  assert.equal(hasTrueAbility(marionette, "librarian"), false);
 });
 
 test("the bundled AL VS AL scenario survives a save round trip (SYS-SCRIPTS-01)", () => {

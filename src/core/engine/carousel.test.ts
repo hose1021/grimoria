@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { applyCommand, canonicalState, createRuntime, infoForStep, kill, replay } from "./index.ts";
+import {
+  applyCommand,
+  canonicalState,
+  createRuntime,
+  infoForStep,
+  isImpaired,
+  kill,
+  replay,
+} from "./index.ts";
 import { journalIntegrity } from "./import-integrity.ts";
 import { ALL_ROLES, CAROUSEL_ALL, bagErrors, compositionFor } from "../model/rules.ts";
 import type { SetupProblem } from "../model/rules.ts";
@@ -11,8 +19,20 @@ import { appendCarouselConditionalSteps } from "./night.ts";
 import { bountyHunterReveals } from "./information-facts.ts";
 import type { Command, GameState, NightStep, RoleId, Script } from "../model/types.ts";
 import type { Runtime } from "./runtime.ts";
-import { createGame, exportGame, importGame, publicGameView } from "../model/state.ts";
+import {
+  createGame,
+  effectiveRoleId,
+  exportGame,
+  hasAbility,
+  hasTrueAbility,
+  importGame,
+  publicGameView,
+} from "../model/state.ts";
 import { alVsAlScript } from "../model/scripts.ts";
+import { createGameStore } from "../../application/store/create-game-store.ts";
+import type { GameStore } from "../../application/store/create-game-store.ts";
+import type { GameStorage, StorePorts } from "../../application/ports/index.ts";
+import { playerSnapshot } from "../../application/read-models/index.ts";
 
 const SCRIPT: Script = {
   id: "carousel-proof",
@@ -1195,4 +1215,233 @@ test("the Marionette mask must be a good character not in play (CAR-MARIONETTE-0
       (error) => error.code === "marionette-inplay",
     ),
   );
+});
+
+const MARIONETTE_ALVSAL_7 = {
+  roles: ["marionette", "chef", "empath", "dreamer", "savant", "seamstress", "alhadikhia"],
+  assignment: {
+    "1": "marionette",
+    "2": "alhadikhia",
+    "3": "chef",
+    "4": "empath",
+    "5": "dreamer",
+    "6": "savant",
+    "7": "seamstress",
+  } as Record<string, RoleId>,
+  bluffs: ["alsaahir", "fisherman", "general"] as RoleId[],
+  shownId: "librarian" as RoleId,
+};
+
+const MARIONETTE_ALVSAL_10 = {
+  roles: [
+    "marionette",
+    "poisoner",
+    "chef",
+    "empath",
+    "dreamer",
+    "savant",
+    "seamstress",
+    "general",
+    "fisherman",
+    "alhadikhia",
+  ],
+  assignment: {
+    "1": "marionette",
+    "2": "alhadikhia",
+    "3": "poisoner",
+    "4": "chef",
+    "5": "empath",
+    "6": "dreamer",
+    "7": "savant",
+    "8": "seamstress",
+    "9": "general",
+    "10": "fisherman",
+  } as Record<string, RoleId>,
+  bluffs: ["investigator", "alsaahir", "bountyhunter"] as RoleId[],
+  shownId: "librarian" as RoleId,
+};
+
+function actorIdsOf(step: NightStep | undefined): string[] {
+  return step && Array.isArray(step.actorIds) ? step.actorIds.map(String) : [];
+}
+
+function alvsalMarionetteGame(
+  setup: typeof MARIONETTE_ALVSAL_7 | typeof MARIONETTE_ALVSAL_10,
+): {
+  state: GameState;
+  run: (type: Command["type"], payload?: Record<string, unknown>) => void;
+  runtime: Runtime;
+} {
+  const count = Object.keys(setup.assignment).length;
+  const state = createGame(count);
+  const runtime = createRuntime();
+  let sent = 0;
+  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+    const result = applyCommand(
+      state,
+      { id: "alvsal-marionette-" + ++sent, type, payload, at: AT } as Command,
+      runtime,
+    );
+    assert.equal(result.status, "allowed", type + ": " + JSON.stringify(result));
+  };
+  run("bagUpdate", {
+    patch: {
+      script: alVsAlScript(),
+      count,
+      resetRoster: true,
+      roles: setup.roles,
+      bluffs: setup.bluffs,
+      marionetteShownId: setup.shownId,
+    },
+  });
+  run("startGame", { options: { assignment: setup.assignment } });
+  return { state, run, runtime };
+}
+
+test("minion info omits the Marionette while the Demon learns which player it is at 7 players (CAR-MARIONETTE-01)", () => {
+  const { state, run } = alvsalMarionetteGame(MARIONETTE_ALVSAL_7);
+  assert.equal(state.players["1"]!.roleId, "marionette");
+  const minion = state.night.queue.find((step) => step.system === "minioninfo");
+  assert.equal(actorIdsOf(minion).includes("1"), false, "the Marionette never wakes for minion info");
+  assert.equal(minion, undefined, "with no other Minion nobody wakes for minion info");
+  const demon = state.night.queue.find((step) => step.system === "demoninfo");
+  assert.ok(demon, "the Demon wakes on the first night");
+  assert.equal(demon.marionetteId, "1", "the Demon's step names the Marionette player");
+  assert.equal(infoForStep(state, demon).marionetteId, "1");
+  run("completeNightStep", { key: demon.key });
+  assert.equal(demon.given?.marionetteId, "1", "the recorded reveal keeps the Marionette pointer");
+  const publicText = JSON.stringify(publicGameView(state));
+  assert.equal(publicText.includes("marionette"), false, "the real role stays private");
+  assert.equal(publicText.includes("librarian"), false, "the shown role stays private");
+});
+
+test("minion info omits the Marionette with another Minion at 10 players while demon info identifies it (CAR-MARIONETTE-01)", () => {
+  const { state } = alvsalMarionetteGame(MARIONETTE_ALVSAL_10);
+  const minion = state.night.queue.find((step) => step.system === "minioninfo");
+  assert.ok(minion, "the other Minion still learns the Demon and each other");
+  assert.deepEqual(actorIdsOf(minion), ["3"], "only the other Minion wakes for minion info");
+  assert.equal(actorIdsOf(minion).includes("1"), false, "the Marionette is not a minion-info actor");
+  const demon = state.night.queue.find((step) => step.system === "demoninfo");
+  assert.ok(demon, "the Demon wakes on the first night");
+  assert.equal(infoForStep(state, demon).marionetteId, "1");
+});
+
+test("the Marionette wakes as the shown good character with Drunk impairment and false information (CAR-MARIONETTE-01)", () => {
+  const { state, run } = alvsalMarionetteGame(MARIONETTE_ALVSAL_7);
+  const marionette = state.players["1"]!;
+  assert.equal(effectiveRoleId(marionette), "librarian");
+  assert.equal(hasAbility(marionette, "librarian"), true);
+  assert.equal(hasTrueAbility(marionette, "librarian"), false, "the shown ability does not work");
+  assert.equal(isImpaired(state, "1"), true, "the Marionette is treated as drunk");
+  const step = state.night.queue.find((candidate) => candidate.roleId === "librarian");
+  assert.ok(step, "the shown good character's wake is queued");
+  assert.equal(step.actorId, "1");
+  assert.equal(step.order, nightOrderRank("librarian", 1));
+  const info = infoForStep(state, step);
+  assert.equal(info.kind, "one-of-two");
+  assert.equal(info.impaired, true);
+  assert.equal(info.needsChoice, true, "the Storyteller chooses the false information");
+  assert.ok(Array.isArray(info.options) && info.options.length > 0);
+  const given = {
+    kind: "one-of-two",
+    roleId: String(info.options![0]),
+    pair: ["2", "3"],
+  };
+  run("completeNightStep", { key: step.key, given });
+  assert.equal(step.impaired, true);
+  assert.deepEqual(step.given, given);
+  assert.equal(JSON.stringify(publicGameView(state)).includes("librarian"), false);
+});
+
+function marionetteStorage(): {
+  storage: GameStorage;
+  ports(): StorePorts;
+} {
+  const values = new Map<string, string>();
+  const storage: GameStorage = {
+    read: () => (values.has("pg.game.v4") ? JSON.parse(values.get("pg.game.v4")!) : null),
+    readRaw: () => values.get("pg.game.v4") ?? null,
+    write: (text: string) => {
+      values.set("pg.game.v4", text);
+    },
+    remove: () => {
+      values.delete("pg.game.v4");
+    },
+    backup: () => null,
+    watch: () => () => {},
+  };
+  let sent = 0;
+  return {
+    storage,
+    ports: () => ({
+      storage,
+      clock: { now: () => new Date(AT) },
+      ids: { next: (prefix = "cmd") => `${prefix}-${++sent}` },
+      random: { seed: () => 12345 },
+    }),
+  };
+}
+
+test("the Marionette's shown role and first-night reveal stay private through undo, replay and reload (CAR-MARIONETTE-01, SYS-PRIVACY-01)", () => {
+  const saved = marionetteStorage();
+  const game = createGameStore(saved.ports());
+  const command = (input: Parameters<GameStore["prepare"]>[0]) => {
+    const prepared = game.prepare(input);
+    assert.equal(prepared.ok, true, prepared.ok ? "" : prepared.reason);
+    if (!prepared.ok) return;
+    const result = game.dispatch(prepared.command);
+    assert.equal(result.status, "allowed", JSON.stringify(result));
+  };
+  command({
+    type: "bagUpdate",
+    payload: {
+      patch: {
+        script: alVsAlScript(),
+        count: 7,
+        resetRoster: true,
+        roles: MARIONETTE_ALVSAL_7.roles,
+        bluffs: MARIONETTE_ALVSAL_7.bluffs,
+        marionetteShownId: MARIONETTE_ALVSAL_7.shownId,
+      },
+    },
+  });
+  command({
+    type: "startGame",
+    payload: { options: { assignment: MARIONETTE_ALVSAL_7.assignment } },
+  });
+  const demon = game.state.night.queue.find((step) => step.system === "demoninfo");
+  assert.ok(demon);
+  command({ type: "completeNightStep", payload: { key: demon.key } });
+  const librarian = game.state.night.queue.find((step) => step.roleId === "librarian");
+  assert.ok(librarian);
+  const info = infoForStep(game.state, librarian);
+  command({
+    type: "completeNightStep",
+    payload: {
+      key: librarian.key,
+      given: { kind: "one-of-two", roleId: String(info.options![0]), pair: ["2", "3"] },
+    },
+  });
+  const completed = canonicalState(game.state);
+  const publicBefore = publicGameView(game.state);
+  const seats = Array.from({ length: 7 }, (_, seat) => playerSnapshot(game.state, seat));
+  assert.equal(seats[0]!.shownRoleId, "librarian", "the player handoff shows the masked role");
+  assert.equal(JSON.stringify(seats).includes("marionette"), false, "no seat handoff exposes it");
+
+  assert.equal(game.undo().ok, true, "undo reverts the shown-role step");
+  const undone = game.state.night.queue.find((step) => step.key === librarian.key);
+  assert.equal(undone?.done, false);
+  assert.equal(game.redo().ok, true, "redo restores the shown-role step");
+  assert.deepEqual(canonicalState(game.state), completed);
+
+  const replayed = replay(game.state.journal, createRuntime());
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), completed);
+
+  const reloaded = createGameStore(saved.ports());
+  assert.deepEqual(canonicalState(reloaded.state), completed);
+  assert.deepEqual(publicGameView(reloaded.state), publicBefore);
+  const publicText = JSON.stringify(publicGameView(reloaded.state));
+  assert.equal(publicText.includes("marionette"), false, "the real Minion stays private");
+  assert.equal(publicText.includes("librarian"), false, "the shown role stays private");
 });
