@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { join, relative, resolve } from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
-import { SUPPORTED_ROLE_IDS } from "../src/core/model/role-ids.ts";
+import { CAROUSEL_ROLE_IDS, SUPPORTED_ROLE_IDS } from "../src/core/model/role-ids.ts";
 import { ALL_TRAVELLER_IDS } from "../src/ui/screens/sheet-scenarios.ts";
 import { LOCALE_FILES } from "../src/infrastructure/catalog/locale-files.ts";
 import { imageName } from "../src/infrastructure/catalog/role-image.ts";
@@ -44,7 +44,11 @@ async function collect(folder: string) {
 }
 await collect("");
 // The generated CSS can use either stylesheet-relative or deployment-base URLs.
-const sheetRoles = new Set<string>([...SUPPORTED_ROLE_IDS, ...ALL_TRAVELLER_IDS]);
+const sheetRoles = new Set<string>([
+  ...SUPPORTED_ROLE_IDS,
+  ...CAROUSEL_ROLE_IDS,
+  ...ALL_TRAVELLER_IDS,
+]);
 const roleArt = new Set<string>();
 const fonts = new Set<string>();
 for (const path of files) {

@@ -11107,6 +11107,11 @@
       "name": "the generator requires an explicit root and output path"
     },
     {
+      "key": "src/infrastructure/offline/offline-worker.test.ts::the precache includes role art for all 82 characters and every traveller",
+      "file": "src/infrastructure/offline/offline-worker.test.ts",
+      "name": "the precache includes role art for all 82 characters and every traveller"
+    },
+    {
       "key": "src/infrastructure/offline/offline-worker.test.ts::the worker activates only after an explicit SKIP_WAITING message",
       "file": "src/infrastructure/offline/offline-worker.test.ts",
       "name": "the worker activates only after an explicit SKIP_WAITING message"
@@ -12307,6 +12312,11 @@
       "key": "scripts/browser-check.ts::offline and update",
       "file": "scripts/browser-check.ts",
       "name": "offline and update"
+    },
+    {
+      "key": "scripts/browser-check.ts::offline-role-art",
+      "file": "scripts/browser-check.ts",
+      "name": "offline-role-art"
     },
     {
       "key": "scripts/browser-check.ts::pacifist-survival",
