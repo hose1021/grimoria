@@ -8,6 +8,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- Hold an offline update back and show the save error when pending notes or game state cannot be saved in the setup or over phases, so the reload never discards them (#814).
 - Implemented the Marionette's first-night behavior: Minion info excludes it, Demon info identifies it privately, and the Marionette wakes as its shown good character with Drunk-equivalent impairment and false information (#809).
 
 ## [0.22.3] - 2026-12-14
