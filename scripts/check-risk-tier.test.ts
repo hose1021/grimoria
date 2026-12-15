@@ -121,6 +121,56 @@ test("R2 gameplay and rule-owned diffs reject a not applicable Rules check", () 
   assert.equal(process.ok, true, process.errors.join("\n"));
 });
 
+test("state.ts persistence may claim not applicable with an explicit no-rule statement", () => {
+  const paths = [
+    "src/core/model/state.ts",
+    "src/core/model/state.test.ts",
+    "src/core/engine/released-save-regression.test.ts",
+    "docs/audits/verification-gates/test-manifest.json",
+    "CHANGELOG.md",
+  ];
+  const persistence = (evidence: string, sentence = "No game rule is touched.\n") =>
+    `Issue: #812\nRisk: R3\nRules check: not applicable\n${sentence}## Verification\nEvidence:\n${evidence}`;
+  const complete = persistence(
+    "- RED: legacy base failed src/core/model/state.test.ts.\n- GREEN: src/core/engine/released-save-regression.test.ts passes.\n- `npm run verify` passes.\n",
+  );
+  const ok = checkRisk(complete, paths);
+  assert.equal(ok.ok, true, ok.errors.join("\n"));
+
+  const silent = checkRisk(
+    persistence(
+      "- RED: failed src/core/model/state.test.ts.\n- GREEN: passes src/core/model/state.test.ts.\n",
+      "",
+    ),
+    paths,
+  );
+  assert.ok(silent.errors.some((error) => error.includes("not applicable cannot cover")));
+
+  const noRed = checkRisk(persistence("- GREEN: passes src/core/model/state.test.ts.\n"), paths);
+  assert.ok(noRed.errors.some((error) => error.includes("R2 needs RED evidence")));
+  const noGreen = checkRisk(persistence("- RED: failed src/core/model/state.test.ts.\n"), paths);
+  assert.ok(noGreen.errors.some((error) => error.includes("R2 needs GREEN evidence")));
+
+  const noTest = checkRisk(persistence("- RED: failed.\n- GREEN: passes.\n"), paths);
+  assert.ok(noTest.errors.some((error) => error.includes("R2 needs the asserting test file")));
+
+  const missingTest = checkRisk(complete, paths, {
+    exists: (path) =>
+      path !== "src/core/model/state.test.ts" &&
+      path !== "src/core/engine/released-save-regression.test.ts",
+  });
+  assert.ok(missingTest.errors.some((error) => error.includes("does not exist")));
+
+  const mixed = checkRisk(complete, [...paths, "src/core/engine/night.ts"]);
+  assert.ok(mixed.errors.some((error) => error.includes("not applicable cannot cover")));
+
+  const gameplay = checkRisk(
+    "Issue: #519\nRisk: R2\nRules check: not applicable\nNo game rule is touched.\nEvidence:\n- src/core/roles/sailor/role.test.ts\n- RED: failed.\n- GREEN: passes.\n",
+    ["src/core/roles/sailor/role.ts"],
+  );
+  assert.ok(gameplay.errors.some((error) => error.includes("not applicable cannot cover")));
+});
+
 test("R3 needs a rule statement and a concrete evidence bullet", () => {
   const paths = ["scripts/verification/gates.ts"];
   const bodyFor = (extra: string) =>

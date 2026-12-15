@@ -432,6 +432,11 @@
       "name": "R3 needs a rule statement and a concrete evidence bullet"
     },
     {
+      "key": "scripts/check-risk-tier.test.ts::state.ts persistence may claim not applicable with an explicit no-rule statement",
+      "file": "scripts/check-risk-tier.test.ts",
+      "name": "state.ts persistence may claim not applicable with an explicit no-rule statement"
+    },
+    {
       "key": "scripts/check-risk-tier.test.ts::the diff decides the tier from its highest-risk path",
       "file": "scripts/check-risk-tier.test.ts",
       "name": "the diff decides the tier from its highest-risk path"
