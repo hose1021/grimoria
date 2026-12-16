@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "69ee7b64ce75f6ed4d8b0a3577d4162863eb14b1",
+  "commit": "67dd80739bb1f473c5ea5ad4c541480b4beae7e9",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",
@@ -9884,6 +9884,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Pit-Hag-created Evil Twin needs the host's explicit partner (SNV-EVILTWIN-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a store import keeps a two-good Evil Twin pair across reload (SNV-EVILTWIN-04)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -36965,6 +36969,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "an imported same-alignment twin pair is repaired (SNV-EVILTWIN-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a store import keeps a two-good Evil Twin pair across reload (SNV-EVILTWIN-04)"
         }
       ],
       "source": "registry"
