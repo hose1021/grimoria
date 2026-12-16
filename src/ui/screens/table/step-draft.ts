@@ -23,7 +23,7 @@ export interface StepDraft {
 }
 
 export type StepDraftReader = (key: string) => string | null;
-export type StepDraftWriter = (key: string, value: string) => void;
+export type StepDraftWriter = (key: string, value: string | null) => void;
 
 function isStringList(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
@@ -128,9 +128,9 @@ export function readStepDraft(read: StepDraftReader, draftKey?: string): StepDra
   return draftKey === undefined || draft.key === draftKey ? draft : null;
 }
 
-/** Persists the current draft; `null` clears the record. */
+/** Persists the current draft; `null` removes the stored record. */
 export function writeStepDraft(write: StepDraftWriter, draft: StepDraft | null): void {
-  write(STEP_DRAFT_KEY, draft ? serializeStepDraft(draft) : "");
+  write(STEP_DRAFT_KEY, draft ? serializeStepDraft(draft) : null);
 }
 
 /** The console map holding exactly the restored value, or an empty one. */

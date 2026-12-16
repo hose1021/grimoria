@@ -8,6 +8,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- Clear private import/export JSON and night-step drafts from memory and storage when a dialog closes or a game is replaced, restore `/help` and `/demo` after back-forward cache navigation, and keep the undocumented `/prototypes` route out of production builds (#820).
 - Give the role sheet's per-role Tips control and every other `/sheet` control a full 44px touch target with a localized role-specific accessible name, and cover those controls in the browser checks (#819).
 - Complete Russian, English and Azerbaijani localization across the UI, reference, tips and `/demo`, add the missing Sweetheart panel label, and localize the language labels, noscript and fallback messages; the localization guard fails on unresolved `t()` keys or hardcoded copy (#818).
 - Preserve an exported game's explicit Evil Twin pair through import after alignment changes such as a Pit-Hag character change and Snakecharmer swap, so the journal replays the saved state; only journal-less legacy saves with two good stored players are repaired (#861).

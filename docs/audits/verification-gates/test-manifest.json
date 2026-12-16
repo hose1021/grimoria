@@ -12659,6 +12659,11 @@
       "name": "privacy and seat"
     },
     {
+      "key": "scripts/browser-check.ts::private-draft-hygiene",
+      "file": "scripts/browser-check.ts",
+      "name": "private-draft-hygiene"
+    },
+    {
       "key": "scripts/browser-check.ts::pukka-goon",
       "file": "scripts/browser-check.ts",
       "name": "pukka-goon"

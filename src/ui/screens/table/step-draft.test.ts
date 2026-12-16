@@ -22,7 +22,7 @@ interface MemoryStorage {
 interface MemoryPreferences {
   values: Map<string, string>;
   read(key: string): string | null;
-  write(key: string, value: string): void;
+  write(key: string, value: string | null): void;
   get(key: string): string | null;
   set(key: string, value: string): void;
 }
@@ -51,7 +51,10 @@ function memoryPreferences(): MemoryPreferences {
   return {
     values,
     read: (key) => values.get(key) ?? null,
-    write: (key, value) => values.set(key, value),
+    write: (key, value) => {
+      if (value === null) values.delete(key);
+      else values.set(key, value);
+    },
     get: (key) => values.get(key) ?? null,
     set: (key, value) => values.set(key, value),
   };
@@ -173,6 +176,16 @@ test("a draft for another step or a corrupt value is ignored", () => {
 test("clearing the draft leaves no record behind", () => {
   const preferences = memoryPreferences();
   writeStepDraft(preferences.write, draft("game-1:1:poison-step", ["3"]));
+  assert.equal(preferences.values.has(STEP_DRAFT_KEY), true);
   writeStepDraft(preferences.write, null);
+  assert.equal(
+    preferences.values.has(STEP_DRAFT_KEY),
+    false,
+    "clearing removes the key instead of writing an empty value",
+  );
   assert.equal(readStepDraft(preferences.read), null);
+
+  const empty = memoryPreferences();
+  writeStepDraft(empty.write, null);
+  assert.equal(empty.values.has(STEP_DRAFT_KEY), false, "clearing an absent draft creates no key");
 });

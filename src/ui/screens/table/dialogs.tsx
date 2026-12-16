@@ -34,7 +34,6 @@ import { DayActionsPanel, DayCard, NightCard, SlayerPanel } from "./cards.tsx";
 import { DayPanel, QueuePanel, SidePanel } from "./frame.tsx";
 import { BarberHostDialog, BarberPromptCard, RevealCard, RevealPicker } from "./reveal.tsx";
 import { stepContext } from "./step-context.ts";
-import { writeStepDraft } from "./step-draft.ts";
 import { correctionContext } from "./handoff.ts";
 import { copyBackup } from "./copy-backup.ts";
 import { seatBadges, SEAT_BADGE_KEY } from "./ring.ts";
@@ -476,8 +475,6 @@ function StepSheet({ view }: { view: TableView }) {
                   ...previewIdentity(actions.preview({ type: "completeNightStep", payload })),
                 });
                 if (result.status === "allowed") {
-                  drafts.clearStep(context.draftKey);
-                  writeStepDraft(ports.prefs.write, null);
                   actions.closeOverlay();
                 }
               }}
@@ -497,8 +494,6 @@ function StepSheet({ view }: { view: TableView }) {
                 ...previewIdentity(preview),
               });
               if (result.status === "allowed") {
-                drafts.clearStep(context.draftKey);
-                writeStepDraft(ports.prefs.write, null);
                 actions.closeOverlay();
               }
             }}

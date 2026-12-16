@@ -286,7 +286,10 @@ export interface ShellPorts {
     change(code: string): Promise<void>;
   };
   readonly assets: { url(name: string): string };
-  readonly prefs: { read(key: string): string | null; write(key: string, value: string): void };
+  readonly prefs: {
+    read(key: string): string | null;
+    write(key: string, value: string | null): void;
+  };
   readonly legacy: { screens: Record<string, () => Promise<LegacyScreen>> };
   /** Engine facts for the Storyteller reference; null for an unsupported id. */
   readonly reference: { facts(id: string): RoleFacts | null };

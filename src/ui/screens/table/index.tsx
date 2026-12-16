@@ -31,7 +31,7 @@ import {
   rejectionText,
 } from "./helpers.ts";
 import type { Rejection } from "./helpers.ts";
-import { readStepDraft } from "./step-draft.ts";
+import { readStepDraft, writeStepDraft } from "./step-draft.ts";
 import type { TableActions, TableView } from "./view.ts";
 import { ALERT, ALERT_BAD, HOST } from "./styles.ts";
 
@@ -51,15 +51,30 @@ export function TableScreen() {
       }
     : ports;
   const [guidedPreference] = useState(() => ports.prefs.read("pg.guided") === "true");
+  const currentStep = tableProjection(state).step;
+  const stepDraftKey = currentStep
+    ? `${state.createdAt}:${state.night.number}:${currentStep.key}`
+    : null;
   // Read the recovery record once, for the step that is current at mount: a
   // reload mid-night reopens it with the host's untouched choices.
-  const [restoredDraft] = useState(() => {
-    const step = tableProjection(state).step;
-    return step
-      ? readStepDraft(ports.prefs.read, `${state.createdAt}:${state.night.number}:${step.key}`)
-      : null;
-  });
+  const [restoredDraft] = useState(() =>
+    stepDraftKey ? readStepDraft(ports.prefs.read, stepDraftKey) : null,
+  );
   const drafts = useTableDrafts(guidedPreference, restoredDraft);
+  // A day, over or setup table has no live night step: a stored draft left by
+  // an older step must not outlive it.
+  useEffect(() => {
+    if (!stepDraftKey) writeStepDraft(ports.prefs.write, null);
+  }, [stepDraftKey, ports.prefs.write]);
+  // A replaced game keeps neither the host's step choices nor private JSON.
+  const gameIdentity = useRef(state.createdAt);
+  useEffect(() => {
+    if (gameIdentity.current === state.createdAt) return;
+    gameIdentity.current = state.createdAt;
+    drafts.resetStepDrafts();
+    drafts.setExportText("");
+    drafts.setImportText("");
+  }, [state.createdAt, drafts.resetStepDrafts, drafts.setExportText, drafts.setImportText]);
   const [barberDemonId, setBarberDemonId] = useState("");
   const [handoff, setHandoff] = useState<{
     key: string | null;
@@ -152,6 +167,14 @@ export function TableScreen() {
   const run = useCallback(
     (command: Parameters<ShellPorts["commands"]["dispatch"]>[0]): DispatchResult => {
       const result = ports.commands.dispatch(command);
+      if (
+        result.status === "allowed" &&
+        stepDraftKey &&
+        (command.type === "completeNightStep" || command.type === "skipStep")
+      ) {
+        drafts.clearStep(stepDraftKey);
+        writeStepDraft(ports.prefs.write, null);
+      }
       const rejection = rejectionOf(result);
       // `error.66` is an illegal answer in a step, but in a madness review the
       // same code means the review condition changed; give each its own copy.
@@ -162,7 +185,7 @@ export function TableScreen() {
       );
       return result;
     },
-    [ports],
+    [ports, drafts.clearStep, stepDraftKey],
   );
 
   const preview = useCallback(
@@ -352,6 +375,8 @@ export function TableScreen() {
         return;
       }
       drafts.setArmedNew(false);
+      drafts.resetStepDrafts();
+      writeStepDraft(ports.prefs.write, null);
       ports.router.go("/bag");
     },
     applyImport: () => {
@@ -365,6 +390,8 @@ export function TableScreen() {
         return;
       }
       setRejection(null);
+      drafts.resetStepDrafts();
+      writeStepDraft(ports.prefs.write, null);
       closeOverlay();
     },
     download: () => {
