@@ -1632,6 +1632,11 @@
       "name": "a UI contract exception needs a reason and cannot be stale"
     },
     {
+      "key": "scripts/verification/gate-rules.test.ts::a UI exception needs review metadata, a named reviewer and a valid owner status",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a UI exception needs review metadata, a named reviewer and a valid owner status"
+    },
+    {
       "key": "scripts/verification/gate-rules.test.ts::an allowlist entry for a living test is stale and fails",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "an allowlist entry for a living test is stale and fails"
@@ -2207,9 +2212,9 @@
       "name": "the public snapshot carries no secret field"
     },
     {
-      "key": "src/application/read-models/read-models.test.ts::the public snapshot matches the legacy projection",
+      "key": "src/application/read-models/read-models.test.ts::the public snapshot has the documented public shape",
       "file": "src/application/read-models/read-models.test.ts",
-      "name": "the public snapshot matches the legacy projection"
+      "name": "the public snapshot has the documented public shape"
     },
     {
       "key": "src/application/read-models/table.test.ts::a Bad Moon Rising killing step prefills only its lawful deaths (BMR-SHABALOTH-01)",
@@ -12354,6 +12359,11 @@
       "name": "alsaahir-guess"
     },
     {
+      "key": "scripts/browser-check.ts::alvsal-360-locales",
+      "file": "scripts/browser-check.ts",
+      "name": "alvsal-360-locales"
+    },
+    {
       "key": "scripts/browser-check.ts::alvsal-setup",
       "file": "scripts/browser-check.ts",
       "name": "alvsal-setup"
@@ -12399,6 +12409,11 @@
       "name": "barber-prompt"
     },
     {
+      "key": "scripts/browser-check.ts::bfcache-private-handoff",
+      "file": "scripts/browser-check.ts",
+      "name": "bfcache-private-handoff"
+    },
+    {
       "key": "scripts/browser-check.ts::bluffs-card",
       "file": "scripts/browser-check.ts",
       "name": "bluffs-card"
@@ -12422,6 +12437,11 @@
       "key": "scripts/browser-check.ts::corrections",
       "file": "scripts/browser-check.ts",
       "name": "corrections"
+    },
+    {
+      "key": "scripts/browser-check.ts::corrupt-save-recovery",
+      "file": "scripts/browser-check.ts",
+      "name": "corrupt-save-recovery"
     },
     {
       "key": "scripts/browser-check.ts::day-reset",
@@ -12682,6 +12702,11 @@
       "key": "scripts/browser-check.ts::random-swap",
       "file": "scripts/browser-check.ts",
       "name": "random-swap"
+    },
+    {
+      "key": "scripts/browser-check.ts::reduced-motion",
+      "file": "scripts/browser-check.ts",
+      "name": "reduced-motion"
     },
     {
       "key": "scripts/browser-check.ts::reference-reading",

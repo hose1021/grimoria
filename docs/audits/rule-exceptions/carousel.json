@@ -23,7 +23,17 @@
       },
       "status": "covered-but-unmapped",
       "reason": "The Storyteller chooses which evil player the Bounty Hunter learns, so the row is host-choice; the cited tests assert the first-night offer lists only evil or registering-evil seats, the impaired branch may show an unseen seat, and a shown seat is never offered twice.",
-      "evidence": "src/core/engine/carousel.test.ts::the Bounty Hunter starts knowing one evil player and offers only evil seats (CAR-BOUNTYHUNTER-01) | src/core/engine/carousel.test.ts::an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-01)"
+      "evidence": "src/core/engine/carousel.test.ts::the Bounty Hunter starts knowing one evil player and offers only evil seats (CAR-BOUNTYHUNTER-01) | src/core/engine/carousel.test.ts::an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-01)",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "medium",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "ROLE-BOUNTY-HUNTER-001"
+      }
     },
     {
       "id": "ROLE-BOUNTY-HUNTER-002",
@@ -36,7 +46,17 @@
       },
       "status": "covered-but-unmapped",
       "reason": "The Storyteller picks which Townsfolk turns evil during setup, so the row is host-choice; the cited test asserts the chosen Townsfolk starts evil and the setup value survives export and import.",
-      "evidence": "src/core/engine/setup.test.ts::the Bounty Hunter makes one chosen Townsfolk evil (CAR-BOUNTYHUNTER-02)"
+      "evidence": "src/core/engine/setup.test.ts::the Bounty Hunter makes one chosen Townsfolk evil (CAR-BOUNTYHUNTER-02)",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "medium",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "ROLE-BOUNTY-HUNTER-002"
+      }
     },
     {
       "id": "ROLE-BOUNTY-HUNTER-003",
@@ -49,7 +69,17 @@
       },
       "status": "covered-but-unmapped",
       "reason": "The Storyteller picks the replacement evil player after the known player dies, so the row is host-choice; the cited test asserts the death trigger reveals one new seat and never repeats a shown seat.",
-      "evidence": "src/core/engine/carousel.test.ts::the Bounty Hunter reveals one seat and never repeats it (CAR-BOUNTYHUNTER-01, CAR-BOUNTYHUNTER-03)"
+      "evidence": "src/core/engine/carousel.test.ts::the Bounty Hunter reveals one seat and never repeats it (CAR-BOUNTYHUNTER-01, CAR-BOUNTYHUNTER-03)",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "medium",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "ROLE-BOUNTY-HUNTER-003"
+      }
     },
     {
       "id": "ROLE-FISHERMAN-001",
@@ -62,7 +92,17 @@
       },
       "status": "covered-but-unmapped",
       "reason": "The Storyteller gives the advice, so the row is host-choice; the cited test asserts one private advice is recorded per game, spends used.fisherman, and rejects a second or empty advice.",
-      "evidence": "src/core/engine/carousel.test.ts::the Fisherman records one private advice per game (CAR-FISHERMAN-01)"
+      "evidence": "src/core/engine/carousel.test.ts::the Fisherman records one private advice per game (CAR-FISHERMAN-01)",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "medium",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "ROLE-FISHERMAN-001"
+      }
     },
     {
       "id": "ROLE-GENERAL-001",
@@ -75,7 +115,17 @@
       },
       "status": "covered-but-unmapped",
       "reason": "The Storyteller judges which side is winning, so the row is host-choice; the cited test asserts the step offers good, evil and neither and records the host's judgment each night.",
-      "evidence": "src/core/engine/carousel.test.ts::the General learns the Storyteller's judgment every night (CAR-GENERAL-01)"
+      "evidence": "src/core/engine/carousel.test.ts::the General learns the Storyteller's judgment every night (CAR-GENERAL-01)",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "medium",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "ROLE-GENERAL-001"
+      }
     },
     {
       "id": "ROLE-PLAGUE-DOCTOR-001",
@@ -88,7 +138,17 @@
       },
       "status": "covered-but-unmapped",
       "reason": "The Storyteller chooses and applies the gained Minion ability, so the row is host-choice; the cited tests assert a sober healthy death records one private gained-ability line through undo, replay and reload, while an impaired death records none.",
-      "evidence": "src/core/engine/carousel.test.ts::the dead Plague Doctor records the gained Minion ability once (CAR-PLAGUEDOCTOR-01) | src/core/engine/carousel.test.ts::a poisoned or drunk Plague Doctor death records no gained Minion ability (CAR-PLAGUEDOCTOR-01)"
+      "evidence": "src/core/engine/carousel.test.ts::the dead Plague Doctor records the gained Minion ability once (CAR-PLAGUEDOCTOR-01) | src/core/engine/carousel.test.ts::a poisoned or drunk Plague Doctor death records no gained Minion ability (CAR-PLAGUEDOCTOR-01)",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "medium",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "ROLE-PLAGUE-DOCTOR-001"
+      }
     }
   ]
 }

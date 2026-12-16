@@ -202,8 +202,18 @@ test("a contract source check reports every missing path", () => {
 const exception = (id: string, overrides: Partial<UiException> = {}): UiException => ({
   id,
   reason: "Reviewed exception for " + id,
-  decidedBy: "Chief",
-  date: "2026-12-12",
+  decidedBy: "pending-owner-approval (#825)",
+  date: "2026-12-16",
+  review: {
+    reviewedBy: "Reviewer",
+    reviewedAt: "2026-12-16",
+    independentReview: "pending",
+    ownerApproval: "pending",
+    risk: "low",
+    expiresOn: "2027-06-30",
+    disposition: "shared-surface",
+    ruleId: id,
+  },
   ...overrides,
 });
 
@@ -273,6 +283,47 @@ test("a COMPONENT_TESTED contract needs an existing src/ui test", () => {
       exceptions: [],
     }),
     ["UI-901 is COMPONENT_TESTED without a src/ui test"],
+  );
+});
+
+test("a UI exception needs review metadata, a named reviewer and a valid owner status", () => {
+  const entries = new Map<string, { key: string }>();
+  const contracts = [
+    {
+      id: "UI-902",
+      evidence: "CONTRACT_TESTED",
+      ruleIds: ["X-01"],
+      testRefs: ["src/core/a.test.ts"],
+      tests: "",
+    },
+  ];
+  const missing = { ...exception("UI-902"), review: undefined } as unknown as UiException;
+  assert.ok(
+    uiContractEvidenceFailures({ contracts, entries, exceptions: [missing] }).some((failure) =>
+      failure.includes("needs review metadata"),
+    ),
+  );
+  assert.ok(
+    uiContractEvidenceFailures({
+      contracts,
+      entries,
+      exceptions: [
+        exception("UI-902", {
+          review: { ...exception("UI-902").review, reviewedBy: "automatic-bootstrap" },
+        }),
+      ],
+    }).some((failure) => failure.includes("needs a named reviewer")),
+  );
+  assert.ok(
+    uiContractEvidenceFailures({
+      contracts,
+      entries,
+      exceptions: [
+        exception("UI-902", {
+          review: { ...exception("UI-902").review, ownerApproval: "approved" },
+        }),
+      ],
+    }).some((failure) => failure.includes("needs an owner reference")),
   );
 });
 
@@ -431,10 +482,8 @@ test("a rule exception reason must name its rule id", () => {
       contractExceptions: [],
       exceptions: [
         {
-          id: "BMR-ASSASSIN-01",
+          ...exception("BMR-ASSASSIN-01"),
           reason: "Surface: the role card.",
-          decidedBy: "Chief",
-          date: "2026-12-12",
         },
       ],
     }),

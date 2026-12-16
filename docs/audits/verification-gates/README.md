@@ -49,8 +49,11 @@ that evidence is read below, not assumed.
   and `rules/shared.json` against the contracts and
   `ui-rule-exceptions.json`; it never adds coverage. A missing rule fails.
 - `ui-contract-exceptions.json` records a contract that still has no behavioral
-  test. An exception needs an id, a specific reason, an owner and a date; a
-  stale exception fails.
+  test. An exception needs an id, a specific reason, an owner/date and review
+  metadata (named `reviewedBy`, `reviewedAt`, `independentReview`,
+  `ownerApproval` pending/approved, `risk`, `disposition`, `ruleId` and
+  `expiresOn`); a stale or unreviewed exception fails. Every current row is
+  pending owner approval in #825; see `coverage-exception-review.md`.
 - A UI contract `source` is existence-checked: every token that names a file
   path (a separator or a source extension) must resolve, and a brace list is
   expanded. A note such as `publicGameView` names a symbol, not a file, and is
@@ -142,5 +145,7 @@ Role/topic candidates remain visible in the matrix for that review.
 - `command-scope.json` — UI/product/internal/missing command classification.
 - `ui-contract-exceptions.json` — date-owned contracts without behavioral evidence.
 - `ui-rule-exceptions.json` — date-owned verified rules without a UI contract.
+- `coverage-exception-review.md` — review counts, dispositions, risk, renewal
+  policy and pending owner/independent approval for the #823 register.
 - `known-findings.md` — red regression tests, carried open items and linked
   issues.

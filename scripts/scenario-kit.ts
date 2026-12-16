@@ -81,6 +81,7 @@ export interface SeedOptions {
   drunkShown?: string;
   edition?: SeedEdition;
   lunaticShown?: string;
+  marionetteShown?: string;
   start?: string;
   twin?: string;
 }
@@ -92,6 +93,7 @@ interface ResolvedSeed {
   drunkShown?: string;
   edition: SeedEdition;
   lunaticShown?: string;
+  marionetteShown?: string;
   start: string;
   twin?: string;
 }
@@ -110,6 +112,7 @@ export async function seedGame(
     twin,
     drunkShown,
     lunaticShown,
+    marionetteShown,
   }: SeedOptions,
 ) {
   const result = await page.evaluate(
@@ -121,6 +124,7 @@ export async function seedGame(
       twin,
       drunkShown,
       lunaticShown,
+      marionetteShown,
     }: ResolvedSeed) => {
       // "sv" is a common shorthand; the engine routes only on "snv".
       const { model, scripts, engine, store, rules } = await window.PG_MODULES();
@@ -152,6 +156,7 @@ export async function seedGame(
       if (twin) game.setup.evilTwinGoodId = twin;
       if (drunkShown) game.setup.drunkShownId = drunkShown;
       if (lunaticShown) game.setup.lunaticShownId = lunaticShown;
+      if (marionetteShown) game.setup.marionetteShownId = marionetteShown;
       const dealt = engine.dealGame(game, { assignment });
       if (!dealt.ok) return { ok: false, step: "deal", detail: dealt };
       engine.autoSecrets(game);
@@ -167,7 +172,7 @@ export async function seedGame(
       dispatchEvent(new PopStateEvent("popstate"));
       return { ok: true };
     },
-    { edition, assignment, bluffs, start, twin, drunkShown, lunaticShown },
+    { edition, assignment, bluffs, start, twin, drunkShown, lunaticShown, marionetteShown },
   );
   assert.equal(result.ok, true, `seed failed: ${JSON.stringify(result)}`);
   await settle(page);

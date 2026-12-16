@@ -113,6 +113,22 @@ test("every registry requirement text matches the matrix and the exception regis
       exceptionIds.add(entry.id);
       assert.ok(typeof entry.status === "string" && entry.status.length > 0, `${entry.id} status`);
       assert.ok(typeof entry.reason === "string" && entry.reason.length > 0, `${entry.id} reason`);
+      assert.ok(entry.review && typeof entry.review === "object", `${entry.id} review metadata`);
+      assert.equal(entry.review.ruleId, entry.id, `${entry.id} review rule id`);
+      assert.ok(
+        typeof entry.review.reviewedBy === "string" && entry.review.reviewedBy.length > 0,
+        `${entry.id} reviewer`,
+      );
+      assert.ok(["low", "medium", "high"].includes(entry.review.risk), `${entry.id} review risk`);
+      assert.ok(
+        ["pending", "approved"].includes(entry.review.ownerApproval),
+        `${entry.id} owner approval status`,
+      );
+      assert.ok(
+        typeof entry.review.expiresOn === "string" &&
+          /^\d{4}-\d{2}-\d{2}$/.test(entry.review.expiresOn),
+        `${entry.id} review expiry`,
+      );
       if (entry.evidence !== undefined) {
         const evidence = Array.isArray(entry.evidence)
           ? entry.evidence.join("\n")

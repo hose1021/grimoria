@@ -177,15 +177,33 @@ export interface UiContractEvidence {
   tests: string;
 }
 
-/** One explicit exception. A reason and an owner decision are required. */
+/** One explicit exception. A reason, review metadata and an owner status are required. */
+export interface UiExceptionReview {
+  reviewedBy: string;
+  reviewedAt: string;
+  independentReview: string;
+  ownerApproval: "pending" | "approved";
+  ownerReference?: string;
+  risk: "low" | "medium" | "high";
+  expiresOn: string;
+  disposition: string;
+  ruleId: string;
+}
+
 export interface UiException {
   id: string;
   reason: string;
   decidedBy: string;
   date: string;
+  review: UiExceptionReview;
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const RISK_VALUES: Record<string, true> = { low: true, medium: true, high: true };
+
+function validDate(value: unknown): value is string {
+  return typeof value === "string" && DATE.test(value) && !Number.isNaN(Date.parse(value));
+}
 
 function exceptionProblems(kind: string, exceptions: UiException[], known: Set<string>): string[] {
   const failures: string[] = [];
@@ -195,9 +213,42 @@ function exceptionProblems(kind: string, exceptions: UiException[], known: Set<s
     seen.add(exception.id);
     if (!exception.reason.trim()) failures.push(`${kind} needs a reason for ${exception.id}`);
     if (!exception.decidedBy.trim())
-      failures.push(`${kind} needs a decidedBy owner for ${exception.id}`);
-    if (!DATE.test(exception.date)) failures.push(`${kind} needs an ISO date for ${exception.id}`);
+      failures.push(
+        `${kind} needs a decidedBy owner or pending-owner-approval for ${exception.id}`,
+      );
+    if (!validDate(exception.date)) failures.push(`${kind} needs an ISO date for ${exception.id}`);
     if (!known.has(exception.id)) failures.push(`${kind} lists stale id ${exception.id}`);
+    const review = exception.review;
+    if (!review || typeof review !== "object") {
+      failures.push(`${kind} needs review metadata for ${exception.id}`);
+      continue;
+    }
+    if (!review.reviewedBy?.trim()) failures.push(`${kind} needs reviewedBy for ${exception.id}`);
+    else if (/automatic|bootstrap|generated|system/i.test(review.reviewedBy))
+      failures.push(
+        `${kind} needs a named reviewer, not ${review.reviewedBy}, for ${exception.id}`,
+      );
+    if (!validDate(review.reviewedAt))
+      failures.push(`${kind} needs an ISO reviewedAt for ${exception.id}`);
+    if (!review.independentReview?.trim())
+      failures.push(`${kind} needs independentReview status for ${exception.id}`);
+    if (review.ownerApproval !== "pending" && review.ownerApproval !== "approved")
+      failures.push(`${kind} needs ownerApproval pending or approved for ${exception.id}`);
+    if (
+      review.ownerApproval === "approved" &&
+      (!review.ownerReference?.trim() || /^pending/i.test(review.independentReview ?? ""))
+    )
+      failures.push(
+        `${kind} approved entry ${exception.id} needs an owner reference and completed independent review`,
+      );
+    if (!RISK_VALUES[review.risk])
+      failures.push(`${kind} needs risk low, medium or high for ${exception.id}`);
+    if (!validDate(review.expiresOn))
+      failures.push(`${kind} needs an ISO expiry date for ${exception.id}`);
+    if (!review.disposition?.trim())
+      failures.push(`${kind} needs a disposition for ${exception.id}`);
+    if (review.ruleId !== exception.id)
+      failures.push(`${kind} review must name rule id ${exception.id}`);
   }
   return failures;
 }

@@ -9,7 +9,17 @@
       "section": "Summary"
     },
     "status": "non-mechanical-exception",
-    "reason": "A live table gesture: the Butler must lower a raised hand when the Master lowers theirs before the tally. The engine stores votes and emits a private warning after the fact; it has no hand state and no engine-visible consequence. Source: Butler r3120 Summary."
+    "reason": "A live table gesture: the Butler must lower a raised hand when the Master lowers theirs before the tally. The engine stores votes and emits a private warning after the fact; it has no hand state and no engine-visible consequence. Source: Butler r3120 Summary.",
+    "review": {
+      "reviewedBy": "Implement823",
+      "reviewedAt": "2026-12-16",
+      "independentReview": "pending",
+      "ownerApproval": "pending",
+      "risk": "low",
+      "expiresOn": "2027-06-30",
+      "disposition": "non-mechanical",
+      "ruleId": "ROLE-BUTLER-004"
+    }
   },
   {
     "id": "ROLE-BUTLER-007",
@@ -21,7 +31,17 @@
       "section": "Summary"
     },
     "status": "non-mechanical-exception",
-    "reason": "Out of scope: Travellers and exile are not modelled in this edition, so there is no exile record to exempt from the Butler's master restriction."
+    "reason": "Out of scope: Travellers and exile are not modelled in this edition, so there is no exile record to exempt from the Butler's master restriction.",
+    "review": {
+      "reviewedBy": "Implement823",
+      "reviewedAt": "2026-12-16",
+      "independentReview": "pending",
+      "ownerApproval": "pending",
+      "risk": "low",
+      "expiresOn": "2027-06-30",
+      "disposition": "out-of-scope",
+      "ruleId": "ROLE-BUTLER-007"
+    }
   },
   {
     "id": "ROLE-CHEF-004",
@@ -33,7 +53,17 @@
       "section": "Summary"
     },
     "status": "non-mechanical-exception",
-    "reason": "Out of scope: Travellers are not modelled in this edition, so an evil Traveller can never join the seat ring the Chef counts."
+    "reason": "Out of scope: Travellers are not modelled in this edition, so an evil Traveller can never join the seat ring the Chef counts.",
+    "review": {
+      "reviewedBy": "Implement823",
+      "reviewedAt": "2026-12-16",
+      "independentReview": "pending",
+      "ownerApproval": "pending",
+      "risk": "low",
+      "expiresOn": "2027-06-30",
+      "disposition": "out-of-scope",
+      "ruleId": "ROLE-CHEF-004"
+    }
   },
   {
     "id": "ROLE-FORTUNE-TELLER-007",
@@ -45,7 +75,17 @@
       "section": "How to Run"
     },
     "status": "non-mechanical-exception",
-    "reason": "Explicit Storyteller advice for small games. It prescribes no game state and has no engine-visible consequence. Source: Fortune Teller r3123 How to Run."
+    "reason": "Explicit Storyteller advice for small games. It prescribes no game state and has no engine-visible consequence. Source: Fortune Teller r3123 How to Run.",
+    "review": {
+      "reviewedBy": "Implement823",
+      "reviewedAt": "2026-12-16",
+      "independentReview": "pending",
+      "ownerApproval": "pending",
+      "risk": "low",
+      "expiresOn": "2027-06-30",
+      "disposition": "non-mechanical",
+      "ruleId": "ROLE-FORTUNE-TELLER-007"
+    }
   },
   {
     "id": "ROLE-INVESTIGATOR-005",
@@ -57,7 +97,17 @@
       "section": "How to Run"
     },
     "status": "non-mechanical-exception",
-    "reason": "Reminder-token hygiene advice, not a game rule. Tokens are physical aids and have no engine-visible consequence. Source: Investigator r2983 How to Run."
+    "reason": "Reminder-token hygiene advice, not a game rule. Tokens are physical aids and have no engine-visible consequence. Source: Investigator r2983 How to Run.",
+    "review": {
+      "reviewedBy": "Implement823",
+      "reviewedAt": "2026-12-16",
+      "independentReview": "pending",
+      "ownerApproval": "pending",
+      "risk": "low",
+      "expiresOn": "2027-06-30",
+      "disposition": "non-mechanical",
+      "ruleId": "ROLE-INVESTIGATOR-005"
+    }
   },
   {
     "id": "ROLE-MAYOR-004",
@@ -69,7 +119,17 @@
       "section": "Summary"
     },
     "status": "non-mechanical-exception",
-    "reason": "Out of scope: Travellers and exile are not modelled in this edition, so no live Traveller can change the three-alive Mayor count and no exile record exists."
+    "reason": "Out of scope: Travellers and exile are not modelled in this edition, so no live Traveller can change the three-alive Mayor count and no exile record exists.",
+    "review": {
+      "reviewedBy": "Implement823",
+      "reviewedAt": "2026-12-16",
+      "independentReview": "pending",
+      "ownerApproval": "pending",
+      "risk": "low",
+      "expiresOn": "2027-06-30",
+      "disposition": "out-of-scope",
+      "ruleId": "ROLE-MAYOR-004"
+    }
   },
   {
     "id": "ROLE-MAYOR-005",
@@ -81,7 +141,17 @@
       "section": "Summary"
     },
     "status": "non-mechanical-exception",
-    "reason": "Out of scope: Fabled are not modelled in this edition, so no Fabled token can be counted among or excluded from the players."
+    "reason": "Out of scope: Fabled are not modelled in this edition, so no Fabled token can be counted among or excluded from the players.",
+    "review": {
+      "reviewedBy": "Implement823",
+      "reviewedAt": "2026-12-16",
+      "independentReview": "pending",
+      "ownerApproval": "pending",
+      "risk": "low",
+      "expiresOn": "2027-06-30",
+      "disposition": "out-of-scope",
+      "ruleId": "ROLE-MAYOR-005"
+    }
   },
   {
     "id": "ROLE-MAYOR-007",
@@ -93,7 +163,17 @@
       "section": "How to Run"
     },
     "status": "non-mechanical-exception",
-    "reason": "Explicit Storyteller advice about pacing and keeping the Mayor alive. It prescribes no game state and has no engine-visible consequence. Source: Mayor r2995 How to Run."
+    "reason": "Explicit Storyteller advice about pacing and keeping the Mayor alive. It prescribes no game state and has no engine-visible consequence. Source: Mayor r2995 How to Run.",
+    "review": {
+      "reviewedBy": "Implement823",
+      "reviewedAt": "2026-12-16",
+      "independentReview": "pending",
+      "ownerApproval": "pending",
+      "risk": "low",
+      "expiresOn": "2027-06-30",
+      "disposition": "non-mechanical",
+      "ruleId": "ROLE-MAYOR-007"
+    }
   },
   {
     "id": "ROLE-MONK-005",
@@ -109,7 +189,17 @@
     "evidence": [
       "wiki: docs/official/wiki/Monk.r3257.wikitext § How to Run — in other editions, Demons may have abilities other than killing.",
       "test: src/core/engine/mixed.test.ts::the No Dashii poison respects Soldier and Monk protection (MIXED-PROTECTION-01)."
-    ]
+    ],
+    "review": {
+      "reviewedBy": "Implement823",
+      "reviewedAt": "2026-12-16",
+      "independentReview": "pending",
+      "ownerApproval": "pending",
+      "risk": "low",
+      "expiresOn": "2027-06-30",
+      "disposition": "out-of-scope",
+      "ruleId": "ROLE-MONK-005"
+    }
   },
   {
     "id": "ROLE-RAVENKEEPER-005",
@@ -121,7 +211,17 @@
       "section": "How to Run"
     },
     "status": "non-mechanical-exception",
-    "reason": "Advice about table conduct: not letting players discuss their night actions while they happen. It has no engine-visible consequence. Source: Ravenkeeper r3125 How to Run."
+    "reason": "Advice about table conduct: not letting players discuss their night actions while they happen. It has no engine-visible consequence. Source: Ravenkeeper r3125 How to Run.",
+    "review": {
+      "reviewedBy": "Implement823",
+      "reviewedAt": "2026-12-16",
+      "independentReview": "pending",
+      "ownerApproval": "pending",
+      "risk": "low",
+      "expiresOn": "2027-06-30",
+      "disposition": "non-mechanical",
+      "ruleId": "ROLE-RAVENKEEPER-005"
+    }
   },
   {
     "id": "ROLE-SCARLET-WOMAN-003",
@@ -133,7 +233,17 @@
       "section": "Summary"
     },
     "status": "non-mechanical-exception",
-    "reason": "Out of scope: Travellers are not modelled in this edition, so none can enter the living count the Scarlet Woman's five-player threshold reads."
+    "reason": "Out of scope: Travellers are not modelled in this edition, so none can enter the living count the Scarlet Woman's five-player threshold reads.",
+    "review": {
+      "reviewedBy": "Implement823",
+      "reviewedAt": "2026-12-16",
+      "independentReview": "pending",
+      "ownerApproval": "pending",
+      "risk": "low",
+      "expiresOn": "2027-06-30",
+      "disposition": "out-of-scope",
+      "ruleId": "ROLE-SCARLET-WOMAN-003"
+    }
   },
   {
     "id": "ROLE-SOLDIER-002",
@@ -149,7 +259,17 @@
     "evidence": [
       "wiki: docs/official/wiki/Soldier.r3260.wikitext § How to Run — in other editions.",
       "test: src/core/engine/mixed.test.ts::the No Dashii poison respects Soldier and Monk protection (MIXED-PROTECTION-01)."
-    ]
+    ],
+    "review": {
+      "reviewedBy": "Implement823",
+      "reviewedAt": "2026-12-16",
+      "independentReview": "pending",
+      "ownerApproval": "pending",
+      "risk": "low",
+      "expiresOn": "2027-06-30",
+      "disposition": "out-of-scope",
+      "ruleId": "ROLE-SOLDIER-002"
+    }
   },
   {
     "id": "ROLE-UNDERTAKER-006",
@@ -164,7 +284,17 @@
     "reason": "Trouble Brewing has one execution per day; the extra-execution clause is explicitly other-editions and has no TB input.",
     "evidence": [
       "wiki: docs/official/wiki/Undertaker.r3202.wikitext § How to Run — in Trouble Brewing there is one execution per day; other editions differ."
-    ]
+    ],
+    "review": {
+      "reviewedBy": "Implement823",
+      "reviewedAt": "2026-12-16",
+      "independentReview": "pending",
+      "ownerApproval": "pending",
+      "risk": "low",
+      "expiresOn": "2027-06-30",
+      "disposition": "out-of-scope",
+      "ruleId": "ROLE-UNDERTAKER-006"
+    }
   },
   {
     "id": "ROLE-WASHERWOMAN-006",
@@ -176,6 +306,16 @@
       "section": "How to Run"
     },
     "status": "non-mechanical-exception",
-    "reason": "Reminder-token hygiene advice, not a game rule. Tokens are physical aids and have no engine-visible consequence. Source: Washerwoman r2630 How to Run."
+    "reason": "Reminder-token hygiene advice, not a game rule. Tokens are physical aids and have no engine-visible consequence. Source: Washerwoman r2630 How to Run.",
+    "review": {
+      "reviewedBy": "Implement823",
+      "reviewedAt": "2026-12-16",
+      "independentReview": "pending",
+      "ownerApproval": "pending",
+      "risk": "low",
+      "expiresOn": "2027-06-30",
+      "disposition": "non-mechanical",
+      "ruleId": "ROLE-WASHERWOMAN-006"
+    }
   }
 ]

@@ -21,6 +21,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { createDistServer } from "./serve-dist.ts";
 import { timed } from "./harness.ts";
 import { setUiLang, t } from "../src/ui/i18n/strings.ts";
+import { createGame as createModelGame } from "../src/core/model/state.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const BASE = "/pocket/";
@@ -35,6 +36,32 @@ let url = "";
 let dist = "";
 let distRoot = "";
 let releaseOverride: string | null = null;
+
+/** Installs the test-entry module loader and fixture-only skip in a page. */
+function installTestEntry(): void {
+  try {
+    sessionStorage.setItem(
+      "pg-test-loads",
+      String(Number(sessionStorage.getItem("pg-test-loads") || "0") + 1),
+    );
+  } catch {
+    /* storage can be unavailable during teardown */
+  }
+  // Test-mode entry: the page resolves this specifier at runtime, so the
+  // harness never bundles it.
+  window.PG_MODULES = () => import(String("/pocket/test-entry.js"));
+  // Fixtures advance the night without playing an ability. A permitted skip is
+  // the engine's; a mandatory living step is marked directly, because the host
+  // rule is not what the fixture exercises.
+  window.fixtureSkip = (engine, game, key, reason = "browser check") => {
+    const step = game.night.queue.find((entry) => entry.key === key);
+    if (!step || step.done || step.skipped) return false;
+    if (engine.skipStep(game, key, reason).ok) return true;
+    step.done = true;
+    step.skipped = true;
+    return true;
+  };
+}
 
 // #591: the demon bluffs have a private card of their own in the table menu.
 // It reads the same list as the first-night demon info card of the same save,
@@ -1554,6 +1581,519 @@ async function sheetRouteFor(tab: Page, path: string) {
   await settled(tab);
 }
 
+// #823: a corrupt v4 save is backed up and warned about without losing the
+// original; a valid legacy v3 save migrates into v4 on boot.
+async function corruptSaveAndLegacyFallback() {
+  const corruptRaw = '{"v":4,"revision":9,"players":null}';
+  const corruptContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    await corruptContext.addInitScript(installTestEntry);
+    await corruptContext.addInitScript((raw) => {
+      if (sessionStorage.getItem("pg-test-corrupt-seeded") !== "1") {
+        sessionStorage.setItem("pg-test-corrupt-seeded", "1");
+        localStorage.setItem("pg.game.v4", raw);
+      }
+    }, corruptRaw);
+    const tab = await corruptContext.newPage();
+    await tab.goto(new URL("help", url).href);
+    await tab.waitForSelector(".help");
+    const corrupt = await tab.evaluate(async () => {
+      const { store } = await window.PG_MODULES();
+      const backups: Array<{ key: string; value: string | null }> = [];
+      for (let index = 0; index < localStorage.length; index += 1) {
+        const key = localStorage.key(index);
+        if (key?.startsWith("pg.game.broken."))
+          backups.push({ key, value: localStorage.getItem(key) });
+      }
+      return {
+        backups,
+        backupKey: store.loadStatus.backupKey,
+        loadStatus: { ...store.loadStatus },
+        primary: localStorage.getItem("pg.game.v4"),
+        warningHidden: document.getElementById("storage-status")?.hidden ?? true,
+        warningText: document.getElementById("storage-status")?.textContent ?? "",
+        storageError: store.state.storageError,
+        fresh: {
+          v: store.state.v,
+          phase: store.state.phase,
+          seats: store.state.order.length,
+        },
+      };
+    });
+    assert.equal(
+      corrupt.loadStatus.ok,
+      false,
+      "a corrupt save reports a failed load: " + JSON.stringify(corrupt),
+    );
+    assert.equal(
+      corrupt.backupKey?.startsWith("pg.game.broken."),
+      true,
+      "a backup key is returned",
+    );
+    assert.equal(corrupt.backups.length, 1, "exactly one backup is written");
+    assert.equal(corrupt.backups[0]!.key, corrupt.backupKey, "the backup key names the backup");
+    assert.equal(corrupt.backups[0]!.value, corruptRaw, "the backup keeps the original bytes");
+    assert.equal(corrupt.primary, corruptRaw, "the damaged primary is not overwritten");
+    assert.match(corrupt.loadStatus.error ?? "", /kept as pg\.game\.broken\./);
+    assert.equal(corrupt.warningHidden, false, "the storage warning is visible");
+    assert.ok(corrupt.warningText.trim().length > 0, "the storage warning has localized copy");
+    assert.deepEqual(
+      corrupt.fresh,
+      { v: 4, phase: "setup", seats: 8 },
+      "a fresh setup game is usable after the corrupt load",
+    );
+    assert.ok(corrupt.storageError, "the fresh state carries the recovery error");
+
+    // Navigating to the bag without a document reload applies the first
+    // random bag; that save recovers the primary while keeping the backup.
+    await tab.evaluate(() => {
+      history.pushState(null, "", "/pocket/bag");
+      dispatchEvent(new PopStateEvent("popstate"));
+    });
+    await tab.waitForSelector(".setup");
+    await tab.waitForFunction(async () => {
+      const { store } = await window.PG_MODULES();
+      return store.state.setup.roles.length > 0;
+    });
+    const recovered = await tab.evaluate(async () => {
+      const { store } = await window.PG_MODULES();
+      const keys: string[] = [];
+      for (let index = 0; index < localStorage.length; index += 1) {
+        const key = localStorage.key(index);
+        if (key?.startsWith("pg.game.broken.")) keys.push(key);
+      }
+      const primary = JSON.parse(localStorage.getItem("pg.game.v4") ?? "null") as {
+        v?: number;
+        phase?: string;
+      } | null;
+      return {
+        keys,
+        primary,
+        backup: localStorage.getItem(store.loadStatus.backupKey ?? ""),
+        warningHidden: document.getElementById("storage-status")?.hidden ?? true,
+        roles: store.state.setup.roles.length,
+      };
+    });
+    assert.deepEqual(recovered.keys, [corrupt.backupKey], "recovery keeps one backup");
+    assert.equal(recovered.backup, corruptRaw, "recovery leaves the original backup intact");
+    assert.equal(recovered.primary?.v, 4, "the recovered primary is a valid v4 save");
+    assert.equal(recovered.primary?.phase, "setup", "the recovered primary is a setup game");
+    assert.ok(recovered.roles > 0, "the bag applies a playable setup after recovery");
+    assert.equal(recovered.warningHidden, true, "the warning clears after the fresh save");
+
+    await tab.reload();
+    await tab.waitForSelector(".setup");
+    const afterReload = await tab.evaluate(async (backupKey) => {
+      const { store } = await window.PG_MODULES();
+      const keys: string[] = [];
+      for (let index = 0; index < localStorage.length; index += 1) {
+        const key = localStorage.key(index);
+        if (key?.startsWith("pg.game.broken.")) keys.push(key);
+      }
+      const primary = JSON.parse(localStorage.getItem("pg.game.v4") ?? "null") as {
+        v?: number;
+      } | null;
+      return {
+        keys,
+        primary,
+        backup: localStorage.getItem(backupKey),
+        roles: store.state.setup.roles.length,
+        warningHidden: document.getElementById("storage-status")?.hidden ?? true,
+      };
+    }, corrupt.backupKey);
+    assert.deepEqual(
+      afterReload.keys,
+      [corrupt.backupKey],
+      "a reload keeps one backup, not a copy",
+    );
+    assert.equal(afterReload.backup, corruptRaw, "the backup survives the recovered reload");
+    assert.equal(afterReload.primary?.v, 4, "the recovered game reloads as v4");
+    assert.ok(afterReload.roles > 0, "the recovered roles survive a reload");
+    assert.equal(afterReload.warningHidden, true, "no stale warning returns after reload");
+  } finally {
+    await corruptContext.close();
+  }
+
+  const legacy = JSON.parse(JSON.stringify(createModelGame(7))) as Record<string, unknown>;
+  legacy.v = 3;
+  legacy.scriptId = "tb";
+  delete legacy.script;
+  const legacyPlayers = legacy.players as Record<string, { name: string }>;
+  legacyPlayers["1"]!.name = "Legacy";
+  const legacyContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    await legacyContext.addInitScript(installTestEntry);
+    await legacyContext.addInitScript(
+      (save) => localStorage.setItem("pg.game.v3", save),
+      JSON.stringify(legacy),
+    );
+    const tab = await legacyContext.newPage();
+    await tab.goto(new URL("help", url).href);
+    await tab.waitForSelector(".help");
+    const migrated = await tab.evaluate(async () => {
+      const { store } = await window.PG_MODULES();
+      return {
+        v: store.state.v,
+        scriptId: store.state.scriptId ?? store.state.script?.id ?? null,
+        migratedFrom: store.state.migratedFrom,
+        migrated: store.loadStatus.migrated,
+        legacyName: store.state.players["1"]?.name,
+        scriptRoles: store.state.script?.roles?.length ?? 0,
+        v4: localStorage.getItem("pg.game.v4") !== null,
+        v3: localStorage.getItem("pg.game.v3") !== null,
+      };
+    });
+    assert.equal(migrated.v, 4, "the legacy save boots as schema v4");
+    assert.equal(migrated.scriptId, "tb", "a v3 save gets the Trouble Brewing script");
+    assert.equal(migrated.migratedFrom, "v3", "the state records the v3 migration");
+    assert.equal(migrated.migrated, true, "the load status records the migration");
+    assert.equal(migrated.legacyName, "Legacy", "the saved player name survives migration");
+    assert.equal(migrated.scriptRoles, 22, "the migrated script holds the Trouble Brewing roles");
+    assert.equal(migrated.v4, true, "the migrated game is written to pg.game.v4");
+    assert.equal(migrated.v3, true, "the legacy key remains available on disk");
+  } finally {
+    await legacyContext.close();
+  }
+}
+
+// #823: a private player handoff with the Goon, Lunatic and Marionette masks
+// hides its card on a hidden page, pagehide and a persisted bfcache pageshow,
+// and never prints the real role, the secret note or the other seats' roles.
+async function bfcachePrivateHandoffMasks() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seeded = await page.evaluate(async () => {
+    const { model, engine, store } = await window.PG_MODULES();
+    const script = {
+      id: "custom-privacy-masks",
+      name: "Mask privacy",
+      edition: "custom" as const,
+      source: "file",
+      manualOnly: true,
+      roles: [
+        "chef",
+        "empath",
+        "soldier",
+        "monk",
+        "slayer",
+        "fortuneteller",
+        "undertaker",
+        "virgin",
+        "librarian",
+        "goon",
+        "lunatic",
+        "marionette",
+        "imp",
+      ],
+    };
+    const game = model.createGame(9);
+    game.scriptId = script.id;
+    game.script = script;
+    game.setup.count = 9;
+    game.setup.roles = [
+      "chef",
+      "empath",
+      "soldier",
+      "monk",
+      "slayer",
+      "goon",
+      "lunatic",
+      "marionette",
+      "imp",
+    ];
+    game.setup.bluffs = ["fortuneteller", "undertaker", "virgin"];
+    game.setup.marionetteShownId = "librarian";
+    game.setup.lunaticShownId = "imp";
+    game.setup.drunkShownId = null;
+    game.order.forEach((id) => {
+      game.players[id].name = "P" + id;
+      game.players[id].claimed = false;
+    });
+    const dealt = engine.dealGame(game, {
+      assignment: {
+        1: "chef",
+        2: "goon",
+        3: "lunatic",
+        4: "marionette",
+        5: "imp",
+        6: "empath",
+        7: "soldier",
+        8: "monk",
+        9: "slayer",
+      },
+    });
+    if (!dealt.ok) return dealt;
+    game.notes = "SECRET-NOTE-MASK";
+    const errors = model.validateState(game);
+    if (errors.length) return { ok: false, errors };
+    store.replaceState(game);
+    dispatchEvent(new PopStateEvent("popstate"));
+    return { ok: true };
+  });
+  assert.equal(seeded.ok, true, JSON.stringify(seeded));
+
+  const names = await page.evaluate(() => {
+    const byId = new Map((window.PG?.roles ?? []).map((role) => [role.id, role.name]));
+    return {
+      goon: byId.get("goon") ?? "goon",
+      imp: byId.get("imp") ?? "imp",
+      lunatic: byId.get("lunatic") ?? "lunatic",
+      marionette: byId.get("marionette") ?? "marionette",
+      librarian: byId.get("librarian") ?? "librarian",
+    };
+  });
+  const cases = [
+    { seat: 1, real: names.goon, shown: names.goon, realId: "goon", shownId: "goon" },
+    { seat: 2, real: names.lunatic, shown: names.imp, realId: "lunatic", shownId: "imp" },
+    {
+      seat: 3,
+      real: names.marionette,
+      shown: names.librarian,
+      realId: "marionette",
+      shownId: "librarian",
+    },
+  ] as const;
+  await route("/player");
+  await page.waitForSelector("[data-seat]");
+  for (const entry of cases) {
+    await page.locator(`[data-seat="${entry.seat}"]`).click();
+    await page.waitForSelector(".player-card");
+    const card = await page.locator(".player-card").innerText();
+    assert.ok(card.includes(entry.shown), `seat ${entry.seat}: shows ${entry.shown}`);
+    if (entry.real !== entry.shown)
+      assert.equal(card.includes(entry.real), false, `seat ${entry.seat}: hides ${entry.real}`);
+    const body = await page.locator("body").innerText();
+    assert.equal(body.includes("SECRET-NOTE-MASK"), false, "the secret note stays off the handoff");
+
+    await page.evaluate(() => {
+      Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await page.waitForSelector(".player-card", { state: "detached" });
+    assert.equal(
+      (await page.locator("body").innerText()).includes(entry.shown),
+      false,
+      "a hidden page dismisses the private card",
+    );
+    await page.evaluate(() => {
+      Object.defineProperty(document, "hidden", { configurable: true, get: () => false });
+    });
+
+    await page.locator(`[data-seat="${entry.seat}"]`).click();
+    await page.waitForSelector(".player-card");
+    await page.evaluate(() => {
+      window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
+    });
+    await page.waitForSelector(".player-card", { state: "detached" });
+    await page.evaluate(() => {
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    });
+    await settled();
+    assert.equal(
+      await page.locator(".player-card").count(),
+      0,
+      "a restored bfcache handoff shows no stale card",
+    );
+    assert.equal(
+      (await page.locator("body").innerText()).includes(entry.shown),
+      false,
+      "a restored bfcache handoff prints no shown role",
+    );
+    assert.equal(
+      await page.evaluate(async (id) => {
+        const { store } = await window.PG_MODULES();
+        return Object.values(store.state.players).some((player) => player.roleId === id);
+      }, entry.realId),
+      true,
+      "the seeded real role remains in the host state",
+    );
+    assert.ok(
+      await page.evaluate(async (id) => {
+        const { store } = await window.PG_MODULES();
+        return Object.values(store.state.players).some((player) => player.shownRoleId === id);
+      }, entry.shownId),
+      "the seeded shown role remains in the host state",
+    );
+  }
+  await page.evaluate(() => {
+    Reflect.deleteProperty(document, "hidden");
+  });
+}
+
+// #823: the global reduced-motion rule removes animations and transitions on
+// the home progress bars and role cards while no-preference still animates.
+async function reducedMotionHome() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const openHome = async () => {
+    await page.evaluate(() => {
+      history.pushState(null, "", "/pocket/");
+      dispatchEvent(new PopStateEvent("popstate"));
+    });
+    await page.waitForFunction(() => document.body.dataset.route === "home");
+    await settled();
+  };
+  const styles = () =>
+    page.evaluate(() => {
+      const rise = document.querySelector<HTMLElement>(".rise");
+      const bar = document.querySelector<HTMLElement>(".bar-fill");
+      const read = (node: HTMLElement | null) => {
+        if (!node) return null;
+        const style = getComputedStyle(node);
+        return {
+          animationName: style.animationName,
+          animationDuration: style.animationDuration,
+          transitionDuration: style.transitionDuration,
+        };
+      };
+      return { rise: read(rise), bar: read(bar) };
+    });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await openHome();
+  const moving = await styles();
+  assert.ok(moving.rise && moving.bar, "the home surface renders animated items");
+  assert.notEqual(moving.rise!.animationName, "none", "no-preference animates the role cards");
+  assert.notEqual(moving.bar!.animationName, "none", "no-preference animates the progress bars");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const reduced = await styles();
+  assert.ok(reduced.rise && reduced.bar, "the home surface keeps its items under reduce");
+  for (const [name, value] of Object.entries(reduced)) {
+    assert.equal(value!.animationName, "none", `${name}: reduced motion removes animation`);
+    assert.equal(
+      value!.animationDuration.split(",").every((part) => Number.parseFloat(part) === 0),
+      true,
+      `${name}: reduced-motion animation duration ${value!.animationDuration}`,
+    );
+    assert.equal(
+      value!.transitionDuration.split(",").every((part) => Number.parseFloat(part) === 0),
+      true,
+      `${name}: reduced-motion transition duration ${value!.transitionDuration}`,
+    );
+  }
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+}
+
+// #823: AL VS AL 2.3 surfaces at 360 px in EN and AZ: the bag lists the 24
+// characters, the home first-night list names the localized carousel roles in
+// order through #home-night, /help lists all 82 in the selected language, and
+// none of the surfaces scroll horizontally.
+async function alVsAl360Locales() {
+  const expected = {
+    en: {
+      harpy: "Harpy",
+      marionette: "Marionette",
+      alhadikhia: "Al-Hadikhia",
+      general: "General",
+    },
+    az: {
+      harpy: "Harpiya",
+      marionette: "Marionetka",
+      alhadikhia: "Əl-Hadixiya",
+      general: "General",
+    },
+  } as const;
+  for (const lang of ["en", "az"] as const) {
+    const reader = await browser.newContext({ viewport: { width: 360, height: 800 } });
+    try {
+      await reader.addInitScript(LANGUAGE_INIT[lang]!);
+      await reader.addInitScript(installTestEntry);
+      const tab = await reader.newPage();
+      await tab.goto(new URL("bag", url).href);
+      await tab.waitForSelector(".setup");
+      await tab.waitForFunction((code) => document.documentElement.lang === code, lang);
+      const seeded = await tab.evaluate(async () => {
+        const { store, scripts } = await window.PG_MODULES();
+        const result = store.dispatch({
+          type: "bagUpdate",
+          payload: {
+            patch: {
+              script: scripts.alVsAlScript(),
+              count: 7,
+              resetRoster: true,
+              phase: "setup",
+              roles: [
+                "marionette",
+                "chef",
+                "empath",
+                "dreamer",
+                "savant",
+                "seamstress",
+                "alhadikhia",
+              ],
+              bluffs: ["alsaahir", "fisherman", "general"],
+              marionetteShownId: "librarian",
+            },
+          },
+        });
+        return result.status;
+      });
+      assert.equal(seeded, "allowed", `${lang}: the AL VS AL state seeds cleanly`);
+      const open = async (path: string) => {
+        await tab.evaluate(
+          (href) => {
+            history.pushState(null, "", href);
+            dispatchEvent(new PopStateEvent("popstate"));
+          },
+          "/pocket/" + (path === "home" ? "" : path),
+        );
+        await tab.waitForFunction((route) => document.body.dataset.route === route, path);
+        await settled(tab);
+      };
+      const noOverflow = async (surface: string) => {
+        const width = await tab.evaluate(() => ({
+          scrollWidth: document.documentElement.scrollWidth,
+          innerWidth: window.innerWidth,
+        }));
+        assert.ok(
+          width.scrollWidth <= width.innerWidth + 1,
+          `${lang}: ${surface} fits 360px (${width.scrollWidth} > ${width.innerWidth})`,
+        );
+      };
+
+      await open("bag");
+      await tab.waitForSelector(".setup");
+      await tab.locator('[data-tab="manual"]').click();
+      await tab.locator('.bag-role[data-role="marionette"]').waitFor();
+      assert.equal(await tab.locator(".bag-role").count(), 24, `${lang}: 24 AL VS AL roles`);
+      const bagText = await tab.locator(".setup").innerText();
+      assert.ok(
+        bagText.includes(expected[lang].marionette),
+        `${lang}: bag names ${expected[lang].marionette}`,
+      );
+      assert.doesNotMatch(bagText, /\bsystem\.[a-z]/i, `${lang}: bag shows no raw system keys`);
+      await noOverflow("bag");
+
+      await open("home");
+      const homeNight = tab.locator('section[aria-labelledby="home-night"]');
+      await homeNight.waitFor();
+      const homeText = await homeNight.innerText();
+      // The first-night list names the carousel roles that wake on night one;
+      // Al-Hadikhia wakes on other nights and stays on /help.
+      for (const id of ["harpy", "marionette", "general"] as const) {
+        assert.ok(homeText.includes(expected[lang][id]), `${lang}: #home-night names ${id}`);
+      }
+      assert.ok(
+        homeText.indexOf(expected[lang].marionette) < homeText.indexOf(expected[lang].harpy) &&
+          homeText.indexOf(expected[lang].harpy) < homeText.indexOf(expected[lang].general),
+        `${lang}: #home-night keeps the AL VS AL order`,
+      );
+      assert.doesNotMatch(homeText, /\bsystem\.[a-z]/i, `${lang}: home shows no raw system keys`);
+      await noOverflow("home");
+
+      await open("help");
+      await tab.locator(".help").waitFor();
+      const helpText = await tab.locator(".help").innerText();
+      assert.equal(await tab.locator(".help-role").count(), 82, `${lang}: /help lists 82 roles`);
+      for (const id of ["harpy", "marionette", "alhadikhia", "general"] as const) {
+        assert.ok(helpText.includes(expected[lang][id]), `${lang}: /help names ${id}`);
+      }
+      assert.doesNotMatch(helpText, /\bsystem\.[a-z]/i, `${lang}: /help shows no raw system keys`);
+      await noOverflow("help");
+    } finally {
+      await reader.close();
+    }
+  }
+}
+
 export const browserCases: BrowserCase[] = [
   { name: "load and identity", run: legacyLoadAndIdentity, focused: false },
   { name: "fallback matrix", run: legacyFallbackMatrix, focused: false },
@@ -1656,6 +2196,10 @@ export const browserCases: BrowserCase[] = [
   { name: "spy-grimoire", run: spyGrimoireOverlay, focused: true },
   { name: "barber-prompt", run: barberPromptRevealsToTheActingDemon, focused: true },
   { name: "intel-notebook", run: checkIntelNotebook, focused: true },
+  { name: "corrupt-save-recovery", run: corruptSaveAndLegacyFallback, focused: true },
+  { name: "bfcache-private-handoff", run: bfcachePrivateHandoffMasks, focused: true },
+  { name: "reduced-motion", run: reducedMotionHome, focused: true },
+  { name: "alvsal-360-locales", run: alVsAl360Locales, focused: true },
 ];
 
 const browserCaseByName = new Map<string, BrowserCase>();
@@ -1780,30 +2324,7 @@ async function main(): Promise<void> {
   url = `http://127.0.0.1:${(server.address() as AddressInfo).port}${BASE}`;
   browser = await chromium.launch({ headless: true });
   context = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  await context.addInitScript(() => {
-    try {
-      sessionStorage.setItem(
-        "pg-test-loads",
-        String(Number(sessionStorage.getItem("pg-test-loads") || "0") + 1),
-      );
-    } catch {
-      /* storage can be unavailable during teardown */
-    }
-    // Test-mode entry: the page resolves this specifier at runtime, so the
-    // harness never bundles it.
-    window.PG_MODULES = () => import(String("/pocket/test-entry.js"));
-    // Fixtures advance the night without playing an ability. A permitted skip is
-    // the engine's; a mandatory living step is marked directly, because the host
-    // rule is not what the fixture exercises.
-    window.fixtureSkip = (engine, game, key, reason = "browser check") => {
-      const step = game.night.queue.find((entry) => entry.key === key);
-      if (!step || step.done || step.skipped) return false;
-      if (engine.skipStep(game, key, reason).ok) return true;
-      step.done = true;
-      step.skipped = true;
-      return true;
-    };
-  });
+  await context.addInitScript(installTestEntry);
   page = await context.newPage();
   context.on("page", (tab) => tab.on("pageerror", (error) => errors.push(error.message)));
   page.on("pageerror", (error) => errors.push(error.message));

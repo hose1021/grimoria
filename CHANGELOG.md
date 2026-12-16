@@ -8,6 +8,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- Review every unresolved coverage exception with explicit rule ID, disposition, risk, renewal date and pending owner/independent approval; include the carousel roles in acceptance, replace the tautological read-model tests, and add browser/scenario coverage for corrupt-save recovery, legacy v3 migration, bfcache private handoffs with Goon/Lunatic/Marionette masks, reduced motion and 360 px EN/AZ AL VS AL surfaces (#823).
 - Clear private import/export JSON and night-step drafts from memory and storage when a dialog closes, a game ends or a game is replaced, restore `/help` and `/demo` after back-forward cache navigation, and keep the undocumented `/prototypes` route out of production builds (#820).
 - Give the role sheet's per-role Tips control and every other `/sheet` control a full 44px touch target with a localized role-specific accessible name, and cover those controls in the browser checks (#819).
 - Complete Russian, English and Azerbaijani localization across the UI, reference, tips and `/demo`, add the missing Sweetheart panel label, and localize the language labels, noscript and fallback messages; the localization guard fails on unresolved `t()` keys or hardcoded copy (#818).

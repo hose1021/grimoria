@@ -34,9 +34,20 @@ interface Entry {
   status?: unknown;
   reason?: unknown;
   evidence?: unknown;
+  review?: Record<string, unknown>;
 }
 
 const STATUSES = new Set(["non-mechanical-exception", "mechanical-gap", "covered-but-unmapped"]);
+const RISKS: Record<string, true> = { low: true, medium: true, high: true };
+const DISPOSITIONS: Record<string, true> = {
+  "non-mechanical": true,
+  "out-of-scope": true,
+  "evidence-mapped": true,
+  "mechanical-gap": true,
+};
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const validDate = (value: unknown): boolean =>
+  typeof value === "string" && DATE.test(value) && !Number.isNaN(Date.parse(value));
 
 const trace = JSON.parse(readFileSync(join(GATE, "traceability.json"), "utf8")) as {
   officialRules: TraceRule[];
@@ -111,6 +122,35 @@ for (const file of files) {
         errors.push(`${id}: covered-but-unmapped needs evidence of the form file::test`);
       }
     }
+    const review = entry.review;
+    if (!review || typeof review !== "object") {
+      errors.push(`${id}: review metadata is missing`);
+      continue;
+    }
+    const reviewedBy = typeof review.reviewedBy === "string" ? review.reviewedBy.trim() : "";
+    if (!reviewedBy) errors.push(`${id}: review.reviewedBy is empty`);
+    else if (/automatic|bootstrap|generated|system/i.test(reviewedBy))
+      errors.push(`${id}: review.reviewedBy must name a reviewer, not ${reviewedBy}`);
+    if (!validDate(review.reviewedAt)) errors.push(`${id}: review.reviewedAt must be an ISO date`);
+    if (typeof review.independentReview !== "string" || !review.independentReview.trim())
+      errors.push(`${id}: review.independentReview is empty`);
+    if (review.ownerApproval !== "pending" && review.ownerApproval !== "approved")
+      errors.push(`${id}: review.ownerApproval must be pending or approved`);
+    if (
+      review.ownerApproval === "approved" &&
+      (typeof review.ownerReference !== "string" ||
+        !review.ownerReference.trim() ||
+        /^pending/i.test(String(review.independentReview ?? "")))
+    )
+      errors.push(
+        `${id}: approved review needs an owner reference and completed independent review`,
+      );
+    if (typeof review.risk !== "string" || !RISKS[review.risk])
+      errors.push(`${id}: review.risk must be low, medium or high`);
+    if (!validDate(review.expiresOn)) errors.push(`${id}: review.expiresOn must be an ISO date`);
+    if (typeof review.disposition !== "string" || !DISPOSITIONS[review.disposition])
+      errors.push(`${id}: review.disposition is invalid`);
+    if (review.ruleId !== id) errors.push(`${id}: review.ruleId must name ${id}`);
   }
   if (raw && typeof raw === "object" && !Array.isArray(raw)) {
     const meta = raw as { counts?: Record<string, unknown>; count?: unknown };

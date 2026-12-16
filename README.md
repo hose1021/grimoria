@@ -14,6 +14,7 @@ show the same counts.
 | Trouble Brewing |       20 |                  2 |           0 |
 | Bad Moon Rising |       21 |                  4 |           0 |
 | Sects & Violets |       17 |                  8 |           0 |
+| AL VS AL 2.3   |        6 |                  4 |           0 |
 
 Built with Vite into a static `dist/` artifact. There is no backend or database.
 Game state stays in `localStorage`.
