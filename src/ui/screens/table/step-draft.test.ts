@@ -4,7 +4,13 @@ import { createGame } from "../../../core/model/state.ts";
 import { createGameStore } from "../../../application/store/create-game-store.ts";
 import type { StorePorts } from "../../../application/ports/index.ts";
 import type { GameState } from "../../../core/model/types.ts";
-import { STEP_DRAFT_KEY, readStepDraft, restoredMap, writeStepDraft } from "./step-draft.ts";
+import {
+  STEP_DRAFT_KEY,
+  readStepDraft,
+  restoredMap,
+  stepDraftKeyFor,
+  writeStepDraft,
+} from "./step-draft.ts";
 import type { StepDraft } from "./step-draft.ts";
 
 const KEY = "pg.game.v4";
@@ -134,6 +140,35 @@ test("a reload in the middle of a night step restores the step and its chosen ta
   assert.equal(reloaded.night.queue[0]?.key, step.key);
 
   assert.deepEqual(readStepDraft(preferences.read, key), chosen);
+});
+
+test("only a live night step owns a stored draft key", () => {
+  const game = midNightGame();
+  assert.equal(stepDraftKeyFor(game), `${game.createdAt}:1:poison-step`);
+
+  const over = structuredClone(game);
+  over.phase = "over";
+  over.winner = { team: "good", reason: "demon-dead" };
+  assert.equal(over.night.queue[0]?.done, false, "the queue step is still unfinished");
+  assert.equal(stepDraftKeyFor(over), null, "game over ignores an unfinished queue step");
+
+  const winnerInNight = structuredClone(game);
+  winnerInNight.winner = { team: "evil", reason: "two-alive" };
+  assert.equal(stepDraftKeyFor(winnerInNight), null, "a winner ends the draft even in night");
+
+  for (const phase of ["setup", "deal", "seat", "day"] as const) {
+    const other = structuredClone(game);
+    other.phase = phase;
+    assert.equal(stepDraftKeyFor(other), null, `a ${phase} table has no live draft`);
+  }
+
+  const done = structuredClone(game);
+  done.night.queue[0]!.done = true;
+  assert.equal(stepDraftKeyFor(done), null, "a finished step has no live draft");
+
+  const skipped = structuredClone(game);
+  skipped.night.queue[0]!.skipped = true;
+  assert.equal(stepDraftKeyFor(skipped), null, "a skipped step has no live draft");
 });
 
 test("a wrong-typed given answer makes the draft inert", () => {

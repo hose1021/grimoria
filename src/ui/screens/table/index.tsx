@@ -31,7 +31,7 @@ import {
   rejectionText,
 } from "./helpers.ts";
 import type { Rejection } from "./helpers.ts";
-import { readStepDraft, writeStepDraft } from "./step-draft.ts";
+import { readStepDraft, stepDraftKeyFor, writeStepDraft } from "./step-draft.ts";
 import type { TableActions, TableView } from "./view.ts";
 import { ALERT, ALERT_BAD, HOST } from "./styles.ts";
 
@@ -51,21 +51,20 @@ export function TableScreen() {
       }
     : ports;
   const [guidedPreference] = useState(() => ports.prefs.read("pg.guided") === "true");
-  const currentStep = tableProjection(state).step;
-  const stepDraftKey = currentStep
-    ? `${state.createdAt}:${state.night.number}:${currentStep.key}`
-    : null;
+  const stepDraftKey = stepDraftKeyFor(state);
   // Read the recovery record once, for the step that is current at mount: a
   // reload mid-night reopens it with the host's untouched choices.
   const [restoredDraft] = useState(() =>
     stepDraftKey ? readStepDraft(ports.prefs.read, stepDraftKey) : null,
   );
   const drafts = useTableDrafts(guidedPreference, restoredDraft);
-  // A day, over or setup table has no live night step: a stored draft left by
-  // an older step must not outlive it.
+  // A day, over or setup table has no live night step: a stored or in-memory
+  // draft left by an older step must not outlive it.
   useEffect(() => {
-    if (!stepDraftKey) writeStepDraft(ports.prefs.write, null);
-  }, [stepDraftKey, ports.prefs.write]);
+    if (stepDraftKey) return;
+    drafts.resetStepDrafts();
+    writeStepDraft(ports.prefs.write, null);
+  }, [stepDraftKey, drafts.resetStepDrafts, ports.prefs.write]);
   // A replaced game keeps neither the host's step choices nor private JSON.
   const gameIdentity = useRef(state.createdAt);
   useEffect(() => {

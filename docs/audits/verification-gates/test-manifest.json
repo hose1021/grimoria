@@ -12237,6 +12237,11 @@
       "name": "clearing the draft leaves no record behind"
     },
     {
+      "key": "src/ui/screens/table/step-draft.test.ts::only a live night step owns a stored draft key",
+      "file": "src/ui/screens/table/step-draft.test.ts",
+      "name": "only a live night step owns a stored draft key"
+    },
+    {
       "key": "src/ui/screens/table/step-draft.test.ts::only the values a restored draft carries seed the console maps",
       "file": "src/ui/screens/table/step-draft.test.ts",
       "name": "only the values a restored draft carries seed the console maps"

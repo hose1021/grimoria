@@ -1474,17 +1474,55 @@ async function privateDraftAndRouteHygiene() {
   // F-25: lifecycle changes remove the stored step draft key.
   await seed(7);
   await route("/table");
+  await page.locator('[data-act="complete"]').click();
+  await page.waitForSelector("[data-step-sheet]");
+  await page.waitForFunction(() => localStorage.getItem("pg.stepDraft") !== null);
+  const live = await page.evaluate(() => {
+    const draft = JSON.parse(localStorage.getItem("pg.stepDraft") ?? "null");
+    return { key: draft?.key ?? null, targets: Array.isArray(draft?.targets) };
+  });
+  assert.equal(typeof live.key, "string", "a live night step stores its draft");
+  assert.equal(live.targets, true, "the stored draft carries its step fields");
   await page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
-    store.run((state) => {
-      state.phase = "over";
-      state.day.execution = { playerId: "7", cause: "execution", at: new Date().toISOString() };
-      state.players["7"].roleId = "imp";
-      state.winner = { team: "good", reason: "demon-dead", title: "Победа добра" };
+    const result = store.dispatch({
+      type: "setWinner",
+      payload: { team: "good", reason: "manual" },
     });
+    if (result.status !== "allowed") throw new Error(JSON.stringify(result));
   });
   await page.waitForSelector('[data-step="over"]');
+  await page.waitForFunction(() => localStorage.getItem("pg.stepDraft") === null);
+  assert.equal(
+    await page.evaluate(async () => {
+      const { store } = await window.PG_MODULES();
+      return store.getSnapshot().state.night.queue.some((step) => !step.done && !step.skipped);
+    }),
+    true,
+    "the night queue still holds an unfinished step when the game ends",
+  );
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("pg.stepDraft")),
+    null,
+    "reaching game over removes the live step draft",
+  );
+
+  await page.evaluate(() => localStorage.setItem("pg.stepDraft", "PRIVATE_STEP_DRAFT_MARKER"));
+  await page.reload();
+  await page.waitForSelector('[data-step="over"]');
+  await page.waitForFunction(() => localStorage.getItem("pg.stepDraft") === null);
   await settled();
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("pg.stepDraft")),
+    null,
+    "reloading on a finished game discards a stale draft without reading it",
+  );
+  assert.equal(
+    await page.locator("[data-step-sheet]").count(),
+    0,
+    "a finished game shows no live night step",
+  );
+
   await page.evaluate(() => localStorage.setItem("pg.stepDraft", "PRIVATE_STEP_DRAFT_MARKER"));
   page.once("dialog", (dialog) => dialog.accept());
   await page.locator('[data-act="new-game"]').click();
