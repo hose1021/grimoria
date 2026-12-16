@@ -1240,7 +1240,7 @@ function oracleAfter(
       stepGiven?.kind === "yes-no"
     ) {
       const nominated = (before.lastDay?.nominations ?? []).some(
-        (nomination) => roleTeam(before.players[nomination.nominatorId]?.roleId ?? "") === "minion",
+        (nomination) => nomination.minionNomination === true,
       );
       oracleCheck(
         host,

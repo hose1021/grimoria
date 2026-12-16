@@ -65,6 +65,28 @@ test("the rule oracle checks pinned outcomes and reports no discrepancy", () => 
     assert.ok((byRule[ruleId] ?? 0) > 0, ruleId + " is exercised");
 });
 
+test("a Minion who changes character after nominating keeps the Town Crier's true answer (SNV-TOWNCRIER-01)", () => {
+  const args = ["--games", "1", "--seed", "100065", "--script", "snv", "--workers", "1"];
+  const out = play(args);
+  assert.match(out, /SNV-TOWNCRIER-01/);
+  assert.match(out, /discrepancies=0/);
+  assert.doesNotMatch(out, /^FINDING/m);
+  let status = 0;
+  let failureOutput = "";
+  try {
+    execFileSync(process.execPath, [SCRIPT, ...args, "--wrong-expected", "SNV-TOWNCRIER-01"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+  } catch (error) {
+    const failure = error as { status?: number; stdout?: string; stderr?: string };
+    status = failure.status ?? -1;
+    failureOutput = (failure.stdout ?? "") + (failure.stderr ?? "");
+  }
+  assert.notEqual(status, 0, "a wrong Town Crier answer still fails the oracle");
+  assert.match(failureOutput, /FINDING SNV-TOWNCRIER-01 seed=100065/);
+});
+
 test("every oracle row names a registered rule with a pinned source and asserting test", async () => {
   const source = await readFile(new URL("./simulate.ts", import.meta.url), "utf8");
   const start = source.indexOf("/** Independent rule checks");

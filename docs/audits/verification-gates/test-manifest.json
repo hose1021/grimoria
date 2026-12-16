@@ -1347,6 +1347,11 @@
       "name": "a deliberately wrong expected value fails the oracle with a seed and replay line"
     },
     {
+      "key": "scripts/simulate.test.ts::a Minion who changes character after nominating keeps the Town Crier's true answer (SNV-TOWNCRIER-01)",
+      "file": "scripts/simulate.test.ts",
+      "name": "a Minion who changes character after nominating keeps the Town Crier's true answer (SNV-TOWNCRIER-01)"
+    },
+    {
       "key": "scripts/simulate.test.ts::a run writes a deterministic coverage artifact per script, role, rule and choice",
       "file": "scripts/simulate.test.ts",
       "name": "a run writes a deterministic coverage artifact per script, role, rule and choice"
