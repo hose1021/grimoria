@@ -292,6 +292,26 @@
       "name": "a check run without the exact head sha cannot satisfy the gate"
     },
     {
+      "key": "scripts/check-release-gate.test.ts::a main push with a missing or unreadable base fails closed",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "a main push with a missing or unreadable base fails closed"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::a post-release commit that only records RELEASE_STATE.md passes",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "a post-release commit that only records RELEASE_STATE.md passes"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::a PR #868-like push that keeps VERSION cannot publish other changed files",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "a PR #868-like push that keeps VERSION cannot publish other changed files"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::a release push that bumps VERSION passes with any changed files",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "a release push that bumps VERSION passes with any changed files"
+    },
+    {
       "key": "scripts/check-release-gate.test.ts::a skipped required check fails the release gate",
       "file": "scripts/check-release-gate.test.ts",
       "name": "a skipped required check fails the release gate"
@@ -360,6 +380,16 @@
       "key": "scripts/check-release-gate.test.ts::the newest check run for a name decides the result after a rerun",
       "file": "scripts/check-release-gate.test.ts",
       "name": "the newest check run for a name decides the result after a rerun"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::the push guard command fails closed without a base commit",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "the push guard command fails closed without a base commit"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::the push guard reads VERSION and changed files from git history",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "the push guard reads VERSION and changed files from git history"
     },
     {
       "key": "scripts/check-release-gate.test.ts::the release gate requires every exact-head check to be green",

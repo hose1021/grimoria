@@ -1,15 +1,19 @@
 // verify-gate: run by npm run verify
 import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import {
   PULL_REQUEST_REQUIRED_CHECKS,
   PUSH_REQUIRED_CHECKS,
   distVersionProblems,
   evaluateChecks,
   handoffProblems,
+  pushVersionProblems,
+  readPushFacts,
   waitForChecks,
   type CheckRun,
 } from "./check-release-gate.ts";
@@ -327,6 +331,141 @@ test("CI rule parity compares a push to main against the previous commit, not it
   );
 });
 
+test("a release push that bumps VERSION passes with any changed files", () => {
+  assert.deepEqual(
+    pushVersionProblems({
+      version: "0.22.5",
+      baseSha: "8fad996d",
+      baseVersion: "0.22.4",
+      changedFiles: [
+        "VERSION",
+        "package.json",
+        "CHANGELOG.md",
+        "RELEASE_STATE.md",
+        "src/engine/game.ts",
+      ],
+    }),
+    [],
+  );
+});
+
+test("a post-release commit that only records RELEASE_STATE.md passes", () => {
+  assert.deepEqual(
+    pushVersionProblems({
+      version: "0.22.4",
+      baseSha: "8fad996d",
+      baseVersion: "0.22.4",
+      changedFiles: ["RELEASE_STATE.md"],
+    }),
+    [],
+  );
+});
+
+test("a PR #868-like push that keeps VERSION cannot publish other changed files", () => {
+  const problems = pushVersionProblems({
+    version: "0.22.4",
+    baseSha: "8fad996d",
+    baseVersion: "0.22.4",
+    changedFiles: ["RELEASE_STATE.md", "scripts/check-release-gate.ts", "src/engine/game.ts"],
+  });
+  assert.equal(problems.length, 1);
+  assert.match(problems[0]!, /keeps VERSION 0\.22\.4 from 8fad996d/);
+  assert.match(problems[0]!, /src\/engine\/game\.ts/);
+});
+
+test("a main push with a missing or unreadable base fails closed", () => {
+  for (const baseSha of ["", "0000000000000000000000000000000000000000", null]) {
+    const problems = pushVersionProblems({
+      version: "0.22.4",
+      baseSha,
+      baseVersion: "0.22.4",
+      changedFiles: ["RELEASE_STATE.md"],
+    });
+    assert.equal(problems.length, 1, `baseSha ${String(baseSha)} was accepted`);
+    assert.match(problems[0]!, /base commit is missing or all zeros/);
+  }
+  assert.match(
+    pushVersionProblems({
+      version: "0.22.4",
+      baseSha: "/bin/sh",
+      baseVersion: "0.22.4",
+      changedFiles: ["RELEASE_STATE.md"],
+    })[0]!,
+    /is not a commit SHA/,
+  );
+  const unreadable = pushVersionProblems({
+    version: "0.22.4",
+    baseSha: "8fad996d",
+    baseVersion: null,
+    changedFiles: [],
+  });
+  assert.equal(unreadable.length, 1);
+  assert.match(unreadable[0]!, /cannot read VERSION from base commit 8fad996d/);
+});
+
+test("the push guard reads VERSION and changed files from git history", () => {
+  const root = mkdtempSync(join(tmpdir(), "grimoria-push-guard-"));
+  const git = (...args: string[]): string =>
+    execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
+  try {
+    git("init", "-q");
+    git("config", "user.email", "test@example.com");
+    git("config", "user.name", "Test");
+    git("config", "commit.gpgsign", "false");
+    writeFileSync(join(root, "VERSION"), "0.22.4\n");
+    writeFileSync(join(root, "RELEASE_STATE.md"), "- Published: Grimoria 0.22.4\n");
+    mkdirSync(join(root, "src"));
+    writeFileSync(join(root, "src", "app.ts"), "export const value = 1;\n");
+    git("add", ".");
+    git("commit", "-q", "-m", "base");
+    const base = git("rev-parse", "HEAD");
+
+    writeFileSync(join(root, "src", "app.ts"), "export const value = 2;\n");
+    git("add", ".");
+    git("commit", "-q", "-m", "change app");
+    const appChange = git("rev-parse", "HEAD");
+    const appFacts = readPushFacts(root, base);
+    assert.equal(appFacts.baseVersion, "0.22.4");
+    assert.deepEqual(appFacts.changedFiles, ["src/app.ts"]);
+    assert.equal(pushVersionProblems(appFacts).length, 1);
+
+    git("checkout", "--quiet", appChange);
+    writeFileSync(join(root, "RELEASE_STATE.md"), "- Published: Grimoria 0.22.4 at abc.\n");
+    git("add", ".");
+    git("commit", "-q", "-m", "record state");
+    const docsOnly = git("rev-parse", "HEAD");
+    const docsFacts = readPushFacts(root, appChange);
+    assert.deepEqual(docsFacts.changedFiles, ["RELEASE_STATE.md"]);
+    assert.deepEqual(pushVersionProblems(docsFacts), []);
+
+    git("checkout", "--quiet", docsOnly);
+    writeFileSync(join(root, "VERSION"), "0.22.5\n");
+    git("add", ".");
+    git("commit", "-q", "-m", "release 0.22.5");
+    const releaseFacts = readPushFacts(root, docsOnly);
+    assert.equal(releaseFacts.baseVersion, "0.22.4");
+    assert.deepEqual(releaseFacts.changedFiles, ["VERSION"]);
+    assert.deepEqual(pushVersionProblems(releaseFacts), []);
+
+    const missing = readPushFacts(root, "deadbeef");
+    assert.equal(missing.baseVersion, null);
+    assert.equal(pushVersionProblems(missing).length, 1);
+    assert.equal(pushVersionProblems(readPushFacts(root, "")).length, 1);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("the push guard command fails closed without a base commit", () => {
+  const script = fileURLToPath(new URL("./check-release-gate.ts", import.meta.url));
+  const result = spawnSync(process.execPath, [script, "push"], {
+    env: { ...process.env, GITHUB_EVENT_BEFORE: "" },
+    encoding: "utf8",
+  });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /base commit is missing or all zeros/);
+});
+
 test("Pages only deploys a push to main", () => {
   const text = workflow("pages.yml");
   assert.match(text, /^on:\n  push:\n    branches: \[main\]\n\n/m);
@@ -336,6 +475,8 @@ test("Pages only deploys a push to main", () => {
 test("Pages requires the exact-head release gate and verifies the release handoff", () => {
   const text = workflow("pages.yml");
   assert.match(text, /checks: read/);
+  assert.match(text, /GITHUB_EVENT_BEFORE: \$\{\{ github\.event\.before \}\}/);
+  assert.match(text, /node scripts\/check-release-gate\.ts push/);
   assert.match(text, /node scripts\/check-release-gate\.ts checks/);
   assert.match(text, /needs: verify/);
   assert.match(text, /node scripts\/check-release-gate\.ts handoff --dist dist/);
