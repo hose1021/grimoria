@@ -34,6 +34,7 @@ import {
   canonicalState,
   checkWin,
   completeStep,
+  createRuntime,
   currentStep,
   dealGame,
   endDay,
@@ -68,6 +69,7 @@ import { reconcileNoDashiiPoison } from "./index.ts";
 import { minionRetainsAbility } from "./retention.ts";
 import { VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION } from "./command-versions.ts";
 import { parseScript, sectsAndVioletsScript } from "../model/scripts.ts";
+import { journalIntegrity } from "./import-integrity.ts";
 import type { Command, GameState, NightStep, RoleId, Role } from "../model/types.ts";
 import { stepReveal } from "../model/reveal.ts";
 import { createGameStore } from "../../application/store/create-game-store.ts";
@@ -2984,6 +2986,63 @@ test("an imported save resolves the twin pair before a swap", () => {
   };
   executeByDecision(next, goodTwin);
   assert.equal(next.winner && next.winner.reason, "evil-twin");
+});
+
+test("a Snakecharmer swap keeps the explicit Evil Twin pair through export and import (SNV-SNAKECHARMER-01, SNV-EVILTWIN-01)", () => {
+  const AT = "2026-12-12T12:00:00.000Z";
+  const script = {
+    id: "custom-snakecharmer-twin",
+    name: "Snakecharmer Evil Twin",
+    edition: "custom",
+    source: "file",
+    roles: ["snakecharmer", "chef", "empath", "eviltwin", "imp"],
+  };
+  const state = createGame(5, { clock: { now: () => AT } });
+  const runtime = createRuntime();
+  let sent = 0;
+  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+    const result = applyCommand(
+      state,
+      { id: "twin-swap-" + ++sent, type, payload, at: AT },
+      runtime,
+    );
+    assert.equal(result.status, "allowed", type + ": " + JSON.stringify(result));
+  };
+  run("bagUpdate", {
+    patch: {
+      script,
+      count: 5,
+      resetRoster: true,
+      roles: ["snakecharmer", "chef", "empath", "eviltwin", "imp"],
+      bluffs: [],
+      evilTwinGoodId: "snakecharmer",
+    },
+  });
+  run("startGame", {
+    options: {
+      assignment: { "1": "snakecharmer", "2": "chef", "3": "empath", "4": "eviltwin", "5": "imp" },
+    },
+  });
+  const step = state.night.queue.find((s) => s.roleId === "snakecharmer" && !s.done);
+  assert.ok(step);
+  run("completeNightStep", { key: step.key, targetIds: ["5"] });
+  assert.equal(state.setup.evilTwinGoodPlayerId, "1");
+  assert.equal(state.setup.evilTwinPlayerId, "4");
+  assert.equal(state.players["1"].team, "evil");
+  assert.equal(state.players["5"].team, "good");
+
+  const restored = importGame(exportGame(state, { clock: { now: () => AT } }), {
+    clock: { now: () => AT },
+  });
+  if (!restored.ok) assert.fail(restored.error);
+  assert.deepEqual(
+    [
+      restored.state.setup.evilTwinGoodPlayerId,
+      restored.state.setup.evilTwinPlayerId,
+      journalIntegrity(restored.state),
+    ],
+    ["1", "4", null],
+  );
 });
 
 test("death-triggered wakes are inserted in their shared priority order", () => {
