@@ -27,6 +27,10 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
+      - name: Require a VERSION bump for a changed app push
+        env:
+          GITHUB_EVENT_BEFORE: ${{ github.event.before }}
+        run: node scripts/check-release-gate.ts push
       - name: Require green exact-head required checks
         env:
           GITHUB_TOKEN: ${{ github.token }}

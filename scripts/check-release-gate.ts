@@ -2,6 +2,7 @@
 // Enforces exact-head verification evidence before Pages deploys and proves the
 // built artifact matches the canonical release handoff. A missing, pending,
 // skipped or failed required check blocks the deploy.
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -196,6 +197,58 @@ export function handoffProblems(root: string, dist?: string): string[] {
   return problems;
 }
 
+export interface PushCheckInput {
+  version: string;
+  baseSha: string | null;
+  baseVersion: string | null;
+  changedFiles: readonly string[];
+}
+
+/** A main push may change RELEASE_STATE.md alone without bumping VERSION. */
+export function pushVersionProblems({
+  version,
+  baseSha,
+  baseVersion,
+  changedFiles,
+}: PushCheckInput): string[] {
+  if (!baseSha || /^0+$/.test(baseSha)) {
+    return ["base commit is missing or all zeros; cannot verify the version change"];
+  }
+  if (!/^[0-9a-f]{7,40}$/i.test(baseSha)) {
+    return [`base commit ${baseSha} is not a commit SHA; cannot verify the version change`];
+  }
+  if (baseVersion === null) {
+    return [`cannot read VERSION from base commit ${baseSha}`];
+  }
+  if (baseVersion !== version) return [];
+  const unexpected = changedFiles.filter((file) => file !== "RELEASE_STATE.md");
+  if (!unexpected.length) return [];
+  return [
+    `push keeps VERSION ${version} from ${baseSha} but changes ${unexpected.join(", ")}; ` +
+      "bump VERSION or only update RELEASE_STATE.md",
+  ];
+}
+
+/** Read the pushed VERSION, previous main VERSION and changed paths from git history. */
+export function readPushFacts(root: string, baseSha: string): PushCheckInput {
+  const version = readFileSync(join(root, "VERSION"), "utf8").trim();
+  if (!/^[0-9a-f]{7,40}$/i.test(baseSha)) {
+    return { version, baseSha: null, baseVersion: null, changedFiles: [] };
+  }
+  try {
+    const git = (args: string[]): string =>
+      execFileSync("git", args, { cwd: root, encoding: "utf8" });
+    const resolved = git(["rev-parse", "--verify", `${baseSha}^{commit}`]).trim();
+    const baseVersion = git(["show", `${resolved}:VERSION`]).trim();
+    const changedFiles = git(["diff", "--name-only", "-z", `${resolved}..HEAD`])
+      .split("\0")
+      .filter(Boolean);
+    return { version, baseSha, baseVersion, changedFiles };
+  } catch {
+    return { version, baseSha, baseVersion: null, changedFiles: [] };
+  }
+}
+
 async function main(): Promise<void> {
   const [command] = process.argv.slice(2);
   if (command === "checks") {
@@ -229,6 +282,27 @@ async function main(): Promise<void> {
     }
     return;
   }
+  if (command === "push") {
+    const baseIndex = process.argv.indexOf("--base");
+    const baseArg = baseIndex >= 0 ? process.argv[baseIndex + 1] : undefined;
+    if (baseIndex >= 0 && !baseArg) {
+      console.error("usage: check-release-gate.ts push [--base <sha>]");
+      process.exitCode = 2;
+      return;
+    }
+    const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+    const baseSha = baseArg || process.env.GITHUB_EVENT_BEFORE || "";
+    const problems = pushVersionProblems(readPushFacts(root, baseSha));
+    if (problems.length) {
+      console.error(`Push release gate failed with ${problems.length} problem(s):`);
+      for (const problem of problems) console.error(`  - ${problem}`);
+      process.exitCode = 1;
+      return;
+    }
+    const version = readFileSync(join(root, "VERSION"), "utf8").trim();
+    console.log(`Push release gate passed: ${version}`);
+    return;
+  }
   if (command === "handoff") {
     const distIndex = process.argv.indexOf("--dist");
     const distArg = distIndex >= 0 ? process.argv[distIndex + 1] : undefined;
@@ -250,7 +324,7 @@ async function main(): Promise<void> {
     console.log(`Release handoff check passed: ${version}${dist ? " and built artifact" : ""}`);
     return;
   }
-  console.error("usage: check-release-gate.ts <checks|handoff> [--dist <dir>]");
+  console.error("usage: check-release-gate.ts <checks|handoff|push> [--dist <dir>] [--base <sha>]");
   process.exitCode = 2;
 }
 
