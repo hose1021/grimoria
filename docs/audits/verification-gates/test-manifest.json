@@ -6987,6 +6987,11 @@
       "name": "a TB-only custom script keeps the Trouble Brewing win rules (MIXED-VICTORY-03)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::a Vigormortis Minion beside a Soldier and a Monk-protected Townsfolk still sets the permanent poison",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a Vigormortis Minion beside a Soldier and a Monk-protected Townsfolk still sets the permanent poison"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::a Vigormortis poison respects the Soldier and the Monk's protection (TB-SOLDIER-01, TB-MONK-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a Vigormortis poison respects the Soldier and the Monk's protection (TB-SOLDIER-01, TB-MONK-01)"
@@ -7005,6 +7010,11 @@
       "key": "src/core/engine/mixed.test.ts::a Vortox the Pit-Hag creates during play hides the next information answer (SNV-VORTOX-02)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a Vortox the Pit-Hag creates during play hides the next information answer (SNV-VORTOX-02)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::an explicit Vigormortis choice of a Monk-protected neighbour is legal and resumes after dawn",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "an explicit Vigormortis choice of a Monk-protected neighbour is legal and resumes after dawn"
     },
     {
       "key": "src/core/engine/mixed.test.ts::an old mixed Vortox journal still replays and keeps its undo (SNV-VORTOX-02)",
@@ -7035,6 +7045,11 @@
       "key": "src/core/engine/mixed.test.ts::the current version refuses the truthful answer of an old Vortox journal (SNV-VORTOX-02)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "the current version refuses the truthful answer of an old Vortox journal (SNV-VORTOX-02)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::the demon-protection identity keeps its recorded Vigormortis choice behavior",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "the demon-protection identity keeps its recorded Vigormortis choice behavior"
     },
     {
       "key": "src/core/engine/mixed.test.ts::the Monk's protection and the Soldier stop the Pukka's poison (TB-MONK-01, TB-SOLDIER-01)",

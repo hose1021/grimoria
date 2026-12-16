@@ -250,11 +250,26 @@ export const HARPY_MADNESS_RULESET_VERSION = "tb-bmr-snv-2026-12-15";
  * before it keeps its old recorded behavior.
  */
 export const DEMON_PROTECTION_RULESET_VERSION = "tb-bmr-snv-2026-12-16";
-export const RULESET_VERSION = DEMON_PROTECTION_RULESET_VERSION;
+/**
+ * The first version whose Vigormortis poison neighbours exclude only a
+ * permanent Demon immunity (the healthy Soldier), so a Monk-protected
+ * Townsfolk stays a legal target and its permanent poison resumes at dawn.
+ */
+export const VIGORMORTIS_MONK_CHOICE_RULESET_VERSION = "tb-bmr-snv-2026-12-16.1";
+export const RULESET_VERSION = VIGORMORTIS_MONK_CHOICE_RULESET_VERSION;
 
 /** Whether a command recorded under this version protects from every harmful Demon effect. */
 export function protectsFromDemonHarm(version: string | undefined): boolean {
-  return version == null || version === DEMON_PROTECTION_RULESET_VERSION;
+  return (
+    version == null ||
+    version === DEMON_PROTECTION_RULESET_VERSION ||
+    version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION
+  );
+}
+
+/** Whether a Monk-protected neighbour stays a legal Vigormortis poison choice. */
+export function keepsMonkProtectedVigormortisChoices(version: string | undefined): boolean {
+  return version == null || version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION;
 }
 
 /** Whether a Harpy step recorded under this version writes the madness. */
@@ -262,7 +277,8 @@ export function harpyMadness(version: string | undefined): boolean {
   return (
     version == null ||
     version === HARPY_MADNESS_RULESET_VERSION ||
-    version === DEMON_PROTECTION_RULESET_VERSION
+    version === DEMON_PROTECTION_RULESET_VERSION ||
+    version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION
   );
 }
 
@@ -277,7 +293,8 @@ export function falsifiesForeignVortoxInfo(version: string | undefined): boolean
     version === WITCH_EFFECT_NIGHT_RULESET_VERSION ||
     version === GAMBLER_REGISTRATION_RULESET_VERSION ||
     version === HARPY_MADNESS_RULESET_VERSION ||
-    version === DEMON_PROTECTION_RULESET_VERSION
+    version === DEMON_PROTECTION_RULESET_VERSION ||
+    version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION
   );
 }
 
@@ -288,7 +305,8 @@ export function includesNightInWitchEffectId(version: string | undefined): boole
     version === WITCH_EFFECT_NIGHT_RULESET_VERSION ||
     version === GAMBLER_REGISTRATION_RULESET_VERSION ||
     version === HARPY_MADNESS_RULESET_VERSION ||
-    version === DEMON_PROTECTION_RULESET_VERSION
+    version === DEMON_PROTECTION_RULESET_VERSION ||
+    version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION
   );
 }
 
@@ -302,7 +320,8 @@ export function requiresGamblerRegistration(version: string | undefined): boolea
     version == null ||
     version === GAMBLER_REGISTRATION_RULESET_VERSION ||
     version === HARPY_MADNESS_RULESET_VERSION ||
-    version === DEMON_PROTECTION_RULESET_VERSION
+    version === DEMON_PROTECTION_RULESET_VERSION ||
+    version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION
   );
 }
 
@@ -314,7 +333,8 @@ export function resolvesMinstrelExecutionCycle(version: string | undefined): boo
     version === WITCH_EFFECT_NIGHT_RULESET_VERSION ||
     version === GAMBLER_REGISTRATION_RULESET_VERSION ||
     version === HARPY_MADNESS_RULESET_VERSION ||
-    version === DEMON_PROTECTION_RULESET_VERSION
+    version === DEMON_PROTECTION_RULESET_VERSION ||
+    version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION
   );
 }
 
@@ -328,7 +348,8 @@ export function triggersBorrowedMinstrel(version: string | undefined): boolean {
     version === WITCH_EFFECT_NIGHT_RULESET_VERSION ||
     version === GAMBLER_REGISTRATION_RULESET_VERSION ||
     version === HARPY_MADNESS_RULESET_VERSION ||
-    version === DEMON_PROTECTION_RULESET_VERSION
+    version === DEMON_PROTECTION_RULESET_VERSION ||
+    version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION
   );
 }
 
@@ -346,7 +367,8 @@ export function perHolderJugglerDays(version: string | undefined): boolean {
     version === WITCH_EFFECT_NIGHT_RULESET_VERSION ||
     version === GAMBLER_REGISTRATION_RULESET_VERSION ||
     version === HARPY_MADNESS_RULESET_VERSION ||
-    version === DEMON_PROTECTION_RULESET_VERSION
+    version === DEMON_PROTECTION_RULESET_VERSION ||
+    version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION
   );
 }
 
@@ -404,6 +426,7 @@ function usesIntegratedRules(version: string | undefined): boolean {
     version === LATE_TWIN_WIN_RULESET_VERSION ||
     version === HARPY_MADNESS_RULESET_VERSION ||
     version === DEMON_PROTECTION_RULESET_VERSION ||
+    version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
     (version != null && comparesSeamstressRegistrations(version))
   );
 }
@@ -502,6 +525,7 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   GAMBLER_REGISTRATION_RULESET_VERSION,
   HARPY_MADNESS_RULESET_VERSION,
   DEMON_PROTECTION_RULESET_VERSION,
+  VIGORMORTIS_MONK_CHOICE_RULESET_VERSION,
 ]);
 
 /** Whether a command recorded under this version answers a zero held for any role. */

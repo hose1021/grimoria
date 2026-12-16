@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   BORROWED_MINSTREL_RULESET_VERSION,
+  DEMON_PROTECTION_RULESET_VERSION,
   HARPY_MADNESS_RULESET_VERSION,
   JUGGLER_HOLDER_DAY_RULESET_VERSION,
   MIXED_AND_DAY_ACTION_RULESET_VERSION,
@@ -889,6 +890,139 @@ test("a Vigormortis poison respects the Soldier and the Monk's protection (TB-SO
   ongoing.active = false;
   reconcileVigormortisPoison(monkState);
   assert.equal(isImpaired(monkState, "3", at), true, "the poison resumes after protection ends");
+});
+
+test("a Vigormortis Minion beside a Soldier and a Monk-protected Townsfolk still sets the permanent poison", () => {
+  const state = mixedVigormortisState("soldier");
+  state.players["2"].roleId = "monk";
+  state.players["2"].shownRoleId = "monk";
+  state.script = {
+    ...state.script,
+    roles: state.script.roles.map((role) => (role === "artist" ? "monk" : role)),
+  };
+  state.night.queue = buildMixedNightQueue(state);
+  const monkStep = state.night.queue.find((step) => step.roleId === "monk");
+  assert.ok(monkStep);
+  const protectedTonight = applyCommand(state, {
+    id: "vigormortis-monk-protects-clockmaker",
+    type: "completeNightStep",
+    payload: { key: monkStep.key, targetIds: ["6"] },
+    rulesetVersion: RULESET_VERSION,
+  });
+  assert.equal(protectedTonight.status, "allowed", JSON.stringify(protectedTonight));
+
+  const vigormortisStep = state.night.queue.find((step) => step.roleId === "vigormortis");
+  assert.ok(vigormortisStep);
+  const outcome = applyCommand(state, {
+    id: "vigormortis-kills-protected-neighbour",
+    type: "completeNightStep",
+    payload: { key: vigormortisStep.key, targetIds: ["4"], deathIds: ["4"] },
+    rulesetVersion: RULESET_VERSION,
+  });
+  assert.equal(outcome.status, "allowed", JSON.stringify(outcome));
+
+  const at = { phase: "night" as const, number: 2 };
+  const poison = state.effects.find(
+    (effect) => effect.vigormortis === true && effect.targetId === "6",
+  );
+  assert.ok(poison, "the Monk-protected Townsfolk is the permanent poison target");
+  assert.equal(poison.permanent, true);
+  assert.equal(poison.active, false, "the Monk's protection suppresses the poison tonight");
+  assert.equal(isImpaired(state, "6", at), false, "the protected neighbour is healthy tonight");
+  assert.equal(
+    state.effects.some((effect) => effect.vigormortis === true && effect.targetId === "3"),
+    false,
+    "the healthy Soldier has no poison effect",
+  );
+  assert.equal(isImpaired(state, "3", at), false, "the Soldier stays healthy");
+
+  finishQueueAsFixture(state);
+  const ended = applyCommand(state, {
+    id: "vigormortis-protected-neighbour-dawn",
+    type: "endNight",
+    payload: {},
+    rulesetVersion: RULESET_VERSION,
+  });
+  assert.equal(ended.status, "allowed", JSON.stringify(ended));
+  assert.equal(state.phase, "day");
+  const dawnPoison = state.effects.find(
+    (effect) => effect.vigormortis === true && effect.targetId === "6",
+  );
+  assert.ok(dawnPoison);
+  assert.equal(dawnPoison.active, true, "dawn reconciliation restores the permanent poison");
+  assert.equal(isImpaired(state, "6"), true, "the neighbour is poisoned after protection ends");
+});
+
+test("an explicit Vigormortis choice of a Monk-protected neighbour is legal and resumes after dawn", () => {
+  const state = mixedVigormortisState("empath");
+  const at = { phase: "night" as const, number: 2 };
+  state.effects.push({
+    id: "eff-monk-clockmaker",
+    kind: "protected",
+    sourceId: "1",
+    targetId: "6",
+    start: at,
+    expires: { phase: "day", number: 2 },
+    active: true,
+  } as Effect);
+  const step = state.night.queue.find((candidate) => candidate.roleId === "vigormortis");
+  assert.ok(step);
+  const outcome = applyCommand(state, {
+    id: "vigormortis-explicit-protected-neighbour",
+    type: "completeNightStep",
+    payload: { key: step.key, targetIds: ["4"], deathIds: ["4"], poisonId: "6" },
+    rulesetVersion: RULESET_VERSION,
+  });
+  assert.equal(outcome.status, "allowed", JSON.stringify(outcome));
+  const poison = state.effects.find(
+    (effect) => effect.vigormortis === true && effect.targetId === "6",
+  );
+  assert.ok(poison, "the explicit protected neighbour choice creates the permanent effect");
+  assert.equal(poison.active, false, "the protection suppresses it tonight");
+  assert.equal(isImpaired(state, "6", at), false);
+  assert.equal(isImpaired(state, "3", at), false, "the unprotected neighbour is not poisoned");
+  finishQueueAsFixture(state);
+  const ended = applyCommand(state, {
+    id: "vigormortis-explicit-protected-neighbour-dawn",
+    type: "endNight",
+    payload: {},
+    rulesetVersion: RULESET_VERSION,
+  });
+  assert.equal(ended.status, "allowed", JSON.stringify(ended));
+  const dawnPoison = state.effects.find(
+    (effect) => effect.vigormortis === true && effect.targetId === "6",
+  );
+  assert.ok(dawnPoison);
+  assert.equal(dawnPoison.active, true);
+  assert.equal(isImpaired(state, "6"), true);
+});
+
+test("the demon-protection identity keeps its recorded Vigormortis choice behavior", () => {
+  const state = mixedVigormortisState("soldier");
+  const at = { phase: "night" as const, number: 2 };
+  state.effects.push({
+    id: "eff-monk-clockmaker",
+    kind: "protected",
+    sourceId: "1",
+    targetId: "6",
+    start: at,
+    expires: { phase: "day", number: 2 },
+    active: true,
+  } as Effect);
+  const step = state.night.queue.find((candidate) => candidate.roleId === "vigormortis");
+  assert.ok(step);
+  const outcome = applyCommand(state, {
+    id: "legacy-vigormortis-soldier-monk",
+    type: "completeNightStep",
+    payload: { key: step.key, targetIds: ["4"], deathIds: ["4"] },
+    rulesetVersion: DEMON_PROTECTION_RULESET_VERSION,
+  });
+  assert.equal(outcome.status, "allowed", JSON.stringify(outcome));
+  assert.equal(
+    state.effects.some((effect) => effect.vigormortis === true && effect.targetId === "6"),
+    false,
+    "the old identity created no effect when every neighbour was safe",
+  );
 });
 
 function finishQueueAsFixture(state: GameState): void {
