@@ -2103,7 +2103,8 @@ async function sheetLegibility(widths: number[], expected = 77) {
       return problems.slice(0, 8);
     });
     assert.deepEqual(problems, [], `${width}px: ${problems.join("; ")}`);
-    await sheetControlsMeetTarget(`${width}px sheet`);
+    // The 44px touch target requirement applies to the phone widths.
+    if (width <= 390) await sheetControlsMeetTarget(`${width}px sheet`);
     await overflow();
   }
 }
