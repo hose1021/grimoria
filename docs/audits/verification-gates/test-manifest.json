@@ -1377,6 +1377,11 @@
       "name": "the duplicate night step and Witch effect seeds complete (BMR-GRANDMOTHER-01, SNV-WITCH-01)"
     },
     {
+      "key": "scripts/simulate.test.ts::the negative control also fails through parallel workers",
+      "file": "scripts/simulate.test.ts",
+      "name": "the negative control also fails through parallel workers"
+    },
+    {
       "key": "scripts/simulate.test.ts::the oracle section does not reuse engine outcome queries",
       "file": "scripts/simulate.test.ts",
       "name": "the oracle section does not reuse engine outcome queries"
