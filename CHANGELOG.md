@@ -9,7 +9,7 @@ All notable changes to Grimoria are recorded here. The format follows
 ### Fixed
 
 - Complete Russian, English and Azerbaijani localization across the UI, reference, tips and `/demo`, add the missing Sweetheart panel label, and localize the language labels, noscript and fallback messages; the localization guard fails on unresolved `t()` keys or hardcoded copy (#818).
-- Preserve an exported game's explicit Evil Twin pair through import after a Snakecharmer swap, so the journal replays the saved state instead of rewriting the twins to arbitrary players (#861).
+- Preserve an exported game's explicit Evil Twin pair through import after alignment changes such as a Pit-Hag character change and Snakecharmer swap, so the journal replays the saved state; only journal-less legacy saves with two good stored players are repaired (#861).
 
 ## [0.22.4] - 2026-12-15
 
