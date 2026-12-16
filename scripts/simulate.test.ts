@@ -1,7 +1,10 @@
 // verify-gate: simulator determinism, CLI and failure grouping
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { readFile, readdir } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 
@@ -71,7 +74,7 @@ test("every oracle row names a registered rule with a pinned source and assertin
       ),
     ),
   ];
-  assert.ok(ids.length >= 7, "the table names its rule ids");
+  assert.ok(ids.length >= 25, "the table names its rule ids beyond the original 14");
   const registry = new Map<string, { assertingTests?: unknown[]; revision?: string }>();
   const readRules = async (url: URL) => {
     const parsed = JSON.parse(await readFile(url, "utf8")) as {
@@ -152,10 +155,130 @@ test("the CLI reads the game count, seed, script and collect mode", () => {
     workers: parseArgs(["--games", "5"]).workers,
     collect: false,
     printJournal: false,
+    wrongExpected: null,
+    coverageOut: null,
+    offset: 0,
   });
   assert.equal(parseArgs(["--collect-failures"]).collect, true);
   assert.equal(parseArgs(["--fail-fast"]).collect, false);
   assert.equal(parseArgs(["--script", "nope"]).script, "tb");
+  assert.equal(parseArgs(["--script", "alvsal"]).script, "alvsal");
+  assert.equal(parseArgs(["--script", "all"]).script, "all");
+});
+
+test("a deliberately wrong expected value fails the oracle with a seed and replay line", () => {
+  let status = 0;
+  let output = "";
+  try {
+    execFileSync(
+      process.execPath,
+      [
+        SCRIPT,
+        "--games",
+        "1",
+        "--seed",
+        "3007",
+        "--script",
+        "tb",
+        "--workers",
+        "1",
+        "--wrong-expected",
+        "TB-CHEF-01",
+      ],
+      { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+    );
+  } catch (error) {
+    const failure = error as { status?: number; stdout?: string; stderr?: string };
+    status = failure.status ?? -1;
+    output = (failure.stdout ?? "") + (failure.stderr ?? "");
+  }
+  assert.notEqual(status, 0, "the deliberately wrong expectation exits non-zero");
+  assert.match(output, /FINDING TB-CHEF-01 seed=3007/);
+  assert.match(
+    output,
+    /replay: node scripts\/simulate\.ts --games 1 --seed 3007 --script tb --workers 1/,
+  );
+});
+
+test("mixed and AL VS AL runs exercise carousel and Storyteller-choice rules", () => {
+  const cases: Array<[string, string, string]> = [
+    ["alvsal", "8400", "15"],
+    ["mixed", "8700", "15"],
+  ];
+  for (const [script, seed, games] of cases) {
+    const out = play(["--games", games, "--seed", seed, "--script", script, "--workers", "1"]);
+    const line = out.split("\n").find((entry) => entry.startsWith("oracle:"));
+    assert.ok(line, script + " prints its oracle line");
+    assert.match(line!, /discrepancies=0/);
+    const byRule = JSON.parse(/byRule=(\{[^}]*\}) discrepancies=/.exec(line!)![1]!) as Record<
+      string,
+      number
+    >;
+    const carousel = Object.keys(byRule).filter((id) => id.startsWith("CAR-"));
+    assert.ok(carousel.length >= 5, script + " checks at least five CAR rules: " + carousel.join(","));
+    for (const id of ["CAR-GENERAL-01", "CAR-BOUNTYHUNTER-01", "CAR-ALSAAHIR-01"])
+      assert.ok((byRule[id] ?? 0) > 0, script + " exercises " + id);
+  }
+});
+
+test("the oracle section does not reuse engine outcome queries", async () => {
+  const source = await readFile(new URL("./simulate.ts", import.meta.url), "utf8");
+  const start = source.indexOf("/** Independent rule checks");
+  const end = source.indexOf("/** Apply one command");
+  assert.ok(start > 0 && end > start, "the oracle section is delimited");
+  const section = source.slice(start, end);
+  for (const forbidden of [
+    "isImpaired(",
+    "characterChoices(",
+    "infoForStep(",
+    "protectionFor(",
+  ])
+    assert.equal(section.includes(forbidden), false, "oracle must not call " + forbidden);
+});
+
+test("a run writes a deterministic coverage artifact per script, role, rule and choice", () => {
+  const dir = mkdtempSync(join(tmpdir(), "simulate-coverage-"));
+  const path = join(dir, "coverage.json");
+  try {
+    play([
+      "--games",
+      "2",
+      "--seed",
+      "3007",
+      "--script",
+      "tb",
+      "--workers",
+      "1",
+      "--coverage-out",
+      path,
+    ]);
+    const report = JSON.parse(readFileSync(path, "utf8")) as {
+      games: number;
+      seed: number;
+      script: string;
+      seedRange: [number, number];
+      oracle: { checked: number; byRule: Record<string, number>; discrepancies: string[] };
+      coverage: {
+        scripts: Record<string, number>;
+        roles: Record<string, number>;
+        choices: Record<string, number>;
+      };
+      invariants: Record<string, number>;
+    };
+    assert.equal(report.games, 2);
+    assert.equal(report.seed, 3007);
+    assert.equal(report.script, "tb");
+    assert.deepEqual(report.seedRange, [3007, 3008]);
+    assert.equal(report.oracle.discrepancies.length, 0);
+    assert.ok(report.oracle.checked > 0);
+    assert.ok((report.oracle.byRule["TB-CHEF-01"] ?? 0) > 0);
+    assert.equal(report.coverage.scripts.tb, 2);
+    assert.ok(Object.keys(report.coverage.roles).length > 0);
+    assert.ok(Object.keys(report.coverage.choices).length > 0);
+    assert.ok(report.invariants.replay === 2);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("failures group by their rule, error code or failing role", () => {
