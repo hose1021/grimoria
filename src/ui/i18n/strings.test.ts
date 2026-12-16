@@ -704,6 +704,18 @@ test("the Sweetheart panel label is translated in ru, en and az", () => {
 test("user-facing surfaces route copy and accessibility labels through the catalog", () => {
   const demo = readFileSync(join(SOURCE_ROOT, "src/entry/screens/demo.ts"), "utf8");
   assert.doesNotMatch(demo, /[А-Яа-яЁё]/, "the demo carries no hardcoded Russian copy");
+  const visible = [...demo.matchAll(/>([^<>{}$;]+)</g)].map((match) => match[1]!);
+  assert.deepEqual(
+    visible.filter((text) => /[A-Za-zА-Яа-яЁё]/.test(text)),
+    [],
+    "the demo carries no hardcoded visible copy",
+  );
+  assert.match(demo, /localizeLogText\(/, "the demo localizes engine log lines");
+  assert.doesNotMatch(
+    demo,
+    /entry\.(title|detail|phase)\b/,
+    "the demo does not render raw engine log strings",
+  );
   for (const file of [
     "src/ui/components/language-switch.tsx",
     "src/ui/screens/reference/index.tsx",

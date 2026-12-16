@@ -19,6 +19,7 @@ import {
   startNight,
 } from "../../core/engine/index.ts";
 import { t, teamText } from "../../ui/i18n/strings.ts";
+import { localizeLogText } from "../../ui/i18n/log-text.ts";
 import type { GameState } from "../../core/model/types.ts";
 
 type Scene = { title: string; text: string; run: () => void };
@@ -71,7 +72,7 @@ const DEMO_BAG = {
   drunkShownId: null,
 };
 
-function roleName(id: string | null): string {
+function roleName(id: string | null | undefined): string {
   const role = roleById(id || "");
   return role ? role.name : id || "—";
 }
@@ -172,7 +173,7 @@ function buildScenes(game: GameState): Scene[] {
     {
       title: t("demoScene4Title", vars),
       text: t("demoScene4Text", vars),
-      run: () => complete(game, "chef"),
+      run: () => complete(game, "chef", { given: { kind: "number", value: 2 } }),
     },
     {
       title: t("demoScene5Title", vars),
@@ -312,7 +313,7 @@ export function mount(root: HTMLElement): () => void {
         <button class="btn" type="button" data-act="reset">${esc(t("demoReset"))}</button>
       </nav>
     </header>
-    ${errorText ? `<div class="my-3 rounded-md border border-crimson-dim bg-crimson-dim/20 px-3 py-2.5 text-[13px] leading-[1.45] text-danger">${esc(errorText)}</div>` : ""}
+    ${errorText ? `<div data-demo-error class="my-3 rounded-md border border-crimson-dim bg-crimson-dim/20 px-3 py-2.5 text-[13px] leading-[1.45] text-danger">${esc(errorText)}</div>` : ""}
     <main class="demo-shell mt-3.5 grid grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] items-start gap-3 max-[900px]:grid-cols-1">
       <section class="demo-card min-w-0 rounded-md border border-edge bg-crypt-2 p-3.5">
         <p class="m-0 text-[9.5px] font-[650] uppercase tracking-[0.18em] text-brass">${Math.min(sceneIndex + 1, scenes.length)} / ${scenes.length}</p>
@@ -363,10 +364,11 @@ export function mount(root: HTMLElement): () => void {
           ${(game.log || [])
             .slice(-12)
             .reverse()
-            .map(
-              (entry) => `
-              <li class="border-l-2 border-edge-2 pl-2"><b class="block text-[13px] font-[550] text-text">${esc(entry.title)}</b><span class="block text-[12px] leading-[1.4] text-muted">${esc(entry.phase)}${entry.detail ? " · " + esc(entry.detail) : ""}</span></li>`,
-            )
+            .map((entry) => {
+              const text = localizeLogText(entry, game, roleName);
+              return `
+              <li class="border-l-2 border-edge-2 pl-2"><b class="block text-[13px] font-[550] text-text">${esc(text.title)}</b><span class="block text-[12px] leading-[1.4] text-muted">${esc(text.phase)}${text.detail ? " · " + esc(text.detail) : ""}</span></li>`;
+            })
             .join("")}
         </ol>
       </section>
@@ -417,4 +419,7 @@ export function mount(root: HTMLElement): () => void {
 export function unmount(): void {
   if (abort) abort.abort();
   abort = null;
+  demo = null;
+  sceneIndex = 0;
+  errorText = "";
 }

@@ -1206,39 +1206,140 @@ async function azReferenceAndTips() {
 }
 
 async function demoLanguages() {
-  for (const [lang, expectedTitle, languageLabel] of [
-    ["en", "First night: introducing evil", "Language"],
-    ["az", "İlk gecə: şərin tanıdılması", "Dil"],
-  ] as const) {
+  const cases = [
+    {
+      lang: "en",
+      expectedTitle: "First night: introducing evil",
+      expectedDone: "Summary",
+      expectedWinner: "Good wins",
+      languageLabel: "Language",
+      labels: ["Log", "Seats", "Next step", "Reset demo", "Roles dealt"],
+      names: ["Amy", "Boris"],
+    },
+    {
+      lang: "az",
+      expectedTitle: "İlk gecə: şərin tanıdılması",
+      expectedDone: "Yekun",
+      expectedWinner: "Xeyir qalib gəldi",
+      languageLabel: "Dil",
+      labels: ["Jurnal", "Yerlər", "Növbəti addım", "Nümunəni sıfırla", "Rollar paylandı"],
+      names: ["Aysel", "Boris"],
+    },
+  ] as const;
+  for (const item of cases) {
     const reader = await browser.newContext({ viewport: { width: 390, height: 844 } });
     try {
-      await reader.addInitScript(LANGUAGE_INIT[lang]!);
+      await reader.addInitScript(LANGUAGE_INIT[item.lang]!);
       const tab = await reader.newPage();
       await tab.goto(new URL("demo", url).href);
       await tab.waitForSelector(".demo");
-      await tab.waitForFunction((code) => document.documentElement.lang === code, lang);
+      await tab.waitForFunction((code) => document.documentElement.lang === code, item.lang);
       const title = await tab.locator(".demo-card h2").first().innerText();
-      assert.equal(title, expectedTitle, `${lang}: the demo title follows the language`);
-      const body = await tab.locator(".demo-card").first().innerText();
-      assert.doesNotMatch(body, /[А-Яа-яЁё]/, `${lang}: the demo has no Russian copy`);
+      assert.equal(title, item.expectedTitle, `${item.lang}: the demo title follows the language`);
+      const body = await tab.locator(".demo").innerText();
+      assert.doesNotMatch(body, /[А-Яа-яЁё]/, `${item.lang}: the demo has no Russian copy`);
+      const seats = await tab.locator(".demo-seats").innerText();
+      for (const name of item.names) assert.ok(seats.includes(name), `${item.lang}: seat ${name}`);
+      for (const label of item.labels)
+        assert.ok(
+          body.toLocaleLowerCase(item.lang).includes(label.toLocaleLowerCase(item.lang)),
+          `${item.lang}: localized label ${label}`,
+        );
       assert.equal(
         await tab.locator("select.lang-switch").getAttribute("aria-label"),
-        languageLabel,
-        `${lang}: the legacy language control is localized`,
+        item.languageLabel,
+        `${item.lang}: the legacy language control is localized`,
       );
-      await tab.locator('[data-act="next"]').click();
-      await tab.waitForFunction(
-        (previous) => document.querySelector(".demo-card h2")?.textContent !== previous,
-        expectedTitle,
+      const next = tab.locator('[data-act="next"]');
+      let advanced = 0;
+      while (await next.isEnabled()) {
+        const previous = await tab.locator(".demo-card h2").first().innerText();
+        await next.click();
+        await tab.waitForFunction((prev) => {
+          const button = document.querySelector<HTMLButtonElement>('[data-act="next"]');
+          return (
+            Boolean(button?.disabled) ||
+            document.querySelector(".demo-card h2")?.textContent !== prev
+          );
+        }, previous);
+        assert.equal(
+          await tab.locator("[data-demo-error]").count(),
+          0,
+          `${item.lang}: the demo step does not fail`,
+        );
+        assert.doesNotMatch(
+          await tab.locator(".demo").innerText(),
+          /[А-Яа-яЁё]/,
+          `${item.lang}: the demo log stays localized after step ${advanced + 1}`,
+        );
+        advanced += 1;
+        assert.ok(advanced <= 20, `${item.lang}: the demo terminates`);
+      }
+      assert.equal(advanced, 18, `${item.lang}: every demo scene ran`);
+      assert.equal(
+        await tab.locator(".demo-card h2").first().innerText(),
+        item.expectedDone,
+        `${item.lang}: the demo completes`,
       );
-      assert.doesNotMatch(
-        await tab.locator(".demo-card").first().innerText(),
-        /[А-Яа-яЁё]/,
-        `${lang}: the next demo step stays localized`,
+      const finalBody = await tab.locator(".demo").innerText();
+      assert.ok(finalBody.includes("18 / 18"), `${item.lang}: every demo scene ran`);
+      assert.ok(
+        finalBody.includes(item.expectedWinner),
+        `${item.lang}: the localized winner appears`,
       );
     } finally {
       await reader.close();
     }
+  }
+
+  const reader = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    await reader.addInitScript(LANGUAGE_INIT.en!);
+    const tab = await reader.newPage();
+    await tab.goto(new URL("demo", url).href);
+    await tab.waitForSelector(".demo");
+    await tab.locator('[data-act="next"]').click();
+    await tab.waitForFunction(() =>
+      document.querySelector(".demo-card h2")?.textContent?.startsWith("First night: "),
+    );
+    assert.ok((await tab.locator(".demo-seats").innerText()).includes("Amy"), "EN names start");
+    await tab.locator("[data-app-bar-toggle]").click();
+    await tab.locator("select.lang-switch").selectOption("az");
+    await tab.waitForFunction(
+      (title) => document.querySelector(".demo-card h2")?.textContent === title,
+      "İlk gecə: şərin tanıdılması",
+    );
+    await tab.waitForFunction(() => document.documentElement.lang === "az");
+    const azBody = await tab.locator(".demo").innerText();
+    assert.ok(
+      (await tab.locator(".demo-seats").innerText()).includes("Aysel"),
+      "AZ names replace EN names",
+    );
+    assert.equal(
+      (await tab.locator(".demo-seats").innerText()).includes("Amy"),
+      false,
+      "no stale EN name",
+    );
+    assert.ok(
+      azBody.includes("Jurnal") && azBody.includes("Yerlər"),
+      "AZ labels follow the switch",
+    );
+    assert.doesNotMatch(azBody, /[А-Яа-яЁё]/, "the switched demo has no Russian copy");
+    await tab.locator("[data-app-bar-toggle]").click();
+    await tab.locator("select.lang-switch").selectOption("en");
+    await tab.waitForFunction(
+      (title) => document.querySelector(".demo-card h2")?.textContent === title,
+      "First night: introducing evil",
+    );
+    await tab.waitForFunction(() => document.documentElement.lang === "en");
+    assert.ok((await tab.locator(".demo-seats").innerText()).includes("Amy"), "EN names return");
+    assert.equal(
+      (await tab.locator(".demo-seats").innerText()).includes("Aysel"),
+      false,
+      "no stale AZ name",
+    );
+  } finally {
+    await reader.close();
   }
 }
 

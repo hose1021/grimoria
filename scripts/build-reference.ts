@@ -6,6 +6,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
 import { AL_VS_AL_ROLES } from "../src/core/model/scripts.ts";
 
 interface OfficialRole {
@@ -27,6 +28,18 @@ export interface Rule {
   behavior: string;
   decision: string;
   examples: string[];
+  /** Fingerprint of the English rule this translation was made from. */
+  sourceHash?: string;
+}
+
+/** Fingerprint of the English source fields a translated rule must follow. */
+export function ruleSourceHash(
+  rule: Pick<Rule, "status" | "when" | "behavior" | "decision" | "examples">,
+): string {
+  return createHash("sha256")
+    .update(JSON.stringify([rule.status, rule.when, rule.behavior, rule.decision, rule.examples]))
+    .digest("hex")
+    .slice(0, 16);
 }
 
 export interface Interaction {
@@ -222,7 +235,7 @@ export function buildReference(sources: ReferenceSources = {}): Record<string, R
   return roles;
 }
 
-function syncTranslated(
+export function syncTranslated(
   path: string,
   label: string,
   roles: Record<string, RoleReference>,
@@ -236,15 +249,21 @@ function syncTranslated(
     if (!Object.hasOwn(roles, id)) throw new Error(`Unknown ${label} reference role: ${id}`);
     entry.oldid = roles[id].oldid;
     entry.url = roles[id].url;
-    // The level and the rule id are structure, not prose: keep the translated
-    // behavior text but follow the registry when a matrix level changes.
-    for (const rule of roles[id].rules) {
-      const local = entry.rules.find((candidate) => candidate.id === rule.id);
-      if (!local) throw new Error(`Missing ${label} reference rule: ${id} ${rule.id}`);
-      local.status = rule.status;
-    }
     if (entry.rules.length !== roles[id].rules.length)
       throw new Error(`${label} reference rules differ from the registry: ${id}`);
+    for (const [index, rule] of roles[id].rules.entries()) {
+      const local = entry.rules[index];
+      if (!local || local.id !== rule.id)
+        throw new Error(
+          `${label} reference rule order differs from the registry: ${id} ${rule.id}`,
+        );
+      const expected = ruleSourceHash(rule);
+      if (local.sourceHash !== expected)
+        throw new Error(
+          `Stale ${label} reference translation: ${id} ${rule.id} (sourceHash ${expected})`,
+        );
+      local.status = rule.status;
+    }
   }
   for (const id of Object.keys(roles)) {
     if (!Object.hasOwn(translated.roles, id))
@@ -255,20 +274,27 @@ function syncTranslated(
 
 function main(): void {
   const roles = buildReference();
-  const files = [
-    {
-      path: OUT,
-      text: JSON.stringify({ generatedFrom: "docs/rules-matrix.md", roles }) + "\n",
-    },
-    {
-      path: RU_OUT,
-      text: JSON.stringify(syncTranslated(RU_OUT, "Russian", roles)) + "\n",
-    },
-    {
-      path: AZ_OUT,
-      text: JSON.stringify(syncTranslated(AZ_OUT, "Azerbaijani", roles)) + "\n",
-    },
-  ];
+  let files: Array<{ path: string; text: string }>;
+  try {
+    files = [
+      {
+        path: OUT,
+        text: JSON.stringify({ generatedFrom: "docs/rules-matrix.md", roles }) + "\n",
+      },
+      {
+        path: RU_OUT,
+        text: JSON.stringify(syncTranslated(RU_OUT, "Russian", roles)) + "\n",
+      },
+      {
+        path: AZ_OUT,
+        text: JSON.stringify(syncTranslated(AZ_OUT, "Azerbaijani", roles)) + "\n",
+      },
+    ];
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+    return;
+  }
   const check = process.argv.includes("--check");
   if (check) {
     const stale = files.filter(({ path, text }) => {

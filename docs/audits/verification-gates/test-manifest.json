@@ -87,6 +87,11 @@
       "name": "a rule row added to the matrix regenerates into the runtime dataset"
     },
     {
+      "key": "scripts/build-reference.test.ts::a translated rule whose English source changed is rejected",
+      "file": "scripts/build-reference.test.ts",
+      "name": "a translated rule whose English source changed is rejected"
+    },
+    {
       "key": "scripts/build-reference.test.ts::the bundled Al vs Al script joins the reference without touching a core entry",
       "file": "scripts/build-reference.test.ts",
       "name": "the bundled Al vs Al script joins the reference without touching a core entry"
@@ -11007,6 +11012,11 @@
       "name": "restoring a reading page keeps its history entry while a restored host screen returns to handoff"
     },
     {
+      "key": "src/entry/screens/demo.test.ts::the demo markup keeps its visible text in catalog lookups",
+      "file": "src/entry/screens/demo.test.ts",
+      "name": "the demo markup keeps its visible text in catalog lookups"
+    },
+    {
       "key": "src/entry/screens/demo.test.ts::the demo screen keeps its own in-memory game (SYS-SCRIPTS-06)",
       "file": "src/entry/screens/demo.test.ts",
       "name": "the demo screen keeps its own in-memory game (SYS-SCRIPTS-06)"
@@ -11347,6 +11357,16 @@
       "name": "recovery preserves concurrent repairs and declines changed corrupt bytes and failed backups"
     },
     {
+      "key": "src/ui/i18n/log-text.test.ts::an unknown log line keeps its stored text and localized phase",
+      "file": "src/ui/i18n/log-text.test.ts",
+      "name": "an unknown log line keeps its stored text and localized phase"
+    },
+    {
+      "key": "src/ui/i18n/log-text.test.ts::demo engine logs localize into English and Azerbaijani",
+      "file": "src/ui/i18n/log-text.test.ts",
+      "name": "demo engine logs localize into English and Azerbaijani"
+    },
+    {
       "key": "src/ui/i18n/role-catalog.test.ts::the audited role abilities keep their mechanical terms (SYS-I18N-02)",
       "file": "src/ui/i18n/role-catalog.test.ts",
       "name": "the audited role abilities keep their mechanical terms (SYS-I18N-02)"
@@ -11572,6 +11592,11 @@
       "name": "the Azerbaijani reference mirrors the English structure and translates its prose"
     },
     {
+      "key": "src/ui/screens/reference/reference-data.test.ts::the Azerbaijani reference uses localized catalog role names",
+      "file": "src/ui/screens/reference/reference-data.test.ts",
+      "name": "the Azerbaijani reference uses localized catalog role names"
+    },
+    {
       "key": "src/ui/screens/reference/reference-data.test.ts::the bundled Al vs Al roster is readable in both reference datasets",
       "file": "src/ui/screens/reference/reference-data.test.ts",
       "name": "the bundled Al vs Al roster is readable in both reference datasets"
@@ -11750,6 +11775,11 @@
       "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the Azerbaijani tips mirror every role, tip and nested bullet of the English set",
       "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
       "name": "the Azerbaijani tips mirror every role, tip and nested bullet of the English set"
+    },
+    {
+      "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the Azerbaijani tips use localized catalog role names",
+      "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
+      "name": "the Azerbaijani tips use localized catalog role names"
     },
     {
       "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the lead tip is not repeated among the other tips",

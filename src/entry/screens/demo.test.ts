@@ -23,3 +23,15 @@ test("the demo screen takes every scene and error string from the catalog", () =
   assert.match(source, /t\("demoStepFailed"\)/);
   assert.match(source, /t\("demoNoStep"/);
 });
+
+test("the demo markup keeps its visible text in catalog lookups", () => {
+  const nodes = [...source.matchAll(/>([^<>{}$;]+)</g)].map((match) => match[1]!);
+  for (const text of nodes)
+    assert.doesNotMatch(text, /[A-Za-zА-Яа-яЁё]/, `hardcoded visible copy: ${text}`);
+  assert.match(source, /localizeLogText\(entry, game, roleName\)/, "the log uses the localizer");
+  assert.doesNotMatch(
+    source,
+    /entry\.(title|detail|phase)\b/,
+    "raw engine log text is not rendered",
+  );
+});
