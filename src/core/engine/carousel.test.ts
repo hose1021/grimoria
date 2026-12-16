@@ -17,7 +17,7 @@ import { dealGame, setupErrors } from "./setup.ts";
 import { nightOrderRank } from "../model/night-order.ts";
 import { appendCarouselConditionalSteps } from "./night.ts";
 import { bountyHunterReveals } from "./information-facts.ts";
-import type { Command, GameState, NightStep, RoleId, Script } from "../model/types.ts";
+import type { Command, Effect, GameState, NightStep, RoleId, Script } from "../model/types.ts";
 import type { Runtime } from "./runtime.ts";
 import {
   createGame,
@@ -1045,6 +1045,46 @@ test("a protected Al-Hadikhia target counts as alive for the all-live rule (CAR-
   assert.equal(state.players["4"]!.alive, true, "the Soldier is safe from the Demon");
   assert.equal(state.players["2"]!.alive, false, "the other live choices still all die");
   assert.equal(state.players["3"]!.alive, false);
+});
+
+test("the Monk's protection stops an Al-Hadikhia kill and the protected seat still counts as alive (TB-MONK-01, CAR-ALHADIKHIA-02)", () => {
+  const script: Script = {
+    id: "carousel-monk-alhadikhia",
+    name: "Monk and Al-Hadikhia",
+    edition: "carousel",
+    source: "file",
+    roles: ["alhadikhia", "monk", "chef", "empath", "poisoner"],
+  };
+  const assignment: Record<string, RoleId> = {
+    "1": "alhadikhia",
+    "2": "monk",
+    "3": "chef",
+    "4": "empath",
+    "5": "poisoner",
+  };
+  const { state, run } = startGameWith(script, assignment, {});
+  finishNight(state);
+  run("endNight", {});
+  run("endDay", {});
+  const at = { phase: "night" as const, number: 2 };
+  state.effects.push({
+    id: "eff-monk-chef",
+    kind: "protected",
+    sourceId: "2",
+    targetId: "3",
+    start: at,
+    expires: { phase: "night", number: 3 },
+    active: true,
+  } as Effect);
+  const step = stepFor(state, "alhadikhia");
+  run("completeNightStep", {
+    key: step.key,
+    targetIds: ["3", "4", "5"],
+    liveChoices: { "3": false, "4": false, "5": true },
+  });
+  assert.equal(state.players["3"]!.alive, true, "the Monk protects the chosen seat from death");
+  assert.equal(state.players["4"]!.alive, false, "the unprotected death choice still dies");
+  assert.equal(state.players["5"]!.alive, true);
 });
 
 test("the Al-Hadikhia refuses a missing choice and accepts choosing no one (CAR-ALHADIKHIA-02)", () => {

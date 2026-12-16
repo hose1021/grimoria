@@ -15,7 +15,7 @@ import { systemPorts } from "../model/ports.ts";
 import { isImpaired } from "./effects.ts";
 import { effectGraph } from "../model/effect-graph.ts";
 import { minionRetainsAbility } from "./retention.ts";
-import { reconcileNoDashiiPoison } from "./sv.ts";
+import { reconcileNoDashiiPoison, reconcileVigormortisPoison } from "./sv.ts";
 import {
   appendConditionalSteps,
   applyCommand,
@@ -728,6 +728,183 @@ test("a Fang Gu redirected from the Mayor onto a Monk-protected Outsider neither
   assert.equal(state.deaths.length, 0);
   assert.equal(state.players["1"].roleId, "recluse");
   assert.equal(state.fangguJumped ?? false, false);
+});
+
+test("the Monk's protection and the Soldier stop the Pukka's poison (TB-MONK-01, TB-SOLDIER-01)", () => {
+  const soldierState = mixedDemonState("monk", "pukka");
+  const soldierStep = soldierState.night.queue.find((step) => step.roleId === "pukka");
+  assert.ok(soldierStep);
+  assert.equal(completeStep(soldierState, soldierStep.key, { targetIds: ["2"] }).ok, true);
+  assert.equal(isImpaired(soldierState, "2"), false, "the Soldier is safe from the Demon's poison");
+  assert.equal(
+    soldierState.effects.some(
+      (effect) =>
+        (effect.kind === "poison" && effect.pukka === true) || effect.kind === "pukka-death",
+    ),
+    false,
+    "the Soldier receives neither the Pukka poison nor a delayed death",
+  );
+
+  const monkState = mixedDemonState("monk", "pukka");
+  const at = { phase: "night" as const, number: 2 };
+  monkState.effects.push({
+    id: "eff-monk-chef",
+    kind: "protected",
+    sourceId: "1",
+    targetId: "3",
+    start: at,
+    expires: { phase: "night", number: 3 },
+    active: true,
+  } as Effect);
+  const monkStep = monkState.night.queue.find((step) => step.roleId === "pukka");
+  assert.ok(monkStep);
+  assert.equal(completeStep(monkState, monkStep.key, { targetIds: ["3"] }).ok, true);
+  assert.equal(isImpaired(monkState, "3"), false, "the Monk's protection stops the poison");
+  assert.equal(
+    monkState.effects.some(
+      (effect) =>
+        (effect.kind === "poison" && effect.pukka === true && effect.targetId === "3") ||
+        (effect.kind === "pukka-death" && effect.targetId === "3"),
+    ),
+    false,
+    "the protected target gets no poison and no delayed death",
+  );
+});
+
+test("the Monk's protection prevents the Pukka's delayed death and clears the poison (TB-MONK-01)", () => {
+  const state = mixedDemonState("monk", "pukka");
+  const first = state.night.queue.find((step) => step.roleId === "pukka");
+  assert.ok(first);
+  assert.equal(completeStep(state, first.key, { targetIds: ["3"] }).ok, true);
+  assert.equal(isImpaired(state, "3"), true, "the first target is poisoned");
+
+  state.night.number = 3;
+  state.night.queue = buildMixedNightQueue(state);
+  const at = { phase: "night" as const, number: 3 };
+  state.effects.push({
+    id: "eff-monk-chef",
+    kind: "protected",
+    sourceId: "1",
+    targetId: "3",
+    start: at,
+    expires: { phase: "night", number: 4 },
+    active: true,
+  } as Effect);
+  const second = state.night.queue.find((step) => step.roleId === "pukka");
+  assert.ok(second);
+  assert.equal(completeStep(state, second.key, { targetIds: ["5"] }).ok, true);
+  assert.equal(state.players["3"].alive, true, "the Monk protects the poisoned target tonight");
+  assert.equal(isImpaired(state, "3", at), false, "the protected victim becomes healthy");
+  assert.ok(
+    state.log.some((entry) => entry.playerId === "3" && entry.consequence === "prevented"),
+    "the prevention is journaled",
+  );
+  assert.equal(isImpaired(state, "5", at), true, "the new target is poisoned");
+});
+
+function mixedVigormortisState(thirdRole: RoleId): GameState {
+  const assignment: Record<string, RoleId> = {
+    "1": "chef",
+    "2": "artist",
+    "3": thirdRole,
+    "4": "witch",
+    "5": "vigormortis",
+    "6": "clockmaker",
+    "7": "sage",
+  };
+  const roles = Object.values(assignment);
+  const state = createGame(7);
+  state.script = {
+    id: "custom-mixed-vigormortis",
+    name: "Mixed Vigormortis",
+    edition: "custom",
+    source: "file",
+    roles,
+  };
+  state.scriptId = state.script.id;
+  state.setup.count = 7;
+  state.setup.roles = roles.slice();
+  state.phase = "night";
+  state.night.number = 2;
+  for (const [id, roleId] of Object.entries(assignment)) {
+    const player = state.players[id];
+    player.roleId = roleId;
+    player.shownRoleId = roleId;
+    player.team = roleTeam(roleId) === "minion" || roleTeam(roleId) === "demon" ? "evil" : "good";
+  }
+  state.night.queue = buildMixedNightQueue(state);
+  return state;
+}
+
+test("a Vigormortis poison respects the Soldier and the Monk's protection (TB-SOLDIER-01, TB-MONK-01)", () => {
+  const soldierState = mixedVigormortisState("soldier");
+  const soldierStep = soldierState.night.queue.find((step) => step.roleId === "vigormortis");
+  assert.ok(soldierStep);
+  assert.equal(completeStep(soldierState, soldierStep.key, { targetIds: ["4"] }).ok, true);
+  const soldierOutcome = recordSvOutcome(soldierState, soldierStep.key, { deathIds: ["4"] });
+  assert.equal(soldierOutcome.ok, true, JSON.stringify(soldierOutcome));
+  assert.equal(isImpaired(soldierState, "3"), false, "the Soldier neighbor is not poisoned");
+  assert.equal(isImpaired(soldierState, "6"), true, "the other Townsfolk neighbor is poisoned");
+  assert.equal(
+    soldierState.effects.some(
+      (effect) =>
+        effect.kind === "poison" && effect.vigormortis === true && effect.targetId === "3",
+    ),
+    false,
+  );
+
+  const monkState = mixedVigormortisState("empath");
+  const at = { phase: "night" as const, number: 2 };
+  monkState.effects.push({
+    id: "eff-monk-clockmaker",
+    kind: "protected",
+    sourceId: "1",
+    targetId: "6",
+    start: at,
+    expires: { phase: "night", number: 3 },
+    active: true,
+  } as Effect);
+  const monkStep = monkState.night.queue.find((step) => step.roleId === "vigormortis");
+  assert.ok(monkStep);
+  assert.equal(completeStep(monkState, monkStep.key, { targetIds: ["4"] }).ok, true);
+  const monkOutcome = recordSvOutcome(monkState, monkStep.key, { deathIds: ["4"] });
+  assert.equal(monkOutcome.ok, true, JSON.stringify(monkOutcome));
+  assert.equal(isImpaired(monkState, "6"), false, "the Monk-protected neighbor is not poisoned");
+  assert.equal(isImpaired(monkState, "3"), true, "the other Townsfolk neighbor is poisoned");
+
+  const ongoing = {
+    id: "eff-monk-empath",
+    kind: "protected",
+    sourceId: "1",
+    targetId: "3",
+    start: at,
+    expires: { phase: "night", number: 3 },
+    active: true,
+  } as Effect;
+  monkState.effects.push(ongoing);
+  reconcileVigormortisPoison(monkState);
+  assert.equal(isImpaired(monkState, "3", at), false, "protection suspends the standing poison");
+  ongoing.active = false;
+  reconcileVigormortisPoison(monkState);
+  assert.equal(isImpaired(monkState, "3", at), true, "the poison resumes after protection ends");
+});
+
+test("the No Dashii poison ignores the Innkeeper's death-only safety", () => {
+  const state = mixedDemonState("monk", "nodashii");
+  const at = { phase: "night" as const, number: 2 };
+  state.effects.push({
+    id: "eff-innkeeper-chef",
+    kind: "protected",
+    bmr: "innkeeper",
+    sourceId: "3",
+    targetId: "1",
+    start: at,
+    expires: { phase: "night", number: 3 },
+    active: true,
+  } as Effect);
+  reconcileNoDashiiPoison(state);
+  assert.equal(isImpaired(state, "1", at), true, "the Innkeeper cannot prevent the poison");
+  assert.equal(isImpaired(state, "5", at), true, "the other Townsfolk neighbor is poisoned too");
 });
 
 test("a living Vortox wins a mixed day with no execution (MIXED-VICTORY-01)", () => {

@@ -23,7 +23,13 @@ import { harpyMadness, queuesTokenReveals } from "./command-versions.ts";
 import { idSuffix, systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { checkWin, kill, resolveAttack, resolveDemonDeath } from "./death.ts";
-import { givenBy, isImpaired, SAFE_EFFECT, SURVIVES_EXECUTION_EFFECT } from "./effects.ts";
+import {
+  givenBy,
+  isImpaired,
+  SAFE_EFFECT,
+  safeFromDemon,
+  SURVIVES_EXECUTION_EFFECT,
+} from "./effects.ts";
 import { characterChoices } from "./information-facts.ts";
 import { keepDemonAsleep } from "./bmr.ts";
 import { delayPukkaDeath, poisonPukkaPlayer, pukkaPendings, resolvePukkaDeath } from "./pukka.ts";
@@ -102,6 +108,7 @@ export function applyRoleAbility(
     mayRegisterAsCharacters: (playerId) => characterChoices(state, playerId),
     hasPlayer: (playerId) => playerById(state, playerId) != null,
     nameOf: (playerId) => seatName(state, playerId),
+    protectedFromDemon: (playerId) => safeFromDemon(state, playerId, at),
   });
   // The Harpy's madness is new state. A journal recorded before the identity
   // completed the same step with no effect, so replay must not write one.

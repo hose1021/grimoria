@@ -81,7 +81,13 @@ import {
   mayorRedirectChoices,
   setWinner,
 } from "./death.ts";
-import { activeEffects, bmrCannotDie, isImpaired, protectionFor, soldierSafe } from "./effects.ts";
+import {
+  activeEffects,
+  bmrCannotDie,
+  isImpaired,
+  protectionFor,
+  safeFromDemon,
+} from "./effects.ts";
 import { vigormortisRetainsFor } from "./retention.ts";
 import {
   deathStepOf,
@@ -422,7 +428,8 @@ export function vigormortisPoisonChoices(
   if (!deathId) return [];
   const player = playerById(state, deathId);
   if (!player || roleTeam(player.roleId || "") !== "minion") return [];
-  return nearestTownsfolkIds(state, player.id);
+  const at = currentAt(state);
+  return nearestTownsfolkIds(state, player.id).filter((id) => !safeFromDemon(state, id, at));
 }
 
 /** A redirected Minion poisons a neighbour only if the attack would kill it. */
@@ -941,8 +948,7 @@ export function reconcileNoDashiiPoison(state: GameState) {
   );
   const targets = new Map();
   const at = currentAt(state);
-  const protectedTarget = (id: string) =>
-    soldierSafe(state, id, at) || Boolean(protectionFor(state, id, at));
+  const protectedTarget = (id: string) => safeFromDemon(state, id, at);
   for (const source of sources) {
     const ids = state.order.map(String);
     const seat = ids.indexOf(source.id);
@@ -1017,17 +1023,22 @@ export function reconcileNoDashiiPoison(state: GameState) {
 // exists and the dead source is still a Minion (r3015). Recompute after
 // deaths, character changes and source loss.
 export function reconcileVigormortisPoison(state: GameState) {
+  const at = currentAt(state);
   for (const effect of state.effects) {
     if (effect.vigormortis !== true) continue;
     const source = effect.sourceId == null ? null : playerById(state, effect.sourceId);
+    const targetId = effect.targetId == null ? null : String(effect.targetId);
     // The permanent poison outlives its dead source, but not the source's own
     // impairment: a drunk or poisoned dead Minion's ability does nothing, so
     // the neighbour is healthy until the Minion is sober and healthy again.
+    // The Soldier and the Monk's protection also stop the Demon's poison.
     const shouldBeActive = Boolean(
       source &&
       vigormortisRetainsFor(state, source.id) &&
       roleTeam(source.roleId || "") === "minion" &&
-      !isImpaired(state, source.id, currentAt(state)),
+      !isImpaired(state, source.id, at) &&
+      targetId !== null &&
+      !safeFromDemon(state, targetId, at),
     );
     if (effect.active !== shouldBeActive) effect.active = shouldBeActive;
   }
