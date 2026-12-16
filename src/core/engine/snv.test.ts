@@ -3045,15 +3045,16 @@ test("a Snakecharmer swap keeps the explicit Evil Twin pair across export and re
   );
 });
 
-test("a Pit-Hag Demon and Snakecharmer swap keep a two-good Evil Twin pair across export and re-import round-trip (SNV-SNAKECHARMER-01, SNV-EVILTWIN-01, SNV-PITHAG-01)", () => {
-  const AT = "2026-12-12T12:00:00.000Z";
-  const state = createGame(11, { clock: { now: () => AT } });
+const TWIN_AT = "2026-12-12T12:00:00.000Z";
+
+function twoGoodTwinGame() {
+  const state = createGame(11, { clock: { now: () => TWIN_AT } });
   const runtime = createRuntime();
   let sent = 0;
   const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
     const result = applyCommand(
       state,
-      { id: "twin-pithag-swap-" + ++sent, type, payload, at: AT },
+      { id: "twin-pithag-swap-" + ++sent, type, payload, at: TWIN_AT },
       runtime,
     );
     assert.equal(result.status, "allowed", type + ": " + JSON.stringify(result));
@@ -3126,14 +3127,19 @@ test("a Pit-Hag Demon and Snakecharmer swap keep a two-good Evil Twin pair acros
   const snake = state.night.queue.find((step) => step.roleId === "snakecharmer" && !step.done);
   assert.ok(snake);
   run("completeNightStep", { key: snake.key, targetIds: [evilTwin] });
+  return state;
+}
+
+test("a Pit-Hag Demon and Snakecharmer swap keep a two-good Evil Twin pair across export and re-import round-trip (SNV-SNAKECHARMER-01, SNV-EVILTWIN-01, SNV-PITHAG-01)", () => {
+  const state = twoGoodTwinGame();
   assert.equal(state.setup.evilTwinGoodPlayerId, "1");
   assert.equal(state.setup.evilTwinPlayerId, "7");
   assert.equal(realTeamOf(state.players["1"]), "good");
   assert.equal(realTeamOf(state.players["7"]), "good");
   assert.equal(journalIntegrity(state), null);
 
-  const restored = importGame(exportGame(state, { clock: { now: () => AT } }), {
-    clock: { now: () => AT },
+  const restored = importGame(exportGame(state, { clock: { now: () => TWIN_AT } }), {
+    clock: { now: () => TWIN_AT },
   });
   if (!restored.ok) assert.fail(restored.error);
   assert.deepEqual(
@@ -3141,6 +3147,46 @@ test("a Pit-Hag Demon and Snakecharmer swap keep a two-good Evil Twin pair acros
       restored.state.setup.evilTwinGoodPlayerId,
       restored.state.setup.evilTwinPlayerId,
       journalIntegrity(restored.state),
+    ],
+    ["1", "7", null],
+  );
+});
+
+test("a store import keeps a two-good Evil Twin pair across reload (SNV-EVILTWIN-04)", () => {
+  const state = twoGoodTwinGame();
+  assert.equal(realTeamOf(state.players["3"]), "evil");
+  const exported = exportGame(state, { clock: { now: () => TWIN_AT } });
+  const storage = revealStorage();
+  const game = createGameStore(revealStorePorts(storage));
+  const prepared = game.prepare({ type: "importGame", payload: { text: exported } });
+  assert.equal(prepared.ok, true, prepared.ok ? "" : prepared.reason);
+  if (!prepared.ok) return;
+  assert.equal(game.dispatch(prepared.command).status, "allowed");
+
+  const reloaded = createGameStore(revealStorePorts(storage));
+  assert.deepEqual(
+    [
+      reloaded.state.setup.evilTwinGoodPlayerId,
+      reloaded.state.setup.evilTwinPlayerId,
+      journalIntegrity(reloaded.state),
+    ],
+    ["1", "7", null],
+  );
+  assert.equal(reloaded.canUndo(), false, "an import starts a new history");
+
+  const repeat = reloaded.prepare({
+    type: "importGame",
+    payload: { text: reloaded.exportGame() },
+  });
+  assert.equal(repeat.ok, true, repeat.ok ? "" : repeat.reason);
+  if (!repeat.ok) return;
+  assert.equal(reloaded.dispatch(repeat.command).status, "allowed");
+  const again = createGameStore(revealStorePorts(storage));
+  assert.deepEqual(
+    [
+      again.state.setup.evilTwinGoodPlayerId,
+      again.state.setup.evilTwinPlayerId,
+      journalIntegrity(again.state),
     ],
     ["1", "7", null],
   );
