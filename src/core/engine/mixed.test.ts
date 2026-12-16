@@ -11,6 +11,7 @@ import {
   MINSTREL_EXECUTION_CYCLE_RULESET_VERSION,
   RULESET_VERSION,
   SV_MAYOR_REDIRECT_RULESET_VERSION,
+  VIGORMORTIS_MONK_CHOICE_RULESET_VERSION,
 } from "./command-versions.ts";
 import { journalIntegrity } from "./import-integrity.ts";
 import { systemPorts } from "../model/ports.ts";
@@ -1153,6 +1154,160 @@ test("the real Monk step suspends the Vigormortis standing poison and dawn resto
   assert.equal(state.phase, "day");
   assert.equal(poison.active, true, "dawn reconciliation restores the standing poison");
   assert.equal(isImpaired(state, "2"), true, "the neighbour is poisoned through the day");
+});
+
+test("the real Monk step suspends the standing Pukka poison and the Pukka step clears it (TB-MONK-01, BMR-PUKKA-01)", () => {
+  const state = mixedDemonState("monk", "pukka");
+  const atTwo = { phase: "night" as const, number: 2 };
+  const firstPukka = state.night.queue.find((step) => step.roleId === "pukka");
+  assert.ok(firstPukka);
+  assert.equal(completeStep(state, firstPukka.key, { targetIds: ["3"] }).ok, true);
+  assert.equal(isImpaired(state, "3", atTwo), true, "the Pukka poisons its target on night 2");
+
+  state.night.number = 3;
+  state.night.queue = buildMixedNightQueue(state);
+  const at = { phase: "night" as const, number: 3 };
+  const monk = state.night.queue.find((step) => step.roleId === "monk");
+  const pukka = state.night.queue.find((step) => step.roleId === "pukka");
+  assert.ok(monk && pukka);
+  const completed = completeStep(state, monk.key, { targetIds: ["3"] });
+  assert.equal(completed.ok, true, JSON.stringify(completed));
+  assert.equal(
+    isImpaired(state, "3", at),
+    false,
+    "the standing Pukka poison is suspended after the Monk step",
+  );
+
+  const resolved = completeStep(state, pukka.key, { targetIds: ["5"] });
+  assert.equal(resolved.ok, true, JSON.stringify(resolved));
+  assert.equal(state.players["3"].alive, true, "the Monk protection prevents the delayed death");
+  assert.ok(
+    state.log.some((entry) => entry.playerId === "3" && entry.consequence === "prevented"),
+    "the prevention is journaled",
+  );
+  assert.equal(isImpaired(state, "3", at), false, "the victim stays healthy after Pukka resolves");
+  assert.equal(
+    state.effects.some(
+      (effect) =>
+        effect.targetId === "3" &&
+        effect.active !== false &&
+        (effect.kind === "pukka-death" || (effect.kind === "poison" && effect.pukka === true)),
+    ),
+    false,
+    "the Pukka poison and delayed death are cleared",
+  );
+  assert.equal(isImpaired(state, "5", at), true, "the new target is poisoned");
+});
+
+test("an unresolved standing Pukka poison resumes at dawn after protection ends (TB-MONK-01, BMR-PUKKA-01)", () => {
+  const state = mixedDemonState("monk", "pukka");
+  const firstPukka = state.night.queue.find((step) => step.roleId === "pukka");
+  assert.ok(firstPukka);
+  assert.equal(completeStep(state, firstPukka.key, { targetIds: ["3"] }).ok, true);
+  state.night.number = 3;
+  state.night.queue = buildMixedNightQueue(state);
+  const at = { phase: "night" as const, number: 3 };
+  const monk = state.night.queue.find((step) => step.roleId === "monk");
+  assert.ok(monk);
+  assert.equal(completeStep(state, monk.key, { targetIds: ["3"] }).ok, true);
+  assert.equal(isImpaired(state, "3", at), false, "protection suspends the standing poison");
+  // Leave the Pukka step unresolved, for example an Exorcist block, and close
+  // the night: the protection ends and the poison is active again.
+  finishQueueAsFixture(state);
+  const ended = endNight(state);
+  assert.equal(ended.ok, true, JSON.stringify(ended));
+  assert.equal(isImpaired(state, "3"), true, "the standing poison resumes at dawn");
+});
+
+test("a protection-suspended Pukka poison stays cleared after its source changes role (TB-MONK-01, BMR-PUKKA-01)", () => {
+  const state = mixedDemonState("monk", "pukka");
+  const firstPukka = state.night.queue.find((step) => step.roleId === "pukka");
+  assert.ok(firstPukka);
+  assert.equal(completeStep(state, firstPukka.key, { targetIds: ["3"] }).ok, true);
+  state.night.number = 3;
+  state.night.queue = buildMixedNightQueue(state);
+  const at = { phase: "night" as const, number: 3 };
+  const monk = state.night.queue.find((step) => step.roleId === "monk");
+  assert.ok(monk);
+  assert.equal(completeStep(state, monk.key, { targetIds: ["3"] }).ok, true);
+  assert.equal(isImpaired(state, "3", at), false, "protection suspends the standing poison");
+  // The Pit-Hag makes the Pukka a No Dashii; No Dashii reconciliation clears
+  // the old Pukka poison while the protection marker is still on the effect.
+  state.players["6"].roleId = "nodashii";
+  reconcileNoDashiiPoison(state);
+  finishQueueAsFixture(state);
+  const ended = endNight(state);
+  assert.equal(ended.ok, true, JSON.stringify(ended));
+  assert.equal(
+    isImpaired(state, "3"),
+    false,
+    "dawn does not reactivate a poison cleared by another source reconciliation",
+  );
+});
+
+test("a Pukka poison cleared by the Pukka step stays cleared at dawn (TB-MONK-01, BMR-PUKKA-01)", () => {
+  const state = mixedDemonState("monk", "pukka");
+  const firstPukka = state.night.queue.find((step) => step.roleId === "pukka");
+  assert.ok(firstPukka);
+  assert.equal(completeStep(state, firstPukka.key, { targetIds: ["3"] }).ok, true);
+  state.night.number = 3;
+  state.night.queue = buildMixedNightQueue(state);
+  const at = { phase: "night" as const, number: 3 };
+  const monk = state.night.queue.find((step) => step.roleId === "monk");
+  const pukka = state.night.queue.find((step) => step.roleId === "pukka");
+  assert.ok(monk && pukka);
+  assert.equal(completeStep(state, monk.key, { targetIds: ["3"] }).ok, true);
+  assert.equal(isImpaired(state, "3", at), false, "protection suspends the standing poison");
+  assert.equal(completeStep(state, pukka.key, { targetIds: ["5"] }).ok, true);
+  assert.equal(isImpaired(state, "3", at), false, "the Pukka step clears the protected poison");
+  finishQueueAsFixture(state);
+  const ended = endNight(state);
+  assert.equal(ended.ok, true, JSON.stringify(ended));
+  assert.equal(isImpaired(state, "3"), false, "dawn does not revive the cleared Pukka poison");
+  assert.equal(
+    state.effects.some(
+      (effect) =>
+        effect.targetId === "3" &&
+        effect.active !== false &&
+        (effect.kind === "pukka-death" || (effect.kind === "poison" && effect.pukka === true)),
+    ),
+    false,
+    "the cleared Pukka effects stay inactive after dawn",
+  );
+  assert.equal(
+    isImpaired(state, "5"),
+    true,
+    "the new target keeps its Pukka poison through the day",
+  );
+});
+
+test("a journal recorded before the Pukka protection lifecycle identity keeps its standing poison (TB-MONK-01, BMR-PUKKA-01)", () => {
+  for (const version of [
+    DEMON_PROTECTION_RULESET_VERSION,
+    VIGORMORTIS_MONK_CHOICE_RULESET_VERSION,
+  ]) {
+    const state = mixedDemonState("monk", "pukka");
+    const firstPukka = state.night.queue.find((step) => step.roleId === "pukka");
+    assert.ok(firstPukka);
+    assert.equal(completeStep(state, firstPukka.key, { targetIds: ["3"] }).ok, true);
+    state.night.number = 3;
+    state.night.queue = buildMixedNightQueue(state);
+    const at = { phase: "night" as const, number: 3 };
+    const monk = state.night.queue.find((step) => step.roleId === "monk");
+    assert.ok(monk);
+    const completed = applyCommand(state, {
+      id: "legacy-pukka-monk-" + version,
+      type: "completeNightStep",
+      payload: { key: monk.key, targetIds: ["3"] },
+      rulesetVersion: version,
+    });
+    assert.equal(completed.status, "allowed", JSON.stringify(completed));
+    assert.equal(
+      isImpaired(state, "3", at),
+      true,
+      version + " kept the standing Pukka poison active after the Monk step",
+    );
+  }
 });
 
 test("journals recorded before the demon-protection identity keep their old guardian and poison behavior", () => {

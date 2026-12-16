@@ -1,10 +1,10 @@
 import type { DeadAt, Effect, GameState } from "../model/types.ts";
-import { playerById } from "../model/state.ts";
+import { hasAbility, playerById } from "../model/state.ts";
 
 import { currentAt, cycleOf } from "./context.ts";
 import { kill, checkWin } from "./death.ts";
 import { effectActive, safeFromDemon } from "./effects.ts";
-import { protectsFromDemonHarm } from "./command-versions.ts";
+import { protectsFromDemonHarm, reconcilesProtectedPukkaPoison } from "./command-versions.ts";
 import { systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 
@@ -58,10 +58,50 @@ export function resolvePukkaDeath(
   for (const effect of state.effects) {
     if (effect.sourceId !== pending.sourceId || effect.targetId !== pending.targetId) continue;
     if (effect.kind === "pukka-death" || (effect.kind === "poison" && effect.pukka === true)) {
-      effect.active = false;
+      clearPukkaEffect(effect);
     }
   }
   return { targetId: pending.targetId, death, skipped: !wasAlive, prevented: wasAlive && !death };
+}
+
+// The standing Pukka poison is a harmful effect of the Demon's ability, so a
+// protected target is healthy while the Monk or the Soldier protection works.
+// The marker separates a suspended poison from one already cleared by the
+// delayed death or a self-target release.
+const PROTECTION_SUSPENDED = "protection";
+
+export function clearPukkaEffect(effect: Effect) {
+  effect.active = false;
+  if (effect.suspended === PROTECTION_SUSPENDED) delete effect.suspended;
+}
+
+// Recompute the standing Pukka poison under protection: suspend it while the
+// target is safe from the Demon and resume it once protection ends, following
+// the source's health through the effect graph (Monk r3257, Soldier r3260).
+export function reconcilePukkaPoison(state: GameState, version?: string) {
+  if (!protectsFromDemonHarm(version) || !reconcilesProtectedPukkaPoison(version)) return;
+  const at = currentAt(state);
+  for (const effect of state.effects) {
+    if (effect.kind !== "poison" || effect.pukka !== true || effect.targetId == null) continue;
+    const source = effect.sourceId == null ? null : playerById(state, effect.sourceId);
+    if (effect.suspended === PROTECTION_SUSPENDED && !hasAbility(source, "pukka")) {
+      // Another role owns the source now; its reconciliation cleared this
+      // Pukka poison and the old protection marker must not revive it.
+      delete effect.suspended;
+      continue;
+    }
+    if (safeFromDemon(state, String(effect.targetId), at)) {
+      if (effect.active !== false) {
+        effect.active = false;
+        effect.suspended = PROTECTION_SUSPENDED;
+      }
+      continue;
+    }
+    if (effect.suspended === PROTECTION_SUSPENDED) {
+      effect.active = true;
+      delete effect.suspended;
+    }
+  }
 }
 
 // A self-target suspension waits for the Pukka to become healthy; resolve it

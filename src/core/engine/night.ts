@@ -144,6 +144,7 @@ import {
   completeBmrStep,
   professorTargetLegal,
 } from "./bmr.ts";
+import { reconcilePukkaPoison } from "./pukka.ts";
 import {
   appendSvConditionalSteps,
   buildSvNightQueue,
@@ -1312,6 +1313,7 @@ export function finishStep(
   ) {
     reconcileNoDashiiPoison(state, ports.rulesetVersion);
     reconcileVigormortisPoison(state, ports.rulesetVersion);
+    reconcilePukkaPoison(state, ports.rulesetVersion);
   }
   const actor = step.actorId ? playerById(state, step.actorId) : null;
   const drunkFailed = actor?.roleId === "drunk" ? drunkAnswerIsFalse(state, step, ports) : true;
@@ -1477,6 +1479,7 @@ export function endNight(state: GameState, ports: CommandExecutionContext = syst
   if (protectsFromDemonHarm(ports.rulesetVersion)) {
     reconcileNoDashiiPoison(state, ports.rulesetVersion);
     reconcileVigormortisPoison(state, ports.rulesetVersion);
+    reconcilePukkaPoison(state, ports.rulesetVersion);
   }
   addLog(
     state,
