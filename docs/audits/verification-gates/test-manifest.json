@@ -8012,6 +8012,11 @@
       "name": "a Snake Charmer who swaps with a good Demon leaves both good (SNV-SNAKECHARMER-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a Snakecharmer swap keeps the explicit Evil Twin pair across export and re-import round-trip (SNV-SNAKECHARMER-01, SNV-EVILTWIN-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Snakecharmer swap keeps the explicit Evil Twin pair across export and re-import round-trip (SNV-SNAKECHARMER-01, SNV-EVILTWIN-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a sober Dreamer offers only the target's character with an opposite-kind character (SNV-DREAMER-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a sober Dreamer offers only the target's character with an opposite-kind character (SNV-DREAMER-01)"

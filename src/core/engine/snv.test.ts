@@ -2988,7 +2988,7 @@ test("an imported save resolves the twin pair before a swap", () => {
   assert.equal(next.winner && next.winner.reason, "evil-twin");
 });
 
-test("a Snakecharmer swap keeps the explicit Evil Twin pair through export and import (SNV-SNAKECHARMER-01, SNV-EVILTWIN-01)", () => {
+test("a Snakecharmer swap keeps the explicit Evil Twin pair across export and re-import round-trip (SNV-SNAKECHARMER-01, SNV-EVILTWIN-01)", () => {
   const AT = "2026-12-12T12:00:00.000Z";
   const script = {
     id: "custom-snakecharmer-twin",
