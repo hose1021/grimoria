@@ -1219,6 +1219,68 @@ test("an unresolved standing Pukka poison resumes at dawn after protection ends 
   assert.equal(isImpaired(state, "3"), true, "the standing poison resumes at dawn");
 });
 
+test("a protection-suspended Pukka poison stays cleared after its source changes role (TB-MONK-01, BMR-PUKKA-01)", () => {
+  const state = mixedDemonState("monk", "pukka");
+  const firstPukka = state.night.queue.find((step) => step.roleId === "pukka");
+  assert.ok(firstPukka);
+  assert.equal(completeStep(state, firstPukka.key, { targetIds: ["3"] }).ok, true);
+  state.night.number = 3;
+  state.night.queue = buildMixedNightQueue(state);
+  const at = { phase: "night" as const, number: 3 };
+  const monk = state.night.queue.find((step) => step.roleId === "monk");
+  assert.ok(monk);
+  assert.equal(completeStep(state, monk.key, { targetIds: ["3"] }).ok, true);
+  assert.equal(isImpaired(state, "3", at), false, "protection suspends the standing poison");
+  // The Pit-Hag makes the Pukka a No Dashii; No Dashii reconciliation clears
+  // the old Pukka poison while the protection marker is still on the effect.
+  state.players["6"].roleId = "nodashii";
+  reconcileNoDashiiPoison(state);
+  finishQueueAsFixture(state);
+  const ended = endNight(state);
+  assert.equal(ended.ok, true, JSON.stringify(ended));
+  assert.equal(
+    isImpaired(state, "3"),
+    false,
+    "dawn does not reactivate a poison cleared by another source reconciliation",
+  );
+});
+
+test("a Pukka poison cleared by the Pukka step stays cleared at dawn (TB-MONK-01, BMR-PUKKA-01)", () => {
+  const state = mixedDemonState("monk", "pukka");
+  const firstPukka = state.night.queue.find((step) => step.roleId === "pukka");
+  assert.ok(firstPukka);
+  assert.equal(completeStep(state, firstPukka.key, { targetIds: ["3"] }).ok, true);
+  state.night.number = 3;
+  state.night.queue = buildMixedNightQueue(state);
+  const at = { phase: "night" as const, number: 3 };
+  const monk = state.night.queue.find((step) => step.roleId === "monk");
+  const pukka = state.night.queue.find((step) => step.roleId === "pukka");
+  assert.ok(monk && pukka);
+  assert.equal(completeStep(state, monk.key, { targetIds: ["3"] }).ok, true);
+  assert.equal(isImpaired(state, "3", at), false, "protection suspends the standing poison");
+  assert.equal(completeStep(state, pukka.key, { targetIds: ["5"] }).ok, true);
+  assert.equal(isImpaired(state, "3", at), false, "the Pukka step clears the protected poison");
+  finishQueueAsFixture(state);
+  const ended = endNight(state);
+  assert.equal(ended.ok, true, JSON.stringify(ended));
+  assert.equal(isImpaired(state, "3"), false, "dawn does not revive the cleared Pukka poison");
+  assert.equal(
+    state.effects.some(
+      (effect) =>
+        effect.targetId === "3" &&
+        effect.active !== false &&
+        (effect.kind === "pukka-death" || (effect.kind === "poison" && effect.pukka === true)),
+    ),
+    false,
+    "the cleared Pukka effects stay inactive after dawn",
+  );
+  assert.equal(
+    isImpaired(state, "5"),
+    true,
+    "the new target keeps its Pukka poison through the day",
+  );
+});
+
 test("a journal recorded before the Pukka protection lifecycle identity keeps its standing poison (TB-MONK-01, BMR-PUKKA-01)", () => {
   for (const version of [
     DEMON_PROTECTION_RULESET_VERSION,

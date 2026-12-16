@@ -1,5 +1,5 @@
 import type { DeadAt, Effect, GameState } from "../model/types.ts";
-import { playerById } from "../model/state.ts";
+import { hasAbility, playerById } from "../model/state.ts";
 
 import { currentAt, cycleOf } from "./context.ts";
 import { kill, checkWin } from "./death.ts";
@@ -83,6 +83,13 @@ export function reconcilePukkaPoison(state: GameState, version?: string) {
   const at = currentAt(state);
   for (const effect of state.effects) {
     if (effect.kind !== "poison" || effect.pukka !== true || effect.targetId == null) continue;
+    const source = effect.sourceId == null ? null : playerById(state, effect.sourceId);
+    if (effect.suspended === PROTECTION_SUSPENDED && !hasAbility(source, "pukka")) {
+      // Another role owns the source now; its reconciliation cleared this
+      // Pukka poison and the old protection marker must not revive it.
+      delete effect.suspended;
+      continue;
+    }
     if (safeFromDemon(state, String(effect.targetId), at)) {
       if (effect.active !== false) {
         effect.active = false;

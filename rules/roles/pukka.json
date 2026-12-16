@@ -28,6 +28,14 @@
         {
           "file": "src/core/engine/mixed.test.ts",
           "name": "an unresolved standing Pukka poison resumes at dawn after protection ends (TB-MONK-01, BMR-PUKKA-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a protection-suspended Pukka poison stays cleared after its source changes role (TB-MONK-01, BMR-PUKKA-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Pukka poison cleared by the Pukka step stays cleared at dawn (TB-MONK-01, BMR-PUKKA-01)"
         }
       ]
     },

@@ -6987,6 +6987,16 @@
       "name": "a poisoned Vortox gives true information again (SNV-VORTOX-02)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::a protection-suspended Pukka poison stays cleared after its source changes role (TB-MONK-01, BMR-PUKKA-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a protection-suspended Pukka poison stays cleared after its source changes role (TB-MONK-01, BMR-PUKKA-01)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a Pukka poison cleared by the Pukka step stays cleared at dawn (TB-MONK-01, BMR-PUKKA-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a Pukka poison cleared by the Pukka step stays cleared at dawn (TB-MONK-01, BMR-PUKKA-01)"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::a Sects & Violets information role keeps its own Vortox answer (SNV-VORTOX-02)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a Sects & Violets information role keeps its own Vortox answer (SNV-VORTOX-02)"
