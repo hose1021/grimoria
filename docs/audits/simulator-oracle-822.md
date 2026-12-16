@@ -15,7 +15,7 @@ Expand the seeded simulator and independent rule oracle across TB, BMR, S&V, AL 
   - `--wrong-expected <RULE_ID>` is the committed negative-control switch: it inverts one rule's expectation so the oracle path proves it fails with a seed and replay line.
   - `--coverage-out <path>` writes the machine-readable coverage report: scenarios, rules, roles, interactions, choices, commands, invariants, draws, environment and seed range.
 - `scripts/simulate.test.ts`
-  - Negative-control tests for single-worker and parallel workers (`TB-CHEF-01`, seed 3007), AL VS AL/mixed carousel and Storyteller-choice coverage, source-independence over the oracle section, and coverage-artifact reporting. The registry test asserts the complete 49-rule oracle ID set (including `CAR-*` and dynamic Washerwoman/Librarian/Investigator IDs), checks each rule is registered with a pinned revision or app contract and asserting test, and checks that the committed coverage artifact exercises every listed rule.
+  - Negative-control tests for single-worker and parallel workers (`TB-CHEF-01`, seed 3007), the Town Crier nomination-time regression (seed 100065 with a `SNV-TOWNCRIER-01` wrong-expected control), AL VS AL/mixed carousel and Storyteller-choice coverage, source-independence over the oracle section, and coverage-artifact reporting. The registry test asserts the complete 49-rule oracle ID set (including `CAR-*` and dynamic Washerwoman/Librarian/Investigator IDs), checks each rule is registered with a pinned revision or app contract and asserting test, and checks that the committed coverage artifact exercises every listed rule.
 
 ## Independent oracle
 
@@ -63,12 +63,12 @@ EXIT:1
 
 The deliberately wrong expectation fails with seed `3007` and its replay line. The same seed without `--wrong-expected` reports `discrepancies=0`. The negative control is forwarded to worker children, so `--games 4 --seed 3007 --script tb --workers 2 --wrong-expected TB-CHEF-01` also exits non-zero and reports `FINDING TB-CHEF-01 seed=3007`.
 
-The Juggler oracle now checks the night answer against the recorded correct count at the `completeNightStep` juggler step (skipping Vortox, impaired, and Spy/Recluse registration cases), and day guesses draw roles from the current script roles. Protection-effect skips are narrowed to active `protected` effects on the relevant targets, with Sailor included among protection roles.
+The Juggler oracle now checks the night answer against the recorded correct count at the `completeNightStep` juggler step (skipping Vortox, impaired, and Spy/Recluse registration cases), and day guesses draw roles from the current script roles. Protection-effect skips are narrowed to active `protected` effects on the relevant targets, with Sailor included among protection roles. The Town Crier oracle reads each nomination's recorded `minionNomination` fact instead of the nominator's current role, so a Minion swapped by the Barber after nominating keeps the true answer; seed 100065 replays with 0 discrepancies and `--wrong-expected SNV-TOWNCRIER-01` still fails with `FINDING SNV-TOWNCRIER-01 seed=100065`.
 
 ```text
 $ node --test scripts/simulate.test.ts
-ℹ tests 12
-ℹ pass 12
+ℹ tests 13
+ℹ pass 13
 ℹ fail 0
 ```
 
@@ -81,23 +81,23 @@ $ node scripts/simulate.ts --games 2000 --seed 100000 --script all --workers 16 
 ...
 oracle: checked=48375 ... discrepancies=0
 invariants: validateState=137566 rejection=2000 revision=137566 privacy=137566 projection=1526307 replay=1987 roundTrip=1987 undo=1987
-games=2000 seed=100000 script=all workers=16 elapsedMs=135969 perGameMs=68
+games=2000 seed=100000 script=all workers=16 elapsedMs=154068 perGameMs=77
 coverage: scripts={"alvsal":400,"bmr":400,"mixed":400,"snv":400,"tb":400} roles=82 ...
 ```
 
 - Fixed seed range: `100000..101999`.
 - Scenarios: 400 games each for TB, BMR, S&V, AL VS AL and certified mixed.
-- Implementation HEAD: `0f1ec0c6402c02c6e456821bd0432b9ae9585ad9`; the artifact `commitSha` records that clean implementation HEAD. Behavioral coverage in the artifact: 49 rule IDs and 48,375 oracle checks; 82 roles (including 50 `SNV-JUGGLER-01` checks); 13 interaction pairs encountered (`alhadikhia+scarletwoman`, `balloonist+marionette`, `banshee+vortox`, `baron+plaguedoctor`, `chambermaid+mathematician`, `drunk+mathematician`, `fanggu+scarletwoman`, `goon+pithag`, `lunatic+mathematician`, `marionette+plaguedoctor`, `mastermind+vigormortis`, `plaguedoctor+spy`, `recluse+sage`); choice coverage includes alignment 526, character 99, number 1069, one-of-two 183, player 797, player-pair 27, role-pair 1287, yes-no 447, Al-Hadikhia live-choices 685, Harpy kill 122, Harpy none 118, redirect 66 and execution 225.
+- Implementation HEAD: `6a9e48b9661a770dbcf2e95fa01481d87b9cdf94`; the artifact `commitSha` records that clean implementation HEAD. Behavioral coverage in the artifact: 49 rule IDs and 48,375 oracle checks; 82 roles (including 50 `SNV-JUGGLER-01` checks); 13 interaction pairs encountered (`alhadikhia+scarletwoman`, `balloonist+marionette`, `banshee+vortox`, `baron+plaguedoctor`, `chambermaid+mathematician`, `drunk+mathematician`, `fanggu+scarletwoman`, `goon+pithag`, `lunatic+mathematician`, `marionette+plaguedoctor`, `mastermind+vigormortis`, `plaguedoctor+spy`, `recluse+sage`); choice coverage includes alignment 526, character 99, number 1069, one-of-two 183, player 797, player-pair 27, role-pair 1287, yes-no 447, Al-Hadikhia live-choices 685, Harpy kill 122, Harpy none 118, redirect 66 and execution 225.
 - Failures: `0`. Oracle discrepancies: `0`. Draws: `13` (`draw:no-progress` 12 seeds; `draw:no-legal-step:chambermaid` seed 101576, where no legal pair of other living players exists). These are classified draws, not unreported failures.
 - Artifact: `docs/audits/simulator-oracle-822-coverage.json`.
 
-Measured throughput is `68 ms` wall-clock per game at 16 workers (`135969 ms / 2000`).
+Measured throughput is `77 ms` wall-clock per game at 16 workers (`154068 ms / 2000`).
 
 Owner directive: do not run 100,000 simulations. The 2,000 fixed-seed all-script coverage run above is the documented evidence for #822; no 100,000-seed run is required, planned or pending.
 
 ## Checks
 
-- `node --test scripts/simulate.test.ts` - pass (12/12)
+- `node --test scripts/simulate.test.ts` - pass (13/13)
 - `npm test` - pass (2181 tests)
 - `npm run typecheck` - pass
 - `npm run lint` - pass (in `npm run verify`)

@@ -1,6 +1,6 @@
 {
   "tool": "scripts/simulate.ts",
-  "commitSha": "0f1ec0c6402c02c6e456821bd0432b9ae9585ad9",
+  "commitSha": "6a9e48b9661a770dbcf2e95fa01481d87b9cdf94",
   "rulesetVersion": "tb-bmr-snv-2026-12-15",
   "environment": {
     "node": "v26.13.0",
@@ -15,8 +15,8 @@
     100000,
     101999
   ],
-  "elapsedMs": 135969,
-  "perGameMs": 68,
+  "elapsedMs": 154068,
+  "perGameMs": 77,
   "invariants": {
     "validateState": 137566,
     "rejection": 2000,
