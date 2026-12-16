@@ -10,7 +10,13 @@ contract to its existing browser case. The same remediation removed
 `ROLE-TINKER-007` because the pinned Tinker.r3282 source has no such sentence
 (its atomic mapping is recorded in `removed-verification.json`), and mapped
 `ROLE-MONK-005` and `ROLE-SOLDIER-002` after the mixed-script Demon
-protection tests were added. No exception in this review is accepted yet.
+protection tests were added (Monk and Soldier became engine-verified, Tinker
+was unsupported and removed, and UI-018 was mapped). The initial independent
+row-by-row review approved 223 rows and rejected 24; after remediation the
+re-review passed (final round 3 PASS at `413e8bd9`). The remaining 243 rows
+were independently reviewed and owner-approved on 2026-12-16 per #825 comment
+7778022131. No waiver was granted for any confirmed in-scope gameplay, data or
+privacy defect.
 
 ## Per-row registers
 
@@ -30,8 +36,8 @@ Each review object records:
 | `reviewedBy` / `reviewedAt` | The implementer review author and date; automatic or bootstrap names are rejected. |
 | `disposition` | `non-mechanical`, `out-of-scope`, `evidence-mapped`, `mechanical-gap`, `shared-surface`, `missing-screen-test` or `app-internal-surface`. |
 | `risk` | `low`, `medium` or `high`, based on the consequence of the remaining evidence gap. |
-| `independentReview` | `pending` until the independent PR reviewer signs the register. |
-| `ownerApproval` | `pending` until the owner answers #825 question 2. `approved` requires an owner reference and a completed independent review. |
+| `independentReview` | `approved` after the independent row-by-row review; `pending` before review. |
+| `ownerApproval` | `approved` with an `ownerReference` and a completed independent review; `pending` before the owner answers #825 question 2. |
 | `expiresOn` | `2027-06-30`; every row is reviewed again at the next release or expiry, whichever comes first. |
 
 ## Dispositions and counts (2026-12-16)
@@ -56,13 +62,19 @@ without behavioral evidence.
 
 ## Owner decision and independent review status
 
-All 243 rows are explicitly **pending owner approval** (`ownerApproval:
-"pending"`, `decidedBy: "pending-owner-approval (#825)"`). The owner's #825
-question 2 decides whether these justified exceptions are accepted for v1.0.0;
-this review does not claim that acceptance. The independent PR reviewer must
-also confirm the per-row dispositions and risks before the register is signed.
-The checker fails an `approved` row without an owner reference and a completed
-independent review.
+All 243 remaining rows are **independently reviewed and owner-approved**
+(`review.independentReview: "approved"`, `review.ownerApproval: "approved"`,
+`review.ownerReference: "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131"`,
+`decidedBy: "Owner approval 2026-12-16 (#825 comment 7778022131)"`). The
+independent row-by-row review initially approved 223 rows and rejected 24; the
+remediation re-review passed in rounds 1 and 2 and final round 3 PASS at
+`413e8bd9`. Four rows were removed or mapped: `ROLE-MONK-005` and
+`ROLE-SOLDIER-002` became engine-verified, `ROLE-TINKER-007` was unsupported
+and removed, and `UI-018` was mapped to its existing browser case. The owner
+approved the justified remaining 243 exceptions on 2026-12-16 under #825
+question 2 (comment 7778022131), with no waivers for confirmed in-scope
+gameplay, data or privacy defects. The checker fails an `approved` row without
+an owner reference and a completed independent review.
 
 Any confirmed in-scope gameplay, data-loss or privacy defect remains a defect,
 not an exception: the `mechanical-gap` disposition exists for those rows, and

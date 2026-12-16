@@ -32,6 +32,7 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Multiple copies of one character are not modelled: the engine deals each character once, so the other-editions rule has no state to assert. The pinned text presents it as an other-edition example.",
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
       "evidence": [
         "wiki: docs/official/wiki/Courtier.r3299.wikitext § How to Run — 'In other editions, there can be multiple copies of the same character in play.'",
         "code: src/core/model/rules.ts:BMR — one entry per character; roleHolder returns the single holder.",
@@ -40,8 +41,9 @@
       "review": {
         "reviewedBy": "Implement823",
         "reviewedAt": "2026-12-16",
-        "independentReview": "pending",
-        "ownerApproval": "pending",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
         "risk": "low",
         "expiresOn": "2027-06-30",
         "disposition": "out-of-scope",
@@ -60,6 +62,7 @@
       },
       "status": "non-mechanical-exception",
       "reason": "No Bad Moon Rising character wakes a Demon through a second ability, and the pinned text calls this a cross-edition interaction; the block closes only the Demon's own step, so the conditional has no reachable BMR path.",
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
       "evidence": [
         "wiki: docs/official/wiki/Exorcist.r3309.wikitext § How to Run — 'This may be relevant if using the Exorcist with characters from other editions.'",
         "code: src/core/roles/exorcist/role.ts — emits block-demon for the chosen Demon's own step.",
@@ -68,8 +71,9 @@
       "review": {
         "reviewedBy": "Implement823",
         "reviewedAt": "2026-12-16",
-        "independentReview": "pending",
-        "ownerApproval": "pending",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
         "risk": "low",
         "expiresOn": "2027-06-30",
         "disposition": "non-mechanical",
@@ -88,6 +92,7 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Whether a statement is definite, audible and understood is a table judgement with no engine state; the engine records only the Host's truth answer.",
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
       "evidence": [
         "wiki: docs/official/wiki/Gossip.r3302.wikitext § Summary.",
         "code: src/core/engine/day.ts:gossipStatement — records a boolean truth.",
@@ -96,8 +101,9 @@
       "review": {
         "reviewedBy": "Implement823",
         "reviewedAt": "2026-12-16",
-        "independentReview": "pending",
-        "ownerApproval": "pending",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
         "risk": "low",
         "expiresOn": "2027-06-30",
         "disposition": "non-mechanical",
@@ -116,6 +122,7 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Storyteller advice about choosing a victim that will actually die; no engine state or test can encode it.",
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
       "evidence": [
         "wiki: docs/official/wiki/Gossip.r3302.wikitext § How to Run.",
         "gap: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-GOSSIP-007."
@@ -123,8 +130,9 @@
       "review": {
         "reviewedBy": "Implement823",
         "reviewedAt": "2026-12-16",
-        "independentReview": "pending",
-        "ownerApproval": "pending",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
         "risk": "low",
         "expiresOn": "2027-06-30",
         "disposition": "non-mechanical",
@@ -143,6 +151,7 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Whether players learn that the Demon died is a public-information fact; the engine enforces it only by not declaring a winner, and there is no player-facing 'learned' state to assert.",
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
       "evidence": [
         "test: src/core/engine/bmr.test.ts::the Mastermind extends the game by one day after a Demon execution (BMR-MASTERMIND-01) — no winner is set when the Demon dies.",
         "gap: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-MASTERMIND-002."
@@ -150,8 +159,9 @@
       "review": {
         "reviewedBy": "Implement823",
         "reviewedAt": "2026-12-16",
-        "independentReview": "pending",
-        "ownerApproval": "pending",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
         "risk": "low",
         "expiresOn": "2027-06-30",
         "disposition": "non-mechanical",
@@ -170,6 +180,7 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Table advice and the player's own decision; the engine has no advice state.",
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
       "evidence": [
         "wiki: docs/official/wiki/Moonchild.r3281.wikitext § Summary.",
         "gap: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-MOONCHILD-004."
@@ -177,8 +188,9 @@
       "review": {
         "reviewedBy": "Implement823",
         "reviewedAt": "2026-12-16",
-        "independentReview": "pending",
-        "ownerApproval": "pending",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
         "risk": "low",
         "expiresOn": "2027-06-30",
         "disposition": "non-mechanical",
@@ -197,6 +209,7 @@
       },
       "status": "non-mechanical-exception",
       "reason": "The survival is a Storyteller choice; the engine exposes it as a host-choice flag and offers only the legal option.",
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
       "evidence": [
         "test: src/core/engine/engine.test.ts::the Pacifist survival flag is legal only for a good target with a sober Pacifist (BMR-PACIFIST-01).",
         "code: src/core/roles/pacifist/role.ts — the execution capability returns 'survives'."
@@ -204,8 +217,9 @@
       "review": {
         "reviewedBy": "Implement823",
         "reviewedAt": "2026-12-16",
-        "independentReview": "pending",
-        "ownerApproval": "pending",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
         "risk": "low",
         "expiresOn": "2027-06-30",
         "disposition": "non-mechanical",
@@ -224,6 +238,7 @@
       },
       "status": "covered-but-unmapped",
       "reason": "The engine stores the Pacifist survival as secret and the execution log marks the execution prevented; the BMR-PACIFIST-01 test asserts both, so the group learns the fact without the cause.",
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
       "evidence": [
         "test: src/core/engine/engine.test.ts::the Pacifist survival flag is legal only for a good target with a sober Pacifist (BMR-PACIFIST-01).",
         "wiki: docs/official/wiki/Pacifist.r3290.wikitext § Summary."
@@ -231,8 +246,9 @@
       "review": {
         "reviewedBy": "Implement823",
         "reviewedAt": "2026-12-16",
-        "independentReview": "pending",
-        "ownerApproval": "pending",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
         "risk": "medium",
         "expiresOn": "2027-06-30",
         "disposition": "evidence-mapped",
@@ -251,6 +267,7 @@
       },
       "status": "covered-but-unmapped",
       "reason": "A surviving execution still records the day's execution; the generic execution test and the Pacifist survival path prove it, with no Pacifist mapping.",
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
       "evidence": [
         "test: src/core/engine/engine.test.ts::execution is an execution event, not automatically a death (SYS-WINS-01).",
         "test: src/core/engine/bmr.test.ts::a good player who survives the Mastermind extra-day execution still loses (BMR-MASTERMIND-01) — the Pacifist spares the execution and the day still resolves."
@@ -258,8 +275,9 @@
       "review": {
         "reviewedBy": "Implement823",
         "reviewedAt": "2026-12-16",
-        "independentReview": "pending",
-        "ownerApproval": "pending",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
         "risk": "medium",
         "expiresOn": "2027-06-30",
         "disposition": "evidence-mapped",
@@ -278,6 +296,7 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Traveller exile is not modelled; the rule states a non-effect for a mechanic outside the supported scripts.",
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
       "evidence": [
         "code: no Traveller/exile path in src/core/engine.",
         "gap: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-PACIFIST-004."
@@ -285,8 +304,9 @@
       "review": {
         "reviewedBy": "Implement823",
         "reviewedAt": "2026-12-16",
-        "independentReview": "pending",
-        "ownerApproval": "pending",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
         "risk": "low",
         "expiresOn": "2027-06-30",
         "disposition": "non-mechanical",
@@ -305,6 +325,7 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Storyteller advice about how often to use the ability; no engine behaviour.",
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
       "evidence": [
         "wiki: docs/official/wiki/Pacifist.r3290.wikitext § How to Run.",
         "gap: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-PACIFIST-005."
@@ -312,8 +333,9 @@
       "review": {
         "reviewedBy": "Implement823",
         "reviewedAt": "2026-12-16",
-        "independentReview": "pending",
-        "ownerApproval": "pending",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
         "risk": "low",
         "expiresOn": "2027-06-30",
         "disposition": "non-mechanical",
@@ -332,6 +354,7 @@
       },
       "status": "non-mechanical-exception",
       "reason": "The dawn announcement of deaths and returns without causes is Storyteller speech; the engine records the events but has no announcement contract for this role.",
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
       "evidence": [
         "wiki: docs/official/wiki/Shabaloth.r3265.wikitext § How to Run.",
         "gap: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-SHABALOTH-006."
@@ -339,8 +362,9 @@
       "review": {
         "reviewedBy": "Implement823",
         "reviewedAt": "2026-12-16",
-        "independentReview": "pending",
-        "ownerApproval": "pending",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
         "risk": "low",
         "expiresOn": "2027-06-30",
         "disposition": "non-mechanical",
@@ -359,6 +383,7 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Storyteller advice about how often to regurgitate; no engine behaviour.",
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
       "evidence": [
         "wiki: docs/official/wiki/Shabaloth.r3265.wikitext § How to Run.",
         "gap: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-SHABALOTH-007."
@@ -366,8 +391,9 @@
       "review": {
         "reviewedBy": "Implement823",
         "reviewedAt": "2026-12-16",
-        "independentReview": "pending",
-        "ownerApproval": "pending",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
         "risk": "low",
         "expiresOn": "2027-06-30",
         "disposition": "non-mechanical",
@@ -386,6 +412,7 @@
       },
       "status": "non-mechanical-exception",
       "reason": "The Storyteller decides when, and whether, the Tinker dies; the engine exposes the death as a host-choice outcome (ENGINE_PARTIAL) rather than a computed effect.",
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
       "evidence": [
         "test: src/core/engine/engine.test.ts::a sober Tinker dies from an ability death during the day and the night (BMR-TINKER-01).",
         "test: src/core/roles/tinker/role.test.ts::the Tinker's step resolves to nothing, healthy or impaired: the host marks the death (BMR-TINKER-01).",
@@ -394,8 +421,9 @@
       "review": {
         "reviewedBy": "Implement823",
         "reviewedAt": "2026-12-16",
-        "independentReview": "pending",
-        "ownerApproval": "pending",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
         "risk": "low",
         "expiresOn": "2027-06-30",
         "disposition": "non-mechanical",
@@ -414,6 +442,7 @@
       },
       "status": "non-mechanical-exception",
       "reason": "The immediate daytime announcement is Storyteller speech; the engine records the ability death only.",
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
       "evidence": [
         "test: src/core/engine/engine.test.ts::a sober Tinker dies from an ability death during the day and the night (BMR-TINKER-01) — the death record only.",
         "gap: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-TINKER-002."
@@ -421,8 +450,9 @@
       "review": {
         "reviewedBy": "Implement823",
         "reviewedAt": "2026-12-16",
-        "independentReview": "pending",
-        "ownerApproval": "pending",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
         "risk": "low",
         "expiresOn": "2027-06-30",
         "disposition": "non-mechanical",
@@ -441,6 +471,7 @@
       },
       "status": "non-mechanical-exception",
       "reason": "The dawn announcement of a night death is Storyteller speech; the death record exists but not an announcement contract.",
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
       "evidence": [
         "test: src/core/engine/engine.test.ts::a sober Tinker dies from an ability death during the day and the night (BMR-TINKER-01) — the death record only.",
         "gap: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-TINKER-003."
@@ -448,8 +479,9 @@
       "review": {
         "reviewedBy": "Implement823",
         "reviewedAt": "2026-12-16",
-        "independentReview": "pending",
-        "ownerApproval": "pending",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
         "risk": "low",
         "expiresOn": "2027-06-30",
         "disposition": "non-mechanical",
@@ -468,6 +500,7 @@
       },
       "status": "covered-but-unmapped",
       "reason": "A protected Tinker does not die from the ability, and an asserting test exists, but the only Tinker engine row is host-choice, so the mapped sentence cannot rise above ENGINE_PARTIAL.",
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
       "evidence": [
         "test: src/core/engine/engine.test.ts::a protected Tinker does not die from their ability (BMR-TINKER-01).",
         "mapping: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-TINKER-004 → BMR-TINKER-01; BMR-TINKER-01 is host-choice."
@@ -475,8 +508,9 @@
       "review": {
         "reviewedBy": "Implement823",
         "reviewedAt": "2026-12-16",
-        "independentReview": "pending",
-        "ownerApproval": "pending",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
         "risk": "medium",
         "expiresOn": "2027-06-30",
         "disposition": "evidence-mapped",
@@ -495,14 +529,16 @@
       },
       "status": "non-mechanical-exception",
       "reason": "The host may never kill the Tinker; the absence of a host choice is not an assertable event.",
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
       "evidence": [
         "gap: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-TINKER-005."
       ],
       "review": {
         "reviewedBy": "Implement823",
         "reviewedAt": "2026-12-16",
-        "independentReview": "pending",
-        "ownerApproval": "pending",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
         "risk": "low",
         "expiresOn": "2027-06-30",
         "disposition": "non-mechanical",
@@ -521,6 +557,7 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Storyteller advice about not ending the game; no engine behaviour.",
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
       "evidence": [
         "wiki: docs/official/wiki/Tinker.r3282.wikitext § How to Run.",
         "gap: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-TINKER-006."
@@ -528,8 +565,9 @@
       "review": {
         "reviewedBy": "Implement823",
         "reviewedAt": "2026-12-16",
-        "independentReview": "pending",
-        "ownerApproval": "pending",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
         "risk": "low",
         "expiresOn": "2027-06-30",
         "disposition": "non-mechanical",

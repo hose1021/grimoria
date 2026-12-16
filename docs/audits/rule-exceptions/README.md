@@ -38,7 +38,9 @@ the named `reviewedBy` and `reviewedAt`, `independentReview`, `ownerApproval`
 (`pending` until #825 answers, or `approved` with an owner reference and a
 completed independent review), `risk` (`low`/`medium`/`high`), `disposition`
 (`non-mechanical`, `out-of-scope`, `evidence-mapped` or `mechanical-gap`),
-and the `expiresOn` renewal date. The per-row registers and the summary in
+and the `expiresOn` renewal date, plus top-level `decidedBy`. All current rows
+are independently reviewed and owner-approved on 2026-12-16
+(`ownerReference: "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131"`). The per-row registers and the summary in
 `docs/audits/verification-gates/coverage-exception-review.md` are the review
 record; automatic/bootstrap reviewers and approved rows without evidence are
 rejected.

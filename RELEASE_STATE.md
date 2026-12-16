@@ -13,9 +13,9 @@ Canonical handoff for the owner-controlled release. Updated 2026-12-16.
 
 - Scope implemented: 82 characters (72 standard and 10 carousel) across four bundled scenarios — Trouble Brewing, Bad Moon Rising, Sects & Violets and AL VS AL 2.3. AL VS AL 2.3 runs automatically as a host-choice scenario: 16 verified roles, 8 `requires-storyteller-choice` roles and 14 host-choice rows. The 18 registered jinx pairs are 9 `verified`, 4 `requires-storyteller-choice` and 5 `unsupported`.
 - Localization: UI, reference, tips, demo and accessibility labels are complete in Russian, English and Azerbaijani (#818 closed COMPLETED).
-- Current verification inventory: 535 official rules, 193 engine rules and 90 UI contracts; 401 `ENGINE_VERIFIED`, 29 `ENGINE_PARTIAL` and 105 `ROLE_LEVEL_ONLY`; 134 official rule exceptions and 109 UI exceptions (99 rule + 10 contract), with 243 rows pending owner approval in #825 question 2 and zero recorded mechanical gaps. #823's implementation PR merged (#865), while #823 remains open for owner and independent review.
+- Current verification inventory: 535 official rules, 193 engine rules and 90 UI contracts; 401 `ENGINE_VERIFIED`, 29 `ENGINE_PARTIAL` and 105 `ROLE_LEVEL_ONLY`; 134 official rule exceptions and 109 UI exceptions (99 rule + 10 contract), with all 243 rows independently reviewed and owner-approved 2026-12-16 under #825 question 2 (comment 7778022131) and zero recorded mechanical gaps. #823's implementation PR merged (#865); #823 closes only after the remediation PR merges with this approval evidence, and #825/#826 final acceptance remains open.
 - Evidence boundaries: the owner-directed 2,000 fixed-seed all-script simulator/oracle run (#822, closed COMPLETED) is the documented coverage evidence; no 100,000-seed run is required, planned or pending. #821, #822 and the #861 engine fix are closed COMPLETED; #807 and #809–#820 are closed COMPLETED.
-- Open owner and release gates: #808 (worktree review), #823 (coverage exceptions), #824 (documentation truth), #825 (acceptance record and owner questions), #826 (independent matrix), #827 (20 games and 14-day RC soak) and #828 (publication after owner approval). AL VS AL support level, exception approval, P3 disposition, and publication approval/sign-off remain open in #825. This file does not claim final acceptance or owner sign-off.
+- Open owner and release gates: #808 (worktree review), #823 (coverage exceptions), #824 (documentation truth), #825 (acceptance record and owner questions), #826 (independent matrix), #827 (20 games and 14-day RC soak) and #828 (publication after owner approval). AL VS AL support level, P3 disposition, and publication approval/sign-off remain open in #825; the 243 coverage exceptions were owner-approved 2026-12-16. This file does not claim final acceptance or owner sign-off.
 
 ## Release order (#223)
 
@@ -168,7 +168,7 @@ release gates are in the v1.0.0 candidate status above.
 | #218 BMR acceptance | Closed COMPLETED; Tinker first-night and the independent report merged. `BMR-PUKKA-06` remains a disclosed host-choice extrapolation and #823 owns the 29 `ENGINE_PARTIAL` review. |
 | #219 S&V acceptance | Closed COMPLETED; Pit-Hag reachability, journal pairs and the independent report merged. |
 | #220 cross-role and model-based verification | Closed NOT_PLANNED and superseded by #740/#744/#822 (#822 closed COMPLETED with the owner-directed 2,000-seed coverage run; no 100,000-seed run is required). |
-| #221/#332 atomic traceability | Closed COMPLETED. Historical counts above are superseded: current trace has 535 official rules, 193 engine rules and 90 UI contracts; 134 official rule exceptions and 109 UI exceptions remain pending owner approval in #825/#823. |
+| #221/#332 atomic traceability | Closed COMPLETED. Historical counts above are superseded: current trace has 535 official rules, 193 engine rules and 90 UI contracts; 134 official rule exceptions and 109 UI exceptions were independently reviewed and owner-approved 2026-12-16 under #825 question 2. |
 | #222 persistence, replay and rollback | Closed COMPLETED; later P0 store fixes #812–#815 are closed COMPLETED with `pg.game.v4` preserved. |
 | #223 final integrated acceptance | Closed NOT_PLANNED; the historical 0.18.0 release on `main` `c675c5d9` is not v1.0.0 acceptance. Final acceptance is #825/#826. |
 
@@ -189,6 +189,6 @@ These are historical records for the 0.18.0 epic; current owner questions are
 the four pending items in #825.
 
 1. 0.18.0 is released on `main`; tag `v0.18.0` and the Pages deploy from `c675c5d9` are done.
-2. Historically, decide whether the remaining 107 `ROLE_LEVEL_ONLY` rules and 24 `ENGINE_PARTIAL` rows were acceptable for #223 acceptance; the current question is #825 question 2 for the 105 `ROLE_LEVEL_ONLY`, 29 `ENGINE_PARTIAL` and 109 UI exceptions.
+2. Historically, decide whether the remaining 107 `ROLE_LEVEL_ONLY` rules and 24 `ENGINE_PARTIAL` rows were acceptable for #223 acceptance; the current question was #825 question 2 for the 105 `ROLE_LEVEL_ONLY`, 29 `ENGINE_PARTIAL` and 109 UI exceptions, answered 2026-12-16 with owner approval of the 243 independently reviewed exceptions (comment 7778022131).
 3. Preserve the Pukka self-target source ambiguity (#313/#218/#219); do not invent a ruling.
 4. Dreamer/Evil Twin remain the historical #211 contract decision; approve or defer their decision-shape extension.
