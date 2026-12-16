@@ -19,11 +19,17 @@ import { nightArmFor } from "../roles/night-step.ts";
 import { dayActionFor } from "../roles/registry.ts";
 import type { RoleModule } from "../roles/types.ts";
 import { insertRevealStep, setStepNote } from "./context.ts";
-import { harpyMadness, queuesTokenReveals } from "./command-versions.ts";
+import { harpyMadness, protectsFromDemonHarm, queuesTokenReveals } from "./command-versions.ts";
 import { idSuffix, systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { checkWin, kill, resolveAttack, resolveDemonDeath } from "./death.ts";
-import { givenBy, isImpaired, SAFE_EFFECT, SURVIVES_EXECUTION_EFFECT } from "./effects.ts";
+import {
+  givenBy,
+  isImpaired,
+  SAFE_EFFECT,
+  safeFromDemon,
+  SURVIVES_EXECUTION_EFFECT,
+} from "./effects.ts";
 import { characterChoices } from "./information-facts.ts";
 import { keepDemonAsleep } from "./bmr.ts";
 import { delayPukkaDeath, poisonPukkaPlayer, pukkaPendings, resolvePukkaDeath } from "./pukka.ts";
@@ -102,6 +108,8 @@ export function applyRoleAbility(
     mayRegisterAsCharacters: (playerId) => characterChoices(state, playerId),
     hasPlayer: (playerId) => playerById(state, playerId) != null,
     nameOf: (playerId) => seatName(state, playerId),
+    protectedFromDemon: (playerId) =>
+      protectsFromDemonHarm(ports.rulesetVersion) && safeFromDemon(state, playerId, at),
   });
   // The Harpy's madness is new state. A journal recorded before the identity
   // completed the same step with no effect, so replay must not write one.
@@ -229,9 +237,16 @@ function applyEffect(
       );
       return null;
     case "poison":
-      return poisonPukkaPlayer(state, actorId, effect.playerId, at);
+      return poisonPukkaPlayer(state, actorId, effect.playerId, at, ports.rulesetVersion);
     case "delay-death":
-      return delayPukkaDeath(state, actorId, effect.playerId, at, effect.resolveAtNight);
+      return delayPukkaDeath(
+        state,
+        actorId,
+        effect.playerId,
+        at,
+        effect.resolveAtNight,
+        ports.rulesetVersion,
+      );
     case "suspend-death": {
       const pending = state.effects.find((candidate) => candidate.id === effect.pendingId);
       if (!pending) return null;

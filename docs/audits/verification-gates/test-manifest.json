@@ -4412,6 +4412,11 @@
       "name": "the Marionette's shown role and first-night reveal stay private through undo, replay and reload (CAR-MARIONETTE-01, SYS-PRIVACY-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::the Monk's protection stops an Al-Hadikhia kill and the protected seat still counts as alive (TB-MONK-01, CAR-ALHADIKHIA-02)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Monk's protection stops an Al-Hadikhia kill and the protected seat still counts as alive (TB-MONK-01, CAR-ALHADIKHIA-02)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::the next Harpy night ends the previous madness and writes only the new one (CAR-HARPY-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "the next Harpy night ends the previous madness and writes only the new one (CAR-HARPY-01)"
@@ -4450,6 +4455,11 @@
       "key": "src/core/engine/command-versions.test.ts::journals retain their recorded Mayor, Minstrel, Savant and Juggler behavior across the merge",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "journals retain their recorded Mayor, Minstrel, Savant and Juggler behavior across the merge"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::safe-from-Demon protection is on only for the new identity and direct calls",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "safe-from-Demon protection is on only for the new identity and direct calls"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::standalone rule identities never acquire another follow-up, while .16 enables all three",
@@ -6977,6 +6987,11 @@
       "name": "a TB-only custom script keeps the Trouble Brewing win rules (MIXED-VICTORY-03)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::a Vigormortis poison respects the Soldier and the Monk's protection (TB-SOLDIER-01, TB-MONK-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a Vigormortis poison respects the Soldier and the Monk's protection (TB-SOLDIER-01, TB-MONK-01)"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::a Vortox character answer never names the real character (SNV-VORTOX-02)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a Vortox character answer never names the real character (SNV-VORTOX-02)"
@@ -7012,9 +7027,24 @@
       "name": "every numeric information path names values when it asks the host"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::journals recorded before the demon-protection identity keep their old guardian and poison behavior",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "journals recorded before the demon-protection identity keep their old guardian and poison behavior"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::the current version refuses the truthful answer of an old Vortox journal (SNV-VORTOX-02)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "the current version refuses the truthful answer of an old Vortox journal (SNV-VORTOX-02)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::the Monk's protection and the Soldier stop the Pukka's poison (TB-MONK-01, TB-SOLDIER-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "the Monk's protection and the Soldier stop the Pukka's poison (TB-MONK-01, TB-SOLDIER-01)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::the Monk's protection prevents the Pukka's delayed death and clears the poison (TB-MONK-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "the Monk's protection prevents the Pukka's delayed death and clears the poison (TB-MONK-01)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::the native Minstrel resolves when an execution suspends poison on a borrowed Minstrel (BMR-MINSTREL-01, SNV-PHILOSOPHER-02, SYS-EFFECTS-04)",
@@ -7027,9 +7057,24 @@
       "name": "the No Dashii can kill its poisoned Mayor neighbour without a redirect (TB-MAYOR-01, SNV-NODASHII-01)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::the No Dashii poison ignores the Innkeeper's death-only safety",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "the No Dashii poison ignores the Innkeeper's death-only safety"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::the No Dashii poison respects Soldier and Monk protection (MIXED-PROTECTION-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "the No Dashii poison respects Soldier and Monk protection (MIXED-PROTECTION-01)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::the real Monk step reconciles the No Dashii poison, which resumes at dawn (MIXED-PROTECTION-03)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "the real Monk step reconciles the No Dashii poison, which resumes at dawn (MIXED-PROTECTION-03)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::the real Monk step suspends the Vigormortis standing poison and dawn restores it (MIXED-PROTECTION-04)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "the real Monk step suspends the Vigormortis standing poison and dawn restores it (MIXED-PROTECTION-04)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::the Scarlet Woman inherits the dead Demon's character, not the Imp (MIXED-SUCCESSION-01)",
@@ -10740,6 +10785,11 @@
       "key": "src/core/roles/poisoner/role.test.ts::the Poisoner module declares one step for every night",
       "file": "src/core/roles/poisoner/role.test.ts",
       "name": "the Poisoner module declares one step for every night"
+    },
+    {
+      "key": "src/core/roles/pukka/role.test.ts::a protected Pukka target is not poisoned and a protected self-choice resolves the previous death (BMR-PUKKA-01, BMR-PUKKA-06)",
+      "file": "src/core/roles/pukka/role.test.ts",
+      "name": "a protected Pukka target is not poisoned and a protected self-choice resolves the previous death (BMR-PUKKA-01, BMR-PUKKA-06)"
     },
     {
       "key": "src/core/roles/pukka/role.test.ts::a Pukka self-target suspends the previous death and releases other poisons (BMR-PUKKA-06)",

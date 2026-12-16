@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "715f06b231d9e4c6f5e345311397444022444703",
+  "commit": "69ee7b64ce75f6ed4d8b0a3577d4162863eb14b1",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",
@@ -18764,6 +18764,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Monk's protection stops an Al-Hadikhia kill and the protected seat still counts as alive (TB-MONK-01, CAR-ALHADIKHIA-02)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "a healthy Monk's choice records one protection until dawn, its note and one secret log line (TB-MONK-01)"
         },
@@ -18782,6 +18786,18 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Monk cannot choose themself (TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Vigormortis poison respects the Soldier and the Monk's protection (TB-SOLDIER-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the Monk's protection and the Soldier stop the Pukka's poison (TB-MONK-01, TB-SOLDIER-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the Monk's protection prevents the Pukka's delayed death and clears the poison (TB-MONK-01)"
         },
         {
           "file": "src/core/roles/monk/role.test.ts",
@@ -18832,6 +18848,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Monk's protection stops an Al-Hadikhia kill and the protected seat still counts as alive (TB-MONK-01, CAR-ALHADIKHIA-02)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "a healthy Monk's choice records one protection until dawn, its note and one secret log line (TB-MONK-01)"
         },
@@ -18850,6 +18870,18 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Monk cannot choose themself (TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Vigormortis poison respects the Soldier and the Monk's protection (TB-SOLDIER-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the Monk's protection and the Soldier stop the Pukka's poison (TB-MONK-01, TB-SOLDIER-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the Monk's protection prevents the Pukka's delayed death and clears the poison (TB-MONK-01)"
         },
         {
           "file": "src/core/roles/monk/role.test.ts",
@@ -18900,6 +18932,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Monk's protection stops an Al-Hadikhia kill and the protected seat still counts as alive (TB-MONK-01, CAR-ALHADIKHIA-02)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "a healthy Monk's choice records one protection until dawn, its note and one secret log line (TB-MONK-01)"
         },
@@ -18918,6 +18954,18 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Monk cannot choose themself (TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Vigormortis poison respects the Soldier and the Monk's protection (TB-SOLDIER-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the Monk's protection and the Soldier stop the Pukka's poison (TB-MONK-01, TB-SOLDIER-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the Monk's protection prevents the Pukka's delayed death and clears the poison (TB-MONK-01)"
         },
         {
           "file": "src/core/roles/monk/role.test.ts",
@@ -18968,6 +19016,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Monk's protection stops an Al-Hadikhia kill and the protected seat still counts as alive (TB-MONK-01, CAR-ALHADIKHIA-02)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "a healthy Monk's choice records one protection until dawn, its note and one secret log line (TB-MONK-01)"
         },
@@ -18986,6 +19038,18 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Monk cannot choose themself (TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Vigormortis poison respects the Soldier and the Monk's protection (TB-SOLDIER-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the Monk's protection and the Soldier stop the Pukka's poison (TB-MONK-01, TB-SOLDIER-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the Monk's protection prevents the Pukka's delayed death and clears the poison (TB-MONK-01)"
         },
         {
           "file": "src/core/roles/monk/role.test.ts",
@@ -19036,6 +19100,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Monk's protection stops an Al-Hadikhia kill and the protected seat still counts as alive (TB-MONK-01, CAR-ALHADIKHIA-02)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "a healthy Monk's choice records one protection until dawn, its note and one secret log line (TB-MONK-01)"
         },
@@ -19054,6 +19122,18 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Monk cannot choose themself (TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Vigormortis poison respects the Soldier and the Monk's protection (TB-SOLDIER-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the Monk's protection and the Soldier stop the Pukka's poison (TB-MONK-01, TB-SOLDIER-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the Monk's protection prevents the Pukka's delayed death and clears the poison (TB-MONK-01)"
         },
         {
           "file": "src/core/roles/monk/role.test.ts",
@@ -19082,10 +19162,10 @@
         "src/core/engine/snv.test.ts",
         "src/ui/screens/table/ring.ts"
       ],
-      "mapping": "role-level",
-      "status": "ROLE_LEVEL_ONLY",
-      "uiCoverage": "UI_CANDIDATE_ONLY",
-      "note": "Mapped only at role/topic level; no explicit official-rule mapping yet, so this rule is not verified."
+      "mapping": "atomic",
+      "status": "ENGINE_VERIFIED",
+      "uiCoverage": "UI_COVERED",
+      "note": ""
     },
     {
       "id": "ROLE-MONK-006",
@@ -19103,6 +19183,10 @@
         "TB-MONK-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Monk's protection stops an Al-Hadikhia kill and the protected seat still counts as alive (TB-MONK-01, CAR-ALHADIKHIA-02)"
+        },
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a healthy Monk's choice records one protection until dawn, its note and one secret log line (TB-MONK-01)"
@@ -19122,6 +19206,18 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Monk cannot choose themself (TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Vigormortis poison respects the Soldier and the Monk's protection (TB-SOLDIER-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the Monk's protection and the Soldier stop the Pukka's poison (TB-MONK-01, TB-SOLDIER-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the Monk's protection prevents the Pukka's delayed death and clears the poison (TB-MONK-01)"
         },
         {
           "file": "src/core/roles/monk/role.test.ts",
@@ -22932,6 +23028,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Pukka poisons immediately and kills the previous victim next night (BMR-PUKKA-01, BMR-PUKKA-04)"
+        },
+        {
+          "file": "src/core/roles/pukka/role.test.ts",
+          "name": "a protected Pukka target is not poisoned and a protected self-choice resolves the previous death (BMR-PUKKA-01, BMR-PUKKA-06)"
         }
       ],
       "engineLevels": [
@@ -22967,6 +23067,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Pukka poisons immediately and kills the previous victim next night (BMR-PUKKA-01, BMR-PUKKA-04)"
+        },
+        {
+          "file": "src/core/roles/pukka/role.test.ts",
+          "name": "a protected Pukka target is not poisoned and a protected self-choice resolves the previous death (BMR-PUKKA-01, BMR-PUKKA-06)"
         }
       ],
       "engineLevels": [
@@ -23002,6 +23106,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Pukka poisons immediately and kills the previous victim next night (BMR-PUKKA-01, BMR-PUKKA-04)"
+        },
+        {
+          "file": "src/core/roles/pukka/role.test.ts",
+          "name": "a protected Pukka target is not poisoned and a protected self-choice resolves the previous death (BMR-PUKKA-01, BMR-PUKKA-06)"
         }
       ],
       "engineLevels": [
@@ -23195,6 +23303,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Pukka poisons immediately and kills the previous victim next night (BMR-PUKKA-01, BMR-PUKKA-04)"
+        },
+        {
+          "file": "src/core/roles/pukka/role.test.ts",
+          "name": "a protected Pukka target is not poisoned and a protected self-choice resolves the previous death (BMR-PUKKA-01, BMR-PUKKA-06)"
         }
       ],
       "engineLevels": [
@@ -27020,6 +27132,14 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "Monk protection and Soldier safety stop the Imp (TB-MONK-01, TB-SOLDIER-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Vigormortis poison respects the Soldier and the Monk's protection (TB-SOLDIER-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the Monk's protection and the Soldier stop the Pukka's poison (TB-MONK-01, TB-SOLDIER-01)"
         }
       ],
       "engineLevels": [
@@ -27051,6 +27171,14 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "Monk protection and Soldier safety stop the Imp (TB-MONK-01, TB-SOLDIER-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Vigormortis poison respects the Soldier and the Monk's protection (TB-SOLDIER-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the Monk's protection and the Soldier stop the Pukka's poison (TB-MONK-01, TB-SOLDIER-01)"
         }
       ],
       "engineLevels": [
@@ -27058,10 +27186,10 @@
       ],
       "uiContractIds": [],
       "uiTests": [],
-      "mapping": "role-level",
-      "status": "ROLE_LEVEL_ONLY",
+      "mapping": "atomic",
+      "status": "ENGINE_VERIFIED",
       "uiCoverage": "NO_UI_CONTRACT",
-      "note": "Mapped only at role/topic level; no explicit official-rule mapping yet, so this rule is not verified."
+      "note": ""
     },
     {
       "id": "ROLE-SOLDIER-003",
@@ -27082,6 +27210,14 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "Monk protection and Soldier safety stop the Imp (TB-MONK-01, TB-SOLDIER-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Vigormortis poison respects the Soldier and the Monk's protection (TB-SOLDIER-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the Monk's protection and the Soldier stop the Pukka's poison (TB-MONK-01, TB-SOLDIER-01)"
         }
       ],
       "engineLevels": [
@@ -27113,6 +27249,14 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "Monk protection and Soldier safety stop the Imp (TB-MONK-01, TB-SOLDIER-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Vigormortis poison respects the Soldier and the Monk's protection (TB-SOLDIER-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the Monk's protection and the Soldier stop the Pukka's poison (TB-MONK-01, TB-SOLDIER-01)"
         }
       ],
       "engineLevels": [
@@ -28652,71 +28796,6 @@
       "status": "ROLE_LEVEL_ONLY",
       "uiCoverage": "UI_CANDIDATE_ONLY",
       "note": "Mapped only at role/topic level; no explicit official-rule mapping yet, so this rule is not verified."
-    },
-    {
-      "id": "ROLE-TINKER-007",
-      "statement": "Если Tinker drunk или poisoned, у него нет способности, но Ведущий всё равно может изображать её.",
-      "category": "ROLE-TINKER",
-      "classification": "CONDITIONAL",
-      "role": "tinker",
-      "source": {
-        "file": "docs/official/wiki/Tinker.r3282.wikitext",
-        "page": "Tinker",
-        "revision": 3282,
-        "section": "Summary"
-      },
-      "engineRuleIds": [
-        "BMR-TINKER-01"
-      ],
-      "engineTests": [
-        {
-          "file": "src/application/store/create-game-store.test.ts",
-          "name": "a game whose older ruleset let a drunk Tinker die on their step refuses that death now, and undo replays its journal (BMR-TINKER-01)"
-        },
-        {
-          "file": "src/core/engine/bmr.test.ts",
-          "name": "the Tinker's step changes nothing, and the host's death on it is an ability death (BMR-TINKER-01)"
-        },
-        {
-          "file": "src/core/engine/engine.test.ts",
-          "name": "a drunk or poisoned Tinker does not die on their night step, as by day (BMR-TINKER-01)"
-        },
-        {
-          "file": "src/core/engine/engine.test.ts",
-          "name": "a journal recorded while the Tinker's step took any death replays and undoes as written (BMR-TINKER-01)"
-        },
-        {
-          "file": "src/core/engine/engine.test.ts",
-          "name": "a protected Tinker does not die from their ability (BMR-TINKER-01)"
-        },
-        {
-          "file": "src/core/engine/engine.test.ts",
-          "name": "a sober Tinker dies from an ability death during the day and the night (BMR-TINKER-01)"
-        },
-        {
-          "file": "src/core/engine/engine.test.ts",
-          "name": "only the Tinker dies on the Tinker's step (BMR-TINKER-01)"
-        },
-        {
-          "file": "src/core/roles/tinker/role.test.ts",
-          "name": "the Tinker's step resolves to nothing, healthy or impaired: the host marks the death (BMR-TINKER-01)"
-        }
-      ],
-      "engineLevels": [
-        "host-choice"
-      ],
-      "uiContractIds": [
-        "UI-061"
-      ],
-      "uiTests": [
-        "src/core/engine/day.ts",
-        "src/core/engine/snv.test.ts",
-        "src/ui/screens/table/helpers.test.ts"
-      ],
-      "mapping": "atomic",
-      "status": "ENGINE_PARTIAL",
-      "uiCoverage": "UI_COVERED",
-      "note": "Part of the rule is left to the Storyteller (host-choice); the engine offers the legal options."
     },
     {
       "id": "ROLE-TOWN-CRIER-001",
@@ -35702,6 +35781,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Pukka poisons immediately and kills the previous victim next night (BMR-PUKKA-01, BMR-PUKKA-04)"
+        },
+        {
+          "file": "src/core/roles/pukka/role.test.ts",
+          "name": "a protected Pukka target is not poisoned and a protected self-choice resolves the previous death (BMR-PUKKA-01, BMR-PUKKA-06)"
         }
       ],
       "source": "registry"
@@ -35791,6 +35874,10 @@
         {
           "file": "src/core/roles/pukka/role.test.ts",
           "name": "a Pukka self-target suspends the previous death and releases other poisons (BMR-PUKKA-06)"
+        },
+        {
+          "file": "src/core/roles/pukka/role.test.ts",
+          "name": "a protected Pukka target is not poisoned and a protected self-choice resolves the previous death (BMR-PUKKA-01, BMR-PUKKA-06)"
         }
       ],
       "source": "registry"
@@ -39641,6 +39728,22 @@
         {
           "file": "src/core/roles/monk/role.test.ts",
           "name": "an impaired Monk reports a suppressed ability (TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the Monk's protection and the Soldier stop the Pukka's poison (TB-MONK-01, TB-SOLDIER-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the Monk's protection prevents the Pukka's delayed death and clears the poison (TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Vigormortis poison respects the Soldier and the Monk's protection (TB-SOLDIER-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Monk's protection stops an Al-Hadikhia kill and the protected seat still counts as alive (TB-MONK-01, CAR-ALHADIKHIA-02)"
         }
       ],
       "source": "registry"
@@ -39879,6 +39982,14 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "Monk protection and Soldier safety stop the Imp (TB-MONK-01, TB-SOLDIER-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the Monk's protection and the Soldier stop the Pukka's poison (TB-MONK-01, TB-SOLDIER-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Vigormortis poison respects the Soldier and the Monk's protection (TB-SOLDIER-01, TB-MONK-01)"
         }
       ],
       "source": "registry"
@@ -40529,10 +40640,10 @@
         "SYS-LIFECYCLE-02"
       ],
       "source": "src/ui/screens/bag.tsx:230-250; src/core/engine/setup-commands.ts:290-330",
-      "tests": "src/core/engine/lifecycle.test.ts; scripts/browser-check.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "src/core/engine/lifecycle.test.ts; scripts/browser-check.ts bag-edit-races",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "A reset is confirmed and returns to setup; it is an explicit host tool, not a rules action.",
+      "note": "A reset is confirmed and returns to setup; it is an explicit host tool, not a rules action. Browser case bag-edit-races asserts the confirmation, filtered roles, one save and failed-write preservation.",
       "command": "bagUpdate",
       "display": "Change-bag confirmation.",
       "action": "Edit the bag after the game started.",
@@ -42324,14 +42435,14 @@
     }
   ],
   "summary": {
-    "officialRules": 536,
+    "officialRules": 535,
     "engineRules": 193,
     "uiContracts": 90,
-    "ENGINE_VERIFIED": 399,
+    "ENGINE_VERIFIED": 401,
     "UI_COVERED": 217,
-    "ROLE_LEVEL_ONLY": 107,
-    "UI_CANDIDATE_ONLY": 89,
+    "ROLE_LEVEL_ONLY": 105,
+    "UI_CANDIDATE_ONLY": 88,
     "NO_UI_CONTRACT": 230,
-    "ENGINE_PARTIAL": 30
+    "ENGINE_PARTIAL": 29
   }
 }

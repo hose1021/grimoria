@@ -52,8 +52,9 @@ that evidence is read below, not assumed.
   test. An exception needs an id, a specific reason, an owner/date and review
   metadata (named `reviewedBy`, `reviewedAt`, `independentReview`,
   `ownerApproval` pending/approved, `risk`, `disposition`, `ruleId` and
-  `expiresOn`); a stale or unreviewed exception fails. Every current row is
-  pending owner approval in #825; see `coverage-exception-review.md`.
+  `expiresOn`); a stale or unreviewed exception fails. Every current row has
+  completed independent row-by-row review and owner approval dated 2026-12-16
+  with the #825 owner reference; see `coverage-exception-review.md`.
 - A UI contract `source` is existence-checked: every token that names a file
   path (a separator or a source extension) must resolve, and a brace list is
   expanded. A note such as `publicGameView` names a symbol, not a file, and is
@@ -146,6 +147,7 @@ Role/topic candidates remain visible in the matrix for that review.
 - `ui-contract-exceptions.json` — date-owned contracts without behavioral evidence.
 - `ui-rule-exceptions.json` — date-owned verified rules without a UI contract.
 - `coverage-exception-review.md` — review counts, dispositions, risk, renewal
-  policy and pending owner/independent approval for the #823 register.
+  policy and completed independent row review and owner approval for the #823
+  register.
 - `known-findings.md` — red regression tests, carried open items and linked
   issues.

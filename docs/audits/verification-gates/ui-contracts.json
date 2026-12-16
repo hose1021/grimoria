@@ -339,10 +339,10 @@
         "SYS-LIFECYCLE-02"
       ],
       "source": "src/ui/screens/bag.tsx:230-250; src/core/engine/setup-commands.ts:290-330",
-      "tests": "src/core/engine/lifecycle.test.ts; scripts/browser-check.ts",
-      "evidence": "CONTRACT_TESTED",
+      "tests": "src/core/engine/lifecycle.test.ts; scripts/browser-check.ts bag-edit-races",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "A reset is confirmed and returns to setup; it is an explicit host tool, not a rules action.",
+      "note": "A reset is confirmed and returns to setup; it is an explicit host tool, not a rules action. Browser case bag-edit-races asserts the confirmation, filtered roles, one save and failed-write preservation.",
       "command": "bagUpdate",
       "display": "Change-bag confirmation.",
       "action": "Edit the bag after the game started.",

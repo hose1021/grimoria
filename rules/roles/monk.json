@@ -40,6 +40,22 @@
         {
           "file": "src/core/roles/monk/role.test.ts",
           "name": "an impaired Monk reports a suppressed ability (TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the Monk's protection and the Soldier stop the Pukka's poison (TB-MONK-01, TB-SOLDIER-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the Monk's protection prevents the Pukka's delayed death and clears the poison (TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Vigormortis poison respects the Soldier and the Monk's protection (TB-SOLDIER-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Monk's protection stops an Al-Hadikhia kill and the protected seat still counts as alive (TB-MONK-01, CAR-ALHADIKHIA-02)"
         }
       ]
     }

@@ -62,6 +62,8 @@ export interface AbilityContext {
   hasPlayer(playerId: string): boolean;
   /** The seat's name, for a rule note. */
   nameOf(playerId: string): string;
+  /** Whether the Demon's harmful effects are prevented on this seat tonight. */
+  protectedFromDemon?(playerId: string): boolean;
 }
 
 /**

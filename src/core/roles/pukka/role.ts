@@ -10,7 +10,7 @@ export const role = {
       // the first night.
       timing: "any",
       step: { target: "one-any", noteKey: "note.bmr.pukka" },
-      resolve({ actorId, targetIds, impaired, at, pendings }) {
+      resolve({ actorId, targetIds, impaired, at, pendings, protectedFromDemon }) {
         if (impaired) {
           const effects: RoleEffect[] = [];
           for (const pending of pendings) {
@@ -31,6 +31,17 @@ export const role = {
         if (!targetId) return { kind: "no-effect" };
         const self = targetId === actorId;
         const previous = pendings.find((pending) => !pending.resumeOnHealthy) || null;
+        // Monk r3257, Soldier r3260: the Demon's harmful effects do not land on
+        // a protected target. A protected Pukka does not poison itself either,
+        // so the previous victim still dies now.
+        if (protectedFromDemon?.(targetId)) {
+          if (!previous) return { kind: "no-effect" };
+          return {
+            kind: "effects",
+            effects: [{ kind: "resolve-death", pendingId: previous.id }],
+            result: { deaths: [], resolved: null, poisonedId: null },
+          };
+        }
         // The new poison lands first: it can impair a protector (for example the
         // Tea Lady) before the previous victim's death is resolved.
         const effects: RoleEffect[] = [

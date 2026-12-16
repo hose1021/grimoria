@@ -113,3 +113,25 @@ test("an impaired Pukka suspends a due pending death and reports the rule note (
 test("a Pukka step without a target has no effect", () => {
   assert.deepEqual(resolve({ targetIds: [] }), { kind: "no-effect" });
 });
+
+test("a protected Pukka target is not poisoned and a protected self-choice resolves the previous death (BMR-PUKKA-01, BMR-PUKKA-06)", () => {
+  assert.deepEqual(
+    resolve({
+      targetIds: ["2"],
+      protectedFromDemon: (id) => id === "2",
+      pendings: [pending()],
+    }),
+    {
+      kind: "effects",
+      effects: [{ kind: "resolve-death", pendingId: "eff-pukka-death-1-2" }],
+      result: { deaths: [], resolved: null, poisonedId: null },
+    },
+  );
+  assert.deepEqual(
+    resolve({
+      targetIds: ["1"],
+      protectedFromDemon: (id) => id === "1",
+    }),
+    { kind: "no-effect" },
+  );
+});

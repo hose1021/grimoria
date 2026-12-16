@@ -12,6 +12,14 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "Monk protection and Soldier safety stop the Imp (TB-MONK-01, TB-SOLDIER-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the Monk's protection and the Soldier stop the Pukka's poison (TB-MONK-01, TB-SOLDIER-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Vigormortis poison respects the Soldier and the Monk's protection (TB-SOLDIER-01, TB-MONK-01)"
         }
       ]
     }
