@@ -2,7 +2,7 @@
 
 ## Goal
 
-Expand the seeded simulator and independent rule oracle across TB, BMR, S&V, AL VS AL, certified mixed scripts, carousel characters, Storyteller-choice paths and high-risk interactions; prove wrong expected values fail with a seed and replay line; record measured coverage and performance for the 100,000-seed release gate.
+Expand the seeded simulator and independent rule oracle across TB, BMR, S&V, AL VS AL, certified mixed scripts, carousel characters, Storyteller-choice paths and high-risk interactions; prove wrong expected values fail with a seed and replay line; record measured coverage and performance for the simulator/oracle release gate. Per the owner directive, the 2,000 fixed-seed all-script run is the documented coverage evidence and no 100,000-seed run is planned or pending.
 
 ## What changed
 
@@ -89,13 +89,9 @@ coverage: scripts={"alvsal":400,"bmr":400,"mixed":400,"snv":400,"tb":400} roles=
 - Failures: `0`. Oracle discrepancies: `0`. Draws: `13` (`draw:no-progress` 12 seeds; `draw:no-legal-step:chambermaid` seed 101576, where no legal pair of other living players exists). These are classified draws, not unreported failures.
 - Artifact: `docs/audits/simulator-oracle-822-coverage.json`.
 
-Measured throughput is `73 ms` wall-clock per game at 16 workers (`145012 ms / 2000`). Extrapolated linearly, 100,000 games take about `121 minutes` (`100000 * 73 ms`), so the full release-gate run was not completed in this session and is reported as partial rather than fabricated.
+Measured throughput is `73 ms` wall-clock per game at 16 workers (`145012 ms / 2000`).
 
-Deterministic remaining runner (fixed range `100000..199999`):
-
-```sh
-node scripts/simulate.ts --games 100000 --seed 100000 --script all --workers 20 --coverage-out docs/audits/simulator-oracle-822-100k.json
-```
+Owner directive: do not run 100,000 simulations. The 2,000 fixed-seed all-script coverage run above is the documented evidence for #822; no 100,000-seed run is required, planned or pending.
 
 ## Checks
 
@@ -105,4 +101,4 @@ node scripts/simulate.ts --games 100000 --seed 100000 --script all --workers 20 
 - `npm run lint` - pass (in `npm run verify`)
 - `npm run format:check` - pass
 - `npm run verify` - pass (includes full unit tests, gate tests, simulator tests, verification gates and findings gate)
-- 100,000-seed run - partial: 2,000 committed; full runner documented above
+- Owner-directed coverage run: 2,000 fixed-seed games committed in `docs/audits/simulator-oracle-822-coverage.json` (no 100,000-seed run planned or pending)
