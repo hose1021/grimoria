@@ -668,3 +668,59 @@ test("a Loric character is known-unsupported and the import refusal is translate
   }
   setUiLang("ru");
 });
+
+const SOURCE_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
+
+function sourceFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) return sourceFiles(path);
+    return /\.(ts|tsx)$/.test(path) && !path.endsWith(".test.ts") ? [path] : [];
+  });
+}
+
+test("every literal t() key resolves in all three catalogs (SYS-I18N-01)", () => {
+  const keys = new Set<string>();
+  for (const file of sourceFiles(join(SOURCE_ROOT, "src"))) {
+    const source = readFileSync(file, "utf8");
+    for (const match of source.matchAll(/\bt\(\s*"([^"]+)"\s*(?:,|\))/g)) keys.add(match[1]!);
+  }
+  const missing: string[] = [];
+  for (const key of keys) {
+    for (const [code, dict] of Object.entries(CATALOGS))
+      if (!Object.hasOwn(dict, key)) missing.push(code + ":" + key);
+  }
+  assert.deepEqual(missing.sort(), [], "literal t() keys missing from a catalog");
+  assert.ok(keys.has("role.sweetheart"), "the Sweetheart panel key is used as a literal t() key");
+});
+
+test("the Sweetheart panel label is translated in ru, en and az", () => {
+  for (const [code, dict] of Object.entries(CATALOGS)) {
+    const label = dict["role.sweetheart"];
+    assert.ok(label && label !== "role.sweetheart", `${code}: role.sweetheart resolves`);
+  }
+});
+
+test("user-facing surfaces route copy and accessibility labels through the catalog", () => {
+  const demo = readFileSync(join(SOURCE_ROOT, "src/entry/screens/demo.ts"), "utf8");
+  assert.doesNotMatch(demo, /[А-Яа-яЁё]/, "the demo carries no hardcoded Russian copy");
+  for (const file of [
+    "src/ui/components/language-switch.tsx",
+    "src/ui/screens/reference/index.tsx",
+    "src/ui/i18n/translate.ts",
+  ]) {
+    const source = readFileSync(join(SOURCE_ROOT, file), "utf8");
+    assert.doesNotMatch(
+      source,
+      /aria-label="Language"|"aria-label",\s*"Language"/,
+      `${file} localizes its language aria-label`,
+    );
+  }
+  const html = readFileSync(join(SOURCE_ROOT, "index.html"), "utf8");
+  assert.doesNotMatch(html, /<noscript>Grimoria needs JavaScript\.<\/noscript>/);
+  assert.match(html, /<noscript>[^<]*[\u0400-\u04FF]/, "the default noscript copy is localized");
+  const fallback = readFileSync(join(SOURCE_ROOT, "scripts/build-fallback.ts"), "utf8");
+  for (const code of ["ru", "en", "az"])
+    assert.match(fallback, new RegExp("^\\s+" + code + ":", "m"), `fallback copy for ${code}`);
+  assert.match(fallback, /document\.documentElement\.lang = lang/, "fallback sets its language");
+});

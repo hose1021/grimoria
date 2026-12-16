@@ -567,6 +567,68 @@ export default {
   demoNext: "Növbəti addım",
   demoReset: "Nümunəni sıfırla",
   demoDone: "Nümunə tamamlandı",
+  "role.sweetheart": "Şirin ürək",
+  demoStepFailed: "Nümunə addımı yerinə yetirilmədi.",
+  demoNoStep: "{role} üçün addım yoxdur.",
+  demoName1: "Aysel",
+  demoName2: "Boris",
+  demoName3: "Vera",
+  demoName4: "Qriqori",
+  demoName5: "Daşa",
+  demoName6: "Egor",
+  demoName7: "Canna",
+  demoName8: "Zoya",
+  demoName9: "İlya",
+  demoName10: "Kira",
+  demoScene1Title: "İlk gecə: şərin tanıdılması",
+  demoScene1Text:
+    "Hekayəçi Minionları və Demonu ayrı sistem addımlarında oyadır. 10 oyunçulu partiyada Demon Minionları və üç blefi alır.",
+  demoScene2Title: "İlk gecə: {poisoner}",
+  demoScene2Text:
+    "{poisoner} (8-ci yer) {empath}-i (3-cü yer) seçir. {empath} bu gecə və növbəti gündüz zəhərlənib.",
+  demoScene3Title: "İlk gecə: {washerwoman}",
+  demoScene3Text:
+    "{washerwoman} iki oyunçudan birinin {chef} olduğunu öyrənir: 2-ci və ya 1-ci yer.",
+  demoScene4Title: "İlk gecə: {chef}",
+  demoScene4Text: "{chef} pis qonşuların cüt sayını öyrənir. Bu oturuşda iki cüt var: 8–9 və 9–10.",
+  demoScene5Title: "İlk gecə: {empath} və yalan məlumat",
+  demoScene5Text:
+    "{empath} zəhərləndiyi üçün qabiliyyət işləmir. Hekayəçi hesablanmış 0 əvəzinə yalan 1 rəqəmini göstərir. Bu, icazəli yalan məlumata nümunədir.",
+  demoScene6Title: "İlk gecə: {fortuneteller}",
+  demoScene6Text:
+    "{fortuneteller} qırmızı siyənəyi (1-ci yer) və Demonu (10-cu yer) seçir. Cavab bəli.",
+  demoScene7Title: "İlk gecə: {spy}",
+  demoScene7Text: "{spy} ən son oyanır və qrimuarı görür. Hekayəçi cari vəziyyəti göstərir.",
+  demoScene8Title: "1-ci günün səhəri",
+  demoScene8Text:
+    "Gecə ölümü yoxdur. Hekayəçi yalnız bu faktı elan edir, rolları və səbəbləri demir.",
+  demoScene9Title: "1-ci gün: {spy} edamı",
+  demoScene9Text:
+    "Nominasiyalar açılır. {p1} (1-ci yer) {p9}-u (9-cu yer, {spy}) namizəd göstərir. Beş həddə qarşı altı səs edamdır. Gün bitir.",
+  demoScene10Title: "2-ci gecə: {poisoner}",
+  demoScene10Text: "{poisoner} yenidən {empath}-i (3-cü yer) seçir.",
+  demoScene11Title: "2-ci gecə: {monk}",
+  demoScene11Text: "{monk} (6-cı yer) {fortuneteller}-i (4-cü yer) qoruyur.",
+  demoScene12Title: "2-ci gecə: {imp} {chef}-i öldürür",
+  demoScene12Text:
+    "{imp} (10-cu yer) {chef}-i (2-ci yer) seçir. {p2} gecə ölür. Səhər Hekayəçi yalnız adı elan edir.",
+  demoScene13Title: "2-ci gecə: {empath} yenidən zəhərlənib",
+  demoScene13Text:
+    "{empath} yenidən zəhərlənib. Hekayəçi hesablanmış 0 əvəzinə yalan 1 göstərir. Yalan məlumat Hekayəçinin qərarı olaraq qalır.",
+  demoScene14Title: "2-ci gecə: {fortuneteller}",
+  demoScene14Text:
+    "{fortuneteller} yenidən qırmızı siyənəyi (1-ci yer) və Demonu (10-cu yer) seçir. Cavab bəli.",
+  demoScene15Title: "2-ci gecə: {undertaker}",
+  demoScene15Text:
+    "{undertaker} (5-ci yer) gündüz edam edilənin rolunu öyrənir: {spy}. Bu gecə ölümü deyil, gündüz edamı hadisəsidir.",
+  demoScene16Title: "2-ci günün səhəri",
+  demoScene16Text: "Gecə {p2} ({chef}) öldü. Hekayəçi adı elan edir və rolu demir.",
+  demoScene17Title: "2-ci gün: {imp} edamı",
+  demoScene17Text:
+    "{p1} {p10}-u (10-cu yer, {imp}) namizəd göstərir. Dörd həddə qarşı altı səs edamdır. Çantada Qırmızı Qadın yoxdur, buna görə xeyir qazanır.",
+  demoScene18Title: "Yekun",
+  demoScene18Text:
+    "Xeyir qazandı, çünki {imp} edam edildi və rolu heç kim miras almadı. Həqiqi oyun bitdikdən sonra adi masada rol icmalını açın.",
   consult: "Təlimata bax",
   none: "Yoxdur",
   yes: "Bəli",

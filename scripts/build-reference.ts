@@ -50,6 +50,7 @@ const ROLES = join(ROOT, "docs/official/roles.json");
 const JINXES = join(ROOT, "docs/official/jinxes.json");
 const OUT = join(ROOT, "public/assets/data/reference.json");
 const RU_OUT = join(ROOT, "public/assets/data/reference.ru.json");
+const AZ_OUT = join(ROOT, "public/assets/data/reference.az.json");
 
 const SUPPORTED_EDITIONS: Record<string, true> = { tb: true, bmr: true, snv: true };
 /** The bundled AL VS AL roster: its carousel characters join the reference. */
@@ -221,32 +222,71 @@ export function buildReference(sources: ReferenceSources = {}): Record<string, R
   return roles;
 }
 
-function main(): void {
-  const roles = buildReference();
-  const russian = JSON.parse(readFileSync(RU_OUT, "utf8")) as {
+function syncTranslated(
+  path: string,
+  label: string,
+  roles: Record<string, RoleReference>,
+): { generatedFrom: string; roles: Record<string, RoleReference> } {
+  const translated = JSON.parse(readFileSync(path, "utf8")) as {
     generatedFrom: string;
     roles: Record<string, RoleReference>;
   };
   // Source identity is shared; never replace translated prose with the English build.
-  for (const [id, translated] of Object.entries(russian.roles)) {
-    if (!Object.hasOwn(roles, id)) throw new Error(`Unknown Russian reference role: ${id}`);
-    translated.oldid = roles[id].oldid;
-    translated.url = roles[id].url;
+  for (const [id, entry] of Object.entries(translated.roles)) {
+    if (!Object.hasOwn(roles, id)) throw new Error(`Unknown ${label} reference role: ${id}`);
+    entry.oldid = roles[id].oldid;
+    entry.url = roles[id].url;
     // The level and the rule id are structure, not prose: keep the translated
     // behavior text but follow the registry when a matrix level changes.
     for (const rule of roles[id].rules) {
-      const local = translated.rules.find((candidate) => candidate.id === rule.id);
-      if (!local) throw new Error(`Missing Russian reference rule: ${id} ${rule.id}`);
+      const local = entry.rules.find((candidate) => candidate.id === rule.id);
+      if (!local) throw new Error(`Missing ${label} reference rule: ${id} ${rule.id}`);
       local.status = rule.status;
     }
-    if (translated.rules.length !== roles[id].rules.length)
-      throw new Error(`Russian reference rules differ from the registry: ${id}`);
+    if (entry.rules.length !== roles[id].rules.length)
+      throw new Error(`${label} reference rules differ from the registry: ${id}`);
   }
   for (const id of Object.keys(roles)) {
-    if (!Object.hasOwn(russian.roles, id)) throw new Error(`Missing Russian reference role: ${id}`);
+    if (!Object.hasOwn(translated.roles, id))
+      throw new Error(`Missing ${label} reference role: ${id}`);
   }
-  writeFileSync(OUT, JSON.stringify({ generatedFrom: "docs/rules-matrix.md", roles }) + "\n");
-  writeFileSync(RU_OUT, JSON.stringify(russian) + "\n");
+  return translated;
+}
+
+function main(): void {
+  const roles = buildReference();
+  const files = [
+    {
+      path: OUT,
+      text: JSON.stringify({ generatedFrom: "docs/rules-matrix.md", roles }) + "\n",
+    },
+    {
+      path: RU_OUT,
+      text: JSON.stringify(syncTranslated(RU_OUT, "Russian", roles)) + "\n",
+    },
+    {
+      path: AZ_OUT,
+      text: JSON.stringify(syncTranslated(AZ_OUT, "Azerbaijani", roles)) + "\n",
+    },
+  ];
+  const check = process.argv.includes("--check");
+  if (check) {
+    const stale = files.filter(({ path, text }) => {
+      try {
+        return readFileSync(path, "utf8") !== text;
+      } catch {
+        return true;
+      }
+    });
+    if (stale.length) {
+      for (const { path } of stale) console.error(`Stale reference dataset: ${path}`);
+      console.error("Run npm run reference to regenerate the reference datasets.");
+      process.exitCode = 1;
+      return;
+    }
+  } else {
+    for (const { path, text } of files) writeFileSync(path, text);
+  }
   const total = Object.values(roles).reduce((sum, role) => sum + role.rules.length, 0);
   console.log(`Reference roles: ${Object.keys(roles).length}, rules: ${total}`);
 }

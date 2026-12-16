@@ -13,11 +13,12 @@ export interface LanguageSwitchProps {
 export function LanguageSwitch({ className }: LanguageSwitchProps) {
   const ports = useShellPorts();
   const current = ports.locale.current();
+  const t = ports.strings.t;
   return (
     <div
       className={[SWITCH, className].filter(Boolean).join(" ")}
       role="group"
-      aria-label="Language"
+      aria-label={t("language")}
     >
       {LANGS.map((code) => (
         <button

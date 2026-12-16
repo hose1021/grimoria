@@ -574,6 +574,70 @@ export default {
   demoNext: "Next step",
   demoReset: "Reset demo",
   demoDone: "Demo complete",
+  "role.sweetheart": "Sweetheart",
+  demoStepFailed: "The demo step failed.",
+  demoNoStep: "No step for role {role}.",
+  demoName1: "Amy",
+  demoName2: "Boris",
+  demoName3: "Vera",
+  demoName4: "Greg",
+  demoName5: "Dasha",
+  demoName6: "Egor",
+  demoName7: "Jenny",
+  demoName8: "Zoe",
+  demoName9: "Ilya",
+  demoName10: "Kira",
+  demoScene1Title: "First night: introducing evil",
+  demoScene1Text:
+    "The Storyteller wakes the Minions and the Demon in separate system steps. In a 10-player game the Demon learns the Minions and three bluffs.",
+  demoScene2Title: "First night: {poisoner}",
+  demoScene2Text:
+    "{poisoner} (seat 8) chooses {empath} (seat 3). {empath} is poisoned tonight and tomorrow during the day.",
+  demoScene3Title: "First night: {washerwoman}",
+  demoScene3Text: "{washerwoman} learns that one of two players is the {chef}: seat 2 or seat 1.",
+  demoScene4Title: "First night: {chef}",
+  demoScene4Text:
+    "{chef} learns the number of pairs of evil neighbours. This seat order has two pairs: 8–9 and 9–10.",
+  demoScene5Title: "First night: {empath} and false information",
+  demoScene5Text:
+    "{empath} is poisoned, so the ability fails. The Storyteller shows the false number 1 instead of the computed 0. This is an example of allowed false information.",
+  demoScene6Title: "First night: {fortuneteller}",
+  demoScene6Text:
+    "{fortuneteller} chooses the red herring (seat 1) and the Demon (seat 10). The answer is yes.",
+  demoScene7Title: "First night: {spy}",
+  demoScene7Text:
+    "{spy} wakes last and sees the grimoire. The Storyteller shows the current state.",
+  demoScene8Title: "Morning of day 1",
+  demoScene8Text:
+    "There are no night deaths. The Storyteller announces only that fact, without roles or reasons.",
+  demoScene9Title: "Day 1: executing the {spy}",
+  demoScene9Text:
+    "Nominations open. {p1} (seat 1) nominates {p9} (seat 9, {spy}). Six votes against a threshold of five executes. The day ends.",
+  demoScene10Title: "Night 2: {poisoner}",
+  demoScene10Text: "{poisoner} chooses {empath} (seat 3) again.",
+  demoScene11Title: "Night 2: {monk}",
+  demoScene11Text: "{monk} (seat 6) protects {fortuneteller} (seat 4).",
+  demoScene12Title: "Night 2: the {imp} kills the {chef}",
+  demoScene12Text:
+    "The {imp} (seat 10) chooses the {chef} (seat 2). {p2} dies at night. In the morning the Storyteller announces only the name.",
+  demoScene13Title: "Night 2: {empath} is poisoned again",
+  demoScene13Text:
+    "{empath} is poisoned again. The Storyteller shows the false 1 instead of the computed 0. False information remains the Storyteller's decision.",
+  demoScene14Title: "Night 2: {fortuneteller}",
+  demoScene14Text:
+    "{fortuneteller} chooses the red herring (seat 1) and the Demon (seat 10) again. The answer is yes.",
+  demoScene15Title: "Night 2: {undertaker}",
+  demoScene15Text:
+    "{undertaker} (seat 5) learns the role of the player executed during the day: {spy}. This is the day execution, not a night death.",
+  demoScene16Title: "Morning of day 2",
+  demoScene16Text:
+    "{p2} (the {chef}) died during the night. The Storyteller announces the name and does not name the role.",
+  demoScene17Title: "Day 2: executing the {imp}",
+  demoScene17Text:
+    "{p1} nominates {p10} (seat 10, {imp}). Six votes against a threshold of four executes. There is no Scarlet Woman in the bag, so good wins.",
+  demoScene18Title: "Summary",
+  demoScene18Text:
+    "Good wins because the {imp} was executed and nobody inherited the role. Open the role review in the normal table after finishing a real game.",
   consult: "See the guide",
   none: "None",
   yes: "Yes",

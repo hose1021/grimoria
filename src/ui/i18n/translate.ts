@@ -1,3 +1,5 @@
+import { t } from "./strings.ts";
+
 const LANGS: string[] = ["en", "ru", "az"];
 
 type Dict = Record<string, string>;
@@ -369,6 +371,7 @@ function ensureSwitch(root: Element, onChange: (code: string) => void): void {
   const existing = root.querySelector(".lang-switch");
   if (existing) {
     if (existing instanceof HTMLSelectElement && existing.value !== lang) existing.value = lang;
+    existing.setAttribute("aria-label", t("language"));
     if (!host.contains(existing)) host.append(existing);
     return;
   }
@@ -378,7 +381,7 @@ function ensureSwitch(root: Element, onChange: (code: string) => void): void {
   select.className =
     "lang-switch min-h-11 cursor-pointer rounded-sm border border-edge-2 bg-crypt-2 " +
     "px-2 text-[10px] uppercase tracking-[.12em] text-muted";
-  select.setAttribute("aria-label", "Language");
+  select.setAttribute("aria-label", t("language"));
   select.innerHTML =
     '<option value="en">EN</option><option value="ru">RU</option><option value="az">AZ</option>';
   select.value = lang;

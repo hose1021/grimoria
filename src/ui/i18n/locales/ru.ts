@@ -576,6 +576,68 @@ export default {
   demoNext: "Следующий шаг",
   demoReset: "Сбросить демо",
   demoDone: "Демонстрация завершена",
+  "role.sweetheart": "Душечка",
+  demoStepFailed: "Демонстрационный шаг не выполнен.",
+  demoNoStep: "Нет шага для роли {role}.",
+  demoName1: "Аня",
+  demoName2: "Борис",
+  demoName3: "Вера",
+  demoName4: "Гриша",
+  demoName5: "Даша",
+  demoName6: "Егор",
+  demoName7: "Женя",
+  demoName8: "Зоя",
+  demoName9: "Илья",
+  demoName10: "Кира",
+  demoScene1Title: "Первая ночь: знакомство зла",
+  demoScene1Text:
+    "Ведущий будит Приспешников и Демона отдельными системными шагами. В 10-игровой партии Демон получает Приспешников и три блефа.",
+  demoScene2Title: "Первая ночь: {poisoner}",
+  demoScene2Text:
+    "{poisoner} (место 8) выбирает {empath} (место 3). {empath} отравлен этой ночью и следующим днём.",
+  demoScene3Title: "Первая ночь: {washerwoman}",
+  demoScene3Text: "{washerwoman} узнаёт, что один из двух игроков — {chef}: место 2 или место 1.",
+  demoScene4Title: "Первая ночь: {chef}",
+  demoScene4Text:
+    "{chef} получает число пар злых соседей. В этом составе есть две пары: 8–9 и 9–10.",
+  demoScene5Title: "Первая ночь: {empath} и дезинформация",
+  demoScene5Text:
+    "{empath} отравлен, поэтому способность не работает. Ведущий показывает ложное число 1 вместо вычисленного 0. Это пример разрешённой ложной информации.",
+  demoScene6Title: "Первая ночь: {fortuneteller}",
+  demoScene6Text:
+    "{fortuneteller} выбирает красную селёдку (место 1) и Демона (место 10). Ответ — «да».",
+  demoScene7Title: "Первая ночь: {spy}",
+  demoScene7Text:
+    "{spy} просыпается последним и видит гримуар. Ведущий показывает актуальное состояние.",
+  demoScene8Title: "Утро дня 1",
+  demoScene8Text: "Ночных смертей нет. Ведущий объявляет только этот факт, без ролей и причин.",
+  demoScene9Title: "День 1: казнь {spy}",
+  demoScene9Text:
+    "Открываются номинации. {p1} (место 1) номинирует {p9} (место 9, {spy}). Шесть голосов при пороге пять — казнь. День завершается.",
+  demoScene10Title: "Ночь 2: {poisoner}",
+  demoScene10Text: "{poisoner} снова выбирает {empath} (место 3).",
+  demoScene11Title: "Ночь 2: {monk}",
+  demoScene11Text: "{monk} (место 6) защищает {fortuneteller} (место 4).",
+  demoScene12Title: "Ночь 2: {imp} убивает {chef}",
+  demoScene12Text:
+    "{imp} (место 10) выбирает {chef} (место 2). {p2} погибает ночью. Утром ведущий объявит только имя.",
+  demoScene13Title: "Ночь 2: {empath} снова отравлен",
+  demoScene13Text:
+    "{empath} опять отравлен. Ведущий показывает ложное 1 вместо вычисленного 0. Ложная информация остаётся решением ведущего.",
+  demoScene14Title: "Ночь 2: {fortuneteller}",
+  demoScene14Text:
+    "{fortuneteller} снова выбирает красную селёдку (место 1) и Демона (место 10). Ответ — «да».",
+  demoScene15Title: "Ночь 2: {undertaker}",
+  demoScene15Text:
+    "{undertaker} (место 5) узнаёт роль казнённого днём: {spy}. Это событие казни, а не ночной смерти.",
+  demoScene16Title: "Утро дня 2",
+  demoScene16Text: "Ночью погиб {p2} ({chef}). Ведущий объявляет имя и не называет роль.",
+  demoScene17Title: "День 2: казнь {imp}",
+  demoScene17Text:
+    "{p1} номинирует {p10} (место 10, {imp}). Шесть голосов при пороге четыре — казнь. Алой женщины в наборе нет, поэтому добро побеждает.",
+  demoScene18Title: "Итог",
+  demoScene18Text:
+    "Добро победило, потому что {imp} казнён и никто не унаследовал роль. Откройте разбор ролей в обычном столе после окончания реальной партии.",
   consult: "Смотрите подсказку",
   none: "Нет",
   yes: "Да",

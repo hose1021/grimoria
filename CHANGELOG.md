@@ -6,6 +6,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Complete Russian, English and Azerbaijani localization across the UI, reference, tips and `/demo`, add the missing Sweetheart panel label, and localize the language labels, noscript and fallback messages; the localization guard fails on unresolved `t()` keys or hardcoded copy (#818).
+
 ## [0.22.4] - 2026-12-15
 
 ### Fixed
