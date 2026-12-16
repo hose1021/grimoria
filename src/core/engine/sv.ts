@@ -85,6 +85,7 @@ import {
   activeEffects,
   bmrCannotDie,
   isImpaired,
+  monkProtects,
   protectionFor,
   safeFromDemon,
   soldierSafe,
@@ -125,6 +126,7 @@ import {
   resolvesSvMayorRedirect,
   validatesSvDemonDeath,
   includesNightInWitchEffectId,
+  keepsMonkProtectedVigormortisChoices,
 } from "./command-versions.ts";
 
 const DEMON_ROLES = new Set(["fanggu", "nodashii", "vigormortis", "vortox"]);
@@ -434,7 +436,18 @@ export function vigormortisPoisonChoices(
   const choices = nearestTownsfolkIds(state, player.id);
   if (!protectsFromDemonHarm(version)) return choices;
   const at = currentAt(state);
-  return choices.filter((id) => !safeFromDemon(state, id, at));
+  if (!keepsMonkProtectedVigormortisChoices(version)) {
+    return choices.filter((id) => !safeFromDemon(state, id, at));
+  }
+  // The healthy Soldier is permanently immune to this Demon poison; the
+  // Monk's protection is temporary, so its neighbour stays a legal target
+  // and the permanent poison resumes at dawn. Keep the unprotected neighbour
+  // as the default choice while both are legal.
+  const eligible = choices.filter((id) => !soldierSafe(state, id, at));
+  return [
+    ...eligible.filter((id) => !monkProtects(state, id, at)),
+    ...eligible.filter((id) => monkProtects(state, id, at)),
+  ];
 }
 
 /** A redirected Minion poisons a neighbour only if the attack would kill it. */

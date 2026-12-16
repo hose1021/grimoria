@@ -8,6 +8,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- Allow a Monk-protected Townsfolk to remain a legal Vigormortis poison neighbour beside a Soldier, so the permanent poison is recorded, suppressed while the protection works and active after dawn, under ruleset `tb-bmr-snv-2026-12-16.1`; earlier journal identities keep their recorded behavior (#872).
 - Protect the Soldier and Monk from every harmful Demon effect, including Pukka, Vigormortis and No Dashii poisoning and reconciliation, start new games under ruleset `tb-bmr-snv-2026-12-16`, and keep legacy journals on their recorded behavior (#823).
 - Review every unresolved coverage exception with explicit rule ID, disposition, risk, renewal date, independent row-by-row review and owner approval; include the carousel roles in acceptance, replace the tautological read-model tests, and add browser/scenario coverage for corrupt-save recovery, legacy v3 migration, bfcache private handoffs with Goon/Lunatic/Marionette masks, reduced motion and 360 px EN/AZ AL VS AL surfaces (#823).
 - Clear private import/export JSON and night-step drafts from memory and storage when a dialog closes, a game ends or a game is replaced, restore `/help` and `/demo` after back-forward cache navigation, and keep the undocumented `/prototypes` route out of production builds (#820).
