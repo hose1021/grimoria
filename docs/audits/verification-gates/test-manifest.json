@@ -7772,9 +7772,9 @@
       "name": "a Pit-Hag death marked under the earlier ruleset keeps its death (SNV-PITHAG-01)"
     },
     {
-      "key": "src/core/engine/snv.test.ts::a Pit-Hag Demon and Snakecharmer swap keep a two-good Evil Twin pair through export and import (SNV-SNAKECHARMER-01, SNV-EVILTWIN-01, SNV-PITHAG-01)",
+      "key": "src/core/engine/snv.test.ts::a Pit-Hag Demon and Snakecharmer swap keep a two-good Evil Twin pair across export and re-import round-trip (SNV-SNAKECHARMER-01, SNV-EVILTWIN-01, SNV-PITHAG-01)",
       "file": "src/core/engine/snv.test.ts",
-      "name": "a Pit-Hag Demon and Snakecharmer swap keep a two-good Evil Twin pair through export and import (SNV-SNAKECHARMER-01, SNV-EVILTWIN-01, SNV-PITHAG-01)"
+      "name": "a Pit-Hag Demon and Snakecharmer swap keep a two-good Evil Twin pair across export and re-import round-trip (SNV-SNAKECHARMER-01, SNV-EVILTWIN-01, SNV-PITHAG-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a Pit-Hag replacement replays and undoes to its canonical state (SNV-PITHAG-01)",
@@ -8122,9 +8122,9 @@
       "name": "an expired or removed madness token stops applying"
     },
     {
-      "key": "src/core/engine/snv.test.ts::an explicit good and evil Evil Twin pair survives export and import (SNV-EVILTWIN-04)",
+      "key": "src/core/engine/snv.test.ts::an explicit good and evil Evil Twin pair survives export and re-import round-trip (SNV-EVILTWIN-04)",
       "file": "src/core/engine/snv.test.ts",
-      "name": "an explicit good and evil Evil Twin pair survives export and import (SNV-EVILTWIN-04)"
+      "name": "an explicit good and evil Evil Twin pair survives export and re-import round-trip (SNV-EVILTWIN-04)"
     },
     {
       "key": "src/core/engine/snv.test.ts::an explicit Juggler guess preserves the other holder's older single record (SNV-JUGGLER-01)",

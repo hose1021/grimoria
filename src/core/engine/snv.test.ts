@@ -3045,7 +3045,7 @@ test("a Snakecharmer swap keeps the explicit Evil Twin pair across export and re
   );
 });
 
-test("a Pit-Hag Demon and Snakecharmer swap keep a two-good Evil Twin pair through export and import (SNV-SNAKECHARMER-01, SNV-EVILTWIN-01, SNV-PITHAG-01)", () => {
+test("a Pit-Hag Demon and Snakecharmer swap keep a two-good Evil Twin pair across export and re-import round-trip (SNV-SNAKECHARMER-01, SNV-EVILTWIN-01, SNV-PITHAG-01)", () => {
   const AT = "2026-12-12T12:00:00.000Z";
   const state = createGame(11, { clock: { now: () => AT } });
   const runtime = createRuntime();
@@ -3146,7 +3146,7 @@ test("a Pit-Hag Demon and Snakecharmer swap keep a two-good Evil Twin pair throu
   );
 });
 
-test("an explicit good and evil Evil Twin pair survives export and import (SNV-EVILTWIN-04)", () => {
+test("an explicit good and evil Evil Twin pair survives export and re-import round-trip (SNV-EVILTWIN-04)", () => {
   const state = make(
     { 1: "clockmaker", 2: "barber", 6: "eviltwin", 7: "pithag", 11: "fanggu" },
     { count: 11 },
