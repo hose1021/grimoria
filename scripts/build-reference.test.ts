@@ -5,15 +5,16 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { buildReference, type RoleReference } from "./build-reference.ts";
+import { buildReference, syncTranslated, type RoleReference } from "./build-reference.ts";
 import { AL_VS_AL_ROLES } from "../src/core/model/scripts.ts";
 
 const COMMITTED = JSON.parse(
   readFileSync(new URL("../public/assets/data/reference.json", import.meta.url), "utf8"),
 ) as { generatedFrom: string; roles: Record<string, RoleReference> };
 
-// Free example and behavior text is reviewed per locale and may lag a matrix edit;
-// the page keys on this contract, so a stale id or pin must fail.
+// Example and behavior prose is reviewed per translation and carries the hash
+// of the English rule it was translated from, so a prose, example, when or
+// status change fails until the locale catches up.
 test("the shipped reference dataset keeps the machine contract of a fresh build", () => {
   assert.equal(COMMITTED.generatedFrom, "docs/rules-matrix.md");
   const built = buildReference();
@@ -57,6 +58,27 @@ test("the bundled Al vs Al script joins the reference without touching a core en
     false,
     "a carousel jinx does not reach a core character",
   );
+});
+
+test("a translated rule whose English source changed is rejected", () => {
+  const root = mkdtempSync(join(tmpdir(), "pg-reference-"));
+  try {
+    const built = buildReference();
+    const translated = JSON.parse(
+      readFileSync(new URL("../public/assets/data/reference.ru.json", import.meta.url), "utf8"),
+    ) as { generatedFrom: string; roles: Record<string, RoleReference> };
+    const [id, entry] = Object.entries(translated.roles)[0]!;
+    const first = entry.rules[0]!;
+    first.sourceHash = "stale-hash";
+    const path = join(root, "reference.ru.json");
+    writeFileSync(path, JSON.stringify(translated));
+    assert.throws(
+      () => syncTranslated(path, "Russian", built),
+      new RegExp(`Stale Russian reference translation: ${id} ${first.id}`),
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test("a rule row added to the matrix regenerates into the runtime dataset", () => {

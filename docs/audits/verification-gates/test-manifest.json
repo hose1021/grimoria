@@ -27,6 +27,11 @@
       "name": "the real archive freeze resolves at the pinned commit and tag"
     },
     {
+      "key": "scripts/build-fallback.test.ts::the fallback page follows the selected or default language",
+      "file": "scripts/build-fallback.test.ts",
+      "name": "the fallback page follows the selected or default language"
+    },
+    {
       "key": "scripts/build-official-roles.test.ts::a missing How to Run fails the build",
       "file": "scripts/build-official-roles.test.ts",
       "name": "a missing How to Run fails the build"
@@ -80,6 +85,11 @@
       "key": "scripts/build-reference.test.ts::a rule row added to the matrix regenerates into the runtime dataset",
       "file": "scripts/build-reference.test.ts",
       "name": "a rule row added to the matrix regenerates into the runtime dataset"
+    },
+    {
+      "key": "scripts/build-reference.test.ts::a translated rule whose English source changed is rejected",
+      "file": "scripts/build-reference.test.ts",
+      "name": "a translated rule whose English source changed is rejected"
     },
     {
       "key": "scripts/build-reference.test.ts::the bundled Al vs Al script joins the reference without touching a core entry",
@@ -11002,9 +11012,19 @@
       "name": "restoring a reading page keeps its history entry while a restored host screen returns to handoff"
     },
     {
+      "key": "src/entry/screens/demo.test.ts::the demo markup keeps its visible text in catalog lookups",
+      "file": "src/entry/screens/demo.test.ts",
+      "name": "the demo markup keeps its visible text in catalog lookups"
+    },
+    {
       "key": "src/entry/screens/demo.test.ts::the demo screen keeps its own in-memory game (SYS-SCRIPTS-06)",
       "file": "src/entry/screens/demo.test.ts",
       "name": "the demo screen keeps its own in-memory game (SYS-SCRIPTS-06)"
+    },
+    {
+      "key": "src/entry/screens/demo.test.ts::the demo screen takes every scene and error string from the catalog",
+      "file": "src/entry/screens/demo.test.ts",
+      "name": "the demo screen takes every scene and error string from the catalog"
     },
     {
       "key": "src/entry/store.test.ts::a corrupt save is backed up and can be replaced by a valid game",
@@ -11337,6 +11357,16 @@
       "name": "recovery preserves concurrent repairs and declines changed corrupt bytes and failed backups"
     },
     {
+      "key": "src/ui/i18n/log-text.test.ts::an unknown log line keeps its stored text and localized phase",
+      "file": "src/ui/i18n/log-text.test.ts",
+      "name": "an unknown log line keeps its stored text and localized phase"
+    },
+    {
+      "key": "src/ui/i18n/log-text.test.ts::demo engine logs localize into English and Azerbaijani",
+      "file": "src/ui/i18n/log-text.test.ts",
+      "name": "demo engine logs localize into English and Azerbaijani"
+    },
+    {
       "key": "src/ui/i18n/role-catalog.test.ts::the audited role abilities keep their mechanical terms (SYS-I18N-02)",
       "file": "src/ui/i18n/role-catalog.test.ts",
       "name": "the audited role abilities keep their mechanical terms (SYS-I18N-02)"
@@ -11390,6 +11420,11 @@
       "key": "src/ui/i18n/strings.test.ts::every engine note and error code resolves in all three catalogs",
       "file": "src/ui/i18n/strings.test.ts",
       "name": "every engine note and error code resolves in all three catalogs"
+    },
+    {
+      "key": "src/ui/i18n/strings.test.ts::every literal t() key resolves in all three catalogs (SYS-I18N-01)",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "every literal t() key resolves in all three catalogs (SYS-I18N-01)"
     },
     {
       "key": "src/ui/i18n/strings.test.ts::every reveal placard resolves in all three catalogs",
@@ -11457,9 +11492,19 @@
       "name": "the Russian guide and error copy do not drift from the pinned rules"
     },
     {
+      "key": "src/ui/i18n/strings.test.ts::the Sweetheart panel label is translated in ru, en and az",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "the Sweetheart panel label is translated in ru, en and az"
+    },
+    {
       "key": "src/ui/i18n/strings.test.ts::translated messages copy player names literally and only expand placeholders from the template",
       "file": "src/ui/i18n/strings.test.ts",
       "name": "translated messages copy player names literally and only expand placeholders from the template"
+    },
+    {
+      "key": "src/ui/i18n/strings.test.ts::user-facing surfaces route copy and accessibility labels through the catalog",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "user-facing surfaces route copy and accessibility labels through the catalog"
     },
     {
       "key": "src/ui/reference-route.test.ts::malformed reference paths use the ordinary route fallback",
@@ -11542,9 +11587,24 @@
       "name": "concurrent reference requests share each attempt and a failed load can be retried"
     },
     {
+      "key": "src/ui/screens/reference/reference-data.test.ts::the Azerbaijani reference mirrors the English structure and translates its prose",
+      "file": "src/ui/screens/reference/reference-data.test.ts",
+      "name": "the Azerbaijani reference mirrors the English structure and translates its prose"
+    },
+    {
+      "key": "src/ui/screens/reference/reference-data.test.ts::the Azerbaijani reference uses localized catalog role names",
+      "file": "src/ui/screens/reference/reference-data.test.ts",
+      "name": "the Azerbaijani reference uses localized catalog role names"
+    },
+    {
       "key": "src/ui/screens/reference/reference-data.test.ts::the bundled Al vs Al roster is readable in both reference datasets",
       "file": "src/ui/screens/reference/reference-data.test.ts",
       "name": "the bundled Al vs Al roster is readable in both reference datasets"
+    },
+    {
+      "key": "src/ui/screens/reference/reference-data.test.ts::the reference picks the dataset for each locale",
+      "file": "src/ui/screens/reference/reference-data.test.ts",
+      "name": "the reference picks the dataset for each locale"
     },
     {
       "key": "src/ui/screens/reference/reference-data.test.ts::the reference shows only user-facing rule text, not internal rule ids",
@@ -11712,6 +11772,16 @@
       "name": "the advice covers all 82 supported characters"
     },
     {
+      "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the Azerbaijani tips mirror every role, tip and nested bullet of the English set",
+      "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
+      "name": "the Azerbaijani tips mirror every role, tip and nested bullet of the English set"
+    },
+    {
+      "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the Azerbaijani tips use localized catalog role names",
+      "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
+      "name": "the Azerbaijani tips use localized catalog role names"
+    },
+    {
       "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the lead tip is not repeated among the other tips",
       "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
       "name": "the lead tip is not repeated among the other tips"
@@ -11720,6 +11790,11 @@
       "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the Russian tips mirror every role, tip and nested bullet of the English set",
       "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
       "name": "the Russian tips mirror every role, tip and nested bullet of the English set"
+    },
+    {
+      "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the tips file picks the dataset for each locale",
+      "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
+      "name": "the tips file picks the dataset for each locale"
     },
     {
       "key": "src/ui/screens/structure.test.ts::no screen module imports the engine or the legacy tree",
@@ -12284,6 +12359,11 @@
       "name": "artist-vortox"
     },
     {
+      "key": "scripts/browser-check.ts::az-reference-tips",
+      "file": "scripts/browser-check.ts",
+      "name": "az-reference-tips"
+    },
+    {
       "key": "scripts/browser-check.ts::bag",
       "file": "scripts/browser-check.ts",
       "name": "bag"
@@ -12332,6 +12412,11 @@
       "key": "scripts/browser-check.ts::demo isolation",
       "file": "scripts/browser-check.ts",
       "name": "demo isolation"
+    },
+    {
+      "key": "scripts/browser-check.ts::demo-languages",
+      "file": "scripts/browser-check.ts",
+      "name": "demo-languages"
     },
     {
       "key": "scripts/browser-check.ts::demon-wake",

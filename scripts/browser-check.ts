@@ -1125,6 +1125,233 @@ async function sandboxScriptFromPaste() {
   );
 }
 
+async function azReferenceAndTips() {
+  const reader = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    await reader.addInitScript(() => localStorage.setItem("pg.lang", "az"));
+    const tab = await reader.newPage();
+    await tab.goto(new URL("reference/chef", url).href);
+    await tab.waitForFunction(() => document.documentElement.lang === "az");
+    const role = await tab.evaluate(() => {
+      const chef = window.PG?.roles?.find((entry) => entry.id === "chef");
+      return chef ? { name: chef.name, ability: chef.ability } : null;
+    });
+    assert.ok(role && role.name && role.ability, "the Azerbaijani role catalog loads");
+    await tab.getByRole("heading", { name: role.name }).waitFor();
+    const azBehavior = await tab.evaluate(async (base) => {
+      const response = await fetch(new URL("assets/data/reference.az.json", base));
+      const data = (await response.json()) as {
+        roles: Record<string, { rules: Array<{ behavior: string }> }>;
+      };
+      return data.roles.chef?.rules[0]?.behavior ?? "";
+    }, url);
+    assert.ok(azBehavior.length > 20, "the Azerbaijani reference dataset is served");
+    await tab.waitForFunction(
+      (text) => document.querySelector("article")?.innerText.includes(text) ?? false,
+      azBehavior,
+    );
+    const article = await tab.locator("article").innerText();
+    assert.match(
+      article,
+      new RegExp(role.ability.slice(0, 12)),
+      "the Azerbaijani ability is shown",
+    );
+    assert.doesNotMatch(
+      article,
+      /The role module counts each pair/,
+      "no English fallback rule text",
+    );
+    assert.equal((await tab.locator('[role="group"][aria-label="Dil"]').count()) > 0, true);
+    assert.equal(
+      await tab.locator('[aria-label="Language"]').count(),
+      0,
+      "aria labels are localized",
+    );
+
+    await sheetRouteFor(tab, "/sheet/az");
+    await tab.locator('[data-scenario="tb"]').click();
+    await tab.waitForSelector('[data-role-tips="chef"]');
+    await tab.locator('[data-role-tips="chef"]').click();
+    await tab.waitForSelector('[data-tips-dialog="chef"]');
+    const tips = await tab.evaluate(async (base) => {
+      const az = (await (await fetch(new URL("assets/data/tips.az.json", base))).json()) as {
+        roles: Record<string, { main: string }>;
+      };
+      const en = (await (await fetch(new URL("assets/data/tips.json", base))).json()) as {
+        roles: Record<string, { main: string }>;
+      };
+      const dialog = document.querySelector<HTMLElement>('[data-tips-dialog="chef"]');
+      return {
+        shown: dialog?.querySelector("p")?.textContent ?? "",
+        az: az.roles.chef?.main ?? "",
+        en: en.roles.chef?.main ?? "",
+      };
+    }, url);
+    assert.equal(tips.shown.trim(), tips.az.trim(), "the Azerbaijani tips dataset is shown");
+    assert.notEqual(tips.shown.trim(), tips.en.trim(), "the English tips are not used for AZ");
+
+    const fallback = await readFile(join(dist, "404.html"), "utf8");
+    for (const text of [
+      "Grimoria недоступна по этому адресу.",
+      "Grimoria is not available at this path.",
+      "Grimoria bu ünvanda əlçatan deyil.",
+    ])
+      assert.ok(fallback.includes(text), `fallback copy present: ${text}`);
+    assert.match(fallback, /document\.documentElement\.lang = lang/);
+    const index = await readFile(join(dist, "index.html"), "utf8");
+    assert.match(index, /<noscript>[^<]*[\u0400-\u04FF]/, "the built noscript copy is localized");
+  } finally {
+    await reader.close();
+  }
+}
+
+async function demoLanguages() {
+  const cases = [
+    {
+      lang: "en",
+      expectedTitle: "First night: introducing evil",
+      expectedDone: "Summary",
+      expectedWinner: "Good wins",
+      languageLabel: "Language",
+      labels: ["Log", "Seats", "Next step", "Reset demo", "Roles dealt"],
+      names: ["Amy", "Boris"],
+    },
+    {
+      lang: "az",
+      expectedTitle: "İlk gecə: şərin tanıdılması",
+      expectedDone: "Yekun",
+      expectedWinner: "Xeyir qalib gəldi",
+      languageLabel: "Dil",
+      labels: ["Jurnal", "Yerlər", "Növbəti addım", "Nümunəni sıfırla", "Rollar paylandı"],
+      names: ["Aysel", "Boris"],
+    },
+  ] as const;
+  for (const item of cases) {
+    const reader = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    try {
+      await reader.addInitScript(LANGUAGE_INIT[item.lang]!);
+      const tab = await reader.newPage();
+      await tab.goto(new URL("demo", url).href);
+      await tab.waitForSelector(".demo");
+      await tab.waitForFunction((code) => document.documentElement.lang === code, item.lang);
+      const title = await tab.locator(".demo-card h2").first().innerText();
+      assert.equal(title, item.expectedTitle, `${item.lang}: the demo title follows the language`);
+      const body = await tab.locator(".demo").innerText();
+      assert.doesNotMatch(body, /[А-Яа-яЁё]/, `${item.lang}: the demo has no Russian copy`);
+      const seats = await tab.locator(".demo-seats").innerText();
+      for (const name of item.names) assert.ok(seats.includes(name), `${item.lang}: seat ${name}`);
+      for (const label of item.labels)
+        assert.ok(
+          body.toLocaleLowerCase(item.lang).includes(label.toLocaleLowerCase(item.lang)),
+          `${item.lang}: localized label ${label}`,
+        );
+      assert.equal(
+        await tab.locator("select.lang-switch").getAttribute("aria-label"),
+        item.languageLabel,
+        `${item.lang}: the legacy language control is localized`,
+      );
+      const next = tab.locator('[data-act="next"]');
+      let advanced = 0;
+      while (await next.isEnabled()) {
+        const previous = await tab.locator(".demo-card h2").first().innerText();
+        await next.click();
+        await tab.waitForFunction((prev) => {
+          const button = document.querySelector<HTMLButtonElement>('[data-act="next"]');
+          return (
+            Boolean(button?.disabled) ||
+            document.querySelector(".demo-card h2")?.textContent !== prev
+          );
+        }, previous);
+        assert.equal(
+          await tab.locator("[data-demo-error]").count(),
+          0,
+          `${item.lang}: the demo step does not fail`,
+        );
+        assert.doesNotMatch(
+          await tab.locator(".demo").innerText(),
+          /[А-Яа-яЁё]/,
+          `${item.lang}: the demo log stays localized after step ${advanced + 1}`,
+        );
+        advanced += 1;
+        assert.ok(advanced <= 20, `${item.lang}: the demo terminates`);
+      }
+      assert.equal(advanced, 18, `${item.lang}: every demo scene ran`);
+      assert.equal(
+        await tab.locator(".demo-card h2").first().innerText(),
+        item.expectedDone,
+        `${item.lang}: the demo completes`,
+      );
+      const finalBody = await tab.locator(".demo").innerText();
+      assert.ok(finalBody.includes("18 / 18"), `${item.lang}: every demo scene ran`);
+      assert.ok(
+        finalBody.includes(item.expectedWinner),
+        `${item.lang}: the localized winner appears`,
+      );
+    } finally {
+      await reader.close();
+    }
+  }
+
+  const reader = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    await reader.addInitScript(LANGUAGE_INIT.en!);
+    const tab = await reader.newPage();
+    await tab.goto(new URL("demo", url).href);
+    await tab.waitForSelector(".demo");
+    await tab.locator('[data-act="next"]').click();
+    await tab.waitForFunction(() =>
+      document.querySelector(".demo-card h2")?.textContent?.startsWith("First night: "),
+    );
+    assert.ok((await tab.locator(".demo-seats").innerText()).includes("Amy"), "EN names start");
+    await tab.locator("[data-app-bar-toggle]").click();
+    await tab.locator("select.lang-switch").selectOption("az");
+    await tab.waitForFunction(
+      (title) => document.querySelector(".demo-card h2")?.textContent === title,
+      "İlk gecə: şərin tanıdılması",
+    );
+    await tab.waitForFunction(() => document.documentElement.lang === "az");
+    const azBody = await tab.locator(".demo").innerText();
+    assert.ok(
+      (await tab.locator(".demo-seats").innerText()).includes("Aysel"),
+      "AZ names replace EN names",
+    );
+    assert.equal(
+      (await tab.locator(".demo-seats").innerText()).includes("Amy"),
+      false,
+      "no stale EN name",
+    );
+    assert.ok(
+      azBody.includes("Jurnal") && azBody.includes("Yerlər"),
+      "AZ labels follow the switch",
+    );
+    assert.doesNotMatch(azBody, /[А-Яа-яЁё]/, "the switched demo has no Russian copy");
+    await tab.locator("[data-app-bar-toggle]").click();
+    await tab.locator("select.lang-switch").selectOption("en");
+    await tab.waitForFunction(
+      (title) => document.querySelector(".demo-card h2")?.textContent === title,
+      "First night: introducing evil",
+    );
+    await tab.waitForFunction(() => document.documentElement.lang === "en");
+    assert.ok((await tab.locator(".demo-seats").innerText()).includes("Amy"), "EN names return");
+    assert.equal(
+      (await tab.locator(".demo-seats").innerText()).includes("Aysel"),
+      false,
+      "no stale AZ name",
+    );
+  } finally {
+    await reader.close();
+  }
+}
+
+async function sheetRouteFor(tab: Page, path: string) {
+  await tab.evaluate((href) => {
+    history.pushState(null, "", href);
+    dispatchEvent(new PopStateEvent("popstate"));
+  }, "/pocket" + path);
+  await tab.waitForSelector(".sheet-page");
+  await settled(tab);
+}
+
 export const browserCases: BrowserCase[] = [
   { name: "load and identity", run: legacyLoadAndIdentity, focused: false },
   { name: "fallback matrix", run: legacyFallbackMatrix, focused: false },
@@ -1141,6 +1368,8 @@ export const browserCases: BrowserCase[] = [
   { name: "offline-role-art", run: offlineRoleArt, focused: true },
   { name: "phone acceptance", run: legacyPhoneAcceptance, focused: false },
   { name: "reference-reading", run: referenceReading, focused: true },
+  { name: "az-reference-tips", run: azReferenceAndTips, focused: true },
+  { name: "demo-languages", run: demoLanguages, focused: true },
   { name: "language-retry", run: languageRetry, focused: true },
   { name: "script-refusal-language", run: scriptRefusalLanguage, focused: true },
   { name: "first-bag-race", run: firstBagRace, focused: true },
@@ -8945,6 +9174,13 @@ async function sweetheartChoiceAtExecution() {
   await executeNow();
   const choice = page.locator("[data-day-sweetheart]");
   await choice.waitFor();
+  const sweetheartLabel = await choice.locator(".label").innerText();
+  assert.notEqual(
+    sweetheartLabel,
+    "role.sweetheart",
+    "the Sweetheart panel label resolves in the catalog",
+  );
+  assert.match(sweetheartLabel, /Sweetheart|Душечка|Şirin ürək/i);
   assert.equal(
     await page.evaluate(async () => (await window.PG_MODULES()).store.state.phase),
     "day",

@@ -5,7 +5,6 @@ import { esc } from "../../ui/dom.ts";
 import { appBarMarkup } from "../../ui/components/arcane/app-bar-html.ts";
 import { initAppBarMenu } from "../../ui/components/arcane/app-bar-menu.ts";
 import { createGame, orderedPlayers, livingPlayers } from "../../core/model/state.ts";
-import { roleLabel, teamLabel } from "../../core/model/rules.ts";
 import { roleById } from "../../infrastructure/catalog/role-catalog.ts";
 import {
   autoSecrets,
@@ -19,7 +18,8 @@ import {
   recordVotes,
   startNight,
 } from "../../core/engine/index.ts";
-import { t } from "../../ui/i18n/strings.ts";
+import { t, teamText } from "../../ui/i18n/strings.ts";
+import { localizeLogText } from "../../ui/i18n/log-text.ts";
 import type { GameState } from "../../core/model/types.ts";
 
 type Scene = { title: string; text: string; run: () => void };
@@ -29,7 +29,18 @@ let demo: GameState | null = null;
 let sceneIndex = 0;
 let errorText = "";
 
-const NAMES = ["Аня", "Борис", "Вера", "Гриша", "Даша", "Егор", "Женя", "Зоя", "Илья", "Кира"];
+const NAME_KEYS = [
+  "demoName1",
+  "demoName2",
+  "demoName3",
+  "demoName4",
+  "demoName5",
+  "demoName6",
+  "demoName7",
+  "demoName8",
+  "demoName9",
+  "demoName10",
+] as const;
 
 const ASSIGNMENT = {
   1: "washerwoman",
@@ -61,9 +72,9 @@ const DEMO_BAG = {
   drunkShownId: null,
 };
 
-function roleName(id: string | null): string {
+function roleName(id: string | null | undefined): string {
   const role = roleById(id || "");
-  return role ? role.name : roleLabel(id);
+  return role ? role.name : id || "—";
 }
 
 function findStep(game: GameState, roleId: string) {
@@ -75,9 +86,9 @@ function findSystem(game: GameState, system: string) {
 }
 
 function must(result: unknown): unknown {
-  const outcome = result as { ok?: boolean; error?: string };
+  const outcome = result as { ok?: boolean; errorCode?: string };
   if (!result || outcome.ok === false) {
-    throw new Error(outcome.error || "Демонстрационный шаг не выполнен.");
+    throw new Error(outcome.errorCode ? t(outcome.errorCode) : t("demoStepFailed"));
   }
   return result;
 }
@@ -88,7 +99,7 @@ function complete(
   options: { given?: Record<string, unknown>; targetIds?: string[] } = {},
 ) {
   const step = findStep(game, roleId);
-  if (!step) throw new Error("Нет шага для роли " + roleLabel(roleId));
+  if (!step) throw new Error(t("demoNoStep", { role: roleName(roleId) }));
   return must(completeStep(game, step.key, options));
 }
 
@@ -101,7 +112,7 @@ function completeSystem(game: GameState, system: string) {
 function createDemo(): GameState {
   const game = createGame(10);
   Object.entries(ASSIGNMENT).forEach(([id]) => {
-    game.players[id].name = NAMES[Number(id) - 1];
+    game.players[id].name = t(NAME_KEYS[Number(id) - 1]!);
   });
   game.setup.count = 10;
   game.setup.roles = DEMO_BAG.roles.slice();
@@ -119,57 +130,77 @@ function createDemo(): GameState {
   return game;
 }
 
+function demoVars(): Record<string, string> {
+  const name = (n: number) => t(NAME_KEYS[n - 1]!);
+  return {
+    p1: name(1),
+    p2: name(2),
+    p9: name(9),
+    p10: name(10),
+    poisoner: roleName("poisoner"),
+    empath: roleName("empath"),
+    washerwoman: roleName("washerwoman"),
+    chef: roleName("chef"),
+    fortuneteller: roleName("fortuneteller"),
+    spy: roleName("spy"),
+    imp: roleName("imp"),
+    monk: roleName("monk"),
+    undertaker: roleName("undertaker"),
+  };
+}
+
 function buildScenes(game: GameState): Scene[] {
+  const vars = demoVars();
   return [
     {
-      title: "Первая ночь: знакомство зла",
-      text: "Ведущий будит Приспешников и Демона отдельными системными шагами. В 10-игровой партии Демон получает Приспешников и три блефа.",
+      title: t("demoScene1Title", vars),
+      text: t("demoScene1Text", vars),
       run: () => {
         completeSystem(game, "minioninfo");
         completeSystem(game, "demoninfo");
       },
     },
     {
-      title: "Первая ночь: Отравитель",
-      text: "Отравитель (место 8) выбирает Эмпата (место 3). Эмпат отравлен этой ночью и следующим днём.",
+      title: t("demoScene2Title", vars),
+      text: t("demoScene2Text", vars),
       run: () => complete(game, "poisoner", { targetIds: ["3"] }),
     },
     {
-      title: "Первая ночь: Прачка",
-      text: "Прачка узнаёт, что один из двух игроков — Повар: место 2 или место 1.",
+      title: t("demoScene3Title", vars),
+      text: t("demoScene3Text", vars),
       run: () => complete(game, "washerwoman"),
     },
     {
-      title: "Первая ночь: Повар",
-      text: "Повар получает число пар злых соседей. В этом составе есть две пары: 8–9 и 9–10.",
-      run: () => complete(game, "chef"),
+      title: t("demoScene4Title", vars),
+      text: t("demoScene4Text", vars),
+      run: () => complete(game, "chef", { given: { kind: "number", value: 2 } }),
     },
     {
-      title: "Первая ночь: Эмпат и дезинформация",
-      text: "Эмпат отравлен, поэтому способность не работает. Ведущий показывает ложное число 1 вместо вычисленного 0. Это пример разрешённой ложной информации.",
+      title: t("demoScene5Title", vars),
+      text: t("demoScene5Text", vars),
       run: () =>
         complete(game, "empath", {
           given: { kind: "number", value: 1 },
         }),
     },
     {
-      title: "Первая ночь: Гадалка",
-      text: "Гадалка выбирает красную селёдку (место 1) и Демона (место 10). Ответ — «да».",
+      title: t("demoScene6Title", vars),
+      text: t("demoScene6Text", vars),
       run: () => complete(game, "fortuneteller", { targetIds: ["1", "10"] }),
     },
     {
-      title: "Первая ночь: Шпион",
-      text: "Шпион просыпается последним и видит гримуар. Ведущий показывает актуальное состояние.",
+      title: t("demoScene7Title", vars),
+      text: t("demoScene7Text", vars),
       run: () => complete(game, "spy"),
     },
     {
-      title: "Утро дня 1",
-      text: "Ночных смертей нет. Ведущий объявляет только этот факт, без ролей и причин.",
+      title: t("demoScene8Title", vars),
+      text: t("demoScene8Text", vars),
       run: () => must(endNight(game)),
     },
     {
-      title: "День 1: казнь Шпиона",
-      text: "Открываются номинации. Аня (место 1) номинирует Илью (место 9, Шпион). Шесть голосов при пороге пять — казнь. День завершается.",
+      title: t("demoScene9Title", vars),
+      text: t("demoScene9Text", vars),
       run: () => {
         must(openNominations(game));
         must(nominate(game, "1", "9"));
@@ -179,49 +210,49 @@ function buildScenes(game: GameState): Scene[] {
       },
     },
     {
-      title: "Ночь 2: Отравитель",
-      text: "Отравитель снова выбирает Эмпата (место 3).",
+      title: t("demoScene10Title", vars),
+      text: t("demoScene10Text", vars),
       run: () => complete(game, "poisoner", { targetIds: ["3"] }),
     },
     {
-      title: "Ночь 2: Монах",
-      text: "Монах (место 6) защищает Гадалку (место 4).",
+      title: t("demoScene11Title", vars),
+      text: t("demoScene11Text", vars),
       run: () => complete(game, "monk", { targetIds: ["4"] }),
     },
     {
-      title: "Ночь 2: Чёрт убивает Повара",
-      text: "Чёрт (место 10) выбирает Повара (место 2). Борис погибает ночью. Утром ведущий объявит только имя.",
+      title: t("demoScene12Title", vars),
+      text: t("demoScene12Text", vars),
       run: () => complete(game, "imp", { targetIds: ["2"] }),
     },
     {
-      title: "Ночь 2: Эмпат снова отравлен",
-      text: "Эмпат опять отравлен. Ведущий показывает ложное 1 вместо вычисленного 0. Ложная информация остаётся решением ведущего.",
+      title: t("demoScene13Title", vars),
+      text: t("demoScene13Text", vars),
       run: () =>
         complete(game, "empath", {
           given: { kind: "number", value: 1 },
         }),
     },
     {
-      title: "Ночь 2: Гадалка",
-      text: "Гадалка снова выбирает красную селёдку (место 1) и Демона (место 10). Ответ — «да».",
+      title: t("demoScene14Title", vars),
+      text: t("demoScene14Text", vars),
       run: () => complete(game, "fortuneteller", { targetIds: ["1", "10"] }),
     },
     {
-      title: "Ночь 2: Гробовщик",
-      text: "Гробовщик (место 5) узнаёт роль казнённого днём: Шпион. Это событие казни, а не ночной смерти.",
+      title: t("demoScene15Title", vars),
+      text: t("demoScene15Text", vars),
       run: () =>
         complete(game, "undertaker", {
           given: { kind: "character", roleId: "spy", playerId: "9" },
         }),
     },
     {
-      title: "Утро дня 2",
-      text: "Ночью погиб Борис (Повар). Ведущий объявляет имя и не называет роль.",
+      title: t("demoScene16Title", vars),
+      text: t("demoScene16Text", vars),
       run: () => must(endNight(game)),
     },
     {
-      title: "День 2: казнь Чёрта",
-      text: "Аня номинирует Киру (место 10, Чёрт). Шесть голосов при пороге четыре — казнь. Алой женщины в наборе нет, поэтому добро побеждает.",
+      title: t("demoScene17Title", vars),
+      text: t("demoScene17Text", vars),
       run: () => {
         must(openNominations(game));
         must(nominate(game, "1", "10"));
@@ -230,8 +261,8 @@ function buildScenes(game: GameState): Scene[] {
       },
     },
     {
-      title: "Итог",
-      text: "Добро победило, потому что Чёрт казнён и никто не унаследовал роль. Откройте разбор ролей в обычном столе после окончания реальной партии.",
+      title: t("demoScene18Title", vars),
+      text: t("demoScene18Text", vars),
       run: () => {},
     },
   ];
@@ -251,13 +282,18 @@ export function mount(root: HTMLElement): () => void {
       errorText = (error as Error).message;
     }
   }
-  let scenes = buildScenes(demo as GameState);
+  let scenes: Scene[] = [];
 
   function render(): void {
     const game = demo as GameState;
     const living = livingPlayers(game).length;
     const winner = game.winner;
+    scenes = buildScenes(game);
     const scene = scenes[Math.min(sceneIndex, scenes.length - 1)];
+    const winnerKey = winner ? "winReason." + winner.reason : "";
+    const winnerText = winnerKey ? t(winnerKey) : "";
+    const winnerDetail =
+      winner && winnerText && winnerText !== winnerKey ? winnerText : (winner?.detail ?? "");
     root.innerHTML = `${appBarMarkup({
       active: "demo",
       scriptName: demo?.script?.name ?? "",
@@ -277,7 +313,7 @@ export function mount(root: HTMLElement): () => void {
         <button class="btn" type="button" data-act="reset">${esc(t("demoReset"))}</button>
       </nav>
     </header>
-    ${errorText ? `<div class="my-3 rounded-md border border-crimson-dim bg-crimson-dim/20 px-3 py-2.5 text-[13px] leading-[1.45] text-danger">${esc(errorText)}</div>` : ""}
+    ${errorText ? `<div data-demo-error class="my-3 rounded-md border border-crimson-dim bg-crimson-dim/20 px-3 py-2.5 text-[13px] leading-[1.45] text-danger">${esc(errorText)}</div>` : ""}
     <main class="demo-shell mt-3.5 grid grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] items-start gap-3 max-[900px]:grid-cols-1">
       <section class="demo-card min-w-0 rounded-md border border-edge bg-crypt-2 p-3.5">
         <p class="m-0 text-[9.5px] font-[650] uppercase tracking-[0.18em] text-brass">${Math.min(sceneIndex + 1, scenes.length)} / ${scenes.length}</p>
@@ -294,7 +330,7 @@ export function mount(root: HTMLElement): () => void {
             ? `<div class="mt-3 rounded-sm border border-edge-2 bg-crypt-3 p-2.5">
             <span class="text-[9.5px] font-[650] uppercase tracking-[0.18em] text-brass">${esc(t("winner"))}</span>
             <b class="my-0.5 block font-role text-[20px] font-normal text-accent-text">${winner.team === "good" ? esc(t("winnerGood")) : esc(t("winnerEvil"))}</b>
-            <p class="m-0 text-[12px] leading-[1.5] text-muted">${esc(winner.detail)}</p>
+            <p class="m-0 text-[12px] leading-[1.5] text-muted">${esc(winnerDetail)}</p>
           </div>`
             : ""
         }
@@ -313,7 +349,7 @@ export function mount(root: HTMLElement): () => void {
                 <span class="demo-seat-num text-[10px] tabular-nums text-brass">${player.seat}</span>
                 <span class="min-w-0">
                   <b class="block text-[11.5px] font-medium text-text">${esc(player.name)}</b>
-                  <small class="block leading-[1.4] text-[9.5px] text-muted">${esc(roleName(player.roleId))} · ${esc(teamLabel(roleById(player.roleId || "")?.team || "townsfolk"))}</small>
+                  <small class="block leading-[1.4] text-[9.5px] text-muted">${esc(roleName(player.roleId))} · ${esc(teamText(roleById(player.roleId || "")?.team || "townsfolk"))}</small>
                 </span>
                 ${player.alive ? "" : `<em class="text-[9px] uppercase tracking-[0.1em] not-italic text-danger">${esc(t("dead"))}</em>`}
               </div>`,
@@ -328,10 +364,11 @@ export function mount(root: HTMLElement): () => void {
           ${(game.log || [])
             .slice(-12)
             .reverse()
-            .map(
-              (entry) => `
-              <li class="border-l-2 border-edge-2 pl-2"><b class="block text-[13px] font-[550] text-text">${esc(entry.title)}</b><span class="block text-[12px] leading-[1.4] text-muted">${esc(entry.phase)}${entry.detail ? " · " + esc(entry.detail) : ""}</span></li>`,
-            )
+            .map((entry) => {
+              const text = localizeLogText(entry, game, roleName);
+              return `
+              <li class="border-l-2 border-edge-2 pl-2"><b class="block text-[13px] font-[550] text-text">${esc(text.title)}</b><span class="block text-[12px] leading-[1.4] text-muted">${esc(text.phase)}${text.detail ? " · " + esc(text.detail) : ""}</span></li>`;
+            })
             .join("")}
         </ol>
       </section>
@@ -356,7 +393,6 @@ export function mount(root: HTMLElement): () => void {
           demo = createGame(10);
           errorText = (error as Error).message;
         }
-        scenes = buildScenes(demo as GameState);
         render();
         return;
       }
@@ -383,4 +419,7 @@ export function mount(root: HTMLElement): () => void {
 export function unmount(): void {
   if (abort) abort.abort();
   abort = null;
+  demo = null;
+  sceneIndex = 0;
+  errorText = "";
 }

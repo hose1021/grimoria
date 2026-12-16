@@ -12,6 +12,7 @@ import { matchesReference } from "./filter.ts";
 import { inline } from "./inline.tsx";
 import {
   loadReference,
+  referenceFile,
   type ReferenceDataset,
   type ReferenceEntry,
   type ReferenceRule,
@@ -125,7 +126,7 @@ function ReferenceDetail({
 
   useEffect(() => {
     let alive = true;
-    const file = lang === "ru" ? "reference.ru.json" : "reference.json";
+    const file = referenceFile(lang);
     loadReference(ports.assets.url("assets/data/" + file))
       .then((next) => {
         if (alive) setDataset(next);
@@ -292,7 +293,7 @@ function RoleHeader({
           </p>
         </div>
       </div>
-      <div className="mt-5 flex items-center gap-1" role="group" aria-label="Language">
+      <div className="mt-5 flex items-center gap-1" role="group" aria-label={t("language")}>
         {["ru", "en", "az"].map((code) => (
           <button
             key={code}
@@ -559,7 +560,7 @@ function Sources({ entry, lang }: { entry: ReferenceEntry; lang: string }) {
           {entry.name} · {t("referencePinned")} r{entry.oldid}
         </a>
       </div>
-      {lang === "ru" && (
+      {lang !== "en" && (
         <p className="m-0 mt-3 text-[12px] leading-[18px] text-ref-dim">
           {t("referenceTranslationNote")}
         </p>
@@ -644,7 +645,7 @@ function ReferenceIndex({
                 placeholder={t("referenceFilter")}
                 onChange={(event) => onQuery(event.target.value)}
               />
-              <div className="flex items-center gap-1" role="group" aria-label="Language">
+              <div className="flex items-center gap-1" role="group" aria-label={t("language")}>
                 {["ru", "en", "az"].map((code) => (
                   <button
                     key={code}

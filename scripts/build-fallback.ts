@@ -28,7 +28,18 @@ const html = `<!doctype html>
   var base = ${JSON.stringify(base)};
   var pathname = location.pathname;
   if (pathname === base) {
-    document.getElementById("fallback-message").textContent = "Grimoria is not available at this path.";
+    var messages = {
+      ru: "Grimoria недоступна по этому адресу.",
+      en: "Grimoria is not available at this path.",
+      az: "Grimoria bu ünvanda əlçatan deyil.",
+    };
+    var lang = "ru";
+    try {
+      var saved = localStorage.getItem("pg.lang");
+      if (saved && messages[saved]) lang = saved;
+    } catch (error) {}
+    document.documentElement.lang = lang;
+    document.getElementById("fallback-message").textContent = messages[lang];
     return;
   }
   // Carry the local destination to the app entry without browser storage.
