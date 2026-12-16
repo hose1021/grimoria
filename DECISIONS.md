@@ -118,3 +118,10 @@ Each entry is a dated heading followed by exactly four bullets: `Date`, `Decisio
 - Decision: Required checks run on the exact pull request head and on pushes to `main`; required status checks are enforced on `dev` and `main` with admin enforcement; the Specifications risk check no longer exempts `dev` or `main` heads; the Pages workflow requires green exact-head check runs and verifies the built `VERSION` and release handoff before deploy.
 - Reason: Failed jobs merged into `dev` and `main` and a release PR described a metadata-only diff that included gameplay code. A skipped required check also counted as passing.
 - Consequence: No required job may carry a skip condition; every required job, including mutation probes, must be green on the verified head before merge, and Pages refuses to deploy a commit without that evidence.
+
+## 2026-12-16 - ADR 0009 section 5 manual-only flag is historical
+
+- Date: 2026-12-16
+- Decision: Record an addendum to ADR 0009 rather than rewriting its decision: the AL VS AL 2.3 script no longer keeps `manualOnly: true`; it is the bundled automatic host-choice scenario (16 verified roles, 8 requires-storyteller-choice roles, 14 host-choice rows), and section 5's manual-only description is historical.
+- Reason: later #481/#816 work made the 24-role roster automatic; the original ADR decision stays in history and owner acceptance of the AL VS AL support level remains question 1 in #825.
+- Consequence: ADR 0009 carries an addendum and the stale manual-only claim is not repeated as current behavior; no runtime change.

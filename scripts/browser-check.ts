@@ -21,6 +21,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { createDistServer } from "./serve-dist.ts";
 import { timed } from "./harness.ts";
 import { setUiLang, t } from "../src/ui/i18n/strings.ts";
+import { createGame as createModelGame } from "../src/core/model/state.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const BASE = "/pocket/";
@@ -35,6 +36,32 @@ let url = "";
 let dist = "";
 let distRoot = "";
 let releaseOverride: string | null = null;
+
+/** Installs the test-entry module loader and fixture-only skip in a page. */
+function installTestEntry(): void {
+  try {
+    sessionStorage.setItem(
+      "pg-test-loads",
+      String(Number(sessionStorage.getItem("pg-test-loads") || "0") + 1),
+    );
+  } catch {
+    /* storage can be unavailable during teardown */
+  }
+  // Test-mode entry: the page resolves this specifier at runtime, so the
+  // harness never bundles it.
+  window.PG_MODULES = () => import(String("/pocket/test-entry.js"));
+  // Fixtures advance the night without playing an ability. A permitted skip is
+  // the engine's; a mandatory living step is marked directly, because the host
+  // rule is not what the fixture exercises.
+  window.fixtureSkip = (engine, game, key, reason = "browser check") => {
+    const step = game.night.queue.find((entry) => entry.key === key);
+    if (!step || step.done || step.skipped) return false;
+    if (engine.skipStep(game, key, reason).ok) return true;
+    step.done = true;
+    step.skipped = true;
+    return true;
+  };
+}
 
 // #591: the demon bluffs have a private card of their own in the table menu.
 // It reads the same list as the first-night demon info card of the same save,
@@ -1037,7 +1064,10 @@ async function sandboxScriptFromPaste() {
   const preview = await page.locator(".script-preview").innerText();
   assert.match(preview, /Ashen Vigil/);
   assert.match(preview, /10/, "all ten script roles are counted");
+  const acceptScriptDialog = (dialog: PageDialog) => dialog.accept();
+  page.on("dialog", acceptScriptDialog);
   await page.locator('[data-act="apply-script"]').click();
+  page.off("dialog", acceptScriptDialog);
   await page.locator('[data-tab="manual"]').click();
   const card = page.locator('.bag-role[data-role="ashwarden"]');
   await card.waitFor();
@@ -1125,6 +1155,945 @@ async function sandboxScriptFromPaste() {
   );
 }
 
+async function azReferenceAndTips() {
+  const reader = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    await reader.addInitScript(() => localStorage.setItem("pg.lang", "az"));
+    const tab = await reader.newPage();
+    await tab.goto(new URL("reference/chef", url).href);
+    await tab.waitForFunction(() => document.documentElement.lang === "az");
+    const role = await tab.evaluate(() => {
+      const chef = window.PG?.roles?.find((entry) => entry.id === "chef");
+      return chef ? { name: chef.name, ability: chef.ability } : null;
+    });
+    assert.ok(role && role.name && role.ability, "the Azerbaijani role catalog loads");
+    await tab.getByRole("heading", { name: role.name }).waitFor();
+    const azBehavior = await tab.evaluate(async (base) => {
+      const response = await fetch(new URL("assets/data/reference.az.json", base));
+      const data = (await response.json()) as {
+        roles: Record<string, { rules: Array<{ behavior: string }> }>;
+      };
+      return data.roles.chef?.rules[0]?.behavior ?? "";
+    }, url);
+    assert.ok(azBehavior.length > 20, "the Azerbaijani reference dataset is served");
+    await tab.waitForFunction(
+      (text) => document.querySelector("article")?.innerText.includes(text) ?? false,
+      azBehavior,
+    );
+    const article = await tab.locator("article").innerText();
+    assert.match(
+      article,
+      new RegExp(role.ability.slice(0, 12)),
+      "the Azerbaijani ability is shown",
+    );
+    assert.doesNotMatch(
+      article,
+      /The role module counts each pair/,
+      "no English fallback rule text",
+    );
+    assert.equal((await tab.locator('[role="group"][aria-label="Dil"]').count()) > 0, true);
+    assert.equal(
+      await tab.locator('[aria-label="Language"]').count(),
+      0,
+      "aria labels are localized",
+    );
+
+    await sheetRouteFor(tab, "/sheet/az");
+    await tab.locator('[data-scenario="tb"]').click();
+    await tab.waitForSelector('[data-role-tips="chef"]');
+    await tab.locator('[data-role-tips="chef"]').click();
+    await tab.waitForSelector('[data-tips-dialog="chef"]');
+    const tips = await tab.evaluate(async (base) => {
+      const az = (await (await fetch(new URL("assets/data/tips.az.json", base))).json()) as {
+        roles: Record<string, { main: string }>;
+      };
+      const en = (await (await fetch(new URL("assets/data/tips.json", base))).json()) as {
+        roles: Record<string, { main: string }>;
+      };
+      const dialog = document.querySelector<HTMLElement>('[data-tips-dialog="chef"]');
+      return {
+        shown: dialog?.querySelector("p")?.textContent ?? "",
+        az: az.roles.chef?.main ?? "",
+        en: en.roles.chef?.main ?? "",
+      };
+    }, url);
+    assert.equal(tips.shown.trim(), tips.az.trim(), "the Azerbaijani tips dataset is shown");
+    assert.notEqual(tips.shown.trim(), tips.en.trim(), "the English tips are not used for AZ");
+
+    const fallback = await readFile(join(dist, "404.html"), "utf8");
+    for (const text of [
+      "Grimoria недоступна по этому адресу.",
+      "Grimoria is not available at this path.",
+      "Grimoria bu ünvanda əlçatan deyil.",
+    ])
+      assert.ok(fallback.includes(text), `fallback copy present: ${text}`);
+    assert.match(fallback, /document\.documentElement\.lang = lang/);
+    const index = await readFile(join(dist, "index.html"), "utf8");
+    assert.match(index, /<noscript>[^<]*[\u0400-\u04FF]/, "the built noscript copy is localized");
+  } finally {
+    await reader.close();
+  }
+}
+
+async function demoLanguages() {
+  const cases = [
+    {
+      lang: "en",
+      expectedTitle: "First night: introducing evil",
+      expectedDone: "Summary",
+      expectedWinner: "Good wins",
+      languageLabel: "Language",
+      labels: ["Log", "Seats", "Next step", "Reset demo", "Roles dealt"],
+      names: ["Amy", "Boris"],
+    },
+    {
+      lang: "az",
+      expectedTitle: "İlk gecə: şərin tanıdılması",
+      expectedDone: "Yekun",
+      expectedWinner: "Xeyir qalib gəldi",
+      languageLabel: "Dil",
+      labels: ["Jurnal", "Yerlər", "Növbəti addım", "Nümunəni sıfırla", "Rollar paylandı"],
+      names: ["Aysel", "Boris"],
+    },
+  ] as const;
+  for (const item of cases) {
+    const reader = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    try {
+      await reader.addInitScript(LANGUAGE_INIT[item.lang]!);
+      const tab = await reader.newPage();
+      await tab.goto(new URL("demo", url).href);
+      await tab.waitForSelector(".demo");
+      await tab.waitForFunction((code) => document.documentElement.lang === code, item.lang);
+      const title = await tab.locator(".demo-card h2").first().innerText();
+      assert.equal(title, item.expectedTitle, `${item.lang}: the demo title follows the language`);
+      const body = await tab.locator(".demo").innerText();
+      assert.doesNotMatch(body, /[А-Яа-яЁё]/, `${item.lang}: the demo has no Russian copy`);
+      const seats = await tab.locator(".demo-seats").innerText();
+      for (const name of item.names) assert.ok(seats.includes(name), `${item.lang}: seat ${name}`);
+      for (const label of item.labels)
+        assert.ok(
+          body.toLocaleLowerCase(item.lang).includes(label.toLocaleLowerCase(item.lang)),
+          `${item.lang}: localized label ${label}`,
+        );
+      assert.equal(
+        await tab.locator("select.lang-switch").getAttribute("aria-label"),
+        item.languageLabel,
+        `${item.lang}: the legacy language control is localized`,
+      );
+      const next = tab.locator('[data-act="next"]');
+      let advanced = 0;
+      while (await next.isEnabled()) {
+        const previous = await tab.locator(".demo-card h2").first().innerText();
+        await next.click();
+        await tab.waitForFunction((prev) => {
+          const button = document.querySelector<HTMLButtonElement>('[data-act="next"]');
+          return (
+            Boolean(button?.disabled) ||
+            document.querySelector(".demo-card h2")?.textContent !== prev
+          );
+        }, previous);
+        assert.equal(
+          await tab.locator("[data-demo-error]").count(),
+          0,
+          `${item.lang}: the demo step does not fail`,
+        );
+        assert.doesNotMatch(
+          await tab.locator(".demo").innerText(),
+          /[А-Яа-яЁё]/,
+          `${item.lang}: the demo log stays localized after step ${advanced + 1}`,
+        );
+        advanced += 1;
+        assert.ok(advanced <= 20, `${item.lang}: the demo terminates`);
+      }
+      assert.equal(advanced, 18, `${item.lang}: every demo scene ran`);
+      assert.equal(
+        await tab.locator(".demo-card h2").first().innerText(),
+        item.expectedDone,
+        `${item.lang}: the demo completes`,
+      );
+      const finalBody = await tab.locator(".demo").innerText();
+      assert.ok(finalBody.includes("18 / 18"), `${item.lang}: every demo scene ran`);
+      assert.ok(
+        finalBody.includes(item.expectedWinner),
+        `${item.lang}: the localized winner appears`,
+      );
+    } finally {
+      await reader.close();
+    }
+  }
+
+  const reader = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    await reader.addInitScript(LANGUAGE_INIT.en!);
+    const tab = await reader.newPage();
+    await tab.goto(new URL("demo", url).href);
+    await tab.waitForSelector(".demo");
+    await tab.locator('[data-act="next"]').click();
+    await tab.waitForFunction(() =>
+      document.querySelector(".demo-card h2")?.textContent?.startsWith("First night: "),
+    );
+    assert.ok((await tab.locator(".demo-seats").innerText()).includes("Amy"), "EN names start");
+    await tab.locator("[data-app-bar-toggle]").click();
+    await tab.locator("select.lang-switch").selectOption("az");
+    await tab.waitForFunction(
+      (title) => document.querySelector(".demo-card h2")?.textContent === title,
+      "İlk gecə: şərin tanıdılması",
+    );
+    await tab.waitForFunction(() => document.documentElement.lang === "az");
+    const azBody = await tab.locator(".demo").innerText();
+    assert.ok(
+      (await tab.locator(".demo-seats").innerText()).includes("Aysel"),
+      "AZ names replace EN names",
+    );
+    assert.equal(
+      (await tab.locator(".demo-seats").innerText()).includes("Amy"),
+      false,
+      "no stale EN name",
+    );
+    assert.ok(
+      azBody.includes("Jurnal") && azBody.includes("Yerlər"),
+      "AZ labels follow the switch",
+    );
+    assert.doesNotMatch(azBody, /[А-Яа-яЁё]/, "the switched demo has no Russian copy");
+    await tab.locator("[data-app-bar-toggle]").click();
+    await tab.locator("select.lang-switch").selectOption("en");
+    await tab.waitForFunction(
+      (title) => document.querySelector(".demo-card h2")?.textContent === title,
+      "First night: introducing evil",
+    );
+    await tab.waitForFunction(() => document.documentElement.lang === "en");
+    assert.ok((await tab.locator(".demo-seats").innerText()).includes("Amy"), "EN names return");
+    assert.equal(
+      (await tab.locator(".demo-seats").innerText()).includes("Aysel"),
+      false,
+      "no stale AZ name",
+    );
+  } finally {
+    await reader.close();
+  }
+}
+
+async function privateDraftAndRouteHygiene() {
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  // F-26: a restored reading page keeps its route, while a host page hands off.
+  for (const path of ["/help", "/demo"]) {
+    await route(path);
+    await page.evaluate(() =>
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })),
+    );
+    await settled();
+    assert.equal(
+      new URL(page.url()).pathname,
+      "/pocket" + path,
+      `a restored ${path} page keeps its reading route`,
+    );
+    assert.equal(
+      await page.evaluate(() => document.body.dataset.route),
+      path.slice(1),
+      `a restored ${path} page keeps its screen`,
+    );
+  }
+  await route("/table");
+  await page.evaluate(() =>
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })),
+  );
+  await page.waitForFunction(() => document.body.dataset.route === "player");
+  assert.equal(
+    new URL(page.url()).pathname,
+    "/pocket/player",
+    "a restored host page still returns to handoff",
+  );
+
+  // F-27: the design prototypes route does not ship as a production route.
+  await seed(7);
+  await route("/table");
+  await page.evaluate((href) => {
+    history.pushState(null, "", href);
+    dispatchEvent(new PopStateEvent("popstate"));
+  }, "/pocket/prototypes");
+  await page.waitForFunction(() =>
+    ["prototypes", "table"].includes(document.body.dataset.route ?? ""),
+  );
+  await settled();
+  assert.equal(
+    await page.evaluate(() => document.body.dataset.route),
+    "table",
+    "/prototypes falls back instead of serving the prototype screen",
+  );
+  assert.equal(
+    await page.locator('header :text-is("Prototypes")').count(),
+    0,
+    "no prototype screen copy ships in production",
+  );
+
+  // F-24: import and export JSON never persists and clears from memory.
+  await route("/table");
+  await openTableMenu();
+  await page.locator('[data-act="import"]:visible').click();
+  await page.waitForSelector("[data-import-text]");
+  await page.locator("[data-import-text]").fill("PRIVATE_IMPORT_JSON_MARKER");
+  assert.equal(
+    await page.evaluate(() =>
+      Object.values(localStorage).some((value) => value?.includes("PRIVATE_IMPORT_JSON_MARKER")),
+    ),
+    false,
+    "import text is never written to storage",
+  );
+  await page.locator('[role="dialog"] [data-act="close"]').first().click();
+  await settled();
+  await openTableMenu();
+  await page.locator('[data-act="import"]:visible').click();
+  await page.waitForSelector("[data-import-text]");
+  assert.equal(
+    await page.locator("[data-import-text]").inputValue(),
+    "",
+    "reopening import after close shows no prior JSON",
+  );
+
+  const exported = await page.evaluate(async () => (await window.PG_MODULES()).store.exportGame());
+  assert.match(exported, /pocket-grimoire/);
+  await page.locator("[data-import-text]").fill(exported);
+  await page.evaluate(() => localStorage.setItem("pg.stepDraft", "PRIVATE_STEP_DRAFT_MARKER"));
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.locator('[data-act="apply-import"]').click();
+  await page.locator('[role="dialog"]').waitFor({ state: "hidden" });
+  await settled();
+  assert.equal(
+    await page.evaluate(
+      () => localStorage.getItem("pg.stepDraft")?.includes("PRIVATE_STEP_DRAFT_MARKER") ?? false,
+    ),
+    false,
+    "import replacement clears the prior step draft",
+  );
+  await openTableMenu();
+  await page.locator('[data-act="import"]:visible').click();
+  await page.waitForSelector("[data-import-text]");
+  assert.equal(
+    await page.locator("[data-import-text]").inputValue(),
+    "",
+    "reopening import after a successful apply shows no private JSON",
+  );
+  await page.locator('[role="dialog"] [data-act="close"]').first().click();
+  await settled();
+
+  await openTableMenu();
+  await page.locator('[data-act="export"]:visible').first().click();
+  await page.waitForSelector("textarea[readonly]");
+  assert.match(await page.locator("textarea[readonly]").inputValue(), /pocket-grimoire/);
+  assert.equal(
+    await page.evaluate(() =>
+      Object.values(localStorage).some((value) => value?.includes("pocket-grimoire")),
+    ),
+    false,
+    "export JSON is never written to storage",
+  );
+  await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    store.dispatch({ type: "newGame", payload: { count: 8 } });
+  });
+  await page.waitForFunction(
+    () => document.querySelector<HTMLTextAreaElement>("textarea[readonly]")?.value === "",
+  );
+  await page.locator('[role="dialog"] [data-act="close"]').first().click();
+  await settled();
+
+  // F-25: lifecycle changes remove the stored step draft key.
+  await seed(7);
+  await route("/table");
+  await page.locator('[data-act="complete"]').click();
+  await page.waitForSelector("[data-step-sheet]");
+  await page.waitForFunction(() => localStorage.getItem("pg.stepDraft") !== null);
+  const live = await page.evaluate(() => {
+    const draft = JSON.parse(localStorage.getItem("pg.stepDraft") ?? "null");
+    return { key: draft?.key ?? null, targets: Array.isArray(draft?.targets) };
+  });
+  assert.equal(typeof live.key, "string", "a live night step stores its draft");
+  assert.equal(live.targets, true, "the stored draft carries its step fields");
+  await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const result = store.dispatch({
+      type: "setWinner",
+      payload: { team: "good", reason: "manual" },
+    });
+    if (result.status !== "allowed") throw new Error(JSON.stringify(result));
+  });
+  await page.waitForSelector('[data-step="over"]');
+  await page.waitForFunction(() => localStorage.getItem("pg.stepDraft") === null);
+  assert.equal(
+    await page.evaluate(async () => {
+      const { store } = await window.PG_MODULES();
+      return store.getSnapshot().state.night.queue.some((step) => !step.done && !step.skipped);
+    }),
+    true,
+    "the night queue still holds an unfinished step when the game ends",
+  );
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("pg.stepDraft")),
+    null,
+    "reaching game over removes the live step draft",
+  );
+
+  await page.evaluate(() => localStorage.setItem("pg.stepDraft", "PRIVATE_STEP_DRAFT_MARKER"));
+  await page.reload();
+  await page.waitForSelector('[data-step="over"]');
+  await page.waitForFunction(() => localStorage.getItem("pg.stepDraft") === null);
+  await settled();
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("pg.stepDraft")),
+    null,
+    "reloading on a finished game discards a stale draft without reading it",
+  );
+  assert.equal(
+    await page.locator("[data-step-sheet]").count(),
+    0,
+    "a finished game shows no live night step",
+  );
+
+  await page.evaluate(() => localStorage.setItem("pg.stepDraft", "PRIVATE_STEP_DRAFT_MARKER"));
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.locator('[data-act="new-game"]').click();
+  await page.locator('[data-act="new-game"]').click();
+  await page.waitForURL(/\/bag/);
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("pg.stepDraft")),
+    null,
+    "starting a new game removes the prior step draft",
+  );
+
+  await seed(7, "deal");
+  await page.evaluate(() => localStorage.setItem("pg.stepDraft", "PRIVATE_STEP_DRAFT_MARKER"));
+  await route("/table");
+  await page.waitForFunction(() => localStorage.getItem("pg.stepDraft") === null);
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("pg.stepDraft")),
+    null,
+    "a table without a live night step removes a stale draft",
+  );
+}
+
+async function sheetRouteFor(tab: Page, path: string) {
+  await tab.evaluate((href) => {
+    history.pushState(null, "", href);
+    dispatchEvent(new PopStateEvent("popstate"));
+  }, "/pocket" + path);
+  await tab.waitForSelector(".sheet-page");
+  await settled(tab);
+}
+
+// #823: a corrupt v4 save is backed up and warned about without losing the
+// original; a valid legacy v3 save migrates into v4 on boot.
+async function corruptSaveAndLegacyFallback() {
+  const corruptRaw = '{"v":4,"revision":9,"players":null}';
+  const corruptContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    await corruptContext.addInitScript(installTestEntry);
+    await corruptContext.addInitScript((raw) => {
+      if (sessionStorage.getItem("pg-test-corrupt-seeded") !== "1") {
+        sessionStorage.setItem("pg-test-corrupt-seeded", "1");
+        localStorage.setItem("pg.game.v4", raw);
+      }
+    }, corruptRaw);
+    const tab = await corruptContext.newPage();
+    await tab.goto(new URL("help", url).href);
+    await tab.waitForSelector(".help");
+    const corrupt = await tab.evaluate(async () => {
+      const { store } = await window.PG_MODULES();
+      const backups: Array<{ key: string; value: string | null }> = [];
+      for (let index = 0; index < localStorage.length; index += 1) {
+        const key = localStorage.key(index);
+        if (key?.startsWith("pg.game.broken."))
+          backups.push({ key, value: localStorage.getItem(key) });
+      }
+      return {
+        backups,
+        backupKey: store.loadStatus.backupKey,
+        loadStatus: { ...store.loadStatus },
+        primary: localStorage.getItem("pg.game.v4"),
+        warningHidden: document.getElementById("storage-status")?.hidden ?? true,
+        warningText: document.getElementById("storage-status")?.textContent ?? "",
+        storageError: store.state.storageError,
+        fresh: {
+          v: store.state.v,
+          phase: store.state.phase,
+          seats: store.state.order.length,
+        },
+      };
+    });
+    assert.equal(
+      corrupt.loadStatus.ok,
+      false,
+      "a corrupt save reports a failed load: " + JSON.stringify(corrupt),
+    );
+    assert.equal(
+      corrupt.backupKey?.startsWith("pg.game.broken."),
+      true,
+      "a backup key is returned",
+    );
+    assert.equal(corrupt.backups.length, 1, "exactly one backup is written");
+    assert.equal(corrupt.backups[0]!.key, corrupt.backupKey, "the backup key names the backup");
+    assert.equal(corrupt.backups[0]!.value, corruptRaw, "the backup keeps the original bytes");
+    assert.equal(corrupt.primary, corruptRaw, "the damaged primary is not overwritten");
+    assert.match(corrupt.loadStatus.error ?? "", /kept as pg\.game\.broken\./);
+    assert.equal(corrupt.warningHidden, false, "the storage warning is visible");
+    assert.ok(corrupt.warningText.trim().length > 0, "the storage warning has localized copy");
+    assert.deepEqual(
+      corrupt.fresh,
+      { v: 4, phase: "setup", seats: 8 },
+      "a fresh setup game is usable after the corrupt load",
+    );
+    assert.ok(corrupt.storageError, "the fresh state carries the recovery error");
+
+    // Navigating to the bag without a document reload applies the first
+    // random bag; that save recovers the primary while keeping the backup.
+    await tab.evaluate(() => {
+      history.pushState(null, "", "/pocket/bag");
+      dispatchEvent(new PopStateEvent("popstate"));
+    });
+    await tab.waitForSelector(".setup");
+    await tab.waitForFunction(async () => {
+      const { store } = await window.PG_MODULES();
+      return store.state.setup.roles.length > 0;
+    });
+    const recovered = await tab.evaluate(async () => {
+      const { store } = await window.PG_MODULES();
+      const keys: string[] = [];
+      for (let index = 0; index < localStorage.length; index += 1) {
+        const key = localStorage.key(index);
+        if (key?.startsWith("pg.game.broken.")) keys.push(key);
+      }
+      const primary = JSON.parse(localStorage.getItem("pg.game.v4") ?? "null") as {
+        v?: number;
+        phase?: string;
+      } | null;
+      return {
+        keys,
+        primary,
+        backup: localStorage.getItem(store.loadStatus.backupKey ?? ""),
+        warningHidden: document.getElementById("storage-status")?.hidden ?? true,
+        roles: store.state.setup.roles.length,
+      };
+    });
+    assert.deepEqual(recovered.keys, [corrupt.backupKey], "recovery keeps one backup");
+    assert.equal(recovered.backup, corruptRaw, "recovery leaves the original backup intact");
+    assert.equal(recovered.primary?.v, 4, "the recovered primary is a valid v4 save");
+    assert.equal(recovered.primary?.phase, "setup", "the recovered primary is a setup game");
+    assert.ok(recovered.roles > 0, "the bag applies a playable setup after recovery");
+    assert.equal(recovered.warningHidden, true, "the warning clears after the fresh save");
+
+    await tab.reload();
+    await tab.waitForSelector(".setup");
+    const afterReload = await tab.evaluate(async (backupKey) => {
+      const { store } = await window.PG_MODULES();
+      const keys: string[] = [];
+      for (let index = 0; index < localStorage.length; index += 1) {
+        const key = localStorage.key(index);
+        if (key?.startsWith("pg.game.broken.")) keys.push(key);
+      }
+      const primary = JSON.parse(localStorage.getItem("pg.game.v4") ?? "null") as {
+        v?: number;
+      } | null;
+      return {
+        keys,
+        primary,
+        backup: localStorage.getItem(backupKey),
+        roles: store.state.setup.roles.length,
+        warningHidden: document.getElementById("storage-status")?.hidden ?? true,
+      };
+    }, corrupt.backupKey);
+    assert.deepEqual(
+      afterReload.keys,
+      [corrupt.backupKey],
+      "a reload keeps one backup, not a copy",
+    );
+    assert.equal(afterReload.backup, corruptRaw, "the backup survives the recovered reload");
+    assert.equal(afterReload.primary?.v, 4, "the recovered game reloads as v4");
+    assert.ok(afterReload.roles > 0, "the recovered roles survive a reload");
+    assert.equal(afterReload.warningHidden, true, "no stale warning returns after reload");
+  } finally {
+    await corruptContext.close();
+  }
+
+  const legacy = JSON.parse(JSON.stringify(createModelGame(7))) as Record<string, unknown>;
+  legacy.v = 3;
+  legacy.scriptId = "tb";
+  delete legacy.script;
+  const legacyPlayers = legacy.players as Record<string, { name: string }>;
+  legacyPlayers["1"]!.name = "Legacy";
+  const legacyContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    await legacyContext.addInitScript(installTestEntry);
+    await legacyContext.addInitScript(
+      (save) => localStorage.setItem("pg.game.v3", save),
+      JSON.stringify(legacy),
+    );
+    const tab = await legacyContext.newPage();
+    await tab.goto(new URL("help", url).href);
+    await tab.waitForSelector(".help");
+    const migrated = await tab.evaluate(async () => {
+      const { store } = await window.PG_MODULES();
+      return {
+        v: store.state.v,
+        scriptId: store.state.scriptId ?? store.state.script?.id ?? null,
+        migratedFrom: store.state.migratedFrom,
+        migrated: store.loadStatus.migrated,
+        legacyName: store.state.players["1"]?.name,
+        scriptRoles: store.state.script?.roles?.length ?? 0,
+        v4: localStorage.getItem("pg.game.v4") !== null,
+        v3: localStorage.getItem("pg.game.v3") !== null,
+      };
+    });
+    assert.equal(migrated.v, 4, "the legacy save boots as schema v4");
+    assert.equal(migrated.scriptId, "tb", "a v3 save gets the Trouble Brewing script");
+    assert.equal(migrated.migratedFrom, "v3", "the state records the v3 migration");
+    assert.equal(migrated.migrated, true, "the load status records the migration");
+    assert.equal(migrated.legacyName, "Legacy", "the saved player name survives migration");
+    assert.equal(migrated.scriptRoles, 22, "the migrated script holds the Trouble Brewing roles");
+    assert.equal(migrated.v4, true, "the migrated game is written to pg.game.v4");
+    assert.equal(migrated.v3, true, "the legacy key remains available on disk");
+  } finally {
+    await legacyContext.close();
+  }
+}
+
+// #823: a private player handoff with the Goon, Lunatic and Marionette masks
+// hides its card on a hidden page, pagehide and a persisted bfcache pageshow,
+// and never prints the real role, the secret note or the other seats' roles.
+async function bfcachePrivateHandoffMasks() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seeded = await page.evaluate(async () => {
+    const { model, engine, store } = await window.PG_MODULES();
+    const script = {
+      id: "custom-privacy-masks",
+      name: "Mask privacy",
+      edition: "custom" as const,
+      source: "file",
+      manualOnly: true,
+      roles: [
+        "chef",
+        "empath",
+        "soldier",
+        "monk",
+        "slayer",
+        "fortuneteller",
+        "undertaker",
+        "virgin",
+        "librarian",
+        "goon",
+        "lunatic",
+        "marionette",
+        "imp",
+      ],
+    };
+    const game = model.createGame(9);
+    game.scriptId = script.id;
+    game.script = script;
+    game.setup.count = 9;
+    game.setup.roles = [
+      "chef",
+      "empath",
+      "soldier",
+      "monk",
+      "slayer",
+      "goon",
+      "lunatic",
+      "marionette",
+      "imp",
+    ];
+    game.setup.bluffs = ["fortuneteller", "undertaker", "virgin"];
+    game.setup.marionetteShownId = "librarian";
+    game.setup.lunaticShownId = "imp";
+    game.setup.drunkShownId = null;
+    game.order.forEach((id) => {
+      game.players[id].name = "P" + id;
+      game.players[id].claimed = false;
+    });
+    const dealt = engine.dealGame(game, {
+      assignment: {
+        1: "chef",
+        2: "goon",
+        3: "lunatic",
+        4: "marionette",
+        5: "imp",
+        6: "empath",
+        7: "soldier",
+        8: "monk",
+        9: "slayer",
+      },
+    });
+    if (!dealt.ok) return dealt;
+    game.notes = "SECRET-NOTE-MASK";
+    const errors = model.validateState(game);
+    if (errors.length) return { ok: false, errors };
+    store.replaceState(game);
+    dispatchEvent(new PopStateEvent("popstate"));
+    return { ok: true };
+  });
+  assert.equal(seeded.ok, true, JSON.stringify(seeded));
+
+  const names = await page.evaluate(() => {
+    const byId = new Map((window.PG?.roles ?? []).map((role) => [role.id, role.name]));
+    return {
+      goon: byId.get("goon") ?? "goon",
+      imp: byId.get("imp") ?? "imp",
+      lunatic: byId.get("lunatic") ?? "lunatic",
+      marionette: byId.get("marionette") ?? "marionette",
+      librarian: byId.get("librarian") ?? "librarian",
+    };
+  });
+  const cases = [
+    { seat: 1, real: names.goon, shown: names.goon, realId: "goon", shownId: "goon" },
+    { seat: 2, real: names.lunatic, shown: names.imp, realId: "lunatic", shownId: "imp" },
+    {
+      seat: 3,
+      real: names.marionette,
+      shown: names.librarian,
+      realId: "marionette",
+      shownId: "librarian",
+    },
+  ] as const;
+  await route("/player");
+  await page.waitForSelector("[data-seat]");
+  for (const entry of cases) {
+    await page.locator(`[data-seat="${entry.seat}"]`).click();
+    await page.waitForSelector(".player-card");
+    const card = await page.locator(".player-card").innerText();
+    assert.ok(card.includes(entry.shown), `seat ${entry.seat}: shows ${entry.shown}`);
+    if (entry.real !== entry.shown)
+      assert.equal(card.includes(entry.real), false, `seat ${entry.seat}: hides ${entry.real}`);
+    const body = await page.locator("body").innerText();
+    assert.equal(body.includes("SECRET-NOTE-MASK"), false, "the secret note stays off the handoff");
+
+    await page.evaluate(() => {
+      Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await page.waitForSelector(".player-card", { state: "detached" });
+    assert.equal(
+      (await page.locator("body").innerText()).includes(entry.shown),
+      false,
+      "a hidden page dismisses the private card",
+    );
+    await page.evaluate(() => {
+      Object.defineProperty(document, "hidden", { configurable: true, get: () => false });
+    });
+
+    await page.locator(`[data-seat="${entry.seat}"]`).click();
+    await page.waitForSelector(".player-card");
+    await page.evaluate(() => {
+      window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
+    });
+    await page.waitForSelector(".player-card", { state: "detached" });
+    await page.evaluate(() => {
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    });
+    await settled();
+    assert.equal(
+      await page.locator(".player-card").count(),
+      0,
+      "a restored bfcache handoff shows no stale card",
+    );
+    assert.equal(
+      (await page.locator("body").innerText()).includes(entry.shown),
+      false,
+      "a restored bfcache handoff prints no shown role",
+    );
+    assert.equal(
+      await page.evaluate(async (id) => {
+        const { store } = await window.PG_MODULES();
+        return Object.values(store.state.players).some((player) => player.roleId === id);
+      }, entry.realId),
+      true,
+      "the seeded real role remains in the host state",
+    );
+    assert.ok(
+      await page.evaluate(async (id) => {
+        const { store } = await window.PG_MODULES();
+        return Object.values(store.state.players).some((player) => player.shownRoleId === id);
+      }, entry.shownId),
+      "the seeded shown role remains in the host state",
+    );
+  }
+  await page.evaluate(() => {
+    Reflect.deleteProperty(document, "hidden");
+  });
+}
+
+// #823: the global reduced-motion rule removes animations and transitions on
+// the home progress bars and role cards while no-preference still animates.
+async function reducedMotionHome() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const openHome = async () => {
+    await page.evaluate(() => {
+      history.pushState(null, "", "/pocket/");
+      dispatchEvent(new PopStateEvent("popstate"));
+    });
+    await page.waitForFunction(() => document.body.dataset.route === "home");
+    await settled();
+  };
+  const styles = () =>
+    page.evaluate(() => {
+      const rise = document.querySelector<HTMLElement>(".rise");
+      const bar = document.querySelector<HTMLElement>(".bar-fill");
+      const read = (node: HTMLElement | null) => {
+        if (!node) return null;
+        const style = getComputedStyle(node);
+        return {
+          animationName: style.animationName,
+          animationDuration: style.animationDuration,
+          transitionDuration: style.transitionDuration,
+        };
+      };
+      return { rise: read(rise), bar: read(bar) };
+    });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await openHome();
+  const moving = await styles();
+  assert.ok(moving.rise && moving.bar, "the home surface renders animated items");
+  assert.notEqual(moving.rise!.animationName, "none", "no-preference animates the role cards");
+  assert.notEqual(moving.bar!.animationName, "none", "no-preference animates the progress bars");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const reduced = await styles();
+  assert.ok(reduced.rise && reduced.bar, "the home surface keeps its items under reduce");
+  for (const [name, value] of Object.entries(reduced)) {
+    assert.equal(value!.animationName, "none", `${name}: reduced motion removes animation`);
+    assert.equal(
+      value!.animationDuration.split(",").every((part) => Number.parseFloat(part) === 0),
+      true,
+      `${name}: reduced-motion animation duration ${value!.animationDuration}`,
+    );
+    assert.equal(
+      value!.transitionDuration.split(",").every((part) => Number.parseFloat(part) === 0),
+      true,
+      `${name}: reduced-motion transition duration ${value!.transitionDuration}`,
+    );
+  }
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+}
+
+// #823: AL VS AL 2.3 surfaces at 360 px in EN and AZ: the bag lists the 24
+// characters, the home first-night list names the localized carousel roles in
+// order through #home-night, /help lists all 82 in the selected language, and
+// none of the surfaces scroll horizontally.
+async function alVsAl360Locales() {
+  const expected = {
+    en: {
+      harpy: "Harpy",
+      marionette: "Marionette",
+      alhadikhia: "Al-Hadikhia",
+      general: "General",
+    },
+    az: {
+      harpy: "Harpiya",
+      marionette: "Marionetka",
+      alhadikhia: "Əl-Hadixiya",
+      general: "General",
+    },
+  } as const;
+  for (const lang of ["en", "az"] as const) {
+    const reader = await browser.newContext({ viewport: { width: 360, height: 800 } });
+    try {
+      await reader.addInitScript(LANGUAGE_INIT[lang]!);
+      await reader.addInitScript(installTestEntry);
+      const tab = await reader.newPage();
+      await tab.goto(new URL("bag", url).href);
+      await tab.waitForSelector(".setup");
+      await tab.waitForFunction((code) => document.documentElement.lang === code, lang);
+      const seeded = await tab.evaluate(async () => {
+        const { store, scripts } = await window.PG_MODULES();
+        const result = store.dispatch({
+          type: "bagUpdate",
+          payload: {
+            patch: {
+              script: scripts.alVsAlScript(),
+              count: 7,
+              resetRoster: true,
+              phase: "setup",
+              roles: [
+                "marionette",
+                "chef",
+                "empath",
+                "dreamer",
+                "savant",
+                "seamstress",
+                "alhadikhia",
+              ],
+              bluffs: ["alsaahir", "fisherman", "general"],
+              marionetteShownId: "librarian",
+            },
+          },
+        });
+        return result.status;
+      });
+      assert.equal(seeded, "allowed", `${lang}: the AL VS AL state seeds cleanly`);
+      const open = async (path: string) => {
+        await tab.evaluate(
+          (href) => {
+            history.pushState(null, "", href);
+            dispatchEvent(new PopStateEvent("popstate"));
+          },
+          "/pocket/" + (path === "home" ? "" : path),
+        );
+        await tab.waitForFunction((route) => document.body.dataset.route === route, path);
+        await settled(tab);
+      };
+      const noOverflow = async (surface: string) => {
+        const width = await tab.evaluate(() => ({
+          scrollWidth: document.documentElement.scrollWidth,
+          innerWidth: window.innerWidth,
+        }));
+        assert.ok(
+          width.scrollWidth <= width.innerWidth + 1,
+          `${lang}: ${surface} fits 360px (${width.scrollWidth} > ${width.innerWidth})`,
+        );
+      };
+
+      await open("bag");
+      await tab.waitForSelector(".setup");
+      await tab.locator('[data-tab="manual"]').click();
+      await tab.locator('.bag-role[data-role="marionette"]').waitFor();
+      assert.equal(await tab.locator(".bag-role").count(), 24, `${lang}: 24 AL VS AL roles`);
+      const bagText = await tab.locator(".setup").innerText();
+      assert.ok(
+        bagText.includes(expected[lang].marionette),
+        `${lang}: bag names ${expected[lang].marionette}`,
+      );
+      assert.doesNotMatch(bagText, /\bsystem\.[a-z]/i, `${lang}: bag shows no raw system keys`);
+      await noOverflow("bag");
+
+      await open("home");
+      const homeNight = tab.locator('section[aria-labelledby="home-night"]');
+      await homeNight.waitFor();
+      const homeText = await homeNight.innerText();
+      // The first-night list names the carousel roles that wake on night one;
+      // Al-Hadikhia wakes on other nights and stays on /help.
+      for (const id of ["harpy", "marionette", "general"] as const) {
+        assert.ok(homeText.includes(expected[lang][id]), `${lang}: #home-night names ${id}`);
+      }
+      assert.ok(
+        homeText.indexOf(expected[lang].marionette) < homeText.indexOf(expected[lang].harpy) &&
+          homeText.indexOf(expected[lang].harpy) < homeText.indexOf(expected[lang].general),
+        `${lang}: #home-night keeps the AL VS AL order`,
+      );
+      assert.doesNotMatch(homeText, /\bsystem\.[a-z]/i, `${lang}: home shows no raw system keys`);
+      await noOverflow("home");
+
+      await open("help");
+      await tab.locator(".help").waitFor();
+      const helpText = await tab.locator(".help").innerText();
+      assert.equal(await tab.locator(".help-role").count(), 82, `${lang}: /help lists 82 roles`);
+      for (const id of ["harpy", "marionette", "alhadikhia", "general"] as const) {
+        assert.ok(helpText.includes(expected[lang][id]), `${lang}: /help names ${id}`);
+      }
+      assert.doesNotMatch(helpText, /\bsystem\.[a-z]/i, `${lang}: /help shows no raw system keys`);
+      await noOverflow("help");
+    } finally {
+      await reader.close();
+    }
+  }
+}
+
 export const browserCases: BrowserCase[] = [
   { name: "load and identity", run: legacyLoadAndIdentity, focused: false },
   { name: "fallback matrix", run: legacyFallbackMatrix, focused: false },
@@ -1140,7 +2109,11 @@ export const browserCases: BrowserCase[] = [
   { name: "offline and update", run: legacyOfflineAndUpdate, focused: false },
   { name: "offline-role-art", run: offlineRoleArt, focused: true },
   { name: "phone acceptance", run: legacyPhoneAcceptance, focused: false },
+  { name: "sheet-tips-target", run: sheetTipsTarget, focused: true },
   { name: "reference-reading", run: referenceReading, focused: true },
+  { name: "private-draft-hygiene", run: privateDraftAndRouteHygiene, focused: true },
+  { name: "az-reference-tips", run: azReferenceAndTips, focused: true },
+  { name: "demo-languages", run: demoLanguages, focused: true },
   { name: "language-retry", run: languageRetry, focused: true },
   { name: "script-refusal-language", run: scriptRefusalLanguage, focused: true },
   { name: "first-bag-race", run: firstBagRace, focused: true },
@@ -1223,6 +2196,10 @@ export const browserCases: BrowserCase[] = [
   { name: "spy-grimoire", run: spyGrimoireOverlay, focused: true },
   { name: "barber-prompt", run: barberPromptRevealsToTheActingDemon, focused: true },
   { name: "intel-notebook", run: checkIntelNotebook, focused: true },
+  { name: "corrupt-save-recovery", run: corruptSaveAndLegacyFallback, focused: true },
+  { name: "bfcache-private-handoff", run: bfcachePrivateHandoffMasks, focused: true },
+  { name: "reduced-motion", run: reducedMotionHome, focused: true },
+  { name: "alvsal-360-locales", run: alVsAl360Locales, focused: true },
 ];
 
 const browserCaseByName = new Map<string, BrowserCase>();
@@ -1347,30 +2324,7 @@ async function main(): Promise<void> {
   url = `http://127.0.0.1:${(server.address() as AddressInfo).port}${BASE}`;
   browser = await chromium.launch({ headless: true });
   context = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  await context.addInitScript(() => {
-    try {
-      sessionStorage.setItem(
-        "pg-test-loads",
-        String(Number(sessionStorage.getItem("pg-test-loads") || "0") + 1),
-      );
-    } catch {
-      /* storage can be unavailable during teardown */
-    }
-    // Test-mode entry: the page resolves this specifier at runtime, so the
-    // harness never bundles it.
-    window.PG_MODULES = () => import(String("/pocket/test-entry.js"));
-    // Fixtures advance the night without playing an ability. A permitted skip is
-    // the engine's; a mandatory living step is marked directly, because the host
-    // rule is not what the fixture exercises.
-    window.fixtureSkip = (engine, game, key, reason = "browser check") => {
-      const step = game.night.queue.find((entry) => entry.key === key);
-      if (!step || step.done || step.skipped) return false;
-      if (engine.skipStep(game, key, reason).ok) return true;
-      step.done = true;
-      step.skipped = true;
-      return true;
-    };
-  });
+  await context.addInitScript(installTestEntry);
   page = await context.newPage();
   context.on("page", (tab) => tab.on("pageerror", (error) => errors.push(error.message)));
   page.on("pageerror", (error) => errors.push(error.message));
@@ -1650,6 +2604,239 @@ async function overflow() {
   }));
   assert.equal(detail.overflow, false, JSON.stringify(detail));
 }
+// Issue #819: every interactive control on /sheet, including each role's Tips
+// button, must be at least 44x44 at the supported widths.
+async function sheetControlsMeetTarget(label: string) {
+  const detail = await page.evaluate(() => {
+    const visible = (el: HTMLElement) => {
+      const style = getComputedStyle(el);
+      const rect = el.getBoundingClientRect();
+      return (
+        style.display !== "none" &&
+        style.visibility !== "hidden" &&
+        rect.width > 0 &&
+        rect.height > 0
+      );
+    };
+    const describe = (el: HTMLElement) => {
+      const rect = el.getBoundingClientRect();
+      const id = el.dataset.roleTips
+        ? `[data-role-tips="${el.dataset.roleTips}"]`
+        : el.dataset.scenario
+          ? `[data-scenario="${el.dataset.scenario}"]`
+          : "";
+      const name = (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 28);
+      return `${el.tagName.toLowerCase()}${id} "${name}" ${rect.width.toFixed(1)}x${rect.height.toFixed(1)}`;
+    };
+    const controls = [
+      ...document.querySelectorAll<HTMLElement>(
+        '#screen a[href], #screen button, #screen [role="button"]',
+      ),
+    ].filter(visible);
+    const undersized = controls
+      .filter((el) => {
+        const rect = el.getBoundingClientRect();
+        // The minimum is 44 raw CSS pixels; rounding admits 43.5-44px controls.
+        return rect.width < 44 || rect.height < 44;
+      })
+      .map(describe);
+    const tips = document.querySelector<HTMLElement>('[data-role-tips="chef"]');
+    const rect = tips?.getBoundingClientRect();
+    return {
+      route: document.body.dataset.route ?? "",
+      viewport: innerWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+      count: controls.length,
+      undersized,
+      tips: rect ? { width: rect.width, height: rect.height } : null,
+    };
+  });
+  assert.equal(detail.route, "sheet", `${label}: the sheet route is active`);
+  assert.ok(detail.count > 0, `${label}: interactive controls are present`);
+  assert.ok(detail.tips, `${label}: the per-role Tips control is present`);
+  console.log(
+    `${label}: ${detail.count} controls; Chef Tips ${detail.tips.width.toFixed(1)}x${detail.tips.height.toFixed(1)}px at ${detail.viewport}px viewport`,
+  );
+  assert.ok(
+    detail.tips.width >= 44 && detail.tips.height >= 44,
+    `${label}: Chef Tips ${detail.tips.width.toFixed(1)}x${detail.tips.height.toFixed(1)}px is below 44x44`,
+  );
+  assert.equal(
+    detail.scrollWidth <= detail.viewport,
+    true,
+    `${label}: horizontal overflow ${detail.scrollWidth} > ${detail.viewport}`,
+  );
+  assert.deepEqual(
+    detail.undersized,
+    [],
+    `${label}: controls below 44x44: ${detail.undersized.join("; ")}`,
+  );
+}
+
+// Issue #819: a focused accessibility case on /sheet covering the Tips target
+// at 390/360/320, localized names, visible focus, keyboard activation and
+// reduced motion.
+async function sheetTipsTarget() {
+  const locales = [
+    ["en", "Tips"],
+    ["ru", "Советы"],
+    ["az", "Məsləhətlər"],
+  ] as const;
+  await sheetRoute("/sheet/en");
+  await page.waitForSelector(".sheet-page");
+  await page.locator('[data-scenario="tb"]').click();
+  await page.waitForSelector('[data-role-tips="chef"]');
+  for (const width of [390, 360, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await settled();
+    await page.screenshot({ path: join(screenshots, `sheet-tips-${width}.png`) });
+    await sheetControlsMeetTarget(`${width}px /sheet`);
+  }
+
+  // A raw width just below 44px must fail even though Math.round would pass it.
+  const probe = await page.evaluate(() => {
+    const target = [...document.querySelectorAll<HTMLElement>("[data-role-tips]")].find(
+      (el) => el.dataset.roleTips !== "chef",
+    );
+    if (!target) return null;
+    const role = target.dataset.roleTips ?? "";
+    target.style.boxSizing = "border-box";
+    target.style.width = "43.6px";
+    target.style.minWidth = "0px";
+    target.style.maxWidth = "none";
+    target.style.height = "44px";
+    target.style.minHeight = "44px";
+    const rect = target.getBoundingClientRect();
+    return { role, width: rect.width, height: rect.height };
+  });
+  assert.ok(probe, "a second Tips control is present for the raw-target probe");
+  assert.ok(
+    probe.width >= 43.5 && probe.width < 44 && probe.height >= 44,
+    `probe control is ${probe.width.toFixed(3)}x${probe.height.toFixed(3)}`,
+  );
+  try {
+    await assert.rejects(sheetControlsMeetTarget("sub-44 raw control"), (error: unknown) => {
+      assert.ok(error instanceof Error, "the audit throws an error");
+      assert.ok(
+        error.message.includes("controls below 44x44"),
+        `the audit rejects the raw sub-44 control (${error.message})`,
+      );
+      assert.ok(
+        error.message.includes(`[data-role-tips="${probe.role}"]`),
+        `the failure names the undersized control (${error.message})`,
+      );
+      assert.ok(
+        error.message.includes(`${probe.width.toFixed(1)}x${probe.height.toFixed(1)}`),
+        `the failure reports its raw dimensions (${error.message})`,
+      );
+      return true;
+    });
+  } finally {
+    await page.evaluate((role) => {
+      const target = document.querySelector<HTMLElement>(`[data-role-tips="${role}"]`);
+      if (!target) return;
+      target.style.boxSizing = "";
+      target.style.width = "";
+      target.style.minWidth = "";
+      target.style.maxWidth = "";
+      target.style.height = "";
+      target.style.minHeight = "";
+    }, probe.role);
+  }
+
+  for (const [code, label] of locales) {
+    await sheetRoute(`/sheet/${code}`);
+    await page.waitForSelector(".sheet-page");
+    await page.waitForFunction((lang) => document.documentElement.lang === lang, code);
+    await page.waitForFunction(
+      (expected) =>
+        document.querySelector('[data-role-tips="chef"]')?.textContent?.trim() === expected,
+      label,
+    );
+    const tips = await page.locator('[data-role-tips="chef"]').evaluate((el) => ({
+      text: (el.textContent ?? "").trim(),
+      label: el.getAttribute("aria-label") ?? "",
+      type: (el as HTMLButtonElement).type,
+      disabled: (el as HTMLButtonElement).disabled,
+      dialog: el.getAttribute("aria-haspopup"),
+    }));
+    assert.equal(tips.text, label, `${code}: the Tips label is localized`);
+    assert.equal(
+      tips.label.startsWith(label + ": "),
+      true,
+      `${code}: the accessible name names the role (${tips.label})`,
+    );
+    assert.equal(tips.type, "button", `${code}: Tips is a plain button`);
+    assert.equal(tips.disabled, false, `${code}: Tips is enabled`);
+    assert.equal(tips.dialog, "dialog", `${code}: Tips opens a dialog`);
+  }
+
+  await sheetRoute("/sheet/en");
+  await page.waitForSelector(".sheet-page");
+  await page.locator('[data-scenario="tb"]').click();
+  await page.waitForFunction(
+    () => document.querySelector('[data-role-tips="chef"]')?.textContent?.trim() === "Tips",
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await settled();
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  let reached = false;
+  for (let step = 0; step < 120; step += 1) {
+    await page.keyboard.press("Tab");
+    const roleId = await page.evaluate(
+      () => (document.activeElement as HTMLElement | null)?.dataset?.roleTips ?? null,
+    );
+    if (roleId === "chef") {
+      reached = true;
+      break;
+    }
+  }
+  assert.equal(reached, true, "keyboard Tab reaches the Chef Tips button");
+  const focus = await page.evaluate(() => {
+    const active = document.activeElement as HTMLElement | null;
+    if (!active) return null;
+    const style = getComputedStyle(active);
+    return {
+      focusVisible: active.matches(":focus-visible"),
+      outlineStyle: style.outlineStyle,
+      outlineWidth: Number.parseFloat(style.outlineWidth),
+    };
+  });
+  assert.ok(focus, "the focused element is readable");
+  assert.equal(focus.focusVisible, true, "the Tips button shows :focus-visible");
+  assert.notEqual(focus.outlineStyle, "none", `focus outline style ${focus.outlineStyle}`);
+  assert.ok(focus.outlineWidth >= 2, `focus outline width ${focus.outlineWidth}px`);
+  await page.screenshot({ path: join(screenshots, "sheet-tips-focus-390.png") });
+
+  await page.keyboard.press("Enter");
+  await page.waitForSelector('[data-tips-dialog="chef"]');
+  await page.keyboard.press("Escape");
+  await page.waitForSelector('[data-tips-dialog="chef"]', { state: "detached" });
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const motion = await page.evaluate(() => {
+    const button = document.querySelector<HTMLElement>('[data-role-tips="chef"]');
+    if (!button) return null;
+    const style = getComputedStyle(button);
+    return {
+      transitionDuration: style.transitionDuration,
+      animationDuration: style.animationDuration,
+    };
+  });
+  assert.ok(motion, "the Tips button is present under reduced motion");
+  assert.equal(
+    motion.transitionDuration.split(",").every((part) => Number.parseFloat(part) === 0),
+    true,
+    `reduced-motion transition ${motion.transitionDuration}`,
+  );
+  assert.equal(
+    motion.animationDuration.split(",").every((part) => Number.parseFloat(part) === 0),
+    true,
+    `reduced-motion animation ${motion.animationDuration}`,
+  );
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+}
+
 // Issue #143: a role card must show its complete role. The ability text comes
 // from the loaded catalog, no clamp applies, and the card grows instead of
 // clipping the text.
@@ -1692,6 +2879,8 @@ async function sheetLegibility(widths: number[], expected = 77) {
       return problems.slice(0, 8);
     });
     assert.deepEqual(problems, [], `${width}px: ${problems.join("; ")}`);
+    // The 44px touch target requirement applies to the phone widths.
+    if (width <= 390) await sheetControlsMeetTarget(`${width}px sheet`);
     await overflow();
   }
 }
@@ -6110,7 +7299,7 @@ async function washerwomanFalseInformationCard() {
   );
   assert.equal(
     await page.evaluate(() => localStorage.getItem("pg.stepDraft")),
-    "",
+    null,
     "the completed step leaves no draft behind",
   );
   await openTableMenu();
@@ -7257,16 +8446,27 @@ async function mayorRedirectIsAsked() {
   await page.locator('[data-table-dock] [data-blocker-reason="redirect"]').waitFor();
   await page.locator('[data-act="complete"]').click();
   const confirm = page.locator('[data-act="step-confirm"]');
-  assert.equal(await select.inputValue(), "");
-  assert.equal(await confirm.isDisabled(), true);
-  assert.equal(await select.locator('option[value="1"]').count(), 0);
+  assert.equal(await select.inputValue(), "", "the Minion redirect starts unanswered");
+  assert.equal(await confirm.isDisabled(), true, "the step waits for the redirect");
+  assert.equal(
+    await select.locator('option[value="1"]').count(),
+    0,
+    "the Mayor is not a replacement for the Minion",
+  );
   assert.equal(await select.locator('option[value="none"]').count(), 1);
   await select.selectOption("6");
   const poison = page.locator("select[data-bmr-poison]");
-  assert.equal(await poison.inputValue(), "");
-  assert.equal(await confirm.isDisabled(), true);
-  await poison.selectOption("5");
-  assert.equal(await confirm.isDisabled(), false);
+  assert.equal(
+    await poison.inputValue(),
+    "1",
+    "the Soldier is immune, so the Mayor is the only poison neighbour",
+  );
+  assert.equal(
+    await poison.locator('option[value="5"]').count(),
+    0,
+    "the protected Soldier is not a poison choice",
+  );
+  assert.equal(await confirm.isDisabled(), false, "the sole poison choice enables confirm");
   await select.selectOption("2");
   assert.equal(await poison.count(), 0, "a dead replacement leaves no poison choice");
   assert.equal(await confirm.isDisabled(), false);
@@ -8945,6 +10145,13 @@ async function sweetheartChoiceAtExecution() {
   await executeNow();
   const choice = page.locator("[data-day-sweetheart]");
   await choice.waitFor();
+  const sweetheartLabel = await choice.locator(".label").innerText();
+  assert.notEqual(
+    sweetheartLabel,
+    "role.sweetheart",
+    "the Sweetheart panel label resolves in the catalog",
+  );
+  assert.match(sweetheartLabel, /Sweetheart|Душечка|Şirin ürək/i);
   assert.equal(
     await page.evaluate(async () => (await window.PG_MODULES()).store.state.phase),
     "day",
@@ -14818,7 +16025,6 @@ async function legacyPhoneAcceptance() {
 
   page.once("dialog", (dialog) => dialog.accept());
   await page.locator('[data-act="new-game"]').click();
-  page.once("dialog", (dialog) => dialog.accept());
   await page.locator('[data-act="new-game"]').click();
   await page.waitForURL(/\/bag/);
   await route("/table");

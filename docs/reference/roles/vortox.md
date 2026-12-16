@@ -36,3 +36,7 @@ Each dusk, if no player was executed today, the game ends and the evil team wins
 - During the day, the Savant learns two pieces of information. Both are false. That night, the Dreamer chooses a player who is the Savant, and learns that this player is either the Philosopher or the No Dashii.
 - The Pit-Hag turns the Juggler into the Witch. The Juggler learns that they are now the good Witch, because this information comes from the Pit-Hag's ability, not a Townsfolk's ability.
 - Today, a player died from the Witch, two Travellers were exiled, five nominations happened, but nobody was executed. Evil wins.
+
+## Jinxes
+
+- **Vortox + Banshee**: If the Vortox kills the Banshee, all players learn that the Banshee has died.

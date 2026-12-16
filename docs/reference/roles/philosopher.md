@@ -38,3 +38,7 @@ If they pointed to an icon of a character in play, the player of the chosen char
 - The Philosopher chooses to gain the Dreamer ability. From now on, they act when the Dreamer normally acts.
 - During the third night, the Philosopher chooses to gain the Clockmaker ability. That night, they learn the distance from the Demon to the nearest Minion.
 - The Philosopher chooses to gain the Artist ability, but there is already an Artist in play. The Artist player becomes drunk. Later, the Philosopher dies, so the Artist player becomes sober again. (*They would also become sober if the Philosopher became drunk or turned into a different character*.)
+
+## Jinxes
+
+- **Philosopher + Bounty Hunter**: If the Philosopher gains the Bounty Hunter ability, a Townsfolk might turn evil.

@@ -6,6 +6,21 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-17
+
+### Fixed
+
+- Allow a Monk-protected Townsfolk to remain a legal Vigormortis poison neighbour beside a Soldier, so the permanent poison is recorded, suppressed while the protection works and active after dawn, under ruleset `tb-bmr-snv-2026-12-16.1`; earlier journal identities keep their recorded behavior (#872).
+- Preserve an imported game's explicit Evil Twin pair through the store import and reload, so a reset journal base keeps a modern two-good pair while journal-less legacy saves still repair (#870).
+- Suspend a standing Pukka poison while a Monk or Soldier protects its target, resolve it as healthy when the Pukka acts, and resume any unresolved poison at dawn; start new games under ruleset `tb-bmr-snv-2026-12-16.2` while earlier journals keep their recorded behavior (#871).
+- Fail the Pages release gate when a push to `main` keeps the previous `VERSION` but changes files other than `RELEASE_STATE.md`, so a changed app is never published under an already-published version (#873).
+- Protect the Soldier and Monk from every harmful Demon effect, including Pukka, Vigormortis and No Dashii poisoning and reconciliation, start new games under ruleset `tb-bmr-snv-2026-12-16`, and keep legacy journals on their recorded behavior (#823).
+- Review every unresolved coverage exception with explicit rule ID, disposition, risk, renewal date, independent row-by-row review and owner approval; include the carousel roles in acceptance, replace the tautological read-model tests, and add browser/scenario coverage for corrupt-save recovery, legacy v3 migration, bfcache private handoffs with Goon/Lunatic/Marionette masks, reduced motion and 360 px EN/AZ AL VS AL surfaces (#823).
+- Clear private import/export JSON and night-step drafts from memory and storage when a dialog closes, a game ends or a game is replaced, restore `/help` and `/demo` after back-forward cache navigation, and keep the undocumented `/prototypes` route out of production builds (#820).
+- Give the role sheet's per-role Tips control and every other `/sheet` control a full 44px touch target with a localized role-specific accessible name, and cover those controls in the browser checks (#819).
+- Complete Russian, English and Azerbaijani localization across the UI, reference, tips and `/demo`, add the missing Sweetheart panel label, and localize the language labels, noscript and fallback messages; the localization guard fails on unresolved `t()` keys or hardcoded copy (#818).
+- Preserve an exported game's explicit Evil Twin pair through import after alignment changes such as a Pit-Hag character change and Snakecharmer swap, so the journal replays the saved state; only journal-less legacy saves with two good stored players are repaired (#861).
+
 ## [0.22.4] - 2026-12-15
 
 ### Fixed

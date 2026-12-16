@@ -33,7 +33,7 @@ export function loadTips(url: string): Promise<TipsDataset> {
   return request;
 }
 
-/** The advice to load for a locale: only Russian is translated. */
+/** The advice to load for a locale: Russian and Azerbaijani ship translated. */
 export function tipsFile(lang: string): string {
-  return lang === "ru" ? "tips.ru.json" : "tips.json";
+  return lang === "ru" || lang === "az" ? `tips.${lang}.json` : "tips.json";
 }

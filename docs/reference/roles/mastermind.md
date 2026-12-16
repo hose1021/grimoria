@@ -35,4 +35,5 @@ Tomorrow, if a good player is executed, declare that the game ends and evil wins
 
 ## Jinxes
 
+- **Mastermind + Al-Hadikhia**: If the Al-Hadikhia dies by execution, and the Mastermind is alive, the Al-Hadikhia chooses 3 good players tonight: if all 3 choose to live, evil wins. Otherwise, good wins.
 - **Mastermind + Vigormortis**: A Mastermind that has their ability keeps it if the Vigormortis dies.

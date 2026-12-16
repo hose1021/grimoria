@@ -1,13 +1,23 @@
 # Release state
 
-Canonical handoff for the owner-controlled release. Updated 2026-12-15.
+Canonical handoff for the owner-controlled release. Updated 2026-12-17.
 
 ## Current state
 
-- Published: Grimoria 0.22.4 on `main` at `8fad996d`, annotated tag `v0.22.4` (tag object `35dbde2d`), the GitHub Release published 2026-12-15T18:14:35Z at https://github.com/hose1021/grimoria/releases/tag/v0.22.4, a successful Pages deployment from the same commit (run 49612296474), back-merged into `dev` at `d95ec8f8`.
-- 0.22.4 is the stability patch: it fixes the AL VS AL and custom script surfaces, guards state replacements and lifecycle clocks, caches every role portrait offline, holds an unsaved offline update back, corrects the Alsaahir, Banshee, Plague Doctor and Marionette behavior, and loads legacy custom-script saves.
-- New games use ruleset `tb-bmr-snv-2026-12-15`; earlier journal identities keep their recorded behavior.
-- Previous release, historical and not current: Grimoria 0.22.3 on `main` at `d93923ab`, annotated tag `v0.22.3` (tag object `bb0fc9e2`), the GitHub Release published 2026-12-14T14:54:03Z at https://github.com/hose1021/grimoria/releases/tag/v0.22.3, a successful Pages deployment from the same commit (run 49314578817), back-merged into `dev` at `da7e1577`.
+- Published: Grimoria 1.0.0, prepared in this release pull request from `dev` at `0c74c3fa72b536a15b51b436e5afe74dca675c81`. The owner merges it into `main`, then tags `v1.0.0`, publishes the GitHub Release at the merge commit and deploys Pages.
+- 1.0.0 is the first stable release: 82 implemented characters across the four bundled scenarios and supported mixed scripts, with complete RU/EN/AZ localization, offline assets, persistence/replay and privacy protections, and the reviewed audit follow-up fixes (#870–#873).
+- New games use ruleset `tb-bmr-snv-2026-12-16.2`; earlier journal identities keep their recorded behavior.
+- Previous release, historical and not current: Grimoria 0.22.4 on `main` at `8fad996d`, annotated tag `v0.22.4` (tag object `35dbde2d`), the GitHub Release published 2026-12-15T18:14:35Z at https://github.com/hose1021/grimoria/releases/tag/v0.22.4, a successful Pages deployment from the same commit (run 49612296474), back-merged into `dev` at `d95ec8f8`.
+
+## v1.0.0 release evidence (2026-12-17)
+
+- Scope: 82 characters (72 standard and 10 carousel) across four bundled scenarios — Trouble Brewing, Bad Moon Rising, Sects & Violets and AL VS AL 2.3. AL VS AL 2.3 runs automatically as a host-choice scenario: 16 verified roles, 8 `requires-storyteller-choice` roles and 14 host-choice rows. The 18 registered jinx pairs are 9 `verified`, 4 `requires-storyteller-choice` and 5 `unsupported`.
+- Localization: UI, reference, tips, demo and accessibility labels are complete in Russian, English and Azerbaijani (#818 closed COMPLETED).
+- Current verification inventory: 535 official rules, 193 engine rules and 90 UI contracts; 401 `ENGINE_VERIFIED`, 29 `ENGINE_PARTIAL` and 105 `ROLE_LEVEL_ONLY`; 134 official rule exceptions and 109 UI exceptions (99 rule + 10 contract), with all 243 rows independently reviewed and owner-approved 2026-12-16 under #825 question 2 (comment 7778022131) and zero recorded mechanical gaps. #823 and #824 are closed COMPLETED; #826's independent acceptance matrix was closed COMPLETED for the pre-follow-up candidate and its updated evidence is recorded in #826/#825 comments.
+- PR #868 audit follow-up fixes merged into `dev`: #870 / PR #874 `cea90031` preserves the Evil Twin pair through store import and reload; #872 / PR #875 `4bfaa114` keeps the Vigormortis permanent poison choice beside a Soldier and a Monk-protected Townsman; #871 / PR #877 `53eca994` suspends a standing Pukka poison during Monk protection and keeps cleared poisons inactive; #873 / PR #876 `352fcba8` blocks Pages deployment of changed files when a push keeps the previous VERSION. Final code SHA: `352fcba80197f642e0b68ebc0b74dbfa57d69a56`. Ruleset identities: `.16.1` adds the Vigormortis fix and `.16.2` is current and adds the Pukka lifecycle; `.16` and earlier keep recorded behavior.
+- Evidence at final code SHA `352fcba8` (clean detached worktree; PR #876 exact head `a2ea507b` has identical tree `0f02530312b29e74a6d6a041cf7c423c4f30a336`): `VERIFICATION_BASE_REF=origin/dev npm_config_json=false npm run verify` passed with 2,218 unit tests / 0 failures and 209 gate tests / 0 failures (`check-acceptance`: 82 matrix roles, 75 test files, 649 cited tests; findings gate 0 known findings); `gates.ts --scope=all` passed (535 official / 193 engine / 90 UI contracts); Chromium browser suite passed 105/105 cases after one transient `offline-role-art` ERR_ABORTED, with a focused rerun and full rerun both passing; full-game scenarios passed 13/13; local mutation probes passed 10/10 with a Windows junction environment shim after the unmodified harness hit the known symlink EPERM, and exact-head PR #876 CI Critical mutation probes passed on the identical tree; the owner-directed 2,000 fixed-seed all-script run (seeds `100000..101999`, `seed=100000`) passed with 48,395 oracle checks, 49 rule IDs, 82 roles, 13 interactions, 0 failures and 0 discrepancies (13 classified draws), with no 100,000-seed run.
+- Owner decisions recorded 2026-12-17: Chromium-only verification is accepted for v1.0.0; Firefox and WebKit certification are out of scope and no cross-browser compatibility is claimed. The 243 coverage exceptions are independently reviewed and owner-approved; AL VS AL automatic support level and P3 fixes are accepted; #808 cleanup is deferred post-release. The owner explicitly authorized v1.0.0 publication under #828 and skipped #827 field/soak evidence; no 20-game log or 14-day soak is claimed, and no 100,000-seed run was performed.
+- Release status: this release pull request prepares v1.0.0 with `VERSION`, `package.json`, `package-lock.json`, `CHANGELOG.md` and `RELEASE_STATE.md` aligned; final merge commit, annotated tag, GitHub Release, Pages deployment, post-release state record and `dev` back-merge are recorded after owner-authorized deployment, and #825/#828 acceptance records are updated with those actual results.
 
 ## Release order (#223)
 
@@ -18,14 +28,14 @@ One ordered release step; this file is written inside it, not after it.
 3. The Pages workflow deploys the same commit and fails when `Published:` here does not name `VERSION`.
 4. Record the merge commit, tag object, Release time and the `dev` back-merge here and in the checklist, then close the release issue.
 
-## Release checklist 0.22.4
+## Release checklist 1.0.0
 
-- [x] Prepare release metadata from `dev` at `0e34acce`.
-- [x] Verify exact-head GitHub CI and independent release checks before signing off.
-- [x] Obtain the owner's explicit merge approval before updating `main` and triggering Pages.
-- [x] Verify the deployed Pages version.
-- [x] Tag, publish the GitHub Release and back-merge only as authorized.
-- [ ] Owner-only: final integrated acceptance report in #223.
+- [x] Prepare release metadata from `dev` at `0c74c3fa`.
+- [ ] Verify exact-head GitHub CI and independent release checks before signing off.
+- [ ] Obtain the owner's explicit merge approval before updating `main` and triggering Pages (owner approval recorded 2026-12-17 in #828; #827 field/soak skipped by owner decision).
+- [ ] Verify the deployed Pages version.
+- [ ] Tag, publish the GitHub Release and back-merge only as authorized.
+- [ ] Record final acceptance evidence in #825 and close #828 after deploy; #223 remains closed NOT_PLANNED and is not the v1.0.0 acceptance record.
 
 ## Historical baselines (do not treat as current)
 
@@ -83,7 +93,7 @@ Browser evidence uses the built production artifact and the real `/table` route.
 
 ### Tinker first-night death (BMR #218)
 
-- Pinned source: Tinker r1782, `docs/official/wiki/Tinker.r1782.wikitext` — "You might die at any time."
+- Pinned source: Tinker r3282, `docs/official/wiki/Tinker.r3282.wikitext` — "You might die at any time."
 - First divergent layers: the role's night-step arm declared `timing: "other"`, and the queue had no first-night host step.
 - Fix: the arm is `timing: "any"`; `buildBmrNightQueue` appends the Tinker host step outside the printed order, so later step keys do not shift.
 - Compatibility: `FIRST_NIGHT_TINKER_RULESET_VERSION` keeps older journals on their recorded queue; the Tinker replay fixtures still pass.
@@ -137,7 +147,7 @@ mechanical consequence is known.
 
 ## Historical evidence (not current-branch proof)
 
-These results were collected on `dev` `40f6830` and are still the baseline for the release tree. They do not prove the defect fixes above.
+These results were collected on `dev` `40f6830`; their counts are historical and do not describe candidate HEAD (current counts are in the v1.0.0 candidate status above). They do not prove the defect fixes above.
 
 - PR #420 CI: all jobs green, including Specifications, findings and traceability.
 - `npm test` on `40f6830`: 1385/1385.
@@ -147,21 +157,24 @@ These results were collected on `dev` `40f6830` and are still the baseline for t
 - Atomic coverage: 230 verified, 1 partial, 292 `ROLE_LEVEL_ONLY` of 523 sentence-level rules.
 - Independent TB/BMR/S&V audits: #217, #218, #219; the audits found defects in rows already marked verified.
 
-## Epic status
+## Historical epic status (not current issue states)
 
-| Issue | Status |
+The rows below are historical #200-era dispositions; current issue states and
+release gates are in the v1.0.0 candidate status above.
+
+| Issue | Historical status |
 | --- | --- |
-| #211 capability migration | Information: Clockmaker, Oracle, Mathematician, Flowergirl, Town Crier (#427, #431, #437). Night-step wake: Juggler, Philosopher, Seamstress, Witch (#440, #441). Death-step: Klutz, Barber, Sage, Sweetheart (#443, #444). Remaining: Dreamer/Evil Twin answer ownership. Shared coordinator references stay central. |
-| #216 Storyteller adjudication and privacy | All eight mechanical choices have a production path, and each has replay/undo evidence; the four residual choices (#424) and the Tinker (#430) have browser apply → replay → undo/redo → reload → replay. The legal-option matrix is recorded above. |
-| #217 TB acceptance | Independent report merged (#426); the issue is closed. |
-| #218 BMR acceptance | Tinker first-night and the independent report merged; the issue is closed. |
-| #219 S&V acceptance | Pit-Hag reachability, journal pairs and the independent report merged; the issue is closed. |
-| #220 cross-role and model-based verification | The independent audit mapped the named high-risk matrix; five missing replay/undo paths are now covered (#433). The issue remains open for a fully independent source-derived oracle. |
-| #221/#332 atomic traceability | 392 `ENGINE_VERIFIED`, 24 `ENGINE_PARTIAL` (host-choice) and 107 `ROLE_LEVEL_ONLY` of 523 official rules; 156 verified and 20 host-choice of 176 engine rules; 416 atomic entries; 87 UI contracts, all `COMPLIANT`. 41 mappings carried named test evidence (35 role proposals + 6 shared); the remaining assigned role sentences stay role-level with recorded reasons. |
-| #222 persistence, replay and rollback | Adjudication persistence (#424), Tinker first-night (#430) and five cross-role replay/undo paths (#433) merged; legacy journals and store suites pass. |
-| #223 final integrated acceptance | 0.18.0 released on `main` `c675c5d9`; #200 is closed and #223 stays open for the final independent acceptance report. |
+| #211 capability migration | Closed NOT_PLANNED; historical capability slices landed (#427, #431, #437, #440, #441, #443, #444). The current generated ownership ledger covers 82 roles with 0 missing modules. |
+| #216 Storyteller adjudication and privacy | Closed COMPLETED; the eight mechanical choices recorded above have production paths and replay/undo evidence. Final v1.0.0 acceptance belongs to #825/#826. |
+| #217 TB acceptance | Closed COMPLETED; the independent report merged (#426). Current 82-character/4-scenario verification is #826. |
+| #218 BMR acceptance | Closed COMPLETED; Tinker first-night and the independent report merged. `BMR-PUKKA-06` remains a disclosed host-choice extrapolation and #823 owns the 29 `ENGINE_PARTIAL` review. |
+| #219 S&V acceptance | Closed COMPLETED; Pit-Hag reachability, journal pairs and the independent report merged. |
+| #220 cross-role and model-based verification | Closed NOT_PLANNED and superseded by #740/#744/#822 (#822 closed COMPLETED with the owner-directed 2,000-seed coverage run; no 100,000-seed run is required). |
+| #221/#332 atomic traceability | Closed COMPLETED. Historical counts above are superseded: current trace has 535 official rules, 193 engine rules and 90 UI contracts; 134 official rule exceptions and 109 UI exceptions were independently reviewed and owner-approved 2026-12-16 under #825 question 2. |
+| #222 persistence, replay and rollback | Closed COMPLETED; later P0 store fixes #812–#815 are closed COMPLETED with `pg.game.v4` preserved. |
+| #223 final integrated acceptance | Closed NOT_PLANNED; the historical 0.18.0 release on `main` `c675c5d9` is not v1.0.0 acceptance. Final acceptance is #825/#826. |
 
-## Remaining #211 inventory
+## Historical #211 inventory (closed)
 
 | Slice | Roles | Why it is not a mechanical copy | Required decision |
 | --- | --- | --- | --- |
@@ -172,9 +185,12 @@ These results were collected on `dev` `40f6830` and are still the baseline for t
 
 The five migrated information roles have byte-identical stored records and pass the existing preview/apply/replay tests. The eight wake migrations (four night-step, four death-step) keep the same `NightStepSpec` and actor predicates. No role-specific answer or wake logic was dropped.
 
-## Owner decisions
+## Historical owner decisions (0.18.0 baseline; superseded)
+
+These are historical records for the 0.18.0 epic; current owner questions are
+the four pending items in #825.
 
 1. 0.18.0 is released on `main`; tag `v0.18.0` and the Pages deploy from `c675c5d9` are done.
-2. Decide whether the remaining 107 `ROLE_LEVEL_ONLY` rules and 24 `ENGINE_PARTIAL` rows are acceptable for #223 acceptance, or require further sentence mapping.
+2. Historically, decide whether the remaining 107 `ROLE_LEVEL_ONLY` rules and 24 `ENGINE_PARTIAL` rows were acceptable for #223 acceptance; the current question was #825 question 2 for the 105 `ROLE_LEVEL_ONLY`, 29 `ENGINE_PARTIAL` and 109 UI exceptions, answered 2026-12-16 with owner approval of the 243 independently reviewed exceptions (comment 7778022131).
 3. Preserve the Pukka self-target source ambiguity (#313/#218/#219); do not invent a ruling.
-4. Dreamer/Evil Twin remain the only #211 contract decision; approve or defer their decision-shape extension.
+4. Dreamer/Evil Twin remain the historical #211 contract decision; approve or defer their decision-shape extension.

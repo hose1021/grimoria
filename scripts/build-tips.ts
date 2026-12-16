@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Build the shipped per-role advice from the committed wiki snapshots.
 // English comes from the `Tips & Tricks` and `Bluffing as the` sections;
-// Russian is the reviewed translation in `docs/tips/ru.json`, which must keep
-// the same shape. `docs/tips/mains.json` names the one tip each role leads
-// with, as an index into the wiki order. Run:
-//   npm run tips
+// Russian and Azerbaijani are the translations in `docs/tips/ru.json` and
+// `docs/tips/az.json`, which must keep the same shape. `docs/tips/mains.json`
+// names the one tip each role leads with, as an index into the wiki order. Run:
+//   npm run tips (or node scripts/build-tips.ts --check)
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -30,9 +30,11 @@ export type Tips = Record<string, RoleTips>;
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const WIKI = join(ROOT, "docs", "official", "wiki");
 const RU = join(ROOT, "docs", "tips", "ru.json");
+const AZ = join(ROOT, "docs", "tips", "az.json");
 const MAINS = join(ROOT, "docs", "tips", "mains.json");
 const OUT_EN = join(ROOT, "public", "assets", "data", "tips.json");
 const OUT_RU = join(ROOT, "public", "assets", "data", "tips.ru.json");
+const OUT_AZ = join(ROOT, "public", "assets", "data", "tips.az.json");
 
 /** Wiki page names that differ from the catalog id. */
 const ALIAS: Record<string, string> = {
@@ -131,12 +133,13 @@ function withMain(source: Record<string, RoleSource>, mains: Record<string, numb
 /** A translation must keep every role, tip and nested bullet of its source. */
 function assertMirror(
   english: Record<string, RoleSource>,
-  russian: Record<string, RoleSource>,
+  translated: Record<string, RoleSource>,
+  label: string,
 ): void {
-  if (Object.keys(english).sort().join() !== Object.keys(russian).sort().join())
-    throw new Error("the Russian tips cover different roles");
+  if (Object.keys(english).sort().join() !== Object.keys(translated).sort().join())
+    throw new Error(`the ${label} tips cover different roles`);
   for (const [id, source] of Object.entries(english)) {
-    const copy = russian[id]!;
+    const copy = translated[id]!;
     for (const kind of ["play", "bluff"] as const) {
       if (source[kind].length !== copy[kind].length)
         throw new Error(`${id} ${kind}: ${copy[kind].length} of ${source[kind].length}`);
@@ -151,10 +154,36 @@ function main(): void {
   const mains = JSON.parse(readFileSync(MAINS, "utf8")) as Record<string, number>;
   const english = wikiTips(WIKI);
   const russian = JSON.parse(readFileSync(RU, "utf8")) as Record<string, RoleSource>;
-  assertMirror(english, russian);
-  const shipped = { en: withMain(english, mains), ru: withMain(russian, mains) };
-  writeFileSync(OUT_EN, JSON.stringify({ roles: shipped.en }) + "\n");
-  writeFileSync(OUT_RU, JSON.stringify({ roles: shipped.ru }) + "\n");
+  const azerbaijani = JSON.parse(readFileSync(AZ, "utf8")) as Record<string, RoleSource>;
+  assertMirror(english, russian, "Russian");
+  assertMirror(english, azerbaijani, "Azerbaijani");
+  const shipped = {
+    en: withMain(english, mains),
+    ru: withMain(russian, mains),
+    az: withMain(azerbaijani, mains),
+  };
+  const files = [
+    { path: OUT_EN, text: JSON.stringify({ roles: shipped.en }) + "\n" },
+    { path: OUT_RU, text: JSON.stringify({ roles: shipped.ru }) + "\n" },
+    { path: OUT_AZ, text: JSON.stringify({ roles: shipped.az }) + "\n" },
+  ];
+  if (process.argv.includes("--check")) {
+    const stale = files.filter(({ path, text }) => {
+      try {
+        return readFileSync(path, "utf8") !== text;
+      } catch {
+        return true;
+      }
+    });
+    if (stale.length) {
+      for (const { path } of stale) console.error(`Stale tips dataset: ${path}`);
+      console.error("Run npm run tips to regenerate the tips datasets.");
+      process.exitCode = 1;
+      return;
+    }
+  } else {
+    for (const { path, text } of files) writeFileSync(path, text);
+  }
   const total = Object.values(shipped.en).reduce(
     (sum, entry) => sum + entry.play.length + 1 + entry.bluff.length,
     0,

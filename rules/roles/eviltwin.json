@@ -122,6 +122,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "an imported same-alignment twin pair is repaired (SNV-EVILTWIN-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a store import keeps a two-good Evil Twin pair across reload (SNV-EVILTWIN-04)"
         }
       ]
     },

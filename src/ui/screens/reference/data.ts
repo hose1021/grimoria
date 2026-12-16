@@ -28,6 +28,10 @@ export interface ReferenceDataset {
   roles: Record<string, ReferenceEntry>;
 }
 
+export function referenceFile(lang: string): string {
+  return lang === "ru" || lang === "az" ? `reference.${lang}.json` : "reference.json";
+}
+
 const cache = new Map<string, Promise<ReferenceDataset>>();
 
 export function loadReference(url: string): Promise<ReferenceDataset> {

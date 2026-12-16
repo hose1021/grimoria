@@ -1090,7 +1090,7 @@ export function validateState(value: unknown): string[] {
 // Saves written before the twin player ids existed store only the good twin
 // role. Resolve the ids once at import, before any character change can move
 // the roles, so the pair stays with these players.
-function resolveEvilTwinPlayers(state: GameState) {
+function resolveEvilTwinPlayers(state: GameState, recorded: boolean) {
   const players = Object.values(state.players || {}) as Player[];
   const storedGood =
     typeof state.setup.evilTwinGoodPlayerId === "string"
@@ -1100,17 +1100,18 @@ function resolveEvilTwinPlayers(state: GameState) {
     typeof state.setup.evilTwinPlayerId === "string"
       ? players.find((player) => player.id === state.setup.evilTwinPlayerId) || null
       : null;
-  // A save written before the alignment-aware pairing can hold two good
-  // players. Rebuild it once, before any character change moves the roles.
+  // A save written before the alignment-aware pairing and without a recorded
+  // journal can hold two good players. Rebuild that legacy shape once. A
+  // journal records the play that changed alignments, so a current save keeps
+  // its explicit pair even when both stored players are now good.
+  if (
+    storedGood &&
+    storedEvil &&
+    storedGood.id !== storedEvil.id &&
+    !(!recorded && realTeamOf(storedGood) === "good" && realTeamOf(storedEvil) === "good")
+  )
+    return;
   if (storedGood || storedEvil) {
-    if (
-      storedGood &&
-      storedEvil &&
-      realTeamOf(storedGood) === "good" &&
-      realTeamOf(storedEvil) === "evil"
-    ) {
-      return;
-    }
     const good =
       [storedGood, storedEvil].find((player) => player && realTeamOf(player) === "good") ||
       players.find((player) => realTeamOf(player) === "good") ||
@@ -1147,8 +1148,21 @@ function resolveEvilTwinPlayers(state: GameState) {
 // base cannot replay; repairing both keeps the recorded history and the saved
 // state equal. A base with an explicit valid pair is left untouched.
 function repairEvilTwinPair(state: GameState) {
-  resolveEvilTwinPlayers(state);
-  if (state.journal?.base) resolveEvilTwinPlayers(state.journal.base);
+  const journal = state.journal;
+  const base = journal?.base;
+  const baseMatches =
+    Boolean(base) &&
+    base!.setup.evilTwinGoodPlayerId === state.setup.evilTwinGoodPlayerId &&
+    base!.setup.evilTwinPlayerId === state.setup.evilTwinPlayerId;
+  // A reset journal (new game or import) clones the state into its base, so a
+  // matching base pair is the explicit current pair rather than an unrepaired
+  // legacy twin shape. A stale base from an older repair still keeps its pair
+  // repaired by the legacy rule below.
+  const recorded = Boolean(
+    journal && ((Array.isArray(journal.entries) && journal.entries.length > 0) || baseMatches),
+  );
+  resolveEvilTwinPlayers(state, recorded);
+  if (base) resolveEvilTwinPlayers(base, baseMatches);
 }
 
 // Imported files are an untyped external boundary; every field is validated.

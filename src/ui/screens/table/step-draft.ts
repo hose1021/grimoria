@@ -1,9 +1,21 @@
 // The untouched draft of the current night step, kept in the preference
 // keyspace so a reload restores the same step with its chosen targets and
 // answers. It is a recovery aid, never part of the saved game.
+import { tableProjection } from "../../../application/read-models/table.ts";
+import type { GameState } from "../../../core/model/types.ts";
 import type { StepInfo } from "./helpers.ts";
 
 export const STEP_DRAFT_KEY = "pg.stepDraft";
+
+/**
+ * The draft key owned by the live night step, or null when the console has no
+ * active step. A finished game has no live step even with an unfinished queue.
+ */
+export function stepDraftKeyFor(state: GameState): string | null {
+  if (state.phase !== "night" || state.winner) return null;
+  const step = tableProjection(state).step;
+  return step ? `${state.createdAt}:${state.night.number}:${step.key}` : null;
+}
 
 export interface StepDraft {
   /** `createdAt:night:stepKey`; a foreign record is inert. */
@@ -23,7 +35,7 @@ export interface StepDraft {
 }
 
 export type StepDraftReader = (key: string) => string | null;
-export type StepDraftWriter = (key: string, value: string) => void;
+export type StepDraftWriter = (key: string, value: string | null) => void;
 
 function isStringList(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
@@ -128,9 +140,9 @@ export function readStepDraft(read: StepDraftReader, draftKey?: string): StepDra
   return draftKey === undefined || draft.key === draftKey ? draft : null;
 }
 
-/** Persists the current draft; `null` clears the record. */
+/** Persists the current draft; `null` removes the stored record. */
 export function writeStepDraft(write: StepDraftWriter, draft: StepDraft | null): void {
-  write(STEP_DRAFT_KEY, draft ? serializeStepDraft(draft) : "");
+  write(STEP_DRAFT_KEY, draft ? serializeStepDraft(draft) : null);
 }
 
 /** The console map holding exactly the restored value, or an empty one. */

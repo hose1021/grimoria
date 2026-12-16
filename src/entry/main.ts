@@ -80,9 +80,10 @@ function readPreference(key: string): string | null {
   }
 }
 
-function writePreference(key: string, value: string): void {
+function writePreference(key: string, value: string | null): void {
   try {
-    localStorage.setItem(key, value);
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
   } catch {
     /* keep the preference for this visit */
   }

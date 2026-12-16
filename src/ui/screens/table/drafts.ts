@@ -124,6 +124,8 @@ export interface TableDrafts {
   putAlhadikhiaChoices(key: string, value: Record<string, boolean>): void;
   /** Clears every draft a completed step leaves behind. */
   clearStep(key: string): void;
+  /** Clears every in-memory step draft after a game replacement. */
+  resetStepDrafts(): void;
   /** Closes the overlay and resets the drafts it owned. */
   closeOverlay(): void;
 }
@@ -182,18 +184,42 @@ export function useTableDrafts(
       alhadikhiaChoices.drop(key);
     },
     [
-      targets,
-      redirects,
-      registrations,
-      givens,
-      bmrDeaths,
-      bmrResurrect,
-      bmrRoles,
-      bmrDrunk,
-      bmrPoison,
-      alhadikhiaChoices,
+      targets.drop,
+      redirects.drop,
+      registrations.drop,
+      givens.drop,
+      bmrDeaths.drop,
+      bmrResurrect.drop,
+      bmrRoles.drop,
+      bmrDrunk.drop,
+      bmrPoison.drop,
+      alhadikhiaChoices.drop,
     ],
   );
+
+  const resetStepDrafts = useCallback(() => {
+    targets.reset();
+    redirects.reset();
+    registrations.reset();
+    givens.reset();
+    bmrDeaths.reset();
+    bmrResurrect.reset();
+    bmrRoles.reset();
+    bmrDrunk.reset();
+    bmrPoison.reset();
+    alhadikhiaChoices.reset();
+  }, [
+    targets.reset,
+    redirects.reset,
+    registrations.reset,
+    givens.reset,
+    bmrDeaths.reset,
+    bmrResurrect.reset,
+    bmrRoles.reset,
+    bmrDrunk.reset,
+    bmrPoison.reset,
+    alhadikhiaChoices.reset,
+  ]);
 
   const closeOverlay = useCallback(() => {
     setOverlay(null);
@@ -203,6 +229,8 @@ export function useTableDrafts(
     setPlayerCardId(null);
     setCorrection(null);
     setReveal(null);
+    setExportText("");
+    setImportText("");
   }, []);
 
   return {
@@ -273,6 +301,7 @@ export function useTableDrafts(
     alhadikhiaChoices: alhadikhiaChoices.map,
     putAlhadikhiaChoices: alhadikhiaChoices.put,
     clearStep,
+    resetStepDrafts,
     closeOverlay,
   };
 }

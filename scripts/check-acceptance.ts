@@ -88,8 +88,10 @@ for (const [index, line] of read(MATRIX).split("\n").entries()) {
 const { ALL_ROLES, BMR_ALL, SNV_ALL, SUPPORTED_ROLES, roleEdition } = await import(
   moduleUrl("src/core/model/rules.ts")
 );
+const { AL_VS_AL_ROLES } = await import(moduleUrl("src/core/model/scripts.ts"));
 const { CAROUSEL_ROLE_IDS } = await import(moduleUrl("src/core/model/role-ids.ts"));
-const supported = new Set([...SUPPORTED_ROLES, ...CAROUSEL_ROLE_IDS]);
+const supportedRoles = [...new Set([...SUPPORTED_ROLES, ...CAROUSEL_ROLE_IDS])];
+const supported = new Set(supportedRoles);
 const rolesDir = join(ROOT, "src", "core", "roles");
 const registryDoc = (path: string) => {
   const raw = JSON.parse(read(path)) as {
@@ -138,7 +140,7 @@ for (const entry of readdirSync(rolesDir, { withFileTypes: true })) {
   docs.push({ role: entry.name, ...registryDoc(registryPath) });
 }
 const documented = new Set(docs.map((doc) => doc.role));
-for (const role of SUPPORTED_ROLES) {
+for (const role of supportedRoles) {
   if (!documented.has(role)) fail(`${role} has no registry rules`);
 }
 const shared = registryDoc(join(ROOT, "rules", "shared.json")).rules;
@@ -185,13 +187,13 @@ for (const failure of traceabilityFailures({
 
 // 2. The support model must match the registry levels exactly.
 const supportModel = await import(moduleUrl("src/core/model/support.ts"));
-const { ROLE_SUPPORT, scriptSupport } = supportModel;
+const { roleSupport, scriptSupport } = supportModel;
 const roleSupportEntries = supportModel.roleSupportEntries;
 if (typeof roleSupportEntries !== "function") {
   fail("the support model has no roleSupportEntries, so the secrets screen can omit a role");
 }
 
-for (const roleId of SUPPORTED_ROLES) {
+for (const roleId of supportedRoles) {
   const statuses = roleLevels.get(roleId);
   if (!statuses) {
     fail(`no registry rules for supported role ${roleId}`);
@@ -202,18 +204,19 @@ for (const roleId of SUPPORTED_ROLES) {
     : statuses.some((status) => status !== "verified")
       ? "requires-storyteller-choice"
       : "verified";
-  if (ROLE_SUPPORT[roleId] !== level) {
-    fail(`support model says ${roleId} is ${ROLE_SUPPORT[roleId]}, registry says ${level}`);
+  const modelLevel = roleSupport(roleId).level;
+  if (modelLevel !== level) {
+    fail(`support model says ${roleId} is ${modelLevel}, registry says ${level}`);
   }
 }
 
 // 3. Every character has a screen entry; a manual fallback is never silent.
 if (typeof roleSupportEntries === "function") {
-  for (const roleId of SUPPORTED_ROLES) {
+  for (const roleId of supportedRoles) {
     const entries = roleSupportEntries([roleId]);
     if (entries.length !== 1) {
       fail(`the secrets screen has no support entry for ${roleId}`);
-    } else if (entries[0].status === "verified" && ROLE_SUPPORT[roleId] !== "verified") {
+    } else if (entries[0].status === "verified" && roleSupport(roleId).level !== "verified") {
       fail(`the secrets screen presents ${roleId} as automated`);
     }
   }
@@ -225,6 +228,7 @@ if (typeof roleSupportEntries === "function") {
     ["Trouble Brewing", ALL_ROLES],
     ["Bad Moon Rising", BMR_ALL],
     ["Sects & Violets", SNV_ALL],
+    ["AL VS AL 2.3", AL_VS_AL_ROLES],
   ]) {
     const entries = roleSupportEntries(roles);
     if (entries.length !== roles.length) {
@@ -265,9 +269,10 @@ const scenarioRows = {
   "Trouble Brewing": scriptSupport(ALL_ROLES),
   "Bad Moon Rising": scriptSupport(BMR_ALL),
   "Sects & Violets": scriptSupport(SNV_ALL),
+  "AL VS AL 2.3": scriptSupport(AL_VS_AL_ROLES),
 };
 for (const [name, support] of Object.entries(scenarioRows)) {
-  const line = readme.split("\n").find((candidate) => candidate.startsWith(`| ${name} |`));
+  const line = readme.split("\n").find((candidate) => cellsOf(candidate)?.[0] === name);
   if (!line) {
     fail(`README has no support row for ${name}`);
     continue;
@@ -287,12 +292,72 @@ for (const [name, support] of Object.entries(scenarioRows)) {
   }
 }
 
+// 5. The committed trace and exception registers carry the same rule sets as
+// the canonical registry and matrix, including the carousel edition.
+interface TraceFile {
+  officialRules: Array<{ id: string; status: string }>;
+  engineRules: Array<{ id: string; role: string | null }>;
+  uiContracts: Array<{ id: string }>;
+  summary: Record<string, number>;
+}
+const trace = JSON.parse(
+  read(join(ROOT, "docs", "audits", "verification-gates", "traceability.json")),
+) as TraceFile;
+if (trace.summary.officialRules !== trace.officialRules.length) {
+  fail(
+    `traceability summary says ${trace.summary.officialRules} official rules, the file has ${trace.officialRules.length}`,
+  );
+}
+if (trace.summary.engineRules !== trace.engineRules.length) {
+  fail(
+    `traceability summary says ${trace.summary.engineRules} engine rules, the file has ${trace.engineRules.length}`,
+  );
+}
+if (trace.summary.uiContracts !== trace.uiContracts.length) {
+  fail(
+    `traceability summary says ${trace.summary.uiContracts} UI contracts, the file has ${trace.uiContracts.length}`,
+  );
+}
+const registryRuleIds = new Set([
+  ...docs.flatMap((doc) => doc.rules.map((rule) => rule.id)),
+  ...shared.map((rule) => rule.id),
+]);
+const traceEngineIds = new Set(trace.engineRules.map((rule) => rule.id));
+for (const id of registryRuleIds) {
+  if (!traceEngineIds.has(id)) fail(`${id} is in the registry but missing from traceability.json`);
+}
+for (const id of traceEngineIds) {
+  if (!registryRuleIds.has(id)) fail(`${id} is in traceability.json but missing from the registry`);
+}
+const uncoveredOfficialIds = trace.officialRules
+  .filter((rule) => rule.status === "ROLE_LEVEL_ONLY" || rule.status === "ENGINE_PARTIAL")
+  .map((rule) => rule.id)
+  .sort();
+const registerIds: string[] = [];
+for (const name of readdirSync(join(ROOT, "docs", "audits", "rule-exceptions"))) {
+  if (!name.endsWith(".json")) continue;
+  const raw = JSON.parse(read(join(ROOT, "docs", "audits", "rule-exceptions", name))) as
+    | { rules?: Array<{ id: string }> }
+    | Array<{ id: string }>;
+  const entries = Array.isArray(raw) ? raw : (raw.rules ?? []);
+  for (const entry of entries) registerIds.push(entry.id);
+}
+registerIds.sort();
+if (
+  registerIds.length !== uncoveredOfficialIds.length ||
+  registerIds.some((id, index) => id !== uncoveredOfficialIds[index])
+) {
+  fail(
+    `rule-exception registers cover ${registerIds.length} rules, traceability has ${uncoveredOfficialIds.length} ROLE_LEVEL_ONLY/ENGINE_PARTIAL rules`,
+  );
+}
+
 if (failures.length) {
   console.error("Acceptance check failed:");
   for (const failure of failures) console.error(" - " + failure);
   process.exit(1);
 }
 console.log(
-  `Acceptance check passed: ${roleLevels.size} matrix roles, ${outcomes.size} test files, ` +
-    `${cited.size} cited tests.`,
+  `Acceptance check passed: ${roleLevels.size} matrix roles (${supportedRoles.length} supported), ` +
+    `${outcomes.size} test files, ${cited.size} cited tests.`,
 );

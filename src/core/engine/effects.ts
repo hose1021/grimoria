@@ -11,7 +11,7 @@ import { systemPorts, type CommandExecutionContext } from "../model/ports.ts";
 import { requiresTwoGoodNeighbours } from "./command-versions.ts";
 import { currentAt, cycleOf } from "./context.ts";
 import { minionRetainsAbility } from "./retention.ts";
-import { requiresSourceCharacter } from "./command-versions.ts";
+import { protectsFromDemonHarm, requiresSourceCharacter } from "./command-versions.ts";
 
 export function effectActive(
   state: GameState,
@@ -147,6 +147,34 @@ export const SAFE_EFFECT = { kind: "protected", bmr: "innkeeper" } as const;
 export const SURVIVES_EXECUTION_EFFECT = { kind: "devilsadvocate", withDay: true } as const;
 
 /**
+ * Whether the Monk's protection covers this player tonight. The Innkeeper's
+ * safety shares the `protected` kind but only stops death (Innkeeper r3305),
+ * so it is not counted as protection from the Demon's harmful effects.
+ */
+export function monkProtects(
+  state: GameState,
+  targetId: string,
+  at: DeadAt = currentAt(state),
+): boolean {
+  return activeEffects(state, "protected", at).some(
+    (effect) => effect.targetId === targetId && effect.bmr !== SAFE_EFFECT.bmr,
+  );
+}
+
+/**
+ * Whether the Demon's ability cannot harm this player: the sober Soldier is
+ * safe and the Monk's protection stops every harmful effect of the Demon's
+ * ability (Soldier r3260, Monk r3257).
+ */
+export function safeFromDemon(
+  state: GameState,
+  playerId: string,
+  at: DeadAt = currentAt(state),
+): boolean {
+  return soldierSafe(state, playerId, at) || monkProtects(state, playerId, at);
+}
+
+/**
  * Whether the ability of the seat named as the source gave the effect. The
  * Goon's drunkenness names its chooser as the source but is the Goon's own
  * (Goon r3286).
@@ -262,6 +290,16 @@ export function bmrCannotDie(
     );
     if (innkeeper) return "innkeeper";
   }
+  // Monk r3257: the protected player is safe from the Demon tonight, which
+  // covers every harmful effect of the Demon's ability, not only killing.
+  // The Assassin bypasses it like the other protections.
+  if (
+    !bypass &&
+    demonAttack &&
+    protectsFromDemonHarm(ports.rulesetVersion) &&
+    monkProtects(state, playerId, at)
+  )
+    return "monk-protection";
   // The Zombuul's first death is replaced, not prevented, so even an Assassin
   // cannot take it while the ability works. Every other protection is bypassed
   // by the Assassin.

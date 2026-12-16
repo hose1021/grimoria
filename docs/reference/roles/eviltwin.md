@@ -41,3 +41,7 @@ It is rarely a good idea to choose a Traveller to be a Twin.
 - Both twins are claiming to be the Oracle. The Evil Twin is executed. The game continues.
 - The Demon dies. The game continues, with no death at night from now on. Two days later, the Evil Twin dies. Good wins.
 - The Pit-Hag turns the good Sage into the Evil Twin. Their twin is an evil Witch. The good Evil Twin is executed. Evil wins.
+
+## Jinxes
+
+- **Evil Twin + Plague Doctor**: If the Storyteller would gain the Evil Twin ability, a player becomes the Evil Twin.

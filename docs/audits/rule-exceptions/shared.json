@@ -33,7 +33,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Daytime conversation is player conduct with no engine behavior. The vote half is mechanical and asserted by the shared vote rules.",
-      "evidence": "src/core/engine/engine.test.ts::a living player may nominate only once per day and a player may be nominated only once per day (SYS-VOTES-01); src/core/engine/engine.test.ts::execution requires at least half the living players (SYS-VOTES-02). No test can assert free discussion."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "src/core/engine/engine.test.ts::a living player may nominate only once per day and a player may be nominated only once per day (SYS-VOTES-01); src/core/engine/engine.test.ts::execution requires at least half the living players (SYS-VOTES-02). No test can assert free discussion.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "CORE-003"
+      }
     },
     {
       "id": "CORE-004",
@@ -46,7 +58,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Closing eyes is physical player conduct. The mechanical night wake and order half is asserted by the shared night rules.",
-      "evidence": "src/core/engine/bmr.test.ts::Bad Moon Rising rosters, composition and night order follow the official data (SYS-NIGHT-01); src/core/engine/engine.test.ts::a player killed before their night wake is skipped (SYS-NIGHT-03)."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "src/core/engine/bmr.test.ts::Bad Moon Rising rosters, composition and night order follow the official data (SYS-NIGHT-01); src/core/engine/engine.test.ts::a player killed before their night wake is skipped (SYS-NIGHT-03).",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "CORE-004"
+      }
     },
     {
       "id": "CORE-005",
@@ -59,7 +83,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Free speech in public or private is player conduct; the app records no conversation.",
-      "evidence": "No engine path models speech; src/core/model/state.ts::publicGameView exposes only phase, day, night, living, total, deaths and winner."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "No engine path models speech; src/core/model/state.ts::publicGameView exposes only phase, day, night, living, total, deaths and winner.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "CORE-005"
+      }
     },
     {
       "id": "CORE-006",
@@ -72,7 +108,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Showing a token or reading the Grimoire is physical player conduct, not an engine state.",
-      "evidence": "No engine path accepts a token reveal or grimoire read; the private state is kept out of src/core/model/state.ts::publicGameView."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "No engine path accepts a token reveal or grimoire read; the private state is kept out of src/core/model/state.ts::publicGameView.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "CORE-006"
+      }
     },
     {
       "id": "CORE-007",
@@ -85,7 +133,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Answering rules questions and remaining neutral is Storyteller conduct; the app is an aid, not a rules oracle.",
-      "evidence": "No engine path records a rules question or a neutrality decision."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "No engine path records a rules question or a neutrality decision.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "CORE-007"
+      }
     },
     {
       "id": "CORE-008",
@@ -98,7 +158,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Respectful conduct is a social contract with no engine behavior.",
-      "evidence": "No engine path models player conduct."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "No engine path models player conduct.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "CORE-008"
+      }
     },
     {
       "id": "CORE-009",
@@ -111,7 +183,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Dead players talking and closing their eyes is player conduct. Team outcomes are asserted separately by role rules; no general engine sentence exists to assert.",
-      "evidence": "src/core/engine/engine.test.ts::execution is an execution event, not automatically a death (SYS-WINS-01); src/core/engine/snv.test.ts::an Evil Twin killed by the Vigormortis still wins on the good twin's execution (SNV-EVILTWIN-01)."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "src/core/engine/engine.test.ts::execution is an execution event, not automatically a death (SYS-WINS-01); src/core/engine/snv.test.ts::an Evil Twin killed by the Vigormortis still wins on the good twin's execution (SNV-EVILTWIN-01).",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "CORE-009"
+      }
     },
     {
       "id": "CORE-010",
@@ -124,7 +208,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "A dead player talking is player conduct. The remaining vote token is mechanical and asserted by SYS-VOTES-03.",
-      "evidence": "src/core/engine/engine.test.ts::dead votes count once, are spent on a failed nomination, and cannot repeat (SYS-VOTES-03)."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "src/core/engine/engine.test.ts::dead votes count once, are spent on a failed nomination, and cannot repeat (SYS-VOTES-03).",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "CORE-010"
+      }
     },
     {
       "id": "CORE-011",
@@ -137,7 +233,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "The choose/no-choose wording assigns a decision to the player or the Storyteller; the app records host and player choices, so the wording rule itself is adjudication.",
-      "evidence": "src/core/engine/host-choice.test.ts covers host-choice steps; no engine path derives choice ownership from the ability wording."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "src/core/engine/host-choice.test.ts covers host-choice steps; no engine path derives choice ownership from the ability wording.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "CORE-011"
+      }
     },
     {
       "id": "CORE-012",
@@ -150,7 +258,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "The might wording leaves the event to Storyteller judgment; there is no deterministic engine behavior to assert.",
-      "evidence": "No engine path resolves a might ability automatically; host adjudication records the outcome."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "No engine path resolves a might ability automatically; host adjudication records the outcome.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "CORE-012"
+      }
     },
     {
       "id": "DAY-001",
@@ -163,7 +283,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Daytime conversation is player conduct. The night/day alternation is mechanical and asserted by SYS-LIFECYCLE-01.",
-      "evidence": "src/core/engine/lifecycle.test.ts::a full play cycle follows the declared transitions (SYS-LIFECYCLE-01)."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "src/core/engine/lifecycle.test.ts::a full play cycle follows the declared transitions (SYS-LIFECYCLE-01).",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "DAY-001"
+      }
     },
     {
       "id": "DEATH-001",
@@ -176,7 +308,19 @@
       },
       "status": "covered-but-unmapped",
       "reason": "alive and deadAt remain one exclusive pair through a kill, a resurrection and both manual life corrections.",
-      "evidence": "test: src/core/engine/engine.test.ts::the alive and deadAt fields stay one exclusive pair through kill, resurrection and correction (DEATH-001)."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "test: src/core/engine/engine.test.ts::the alive and deadAt fields stay one exclusive pair through kill, resurrection and correction (DEATH-001).",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "medium",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "DEATH-001"
+      }
     },
     {
       "id": "DEATH-002",
@@ -189,7 +333,19 @@
       },
       "status": "covered-but-unmapped",
       "reason": "An attack on an already dead player is a no-op, and no death or dawn record is created. Existing role tests assert both the no-kill and the no-record behavior.",
-      "evidence": "src/core/engine/tb-audit.test.ts::an Imp attack on an already dead player kills no one (TB-IMP-01); src/core/engine/snv.test.ts::a Fang Gu attack on an already dead Outsider does not jump (SNV-FANGGU-03); src/ui/screens/table/helpers.test.ts::dawnReport names the night deaths and counts the survivors — a player with no death record cannot be announced."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "src/core/engine/tb-audit.test.ts::an Imp attack on an already dead player kills no one (TB-IMP-01); src/core/engine/snv.test.ts::a Fang Gu attack on an already dead Outsider does not jump (SNV-FANGGU-03); src/ui/screens/table/helpers.test.ts::dawnReport names the night deaths and counts the survivors — a player with no death record cannot be announced.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "medium",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "DEATH-002"
+      }
     },
     {
       "id": "DEATH-004",
@@ -202,7 +358,19 @@
       },
       "status": "covered-but-unmapped",
       "reason": "Deaths record their cause and phase, and both execution and ability deaths are asserted across the engine.",
-      "evidence": "src/core/model/types.ts::Death carries cause, phase and number; src/core/engine/engine.test.ts::Undertaker learns an execution death, not a night death (TB-UNDERTAKER-01); src/core/engine/engine.test.ts::a sober Tinker dies from an ability death during the day and the night (BMR-TINKER-01)."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "src/core/model/types.ts::Death carries cause, phase and number; src/core/engine/engine.test.ts::Undertaker learns an execution death, not a night death (TB-UNDERTAKER-01); src/core/engine/engine.test.ts::a sober Tinker dies from an ability death during the day and the night (BMR-TINKER-01).",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "medium",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "DEATH-004"
+      }
     },
     {
       "id": "EXEC-004",
@@ -215,7 +383,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Out of scope for this release: supported scripts exclude Travellers, setup rejects the traveller team, and rosters are capped at 5–15. Exile only concerns seated Travellers, so no exile decision exists to implement.",
-      "evidence": "No exile command or state exists in src/core; src/core/engine/setup-commands.ts rejects the traveller team and Traveller ids are collected but never seated."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "No exile command or state exists in src/core; src/core/engine/setup-commands.ts rejects the traveller team and Traveller ids are collected but never seated.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "out-of-scope",
+        "ruleId": "EXEC-004"
+      }
     },
     {
       "id": "EXEC-005",
@@ -228,7 +408,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Out of scope for this release: supported scripts exclude Travellers, setup rejects the traveller team, and rosters are capped at 5–15. There is no seated Traveller to support, so the 'not a vote or execution' distinction has no path to assert.",
-      "evidence": "No exile command exists; src/core/engine/day.ts only records nominations, votes and executions."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "No exile command exists; src/core/engine/day.ts only records nominations, votes and executions.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "out-of-scope",
+        "ruleId": "EXEC-005"
+      }
     },
     {
       "id": "EXEC-006",
@@ -241,7 +433,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Out of scope for this release: supported scripts exclude Travellers, setup rejects the traveller team, and rosters are capped at 5–15. With no exile path, there is no decision for character abilities to affect.",
-      "evidence": "No exile path exists in src/core/engine."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "No exile path exists in src/core/engine.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "out-of-scope",
+        "ruleId": "EXEC-006"
+      }
     },
     {
       "id": "INFO-002",
@@ -254,7 +458,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Truthful rules answers are Storyteller conduct and do not depend on impairment; the engine has no rules-answer path.",
-      "evidence": "No engine path answers rules questions; impairment only changes ability information in src/core/engine/effects.ts."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "No engine path answers rules questions; impairment only changes ability information in src/core/engine/effects.ts.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "INFO-002"
+      }
     },
     {
       "id": "INFO-007",
@@ -267,7 +483,19 @@
       },
       "status": "covered-but-unmapped",
       "reason": "Resurrection restores a spent once-per-game ability and wakes a first-night ability on the resurrection night; both are asserted.",
-      "evidence": "src/core/engine/bmr.test.ts::a resurrected player regains a used once-per-game ability (BMR10); src/core/engine/bmr.test.ts::a regurgitated start-knowing player wakes to use the ability again (BMR10); src/core/engine/bmr.test.ts::a resurrected Assassin regains the once-per-game ability (BMR-ASSASSIN-02)."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "src/core/engine/bmr.test.ts::a resurrected player regains a used once-per-game ability (BMR10); src/core/engine/bmr.test.ts::a regurgitated start-knowing player wakes to use the ability again (BMR10); src/core/engine/bmr.test.ts::a resurrected Assassin regains the once-per-game ability (BMR-ASSASSIN-02).",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "medium",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "INFO-007"
+      }
     },
     {
       "id": "NIGHT-001",
@@ -280,7 +508,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Closing eyes and waking only the actors are physical Storyteller procedure. The mechanical order and skip behavior are asserted.",
-      "evidence": "src/core/engine/bmr.test.ts::Bad Moon Rising rosters, composition and night order follow the official data (SYS-NIGHT-01); src/core/engine/engine.test.ts::a player killed before their night wake is skipped (SYS-NIGHT-03)."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "src/core/engine/bmr.test.ts::Bad Moon Rising rosters, composition and night order follow the official data (SYS-NIGHT-01); src/core/engine/engine.test.ts::a player killed before their night wake is skipped (SYS-NIGHT-03).",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "NIGHT-001"
+      }
     },
     {
       "id": "NIGHT-002",
@@ -293,7 +533,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Shoulder/knee touches and the dawn phrase are physical table procedure.",
-      "evidence": "No engine path models a wake gesture; the night queue only names the step."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "No engine path models a wake gesture; the night queue only names the step.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "NIGHT-002"
+      }
     },
     {
       "id": "NIGHT-003",
@@ -306,7 +558,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Storyteller gestures are physical table communication and have no engine representation.",
-      "evidence": "No engine path models gestures; step answers are entered as data."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "No engine path models gestures; step answers are entered as data.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "NIGHT-003"
+      }
     },
     {
       "id": "NIGHT-005",
@@ -319,7 +583,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "When players may discuss their characters is player conduct.",
-      "evidence": "No engine path restricts or records character discussion."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "No engine path restricts or records character discussion.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "NIGHT-005"
+      }
     },
     {
       "id": "SETUP-003",
@@ -332,7 +608,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "The Storyteller's secret choice of characters is host conduct. The composition count it must follow is asserted by SYS-SETUP-01.",
-      "evidence": "src/core/engine/setup.test.ts::the official composition table covers 5 to 15 players exactly (SYS-SETUP-01)."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "src/core/engine/setup.test.ts::the official composition table covers 5 to 15 players exactly (SYS-SETUP-01).",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "SETUP-003"
+      }
     },
     {
       "id": "SETUP-004",
@@ -345,10 +633,22 @@
       },
       "status": "covered-but-unmapped",
       "reason": "The Grimoire read model (orderedPlayers) equals state.order after a legal deal and again after a rejected reorder.",
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
       "evidence": [
         "test: src/core/engine/lifecycle.test.ts::the Grimoire order follows the seating order after a deal and a rejected reorder (SETUP-004).",
         "test: src/core/engine/lifecycle.test.ts::a seat order change during the night is rejected and keeps the circle (SYS-LIFECYCLE-02)."
-      ]
+      ],
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "medium",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "SETUP-004"
+      }
     },
     {
       "id": "SETUP-007",
@@ -361,7 +661,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Physical Grimoire preparation: the host places reminder tokens by each character's green leaves. The app stores a distinct-label checklist per role, not a green-leaf count, so a count comparison would assert the physical components rather than a game decision. Source: Setup r1361 § Add Reminder Tokens To The Grimore.",
-      "evidence": "test: src/core/engine/setup.test.ts::every official role has a host reminder for the secrets screen."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "test: src/core/engine/setup.test.ts::every official role has a host reminder for the secrets screen.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "SETUP-007"
+      }
     },
     {
       "id": "SETUP-009",
@@ -374,7 +686,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Out of scope for this release: supported scripts exclude Travellers, setup rejects the traveller team, and rosters are capped at 5–15 seats. A game above fifteen players requires voluntarily seated Travellers and an exile path that the product deliberately does not model; it is not open engine work.",
-      "evidence": "src/core/engine/setup-commands.ts rejects roleTeam(id) === 'traveller'; src/core/model/state.ts and setup-commands.ts clamp 5–15 seats; src/core/model/scripts.ts collects Traveller ids but never seats them."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "src/core/engine/setup-commands.ts rejects roleTeam(id) === 'traveller'; src/core/model/state.ts and setup-commands.ts clamp 5–15 seats; src/core/model/scripts.ts collects Traveller ids but never seats them.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "out-of-scope",
+        "ruleId": "SETUP-009"
+      }
     },
     {
       "id": "SETUP-010",
@@ -387,7 +711,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "The first-game recommendation about Travellers and Fabled is advice, not an engine rule.",
-      "evidence": "No engine path implements a first-game recommendation; see SETUP-009 for Traveller support."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "No engine path implements a first-game recommendation; see SETUP-009 for Traveller support.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "out-of-scope",
+        "ruleId": "SETUP-010"
+      }
     },
     {
       "id": "SETUP-011",
@@ -400,7 +736,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Seating players in a circle with a Storyteller aisle is physical table setup.",
-      "evidence": "The app stores a seat order but models no physical arrangement; src/core/engine/lifecycle.test.ts only guards order changes."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "The app stores a seat order but models no physical arrangement; src/core/engine/lifecycle.test.ts only guards order changes.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "SETUP-011"
+      }
     },
     {
       "id": "SETUP-012",
@@ -413,7 +761,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Positioning the physical Grimoire is table setup with no engine behavior.",
-      "evidence": "No engine path models the Grimoire's physical position."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "No engine path models the Grimoire's physical position.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "SETUP-012"
+      }
     },
     {
       "id": "SETUP-013",
@@ -426,7 +786,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Life tokens, vote tokens and the Traveller sheet are physical components; the app tracks life and vote tokens as state, not table props.",
-      "evidence": "src/core/model/types.ts tracks alive and voteToken; no test or engine path models the Town Square components."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "src/core/model/types.ts tracks alive and voteToken; no test or engine path models the Town Square components.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "SETUP-013"
+      }
     },
     {
       "id": "ST-001",
@@ -439,7 +811,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Storyteller duties and final adjudication are host conduct.",
-      "evidence": "No engine path models Storyteller duties; the app records host choices."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "No engine path models Storyteller duties; the app records host choices.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "ST-001"
+      }
     },
     {
       "id": "ST-002",
@@ -452,7 +836,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "A Storyteller's permission to lie is social conduct, not engine state.",
-      "evidence": "No engine path restricts or records Storyteller statements."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "No engine path restricts or records Storyteller statements.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "ST-002"
+      }
     },
     {
       "id": "ST-003",
@@ -465,9 +861,21 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Storyteller presentation: the group learns what happened, not why. The engine records the cause in the secret journal and the public view names only the death, so no engine branch can enforce the spoken explanation.",
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
       "evidence": [
         "wiki: docs/official/wiki/Pacifist.r3290.wikitext § Summary — \"when abilities like this function in obvious ways, the group is not told why something has happened, only what has happened.\""
-      ]
+      ],
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "ST-003"
+      }
     },
     {
       "id": "ST-004",
@@ -480,7 +888,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Pretending an impaired ability works is Storyteller procedure; the engine does build steps for impaired roles, which SYS-EFFECTS-01 asserts for information.",
-      "evidence": "src/core/engine/engine.test.ts::every Trouble Brewing first-night information role offers allowed false information while impaired (SYS-EFFECTS-01, TB-EMPATH-03)."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "src/core/engine/engine.test.ts::every Trouble Brewing first-night information role offers allowed false information while impaired (SYS-EFFECTS-01, TB-EMPATH-03).",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "ST-004"
+      }
     },
     {
       "id": "ST-005",
@@ -493,7 +913,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "The choose wording assigns the decision to the player or the Storyteller; this is adjudication, not deterministic engine state.",
-      "evidence": "src/core/engine/host-choice.test.ts exercises host-choice steps; no engine path derives choice ownership from wording."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "src/core/engine/host-choice.test.ts exercises host-choice steps; no engine path derives choice ownership from wording.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "ST-005"
+      }
     },
     {
       "id": "ST-006",
@@ -506,7 +938,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "The might wording leaves the event to Storyteller judgment.",
-      "evidence": "No engine path resolves a might ability automatically."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "No engine path resolves a might ability automatically.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "ST-006"
+      }
     },
     {
       "id": "STATUS-001",
@@ -519,7 +963,19 @@
       },
       "status": "covered-but-unmapped",
       "reason": "One test derives all four pairs for every seat and asserts exactly one side of each pair holds while a player may be both drunk and poisoned.",
-      "evidence": "test: src/core/engine/engine.test.ts::every player is exactly one of each exclusive state pair (STATUS-001)."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "test: src/core/engine/engine.test.ts::every player is exactly one of each exclusive state pair (STATUS-001).",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "medium",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "STATUS-001"
+      }
     },
     {
       "id": "STATUS-008",
@@ -532,7 +988,19 @@
       },
       "status": "covered-but-unmapped",
       "reason": "An ability applied to an impaired player still works; the Tea Lady protection test asserts it directly.",
-      "evidence": "src/core/engine/bmr.test.ts::a good but drunk or poisoned Tea Lady neighbour is still protected."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "src/core/engine/bmr.test.ts::a good but drunk or poisoned Tea Lady neighbour is still protected.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "medium",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "STATUS-008"
+      }
     },
     {
       "id": "STATUS-009",
@@ -545,7 +1013,19 @@
       },
       "status": "covered-but-unmapped",
       "reason": "A drunk and a poisoned player both keep their impairment through a character replacement.",
-      "evidence": "test: src/core/engine/snv.test.ts::a character change keeps the player's drunk and poison (STATUS-009)."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "test: src/core/engine/snv.test.ts::a character change keeps the player's drunk and poison (STATUS-009).",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "medium",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "STATUS-009"
+      }
     },
     {
       "id": "STATUS-013",
@@ -558,7 +1038,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Madness is what a player tries to convince the group of, and a player is never obliged to be mad; that is player conduct. Role mechanics that apply madness are tested per role.",
-      "evidence": "src/core/engine/snv.test.ts::a healthy Cerenovus makes the chosen player mad about the character until the next dawn (SNV-CERENOVUS-01)."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "src/core/engine/snv.test.ts::the Cerenovus makes the chosen player mad about a good character until the next dawn, each night anew (SNV-CERENOVUS-01); src/core/engine/snv.test.ts::a poisoned Cerenovus makes nobody mad and gets the shared note, not a failure note (SNV-CERENOVUS-01).",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "STATUS-013"
+      }
     },
     {
       "id": "STATUS-014",
@@ -571,7 +1063,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "The Storyteller's final judgment of madness is host adjudication.",
-      "evidence": "No engine path decides madness; penalties are recorded by the host in the snv madness tests."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "No engine path decides madness; penalties are recorded by the host in the snv madness tests.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "STATUS-014"
+      }
     },
     {
       "id": "STATUS-015",
@@ -584,7 +1088,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "A player revealing former madness without penalty is player conduct.",
-      "evidence": "No engine path records a penalty for revealing past madness."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "No engine path records a penalty for revealing past madness.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "STATUS-015"
+      }
     },
     {
       "id": "STATUS-016",
@@ -597,11 +1113,23 @@
       },
       "status": "covered-but-unmapped",
       "reason": "With dead seats around a player, allNeighbors returns the adjacent seats regardless of life while aliveNeighbors skips them.",
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
       "evidence": [
         "test: src/core/engine/engine.test.ts::allNeighbors includes dead seats while aliveNeighbors skips them (STATUS-016).",
         "test: src/core/engine/bmr.test.ts::the Tea Lady skips dead seats to find her nearest living neighbours.",
         "wiki: docs/official/wiki/Glossary.r3403.wikitext § Neighbors and § Alive neighbours."
-      ]
+      ],
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "medium",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "STATUS-016"
+      }
     },
     {
       "id": "VOTE-002",
@@ -614,7 +1142,19 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Counting clockwise to the nominee is a Storyteller tally procedure; recordVotes accepts the voter set, so order has no mechanical effect.",
-      "evidence": "src/core/engine/day.ts::recordVotes takes an explicit player set; no test asserts count order."
+      "decidedBy": "Owner approval 2026-12-16 (#825 comment 7778022131)",
+      "evidence": "src/core/engine/day.ts::recordVotes takes an explicit player set; no test asserts count order.",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "approved",
+        "ownerApproval": "approved",
+        "ownerReference": "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "VOTE-002"
+      }
     }
   ]
 }

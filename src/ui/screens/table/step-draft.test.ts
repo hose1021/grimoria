@@ -4,7 +4,13 @@ import { createGame } from "../../../core/model/state.ts";
 import { createGameStore } from "../../../application/store/create-game-store.ts";
 import type { StorePorts } from "../../../application/ports/index.ts";
 import type { GameState } from "../../../core/model/types.ts";
-import { STEP_DRAFT_KEY, readStepDraft, restoredMap, writeStepDraft } from "./step-draft.ts";
+import {
+  STEP_DRAFT_KEY,
+  readStepDraft,
+  restoredMap,
+  stepDraftKeyFor,
+  writeStepDraft,
+} from "./step-draft.ts";
 import type { StepDraft } from "./step-draft.ts";
 
 const KEY = "pg.game.v4";
@@ -22,7 +28,7 @@ interface MemoryStorage {
 interface MemoryPreferences {
   values: Map<string, string>;
   read(key: string): string | null;
-  write(key: string, value: string): void;
+  write(key: string, value: string | null): void;
   get(key: string): string | null;
   set(key: string, value: string): void;
 }
@@ -51,7 +57,10 @@ function memoryPreferences(): MemoryPreferences {
   return {
     values,
     read: (key) => values.get(key) ?? null,
-    write: (key, value) => values.set(key, value),
+    write: (key, value) => {
+      if (value === null) values.delete(key);
+      else values.set(key, value);
+    },
     get: (key) => values.get(key) ?? null,
     set: (key, value) => values.set(key, value),
   };
@@ -133,6 +142,35 @@ test("a reload in the middle of a night step restores the step and its chosen ta
   assert.deepEqual(readStepDraft(preferences.read, key), chosen);
 });
 
+test("only a live night step owns a stored draft key", () => {
+  const game = midNightGame();
+  assert.equal(stepDraftKeyFor(game), `${game.createdAt}:1:poison-step`);
+
+  const over = structuredClone(game);
+  over.phase = "over";
+  over.winner = { team: "good", reason: "demon-dead" };
+  assert.equal(over.night.queue[0]?.done, false, "the queue step is still unfinished");
+  assert.equal(stepDraftKeyFor(over), null, "game over ignores an unfinished queue step");
+
+  const winnerInNight = structuredClone(game);
+  winnerInNight.winner = { team: "evil", reason: "two-alive" };
+  assert.equal(stepDraftKeyFor(winnerInNight), null, "a winner ends the draft even in night");
+
+  for (const phase of ["setup", "deal", "seat", "day"] as const) {
+    const other = structuredClone(game);
+    other.phase = phase;
+    assert.equal(stepDraftKeyFor(other), null, `a ${phase} table has no live draft`);
+  }
+
+  const done = structuredClone(game);
+  done.night.queue[0]!.done = true;
+  assert.equal(stepDraftKeyFor(done), null, "a finished step has no live draft");
+
+  const skipped = structuredClone(game);
+  skipped.night.queue[0]!.skipped = true;
+  assert.equal(stepDraftKeyFor(skipped), null, "a skipped step has no live draft");
+});
+
 test("a wrong-typed given answer makes the draft inert", () => {
   const preferences = memoryPreferences();
   const key = "game-1:1:poison-step";
@@ -173,6 +211,16 @@ test("a draft for another step or a corrupt value is ignored", () => {
 test("clearing the draft leaves no record behind", () => {
   const preferences = memoryPreferences();
   writeStepDraft(preferences.write, draft("game-1:1:poison-step", ["3"]));
+  assert.equal(preferences.values.has(STEP_DRAFT_KEY), true);
   writeStepDraft(preferences.write, null);
+  assert.equal(
+    preferences.values.has(STEP_DRAFT_KEY),
+    false,
+    "clearing removes the key instead of writing an empty value",
+  );
   assert.equal(readStepDraft(preferences.read), null);
+
+  const empty = memoryPreferences();
+  writeStepDraft(empty.write, null);
+  assert.equal(empty.values.has(STEP_DRAFT_KEY), false, "clearing an absent draft creates no key");
 });

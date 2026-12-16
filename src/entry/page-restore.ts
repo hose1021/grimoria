@@ -6,6 +6,8 @@ export function needsRestoredHandoff(persisted: boolean, path: string): boolean 
     persisted &&
     path !== "/intel" &&
     path !== "/changelog" &&
+    path !== "/help" &&
+    path !== "/demo" &&
     !parseSheetRoute(path) &&
     !parseReferenceRoute(path)
   );

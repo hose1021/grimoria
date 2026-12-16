@@ -27,6 +27,11 @@
       "name": "the real archive freeze resolves at the pinned commit and tag"
     },
     {
+      "key": "scripts/build-fallback.test.ts::the fallback page follows the selected or default language",
+      "file": "scripts/build-fallback.test.ts",
+      "name": "the fallback page follows the selected or default language"
+    },
+    {
       "key": "scripts/build-official-roles.test.ts::a missing How to Run fails the build",
       "file": "scripts/build-official-roles.test.ts",
       "name": "a missing How to Run fails the build"
@@ -80,6 +85,11 @@
       "key": "scripts/build-reference.test.ts::a rule row added to the matrix regenerates into the runtime dataset",
       "file": "scripts/build-reference.test.ts",
       "name": "a rule row added to the matrix regenerates into the runtime dataset"
+    },
+    {
+      "key": "scripts/build-reference.test.ts::a translated rule whose English source changed is rejected",
+      "file": "scripts/build-reference.test.ts",
+      "name": "a translated rule whose English source changed is rejected"
     },
     {
       "key": "scripts/build-reference.test.ts::the bundled Al vs Al script joins the reference without touching a core entry",
@@ -282,6 +292,26 @@
       "name": "a check run without the exact head sha cannot satisfy the gate"
     },
     {
+      "key": "scripts/check-release-gate.test.ts::a main push with a missing or unreadable base fails closed",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "a main push with a missing or unreadable base fails closed"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::a post-release commit that only records RELEASE_STATE.md passes",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "a post-release commit that only records RELEASE_STATE.md passes"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::a PR #868-like push that keeps VERSION cannot publish other changed files",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "a PR #868-like push that keeps VERSION cannot publish other changed files"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::a release push that bumps VERSION passes with any changed files",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "a release push that bumps VERSION passes with any changed files"
+    },
+    {
       "key": "scripts/check-release-gate.test.ts::a skipped required check fails the release gate",
       "file": "scripts/check-release-gate.test.ts",
       "name": "a skipped required check fails the release gate"
@@ -350,6 +380,16 @@
       "key": "scripts/check-release-gate.test.ts::the newest check run for a name decides the result after a rerun",
       "file": "scripts/check-release-gate.test.ts",
       "name": "the newest check run for a name decides the result after a rerun"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::the push guard command fails closed without a base commit",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "the push guard command fails closed without a base commit"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::the push guard reads VERSION and changed files from git history",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "the push guard reads VERSION and changed files from git history"
     },
     {
       "key": "scripts/check-release-gate.test.ts::the release gate requires every exact-head check to be green",
@@ -962,6 +1002,16 @@
       "name": "the frozen baseline manifest matches the architecture E commit"
     },
     {
+      "key": "scripts/release-docs.test.ts::README support rows match each bundled scenario roster",
+      "file": "scripts/release-docs.test.ts",
+      "name": "README support rows match each bundled scenario roster"
+    },
+    {
+      "key": "scripts/release-docs.test.ts::SYS-EFFECTS-03 is proven by effect-lifetime tests, not the F-010 display finding",
+      "file": "scripts/release-docs.test.ts",
+      "name": "SYS-EFFECTS-03 is proven by effect-lifetime tests, not the F-010 display finding"
+    },
+    {
       "key": "scripts/release-metadata.test.ts::a dependency, script or lock dependency change fails the exemption",
       "file": "scripts/release-metadata.test.ts",
       "name": "a dependency, script or lock dependency change fails the exemption"
@@ -1342,6 +1392,21 @@
       "name": "an existing 404.html is served for an unknown path"
     },
     {
+      "key": "scripts/simulate.test.ts::a deliberately wrong expected value fails the oracle with a seed and replay line",
+      "file": "scripts/simulate.test.ts",
+      "name": "a deliberately wrong expected value fails the oracle with a seed and replay line"
+    },
+    {
+      "key": "scripts/simulate.test.ts::a Minion who changes character after nominating keeps the Town Crier's true answer (SNV-TOWNCRIER-01)",
+      "file": "scripts/simulate.test.ts",
+      "name": "a Minion who changes character after nominating keeps the Town Crier's true answer (SNV-TOWNCRIER-01)"
+    },
+    {
+      "key": "scripts/simulate.test.ts::a run writes a deterministic coverage artifact per script, role, rule and choice",
+      "file": "scripts/simulate.test.ts",
+      "name": "a run writes a deterministic coverage artifact per script, role, rule and choice"
+    },
+    {
       "key": "scripts/simulate.test.ts::every oracle row names a registered rule with a pinned source and asserting test",
       "file": "scripts/simulate.test.ts",
       "name": "every oracle row names a registered rule with a pinned source and asserting test"
@@ -1352,6 +1417,11 @@
       "name": "failures group by their rule, error code or failing role"
     },
     {
+      "key": "scripts/simulate.test.ts::mixed and AL VS AL runs exercise carousel and Storyteller-choice rules",
+      "file": "scripts/simulate.test.ts",
+      "name": "mixed and AL VS AL runs exercise carousel and Storyteller-choice rules"
+    },
+    {
       "key": "scripts/simulate.test.ts::the CLI reads the game count, seed, script and collect mode",
       "file": "scripts/simulate.test.ts",
       "name": "the CLI reads the game count, seed, script and collect mode"
@@ -1360,6 +1430,16 @@
       "key": "scripts/simulate.test.ts::the duplicate night step and Witch effect seeds complete (BMR-GRANDMOTHER-01, SNV-WITCH-01)",
       "file": "scripts/simulate.test.ts",
       "name": "the duplicate night step and Witch effect seeds complete (BMR-GRANDMOTHER-01, SNV-WITCH-01)"
+    },
+    {
+      "key": "scripts/simulate.test.ts::the negative control also fails through parallel workers",
+      "file": "scripts/simulate.test.ts",
+      "name": "the negative control also fails through parallel workers"
+    },
+    {
+      "key": "scripts/simulate.test.ts::the oracle section does not reuse engine outcome queries",
+      "file": "scripts/simulate.test.ts",
+      "name": "the oracle section does not reuse engine outcome queries"
     },
     {
       "key": "scripts/simulate.test.ts::the reported generator seeds complete: draws, bag retry, Chambermaid targets, Vortox pair",
@@ -1592,6 +1672,26 @@
       "name": "a UI contract exception needs a reason and cannot be stale"
     },
     {
+      "key": "scripts/verification/gate-rules.test.ts::a UI exception needs review metadata, a named reviewer and a valid owner status",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a UI exception needs review metadata, a named reviewer and a valid owner status"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a UI exception rejects an expired renewal date",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a UI exception rejects an expired renewal date"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a UI exception rejects an unknown disposition",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a UI exception rejects an unknown disposition"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a UI exception with pending owner approval rejects an approving decidedBy",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a UI exception with pending owner approval rejects an approving decidedBy"
+    },
+    {
       "key": "scripts/verification/gate-rules.test.ts::an allowlist entry for a living test is stale and fails",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "an allowlist entry for a living test is stale and fails"
@@ -1635,6 +1735,11 @@
       "key": "scripts/verification/gate-rules.test.ts::every verified rule needs a UI contract or an explicit exception",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "every verified rule needs a UI contract or an explicit exception"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::evidence citations must resolve against the current test manifest",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "evidence citations must resolve against the current test manifest"
     },
     {
       "key": "scripts/verification/report-gates.test.ts::every carousel engine rule is referenced by an official rule and provenance is an exact commit",
@@ -2167,9 +2272,9 @@
       "name": "the public snapshot carries no secret field"
     },
     {
-      "key": "src/application/read-models/read-models.test.ts::the public snapshot matches the legacy projection",
+      "key": "src/application/read-models/read-models.test.ts::the public snapshot has the documented public shape",
       "file": "src/application/read-models/read-models.test.ts",
-      "name": "the public snapshot matches the legacy projection"
+      "name": "the public snapshot has the documented public shape"
     },
     {
       "key": "src/application/read-models/table.test.ts::a Bad Moon Rising killing step prefills only its lawful deaths (BMR-SHABALOTH-01)",
@@ -4337,6 +4442,11 @@
       "name": "the Marionette's shown role and first-night reveal stay private through undo, replay and reload (CAR-MARIONETTE-01, SYS-PRIVACY-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::the Monk's protection stops an Al-Hadikhia kill and the protected seat still counts as alive (TB-MONK-01, CAR-ALHADIKHIA-02)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Monk's protection stops an Al-Hadikhia kill and the protected seat still counts as alive (TB-MONK-01, CAR-ALHADIKHIA-02)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::the next Harpy night ends the previous madness and writes only the new one (CAR-HARPY-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "the next Harpy night ends the previous madness and writes only the new one (CAR-HARPY-01)"
@@ -4377,9 +4487,19 @@
       "name": "journals retain their recorded Mayor, Minstrel, Savant and Juggler behavior across the merge"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::safe-from-Demon protection is on only for the new identity and direct calls",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "safe-from-Demon protection is on only for the new identity and direct calls"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::standalone rule identities never acquire another follow-up, while .16 enables all three",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "standalone rule identities never acquire another follow-up, while .16 enables all three"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::standing Pukka poison obeys protection only from the successor identity",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "standing Pukka poison obeys protection only from the successor identity"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::the command-contract identity is the only one that enforces the four audited contracts",
@@ -6817,6 +6937,11 @@
       "name": "a Fang Gu redirected from the Mayor onto a Monk-protected Outsider neither kills nor jumps (TB-MAYOR-01, SNV-FANGGU-01)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::a journal recorded before the Pukka protection lifecycle identity keeps its standing poison (TB-MONK-01, BMR-PUKKA-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a journal recorded before the Pukka protection lifecycle identity keeps its standing poison (TB-MONK-01, BMR-PUKKA-01)"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::a living Vortox wins a mixed day with no execution (MIXED-VICTORY-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a living Vortox wins a mixed day with no execution (MIXED-VICTORY-01)"
@@ -6892,6 +7017,16 @@
       "name": "a poisoned Vortox gives true information again (SNV-VORTOX-02)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::a protection-suspended Pukka poison stays cleared after its source changes role (TB-MONK-01, BMR-PUKKA-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a protection-suspended Pukka poison stays cleared after its source changes role (TB-MONK-01, BMR-PUKKA-01)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a Pukka poison cleared by the Pukka step stays cleared at dawn (TB-MONK-01, BMR-PUKKA-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a Pukka poison cleared by the Pukka step stays cleared at dawn (TB-MONK-01, BMR-PUKKA-01)"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::a Sects & Violets information role keeps its own Vortox answer (SNV-VORTOX-02)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a Sects & Violets information role keeps its own Vortox answer (SNV-VORTOX-02)"
@@ -6900,6 +7035,16 @@
       "key": "src/core/engine/mixed.test.ts::a TB-only custom script keeps the Trouble Brewing win rules (MIXED-VICTORY-03)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a TB-only custom script keeps the Trouble Brewing win rules (MIXED-VICTORY-03)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a Vigormortis Minion beside a Soldier and a Monk-protected Townsfolk still sets the permanent poison",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a Vigormortis Minion beside a Soldier and a Monk-protected Townsfolk still sets the permanent poison"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a Vigormortis poison respects the Soldier and the Monk's protection (TB-SOLDIER-01, TB-MONK-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a Vigormortis poison respects the Soldier and the Monk's protection (TB-SOLDIER-01, TB-MONK-01)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::a Vortox character answer never names the real character (SNV-VORTOX-02)",
@@ -6917,6 +7062,11 @@
       "name": "a Vortox the Pit-Hag creates during play hides the next information answer (SNV-VORTOX-02)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::an explicit Vigormortis choice of a Monk-protected neighbour is legal and resumes after dawn",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "an explicit Vigormortis choice of a Monk-protected neighbour is legal and resumes after dawn"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::an old mixed Vortox journal still replays and keeps its undo (SNV-VORTOX-02)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "an old mixed Vortox journal still replays and keeps its undo (SNV-VORTOX-02)"
@@ -6925,6 +7075,11 @@
       "key": "src/core/engine/mixed.test.ts::an unknown character stays explicitly unsupported (MIXED-SAFETY-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "an unknown character stays explicitly unsupported (MIXED-SAFETY-01)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::an unresolved standing Pukka poison resumes at dawn after protection ends (TB-MONK-01, BMR-PUKKA-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "an unresolved standing Pukka poison resumes at dawn after protection ends (TB-MONK-01, BMR-PUKKA-01)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::cross-edition abilities apply through the same effect graph and replay (MIXED-EFFECT-01)",
@@ -6937,9 +7092,29 @@
       "name": "every numeric information path names values when it asks the host"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::journals recorded before the demon-protection identity keep their old guardian and poison behavior",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "journals recorded before the demon-protection identity keep their old guardian and poison behavior"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::the current version refuses the truthful answer of an old Vortox journal (SNV-VORTOX-02)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "the current version refuses the truthful answer of an old Vortox journal (SNV-VORTOX-02)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::the demon-protection identity keeps its recorded Vigormortis choice behavior",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "the demon-protection identity keeps its recorded Vigormortis choice behavior"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::the Monk's protection and the Soldier stop the Pukka's poison (TB-MONK-01, TB-SOLDIER-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "the Monk's protection and the Soldier stop the Pukka's poison (TB-MONK-01, TB-SOLDIER-01)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::the Monk's protection prevents the Pukka's delayed death and clears the poison (TB-MONK-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "the Monk's protection prevents the Pukka's delayed death and clears the poison (TB-MONK-01)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::the native Minstrel resolves when an execution suspends poison on a borrowed Minstrel (BMR-MINSTREL-01, SNV-PHILOSOPHER-02, SYS-EFFECTS-04)",
@@ -6952,9 +7127,29 @@
       "name": "the No Dashii can kill its poisoned Mayor neighbour without a redirect (TB-MAYOR-01, SNV-NODASHII-01)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::the No Dashii poison ignores the Innkeeper's death-only safety",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "the No Dashii poison ignores the Innkeeper's death-only safety"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::the No Dashii poison respects Soldier and Monk protection (MIXED-PROTECTION-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "the No Dashii poison respects Soldier and Monk protection (MIXED-PROTECTION-01)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::the real Monk step reconciles the No Dashii poison, which resumes at dawn (MIXED-PROTECTION-03)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "the real Monk step reconciles the No Dashii poison, which resumes at dawn (MIXED-PROTECTION-03)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::the real Monk step suspends the standing Pukka poison and the Pukka step clears it (TB-MONK-01, BMR-PUKKA-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "the real Monk step suspends the standing Pukka poison and the Pukka step clears it (TB-MONK-01, BMR-PUKKA-01)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::the real Monk step suspends the Vigormortis standing poison and dawn restores it (MIXED-PROTECTION-04)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "the real Monk step suspends the Vigormortis standing poison and dawn restores it (MIXED-PROTECTION-04)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::the Scarlet Woman inherits the dead Demon's character, not the Imp (MIXED-SUCCESSION-01)",
@@ -7732,6 +7927,11 @@
       "name": "a Pit-Hag death marked under the earlier ruleset keeps its death (SNV-PITHAG-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a Pit-Hag Demon and Snakecharmer swap keep a two-good Evil Twin pair across export and re-import round-trip (SNV-SNAKECHARMER-01, SNV-EVILTWIN-01, SNV-PITHAG-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Pit-Hag Demon and Snakecharmer swap keep a two-good Evil Twin pair across export and re-import round-trip (SNV-SNAKECHARMER-01, SNV-EVILTWIN-01, SNV-PITHAG-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a Pit-Hag replacement replays and undoes to its canonical state (SNV-PITHAG-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Pit-Hag replacement replays and undoes to its canonical state (SNV-PITHAG-01)"
@@ -7972,6 +8172,11 @@
       "name": "a Snake Charmer who swaps with a good Demon leaves both good (SNV-SNAKECHARMER-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a Snakecharmer swap keeps the explicit Evil Twin pair across export and re-import round-trip (SNV-SNAKECHARMER-01, SNV-EVILTWIN-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Snakecharmer swap keeps the explicit Evil Twin pair across export and re-import round-trip (SNV-SNAKECHARMER-01, SNV-EVILTWIN-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a sober Dreamer offers only the target's character with an opposite-kind character (SNV-DREAMER-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a sober Dreamer offers only the target's character with an opposite-kind character (SNV-DREAMER-01)"
@@ -7990,6 +8195,11 @@
       "key": "src/core/engine/snv.test.ts::a sober, healthy Sects & Violets Demon cannot record an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a sober, healthy Sects & Violets Demon cannot record an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a store import keeps a two-good Evil Twin pair across reload (SNV-EVILTWIN-04)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a store import keeps a two-good Evil Twin pair across reload (SNV-EVILTWIN-04)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a Sweetheart poisoned at death makes nobody drunk even after recovering (SNV-SWEETHEART-02)",
@@ -8070,6 +8280,11 @@
       "key": "src/core/engine/snv.test.ts::an expired or removed madness token stops applying",
       "file": "src/core/engine/snv.test.ts",
       "name": "an expired or removed madness token stops applying"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::an explicit good and evil Evil Twin pair survives export and re-import round-trip (SNV-EVILTWIN-04)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "an explicit good and evil Evil Twin pair survives export and re-import round-trip (SNV-EVILTWIN-04)"
     },
     {
       "key": "src/core/engine/snv.test.ts::an explicit Juggler guess preserves the other holder's older single record (SNV-JUGGLER-01)",
@@ -10652,6 +10867,11 @@
       "name": "the Poisoner module declares one step for every night"
     },
     {
+      "key": "src/core/roles/pukka/role.test.ts::a protected Pukka target is not poisoned and a protected self-choice resolves the previous death (BMR-PUKKA-01, BMR-PUKKA-06)",
+      "file": "src/core/roles/pukka/role.test.ts",
+      "name": "a protected Pukka target is not poisoned and a protected self-choice resolves the previous death (BMR-PUKKA-01, BMR-PUKKA-06)"
+    },
+    {
       "key": "src/core/roles/pukka/role.test.ts::a Pukka self-target suspends the previous death and releases other poisons (BMR-PUKKA-06)",
       "file": "src/core/roles/pukka/role.test.ts",
       "name": "a Pukka self-target suspends the previous death and releases other poisons (BMR-PUKKA-06)"
@@ -10972,9 +11192,19 @@
       "name": "restoring a reading page keeps its history entry while a restored host screen returns to handoff"
     },
     {
+      "key": "src/entry/screens/demo.test.ts::the demo markup keeps its visible text in catalog lookups",
+      "file": "src/entry/screens/demo.test.ts",
+      "name": "the demo markup keeps its visible text in catalog lookups"
+    },
+    {
       "key": "src/entry/screens/demo.test.ts::the demo screen keeps its own in-memory game (SYS-SCRIPTS-06)",
       "file": "src/entry/screens/demo.test.ts",
       "name": "the demo screen keeps its own in-memory game (SYS-SCRIPTS-06)"
+    },
+    {
+      "key": "src/entry/screens/demo.test.ts::the demo screen takes every scene and error string from the catalog",
+      "file": "src/entry/screens/demo.test.ts",
+      "name": "the demo screen takes every scene and error string from the catalog"
     },
     {
       "key": "src/entry/store.test.ts::a corrupt save is backed up and can be replaced by a valid game",
@@ -11307,6 +11537,16 @@
       "name": "recovery preserves concurrent repairs and declines changed corrupt bytes and failed backups"
     },
     {
+      "key": "src/ui/i18n/log-text.test.ts::an unknown log line keeps its stored text and localized phase",
+      "file": "src/ui/i18n/log-text.test.ts",
+      "name": "an unknown log line keeps its stored text and localized phase"
+    },
+    {
+      "key": "src/ui/i18n/log-text.test.ts::demo engine logs localize into English and Azerbaijani",
+      "file": "src/ui/i18n/log-text.test.ts",
+      "name": "demo engine logs localize into English and Azerbaijani"
+    },
+    {
       "key": "src/ui/i18n/role-catalog.test.ts::the audited role abilities keep their mechanical terms (SYS-I18N-02)",
       "file": "src/ui/i18n/role-catalog.test.ts",
       "name": "the audited role abilities keep their mechanical terms (SYS-I18N-02)"
@@ -11360,6 +11600,11 @@
       "key": "src/ui/i18n/strings.test.ts::every engine note and error code resolves in all three catalogs",
       "file": "src/ui/i18n/strings.test.ts",
       "name": "every engine note and error code resolves in all three catalogs"
+    },
+    {
+      "key": "src/ui/i18n/strings.test.ts::every literal t() key resolves in all three catalogs (SYS-I18N-01)",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "every literal t() key resolves in all three catalogs (SYS-I18N-01)"
     },
     {
       "key": "src/ui/i18n/strings.test.ts::every reveal placard resolves in all three catalogs",
@@ -11427,9 +11672,19 @@
       "name": "the Russian guide and error copy do not drift from the pinned rules"
     },
     {
+      "key": "src/ui/i18n/strings.test.ts::the Sweetheart panel label is translated in ru, en and az",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "the Sweetheart panel label is translated in ru, en and az"
+    },
+    {
       "key": "src/ui/i18n/strings.test.ts::translated messages copy player names literally and only expand placeholders from the template",
       "file": "src/ui/i18n/strings.test.ts",
       "name": "translated messages copy player names literally and only expand placeholders from the template"
+    },
+    {
+      "key": "src/ui/i18n/strings.test.ts::user-facing surfaces route copy and accessibility labels through the catalog",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "user-facing surfaces route copy and accessibility labels through the catalog"
     },
     {
       "key": "src/ui/reference-route.test.ts::malformed reference paths use the ordinary route fallback",
@@ -11512,9 +11767,24 @@
       "name": "concurrent reference requests share each attempt and a failed load can be retried"
     },
     {
+      "key": "src/ui/screens/reference/reference-data.test.ts::the Azerbaijani reference mirrors the English structure and translates its prose",
+      "file": "src/ui/screens/reference/reference-data.test.ts",
+      "name": "the Azerbaijani reference mirrors the English structure and translates its prose"
+    },
+    {
+      "key": "src/ui/screens/reference/reference-data.test.ts::the Azerbaijani reference uses localized catalog role names",
+      "file": "src/ui/screens/reference/reference-data.test.ts",
+      "name": "the Azerbaijani reference uses localized catalog role names"
+    },
+    {
       "key": "src/ui/screens/reference/reference-data.test.ts::the bundled Al vs Al roster is readable in both reference datasets",
       "file": "src/ui/screens/reference/reference-data.test.ts",
       "name": "the bundled Al vs Al roster is readable in both reference datasets"
+    },
+    {
+      "key": "src/ui/screens/reference/reference-data.test.ts::the reference picks the dataset for each locale",
+      "file": "src/ui/screens/reference/reference-data.test.ts",
+      "name": "the reference picks the dataset for each locale"
     },
     {
       "key": "src/ui/screens/reference/reference-data.test.ts::the reference shows only user-facing rule text, not internal rule ids",
@@ -11682,6 +11952,16 @@
       "name": "the advice covers all 82 supported characters"
     },
     {
+      "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the Azerbaijani tips mirror every role, tip and nested bullet of the English set",
+      "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
+      "name": "the Azerbaijani tips mirror every role, tip and nested bullet of the English set"
+    },
+    {
+      "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the Azerbaijani tips use localized catalog role names",
+      "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
+      "name": "the Azerbaijani tips use localized catalog role names"
+    },
+    {
       "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the lead tip is not repeated among the other tips",
       "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
       "name": "the lead tip is not repeated among the other tips"
@@ -11690,6 +11970,11 @@
       "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the Russian tips mirror every role, tip and nested bullet of the English set",
       "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
       "name": "the Russian tips mirror every role, tip and nested bullet of the English set"
+    },
+    {
+      "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the tips file picks the dataset for each locale",
+      "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
+      "name": "the tips file picks the dataset for each locale"
     },
     {
       "key": "src/ui/screens/structure.test.ts::no screen module imports the engine or the legacy tree",
@@ -12117,6 +12402,11 @@
       "name": "clearing the draft leaves no record behind"
     },
     {
+      "key": "src/ui/screens/table/step-draft.test.ts::only a live night step owns a stored draft key",
+      "file": "src/ui/screens/table/step-draft.test.ts",
+      "name": "only a live night step owns a stored draft key"
+    },
+    {
       "key": "src/ui/screens/table/step-draft.test.ts::only the values a restored draft carries seed the console maps",
       "file": "src/ui/screens/table/step-draft.test.ts",
       "name": "only the values a restored draft carries seed the console maps"
@@ -12229,6 +12519,11 @@
       "name": "alsaahir-guess"
     },
     {
+      "key": "scripts/browser-check.ts::alvsal-360-locales",
+      "file": "scripts/browser-check.ts",
+      "name": "alvsal-360-locales"
+    },
+    {
       "key": "scripts/browser-check.ts::alvsal-setup",
       "file": "scripts/browser-check.ts",
       "name": "alvsal-setup"
@@ -12254,6 +12549,11 @@
       "name": "artist-vortox"
     },
     {
+      "key": "scripts/browser-check.ts::az-reference-tips",
+      "file": "scripts/browser-check.ts",
+      "name": "az-reference-tips"
+    },
+    {
       "key": "scripts/browser-check.ts::bag",
       "file": "scripts/browser-check.ts",
       "name": "bag"
@@ -12267,6 +12567,11 @@
       "key": "scripts/browser-check.ts::barber-prompt",
       "file": "scripts/browser-check.ts",
       "name": "barber-prompt"
+    },
+    {
+      "key": "scripts/browser-check.ts::bfcache-private-handoff",
+      "file": "scripts/browser-check.ts",
+      "name": "bfcache-private-handoff"
     },
     {
       "key": "scripts/browser-check.ts::bluffs-card",
@@ -12294,6 +12599,11 @@
       "name": "corrections"
     },
     {
+      "key": "scripts/browser-check.ts::corrupt-save-recovery",
+      "file": "scripts/browser-check.ts",
+      "name": "corrupt-save-recovery"
+    },
+    {
       "key": "scripts/browser-check.ts::day-reset",
       "file": "scripts/browser-check.ts",
       "name": "day-reset"
@@ -12302,6 +12612,11 @@
       "key": "scripts/browser-check.ts::demo isolation",
       "file": "scripts/browser-check.ts",
       "name": "demo isolation"
+    },
+    {
+      "key": "scripts/browser-check.ts::demo-languages",
+      "file": "scripts/browser-check.ts",
+      "name": "demo-languages"
     },
     {
       "key": "scripts/browser-check.ts::demon-wake",
@@ -12529,6 +12844,11 @@
       "name": "privacy and seat"
     },
     {
+      "key": "scripts/browser-check.ts::private-draft-hygiene",
+      "file": "scripts/browser-check.ts",
+      "name": "private-draft-hygiene"
+    },
+    {
       "key": "scripts/browser-check.ts::pukka-goon",
       "file": "scripts/browser-check.ts",
       "name": "pukka-goon"
@@ -12542,6 +12862,11 @@
       "key": "scripts/browser-check.ts::random-swap",
       "file": "scripts/browser-check.ts",
       "name": "random-swap"
+    },
+    {
+      "key": "scripts/browser-check.ts::reduced-motion",
+      "file": "scripts/browser-check.ts",
+      "name": "reduced-motion"
     },
     {
       "key": "scripts/browser-check.ts::reference-reading",
@@ -12607,6 +12932,11 @@
       "key": "scripts/browser-check.ts::setup-zero",
       "file": "scripts/browser-check.ts",
       "name": "setup-zero"
+    },
+    {
+      "key": "scripts/browser-check.ts::sheet-tips-target",
+      "file": "scripts/browser-check.ts",
+      "name": "sheet-tips-target"
     },
     {
       "key": "scripts/browser-check.ts::spy-grimoire",

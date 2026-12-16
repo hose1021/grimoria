@@ -81,7 +81,15 @@ import {
   mayorRedirectChoices,
   setWinner,
 } from "./death.ts";
-import { activeEffects, bmrCannotDie, isImpaired, protectionFor, soldierSafe } from "./effects.ts";
+import {
+  activeEffects,
+  bmrCannotDie,
+  isImpaired,
+  monkProtects,
+  protectionFor,
+  safeFromDemon,
+  soldierSafe,
+} from "./effects.ts";
 import { vigormortisRetainsFor } from "./retention.ts";
 import {
   deathStepOf,
@@ -103,6 +111,7 @@ import {
   enforcesSvCommandContracts,
   marksPithagDeathsOnAnyStep,
   perHolderJugglerDays,
+  protectsFromDemonHarm,
   queuesChangeReveals,
   queuesCreatedDemonWake,
   queuesTokenReveals,
@@ -117,6 +126,7 @@ import {
   resolvesSvMayorRedirect,
   validatesSvDemonDeath,
   includesNightInWitchEffectId,
+  keepsMonkProtectedVigormortisChoices,
 } from "./command-versions.ts";
 
 const DEMON_ROLES = new Set(["fanggu", "nodashii", "vigormortis", "vortox"]);
@@ -418,11 +428,26 @@ function nearestTownsfolkIds(state: GameState, playerId: string): string[] {
 export function vigormortisPoisonChoices(
   state: GameState,
   deathId: string | null | undefined,
+  version?: string,
 ): string[] {
   if (!deathId) return [];
   const player = playerById(state, deathId);
   if (!player || roleTeam(player.roleId || "") !== "minion") return [];
-  return nearestTownsfolkIds(state, player.id);
+  const choices = nearestTownsfolkIds(state, player.id);
+  if (!protectsFromDemonHarm(version)) return choices;
+  const at = currentAt(state);
+  if (!keepsMonkProtectedVigormortisChoices(version)) {
+    return choices.filter((id) => !safeFromDemon(state, id, at));
+  }
+  // The healthy Soldier is permanently immune to this Demon poison; the
+  // Monk's protection is temporary, so its neighbour stays a legal target
+  // and the permanent poison resumes at dawn. Keep the unprotected neighbour
+  // as the default choice while both are legal.
+  const eligible = choices.filter((id) => !soldierSafe(state, id, at));
+  return [
+    ...eligible.filter((id) => !monkProtects(state, id, at)),
+    ...eligible.filter((id) => monkProtects(state, id, at)),
+  ];
 }
 
 /** A redirected Minion poisons a neighbour only if the attack would kill it. */
@@ -438,7 +463,7 @@ export function redirectedVigormortisPoisonChoices(
     bmrCannotDie(state, victimId, at, { cause: "ability", demonAttack: true }, ports)
   )
     return [];
-  return [...new Set(vigormortisPoisonChoices(state, victimId))];
+  return [...new Set(vigormortisPoisonChoices(state, victimId, ports.rulesetVersion))];
 }
 
 function svStepKey(
@@ -780,8 +805,8 @@ export function replaceCharacter(
     options.suppressWake === true,
     options.version,
   );
-  reconcileNoDashiiPoison(state);
-  reconcileVigormortisPoison(state);
+  reconcileNoDashiiPoison(state, options.version);
+  reconcileVigormortisPoison(state, options.version);
   reconcilePhilosopherDrunk(state);
   return { ok: true };
 }
@@ -844,8 +869,8 @@ function swapCharacters(
     false,
     options.version,
   );
-  reconcileNoDashiiPoison(state);
-  reconcileVigormortisPoison(state);
+  reconcileNoDashiiPoison(state, options.version);
+  reconcileVigormortisPoison(state, options.version);
   reconcilePhilosopherDrunk(state);
 }
 
@@ -924,15 +949,15 @@ export function buildSvNightQueue(
       insertStepInto(steps, step);
     }
   }
-  reconcileNoDashiiPoison(state);
-  reconcileVigormortisPoison(state);
+  reconcileNoDashiiPoison(state, ports.rulesetVersion);
+  reconcileVigormortisPoison(state, ports.rulesetVersion);
   return steps;
 }
 
 // The No Dashii poisons the nearest Townsfolk on each side by role, not by
 // living status: a dead Townsfolk is still the nearest Townsfolk. Recompute and
 // reconcile the active effects after role changes, deaths and source loss.
-export function reconcileNoDashiiPoison(state: GameState) {
+export function reconcileNoDashiiPoison(state: GameState, version?: string) {
   const sources = orderedPlayers(state).filter(
     (player) =>
       player.roleId === "nodashii" &&
@@ -941,8 +966,12 @@ export function reconcileNoDashiiPoison(state: GameState) {
   );
   const targets = new Map();
   const at = currentAt(state);
+  // Earlier journals kept the then-recorded death-only safety in the No
+  // Dashii check: Soldier plus any protection effect, including Innkeeper.
   const protectedTarget = (id: string) =>
-    soldierSafe(state, id, at) || Boolean(protectionFor(state, id, at));
+    protectsFromDemonHarm(version)
+      ? safeFromDemon(state, id, at)
+      : soldierSafe(state, id, at) || Boolean(protectionFor(state, id, at));
   for (const source of sources) {
     const ids = state.order.map(String);
     const seat = ids.indexOf(source.id);
@@ -1016,18 +1045,23 @@ export function reconcileNoDashiiPoison(state: GameState) {
 // The killed Minion's poison holds while a living, unimpaired Vigormortis
 // exists and the dead source is still a Minion (r3015). Recompute after
 // deaths, character changes and source loss.
-export function reconcileVigormortisPoison(state: GameState) {
+export function reconcileVigormortisPoison(state: GameState, version?: string) {
+  const at = currentAt(state);
   for (const effect of state.effects) {
     if (effect.vigormortis !== true) continue;
     const source = effect.sourceId == null ? null : playerById(state, effect.sourceId);
+    const targetId = effect.targetId == null ? null : String(effect.targetId);
     // The permanent poison outlives its dead source, but not the source's own
     // impairment: a drunk or poisoned dead Minion's ability does nothing, so
     // the neighbour is healthy until the Minion is sober and healthy again.
+    // The Soldier and the Monk's protection also stop the Demon's poison.
     const shouldBeActive = Boolean(
       source &&
       vigormortisRetainsFor(state, source.id) &&
       roleTeam(source.roleId || "") === "minion" &&
-      !isImpaired(state, source.id, currentAt(state)),
+      !isImpaired(state, source.id, at) &&
+      (targetId === null ||
+        !(protectsFromDemonHarm(version) && safeFromDemon(state, targetId, at))),
     );
     if (effect.active !== shouldBeActive) effect.active = shouldBeActive;
   }
@@ -2341,7 +2375,7 @@ export function recordSvOutcome(
     if (target && roleTeam(target.roleId || "") === "minion") {
       const legal = redirectId
         ? redirectedVigormortisPoisonChoices(state, target.id, ports)
-        : vigormortisPoisonChoices(state, target.id);
+        : vigormortisPoisonChoices(state, target.id, ports.rulesetVersion);
       if (redirectId && legal.length > 1 && options.poisonId == null) {
         return { ok: false, errorCode: "error.56", error: "Выберите Горожанина-соседа." };
       }
@@ -2480,8 +2514,8 @@ export function recordSvOutcome(
       active: true,
     });
   }
-  reconcileNoDashiiPoison(state);
-  reconcileVigormortisPoison(state);
+  reconcileNoDashiiPoison(state, ports.rulesetVersion);
+  reconcileVigormortisPoison(state, ports.rulesetVersion);
   appendSvConditionalSteps(state, ports);
   checkWin(state, {}, ports);
   return { ok: true, deaths };

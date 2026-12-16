@@ -71,9 +71,10 @@ test("the Gambler and the Pukka declare their resolver on the night-step capabil
   const pukka = facts.find((candidate) => candidate.id === "pukka");
   assert.ok(pukka);
   assert.deepEqual(pukka.declares, ["capability:night-step"]);
-  // The Demon set, the Exorcist's block, the outcome panel and the delayed
-  // death still name the role; the step completion does not.
-  assert.deepEqual(engineLocations("pukka"), ["bmr.ts×3", "pukka.ts×1"]);
+  // The Demon set, the Exorcist's block, the outcome panel, the delayed death
+  // and the source-ownership guard still name the role; the step completion
+  // does not.
+  assert.deepEqual(engineLocations("pukka"), ["bmr.ts×3", "pukka.ts×2"]);
   assert.equal(ownerOf(pukka, engineLocations("pukka")), "capability + engine reference");
 });
 

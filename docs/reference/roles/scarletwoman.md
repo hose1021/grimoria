@@ -39,4 +39,6 @@ In TROUBLE BREWING, there is only one Demon—the Imp. In other editions, there 
 
 ## Jinxes
 
+- **Scarlet Woman + Al-Hadikhia**: If there would be two Demons, one of which was the Scarlet Woman, the Scarlet Woman becomes the Scarlet Woman again.
 - **Scarlet Woman + Fang Gu**: If there would be two Demons, one of which was the Scarlet Woman, the Scarlet Woman remains the Scarlet Woman.
+- **Scarlet Woman + Plague Doctor**: If the Storyteller would gain the Scarlet Woman ability, a Minion gains it, and learns this.

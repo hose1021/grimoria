@@ -702,8 +702,8 @@ export function executePlayer(
     );
   }
   if (!isManualScript(state.script)) {
-    reconcileNoDashiiPoison(state);
-    reconcileVigormortisPoison(state);
+    reconcileNoDashiiPoison(state, ports.rulesetVersion);
+    reconcileVigormortisPoison(state, ports.rulesetVersion);
   }
   if (!isManualScript(state.script) && death && roleTeam(player.roleId || "") === "minion") {
     const allowBorrowed = triggersBorrowedMinstrel(ports.rulesetVersion);

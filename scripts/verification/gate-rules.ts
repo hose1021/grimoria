@@ -177,17 +177,85 @@ export interface UiContractEvidence {
   tests: string;
 }
 
-/** One explicit exception. A reason and an owner decision are required. */
+export const UI_DISPOSITIONS = [
+  "shared-surface",
+  "missing-screen-test",
+  "app-internal-surface",
+] as const;
+export type UiDisposition = (typeof UI_DISPOSITIONS)[number];
+const PENDING_OWNER_APPROVAL = "pending-owner-approval (#825)";
+
+/** One explicit exception. A reason, review metadata and an owner status are required. */
+export interface UiExceptionReview {
+  reviewedBy: string;
+  reviewedAt: string;
+  independentReview: string;
+  ownerApproval: "pending" | "approved";
+  ownerReference?: string;
+  risk: "low" | "medium" | "high";
+  expiresOn: string;
+  disposition: UiDisposition;
+  ruleId: string;
+}
+
 export interface UiException {
   id: string;
   reason: string;
   decidedBy: string;
   date: string;
+  review: UiExceptionReview;
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const RISK_VALUES: Record<string, true> = { low: true, medium: true, high: true };
+const UI_DISPOSITION_VALUES: Record<string, true> = Object.fromEntries(
+  UI_DISPOSITIONS.map((value) => [value, true]),
+);
+const TEST_CITATION = /(?:src|scripts)\/[^\s:;"']+\.test\.ts::/g;
 
-function exceptionProblems(kind: string, exceptions: UiException[], known: Set<string>): string[] {
+/**
+ * @param input.evidence an exception row's evidence text
+ * @param input.manifestKeys keys from the current test manifest
+ * @returns each cited `file::test` token that does not match a current manifest key
+ */
+export function missingEvidenceCitations(input: {
+  evidence: string;
+  manifestKeys: string[];
+}): string[] {
+  const byFile = new Map<string, string[]>();
+  for (const key of input.manifestKeys) {
+    const separator = key.indexOf("::");
+    if (separator < 0) continue;
+    const file = key.slice(0, separator);
+    const keys = byFile.get(file);
+    if (keys) keys.push(key);
+    else byFile.set(file, [key]);
+  }
+  const missing: string[] = [];
+  for (const match of input.evidence.matchAll(TEST_CITATION)) {
+    const index = match.index ?? 0;
+    const keys = byFile.get(match[0].slice(0, -2));
+    if (keys?.some((key) => input.evidence.startsWith(key, index))) continue;
+    const rest =
+      input.evidence
+        .slice(index + match[0].length)
+        .split(/—|;|\n/)[0]
+        ?.trim() ?? "";
+    missing.push(`${match[0]}${rest.slice(0, 100)}`);
+  }
+  return missing;
+}
+
+function validDate(value: unknown): value is string {
+  return typeof value === "string" && DATE.test(value) && !Number.isNaN(Date.parse(value));
+}
+
+function exceptionProblems(
+  kind: string,
+  exceptions: UiException[],
+  known: Set<string>,
+  today: string,
+): string[] {
   const failures: string[] = [];
   const seen = new Set<string>();
   for (const exception of exceptions) {
@@ -195,9 +263,50 @@ function exceptionProblems(kind: string, exceptions: UiException[], known: Set<s
     seen.add(exception.id);
     if (!exception.reason.trim()) failures.push(`${kind} needs a reason for ${exception.id}`);
     if (!exception.decidedBy.trim())
-      failures.push(`${kind} needs a decidedBy owner for ${exception.id}`);
-    if (!DATE.test(exception.date)) failures.push(`${kind} needs an ISO date for ${exception.id}`);
+      failures.push(
+        `${kind} needs a decidedBy owner or pending-owner-approval for ${exception.id}`,
+      );
+    if (!validDate(exception.date)) failures.push(`${kind} needs an ISO date for ${exception.id}`);
     if (!known.has(exception.id)) failures.push(`${kind} lists stale id ${exception.id}`);
+    const review = exception.review;
+    if (!review || typeof review !== "object") {
+      failures.push(`${kind} needs review metadata for ${exception.id}`);
+      continue;
+    }
+    if (!review.reviewedBy?.trim()) failures.push(`${kind} needs reviewedBy for ${exception.id}`);
+    else if (/automatic|bootstrap|generated|system/i.test(review.reviewedBy))
+      failures.push(
+        `${kind} needs a named reviewer, not ${review.reviewedBy}, for ${exception.id}`,
+      );
+    if (!validDate(review.reviewedAt))
+      failures.push(`${kind} needs an ISO reviewedAt for ${exception.id}`);
+    if (!review.independentReview?.trim())
+      failures.push(`${kind} needs independentReview status for ${exception.id}`);
+    if (review.ownerApproval !== "pending" && review.ownerApproval !== "approved")
+      failures.push(`${kind} needs ownerApproval pending or approved for ${exception.id}`);
+    if (review.ownerApproval === "pending" && exception.decidedBy.trim() !== PENDING_OWNER_APPROVAL)
+      failures.push(
+        `${kind} ${exception.id} with pending owner approval needs decidedBy ${PENDING_OWNER_APPROVAL}`,
+      );
+    if (
+      review.ownerApproval === "approved" &&
+      (!review.ownerReference?.trim() || /^pending/i.test(review.independentReview ?? ""))
+    )
+      failures.push(
+        `${kind} approved entry ${exception.id} needs an owner reference and completed independent review`,
+      );
+    if (!RISK_VALUES[review.risk])
+      failures.push(`${kind} needs risk low, medium or high for ${exception.id}`);
+    if (!validDate(review.expiresOn))
+      failures.push(`${kind} needs an ISO expiry date for ${exception.id}`);
+    else if (review.expiresOn < today)
+      failures.push(`${kind} review for ${exception.id} expired on ${review.expiresOn}`);
+    if (!UI_DISPOSITION_VALUES[review.disposition])
+      failures.push(
+        `${kind} needs a valid disposition (${UI_DISPOSITIONS.join(", ")}) for ${exception.id}`,
+      );
+    if (review.ruleId !== exception.id)
+      failures.push(`${kind} review must name rule id ${exception.id}`);
   }
   return failures;
 }
@@ -218,7 +327,12 @@ export function uiContractEvidenceFailures(input: {
   exceptions: UiException[];
 }): string[] {
   const ids = new Set(input.contracts.map((contract) => contract.id));
-  const failures = exceptionProblems("ui-contract-exceptions.json", input.exceptions, ids);
+  const failures = exceptionProblems(
+    "ui-contract-exceptions.json",
+    input.exceptions,
+    ids,
+    new Date().toISOString().slice(0, 10),
+  );
   const excepted = new Set(input.exceptions.map((exception) => exception.id));
   const namesIn = (file: string): string[] =>
     [...input.entries.keys()]
@@ -296,7 +410,12 @@ export function uiRuleCoverageFailures(input: {
       .filter((contract) => !exceptedContracts.has(contract.id))
       .flatMap((contract) => contract.ruleIds),
   );
-  const failures = exceptionProblems("ui-rule-exceptions.json", input.exceptions, verified);
+  const failures = exceptionProblems(
+    "ui-rule-exceptions.json",
+    input.exceptions,
+    verified,
+    new Date().toISOString().slice(0, 10),
+  );
   const excepted = new Set(input.exceptions.map((exception) => exception.id));
   for (const exception of input.exceptions) {
     if (!exception.reason.includes(exception.id))

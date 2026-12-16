@@ -8,8 +8,9 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { snapshotPath } from "./official-pins.ts";
+import { CAROUSEL_ROLE_IDS } from "../src/core/model/role-ids.ts";
 
-type Edition = "bmr" | "snv" | "tb";
+type Edition = "bmr" | "snv" | "tb" | "carousel";
 type Team = "demon" | "minion" | "outsider" | "townsfolk";
 
 /** One entry of docs/official/roles.json. */
@@ -40,11 +41,14 @@ interface OfficialJinx {
 }
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const EDITIONS: Edition[] = ["tb", "bmr", "snv"];
+const SCENARIO_EDITIONS: readonly Edition[] = ["tb", "bmr", "snv"];
+const REFERENCE_EDITIONS: readonly Edition[] = [...SCENARIO_EDITIONS, "carousel"];
+const CAROUSEL_IDS = new Set<string>(CAROUSEL_ROLE_IDS);
 const EDITION_TITLES: Record<Edition, string> = {
   tb: "Trouble Brewing",
   bmr: "Bad Moon Rising",
   snv: "Sects & Violets",
+  carousel: "AL VS AL 2.3",
 };
 const TEAMS: Team[] = ["townsfolk", "outsider", "minion", "demon"];
 const TEAM_TITLES: Record<Team, string> = {
@@ -255,8 +259,18 @@ function indexMarkdown(roles: OfficialRole[]): string {
     "`node scripts/build-official-roles.ts`.",
     "",
   ];
-  for (const edition of EDITIONS) {
-    lines.push(`## ${EDITION_TITLES[edition]}`, "");
+  for (const edition of REFERENCE_EDITIONS) {
+    lines.push(
+      edition === "carousel"
+        ? `## ${EDITION_TITLES[edition]} (carousel)`
+        : `## ${EDITION_TITLES[edition]}`,
+      "",
+    );
+    if (edition === "carousel")
+      lines.push(
+        "The ten carousel characters below join fourteen core characters in the bundled AL VS AL 2.3 scenario; each role file carries its pinned wiki revision. The roster and support counts are in [rules-matrix.md](../rules-matrix.md#carousel).",
+        "",
+      );
     for (const team of TEAMS) {
       const teamRoles = roles
         .filter((role) => role.edition === edition && role.team === team)
@@ -267,7 +281,7 @@ function indexMarkdown(roles: OfficialRole[]): string {
         "",
       );
     }
-    lines.push(`[Scenario reference](scenarios/${edition}.md)`, "");
+    if (edition !== "carousel") lines.push(`[Scenario reference](scenarios/${edition}.md)`, "");
   }
   return lines.join("\n");
 }
@@ -283,9 +297,12 @@ export function build({
 } = {}): { roles: number; stale: string[]; written: string[] } {
   const official = join(root, "docs", "official");
   const allRoles = readJson<OfficialRole[]>(join(official, "roles.json"));
-  const roles = allRoles.filter(
-    (role) => EDITIONS.includes(role.edition as Edition) && TEAMS.includes(role.team as Team),
-  );
+  const roles = allRoles.filter((role) => {
+    const edition = role.edition as Edition;
+    const implemented =
+      SCENARIO_EDITIONS.includes(edition) || (edition === "carousel" && CAROUSEL_IDS.has(role.id));
+    return implemented && TEAMS.includes(role.team as Team);
+  });
   const jinxData = readJson<{ jinxes: OfficialJinx[] }>(join(official, "jinxes.json"));
   const manifest = readJson<{ files: ManifestEntry[] }>(join(official, "manifest.json"));
   const entries = new Map<string, ManifestEntry>(
@@ -342,7 +359,7 @@ export function build({
     emit(root, path, content, check, written, stale);
   }
 
-  for (const edition of EDITIONS) {
+  for (const edition of SCENARIO_EDITIONS) {
     const entry = entries.get(EDITION_TITLES[edition]);
     if (!entry) throw new Error(`no pinned revision for ${EDITION_TITLES[edition]}`);
     const text = readFileSync(join(root, entry.path), "utf8");
@@ -367,7 +384,7 @@ export function build({
   }
 
   log(
-    `Role reference: ${roles.length} roles, ${EDITIONS.length} scenarios, ${written.length} file(s) written.`,
+    `Role reference: ${roles.length} roles, ${SCENARIO_EDITIONS.length} pinned scenario pages, ${written.length} file(s) written.`,
   );
   return { written, stale, roles: roles.length };
 }
@@ -383,7 +400,10 @@ async function main() {
       for (const path of result.stale) console.error(`  - ${path}`);
       process.exit(1);
     }
-    if (check) console.log(`Role reference is up to date: ${result.roles} roles, 3 scenarios.`);
+    if (check)
+      console.log(
+        `Role reference is up to date: ${result.roles} roles, ${SCENARIO_EDITIONS.length} pinned scenario pages.`,
+      );
   } catch (error) {
     console.error(`Role reference build failed: ${(error as Error).message}`);
     process.exit(1);

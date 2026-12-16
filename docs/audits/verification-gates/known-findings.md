@@ -29,10 +29,10 @@ issue, and becomes behavioural before it can stand as evidence. While it is red
 it keeps the findings gate red. That gate is a separate mechanism from
 `scripts/check-acceptance.ts`: the acceptance check proves each `verified` rule
 by the TAP entry for its cited **test name**, not by the cited file's exit
-status. So `SYS-EFFECTS-03` still needs `F-010` to pass, while an uncited red
-case in `scripts/verification/findings.test.ts` does not break that citation. A
-fixed row is moved to the fixed state and the test becomes a contract; the
-finding is then deleted from the register rather than skipped.
+status. A cited test name that fails or did not run still fails; an uncited red
+case in `scripts/verification/findings.test.ts` does not break another rule's
+citation. A fixed row is moved to the fixed state and the test becomes a
+contract; the finding is then deleted from the register rather than skipped.
 
 ## History
 
@@ -77,51 +77,54 @@ The verified scope is an integrity gate: it checks the trace and the cited
 tests, not the absence of defects. The findings scope adds the register and the
 regression suite, and it is the release gate.
 
-## Carried open items
+## Carried items and historical dispositions
 
-The OpenSpec retirement moved the remaining open work here; the linked GitHub
-issues are the source of truth.
-- **#573** — the picker and its browser case are done: `nominatorChoices`
-  excludes a registered-dead player, `table.test.ts` "a registered-dead Zombuul
-  is not offered as a nominator" and browser `zombuul-vote` cover it. What is
-  open is the owner decision on the death threshold in the Zombuul row
-  `BMR-ZOMBUUL-02` ("The interpretation stays open in #313"): the official text
-  is clear that the Zombuul's first death is replaced and registers as dead, but
-  it does not say whether a registered-dead Zombuul still counts toward the
-  execution threshold. Zombuul r3022 changes no rule cost today; the engine
-  keeps the game's own alive count and the decision stays with the owner.
-- **#574** — script-agnostic composition: a mixed supported pool has no
-  automatic queue, abilities or win checks; Al vs Al characters, Travellers,
-  Fabled and Loric stay unsupported until decided; a jinx reports `verified`
-  only with a joint behavior and an asserting test.
-- **#574** — the queued `day-action` input/rejection shape is the prerequisite
-  for moving Artist and Savant onto capabilities, and the madness review moves
-  with the Cerenovus.
-- **#665 / #574** — Courtier r3299 How to Run: "In other editions, there can be
-  multiple copies of the same character in play. The Courtier only makes one of
-  them drunk." Reproduced on `3119eae1`: `validateState` reports no problem and
-  `importGame` accepts a save where two seats hold one character, or where
-  `setup.roles` lists it twice, and the Courtier's completion
-  (`src/core/engine/bmr.ts`, the `role === "courtier"` branch) loops over every
-  holder, so both copies become drunk. Expected: one copy drunk. Actual: every
-  copy drunk. Measured with a real fixture: seats 1 and 2 both hold `courtier`,
-  `completeNightStep` choosing the character `courtier` pushes two `drunk`
-  effects, `["1","2"]`. The edge is deferred with #574: duplicate characters are
-  a multi-edition composition decision. The file is cited by `rules/shared.json`
-  for `SYS-EFFECTS-03`, but `scripts/check-acceptance.ts` proves that rule
-  through the TAP entry for `F-010`, not the file's exit status, so a red case
-  for this divergence can sit beside it; the findings gate stays red until the
-  behaviour is fixed (#710). Reproduce the divergence from this record, then add
-  the asserting test when duplicates reach scope.
-- **#665 / #574** — Minstrel r3295 Summary: "all other players (except
-  Travellers) are drunk". The exclusion has no reachable state: no Traveller is
-  supported (`isSupportedRole("scapegoat")` is false, `roleTeam("scapegoat")` is
-  null), no script lists one, and `setup-commands.ts` rejects the traveller team,
-  so a Traveller can never hold a seat for the Minstrel to spare. The Minstrel's
-  asserting test "a Minion execution makes everyone except the Minstrel drunk"
-  covers only the Minstrel's own exemption. The Traveller half stays a blocked
-  edge until #574 seats Travellers; no test is added here because a test would
-  assert a state the engine cannot reach.
+The OpenSpec retirement moved the remaining work here; the linked GitHub issues
+and this disposition record are the source of truth. Closed historical issues
+below are not open requirements.
+- **#573 (historical, resolved)** — the picker and its browser case shipped:
+  `nominatorChoices` excludes a registered-dead player, `table.test.ts` "a
+  registered-dead Zombuul is not offered as a nominator" and browser
+  `zombuul-vote` cover it. DECISIONS.md 2026-12-06 records the owner decision on
+  the Zombuul death threshold: keep the physically living count for the
+  execution threshold while the Zombuul registers dead for nomination and votes.
+  `BMR-ZOMBUUL-02` is verified with Zombuul r3263; no open item remains.
+- **#574 (historical, closed 2026-12-14)** — script-agnostic composition
+  shipped: a certified mixed supported pool composes its editions into one
+  official night order and runs automatically, while an uncertified pool keeps
+  the explicit manual-only fallback. The 82 implemented characters include the
+  ten carousel roles, and the bundled AL VS AL 2.3 scenario runs automatically
+  as a host-choice scenario (16 verified / 8 requires-storyteller-choice roles,
+  14 host-choice rows); the 18 registered jinx pairs are 9 verified / 4
+  requires-storyteller-choice / 5 unsupported. Travellers, Fabled and Loric
+  remain outside the engine. Evidence: `src/core/engine/mixed.test.ts` "a
+  certified mixed script composes one official queue across TB, BMR and S&V
+  (MIXED-QUEUE-01)", `scripts/scenarios/alvsal-7-mixed.ts` and
+  `docs/audits/al-vs-al-readiness.md`. The accepted v1.0.0 support level for AL
+  VS AL remains owner question 1 in #825; this record does not claim owner
+  acceptance.
+- **#574 (historical, resolved)** — Artist and Savant now use the `day-action`
+  capability input/rejection shape (`docs/role-ownership.md` lists both as
+  `capability:day-action`); the madness review remains with the Cerenovus.
+- **#665 / #574 (historical, resolved)** — Courtier r3299 How to Run: "In
+  other editions, there can be multiple copies of the same character in play.
+  The Courtier only makes one of them drunk." The earlier divergence is closed:
+  `validateState` now refuses a living duplicate character and a duplicate
+  setup role, and `importGame` rejects both (`src/core/model/state.test.ts` "an
+  imported save cannot hold two copies of one character"). The Courtier
+  completion therefore never sees two legal live copies, and the findings gate
+  passes. `SYS-EFFECTS-03` now cites the effect-lifetime tests in
+  `src/core/engine/commands.test.ts` rather than the F-010 display finding.
+- **#665 / #574 (historical scope boundary)** — Minstrel r3295 Summary: "all
+  other players (except Travellers) are drunk". The exclusion has no reachable
+  state: no Traveller is supported (`isSupportedRole("scapegoat")` is false,
+  `roleTeam("scapegoat")` is null), no script lists one, and
+  `setup-commands.ts` rejects the traveller team, so a Traveller can never hold
+  a seat for the Minstrel to spare. The Minstrel's asserting test "a Minion
+  execution makes everyone except the Minstrel drunk" covers only the
+  Minstrel's own exemption. Travellers remain outside the v1.0.0 scope (#806),
+  so no test is added here because a test would assert a state the engine cannot
+  reach.
 
 ### Observed flake
 
@@ -132,11 +135,10 @@ issues are the source of truth.
   reruns show the origin. Do not change product code for it until a run shows a
   reproducible failure.
 
-The Russian reference file lags the English dataset in free example and
-behavior text; the page keys on rule ids, status, timing, pinned source and
-interactions, and `scripts/build-reference.test.ts` pins that contract. Filling
-the remaining translated examples is ordinary localization work, not a
-retirement gap.
+The Russian and Azerbaijani reference datasets are complete alongside English
+(#818); the page keys on rule ids, status, timing, pinned source and
+interactions, and `scripts/build-reference.test.ts` pins the translation-source
+hashes.
 
 ### Sects & Violets deferred edges (#663)
 
@@ -160,19 +162,20 @@ and one needs an owner decision on the record shape. No game behavior changed.
   `roleSupport("summoner")` is `known-unsupported`, no role module exists, the
   pool has no seat for it, and `JINX_PAIRS` carries no pair, which is correct.
   No composition in this build reaches the jinx, so there is no behavior to
-  assert; the pair becomes testable only when the Summoner exists (#481). The
+  assert; the pair becomes testable only when the Summoner exists (#481 closed
+  without implementing the Summoner). The
   snapshot reason stays committed and pinned by `src/core/model/support.test.ts`
   "the jinx table is versioned and every applicable pair has a source and a
   reason (SYS-SCRIPTS-08)". Edition-scope boundary, not a defect.
 - **#663, Dreamer + Travellers** — Dreamer r3368 says "not yourself or
-  Travellers". Grimoria models no Traveller (#574), and the script parser
+  Travellers". Grimoria models no Traveller (#806 scope), and the script parser
   collects a Traveller while keeping it out of the pool
   (`src/core/model/scripts.test.ts` "rejects unknown, unsupported and
   traveller-only additions and accepts a mixed pool (SYS-SCRIPTS-02,
   SYS-SCRIPTS-03)"). The printed Traveller exclusion has no target to refuse;
   the self-exclusion is asserted by `src/core/engine/snv.test.ts` "the Dreamer
-  cannot choose themself (SNV-DREAMER-01)". No test seats a Traveller; blocked
-  on #574.
+  cannot choose themself (SNV-DREAMER-01)". No test seats a Traveller; out of
+  scope until a future issue seats Travellers.
 - **#663, Evil Twin pair before game end** — shipped by #670 and already
   covered: `src/core/engine/evil-twin-choice.test.ts` "the last Demon becoming
   the Evil Twin waits for the host to choose the partner (SNV-EVILTWIN-02)"
@@ -196,6 +199,8 @@ and one needs an owner decision on the record shape. No game behavior changed.
 - Ten roles keep shared mechanics rather than a role-owned capability: Drunk,
   Fool, Goon, Mastermind, Mayor, Minstrel, Scarlet Woman, Soldier, Tea Lady and
   Virgin.
-- Artist and Savant are queued on the `day-action` input and rejection shape.
+- Artist and Savant now use the `day-action` capability input and rejection
+  shape (`docs/role-ownership.md` lists both as `capability:day-action`).
 - The Mutant madness review moves with the Cerenovus, not alone.
-- Tracked by #574.
+- Tracked by closed #574; the ten shared mechanics remain the documented #211
+  exceptions.
