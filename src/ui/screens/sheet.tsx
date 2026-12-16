@@ -351,9 +351,12 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
                         action={
                           <button
                             type="button"
-                            className="shrink-0 whitespace-nowrap rounded-sm border border-edge-2 px-2 py-1 text-[10px] font-medium uppercase tracking-[.06em] text-muted transition-colors hover:border-amber-dim hover:text-accent-text"
+                            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center whitespace-nowrap rounded-sm border border-edge-2 px-2 py-1 text-[10px] font-medium uppercase tracking-[.06em] text-muted transition-colors hover:border-amber-dim hover:text-accent-text"
                             data-role-tips={role.id}
                             aria-haspopup="dialog"
+                            aria-label={ports.strings.t("sheetTipsTitle", {
+                              role: role.name,
+                            })}
                             onClick={() => setTipsFor(role)}
                           >
                             {ports.strings.t("sheetTips")}
