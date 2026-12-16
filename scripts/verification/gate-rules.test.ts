@@ -5,6 +5,7 @@ import {
   contractSourceFailures,
   coveragePinFailures,
   downgradeFailures,
+  missingEvidenceCitations,
   officialRuleStatus,
   uiContractEvidenceFailures,
   uiRuleCoverageFailures,
@@ -202,8 +203,18 @@ test("a contract source check reports every missing path", () => {
 const exception = (id: string, overrides: Partial<UiException> = {}): UiException => ({
   id,
   reason: "Reviewed exception for " + id,
-  decidedBy: "Chief",
-  date: "2026-12-12",
+  decidedBy: "pending-owner-approval (#825)",
+  date: "2026-12-16",
+  review: {
+    reviewedBy: "Reviewer",
+    reviewedAt: "2026-12-16",
+    independentReview: "pending",
+    ownerApproval: "pending",
+    risk: "low",
+    expiresOn: "2027-06-30",
+    disposition: "shared-surface",
+    ruleId: id,
+  },
   ...overrides,
 });
 
@@ -273,6 +284,134 @@ test("a COMPONENT_TESTED contract needs an existing src/ui test", () => {
       exceptions: [],
     }),
     ["UI-901 is COMPONENT_TESTED without a src/ui test"],
+  );
+});
+
+test("a UI exception needs review metadata, a named reviewer and a valid owner status", () => {
+  const entries = new Map<string, { key: string }>();
+  const contracts = [
+    {
+      id: "UI-902",
+      evidence: "CONTRACT_TESTED",
+      ruleIds: ["X-01"],
+      testRefs: ["src/core/a.test.ts"],
+      tests: "",
+    },
+  ];
+  const missing = { ...exception("UI-902"), review: undefined } as unknown as UiException;
+  assert.ok(
+    uiContractEvidenceFailures({ contracts, entries, exceptions: [missing] }).some((failure) =>
+      failure.includes("needs review metadata"),
+    ),
+  );
+  assert.ok(
+    uiContractEvidenceFailures({
+      contracts,
+      entries,
+      exceptions: [
+        exception("UI-902", {
+          review: { ...exception("UI-902").review, reviewedBy: "automatic-bootstrap" },
+        }),
+      ],
+    }).some((failure) => failure.includes("needs a named reviewer")),
+  );
+  assert.ok(
+    uiContractEvidenceFailures({
+      contracts,
+      entries,
+      exceptions: [
+        exception("UI-902", {
+          review: { ...exception("UI-902").review, ownerApproval: "approved" },
+        }),
+      ],
+    }).some((failure) => failure.includes("needs an owner reference")),
+  );
+});
+
+test("a UI exception rejects an unknown disposition", () => {
+  const failures = uiContractEvidenceFailures({
+    contracts: [
+      {
+        id: "UI-902",
+        evidence: "CONTRACT_TESTED",
+        ruleIds: ["X-01"],
+        testRefs: ["src/core/a.test.ts"],
+        tests: "",
+      },
+    ],
+    entries: new Map(),
+    exceptions: [
+      exception("UI-902", {
+        review: {
+          ...exception("UI-902").review,
+          disposition: "made-up" as unknown as UiException["review"]["disposition"],
+        },
+      }),
+    ],
+  });
+  assert.ok(failures.some((failure) => failure.includes("needs a valid disposition")));
+});
+
+test("a UI exception rejects an expired renewal date", () => {
+  const failures = uiContractEvidenceFailures({
+    contracts: [
+      {
+        id: "UI-902",
+        evidence: "CONTRACT_TESTED",
+        ruleIds: ["X-01"],
+        testRefs: ["src/core/a.test.ts"],
+        tests: "",
+      },
+    ],
+    entries: new Map(),
+    exceptions: [
+      exception("UI-902", {
+        review: { ...exception("UI-902").review, expiresOn: "2020-01-01" },
+      }),
+    ],
+  });
+  assert.ok(failures.some((failure) => failure.includes("expired on 2020-01-01")));
+});
+
+test("a UI exception with pending owner approval rejects an approving decidedBy", () => {
+  const failures = uiContractEvidenceFailures({
+    contracts: [
+      {
+        id: "UI-902",
+        evidence: "CONTRACT_TESTED",
+        ruleIds: ["X-01"],
+        testRefs: ["src/core/a.test.ts"],
+        tests: "",
+      },
+    ],
+    entries: new Map(),
+    exceptions: [exception("UI-902", { decidedBy: "owner-approved" })],
+  });
+  assert.ok(
+    failures.some((failure) => failure.includes("needs decidedBy pending-owner-approval (#825)")),
+  );
+});
+
+test("evidence citations must resolve against the current test manifest", () => {
+  const manifestKeys = [
+    "src/core/engine/snv.test.ts::a current test name (SNV-PITHAG-01)",
+    "src/core/engine/snv.test.ts::a second current test (SNV-PITHAG-01)",
+  ];
+  assert.deepEqual(
+    missingEvidenceCitations({
+      evidence:
+        "Pit-Hag r3326; src/core/engine/snv.test.ts::a stale test name (SNV-PITHAG-01) — asserts x.",
+      manifestKeys,
+    }),
+    ["src/core/engine/snv.test.ts::a stale test name (SNV-PITHAG-01)"],
+  );
+  assert.deepEqual(
+    missingEvidenceCitations({
+      evidence:
+        "src/core/engine/snv.test.ts::a current test name (SNV-PITHAG-01) — asserts x; src/core/engine/snv.test.ts::a second current test (SNV-PITHAG-01).",
+      manifestKeys,
+    }),
+    [],
   );
 });
 
@@ -431,10 +570,8 @@ test("a rule exception reason must name its rule id", () => {
       contractExceptions: [],
       exceptions: [
         {
-          id: "BMR-ASSASSIN-01",
+          ...exception("BMR-ASSASSIN-01"),
           reason: "Surface: the role card.",
-          decidedBy: "Chief",
-          date: "2026-12-12",
         },
       ],
     }),

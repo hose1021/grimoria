@@ -36,7 +36,17 @@
         "wiki: docs/official/wiki/Courtier.r3299.wikitext § How to Run — 'In other editions, there can be multiple copies of the same character in play.'",
         "code: src/core/model/rules.ts:BMR — one entry per character; roleHolder returns the single holder.",
         "gap: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-COURTIER-008."
-      ]
+      ],
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "out-of-scope",
+        "ruleId": "ROLE-COURTIER-008"
+      }
     },
     {
       "id": "ROLE-EXORCIST-006",
@@ -54,7 +64,17 @@
         "wiki: docs/official/wiki/Exorcist.r3309.wikitext § How to Run — 'This may be relevant if using the Exorcist with characters from other editions.'",
         "code: src/core/roles/exorcist/role.ts — emits block-demon for the chosen Demon's own step.",
         "gap: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-EXORCIST-006."
-      ]
+      ],
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "ROLE-EXORCIST-006"
+      }
     },
     {
       "id": "ROLE-GOSSIP-002",
@@ -72,7 +92,17 @@
         "wiki: docs/official/wiki/Gossip.r3302.wikitext § Summary.",
         "code: src/core/engine/day.ts:gossipStatement — records a boolean truth.",
         "gap: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-GOSSIP-002."
-      ]
+      ],
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "ROLE-GOSSIP-002"
+      }
     },
     {
       "id": "ROLE-GOSSIP-007",
@@ -89,7 +119,17 @@
       "evidence": [
         "wiki: docs/official/wiki/Gossip.r3302.wikitext § How to Run.",
         "gap: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-GOSSIP-007."
-      ]
+      ],
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "ROLE-GOSSIP-007"
+      }
     },
     {
       "id": "ROLE-MASTERMIND-002",
@@ -106,7 +146,17 @@
       "evidence": [
         "test: src/core/engine/bmr.test.ts::the Mastermind extends the game by one day after a Demon execution (BMR-MASTERMIND-01) — no winner is set when the Demon dies.",
         "gap: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-MASTERMIND-002."
-      ]
+      ],
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "ROLE-MASTERMIND-002"
+      }
     },
     {
       "id": "ROLE-MOONCHILD-004",
@@ -123,7 +173,17 @@
       "evidence": [
         "wiki: docs/official/wiki/Moonchild.r3281.wikitext § Summary.",
         "gap: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-MOONCHILD-004."
-      ]
+      ],
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "ROLE-MOONCHILD-004"
+      }
     },
     {
       "id": "ROLE-PACIFIST-001",
@@ -140,7 +200,17 @@
       "evidence": [
         "test: src/core/engine/engine.test.ts::the Pacifist survival flag is legal only for a good target with a sober Pacifist (BMR-PACIFIST-01).",
         "code: src/core/roles/pacifist/role.ts — the execution capability returns 'survives'."
-      ]
+      ],
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "ROLE-PACIFIST-001"
+      }
     },
     {
       "id": "ROLE-PACIFIST-002",
@@ -157,7 +227,17 @@
       "evidence": [
         "test: src/core/engine/engine.test.ts::the Pacifist survival flag is legal only for a good target with a sober Pacifist (BMR-PACIFIST-01).",
         "wiki: docs/official/wiki/Pacifist.r3290.wikitext § Summary."
-      ]
+      ],
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "medium",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "ROLE-PACIFIST-002"
+      }
     },
     {
       "id": "ROLE-PACIFIST-003",
@@ -174,7 +254,17 @@
       "evidence": [
         "test: src/core/engine/engine.test.ts::execution is an execution event, not automatically a death (SYS-WINS-01).",
         "test: src/core/engine/bmr.test.ts::a good player who survives the Mastermind extra-day execution still loses (BMR-MASTERMIND-01) — the Pacifist spares the execution and the day still resolves."
-      ]
+      ],
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "medium",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "ROLE-PACIFIST-003"
+      }
     },
     {
       "id": "ROLE-PACIFIST-004",
@@ -191,7 +281,17 @@
       "evidence": [
         "code: no Traveller/exile path in src/core/engine.",
         "gap: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-PACIFIST-004."
-      ]
+      ],
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "ROLE-PACIFIST-004"
+      }
     },
     {
       "id": "ROLE-PACIFIST-005",
@@ -208,7 +308,17 @@
       "evidence": [
         "wiki: docs/official/wiki/Pacifist.r3290.wikitext § How to Run.",
         "gap: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-PACIFIST-005."
-      ]
+      ],
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "ROLE-PACIFIST-005"
+      }
     },
     {
       "id": "ROLE-SHABALOTH-006",
@@ -225,7 +335,17 @@
       "evidence": [
         "wiki: docs/official/wiki/Shabaloth.r3265.wikitext § How to Run.",
         "gap: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-SHABALOTH-006."
-      ]
+      ],
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "ROLE-SHABALOTH-006"
+      }
     },
     {
       "id": "ROLE-SHABALOTH-007",
@@ -242,7 +362,17 @@
       "evidence": [
         "wiki: docs/official/wiki/Shabaloth.r3265.wikitext § How to Run.",
         "gap: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-SHABALOTH-007."
-      ]
+      ],
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "ROLE-SHABALOTH-007"
+      }
     },
     {
       "id": "ROLE-TINKER-001",
@@ -260,7 +390,17 @@
         "test: src/core/engine/engine.test.ts::a sober Tinker dies from an ability death during the day and the night (BMR-TINKER-01).",
         "test: src/core/roles/tinker/role.test.ts::the Tinker's step resolves to nothing, healthy or impaired: the host marks the death (BMR-TINKER-01).",
         "mapping: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-TINKER-001 → BMR-TINKER-01 (host-choice)."
-      ]
+      ],
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "ROLE-TINKER-001"
+      }
     },
     {
       "id": "ROLE-TINKER-002",
@@ -277,7 +417,17 @@
       "evidence": [
         "test: src/core/engine/engine.test.ts::a sober Tinker dies from an ability death during the day and the night (BMR-TINKER-01) — the death record only.",
         "gap: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-TINKER-002."
-      ]
+      ],
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "ROLE-TINKER-002"
+      }
     },
     {
       "id": "ROLE-TINKER-003",
@@ -294,7 +444,17 @@
       "evidence": [
         "test: src/core/engine/engine.test.ts::a sober Tinker dies from an ability death during the day and the night (BMR-TINKER-01) — the death record only.",
         "gap: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-TINKER-003."
-      ]
+      ],
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "ROLE-TINKER-003"
+      }
     },
     {
       "id": "ROLE-TINKER-004",
@@ -311,7 +471,17 @@
       "evidence": [
         "test: src/core/engine/engine.test.ts::a protected Tinker does not die from their ability (BMR-TINKER-01).",
         "mapping: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-TINKER-004 → BMR-TINKER-01; BMR-TINKER-01 is host-choice."
-      ]
+      ],
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "medium",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "ROLE-TINKER-004"
+      }
     },
     {
       "id": "ROLE-TINKER-005",
@@ -327,7 +497,17 @@
       "reason": "The host may never kill the Tinker; the absence of a host choice is not an assertable event.",
       "evidence": [
         "gap: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-TINKER-005."
-      ]
+      ],
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "ROLE-TINKER-005"
+      }
     },
     {
       "id": "ROLE-TINKER-006",
@@ -344,7 +524,17 @@
       "evidence": [
         "wiki: docs/official/wiki/Tinker.r3282.wikitext § How to Run.",
         "gap: docs/audits/verification-gates/proposals/tb-bmr-roles.json — ROLE-TINKER-006."
-      ]
+      ],
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "non-mechanical",
+        "ruleId": "ROLE-TINKER-006"
+      }
     },
     {
       "id": "ROLE-TINKER-007",
@@ -361,7 +551,17 @@
       "evidence": [
         "test: src/core/engine/engine.test.ts::a drunk or poisoned Tinker does not die on their night step, as by day (BMR-TINKER-01).",
         "wiki: docs/official/wiki/Tinker.r3282.wikitext § Summary — no impairment or pretend sentence."
-      ]
+      ],
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-16",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "medium",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "ROLE-TINKER-007"
+      }
     }
   ]
 }

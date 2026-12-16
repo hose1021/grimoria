@@ -33,12 +33,22 @@ Statuses:
 - `covered-but-unmapped` — an existing test asserts the sentence; the evidence
   names the test and assertion, and the atomic map can be reviewed separately.
 
+Each entry also carries a `review` object (#823): `ruleId` matching the entry,
+the named `reviewedBy` and `reviewedAt`, `independentReview`, `ownerApproval`
+(`pending` until #825 answers, or `approved` with an owner reference and a
+completed independent review), `risk` (`low`/`medium`/`high`), `disposition`
+(`non-mechanical`, `out-of-scope`, `evidence-mapped` or `mechanical-gap`),
+and the `expiresOn` renewal date. The per-row registers and the summary in
+`docs/audits/verification-gates/coverage-exception-review.md` are the review
+record; automatic/bootstrap reviewers and approved rows without evidence are
+rejected.
+
 `node scripts/check-rule-exceptions.ts` proves the union of the registers
 covers exactly every official rule whose status is `ROLE_LEVEL_ONLY` or
 `ENGINE_PARTIAL`, rejects duplicates and extras, requires a pinned source and
-a non-empty reason, requires test evidence for `covered-but-unmapped`, and
-checks any recorded `counts`/`count` metadata against the entries. It runs in
-`npm run verify` and CI.
+a non-empty reason, requires the review metadata, requires test evidence for
+`covered-but-unmapped`, and checks any recorded `counts`/`count` metadata
+against the entries. It runs in `npm run verify` and CI.
 
 The register does not claim 523/523. It makes every remaining sentence either
 evidenced or explicitly non-mechanical with a pinned source.

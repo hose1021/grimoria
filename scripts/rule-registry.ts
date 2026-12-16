@@ -5,6 +5,7 @@
 import { execFileSync } from "node:child_process";
 import { matrixLevelRows, matrixRuleRows, parseRuleDoc } from "./rule-traceability.ts";
 import { uiRuleCoverageFailures } from "./verification/gate-rules.ts";
+import type { UiException } from "./verification/gate-rules.ts";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -446,10 +447,10 @@ function main(): void {
   ) as { contracts: Array<{ id: string; ruleIds?: string[] }> };
   const uiExceptions = JSON.parse(
     readFileSync(join(root, "docs/audits/verification-gates/ui-rule-exceptions.json"), "utf8"),
-  ) as { exceptions: Array<{ id: string; reason: string; decidedBy: string; date: string }> };
+  ) as { exceptions: UiException[] };
   const contractExceptions = JSON.parse(
     readFileSync(join(root, "docs/audits/verification-gates/ui-contract-exceptions.json"), "utf8"),
-  ) as { exceptions: Array<{ id: string; reason: string; decidedBy: string; date: string }> };
+  ) as { exceptions: UiException[] };
   const coverage = uiRuleCoverageFailures({
     verifiedRuleIds: [...validated.values()]
       .flat()
