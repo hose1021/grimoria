@@ -89,7 +89,11 @@ test("every oracle row names a registered rule with a pinned source and assertin
   for (const id of ids) {
     const rule = registry.get(id);
     assert.ok(rule, id + " is registered");
-    assert.match(rule!.revision ?? "", /^r\d+$/, id + " pins a revision");
+    assert.match(
+      rule!.revision ?? "",
+      /^(?:r\d+|app contract)$/,
+      id + " pins a source or app contract",
+    );
     assert.ok((rule!.assertingTests?.length ?? 0) > 0, id + " has an asserting test");
   }
 });
@@ -215,7 +219,10 @@ test("mixed and AL VS AL runs exercise carousel and Storyteller-choice rules", (
       number
     >;
     const carousel = Object.keys(byRule).filter((id) => id.startsWith("CAR-"));
-    assert.ok(carousel.length >= 5, script + " checks at least five CAR rules: " + carousel.join(","));
+    assert.ok(
+      carousel.length >= 5,
+      script + " checks at least five CAR rules: " + carousel.join(","),
+    );
     for (const id of ["CAR-GENERAL-01", "CAR-BOUNTYHUNTER-01", "CAR-ALSAAHIR-01"])
       assert.ok((byRule[id] ?? 0) > 0, script + " exercises " + id);
   }
@@ -227,12 +234,7 @@ test("the oracle section does not reuse engine outcome queries", async () => {
   const end = source.indexOf("/** Apply one command");
   assert.ok(start > 0 && end > start, "the oracle section is delimited");
   const section = source.slice(start, end);
-  for (const forbidden of [
-    "isImpaired(",
-    "characterChoices(",
-    "infoForStep(",
-    "protectionFor(",
-  ])
+  for (const forbidden of ["isImpaired(", "characterChoices(", "infoForStep(", "protectionFor("])
     assert.equal(section.includes(forbidden), false, "oracle must not call " + forbidden);
 });
 

@@ -1342,6 +1342,16 @@
       "name": "an existing 404.html is served for an unknown path"
     },
     {
+      "key": "scripts/simulate.test.ts::a deliberately wrong expected value fails the oracle with a seed and replay line",
+      "file": "scripts/simulate.test.ts",
+      "name": "a deliberately wrong expected value fails the oracle with a seed and replay line"
+    },
+    {
+      "key": "scripts/simulate.test.ts::a run writes a deterministic coverage artifact per script, role, rule and choice",
+      "file": "scripts/simulate.test.ts",
+      "name": "a run writes a deterministic coverage artifact per script, role, rule and choice"
+    },
+    {
       "key": "scripts/simulate.test.ts::every oracle row names a registered rule with a pinned source and asserting test",
       "file": "scripts/simulate.test.ts",
       "name": "every oracle row names a registered rule with a pinned source and asserting test"
@@ -1352,6 +1362,11 @@
       "name": "failures group by their rule, error code or failing role"
     },
     {
+      "key": "scripts/simulate.test.ts::mixed and AL VS AL runs exercise carousel and Storyteller-choice rules",
+      "file": "scripts/simulate.test.ts",
+      "name": "mixed and AL VS AL runs exercise carousel and Storyteller-choice rules"
+    },
+    {
       "key": "scripts/simulate.test.ts::the CLI reads the game count, seed, script and collect mode",
       "file": "scripts/simulate.test.ts",
       "name": "the CLI reads the game count, seed, script and collect mode"
@@ -1360,6 +1375,11 @@
       "key": "scripts/simulate.test.ts::the duplicate night step and Witch effect seeds complete (BMR-GRANDMOTHER-01, SNV-WITCH-01)",
       "file": "scripts/simulate.test.ts",
       "name": "the duplicate night step and Witch effect seeds complete (BMR-GRANDMOTHER-01, SNV-WITCH-01)"
+    },
+    {
+      "key": "scripts/simulate.test.ts::the oracle section does not reuse engine outcome queries",
+      "file": "scripts/simulate.test.ts",
+      "name": "the oracle section does not reuse engine outcome queries"
     },
     {
       "key": "scripts/simulate.test.ts::the reported generator seeds complete: draws, bag retry, Chambermaid targets, Vortox pair",
