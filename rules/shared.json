@@ -215,10 +215,6 @@
       "requirement": "Effect lifetime and sources",
       "assertingTests": [
         {
-          "file": "scripts/verification/findings.test.ts",
-          "name": "F-010 both drunk and poisoned are true display states"
-        },
-        {
           "file": "src/core/engine/commands.test.ts",
           "name": "a dead-source on-death drunk stays active and a plain dead-source drunk ends"
         },

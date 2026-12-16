@@ -1,6 +1,6 @@
 # ADR 0009: Bounty Hunter mechanics and the carousel edition
 
-- Status: Implemented for the Bounty Hunter in [#763](https://github.com/hose1021/grimoria/pull/763) and [#764](https://github.com/hose1021/grimoria/pull/764); the remaining carousel characters and their official pairs are implemented in [#481](https://github.com/hose1021/grimoria/issues/481). The Al-Hadikhia resolves its three choices and the Harpy resolves its pair and the Storyteller's deaths; both are `verified`. The AL VS AL 2.3 scenario stays an automatic host-choice scenario because its other printed choices remain the Storyteller's.
+- Status: Implemented for the Bounty Hunter in [#763](https://github.com/hose1021/grimoria/pull/763) and [#764](https://github.com/hose1021/grimoria/pull/764); the remaining carousel characters and their official pairs are implemented in [#481](https://github.com/hose1021/grimoria/issues/481). The Al-Hadikhia resolves its three choices and the Harpy resolves its pair and the Storyteller's deaths; both are `verified`. The AL VS AL 2.3 scenario stays an automatic host-choice scenario because its other printed choices remain the Storyteller's. Section 5's manual-only flag describes the earlier decision and is historical; see the Addendum.
 - Date: 2026-12-13
 - Extends: [ADR 0003](0003-script-agnostic-engine.md), [ADR 0007](0007-manual-sandbox-scripts.md)
 - Sources: Bounty Hunter r3396, official nightsheet snapshot 2026-11-03
@@ -181,3 +181,16 @@ count. `CAR-BANSHEE-01` is `verified`.
 - `CAR-ALSAAHIR-01` and `CAR-MARIONETTE-01` are `verified`: the engine resolves
   the Alsaahir win and validates the Marionette setup, and the
   `alsaahir-guess` and `marionette-setup` browser cases cover their controls.
+
+## Addendum (2026-12-16): AL VS AL 2.3 runs automatically
+
+This addendum records current behavior without rewriting the historical
+decision above. Section 5's `manualOnly: true` description is superseded:
+`alVsAlScript()` returns the 24-role roster without a manual-only flag, and
+`src/core/engine/setup.test.ts` "the AL VS AL 2.3 script imports with the
+Bounty Hunter (SYS-SCRIPTS-05)" asserts `scriptCompatibility(script).automatic === true`.
+The AL VS AL 2.3 roster is 16 `verified` roles and 8
+`requires-storyteller-choice` roles (14 host-choice rows), and the 18
+registered jinx pairs are 9 `verified`, 4 `requires-storyteller-choice` and 5
+`unsupported`. The owner's accepted support level for AL VS AL remains question
+1 in #825; this addendum states implementation truth, not owner acceptance.

@@ -1,8 +1,10 @@
 # AGENTS.md
 
 Grimoria: single-device Blood on the Clocktower Storyteller aid (Trouble
-Brewing, Bad Moon Rising, Sects & Violets; React 19 + TypeScript + Tailwind v4,
-Vite, `localStorage`, no backend; catalogs `ru`/`en`/`az`, `az` incomplete).
+Brewing, Bad Moon Rising, Sects & Violets and the bundled AL VS AL 2.3
+scenario; 82 implemented characters; React 19 + TypeScript + Tailwind v4,
+Vite, `localStorage`, no backend; catalogs `ru`/`en`/`az`, complete for the 82
+implemented characters).
 PStack owns workflow, orchestration, worktrees, subagents, PR, review and
 shipping. `package.json` and CI/scripts own commands and mechanical checks.
 

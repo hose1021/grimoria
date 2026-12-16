@@ -1,15 +1,20 @@
 # Rules sources
 
-Checked on 2026-11-10 for the Storyteller app, with all three scenarios
-rechecked; the jinx snapshot was added on 2026-11-11. The app implements
-Trouble Brewing, Bad Moon Rising and Sects & Violets. The role catalog and role
-art come from the existing `assets/data` and `assets/img` files.
+Checked on 2026-11-10 for the Storyteller app, with all three standard
+scenarios rechecked; the jinx snapshot was added on 2026-11-11, and this page
+was updated on 2026-12-16 for the 82-character tree. The app implements the
+three core editions — Trouble Brewing, Bad Moon Rising and Sects & Violets —
+and ten carousel roles that form the bundled AL VS AL 2.3 scenario with
+fourteen core roles. The role catalog and role art come from the existing
+`assets/data` and `assets/img` files.
 
 The audited ruleset, per-role source revisions, test references and current
 implementation status live in [rules-matrix.md](rules-matrix.md). This document
 explains the sources and the interpretations; it is not a normative
 specification by itself. A role is claimed as automated only when its matrix
-row is `verified`.
+row is `verified`; the AL VS AL 2.3 scenario runs automatically with 16
+verified roles and 8 `requires-storyteller-choice` roles (14 host-choice rows),
+and the owner's accepted support level remains question 1 in #825.
 
 Each supported role has one module in `src/core/roles/<role-id>/`. `role.ts`
 carries the role's night-step and death hooks and, for a migrated role, a
@@ -20,11 +25,15 @@ audits and the asserting tests. Test names carry those identifiers,
 `scripts/check-acceptance.ts` enforces the link, and
 `node scripts/rules-for.ts <roleId>` prints one role's dossier.
 
-The pinned ruleset is the three core editions: the 22 Trouble Brewing, 25 Bad
-Moon Rising and 25 Sects & Violets roles. Travellers, Fabled, Loric and
-Carousel roles are outside the supported set. Jinxes whose two characters are
-supported are pinned in `docs/official/jinxes.json` and applied only as a
-Storyteller-resolved interaction.
+The pinned ruleset covers the three core editions — the 22 Trouble Brewing, 25
+Bad Moon Rising and 25 Sects & Violets roles — and ten carousel roles.
+Travellers, Fabled and Loric remain outside the supported set. The 18 official
+jinx pairs whose two characters this build implements are pinned in
+`docs/official/jinxes.json`: 9 are `verified`, 4 are
+`requires-storyteller-choice` and 5 are `unsupported`. A `verified` pair runs
+automatically, a `requires-storyteller-choice` pair records the host's
+command path, and a pool with an `unsupported` pair requires the explicit
+manual-only fallback.
 
 ## Primary sources
 
@@ -199,14 +208,18 @@ pool keeps the explicit manual-only fallback.
 
 ## Known limitations
 
-- Trouble Brewing, Bad Moon Rising and Sects & Violets rules are implemented.
-  An imported custom script may use supported characters from one edition or
-  several. A certified mixed pool composes every edition's role steps into one
-  official night order and runs automatically; an uncertified pool (an unknown
-  character, or an interaction with no implemented behavior and no asserting
-  test) requires the explicit manual-only fallback. All seven official jinx
-  pairs now have a joint behavior and an asserting test; a pool that can trigger
-  one is certified subject to its roles' own support levels.
+- The 72 standard roles and ten carousel roles are implemented, and the
+  bundled AL VS AL 2.3 scenario runs automatically as a host-choice scenario
+  (16 verified roles and 8 `requires-storyteller-choice` roles, 14 host-choice
+  rows). An imported custom script may use supported characters from one
+  edition or several. A certified mixed pool composes every edition's role
+  steps into one official night order and runs automatically; an uncertified
+  pool (an unknown character, or an interaction with no implemented behavior
+  and no asserting test) requires the explicit manual-only fallback. The 18
+  registered official jinx pairs are 9 `verified`, 4 `requires-storyteller-choice`
+  and 5 `unsupported`: a pool can trigger a `verified` pair automatically,
+  records the host's choice for a `requires-storyteller-choice` pair, and needs
+  the explicit manual-only fallback for a pair marked `unsupported`.
 - Bad Moon Rising and Sects & Violets are host-adjudicated in part. The engine
   tracks the Pukka's poison and delayed death, the Goon's trigger and alignment,
   the Lunatic's mask and Demon report, and the Cerenovus and Mutant madness
@@ -227,11 +240,13 @@ pool keeps the explicit manual-only fallback.
   report the same counts, and `scripts/check-acceptance.ts` fails when they
   diverge, when a `verified` row loses its passing test, or when that test loses
   the identifier declared in the role's `rules/roles/<role>.json`.
-- The seven official jinx pairs whose two characters are supported are pinned
-  in the versioned table taken from `docs/official/jinxes.json` (committed
-  2026-11-11). The table stores the official reason and a snapshot source; the
-  engine lists the pair and leaves the interaction to the Storyteller. All
-  seven pairs cross editions, so they can appear only in a mixed pool.
+- The 18 official jinx pairs whose two characters this build implements are
+  pinned in the versioned table taken from `docs/official/jinxes.json`
+  (committed 2026-11-11): 9 `verified`, 4 `requires-storyteller-choice` and 5
+  `unsupported`. Each pair stores the official reason, a snapshot source and
+  its status; `verified` pairs run automatically, `requires-storyteller-choice`
+  pairs record the host's command path, and `unsupported` pairs lower a script
+  to the explicit manual-only fallback.
 - Known implementation defects are recorded in
   [rules-matrix.md](rules-matrix.md). A role is not automated merely because
   its name appears in a script.
@@ -244,11 +259,12 @@ pool keeps the explicit manual-only fallback.
   and offers allowed alternatives; it does not claim that every alternative is
   equally likely or strategically right.
 - Random legal bags are not advertised as balanced. Curated suggested bags
-  exist for every count from 5 to 15 in all three official scenarios, and a
+  exist for every count from 5 to 15 in all four bundled scenarios, and a
   custom pool generates up to three deterministic suggestions per count. Legal
   does not mean balanced.
-- Live UI catalogs, role guides and help support en/ru/az. Existing narrative
-  log records and some teaching-demo narrative retain their original text.
+- Live UI catalogs, role guides, reference, tips and help support en/ru/az
+  (#818). Existing narrative log records and some teaching-demo narrative
+  retain their original text.
 - The Storyteller console records the final execution and the Virgin’s first
   nomination. Ordinary nominations and
   votes are run at the table; the engine keeps vote bookkeeping for tests and

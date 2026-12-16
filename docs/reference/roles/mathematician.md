@@ -40,3 +40,4 @@ Each night, wake the Mathematician. Show fingers (*0, 1, 2, etc.*) equaling the 
 - **Mathematician + Chambermaid**: The Chambermaid can detect if the Mathematician will wake tonight.
 - **Mathematician + Drunk**: The Mathematician learns if the Drunk’s ability yielded false info or failed to work properly.
 - **Mathematician + Lunatic**: The Mathematician learns if the Lunatic attacks a different player than the real Demon attacked.
+- **Mathematician + Marionette**: The Mathematician learns if the Marionette’s ability yielded false info or failed to work properly.

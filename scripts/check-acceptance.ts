@@ -85,9 +85,10 @@ for (const [index, line] of read(MATRIX).split("\n").entries()) {
 
 // 1b. Rule identifiers connect every verified row to a test name and a rule
 // document; the identifier must still point at a matrix row that exists.
-const { ALL_ROLES, BMR_ALL, SNV_ALL, CAROUSEL_ALL, SUPPORTED_ROLES, roleEdition } = await import(
+const { ALL_ROLES, BMR_ALL, SNV_ALL, SUPPORTED_ROLES, roleEdition } = await import(
   moduleUrl("src/core/model/rules.ts")
 );
+const { AL_VS_AL_ROLES } = await import(moduleUrl("src/core/model/scripts.ts"));
 const { CAROUSEL_ROLE_IDS } = await import(moduleUrl("src/core/model/role-ids.ts"));
 const supportedRoles = [...new Set([...SUPPORTED_ROLES, ...CAROUSEL_ROLE_IDS])];
 const supported = new Set(supportedRoles);
@@ -227,7 +228,7 @@ if (typeof roleSupportEntries === "function") {
     ["Trouble Brewing", ALL_ROLES],
     ["Bad Moon Rising", BMR_ALL],
     ["Sects & Violets", SNV_ALL],
-    ["AL VS AL 2.3", CAROUSEL_ALL],
+    ["AL VS AL 2.3", AL_VS_AL_ROLES],
   ]) {
     const entries = roleSupportEntries(roles);
     if (entries.length !== roles.length) {
@@ -268,7 +269,7 @@ const scenarioRows = {
   "Trouble Brewing": scriptSupport(ALL_ROLES),
   "Bad Moon Rising": scriptSupport(BMR_ALL),
   "Sects & Violets": scriptSupport(SNV_ALL),
-  "AL VS AL 2.3": scriptSupport(CAROUSEL_ALL),
+  "AL VS AL 2.3": scriptSupport(AL_VS_AL_ROLES),
 };
 for (const [name, support] of Object.entries(scenarioRows)) {
   const line = readme.split("\n").find((candidate) => cellsOf(candidate)?.[0] === name);

@@ -972,6 +972,16 @@
       "name": "the frozen baseline manifest matches the architecture E commit"
     },
     {
+      "key": "scripts/release-docs.test.ts::README support rows match each bundled scenario roster",
+      "file": "scripts/release-docs.test.ts",
+      "name": "README support rows match each bundled scenario roster"
+    },
+    {
+      "key": "scripts/release-docs.test.ts::SYS-EFFECTS-03 is proven by effect-lifetime tests, not the F-010 display finding",
+      "file": "scripts/release-docs.test.ts",
+      "name": "SYS-EFFECTS-03 is proven by effect-lifetime tests, not the F-010 display finding"
+    },
+    {
       "key": "scripts/release-metadata.test.ts::a dependency, script or lock dependency change fails the exemption",
       "file": "scripts/release-metadata.test.ts",
       "name": "a dependency, script or lock dependency change fails the exemption"

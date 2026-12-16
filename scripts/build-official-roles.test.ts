@@ -61,11 +61,11 @@ const ROLES = [
     setup: false,
   },
   {
-    id: "steward",
-    name: "Steward",
+    id: "balloonist",
+    name: "Balloonist",
     edition: "carousel",
     team: "townsfolk",
-    ability: "You start knowing 1 good player.",
+    ability: "Each night, you learn a player of a different character type than last night.",
     setup: false,
   },
 ];
@@ -94,7 +94,7 @@ async function fixture() {
     }),
   );
   const entries: ManifestEntry[] = [];
-  for (const role of ROLES.filter((role) => role.edition !== "carousel")) {
+  for (const role of ROLES) {
     const revid = 100 + entries.length;
     const path = snapshotPath(role.name, revid);
     entries.push({
@@ -132,7 +132,7 @@ async function fixture() {
 test("one markdown file per supported role, with cleaned sections", async () => {
   const root = await fixture();
   const result = build({ root, log: () => {} });
-  assert.equal(result.roles, 3);
+  assert.equal(result.roles, 4);
   const role = await readFile(join(root, "docs", "reference", "roles", "washerwoman.md"), "utf8");
   assert.match(role, /You start knowing that 1 of 2 players/);
   assert.match(role, /Wakes: first night only/);
@@ -140,7 +140,13 @@ test("one markdown file per supported role, with cleaned sections", async () => 
   assert.match(role, /## How to Run/);
   assert.match(role, /## Examples/);
   assert.doesNotMatch(role, /\{\{|\[\[|:reminder:|<div/);
-  assert.equal(existsSync(join(root, "docs", "reference", "roles", "steward.md")), false);
+  assert.equal(existsSync(join(root, "docs", "reference", "roles", "balloonist.md")), true);
+  const balloonist = await readFile(
+    join(root, "docs", "reference", "roles", "balloonist.md"),
+    "utf8",
+  );
+  assert.match(balloonist, /- Scenario: AL VS AL 2\.3/);
+  assert.match(balloonist, /Pinned source: \[Balloonist r\d+\]/);
 });
 
 test("a supported jinx pair appears on both roles", async () => {
