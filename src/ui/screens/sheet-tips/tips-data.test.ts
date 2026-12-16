@@ -122,6 +122,8 @@ test("the Azerbaijani tips use localized catalog role names", () => {
     return [];
   };
   const offenders: string[] = [];
+  const residual: string[] = [];
+  const englishTerms = ["Evil", "The", "to the"];
   for (const [file, value] of [
     ["tips.az.json", az],
     ["docs/tips/az.json", docs],
@@ -132,6 +134,8 @@ test("the Azerbaijani tips use localized catalog role names", () => {
         if (new RegExp(`(?<![A-Za-zəıöüçşğ])${escaped}[A-Za-zəıöüçşğ'’]*`).test(text))
           offenders.push(`${file} ${path}: ${name}`);
       }
+      for (const term of englishTerms)
+        if (new RegExp(`\\b${term}\\b`).test(text)) residual.push(`${file} ${path}: ${term}`);
     }
   }
   assert.deepEqual(
@@ -139,6 +143,7 @@ test("the Azerbaijani tips use localized catalog role names", () => {
     [],
     "untranslated English role names in the Azerbaijani tips",
   );
+  assert.deepEqual(residual.slice(0, 20), [], "untranslated English terms in the Azerbaijani tips");
   assert.equal(Object.keys(az).length, Object.keys(en).length);
 });
 
