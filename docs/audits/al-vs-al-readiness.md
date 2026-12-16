@@ -2,20 +2,31 @@
 
 Readiness evidence for the **AL VS AL 2.3 by Ekin** scenario and issue #481.
 Reference script: the 24-role Ravenswood Archive roster, pinned in
-`docs/rules-matrix.md`. The audit is dated 2026-12-14 and covers the released
-scenario (0.21.0 onwards, `dev` at `b176a9be`).
+`docs/rules-matrix.md`. The audit is dated 2026-12-14 and covered the released
+scenario (0.21.0 onwards, `dev` at `b176a9be`); it was updated on 2026-12-16
+for the current 82-role tree and the #818 localization outcome.
 
 ## Verdict
 
-The scenario is ready for automatic play. All 24 characters are supported; the
-ten carousel characters have a rule registry entry and an engine module. The
-four roles the engine cannot decide alone are `host-choice`: the console asks
-the Storyteller and records the answer. Every official jinx pair is registered
-in `src/core/model/interactions.ts`; each in-roster pair is either `verified` or
-`requires-storyteller-choice` with an asserting test. The five pairs with a
-supported partner outside the roster, and the fifteen pairs with an unsupported
-partner, are explicit `unsupported` entries with a status reason; no pair is
-silently claimed as automated.
+At this tree the scenario runs automatically: all 24 characters are supported,
+the ten carousel characters have a rule registry entry and an engine module,
+and the fourteen core characters use their existing modules. Sixteen roles are
+`verified` and eight are `requires-storyteller-choice`: four carousel roles
+(Bounty Hunter, General, Fisherman, Plague Doctor) and four core roles (Chef,
+Empath, Dreamer, Savant) carry 14 host-choice rows between them (6 carousel and
+8 core). The console asks the Storyteller for those choices and records the
+answers; no role is `unsupported`.
+
+The jinx registry holds 18 official pairs whose two characters are implemented:
+9 `verified`, 4 `requires-storyteller-choice` and 5 `unsupported`. Four pairs
+have both characters in the AL VS AL 2.3 roster, and all four are
+`requires-storyteller-choice` with an asserting test. The other fourteen pairs
+involve at least one character outside the roster: 9 are `verified` and 5 are
+`unsupported`; none is claimed as automated inside this scenario.
+
+This is implementation readiness evidence, not v1.0.0 acceptance. The owner's
+accepted support level for AL VS AL remains question 1 in #825, and #825/#826
+own final acceptance.
 
 ## Carousel characters
 
@@ -72,9 +83,10 @@ not in the 24-role roster, so AL VS AL cannot trigger them):
 | Mathematician + Marionette | the Marionette's false information writes no ABNORMAL mark |
 | Plague Doctor + Scarlet Woman | no card transfer to a Minion |
 
-The other fifteen official pairs involve at least one unsupported character and
-stay `unsupported` in the registry. The import compatibility card lists every
-non-verified pair with its status and reason (`/bag`, `/secrets`).
+The remaining nine registered pairs each involve at least one character outside
+the roster and are `verified`; none can trigger in this 24-role script. The
+import compatibility card lists every non-verified pair with its status and
+reason (`/bag`, `/secrets`).
 
 ## Coverage
 
@@ -91,7 +103,8 @@ non-verified pair with its status and reason (`/bag`, `/secrets`).
   reloads with its secrets private (SYS-SCRIPTS-05, SYS-PRIVACY-01)`.
 - UI: the focused browser cases `alvsal-setup`, `alhadikhia-choices`,
   `harpy-madness`, `alsaahir-guess` and `marionette-setup` run at 390 px; the
-  reference page and the sheet tips cover the roster at all three languages.
+  reference page and the sheet tips cover the roster in Russian, English and
+  Azerbaijani (#818).
 - Verification: `npm run verify` and the scenario runner pass on the exact
   head; the CI runs the browser suite, the scenarios and the gates.
 

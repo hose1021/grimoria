@@ -38,3 +38,15 @@ Minions: [Cerenovus](roles/cerenovus.md), [Evil Twin](roles/eviltwin.md), [Pit-H
 Demons: [Fang Gu](roles/fanggu.md), [No Dashii](roles/nodashii.md), [Vigormortis](roles/vigormortis.md), [Vortox](roles/vortox.md)
 
 [Scenario reference](scenarios/snv.md)
+
+## AL VS AL 2.3 (carousel)
+
+The ten carousel characters below join fourteen core characters in the bundled AL VS AL 2.3 scenario; each role file carries its pinned wiki revision. The roster and support counts are in [rules-matrix.md](../rules-matrix.md#carousel).
+
+Townsfolk: [Alsaahir](roles/alsaahir.md), [Balloonist](roles/balloonist.md), [Banshee](roles/banshee.md), [Bounty Hunter](roles/bountyhunter.md), [Fisherman](roles/fisherman.md), [General](roles/general.md)
+
+Outsiders: [Plague Doctor](roles/plaguedoctor.md)
+
+Minions: [Harpy](roles/harpy.md), [Marionette](roles/marionette.md)
+
+Demons: [Al-Hadikhia](roles/alhadikhia.md)

@@ -535,8 +535,8 @@ function logPlagueDoctorDeath(state: GameState, ports: CommandExecutionContext) 
 /**
  * Banshee r3395: "If the Demon kills you, all players learn this." The
  * announcement is public; a kill by anything but the Demon, or a Banshee
- * without the ability, stays silent. The extra nomination and vote are a
- * table rule the host tracks.
+ * without the ability, stays silent. The day actions then allow the awakened
+ * Banshee a second nomination and count a second hand on a vote (CAR-BANSHEE-01).
  */
 function logBansheeDeath(state: GameState, ports: CommandExecutionContext) {
   const death = state.deaths.find(

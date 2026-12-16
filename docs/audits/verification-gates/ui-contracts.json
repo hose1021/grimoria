@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "commit": "8e57abce12f05655dd0cfdfadf329d6dc5f48528",
-  "generatedAt": "2026-12-15",
+  "commit": "715f06b231d9e4c6f5e345311397444022444703",
+  "generatedAt": "2026-12-16",
   "contracts": [
     {
       "id": "UI-001",
@@ -95,7 +95,7 @@
     {
       "id": "UI-006",
       "surface": "Bag",
-      "element": "Scenario picker TB/BMR/SnV/Custom",
+      "element": "Scenario picker TB/BMR/SnV/AL VS AL 2.3/Custom",
       "mechanism": "setup action",
       "ruleIds": [
         "SYS-SCRIPTS-01",
@@ -107,11 +107,11 @@
       "tests": "src/core/model/scripts.test.ts; scripts/browser-check.ts script switching",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "A script change resets the bag; mixed editions require manualOnly.",
+      "note": "A script change resets the bag; a certified mixed or bundled pool runs automatically and an uncertified mixed pool requires explicit manual-only mode.",
       "command": "bagUpdate",
       "display": "Scenario name and role pool.",
       "action": "Choose a script.",
-      "validation": "normalizeScript rejects unknown/unsupported roles and mixed pools without manualOnly.",
+      "validation": "normalizeScript rejects unknown/unsupported roles and derives the manual-only fallback only for an uncertified mixed pool.",
       "stateEffect": "script/scriptId and bag reset."
     },
     {
@@ -286,12 +286,12 @@
       "tests": "src/core/model/scripts.test.ts; src/core/engine/manual.test.ts; scripts/browser-check.ts script switching",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "A same-edition custom script uses the matching engine; mixed pools are manual-only and warning-labelled.",
+      "note": "A same-edition custom script uses the matching engine; a certified mixed pool runs automatically, while an uncertified mixed pool falls back to explicit manual-only mode with a warning.",
       "command": "bagUpdate",
       "display": "Script preview and manual warning.",
       "action": "Import/choose a custom script.",
       "validation": "parseScript/normalizeScript.",
-      "stateEffect": "script and manualOnly."
+      "stateEffect": "script, scriptId, derived manualOnly and bag reset."
     },
     {
       "id": "UI-016",

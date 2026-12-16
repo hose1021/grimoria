@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "115f1d38c18f8d6eded6fcc1a867686efebd3749",
+  "commit": "715f06b231d9e4c6f5e345311397444022444703",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",
@@ -33451,10 +33451,6 @@
       ],
       "engineTests": [
         {
-          "file": "scripts/verification/findings.test.ts",
-          "name": "F-010 both drunk and poisoned are true display states"
-        },
-        {
           "file": "src/core/engine/commands.test.ts",
           "name": "a dead-source on-death drunk stays active and a plain dead-source drunk ends"
         },
@@ -38234,10 +38230,6 @@
       "revision": "r1039/r3403/r3338",
       "citations": [
         {
-          "file": "scripts/verification/findings.test.ts",
-          "name": "F-010 both drunk and poisoned are true display states"
-        },
-        {
           "file": "src/core/engine/commands.test.ts",
           "name": "a dead-source on-death drunk stays active and a plain dead-source drunk ends"
         },
@@ -40230,7 +40222,7 @@
     {
       "id": "UI-006",
       "surface": "Bag",
-      "element": "Scenario picker TB/BMR/SnV/Custom",
+      "element": "Scenario picker TB/BMR/SnV/AL VS AL 2.3/Custom",
       "mechanism": "setup action",
       "ruleIds": [
         "SYS-SCRIPTS-01",
@@ -40242,11 +40234,11 @@
       "tests": "src/core/model/scripts.test.ts; scripts/browser-check.ts script switching",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "A script change resets the bag; mixed editions require manualOnly.",
+      "note": "A script change resets the bag; a certified mixed or bundled pool runs automatically and an uncertified mixed pool requires explicit manual-only mode.",
       "command": "bagUpdate",
       "display": "Scenario name and role pool.",
       "action": "Choose a script.",
-      "validation": "normalizeScript rejects unknown/unsupported roles and mixed pools without manualOnly.",
+      "validation": "normalizeScript rejects unknown/unsupported roles and derives the manual-only fallback only for an uncertified mixed pool.",
       "stateEffect": "script/scriptId and bag reset.",
       "testRefs": [
         "scripts/browser-check.ts",
@@ -40470,12 +40462,12 @@
       "tests": "src/core/model/scripts.test.ts; src/core/engine/manual.test.ts; scripts/browser-check.ts script switching",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "A same-edition custom script uses the matching engine; mixed pools are manual-only and warning-labelled.",
+      "note": "A same-edition custom script uses the matching engine; a certified mixed pool runs automatically, while an uncertified mixed pool falls back to explicit manual-only mode with a warning.",
       "command": "bagUpdate",
       "display": "Script preview and manual warning.",
       "action": "Import/choose a custom script.",
       "validation": "parseScript/normalizeScript.",
-      "stateEffect": "script and manualOnly.",
+      "stateEffect": "script, scriptId, derived manualOnly and bag reset.",
       "testRefs": [
         "scripts/browser-check.ts",
         "src/core/engine/manual.test.ts",
