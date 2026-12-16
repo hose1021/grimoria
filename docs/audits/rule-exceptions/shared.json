@@ -958,7 +958,7 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Madness is what a player tries to convince the group of, and a player is never obliged to be mad; that is player conduct. Role mechanics that apply madness are tested per role.",
-      "evidence": "src/core/engine/snv.test.ts::a healthy Cerenovus makes the chosen player mad about the character until the next dawn (SNV-CERENOVUS-01).",
+      "evidence": "src/core/engine/snv.test.ts::the Cerenovus makes the chosen player mad about a good character until the next dawn, each night anew (SNV-CERENOVUS-01); src/core/engine/snv.test.ts::a poisoned Cerenovus makes nobody mad and gets the shared note, not a failure note (SNV-CERENOVUS-01).",
       "review": {
         "reviewedBy": "Implement823",
         "reviewedAt": "2026-12-16",

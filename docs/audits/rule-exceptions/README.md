@@ -37,6 +37,7 @@ Each entry also carries a `review` object (#823): `ruleId` matching the entry,
 the named `reviewedBy` and `reviewedAt`, `independentReview`, `ownerApproval`
 (`pending` until #825 answers, or `approved` with an owner reference and a
 completed independent review), `risk` (`low`/`medium`/`high`), `disposition`
+(`non-mechanical`, `out-of-scope`, `evidence-mapped` or `mechanical-gap`),
 and the `expiresOn` renewal date. The per-row registers and the summary in
 `docs/audits/verification-gates/coverage-exception-review.md` are the review
 record; automatic/bootstrap reviewers and approved rows without evidence are

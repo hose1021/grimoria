@@ -5,6 +5,7 @@ import {
   contractSourceFailures,
   coveragePinFailures,
   downgradeFailures,
+  missingEvidenceCitations,
   officialRuleStatus,
   uiContractEvidenceFailures,
   uiRuleCoverageFailures,
@@ -324,6 +325,93 @@ test("a UI exception needs review metadata, a named reviewer and a valid owner s
         }),
       ],
     }).some((failure) => failure.includes("needs an owner reference")),
+  );
+});
+
+test("a UI exception rejects an unknown disposition", () => {
+  const failures = uiContractEvidenceFailures({
+    contracts: [
+      {
+        id: "UI-902",
+        evidence: "CONTRACT_TESTED",
+        ruleIds: ["X-01"],
+        testRefs: ["src/core/a.test.ts"],
+        tests: "",
+      },
+    ],
+    entries: new Map(),
+    exceptions: [
+      exception("UI-902", {
+        review: {
+          ...exception("UI-902").review,
+          disposition: "made-up" as unknown as UiException["review"]["disposition"],
+        },
+      }),
+    ],
+  });
+  assert.ok(failures.some((failure) => failure.includes("needs a valid disposition")));
+});
+
+test("a UI exception rejects an expired renewal date", () => {
+  const failures = uiContractEvidenceFailures({
+    contracts: [
+      {
+        id: "UI-902",
+        evidence: "CONTRACT_TESTED",
+        ruleIds: ["X-01"],
+        testRefs: ["src/core/a.test.ts"],
+        tests: "",
+      },
+    ],
+    entries: new Map(),
+    exceptions: [
+      exception("UI-902", {
+        review: { ...exception("UI-902").review, expiresOn: "2020-01-01" },
+      }),
+    ],
+  });
+  assert.ok(failures.some((failure) => failure.includes("expired on 2020-01-01")));
+});
+
+test("a UI exception with pending owner approval rejects an approving decidedBy", () => {
+  const failures = uiContractEvidenceFailures({
+    contracts: [
+      {
+        id: "UI-902",
+        evidence: "CONTRACT_TESTED",
+        ruleIds: ["X-01"],
+        testRefs: ["src/core/a.test.ts"],
+        tests: "",
+      },
+    ],
+    entries: new Map(),
+    exceptions: [exception("UI-902", { decidedBy: "owner-approved" })],
+  });
+  assert.ok(
+    failures.some((failure) => failure.includes("needs decidedBy pending-owner-approval (#825)")),
+  );
+});
+
+test("evidence citations must resolve against the current test manifest", () => {
+  const manifestKeys = [
+    "src/core/engine/snv.test.ts::a current test name (SNV-PITHAG-01)",
+    "src/core/engine/snv.test.ts::a second current test (SNV-PITHAG-01)",
+  ];
+  assert.deepEqual(
+    missingEvidenceCitations({
+      evidence:
+        "Pit-Hag r3326; src/core/engine/snv.test.ts::a stale test name (SNV-PITHAG-01) — asserts x.",
+      manifestKeys,
+    }),
+    ["src/core/engine/snv.test.ts::a stale test name (SNV-PITHAG-01)"],
+  );
+  assert.deepEqual(
+    missingEvidenceCitations({
+      evidence:
+        "src/core/engine/snv.test.ts::a current test name (SNV-PITHAG-01) — asserts x; src/core/engine/snv.test.ts::a second current test (SNV-PITHAG-01).",
+      manifestKeys,
+    }),
+    [],
   );
 });
 

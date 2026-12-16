@@ -23,7 +23,7 @@ Each review object records:
 | --- | --- |
 | `ruleId` | The rule or contract id this row reviews; must equal the row id. |
 | `reviewedBy` / `reviewedAt` | The implementer review author and date; automatic or bootstrap names are rejected. |
-| `disposition` | `non-mechanical`, `out-of-scope`, `evidence-mapped`, `shared-surface`, `missing-screen-test` or `app-internal-surface`. |
+| `disposition` | `non-mechanical`, `out-of-scope`, `evidence-mapped`, `mechanical-gap`, `shared-surface`, `missing-screen-test` or `app-internal-surface`. |
 | `risk` | `low`, `medium` or `high`, based on the consequence of the remaining evidence gap. |
 | `independentReview` | `pending` until the independent PR reviewer signs the register. |
 | `ownerApproval` | `pending` until the owner answers #825 question 2. `approved` requires an owner reference and a completed independent review. |
@@ -31,19 +31,22 @@ Each review object records:
 
 ## Dispositions and counts (2026-12-16)
 
+Counts below come from each row's `review.disposition` and `review.risk`.
+
 | Register | Rows | Disposition | Risk |
 | --- | ---: | --- | --- |
-| `tb.json` | 14 | 14 non-mechanical | 14 low |
-| `bmr.json` | 20 | 16 non-mechanical; 4 covered-but-unmapped | 16 low; 4 medium |
-| `snv.json` | 52 | 31 non-mechanical; 21 covered-but-unmapped | 31 low; 21 medium |
-| `carousel.json` | 6 | 6 covered-but-unmapped (host-choice rows) | 6 medium |
-| `shared.json` | 45 | 36 non-mechanical; 9 covered-but-unmapped | 36 low; 9 medium |
+| `tb.json` | 14 | 6 non-mechanical; 8 out-of-scope | 14 low |
+| `bmr.json` | 20 | 15 non-mechanical; 4 evidence-mapped; 1 out-of-scope | 16 low; 4 medium |
+| `snv.json` | 52 | 25 non-mechanical; 21 evidence-mapped; 6 out-of-scope | 31 low; 21 medium |
+| `carousel.json` | 6 | 6 evidence-mapped | 6 medium |
+| `shared.json` | 45 | 31 non-mechanical; 9 evidence-mapped; 5 out-of-scope | 36 low; 9 medium |
 | `ui-rule-exceptions.json` | 99 | 79 shared-surface; 16 missing-screen-test; 4 app-internal-surface | 79 low; 20 medium |
 | `ui-contract-exceptions.json` | 11 | 11 missing-screen-test | 11 medium |
 
 The 137 official entries equal the trace count (`ROLE_LEVEL_ONLY` 107 +
-`ENGINE_PARTIAL` 30). There are zero `mechanical-gap` rows. The 110 UI entries
-are 99 verified engine rules without a dedicated UI contract plus 11 contracts
+`ENGINE_PARTIAL` 30): 77 `non-mechanical`, 40 `evidence-mapped` and 20
+`out-of-scope`. There are zero `mechanical-gap` rows. The 110 UI entries are
+99 verified engine rules without a dedicated UI contract plus 11 contracts
 without behavioral evidence.
 
 ## Owner decision and independent review status

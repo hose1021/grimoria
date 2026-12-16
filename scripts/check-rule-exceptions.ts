@@ -6,6 +6,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { missingEvidenceCitations } from "./verification/gate-rules.ts";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const GATE = join(ROOT, "docs", "audits", "verification-gates");
@@ -48,6 +49,18 @@ const DISPOSITIONS: Record<string, true> = {
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const validDate = (value: unknown): boolean =>
   typeof value === "string" && DATE.test(value) && !Number.isNaN(Date.parse(value));
+const today = new Date().toISOString().slice(0, 10);
+
+interface ManifestEntry {
+  key: string;
+}
+interface Manifest {
+  tests: ManifestEntry[];
+  browser?: ManifestEntry[];
+}
+
+const manifest = JSON.parse(readFileSync(join(GATE, "test-manifest.json"), "utf8")) as Manifest;
+const manifestKeys = [...manifest.tests, ...(manifest.browser ?? [])].map((entry) => entry.key);
 
 const trace = JSON.parse(readFileSync(join(GATE, "traceability.json"), "utf8")) as {
   officialRules: TraceRule[];
@@ -112,15 +125,15 @@ for (const file of files) {
     if (typeof entry.statement !== "string" || !entry.statement.trim()) {
       errors.push(`${id}: statement is empty`);
     }
-    if (status === "covered-but-unmapped") {
-      const evidence = Array.isArray(entry.evidence)
-        ? entry.evidence.filter((value): value is string => typeof value === "string").join(" | ")
-        : typeof entry.evidence === "string"
-          ? entry.evidence
-          : "";
-      if (!evidence.includes("::")) {
-        errors.push(`${id}: covered-but-unmapped needs evidence of the form file::test`);
-      }
+    const evidence = Array.isArray(entry.evidence)
+      ? entry.evidence.filter((value): value is string => typeof value === "string").join(" | ")
+      : typeof entry.evidence === "string"
+        ? entry.evidence
+        : "";
+    for (const citation of missingEvidenceCitations({ evidence, manifestKeys }))
+      errors.push(`${id}: evidence cites missing test ${citation}`);
+    if (status === "covered-but-unmapped" && !evidence.includes("::")) {
+      errors.push(`${id}: covered-but-unmapped needs evidence of the form file::test`);
     }
     const review = entry.review;
     if (!review || typeof review !== "object") {
@@ -148,6 +161,8 @@ for (const file of files) {
     if (typeof review.risk !== "string" || !RISKS[review.risk])
       errors.push(`${id}: review.risk must be low, medium or high`);
     if (!validDate(review.expiresOn)) errors.push(`${id}: review.expiresOn must be an ISO date`);
+    else if (String(review.expiresOn) < today)
+      errors.push(`${id}: review.expiresOn expired on ${String(review.expiresOn)}`);
     if (typeof review.disposition !== "string" || !DISPOSITIONS[review.disposition])
       errors.push(`${id}: review.disposition is invalid`);
     if (review.ruleId !== id) errors.push(`${id}: review.ruleId must name ${id}`);

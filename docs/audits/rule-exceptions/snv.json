@@ -699,7 +699,7 @@
       },
       "status": "non-mechanical-exception",
       "reason": "The examples define when the Storyteller should consider an ability abnormal; the engine records host-marked anomalies and never infers the cause.",
-      "evidence": "Mathematician r3153 §Summary; src/core/engine/information-facts.ts states the Storyteller marks each abnormal working, and src/core/engine/snv.test.ts::the Storyteller marks abnormal abilities and the Mathematician counts them — the host supplies the reason.",
+      "evidence": "Mathematician r3153 §Summary; src/core/engine/information-facts.ts states the Storyteller marks each abnormal working, and src/core/engine/snv.test.ts::the Storyteller marks abnormal abilities and the Mathematician counts them (SNV-MATHEMATICIAN-01, SNV-MATHEMATICIAN-03) — the host supplies the reason.",
       "review": {
         "reviewedBy": "Implement823",
         "reviewedAt": "2026-12-16",
@@ -860,7 +860,7 @@
       },
       "status": "non-mechanical-exception",
       "reason": "After a Demon is created the Storyteller chooses whom to kill or protect; the engine exposes the arbitrary-death flag and records host-marked deaths, so the decision itself is host adjudication.",
-      "evidence": "Pit-Hag r2998 §How to Run; src/core/engine/snv.test.ts::a Demon the Pit-Hag makes does not wake tonight, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01) — asserts canKill, not the chosen victims.",
+      "evidence": "Pit-Hag r3326 §How to Run; src/core/engine/snv.test.ts::a Demon the Pit-Hag makes takes an optional wake, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01) — asserts canKill, not the chosen victims.",
       "review": {
         "reviewedBy": "Implement823",
         "reviewedAt": "2026-12-16",
@@ -883,7 +883,7 @@
       },
       "status": "non-mechanical-exception",
       "reason": "Advice about which deaths to choose when a Demon is created; no engine rule.",
-      "evidence": "Pit-Hag r2998 §How to Run; no test.",
+      "evidence": "Pit-Hag r3326 §How to Run; no test.",
       "review": {
         "reviewedBy": "Implement823",
         "reviewedAt": "2026-12-16",

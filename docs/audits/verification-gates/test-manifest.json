@@ -1637,6 +1637,21 @@
       "name": "a UI exception needs review metadata, a named reviewer and a valid owner status"
     },
     {
+      "key": "scripts/verification/gate-rules.test.ts::a UI exception rejects an expired renewal date",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a UI exception rejects an expired renewal date"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a UI exception rejects an unknown disposition",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a UI exception rejects an unknown disposition"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a UI exception with pending owner approval rejects an approving decidedBy",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a UI exception with pending owner approval rejects an approving decidedBy"
+    },
+    {
       "key": "scripts/verification/gate-rules.test.ts::an allowlist entry for a living test is stale and fails",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "an allowlist entry for a living test is stale and fails"
@@ -1680,6 +1695,11 @@
       "key": "scripts/verification/gate-rules.test.ts::every verified rule needs a UI contract or an explicit exception",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "every verified rule needs a UI contract or an explicit exception"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::evidence citations must resolve against the current test manifest",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "evidence citations must resolve against the current test manifest"
     },
     {
       "key": "scripts/verification/report-gates.test.ts::every carousel engine rule is referenced by an official rule and provenance is an exact commit",
