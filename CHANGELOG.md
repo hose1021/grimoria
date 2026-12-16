@@ -6,6 +6,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-17
+
 ### Fixed
 
 - Allow a Monk-protected Townsfolk to remain a legal Vigormortis poison neighbour beside a Soldier, so the permanent poison is recorded, suppressed while the protection works and active after dawn, under ruleset `tb-bmr-snv-2026-12-16.1`; earlier journal identities keep their recorded behavior (#872).
