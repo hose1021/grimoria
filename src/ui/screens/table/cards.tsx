@@ -220,8 +220,9 @@ function StepCard({
   };
   const storedDraftText = JSON.stringify(storedDraft);
   useEffect(() => {
+    if (state.phase !== "night" || state.winner) return;
     writeStepDraft(ports.prefs.write, storedDraft);
-  }, [ports.prefs.write, draftKey, storedDraftText]);
+  }, [ports.prefs.write, draftKey, storedDraftText, state.phase, state.winner]);
 
   return (
     <section

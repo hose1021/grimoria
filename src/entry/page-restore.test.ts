@@ -11,6 +11,8 @@ test("restoring a reading page keeps its history entry while a restored host scr
     "/sheet",
     "/sheet/en/tb",
     "/changelog",
+    "/help",
+    "/demo",
   ]) {
     assert.equal(needsRestoredHandoff(true, path), false, path);
   }

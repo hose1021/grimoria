@@ -1037,7 +1037,10 @@ async function sandboxScriptFromPaste() {
   const preview = await page.locator(".script-preview").innerText();
   assert.match(preview, /Ashen Vigil/);
   assert.match(preview, /10/, "all ten script roles are counted");
+  const acceptScriptDialog = (dialog: PageDialog) => dialog.accept();
+  page.on("dialog", acceptScriptDialog);
   await page.locator('[data-act="apply-script"]').click();
+  page.off("dialog", acceptScriptDialog);
   await page.locator('[data-tab="manual"]').click();
   const card = page.locator('.bag-role[data-role="ashwarden"]');
   await card.waitFor();
@@ -1343,6 +1346,205 @@ async function demoLanguages() {
   }
 }
 
+async function privateDraftAndRouteHygiene() {
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  // F-26: a restored reading page keeps its route, while a host page hands off.
+  for (const path of ["/help", "/demo"]) {
+    await route(path);
+    await page.evaluate(() =>
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })),
+    );
+    await settled();
+    assert.equal(
+      new URL(page.url()).pathname,
+      "/pocket" + path,
+      `a restored ${path} page keeps its reading route`,
+    );
+    assert.equal(
+      await page.evaluate(() => document.body.dataset.route),
+      path.slice(1),
+      `a restored ${path} page keeps its screen`,
+    );
+  }
+  await route("/table");
+  await page.evaluate(() =>
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })),
+  );
+  await page.waitForFunction(() => document.body.dataset.route === "player");
+  assert.equal(
+    new URL(page.url()).pathname,
+    "/pocket/player",
+    "a restored host page still returns to handoff",
+  );
+
+  // F-27: the design prototypes route does not ship as a production route.
+  await seed(7);
+  await route("/table");
+  await page.evaluate((href) => {
+    history.pushState(null, "", href);
+    dispatchEvent(new PopStateEvent("popstate"));
+  }, "/pocket/prototypes");
+  await page.waitForFunction(() =>
+    ["prototypes", "table"].includes(document.body.dataset.route ?? ""),
+  );
+  await settled();
+  assert.equal(
+    await page.evaluate(() => document.body.dataset.route),
+    "table",
+    "/prototypes falls back instead of serving the prototype screen",
+  );
+  assert.equal(
+    await page.locator('header :text-is("Prototypes")').count(),
+    0,
+    "no prototype screen copy ships in production",
+  );
+
+  // F-24: import and export JSON never persists and clears from memory.
+  await route("/table");
+  await openTableMenu();
+  await page.locator('[data-act="import"]:visible').click();
+  await page.waitForSelector("[data-import-text]");
+  await page.locator("[data-import-text]").fill("PRIVATE_IMPORT_JSON_MARKER");
+  assert.equal(
+    await page.evaluate(() =>
+      Object.values(localStorage).some((value) => value?.includes("PRIVATE_IMPORT_JSON_MARKER")),
+    ),
+    false,
+    "import text is never written to storage",
+  );
+  await page.locator('[role="dialog"] [data-act="close"]').first().click();
+  await settled();
+  await openTableMenu();
+  await page.locator('[data-act="import"]:visible').click();
+  await page.waitForSelector("[data-import-text]");
+  assert.equal(
+    await page.locator("[data-import-text]").inputValue(),
+    "",
+    "reopening import after close shows no prior JSON",
+  );
+
+  const exported = await page.evaluate(async () => (await window.PG_MODULES()).store.exportGame());
+  assert.match(exported, /pocket-grimoire/);
+  await page.locator("[data-import-text]").fill(exported);
+  await page.evaluate(() => localStorage.setItem("pg.stepDraft", "PRIVATE_STEP_DRAFT_MARKER"));
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.locator('[data-act="apply-import"]').click();
+  await page.locator('[role="dialog"]').waitFor({ state: "hidden" });
+  await settled();
+  assert.equal(
+    await page.evaluate(
+      () => localStorage.getItem("pg.stepDraft")?.includes("PRIVATE_STEP_DRAFT_MARKER") ?? false,
+    ),
+    false,
+    "import replacement clears the prior step draft",
+  );
+  await openTableMenu();
+  await page.locator('[data-act="import"]:visible').click();
+  await page.waitForSelector("[data-import-text]");
+  assert.equal(
+    await page.locator("[data-import-text]").inputValue(),
+    "",
+    "reopening import after a successful apply shows no private JSON",
+  );
+  await page.locator('[role="dialog"] [data-act="close"]').first().click();
+  await settled();
+
+  await openTableMenu();
+  await page.locator('[data-act="export"]:visible').first().click();
+  await page.waitForSelector("textarea[readonly]");
+  assert.match(await page.locator("textarea[readonly]").inputValue(), /pocket-grimoire/);
+  assert.equal(
+    await page.evaluate(() =>
+      Object.values(localStorage).some((value) => value?.includes("pocket-grimoire")),
+    ),
+    false,
+    "export JSON is never written to storage",
+  );
+  await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    store.dispatch({ type: "newGame", payload: { count: 8 } });
+  });
+  await page.waitForFunction(
+    () => document.querySelector<HTMLTextAreaElement>("textarea[readonly]")?.value === "",
+  );
+  await page.locator('[role="dialog"] [data-act="close"]').first().click();
+  await settled();
+
+  // F-25: lifecycle changes remove the stored step draft key.
+  await seed(7);
+  await route("/table");
+  await page.locator('[data-act="complete"]').click();
+  await page.waitForSelector("[data-step-sheet]");
+  await page.waitForFunction(() => localStorage.getItem("pg.stepDraft") !== null);
+  const live = await page.evaluate(() => {
+    const draft = JSON.parse(localStorage.getItem("pg.stepDraft") ?? "null");
+    return { key: draft?.key ?? null, targets: Array.isArray(draft?.targets) };
+  });
+  assert.equal(typeof live.key, "string", "a live night step stores its draft");
+  assert.equal(live.targets, true, "the stored draft carries its step fields");
+  await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const result = store.dispatch({
+      type: "setWinner",
+      payload: { team: "good", reason: "manual" },
+    });
+    if (result.status !== "allowed") throw new Error(JSON.stringify(result));
+  });
+  await page.waitForSelector('[data-step="over"]');
+  await page.waitForFunction(() => localStorage.getItem("pg.stepDraft") === null);
+  assert.equal(
+    await page.evaluate(async () => {
+      const { store } = await window.PG_MODULES();
+      return store.getSnapshot().state.night.queue.some((step) => !step.done && !step.skipped);
+    }),
+    true,
+    "the night queue still holds an unfinished step when the game ends",
+  );
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("pg.stepDraft")),
+    null,
+    "reaching game over removes the live step draft",
+  );
+
+  await page.evaluate(() => localStorage.setItem("pg.stepDraft", "PRIVATE_STEP_DRAFT_MARKER"));
+  await page.reload();
+  await page.waitForSelector('[data-step="over"]');
+  await page.waitForFunction(() => localStorage.getItem("pg.stepDraft") === null);
+  await settled();
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("pg.stepDraft")),
+    null,
+    "reloading on a finished game discards a stale draft without reading it",
+  );
+  assert.equal(
+    await page.locator("[data-step-sheet]").count(),
+    0,
+    "a finished game shows no live night step",
+  );
+
+  await page.evaluate(() => localStorage.setItem("pg.stepDraft", "PRIVATE_STEP_DRAFT_MARKER"));
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.locator('[data-act="new-game"]').click();
+  await page.locator('[data-act="new-game"]').click();
+  await page.waitForURL(/\/bag/);
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("pg.stepDraft")),
+    null,
+    "starting a new game removes the prior step draft",
+  );
+
+  await seed(7, "deal");
+  await page.evaluate(() => localStorage.setItem("pg.stepDraft", "PRIVATE_STEP_DRAFT_MARKER"));
+  await route("/table");
+  await page.waitForFunction(() => localStorage.getItem("pg.stepDraft") === null);
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("pg.stepDraft")),
+    null,
+    "a table without a live night step removes a stale draft",
+  );
+}
+
 async function sheetRouteFor(tab: Page, path: string) {
   await tab.evaluate((href) => {
     history.pushState(null, "", href);
@@ -1369,6 +1571,7 @@ export const browserCases: BrowserCase[] = [
   { name: "phone acceptance", run: legacyPhoneAcceptance, focused: false },
   { name: "sheet-tips-target", run: sheetTipsTarget, focused: true },
   { name: "reference-reading", run: referenceReading, focused: true },
+  { name: "private-draft-hygiene", run: privateDraftAndRouteHygiene, focused: true },
   { name: "az-reference-tips", run: azReferenceAndTips, focused: true },
   { name: "demo-languages", run: demoLanguages, focused: true },
   { name: "language-retry", run: languageRetry, focused: true },
@@ -6575,7 +6778,7 @@ async function washerwomanFalseInformationCard() {
   );
   assert.equal(
     await page.evaluate(() => localStorage.getItem("pg.stepDraft")),
-    "",
+    null,
     "the completed step leaves no draft behind",
   );
   await openTableMenu();
@@ -15290,7 +15493,6 @@ async function legacyPhoneAcceptance() {
 
   page.once("dialog", (dialog) => dialog.accept());
   await page.locator('[data-act="new-game"]').click();
-  page.once("dialog", (dialog) => dialog.accept());
   await page.locator('[data-act="new-game"]').click();
   await page.waitForURL(/\/bag/);
   await route("/table");

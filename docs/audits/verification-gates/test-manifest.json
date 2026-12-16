@@ -12237,6 +12237,11 @@
       "name": "clearing the draft leaves no record behind"
     },
     {
+      "key": "src/ui/screens/table/step-draft.test.ts::only a live night step owns a stored draft key",
+      "file": "src/ui/screens/table/step-draft.test.ts",
+      "name": "only a live night step owns a stored draft key"
+    },
+    {
       "key": "src/ui/screens/table/step-draft.test.ts::only the values a restored draft carries seed the console maps",
       "file": "src/ui/screens/table/step-draft.test.ts",
       "name": "only the values a restored draft carries seed the console maps"
@@ -12657,6 +12662,11 @@
       "key": "scripts/browser-check.ts::privacy and seat",
       "file": "scripts/browser-check.ts",
       "name": "privacy and seat"
+    },
+    {
+      "key": "scripts/browser-check.ts::private-draft-hygiene",
+      "file": "scripts/browser-check.ts",
+      "name": "private-draft-hygiene"
     },
     {
       "key": "scripts/browser-check.ts::pukka-goon",

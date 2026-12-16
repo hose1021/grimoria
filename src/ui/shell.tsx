@@ -49,9 +49,6 @@ const BagScreen = lazyScreen(() => import("./screens/bag.tsx").then((module) => 
 const ChangelogScreen = lazyScreen(() =>
   import("./screens/changelog.tsx").then((module) => module.ChangelogScreen),
 );
-const PrototypesScreen = lazyScreen(() =>
-  import("./screens/prototypes/index.tsx").then((module) => module.PrototypesScreen),
-);
 const SheetScreen = lazyScreen<SheetScreenProps>(() =>
   import("./screens/sheet.tsx").then((module) => module.SheetScreen),
 );
@@ -70,7 +67,6 @@ function resolveKey(path: string, ports: ShellPorts): string {
   if (path === "/secrets") return "/secrets";
   if (path === "/bag") return "/bag";
   if (path === "/changelog") return "/changelog";
-  if (path === "/prototypes") return "/prototypes";
   if (Object.hasOwn(ports.legacy.screens, path)) return path;
   return "/table";
 }
@@ -103,7 +99,6 @@ export function Shell({ ports, route }: ShellProps) {
   if (key === "/secrets") return <SecretsScreen key={key} />;
   if (key === "/bag") return <BagScreen key={key} />;
   if (key === "/changelog") return <ChangelogScreen key={key} />;
-  if (key === "/prototypes") return <PrototypesScreen key={key} />;
   if (reference) return <ReferenceScreen key={key} roleId={reference.roleId} />;
   if (key === "/table") return <TableScreen key={key} />;
   const screen = ports.legacy.screens[key];
