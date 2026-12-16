@@ -1912,7 +1912,8 @@ async function sheetControlsMeetTarget(label: string) {
     const undersized = controls
       .filter((el) => {
         const rect = el.getBoundingClientRect();
-        return Math.round(rect.width) < 44 || Math.round(rect.height) < 44;
+        // The minimum is 44 raw CSS pixels; rounding admits 43.5-44px controls.
+        return rect.width < 44 || rect.height < 44;
       })
       .map(describe);
     const tips = document.querySelector<HTMLElement>('[data-role-tips="chef"]');
@@ -1966,6 +1967,57 @@ async function sheetTipsTarget() {
     await settled();
     await page.screenshot({ path: join(screenshots, `sheet-tips-${width}.png`) });
     await sheetControlsMeetTarget(`${width}px /sheet`);
+  }
+
+  // A raw width just below 44px must fail even though Math.round would pass it.
+  const probe = await page.evaluate(() => {
+    const target = [...document.querySelectorAll<HTMLElement>("[data-role-tips]")].find(
+      (el) => el.dataset.roleTips !== "chef",
+    );
+    if (!target) return null;
+    const role = target.dataset.roleTips ?? "";
+    target.style.boxSizing = "border-box";
+    target.style.width = "43.6px";
+    target.style.minWidth = "0px";
+    target.style.maxWidth = "none";
+    target.style.height = "44px";
+    target.style.minHeight = "44px";
+    const rect = target.getBoundingClientRect();
+    return { role, width: rect.width, height: rect.height };
+  });
+  assert.ok(probe, "a second Tips control is present for the raw-target probe");
+  assert.ok(
+    probe.width >= 43.5 && probe.width < 44 && probe.height >= 44,
+    `probe control is ${probe.width.toFixed(3)}x${probe.height.toFixed(3)}`,
+  );
+  try {
+    await assert.rejects(sheetControlsMeetTarget("sub-44 raw control"), (error: unknown) => {
+      assert.ok(error instanceof Error, "the audit throws an error");
+      assert.ok(
+        error.message.includes("controls below 44x44"),
+        `the audit rejects the raw sub-44 control (${error.message})`,
+      );
+      assert.ok(
+        error.message.includes(`[data-role-tips="${probe.role}"]`),
+        `the failure names the undersized control (${error.message})`,
+      );
+      assert.ok(
+        error.message.includes(`${probe.width.toFixed(1)}x${probe.height.toFixed(1)}`),
+        `the failure reports its raw dimensions (${error.message})`,
+      );
+      return true;
+    });
+  } finally {
+    await page.evaluate((role) => {
+      const target = document.querySelector<HTMLElement>(`[data-role-tips="${role}"]`);
+      if (!target) return;
+      target.style.boxSizing = "";
+      target.style.width = "";
+      target.style.minWidth = "";
+      target.style.maxWidth = "";
+      target.style.height = "";
+      target.style.minHeight = "";
+    }, probe.role);
   }
 
   for (const [code, label] of locales) {
