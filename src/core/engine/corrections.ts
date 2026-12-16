@@ -258,7 +258,7 @@ export function manualCorrection(
 ) {
   const result = applyManualCorrection(state, change, ports);
   if (result && result.ok) {
-    reconcileNoDashiiPoison(state);
+    reconcileNoDashiiPoison(state, ports.rulesetVersion);
   }
   return result;
 }

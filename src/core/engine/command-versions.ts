@@ -241,11 +241,29 @@ export const GAMBLER_REGISTRATION_RULESET_VERSION = "tb-bmr-snv-2026-12-14";
  * effect, so replay must not add one.
  */
 export const HARPY_MADNESS_RULESET_VERSION = "tb-bmr-snv-2026-12-15";
-export const RULESET_VERSION = HARPY_MADNESS_RULESET_VERSION;
+/**
+ * The first version whose safe-from-Demon rules cover every harmful Demon
+ * effect, not only killing: the Pukka's poison and delayed death, the
+ * Vigormortis poison choices and standing poison, the No Dashii poison, the
+ * Monk's protection in the shared death check, and the reconciling at the
+ * Monk's step and at dawn (Soldier r3260, Monk r3257). A journal recorded
+ * before it keeps its old recorded behavior.
+ */
+export const DEMON_PROTECTION_RULESET_VERSION = "tb-bmr-snv-2026-12-16";
+export const RULESET_VERSION = DEMON_PROTECTION_RULESET_VERSION;
+
+/** Whether a command recorded under this version protects from every harmful Demon effect. */
+export function protectsFromDemonHarm(version: string | undefined): boolean {
+  return version == null || version === DEMON_PROTECTION_RULESET_VERSION;
+}
 
 /** Whether a Harpy step recorded under this version writes the madness. */
 export function harpyMadness(version: string | undefined): boolean {
-  return version == null || version === HARPY_MADNESS_RULESET_VERSION;
+  return (
+    version == null ||
+    version === HARPY_MADNESS_RULESET_VERSION ||
+    version === DEMON_PROTECTION_RULESET_VERSION
+  );
 }
 
 /**
@@ -258,7 +276,8 @@ export function falsifiesForeignVortoxInfo(version: string | undefined): boolean
     version === VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION ||
     version === WITCH_EFFECT_NIGHT_RULESET_VERSION ||
     version === GAMBLER_REGISTRATION_RULESET_VERSION ||
-    version === HARPY_MADNESS_RULESET_VERSION
+    version === HARPY_MADNESS_RULESET_VERSION ||
+    version === DEMON_PROTECTION_RULESET_VERSION
   );
 }
 
@@ -268,7 +287,8 @@ export function includesNightInWitchEffectId(version: string | undefined): boole
     version == null ||
     version === WITCH_EFFECT_NIGHT_RULESET_VERSION ||
     version === GAMBLER_REGISTRATION_RULESET_VERSION ||
-    version === HARPY_MADNESS_RULESET_VERSION
+    version === HARPY_MADNESS_RULESET_VERSION ||
+    version === DEMON_PROTECTION_RULESET_VERSION
   );
 }
 
@@ -281,7 +301,8 @@ export function requiresGamblerRegistration(version: string | undefined): boolea
   return (
     version == null ||
     version === GAMBLER_REGISTRATION_RULESET_VERSION ||
-    version === HARPY_MADNESS_RULESET_VERSION
+    version === HARPY_MADNESS_RULESET_VERSION ||
+    version === DEMON_PROTECTION_RULESET_VERSION
   );
 }
 
@@ -292,7 +313,8 @@ export function resolvesMinstrelExecutionCycle(version: string | undefined): boo
     version === VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION ||
     version === WITCH_EFFECT_NIGHT_RULESET_VERSION ||
     version === GAMBLER_REGISTRATION_RULESET_VERSION ||
-    version === HARPY_MADNESS_RULESET_VERSION
+    version === HARPY_MADNESS_RULESET_VERSION ||
+    version === DEMON_PROTECTION_RULESET_VERSION
   );
 }
 
@@ -305,7 +327,8 @@ export function triggersBorrowedMinstrel(version: string | undefined): boolean {
     version === VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION ||
     version === WITCH_EFFECT_NIGHT_RULESET_VERSION ||
     version === GAMBLER_REGISTRATION_RULESET_VERSION ||
-    version === HARPY_MADNESS_RULESET_VERSION
+    version === HARPY_MADNESS_RULESET_VERSION ||
+    version === DEMON_PROTECTION_RULESET_VERSION
   );
 }
 
@@ -322,7 +345,8 @@ export function perHolderJugglerDays(version: string | undefined): boolean {
     version === VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION ||
     version === WITCH_EFFECT_NIGHT_RULESET_VERSION ||
     version === GAMBLER_REGISTRATION_RULESET_VERSION ||
-    version === HARPY_MADNESS_RULESET_VERSION
+    version === HARPY_MADNESS_RULESET_VERSION ||
+    version === DEMON_PROTECTION_RULESET_VERSION
   );
 }
 
@@ -379,6 +403,7 @@ function usesIntegratedRules(version: string | undefined): boolean {
     version === LIBRARIAN_WAKE_ZERO_RULESET_VERSION ||
     version === LATE_TWIN_WIN_RULESET_VERSION ||
     version === HARPY_MADNESS_RULESET_VERSION ||
+    version === DEMON_PROTECTION_RULESET_VERSION ||
     (version != null && comparesSeamstressRegistrations(version))
   );
 }
@@ -476,6 +501,7 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   WITCH_EFFECT_NIGHT_RULESET_VERSION,
   GAMBLER_REGISTRATION_RULESET_VERSION,
   HARPY_MADNESS_RULESET_VERSION,
+  DEMON_PROTECTION_RULESET_VERSION,
 ]);
 
 /** Whether a command recorded under this version answers a zero held for any role. */

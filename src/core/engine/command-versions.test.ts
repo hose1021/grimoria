@@ -11,6 +11,8 @@ import {
   GAMBLER_GUESS_RULESET_VERSION,
   GAMBLER_REGISTRATION_RULESET_VERSION,
   HARPY_MADNESS_RULESET_VERSION,
+  DEMON_PROTECTION_RULESET_VERSION,
+  protectsFromDemonHarm,
   INNKEEPER_NOTE_RULESET_VERSION,
   LUNATIC_FIRST_PRETEND_RULESET_VERSION,
   MOONCHILD_REGISTERED_DEAD_RULESET_VERSION,
@@ -130,6 +132,7 @@ const CURRENT_IDENTITIES = [
   SEAMSTRESS_REGISTRATION_RULESET_VERSION,
   REGISTERED_DEAD_NOMINATOR_RULESET_VERSION,
   HARPY_MADNESS_RULESET_VERSION,
+  DEMON_PROTECTION_RULESET_VERSION,
   ...BRANCH_IDENTITIES,
 ];
 
@@ -262,7 +265,7 @@ test("the outcome rule is the only new behavior the reveal identity does not hav
 });
 
 test("the command-contract identity is the only one that enforces the four audited contracts", () => {
-  assert.equal(RULESET_VERSION, HARPY_MADNESS_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, DEMON_PROTECTION_RULESET_VERSION);
   assert.equal(enforcesSvCommandContracts(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
   assert.equal(enforcesSvCommandContracts(undefined), true, "a direct call uses the current rule");
   assert.equal(requiresSweetheartDeathChoice(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
@@ -309,7 +312,7 @@ test("the reveal writer freezes a card only under the identity that introduced t
 });
 
 test("the split identities compose: a new game gets both fixes, each older journal keeps one", () => {
-  assert.equal(RULESET_VERSION, HARPY_MADNESS_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, DEMON_PROTECTION_RULESET_VERSION);
   assert.notEqual(TOKEN_REVEALS_RULESET_VERSION, SV_COMMAND_CONTRACTS_RULESET_VERSION);
   for (const version of [undefined, SV_COMMAND_CONTRACTS_RULESET_VERSION]) {
     assert.equal(queuesTokenReveals(version), true, "token reveals for " + version);
@@ -350,7 +353,7 @@ test("a journal recorded under either current identity replays deterministically
 });
 
 test("the full identity turns on every merged fix, and the released identities turn them off", () => {
-  assert.equal(RULESET_VERSION, HARPY_MADNESS_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, DEMON_PROTECTION_RULESET_VERSION);
   const everyFix = [
     ...MERGED_FEATURES,
     enforcesSvCommandContracts,
@@ -383,6 +386,15 @@ test("the full identity turns on every merged fix, and the released identities t
       predicate.name + " must be off for tb-bmr-snv-2026-12-05.1",
     );
   }
+});
+
+test("safe-from-Demon protection is on only for the new identity and direct calls", () => {
+  assert.equal(protectsFromDemonHarm(undefined), true);
+  assert.equal(protectsFromDemonHarm(DEMON_PROTECTION_RULESET_VERSION), true);
+  assert.equal(protectsFromDemonHarm(HARPY_MADNESS_RULESET_VERSION), false);
+  assert.equal(protectsFromDemonHarm(FULL_RULESET_VERSION), false);
+  assert.equal(RULESET_VERSION, DEMON_PROTECTION_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-16");
 });
 
 test("a late Twin introduction is enabled only for new commands", () => {
@@ -424,6 +436,7 @@ test("the Goon alignment card is enabled from .17, but not .16 or earlier rule i
         version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
         version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
         version === HARPY_MADNESS_RULESET_VERSION ||
+        version === DEMON_PROTECTION_RULESET_VERSION ||
         BRANCH_IDENTITIES.includes(version),
       version,
     );
@@ -441,6 +454,7 @@ test("the Moonchild limit starts at .18 and stays enabled today", () => {
         version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
         version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
         version === HARPY_MADNESS_RULESET_VERSION ||
+        version === DEMON_PROTECTION_RULESET_VERSION ||
         BRANCH_IDENTITIES.includes(version),
       version,
     );
@@ -456,6 +470,7 @@ test("the returned Godfather card is gated to the new identity", () => {
         version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
         version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
         version === HARPY_MADNESS_RULESET_VERSION ||
+        version === DEMON_PROTECTION_RULESET_VERSION ||
         BRANCH_IDENTITIES.includes(version),
       version,
     );
@@ -492,6 +507,7 @@ test("the registered-dead nominator check stays enabled for later rulesets", () 
       refusesRegisteredDeadNominator(version),
       version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
         version === HARPY_MADNESS_RULESET_VERSION ||
+        version === DEMON_PROTECTION_RULESET_VERSION ||
         BRANCH_IDENTITIES.includes(version),
       version,
     );
@@ -511,6 +527,7 @@ test("journals retain their recorded Mayor, Minstrel, Savant and Juggler behavio
     [WITCH_EFFECT_NIGHT_RULESET_VERSION, [true, true, true, true]],
     [GAMBLER_REGISTRATION_RULESET_VERSION, [true, true, true, true]],
     [HARPY_MADNESS_RULESET_VERSION, [true, true, true, true]],
+    [DEMON_PROTECTION_RULESET_VERSION, [true, true, true, true]],
   ]);
   const predicates = [
     resolvesSvMayorRedirect,

@@ -4,6 +4,7 @@ import { playerById } from "../model/state.ts";
 import { currentAt, cycleOf } from "./context.ts";
 import { kill, checkWin } from "./death.ts";
 import { effectActive, safeFromDemon } from "./effects.ts";
+import { protectsFromDemonHarm } from "./command-versions.ts";
 import { systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 
@@ -91,8 +92,13 @@ export function poisonPukkaPlayer(
   sourceId: string,
   targetId: string,
   at: DeadAt,
+  version?: string,
 ) {
-  if (!playerById(state, targetId) || safeFromDemon(state, targetId, at)) return null;
+  if (
+    !playerById(state, targetId) ||
+    (protectsFromDemonHarm(version) && safeFromDemon(state, targetId, at))
+  )
+    return null;
   const poison = {
     id: "eff-pukka-poison-" + sourceId + "-" + at.number,
     kind: "poison",
@@ -114,8 +120,13 @@ export function delayPukkaDeath(
   targetId: string,
   at: DeadAt,
   resolveAtNight: number,
+  version?: string,
 ): Effect | null {
-  if (!playerById(state, targetId) || safeFromDemon(state, targetId, at)) return null;
+  if (
+    !playerById(state, targetId) ||
+    (protectsFromDemonHarm(version) && safeFromDemon(state, targetId, at))
+  )
+    return null;
   const pending = {
     id: "eff-pukka-death-" + sourceId + "-" + at.number,
     kind: "pukka-death",

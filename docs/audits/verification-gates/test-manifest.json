@@ -4457,6 +4457,11 @@
       "name": "journals retain their recorded Mayor, Minstrel, Savant and Juggler behavior across the merge"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::safe-from-Demon protection is on only for the new identity and direct calls",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "safe-from-Demon protection is on only for the new identity and direct calls"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::standalone rule identities never acquire another follow-up, while .16 enables all three",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "standalone rule identities never acquire another follow-up, while .16 enables all three"
@@ -7022,6 +7027,11 @@
       "name": "every numeric information path names values when it asks the host"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::journals recorded before the demon-protection identity keep their old guardian and poison behavior",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "journals recorded before the demon-protection identity keep their old guardian and poison behavior"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::the current version refuses the truthful answer of an old Vortox journal (SNV-VORTOX-02)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "the current version refuses the truthful answer of an old Vortox journal (SNV-VORTOX-02)"
@@ -7055,6 +7065,16 @@
       "key": "src/core/engine/mixed.test.ts::the No Dashii poison respects Soldier and Monk protection (MIXED-PROTECTION-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "the No Dashii poison respects Soldier and Monk protection (MIXED-PROTECTION-01)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::the real Monk step reconciles the No Dashii poison, which resumes at dawn (MIXED-PROTECTION-03)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "the real Monk step reconciles the No Dashii poison, which resumes at dawn (MIXED-PROTECTION-03)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::the real Monk step suspends the Vigormortis standing poison and dawn restores it (MIXED-PROTECTION-04)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "the real Monk step suspends the Vigormortis standing poison and dawn restores it (MIXED-PROTECTION-04)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::the Scarlet Woman inherits the dead Demon's character, not the Imp (MIXED-SUCCESSION-01)",

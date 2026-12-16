@@ -106,6 +106,7 @@ import { nightAt, addLog, insertStepInto, setStepNote, stepKey } from "./context
 import { isChangeReveal, isRevealStep } from "../model/reveal.ts";
 import { lifecycleGuard } from "./lifecycle.ts";
 import {
+  protectsFromDemonHarm,
   queuesChangeReveals,
   recordsStepChoice,
   rejectsMandatorySkip,
@@ -120,7 +121,15 @@ import type { CommandExecutionContext } from "../model/ports.ts";
 import { systemPorts } from "../model/ports.ts";
 import { applyRoleAbility } from "./ability.ts";
 import type { AttackResult } from "./ability.ts";
-import { bmrCannotDie, isImpaired, mayorRedirects, protectionFor, soldierSafe } from "./effects.ts";
+import {
+  bmrCannotDie,
+  effectActive,
+  isImpaired,
+  mayorRedirects,
+  protectionFor,
+  SAFE_EFFECT,
+  soldierSafe,
+} from "./effects.ts";
 
 import { infoForStep } from "./information.ts";
 import { characterChoices } from "./information-facts.ts";
@@ -140,6 +149,7 @@ import {
   buildSvNightQueue,
   completeSvStep,
   failedAtDeath,
+  reconcileNoDashiiPoison,
   reconcileVigormortisPoison,
   recordJinxAbnormalities,
   resolveDaySweetheart,
@@ -603,7 +613,7 @@ export function appendConditionalSteps(
   if (isMixedEdition(state.script.roles) && scriptRunsAutomatically(state.script)) {
     appendBmrConditionalSteps(state, ports);
     appendSvConditionalSteps(state, ports);
-    reconcileVigormortisPoison(state);
+    reconcileVigormortisPoison(state, ports.rulesetVersion);
     appendTbConditionalSteps(state, ports, demonChangeCause);
     appendCarouselConditionalSteps(state, ports);
     normalizeMixedQueue(state.night.queue, nightAt(state).number);
@@ -621,7 +631,7 @@ export function appendConditionalSteps(
   }
   if (isSnvScript(state.script)) {
     appendSvConditionalSteps(state, ports);
-    reconcileVigormortisPoison(state);
+    reconcileVigormortisPoison(state, ports.rulesetVersion);
     pruneDeadSteps(state, ports);
     return;
   }
@@ -1287,6 +1297,22 @@ export function finishStep(
     line.noteVars = step.noteVars ?? null;
   }
   appendConditionalSteps(state, ports);
+  // A step that just gave its actor's protection reconciles the standing Demon
+  // poisons so the protected neighbour is healthy from this step on (Monk
+  // r3257, Soldier r3260). Older journals keep their recorded behavior.
+  if (
+    protectsFromDemonHarm(ports.rulesetVersion) &&
+    state.effects.some(
+      (effect) =>
+        effect.kind === "protected" &&
+        effect.bmr !== SAFE_EFFECT.bmr &&
+        effect.sourceId === step.actorId &&
+        effectActive(state, effect, at),
+    )
+  ) {
+    reconcileNoDashiiPoison(state, ports.rulesetVersion);
+    reconcileVigormortisPoison(state, ports.rulesetVersion);
+  }
   const actor = step.actorId ? playerById(state, step.actorId) : null;
   const drunkFailed = actor?.roleId === "drunk" ? drunkAnswerIsFalse(state, step, ports) : true;
   recordJinxAbnormalities(state, step, ports, drunkFailed);
@@ -1445,6 +1471,12 @@ export function endNight(state: GameState, ports: CommandExecutionContext = syst
     night > Number(state.mastermind.triggerDay)
   ) {
     state.mastermind.extraDay = true;
+  }
+  // Monk protection ends at dawn: restore any standing Demon poison it
+  // suspended during the night (Monk r3257, Soldier r3260).
+  if (protectsFromDemonHarm(ports.rulesetVersion)) {
+    reconcileNoDashiiPoison(state, ports.rulesetVersion);
+    reconcileVigormortisPoison(state, ports.rulesetVersion);
   }
   addLog(
     state,

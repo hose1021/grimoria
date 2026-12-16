@@ -11,7 +11,7 @@ import { systemPorts, type CommandExecutionContext } from "../model/ports.ts";
 import { requiresTwoGoodNeighbours } from "./command-versions.ts";
 import { currentAt, cycleOf } from "./context.ts";
 import { minionRetainsAbility } from "./retention.ts";
-import { requiresSourceCharacter } from "./command-versions.ts";
+import { protectsFromDemonHarm, requiresSourceCharacter } from "./command-versions.ts";
 
 export function effectActive(
   state: GameState,
@@ -293,7 +293,13 @@ export function bmrCannotDie(
   // Monk r3257: the protected player is safe from the Demon tonight, which
   // covers every harmful effect of the Demon's ability, not only killing.
   // The Assassin bypasses it like the other protections.
-  if (!bypass && demonAttack && monkProtects(state, playerId, at)) return "monk-protection";
+  if (
+    !bypass &&
+    demonAttack &&
+    protectsFromDemonHarm(ports.rulesetVersion) &&
+    monkProtects(state, playerId, at)
+  )
+    return "monk-protection";
   // The Zombuul's first death is replaced, not prevented, so even an Assassin
   // cannot take it while the ability works. Every other protection is bypassed
   // by the Assassin.
