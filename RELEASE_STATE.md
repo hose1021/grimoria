@@ -4,7 +4,7 @@ Canonical handoff for the owner-controlled release. Updated 2026-12-17.
 
 ## Current state
 
-- Published: Grimoria 1.0.0, prepared in this release pull request from `dev` at `0c74c3fa72b536a15b51b436e5afe74dca675c81`. The owner merges it into `main`, then tags `v1.0.0`, publishes the GitHub Release at the merge commit and deploys Pages.
+- Published: Grimoria 1.0.0 on `main` at `1b569ec1be0281ae9b67f70a37f61a2bc69f6cbf`, annotated tag `v1.0.0` (tag object `55a2e8b50704d82fd877411ca853aefc6018f855`), the GitHub Release published 2026-12-16T22:56:29Z at https://github.com/hose1021/grimoria/releases/tag/v1.0.0, a successful Pages deployment from the same commit (run `49925925499`; deployed version `1.0.0` verified at https://hose1021.github.io/grimoria/), back-merged into `dev` at `3fc3cd84a849962d086cf319b971b79956d83c19`.
 - 1.0.0 is the first stable release: 82 implemented characters across the four bundled scenarios and supported mixed scripts, with complete RU/EN/AZ localization, offline assets, persistence/replay and privacy protections, and the reviewed audit follow-up fixes (#870–#873).
 - New games use ruleset `tb-bmr-snv-2026-12-16.2`; earlier journal identities keep their recorded behavior.
 - Previous release, historical and not current: Grimoria 0.22.4 on `main` at `8fad996d`, annotated tag `v0.22.4` (tag object `35dbde2d`), the GitHub Release published 2026-12-15T18:14:35Z at https://github.com/hose1021/grimoria/releases/tag/v0.22.4, a successful Pages deployment from the same commit (run 49612296474), back-merged into `dev` at `d95ec8f8`.
@@ -17,7 +17,7 @@ Canonical handoff for the owner-controlled release. Updated 2026-12-17.
 - PR #868 audit follow-up fixes merged into `dev`: #870 / PR #874 `cea90031` preserves the Evil Twin pair through store import and reload; #872 / PR #875 `4bfaa114` keeps the Vigormortis permanent poison choice beside a Soldier and a Monk-protected Townsman; #871 / PR #877 `53eca994` suspends a standing Pukka poison during Monk protection and keeps cleared poisons inactive; #873 / PR #876 `352fcba8` blocks Pages deployment of changed files when a push keeps the previous VERSION. Final code SHA: `352fcba80197f642e0b68ebc0b74dbfa57d69a56`. Ruleset identities: `.16.1` adds the Vigormortis fix and `.16.2` is current and adds the Pukka lifecycle; `.16` and earlier keep recorded behavior.
 - Evidence at final code SHA `352fcba8` (clean detached worktree; PR #876 exact head `a2ea507b` has identical tree `0f02530312b29e74a6d6a041cf7c423c4f30a336`): `VERIFICATION_BASE_REF=origin/dev npm_config_json=false npm run verify` passed with 2,218 unit tests / 0 failures and 209 gate tests / 0 failures (`check-acceptance`: 82 matrix roles, 75 test files, 649 cited tests; findings gate 0 known findings); `gates.ts --scope=all` passed (535 official / 193 engine / 90 UI contracts); Chromium browser suite passed 105/105 cases after one transient `offline-role-art` ERR_ABORTED, with a focused rerun and full rerun both passing; full-game scenarios passed 13/13; local mutation probes passed 10/10 with a Windows junction environment shim after the unmodified harness hit the known symlink EPERM, and exact-head PR #876 CI Critical mutation probes passed on the identical tree; the owner-directed 2,000 fixed-seed all-script run (seeds `100000..101999`, `seed=100000`) passed with 48,395 oracle checks, 49 rule IDs, 82 roles, 13 interactions, 0 failures and 0 discrepancies (13 classified draws), with no 100,000-seed run.
 - Owner decisions recorded 2026-12-17: Chromium-only verification is accepted for v1.0.0; Firefox and WebKit certification are out of scope and no cross-browser compatibility is claimed. The 243 coverage exceptions are independently reviewed and owner-approved; AL VS AL automatic support level and P3 fixes are accepted; #808 cleanup is deferred post-release. The owner explicitly authorized v1.0.0 publication under #828 and skipped #827 field/soak evidence; no 20-game log or 14-day soak is claimed, and no 100,000-seed run was performed.
-- Release status: this release pull request prepares v1.0.0 with `VERSION`, `package.json`, `package-lock.json`, `CHANGELOG.md` and `RELEASE_STATE.md` aligned; final merge commit, annotated tag, GitHub Release, Pages deployment, post-release state record and `dev` back-merge are recorded after owner-authorized deployment, and #825/#828 acceptance records are updated with those actual results.
+- Release status: released and deployed. Owner authorized v1.0.0 publication under #828 on 2026-12-17 and skipped #827 field/soak evidence; release PR #879 merged into `main` at `1b569ec1be0281ae9b67f70a37f61a2bc69f6cbf`, annotated tag `v1.0.0` object `55a2e8b50704d82fd877411ca853aefc6018f855`, GitHub Release published 2026-12-16T22:56:29Z, Pages run `49925925499` succeeded with deployed version `1.0.0`, and the release was back-merged into `dev` at `3fc3cd84a849962d086cf319b971b79956d83c19`; final acceptance records in #825/#828 carry the actual results.
 
 ## Release order (#223)
 
@@ -31,11 +31,11 @@ One ordered release step; this file is written inside it, not after it.
 ## Release checklist 1.0.0
 
 - [x] Prepare release metadata from `dev` at `0c74c3fa`.
-- [ ] Verify exact-head GitHub CI and independent release checks before signing off.
-- [ ] Obtain the owner's explicit merge approval before updating `main` and triggering Pages (owner approval recorded 2026-12-17 in #828; #827 field/soak skipped by owner decision).
-- [ ] Verify the deployed Pages version.
-- [ ] Tag, publish the GitHub Release and back-merge only as authorized.
-- [ ] Record final acceptance evidence in #825 and close #828 after deploy; #223 remains closed NOT_PLANNED and is not the v1.0.0 acceptance record.
+- [x] Verify exact-head GitHub CI and independent release checks before signing off.
+- [x] Obtain the owner's explicit merge approval before updating `main` and triggering Pages (owner approval recorded 2026-12-17 in #828; #827 field/soak skipped by owner decision).
+- [x] Verify the deployed Pages version.
+- [x] Tag, publish the GitHub Release and back-merge only as authorized.
+- [x] Record final acceptance evidence in #825 and close #828 after deploy; #223 remains closed NOT_PLANNED and is not the v1.0.0 acceptance record.
 
 ## Historical baselines (do not treat as current)
 
