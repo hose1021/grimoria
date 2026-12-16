@@ -12739,6 +12739,11 @@
       "name": "setup-zero"
     },
     {
+      "key": "scripts/browser-check.ts::sheet-tips-target",
+      "file": "scripts/browser-check.ts",
+      "name": "sheet-tips-target"
+    },
+    {
       "key": "scripts/browser-check.ts::spy-grimoire",
       "file": "scripts/browser-check.ts",
       "name": "spy-grimoire"

@@ -1367,6 +1367,7 @@ export const browserCases: BrowserCase[] = [
   { name: "offline and update", run: legacyOfflineAndUpdate, focused: false },
   { name: "offline-role-art", run: offlineRoleArt, focused: true },
   { name: "phone acceptance", run: legacyPhoneAcceptance, focused: false },
+  { name: "sheet-tips-target", run: sheetTipsTarget, focused: true },
   { name: "reference-reading", run: referenceReading, focused: true },
   { name: "az-reference-tips", run: azReferenceAndTips, focused: true },
   { name: "demo-languages", run: demoLanguages, focused: true },
@@ -1879,6 +1880,187 @@ async function overflow() {
   }));
   assert.equal(detail.overflow, false, JSON.stringify(detail));
 }
+// Issue #819: every interactive control on /sheet, including each role's Tips
+// button, must be at least 44x44 at the supported widths.
+async function sheetControlsMeetTarget(label: string) {
+  const detail = await page.evaluate(() => {
+    const visible = (el: HTMLElement) => {
+      const style = getComputedStyle(el);
+      const rect = el.getBoundingClientRect();
+      return (
+        style.display !== "none" &&
+        style.visibility !== "hidden" &&
+        rect.width > 0 &&
+        rect.height > 0
+      );
+    };
+    const describe = (el: HTMLElement) => {
+      const rect = el.getBoundingClientRect();
+      const id = el.dataset.roleTips
+        ? `[data-role-tips="${el.dataset.roleTips}"]`
+        : el.dataset.scenario
+          ? `[data-scenario="${el.dataset.scenario}"]`
+          : "";
+      const name = (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 28);
+      return `${el.tagName.toLowerCase()}${id} "${name}" ${rect.width.toFixed(1)}x${rect.height.toFixed(1)}`;
+    };
+    const controls = [
+      ...document.querySelectorAll<HTMLElement>(
+        '#screen a[href], #screen button, #screen [role="button"]',
+      ),
+    ].filter(visible);
+    const undersized = controls
+      .filter((el) => {
+        const rect = el.getBoundingClientRect();
+        return Math.round(rect.width) < 44 || Math.round(rect.height) < 44;
+      })
+      .map(describe);
+    const tips = document.querySelector<HTMLElement>('[data-role-tips="chef"]');
+    const rect = tips?.getBoundingClientRect();
+    return {
+      route: document.body.dataset.route ?? "",
+      viewport: innerWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+      count: controls.length,
+      undersized,
+      tips: rect ? { width: rect.width, height: rect.height } : null,
+    };
+  });
+  assert.equal(detail.route, "sheet", `${label}: the sheet route is active`);
+  assert.ok(detail.count > 0, `${label}: interactive controls are present`);
+  assert.ok(detail.tips, `${label}: the per-role Tips control is present`);
+  console.log(
+    `${label}: ${detail.count} controls; Chef Tips ${detail.tips.width.toFixed(1)}x${detail.tips.height.toFixed(1)}px at ${detail.viewport}px viewport`,
+  );
+  assert.ok(
+    detail.tips.width >= 44 && detail.tips.height >= 44,
+    `${label}: Chef Tips ${detail.tips.width.toFixed(1)}x${detail.tips.height.toFixed(1)}px is below 44x44`,
+  );
+  assert.equal(
+    detail.scrollWidth <= detail.viewport,
+    true,
+    `${label}: horizontal overflow ${detail.scrollWidth} > ${detail.viewport}`,
+  );
+  assert.deepEqual(
+    detail.undersized,
+    [],
+    `${label}: controls below 44x44: ${detail.undersized.join("; ")}`,
+  );
+}
+
+// Issue #819: a focused accessibility case on /sheet covering the Tips target
+// at 390/360/320, localized names, visible focus, keyboard activation and
+// reduced motion.
+async function sheetTipsTarget() {
+  const locales = [
+    ["en", "Tips"],
+    ["ru", "Советы"],
+    ["az", "Məsləhətlər"],
+  ] as const;
+  await sheetRoute("/sheet/en");
+  await page.waitForSelector(".sheet-page");
+  await page.locator('[data-scenario="tb"]').click();
+  await page.waitForSelector('[data-role-tips="chef"]');
+  for (const width of [390, 360, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await settled();
+    await page.screenshot({ path: join(screenshots, `sheet-tips-${width}.png`) });
+    await sheetControlsMeetTarget(`${width}px /sheet`);
+  }
+
+  for (const [code, label] of locales) {
+    await sheetRoute(`/sheet/${code}`);
+    await page.waitForSelector(".sheet-page");
+    await page.waitForFunction((lang) => document.documentElement.lang === lang, code);
+    await page.waitForFunction(
+      (expected) =>
+        document.querySelector('[data-role-tips="chef"]')?.textContent?.trim() === expected,
+      label,
+    );
+    const tips = await page.locator('[data-role-tips="chef"]').evaluate((el) => ({
+      text: (el.textContent ?? "").trim(),
+      label: el.getAttribute("aria-label") ?? "",
+      type: (el as HTMLButtonElement).type,
+      disabled: (el as HTMLButtonElement).disabled,
+      dialog: el.getAttribute("aria-haspopup"),
+    }));
+    assert.equal(tips.text, label, `${code}: the Tips label is localized`);
+    assert.equal(
+      tips.label.startsWith(label + ": "),
+      true,
+      `${code}: the accessible name names the role (${tips.label})`,
+    );
+    assert.equal(tips.type, "button", `${code}: Tips is a plain button`);
+    assert.equal(tips.disabled, false, `${code}: Tips is enabled`);
+    assert.equal(tips.dialog, "dialog", `${code}: Tips opens a dialog`);
+  }
+
+  await sheetRoute("/sheet/en");
+  await page.waitForSelector(".sheet-page");
+  await page.locator('[data-scenario="tb"]').click();
+  await page.waitForFunction(
+    () => document.querySelector('[data-role-tips="chef"]')?.textContent?.trim() === "Tips",
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await settled();
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  let reached = false;
+  for (let step = 0; step < 120; step += 1) {
+    await page.keyboard.press("Tab");
+    const roleId = await page.evaluate(
+      () => (document.activeElement as HTMLElement | null)?.dataset?.roleTips ?? null,
+    );
+    if (roleId === "chef") {
+      reached = true;
+      break;
+    }
+  }
+  assert.equal(reached, true, "keyboard Tab reaches the Chef Tips button");
+  const focus = await page.evaluate(() => {
+    const active = document.activeElement as HTMLElement | null;
+    if (!active) return null;
+    const style = getComputedStyle(active);
+    return {
+      focusVisible: active.matches(":focus-visible"),
+      outlineStyle: style.outlineStyle,
+      outlineWidth: Number.parseFloat(style.outlineWidth),
+    };
+  });
+  assert.ok(focus, "the focused element is readable");
+  assert.equal(focus.focusVisible, true, "the Tips button shows :focus-visible");
+  assert.notEqual(focus.outlineStyle, "none", `focus outline style ${focus.outlineStyle}`);
+  assert.ok(focus.outlineWidth >= 2, `focus outline width ${focus.outlineWidth}px`);
+  await page.screenshot({ path: join(screenshots, "sheet-tips-focus-390.png") });
+
+  await page.keyboard.press("Enter");
+  await page.waitForSelector('[data-tips-dialog="chef"]');
+  await page.keyboard.press("Escape");
+  await page.waitForSelector('[data-tips-dialog="chef"]', { state: "detached" });
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const motion = await page.evaluate(() => {
+    const button = document.querySelector<HTMLElement>('[data-role-tips="chef"]');
+    if (!button) return null;
+    const style = getComputedStyle(button);
+    return {
+      transitionDuration: style.transitionDuration,
+      animationDuration: style.animationDuration,
+    };
+  });
+  assert.ok(motion, "the Tips button is present under reduced motion");
+  assert.equal(
+    motion.transitionDuration.split(",").every((part) => Number.parseFloat(part) === 0),
+    true,
+    `reduced-motion transition ${motion.transitionDuration}`,
+  );
+  assert.equal(
+    motion.animationDuration.split(",").every((part) => Number.parseFloat(part) === 0),
+    true,
+    `reduced-motion animation ${motion.animationDuration}`,
+  );
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+}
+
 // Issue #143: a role card must show its complete role. The ability text comes
 // from the loaded catalog, no clamp applies, and the card grows instead of
 // clipping the text.
@@ -1921,6 +2103,7 @@ async function sheetLegibility(widths: number[], expected = 77) {
       return problems.slice(0, 8);
     });
     assert.deepEqual(problems, [], `${width}px: ${problems.join("; ")}`);
+    await sheetControlsMeetTarget(`${width}px sheet`);
     await overflow();
   }
 }
