@@ -67,14 +67,71 @@ test("the rule oracle checks pinned outcomes and reports no discrepancy", () => 
 
 test("every oracle row names a registered rule with a pinned source and asserting test", async () => {
   const source = await readFile(new URL("./simulate.ts", import.meta.url), "utf8");
+  const start = source.indexOf("/** Independent rule checks");
+  const end = source.indexOf("/** Apply one command");
+  assert.ok(start > 0 && end > start, "the oracle section is delimited");
+  const section = source.slice(start, end);
   const ids = [
-    ...new Set(
-      [...source.matchAll(/oracleCheck\(\s*host,\s*"((?:TB|BMR|SNV|SYS)-[A-Z0-9]+-\d\d)"/g)].map(
+    ...new Set([
+      ...[
+        ...source.matchAll(/oracleCheck\(\s*host,\s*"((?:TB|BMR|SNV|CAR|SYS)-[A-Z0-9]+-\d\d)"/g),
+      ].map((match) => match[1]!),
+      ...[...section.matchAll(/"((?:TB|BMR|SNV|CAR|SYS)-[A-Z0-9]+-\d\d)"/g)].map(
         (match) => match[1]!,
       ),
-    ),
-  ];
-  assert.ok(ids.length >= 25, "the table names its rule ids beyond the original 14");
+    ]),
+  ].sort();
+  assert.deepEqual(ids, [
+    "BMR-GAMBLER-01",
+    "BMR-PROFESSOR-01",
+    "CAR-ALHADIKHIA-01",
+    "CAR-ALHADIKHIA-02",
+    "CAR-ALSAAHIR-01",
+    "CAR-BALLOONIST-01",
+    "CAR-BANSHEE-01",
+    "CAR-BOUNTYHUNTER-01",
+    "CAR-BOUNTYHUNTER-02",
+    "CAR-BOUNTYHUNTER-03",
+    "CAR-FISHERMAN-01",
+    "CAR-GENERAL-01",
+    "CAR-HARPY-01",
+    "CAR-MARIONETTE-01",
+    "CAR-PLAGUEDOCTOR-01",
+    "SNV-ARTIST-01",
+    "SNV-JUGGLER-01",
+    "SNV-ORACLE-01",
+    "SNV-SAVANT-01",
+    "SNV-SEAMSTRESS-01",
+    "SNV-SWEETHEART-01",
+    "SNV-TOWNCRIER-01",
+    "SNV-VORTOX-02",
+    "SNV-VORTOX-03",
+    "SYS-PRIVACY-01",
+    "SYS-SETUP-03",
+    "SYS-SETUP-05",
+    "SYS-STATE-03",
+    "SYS-VOTES-02",
+    "SYS-VOTES-03",
+    "TB-BARON-01",
+    "TB-CHEF-01",
+    "TB-DRUNK-01",
+    "TB-EMPATH-01",
+    "TB-FORTUNETELLER-01",
+    "TB-IMP-01",
+    "TB-INVESTIGATOR-01",
+    "TB-LIBRARIAN-01",
+    "TB-MONK-01",
+    "TB-POISONER-01",
+    "TB-RAVENKEEPER-01",
+    "TB-RECLUSE-01",
+    "TB-SAINT-01",
+    "TB-SLAYER-01",
+    "TB-SOLDIER-01",
+    "TB-SPY-01",
+    "TB-UNDERTAKER-01",
+    "TB-VIRGIN-01",
+    "TB-WASHERWOMAN-01",
+  ]);
   const registry = new Map<string, { assertingTests?: unknown[]; revision?: string }>();
   const readRules = async (url: URL) => {
     const parsed = JSON.parse(await readFile(url, "utf8")) as {
@@ -96,6 +153,17 @@ test("every oracle row names a registered rule with a pinned source and assertin
     );
     assert.ok((rule!.assertingTests?.length ?? 0) > 0, id + " has an asserting test");
   }
+  const committed = JSON.parse(
+    await readFile(
+      new URL("../docs/audits/simulator-oracle-822-coverage.json", import.meta.url),
+      "utf8",
+    ),
+  ) as { oracle?: { byRule?: Record<string, number> } };
+  assert.deepEqual(
+    Object.keys(committed.oracle?.byRule ?? {}).sort(),
+    ids,
+    "every oracle rule is exercised in the committed coverage artifact",
+  );
 });
 
 test("the duplicate night step and Witch effect seeds complete (BMR-GRANDMOTHER-01, SNV-WITCH-01)", () => {
@@ -202,6 +270,36 @@ test("a deliberately wrong expected value fails the oracle with a seed and repla
     output,
     /replay: node scripts\/simulate\.ts --games 1 --seed 3007 --script tb --workers 1/,
   );
+});
+
+test("the negative control also fails through parallel workers", () => {
+  let status = 0;
+  let output = "";
+  try {
+    execFileSync(
+      process.execPath,
+      [
+        SCRIPT,
+        "--games",
+        "4",
+        "--seed",
+        "3007",
+        "--script",
+        "tb",
+        "--workers",
+        "2",
+        "--wrong-expected",
+        "TB-CHEF-01",
+      ],
+      { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+    );
+  } catch (error) {
+    const failure = error as { status?: number; stdout?: string; stderr?: string };
+    status = failure.status ?? -1;
+    output = (failure.stdout ?? "") + (failure.stderr ?? "");
+  }
+  assert.notEqual(status, 0, "the negative control exits non-zero with worker children");
+  assert.match(output, /FINDING TB-CHEF-01 seed=3007/);
 });
 
 test("mixed and AL VS AL runs exercise carousel and Storyteller-choice rules", () => {

@@ -21,6 +21,7 @@ import {
   CAROUSEL_ALL,
   bagErrors,
   COMPOSITION,
+  isSupportedRole,
   randomBag,
   roleTeam,
   type RandomBag,
@@ -644,6 +645,7 @@ function gamblerDeathPrevented(state: GameState, playerId: string): boolean {
 
 const PROTECTION_ROLES: Record<string, true> = {
   soldier: true,
+  sailor: true,
   mayor: true,
   fool: true,
   zombuul: true,
@@ -652,7 +654,16 @@ const PROTECTION_ROLES: Record<string, true> = {
 };
 
 function hasProtectionRoles(state: GameState, ids: readonly string[]): boolean {
-  if (state.effects.length) return true;
+  if (
+    state.effects.some(
+      (effect) =>
+        effect.kind === "protected" &&
+        effect.targetId != null &&
+        ids.includes(effect.targetId) &&
+        effectInWindow(state, effect),
+    )
+  )
+    return true;
   if (
     orderedPlayers(state).some(
       (player) => player.alive && PROTECTION_ROLES[player.roleId ?? ""] === true,
@@ -896,20 +907,34 @@ function oracleAfter(
     );
   }
   if (type === "completeNightStep" && step?.roleId === "juggler") {
-    const latest = [...state.night.queue]
-      .filter((entry) => entry.roleId === "juggler" && entry.done)
-      .at(-1);
-    const guesses = latest?.actorId ? state.jugglers?.[latest.actorId]?.guesses : undefined;
-    if (Array.isArray(guesses) && Array.isArray(payload.guesses)) {
-      const submitted = (payload.guesses as { playerId?: string; roleId?: string }[]).map(
-        (guess) => guess.playerId + ":" + guess.roleId,
-      );
-      const stored = guesses.map((guess) => guess.playerId + ":" + guess.roleId);
+    const actorId = step.actorId;
+    const record =
+      actorId == null
+        ? before.juggler
+        : (before.jugglers?.[actorId] ??
+          (Object.keys(before.jugglers ?? {}).length ? null : before.juggler));
+    if (
+      actorId != null &&
+      actorIsRole &&
+      !vortox &&
+      obviouslySober(before, actorId) &&
+      noRegistrationPlayers(before) &&
+      stepGiven?.kind === "number" &&
+      record
+    ) {
+      const guesses = Array.isArray(record.guesses)
+        ? record.guesses
+        : Object.entries(record.guesses ?? {}).map(([playerId, roleId]) => ({ playerId, roleId }));
+      const expected =
+        typeof record.correct === "number"
+          ? record.correct
+          : guesses.filter((guess) => before.players[guess.playerId]?.roleId === guess.roleId)
+              .length;
       oracleCheck(
         host,
         "SNV-JUGGLER-01",
-        submitted.length === stored.length && submitted.every((entry, i) => entry === stored[i]),
-        "the recorded guesses match the submitted ones",
+        stepGiven.value === expected,
+        "juggler expected " + expected + ", recorded " + String(stepGiven.value),
       );
     }
   }
@@ -2185,11 +2210,13 @@ function randomDayAction(host: Host): void {
   const alive = orderedPlayers(state).filter((player) => player.alive);
   const all = orderedPlayers(state);
   tryDayAction(host, "gossipStatement", { truth: host.rng() < 0.5 });
-  tryDayAction(host, "jugglerGuess", {
-    guesses: shuffled(all, host.rng)
-      .slice(0, 1 + Math.floor(host.rng() * 3))
-      .map((player) => ({ playerId: player.id, roleId: pick(ALL_ROLES, host.rng) })),
-  });
+  const guessRoles = (state.script?.roles ?? ALL_ROLES).filter(isSupportedRole);
+  if (guessRoles.length)
+    tryDayAction(host, "jugglerGuess", {
+      guesses: shuffled(all, host.rng)
+        .slice(0, 1 + Math.floor(host.rng() * 3))
+        .map((player) => ({ playerId: player.id, roleId: pick(guessRoles, host.rng) })),
+    });
   const artist = alive.find((player) => player.roleId === "artist");
   tryDayAction(host, "artistQuestion", {
     playerId: artist?.id ?? "",
@@ -2671,6 +2698,7 @@ function spawnWorker(options: Options, offset: number, count: number): Promise<C
         "--workers",
         "1",
         options.collect ? "--collect-failures" : "--fail-fast",
+        ...(options.wrongExpected ? ["--wrong-expected", options.wrongExpected] : []),
         "--_worker",
       ],
       { stdio: ["ignore", "pipe", "pipe"] },
