@@ -1100,17 +1100,19 @@ function resolveEvilTwinPlayers(state: GameState) {
     typeof state.setup.evilTwinPlayerId === "string"
       ? players.find((player) => player.id === state.setup.evilTwinPlayerId) || null
       : null;
-  // A save written before the alignment-aware pairing can hold two good
-  // players. Rebuild it once, before any character change moves the roles.
+  // A save written before the alignment-aware pairing and without a recorded
+  // journal can hold two good players. Rebuild that legacy shape once. A
+  // journal records the play that changed alignments, so a current save keeps
+  // its explicit pair even when both stored players are now good.
+  const recorded = Array.isArray(state.journal?.entries) && state.journal.entries.length > 0;
+  if (
+    storedGood &&
+    storedEvil &&
+    storedGood.id !== storedEvil.id &&
+    !(!recorded && realTeamOf(storedGood) === "good" && realTeamOf(storedEvil) === "good")
+  )
+    return;
   if (storedGood || storedEvil) {
-    if (
-      storedGood &&
-      storedEvil &&
-      realTeamOf(storedGood) === "good" &&
-      realTeamOf(storedEvil) === "evil"
-    ) {
-      return;
-    }
     const good =
       [storedGood, storedEvil].find((player) => player && realTeamOf(player) === "good") ||
       players.find((player) => realTeamOf(player) === "good") ||

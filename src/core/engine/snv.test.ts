@@ -34,6 +34,7 @@ import {
   canonicalState,
   checkWin,
   completeStep,
+  createRuntime,
   currentStep,
   dealGame,
   endDay,
@@ -68,6 +69,7 @@ import { reconcileNoDashiiPoison } from "./index.ts";
 import { minionRetainsAbility } from "./retention.ts";
 import { VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION } from "./command-versions.ts";
 import { parseScript, sectsAndVioletsScript } from "../model/scripts.ts";
+import { journalIntegrity } from "./import-integrity.ts";
 import type { Command, GameState, NightStep, RoleId, Role } from "../model/types.ts";
 import { stepReveal } from "../model/reveal.ts";
 import { createGameStore } from "../../application/store/create-game-store.ts";
@@ -2984,6 +2986,181 @@ test("an imported save resolves the twin pair before a swap", () => {
   };
   executeByDecision(next, goodTwin);
   assert.equal(next.winner && next.winner.reason, "evil-twin");
+});
+
+test("a Snakecharmer swap keeps the explicit Evil Twin pair across export and re-import round-trip (SNV-SNAKECHARMER-01, SNV-EVILTWIN-01)", () => {
+  const AT = "2026-12-12T12:00:00.000Z";
+  const script = {
+    id: "custom-snakecharmer-twin",
+    name: "Snakecharmer Evil Twin",
+    edition: "custom",
+    source: "file",
+    roles: ["snakecharmer", "chef", "empath", "eviltwin", "imp"],
+  };
+  const state = createGame(5, { clock: { now: () => AT } });
+  const runtime = createRuntime();
+  let sent = 0;
+  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+    const result = applyCommand(
+      state,
+      { id: "twin-swap-" + ++sent, type, payload, at: AT },
+      runtime,
+    );
+    assert.equal(result.status, "allowed", type + ": " + JSON.stringify(result));
+  };
+  run("bagUpdate", {
+    patch: {
+      script,
+      count: 5,
+      resetRoster: true,
+      roles: ["snakecharmer", "chef", "empath", "eviltwin", "imp"],
+      bluffs: [],
+      evilTwinGoodId: "snakecharmer",
+    },
+  });
+  run("startGame", {
+    options: {
+      assignment: { "1": "snakecharmer", "2": "chef", "3": "empath", "4": "eviltwin", "5": "imp" },
+    },
+  });
+  const step = state.night.queue.find((s) => s.roleId === "snakecharmer" && !s.done);
+  assert.ok(step);
+  run("completeNightStep", { key: step.key, targetIds: ["5"] });
+  assert.equal(state.setup.evilTwinGoodPlayerId, "1");
+  assert.equal(state.setup.evilTwinPlayerId, "4");
+  assert.equal(state.players["1"].team, "evil");
+  assert.equal(state.players["5"].team, "good");
+
+  const restored = importGame(exportGame(state, { clock: { now: () => AT } }), {
+    clock: { now: () => AT },
+  });
+  if (!restored.ok) assert.fail(restored.error);
+  assert.deepEqual(
+    [
+      restored.state.setup.evilTwinGoodPlayerId,
+      restored.state.setup.evilTwinPlayerId,
+      journalIntegrity(restored.state),
+    ],
+    ["1", "4", null],
+  );
+});
+
+test("a Pit-Hag Demon and Snakecharmer swap keep a two-good Evil Twin pair across export and re-import round-trip (SNV-SNAKECHARMER-01, SNV-EVILTWIN-01, SNV-PITHAG-01)", () => {
+  const AT = "2026-12-12T12:00:00.000Z";
+  const state = createGame(11, { clock: { now: () => AT } });
+  const runtime = createRuntime();
+  let sent = 0;
+  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+    const result = applyCommand(
+      state,
+      { id: "twin-pithag-swap-" + ++sent, type, payload, at: AT },
+      runtime,
+    );
+    assert.equal(result.status, "allowed", type + ": " + JSON.stringify(result));
+  };
+  const assignment: Record<string, RoleId> = {
+    1: "clockmaker",
+    2: "barber",
+    4: "snakecharmer",
+    6: "pithag",
+    7: "eviltwin",
+    11: "fanggu",
+  };
+  const count = 11;
+  const script = sectsAndVioletsScript();
+  const required = [...new Set(Object.values(assignment))];
+  const counts: Record<string, number> = { townsfolk: 0, outsider: 0, minion: 0, demon: 0 };
+  for (const id of required) counts[roleTeam(id)!] += 1;
+  const target = compositionFor(count, required)!;
+  const roles = [...required];
+  for (const team of ["outsider", "townsfolk", "minion", "demon"] as const) {
+    const need = target[team] - counts[team];
+    const pool = SNV[team].filter((id) => !roles.includes(id));
+    roles.push(...pool.slice(0, need));
+  }
+  const full: Record<string, string> = { ...assignment };
+  const spare = roles.filter((id) => !required.includes(id));
+  for (const id of state.order) if (!full[id]) full[id] = spare.shift()!;
+  run("bagUpdate", {
+    patch: {
+      script,
+      count,
+      resetRoster: true,
+      roles,
+      bluffs: SNV_ALL.filter((id) => !roles.includes(id)).slice(0, 3),
+      evilTwinGoodId: roles.find(
+        (id) => roleTeam(id) === "townsfolk" || roleTeam(id) === "outsider",
+      ),
+    },
+  });
+  run("startGame", { options: { assignment: full } });
+  const journalNight = () => {
+    for (let guard = 0; guard < 60; guard += 1) {
+      const step = currentStep(state);
+      if (!step) return;
+      const pool = state.order.filter((id) => state.players[id].alive && id !== step.actorId);
+      const targets = pool.slice(0, step.minTargets || 0);
+      const payload: Record<string, unknown> = { key: step.key, targetIds: targets };
+      if (step.roleId && roleTeam(step.roleId) === "demon" && targets.length)
+        payload.deathIds = [targets[0]];
+      const info = infoForStep(state, step, { targetIds: targets });
+      if (info.needsChoice) payload.given = falseInfo(info);
+      if (step.roleChoices && step.roleChoices.length) payload.roleId = step.roleChoices[0];
+      run("completeNightStep", payload);
+    }
+    throw new Error("night did not finish");
+  };
+  const goodTwin = state.setup.evilTwinGoodPlayerId;
+  const evilTwin = state.setup.evilTwinPlayerId;
+  assert.equal(goodTwin, "1");
+  assert.equal(evilTwin, "7");
+  journalNight();
+  run("endNight", {});
+  run("endDay", {});
+  const pithag = state.night.queue.find((step) => step.roleId === "pithag");
+  assert.ok(pithag);
+  run("completeNightStep", { key: pithag.key, targetIds: [evilTwin], roleId: "nodashii" });
+  journalNight();
+  run("endNight", {});
+  run("endDay", {});
+  const snake = state.night.queue.find((step) => step.roleId === "snakecharmer" && !step.done);
+  assert.ok(snake);
+  run("completeNightStep", { key: snake.key, targetIds: [evilTwin] });
+  assert.equal(state.setup.evilTwinGoodPlayerId, "1");
+  assert.equal(state.setup.evilTwinPlayerId, "7");
+  assert.equal(realTeamOf(state.players["1"]), "good");
+  assert.equal(realTeamOf(state.players["7"]), "good");
+  assert.equal(journalIntegrity(state), null);
+
+  const restored = importGame(exportGame(state, { clock: { now: () => AT } }), {
+    clock: { now: () => AT },
+  });
+  if (!restored.ok) assert.fail(restored.error);
+  assert.deepEqual(
+    [
+      restored.state.setup.evilTwinGoodPlayerId,
+      restored.state.setup.evilTwinPlayerId,
+      journalIntegrity(restored.state),
+    ],
+    ["1", "7", null],
+  );
+});
+
+test("an explicit good and evil Evil Twin pair survives export and re-import round-trip (SNV-EVILTWIN-04)", () => {
+  const state = make(
+    { 1: "clockmaker", 2: "barber", 6: "eviltwin", 7: "pithag", 11: "fanggu" },
+    { count: 11 },
+  );
+  assert.equal(state.setup.evilTwinGoodPlayerId, "1");
+  assert.equal(state.setup.evilTwinPlayerId, "6");
+  assert.equal(realTeamOf(state.players["1"]), "good");
+  assert.equal(realTeamOf(state.players["6"]), "evil");
+  const restored = importGame(exportGame(state));
+  if (!restored.ok) assert.fail(restored.error);
+  assert.deepEqual(
+    [restored.state.setup.evilTwinGoodPlayerId, restored.state.setup.evilTwinPlayerId],
+    ["1", "6"],
+  );
 });
 
 test("death-triggered wakes are inserted in their shared priority order", () => {
