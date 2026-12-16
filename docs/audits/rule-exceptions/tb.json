@@ -176,32 +176,6 @@
     }
   },
   {
-    "id": "ROLE-MONK-005",
-    "statement": "Защита Monk предотвращает и другие вредные эффекты способности Demon, например отравление или смену alignment.",
-    "source": {
-      "file": "docs/official/wiki/Monk.r3257.wikitext",
-      "page": "Monk",
-      "revision": 3257,
-      "section": "How to Run"
-    },
-    "status": "non-mechanical-exception",
-    "reason": "The pinned sentence is explicitly other-editions. The engine now applies the Monk's protection to the No Dashii poison in a mixed script; other non-killing Demon effects remain explicit unsupported combinations through the interaction registry.",
-    "evidence": [
-      "wiki: docs/official/wiki/Monk.r3257.wikitext § How to Run — in other editions, Demons may have abilities other than killing.",
-      "test: src/core/engine/mixed.test.ts::the No Dashii poison respects Soldier and Monk protection (MIXED-PROTECTION-01)."
-    ],
-    "review": {
-      "reviewedBy": "Implement823",
-      "reviewedAt": "2026-12-16",
-      "independentReview": "pending",
-      "ownerApproval": "pending",
-      "risk": "low",
-      "expiresOn": "2027-06-30",
-      "disposition": "out-of-scope",
-      "ruleId": "ROLE-MONK-005"
-    }
-  },
-  {
     "id": "ROLE-RAVENKEEPER-005",
     "statement": "Ведущему рекомендуется не позволять игрокам обсуждать свои ночные действия в момент их совершения.",
     "source": {
@@ -243,32 +217,6 @@
       "expiresOn": "2027-06-30",
       "disposition": "out-of-scope",
       "ruleId": "ROLE-SCARLET-WOMAN-003"
-    }
-  },
-  {
-    "id": "ROLE-SOLDIER-002",
-    "statement": "Soldier защищён и от других вредных эффектов способности Demon, например от отравления или смены alignment.",
-    "source": {
-      "file": "docs/official/wiki/Soldier.r3260.wikitext",
-      "page": "Soldier",
-      "revision": 3260,
-      "section": "How to Run"
-    },
-    "status": "non-mechanical-exception",
-    "reason": "The pinned sentence is other-editions. The engine now keeps the Soldier safe from the No Dashii poison in a mixed script; other non-killing Demon effects remain explicit unsupported combinations through the interaction registry.",
-    "evidence": [
-      "wiki: docs/official/wiki/Soldier.r3260.wikitext § How to Run — in other editions.",
-      "test: src/core/engine/mixed.test.ts::the No Dashii poison respects Soldier and Monk protection (MIXED-PROTECTION-01)."
-    ],
-    "review": {
-      "reviewedBy": "Implement823",
-      "reviewedAt": "2026-12-16",
-      "independentReview": "pending",
-      "ownerApproval": "pending",
-      "risk": "low",
-      "expiresOn": "2027-06-30",
-      "disposition": "out-of-scope",
-      "ruleId": "ROLE-SOLDIER-002"
     }
   },
   {

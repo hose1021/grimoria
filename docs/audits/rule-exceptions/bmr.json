@@ -14,9 +14,9 @@
     "covered-but-unmapped": "A current test already asserts the sentence's behaviour, but the mapping/citation is absent or cannot reach a verified row; no product change is needed."
   },
   "counts": {
-    "total": 20,
+    "total": 19,
     "mechanical-gap": 0,
-    "covered-but-unmapped": 4,
+    "covered-but-unmapped": 3,
     "non-mechanical-exception": 16
   },
   "rules": [
@@ -534,33 +534,6 @@
         "expiresOn": "2027-06-30",
         "disposition": "non-mechanical",
         "ruleId": "ROLE-TINKER-006"
-      }
-    },
-    {
-      "id": "ROLE-TINKER-007",
-      "role": "tinker",
-      "statement": "Если Tinker drunk или poisoned, у него нет способности, но Ведущий всё равно может изображать её.",
-      "source": {
-        "file": "docs/official/wiki/Tinker.r3282.wikitext",
-        "page": "Tinker",
-        "revision": 3282,
-        "section": "Summary"
-      },
-      "status": "covered-but-unmapped",
-      "reason": "The mechanical half (an impaired Tinker does not die) is asserted by BMR-TINKER-01; the pinned Tinker.r1782 page has no drunk, poisoned or pretend sentence, so the remaining clause has no source.",
-      "evidence": [
-        "test: src/core/engine/engine.test.ts::a drunk or poisoned Tinker does not die on their night step, as by day (BMR-TINKER-01).",
-        "wiki: docs/official/wiki/Tinker.r3282.wikitext § Summary — no impairment or pretend sentence."
-      ],
-      "review": {
-        "reviewedBy": "Implement823",
-        "reviewedAt": "2026-12-16",
-        "independentReview": "pending",
-        "ownerApproval": "pending",
-        "risk": "medium",
-        "expiresOn": "2027-06-30",
-        "disposition": "evidence-mapped",
-        "ruleId": "ROLE-TINKER-007"
       }
     }
   ]

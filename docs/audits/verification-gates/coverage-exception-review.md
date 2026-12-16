@@ -1,11 +1,16 @@
 # Coverage exception review register (#823)
 
-This record reviews every unresolved coverage exception on `origin/dev`
-`4909295f`: the official rules whose trace status is `ROLE_LEVEL_ONLY` (107) or
-`ENGINE_PARTIAL` (30), and the UI exceptions in `ui-rule-exceptions.json` (99)
-and `ui-contract-exceptions.json` (11). The current tree has 110 UI exceptions,
+This record reviews the unresolved coverage exceptions: the official rules
+whose trace status is `ROLE_LEVEL_ONLY` (105) or `ENGINE_PARTIAL` (29), and the
+UI exceptions in `ui-rule-exceptions.json` (99) and
+`ui-contract-exceptions.json` (10). The current tree has 109 UI exceptions,
 not 111: #816 removed the stale `UI-072` exception after the AL VS AL `/help`
-contract gained its test. No exception in this review is accepted yet.
+contract gained its test, and the #823 remediation mapped the `UI-018` reset
+contract to its existing browser case. The same remediation removed
+`ROLE-TINKER-007` because the pinned Tinker.r3282 source has no such sentence
+(its atomic mapping is recorded in `removed-verification.json`), and mapped
+`ROLE-MONK-005` and `ROLE-SOLDIER-002` after the mixed-script Demon
+protection tests were added. No exception in this review is accepted yet.
 
 ## Per-row registers
 
@@ -35,23 +40,23 @@ Counts below come from each row's `review.disposition` and `review.risk`.
 
 | Register | Rows | Disposition | Risk |
 | --- | ---: | --- | --- |
-| `tb.json` | 14 | 6 non-mechanical; 8 out-of-scope | 14 low |
-| `bmr.json` | 20 | 15 non-mechanical; 4 evidence-mapped; 1 out-of-scope | 16 low; 4 medium |
+| `tb.json` | 12 | 6 non-mechanical; 6 out-of-scope | 12 low |
+| `bmr.json` | 19 | 15 non-mechanical; 3 evidence-mapped; 1 out-of-scope | 16 low; 3 medium |
 | `snv.json` | 52 | 25 non-mechanical; 21 evidence-mapped; 6 out-of-scope | 31 low; 21 medium |
 | `carousel.json` | 6 | 6 evidence-mapped | 6 medium |
 | `shared.json` | 45 | 31 non-mechanical; 9 evidence-mapped; 5 out-of-scope | 36 low; 9 medium |
-| `ui-rule-exceptions.json` | 99 | 79 shared-surface; 16 missing-screen-test; 4 app-internal-surface | 79 low; 20 medium |
-| `ui-contract-exceptions.json` | 11 | 11 missing-screen-test | 11 medium |
+| `ui-rule-exceptions.json` | 99 | 82 shared-surface; 13 missing-screen-test; 4 app-internal-surface | 82 low; 17 medium |
+| `ui-contract-exceptions.json` | 10 | 10 missing-screen-test | 10 medium |
 
-The 137 official entries equal the trace count (`ROLE_LEVEL_ONLY` 107 +
-`ENGINE_PARTIAL` 30): 77 `non-mechanical`, 40 `evidence-mapped` and 20
-`out-of-scope`. There are zero `mechanical-gap` rows. The 110 UI entries are
-99 verified engine rules without a dedicated UI contract plus 11 contracts
+The 134 official entries equal the trace count (`ROLE_LEVEL_ONLY` 105 +
+`ENGINE_PARTIAL` 29): 77 `non-mechanical`, 39 `evidence-mapped` and 18
+`out-of-scope`. There are zero `mechanical-gap` rows. The 109 UI entries are
+99 verified engine rules without a dedicated UI contract plus 10 contracts
 without behavioral evidence.
 
 ## Owner decision and independent review status
 
-All 247 rows are explicitly **pending owner approval** (`ownerApproval:
+All 243 rows are explicitly **pending owner approval** (`ownerApproval:
 "pending"`, `decidedBy: "pending-owner-approval (#825)"`). The owner's #825
 question 2 decides whether these justified exceptions are accepted for v1.0.0;
 this review does not claim that acceptance. The independent PR reviewer must

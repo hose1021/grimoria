@@ -68,10 +68,11 @@
         "section": "Summary"
       },
       "status": "non-mechanical-exception",
-      "reason": "The group cannot listen to a private conversation; the test asserts the exchange is absent from public data, which is the app limit. Table privacy remains player conduct.",
+      "reason": "The group cannot listen to a private conversation; the app keeps the exchange in the private Artist state and a secret log entry, and publicGameView plus every playerSnapshot omit the whole exchange. Table privacy remains player conduct.",
       "evidence": [
-        "test: src/core/engine/snv.test.ts::a host answer to the Dreamer and the Sage changes no game state and stays private (SNV-DREAMER-01, SNV-SAGE-01).",
-        "wiki: docs/official/wiki/Artist.r3348.wikitext § Summary."
+        "test: src/core/engine/snv.test.ts::the Artist records one private yes/no question and spends the ability (SNV-ARTIST-01) — the question and answer stay out of publicGameView and every player projection.",
+        "test: src/core/engine/snv.test.ts::the borrowed Artist's private answer survives reload, undo and redo (SNV-ARTIST-01) — publicGameView and every playerSnapshot are unchanged by the whole exchange and its log entry is secret.",
+        "wiki: docs/official/wiki/Artist.r3348.wikitext § Summary — 'This isn't a public conversation, and the group can't listen in. It's private.'"
       ],
       "review": {
         "reviewedBy": "Implement823",
@@ -630,7 +631,7 @@
       },
       "status": "non-mechanical-exception",
       "reason": "The choice, its timing and the living-target rule are asserted; the remaining clause, publicly declaring that they are the Klutz, is player conduct at the table with no engine state.",
-      "evidence": "src/core/engine/snv.test.ts::the Klutz public choice resolves the game as soon as the Klutz learns of the death (SNV-KLUTZ-01) and ::a recorded Klutz choice finishes the queued step and a dead target does not strand it (SNV-KLUTZ-01); no assertion of the spoken declaration.",
+      "evidence": "src/core/engine/snv.test.ts::the Klutz public choice resolves the game as soon as the Klutz learns of the death (SNV-KLUTZ-01); src/core/engine/snv.test.ts::the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01); no assertion of the spoken declaration.",
       "review": {
         "reviewedBy": "Implement823",
         "reviewedAt": "2026-12-16",

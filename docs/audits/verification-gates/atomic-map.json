@@ -691,6 +691,9 @@
     "ROLE-MONK-004": [
       "TB-MONK-01"
     ],
+    "ROLE-MONK-005": [
+      "TB-MONK-01"
+    ],
     "ROLE-MONK-006": [
       "TB-MONK-01"
     ],
@@ -1048,6 +1051,9 @@
     "ROLE-SOLDIER-001": [
       "TB-SOLDIER-01"
     ],
+    "ROLE-SOLDIER-002": [
+      "TB-SOLDIER-01"
+    ],
     "ROLE-SOLDIER-003": [
       "TB-SOLDIER-01"
     ],
@@ -1104,9 +1110,6 @@
       "BMR-TINKER-01"
     ],
     "ROLE-TINKER-004": [
-      "BMR-TINKER-01"
-    ],
-    "ROLE-TINKER-007": [
       "BMR-TINKER-01"
     ],
     "ROLE-TOWN-CRIER-001": [

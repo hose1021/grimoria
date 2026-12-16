@@ -243,7 +243,7 @@
     },
     {
       "id": "BMR-GOON-01",
-      "reason": "Surface: the shared role card and the night/day outcome card for goon. The rule (Each night, the 1st player to choose you with their ability is drunk until dusk. You become their alignment.) is shown there, but no screen test asserts it; the engine test proves the mechanic: src/core/engine/bmr.test.ts 'the Goon drinks its first chooser until dusk and takes their alignment (BMR-GOON-01)'. Rule id: BMR-GOON-01.",
+      "reason": "Surface: the shared role card, the table host journal and the player handoff. Browser cases goon-alignment (host journal records 'Наёмник теперь злой', the Goon player card shows evil alignment, and the Pukka is drunk) and pukka-goon (a self-poisoned Pukka chooses a sober Goon, the Goon turns evil/drunk and the private alignment card shows only the new alignment) assert the screen behavior; no dedicated UI contract isolates this verified rule. The engine test proves the mechanic: src/core/engine/bmr.test.ts 'the Goon drinks its first chooser until dusk and takes their alignment (BMR-GOON-01)'. Rule id: BMR-GOON-01.",
       "decidedBy": "pending-owner-approval (#825)",
       "date": "2026-12-16",
       "review": {
@@ -371,7 +371,7 @@
     },
     {
       "id": "BMR-PROFESSOR-02",
-      "reason": "Surface: the shared role card and the night/day outcome card for professor. The rule (Once per game, at night*, choose a dead player: if they are a Townsfolk, they are resurrected.) is shown there, but no screen test asserts it; the engine test proves the mechanic: src/core/engine/bmr.test.ts 'the Professor resurrects only a dead Townsfolk (BMR-PROFESSOR-02)'. Rule id: BMR-PROFESSOR-02.",
+      "reason": "Surface: the shared role card and the BMR night outcome controls. Browser case night-resurrection (nightResurrectionNeedsTheAbility) drives the Professor resurrect control and asserts the Gossip is brought back, while the Tinker step offers no resurrection and refuses one with error.51; no dedicated UI contract isolates this verified rule. The engine test proves the mechanic: src/core/engine/bmr.test.ts 'the Professor resurrects only a dead Townsfolk (BMR-PROFESSOR-02)'. Rule id: BMR-PROFESSOR-02.",
       "decidedBy": "pending-owner-approval (#825)",
       "date": "2026-12-16",
       "review": {
@@ -483,7 +483,7 @@
     },
     {
       "id": "BMR-PUKKA-07",
-      "reason": "Surface: the shared role card and the night/day outcome card for pukka. The rule (Each night, choose a player: they are poisoned. The previously poisoned player dies then becomes healthy.) is shown there, but no screen test asserts it; the engine test proves the mechanic: src/core/engine/bmr.test.ts 'a Pukka poisoned by its own poison can choose a sober Goon: it is drunk until dusk and the Goon turns evil (BMR-GOON-01, BMR-PUKKA-07)'. Rule id: BMR-PUKKA-07.",
+      "reason": "Surface: the shared role card and the night/day outcome card for pukka. Browser case pukka-goon (pukkaChoosesGoonWhileSelfPoisoned) seeds the self-poisoned Pukka scenario and asserts the Pukka is impaired by its own poison, chooses a sober Goon without rejection, the Goon turns evil and drunk, and the private alignment card is shown without the chooser; no dedicated UI contract isolates this verified rule. The engine test proves the mechanic: src/core/engine/bmr.test.ts 'a Pukka poisoned by its own poison can choose a sober Goon: it is drunk until dusk and the Goon turns evil (BMR-GOON-01, BMR-PUKKA-07)'. Rule id: BMR-PUKKA-07.",
       "decidedBy": "pending-owner-approval (#825)",
       "date": "2026-12-16",
       "review": {
@@ -531,7 +531,7 @@
     },
     {
       "id": "BMR-ZOMBUUL-02",
-      "reason": "Surface: the shared role card and the night/day outcome card for zombuul. The rule (Each night*, if no-one died today, choose a player: they die. The 1st time you die, you live but register as dead.) is shown there, but no screen test asserts it; the engine test proves the mechanic: src/core/engine/bmr.test.ts 'a registered-dead Zombuul cannot nominate and its vote spends the token (BMR-ZOMBUUL-02)'. Rule id: BMR-ZOMBUUL-02.",
+      "reason": "Surface: the shared role card and the day voting controls. Browser case player-voting asserts a registered-dead Zombuul shows its spent-vote badge and no-ghost-vote marker and is not offered as a nominator; no dedicated UI contract isolates this verified rule. The engine test proves the mechanic: src/core/engine/bmr.test.ts 'a registered-dead Zombuul cannot nominate and its vote spends the token (BMR-ZOMBUUL-02)'. Rule id: BMR-ZOMBUUL-02.",
       "decidedBy": "pending-owner-approval (#825)",
       "date": "2026-12-16",
       "review": {
@@ -787,7 +787,7 @@
     },
     {
       "id": "SNV-JUGGLER-02",
-      "reason": "Surface: the shared role card and the night/day outcome card for juggler. The rule (On your 1st day, publicly guess up to 5 players' characters. That night, you learn how many you got correct.) is shown there, but no screen test asserts it; the engine test proves the mechanic: src/core/engine/snv.test.ts 'the Juggler's answer counts the guesses from the guessing day (SNV-JUGGLER-02)'. Rule id: SNV-JUGGLER-02.",
+      "reason": "Surface: the shared role card and the Juggler day/night panels. Browser case juggler-guesses (jugglerGuessesFromTable) exercises the Juggler day panels, asserts the recorded guess ledgers and correct counts, the night answer step, and the borrowed Juggler's displayed answer; no dedicated UI contract isolates this verified rule. The engine test proves the mechanic: src/core/engine/snv.test.ts 'the Juggler's answer counts the guesses from the guessing day (SNV-JUGGLER-02)'. Rule id: SNV-JUGGLER-02.",
       "decidedBy": "pending-owner-approval (#825)",
       "date": "2026-12-16",
       "review": {
@@ -899,7 +899,7 @@
     },
     {
       "id": "SNV-PITHAG-01",
-      "reason": "Surface: the shared role card and the night/day outcome card for pithag. The rule (Each night*, choose a player & a character they become (if not in play). If a Demon is made, deaths tonight are arbitrary.) is shown there, but no screen test asserts it; the engine test proves the mechanic: src/core/engine/snv.test.ts 'a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)'. Rule id: SNV-PITHAG-01.",
+      "reason": "Surface: the shared role card and the SnV outcome controls. Browser case pithag-deaths (pithagArbitraryDeathReachable) asserts an arbitrary death without a created Demon is refused, drafting a not-in-play Demon exposes the death control, and the death/new Demon reveal apply and replay/undo on screen; no dedicated UI contract isolates this verified rule. The engine test proves the mechanic: src/core/engine/snv.test.ts 'a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)'. Rule id: SNV-PITHAG-01.",
       "decidedBy": "pending-owner-approval (#825)",
       "date": "2026-12-16",
       "review": {
@@ -1059,7 +1059,7 @@
     },
     {
       "id": "SNV-VORTOX-03",
-      "reason": "Surface: the shared role card and the night/day outcome card for vortox. The rule (Each night*, choose a player: they die. Townsfolk abilities yield false info. Each day, if no-one is executed, evil wins.) is shown there, but no screen test asserts it; the engine test proves the mechanic: src/core/engine/snv.test.ts 'a Sects & Violets Demon's outcome refuses a death outside the chosen target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)'. Rule id: SNV-VORTOX-03.",
+      "reason": "Surface: the shared role card and the SnV night outcome controls. Browser case sv-demon-prefill (svDemonOutcomePrefill) seeds a Vortox game and asserts the chosen target is pre-marked as the mandatory death, an unchosen seat is not offered as a death, and the mandatory chosen death cannot be cleared; no dedicated UI contract isolates this verified rule. The engine test proves the mechanic: src/core/engine/snv.test.ts 'a Sects & Violets Demon's outcome refuses a death outside the chosen target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)'. Rule id: SNV-VORTOX-03.",
       "decidedBy": "pending-owner-approval (#825)",
       "date": "2026-12-16",
       "review": {
@@ -1075,7 +1075,7 @@
     },
     {
       "id": "SYS-EFFECTS-02",
-      "reason": "Surface: the status-badge row on the table. The rule (Spy/Recluse registration) is shown there, but no screen test asserts this badge state; the engine test proves the mechanic: src/core/engine/engine.test.ts 'Spy and Recluse registrations are explicit host choices (TB-RECLUSE-01, SYS-EFFECTS-02)'. Rule id: SYS-EFFECTS-02.",
+      "reason": "Surface: the table registration controls and host choices. Browser cases tb-wake-registration and adjudication-persistence assert the Spy/Recluse registration checkbox/control, its presence or absence by poisoning, the recorded registration choice, and the legal Recluse-as-Demon registration for the Slayer shot; no dedicated UI contract lists this verified rule. The engine test proves the mechanic: src/core/engine/engine.test.ts 'Spy and Recluse registrations are explicit host choices (TB-RECLUSE-01, SYS-EFFECTS-02)'. Rule id: SYS-EFFECTS-02.",
       "decidedBy": "pending-owner-approval (#825)",
       "date": "2026-12-16",
       "review": {
@@ -1083,9 +1083,9 @@
         "reviewedAt": "2026-12-16",
         "independentReview": "pending",
         "ownerApproval": "pending",
-        "risk": "medium",
+        "risk": "low",
         "expiresOn": "2027-06-30",
-        "disposition": "missing-screen-test",
+        "disposition": "shared-surface",
         "ruleId": "SYS-EFFECTS-02"
       }
     },
@@ -1219,7 +1219,7 @@
     },
     {
       "id": "SYS-INTEL-04",
-      "reason": "Surface: the intel notebook reads and ranks this app rule; no screen test asserts it, and the asserting test proves the mechanic: src/application/intel/poison-ranking.test.ts. Rule id: SYS-INTEL-04.",
+      "reason": "Surface: the /intel notebook poison ranking. Browser case intel-notebook (checkIntelNotebook) asserts poison leaders/ties, data-intel-poison and the intelPoisonBasis_claim basis and clue ranking on screen; no dedicated UI contract lists this app-internal rule. The asserting test proves the ranking mechanic: src/application/intel/poison-ranking.test.ts 'The same night's public ability demonstration outranks an unsupported claim and keeps the alternative visible (SYS-INTEL-04)'. Rule id: SYS-INTEL-04.",
       "decidedBy": "pending-owner-approval (#825)",
       "date": "2026-12-16",
       "review": {
@@ -1235,7 +1235,7 @@
     },
     {
       "id": "SYS-SCRIPTS-08",
-      "reason": "Surface: the support label in /bag and /secrets. The rule (Jinx interactions) is shown there, but no test asserts this support level or detail on the screen; the engine test proves the mechanic: src/core/model/support.test.ts 'the jinx table is versioned and every applicable pair has a source and a reason (SYS-SCRIPTS-08)'. Rule id: SYS-SCRIPTS-08.",
+      "reason": "Surface: the support label in /bag and /secrets. Browser case verified-jinx asserts the jinxed pool is shown as automatic and the verified jinx pair is not listed as a gap on /bag, and mixed-script asserts the manual/automatic mix modes; no dedicated UI contract lists this verified rule. The engine test proves the mechanic: src/core/model/support.test.ts 'the jinx table is versioned and every applicable pair has a source and a reason (SYS-SCRIPTS-08)'. Rule id: SYS-SCRIPTS-08.",
       "decidedBy": "pending-owner-approval (#825)",
       "date": "2026-12-16",
       "review": {
@@ -1243,15 +1243,15 @@
         "reviewedAt": "2026-12-16",
         "independentReview": "pending",
         "ownerApproval": "pending",
-        "risk": "medium",
+        "risk": "low",
         "expiresOn": "2027-06-30",
-        "disposition": "missing-screen-test",
+        "disposition": "shared-surface",
         "ruleId": "SYS-SCRIPTS-08"
       }
     },
     {
       "id": "SYS-SCRIPTS-09",
-      "reason": "Surface: the support label in /bag and /secrets. The rule (Unknown character or version conflict) is shown there, but no test asserts this support level or detail on the screen; the engine test proves the mechanic: src/core/engine/commands.test.ts 'unsupported ruleset versions are rejected before any mutation (SYS-SCRIPTS-09)'. Rule id: SYS-SCRIPTS-09.",
+      "reason": "Surface: the support label in /bag and /secrets. Browser case script-refusal-language asserts the translated unknown-character script refusal and the refused character name in the /bag script preview, but the version-conflict branch has no screen test; no dedicated UI contract lists this verified rule. The engine test proves the mechanic: src/core/engine/commands.test.ts 'unsupported ruleset versions are rejected before any mutation (SYS-SCRIPTS-09)'. Rule id: SYS-SCRIPTS-09.",
       "decidedBy": "pending-owner-approval (#825)",
       "date": "2026-12-16",
       "review": {
@@ -1299,7 +1299,7 @@
     },
     {
       "id": "SYS-STATE-05",
-      "reason": "Surface: the save status and undo dock. The rule (Save versioning and migration) is shown there, but no screen test asserts this storage behavior; the engine test proves the mechanic: src/entry/store.test.ts 'a v3 save migrates to v4 with the Trouble Brewing script (SYS-STATE-05)'. Rule id: SYS-STATE-05.",
+      "reason": "Surface: the save status and undo dock. Browser case corrupt-save-recovery (corruptSaveAndLegacyFallback) seeds a v3 save and asserts it boots as v4, gets the Trouble Brewing script, records the v3 migration, writes pg.game.v4 and preserves the legacy key, and also exercises corrupt-save backup and recovery; no dedicated UI contract lists this verified rule. The engine test proves the mechanic: src/entry/store.test.ts 'a v3 save migrates to v4 with the Trouble Brewing script (SYS-STATE-05)'. Rule id: SYS-STATE-05.",
       "decidedBy": "pending-owner-approval (#825)",
       "date": "2026-12-16",
       "review": {
@@ -1307,9 +1307,9 @@
         "reviewedAt": "2026-12-16",
         "independentReview": "pending",
         "ownerApproval": "pending",
-        "risk": "medium",
+        "risk": "low",
         "expiresOn": "2027-06-30",
-        "disposition": "missing-screen-test",
+        "disposition": "shared-surface",
         "ruleId": "SYS-STATE-05"
       }
     },
@@ -1379,7 +1379,7 @@
     },
     {
       "id": "TB-DRUNK-01",
-      "reason": "Surface: the bag Drunk mask and the secrets false-information pair. UI-011 and UI-025 are excepted, so no screen test proves the shown character or the false pair; the engine test proves the mask rule: src/core/engine/setup.test.ts 'the Drunk and Lunatic masks never become bluffs or public information (TB-DRUNK-01)'. Rule id: TB-DRUNK-01.",
+      "reason": "Surface: the table seat/handoff shown character and the bag/secrets setup surfaces. Browser case drunk-slayer asserts the actual Drunk has a host-only badge, the seat and handoff show the shown role (Slayer) while no Slayer action is offered, and the real Drunk role is not shown; public/player projection tests cover privacy. The bag Drunk mask (UI-011) and Secrets false-pair row (UI-025) remain excepted contracts without a dedicated screen test, so the exception narrows to those unasserted setup surfaces. The engine test proves the mask rule: src/core/engine/setup.test.ts 'the Drunk and Lunatic masks never become bluffs or public information (TB-DRUNK-01)'. Rule id: TB-DRUNK-01.",
       "decidedBy": "pending-owner-approval (#825)",
       "date": "2026-12-16",
       "review": {
@@ -1411,7 +1411,7 @@
     },
     {
       "id": "TB-MAYOR-01",
-      "reason": "Surface: the shared role card and the night/day outcome card for mayor. The rule (If only 3 players live & no execution occurs, your team wins. If you die at night, another player might die instead.) is shown there, but no screen test asserts it; the engine test proves the mechanic: src/core/engine/engine.test.ts 'Saint loses on execution and Mayor wins at three alive without execution (TB-MAYOR-01, TB-SAINT-01)'. Rule id: TB-MAYOR-01.",
+      "reason": "Surface: the shared role card and the day/night outcome controls. Browser cases mayor-redirect (mayorRedirectIsAsked) and adjudication-persistence assert the Mayor redirect host choice, the blocked step, the allowed outcomes (including letting the Mayor die), and replay/undo on screen; the win-at-three branch is asserted only by the engine test, and no dedicated UI contract isolates this verified rule. The engine test proves the win rule: src/core/engine/engine.test.ts 'Saint loses on execution and Mayor wins at three alive without execution (TB-MAYOR-01, TB-SAINT-01)'. Rule id: TB-MAYOR-01.",
       "decidedBy": "pending-owner-approval (#825)",
       "date": "2026-12-16",
       "review": {
@@ -1459,7 +1459,7 @@
     },
     {
       "id": "TB-RECLUSE-01",
-      "reason": "Surface: the shared role card and the night/day outcome card for recluse. The rule (You might register as evil & as a Minion or Demon, even if dead.) is shown there, but no screen test asserts it; the engine test proves the mechanic: src/core/engine/engine.test.ts 'Spy and Recluse registrations are explicit host choices (TB-RECLUSE-01, SYS-EFFECTS-02)'. Rule id: TB-RECLUSE-01.",
+      "reason": "Surface: the shared role card and the registration controls. Browser cases tb-wake-registration and adjudication-persistence assert the registration checkbox/control, its presence or absence by poisoning, that the chosen registration is recorded, and the Recluse-as-Demon registration for the Slayer shot; no dedicated UI contract isolates this verified rule. The engine test proves the mechanic: src/core/engine/engine.test.ts 'Spy and Recluse registrations are explicit host choices (TB-RECLUSE-01, SYS-EFFECTS-02)'. Rule id: TB-RECLUSE-01.",
       "decidedBy": "pending-owner-approval (#825)",
       "date": "2026-12-16",
       "review": {
@@ -1475,7 +1475,7 @@
     },
     {
       "id": "TB-RECLUSE-02",
-      "reason": "Surface: the shared role card and the night/day outcome card for recluse. The rule (You might register as evil & as a Minion or Demon, even if dead.) is shown there, but no screen test asserts it; the engine test proves the mechanic: src/core/engine/engine.test.ts 'a Recluse registers as evil, a Minion or a Demon and a Spy as good, a Townsfolk or an Outsider even when dead (TB-RECLUSE-02, TB-SPY-01)'. Rule id: TB-RECLUSE-02.",
+      "reason": "Surface: the shared role card and the registration controls. Browser cases tb-wake-registration (the Recluse evil registration control/value) and adjudication-persistence (the legal Recluse Demon registration for the Slayer shot) assert the screen registration values; no dedicated UI contract isolates this verified rule. The engine test proves the mechanic: src/core/engine/engine.test.ts 'a Recluse registers as evil, a Minion or a Demon and a Spy as good, a Townsfolk or an Outsider even when dead (TB-RECLUSE-02, TB-SPY-01)'. Rule id: TB-RECLUSE-02.",
       "decidedBy": "pending-owner-approval (#825)",
       "date": "2026-12-16",
       "review": {

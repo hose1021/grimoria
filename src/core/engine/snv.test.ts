@@ -7072,6 +7072,8 @@ test("a poisoned Mathematician still counts zero when its only mark is its own (
 test("the Artist records one private yes/no question and spends the ability (SNV-ARTIST-01)", () => {
   const state = make({ 1: "artist", 6: "pithag", 7: "fanggu" }, { count: 7 });
   dayOne(state);
+  const publicBefore = publicGameView(state);
+  const seatsBefore = state.order.map((_, seat) => playerSnapshot(state, seat));
   const first = applyCommand(state, {
     id: "artist-1",
     type: "artistQuestion",
@@ -7098,6 +7100,22 @@ test("the Artist records one private yes/no question and spends the ability (SNV
     JSON.stringify(publicGameView(state)).includes("brown chair"),
     false,
     "the private question stays out of public data",
+  );
+  assert.deepEqual(
+    publicGameView(state),
+    publicBefore,
+    "the whole exchange leaves the public projection unchanged",
+  );
+  assert.deepEqual(
+    state.order.map((_, seat) => playerSnapshot(state, seat)),
+    seatsBefore,
+    "the whole exchange leaves every player projection unchanged",
+  );
+  assert.ok(
+    state.log
+      .filter((entry) => entry.detail?.includes("brown chair"))
+      .every((entry) => entry.secret === true),
+    "any log line naming the question is secret",
   );
 
   const replayed = replay(state.journal);

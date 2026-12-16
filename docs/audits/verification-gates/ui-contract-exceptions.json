@@ -3,7 +3,7 @@
   "exceptions": [
     {
       "id": "UI-007",
-      "reason": "The count stepper is a local control. setup.test.ts asserts the 5-15 bound and the value reaches bagUpdate, but no browser case isolates the stepper.",
+      "reason": "Browser case bag (legacyBag) clicks the [data-count] stepper and asserts the selected tokens are kept, and phone acceptance clicks [data-count] twice and asserts setup.count changes by +2, so the stepper's count updates are screen-exercised. The contract's CONTRACT_TESTED evidence has no src/ui test naming SYS-SETUP-01, and the 5-15 range bound/cancelled-confirmation refusal is only asserted by src/core/engine/setup.test.ts, not on screen; the exception narrows to that unasserted bound/cancel screen behavior. Rule id: UI-007.",
       "decidedBy": "pending-owner-approval (#825)",
       "date": "2026-12-16",
       "review": {
@@ -50,24 +50,8 @@
       }
     },
     {
-      "id": "UI-018",
-      "reason": "A roster reset during a running game is guarded by lifecycle.test.ts. The UI only renders the rejection, and no focused case covers that transition.",
-      "decidedBy": "pending-owner-approval (#825)",
-      "date": "2026-12-16",
-      "review": {
-        "reviewedBy": "Implement823",
-        "reviewedAt": "2026-12-16",
-        "independentReview": "pending",
-        "ownerApproval": "pending",
-        "risk": "medium",
-        "expiresOn": "2027-06-30",
-        "disposition": "missing-screen-test",
-        "ruleId": "UI-018"
-      }
-    },
-    {
       "id": "UI-025",
-      "reason": "The Drunk's false information pair is a secrets-screen value. The engine test asserts the pair; the screen has no dedicated behavior test.",
+      "reason": "src/ui/screens/secrets-options.test.ts 'a Drunk shown an information role may be told any role of that team' tests the forDrunk option list and secrets-contract.test.ts covers the related obligation logic. The Secrets screen's own rendering and validation of the Drunk false-pair row has no dedicated component or browser test, so the exception narrows to that unasserted screen gap. Rule id: UI-025.",
       "decidedBy": "pending-owner-approval (#825)",
       "date": "2026-12-16",
       "review": {

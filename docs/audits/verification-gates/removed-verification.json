@@ -9,6 +9,7 @@
     "SETUP-004": "#221: the non-SYS shared engine row failed the matrix/acceptance contract; the official rule stays covered with its existing test until a SYS- row is added.",
     "STATUS-001": "#221: the non-SYS shared engine row failed the matrix/acceptance contract; the official rule stays covered with its existing test until a SYS- row is added.",
     "STATUS-009": "#221: the non-SYS shared engine row failed the matrix/acceptance contract; the official rule stays covered with its existing test until a SYS- row is added.",
-    "STATUS-016": "#221: the non-SYS shared engine row failed the matrix/acceptance contract; the official rule stays covered with its existing test until a SYS- row is added."
+    "STATUS-016": "#221: the non-SYS shared engine row failed the matrix/acceptance contract; the official rule stays covered with its existing test until a SYS- row is added.",
+    "ROLE-TINKER-007": "#823 independent row review: the pinned Tinker.r3282 Summary has no drunk/poisoned/pretend sentence (the row cited absent Tinker.r1782 and restated the generic States rules already covered by STATUS-002/STATUS-003/ST-004), so the unsupported official rule and its atomic mapping are removed."
   }
 }

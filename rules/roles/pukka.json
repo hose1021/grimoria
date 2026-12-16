@@ -16,6 +16,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Pukka poisons immediately and kills the previous victim next night (BMR-PUKKA-01, BMR-PUKKA-04)"
+        },
+        {
+          "file": "src/core/roles/pukka/role.test.ts",
+          "name": "a protected Pukka target is not poisoned and a protected self-choice resolves the previous death (BMR-PUKKA-01, BMR-PUKKA-06)"
         }
       ]
     },
@@ -110,6 +114,10 @@
         {
           "file": "src/core/roles/pukka/role.test.ts",
           "name": "a Pukka self-target suspends the previous death and releases other poisons (BMR-PUKKA-06)"
+        },
+        {
+          "file": "src/core/roles/pukka/role.test.ts",
+          "name": "a protected Pukka target is not poisoned and a protected self-choice resolves the previous death (BMR-PUKKA-01, BMR-PUKKA-06)"
         }
       ]
     },

@@ -3324,22 +3324,6 @@
     }
   },
   {
-    "id": "ROLE-TINKER-007",
-    "statement": "Если Tinker drunk или poisoned, у него нет способности, но Ведущий всё равно может изображать её.",
-    "category": "ROLE-TINKER",
-    "classification": "CONDITIONAL",
-    "role": "tinker",
-    "source": {
-      "file": "docs/official/wiki/Tinker.r3282.wikitext",
-      "page": "Tinker",
-      "revision": 3282,
-      "section": "Summary"
-    },
-    "related": [
-      "STATUS-002"
-    ]
-  },
-  {
     "id": "ROLE-ZOMBUUL-001",
     "statement": "Каждую ночь, кроме первой, если сегодня никто не умер, Zombuul выбирает игрока, и тот умирает.",
     "category": "ROLE-ZOMBUUL",

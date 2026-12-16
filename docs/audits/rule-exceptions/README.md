@@ -50,5 +50,5 @@ a non-empty reason, requires the review metadata, requires test evidence for
 `covered-but-unmapped`, and checks any recorded `counts`/`count` metadata
 against the entries. It runs in `npm run verify` and CI.
 
-The register does not claim 536/536 verified sentences. It makes every remaining
+The register does not claim 535/535 verified sentences. It makes every remaining
 sentence either evidenced or explicitly non-mechanical with a pinned source.
