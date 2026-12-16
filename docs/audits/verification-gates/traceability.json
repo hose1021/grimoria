@@ -18797,11 +18797,19 @@
         },
         {
           "file": "src/core/engine/mixed.test.ts",
+          "name": "an unresolved standing Pukka poison resumes at dawn after protection ends (TB-MONK-01, BMR-PUKKA-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
           "name": "the Monk's protection and the Soldier stop the Pukka's poison (TB-MONK-01, TB-SOLDIER-01)"
         },
         {
           "file": "src/core/engine/mixed.test.ts",
           "name": "the Monk's protection prevents the Pukka's delayed death and clears the poison (TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the real Monk step suspends the standing Pukka poison and the Pukka step clears it (TB-MONK-01, BMR-PUKKA-01)"
         },
         {
           "file": "src/core/roles/monk/role.test.ts",
@@ -18881,11 +18889,19 @@
         },
         {
           "file": "src/core/engine/mixed.test.ts",
+          "name": "an unresolved standing Pukka poison resumes at dawn after protection ends (TB-MONK-01, BMR-PUKKA-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
           "name": "the Monk's protection and the Soldier stop the Pukka's poison (TB-MONK-01, TB-SOLDIER-01)"
         },
         {
           "file": "src/core/engine/mixed.test.ts",
           "name": "the Monk's protection prevents the Pukka's delayed death and clears the poison (TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the real Monk step suspends the standing Pukka poison and the Pukka step clears it (TB-MONK-01, BMR-PUKKA-01)"
         },
         {
           "file": "src/core/roles/monk/role.test.ts",
@@ -18965,11 +18981,19 @@
         },
         {
           "file": "src/core/engine/mixed.test.ts",
+          "name": "an unresolved standing Pukka poison resumes at dawn after protection ends (TB-MONK-01, BMR-PUKKA-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
           "name": "the Monk's protection and the Soldier stop the Pukka's poison (TB-MONK-01, TB-SOLDIER-01)"
         },
         {
           "file": "src/core/engine/mixed.test.ts",
           "name": "the Monk's protection prevents the Pukka's delayed death and clears the poison (TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the real Monk step suspends the standing Pukka poison and the Pukka step clears it (TB-MONK-01, BMR-PUKKA-01)"
         },
         {
           "file": "src/core/roles/monk/role.test.ts",
@@ -19049,11 +19073,19 @@
         },
         {
           "file": "src/core/engine/mixed.test.ts",
+          "name": "an unresolved standing Pukka poison resumes at dawn after protection ends (TB-MONK-01, BMR-PUKKA-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
           "name": "the Monk's protection and the Soldier stop the Pukka's poison (TB-MONK-01, TB-SOLDIER-01)"
         },
         {
           "file": "src/core/engine/mixed.test.ts",
           "name": "the Monk's protection prevents the Pukka's delayed death and clears the poison (TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the real Monk step suspends the standing Pukka poison and the Pukka step clears it (TB-MONK-01, BMR-PUKKA-01)"
         },
         {
           "file": "src/core/roles/monk/role.test.ts",
@@ -19133,11 +19165,19 @@
         },
         {
           "file": "src/core/engine/mixed.test.ts",
+          "name": "an unresolved standing Pukka poison resumes at dawn after protection ends (TB-MONK-01, BMR-PUKKA-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
           "name": "the Monk's protection and the Soldier stop the Pukka's poison (TB-MONK-01, TB-SOLDIER-01)"
         },
         {
           "file": "src/core/engine/mixed.test.ts",
           "name": "the Monk's protection prevents the Pukka's delayed death and clears the poison (TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the real Monk step suspends the standing Pukka poison and the Pukka step clears it (TB-MONK-01, BMR-PUKKA-01)"
         },
         {
           "file": "src/core/roles/monk/role.test.ts",
@@ -19217,11 +19257,19 @@
         },
         {
           "file": "src/core/engine/mixed.test.ts",
+          "name": "an unresolved standing Pukka poison resumes at dawn after protection ends (TB-MONK-01, BMR-PUKKA-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
           "name": "the Monk's protection and the Soldier stop the Pukka's poison (TB-MONK-01, TB-SOLDIER-01)"
         },
         {
           "file": "src/core/engine/mixed.test.ts",
           "name": "the Monk's protection prevents the Pukka's delayed death and clears the poison (TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the real Monk step suspends the standing Pukka poison and the Pukka step clears it (TB-MONK-01, BMR-PUKKA-01)"
         },
         {
           "file": "src/core/roles/monk/role.test.ts",
@@ -23034,6 +23082,14 @@
           "name": "the Pukka poisons immediately and kills the previous victim next night (BMR-PUKKA-01, BMR-PUKKA-04)"
         },
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "an unresolved standing Pukka poison resumes at dawn after protection ends (TB-MONK-01, BMR-PUKKA-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the real Monk step suspends the standing Pukka poison and the Pukka step clears it (TB-MONK-01, BMR-PUKKA-01)"
+        },
+        {
           "file": "src/core/roles/pukka/role.test.ts",
           "name": "a protected Pukka target is not poisoned and a protected self-choice resolves the previous death (BMR-PUKKA-01, BMR-PUKKA-06)"
         }
@@ -23073,6 +23129,14 @@
           "name": "the Pukka poisons immediately and kills the previous victim next night (BMR-PUKKA-01, BMR-PUKKA-04)"
         },
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "an unresolved standing Pukka poison resumes at dawn after protection ends (TB-MONK-01, BMR-PUKKA-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the real Monk step suspends the standing Pukka poison and the Pukka step clears it (TB-MONK-01, BMR-PUKKA-01)"
+        },
+        {
           "file": "src/core/roles/pukka/role.test.ts",
           "name": "a protected Pukka target is not poisoned and a protected self-choice resolves the previous death (BMR-PUKKA-01, BMR-PUKKA-06)"
         }
@@ -23110,6 +23174,14 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Pukka poisons immediately and kills the previous victim next night (BMR-PUKKA-01, BMR-PUKKA-04)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "an unresolved standing Pukka poison resumes at dawn after protection ends (TB-MONK-01, BMR-PUKKA-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the real Monk step suspends the standing Pukka poison and the Pukka step clears it (TB-MONK-01, BMR-PUKKA-01)"
         },
         {
           "file": "src/core/roles/pukka/role.test.ts",
@@ -23307,6 +23379,14 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Pukka poisons immediately and kills the previous victim next night (BMR-PUKKA-01, BMR-PUKKA-04)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "an unresolved standing Pukka poison resumes at dawn after protection ends (TB-MONK-01, BMR-PUKKA-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the real Monk step suspends the standing Pukka poison and the Pukka step clears it (TB-MONK-01, BMR-PUKKA-01)"
         },
         {
           "file": "src/core/roles/pukka/role.test.ts",
@@ -35789,6 +35869,14 @@
         {
           "file": "src/core/roles/pukka/role.test.ts",
           "name": "a protected Pukka target is not poisoned and a protected self-choice resolves the previous death (BMR-PUKKA-01, BMR-PUKKA-06)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the real Monk step suspends the standing Pukka poison and the Pukka step clears it (TB-MONK-01, BMR-PUKKA-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "an unresolved standing Pukka poison resumes at dawn after protection ends (TB-MONK-01, BMR-PUKKA-01)"
         }
       ],
       "source": "registry"
@@ -39744,6 +39832,14 @@
         {
           "file": "src/core/engine/mixed.test.ts",
           "name": "the Monk's protection prevents the Pukka's delayed death and clears the poison (TB-MONK-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the real Monk step suspends the standing Pukka poison and the Pukka step clears it (TB-MONK-01, BMR-PUKKA-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "an unresolved standing Pukka poison resumes at dawn after protection ends (TB-MONK-01, BMR-PUKKA-01)"
         },
         {
           "file": "src/core/engine/mixed.test.ts",

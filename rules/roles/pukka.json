@@ -20,6 +20,14 @@
         {
           "file": "src/core/roles/pukka/role.test.ts",
           "name": "a protected Pukka target is not poisoned and a protected self-choice resolves the previous death (BMR-PUKKA-01, BMR-PUKKA-06)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "the real Monk step suspends the standing Pukka poison and the Pukka step clears it (TB-MONK-01, BMR-PUKKA-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "an unresolved standing Pukka poison resumes at dawn after protection ends (TB-MONK-01, BMR-PUKKA-01)"
         }
       ]
     },

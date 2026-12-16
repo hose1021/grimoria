@@ -4467,6 +4467,11 @@
       "name": "standalone rule identities never acquire another follow-up, while .16 enables all three"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::standing Pukka poison obeys protection only from the successor identity",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "standing Pukka poison obeys protection only from the successor identity"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::the command-contract identity is the only one that enforces the four audited contracts",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "the command-contract identity is the only one that enforces the four audited contracts"
@@ -6902,6 +6907,11 @@
       "name": "a Fang Gu redirected from the Mayor onto a Monk-protected Outsider neither kills nor jumps (TB-MAYOR-01, SNV-FANGGU-01)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::a journal recorded before the Pukka protection lifecycle identity keeps its standing poison (TB-MONK-01, BMR-PUKKA-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a journal recorded before the Pukka protection lifecycle identity keeps its standing poison (TB-MONK-01, BMR-PUKKA-01)"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::a living Vortox wins a mixed day with no execution (MIXED-VICTORY-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a living Vortox wins a mixed day with no execution (MIXED-VICTORY-01)"
@@ -7027,6 +7037,11 @@
       "name": "an unknown character stays explicitly unsupported (MIXED-SAFETY-01)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::an unresolved standing Pukka poison resumes at dawn after protection ends (TB-MONK-01, BMR-PUKKA-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "an unresolved standing Pukka poison resumes at dawn after protection ends (TB-MONK-01, BMR-PUKKA-01)"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::cross-edition abilities apply through the same effect graph and replay (MIXED-EFFECT-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "cross-edition abilities apply through the same effect graph and replay (MIXED-EFFECT-01)"
@@ -7085,6 +7100,11 @@
       "key": "src/core/engine/mixed.test.ts::the real Monk step reconciles the No Dashii poison, which resumes at dawn (MIXED-PROTECTION-03)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "the real Monk step reconciles the No Dashii poison, which resumes at dawn (MIXED-PROTECTION-03)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::the real Monk step suspends the standing Pukka poison and the Pukka step clears it (TB-MONK-01, BMR-PUKKA-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "the real Monk step suspends the standing Pukka poison and the Pukka step clears it (TB-MONK-01, BMR-PUKKA-01)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::the real Monk step suspends the Vigormortis standing poison and dawn restores it (MIXED-PROTECTION-04)",

@@ -32,7 +32,13 @@ import {
 } from "./effects.ts";
 import { characterChoices } from "./information-facts.ts";
 import { keepDemonAsleep } from "./bmr.ts";
-import { delayPukkaDeath, poisonPukkaPlayer, pukkaPendings, resolvePukkaDeath } from "./pukka.ts";
+import {
+  clearPukkaEffect,
+  delayPukkaDeath,
+  poisonPukkaPlayer,
+  pukkaPendings,
+  resolvePukkaDeath,
+} from "./pukka.ts";
 import { writesTrueInnkeeperNote } from "./command-versions.ts";
 
 /** The host's answers for one step. The command path has validated them. */
@@ -259,7 +265,7 @@ function applyEffect(
         if (candidate.kind !== "poison" || candidate.pukka !== true) continue;
         if (candidate.sourceId !== actorId) continue;
         if (candidate.targetId === effect.keepPlayerId) continue;
-        candidate.active = false;
+        clearPukkaEffect(candidate);
       }
       return null;
     case "resolve-death": {
