@@ -8446,16 +8446,27 @@ async function mayorRedirectIsAsked() {
   await page.locator('[data-table-dock] [data-blocker-reason="redirect"]').waitFor();
   await page.locator('[data-act="complete"]').click();
   const confirm = page.locator('[data-act="step-confirm"]');
-  assert.equal(await select.inputValue(), "");
-  assert.equal(await confirm.isDisabled(), true);
-  assert.equal(await select.locator('option[value="1"]').count(), 0);
+  assert.equal(await select.inputValue(), "", "the Minion redirect starts unanswered");
+  assert.equal(await confirm.isDisabled(), true, "the step waits for the redirect");
+  assert.equal(
+    await select.locator('option[value="1"]').count(),
+    0,
+    "the Mayor is not a replacement for the Minion",
+  );
   assert.equal(await select.locator('option[value="none"]').count(), 1);
   await select.selectOption("6");
   const poison = page.locator("select[data-bmr-poison]");
-  assert.equal(await poison.inputValue(), "");
-  assert.equal(await confirm.isDisabled(), true);
-  await poison.selectOption("5");
-  assert.equal(await confirm.isDisabled(), false);
+  assert.equal(
+    await poison.inputValue(),
+    "1",
+    "the Soldier is immune, so the Mayor is the only poison neighbour",
+  );
+  assert.equal(
+    await poison.locator('option[value="5"]').count(),
+    0,
+    "the protected Soldier is not a poison choice",
+  );
+  assert.equal(await confirm.isDisabled(), false, "the sole poison choice enables confirm");
   await select.selectOption("2");
   assert.equal(await poison.count(), 0, "a dead replacement leaves no poison choice");
   assert.equal(await confirm.isDisabled(), false);
