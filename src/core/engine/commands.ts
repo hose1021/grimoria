@@ -967,6 +967,7 @@ function runDraft(
   fingerprint: string,
   at: Date,
   runtime: Runtime,
+  mode: "live" | "replay" = "live",
 ) {
   const draft = clone(state);
   const atIso = at.toISOString();
@@ -975,6 +976,7 @@ function runDraft(
   const ports: CommandExecutionContext = {
     ...commandPorts(seedText, at, runtime),
     rulesetVersion: commandVersion(command),
+    replaying: mode === "replay",
   };
   let outcome: DomainOutcome;
   try {
@@ -1132,6 +1134,7 @@ export function applyCommand(
   state: GameState,
   command: Command,
   runtime = defaultRuntime,
+  mode: "live" | "replay" = "live",
 ): CommandResult {
   const normalized = normalizeCommand(command);
   if (!normalized.ok)
@@ -1159,7 +1162,7 @@ export function applyCommand(
   }
 
   const at = resolveTimestamp(command, fingerprint, state, false, runtime);
-  const { outcome, draft } = runDraft(state, command, fingerprint, at, runtime);
+  const { outcome, draft } = runDraft(state, command, fingerprint, at, runtime, mode);
   if (!outcome.ok) {
     if (outcome.status === COMMAND_STATUS.CHOICE) return outcome as CommandResult;
     return outcome as CommandResult;

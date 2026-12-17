@@ -36,11 +36,29 @@ type PendingChoice = { caseId: Parameters<typeof recordHostChoice>[1]; detail: s
 function validateGiven(
   state: GameState,
   step: NightStep,
-  info: { kind?: string; needsChoice?: boolean; options?: unknown[]; impaired?: boolean },
+  info: {
+    kind?: string;
+    needsChoice?: boolean;
+    options?: unknown[];
+    impaired?: boolean;
+    falsifiedSuffix?: boolean;
+  },
   options: NightOptions,
   version?: string,
 ): { rejection: Record<string, unknown> } | { pending: PendingChoice | null } {
   const hasOptions = Array.isArray(info.options) && info.options.length > 0;
+  // An empty seat pool or free text must not bypass a mandatory false
+  // player choice. The private card shows the selected seat, not a template.
+  if (
+    step.roleId === "bountyhunter" &&
+    filtersBountyHunterAnswers(version) &&
+    options.given &&
+    (info.kind === "none" ||
+      (info.falsifiedSuffix &&
+        (!hasOptions || options.given.kind !== "player" || options.given.answerText)))
+  ) {
+    return { rejection: givenRejected(info) };
+  }
   const pairKind = info.kind === "role-pair" || info.kind === "player-pair";
   // A checked pair without a legal option must not fall through to the
   // free-text path: an empty list can never admit an answer.
@@ -106,6 +124,7 @@ import { nightAt, addLog, insertStepInto, setStepNote, stepKey } from "./context
 import { isChangeReveal, isRevealStep } from "../model/reveal.ts";
 import { lifecycleGuard } from "./lifecycle.ts";
 import {
+  filtersBountyHunterAnswers,
   protectsFromDemonHarm,
   queuesChangeReveals,
   recordsStepChoice,
@@ -116,6 +135,7 @@ import {
   enforcesSvCommandContracts,
   resolvesSvMayorRedirect,
   requiresGamblerGuess,
+  recordsAlHadikhiaTargetsOnly,
 } from "./command-versions.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { systemPorts } from "../model/ports.ts";
@@ -905,6 +925,10 @@ export function completeStep(
   }
 
   if (step.roleId === "alhadikhia" && step.kind === "role") {
+    // v0.21.0 had no outcomes on this step. Preserve its exact shape and
+    // secret step log, not an invented set of choices or an extra public log.
+    if (recordsAlHadikhiaTargetsOnly(ports.rulesetVersion) && options.liveChoices === undefined)
+      return finishStep(state, step, options, targets, at, ports);
     const choiceError = alHadikhiaChoiceError(targets, options.liveChoices);
     if (choiceError)
       return { ok: false, errorCode: "error.alhadikhia-choices", error: choiceError };

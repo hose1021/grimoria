@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "0a02d9d3ddde1e3f998d898023c4987709c184d8",
+  "commit": "753c77743223d63d43b95eb78cd3ef0f665788e7",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",
@@ -3684,6 +3684,14 @@
       "engineTests": [
         {
           "file": "src/core/engine/carousel.test.ts",
+          "name": "a drunk Al-Hadikhia cannot resurrect a dead player (CAR-ALHADIKHIA-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a poisoned Al-Hadikhia kills nobody for individual or unanimous choices (CAR-ALHADIKHIA-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
           "name": "a protected Al-Hadikhia target counts as alive for the all-live rule (CAR-ALHADIKHIA-02)"
         },
         {
@@ -4377,6 +4385,10 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "the Balloonist's +1 Outsider choice changes the composition and is legal (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "the Balloonist card names a player without claiming they are evil (CAR-BALLOONIST-01)"
         },
         {
           "file": "src/ui/screens/table/step-context.test.ts",
@@ -5170,6 +5182,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/carousel.test.ts",
+          "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
           "name": "an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-01)"
         },
         {
@@ -5234,6 +5250,10 @@
         "CAR-BOUNTYHUNTER-03"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a Vortox Bounty Hunter repeat cannot recycle an earlier false answer (CAR-BOUNTYHUNTER-03, SNV-VORTOX-02)"
+        },
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "the Bounty Hunter reveals one seat and never repeats it (CAR-BOUNTYHUNTER-01, CAR-BOUNTYHUNTER-03)"
@@ -30359,6 +30379,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a living Vortox forbids the true Clockmaker distance (SNV-CLOCKMAKER-02)"
         },
@@ -30405,6 +30429,10 @@
         "SNV-VORTOX-02"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a living Vortox forbids the true Clockmaker distance (SNV-CLOCKMAKER-02)"
@@ -30497,6 +30525,10 @@
         "SNV-VORTOX-03"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Demon's empty public outcome recorded under the earlier ruleset keeps its outcome and replays (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
@@ -36432,6 +36464,14 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "the Al-Hadikhia refuses a missing choice and accepts choosing no one (CAR-ALHADIKHIA-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a poisoned Al-Hadikhia kills nobody for individual or unanimous choices (CAR-ALHADIKHIA-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a drunk Al-Hadikhia cannot resurrect a dead player (CAR-ALHADIKHIA-02)"
         }
       ],
       "source": "registry"
@@ -36482,6 +36522,10 @@
         {
           "file": "src/ui/screens/table/step-context.test.ts",
           "name": "the Balloonist sheet offers only a different character type (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "the Balloonist card names a player without claiming they are evil (CAR-BALLOONIST-01)"
         }
       ],
       "source": "registry"
@@ -36536,6 +36580,10 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
         }
       ],
       "source": "registry"
@@ -36562,6 +36610,10 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "the Bounty Hunter reveals one seat and never repeats it (CAR-BOUNTYHUNTER-01, CAR-BOUNTYHUNTER-03)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a Vortox Bounty Hunter repeat cannot recycle an earlier false answer (CAR-BOUNTYHUNTER-03, SNV-VORTOX-02)"
         }
       ],
       "source": "registry"
@@ -38418,6 +38470,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "an impaired information role demands the host's answer"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
         }
       ],
       "source": "registry"

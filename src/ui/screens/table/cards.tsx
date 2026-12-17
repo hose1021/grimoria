@@ -198,6 +198,7 @@ function StepCard({
   const context = stepContext(state, drafts, step);
   const { draftKey, selected, registrations, given, redirect, derived } = context;
   const info = derived.info;
+  const falseBounty = step.roleId === "bountyhunter" && info.falsifiedSuffix;
   const { targetsIncomplete, deadImpTarget } = context;
   const needsSetup = Boolean(info.missing);
   const targetIsMayor = context.targetsMayor;
@@ -313,9 +314,11 @@ function StepCard({
           </p>
           {step.noteKey || step.note ? (
             <p className={MUTED} data-step-note>
-              {step.noteKey
-                ? t(step.noteKey, localizeVars(step.noteVars, ports.roles.byId))
-                : step.note}
+              {falseBounty
+                ? t("note.carousel.bountyhunterFalse")
+                : step.noteKey
+                  ? t(step.noteKey, localizeVars(step.noteVars, ports.roles.byId))
+                  : step.note}
             </p>
           ) : null}
           <div className="grid gap-1">
@@ -430,7 +433,7 @@ function StepCard({
                   </p>
                 ) : null}
               </div>
-            ) : derived.actorImpaired ? (
+            ) : derived.actorImpaired && !falseBounty ? (
               info.kind === "note" ? null : (
                 <div className="mt-1 grid gap-1.5" data-template>
                   <label className={FIELD_BOX}>
@@ -466,6 +469,7 @@ function StepCard({
                 className="btn"
                 type="button"
                 data-act="show-info"
+                disabled={falseBounty && !given}
                 data-key={key}
                 onClick={() => actions.openInfo(key)}
               >
@@ -686,7 +690,11 @@ function GivenSelect({
             drafts.dropGiven(draftKey);
             return;
           }
-          const next = applyGiven(drafts.givens.get(draftKey) || info, raw, kind);
+          const next = applyGiven(
+            kind === "player" ? info : drafts.givens.get(draftKey) || info,
+            raw,
+            kind,
+          );
           if (next) drafts.putGiven(draftKey, next);
         }}
       >

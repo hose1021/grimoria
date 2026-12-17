@@ -54,6 +54,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "an impaired information role demands the host's answer"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
         }
       ]
     },

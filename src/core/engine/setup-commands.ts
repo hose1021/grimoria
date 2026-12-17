@@ -7,13 +7,7 @@ import type {
   ScriptEdition,
 } from "../model/types.ts";
 import { scriptRunsAutomatically } from "../model/script-definition.ts";
-import {
-  createGame,
-  importGame as importState,
-  playerById,
-  realTeamOf,
-  setRoster,
-} from "../model/state.ts";
+import { createGame, playerById, realTeamOf, setRoster } from "../model/state.ts";
 import {
   bluffCandidates,
   isMixedEdition,
@@ -25,7 +19,7 @@ import {
 import { scriptRoleTeam } from "../model/scripts.ts";
 import { autoSecrets, dealGame } from "./setup.ts";
 import { startNight } from "./night.ts";
-import { journalIntegrity } from "./import-integrity.ts";
+import { importPlayableGame as importState, journalIntegrity } from "./import-integrity.ts";
 import { lifecycleGuard } from "./lifecycle.ts";
 import { replaceContents } from "./command-state.ts";
 import { systemPorts } from "../model/ports.ts";
