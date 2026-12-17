@@ -94,7 +94,10 @@ export function registrationChoicesProjection(
   step: NightStep,
 ): RegistrationChoice[] {
   const alignment =
-    step.roleId === "chef" || step.roleId === "empath" || step.roleId === "seamstress";
+    step.roleId === "chef" ||
+    step.roleId === "empath" ||
+    step.roleId === "seamstress" ||
+    (step.roleId === "bountyhunter" && vortoxFalsifies(state, step.roleId));
   const demon = step.roleId === "fortuneteller";
   if (!alignment && !demon) return [];
   return orderedPlayers(state).flatMap((player) => {

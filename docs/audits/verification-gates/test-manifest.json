@@ -4282,6 +4282,16 @@
       "name": "a poisoned or drunk Plague Doctor death records no gained Minion ability (CAR-PLAGUEDOCTOR-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::a poisoned Vortox leaves the Bounty Hunter's evil seats intact (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a poisoned Vortox leaves the Bounty Hunter's evil seats intact (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::a pre-fix Bounty Hunter journal naming the Vortox still imports and replays (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a pre-fix Bounty Hunter journal naming the Vortox still imports and replays (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::a protected Al-Hadikhia target counts as alive for the all-live rule (CAR-ALHADIKHIA-02)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "a protected Al-Hadikhia target counts as alive for the all-live rule (CAR-ALHADIKHIA-02)"
@@ -4290,6 +4300,16 @@
       "key": "src/core/engine/carousel.test.ts::a sober Plague Doctor death records the gained Minion ability once through undo, replay and reload (CAR-PLAGUEDOCTOR-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "a sober Plague Doctor death records the gained Minion ability once through undo, replay and reload (CAR-PLAGUEDOCTOR-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::a Vortox Bounty Hunter repeat cannot recycle an earlier false answer (CAR-BOUNTYHUNTER-03, SNV-VORTOX-02)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a Vortox Bounty Hunter repeat cannot recycle an earlier false answer (CAR-BOUNTYHUNTER-03, SNV-VORTOX-02)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
     },
     {
       "key": "src/core/engine/carousel.test.ts::a wrong Alsaahir guess spends the day and does not win (CAR-ALSAAHIR-01)",
@@ -4482,6 +4502,11 @@
       "name": "the Storyteller may kill one Harpy player, and that death is not the day's execution (CAR-HARPY-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::the Vortox Bounty Hunter answer follows the chosen Spy and Recluse registrations (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Vortox Bounty Hunter answer follows the chosen Spy and Recluse registrations (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::the Vortox kill of the Banshee is announced publicly (JINX-BANSHEE-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "the Vortox kill of the Banshee is announced publicly (JINX-BANSHEE-01)"
@@ -4525,6 +4550,11 @@
       "key": "src/core/engine/command-versions.test.ts::journals retain their recorded Mayor, Minstrel, Savant and Juggler behavior across the merge",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "journals retain their recorded Mayor, Minstrel, Savant and Juggler behavior across the merge"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::only new commands demand a false Bounty Hunter seat under Vortox",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "only new commands demand a false Bounty Hunter seat under Vortox"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::safe-from-Demon protection is on only for the new identity and direct calls",
@@ -12435,6 +12465,11 @@
       "key": "src/ui/screens/table/step-context.test.ts::the Balloonist sheet offers only a different character type (CAR-BALLOONIST-01)",
       "file": "src/ui/screens/table/step-context.test.ts",
       "name": "the Balloonist sheet offers only a different character type (CAR-BALLOONIST-01)"
+    },
+    {
+      "key": "src/ui/screens/table/step-context.test.ts::the Bounty Hunter sheet drops stale player answers when registration changes under Vortox (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)",
+      "file": "src/ui/screens/table/step-context.test.ts",
+      "name": "the Bounty Hunter sheet drops stale player answers when registration changes under Vortox (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
     },
     {
       "key": "src/ui/screens/table/step-context.verification.test.ts::a healthy information step has no given blocker",
