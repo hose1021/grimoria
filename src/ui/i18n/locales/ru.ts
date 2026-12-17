@@ -1553,6 +1553,8 @@ export default {
   "note.bmr.pukka":
     "Выберите игрока: он отравлен. Движок разрешает смерть прошлой жертвы и накладывает новый яд.",
   "note.bmr.grandmotherDeath": "Демон убил внука. Бабушка умирает.",
+  "note.carousel.bountyhunterFalse":
+    "Вортокс: покажите Охотнику за головами игрока, который сейчас считается добрым.",
   "note.carousel.bountyhunter": "Покажите Охотнику за головами одного злого игрока.",
   "note.carousel.general": "Спросите ведущего: какая сторона побеждает?",
   "note.carousel.balloonist":

@@ -9,7 +9,8 @@ All notable changes to Grimoria are recorded here. The format follows
 ### Fixed
 
 - Block manual role changes and revivals that would leave two living holders of the same character and prevent reloading the game (#909).
-- A drunk or poisoned Al-Hadikhia can no longer kill or revive players. New commands use `tb-bmr-snv-2026-12-17`; old games replay their original outcomes (#885).
+- Under a working Vortox, the Bounty Hunter can only be shown a new player who registers as good, even when the Hunter is poisoned. Changing a registration clears an invalid choice before handoff; earlier journals still replay (#889).
+- A drunk or poisoned Al-Hadikhia can no longer kill or revive players. New commands inherit the `tb-bmr-snv-2026-12-17` fix; old games replay their original outcomes (#885).
 - Restore v0.21.0 games saved after the Al-Hadikhia selected three players, without inventing their individual choices (#886).
 - Keep earlier reveals when importing a saved game, so the Balloonist still sees a different character type and the Bounty Hunter still wakes after a known evil player dies. Undo stops at the imported position (#890).
 - Restore older games where the Dreamer was shown a character outside the script, without offering that choice on new turns (#887).

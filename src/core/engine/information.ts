@@ -48,7 +48,7 @@ import { oldMarionetteRecipient } from "./legacy-marionette.ts";
 
 import { nightAt } from "./context.ts";
 import { isImpaired } from "./effects.ts";
-import { characterChoices, informationFacts } from "./information-facts.ts";
+import { alignmentOf, characterChoices, informationFacts } from "./information-facts.ts";
 export {
   alignmentOf,
   registersAsDemon,
@@ -68,6 +68,7 @@ import { systemPorts } from "../model/ports.ts";
 import {
   answersZeroForAnyRole,
   falsifiesForeignVortoxInfo,
+  filtersBountyHunterAnswers,
   revalidatesLibrarianZero,
 } from "./command-versions.ts";
 import { svInfoForStep, vortoxFalsifies } from "./sv.ts";
@@ -396,6 +397,28 @@ function crossEditionVortoxInfo(
       pair: [],
       needsChoice: true,
       options: possible.length ? possible : answerDomain(state, info),
+      falsifiedSuffix: true,
+      mayBeFalseSuffix: false,
+    };
+  }
+  // Bounty Hunter r3396 asks about alignment, not a single true player.
+  // The role's domain already excludes earlier reveals. Filter that domain
+  // by this wake's registrations even for a poisoned Hunter (Vortox r3316).
+  if (
+    role === "bountyhunter" &&
+    info.kind === "player" &&
+    filtersBountyHunterAnswers(ports.rulesetVersion)
+  ) {
+    const registrations = options.registrations ?? step.registrations ?? {};
+    return {
+      ...info,
+      value: undefined,
+      needsChoice: true,
+      options: offered.filter(
+        (id) =>
+          typeof id === "string" &&
+          alignmentOf(state, playerById(state, id), registrations) === "good",
+      ),
       falsifiedSuffix: true,
       mayBeFalseSuffix: false,
     };
