@@ -2660,3 +2660,78 @@ test("a save with the pre-gate Witch effect id loads and stays undoable (SNV-WIT
     true,
   );
 });
+
+test("a manual correction cannot write a second living holder to disk (#909)", () => {
+  const { game, storage } = store();
+  const assignment = { 1: "chef", 2: "empath", 3: "soldier", 4: "poisoner", 5: "imp" } as const;
+  const prepare = (
+    change: { kind: "role" | "shown"; value: string } | { kind: "alive"; value: boolean },
+  ) =>
+    command(game, {
+      type: "manualCorrection",
+      payload: { change: { playerId: "2", reason: "host correction", ...change } },
+    });
+  const rejected = (action: ReturnType<typeof prepare>) => {
+    const before = game.getSnapshot();
+    const state = JSON.stringify(before.state);
+    const raw = storage.readRaw();
+    const writes = storage.writes;
+    assert.equal(game.preview(action).status, "rejected");
+    const result = game.dispatch(action);
+    assert.equal(result.status, "rejected");
+    if (result.status !== "rejected") return;
+    assert.equal(result.errorCode, "duplicateLivingRole");
+    assert.equal(game.getSnapshot(), before);
+    assert.equal(JSON.stringify(game.getSnapshot().state), state);
+    assert.equal(storage.readRaw(), raw);
+    assert.equal(storage.writes, writes);
+    const loaded = store(storage).game;
+    assert.equal(loaded.loadStatus.ok, true);
+    assert.deepEqual(canonicalState(loaded.getSnapshot().state), canonicalState(before.state));
+    assert.equal(storage.backupText, null);
+  };
+  assert.equal(
+    game.dispatch(
+      command(game, {
+        type: "bagUpdate",
+        payload: {
+          patch: { count: 5, roles: Object.values(assignment), bluffs: [], resetRoster: true },
+        },
+      }),
+    ).status,
+    "allowed",
+  );
+  assert.equal(
+    game.dispatch(command(game, { type: "startGame", payload: { options: { assignment } } }))
+      .status,
+    "allowed",
+  );
+  const duplicate = prepare({ kind: "role", value: "chef" });
+  rejected(duplicate);
+  // A historical correction is reproduced when replaying a complete journal,
+  // not accepted live just because the caller supplies the old ruleset.
+  const journal = clone(game.getSnapshot().state.journal);
+  const old = { ...duplicate, rulesetVersion: MINSTREL_EXECUTION_CYCLE_RULESET_VERSION };
+  old.fingerprint = fingerprintOf(old, old.rulesetVersion);
+  rejected(old);
+  journal.entries.push({ ...old, undoable: true });
+  const historical = replay(journal);
+  assert.equal(historical.ok, true);
+  if (historical.ok) assert.equal(historical.state.players["2"]!.roleId, "chef");
+
+  assert.equal(game.dispatch(prepare({ kind: "shown", value: "chef" })).status, "allowed");
+  assert.equal(game.dispatch(prepare({ kind: "alive", value: false })).status, "allowed");
+  assert.equal(
+    game.dispatch(prepare({ kind: "role", value: "chef" })).status,
+    "allowed",
+    "a dead holder can share the character",
+  );
+  rejected(prepare({ kind: "alive", value: true }));
+  assert.equal(game.dispatch(prepare({ kind: "role", value: "mayor" })).status, "allowed");
+  assert.equal(game.dispatch(prepare({ kind: "alive", value: true })).status, "allowed");
+  const loaded = store(storage).game;
+  assert.equal(loaded.loadStatus.ok, true);
+  assert.equal(loaded.getSnapshot().state.players["2"]!.roleId, "mayor");
+  assert.equal(loaded.getSnapshot().state.players["2"]!.alive, true);
+  assert.equal(storage.backupText, null);
+});

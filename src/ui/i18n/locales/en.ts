@@ -422,6 +422,8 @@ export default {
   pendingHeir: "Choose the Demon heir",
   pendingHeirText: "The Imp killed itself. Choose a living Minion to become the new Imp.",
   correction: "Manual correction",
+  duplicateLivingRole:
+    "Another living player already has this character. Change one of their characters first.",
   correctionReason: "Reason",
   correctionHint: "The correction is written to the secret log and is not a normal action.",
   apply: "Apply",
@@ -1564,6 +1566,8 @@ export default {
   "note.bmr.pukka":
     "Choose a player: they are poisoned. The engine resolves the previous victim's death and applies the new poison.",
   "note.bmr.grandmotherDeath": "The Demon killed the grandchild. The Grandmother dies.",
+  "note.carousel.bountyhunterFalse":
+    "Vortox: show the Bounty Hunter a player who currently registers as good.",
   "note.carousel.bountyhunter": "Show the Bounty Hunter one evil player.",
   "note.carousel.general": "Ask the Storyteller which side is winning.",
   "note.carousel.balloonist":

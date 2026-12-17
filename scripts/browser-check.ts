@@ -7840,7 +7840,19 @@ async function correctionSurface() {
 
   await page.locator('[data-seat-open="2"]').click();
   await page.locator('[data-act="player-correct"]').click();
+  // A live correction used to persist two Chefs and reopen as a blank table (#909).
+  const before = await page.evaluate(() => localStorage.getItem("pg.game.v4"));
+  assert.ok(before);
+  await page.locator('[data-correct="kind"]').selectOption("role");
+  await page.locator('[data-correct="role-value"]').selectOption("chef");
+  await page.locator('[data-correct="reason"]').fill("Duplicate character");
+  await page.locator('[data-act="apply-correction"]').click();
+  const failure = page.locator('[role="dialog"] [role="alert"]');
+  await failure.waitFor();
+  assert.ok((await failure.innerText()).trim().length > 0);
+  assert.equal(await page.evaluate(() => localStorage.getItem("pg.game.v4")), before);
   await page.locator('[data-correct="kind"]').selectOption("effect");
+  assert.equal(await failure.count(), 0);
   await page.locator('[data-correct="effect"]').selectOption("eff-check-poison");
   await page.locator('[data-correct="reason"]').fill("The effect ended.");
   await page.locator('[data-act="apply-correction"]').click();

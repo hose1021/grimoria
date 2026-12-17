@@ -1,0 +1,1009 @@
+{
+  "format": "pocket-grimoire",
+  "version": 4,
+  "exportedAt": "2026-12-17T08:56:38.297Z",
+  "warning": "Файл содержит секретные роли, эффекты и заметки Рассказчика.",
+  "game": {
+    "v": 4,
+    "scriptId": "custom-alhadikhia",
+    "script": {
+      "id": "custom-alhadikhia",
+      "name": "Carousel Al-Hadikhia",
+      "edition": "custom",
+      "source": "file",
+      "author": "",
+      "roles": [
+        "alhadikhia",
+        "chef",
+        "empath",
+        "soldier",
+        "poisoner"
+      ],
+      "manualOnly": false
+    },
+    "createdAt": "2026-12-17T08:50:29.297Z",
+    "updatedAt": "2026-12-17T08:50:29.298Z",
+    "phase": "over",
+    "setup": {
+      "count": 5,
+      "roles": [
+        "alhadikhia",
+        "chef",
+        "empath",
+        "soldier",
+        "poisoner"
+      ],
+      "bluffs": [],
+      "drunkShownId": null,
+      "lunaticShownId": null,
+      "lunaticShownExplicit": false,
+      "lunaticBluffs": [],
+      "godfatherOutsider": 1,
+      "grandmotherId": null,
+      "evilTwinGoodId": null,
+      "evilTwinGoodPlayerId": null,
+      "evilTwinPlayerId": null,
+      "herringId": null,
+      "info": {
+        "washerwoman": null,
+        "librarian": null,
+        "investigator": null
+      },
+      "ready": true
+    },
+    "order": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "players": {
+      "1": {
+        "id": "1",
+        "seat": 1,
+        "name": "",
+        "roleId": "alhadikhia",
+        "shownRoleId": "alhadikhia",
+        "team": "evil",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "2": {
+        "id": "2",
+        "seat": 2,
+        "name": "",
+        "roleId": "chef",
+        "shownRoleId": "chef",
+        "team": "good",
+        "alive": false,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": {
+          "phase": "night",
+          "number": 2,
+          "cause": "ability"
+        },
+        "notes": ""
+      },
+      "3": {
+        "id": "3",
+        "seat": 3,
+        "name": "",
+        "roleId": "empath",
+        "shownRoleId": "empath",
+        "team": "good",
+        "alive": false,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": {
+          "phase": "night",
+          "number": 2,
+          "cause": "ability"
+        },
+        "notes": ""
+      },
+      "4": {
+        "id": "4",
+        "seat": 4,
+        "name": "",
+        "roleId": "soldier",
+        "shownRoleId": "soldier",
+        "team": "good",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "5": {
+        "id": "5",
+        "seat": 5,
+        "name": "",
+        "roleId": "poisoner",
+        "shownRoleId": "poisoner",
+        "team": "evil",
+        "alive": false,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": {
+          "phase": "night",
+          "number": 2,
+          "cause": "ability"
+        },
+        "notes": ""
+      }
+    },
+    "bluffs": [],
+    "herringId": null,
+    "gossip": null,
+    "juggler": null,
+    "jugglers": {},
+    "artist": null,
+    "savant": null,
+    "abnormal": [],
+    "lastDay": {
+      "number": 1,
+      "nominations": [],
+      "execution": null
+    },
+    "mastermind": null,
+    "fangguJumped": false,
+    "night": {
+      "number": 2,
+      "queue": [
+        {
+          "key": "n2-0-poisoner-5",
+          "kind": "role",
+          "roleId": "poisoner",
+          "actorId": "5",
+          "actorName": "",
+          "actorAlive": true,
+          "order": 2,
+          "targetMode": "one-any",
+          "infoKind": "none",
+          "targetIds": [
+            "1"
+          ],
+          "redirectId": null,
+          "registrations": {},
+          "given": null,
+          "result": null,
+          "note": "Отравлен: .",
+          "pending": null,
+          "done": true,
+          "skipped": false,
+          "completedAt": "2030-01-01T00:00:00.000Z",
+          "noteKey": "note.poisoned",
+          "noteVars": {
+            "name": ""
+          },
+          "impaired": false
+        },
+        {
+          "key": "n2-1-alhadikhia-1",
+          "kind": "role",
+          "roleId": "alhadikhia",
+          "actorId": "1",
+          "actorName": "",
+          "actorAlive": true,
+          "order": 25,
+          "targetMode": "po",
+          "infoKind": "none",
+          "targetIds": [
+            "2",
+            "3",
+            "5"
+          ],
+          "redirectId": null,
+          "registrations": {},
+          "given": null,
+          "result": null,
+          "note": "Шаг выполнен.",
+          "noteKey": "note.finished",
+          "pending": null,
+          "done": true,
+          "skipped": false,
+          "completedAt": "2030-01-01T00:00:00.000Z",
+          "liveChoices": {
+            "2": true,
+            "3": true,
+            "5": true
+          },
+          "impaired": false,
+          "noteVars": null
+        },
+        {
+          "key": "n2-5-empath-3",
+          "kind": "role",
+          "roleId": "empath",
+          "actorId": "3",
+          "actorName": "",
+          "actorAlive": true,
+          "order": 39,
+          "targetMode": "none",
+          "infoKind": "number",
+          "targetIds": [],
+          "redirectId": null,
+          "registrations": {},
+          "given": null,
+          "result": null,
+          "note": "Игрок погиб до своего шага.",
+          "pending": null,
+          "done": true,
+          "skipped": true,
+          "completedAt": null,
+          "noteKey": "note.actorDied",
+          "noteVars": null
+        }
+      ],
+      "currentIndex": 0,
+      "demonChanged": false
+    },
+    "day": {
+      "number": 2,
+      "morning": [],
+      "nominations": [],
+      "activeNominationId": null,
+      "execution": null,
+      "ended": false,
+      "open": false
+    },
+    "deaths": [
+      {
+        "id": "death-1-81g9",
+        "playerId": "2",
+        "roleId": "chef",
+        "cause": "ability",
+        "phase": "night",
+        "number": 2,
+        "at": "2030-01-01T00:00:00.000Z",
+        "impaired": false,
+        "livingBefore": 5,
+        "demon": true,
+        "ability": "alhadikhia",
+        "attackerId": "1"
+      },
+      {
+        "id": "death-2-208v",
+        "playerId": "3",
+        "roleId": "empath",
+        "cause": "ability",
+        "phase": "night",
+        "number": 2,
+        "at": "2030-01-01T00:00:00.000Z",
+        "impaired": false,
+        "livingBefore": 4,
+        "demon": true,
+        "ability": "alhadikhia",
+        "attackerId": "1"
+      },
+      {
+        "id": "death-3-qfke",
+        "playerId": "5",
+        "roleId": "poisoner",
+        "cause": "ability",
+        "phase": "night",
+        "number": 2,
+        "at": "2030-01-01T00:00:00.000Z",
+        "impaired": false,
+        "livingBefore": 3,
+        "demon": true,
+        "ability": "alhadikhia",
+        "attackerId": "1"
+      }
+    ],
+    "executions": [],
+    "effects": [
+      {
+        "id": "eff-1-wz3l",
+        "kind": "poison",
+        "sourceId": "5",
+        "targetId": "2",
+        "start": {
+          "phase": "night",
+          "number": 1
+        },
+        "expires": {
+          "phase": "night",
+          "number": 2
+        },
+        "active": false
+      },
+      {
+        "id": "eff-2-8zof",
+        "kind": "poison",
+        "sourceId": "5",
+        "targetId": "1",
+        "start": {
+          "phase": "night",
+          "number": 2
+        },
+        "expires": {
+          "phase": "night",
+          "number": 3
+        },
+        "active": true
+      }
+    ],
+    "corrections": [],
+    "log": [
+      {
+        "id": "log-1-xvdhq",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Подготовка",
+        "kind": "setup",
+        "title": "Роли разданы",
+        "detail": "Передайте устройство по кругу. Не обсуждайте роли до конца первой ночи.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-2-05kos",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "phase",
+        "title": "Ночь 1",
+        "detail": "Разбудите роли по порядку. Не называйте роли вслух.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-3-jjpoj",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "night",
+        "title": "Отравитель",
+        "detail": "Отравлен: .",
+        "playerId": null,
+        "secret": true,
+        "roleId": "poisoner",
+        "phaseCode": "night",
+        "phaseNumber": 1,
+        "noteKey": "note.poisoned",
+        "noteVars": {
+          "name": ""
+        }
+      },
+      {
+        "id": "log-4-aqdf4",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "night",
+        "title": "Повар",
+        "detail": "Шаг выполнен.",
+        "playerId": null,
+        "secret": true,
+        "roleId": "chef",
+        "phaseCode": "night",
+        "phaseNumber": 1,
+        "noteKey": "note.finished",
+        "noteVars": null
+      },
+      {
+        "id": "log-5-myd8f",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "choice",
+        "title": "Способность даёт ложную информацию (Вортокс, отравление или опьянение): ведущий выбирает, что именно услышит игрок.",
+        "detail": "0",
+        "playerId": "2",
+        "secret": true,
+        "case": "false-information"
+      },
+      {
+        "id": "log-6-csf2e",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "night",
+        "title": "Эмпат",
+        "detail": "Шаг выполнен.",
+        "playerId": null,
+        "secret": true,
+        "roleId": "empath",
+        "phaseCode": "night",
+        "phaseNumber": 1,
+        "noteKey": "note.finished",
+        "noteVars": null
+      },
+      {
+        "id": "log-7-xkhmw",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "День 1",
+        "kind": "phase",
+        "title": "Утро 1",
+        "detail": "Ночью никто не погиб.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-8-6s9g2",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 2",
+        "kind": "phase",
+        "title": "Ночь 2",
+        "detail": "Город засыпает. Разбудите роли по порядку.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-9-xr76v",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 2",
+        "kind": "night",
+        "title": "Отравитель",
+        "detail": "Отравлен: .",
+        "playerId": null,
+        "secret": true,
+        "roleId": "poisoner",
+        "phaseCode": "night",
+        "phaseNumber": 2,
+        "noteKey": "note.poisoned",
+        "noteVars": {
+          "name": ""
+        }
+      },
+      {
+        "id": "log-10-nmt4d",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 2",
+        "kind": "death",
+        "title": " погибает",
+        "detail": "Причина: ability. Роль: Повар.",
+        "playerId": "2",
+        "secret": true,
+        "consequence": "death"
+      },
+      {
+        "id": "log-11-6blkk",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 2",
+        "kind": "death",
+        "title": " погибает",
+        "detail": "Причина: ability. Роль: Эмпат.",
+        "playerId": "3",
+        "secret": true,
+        "consequence": "death"
+      },
+      {
+        "id": "log-12-vqfim",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 2",
+        "kind": "death",
+        "title": " погибает",
+        "detail": "Причина: ability. Роль: Отравитель.",
+        "playerId": "5",
+        "secret": true,
+        "consequence": "death"
+      },
+      {
+        "id": "log-13-lowq5",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Итог",
+        "kind": "winner",
+        "title": "Победа зла",
+        "detail": "В живых осталось двое.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-14-sq86e",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Итог",
+        "kind": "night",
+        "title": "Аль-Хадикха: выбор",
+        "detail": ", , .",
+        "playerId": null,
+        "secret": false,
+        "targetIds": [
+          "2",
+          "3",
+          "5"
+        ]
+      },
+      {
+        "id": "log-15-adnru",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Итог",
+        "kind": "night",
+        "title": "Аль-Хадикха: итог",
+        "detail": " — жить;  — жить;  — жить Погибли: , , .",
+        "playerId": null,
+        "secret": true,
+        "targetIds": [
+          "2",
+          "3",
+          "5"
+        ]
+      },
+      {
+        "id": "log-16-jo7r1",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Итог",
+        "kind": "night",
+        "title": "alhadikhia",
+        "detail": "Шаг выполнен.",
+        "playerId": null,
+        "secret": true,
+        "roleId": "alhadikhia",
+        "phaseCode": "night",
+        "phaseNumber": 2,
+        "noteKey": "note.finished",
+        "noteVars": null
+      },
+      {
+        "id": "log-17-cpmpy",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Итог",
+        "kind": "night",
+        "title": "Шаг пропущен: Эмпат",
+        "detail": " погиб до пробуждения.",
+        "playerId": null,
+        "secret": true
+      }
+    ],
+    "notes": "",
+    "winner": {
+      "team": "evil",
+      "reason": "two-alive",
+      "title": "Победа зла",
+      "detail": "В живых осталось двое.",
+      "at": "2030-01-01T00:00:00.000Z"
+    },
+    "reviewOpen": false,
+    "publicRevealed": false,
+    "applied": {
+      "carousel-1": {
+        "type": "bagUpdate",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-16.2",
+        "identity": "bf2ff3b99f1d4aaa3a3711ffc8aec180",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "carousel-2": {
+        "type": "startGame",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-16.2",
+        "identity": "e35498de7da76dbbd3fe7998532a1ad5",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "carousel-3": {
+        "type": "completeNightStep",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-16.2",
+        "identity": "ca5f21c7413614e8b26e766db4b20266",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "carousel-4": {
+        "type": "completeNightStep",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-16.2",
+        "identity": "bc7c8d3dddbf89eaaf224e3f527584cc",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "carousel-5": {
+        "type": "completeNightStep",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-16.2",
+        "identity": "ee74644c384cb287a778697e133204b1",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "carousel-6": {
+        "type": "endNight",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-16.2",
+        "identity": "a5a81f39034b2b56fc093fe3a2b48038",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "carousel-7": {
+        "type": "endDay",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-16.2",
+        "identity": "7062a62dd7e32f82ff63bf7fff3fa34c",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "carousel-8": {
+        "type": "completeNightStep",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-16.2",
+        "identity": "589e051db710e7966ce4ff47dcf9f3e8",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "carousel-9": {
+        "type": "completeNightStep",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-16.2",
+        "identity": "bac8885e8a58fafb948c3a480ebbcd1d",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      }
+    },
+    "journal": {
+      "base": {
+        "v": 4,
+        "scriptId": "tb",
+        "script": {
+          "id": "tb",
+          "name": "Trouble Brewing",
+          "edition": "tb",
+          "source": "official",
+          "roles": [
+            "washerwoman",
+            "librarian",
+            "investigator",
+            "chef",
+            "empath",
+            "fortuneteller",
+            "undertaker",
+            "monk",
+            "ravenkeeper",
+            "virgin",
+            "slayer",
+            "soldier",
+            "mayor",
+            "butler",
+            "drunk",
+            "recluse",
+            "saint",
+            "poisoner",
+            "spy",
+            "scarletwoman",
+            "baron",
+            "imp"
+          ]
+        },
+        "createdAt": "2026-12-17T08:50:29.297Z",
+        "updatedAt": "2026-12-17T08:50:29.298Z",
+        "phase": "setup",
+        "setup": {
+          "count": 5,
+          "roles": [],
+          "bluffs": [],
+          "drunkShownId": null,
+          "lunaticShownId": null,
+          "lunaticShownExplicit": false,
+          "lunaticBluffs": [],
+          "godfatherOutsider": 1,
+          "grandmotherId": null,
+          "evilTwinGoodId": null,
+          "evilTwinGoodPlayerId": null,
+          "evilTwinPlayerId": null,
+          "herringId": null,
+          "info": {
+            "washerwoman": null,
+            "librarian": null,
+            "investigator": null
+          },
+          "ready": false
+        },
+        "order": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "players": {
+          "1": {
+            "id": "1",
+            "seat": 1,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "2": {
+            "id": "2",
+            "seat": 2,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "3": {
+            "id": "3",
+            "seat": 3,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "4": {
+            "id": "4",
+            "seat": 4,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "5": {
+            "id": "5",
+            "seat": 5,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          }
+        },
+        "bluffs": [],
+        "herringId": null,
+        "gossip": null,
+        "juggler": null,
+        "jugglers": {},
+        "artist": null,
+        "savant": null,
+        "abnormal": [],
+        "lastDay": null,
+        "mastermind": null,
+        "fangguJumped": false,
+        "night": {
+          "number": 0,
+          "queue": [],
+          "currentIndex": 0,
+          "demonChanged": false
+        },
+        "day": {
+          "number": 0,
+          "morning": [],
+          "nominations": [],
+          "activeNominationId": null,
+          "execution": null,
+          "ended": false,
+          "open": false
+        },
+        "deaths": [],
+        "executions": [],
+        "effects": [],
+        "corrections": [],
+        "log": [],
+        "notes": "",
+        "winner": null,
+        "reviewOpen": false,
+        "publicRevealed": false,
+        "applied": {},
+        "storageError": null,
+        "migratedFrom": null
+      },
+      "entries": [
+        {
+          "id": "carousel-1",
+          "type": "bagUpdate",
+          "payload": {
+            "patch": {
+              "script": {
+                "id": "custom-alhadikhia",
+                "name": "Carousel Al-Hadikhia",
+                "edition": "custom",
+                "source": "file",
+                "roles": [
+                  "alhadikhia",
+                  "chef",
+                  "empath",
+                  "soldier",
+                  "poisoner"
+                ]
+              },
+              "count": 5,
+              "resetRoster": true,
+              "roles": [
+                "alhadikhia",
+                "chef",
+                "empath",
+                "soldier",
+                "poisoner"
+              ],
+              "bluffs": []
+            }
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-16.2",
+          "fingerprint": "{\"payload\":{\"patch\":{\"bluffs\":[],\"count\":5,\"resetRoster\":true,\"roles\":[\"alhadikhia\",\"chef\",\"empath\",\"soldier\",\"poisoner\"],\"script\":{\"edition\":\"custom\",\"id\":\"custom-alhadikhia\",\"name\":\"Carousel Al-Hadikhia\",\"roles\":[\"alhadikhia\",\"chef\",\"empath\",\"soldier\",\"poisoner\"],\"source\":\"file\"}}},\"rulesetVersion\":\"tb-bmr-snv-2026-12-16.2\",\"type\":\"bagUpdate\"}",
+          "undoable": true
+        },
+        {
+          "id": "carousel-2",
+          "type": "startGame",
+          "payload": {
+            "options": {
+              "assignment": {
+                "1": "alhadikhia",
+                "2": "chef",
+                "3": "empath",
+                "4": "soldier",
+                "5": "poisoner"
+              }
+            }
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-16.2",
+          "fingerprint": "{\"payload\":{\"options\":{\"assignment\":{\"1\":\"alhadikhia\",\"2\":\"chef\",\"3\":\"empath\",\"4\":\"soldier\",\"5\":\"poisoner\"}}},\"rulesetVersion\":\"tb-bmr-snv-2026-12-16.2\",\"type\":\"startGame\"}",
+          "undoable": true
+        },
+        {
+          "id": "carousel-3",
+          "type": "completeNightStep",
+          "payload": {
+            "key": "n1-2-poisoner-5",
+            "targetIds": [
+              "2"
+            ]
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-16.2",
+          "fingerprint": "{\"payload\":{\"key\":\"n1-2-poisoner-5\",\"targetIds\":[\"2\"]},\"rulesetVersion\":\"tb-bmr-snv-2026-12-16.2\",\"type\":\"completeNightStep\"}",
+          "undoable": true
+        },
+        {
+          "id": "carousel-4",
+          "type": "completeNightStep",
+          "payload": {
+            "key": "n1-6-chef-2",
+            "given": {
+              "kind": "number",
+              "value": 0
+            }
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-16.2",
+          "fingerprint": "{\"payload\":{\"given\":{\"kind\":\"number\",\"value\":0},\"key\":\"n1-6-chef-2\"},\"rulesetVersion\":\"tb-bmr-snv-2026-12-16.2\",\"type\":\"completeNightStep\"}",
+          "undoable": true
+        },
+        {
+          "id": "carousel-5",
+          "type": "completeNightStep",
+          "payload": {
+            "key": "n1-7-empath-3",
+            "given": {
+              "kind": "number",
+              "value": 0
+            }
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-16.2",
+          "fingerprint": "{\"payload\":{\"given\":{\"kind\":\"number\",\"value\":0},\"key\":\"n1-7-empath-3\"},\"rulesetVersion\":\"tb-bmr-snv-2026-12-16.2\",\"type\":\"completeNightStep\"}",
+          "undoable": true
+        },
+        {
+          "id": "carousel-6",
+          "type": "endNight",
+          "payload": {},
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-16.2",
+          "fingerprint": "{\"payload\":{},\"rulesetVersion\":\"tb-bmr-snv-2026-12-16.2\",\"type\":\"endNight\"}",
+          "undoable": true
+        },
+        {
+          "id": "carousel-7",
+          "type": "endDay",
+          "payload": {},
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-16.2",
+          "fingerprint": "{\"payload\":{},\"rulesetVersion\":\"tb-bmr-snv-2026-12-16.2\",\"type\":\"endDay\"}",
+          "undoable": true
+        },
+        {
+          "id": "carousel-8",
+          "type": "completeNightStep",
+          "payload": {
+            "key": "n2-0-poisoner-5",
+            "targetIds": [
+              "1"
+            ]
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-16.2",
+          "fingerprint": "{\"payload\":{\"key\":\"n2-0-poisoner-5\",\"targetIds\":[\"1\"]},\"rulesetVersion\":\"tb-bmr-snv-2026-12-16.2\",\"type\":\"completeNightStep\"}",
+          "undoable": true
+        },
+        {
+          "id": "carousel-9",
+          "type": "completeNightStep",
+          "payload": {
+            "key": "n2-1-alhadikhia-1",
+            "targetIds": [
+              "2",
+              "3",
+              "5"
+            ],
+            "liveChoices": {
+              "2": true,
+              "3": true,
+              "5": true
+            }
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-16.2",
+          "fingerprint": "{\"payload\":{\"key\":\"n2-1-alhadikhia-1\",\"liveChoices\":{\"2\":true,\"3\":true,\"5\":true},\"targetIds\":[\"2\",\"3\",\"5\"]},\"rulesetVersion\":\"tb-bmr-snv-2026-12-16.2\",\"type\":\"completeNightStep\"}",
+          "undoable": true
+        }
+      ]
+    },
+    "storageError": null,
+    "migratedFrom": null
+  }
+}

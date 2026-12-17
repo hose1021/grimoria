@@ -56,6 +56,31 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
     return { ok: true };
   };
 
+  // Match the save boundary before committing a live correction (#909).
+  // Historical journals may pass through a duplicate and correct it later.
+  // Do not count shown characters or dead holders (e.g. Fang Gu r3320).
+  if (!ports.replaying && player) {
+    const role =
+      view.kind === "role" && player.alive
+        ? view.value
+        : view.kind === "alive" && view.value === true && !player.alive
+          ? player.roleId
+          : null;
+    if (
+      role &&
+      Object.values(state.players).some(
+        (other) => other.id !== player.id && other.alive && other.roleId === role,
+      )
+    ) {
+      return {
+        ok: false,
+        errorCode: "duplicateLivingRole",
+        error:
+          "Эта роль уже есть у другого живого игрока. Сначала измените роль одного из игроков.",
+      };
+    }
+  }
+
   if (view.kind === "alive") {
     if (!player) return { ok: false, errorCode: "error.1", error: "Игрок не найден." };
     const alive = Boolean(view.value);

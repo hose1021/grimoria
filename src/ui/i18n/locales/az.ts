@@ -437,6 +437,8 @@ export default {
   pendingHeir: "Demonun varisini seç",
   pendingHeirText: "İmp özünü öldürdü. Yeni İmp olacaq sağ Minionu seçin.",
   correction: "Əl ilə düzəliş",
+  duplicateLivingRole:
+    "Bu rol artıq başqa sağ oyunçudadır. Əvvəlcə oyunçulardan birinin rolunu dəyişin.",
   correctionReason: "Səbəb",
   correctionHint: "Düzəliş gizli jurnala yazılır və adi oyun hərəkəti sayılmır.",
   apply: "Tətbiq et",
@@ -1549,6 +1551,8 @@ export default {
   "note.bmr.pukka":
     "Oyunçu seçin: zəhərlənir. Mühərrik əvvəlki qurbanın ölümünü həll edib yeni zəhəri tətbiq edir.",
   "note.bmr.grandmotherDeath": "Demon nəvəni öldürdü. Nənə ölür.",
+  "note.carousel.bountyhunterFalse":
+    "Vortoks: Baş ovçusuna hazırda yaxşı sayılan oyunçunu göstərin.",
   "note.carousel.bountyhunter": "Baş ovçusuna bir pis oyunçu göstərin.",
   "note.carousel.general": "Hekayəçidən soruşun: hansı tərəf qazanır?",
   "note.carousel.balloonist":

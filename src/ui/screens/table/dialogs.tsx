@@ -6,7 +6,6 @@ import { useRef, useState } from "react";
 import {
   daySweetheartProjection,
   seatProjection,
-  stepProjection,
   tableProjection,
 } from "../../../application/read-models/table.ts";
 import { hasAbility, orderedPlayers, playerById, realTeamOf } from "../../../core/model/state.ts";
@@ -23,6 +22,7 @@ import {
   grimoirePairs,
   guideForStep,
   previewIdentity,
+  rejectionOf,
   rejectionText,
   roleNameOf,
   cardRoleId,
@@ -193,14 +193,9 @@ function PlayerInfoCard({ view }: { view: TableView }) {
       </PlayerCardShell>
     );
   }
-  const draftKey = `${state.createdAt}:${state.night.number}:${step.key}`;
-  const derived = stepProjection(state, step, {
-    targetIds: drafts.targets.get(draftKey) || [],
-    registrations: drafts.registrations.get(draftKey) || {},
-  });
+  const { derived, given: draftGiven } = stepContext(state, drafts, step);
   // The draft and the command are one answer. Once the step is recorded the
   // draft is gone, so the card reads the answer the engine stored.
-  const draftGiven = drafts.givens.get(draftKey);
   const recorded = (step.given as StepInfo | null | undefined) || undefined;
   const shown = draftGiven || recorded || derived.info;
   const given = draftGiven || recorded;
@@ -1047,6 +1042,7 @@ function CorrectionDialog({ view }: { view: TableView }) {
   const { state, drafts, ports, actions } = view;
   const t = ports.strings.t;
   const players = orderedPlayers(state);
+  const [failure, setFailure] = useState("");
   const current = drafts.correction;
   if (!current) return null;
   const stillCurrent = () => {
@@ -1055,7 +1051,10 @@ function CorrectionDialog({ view }: { view: TableView }) {
     return false;
   };
   const selected = playerById(state, current.playerId);
-  const update = (patch: Partial<typeof current>) => drafts.setCorrection({ ...current, ...patch });
+  const update = (patch: Partial<typeof current>) => {
+    setFailure("");
+    drafts.setCorrection({ ...current, ...patch });
+  };
   const apply = () => {
     if (!stillCurrent()) return;
     if (!current.reason.trim()) {
@@ -1084,6 +1083,11 @@ function CorrectionDialog({ view }: { view: TableView }) {
                   : { kind: "clear-winner" as const, reason: current.reason };
     const result = actions.run({ type: "manualCorrection", payload: { change } });
     if (result.status === "allowed") actions.closeOverlay();
+    else {
+      // The host cannot see the table's rejection banner behind the modal.
+      setFailure(rejectionText(rejectionOf(result), t));
+      actions.dismissRejection();
+    }
   };
   return (
     <ShellDialog
@@ -1093,21 +1097,28 @@ function CorrectionDialog({ view }: { view: TableView }) {
       description={t("correctionHint")}
       closeLabel={t("close")}
       footer={
-        <div className={`${INLINE} mt-3`}>
-          <button
-            className="btn btn--accent"
-            type="button"
-            data-act="apply-correction"
-            onClick={apply}
-          >
-            {t("apply")}
-          </button>
-          <DialogClose>
-            <button className="btn" type="button" data-act="close" onClick={actions.closeOverlay}>
-              {t("cancel")}
+        <>
+          {failure ? (
+            <p role="alert" className={WARNING}>
+              {failure}
+            </p>
+          ) : null}
+          <div className={`${INLINE} mt-3`}>
+            <button
+              className="btn btn--accent"
+              type="button"
+              data-act="apply-correction"
+              onClick={apply}
+            >
+              {t("apply")}
             </button>
-          </DialogClose>
-        </div>
+            <DialogClose>
+              <button className="btn" type="button" data-act="close" onClick={actions.closeOverlay}>
+                {t("cancel")}
+              </button>
+            </DialogClose>
+          </div>
+        </>
       }
     >
       <label className={FIELD_BOX}>

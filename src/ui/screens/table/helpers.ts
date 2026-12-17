@@ -831,9 +831,10 @@ export function infoText(
   }
   if (info.kind === "player") {
     const player = typeof info.value === "string" ? playerById(state, info.value) : null;
-    return player
-      ? t("infoPlayerResult", { player: displayName(player, t) })
-      : hint || t("ui.notSet");
+    if (!player) return hint || t("ui.notSet");
+    const name = displayName(player, t);
+    // Balloonist r3392: point at a player, without revealing type or alignment.
+    return step.roleId === "balloonist" ? name : t("infoPlayerResult", { player: name });
   }
   if (info.kind === "alignment") return t(alignmentLabelKey(String(info.value)));
   if (info.kind === "grimoire") return t("ui.showGrimoireHint");
@@ -871,11 +872,10 @@ export function infoPayload(info: StepInfo | null | undefined): Record<string, u
  * way (Chef r3193, Example 4), so it is a registration.
  */
 export function givenLabelKey(info: StepInfo): "falseInfo" | "registration" | "ui.hostAnswer" {
-  if (info.impaired) return "falseInfo";
+  if (info.impaired || info.falsifiedSuffix) return "falseInfo";
   if (info.hostAnswer) return "ui.hostAnswer";
   if (info.kind === "player") return "ui.hostAnswer";
   if (info.kind === "alignment") return "ui.hostAnswer";
-  if (info.falsifiedSuffix) return "falseInfo";
   return "registration";
 }
 
