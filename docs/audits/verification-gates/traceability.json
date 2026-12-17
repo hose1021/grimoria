@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "3fc3cd84a849962d086cf319b971b79956d83c19",
+  "commit": "24a125be6950411ed81b0894ab1eff0fe8553376",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",
@@ -21360,6 +21360,22 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag creates an optional No Dashii after the Imp (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
         },
@@ -21442,6 +21458,22 @@
         "SNV-PITHAG-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag creates an optional No Dashii after the Imp (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
@@ -21526,6 +21558,22 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag creates an optional No Dashii after the Imp (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
         },
@@ -21608,6 +21656,22 @@
         "SNV-PITHAG-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag creates an optional No Dashii after the Imp (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
@@ -21692,6 +21756,22 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag creates an optional No Dashii after the Imp (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
         },
@@ -21775,6 +21855,22 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag creates an optional No Dashii after the Imp (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
         },
@@ -21857,6 +21953,22 @@
         "SNV-PITHAG-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag creates an optional No Dashii after the Imp (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
@@ -24183,6 +24295,22 @@
         "SNV-PITHAG-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag creates an optional No Dashii after the Imp (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
@@ -37858,6 +37986,22 @@
       "level": "verified",
       "revision": "r3326",
       "citations": [
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag creates an optional No Dashii after the Imp (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"

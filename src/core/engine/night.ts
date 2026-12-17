@@ -162,7 +162,9 @@ import { minionRetainsAbility } from "./retention.ts";
 import { informationOf, nightResolverFor, nightStepFor } from "../roles/night-step.ts";
 import { roleModule } from "../roles/registry.ts";
 
-export { stepKey };
+import { makeRoleStep } from "./shared-role-step.ts";
+
+export { stepKey, makeRoleStep };
 
 // Steps kept when their owner dies: the dead actor may still complete them.
 const DEATH_TRIGGERED: Record<string, true> = {
@@ -196,40 +198,6 @@ export function targetBounds(step: NightStep): TargetBounds {
             ? 3
             : 1;
   return { min, max: step.bmr || step.sv ? step.maxTargets || 0 : min };
-}
-
-export function makeRoleStep(
-  state: GameState,
-  sequenceIndex: number,
-  roleId: RoleId,
-  actor: Player | null,
-  extra: Record<string, unknown> = {},
-): NightStep {
-  const declared = nightStepFor(roleModule(roleId), nightAt(state).number);
-  return {
-    key: stepKey(state, sequenceIndex, roleId, actor ? actor.id : null),
-    kind: "role",
-    roleId,
-    actorId: actor ? actor.id : null,
-    actorName: actor ? actor.name : "",
-    actorAlive: actor ? actor.alive : false,
-    order: sequenceIndex,
-    targetMode: declared?.target ?? "none",
-    // A role declares the shape of its answer with its step.
-    infoKind: declared?.infoKind ?? "none",
-    targetIds: [],
-    redirectId: null,
-    registrations: {},
-    given: null,
-    result: null,
-    note: null,
-    ...(declared?.noteKey ? { noteKey: declared.noteKey } : {}),
-    pending: null,
-    done: false,
-    skipped: false,
-    completedAt: null,
-    ...extra,
-  };
 }
 
 export function makeSystemStep(

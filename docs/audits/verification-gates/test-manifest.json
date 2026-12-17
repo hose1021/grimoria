@@ -4512,6 +4512,11 @@
       "name": "journals retain their recorded Mayor, Minstrel, Savant and Juggler behavior across the merge"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::mixed replacement order is gated independently and retains the protection rules",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "mixed replacement order is gated independently and retains the protection rules"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::safe-from-Demon protection is on only for the new identity and direct calls",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "safe-from-Demon protection is on only for the new identity and direct calls"
@@ -6977,6 +6982,11 @@
       "name": "a Minion killed by a redirected Vigormortis attack retains its ability and poisons the chosen neighbour (TB-MAYOR-01, SNV-VIGORMORTIS-01)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::a mixed Barber exchange moves the remaining Empath wake to its new holder (SNV-BARBER-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a mixed Barber exchange moves the remaining Empath wake to its new holder (SNV-BARBER-01)"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::a mixed Barber swaps a TB and an S&V character (MIXED-TRANSFORM-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a mixed Barber swaps a TB and an S&V character (MIXED-TRANSFORM-01)"
@@ -6997,6 +7007,21 @@
       "name": "a mixed non-Demon ability respects the Innkeeper's protection (MIXED-PROTECTION-04)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::a mixed Pit-Hag creates an optional No Dashii after the Imp (SNV-PITHAG-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a mixed Pit-Hag creates an optional No Dashii after the Imp (SNV-PITHAG-01)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::a mixed pool applies the shared Demon-dead and two-alive win checks (MIXED-VICTORY-04)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a mixed pool applies the shared Demon-dead and two-alive win checks (MIXED-VICTORY-04)"
@@ -7015,6 +7040,11 @@
       "key": "src/core/engine/mixed.test.ts::a mixed S&V Demon respects the Monk and the Soldier (MIXED-PROTECTION-02)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a mixed S&V Demon respects the Monk and the Soldier (MIXED-PROTECTION-02)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a mixed Snake Charmer exchange transfers the upcoming Imp wake, not a second charm (SNV-SNAKECHARMER-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a mixed Snake Charmer exchange transfers the upcoming Imp wake, not a second charm (SNV-SNAKECHARMER-01)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)",
@@ -7060,6 +7090,11 @@
       "key": "src/core/engine/mixed.test.ts::a TB-only custom script keeps the Trouble Brewing win rules (MIXED-VICTORY-03)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a TB-only custom script keeps the Trouble Brewing win rules (MIXED-VICTORY-03)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::a Vigormortis Minion beside a Soldier and a Monk-protected Townsfolk still sets the permanent poison",

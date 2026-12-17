@@ -10,6 +10,22 @@
       "requirement": "Each night*, choose a player & a character they become (if not in play). If a Demon is made, deaths tonight are arbitrary.",
       "assertingTests": [
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag creates an optional No Dashii after the Imp (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
         },

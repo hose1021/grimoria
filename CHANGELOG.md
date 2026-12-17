@@ -8,6 +8,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- Wake a character gained during a mixed night in its remaining official slot, using its own ability controls. A Demon created by the Pit-Hag can be skipped. Older journals keep their original queue (#894).
 - A drunk or poisoned Al-Hadikhia can no longer kill or revive players. New commands use `tb-bmr-snv-2026-12-17`; old games replay their original outcomes (#885).
 - Restore v0.21.0 games saved after the Al-Hadikhia selected three players, without inventing their individual choices (#886).
 - Keep earlier reveals when importing a saved game, so the Balloonist still sees a different character type and the Bounty Hunter still wakes after a known evil player dies. Undo stops at the imported position (#890).
