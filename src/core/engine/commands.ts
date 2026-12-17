@@ -66,7 +66,7 @@ import {
   recoverClaim,
   reportJugglerGuesses,
   resetVotes,
-  savantVisit,
+  recordSavantVisit,
   tinkerDeath,
   useSlayer,
 } from "./day.ts";
@@ -437,8 +437,7 @@ const COMMANDS = {
       alsaahirGuess(state, payload.playerId, payload.minionIds, payload.demonIds, ports),
   },
   savantVisit: {
-    apply: (state, payload, ports) =>
-      savantVisit(state, payload.playerId, payload.statements, payload.truth, ports),
+    apply: (state, payload, ports) => recordSavantVisit(state, payload.playerId, payload, ports),
   },
   recordAbnormal: {
     apply: (state, payload, ports) =>

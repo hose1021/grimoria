@@ -5,6 +5,7 @@ import type {
   JugglerGuess,
   Player,
   RoleId,
+  SavantDelivery,
   SavantRecord,
   SavantTruth,
 } from "../model/types.ts";
@@ -1145,29 +1146,50 @@ export function savantVisit(
   truth: SavantTruth,
   ports: CommandExecutionContext = systemPorts,
 ) {
+  return recordSavantVisit(state, playerId, { statements, truth }, ports);
+}
+
+export function recordSavantVisit(
+  state: GameState,
+  playerId: string,
+  delivery: SavantDelivery,
+  ports: CommandExecutionContext,
+) {
   const lookup = dayAbilityHolder(state, playerId, "savant", "savantVisit");
   if (!lookup.ok) return lookup.result;
   const player = lookup.player;
   const action = dayActionFor(roleModule("savant"), "savant-visit");
   if (!action)
     return { ok: false, errorCode: "error.5", error: "Способность Саванта не объявлена." };
+  // Direct engine calls bypass prepareCommand. Do not reinterpret incomplete
+  // transcripts or combine them with a spoken acknowledgement.
+  if (
+    "spoken" in delivery &&
+    (delivery.spoken !== true || "statements" in delivery || "truth" in delivery)
+  )
+    return { ok: false, errorCode: "error.70", error: "Неверная запись визита Саванта." };
   const decision = action.resolve({
+    ...delivery,
     ...savantInformationContext(state, player.id),
-    visitedToday: savantVisitedToday(state, player.id, ports.rulesetVersion),
-    statements,
-    truth,
+    // Spoken delivery is new: never use the historical latest-only check for it.
+    visitedToday: savantVisitedToday(
+      state,
+      player.id,
+      delivery.spoken ? undefined : ports.rulesetVersion,
+    ),
   });
   if (!decision.ok) return decision;
   const record: SavantRecord = {
     day: state.day.number,
     playerId: player.id,
-    statements: decision.statements,
-    truth: decision.truth,
+    ...(decision.spoken
+      ? { spoken: true as const }
+      : { statements: decision.statements, truth: decision.truth }),
   };
   const history = [...(state.savantVisits || [])];
   const previous = state.savant;
   if (
-    keepsLatestSavantVisit(ports.rulesetVersion) &&
+    (delivery.spoken || keepsLatestSavantVisit(ports.rulesetVersion)) &&
     previous &&
     !history.some((visit) => visit.day === previous.day && visit.playerId === previous.playerId)
   ) {
@@ -1177,17 +1199,26 @@ export function savantVisit(
   history.push(record);
   state.savantVisits = history;
   state.savant = record;
-  addLog(
+  const line = addLog(
     state,
     {
       secret: true,
       kind: "ability",
       title: "Савант посещает ведущего",
-      detail: `Утверждение 1: ${record.statements[0]} Утверждение 2: ${record.statements[1]}. Истина: ${record.truth}.`,
+      detail: record.spoken
+        ? "Информация передана устно."
+        : `Утверждение 1: ${record.statements[0]} Утверждение 2: ${record.statements[1]}. Истина: ${record.truth}.`,
       playerId: player.id,
     },
     ports,
   );
+  if (record.spoken) {
+    line.roleId = "savant";
+    line.noteKey = "recordSavant";
+    line.actorId = player.id;
+    line.phaseCode = "day";
+    line.phaseNumber = record.day;
+  }
   return { ok: true, savant: state.savant };
 }
 

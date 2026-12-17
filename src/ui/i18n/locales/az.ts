@@ -504,16 +504,12 @@ export default {
   answerUnknown: "Bilmirəm",
   recordArtist: "Şəxsi cavabı qeyd et",
   savant: "Savant",
-  savantHint:
-    "Gündə bir dəfə Savantı kənara aparın. Oyunla bağlı iki ifadə verin; Savant zəhərlənməyibsə və Vortoks oyunda deyilsə, yalnız biri doğrudur.",
-  savantFirstStatement: "Birinci ifadə",
-  savantSecondStatement: "İkinci ifadə",
-  savantTruth: "Hansı ifadələr doğrudur",
-  savantTruthFirst: "Yalnız birinci doğrudur",
-  savantTruthSecond: "Yalnız ikinci doğrudur",
-  savantTruthBoth: "İkisi də doğrudur",
-  savantTruthNeither: "İkisi də yalandır",
-  recordSavant: "Şəxsi ifadələri qeyd et",
+  savantHint: "Savanta təklikdə oyun haqqında iki məlumat verin: biri doğru, digəri yanlış olsun.",
+  savantImpairedHint:
+    "Savant sərxoşdur və ya zəhərlənib. Təklikdə iki məlumat verin. Neçəsinin doğru olacağına siz qərar verin.",
+  savantVortoxHint:
+    "Vortoks aktivdir. Savant sərxoş və ya zəhərlənmiş olsa belə, ona təklikdə iki yanlış məlumat verin.",
+  recordSavant: "Məlumat verildi",
   "ui.abnormalTitle": "Anormal qabiliyyət",
   "ui.abnormalHint":
     "Sübhdan bəri başqa qabiliyyət üzündən səhv işləyən personajı qeyd edin. Gecə Riyaziyyatçı qeyd olunanları sayır.",
@@ -873,7 +869,11 @@ export default {
   "ui.madnessReviewHint":
     "Aparıcı oyunçunun qrupu inandırmağa çalışıb-çalışmadığını qiymətləndirir. Tətbiq masa arxasındakı söhbəti qiymətləndirə bilməz. Tətbiq gündə bir qərar yazır; cəzasızlıq qərarını həmin gün hələ edama dəyişmək olar.",
   "ui.madnessCerenovus":
-    "{name} qrupu onun {role} olduğuna inandırmalıdır. Pəncərə növbəti gündüz və həmin gecədir; gündüz edamı həmin günün yeganə edamını istifadə edir.",
+    "{name} qrupu özünün {role} olduğuna inandırmağa ciddi cəhd etdimi? Əsas olan cəhddir, qrupun inanması deyil. Müddət növbəti gün və həmin gecədir. Gündüz edamı həmin günün yeganə edamı sayılır.",
+  "ui.cerenovusMet": "İnandırdı",
+  "ui.cerenovusFailed": "İnandırmadı",
+  "ui.cerenovusLater": "Sonrakı pozuntu",
+  "ui.cerenovusPenalty": "Edam məcburi deyil. Qərarınız nədir?",
   "ui.madnessMutant":
     "{name} heç kimi inandırmağa borclu deyil; {name} qrupu onun Kənar oyunçu olduğuna inandırmağa çalışarsa, aparıcı onu edam edə bilər. Bu, {name} sağ olduqca istənilən vaxt, gecə də daxil mümkündür: gecə edamı həmin gün artıq edam olubsa da baş verə bilər və edam növbəti gün də hələ mümkündür.",
   "ui.chooseTwinPartner": "Digər Əkizi seçin",
