@@ -423,6 +423,31 @@ test("a rejected command renders the localized error code, not the engine messag
   assert.equal(rejectionText(null, localized), "");
 });
 
+test("the Balloonist card names a player without claiming they are evil (CAR-BALLOONIST-01)", () => {
+  const game = createGame(5);
+  game.players["3"]!.name = "Alex";
+  const step = { key: "n2-balloonist", roleId: "balloonist", actorId: "1" } as NightStep;
+  const given = { kind: "player", value: "3" };
+  try {
+    for (const lang of ["ru", "en", "az"] as const) {
+      setUiLang(lang);
+      for (const impaired of [false, true]) {
+        assert.equal(
+          shownCardText(game, step, given, given, impaired, () => null, catalogT),
+          "Alex",
+        );
+      }
+      const hunter = { ...step, roleId: "bountyhunter" };
+      assert.equal(
+        infoText(game, hunter, given, () => null, catalogT),
+        catalogT("infoPlayerResult", { player: "Alex" }),
+      );
+    }
+  } finally {
+    setUiLang("ru");
+  }
+});
+
 test("an impaired actor card shows the chosen answer and its wording", () => {
   const game = createGame(5);
   game.players["1"]!.roleId = "chef";

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "ee7bcd036e5a9ea18b470cc7759601136b0061c3",
+  "commit": "755b5505c944d4d296aa370334feb9c936d273cb",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",
@@ -4385,6 +4385,10 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "the Balloonist's +1 Outsider choice changes the composition and is legal (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "the Balloonist card names a player without claiming they are evil (CAR-BALLOONIST-01)"
         },
         {
           "file": "src/ui/screens/table/step-context.test.ts",
@@ -36478,6 +36482,10 @@
         {
           "file": "src/ui/screens/table/step-context.test.ts",
           "name": "the Balloonist sheet offers only a different character type (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "the Balloonist card names a player without claiming they are evil (CAR-BALLOONIST-01)"
         }
       ],
       "source": "registry"
