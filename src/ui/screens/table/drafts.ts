@@ -2,6 +2,7 @@
 // targets, redirects, registrations, host-given answers, the BMR/S&V drafts,
 // the open overlay and the day timer.
 import { useCallback, useState } from "react";
+import type { TargetDeath } from "../../../core/commands/contracts.ts";
 import type { PrivateReveal } from "../../../core/model/reveal.ts";
 import type { CorrectionDraft, StepInfo } from "./helpers.ts";
 import { restoredMap } from "./step-draft.ts";
@@ -110,6 +111,9 @@ export interface TableDrafts {
   givens: Map<string, StepInfo>;
   putGiven(key: string, value: StepInfo): void;
   dropGiven(key: string): void;
+  targetDeaths: Map<string, TargetDeath>;
+  putTargetDeath(key: string, value: TargetDeath): void;
+  dropTargetDeath(key: string): void;
   bmrDeaths: Map<string, string[]>;
   putBmrDeaths(key: string, value: string[]): void;
   bmrResurrect: Map<string, string | null>;
@@ -161,6 +165,8 @@ export function useTableDrafts(
     restoredMap(restored, restored?.registrations),
   );
   const givens = useMap<StepInfo>(restoredMap(restored, restored?.given));
+  // Source choices are explicit and transient: never restore or infer one on reload.
+  const targetDeaths = useMap<TargetDeath>(new Map());
   const bmrDeaths = useMap<string[]>(restoredMap(restored, restored?.bmrDeaths));
   const bmrResurrect = useMap<string | null>(restoredMap(restored, restored?.bmrResurrect));
   const bmrRoles = useMap<string | null>(restoredMap(restored, restored?.bmrRoles));
@@ -176,6 +182,7 @@ export function useTableDrafts(
       redirects.drop(key);
       registrations.drop(key);
       givens.drop(key);
+      targetDeaths.drop(key);
       bmrDeaths.drop(key);
       bmrResurrect.drop(key);
       bmrRoles.drop(key);
@@ -188,6 +195,7 @@ export function useTableDrafts(
       redirects.drop,
       registrations.drop,
       givens.drop,
+      targetDeaths.drop,
       bmrDeaths.drop,
       bmrResurrect.drop,
       bmrRoles.drop,
@@ -202,6 +210,7 @@ export function useTableDrafts(
     redirects.reset();
     registrations.reset();
     givens.reset();
+    targetDeaths.reset();
     bmrDeaths.reset();
     bmrResurrect.reset();
     bmrRoles.reset();
@@ -213,6 +222,7 @@ export function useTableDrafts(
     redirects.reset,
     registrations.reset,
     givens.reset,
+    targetDeaths.reset,
     bmrDeaths.reset,
     bmrResurrect.reset,
     bmrRoles.reset,
@@ -288,6 +298,9 @@ export function useTableDrafts(
     givens: givens.map,
     putGiven: givens.put,
     dropGiven: givens.drop,
+    targetDeaths: targetDeaths.map,
+    putTargetDeath: targetDeaths.put,
+    dropTargetDeath: targetDeaths.drop,
     bmrDeaths: bmrDeaths.map,
     putBmrDeaths: bmrDeaths.put,
     bmrResurrect: bmrResurrect.map,
