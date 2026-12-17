@@ -96,6 +96,14 @@
         {
           "file": "src/ui/screens/table/step-context.test.ts",
           "name": "a Pit-Hag-created Demon leaves the death decision to the host (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the separate outcome command also requires a source, never a normal Demon (SNV-PITHAG-01)"
         }
       ]
     }

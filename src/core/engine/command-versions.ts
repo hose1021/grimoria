@@ -277,17 +277,40 @@ export const BOUNTY_HUNTER_VORTOX_RULESET_VERSION = "tb-bmr-snv-2026-12-17.1";
 export const MIXED_REPLACEMENT_WAKE_RULESET_VERSION = "tb-bmr-snv-2026-12-17.5";
 /** Sage r3346: extra Pit-Hag deaths are not attacks by the created Demon. */
 export const PITHAG_DEATH_SOURCE_RULESET_VERSION = "tb-bmr-snv-2026-12-17.6";
-export const RULESET_VERSION = PITHAG_DEATH_SOURCE_RULESET_VERSION;
+/** Under a Vortox (r3316), older Balloonist journals (r3392) may name a different type. */
+export const BALLOONIST_VORTOX_RULESET_VERSION = "tb-bmr-snv-2026-12-17.7";
+/** Earlier journals assumed that a marked chosen target died to the Demon. */
+export const CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION = "tb-bmr-snv-2026-12-17.8";
+export const RULESET_VERSION = CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION;
+
+export function requiresCreatedDemonSource(version: string | undefined): boolean {
+  return version == null || version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION;
+}
+
+export function filtersBalloonistAnswers(version: string | undefined): boolean {
+  return (
+    version == null ||
+    version === BALLOONIST_VORTOX_RULESET_VERSION ||
+    version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION
+  );
+}
 
 export function attributesPitHagDeaths(version: string | undefined): boolean {
-  return version == null || version === PITHAG_DEATH_SOURCE_RULESET_VERSION;
+  return (
+    version == null ||
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
+    version === BALLOONIST_VORTOX_RULESET_VERSION ||
+    version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION
+  );
 }
 
 export function usesMixedReplacementOrder(version: string | undefined): boolean {
   return (
     version == null ||
     version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
-    version === PITHAG_DEATH_SOURCE_RULESET_VERSION
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
+    version === BALLOONIST_VORTOX_RULESET_VERSION ||
+    version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION
   );
 }
 
@@ -296,7 +319,9 @@ export function filtersBountyHunterAnswers(version: string | undefined): boolean
     version == null ||
     version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
     version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
-    version === PITHAG_DEATH_SOURCE_RULESET_VERSION
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
+    version === BALLOONIST_VORTOX_RULESET_VERSION ||
+    version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION
   );
 }
 
@@ -311,7 +336,9 @@ export function suppressesImpairedAlHadikhia(version: string | undefined): boole
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
     version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
     version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
-    version === PITHAG_DEATH_SOURCE_RULESET_VERSION
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
+    version === BALLOONIST_VORTOX_RULESET_VERSION ||
+    version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION
   );
 }
 
@@ -325,7 +352,9 @@ export function protectsFromDemonHarm(version: string | undefined): boolean {
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
     version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
     version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
-    version === PITHAG_DEATH_SOURCE_RULESET_VERSION
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
+    version === BALLOONIST_VORTOX_RULESET_VERSION ||
+    version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION
   );
 }
 
@@ -338,7 +367,9 @@ export function keepsMonkProtectedVigormortisChoices(version: string | undefined
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
     version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
     version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
-    version === PITHAG_DEATH_SOURCE_RULESET_VERSION
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
+    version === BALLOONIST_VORTOX_RULESET_VERSION ||
+    version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION
   );
 }
 
@@ -350,7 +381,9 @@ export function reconcilesProtectedPukkaPoison(version: string | undefined): boo
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
     version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
     version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
-    version === PITHAG_DEATH_SOURCE_RULESET_VERSION
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
+    version === BALLOONIST_VORTOX_RULESET_VERSION ||
+    version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION
   );
 }
 
@@ -365,7 +398,9 @@ export function harpyMadness(version: string | undefined): boolean {
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
     version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
     version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
-    version === PITHAG_DEATH_SOURCE_RULESET_VERSION
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
+    version === BALLOONIST_VORTOX_RULESET_VERSION ||
+    version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION
   );
 }
 
@@ -386,7 +421,9 @@ export function falsifiesForeignVortoxInfo(version: string | undefined): boolean
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
     version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
     version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
-    version === PITHAG_DEATH_SOURCE_RULESET_VERSION
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
+    version === BALLOONIST_VORTOX_RULESET_VERSION ||
+    version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION
   );
 }
 
@@ -403,7 +440,9 @@ export function includesNightInWitchEffectId(version: string | undefined): boole
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
     version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
     version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
-    version === PITHAG_DEATH_SOURCE_RULESET_VERSION
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
+    version === BALLOONIST_VORTOX_RULESET_VERSION ||
+    version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION
   );
 }
 
@@ -423,7 +462,9 @@ export function requiresGamblerRegistration(version: string | undefined): boolea
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
     version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
     version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
-    version === PITHAG_DEATH_SOURCE_RULESET_VERSION
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
+    version === BALLOONIST_VORTOX_RULESET_VERSION ||
+    version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION
   );
 }
 
@@ -441,7 +482,9 @@ export function resolvesMinstrelExecutionCycle(version: string | undefined): boo
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
     version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
     version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
-    version === PITHAG_DEATH_SOURCE_RULESET_VERSION
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
+    version === BALLOONIST_VORTOX_RULESET_VERSION ||
+    version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION
   );
 }
 
@@ -461,7 +504,9 @@ export function triggersBorrowedMinstrel(version: string | undefined): boolean {
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
     version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
     version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
-    version === PITHAG_DEATH_SOURCE_RULESET_VERSION
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
+    version === BALLOONIST_VORTOX_RULESET_VERSION ||
+    version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION
   );
 }
 
@@ -485,7 +530,9 @@ export function perHolderJugglerDays(version: string | undefined): boolean {
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
     version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
     version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
-    version === PITHAG_DEATH_SOURCE_RULESET_VERSION
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
+    version === BALLOONIST_VORTOX_RULESET_VERSION ||
+    version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION
   );
 }
 
@@ -549,6 +596,8 @@ function usesIntegratedRules(version: string | undefined): boolean {
     version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
     version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
     version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
+    version === BALLOONIST_VORTOX_RULESET_VERSION ||
+    version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION ||
     (version != null && comparesSeamstressRegistrations(version))
   );
 }
@@ -653,6 +702,8 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   BOUNTY_HUNTER_VORTOX_RULESET_VERSION,
   MIXED_REPLACEMENT_WAKE_RULESET_VERSION,
   PITHAG_DEATH_SOURCE_RULESET_VERSION,
+  BALLOONIST_VORTOX_RULESET_VERSION,
+  CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION,
 ]);
 
 /** Whether a command recorded under this version answers a zero held for any role. */

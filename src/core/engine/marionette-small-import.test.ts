@@ -9,6 +9,7 @@ import { createGame, publicGameView } from "../model/state.ts";
 import type { GameState } from "../model/types.ts";
 import { applyCommand, canonicalState, currentStep, replay } from "./index.ts";
 import { journalIntegrity } from "./import-integrity.ts";
+import { hashString } from "./runtime.ts";
 
 const AT = "2030-01-01T00:00:00.000Z";
 
@@ -49,7 +50,7 @@ function memoryStore() {
     storage,
     clock: { now: () => new Date(AT) },
     ids: { next: (prefix = "cmd") => `${prefix}-small-${++next}` },
-    random: { seed: () => 12345 },
+    random: { seed: hashString },
   };
   return { game: createGameStore(ports), storage, reload: () => createGameStore(ports) };
 }
@@ -140,29 +141,193 @@ test("an unplayed small Marionette save restores only the Librarian wake and can
   }
 });
 
-test("small Marionette saves after the Chef or Empath are not rewritten as an unplayed night", () => {
+test("played small Marionette saves retain their exact first-night queue and audit across a new move (CAR-MARIONETTE-01, SYS-PRIVACY-01)", () => {
   for (const seats of [5, 6] as const) {
     for (const checkpoint of ["chef", "empath"] as const) {
       const source = backup(seats, "0223", checkpoint);
-      const { game, storage } = memoryStore();
-      assert.ok(game.reset(seats).ok);
-      const before = game.getSnapshot();
-      const disk = storage.readRaw();
-      assert.ok(disk);
-      assert.equal(game.importGame(source.text).ok, false, `${seats}: after the ${checkpoint}`);
-      assert.equal(game.getSnapshot(), before);
-      assert.equal(storage.readRaw(), disk);
+      const { game, storage, reload } = memoryStore();
+      assert.equal(journalIntegrity(source.game), null);
+      assert.deepEqual(game.importGame(source.text), { ok: true });
+      const expectedStep = checkpoint === "chef" ? "empath" : "dreamer";
+      const prefix = source.game.journal.entries.map((entry) =>
+        entry.type === "startGame"
+          ? { ...entry, undoable: false, legacySmallMarionette: true }
+          : { ...entry, undoable: false },
+      );
+      const state = game.state;
+      assert.deepEqual(canonicalState(state), canonicalState(source.game));
+      assert.deepEqual(state.log, source.game.log);
+      assert.deepEqual(state.corrections, source.game.corrections);
+      assert.deepEqual(state.applied, source.game.applied);
+      assert.deepEqual(state.journal.entries, prefix);
+      assert.equal(currentStep(state)?.roleId, expectedStep);
+      assert.equal(
+        state.night.queue.some(
+          (step) =>
+            step.roleId === "librarian" ||
+            step.system === "minioninfo" ||
+            step.system === "demoninfo",
+        ),
+        false,
+      );
+      assert.deepEqual(publicGameView(state), publicGameView(source.game));
+      for (let seat = 0; seat < seats; seat++) {
+        assert.deepEqual(playerSnapshot(state, seat), playerSnapshot(source.game, seat));
+        assert.doesNotMatch(JSON.stringify(playerSnapshot(state, seat)), /marionette/);
+      }
+      assert.equal(playerSnapshot(state, 0)?.shownRoleId, "librarian");
+
       const direct = createGame(seats);
-      const untouched = JSON.stringify(direct);
-      const result = applyCommand(direct, {
-        type: "importGame",
-        id: "small-marionette-late",
-        payload: { text: source.text },
-        at: AT,
-      });
-      assert.equal(result.status, "rejected");
-      assert.equal(JSON.stringify(direct), untouched);
+      assert.equal(
+        applyCommand(direct, {
+          type: "importGame",
+          id: "small-marionette-late",
+          payload: { text: source.text },
+          at: AT,
+        }).status,
+        "allowed",
+      );
+      assert.deepEqual(canonicalState(direct), canonicalState(state));
+      const fromDisk = reload();
+      assert.equal(currentStep(fromDisk.state)?.roleId, expectedStep);
+      assert.equal(fromDisk.canUndo(), false, "the proof remains a read-only prefix");
+      assert.equal(journalIntegrity(fromDisk.state), null);
+      const next = currentStep(fromDisk.state);
+      assert.ok(next);
+      const payload =
+        checkpoint === "chef"
+          ? { key: next.key }
+          : {
+              key: next.key,
+              targetIds: ["3"],
+              given: { kind: "role-pair", pair: ["chef", "alhadikhia"] },
+            };
+      const prepared = fromDisk.prepare({ type: "completeNightStep", payload });
+      assert.ok(prepared.ok);
+      assert.equal(fromDisk.dispatch(prepared.command).status, "allowed");
+      assert.equal(
+        currentStep(fromDisk.state)?.roleId ?? null,
+        checkpoint === "chef" ? "dreamer" : null,
+      );
+      assert.ok(fromDisk.undo().ok);
+      assert.equal(currentStep(fromDisk.state)?.roleId, expectedStep);
+      assert.deepEqual(fromDisk.state.log, source.game.log);
+      assert.deepEqual(fromDisk.state.journal.entries, prefix);
+      assert.ok(fromDisk.redo().ok);
+      const played = reload();
+      assert.equal(journalIntegrity(played.state), null);
+      assert.deepEqual(played.state.journal.entries.slice(0, prefix.length), prefix);
+      assert.equal(
+        played.state.night.queue.some((step) => step.roleId === "librarian"),
+        false,
+      );
+      assert.deepEqual(memoryStore().game.importGame(played.exportGame()), { ok: true });
+
+      if (checkpoint === "chef") {
+        const dreamer = currentStep(played.state);
+        assert.equal(dreamer?.roleId, "dreamer");
+        const prepared = played.prepare({
+          type: "completeNightStep",
+          payload: {
+            key: dreamer!.key,
+            targetIds: ["3"],
+            given: { kind: "role-pair", pair: ["chef", "alhadikhia"] },
+          },
+        });
+        assert.ok(prepared.ok);
+        assert.equal(played.dispatch(prepared.command).status, "allowed");
+      }
+      for (const type of ["endNight", "endDay"] as const) {
+        const prepared = played.prepare({ type, payload: {} });
+        assert.ok(prepared.ok);
+        assert.equal(played.dispatch(prepared.command).status, "allowed");
+      }
+      const nextNight = reload();
+      assert.equal(nextNight.state.night.number, 2);
+      assert.equal(journalIntegrity(nextNight.state), null);
+      assert.deepEqual(nextNight.state.journal.entries.slice(0, prefix.length), prefix);
+      for (let step = 0; step < (checkpoint === "chef" ? 4 : 3); step++) {
+        assert.ok(nextNight.undo().ok, "undo can cross new actions before and after reload");
+      }
+      assert.equal(nextNight.canUndo(), false, "not across the original proof");
+      assert.equal(currentStep(nextNight.state)?.roleId, expectedStep);
+      assert.deepEqual(nextNight.state.log, source.game.log);
+
+      // A browser still storing the untouched 0.22.3 export discovers the same
+      // proof without rewriting its bytes, and cannot undo the proving action.
+      storage.write(JSON.stringify(source.game));
+      const raw = storage.readRaw();
+      const locallyRecovered = reload();
+      assert.equal(currentStep(locallyRecovered.state)?.roleId, expectedStep);
+      assert.equal(locallyRecovered.canUndo(), false);
+      assert.equal(storage.readRaw(), raw);
     }
+  }
+});
+
+test("the actual v0.22.4 backups with byte-identical journals keep the modern Librarian wake", () => {
+  for (const seats of [5, 6] as const) {
+    for (const checkpoint of ["chef", "empath"] as const) {
+      const old = backup(seats, "0223", checkpoint);
+      const modern = backup(seats, "0224", checkpoint);
+      assert.equal(JSON.stringify(old.game.journal), JSON.stringify(modern.game.journal));
+      assert.notDeepEqual(canonicalState(old.game), canonicalState(modern.game));
+      const { game, reload } = memoryStore();
+      assert.deepEqual(game.importGame(modern.text), { ok: true });
+      assert.deepEqual(canonicalState(reload().state), canonicalState(modern.game));
+      assert.equal(currentStep(game.state)?.roleId, "librarian");
+      assert.equal(
+        game.state.journal.entries.some((entry) => entry.legacySmallMarionette),
+        false,
+      );
+      assert.deepEqual(game.state.log, modern.game.log);
+    }
+  }
+});
+
+test("a supplied small Marionette marker cannot bypass the historical proof on import or reload", () => {
+  const original = backup(5, "0223", "chef");
+  const { game } = memoryStore();
+  assert.deepEqual(game.importGame(original.text), { ok: true });
+  const marked: GameState = JSON.parse(game.exportGame()).game;
+  for (const variant of [
+    "unplayed",
+    "modern",
+    "wrong-starter",
+    "fingerprint",
+    "log",
+    "corrections",
+    "queue",
+  ] as const) {
+    const damaged =
+      variant === "unplayed"
+        ? backup(5, "0223", "start").game
+        : variant === "modern"
+          ? backup(5, "0224", "chef").game
+          : structuredClone(marked);
+    const start = damaged.journal.entries.find((entry) => entry.type === "startGame")!;
+    start.legacySmallMarionette = true;
+    if (variant === "wrong-starter") {
+      delete start.legacySmallMarionette;
+      damaged.journal.entries.at(-1)!.legacySmallMarionette = true;
+    }
+    if (variant === "fingerprint") damaged.journal.entries.at(-1)!.fingerprint = "not-the-original";
+    if (variant === "log") damaged.log.at(-1)!.detail = "changed historical answer";
+    if (variant === "corrections")
+      damaged.corrections.push({ at: AT, reason: "unrecorded change" });
+    if (variant === "queue") damaged.night.queue.pop();
+    assert.notEqual(journalIntegrity(damaged), null, variant);
+    const checks = memoryStore();
+    const before = checks.game.getSnapshot();
+    assert.equal(checks.game.importGame(JSON.stringify(damaged)).ok, false, variant);
+    assert.equal(checks.game.getSnapshot(), before);
+    assert.equal(checks.storage.readRaw(), null);
+    checks.storage.write(JSON.stringify(damaged));
+    const raw = checks.storage.readRaw();
+    const loaded = checks.reload();
+    assert.equal(loaded.loadStatus.ok, false, variant);
+    assert.equal(loaded.state.phase, "setup");
+    assert.equal(checks.storage.readRaw(), raw);
   }
 });
 

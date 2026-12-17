@@ -17,6 +17,7 @@ import {
   executionThreshold,
   evilTwinHolder,
   infoForStep,
+  vortoxBalloonistType,
   isImpaired,
   jugglerCanGuess,
   jugglerRecordFor,
@@ -84,8 +85,12 @@ export function professorSeatDisabled(player: Player): boolean {
   return !professorTargetLegal(player);
 }
 
-export type RegistrationChoice = { player: Player; value: "good" | "evil" | "demon" };
+export type RegistrationChoice = {
+  player: Player;
+  value: "good" | "evil" | "demon" | "minion" | "townsfolk" | "outsider";
+};
 
+export { createdDemonDeathTarget as deathSourceTarget } from "../../core/engine/sv.ts";
 export { klutzEntryContext as klutzEntryProjection } from "../../core/engine/index.ts";
 
 /** Options the table supports and the engine will accept at this moment. */
@@ -93,6 +98,12 @@ export function registrationChoicesProjection(
   state: GameState,
   step: NightStep,
 ): RegistrationChoice[] {
+  const type = vortoxBalloonistType(state, step);
+  if (type) {
+    return orderedPlayers(state).flatMap((player) =>
+      registrationError(state, { [player.id]: type }, type) ? [] : [{ player, value: type }],
+    );
+  }
   const alignment =
     step.roleId === "chef" ||
     step.roleId === "empath" ||

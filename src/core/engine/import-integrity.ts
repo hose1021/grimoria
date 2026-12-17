@@ -1,8 +1,13 @@
-import type { GameJournal, GameState } from "../model/types.ts";
+import type { GameJournal, GameState, JournalEntry } from "../model/types.ts";
 import { importGame } from "../model/state.ts";
 import type { ClockPort } from "../model/ports.ts";
-import { canonicalState, fingerprintOf } from "./command-state.ts";
-import { OLD_INTRO_KEY, oldMarionetteRecipient } from "./legacy-marionette.ts";
+import { canonicalState, fingerprintOf, sameValue } from "./command-state.ts";
+import {
+  OLD_INTRO_KEY,
+  legacySmallMarionetteQueue,
+  oldMarionetteRecipient,
+  smallMarionetteInFirstNight,
+} from "./legacy-marionette.ts";
 import {
   HARPY_MADNESS_RULESET_VERSION,
   RULESET_VERSION,
@@ -19,18 +24,9 @@ const AMBIGUOUS_DRAFT =
   ".";
 
 function unplayedSmallMarionette(state: GameState): string | null {
-  if (
-    state.phase !== "night" ||
-    state.night.number !== 1 ||
-    (state.order.length !== 5 && state.order.length !== 6) ||
-    state.night.queue.some(
-      (step) =>
-        step.done || step.skipped || step.system === "minioninfo" || step.system === "demoninfo",
-    )
-  )
-    return null;
-  const hidden = state.order.find((id) => state.players[id]?.roleId === "marionette");
-  return hidden && state.players[hidden]?.shownRoleId ? hidden : null;
+  return state.night.queue.some((step) => step.done || step.skipped)
+    ? null
+    : smallMarionetteInFirstNight(state);
 }
 
 // On a small table no introduction was ever due. A still-unplayed v0.22.3
@@ -59,32 +55,13 @@ function matchesPendingSmallMarionette(
     entries
       .slice(start + 1)
       .some((entry) => entry.type !== "setNotes" && entry.type !== "setReviewOpen") ||
-    entries.some(
-      (entry) =>
-        entry.fingerprint !==
-        fingerprintOf(
-          {
-            id: entry.id,
-            type: entry.type,
-            payload: entry.payload || {},
-          },
-          entry.rulesetVersion,
-        ),
-    )
+    !originalFingerprintsMatch(state.journal)
   )
     return false;
-  const wakes = modern.night.queue.filter(
-    (step) =>
-      step.kind === "role" &&
-      step.actorId === hidden &&
-      step.roleId === modern.players[hidden]?.shownRoleId,
+  const legacy = legacySmallMarionetteQueue(modern);
+  return Boolean(
+    legacy && sameCanonical({ ...modern, night: { ...modern.night, queue: legacy } }, state),
   );
-  if (wakes.length !== 1) return false;
-  const old = {
-    ...modern,
-    night: { ...modern.night, queue: modern.night.queue.filter((step) => step !== wakes[0]) },
-  };
-  return JSON.stringify(canonicalState(old)) === JSON.stringify(canonicalState(state));
 }
 
 function hasOldPendingMarionetteWake(state: GameState): boolean {
@@ -139,6 +116,114 @@ function verifiedSharedIntro(state: GameState): GameJournal | null {
     : null;
 }
 
+function originalFingerprintsMatch(journal: GameJournal): boolean {
+  return journal.entries.every(
+    (entry) =>
+      entry.fingerprint ===
+      fingerprintOf(
+        { id: entry.id, type: entry.type, payload: entry.payload || {} },
+        entry.rulesetVersion,
+      ),
+  );
+}
+
+function sameCanonical(left: GameState, right: GameState): boolean {
+  return JSON.stringify(canonicalState(left)) === JSON.stringify(canonicalState(right));
+}
+
+function isNightCompletion(entry: JournalEntry): boolean {
+  return (
+    (entry.type === "completeNightStep" ||
+      entry.type === "completeStep" ||
+      entry.type === "skipStep") &&
+    typeof entry.payload?.key === "string" &&
+    entry.payload.key.startsWith("n1-")
+  );
+}
+
+function hasSmallMarker(journal: GameJournal | null): boolean {
+  return (journal?.entries || []).some((entry) => entry.legacySmallMarionette !== undefined);
+}
+
+// Don't let an undo cut away the original action that proved the historical
+// queue. Entries written by the current engine after that prefix still undo.
+export function historicalSmallMarionetteUndoFloor(journal: GameJournal): number {
+  const index = journal.entries.findIndex((entry) => entry.legacySmallMarionette === true);
+  if (index < 0) return 0;
+  let end = index + 1;
+  while (journal.entries[end]?.rulesetVersion === HARPY_MADNESS_RULESET_VERSION) end++;
+  return end;
+}
+
+/** Validate already persisted marks on both browser storage and explicit import. */
+function markedSmallMarionetteIntegrity(state: GameState): string | null {
+  const journal = state.journal;
+  const starter = journal.entries.findIndex((entry) => entry.legacySmallMarionette === true);
+  const end = historicalSmallMarionetteUndoFloor(journal);
+  if (
+    !journal.base ||
+    starter < 0 ||
+    journal.entries.filter((entry) => entry.legacySmallMarionette !== undefined).length !== 1 ||
+    !journal.entries.slice(starter + 1, end).some(isNightCompletion) ||
+    !originalFingerprintsMatch(journal)
+  )
+    return NON_REPRODUCING;
+  const reconstructed = replay(journal);
+  if (!reconstructed.ok) return reconstructed.error;
+  return sameCanonical(reconstructed.state, state) &&
+    sameValue(reconstructed.state.log, state.log) &&
+    sameValue(reconstructed.state.corrections, state.corrections)
+    ? null
+    : NON_REPRODUCING;
+}
+
+// The tagged releases can have the exact same journal here. Only the saved
+// first-night queue, plus replayed outcomes and audit, proves the older wake
+// schedule. A later snapshot without that evidence never gets this hint.
+function verifiedPlayedSmallMarionette(state: GameState): GameJournal | null {
+  const hidden = smallMarionetteInFirstNight(state);
+  const journal = state.journal;
+  if (!hidden || !journal?.base || state.night.queue.some((step) => step.actorId === hidden))
+    return null;
+  const entries = journal.entries;
+  const starterIndex = entries.findIndex(
+    (entry) => entry.type === "startGame" || entry.type === "startNight",
+  );
+  const starter = entries[starterIndex];
+  if (
+    starter?.rulesetVersion !== HARPY_MADNESS_RULESET_VERSION ||
+    entries.some(
+      (entry) =>
+        entry.legacySmallMarionette !== undefined || entry.legacySharedMarionette !== undefined,
+    ) ||
+    !originalFingerprintsMatch(journal)
+  )
+    return null;
+  const afterStart = entries.slice(starterIndex + 1);
+  const completed = state.night.queue.filter((step) => step.done || step.skipped);
+  if (
+    afterStart.some((entry) => entry.rulesetVersion !== HARPY_MADNESS_RULESET_VERSION) ||
+    !afterStart.some(
+      (entry) =>
+        isNightCompletion(entry) && completed.some((step) => step.key === entry.payload?.key),
+    )
+  )
+    return null;
+  const trial: GameJournal = {
+    ...journal,
+    entries: entries.map((entry) =>
+      entry === starter ? { ...entry, legacySmallMarionette: true } : entry,
+    ),
+  };
+  const historical = replay(trial);
+  return historical.ok &&
+    sameCanonical(historical.state, state) &&
+    sameValue(historical.state.log, state.log) &&
+    sameValue(historical.state.corrections, state.corrections)
+    ? trial
+    : null;
+}
+
 export function importPlayableGame(
   value: unknown,
   ports?: ClockPort,
@@ -146,6 +231,10 @@ export function importPlayableGame(
   const imported = importGame(value, ports);
   if (!imported.ok) return imported;
   const { state } = imported;
+  if (hasSmallMarker(state.journal)) {
+    const error = markedSmallMarionetteIntegrity(state);
+    return error ? { ok: false, error, errorCode: "journal-invalid" } : imported;
+  }
   if (state.journal?.base && hasOldPendingMarionetteWake(state)) {
     const modern = replay(state.journal);
     if (modern.ok && matchesPendingMarionetteWake(state, modern.state))
@@ -153,6 +242,13 @@ export function importPlayableGame(
   } else {
     const verified = verifiedSharedIntro(state);
     if (verified) state.journal = verified;
+    else if (smallMarionetteInFirstNight(state) && state.journal?.base) {
+      const ordinary = replay(state.journal);
+      if (!ordinary.ok || !sameCanonical(ordinary.state, state)) {
+        const historical = verifiedPlayedSmallMarionette(state);
+        if (historical) state.journal = historical;
+      }
+    }
   }
   return imported;
 }
@@ -164,6 +260,7 @@ export function importPlayableGame(
 export function journalIntegrity(state: GameState): string | null {
   const journal = state.journal;
   if (!journal) return null;
+  if (hasSmallMarker(journal)) return markedSmallMarionetteIntegrity(state);
   const ambiguous = (journal.entries || []).some(
     (entry) => entry.rulesetVersion === SV_COMMAND_CONTRACTS_RULESET_VERSION,
   );
@@ -173,11 +270,12 @@ export function journalIntegrity(state: GameState): string | null {
   }
   if (verifiedSharedIntro(state)) return null;
   const replayed = replay(journal);
-  if (!replayed.ok) return ambiguous ? AMBIGUOUS_DRAFT : replayed.error;
-  if (JSON.stringify(canonicalState(replayed.state)) !== JSON.stringify(canonicalState(state))) {
-    return hasOldPendingMarionetteWake(state) && matchesPendingMarionetteWake(state, replayed.state)
-      ? null
-      : failure;
+  if (!replayed.ok) {
+    if (verifiedPlayedSmallMarionette(state)) return null;
+    return ambiguous ? AMBIGUOUS_DRAFT : replayed.error;
   }
-  return null;
+  if (sameCanonical(replayed.state, state)) return null;
+  if (hasOldPendingMarionetteWake(state) && matchesPendingMarionetteWake(state, replayed.state))
+    return null;
+  return verifiedPlayedSmallMarionette(state) ? null : failure;
 }

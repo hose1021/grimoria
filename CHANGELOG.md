@@ -8,12 +8,15 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Changed
 
+- Show the Storyteller which side a new Demon keeps before confirming the Pit-Hag's choice, and mark real good Demons on the private table (#916).
 - Give the Savant information aloud and confirm the visit once, without typing statements or identifying the truth. Review the Cerenovus with two buttons, then decide separately whether a breach warrants execution (#898).
 
 ### Fixed
 
-- Restore five- and six-player Marionette games saved in v0.22.3 before any first-night action, so the Marionette wakes as the character they were shown. Backups with first-night actions already recorded are not adapted by this fix (#904).
+- Restore verifiable v0.22.3 first-night Marionette saves at five and six players. Players who have not acted use the corrected wake order; games with recorded first-night actions keep their exact history without repeating a wake (#904).
 - Recover v0.22.3 first-night saves where the Marionette and another Minion shared an introduction. Preserve cards already shown and correct pending private handoffs without rewriting the original backup (#902).
+- Ask the Storyteller whether a Pit-Hag-created Demon killed its chosen target or the Pit-Hag did. Only a Demon attack wakes the Sage. Earlier journals retain their recorded outcome (#919).
+- A working Vortox now requires every later Balloonist reveal with a known previous type to match that type, even when the Balloonist is impaired. The host chooses Spy and Recluse registrations. Earlier journals keep their original choices (#896).
 - Do not wake the Sage for an extra death the Storyteller records on the Pit-Hag-created Demon's optional wake. New games use `tb-bmr-snv-2026-12-17.6`; earlier journals keep the recorded source and wake (#892).
 - Wake a character gained during a mixed night in its remaining official slot, using its own ability controls. The Pit-Hag's existing Demon-creation choices stay unchanged, as do published journals (#894).
 - Show the Balloonist only the chosen player on their private card, without the Bounty Hunter’s evil-alignment message (#910).

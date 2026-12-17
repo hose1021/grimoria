@@ -19,7 +19,7 @@ import {
   tableProjection,
 } from "../../../application/read-models/table.ts";
 import type { JugglerProjection } from "../../../application/read-models/table.ts";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   hasAbility,
   hasTrueAbility,
@@ -46,6 +46,7 @@ import {
   infoText,
   localizeVars,
   normalizeJugglerGuesses,
+  pitHagDemonAlignment,
   redirectChoiceValue,
   roleNameOf,
   stepTitle,
@@ -199,10 +200,25 @@ function StepCard({
   const { draftKey, selected, registrations, given, redirect, derived } = context;
   const info = derived.info;
   const falseBounty = step.roleId === "bountyhunter" && info.falsifiedSuffix;
+  const falsePlayer = falseBounty || info.sameBalloonistType;
   const { targetsIncomplete, deadImpTarget } = context;
   const needsSetup = Boolean(info.missing);
   const targetIsMayor = context.targetsMayor;
   const stepEffects = derived.effects;
+  const pitHagAlignment = useMemo(
+    () =>
+      pitHagDemonAlignment(step.roleId, context.selectedPlayer, context.payload.roleId, () =>
+        actions.preview({ type: "completeNightStep", payload: context.payload }),
+      ),
+    [actions.preview, step.roleId, view.viewVersion, JSON.stringify(context.payload)],
+  );
+  const pitHagPreview =
+    pitHagAlignment && context.selectedPlayer && context.payload.roleId
+      ? t(pitHagAlignment === "good" ? "ui.pitHagDemonGood" : "ui.pitHagDemonEvil", {
+          name: displayName(context.selectedPlayer, t),
+          role: roleNameOf(context.payload.roleId, ports.roles.byId),
+        })
+      : null;
 
   // Recovery aid: the untouched draft of this step survives a reload. It is
   // not a game mutation, so it never enters the store or the undo history.
@@ -259,7 +275,11 @@ function StepCard({
           </span>
         ) : null}
       </div>
-      {role?.ability ? (
+      {info.sameBalloonistType ? (
+        <p className={ALERT} data-step-note>
+          {t("note.carousel.balloonistFalse")}
+        </p>
+      ) : role?.ability ? (
         <p className="m-0 mt-2 text-[13px] leading-relaxed text-muted">{role.ability}</p>
       ) : null}
       {step.deadTonight ? <p className={`${ALERT} text-danger`}>{t("ui.deadWake")}</p> : null}
@@ -312,7 +332,7 @@ function StepCard({
           <p className={MUTED}>
             {t("ui.chosenTargets", { names: targetNames(selected, state, t) || "—" })}
           </p>
-          {step.noteKey || step.note ? (
+          {!info.sameBalloonistType && (step.noteKey || step.note) ? (
             <p className={MUTED} data-step-note>
               {falseBounty
                 ? t("note.carousel.bountyhunterFalse")
@@ -433,7 +453,7 @@ function StepCard({
                   </p>
                 ) : null}
               </div>
-            ) : derived.actorImpaired && !falseBounty ? (
+            ) : derived.actorImpaired && !falsePlayer ? (
               info.kind === "note" ? null : (
                 <div className="mt-1 grid gap-1.5" data-template>
                   <label className={FIELD_BOX}>
@@ -469,7 +489,7 @@ function StepCard({
                 className="btn"
                 type="button"
                 data-act="show-info"
-                disabled={falseBounty && !given}
+                disabled={falsePlayer && !given}
                 data-key={key}
                 onClick={() => actions.openInfo(key)}
               >
@@ -490,9 +510,11 @@ function StepCard({
       ) : null}
 
       <BmrOutcome
+        sourceTarget={context.sourceTarget}
         view={view}
         step={step}
         draftKey={draftKey}
+        pitHagPreview={pitHagPreview}
         deaths={context.payload.deathIds ?? []}
         deathsAreDefault={context.deathsAreDefault}
         poisonChoices={context.poisonChoices}
@@ -569,9 +591,15 @@ function RegistrationStep({
             onChange={(event) => setReg(player.id, value, event.target.checked)}
           />
           <span>
-            {t(
-              value === "good" ? "ui.spyGood" : value === "demon" ? "recluseDemon" : "recluseEvil",
-            )}{" "}
+            {step.roleId === "balloonist"
+              ? t("ui.registerType", { type: t(value) })
+              : t(
+                  value === "good"
+                    ? "ui.spyGood"
+                    : value === "demon"
+                      ? "recluseDemon"
+                      : "recluseEvil",
+                )}{" "}
             — {displayName(player, t)}
           </span>
         </label>
@@ -773,8 +801,10 @@ function BmrOutcome({
   view,
   step,
   draftKey,
+  pitHagPreview,
   deaths,
   deathsAreDefault,
+  sourceTarget,
   deathChoices,
   poisonChoices,
   poisonId,
@@ -784,8 +814,10 @@ function BmrOutcome({
   view: TableView;
   step: NightStep;
   draftKey: string;
+  pitHagPreview: string | null;
   deaths: string[];
   deathsAreDefault: boolean;
+  sourceTarget: string | null;
   deathChoices: string[] | null;
   poisonChoices: string[];
   poisonId: string | null;
@@ -824,6 +856,11 @@ function BmrOutcome({
               ))}
             </select>
           </label>
+          {pitHagPreview ? (
+            <p className={`${MUTED} m-0`} data-pithag-alignment-preview role="status">
+              {pitHagPreview}
+            </p>
+          ) : null}
         </div>
       ) : null}
       {step.roleId === "tinker" ? (
@@ -880,6 +917,10 @@ function BmrOutcome({
                     if (list.length <= minDeaths) return;
                     list.splice(at, 1);
                   }
+                  if (sourceTarget === player.id) {
+                    drafts.dropTargetDeath(draftKey);
+                    drafts.putBmrPoison(draftKey, null);
+                  }
                   drafts.putBmrDeaths(draftKey, list);
                 }}
               >
@@ -901,6 +942,38 @@ function BmrOutcome({
             ) : null}
           </p>
         </div>
+      ) : null}
+      {sourceTarget ? (
+        <fieldset
+          className="grid min-w-0 gap-2 rounded-sm border border-edge p-2"
+          data-death-source-target={sourceTarget}
+        >
+          <legend className="px-1">
+            {t("ui.needDeathSource")}: {targetNames([sourceTarget], state, t)}
+          </legend>
+          <div className="grid grid-cols-2 gap-2">
+            {(["attack", "discretion"] as const).map((source) => {
+              const selected = drafts.targetDeaths.get(draftKey);
+              const active = selected?.playerId === sourceTarget && selected.source === source;
+              return (
+                <button
+                  key={source}
+                  type="button"
+                  className={`${TARGET} min-h-11 ${active ? TARGET_ON : ""}`}
+                  data-death-source={source}
+                  aria-pressed={active}
+                  onClick={() => {
+                    if (active) return;
+                    drafts.putTargetDeath(draftKey, { playerId: sourceTarget, source });
+                    drafts.putBmrPoison(draftKey, null);
+                  }}
+                >
+                  {t(source === "attack" ? "ui.demonAttack" : "ui.pitHagDecision")}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
       ) : null}
       {poisonChoices.length ? (
         <label className={FIELD_BOX}>

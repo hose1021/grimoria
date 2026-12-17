@@ -8,7 +8,7 @@ import {
   tableProjection,
 } from "../../../application/read-models/table.ts";
 import type { Nomination } from "../../../core/model/types.ts";
-import { displayName, roleNameOf, stepTitle } from "./helpers.ts";
+import { displayName, hasGoodDemonBadge, roleNameOf, stepTitle } from "./helpers.ts";
 import { TableRuleButton } from "./rule-sheet.tsx";
 import {
   dawnReport,
@@ -33,12 +33,19 @@ const TEAM_TEXT: Record<string, string> = {
 
 export interface TableRingProps {
   view: TableView;
+  /** Do not mount secret alignment labels during a phone handoff. */
+  showSecretAlignment: boolean;
   /** The dawn report the host has already dismissed, keyed by game and day. */
   dismissedDawn: Set<string>;
   onDismissDawn(key: string): void;
 }
 
-export function TableRing({ view, dismissedDawn, onDismissDawn }: TableRingProps) {
+export function TableRing({
+  view,
+  showSecretAlignment,
+  dismissedDawn,
+  onDismissDawn,
+}: TableRingProps) {
   const { state, ports, actions } = view;
   const t = ports.strings.t;
   const players = orderedPlayers(state);
@@ -149,7 +156,9 @@ export function TableRing({ view, dismissedDawn, onDismissDawn }: TableRingProps
           const sourceName = source ? roleNameOf(source, ports.roles.byId) : "";
           return t(SEAT_BADGE_KEY[badge]) + (sourceName ? " · " + sourceName : "");
         });
-        const badgeText = badgeLabels.join(", ");
+        const goodDemon = showSecretAlignment && hasGoodDemonBadge(player);
+        const goodDemonLabel = goodDemon ? t("ui.goodDemonBadge") : "";
+        const badgeText = [goodDemonLabel, ...badgeLabels].filter(Boolean).join(", ");
         const labelSide = placement.y > 62 ? "above" : "below";
         const voteCount = state.phase === "day" ? state.day.voteCounts?.[player.id] : undefined;
         const voteText = voteCount === undefined ? "" : t("ui.seatVoteCount", { n: voteCount });
@@ -245,6 +254,14 @@ export function TableRing({ view, dismissedDawn, onDismissDawn }: TableRingProps
                   }`}
                 >
                   {roleName}
+                </span>
+              ) : null}
+              {goodDemon ? (
+                <span
+                  data-good-demon-badge
+                  className="w-fit whitespace-nowrap rounded-sm border border-brass/60 px-1 py-px text-[10px] font-semibold leading-tight text-brass"
+                >
+                  {goodDemonLabel}
                 </span>
               ) : null}
               {voteCount !== undefined ? (

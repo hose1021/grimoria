@@ -299,6 +299,7 @@ export function TableScreen() {
       // A new victim drops the stored redirect. The Mayor's fate is the
       // Storyteller's choice, so a seat tap never answers it (Mayor r3261).
       if (before !== next[0]) {
+        drafts.dropTargetDeath(key);
         drafts.dropRedirect(key);
         drafts.putBmrPoison(key, null);
       }
@@ -452,6 +453,7 @@ export function TableScreen() {
             {state.phase === "day" || state.phase === "night" ? (
               <TableRing
                 view={view}
+                showSecretAlignment={!privacy}
                 dismissedDawn={dismissedDawn}
                 onDismissDawn={(key) => setDismissedDawn((previous) => new Set(previous).add(key))}
               />

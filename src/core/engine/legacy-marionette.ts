@@ -42,3 +42,29 @@ export function oldMarionetteRecipient(
     ? id
     : null;
 }
+
+// At five or six seats neither team introduction takes place. The only
+// compatible historical difference here is one missing shown-role wake.
+export function smallMarionetteInFirstNight(state: GameState): string | null {
+  if (
+    state.phase !== "night" ||
+    state.night.number !== 1 ||
+    (state.order.length !== 5 && state.order.length !== 6) ||
+    state.night.queue.some((step) => step.system === "minioninfo" || step.system === "demoninfo")
+  )
+    return null;
+  const hidden = state.order.find((id) => state.players[id]?.roleId === "marionette");
+  return hidden && state.players[hidden]?.shownRoleId ? hidden : null;
+}
+
+export function legacySmallMarionetteQueue(state: GameState): NightStep[] | null {
+  const hidden = smallMarionetteInFirstNight(state);
+  if (!hidden || state.night.queue.some((step) => step.done || step.skipped)) return null;
+  const wakes = state.night.queue.filter(
+    (step) =>
+      step.kind === "role" &&
+      step.actorId === hidden &&
+      step.roleId === state.players[hidden]?.shownRoleId,
+  );
+  return wakes.length === 1 ? state.night.queue.filter((step) => step !== wakes[0]) : null;
+}

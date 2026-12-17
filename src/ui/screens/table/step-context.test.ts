@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { sectsAndVioletsScript } from "../../../core/model/scripts.ts";
 import { createGame } from "../../../core/model/state.ts";
 import type { GameState, NightStep, RoleId } from "../../../core/model/types.ts";
 import { givenLabelKey } from "./helpers.ts";
@@ -77,6 +78,7 @@ function drafts(
     bmrRoles: new Map<string, RoleId>(guess ? [[key, guess]] : []),
     bmrDrunk: new Map(),
     bmrPoison: new Map(),
+    targetDeaths: new Map(),
     alhadikhiaChoices: new Map(),
   };
 }
@@ -87,6 +89,8 @@ function keyOf(state: GameState, step: NightStep): string {
 
 test("a Pit-Hag-created Demon leaves the death decision to the host (SNV-PITHAG-01)", () => {
   const state = svDemonState();
+  state.script = sectsAndVioletsScript();
+  state.scriptId = "snv";
   const step: NightStep = {
     ...svDemonStep(),
     roleId: "vigormortis",
@@ -105,9 +109,40 @@ test("a Pit-Hag-created Demon leaves the death decision to the host (SNV-PITHAG-
     [],
     "an extra Minion death does not grant poison",
   );
-  const both = choice("7", ["5", "7"]);
+  const source = drafts(key, ["7"], ["5", "7"]);
+  const waiting = stepContext(state, source, step);
+  assert.ok(waiting.blockers.includes("source"));
+  assert.equal(waiting.payload.targetDeath, undefined);
+  assert.deepEqual(waiting.poisonChoices, []);
+  source.targetDeaths.set(key, { playerId: "7", source: "discretion" });
+  const extra = stepContext(state, source, step);
+  assert.deepEqual(extra.poisonChoices, []);
+  assert.equal(extra.payload.targetDeath?.source, "discretion");
+  assert.equal(extra.blockers.includes("source"), false);
+  source.targetDeaths.set(key, { playerId: "7", source: "attack" });
+  const both = stepContext(state, source, step);
+  source.targets.set(key, ["5"]);
+  const changed = stepContext(state, source, step);
+  assert.equal(changed.payload.targetDeath, undefined, "a new seat has no old answer");
+  assert.ok(changed.blockers.includes("source"));
   assert.deepEqual(both.payload.deathIds, ["5", "7"]);
   assert.ok(both.poisonChoices.length > 0, "an attacked Minion is still the poison source");
+  // A foreign role takes this table out of Sects & Violets. An existing
+  // optional step still uses the old controls, even with a stale source.
+  state.script.roles.push("imp");
+  source.targets.set(key, ["7"]);
+  source.targetDeaths.set(key, { playerId: "7", source: "discretion" });
+  const other = stepContext(state, source, step);
+  assert.equal(other.sourceTarget, null);
+  assert.equal(other.payload.targetDeath, undefined);
+  assert.equal(other.blockers.includes("source"), false);
+  assert.deepEqual(other.poisonChoices, both.poisonChoices);
+  state.script = { ...sectsAndVioletsScript(), manualOnly: true };
+  const manual = stepContext(state, source, step);
+  assert.equal(manual.sourceTarget, null);
+  assert.equal(manual.payload.targetDeath, undefined);
+  assert.equal(manual.blockers.includes("source"), false);
+  assert.deepEqual(manual.poisonChoices, both.poisonChoices);
 });
 
 test("an Al-Hadikhia step blocks until each of the three choices is recorded (CAR-ALHADIKHIA-02)", () => {
@@ -265,7 +300,7 @@ test("a redirected Vigormortis kill requires a legal poison choice for the repla
   assert.equal(dead.payload.poisonId, null);
 });
 
-test("the Balloonist sheet offers only a different character type (CAR-BALLOONIST-01)", () => {
+function balloonistSheet() {
   const state = createGame(5);
   const roles: RoleId[] = ["balloonist", "chef", "empath", "poisoner", "imp"];
   state.setup.count = 5;
@@ -303,6 +338,32 @@ test("the Balloonist sheet offers only a different character type (CAR-BALLOONIS
     bmr: false,
     canKill: false,
   };
+  return { state, step };
+}
+
+test("the Vortox Balloonist sheet drops a stale Spy answer when its registration changes (CAR-BALLOONIST-01, SNV-VORTOX-02)", () => {
+  const { state, step } = balloonistSheet();
+  state.players["5"].roleId = "vortox";
+  const key = keyOf(state, step);
+  const choices = drafts(key, [], undefined);
+  const first = stepContext(state, choices, step);
+  assert.deepEqual(first.info.options, ["1", "2", "3"]);
+  assert.ok(first.blockers.includes("given"));
+  state.players["4"].roleId = "spy";
+  choices.registrations.set(key, { "4": "townsfolk" });
+  choices.givens.set(key, { kind: "player", value: "4" });
+  const registered = stepContext(state, choices, step);
+  assert.deepEqual(registered.info.options, ["1", "2", "3", "4"]);
+  assert.equal(registered.payload.given?.value, "4");
+  choices.registrations.clear();
+  const stale = stepContext(state, choices, step);
+  assert.equal(stale.given, undefined);
+  assert.equal(stale.payload.given, null);
+  assert.ok(stale.blockers.includes("given"));
+});
+
+test("the Balloonist sheet offers only a different character type (CAR-BALLOONIST-01)", () => {
+  const { state, step } = balloonistSheet();
   const info = stepContext(state, drafts(keyOf(state, step), [], undefined), step).info;
   assert.equal(info.kind, "player");
   assert.deepEqual(

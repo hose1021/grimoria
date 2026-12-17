@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "61c63d712a0016ae03a476f1c8215774e108574e",
+  "commit": "e7d6e75d923610fc97894cb242641831500f51ef",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",
@@ -4376,7 +4376,23 @@
         },
         {
           "file": "src/core/engine/carousel.test.ts",
+          "name": "a poisoned Vortox does not reverse the Balloonist restriction (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a pre-fix Balloonist journal naming the Vortox still imports and replays (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a Vortox Balloonist answer respects explicit Spy and Recluse types (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
           "name": "an impaired Balloonist may be shown any seat (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Balloonist compares the registered type again on the third night (CAR-BALLOONIST-01, SNV-VORTOX-02)"
         },
         {
           "file": "src/core/engine/carousel.test.ts",
@@ -4387,12 +4403,20 @@
           "name": "the Balloonist's +1 Outsider choice changes the composition and is legal (CAR-BALLOONIST-01)"
         },
         {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Vortox Balloonist must show the previous type even if poisoned (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
           "file": "src/ui/screens/table/helpers.test.ts",
           "name": "the Balloonist card names a player without claiming they are evil (CAR-BALLOONIST-01)"
         },
         {
           "file": "src/ui/screens/table/step-context.test.ts",
           "name": "the Balloonist sheet offers only a different character type (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/ui/screens/table/step-context.test.ts",
+          "name": "the Vortox Balloonist sheet drops a stale Spy answer when its registration changes (CAR-BALLOONIST-01, SNV-VORTOX-02)"
         }
       ],
       "engineLevels": [
@@ -21441,6 +21465,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Pit-Hag choosing a character already in play records that nothing happens (SNV-PITHAG-01)"
         },
         {
@@ -21450,6 +21478,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Pit-Hag turns a player into a character not in play, does nothing for one in play, and fails while poisoned (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the separate outcome command also requires a source, never a normal Demon (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/roles/pithag/role.test.ts",
@@ -21556,6 +21588,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Pit-Hag choosing a character already in play records that nothing happens (SNV-PITHAG-01)"
         },
         {
@@ -21565,6 +21601,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Pit-Hag turns a player into a character not in play, does nothing for one in play, and fails while poisoned (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the separate outcome command also requires a source, never a normal Demon (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/roles/pithag/role.test.ts",
@@ -21671,6 +21711,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Pit-Hag choosing a character already in play records that nothing happens (SNV-PITHAG-01)"
         },
         {
@@ -21680,6 +21724,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Pit-Hag turns a player into a character not in play, does nothing for one in play, and fails while poisoned (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the separate outcome command also requires a source, never a normal Demon (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/roles/pithag/role.test.ts",
@@ -21786,6 +21834,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Pit-Hag choosing a character already in play records that nothing happens (SNV-PITHAG-01)"
         },
         {
@@ -21795,6 +21847,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Pit-Hag turns a player into a character not in play, does nothing for one in play, and fails while poisoned (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the separate outcome command also requires a source, never a normal Demon (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/roles/pithag/role.test.ts",
@@ -21901,6 +21957,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Pit-Hag choosing a character already in play records that nothing happens (SNV-PITHAG-01)"
         },
         {
@@ -21910,6 +21970,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Pit-Hag turns a player into a character not in play, does nothing for one in play, and fails while poisoned (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the separate outcome command also requires a source, never a normal Demon (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/roles/pithag/role.test.ts",
@@ -22016,6 +22080,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Pit-Hag choosing a character already in play records that nothing happens (SNV-PITHAG-01)"
         },
         {
@@ -22025,6 +22093,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Pit-Hag turns a player into a character not in play, does nothing for one in play, and fails while poisoned (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the separate outcome command also requires a source, never a normal Demon (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/roles/pithag/role.test.ts",
@@ -22131,6 +22203,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Pit-Hag choosing a character already in play records that nothing happens (SNV-PITHAG-01)"
         },
         {
@@ -22140,6 +22216,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Pit-Hag turns a player into a character not in play, does nothing for one in play, and fails while poisoned (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the separate outcome command also requires a source, never a normal Demon (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/roles/pithag/role.test.ts",
@@ -24331,6 +24411,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Sage shows the Demon who killed them after the Barber moves the Demon character (SNV-SAGE-01)"
         },
         {
@@ -24387,6 +24471,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "only a Demon attack wakes the Sage, not an extra Pit-Hag death on either step (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -24497,6 +24585,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Pit-Hag choosing a character already in play records that nothing happens (SNV-PITHAG-01)"
         },
         {
@@ -24506,6 +24598,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Pit-Hag turns a player into a character not in play, does nothing for one in play, and fails while poisoned (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the separate outcome command also requires a source, never a normal Demon (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/roles/pithag/role.test.ts",
@@ -24561,6 +24657,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "only a Demon attack wakes the Sage, not an extra Pit-Hag death on either step (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -30651,6 +30751,10 @@
           "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
         },
         {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Vortox Balloonist must show the previous type even if poisoned (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a living Vortox forbids the true Clockmaker distance (SNV-CLOCKMAKER-02)"
         },
@@ -30700,6 +30804,10 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Vortox Balloonist must show the previous type even if poisoned (CAR-BALLOONIST-01, SNV-VORTOX-02)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -30796,6 +30904,10 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Vortox Balloonist must show the previous type even if poisoned (CAR-BALLOONIST-01, SNV-VORTOX-02)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -36794,6 +36906,30 @@
         {
           "file": "src/ui/screens/table/helpers.test.ts",
           "name": "the Balloonist card names a player without claiming they are evil (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Vortox Balloonist must show the previous type even if poisoned (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a poisoned Vortox does not reverse the Balloonist restriction (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a Vortox Balloonist answer respects explicit Spy and Recluse types (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Balloonist compares the registered type again on the third night (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a pre-fix Balloonist journal naming the Vortox still imports and replays (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/ui/screens/table/step-context.test.ts",
+          "name": "the Vortox Balloonist sheet drops a stale Spy answer when its registration changes (CAR-BALLOONIST-01, SNV-VORTOX-02)"
         }
       ],
       "source": "registry"
@@ -38289,6 +38425,14 @@
         {
           "file": "src/ui/screens/table/step-context.test.ts",
           "name": "a Pit-Hag-created Demon leaves the death decision to the host (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the separate outcome command also requires a source, never a normal Demon (SNV-PITHAG-01)"
         }
       ],
       "source": "registry"
@@ -38330,6 +38474,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "only a Demon attack wakes the Sage, not an extra Pit-Hag death on either step (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
         }
       ],
       "source": "registry"
@@ -38778,6 +38926,10 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Vortox Balloonist must show the previous type even if poisoned (CAR-BALLOONIST-01, SNV-VORTOX-02)"
         }
       ],
       "source": "registry"

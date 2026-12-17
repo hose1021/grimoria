@@ -2190,6 +2190,7 @@ test("a Pit-Hag-created Demon's step may record any deaths that night (SNV-PITHA
     key: wake.key,
     targetIds: ["5"],
     deathIds: ["4", "5"],
+    targetDeath: { playerId: "5", source: "attack" },
   });
   assert.equal(completed.status, "allowed", JSON.stringify(completed));
   assert.deepEqual(
@@ -3102,8 +3103,10 @@ function twoGoodTwinGame() {
       const pool = state.order.filter((id) => state.players[id].alive && id !== step.actorId);
       const targets = pool.slice(0, step.minTargets || 0);
       const payload: Record<string, unknown> = { key: step.key, targetIds: targets };
-      if (step.roleId && roleTeam(step.roleId) === "demon" && targets.length)
+      if (step.roleId && roleTeam(step.roleId) === "demon" && targets.length) {
         payload.deathIds = [targets[0]];
+        if (step.arbitraryDeaths) payload.targetDeath = { playerId: targets[0], source: "attack" };
+      }
       const info = infoForStep(state, step, { targetIds: targets });
       if (info.needsChoice) payload.given = falseInfo(info);
       if (step.roleChoices && step.roleChoices.length) payload.roleId = step.roleChoices[0];
@@ -5722,6 +5725,140 @@ test("only a Demon attack wakes the Sage, not an extra Pit-Hag death on either s
   }
 });
 
+test("the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)", () => {
+  for (const source of ["attack", "discretion", "legacy"] as const) {
+    const state = make({ 1: "clockmaker", 5: "sage", 6: "pithag", 8: "fanggu" }, { count: 8 });
+    laterNight(state);
+    const version = source === "legacy" ? "tb-bmr-snv-2026-12-17.7" : RULESET_VERSION;
+    assert.equal(
+      applyCommand(state, {
+        id: "choose-demon",
+        type: "completeNightStep",
+        rulesetVersion: version,
+        payload: { key: stepFor(state, "pithag").key, targetIds: ["3"], roleId: "nodashii" },
+      }).status,
+      "allowed",
+    );
+    assert.equal(isImpaired(state, "5", { phase: "night", number: 2 }), false);
+    const storage = revealStorage();
+    const game = createGameStore(revealStorePorts(storage));
+    assert.ok(game.replaceState(state).ok);
+    const base = { key: stepFor(state, "nodashii").key, targetIds: ["5"], deathIds: ["5"] };
+    const command = (payload: { key: string; [name: string]: unknown }) => {
+      const prepared = game.prepare({
+        id: "same-target",
+        type: "completeNightStep",
+        payload,
+        rulesetVersion: version,
+      });
+      assert.ok(prepared.ok);
+      return prepared.command;
+    };
+    const before = JSON.stringify(game.state);
+    const writes = storage.writes;
+    if (source !== "legacy") {
+      const ask = game.preview(command(base));
+      assert.equal(ask.status, "requires-storyteller-choice");
+      assert.ok(ask.status === "requires-storyteller-choice");
+      assert.deepEqual(ask.choice.options, ["attack", "discretion"]);
+      assert.equal(game.dispatch(command(base)).status, "requires-storyteller-choice");
+      for (const targetDeath of [
+        { playerId: "4", source },
+        { playerId: "5", source: "auto" },
+        { playerId: "5", source, note: "no text" },
+      ]) {
+        assert.equal(game.dispatch(command({ ...base, targetDeath })).status, "rejected");
+      }
+      assert.equal(
+        game.dispatch(command({ ...base, deathIds: ["4"], targetDeath: { playerId: "5", source } }))
+          .status,
+        "rejected",
+      );
+      assert.equal(JSON.stringify(game.state), before);
+      assert.equal(storage.writes, writes);
+    }
+    const payload =
+      source === "legacy" ? base : { ...base, targetDeath: { playerId: "5", source } };
+    const result = game.dispatch(command(payload));
+    assert.equal(result.status, "allowed", JSON.stringify(result));
+    const attack = source !== "discretion";
+    const restored = createGameStore(revealStorePorts(storage));
+    const death = restored.state.deaths.find((d) => d.playerId === "5");
+    assert.deepEqual(
+      [death?.demon, death?.ability, death?.attackerId],
+      attack ? [true, "nodashii", "3"] : [false, "pithag", "6"],
+    );
+    assert.equal(
+      restored.state.night.queue.some((s) => s.roleId === "sage" && s.actorId === "5"),
+      attack,
+    );
+    assert.equal(journalIntegrity(restored.state), null);
+    const replayed = replay(restored.state.journal!);
+    assert.ok(replayed.ok);
+    assert.deepEqual(canonicalState(replayed.state), canonicalState(game.state));
+    assert.ok(restored.undo().ok);
+    assert.equal(restored.state.players["5"].alive, true);
+    assert.ok(restored.redo().ok);
+    assert.equal(restored.state.players["5"].alive, false);
+    for (const view of [
+      publicGameView(restored.state),
+      ...restored.state.order.map((_, i) => playerSnapshot(restored.state, i)),
+    ]) {
+      assert.equal(JSON.stringify(view).includes("targetDeath"), false);
+    }
+  }
+});
+
+test("the separate outcome command also requires a source, never a normal Demon (SNV-PITHAG-01)", () => {
+  const state = make({ 1: "clockmaker", 5: "sage", 6: "pithag", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  const targetDeath = { playerId: "5", source: "discretion" } as const;
+  const normal = {
+    key: stepFor(state, "fanggu").key,
+    targetIds: ["5"],
+    deathIds: ["5"],
+    targetDeath,
+  };
+  assert.equal(runStep(state, "foreign", normal).status, "rejected");
+  assert.equal(
+    runStep(state, "create", {
+      key: stepFor(state, "pithag").key,
+      targetIds: ["3"],
+      roleId: "nodashii",
+    }).status,
+    "allowed",
+  );
+  const stepKey = stepFor(state, "nodashii").key;
+  assert.equal(
+    applyCommand(state, {
+      id: "split-wake",
+      type: "completeStep",
+      payload: { key: stepKey, options: { targetIds: ["5"] } },
+    }).status,
+    "allowed",
+  );
+  const before = JSON.stringify(state);
+  assert.equal(
+    applyCommand(state, {
+      id: "split-outcome",
+      type: "recordSvOutcome",
+      payload: { stepKey, options: { deathIds: ["5"] } },
+    }).status,
+    "requires-storyteller-choice",
+  );
+  assert.equal(JSON.stringify(state), before);
+  assert.equal(
+    applyCommand(state, {
+      id: "split-outcome",
+      type: "recordSvOutcome",
+      payload: { stepKey, options: { deathIds: ["5"], targetDeath } },
+    }).status,
+    "allowed",
+  );
+  assert.equal(state.deaths.find((d) => d.playerId === "5")?.ability, "pithag");
+  assert.equal(journalIntegrity(state), null);
+});
+
 test("extra Pit-Hag deaths do not borrow a Demon's protection checks or kill effects (SNV-PITHAG-01)", () => {
   function createdDemon(roleId: "fanggu" | "vigormortis") {
     const state = make(
@@ -5748,6 +5885,7 @@ test("extra Pit-Hag deaths do not borrow a Demon's protection checks or kill eff
       key: stepFor(state, roleId).key,
       targetIds: [target],
       deathIds: deaths,
+      ...(deaths.includes(target) ? { targetDeath: { playerId: target, source: "attack" } } : {}),
     });
     assert.equal(result.status, "allowed", JSON.stringify(result));
   }
