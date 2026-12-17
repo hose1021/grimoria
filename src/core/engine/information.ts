@@ -44,6 +44,7 @@ export type InfoResult = {
 // Trouble Brewing domain: information. No DOM or persistence.
 import { ALL_ROLES, roleTeam } from "../model/rules.ts";
 import { orderedPlayers, playerById } from "../model/state.ts";
+import { oldMarionetteRecipient } from "./legacy-marionette.ts";
 
 import { nightAt } from "./context.ts";
 import { isImpaired } from "./effects.ts";
@@ -445,7 +446,12 @@ function rawInfoForStep(
         kind: "demon-info",
         bluffs: step.bluffs || [],
         lunaticId: (step.lunaticId as string | null | undefined) ?? null,
-        marionetteId: typeof step.marionetteId === "string" ? step.marionetteId : null,
+        // Old completed Minion info is historical; only supplement the
+        // still-pending private Demon card without rewriting a recorded answer.
+        marionetteId:
+          typeof step.marionetteId === "string"
+            ? step.marionetteId
+            : oldMarionetteRecipient(state, step, true),
       };
     }
     if (step.system === "minioninfo") {
