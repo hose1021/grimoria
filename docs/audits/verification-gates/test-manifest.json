@@ -12332,6 +12332,11 @@
       "name": "the awakened Banshee joins the day's nominator choices (CAR-BANSHEE-01)"
     },
     {
+      "key": "src/ui/screens/table/helpers.test.ts::the Balloonist card names a player without claiming they are evil (CAR-BALLOONIST-01)",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "the Balloonist card names a player without claiming they are evil (CAR-BALLOONIST-01)"
+    },
+    {
       "key": "src/ui/screens/table/helpers.test.ts::the day-help count names the role forms plus the host actions the sheet shows",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "the day-help count names the role forms plus the host actions the sheet shows"
