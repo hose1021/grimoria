@@ -20,6 +20,14 @@
         {
           "file": "src/core/roles/savant/role.test.ts",
           "name": "the Savant day action rejects a repeat visit and requires two distinct statements (SNV-SAVANT-01, SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a spoken Savant visit stores only delivery through replay, undo and JSON reload (SNV-SAVANT-01, SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "spoken Savant confirmation is explicit and never a fallback for malformed statements (SNV-SAVANT-01)"
         }
       ]
     },
@@ -90,6 +98,10 @@
         {
           "file": "src/ui/screens/table/helpers.test.ts",
           "name": "day help counts an available Savant visit for each living holder (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a spoken Savant visit stores only delivery through replay, undo and JSON reload (SNV-SAVANT-01, SNV-SAVANT-04)"
         }
       ]
     }

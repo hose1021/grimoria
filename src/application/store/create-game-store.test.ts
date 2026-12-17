@@ -254,6 +254,112 @@ test("a backup retry must not overwrite a rejected duplicate with the placeholde
   assert.equal(storage.writes, 0);
 });
 
+test("a failed confirmed copy import keeps its protected source across quota retries (#893)", () => {
+  const source = JSON.stringify(JSON.parse(duplicateSource()).game);
+  const backing = memoryStorage(source);
+  let blocked = true;
+  const storage = { ...backing, backup: (text: string) => (blocked ? null : backing.backup(text)) };
+  const game = createGameStore({ ...ports(backing), storage });
+  const proposal = game.previewDuplicateCopy();
+  assert.ok(proposal?.status === "ready");
+  const text = proposal.download("verified copy");
+  assert.ok(text);
+  const importCopy = () => game.dispatch(command(game, { type: "importGame", payload: { text } }));
+  const result = importCopy();
+  assert.equal(result.status, "rejected");
+  assert.equal(result.errorCode, "persist-failed");
+  assert.equal(storage.readRaw(), source);
+  assert.equal(backing.backupText, null);
+  assert.equal(game.getSnapshot().duplicateSave, true);
+  assert.equal(game.previewDuplicateCopy()?.status, "ready");
+  assert.equal(game.hasLocalChanges(), true);
+  blocked = false;
+  if (game.hasLocalChanges()) assert.equal(game.persist().ok, true);
+  assert.equal(storage.readRaw(), source);
+  assert.equal(storage.writes, 0);
+  assert.equal(backing.backupText, source);
+  assert.equal(game.hasLocalChanges(), false);
+  game.clearSaveError();
+  assert.equal(game.getSnapshot().duplicateSave, true);
+  assert.equal(game.previewDuplicateCopy()?.status, "ready");
+  assert.equal(importCopy().status, "allowed");
+  assert.equal(game.getSnapshot().duplicateSave, false);
+  assert.equal(game.previewDuplicateCopy(), null);
+  assert.equal(proposal.download("no longer current"), null);
+  const reloaded = store(backing).game;
+  assert.equal(reloaded.loadStatus.ok, true);
+  assert.equal(reloaded.state.order.length, 5);
+  assert.equal(reloaded.state.players["2"]!.roleId, "empath");
+  assert.equal(reloaded.state.corrections.length, 2);
+});
+
+test("duplicate recovery follows external primaries, not ordinary storage errors (#893)", () => {
+  const source = JSON.stringify(JSON.parse(duplicateSource()).game);
+  const valid = JSON.stringify(createGame(7));
+  const storage = memoryStorage(valid);
+  const { game } = store(storage);
+  const external = (value: string) => {
+    storage.values.set(KEY, value);
+    storage.emit();
+  };
+  external(source);
+  assert.equal(game.state.order.length, 7);
+  assert.equal(game.getSnapshot().duplicateSave, true);
+  assert.equal(game.hasLocalChanges(), false);
+  const preview = game.previewDuplicateCopy();
+  assert.ok(preview?.status === "ready");
+  assert.equal(game.persist().ok, true);
+  assert.equal(storage.readRaw(), source);
+  external(valid);
+  assert.equal(game.getSnapshot().duplicateSave, false);
+  assert.equal(game.previewDuplicateCopy(), null);
+  assert.equal(preview.download("stale"), null);
+  external(source);
+  assert.equal(game.getSnapshot().duplicateSave, true);
+  external("{");
+  assert.equal(game.getSnapshot().duplicateSave, false);
+  assert.equal(game.previewDuplicateCopy(), null);
+  assert.equal(game.hasLocalChanges(), true);
+  assert.equal(game.persist().ok, true);
+  assert.equal(storage.backupText, "{");
+  assert.equal(JSON.parse(storage.readRaw()!).order.length, 7);
+});
+
+test("a role whose earlier identity affects play cannot be restored by an ordinary correction (#893)", () => {
+  const state = createGame(5);
+  state.script = sectsAndVioletsScript();
+  state.scriptId = "snv";
+  state.setup.roles = ["sweetheart", "juggler", "seamstress", "witch", "fanggu"];
+  const assignment = Object.fromEntries(
+    state.order.map((id, index) => [id, state.setup.roles[index]!]),
+  );
+  assert.ok(dealGame(state, { assignment }).ok);
+  state.phase = "day";
+  state.day.number = 2;
+  const { game } = store();
+  assert.ok(game.replaceState(state).ok);
+  assert.equal(
+    game.dispatch(command(game, { type: "setNotes", payload: { notes: "day two" } })).status,
+    "allowed",
+  );
+  // A synthetic historical command is replayed without asking the live
+  // correction API to accept an impossible duplicate.
+  for (const playerId of ["2", "5"]) {
+    const journal = clone(game.state.journal);
+    const correction = command(game, {
+      type: "manualCorrection",
+      payload: { change: { kind: "role", playerId, value: "sweetheart", reason: "legacy" } },
+    });
+    journal.entries.push({ ...correction, undoable: true });
+    const historical = replay(journal);
+    assert.ok(historical.ok);
+    assert.deepEqual(validateState(historical.state), ["Duplicate living character."]);
+    assert.deepEqual(game.previewDuplicateCopy(exportSavedGame(historical.state)), {
+      status: "unavailable",
+    });
+  }
+});
+
 test("no copy for malformed, divergent or later history and no recovery for ordinary saves (#893)", () => {
   const input = JSON.parse(duplicateSource()).game as GameState;
   const { game, storage } = store();

@@ -98,6 +98,11 @@ export function inspectDuplicate(
       change.value !== duplicate ||
       full.state.corrections.at(-1)?.at !== last.at ||
       previous === duplicate ||
+      // A compensating correction records a new changedFrom. That can reopen
+      // the Juggler's first day (day.ts) or change the Fang Gu's private
+      // introduction order (reveal.ts). Do not even offer such a copy.
+      previous === "juggler" ||
+      previous === "fanggu" ||
       before.state.players[id]?.shownRoleId !== previous ||
       corrected.changedFrom !== previous ||
       !isSupportedRole(previous) ||

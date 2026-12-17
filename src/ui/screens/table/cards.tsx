@@ -1176,6 +1176,106 @@ export function DayCard({ view, sheet = false }: { view: TableView; sheet?: bool
   );
 }
 
+/** Cerenovus r3329: assess the effort, then decide separately whether to
+ * execute. The chosen verdict itself is the journal reason, not a made-up
+ * account of what the player said. A later breach can still be penalized. */
+function CerenovusReview({
+  view,
+  playerId,
+  effectId,
+  pending,
+  previous,
+}: {
+  view: TableView;
+  playerId: string;
+  effectId: string;
+  pending: boolean;
+  previous: string;
+}) {
+  const { state, actions, ports } = view;
+  const t = ports.strings.t;
+  const [failed, setFailed] = useState(false);
+  const canExecute = state.phase === "night" || (!state.day.execution && !state.day.ended);
+  const decide = (penalty: "execute" | "none", reason: string) => {
+    const result = actions.run({
+      type: "madnessPenalty",
+      payload: { playerId, effectId, penalty, reason },
+    });
+    if (result.status === "allowed") setFailed(false);
+  };
+  return (
+    <>
+      {pending ? (
+        <div className={INLINE}>
+          <button
+            type="button"
+            className="btn"
+            data-cerenovus-verdict="met"
+            onClick={() => decide("none", t("ui.cerenovusMet"))}
+          >
+            {t("ui.cerenovusMet")}
+          </button>
+          <button
+            type="button"
+            className="btn"
+            data-cerenovus-verdict="failed"
+            aria-pressed={failed}
+            onClick={() => setFailed(!failed)}
+          >
+            {t("ui.cerenovusFailed")}
+          </button>
+        </div>
+      ) : (
+        <>
+          <p className={`${MUTED} m-0`}>
+            {previous} · {t("ui.madnessReviewedNone")}
+          </p>
+          {canExecute && !failed ? (
+            <button
+              type="button"
+              className="btn"
+              data-cerenovus-verdict="failed"
+              onClick={() => setFailed(true)}
+            >
+              {t("ui.cerenovusLater")}
+            </button>
+          ) : null}
+        </>
+      )}
+      {failed ? (
+        <>
+          <p className={`${MUTED} m-0`}>{t("ui.cerenovusPenalty")}</p>
+          <div className={INLINE}>
+            {pending ? (
+              <button
+                type="button"
+                className="btn"
+                data-madness-action="none"
+                onClick={() => decide("none", t("ui.cerenovusFailed"))}
+              >
+                {t("ui.madnessNone")}
+              </button>
+            ) : (
+              <button type="button" className="btn" onClick={() => setFailed(false)}>
+                {t("cancel")}
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn"
+              data-madness-action="execute"
+              disabled={!canExecute}
+              onClick={() => decide("execute", t("ui.cerenovusFailed"))}
+            >
+              {t("ui.madnessExecute")}
+            </button>
+          </div>
+        </>
+      ) : null}
+    </>
+  );
+}
+
 /**
  * The day actions that are not role forms: the madness review, the abnormal
  * ability mark, the manual winner (manual scripts only) and the Tinker's
@@ -1276,7 +1376,9 @@ export function DayActionsPanel({ view }: { view: TableView }) {
           data-madness-review
         >
           <span className="label">{t("ui.madnessReviewTitle")}</span>
-          <p className={`${MUTED} m-0`}>{t("ui.madnessReviewHint")}</p>
+          {madnessReviews.some(({ effect }) => effect.madness !== "cerenovus") ? (
+            <p className={`${MUTED} m-0`}>{t("ui.madnessReviewHint")}</p>
+          ) : null}
           {madnessReviews.map(({ effect, playerId, pending }) => {
             const playerName = displayName(playerById(state, playerId), t);
             const harpy = effect.madness === "harpy";
@@ -1294,6 +1396,25 @@ export function DayActionsPanel({ view }: { view: TableView }) {
                   });
             const reason = madnessReasons[effect.id] || "";
             const executed = effect.decidedPenalty === "execute";
+            if (effect.madness === "cerenovus" && !executed) {
+              return (
+                <div
+                  key={effect.id}
+                  className="grid gap-1.5 rounded-sm border border-edge bg-crypt-2 p-2.5"
+                  data-madness-player={playerId}
+                  data-madness-status={pending ? "pending" : "reviewed"}
+                >
+                  <b>{condition}</b>
+                  <CerenovusReview
+                    view={view}
+                    playerId={playerId}
+                    effectId={effect.id}
+                    pending={pending}
+                    previous={String(effect.decidedReason || "")}
+                  />
+                </div>
+              );
+            }
             const killed = harpy && effect.decidedPenalty === "kill";
             const decidedKills = Array.isArray(effect.decidedKillIds)
               ? effect.decidedKillIds.map(String)
@@ -1585,13 +1706,6 @@ export function SlayerPanel({ view, slayerId }: { view: TableView; slayerId: str
   );
 }
 
-const TRUTH_LABEL: Record<SavantTruth, string> = {
-  first: "savantTruthFirst",
-  second: "savantTruthSecond",
-  both: "savantTruthBoth",
-  neither: "savantTruthNeither",
-};
-
 export function ArtistPanel({
   view,
   artistId,
@@ -1763,10 +1877,11 @@ export function SavantPanel({
   const { ports, actions } = view;
   const holder = showHolder ? playerById(view.state, savant.playerId) : null;
   const t = ports.strings.t;
-  const [first, setFirst] = useState("");
-  const [second, setSecond] = useState("");
-  const [truth, setTruth] = useState<SavantTruth>(savant.choices[0] ?? "first");
-  const chosen = savant.choices.includes(truth) ? truth : (savant.choices[0] ?? "first");
+  const hint = savant.choices.includes("both")
+    ? "savantImpairedHint"
+    : savant.choices.includes("neither")
+      ? "savantVortoxHint"
+      : "savantHint";
   return (
     <div
       className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5"
@@ -1776,55 +1891,17 @@ export function SavantPanel({
         {t("savant")}
         {holder ? ` · ${holder.seat} · ${displayName(holder, t)}` : ""}
       </span>
-      <p className={MUTED}>{t("savantHint")}</p>
-      <label className="grid gap-1 text-[13px]">
-        {t("savantFirstStatement")}
-        <input
-          className="field"
-          value={first}
-          data-savant-first
-          onChange={(event) => setFirst(event.target.value)}
-        />
-      </label>
-      <label className="grid gap-1 text-[13px]">
-        {t("savantSecondStatement")}
-        <input
-          className="field"
-          value={second}
-          data-savant-second
-          onChange={(event) => setSecond(event.target.value)}
-        />
-      </label>
-      <label className="grid gap-1 text-[13px]">
-        {t("savantTruth")}
-        <select
-          className="field"
-          value={chosen}
-          data-savant-truth
-          onChange={(event) => setTruth(event.target.value as SavantTruth)}
-        >
-          {savant.choices.map((choice) => (
-            <option key={choice} value={choice}>
-              {t(TRUTH_LABEL[choice])}
-            </option>
-          ))}
-        </select>
-      </label>
+      <p className={MUTED}>{t(hint)}</p>
       <button
         className="btn"
         type="button"
         data-act="savant-visit"
-        disabled={!first.trim() || !second.trim()}
-        onClick={() => {
-          const result = actions.run({
+        onClick={() =>
+          actions.run({
             type: "savantVisit",
-            payload: { playerId: savant.playerId, statements: [first, second], truth: chosen },
-          });
-          if (result.status === "allowed") {
-            setFirst("");
-            setSecond("");
-          }
-        }}
+            payload: { playerId: savant.playerId, spoken: true },
+          })
+        }
       >
         {t("recordSavant")}
       </button>

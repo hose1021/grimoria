@@ -2507,6 +2507,11 @@
       "name": "a dispatch from a tab whose disk moved cannot publish or overwrite"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a failed confirmed copy import keeps its protected source across quota retries (#893)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a failed confirmed copy import keeps its protected source across quota retries (#893)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a failed direct save publishes only the save status, not a revision",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a failed direct save publishes only the save status, not a revision"
@@ -2687,6 +2692,11 @@
       "name": "a reset command clears the legacy undo snapshot"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a role whose earlier identity affects play cannot be restored by an ordinary correction (#893)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a role whose earlier identity affects play cannot be restored by an ordinary correction (#893)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a save with the pre-gate Witch effect id loads and stays undoable (SNV-WITCH-01)",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a save with the pre-gate Witch effect id loads and stays undoable (SNV-WITCH-01)"
@@ -2805,6 +2815,11 @@
       "key": "src/application/store/create-game-store.test.ts::damage reported by another window keeps the playable game, its export and its undo history",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "damage reported by another window keeps the playable game, its export and its undo history"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::duplicate recovery follows external primaries, not ordinary storage errors (#893)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "duplicate recovery follows external primaries, not ordinary storage errors (#893)"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::export and import round-trip the canonical state and the journal",
@@ -8322,6 +8337,11 @@
       "name": "a sober, healthy Sects & Violets Demon cannot record an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a spoken Savant visit stores only delivery through replay, undo and JSON reload (SNV-SAVANT-01, SNV-SAVANT-04)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a spoken Savant visit stores only delivery through replay, undo and JSON reload (SNV-SAVANT-01, SNV-SAVANT-04)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a store import keeps a two-good Evil Twin pair across reload (SNV-EVILTWIN-04)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a store import keeps a two-good Evil Twin pair across reload (SNV-EVILTWIN-04)"
@@ -8655,6 +8675,11 @@
       "key": "src/core/engine/snv.test.ts::setRoster clears the Fang Gu limit and a fresh deal allows one jump",
       "file": "src/core/engine/snv.test.ts",
       "name": "setRoster clears the Fang Gu limit and a fresh deal allows one jump"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::spoken Savant confirmation is explicit and never a fallback for malformed statements (SNV-SAVANT-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "spoken Savant confirmation is explicit and never a fallback for malformed statements (SNV-SAVANT-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::the abnormal command refuses the Mathematician's own ability (SNV-MATHEMATICIAN-04)",
