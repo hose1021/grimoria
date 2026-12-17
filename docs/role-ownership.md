@@ -95,7 +95,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `sage` | snv | capability:night-step, capability:death-step | night.ts×5, sv.ts×5, host-choice.ts×1 | SNV-SAGE-01 (verified, r3346) | capability + engine reference |
 | `sailor` | bmr | capability:night-step | effects.ts×1, night.ts×3 | BMR-SAILOR-01 (verified, r3311)<br>BMR-SAILOR-02 (verified, r3311) | capability + engine reference |
 | `saint` | tb | capability:win | — | TB-SAINT-01 (verified, r3270)<br>TB-SAINT-02 (verified, r3270) | capability |
-| `savant` | snv | capability:day-action | day.ts×3 | SNV-SAVANT-01 (host-choice, r3356)<br>SNV-SAVANT-02 (host-choice, r3356)<br>SNV-SAVANT-03 (host-choice, r3356)<br>SNV-SAVANT-04 (host-choice, r3356) | capability + engine reference |
+| `savant` | snv | capability:day-action | day.ts×4 | SNV-SAVANT-01 (host-choice, r3356)<br>SNV-SAVANT-02 (host-choice, r3356)<br>SNV-SAVANT-03 (host-choice, r3356)<br>SNV-SAVANT-04 (host-choice, r3356) | capability + engine reference |
 | `scarletwoman` | tb | — | becoming.ts×1 | TB-SCARLETWOMAN-01 (verified, r3267)<br>TB-SCARLETWOMAN-02 (verified, r3267) | engine branch |
 | `seamstress` | snv | capability:night-step | night.ts×1, sv.ts×2 | SNV-SEAMSTRESS-01 (verified, r3354) | capability + engine reference |
 | `shabaloth` | bmr | capability:night-step | bmr.ts×6 | BMR-SHABALOTH-01 (verified, r3265) | capability + engine reference |
