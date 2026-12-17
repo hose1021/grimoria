@@ -5,6 +5,9 @@ import { revealStep } from "./context.ts";
 import { revealPartsFor } from "../model/reveal.ts";
 import { createGame, playerById } from "../model/state.ts";
 import {
+  ALHADIKHIA_IMPAIRMENT_RULESET_VERSION,
+  recordsAlHadikhiaTargetsOnly,
+  suppressesImpairedAlHadikhia,
   ATTACK_ORDER_RULESET_VERSION,
   BMR_KILLING_OUTCOME_RULESET_VERSION,
   CHAMBERMAID_DECLINED_WAKE_RULESET_VERSION,
@@ -141,6 +144,7 @@ const CURRENT_IDENTITIES = [
   DEMON_PROTECTION_RULESET_VERSION,
   VIGORMORTIS_MONK_CHOICE_RULESET_VERSION,
   PUKKA_PROTECTED_POISON_RULESET_VERSION,
+  ALHADIKHIA_IMPAIRMENT_RULESET_VERSION,
   BOUNTY_HUNTER_VORTOX_RULESET_VERSION,
   ...BRANCH_IDENTITIES,
 ];
@@ -476,6 +480,7 @@ test("the Goon alignment card is enabled from .17, but not .16 or earlier rule i
         version === DEMON_PROTECTION_RULESET_VERSION ||
         version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
         version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
+        version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
         version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
         BRANCH_IDENTITIES.includes(version),
       version,
@@ -497,6 +502,7 @@ test("the Moonchild limit starts at .18 and stays enabled today", () => {
         version === DEMON_PROTECTION_RULESET_VERSION ||
         version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
         version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
+        version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
         version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
         BRANCH_IDENTITIES.includes(version),
       version,
@@ -516,6 +522,7 @@ test("the returned Godfather card is gated to the new identity", () => {
         version === DEMON_PROTECTION_RULESET_VERSION ||
         version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
         version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
+        version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
         version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
         BRANCH_IDENTITIES.includes(version),
       version,
@@ -556,6 +563,7 @@ test("the registered-dead nominator check stays enabled for later rulesets", () 
         version === DEMON_PROTECTION_RULESET_VERSION ||
         version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
         version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
+        version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
         version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
         BRANCH_IDENTITIES.includes(version),
       version,
@@ -579,6 +587,7 @@ test("journals retain their recorded Mayor, Minstrel, Savant and Juggler behavio
     [DEMON_PROTECTION_RULESET_VERSION, [true, true, true, true]],
     [VIGORMORTIS_MONK_CHOICE_RULESET_VERSION, [true, true, true, true]],
     [PUKKA_PROTECTED_POISON_RULESET_VERSION, [true, true, true, true]],
+    [ALHADIKHIA_IMPAIRMENT_RULESET_VERSION, [true, true, true, true]],
     [BOUNTY_HUNTER_VORTOX_RULESET_VERSION, [true, true, true, true]],
   ]);
   const predicates = [
@@ -598,4 +607,20 @@ test("journals retain their recorded Mayor, Minstrel, Savant and Juggler behavio
     predicates.map((predicate) => predicate(undefined)),
     [true, true, true, true],
   );
+});
+
+test("Al-Hadikhia preserves both target-only and pre-impairment journals without losing earlier rules", () => {
+  assert.equal(ALHADIKHIA_IMPAIRMENT_RULESET_VERSION, "tb-bmr-snv-2026-12-17");
+  assert.equal(protectsFromDemonHarm(RULESET_VERSION), true);
+  assert.equal(keepsMonkProtectedVigormortisChoices(RULESET_VERSION), true);
+  assert.equal(reconcilesProtectedPukkaPoison(RULESET_VERSION), true);
+  for (const version of [...SUPPORTED_RULESET_VERSIONS, undefined]) {
+    assert.equal(recordsAlHadikhiaTargetsOnly(version), version === "tb-bmr-snv-2026-12-14");
+    assert.equal(
+      suppressesImpairedAlHadikhia(version),
+      version === undefined ||
+        version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
+        version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION,
+    );
+  }
 });

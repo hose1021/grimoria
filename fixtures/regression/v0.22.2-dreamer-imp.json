@@ -1,0 +1,716 @@
+{
+  "format": "pocket-grimoire",
+  "version": 4,
+  "exportedAt": "2026-12-17T08:53:05.850Z",
+  "warning": "Файл содержит секретные роли, эффекты и заметки Рассказчика.",
+  "game": {
+    "v": 4,
+    "scriptId": "snv",
+    "script": {
+      "id": "snv",
+      "name": "Sects and Violets",
+      "edition": "snv",
+      "source": "official",
+      "author": "",
+      "roles": [
+        "artist",
+        "clockmaker",
+        "dreamer",
+        "flowergirl",
+        "juggler",
+        "mathematician",
+        "oracle",
+        "philosopher",
+        "sage",
+        "savant",
+        "seamstress",
+        "snakecharmer",
+        "towncrier",
+        "barber",
+        "klutz",
+        "mutant",
+        "sweetheart",
+        "cerenovus",
+        "eviltwin",
+        "pithag",
+        "witch",
+        "fanggu",
+        "nodashii",
+        "vigormortis",
+        "vortox"
+      ],
+      "manualOnly": false
+    },
+    "createdAt": "2026-12-17T08:53:05.828Z",
+    "updatedAt": "2026-12-17T08:53:05.828Z",
+    "phase": "night",
+    "setup": {
+      "count": 5,
+      "roles": [
+        "artist",
+        "dreamer",
+        "clockmaker",
+        "pithag",
+        "nodashii"
+      ],
+      "bluffs": [],
+      "drunkShownId": null,
+      "lunaticShownId": null,
+      "lunaticShownExplicit": false,
+      "lunaticBluffs": [],
+      "godfatherOutsider": 1,
+      "grandmotherId": null,
+      "evilTwinGoodId": null,
+      "evilTwinGoodPlayerId": null,
+      "evilTwinPlayerId": null,
+      "herringId": null,
+      "info": {
+        "washerwoman": null,
+        "librarian": null,
+        "investigator": null
+      },
+      "ready": true
+    },
+    "order": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "players": {
+      "1": {
+        "id": "1",
+        "seat": 1,
+        "name": "",
+        "roleId": "artist",
+        "shownRoleId": "artist",
+        "team": "good",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "2": {
+        "id": "2",
+        "seat": 2,
+        "name": "",
+        "roleId": "dreamer",
+        "shownRoleId": "dreamer",
+        "team": "good",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "3": {
+        "id": "3",
+        "seat": 3,
+        "name": "",
+        "roleId": "clockmaker",
+        "shownRoleId": "clockmaker",
+        "team": "good",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "4": {
+        "id": "4",
+        "seat": 4,
+        "name": "",
+        "roleId": "pithag",
+        "shownRoleId": "pithag",
+        "team": "evil",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "5": {
+        "id": "5",
+        "seat": 5,
+        "name": "",
+        "roleId": "nodashii",
+        "shownRoleId": "nodashii",
+        "team": "evil",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      }
+    },
+    "bluffs": [],
+    "herringId": null,
+    "gossip": null,
+    "juggler": null,
+    "jugglers": {},
+    "artist": null,
+    "savant": null,
+    "abnormal": [],
+    "lastDay": null,
+    "mastermind": null,
+    "fangguJumped": false,
+    "night": {
+      "number": 1,
+      "queue": [
+        {
+          "key": "n1-6-clockmaker-3",
+          "kind": "role",
+          "sv": true,
+          "roleId": "clockmaker",
+          "actorId": "3",
+          "actorName": "",
+          "actorAlive": true,
+          "order": 6,
+          "targetMode": "none",
+          "minTargets": 0,
+          "maxTargets": 0,
+          "infoKind": "number",
+          "optional": false,
+          "canKill": false,
+          "targetIds": [],
+          "given": {
+            "kind": "number",
+            "value": 1
+          },
+          "result": null,
+          "note": "Шаг выполнен.",
+          "pending": null,
+          "done": true,
+          "skipped": false,
+          "completedAt": "2030-01-01T00:00:00.000Z",
+          "registrations": {},
+          "impaired": true,
+          "noteKey": "note.finished",
+          "noteVars": null
+        },
+        {
+          "key": "n1-7-dreamer-2",
+          "kind": "role",
+          "sv": true,
+          "roleId": "dreamer",
+          "actorId": "2",
+          "actorName": "",
+          "actorAlive": true,
+          "order": 7,
+          "targetMode": "one-any",
+          "minTargets": 1,
+          "maxTargets": 1,
+          "infoKind": "note",
+          "optional": false,
+          "canKill": false,
+          "targetIds": [
+            "3"
+          ],
+          "given": {
+            "kind": "role-pair",
+            "pair": [
+              "clockmaker",
+              "imp"
+            ]
+          },
+          "result": null,
+          "note": "Шаг выполнен.",
+          "pending": null,
+          "done": true,
+          "skipped": false,
+          "completedAt": "2030-01-01T00:00:00.000Z",
+          "registrations": {},
+          "impaired": false,
+          "noteKey": "note.finished",
+          "noteVars": null
+        }
+      ],
+      "currentIndex": 0,
+      "demonChanged": false
+    },
+    "day": {
+      "number": 1,
+      "morning": [],
+      "nominations": [],
+      "activeNominationId": null,
+      "execution": null,
+      "ended": false,
+      "open": false
+    },
+    "deaths": [],
+    "executions": [],
+    "effects": [
+      {
+        "id": "eff-nodashii-5-3",
+        "kind": "poison",
+        "nodashii": true,
+        "sourceId": "5",
+        "targetId": "3",
+        "start": {
+          "phase": "night",
+          "number": 1
+        },
+        "expires": null,
+        "active": true
+      },
+      {
+        "id": "eff-nodashii-5-1",
+        "kind": "poison",
+        "nodashii": true,
+        "sourceId": "5",
+        "targetId": "1",
+        "start": {
+          "phase": "night",
+          "number": 1
+        },
+        "expires": null,
+        "active": true
+      }
+    ],
+    "corrections": [],
+    "log": [
+      {
+        "id": "log-1-vz2wa",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Подготовка",
+        "kind": "setup",
+        "title": "Роли разданы",
+        "detail": "Передайте устройство по кругу. Не обсуждайте роли до конца первой ночи.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-2-jis5g",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "phase",
+        "title": "Ночь 1",
+        "detail": "Разбудите роли по порядку. Не называйте роли вслух.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-3-aif2k",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "night",
+        "title": "Часовщик",
+        "detail": "Шаг выполнен.",
+        "playerId": null,
+        "secret": true,
+        "roleId": "clockmaker",
+        "phaseCode": "night",
+        "phaseNumber": 1,
+        "noteKey": "note.finished",
+        "noteVars": null
+      },
+      {
+        "id": "log-4-2gdzz",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "choice",
+        "title": "Способность даёт ложную информацию (Вортокс, отравление или опьянение): ведущий выбирает, что именно услышит игрок.",
+        "detail": "1",
+        "playerId": "3",
+        "secret": true,
+        "case": "false-information"
+      },
+      {
+        "id": "log-5-wm3y2",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "night",
+        "title": "Сновидец",
+        "detail": "Шаг выполнен.",
+        "playerId": null,
+        "secret": true,
+        "roleId": "dreamer",
+        "phaseCode": "night",
+        "phaseNumber": 1,
+        "noteKey": "note.finished",
+        "noteVars": null
+      },
+      {
+        "id": "log-6-aaf29",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "choice",
+        "title": "Ведущий показывает пару: содержимое ответа проверяется по официальному ограничению.",
+        "detail": "clockmaker / imp",
+        "playerId": "2",
+        "secret": true,
+        "case": "information-pair"
+      }
+    ],
+    "notes": "",
+    "winner": null,
+    "reviewOpen": false,
+    "publicRevealed": false,
+    "applied": {
+      "carousel-1": {
+        "type": "bagUpdate",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-15",
+        "identity": "481b1be4004267afa9dd28fa9e1be66d",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "carousel-2": {
+        "type": "startGame",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-15",
+        "identity": "f0371c2cc169c15dbccd45de2aaa4ff7",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "carousel-3": {
+        "type": "completeNightStep",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-15",
+        "identity": "467351c4953ae46765fce54233584efd",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "carousel-4": {
+        "type": "completeNightStep",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-15",
+        "identity": "c22b37ea6117db050af03f641cc94d7f",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      }
+    },
+    "journal": {
+      "base": {
+        "v": 4,
+        "scriptId": "tb",
+        "script": {
+          "id": "tb",
+          "name": "Trouble Brewing",
+          "edition": "tb",
+          "source": "official",
+          "roles": [
+            "washerwoman",
+            "librarian",
+            "investigator",
+            "chef",
+            "empath",
+            "fortuneteller",
+            "undertaker",
+            "monk",
+            "ravenkeeper",
+            "virgin",
+            "slayer",
+            "soldier",
+            "mayor",
+            "butler",
+            "drunk",
+            "recluse",
+            "saint",
+            "poisoner",
+            "spy",
+            "scarletwoman",
+            "baron",
+            "imp"
+          ]
+        },
+        "createdAt": "2026-12-17T08:53:05.828Z",
+        "updatedAt": "2026-12-17T08:53:05.828Z",
+        "phase": "setup",
+        "setup": {
+          "count": 5,
+          "roles": [],
+          "bluffs": [],
+          "drunkShownId": null,
+          "lunaticShownId": null,
+          "lunaticShownExplicit": false,
+          "lunaticBluffs": [],
+          "godfatherOutsider": 1,
+          "grandmotherId": null,
+          "evilTwinGoodId": null,
+          "evilTwinGoodPlayerId": null,
+          "evilTwinPlayerId": null,
+          "herringId": null,
+          "info": {
+            "washerwoman": null,
+            "librarian": null,
+            "investigator": null
+          },
+          "ready": false
+        },
+        "order": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "players": {
+          "1": {
+            "id": "1",
+            "seat": 1,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "2": {
+            "id": "2",
+            "seat": 2,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "3": {
+            "id": "3",
+            "seat": 3,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "4": {
+            "id": "4",
+            "seat": 4,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "5": {
+            "id": "5",
+            "seat": 5,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          }
+        },
+        "bluffs": [],
+        "herringId": null,
+        "gossip": null,
+        "juggler": null,
+        "jugglers": {},
+        "artist": null,
+        "savant": null,
+        "abnormal": [],
+        "lastDay": null,
+        "mastermind": null,
+        "fangguJumped": false,
+        "night": {
+          "number": 0,
+          "queue": [],
+          "currentIndex": 0,
+          "demonChanged": false
+        },
+        "day": {
+          "number": 0,
+          "morning": [],
+          "nominations": [],
+          "activeNominationId": null,
+          "execution": null,
+          "ended": false,
+          "open": false
+        },
+        "deaths": [],
+        "executions": [],
+        "effects": [],
+        "corrections": [],
+        "log": [],
+        "notes": "",
+        "winner": null,
+        "reviewOpen": false,
+        "publicRevealed": false,
+        "applied": {},
+        "storageError": null,
+        "migratedFrom": null
+      },
+      "entries": [
+        {
+          "id": "carousel-1",
+          "type": "bagUpdate",
+          "payload": {
+            "patch": {
+              "script": {
+                "id": "snv",
+                "name": "Sects and Violets",
+                "edition": "snv",
+                "source": "official",
+                "roles": [
+                  "artist",
+                  "clockmaker",
+                  "dreamer",
+                  "flowergirl",
+                  "juggler",
+                  "mathematician",
+                  "oracle",
+                  "philosopher",
+                  "sage",
+                  "savant",
+                  "seamstress",
+                  "snakecharmer",
+                  "towncrier",
+                  "barber",
+                  "klutz",
+                  "mutant",
+                  "sweetheart",
+                  "cerenovus",
+                  "eviltwin",
+                  "pithag",
+                  "witch",
+                  "fanggu",
+                  "nodashii",
+                  "vigormortis",
+                  "vortox"
+                ]
+              },
+              "count": 5,
+              "resetRoster": true,
+              "roles": [
+                "artist",
+                "dreamer",
+                "clockmaker",
+                "pithag",
+                "nodashii"
+              ],
+              "bluffs": []
+            }
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-15",
+          "fingerprint": "{\"payload\":{\"patch\":{\"bluffs\":[],\"count\":5,\"resetRoster\":true,\"roles\":[\"artist\",\"dreamer\",\"clockmaker\",\"pithag\",\"nodashii\"],\"script\":{\"edition\":\"snv\",\"id\":\"snv\",\"name\":\"Sects and Violets\",\"roles\":[\"artist\",\"clockmaker\",\"dreamer\",\"flowergirl\",\"juggler\",\"mathematician\",\"oracle\",\"philosopher\",\"sage\",\"savant\",\"seamstress\",\"snakecharmer\",\"towncrier\",\"barber\",\"klutz\",\"mutant\",\"sweetheart\",\"cerenovus\",\"eviltwin\",\"pithag\",\"witch\",\"fanggu\",\"nodashii\",\"vigormortis\",\"vortox\"],\"source\":\"official\"}}},\"rulesetVersion\":\"tb-bmr-snv-2026-12-15\",\"type\":\"bagUpdate\"}",
+          "undoable": true
+        },
+        {
+          "id": "carousel-2",
+          "type": "startGame",
+          "payload": {
+            "options": {
+              "assignment": {
+                "1": "artist",
+                "2": "dreamer",
+                "3": "clockmaker",
+                "4": "pithag",
+                "5": "nodashii"
+              }
+            }
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-15",
+          "fingerprint": "{\"payload\":{\"options\":{\"assignment\":{\"1\":\"artist\",\"2\":\"dreamer\",\"3\":\"clockmaker\",\"4\":\"pithag\",\"5\":\"nodashii\"}}},\"rulesetVersion\":\"tb-bmr-snv-2026-12-15\",\"type\":\"startGame\"}",
+          "undoable": true
+        },
+        {
+          "id": "carousel-3",
+          "type": "completeNightStep",
+          "payload": {
+            "key": "n1-6-clockmaker-3",
+            "given": {
+              "kind": "number",
+              "value": 1
+            }
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-15",
+          "fingerprint": "{\"payload\":{\"given\":{\"kind\":\"number\",\"value\":1},\"key\":\"n1-6-clockmaker-3\"},\"rulesetVersion\":\"tb-bmr-snv-2026-12-15\",\"type\":\"completeNightStep\"}",
+          "undoable": true
+        },
+        {
+          "id": "carousel-4",
+          "type": "completeNightStep",
+          "payload": {
+            "key": "n1-7-dreamer-2",
+            "targetIds": [
+              "3"
+            ],
+            "given": {
+              "kind": "role-pair",
+              "pair": [
+                "clockmaker",
+                "imp"
+              ]
+            }
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-15",
+          "fingerprint": "{\"payload\":{\"given\":{\"kind\":\"role-pair\",\"pair\":[\"clockmaker\",\"imp\"]},\"key\":\"n1-7-dreamer-2\",\"targetIds\":[\"3\"]},\"rulesetVersion\":\"tb-bmr-snv-2026-12-15\",\"type\":\"completeNightStep\"}",
+          "undoable": true
+        }
+      ]
+    },
+    "storageError": null,
+    "migratedFrom": null
+  }
+}

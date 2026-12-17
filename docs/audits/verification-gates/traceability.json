@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "3fc3cd84a849962d086cf319b971b79956d83c19",
+  "commit": "ee7bcd036e5a9ea18b470cc7759601136b0061c3",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",
@@ -3682,6 +3682,14 @@
         "CAR-ALHADIKHIA-02"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a drunk Al-Hadikhia cannot resurrect a dead player (CAR-ALHADIKHIA-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a poisoned Al-Hadikhia kills nobody for individual or unanimous choices (CAR-ALHADIKHIA-02)"
+        },
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "a protected Al-Hadikhia target counts as alive for the all-live rule (CAR-ALHADIKHIA-02)"
@@ -36412,6 +36420,14 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "the Al-Hadikhia refuses a missing choice and accepts choosing no one (CAR-ALHADIKHIA-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a poisoned Al-Hadikhia kills nobody for individual or unanimous choices (CAR-ALHADIKHIA-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a drunk Al-Hadikhia cannot resurrect a dead player (CAR-ALHADIKHIA-02)"
         }
       ],
       "source": "registry"

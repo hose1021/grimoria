@@ -4242,6 +4242,11 @@
       "name": "a dead player cannot be killed again by the Harpy (CAR-HARPY-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::a drunk Al-Hadikhia cannot resurrect a dead player (CAR-ALHADIKHIA-02)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a drunk Al-Hadikhia cannot resurrect a dead player (CAR-ALHADIKHIA-02)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::a drunk or poisoned Alsaahir guess cannot win and spends the day (CAR-ALSAAHIR-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "a drunk or poisoned Alsaahir guess cannot win and spends the day (CAR-ALSAAHIR-01)"
@@ -4265,6 +4270,11 @@
       "key": "src/core/engine/carousel.test.ts::a non-Demon or impaired Banshee death stays silent (CAR-BANSHEE-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "a non-Demon or impaired Banshee death stays silent (CAR-BANSHEE-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::a poisoned Al-Hadikhia kills nobody for individual or unanimous choices (CAR-ALHADIKHIA-02)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a poisoned Al-Hadikhia kills nobody for individual or unanimous choices (CAR-ALHADIKHIA-02)"
     },
     {
       "key": "src/core/engine/carousel.test.ts::a poisoned or drunk Plague Doctor death records no gained Minion ability (CAR-PLAGUEDOCTOR-01)",
@@ -4335,6 +4345,21 @@
       "key": "src/core/engine/carousel.test.ts::an old Harpy journal replays its step without writing a madness (CAR-HARPY-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "an old Harpy journal replays its step without writing a madness (CAR-HARPY-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::JSON import preserves the Balloonist's previous type without restoring undo (CAR-BALLOONIST-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "JSON import preserves the Balloonist's previous type without restoring undo (CAR-BALLOONIST-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::JSON import preserves the Bounty Hunter's wake after execution without restoring undo (CAR-BOUNTYHUNTER-03)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "JSON import preserves the Bounty Hunter's wake after execution without restoring undo (CAR-BOUNTYHUNTER-03)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::Marionette replay still rejects a changed result, an unknown key or a modern command for the missing step",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "Marionette replay still rejects a changed result, an unknown key or a modern command for the missing step"
     },
     {
       "key": "src/core/engine/carousel.test.ts::minion info omits the Marionette while the Demon learns which player it is at 7 players (CAR-MARIONETTE-01)",
@@ -4487,6 +4512,16 @@
       "name": "the Vortox kill of the Banshee is announced publicly (JINX-BANSHEE-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::undoing the obsolete Marionette introduction never offers the Minion card; redo keeps the historical result",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "undoing the obsolete Marionette introduction never offers the Minion card; redo keeps the historical result"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::v0.22.3 and v0.22.4 Marionette journals replay and import without waking the hidden Minion (CAR-MARIONETTE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "v0.22.3 and v0.22.4 Marionette journals replay and import without waking the hidden Minion (CAR-MARIONETTE-01)"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::.11 keeps the #630 contracts without the #629 rules, and 2026-12-06 keeps only the token reveals",
       "file": "src/core/engine/command-versions.test.ts",
       "name": ".11 keeps the #630 contracts without the #629 rules, and 2026-12-06 keeps only the token reveals"
@@ -4500,6 +4535,11 @@
       "key": "src/core/engine/command-versions.test.ts::a late Twin introduction is enabled only for new commands",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "a late Twin introduction is enabled only for new commands"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::Al-Hadikhia preserves both target-only and pre-impairment journals without losing earlier rules",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "Al-Hadikhia preserves both target-only and pre-impairment journals without losing earlier rules"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::every current ruleset identity enables every shared feature predicate",
@@ -7292,6 +7332,11 @@
       "name": "a tampered save stays rejected at both explicit entry points"
     },
     {
+      "key": "src/core/engine/released-save-regression.test.ts::a v0.22.2 Dreamer answer imports, reloads and replays without losing the recorded pair",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "a v0.22.2 Dreamer answer imports, reloads and replays without losing the recorded pair"
+    },
+    {
       "key": "src/core/engine/released-save-regression.test.ts::an imported repair keeps journal entries and the undo baseline",
       "file": "src/core/engine/released-save-regression.test.ts",
       "name": "an imported repair keeps journal entries and the undo baseline"
@@ -7312,9 +7357,19 @@
       "name": "loading the released save repairs the base before the next write"
     },
     {
+      "key": "src/core/engine/released-save-regression.test.ts::old Dreamer entries keep the two Spy registration pools that shared a ruleset id",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "old Dreamer entries keep the two Spy registration pools that shared a ruleset id"
+    },
+    {
       "key": "src/core/engine/released-save-regression.test.ts::the core parser accepts the v0.14.0 repaired-pair save",
       "file": "src/core/engine/released-save-regression.test.ts",
       "name": "the core parser accepts the v0.14.0 repaired-pair save"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::the Dreamer replay exception rejects current, untrue and inconsistent answers",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "the Dreamer replay exception rejects current, untrue and inconsistent answers"
     },
     {
       "key": "src/core/engine/released-save-regression.test.ts::the engine command imports the v0.14.0 repaired-pair save",
@@ -7335,6 +7390,21 @@
       "key": "src/core/engine/released-save-regression.test.ts::the v0.14.0 repaired-pair save stores the repaired pair over the old journal base",
       "file": "src/core/engine/released-save-regression.test.ts",
       "name": "the v0.14.0 repaired-pair save stores the repaired pair over the old journal base"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::undoing the v0.22.2 Dreamer answer keeps redo but never offers a fresh off-script answer",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "undoing the v0.22.2 Dreamer answer keeps redo but never offers a fresh off-script answer"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::v0.21.0 Al-Hadikhia: target-only step imports, reloads and replays without invented choices",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "v0.21.0 Al-Hadikhia: target-only step imports, reloads and replays without invented choices"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::v1.0.0 Al-Hadikhia: recorded poisoned deaths stay in the old journal",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "v1.0.0 Al-Hadikhia: recorded poisoned deaths stay in the old journal"
     },
     {
       "key": "src/core/engine/setup.test.ts::a bluff shuffle with too few eligible roles rejects without changing either list (BMR-LUNATIC-01)",
