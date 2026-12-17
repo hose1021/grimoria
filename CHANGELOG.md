@@ -12,7 +12,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
-- Wake a character gained during a mixed night in its remaining official slot, using its own ability controls. The Pit-Hag's existing Demon-creation choices stay unchanged, as do older journals (#894).
+- Wake a character gained during a mixed night in its remaining official slot, using its own ability controls. The Pit-Hag's existing Demon-creation choices stay unchanged, as do published journals (#894).
 - Show the Balloonist only the chosen player on their private card, without the Bounty Hunter’s evil-alignment message (#910).
 - Block manual role changes and revivals that would leave two living holders of the same character and prevent reloading the game (#909).
 - Under a working Vortox, the Bounty Hunter can only be shown a new player who registers as good, even when the Hunter is poisoned. Changing a registration clears an invalid choice before handoff; earlier journals still replay (#889).

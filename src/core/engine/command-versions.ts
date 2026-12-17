@@ -274,7 +274,7 @@ export const BOUNTY_HUNTER_VORTOX_RULESET_VERSION = "tb-bmr-snv-2026-12-17.1";
  * Mixed queues store a global rank, not the local S&V index. Earlier
  * journals must retain the exact steps their character changes queued.
  */
-export const MIXED_REPLACEMENT_WAKE_RULESET_VERSION = "tb-bmr-snv-2026-12-17.2";
+export const MIXED_REPLACEMENT_WAKE_RULESET_VERSION = "tb-bmr-snv-2026-12-17.5";
 export const RULESET_VERSION = MIXED_REPLACEMENT_WAKE_RULESET_VERSION;
 
 export function usesMixedReplacementOrder(version: string | undefined): boolean {

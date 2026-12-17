@@ -2677,6 +2677,11 @@
       "name": "a reset command clears the legacy undo snapshot"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a retired mixed Pit-Hag draft is refused without changing the table or file",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a retired mixed Pit-Hag draft is refused without changing the table or file"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a save with the pre-gate Witch effect id loads and stays undoable (SNV-WITCH-01)",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a save with the pre-gate Witch effect id loads and stays undoable (SNV-WITCH-01)"
@@ -4640,6 +4645,11 @@
       "key": "src/core/engine/command-versions.test.ts::the split identities compose: a new game gets both fixes, each older journal keeps one",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "the split identities compose: a new game gets both fixes, each older journal keeps one"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::unreleased .17.2-.17.4 drafts are not reused by the mixed replacement ruleset",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "unreleased .17.2-.17.4 drafts are not reused by the mixed replacement ruleset"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::wake-time Librarian validation is new and inherits every previous rule",

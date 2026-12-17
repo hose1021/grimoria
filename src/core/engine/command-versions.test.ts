@@ -635,8 +635,16 @@ test("Al-Hadikhia preserves both target-only and pre-impairment journals without
   }
 });
 
+test("unreleased .17.2-.17.4 drafts are not reused by the mixed replacement ruleset", () => {
+  for (const suffix of [2, 3, 4]) {
+    const draft = `tb-bmr-snv-2026-12-17.${suffix}`;
+    assert.equal(SUPPORTED_RULESET_VERSIONS.has(draft), false);
+    assert.equal(usesMixedReplacementOrder(draft), false);
+  }
+});
+
 test("mixed replacement order is gated independently and retains the protection rules", () => {
-  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-17.2");
+  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-17.5");
   assert.equal(usesMixedReplacementOrder(undefined), true);
   assert.equal(suppressesImpairedAlHadikhia(RULESET_VERSION), true);
   assert.equal(filtersBountyHunterAnswers(RULESET_VERSION), true);

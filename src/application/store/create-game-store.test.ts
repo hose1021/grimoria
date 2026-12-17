@@ -384,6 +384,38 @@ test("a compatible draft save imports and an ambiguous .11 save is refused witho
   }
 });
 
+test("a retired mixed Pit-Hag draft is refused without changing the table or file", () => {
+  // Captured from the actual #908 draft 7d75bfd6, before the new optional
+  // Demon wake was deferred. This journal completed the No Dashii's step.
+  const file = new URL(
+    "../../../fixtures/regression/draft-mixed-pithag-17-2.json",
+    import.meta.url,
+  );
+  const source = readFileSync(file, "utf8");
+  const decoded = importSavedGame(source);
+  assert.ok(decoded.ok);
+  const entry = decoded.state.journal?.entries.at(-1);
+  assert.equal(entry?.rulesetVersion, "tb-bmr-snv-2026-12-17.2");
+  assert.equal(entry?.type, "completeNightStep");
+  assert.match(String(entry?.payload?.key), /nodashii/);
+
+  const { game, storage } = store();
+  assert.equal(
+    game.dispatch(orderCommand(game, [...game.state.order].reverse())).status,
+    "allowed",
+  );
+  const before = game.getSnapshot();
+  const raw = storage.readRaw();
+  const writes = storage.writes;
+  const refused = game.importGame(source);
+  assert.equal(refused.ok, false);
+  assert.match(refused.error ?? "", /Версия правил не поддерживается: tb-bmr-snv-2026-12-17\.2/);
+  assert.equal(game.getSnapshot(), before, "the live table stays in place");
+  assert.equal(storage.readRaw(), raw, "the saved table is not rewritten");
+  assert.equal(storage.writes, writes, "a refusal performs no write");
+  assert.equal(readFileSync(file, "utf8"), source, "the original import remains unchanged");
+});
+
 test("a repeated id with another payload or a foreign ruleset version is rejected unsaved", () => {
   const { game, storage } = store();
   const order = [...game.state.order].reverse();
