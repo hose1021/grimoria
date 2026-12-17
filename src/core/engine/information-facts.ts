@@ -2,6 +2,7 @@
 // `information.ts` so an engine path that decorates an answer in place (the
 // Sects & Violets answer factory) can hand a role module the same context
 // without importing the dispatcher and closing a cycle.
+import type { CharacterTeam } from "../model/role-ids.ts";
 import type { DeadAt, GameState, Player, RoleId } from "../model/types.ts";
 
 import { ALL_ROLES, SUPPORTED_ROLES, roleTeam } from "../model/rules.ts";
@@ -13,7 +14,7 @@ import { isImpaired } from "./effects.ts";
 import type { InformationContext } from "../roles/ability.ts";
 import { CURRENT_WAKE_RULES, wokeTonight } from "../roles/wake-facts.ts";
 import type { WakeRules } from "../roles/wake-facts.ts";
-import { countsDeclinedWake } from "./command-versions.ts";
+import { countsDeclinedWake, filtersBalloonistAnswers } from "./command-versions.ts";
 
 export type Registrations = Record<string, string>;
 
@@ -207,13 +208,14 @@ export function bountyHunterReveals(state: GameState): BountyHunterReveal[] {
 }
 
 /**
- * The players the Balloonist has been shown, in journal order. The journal is
- * the only durable record of the previous night's type (Balloonist r3392).
+ * A Vortox may have forced the previous reveal to use an explicit Spy
+ * or Recluse type. Keep that registration for this comparison, even if the
+ * registrant is impaired now. Earlier journals use the token as before.
  */
-export function balloonistShows(state: GameState): string[] {
+export function previousBalloonistType(state: GameState): CharacterTeam | null {
   const entries =
     state.journal && Array.isArray(state.journal.entries) ? state.journal.entries : [];
-  const shown: string[] = [];
+  let previous: CharacterTeam | null = null;
   const seen = new Set<string>();
   for (const entry of entries) {
     if (entry.type !== "completeNightStep" || !entry.payload) continue;
@@ -223,9 +225,16 @@ export function balloonistShows(state: GameState): string[] {
     seen.add(key);
     const given = payload.given as Record<string, unknown> | null | undefined;
     const value = given && typeof given.value === "string" ? given.value : null;
-    if (value) shown.push(value);
+    if (!value) continue;
+    const registrations = payload.registrations as Registrations | undefined;
+    const type = registrations?.[value];
+    previous =
+      filtersBalloonistAnswers(entry.rulesetVersion) &&
+      (type === "townsfolk" || type === "outsider" || type === "minion" || type === "demon")
+        ? type
+        : roleTeam(playerById(state, value)?.roleId ?? "");
   }
-  return shown;
+  return previous;
 }
 
 /** The read-only facts an information capability resolves from. */
@@ -300,7 +309,7 @@ export function informationFacts(
     votesToday: votesOn(state, query.at.number - 1),
     twins: query.twins ?? null,
     shownBountyHunterIds: bountyHunterReveals(state).map((reveal) => reveal.playerId),
-    shownBalloonistIds: balloonistShows(state),
+    previousBalloonistType: query.infoKind === "balloonist" ? previousBalloonistType(state) : null,
     // The seat's own character and, for a sober and healthy Spy or Recluse,
     // the characters it might register as, whatever the acting player's state.
     mayRegisterAsCharacters: (playerId) =>

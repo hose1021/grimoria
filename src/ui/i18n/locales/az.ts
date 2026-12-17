@@ -1563,8 +1563,11 @@ export default {
     "Vortoks: Baş ovçusuna hazırda yaxşı sayılan oyunçunu göstərin.",
   "note.carousel.bountyhunter": "Baş ovçusuna bir pis oyunçu göstərin.",
   "note.carousel.general": "Hekayəçidən soruşun: hansı tərəf qazanır?",
+  "note.carousel.balloonistFalse":
+    "Vortoksun bacarığı işləyirsə, Şarvana keçən gecə ilə eyni personaj tipində bir oyunçu göstərin. Tipi deməyin.",
+  "ui.registerType": "Oyunçunu bu qrupa aid edin: {type}",
   "note.carousel.balloonist":
-    "Balonçıya keçən gecəkindən fərqli personaj tipində olan oyunçu göstərin.",
+    "Şarvana keçən gecəkindən fərqli personaj tipində olan oyunçu göstərin.",
   "note.carousel.harpy":
     "İki oyunçu seçin: sabah birinci ikincinin pis olduğuna dəlidir, ya da biri və ya hər ikisi ölə bilər.",
   alhadikhiaChoices: "Kim yaşamağı, kim ölməyi seçdi",

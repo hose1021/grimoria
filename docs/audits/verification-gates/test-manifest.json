@@ -4332,9 +4332,19 @@
       "name": "a poisoned or drunk Plague Doctor death records no gained Minion ability (CAR-PLAGUEDOCTOR-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::a poisoned Vortox does not reverse the Balloonist restriction (CAR-BALLOONIST-01, SNV-VORTOX-02)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a poisoned Vortox does not reverse the Balloonist restriction (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::a poisoned Vortox leaves the Bounty Hunter's evil seats intact (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "a poisoned Vortox leaves the Bounty Hunter's evil seats intact (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::a pre-fix Balloonist journal naming the Vortox still imports and replays (CAR-BALLOONIST-01, SNV-VORTOX-02)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a pre-fix Balloonist journal naming the Vortox still imports and replays (CAR-BALLOONIST-01, SNV-VORTOX-02)"
     },
     {
       "key": "src/core/engine/carousel.test.ts::a pre-fix Bounty Hunter journal naming the Vortox still imports and replays (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)",
@@ -4360,6 +4370,11 @@
       "key": "src/core/engine/carousel.test.ts::a verified Marionette and Baron introduction survives into night two, when the unmarked releases agree (CAR-MARIONETTE-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "a verified Marionette and Baron introduction survives into night two, when the unmarked releases agree (CAR-MARIONETTE-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::a Vortox Balloonist answer respects explicit Spy and Recluse types (CAR-BALLOONIST-01, SNV-VORTOX-02)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a Vortox Balloonist answer respects explicit Spy and Recluse types (CAR-BALLOONIST-01, SNV-VORTOX-02)"
     },
     {
       "key": "src/core/engine/carousel.test.ts::a Vortox Bounty Hunter repeat cannot recycle an earlier false answer (CAR-BOUNTYHUNTER-03, SNV-VORTOX-02)",
@@ -4462,6 +4477,11 @@
       "name": "the awakened Banshee votes without a token and counts twice (CAR-BANSHEE-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::the Balloonist compares the registered type again on the third night (CAR-BALLOONIST-01, SNV-VORTOX-02)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Balloonist compares the registered type again on the third night (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::the Balloonist learns one player each night (CAR-BALLOONIST-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "the Balloonist learns one player each night (CAR-BALLOONIST-01)"
@@ -4562,6 +4582,11 @@
       "name": "the Storyteller may kill one Harpy player, and that death is not the day's execution (CAR-HARPY-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::the Vortox Balloonist must show the previous type even if poisoned (CAR-BALLOONIST-01, SNV-VORTOX-02)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Vortox Balloonist must show the previous type even if poisoned (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::the Vortox Bounty Hunter answer follows the chosen Spy and Recluse registrations (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "the Vortox Bounty Hunter answer follows the chosen Spy and Recluse registrations (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
@@ -4625,6 +4650,11 @@
       "key": "src/core/engine/command-versions.test.ts::only new commands demand a false Bounty Hunter seat under Vortox",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "only new commands demand a false Bounty Hunter seat under Vortox"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::only new commands require the previous Balloonist type under a Vortox",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "only new commands require the previous Balloonist type under a Vortox"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::only the new identity distinguishes additional Pit-Hag deaths, retaining earlier protections",
@@ -12620,6 +12650,11 @@
       "key": "src/ui/screens/table/step-context.test.ts::the Bounty Hunter sheet drops stale player answers when registration changes under Vortox (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)",
       "file": "src/ui/screens/table/step-context.test.ts",
       "name": "the Bounty Hunter sheet drops stale player answers when registration changes under Vortox (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
+    },
+    {
+      "key": "src/ui/screens/table/step-context.test.ts::the Vortox Balloonist sheet drops a stale Spy answer when its registration changes (CAR-BALLOONIST-01, SNV-VORTOX-02)",
+      "file": "src/ui/screens/table/step-context.test.ts",
+      "name": "the Vortox Balloonist sheet drops a stale Spy answer when its registration changes (CAR-BALLOONIST-01, SNV-VORTOX-02)"
     },
     {
       "key": "src/ui/screens/table/step-context.verification.test.ts::a healthy information step has no given blocker",

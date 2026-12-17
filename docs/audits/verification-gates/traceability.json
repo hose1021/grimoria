@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "61c63d712a0016ae03a476f1c8215774e108574e",
+  "commit": "94f156578156315e37b822455485d058295d92f0",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",
@@ -4376,7 +4376,23 @@
         },
         {
           "file": "src/core/engine/carousel.test.ts",
+          "name": "a poisoned Vortox does not reverse the Balloonist restriction (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a pre-fix Balloonist journal naming the Vortox still imports and replays (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a Vortox Balloonist answer respects explicit Spy and Recluse types (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
           "name": "an impaired Balloonist may be shown any seat (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Balloonist compares the registered type again on the third night (CAR-BALLOONIST-01, SNV-VORTOX-02)"
         },
         {
           "file": "src/core/engine/carousel.test.ts",
@@ -4387,12 +4403,20 @@
           "name": "the Balloonist's +1 Outsider choice changes the composition and is legal (CAR-BALLOONIST-01)"
         },
         {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Vortox Balloonist must show the previous type even if poisoned (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
           "file": "src/ui/screens/table/helpers.test.ts",
           "name": "the Balloonist card names a player without claiming they are evil (CAR-BALLOONIST-01)"
         },
         {
           "file": "src/ui/screens/table/step-context.test.ts",
           "name": "the Balloonist sheet offers only a different character type (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/ui/screens/table/step-context.test.ts",
+          "name": "the Vortox Balloonist sheet drops a stale Spy answer when its registration changes (CAR-BALLOONIST-01, SNV-VORTOX-02)"
         }
       ],
       "engineLevels": [
@@ -30651,6 +30675,10 @@
           "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
         },
         {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Vortox Balloonist must show the previous type even if poisoned (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a living Vortox forbids the true Clockmaker distance (SNV-CLOCKMAKER-02)"
         },
@@ -30700,6 +30728,10 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Vortox Balloonist must show the previous type even if poisoned (CAR-BALLOONIST-01, SNV-VORTOX-02)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -30796,6 +30828,10 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Vortox Balloonist must show the previous type even if poisoned (CAR-BALLOONIST-01, SNV-VORTOX-02)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -36794,6 +36830,30 @@
         {
           "file": "src/ui/screens/table/helpers.test.ts",
           "name": "the Balloonist card names a player without claiming they are evil (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Vortox Balloonist must show the previous type even if poisoned (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a poisoned Vortox does not reverse the Balloonist restriction (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a Vortox Balloonist answer respects explicit Spy and Recluse types (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Balloonist compares the registered type again on the third night (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a pre-fix Balloonist journal naming the Vortox still imports and replays (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/ui/screens/table/step-context.test.ts",
+          "name": "the Vortox Balloonist sheet drops a stale Spy answer when its registration changes (CAR-BALLOONIST-01, SNV-VORTOX-02)"
         }
       ],
       "source": "registry"
@@ -38778,6 +38838,10 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Vortox Balloonist must show the previous type even if poisoned (CAR-BALLOONIST-01, SNV-VORTOX-02)"
         }
       ],
       "source": "registry"

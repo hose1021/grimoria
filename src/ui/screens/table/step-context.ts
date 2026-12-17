@@ -96,7 +96,7 @@ export function stepContext(
   // selected seat. Keep it off both the handoff card and the command.
   const storedGiven = drafts.givens.get(draftKey);
   const given =
-    step.roleId === "bountyhunter" &&
+    (step.roleId === "bountyhunter" || info.sameBalloonistType) &&
     info.falsifiedSuffix &&
     (storedGiven?.kind !== "player" ||
       storedGiven.answerText ||

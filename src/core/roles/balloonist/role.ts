@@ -22,9 +22,7 @@ export const role = {
       kind: "information",
       infoKind: "balloonist",
       resolve(context) {
-        const previousId = context.shownBalloonistIds?.at(-1) ?? null;
-        const previousRole = previousId ? context.actualRoleOf(previousId) : null;
-        const previousTeam = previousRole ? roleTeam(previousRole) : null;
+        const previousTeam = context.previousBalloonistType;
         // The character type is the token's team. A seat without a known
         // character stays offerable, as before.
         const legal = previousTeam
