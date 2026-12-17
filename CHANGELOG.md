@@ -6,6 +6,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-17
+
 ### Changed
 
 - Show the Storyteller which side a new Demon keeps before confirming the Pit-Hag's choice, and mark real good Demons on the private table (#916).
@@ -618,7 +620,9 @@ All notable changes to Grimoria are recorded here. The format follows
 
 - Add the public and player projections that omit secret roles, bluffs and notes from shared views
 
-[Unreleased]: https://github.com/hose1021/grimoria/compare/v0.21.0...HEAD
+[Unreleased]: https://github.com/hose1021/grimoria/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/hose1021/grimoria/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/hose1021/grimoria/releases/tag/v1.0.0
 [0.21.0]: https://github.com/hose1021/grimoria/releases/tag/v0.21.0
 [0.20.0]: https://github.com/hose1021/grimoria/releases/tag/v0.20.0
 [0.15.0]: https://github.com/hose1021/grimoria/releases/tag/v0.15.0
