@@ -13,7 +13,7 @@ import type {
   JournalEntry,
   NightStep,
 } from "../model/types.ts";
-import { clone, placeJournal } from "../model/state.ts";
+import { clone, livingPlayers, placeJournal } from "../model/state.ts";
 import { applyCommand } from "./commands.ts";
 import { fingerprintOf } from "./command-state.ts";
 import { HARPY_MADNESS_RULESET_VERSION } from "./command-versions.ts";
@@ -42,9 +42,18 @@ function commandOf(entry: JournalEntry): Command {
   };
 }
 
+export function isHistoricalIntro(entry: JournalEntry): boolean {
+  return (
+    (entry.type === "completeNightStep" || entry.type === "completeStep") &&
+    entry.rulesetVersion === HARPY_MADNESS_RULESET_VERSION &&
+    entry.payload?.key === OLD_INTRO_KEY &&
+    entry.fingerprint === fingerprintOf(commandOf(entry), entry.rulesetVersion)
+  );
+}
+
 // Reconstruct the obsolete first-night queue on a replay copy. That build
 // omitted both the Demon's pointer and the Marionette's shown-role wake.
-export function legacyMarionetteQueue(state: GameState): NightStep[] | null {
+export function legacyMarionetteQueue(state: GameState, shared: boolean): NightStep[] | null {
   if (
     state.phase !== "night" ||
     state.night.number !== 1 ||
@@ -58,16 +67,26 @@ export function legacyMarionetteQueue(state: GameState): NightStep[] | null {
   const queue = state.night.queue;
   const demon = queue.find((step) => step.system === "demoninfo");
   const id = demon?.marionetteId;
+  const currentIntro = queue.find((step) => step.system === "minioninfo");
   if (
     !demon?.demonId ||
     demon.done ||
     typeof id !== "string" ||
     state.players[id]?.roleId !== "marionette" ||
-    queue.some((step) => step.system === "minioninfo")
+    Boolean(currentIntro) !== shared ||
+    currentIntro?.done
   )
     return null;
-  const intro = makeSystemStep(state, 1, "minioninfo", { actorIds: [id], demonId: demon.demonId });
+  // The other Minions come from the trusted modern replay, never the backup.
+  const others = currentIntro?.actorIds;
+  if (shared && (!Array.isArray(others) || !others.length)) return null;
+  const recipients = new Set([id, ...(Array.isArray(others) ? others : [])]);
+  const actorIds = livingPlayers(state)
+    .map((player) => player.id)
+    .filter((player) => recipients.has(player));
+  const intro = makeSystemStep(state, 1, "minioninfo", { actorIds, demonId: demon.demonId });
   const steps = queue
+    .filter((step) => step !== currentIntro)
     .filter(
       (step) =>
         !(
@@ -117,6 +136,10 @@ export function replay(journal: GameJournal, runtime: Runtime = defaultRuntime):
   state.journal = { base: clone(base), entries: [] };
   state.applied = state.applied || {};
 
+  // With a second Minion the versions wrote identical commands. Only use
+  // shared recipients for the exact completion witnessed by the saved state.
+  const intro = journal.entries.find(isHistoricalIntro);
+  let restoredSharedIntro = false;
   const events: DomainEvent[] = [];
   for (const entry of journal.entries) {
     const result = applyCommand(state, commandOf(entry), runtime);
@@ -142,22 +165,32 @@ export function replay(journal: GameJournal, runtime: Runtime = defaultRuntime):
         errors: null,
       };
     }
+    if (entry.legacySharedMarionette !== undefined) {
+      const recorded = state.journal.entries.at(-1);
+      if (!restoredSharedIntro || entry !== intro || recorded?.id !== entry.id) {
+        return {
+          ok: false,
+          errorCode: "journal-invalid",
+          error: "Некорректное знакомство Приспешников.",
+          entryId: entry.id,
+          errors: null,
+        };
+      }
+      recorded.legacySharedMarionette = true;
+    }
     // Only a recorded completion proves the lone Minion woke in v0.22.3.
     // Undoing that command restores the safe modern start. Never expose
     // this queue to live command preparation or bypass a failed command.
     if (
       (entry.type === "startGame" || entry.type === "startNight") &&
       entry.rulesetVersion === HARPY_MADNESS_RULESET_VERSION &&
-      journal.entries.some(
-        (candidate) =>
-          (candidate.type === "completeNightStep" || candidate.type === "completeStep") &&
-          candidate.rulesetVersion === entry.rulesetVersion &&
-          candidate.payload?.key === OLD_INTRO_KEY &&
-          candidate.fingerprint === fingerprintOf(commandOf(candidate), candidate.rulesetVersion),
-      )
+      intro
     ) {
-      const legacy = legacyMarionetteQueue(state);
-      if (legacy) state.night.queue = legacy;
+      const legacy = legacyMarionetteQueue(state, intro.legacySharedMarionette === true);
+      if (legacy) {
+        state.night.queue = legacy;
+        restoredSharedIntro = intro.legacySharedMarionette === true;
+      }
     }
     events.push(...(result.events || []));
   }

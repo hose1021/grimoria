@@ -1,10 +1,10 @@
-import type { GameState } from "../model/types.ts";
+import type { GameJournal, GameState } from "../model/types.ts";
 import { importGame } from "../model/state.ts";
 import type { ClockPort } from "../model/ports.ts";
 import { canonicalState } from "./command-state.ts";
-import { oldMarionetteRecipient } from "./legacy-marionette.ts";
+import { OLD_INTRO_KEY, oldMarionetteRecipient } from "./legacy-marionette.ts";
 import { RULESET_VERSION, SV_COMMAND_CONTRACTS_RULESET_VERSION } from "./command-versions.ts";
-import { legacyMarionetteQueue, replay } from "./replay.ts";
+import { isHistoricalIntro, legacyMarionetteQueue, replay } from "./replay.ts";
 
 const NON_REPRODUCING = "The journal does not reproduce the saved state.";
 const AMBIGUOUS_DRAFT =
@@ -23,10 +23,43 @@ function hasOldPendingIntro(state: GameState): boolean {
 // Rebuild its exact old queue from the replay, not from the supplied actors.
 // Only an exact match may continue with the safe v0.22.4 wake order.
 function matchesPendingIntro(state: GameState, modern: GameState): boolean {
-  const legacy = legacyMarionetteQueue(modern);
+  const shared = modern.night.queue.some((step) => step.system === "minioninfo");
+  const legacy = legacyMarionetteQueue(modern, shared);
   if (!legacy) return false;
   const old = { ...modern, night: { ...modern.night, queue: legacy } };
   return JSON.stringify(canonicalState(old)) === JSON.stringify(canonicalState(state));
+}
+
+// When there was another Minion, the completion key and even the entire
+// journal are identical on both releases. Never infer recipients from them.
+// Verify the full canonical snapshot before keeping a replay hint on that
+// entry, so removing the completion on undo also removes the hint.
+function verifiedSharedIntro(state: GameState): GameJournal | null {
+  if (state.night.number !== 1 || !state.journal?.base) return null;
+  const step = state.night.queue.find((item) => item.key === OLD_INTRO_KEY);
+  if (
+    !step?.done ||
+    !Array.isArray(step.actorIds) ||
+    step.actorIds.length < 2 ||
+    !step.actorIds.some(
+      (id) => typeof id === "string" && state.players[id]?.roleId === "marionette",
+    )
+  )
+    return null;
+  const { entries } = state.journal;
+  const completion = entries.find(isHistoricalIntro);
+  if (!completion || completion.legacySharedMarionette !== undefined) return null;
+  const trial: GameJournal = {
+    ...state.journal,
+    entries: entries.map((entry) =>
+      entry === completion ? { ...entry, legacySharedMarionette: true } : entry,
+    ),
+  };
+  const historical = replay(trial);
+  return historical.ok &&
+    JSON.stringify(canonicalState(historical.state)) === JSON.stringify(canonicalState(state))
+    ? trial
+    : null;
 }
 
 export function importPlayableGame(
@@ -40,6 +73,9 @@ export function importPlayableGame(
     const modern = replay(state.journal);
     if (modern.ok && matchesPendingIntro(state, modern.state))
       state.night.queue = modern.state.night.queue;
+  } else {
+    const verified = verifiedSharedIntro(state);
+    if (verified) state.journal = verified;
   }
   return imported;
 }
@@ -58,6 +94,7 @@ export function journalIntegrity(state: GameState): string | null {
   if (!journal.base) {
     return journal.entries.length > 0 ? failure : null;
   }
+  if (verifiedSharedIntro(state)) return null;
   const replayed = replay(journal);
   if (!replayed.ok) return ambiguous ? AMBIGUOUS_DRAFT : replayed.error;
   if (JSON.stringify(canonicalState(replayed.state)) !== JSON.stringify(canonicalState(state))) {

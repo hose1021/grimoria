@@ -4247,6 +4247,11 @@
       "name": "a drunk or poisoned Alsaahir guess cannot win and spends the day (CAR-ALSAAHIR-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::a forged shared Marionette marker, recipient, result or fingerprint cannot make a backup valid",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a forged shared Marionette marker, recipient, result or fingerprint cannot make a backup valid"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::a Marionette away from the Demon is rejected (CAR-MARIONETTE-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "a Marionette away from the Demon is rejected (CAR-MARIONETTE-01)"
@@ -4275,6 +4280,11 @@
       "key": "src/core/engine/carousel.test.ts::a protected Al-Hadikhia target counts as alive for the all-live rule (CAR-ALHADIKHIA-02)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "a protected Al-Hadikhia target counts as alive for the all-live rule (CAR-ALHADIKHIA-02)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::a shared Marionette introduction needs the actual v0.22.3 or v0.22.4 saved state, not just the journal (CAR-MARIONETTE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a shared Marionette introduction needs the actual v0.22.3 or v0.22.4 saved state, not just the journal (CAR-MARIONETTE-01)"
     },
     {
       "key": "src/core/engine/carousel.test.ts::a sober Plague Doctor death records the gained Minion ability once through undo, replay and reload (CAR-PLAGUEDOCTOR-01)",
@@ -4465,6 +4475,11 @@
       "key": "src/core/engine/carousel.test.ts::the Vortox kill of the Banshee is announced publicly (JINX-BANSHEE-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "the Vortox kill of the Banshee is announced publicly (JINX-BANSHEE-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::undoing a shared historical introduction wakes only the Poisoner; redo keeps the recorded recipients",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "undoing a shared historical introduction wakes only the Poisoner; redo keeps the recorded recipients"
     },
     {
       "key": "src/core/engine/carousel.test.ts::undoing the obsolete Marionette introduction never offers the Minion card; redo keeps the historical result",

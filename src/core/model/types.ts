@@ -470,6 +470,8 @@ export interface JournalEntry {
   rulesetVersion: string;
   fingerprint: string;
   undoable: boolean;
+  /** Verified v0.22.3 recipient list. Replay metadata only; never a command parameter. */
+  legacySharedMarionette?: true;
 }
 
 /** The deterministic command history: one base state plus ordered commands. */
