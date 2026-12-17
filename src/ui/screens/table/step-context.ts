@@ -137,7 +137,13 @@ export function stepContext(
   const needsChoices =
     step.roleId === "alhadikhia" && selected.some((id) => typeof liveChoices[id] !== "boolean");
   const poisonChoices =
-    step.roleId === "vigormortis" ? poisonChoicesProjection(state, deaths, redirect) : [];
+    step.roleId === "vigormortis"
+      ? poisonChoicesProjection(
+          state,
+          step.arbitraryDeaths ? deaths.filter((id) => selected.includes(id)) : deaths,
+          redirect,
+        )
+      : [];
   const storedPoison = drafts.bmrPoison.get(draftKey);
   const needsPoisonChoice = targetsMayor && poisonChoices.length > 1;
   const poisonId =
