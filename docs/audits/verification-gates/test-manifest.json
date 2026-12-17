@@ -11622,6 +11622,11 @@
       "name": "every reveal placard resolves in all three catalogs"
     },
     {
+      "key": "src/ui/i18n/strings.test.ts::import diagnostics keep entry IDs and unknown engine details literal (#891)",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "import diagnostics keep entry IDs and unknown engine details literal (#891)"
+    },
+    {
       "key": "src/ui/i18n/strings.test.ts::madness review guidance is translated in ru, en and az",
       "file": "src/ui/i18n/strings.test.ts",
       "name": "madness review guidance is translated in ru, en and az"
@@ -12702,6 +12707,11 @@
       "key": "scripts/browser-check.ts::heir-sheet",
       "file": "scripts/browser-check.ts",
       "name": "heir-sheet"
+    },
+    {
+      "key": "scripts/browser-check.ts::import-dialog-rejection",
+      "file": "scripts/browser-check.ts",
+      "name": "import-dialog-rejection"
     },
     {
       "key": "scripts/browser-check.ts::intel-notebook",

@@ -9,6 +9,7 @@ All notable changes to Grimoria are recorded here. The format follows
 ### Fixed
 
 - Keep earlier reveals when importing a saved game, so the Balloonist still sees a different character type and the Bounty Hunter still wakes after a known evil player dies. Undo stops at the imported position (#890).
+- Show the reason for a rejected save inside the import dialog, so the Storyteller can read or hear it and correct the pasted text without losing the current game (#891).
 
 ## [1.0.0] - 2026-12-17
 

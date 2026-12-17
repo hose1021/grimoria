@@ -2196,6 +2196,7 @@ export const browserCases: BrowserCase[] = [
   { name: "spy-grimoire", run: spyGrimoireOverlay, focused: true },
   { name: "barber-prompt", run: barberPromptRevealsToTheActingDemon, focused: true },
   { name: "intel-notebook", run: checkIntelNotebook, focused: true },
+  { name: "import-dialog-rejection", run: importDialogRejection, focused: true },
   { name: "corrupt-save-recovery", run: corruptSaveAndLegacyFallback, focused: true },
   { name: "bfcache-private-handoff", run: bfcachePrivateHandoffMasks, focused: true },
   { name: "reduced-motion", run: reducedMotionHome, focused: true },
@@ -13778,8 +13779,81 @@ async function legacyRoleSteps() {
   await route("/table");
 }
 
+// #891: a banner behind the modal can have text but is hidden from the host.
+async function importDialogRejection() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/table");
+  await seed(8);
+  const valid = await page.evaluate(async () => (await window.PG_MODULES()).store.exportGame());
+  const save = JSON.parse(valid);
+  const base = { ...save.game };
+  delete base.journal;
+  save.game.journal = {
+    base,
+    entries: [{ id: "broken-891", type: "completeStep", payload: { key: "missing-step" } }],
+  };
+  const invalid = JSON.stringify(save);
+  const dialog = page.getByRole("dialog");
+  const field = dialog.locator("[data-import-text]");
+  const alert = dialog.locator('[role="alert"]');
+  const open = async () => {
+    await openTableMenu();
+    await page.locator('[data-act="import"]:visible').click();
+    await field.waitFor();
+    assert.equal(await alert.count(), 0, "no stale import error on open");
+  };
+  const apply = async (text: string) => {
+    await field.fill(text);
+    page.once("dialog", (confirmation) => confirmation.accept());
+    await dialog.locator('[data-act="apply-import"]').click();
+    await settled();
+  };
+  const snapshot = () =>
+    page.evaluate(async () => ({
+      game: JSON.stringify((await window.PG_MODULES()).store.state),
+      stored: localStorage.getItem("pg.game.v4"),
+    }));
+
+  for (const [lang, reason] of [
+    ["ru", "Шаг не найден."],
+    ["en", "Step not found."],
+    ["az", "Addım tapılmadı."],
+  ] as const) {
+    await page.evaluate((code) => localStorage.setItem("pg.lang", code), lang);
+    await page.reload();
+    await route("/table");
+    await seed(7);
+    const before = await snapshot();
+    assert.ok(before.stored, "the seven-seat table is persisted");
+    await open();
+    await apply(invalid);
+    assert.equal(await alert.count(), 1, "the active import dialog contains the alert");
+    assert.equal(await alert.isVisible(), true);
+    assert.equal(await alert.evaluate((node) => !!node.closest('[aria-hidden="true"]')), false);
+    const text = await alert.innerText();
+    assert.ok(text.includes("broken-891") && text.includes(reason), lang + ": " + text);
+    assert.equal(await field.inputValue(), invalid, "the rejected text can still be corrected");
+    assert.deepEqual(await snapshot(), before, "the running game and stored bytes are unchanged");
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    assert.equal(await page.locator("[data-rejection]").count(), 0, "no error behind the dialog");
+    await open();
+    await apply(invalid);
+    assert.equal(await alert.count(), 1);
+    await apply(valid);
+    await dialog.waitFor({ state: "hidden" });
+    assert.equal(
+      await page.evaluate(async () => (await window.PG_MODULES()).store.state.order.length),
+      8,
+    );
+    await open();
+    await dialog.locator('[data-act="close"]').first().click();
+    await dialog.waitFor({ state: "hidden" });
+  }
+}
+
 async function legacyConsoleDialogs() {
-  // Issue #45: a rejected import renders its reason in the console banner.
+  // Issue #45: a malformed import still shows a dismissible reason.
   await openTableMenu();
   await page.locator('[data-act="import"]:visible').click();
   await page.waitForSelector("[data-import-text]");
@@ -13791,9 +13865,9 @@ async function legacyConsoleDialogs() {
     (await page.locator("[data-rejection]").innerText()).trim().length > 0,
     "the rejected import shows a reason",
   );
-  await page.locator('[data-act="close"]').first().click();
   await page.locator('[data-act="dismiss-rejection"]').click();
   assert.equal(await page.locator("[data-rejection]").count(), 0, "the reason is dismissible");
+  await page.locator('[data-act="close"]').first().click();
 
   // Regression: a stale table Escape listener must never act on another route.
   await route("/player");
