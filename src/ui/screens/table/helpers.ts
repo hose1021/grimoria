@@ -831,9 +831,10 @@ export function infoText(
   }
   if (info.kind === "player") {
     const player = typeof info.value === "string" ? playerById(state, info.value) : null;
-    return player
-      ? t("infoPlayerResult", { player: displayName(player, t) })
-      : hint || t("ui.notSet");
+    if (!player) return hint || t("ui.notSet");
+    const name = displayName(player, t);
+    // Balloonist r3392: point at a player, without revealing type or alignment.
+    return step.roleId === "balloonist" ? name : t("infoPlayerResult", { player: name });
   }
   if (info.kind === "alignment") return t(alignmentLabelKey(String(info.value)));
   if (info.kind === "grimoire") return t("ui.showGrimoireHint");
