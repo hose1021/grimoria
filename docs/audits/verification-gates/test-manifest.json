@@ -7087,6 +7087,31 @@
       "name": "manual-only mode is rejected for a same-edition script (SYS-SCRIPTS-10)"
     },
     {
+      "key": "src/core/engine/marionette-small-import.test.ts::a damaged small Marionette backup cannot use the pending-wake exception",
+      "file": "src/core/engine/marionette-small-import.test.ts",
+      "name": "a damaged small Marionette backup cannot use the pending-wake exception"
+    },
+    {
+      "key": "src/core/engine/marionette-small-import.test.ts::a supplied small Marionette marker cannot bypass the historical proof on import or reload",
+      "file": "src/core/engine/marionette-small-import.test.ts",
+      "name": "a supplied small Marionette marker cannot bypass the historical proof on import or reload"
+    },
+    {
+      "key": "src/core/engine/marionette-small-import.test.ts::an unplayed small Marionette save restores only the Librarian wake and can continue to the Chef (CAR-MARIONETTE-01, SYS-PRIVACY-01)",
+      "file": "src/core/engine/marionette-small-import.test.ts",
+      "name": "an unplayed small Marionette save restores only the Librarian wake and can continue to the Chef (CAR-MARIONETTE-01, SYS-PRIVACY-01)"
+    },
+    {
+      "key": "src/core/engine/marionette-small-import.test.ts::played small Marionette saves retain their exact first-night queue and audit across a new move (CAR-MARIONETTE-01, SYS-PRIVACY-01)",
+      "file": "src/core/engine/marionette-small-import.test.ts",
+      "name": "played small Marionette saves retain their exact first-night queue and audit across a new move (CAR-MARIONETTE-01, SYS-PRIVACY-01)"
+    },
+    {
+      "key": "src/core/engine/marionette-small-import.test.ts::the actual v0.22.4 backups with byte-identical journals keep the modern Librarian wake",
+      "file": "src/core/engine/marionette-small-import.test.ts",
+      "name": "the actual v0.22.4 backups with byte-identical journals keep the modern Librarian wake"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::a certified mixed pool keeps the Godfather card and places it after its step (MIXED-REVEAL-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a certified mixed pool keeps the Godfather card and places it after its step (MIXED-REVEAL-01)"

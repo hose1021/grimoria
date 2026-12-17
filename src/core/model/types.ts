@@ -472,6 +472,8 @@ export interface JournalEntry {
   undoable: boolean;
   /** Verified v0.22.3 recipient list. Replay metadata only; never a command parameter. */
   legacySharedMarionette?: true;
+  /** Verified v0.22.3 starter at 5–6 seats. Replay-only; never a command parameter. */
+  legacySmallMarionette?: true;
 }
 
 /** The deterministic command history: one base state plus ordered commands. */

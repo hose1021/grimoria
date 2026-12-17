@@ -13,6 +13,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- Restore verifiable v0.22.3 first-night Marionette saves at five and six players. Players who have not acted use the corrected wake order; games with recorded first-night actions keep their exact history without repeating a wake (#904).
 - Recover v0.22.3 first-night saves where the Marionette and another Minion shared an introduction. Preserve cards already shown and correct pending private handoffs without rewriting the original backup (#902).
 - Ask the Storyteller whether a Pit-Hag-created Demon killed its chosen target or the Pit-Hag did. Only a Demon attack wakes the Sage. Earlier journals retain their recorded outcome (#919).
 - A working Vortox now requires every later Balloonist reveal with a known previous type to match that type, even when the Balloonist is impaired. The host chooses Spy and Recluse registrations. Earlier journals keep their original choices (#896).

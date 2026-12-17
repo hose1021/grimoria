@@ -22,6 +22,7 @@ import {
 import { resetUndoHistory } from "../../core/engine/command-journal.ts";
 import {
   importPlayableGame as importGame,
+  historicalSmallMarionetteUndoFloor,
   journalIntegrity,
 } from "../../core/engine/import-integrity.ts";
 import type { GameState, JournalEntry } from "../../core/model/types.ts";
@@ -431,9 +432,16 @@ export function createGameStore(ports: StorePorts): GameStore {
     return entries > 0 && journalIntegrity(target) === null ? 0 : entries;
   }
 
+  function effectiveUndoFloor(): number {
+    // A verified historical prefix is a rewind boundary, not a divergent
+    // journal that dispatch should rebase or mark read-only again on reload.
+    return Math.max(undoFloor, historicalSmallMarionetteUndoFloor(state.journal));
+  }
+
   function undoIndex(): number {
     const entries = state.journal?.entries || [];
-    for (let index = entries.length - 1; index >= undoFloor; index -= 1) {
+    const floor = effectiveUndoFloor();
+    for (let index = entries.length - 1; index >= floor; index -= 1) {
       const entry = entries[index];
       if (entry && entry.undoable !== false) return index;
     }
@@ -800,8 +808,9 @@ export function createGameStore(ports: StorePorts): GameStore {
 
     undoBlockedReason() {
       if (undoIndex() !== -1 || legacyUndo !== null) return null;
-      const loaded = (state.journal?.entries || []).slice(0, undoFloor);
-      return undoFloor > 0 && loaded.some((entry) => entry.undoable !== false)
+      const floor = effectiveUndoFloor();
+      const loaded = (state.journal?.entries || []).slice(0, floor);
+      return floor > 0 && loaded.some((entry) => entry.undoable !== false)
         ? "journal-dependency"
         : null;
     },

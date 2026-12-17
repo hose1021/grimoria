@@ -17,7 +17,7 @@ import { clone, livingPlayers, placeJournal } from "../model/state.ts";
 import { applyCommand } from "./commands.ts";
 import { fingerprintOf } from "./command-state.ts";
 import { HARPY_MADNESS_RULESET_VERSION } from "./command-versions.ts";
-import { OLD_INTRO_KEY } from "./legacy-marionette.ts";
+import { OLD_INTRO_KEY, legacySmallMarionetteQueue } from "./legacy-marionette.ts";
 import { makeSystemStep, normalizeMixedQueue } from "./night.ts";
 import { defaultRuntime } from "./runtime.ts";
 import type { Runtime } from "./runtime.ts";
@@ -139,9 +139,13 @@ export function replay(journal: GameJournal, runtime: Runtime = defaultRuntime):
   // With a second Minion the versions wrote identical commands. Only use
   // shared recipients for the exact completion witnessed by the saved state.
   const intro = journal.entries.find(isHistoricalIntro);
+  const firstStarter = journal.entries.find(
+    (entry) => entry.type === "startGame" || entry.type === "startNight",
+  );
   let restoredSharedIntro = false;
   const events: DomainEvent[] = [];
   for (const entry of journal.entries) {
+    const wasNight = state.phase === "night";
     const result = applyCommand(state, commandOf(entry), runtime, "replay");
     if (result.status !== "allowed") {
       return {
@@ -164,6 +168,33 @@ export function replay(journal: GameJournal, runtime: Runtime = defaultRuntime):
         entryId: entry.id,
         errors: null,
       };
+    }
+
+    if (entry.legacySmallMarionette !== undefined) {
+      const legacy = legacySmallMarionetteQueue(state);
+      const recorded = state.journal.entries.at(-1);
+      if (
+        entry.legacySmallMarionette !== true ||
+        entry !== firstStarter ||
+        intro ||
+        wasNight ||
+        entry.rulesetVersion !== HARPY_MADNESS_RULESET_VERSION ||
+        entry.fingerprint !== fingerprintOf(commandOf(entry), entry.rulesetVersion) ||
+        recorded?.id !== entry.id ||
+        !legacy
+      ) {
+        return {
+          ok: false,
+          errorCode: "journal-invalid",
+          error: "Некорректная запись первой ночи Марионетки.",
+          entryId: entry.id,
+          errors: null,
+        };
+      }
+      // Apply the historical queue before the first recorded move: it is
+      // part of the seed, so dropping the wake after replay is not equivalent.
+      state.night.queue = legacy;
+      recorded.legacySmallMarionette = true;
     }
     if (entry.legacySharedMarionette !== undefined) {
       const recorded = state.journal.entries.at(-1);
