@@ -136,6 +136,7 @@ interface RawOutcome {
   choice?: unknown;
   needsChoice?: boolean;
   needsRedirect?: boolean;
+  needsDeathSource?: boolean;
   needsSetup?: boolean;
   info?: { options?: unknown[] } | null;
   options?: unknown[];
@@ -162,6 +163,14 @@ function commandResult(raw: unknown): DomainOutcome {
         },
         errorCode: view.errorCode || null,
         reason: view.error || "Требуется решение ведущего.",
+      };
+    }
+    if (view.needsDeathSource) {
+      return {
+        status: COMMAND_STATUS.CHOICE,
+        choice: { kind: "death-source", options: view.options || [], context: raw },
+        errorCode: view.errorCode || null,
+        reason: view.error || "Укажите причину смерти.",
       };
     }
     if (view.needsRedirect) {
@@ -219,6 +228,13 @@ function completeNightStep(
   if (guard) return guard;
   const step = state.night.queue.find((candidate) => candidate.key === payload.key);
   if (!step) return { ok: false, errorCode: "error.36", error: "Шаг не найден." };
+  if (payload.targetDeath !== undefined && (!step.sv || !step.arbitraryDeaths)) {
+    return {
+      ok: false,
+      errorCode: "error.86",
+      error: "Укажите причину смерти только для отмеченной цели созданного Демона.",
+    };
+  }
   const options: Parameters<typeof completeStep>[2] = {
     targetIds: payload.targetIds || [],
     redirectId: payload.redirectId ?? null,
@@ -255,13 +271,20 @@ function completeNightStep(
       DEMON_ROLES.has(step.roleId || "");
     const hasSvRedirect =
       step.sv && payload.redirectId != null && resolvesSvMayorRedirect(ports.rulesetVersion);
-    if (deathIds.length || payload.resurrectId || checksEmptyDemon || hasSvRedirect) {
+    if (
+      deathIds.length ||
+      payload.resurrectId ||
+      checksEmptyDemon ||
+      hasSvRedirect ||
+      payload.targetDeath !== undefined
+    ) {
       const outcome = step.sv
         ? recordSvOutcome(
             state,
             step.key,
             {
               deathIds,
+              ...(payload.targetDeath === undefined ? {} : { targetDeath: payload.targetDeath }),
               poisonId: payload.poisonId ?? null,
               redirectId: payload.redirectId ?? null,
             },

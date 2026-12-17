@@ -29,6 +29,7 @@ type StepSpec = {
   targetIds?: string[];
 };
 type SvOptions = {
+  targetDeath?: import("../commands/contracts.ts").TargetDeath;
   targetIds?: string[];
   given?: Record<string, unknown>;
   redirectId?: string | null;
@@ -48,6 +49,7 @@ type SvInfoOptions = Pick<SvOptions, "targetIds" | "registrations" | "given">;
 import {
   isManualScript,
   isMixedEdition,
+  isSnvScript,
   roleEdition,
   isSupportedRole,
   nightSequence,
@@ -121,6 +123,7 @@ import {
   protectsFromDemonHarm,
   queuesChangeReveals,
   attributesPitHagDeaths,
+  requiresCreatedDemonSource,
   queuesCreatedDemonWake,
   usesMixedReplacementOrder,
   queuesTokenReveals,
@@ -2285,6 +2288,29 @@ export function svMayorRedirectNeeded(
   );
 }
 
+/** Pit-Hag r3326, Sage r3346. Only this shared seat needs a source.
+ * Every other marked death is additional; an unmarked target survives. */
+export function createdDemonDeathTarget(
+  state: GameState,
+  step: NightStep,
+  targets: readonly string[],
+  deaths: readonly string[],
+  version?: string,
+): string | null {
+  const target = targets[0];
+  return step.sv &&
+    step.arbitraryDeaths &&
+    DEMON_ROLES.has(step.roleId || "") &&
+    requiresCreatedDemonSource(version) &&
+    isSnvScript(state.script) &&
+    !isMixedEdition(state.script.roles) &&
+    !isManualScript(state.script) &&
+    target &&
+    deaths.includes(target)
+    ? target
+    : null;
+}
+
 export function recordSvOutcome(
   state: GameState,
   stepKey: string,
@@ -2314,11 +2340,45 @@ export function recordSvOutcome(
     };
   }
   const demon = DEMON_ROLES.has(step.roleId || "");
-  // Pit-Hag r3326: additional deaths are Pit-Hag attacks. Only separate
-  // unambiguous off-target deaths on this optional wake. A normal Mayor
-  // redirect remains a Demon attack, and earlier journals keep their source.
+  // A normal Mayor redirect remains a Demon attack. An older journal
+  // keeps its original attack, even if the host never recorded a source.
   const separate = demon && step.arbitraryDeaths && attributesPitHagDeaths(ports.rulesetVersion);
-  const isExtra = (id: string) => separate && !step.targetIds?.includes(id);
+  const overlap = createdDemonDeathTarget(
+    state,
+    step,
+    step.targetIds ?? [],
+    deathIds,
+    ports.rulesetVersion,
+  );
+  const decision = options.targetDeath;
+  if (
+    decision !== undefined &&
+    (!overlap ||
+      !decision ||
+      typeof decision !== "object" ||
+      Array.isArray(decision) ||
+      Object.keys(decision).length !== 2 ||
+      decision.playerId !== overlap ||
+      (decision.source !== "attack" && decision.source !== "discretion"))
+  ) {
+    return {
+      ok: false,
+      errorCode: "error.86",
+      error: "Укажите причину смерти только для отмеченной цели созданного Демона.",
+    };
+  }
+  if (overlap && !decision) {
+    return {
+      ok: false,
+      needsDeathSource: true,
+      playerId: overlap,
+      options: ["attack", "discretion"],
+      errorCode: "error.87",
+      error: "Кто убил выбранного игрока: Демон или Яга?",
+    };
+  }
+  const isExtra = (id: string) =>
+    separate && (!step.targetIds?.includes(id) || decision?.source === "discretion");
   const creator = separate
     ? state.night.queue.find(
         (candidate) =>

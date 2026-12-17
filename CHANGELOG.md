@@ -14,6 +14,7 @@ All notable changes to Grimoria are recorded here. The format follows
 ### Fixed
 
 - Recover v0.22.3 first-night saves where the Marionette and another Minion shared an introduction. Preserve cards already shown and correct pending private handoffs without rewriting the original backup (#902).
+- Ask the Storyteller whether a Pit-Hag-created Demon killed its chosen target or the Pit-Hag did. Only a Demon attack wakes the Sage. Earlier journals retain their recorded outcome (#919).
 - A working Vortox now requires every later Balloonist reveal with a known previous type to match that type, even when the Balloonist is impaired. The host chooses Spy and Recluse registrations. Earlier journals keep their original choices (#896).
 - Do not wake the Sage for an extra death the Storyteller records on the Pit-Hag-created Demon's optional wake. New games use `tb-bmr-snv-2026-12-17.6`; earlier journals keep the recorded source and wake (#892).
 - Wake a character gained during a mixed night in its remaining official slot, using its own ability controls. The Pit-Hag's existing Demon-creation choices stay unchanged, as do published journals (#894).

@@ -90,6 +90,7 @@ export type RegistrationChoice = {
   value: "good" | "evil" | "demon" | "minion" | "townsfolk" | "outsider";
 };
 
+export { createdDemonDeathTarget as deathSourceTarget } from "../../core/engine/sv.ts";
 export { klutzEntryContext as klutzEntryProjection } from "../../core/engine/index.ts";
 
 /** Options the table supports and the engine will accept at this moment. */

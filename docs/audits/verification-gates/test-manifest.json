@@ -4647,6 +4647,11 @@
       "name": "mixed replacement order is gated independently and retains the protection rules"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::only current commands ask who killed a created Demon's target",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "only current commands ask who killed a created Demon's target"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::only new commands demand a false Bounty Hunter seat under Vortox",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "only new commands demand a false Bounty Hunter seat under Vortox"
@@ -9007,6 +9012,11 @@
       "name": "the host can name the Vigormortis poisoned neighbour"
     },
     {
+      "key": "src/core/engine/snv.test.ts::the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::the Juggler command has limits (SNV-JUGGLER-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "the Juggler command has limits (SNV-JUGGLER-01)"
@@ -9250,6 +9260,11 @@
       "key": "src/core/engine/snv.test.ts::the Seamstress rejects a self, repeated or missing target pair",
       "file": "src/core/engine/snv.test.ts",
       "name": "the Seamstress rejects a self, repeated or missing target pair"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::the separate outcome command also requires a source, never a normal Demon (SNV-PITHAG-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the separate outcome command also requires a source, never a normal Demon (SNV-PITHAG-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::the Snake Charmer cannot choose a dead player",
@@ -12902,6 +12917,11 @@
       "key": "scripts/browser-check.ts::corrupt-save-recovery",
       "file": "scripts/browser-check.ts",
       "name": "corrupt-save-recovery"
+    },
+    {
+      "key": "scripts/browser-check.ts::created-demon-source",
+      "file": "scripts/browser-check.ts",
+      "name": "created-demon-source"
     },
     {
       "key": "scripts/browser-check.ts::day-reset",

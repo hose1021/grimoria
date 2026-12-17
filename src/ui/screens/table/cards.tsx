@@ -510,6 +510,7 @@ function StepCard({
       ) : null}
 
       <BmrOutcome
+        sourceTarget={context.sourceTarget}
         view={view}
         step={step}
         draftKey={draftKey}
@@ -803,6 +804,7 @@ function BmrOutcome({
   pitHagPreview,
   deaths,
   deathsAreDefault,
+  sourceTarget,
   deathChoices,
   poisonChoices,
   poisonId,
@@ -815,6 +817,7 @@ function BmrOutcome({
   pitHagPreview: string | null;
   deaths: string[];
   deathsAreDefault: boolean;
+  sourceTarget: string | null;
   deathChoices: string[] | null;
   poisonChoices: string[];
   poisonId: string | null;
@@ -914,6 +917,10 @@ function BmrOutcome({
                     if (list.length <= minDeaths) return;
                     list.splice(at, 1);
                   }
+                  if (sourceTarget === player.id) {
+                    drafts.dropTargetDeath(draftKey);
+                    drafts.putBmrPoison(draftKey, null);
+                  }
                   drafts.putBmrDeaths(draftKey, list);
                 }}
               >
@@ -935,6 +942,38 @@ function BmrOutcome({
             ) : null}
           </p>
         </div>
+      ) : null}
+      {sourceTarget ? (
+        <fieldset
+          className="grid min-w-0 gap-2 rounded-sm border border-edge p-2"
+          data-death-source-target={sourceTarget}
+        >
+          <legend className="px-1">
+            {t("ui.needDeathSource")}: {targetNames([sourceTarget], state, t)}
+          </legend>
+          <div className="grid grid-cols-2 gap-2">
+            {(["attack", "discretion"] as const).map((source) => {
+              const selected = drafts.targetDeaths.get(draftKey);
+              const active = selected?.playerId === sourceTarget && selected.source === source;
+              return (
+                <button
+                  key={source}
+                  type="button"
+                  className={`${TARGET} min-h-11 ${active ? TARGET_ON : ""}`}
+                  data-death-source={source}
+                  aria-pressed={active}
+                  onClick={() => {
+                    if (active) return;
+                    drafts.putTargetDeath(draftKey, { playerId: sourceTarget, source });
+                    drafts.putBmrPoison(draftKey, null);
+                  }}
+                >
+                  {t(source === "attack" ? "ui.demonAttack" : "ui.pitHagDecision")}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
       ) : null}
       {poisonChoices.length ? (
         <label className={FIELD_BOX}>

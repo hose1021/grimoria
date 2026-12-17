@@ -2162,6 +2162,7 @@ export const browserCases: BrowserCase[] = [
   { name: "heir-question", run: heirQuestionLeadsTheNight, focused: true },
   { name: "heir-sheet", run: heirQuestionLeadsAnOpenSheet, focused: true },
   { name: "chef-label", run: chefRegistrationIsLabelled, focused: true },
+  { name: "created-demon-source", run: createdDemonSource, focused: true },
   { name: "pithag-deaths", run: pithagArbitraryDeathReachable, focused: true },
   { name: "pithag-alignment", run: pithagAlignmentPrivate, focused: true },
   { name: "tinker-first-night", run: tinkerFirstNightDeathReachable, focused: true },
@@ -8838,6 +8839,114 @@ async function chefRegistrationIsLabelled() {
   await overflow();
   await page.screenshot({ path: join(screenshots, "chef-registration-label-390.png") });
   await page.keyboard.press("Escape");
+}
+
+// #919: seat 5 is a sober Sage. On the optional wake, deciding who killed
+// that same seat changes both the source in the journal and the wake queue.
+async function createdDemonSource() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const source of ["discretion", "attack"] as const) {
+    const seeded = await page.evaluate(async () => {
+      const { model, engine, store, rules } = await window.PG_MODULES();
+      const roles = [
+        "clockmaker",
+        "barber",
+        "klutz",
+        "artist",
+        "sage",
+        "pithag",
+        "dreamer",
+        "fanggu",
+      ];
+      const game = model.createGame(8);
+      game.scriptId = "snv";
+      game.script = {
+        ...game.script,
+        id: "snv",
+        name: "Sects & Violets",
+        edition: "snv",
+        roles: [...rules.SNV_ALL],
+      };
+      game.setup.count = 8;
+      game.setup.roles = roles;
+      game.setup.bluffs = ["flowergirl", "juggler", "mathematician"];
+      game.order.forEach((id) => {
+        game.players[id].name = "Player " + id;
+        game.players[id].claimed = true;
+      });
+      const assignment = Object.fromEntries(game.order.map((id, i) => [id, roles[i]]));
+      const dealt = engine.dealGame(game, { assignment });
+      if (!dealt.ok) return false;
+      engine.autoSecrets(game);
+      game.phase = "seat";
+      if (!engine.startNight(game).ok) return false;
+      while (engine.currentStep(game))
+        window.fixtureSkip(engine, game, engine.currentStep(game)!.key);
+      if (!engine.endNight(game).ok || !engine.endDay(game).ok) return false;
+      const pit = engine.currentStep(game);
+      if (pit?.roleId !== "pithag") return false;
+      const made = engine.completeStep(game, pit.key, { targetIds: ["3"], roleId: "nodashii" });
+      if (!made.ok) return false;
+      while (engine.currentStep(game)?.system === "rolechange") {
+        if (!engine.completeStep(game, engine.currentStep(game)!.key, {}).ok) return false;
+      }
+      // The original Fang Gu's unrelated turn has no bearing on the new Demon's source.
+      if (engine.currentStep(game)?.roleId === "fanggu")
+        window.fixtureSkip(engine, game, engine.currentStep(game)!.key);
+      if (engine.currentStep(game)?.roleId !== "nodashii" || engine.isImpaired(game, "5"))
+        return false;
+      const result = store.replaceState(game);
+      dispatchEvent(new PopStateEvent("popstate"));
+      return result.ok;
+    });
+    assert.equal(seeded, true, "seed optional wake");
+    await settled();
+    await route("/table");
+    await page.locator('[data-target][data-id="5"]').click();
+    await page.locator('[data-act="complete"]').click();
+    const mark = page.locator('[data-bmr-death][data-id="5"]');
+    const confirm = page.locator('[data-act="step-confirm"]');
+    const buttons = page.locator("[data-death-source]");
+    assert.equal(await buttons.count(), 0);
+    await mark.click();
+    await page.waitForSelector('[data-death-source-target="5"]');
+    assert.equal(await buttons.count(), 2);
+    assert.equal(await page.locator('[data-death-source][aria-pressed="true"]').count(), 0);
+    assert.ok(await confirm.isDisabled());
+    await page.locator('[data-death-source="attack"]').click();
+    assert.equal(await confirm.isDisabled(), false);
+    await mark.click();
+    assert.equal(await buttons.count(), 0);
+    await mark.click();
+    assert.ok(await confirm.isDisabled(), "unmarking the death discards the old source");
+    await page.locator('[data-death-source="' + source + '"]').click();
+    assert.equal(await confirm.isDisabled(), false);
+    await overflow();
+    await confirm.click();
+    await settled();
+    const result = await page.evaluate(async () => {
+      const { engine, store } = await window.PG_MODULES();
+      const state = store.state;
+      const death = state.deaths.find((item) => item.playerId === "5");
+      const replayed = engine.replay(structuredClone(state.journal));
+      return {
+        killer: death?.ability,
+        attacker: death?.attackerId,
+        wakes: state.night.queue.some((s) => s.roleId === "sage" && s.actorId === "5"),
+        replay:
+          replayed.ok &&
+          JSON.stringify(engine.canonicalState(replayed.state)) ===
+            JSON.stringify(engine.canonicalState(state)),
+      };
+    });
+    const attack = source === "attack";
+    assert.deepEqual(result, {
+      killer: attack ? "nodashii" : "pithag",
+      attacker: attack ? "3" : "6",
+      wakes: attack,
+      replay: true,
+    });
+  }
 }
 
 async function seedPitHag(poisoned = false) {

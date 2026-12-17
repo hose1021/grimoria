@@ -2,6 +2,7 @@
 // unanswered decisions that block it. The step sheet and the fixed dock both
 // read this shape, so the two surfaces cannot disagree about a target list.
 import {
+  deathSourceTarget,
   poisonChoicesProjection,
   registrationChoicesProjection,
   stepProjection,
@@ -12,7 +13,7 @@ import type {
   RegistrationChoice,
   StepProjection,
 } from "../../../application/read-models/table.ts";
-import type { CommandPayloads } from "../../../core/commands/contracts.ts";
+import type { CommandPayloads, TargetDeath } from "../../../core/commands/contracts.ts";
 import { playerById } from "../../../core/model/state.ts";
 import type { GameState, NightStep, Player } from "../../../core/model/types.ts";
 import type { StepInfo } from "./helpers.ts";
@@ -24,6 +25,7 @@ export interface StepDraftSource {
   targets: Map<string, string[]>;
   redirects: Map<string, string | null>;
   givens: Map<string, StepInfo>;
+  targetDeaths: Map<string, TargetDeath>;
   bmrDeaths: Map<string, string[]>;
   bmrResurrect: Map<string, string | null>;
   bmrRoles: Map<string, string | null>;
@@ -48,6 +50,7 @@ export interface StepContext {
   deadImpTarget: boolean;
   targetsMayor: boolean;
   blockers: StepBlocker[];
+  sourceTarget: string | null;
   poisonChoices: string[];
   liveChoices: Record<string, boolean>;
   /** The projected death list is shown because the host has not edited one. */
@@ -136,16 +139,22 @@ export function stepContext(
   }
   const needsChoices =
     step.roleId === "alhadikhia" && selected.some((id) => typeof liveChoices[id] !== "boolean");
+  const sourceTarget = deathSourceTarget(state, step, selected, deaths);
+  const candidate = drafts.targetDeaths.get(draftKey);
+  const targetDeath = candidate?.playerId === sourceTarget ? candidate : undefined;
+  // Only a confirmed Demon attack can give the Vigormortis poison.
+  // Outside this decision keep the existing target filter unchanged.
+  const attacks = step.arbitraryDeaths ? deaths.filter((id) => selected.includes(id)) : deaths;
   const poisonChoices =
     step.roleId === "vigormortis"
       ? poisonChoicesProjection(
           state,
-          step.arbitraryDeaths ? deaths.filter((id) => selected.includes(id)) : deaths,
+          sourceTarget && targetDeath?.source !== "attack" ? [] : attacks,
           redirect,
         )
       : [];
   const storedPoison = drafts.bmrPoison.get(draftKey);
-  const needsPoisonChoice = targetsMayor && poisonChoices.length > 1;
+  const needsPoisonChoice = (targetsMayor || !!sourceTarget) && poisonChoices.length > 1;
   const poisonId =
     storedPoison && poisonChoices.includes(storedPoison)
       ? storedPoison
@@ -163,6 +172,7 @@ export function stepContext(
     drunkId: drafts.bmrDrunk.get(draftKey) || null,
     poisonId,
     deathIds: deaths,
+    ...(targetDeath ? { targetDeath } : {}),
     ...(step.roleId === "alhadikhia" && selected.length ? { liveChoices } : {}),
   };
   return {
@@ -188,8 +198,10 @@ export function stepContext(
       needsChoices,
       needsGiven: Boolean(info.needsChoice && !given && !targetsIncomplete),
       needsRedirect,
+      needsSource: !!sourceTarget && !targetDeath,
       needsPoison: needsPoisonChoice && !poisonId,
     }),
+    sourceTarget,
     poisonChoices,
     liveChoices,
     deathsAreDefault,

@@ -62,6 +62,12 @@ export type Phase = "setup" | "deal" | "seat" | "night" | "day" | "over";
 export type Alignment = "good" | "evil";
 export type InfoRoleId = "washerwoman" | "librarian" | "investigator";
 
+/** Existing S&V Demons attack one player. Bind the answer to that exact seat. */
+export interface TargetDeath {
+  playerId: string;
+  source: "attack" | "discretion";
+}
+
 export interface StepOptions {
   poisonId?: string | null;
   targetIds?: string[];
@@ -154,6 +160,7 @@ export interface BmrOutcomeOptions {
 }
 
 export interface SvOutcomeOptions {
+  targetDeath?: TargetDeath;
   redirectId?: string | null;
   deathIds?: string[];
   poisonId?: string | null;
@@ -164,6 +171,7 @@ export interface CommandPayloads {
   completeStep: { key: string; options?: StepOptions };
   completeNightStep: {
     key: string;
+    targetDeath?: TargetDeath;
     targetIds?: string[];
     redirectId?: string | null;
     registrations?: Record<string, string>;
@@ -308,6 +316,7 @@ export const PAYLOAD_SCHEMA = {
   completeStep: { key: requiredString, options: object },
   completeNightStep: {
     key: requiredString,
+    targetDeath: object,
     targetIds: stringArray,
     redirectId: nullableString,
     registrations: object,
