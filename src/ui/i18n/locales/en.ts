@@ -422,6 +422,8 @@ export default {
   pendingHeir: "Choose the Demon heir",
   pendingHeirText: "The Imp killed itself. Choose a living Minion to become the new Imp.",
   correction: "Manual correction",
+  duplicateLivingRole:
+    "Another living player already has this character. Change one of their characters first.",
   correctionReason: "Reason",
   correctionHint: "The correction is written to the secret log and is not a normal action.",
   apply: "Apply",
@@ -490,16 +492,12 @@ export default {
   answerUnknown: "I don't know",
   recordArtist: "Record the private answer",
   savant: "Savant",
-  savantHint:
-    "Once per day, take the Savant aside. Give two game-related statements; exactly one is true unless the Savant is impaired or a Vortox is in play.",
-  savantFirstStatement: "First statement",
-  savantSecondStatement: "Second statement",
-  savantTruth: "Which statements are true",
-  savantTruthFirst: "Only the first statement is true",
-  savantTruthSecond: "Only the second statement is true",
-  savantTruthBoth: "Both statements are true",
-  savantTruthNeither: "Both statements are false",
-  recordSavant: "Record the private statements",
+  savantHint: "Privately tell the Savant two things about the game: one true and one false.",
+  savantImpairedHint:
+    "The Savant is drunk or poisoned. Give two statements in private. You decide how many are true.",
+  savantVortoxHint:
+    "Vortox is active. Give the Savant two false statements in private, even if drunk or poisoned.",
+  recordSavant: "Information delivered",
   "ui.abnormalTitle": "Abnormal ability",
   "ui.abnormalHint":
     "Mark a character whose ability worked abnormally because of another ability since dawn. The Mathematician counts the marked characters at night.",
@@ -512,6 +510,11 @@ export default {
   importLabel: "Paste JSON",
   importDone: "Game loaded.",
   importError: "Import failed",
+  importReplay: "Cannot replay journal entry “{id}”: {reason}",
+  importJson: "The file is not valid JSON: {detail}",
+  importEmpty: "The file contains no game state.",
+  importMismatch: "The journal does not reproduce the saved state.",
+  importVersion: "Unsupported schema version.",
   storageError: "Storage problem",
   choose: "Choose",
   all: "All",
@@ -857,6 +860,14 @@ export default {
   "ui.dead": "dead",
   "ui.skipReason": "Reason for skipping this step",
   "ui.newConfirm": "Press again to start a new game.",
+  "ui.checkSavedCopy": "Review saved game",
+  "ui.downloadSavedCopy": "Download repaired copy",
+  "ui.duplicatePreview":
+    "Two living players have the same character: {role}, seats {first} and {second}. In the copy, seat {second} will return to {previous}. Both corrections stay in the journal. The original and the current table will not change.",
+  "ui.duplicateUnavailable":
+    "Two living players share a character, but the journal cannot verify a safe repair. The original and current table are unchanged.",
+  "ui.copyReason": "Restored the previous character in a copy after a duplicate assignment.",
+  "ui.copyDownloaded": "To continue, import the repaired copy.",
   "ui.importConfirm": "Import will replace this game. Continue?",
   "ui.deadWake": "The player died tonight. Wake them for this step.",
   "ui.impaired": "The ability is impaired. Choose the information to show or simulate the action.",
@@ -878,7 +889,11 @@ export default {
   "ui.madnessReviewHint":
     "The Storyteller judges whether the player tried to convince the group. The app cannot assess the table conversation. The app records one decision per day; a no-penalty decision can still become an execution on the same day.",
   "ui.madnessCerenovus":
-    "{name} must convince the group they are {role}. The window is the next day and that night; a daytime execution uses that day's one execution.",
+    "Did {name} make a real effort to convince the group they are {role}? Judge the effort, not whether anyone believed them. The window is the next day and night. A daytime execution uses that day's one execution.",
+  "ui.cerenovusMet": "Convinced",
+  "ui.cerenovusFailed": "Did not convince",
+  "ui.cerenovusLater": "Later breach",
+  "ui.cerenovusPenalty": "Execution is optional. What do you decide?",
   "ui.madnessMutant":
     "{name} is not required to convince anyone; if {name} does try to convince the group they are an Outsider, the Storyteller may execute them. This can happen any time while {name} lives, even at night: a night execution may go ahead even if an execution already happened that day, and another execution may still happen the next day.",
   "ui.chooseTwinPartner": "Choose the other Twin",
@@ -908,11 +923,19 @@ export default {
   "ui.targetChosen": "Chosen: {count}",
   "ui.consequences": "Consequences (preview)",
   "ui.defaultDeaths": "Default",
+  "ui.pitHagDemonGood": "{name} will become {role} and stay on the good team.",
+  "ui.pitHagDemonEvil": "{name} will become {role} and stay on the evil team.",
+  "ui.goodDemonBadge": "Good",
   "ui.previewEmpty": "No consequences for this input yet.",
   "ui.blockedTitle": "The step is blocked",
   "ui.blockSecrets": "Secret setup is incomplete. Open secret setup.",
   "ui.blockTargets": "Choose {count} target(s) first.",
   "ui.blockGiven": "The mandatory information decision is unanswered.",
+  "ui.needDeathSource": "Cause of death",
+  "ui.demonAttack": "Demon attack",
+  "ui.pitHagDecision": "Pit-Hag decision",
+  "error.86": "Choose a cause only for the marked target of the newly created Demon.",
+  "error.87": "Who killed the chosen player: the Demon or the Pit-Hag?",
   "ui.blockChoices": "Record each of the three live or die choices.",
   "ui.hostAnswer": "Storyteller answer",
   "ui.choosePair": "Choose the pair",
@@ -1559,8 +1582,13 @@ export default {
   "note.bmr.pukka":
     "Choose a player: they are poisoned. The engine resolves the previous victim's death and applies the new poison.",
   "note.bmr.grandmotherDeath": "The Demon killed the grandchild. The Grandmother dies.",
+  "note.carousel.bountyhunterFalse":
+    "Vortox: show the Bounty Hunter a player who currently registers as good.",
   "note.carousel.bountyhunter": "Show the Bounty Hunter one evil player.",
   "note.carousel.general": "Ask the Storyteller which side is winning.",
+  "note.carousel.balloonistFalse":
+    "With the Vortox in play, show the Balloonist a player of the same character type as last night. Do not name the type.",
+  "ui.registerType": "Register this player in the group: {type}",
   "note.carousel.balloonist":
     "Show the Balloonist a player of a different character type than last night.",
   "note.carousel.harpy":

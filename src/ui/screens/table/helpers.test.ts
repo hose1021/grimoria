@@ -35,12 +35,14 @@ import {
   givenLabelKey,
   grimoireBadges,
   grimoirePairs,
+  hasGoodDemonBadge,
   historyReasonKey,
   infoText,
   logConsequence,
   nextSelection,
   normalizeJugglerGuesses,
   overlayOutlivesWin,
+  pitHagDemonAlignment,
   redirectChoiceValue,
   rejectionOf,
   rejectionOfHistory,
@@ -71,6 +73,43 @@ function player(overrides: Partial<Player> = {}): Player {
     ...overrides,
   } as Player;
 }
+
+test("the Pit-Hag shows alignment only for a real previewed Demon change (SNV-PITHAG-01)", () => {
+  const mark = player({ id: "mark", team: "good" });
+  const pithag = (result: PreviewOutcome, target = mark, role: RoleId = "nodashii") =>
+    pitHagDemonAlignment("pithag", target, role, () => result);
+  const changed: PreviewOutcome = {
+    status: "allowed",
+    events: [{ type: "player.role_changed", payload: { playerId: "mark", to: "nodashii" } }],
+  };
+  assert.equal(pithag(changed), "good");
+  assert.equal(pithag(changed, { ...mark, team: "evil" }), "evil");
+  assert.equal(pithag({ status: "allowed", events: [] }), null, "legal no-op is not a change");
+  assert.equal(pithag({ ...changed, status: "rejected" }), null);
+  assert.equal(pithag(changed, { ...mark, id: "other" }), null);
+  assert.equal(pithag(changed, mark, "chef"), null);
+  assert.equal(
+    pithag({
+      ...changed,
+      events: [
+        ...changed.events!,
+        { type: "player.team_changed", payload: { playerId: "mark", to: "evil" } },
+      ],
+    }),
+    null,
+    "never claim a side stays unchanged if the engine says otherwise",
+  );
+});
+
+test("the private Good badge uses a Demon's real character and alignment", () => {
+  assert.equal(hasGoodDemonBadge(player({ roleId: "nodashii", team: "good" })), true);
+  assert.equal(hasGoodDemonBadge(player({ roleId: "fanggu", team: "evil" })), false);
+  assert.equal(hasGoodDemonBadge(player({ roleId: "fanggu", team: null })), false);
+  assert.equal(
+    hasGoodDemonBadge(player({ roleId: "lunatic", shownRoleId: "fanggu", team: "good" })),
+    false,
+  );
+});
 
 test("applyGiven records a number answer without the choice flag", () => {
   const info = { kind: "number", value: 0, needsChoice: true };
@@ -421,6 +460,31 @@ test("a rejected command renders the localized error code, not the engine messag
   );
   assert.equal(rejectionText({ text: "", code: null }, localized), "setupErrors");
   assert.equal(rejectionText(null, localized), "");
+});
+
+test("the Balloonist card names a player without claiming they are evil (CAR-BALLOONIST-01)", () => {
+  const game = createGame(5);
+  game.players["3"]!.name = "Alex";
+  const step = { key: "n2-balloonist", roleId: "balloonist", actorId: "1" } as NightStep;
+  const given = { kind: "player", value: "3" };
+  try {
+    for (const lang of ["ru", "en", "az"] as const) {
+      setUiLang(lang);
+      for (const impaired of [false, true]) {
+        assert.equal(
+          shownCardText(game, step, given, given, impaired, () => null, catalogT),
+          "Alex",
+        );
+      }
+      const hunter = { ...step, roleId: "bountyhunter" };
+      assert.equal(
+        infoText(game, hunter, given, () => null, catalogT),
+        catalogT("infoPlayerResult", { player: "Alex" }),
+      );
+    }
+  } finally {
+    setUiLang("ru");
+  }
 });
 
 test("an impaired actor card shows the chosen answer and its wording", () => {

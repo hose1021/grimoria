@@ -437,6 +437,8 @@ export default {
   pendingHeir: "Demonun varisini seç",
   pendingHeirText: "İmp özünü öldürdü. Yeni İmp olacaq sağ Minionu seçin.",
   correction: "Əl ilə düzəliş",
+  duplicateLivingRole:
+    "Bu rol artıq başqa sağ oyunçudadır. Əvvəlcə oyunçulardan birinin rolunu dəyişin.",
   correctionReason: "Səbəb",
   correctionHint: "Düzəliş gizli jurnala yazılır və adi oyun hərəkəti sayılmır.",
   apply: "Tətbiq et",
@@ -504,16 +506,12 @@ export default {
   answerUnknown: "Bilmirəm",
   recordArtist: "Şəxsi cavabı qeyd et",
   savant: "Savant",
-  savantHint:
-    "Gündə bir dəfə Savantı kənara aparın. Oyunla bağlı iki ifadə verin; Savant zəhərlənməyibsə və Vortoks oyunda deyilsə, yalnız biri doğrudur.",
-  savantFirstStatement: "Birinci ifadə",
-  savantSecondStatement: "İkinci ifadə",
-  savantTruth: "Hansı ifadələr doğrudur",
-  savantTruthFirst: "Yalnız birinci doğrudur",
-  savantTruthSecond: "Yalnız ikinci doğrudur",
-  savantTruthBoth: "İkisi də doğrudur",
-  savantTruthNeither: "İkisi də yalandır",
-  recordSavant: "Şəxsi ifadələri qeyd et",
+  savantHint: "Savanta təklikdə oyun haqqında iki məlumat verin: biri doğru, digəri yanlış olsun.",
+  savantImpairedHint:
+    "Savant sərxoşdur və ya zəhərlənib. Təklikdə iki məlumat verin. Neçəsinin doğru olacağına siz qərar verin.",
+  savantVortoxHint:
+    "Vortoks aktivdir. Savant sərxoş və ya zəhərlənmiş olsa belə, ona təklikdə iki yanlış məlumat verin.",
+  recordSavant: "Məlumat verildi",
   "ui.abnormalTitle": "Anormal qabiliyyət",
   "ui.abnormalHint":
     "Sübhdan bəri başqa qabiliyyət üzündən səhv işləyən personajı qeyd edin. Gecə Riyaziyyatçı qeyd olunanları sayır.",
@@ -526,6 +524,11 @@ export default {
   importLabel: "JSON yerləşdirin",
   importDone: "Oyun yükləndi.",
   importError: "İdxal alınmadı",
+  importReplay: "Jurnalın “{id}” qeydini təkrar icra etmək olmur: {reason}",
+  importJson: "Fayl düzgün JSON formatında deyil: {detail}",
+  importEmpty: "Faylda oyun vəziyyəti yoxdur.",
+  importMismatch: "Jurnal saxlanmış oyun vəziyyətini bərpa etmir.",
+  importVersion: "Yaddaş faylının format versiyası dəstəklənmir.",
   storageError: "Saxlama problemi",
   choose: "Seç",
   all: "Hamısı",
@@ -852,6 +855,14 @@ export default {
   "ui.dead": "ölü",
   "ui.skipReason": "Addımın ötürülmə səbəbi",
   "ui.newConfirm": "Yeni oyuna başlamaq üçün yenidən basın.",
+  "ui.checkSavedCopy": "Yadda saxlanmış oyunu yoxla",
+  "ui.downloadSavedCopy": "Düzəldilmiş surəti endir",
+  "ui.duplicatePreview":
+    "İki sağ oyunçunun rolu eynidir: {role}, yerlər {first} və {second}. Surətdə {second} nömrəli yerin əvvəlki rolu ({previous}) bərpa ediləcək. Hər iki düzəliş jurnalda qalacaq. Orijinal və cari masa dəyişməyəcək.",
+  "ui.duplicateUnavailable":
+    "İki sağ oyunçunun rolu eynidir, lakin jurnal təhlükəsiz düzəlişi təsdiqləmir. Orijinal və cari masa dəyişməyib.",
+  "ui.copyReason": "Təkrar təyinatdan sonra əvvəlki rol surətdə bərpa edildi.",
+  "ui.copyDownloaded": "Davam etmək üçün düzəldilmiş surəti idxal edin.",
   "ui.importConfirm": "İdxal cari oyunu əvəz edəcək. Davam edilsin?",
   "ui.deadWake": "Oyunçu bu gecə öldü. Bu addım üçün onu oyadın.",
   "ui.impaired": "Qabiliyyət işləmir. Göstəriləcək məlumatı seçin və ya hərəkəti təqlid edin.",
@@ -873,7 +884,11 @@ export default {
   "ui.madnessReviewHint":
     "Aparıcı oyunçunun qrupu inandırmağa çalışıb-çalışmadığını qiymətləndirir. Tətbiq masa arxasındakı söhbəti qiymətləndirə bilməz. Tətbiq gündə bir qərar yazır; cəzasızlıq qərarını həmin gün hələ edama dəyişmək olar.",
   "ui.madnessCerenovus":
-    "{name} qrupu onun {role} olduğuna inandırmalıdır. Pəncərə növbəti gündüz və həmin gecədir; gündüz edamı həmin günün yeganə edamını istifadə edir.",
+    "{name} qrupu özünün {role} olduğuna inandırmağa ciddi cəhd etdimi? Əsas olan cəhddir, qrupun inanması deyil. Müddət növbəti gün və həmin gecədir. Gündüz edamı həmin günün yeganə edamı sayılır.",
+  "ui.cerenovusMet": "İnandırdı",
+  "ui.cerenovusFailed": "İnandırmadı",
+  "ui.cerenovusLater": "Sonrakı pozuntu",
+  "ui.cerenovusPenalty": "Edam məcburi deyil. Qərarınız nədir?",
   "ui.madnessMutant":
     "{name} heç kimi inandırmağa borclu deyil; {name} qrupu onun Kənar oyunçu olduğuna inandırmağa çalışarsa, aparıcı onu edam edə bilər. Bu, {name} sağ olduqca istənilən vaxt, gecə də daxil mümkündür: gecə edamı həmin gün artıq edam olubsa da baş verə bilər və edam növbəti gün də hələ mümkündür.",
   "ui.chooseTwinPartner": "Digər Əkizi seçin",
@@ -904,11 +919,19 @@ export default {
   "ui.targetChosen": "Seçildi: {count}",
   "ui.consequences": "Nəticələr (önizləmə)",
   "ui.defaultDeaths": "Standart",
+  "ui.pitHagDemonGood": "{name} {role} personajına çevriləcək və yaxşı tərəfdə qalacaq.",
+  "ui.pitHagDemonEvil": "{name} {role} personajına çevriləcək və pis tərəfdə qalacaq.",
+  "ui.goodDemonBadge": "Yaxşı",
   "ui.previewEmpty": "Bu giriş üçün hələ nəticə yoxdur.",
   "ui.blockedTitle": "Addım bloklanıb",
   "ui.blockSecrets": "Gizli quraşdırma tamamlanmayıb. Gizli bölməni açın.",
   "ui.blockTargets": "Əvvəlcə hədəf seçin: {count}.",
   "ui.blockGiven": "Məlumat üzrə məcburi qərar verilməyib.",
+  "ui.needDeathSource": "Ölüm səbəbi",
+  "ui.demonAttack": "Demonun hücumu",
+  "ui.pitHagDecision": "Quyu cadugərinin qərarı",
+  "error.86": "Ölüm səbəbini yalnız yeni yaradılmış Demonun işarələnmiş hədəfi üçün seçin.",
+  "error.87": "Seçilmiş oyunçunu kim öldürdü: Demon, yoxsa Quyu cadugəri?",
   "ui.blockChoices": "Üç oyunçunun hər biri üçün seçimi qeyd edin.",
   "ui.hostAnswer": "Hekayəçinin cavabı",
   "ui.choosePair": "Cütü seçin",
@@ -1544,10 +1567,15 @@ export default {
   "note.bmr.pukka":
     "Oyunçu seçin: zəhərlənir. Mühərrik əvvəlki qurbanın ölümünü həll edib yeni zəhəri tətbiq edir.",
   "note.bmr.grandmotherDeath": "Demon nəvəni öldürdü. Nənə ölür.",
+  "note.carousel.bountyhunterFalse":
+    "Vortoks: Baş ovçusuna hazırda yaxşı sayılan oyunçunu göstərin.",
   "note.carousel.bountyhunter": "Baş ovçusuna bir pis oyunçu göstərin.",
   "note.carousel.general": "Hekayəçidən soruşun: hansı tərəf qazanır?",
+  "note.carousel.balloonistFalse":
+    "Vortoksun bacarığı işləyirsə, Şarvana keçən gecə ilə eyni personaj tipində bir oyunçu göstərin. Tipi deməyin.",
+  "ui.registerType": "Oyunçunu bu qrupa aid edin: {type}",
   "note.carousel.balloonist":
-    "Balonçıya keçən gecəkindən fərqli personaj tipində olan oyunçu göstərin.",
+    "Şarvana keçən gecəkindən fərqli personaj tipində olan oyunçu göstərin.",
   "note.carousel.harpy":
     "İki oyunçu seçin: sabah birinci ikincinin pis olduğuna dəlidir, ya da biri və ya hər ikisi ölə bilər.",
   alhadikhiaChoices: "Kim yaşamağı, kim ölməyi seçdi",

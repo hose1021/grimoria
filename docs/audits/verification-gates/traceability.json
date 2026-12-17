@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "17dcd16af585b976b8a550759f09e359ca3a99b5",
+  "commit": "e7d6e75d923610fc97894cb242641831500f51ef",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",
@@ -3684,6 +3684,14 @@
       "engineTests": [
         {
           "file": "src/core/engine/carousel.test.ts",
+          "name": "a drunk Al-Hadikhia cannot resurrect a dead player (CAR-ALHADIKHIA-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a poisoned Al-Hadikhia kills nobody for individual or unanimous choices (CAR-ALHADIKHIA-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
           "name": "a protected Al-Hadikhia target counts as alive for the all-live rule (CAR-ALHADIKHIA-02)"
         },
         {
@@ -4368,7 +4376,23 @@
         },
         {
           "file": "src/core/engine/carousel.test.ts",
+          "name": "a poisoned Vortox does not reverse the Balloonist restriction (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a pre-fix Balloonist journal naming the Vortox still imports and replays (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a Vortox Balloonist answer respects explicit Spy and Recluse types (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
           "name": "an impaired Balloonist may be shown any seat (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Balloonist compares the registered type again on the third night (CAR-BALLOONIST-01, SNV-VORTOX-02)"
         },
         {
           "file": "src/core/engine/carousel.test.ts",
@@ -4379,8 +4403,20 @@
           "name": "the Balloonist's +1 Outsider choice changes the composition and is legal (CAR-BALLOONIST-01)"
         },
         {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Vortox Balloonist must show the previous type even if poisoned (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "the Balloonist card names a player without claiming they are evil (CAR-BALLOONIST-01)"
+        },
+        {
           "file": "src/ui/screens/table/step-context.test.ts",
           "name": "the Balloonist sheet offers only a different character type (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/ui/screens/table/step-context.test.ts",
+          "name": "the Vortox Balloonist sheet drops a stale Spy answer when its registration changes (CAR-BALLOONIST-01, SNV-VORTOX-02)"
         }
       ],
       "engineLevels": [
@@ -5170,6 +5206,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/carousel.test.ts",
+          "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
           "name": "an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-01)"
         },
         {
@@ -5234,6 +5274,10 @@
         "CAR-BOUNTYHUNTER-03"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a Vortox Bounty Hunter repeat cannot recycle an earlier false answer (CAR-BOUNTYHUNTER-03, SNV-VORTOX-02)"
+        },
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "the Bounty Hunter reveals one seat and never repeats it (CAR-BOUNTYHUNTER-01, CAR-BOUNTYHUNTER-03)"
@@ -21352,6 +21396,26 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag leaves non-S&V Demon deaths to the host on the creation night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "mixed Pit-Hag keeps existing S&V Demon wake behavior until the outcome is supported (SNV-PITHAG-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
         },
@@ -21393,6 +21457,18 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "extra Pit-Hag deaths do not borrow a Demon's protection checks or kill effects (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "only a Demon attack wakes the Sage, not an extra Pit-Hag death on either step (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Pit-Hag choosing a character already in play records that nothing happens (SNV-PITHAG-01)"
         },
         {
@@ -21404,8 +21480,16 @@
           "name": "the Pit-Hag turns a player into a character not in play, does nothing for one in play, and fails while poisoned (SNV-PITHAG-01)"
         },
         {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the separate outcome command also requires a source, never a normal Demon (SNV-PITHAG-01)"
+        },
+        {
           "file": "src/core/roles/pithag/role.test.ts",
           "name": "a healthy Pit-Hag replaces the player's character when it is not in play, and nothing happens otherwise (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/ui/screens/table/step-context.test.ts",
+          "name": "a Pit-Hag-created Demon leaves the death decision to the host (SNV-PITHAG-01)"
         }
       ],
       "engineLevels": [
@@ -21435,6 +21519,26 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag leaves non-S&V Demon deaths to the host on the creation night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "mixed Pit-Hag keeps existing S&V Demon wake behavior until the outcome is supported (SNV-PITHAG-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
         },
@@ -21476,6 +21580,18 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "extra Pit-Hag deaths do not borrow a Demon's protection checks or kill effects (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "only a Demon attack wakes the Sage, not an extra Pit-Hag death on either step (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Pit-Hag choosing a character already in play records that nothing happens (SNV-PITHAG-01)"
         },
         {
@@ -21487,8 +21603,16 @@
           "name": "the Pit-Hag turns a player into a character not in play, does nothing for one in play, and fails while poisoned (SNV-PITHAG-01)"
         },
         {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the separate outcome command also requires a source, never a normal Demon (SNV-PITHAG-01)"
+        },
+        {
           "file": "src/core/roles/pithag/role.test.ts",
           "name": "a healthy Pit-Hag replaces the player's character when it is not in play, and nothing happens otherwise (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/ui/screens/table/step-context.test.ts",
+          "name": "a Pit-Hag-created Demon leaves the death decision to the host (SNV-PITHAG-01)"
         }
       ],
       "engineLevels": [
@@ -21518,6 +21642,26 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag leaves non-S&V Demon deaths to the host on the creation night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "mixed Pit-Hag keeps existing S&V Demon wake behavior until the outcome is supported (SNV-PITHAG-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
         },
@@ -21559,6 +21703,18 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "extra Pit-Hag deaths do not borrow a Demon's protection checks or kill effects (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "only a Demon attack wakes the Sage, not an extra Pit-Hag death on either step (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Pit-Hag choosing a character already in play records that nothing happens (SNV-PITHAG-01)"
         },
         {
@@ -21570,8 +21726,16 @@
           "name": "the Pit-Hag turns a player into a character not in play, does nothing for one in play, and fails while poisoned (SNV-PITHAG-01)"
         },
         {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the separate outcome command also requires a source, never a normal Demon (SNV-PITHAG-01)"
+        },
+        {
           "file": "src/core/roles/pithag/role.test.ts",
           "name": "a healthy Pit-Hag replaces the player's character when it is not in play, and nothing happens otherwise (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/ui/screens/table/step-context.test.ts",
+          "name": "a Pit-Hag-created Demon leaves the death decision to the host (SNV-PITHAG-01)"
         }
       ],
       "engineLevels": [
@@ -21601,6 +21765,26 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag leaves non-S&V Demon deaths to the host on the creation night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "mixed Pit-Hag keeps existing S&V Demon wake behavior until the outcome is supported (SNV-PITHAG-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
         },
@@ -21642,6 +21826,18 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "extra Pit-Hag deaths do not borrow a Demon's protection checks or kill effects (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "only a Demon attack wakes the Sage, not an extra Pit-Hag death on either step (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Pit-Hag choosing a character already in play records that nothing happens (SNV-PITHAG-01)"
         },
         {
@@ -21653,8 +21849,16 @@
           "name": "the Pit-Hag turns a player into a character not in play, does nothing for one in play, and fails while poisoned (SNV-PITHAG-01)"
         },
         {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the separate outcome command also requires a source, never a normal Demon (SNV-PITHAG-01)"
+        },
+        {
           "file": "src/core/roles/pithag/role.test.ts",
           "name": "a healthy Pit-Hag replaces the player's character when it is not in play, and nothing happens otherwise (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/ui/screens/table/step-context.test.ts",
+          "name": "a Pit-Hag-created Demon leaves the death decision to the host (SNV-PITHAG-01)"
         }
       ],
       "engineLevels": [
@@ -21684,6 +21888,26 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag leaves non-S&V Demon deaths to the host on the creation night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "mixed Pit-Hag keeps existing S&V Demon wake behavior until the outcome is supported (SNV-PITHAG-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
         },
@@ -21725,6 +21949,18 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "extra Pit-Hag deaths do not borrow a Demon's protection checks or kill effects (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "only a Demon attack wakes the Sage, not an extra Pit-Hag death on either step (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Pit-Hag choosing a character already in play records that nothing happens (SNV-PITHAG-01)"
         },
         {
@@ -21736,8 +21972,16 @@
           "name": "the Pit-Hag turns a player into a character not in play, does nothing for one in play, and fails while poisoned (SNV-PITHAG-01)"
         },
         {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the separate outcome command also requires a source, never a normal Demon (SNV-PITHAG-01)"
+        },
+        {
           "file": "src/core/roles/pithag/role.test.ts",
           "name": "a healthy Pit-Hag replaces the player's character when it is not in play, and nothing happens otherwise (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/ui/screens/table/step-context.test.ts",
+          "name": "a Pit-Hag-created Demon leaves the death decision to the host (SNV-PITHAG-01)"
         }
       ],
       "engineLevels": [
@@ -21767,6 +22011,26 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag leaves non-S&V Demon deaths to the host on the creation night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "mixed Pit-Hag keeps existing S&V Demon wake behavior until the outcome is supported (SNV-PITHAG-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
         },
@@ -21808,6 +22072,18 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "extra Pit-Hag deaths do not borrow a Demon's protection checks or kill effects (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "only a Demon attack wakes the Sage, not an extra Pit-Hag death on either step (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Pit-Hag choosing a character already in play records that nothing happens (SNV-PITHAG-01)"
         },
         {
@@ -21819,8 +22095,16 @@
           "name": "the Pit-Hag turns a player into a character not in play, does nothing for one in play, and fails while poisoned (SNV-PITHAG-01)"
         },
         {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the separate outcome command also requires a source, never a normal Demon (SNV-PITHAG-01)"
+        },
+        {
           "file": "src/core/roles/pithag/role.test.ts",
           "name": "a healthy Pit-Hag replaces the player's character when it is not in play, and nothing happens otherwise (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/ui/screens/table/step-context.test.ts",
+          "name": "a Pit-Hag-created Demon leaves the death decision to the host (SNV-PITHAG-01)"
         }
       ],
       "engineLevels": [
@@ -21850,6 +22134,26 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag leaves non-S&V Demon deaths to the host on the creation night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "mixed Pit-Hag keeps existing S&V Demon wake behavior until the outcome is supported (SNV-PITHAG-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
         },
@@ -21891,6 +22195,18 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "extra Pit-Hag deaths do not borrow a Demon's protection checks or kill effects (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "only a Demon attack wakes the Sage, not an extra Pit-Hag death on either step (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Pit-Hag choosing a character already in play records that nothing happens (SNV-PITHAG-01)"
         },
         {
@@ -21902,8 +22218,16 @@
           "name": "the Pit-Hag turns a player into a character not in play, does nothing for one in play, and fails while poisoned (SNV-PITHAG-01)"
         },
         {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the separate outcome command also requires a source, never a normal Demon (SNV-PITHAG-01)"
+        },
+        {
           "file": "src/core/roles/pithag/role.test.ts",
           "name": "a healthy Pit-Hag replaces the player's character when it is not in play, and nothing happens otherwise (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/ui/screens/table/step-context.test.ts",
+          "name": "a Pit-Hag-created Demon leaves the death decision to the host (SNV-PITHAG-01)"
         }
       ],
       "engineLevels": [
@@ -24083,6 +24407,14 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "only a Demon attack wakes the Sage, not an extra Pit-Hag death on either step (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Sage shows the Demon who killed them after the Barber moves the Demon character (SNV-SAGE-01)"
         },
         {
@@ -24138,6 +24470,14 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "only a Demon attack wakes the Sage, not an extra Pit-Hag death on either step (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Sage shows the Demon who killed them after the Barber moves the Demon character (SNV-SAGE-01)"
         },
         {
@@ -24175,6 +24515,26 @@
         "SNV-PITHAG-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag leaves non-S&V Demon deaths to the host on the creation night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "mixed Pit-Hag keeps existing S&V Demon wake behavior until the outcome is supported (SNV-PITHAG-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
@@ -24217,6 +24577,18 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "extra Pit-Hag deaths do not borrow a Demon's protection checks or kill effects (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "only a Demon attack wakes the Sage, not an extra Pit-Hag death on either step (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Pit-Hag choosing a character already in play records that nothing happens (SNV-PITHAG-01)"
         },
         {
@@ -24228,8 +24600,16 @@
           "name": "the Pit-Hag turns a player into a character not in play, does nothing for one in play, and fails while poisoned (SNV-PITHAG-01)"
         },
         {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the separate outcome command also requires a source, never a normal Demon (SNV-PITHAG-01)"
+        },
+        {
           "file": "src/core/roles/pithag/role.test.ts",
           "name": "a healthy Pit-Hag replaces the player's character when it is not in play, and nothing happens otherwise (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/ui/screens/table/step-context.test.ts",
+          "name": "a Pit-Hag-created Demon leaves the death decision to the host (SNV-PITHAG-01)"
         }
       ],
       "engineLevels": [
@@ -24273,6 +24653,14 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "an impaired Sage may show the Demon, and a Vortox forbids it (SNV-SAGE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "only a Demon attack wakes the Sage, not an extra Pit-Hag death on either step (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -24923,7 +25311,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a spoken Savant visit stores only delivery through replay, undo and JSON reload (SNV-SAVANT-01, SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "one Savant holder cannot visit twice in a day after another holder visits (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "spoken Savant confirmation is explicit and never a fallback for malformed statements (SNV-SAVANT-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -25048,7 +25444,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a spoken Savant visit stores only delivery through replay, undo and JSON reload (SNV-SAVANT-01, SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "one Savant holder cannot visit twice in a day after another holder visits (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "spoken Savant confirmation is explicit and never a fallback for malformed statements (SNV-SAVANT-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -25130,7 +25534,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a spoken Savant visit stores only delivery through replay, undo and JSON reload (SNV-SAVANT-01, SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "one Savant holder cannot visit twice in a day after another holder visits (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "spoken Savant confirmation is explicit and never a fallback for malformed statements (SNV-SAVANT-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -25242,11 +25654,19 @@
       "engineLevels": [
         "host-choice"
       ],
-      "uiContractIds": [],
-      "uiTests": [],
+      "uiContractIds": [
+        "UI-055"
+      ],
+      "uiTests": [
+        "scripts/browser-check.ts",
+        "src/application/read-models/table.test.ts",
+        "src/application/read-models/table.ts",
+        "src/core/engine/snv.test.ts",
+        "src/ui/screens/table/helpers.test.ts"
+      ],
       "mapping": "atomic",
       "status": "ENGINE_PARTIAL",
-      "uiCoverage": "NO_UI_CONTRACT",
+      "uiCoverage": "UI_COVERED",
       "note": "Part of the rule is left to the Storyteller (host-choice); the engine offers the legal options."
     },
     {
@@ -25290,7 +25710,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a spoken Savant visit stores only delivery through replay, undo and JSON reload (SNV-SAVANT-01, SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "one Savant holder cannot visit twice in a day after another holder visits (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "spoken Savant confirmation is explicit and never a fallback for malformed statements (SNV-SAVANT-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -30319,6 +30747,14 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Vortox Balloonist must show the previous type even if poisoned (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a living Vortox forbids the true Clockmaker distance (SNV-CLOCKMAKER-02)"
         },
@@ -30365,6 +30801,14 @@
         "SNV-VORTOX-02"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Vortox Balloonist must show the previous type even if poisoned (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a living Vortox forbids the true Clockmaker distance (SNV-CLOCKMAKER-02)"
@@ -30457,6 +30901,14 @@
         "SNV-VORTOX-03"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Vortox Balloonist must show the previous type even if poisoned (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Demon's empty public outcome recorded under the earlier ruleset keeps its outcome and replays (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
@@ -36392,6 +36844,14 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "the Al-Hadikhia refuses a missing choice and accepts choosing no one (CAR-ALHADIKHIA-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a poisoned Al-Hadikhia kills nobody for individual or unanimous choices (CAR-ALHADIKHIA-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a drunk Al-Hadikhia cannot resurrect a dead player (CAR-ALHADIKHIA-02)"
         }
       ],
       "source": "registry"
@@ -36442,6 +36902,34 @@
         {
           "file": "src/ui/screens/table/step-context.test.ts",
           "name": "the Balloonist sheet offers only a different character type (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "the Balloonist card names a player without claiming they are evil (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Vortox Balloonist must show the previous type even if poisoned (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a poisoned Vortox does not reverse the Balloonist restriction (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a Vortox Balloonist answer respects explicit Spy and Recluse types (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Balloonist compares the registered type again on the third night (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a pre-fix Balloonist journal naming the Vortox still imports and replays (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/ui/screens/table/step-context.test.ts",
+          "name": "the Vortox Balloonist sheet drops a stale Spy answer when its registration changes (CAR-BALLOONIST-01, SNV-VORTOX-02)"
         }
       ],
       "source": "registry"
@@ -36496,6 +36984,10 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
         }
       ],
       "source": "registry"
@@ -36522,6 +37014,10 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "the Bounty Hunter reveals one seat and never repeats it (CAR-BOUNTYHUNTER-01, CAR-BOUNTYHUNTER-03)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a Vortox Bounty Hunter repeat cannot recycle an earlier false answer (CAR-BOUNTYHUNTER-03, SNV-VORTOX-02)"
         }
       ],
       "source": "registry"
@@ -37843,6 +38339,26 @@
       "revision": "r3326",
       "citations": [
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag leaves non-S&V Demon deaths to the host on the creation night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "mixed Pit-Hag keeps existing S&V Demon wake behavior until the outcome is supported (SNV-PITHAG-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
         },
@@ -37897,6 +38413,26 @@
         {
           "file": "src/core/roles/pithag/role.test.ts",
           "name": "a healthy Pit-Hag replaces the player's character when it is not in play, and nothing happens otherwise (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "only a Demon attack wakes the Sage, not an extra Pit-Hag death on either step (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "extra Pit-Hag deaths do not borrow a Demon's protection checks or kill effects (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/ui/screens/table/step-context.test.ts",
+          "name": "a Pit-Hag-created Demon leaves the death decision to the host (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the separate outcome command also requires a source, never a normal Demon (SNV-PITHAG-01)"
         }
       ],
       "source": "registry"
@@ -37934,6 +38470,14 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a saved 0.4.1 journal replays its sober Dreamer and Sage answers without a pair (SNV-DREAMER-01, SNV-SAGE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "only a Demon attack wakes the Sage, not an extra Pit-Hag death on either step (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
         }
       ],
       "source": "registry"
@@ -37955,6 +38499,14 @@
         {
           "file": "src/core/roles/savant/role.test.ts",
           "name": "the Savant day action rejects a repeat visit and requires two distinct statements (SNV-SAVANT-01, SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a spoken Savant visit stores only delivery through replay, undo and JSON reload (SNV-SAVANT-01, SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "spoken Savant confirmation is explicit and never a fallback for malformed statements (SNV-SAVANT-01)"
         }
       ],
       "source": "registry"
@@ -38022,6 +38574,10 @@
         {
           "file": "src/ui/screens/table/helpers.test.ts",
           "name": "day help counts an available Savant visit for each living holder (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a spoken Savant visit stores only delivery through replay, undo and JSON reload (SNV-SAVANT-01, SNV-SAVANT-04)"
         }
       ],
       "source": "registry"
@@ -38366,6 +38922,14 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "an impaired information role demands the host's answer"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Vortox Balloonist must show the previous type even if poisoned (CAR-BALLOONIST-01, SNV-VORTOX-02)"
         }
       ],
       "source": "registry"
@@ -41762,17 +42326,18 @@
       "ruleIds": [
         "SNV-SAVANT-01",
         "SNV-SAVANT-02",
+        "SNV-SAVANT-03",
         "SNV-SAVANT-04"
       ],
       "source": "src/ui/screens/table/cards.tsx SavantPanel; src/application/read-models/table.ts savantProjections",
       "tests": "src/core/engine/snv.test.ts; src/application/read-models/table.test.ts; src/ui/screens/table/helpers.test.ts; scripts/browser-check.ts savant-visits",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "Each living holder can visit independently. The table offers the truth choices the role accepts for that holder.",
+      "note": "Each living holder can visit independently. The reminder reflects that holder's rules: one true, one false; host discretion if impaired; two false under active Vortox, even if impaired.",
       "command": "savantVisit",
-      "display": "Two statements and a truth pattern for each holder.",
+      "display": "Private reminder and a single delivery button for each holder.",
       "action": "Record a private visit for the selected holder.",
-      "validation": "Two distinct statements, a legal truth pattern and one visit per holder per day.",
+      "validation": "One visit per living holder per day. Only historical typed submissions validate two distinct statements and their truth pattern.",
       "stateEffect": "Appends a private record to savantVisits and updates savant with the latest visit.",
       "testRefs": [
         "scripts/browser-check.ts",
@@ -41866,14 +42431,14 @@
         "SNV-MUTANT-01",
         "CAR-HARPY-01"
       ],
-      "source": "src/ui/screens/table/cards.tsx:1270-1470; src/application/read-models/table.ts madnessReviewProjection; src/core/engine/day.ts applyMadnessPenalty",
+      "source": "src/ui/screens/table/cards.tsx DayActionsPanel and CerenovusReview; src/application/read-models/table.ts madnessReviewProjection; src/core/engine/day.ts applyMadnessPenalty",
       "tests": "src/core/engine/snv.test.ts; src/core/engine/carousel.test.ts; src/application/read-models/table.test.ts; scripts/browser-check.ts madness-execution; scripts/browser-check.ts harpy-madness",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "The host judges the table; the app records execute/none with a reason. A Cerenovus token told this night waits for the next day. The Harpy card lets the host mark one, both or neither of the pair; on a kill the app records the deaths and reports that the day's execution stays free.",
+      "note": "The host judges the effort; a selected Cerenovus verdict is the reason. A breach alone never executes. Other sources keep their own reasons. A Cerenovus token told this night waits for the next day. The Harpy card lets the host mark one, both or neither of the pair; on a kill the app records the deaths and reports that the day's execution stays free.",
       "command": "madnessPenalty",
       "display": "Madness review cards.",
-      "action": "Execute or no penalty; kill one or both Harpy players.",
+      "action": "Confirm effort or choose the penalty after a breach; keep separate Mutant and Harpy actions.",
       "validation": "applyMadnessPenalty validates the effect, reason, day/night and the Harpy pair.",
       "stateEffect": "token.decidedPenalty and possibly execution; token.decidedKillIds and the Harpy deaths.",
       "testRefs": [
@@ -42639,10 +43204,10 @@
     "engineRules": 193,
     "uiContracts": 90,
     "ENGINE_VERIFIED": 401,
-    "UI_COVERED": 217,
+    "UI_COVERED": 218,
     "ROLE_LEVEL_ONLY": 105,
     "UI_CANDIDATE_ONLY": 88,
-    "NO_UI_CONTRACT": 230,
+    "NO_UI_CONTRACT": 229,
     "ENGINE_PARTIAL": 29
   }
 }

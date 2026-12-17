@@ -36,11 +36,30 @@ type PendingChoice = { caseId: Parameters<typeof recordHostChoice>[1]; detail: s
 function validateGiven(
   state: GameState,
   step: NightStep,
-  info: { kind?: string; needsChoice?: boolean; options?: unknown[]; impaired?: boolean },
+  info: {
+    kind?: string;
+    needsChoice?: boolean;
+    options?: unknown[];
+    impaired?: boolean;
+    falsifiedSuffix?: boolean;
+    sameBalloonistType?: boolean;
+  },
   options: NightOptions,
   version?: string,
 ): { rejection: Record<string, unknown> } | { pending: PendingChoice | null } {
   const hasOptions = Array.isArray(info.options) && info.options.length > 0;
+  // An empty seat pool or free text must not bypass a mandatory false
+  // player choice. The private card shows the selected seat, not a template.
+  if (
+    ((step.roleId === "bountyhunter" && filtersBountyHunterAnswers(version)) ||
+      info.sameBalloonistType) &&
+    options.given &&
+    (info.kind === "none" ||
+      (info.falsifiedSuffix &&
+        (!hasOptions || options.given.kind !== "player" || options.given.answerText)))
+  ) {
+    return { rejection: givenRejected(info) };
+  }
   const pairKind = info.kind === "role-pair" || info.kind === "player-pair";
   // A checked pair without a legal option must not fall through to the
   // free-text path: an empty list can never admit an answer.
@@ -106,6 +125,7 @@ import { nightAt, addLog, insertStepInto, setStepNote, stepKey } from "./context
 import { isChangeReveal, isRevealStep } from "../model/reveal.ts";
 import { lifecycleGuard } from "./lifecycle.ts";
 import {
+  filtersBountyHunterAnswers,
   protectsFromDemonHarm,
   queuesChangeReveals,
   recordsStepChoice,
@@ -116,6 +136,7 @@ import {
   enforcesSvCommandContracts,
   resolvesSvMayorRedirect,
   requiresGamblerGuess,
+  recordsAlHadikhiaTargetsOnly,
 } from "./command-versions.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { systemPorts } from "../model/ports.ts";
@@ -131,7 +152,7 @@ import {
   soldierSafe,
 } from "./effects.ts";
 
-import { infoForStep } from "./information.ts";
+import { infoForStep, vortoxBalloonistType } from "./information.ts";
 import { characterChoices } from "./information-facts.ts";
 import { bountyHunterReveals } from "./information-facts.ts";
 import { demonKillerId } from "../roles/sv-common.ts";
@@ -161,7 +182,9 @@ import { minionRetainsAbility } from "./retention.ts";
 import { informationOf, nightResolverFor, nightStepFor } from "../roles/night-step.ts";
 import { roleModule } from "../roles/registry.ts";
 
-export { stepKey };
+import { makeRoleStep } from "./shared-role-step.ts";
+
+export { stepKey, makeRoleStep };
 
 // Steps kept when their owner dies: the dead actor may still complete them.
 const DEATH_TRIGGERED: Record<string, true> = {
@@ -195,40 +218,6 @@ export function targetBounds(step: NightStep): TargetBounds {
             ? 3
             : 1;
   return { min, max: step.bmr || step.sv ? step.maxTargets || 0 : min };
-}
-
-export function makeRoleStep(
-  state: GameState,
-  sequenceIndex: number,
-  roleId: RoleId,
-  actor: Player | null,
-  extra: Record<string, unknown> = {},
-): NightStep {
-  const declared = nightStepFor(roleModule(roleId), nightAt(state).number);
-  return {
-    key: stepKey(state, sequenceIndex, roleId, actor ? actor.id : null),
-    kind: "role",
-    roleId,
-    actorId: actor ? actor.id : null,
-    actorName: actor ? actor.name : "",
-    actorAlive: actor ? actor.alive : false,
-    order: sequenceIndex,
-    targetMode: declared?.target ?? "none",
-    // A role declares the shape of its answer with its step.
-    infoKind: declared?.infoKind ?? "none",
-    targetIds: [],
-    redirectId: null,
-    registrations: {},
-    given: null,
-    result: null,
-    note: null,
-    ...(declared?.noteKey ? { noteKey: declared.noteKey } : {}),
-    pending: null,
-    done: false,
-    skipped: false,
-    completedAt: null,
-    ...extra,
-  };
 }
 
 export function makeSystemStep(
@@ -764,7 +753,11 @@ export function completeStep(
   const step = state.night.queue.find((candidate) => candidate.key === key);
   if (!step) return { ok: false, errorCode: "error.36", error: "Шаг не найден." };
   if (step.done) return { ok: false, errorCode: "error.37", error: "Этот шаг уже выполнен." };
-  const badRegistration = registrationError(state, options.registrations);
+  const badRegistration = registrationError(
+    state,
+    options.registrations,
+    vortoxBalloonistType(state, step, ports.rulesetVersion),
+  );
   if (badRegistration) {
     return { ok: false, errorCode: "error.67", error: badRegistration };
   }
@@ -905,6 +898,10 @@ export function completeStep(
   }
 
   if (step.roleId === "alhadikhia" && step.kind === "role") {
+    // v0.21.0 had no outcomes on this step. Preserve its exact shape and
+    // secret step log, not an invented set of choices or an extra public log.
+    if (recordsAlHadikhiaTargetsOnly(ports.rulesetVersion) && options.liveChoices === undefined)
+      return finishStep(state, step, options, targets, at, ports);
     const choiceError = alHadikhiaChoiceError(targets, options.liveChoices);
     if (choiceError)
       return { ok: false, errorCode: "error.alhadikhia-choices", error: choiceError };

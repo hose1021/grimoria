@@ -3,7 +3,7 @@
 import type { NotebookStorage } from "../application/intel/model.ts";
 import { createContext, useContext } from "react";
 import type { NotesDraft } from "./notes-draft.ts";
-import type { GameSnapshot } from "../application/store/create-game-store.ts";
+import type { GameSnapshot, GameStore } from "../application/store/create-game-store.ts";
 import type { RoleFacts } from "../application/reference/role-facts.ts";
 import type { DispatchResult } from "../core/commands/result.ts";
 import type {
@@ -210,6 +210,7 @@ export type HistoryOutcome =
     };
 
 export interface ShellPorts {
+  readonly previewDuplicateCopy: GameStore["previewDuplicateCopy"];
   readonly intel: { storage: NotebookStorage; newId(): string };
   readonly notes: NotesDraft;
   readonly router: RouterPort;

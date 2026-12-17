@@ -17,6 +17,7 @@ import {
   executionThreshold,
   evilTwinHolder,
   infoForStep,
+  vortoxBalloonistType,
   isImpaired,
   jugglerCanGuess,
   jugglerRecordFor,
@@ -84,8 +85,12 @@ export function professorSeatDisabled(player: Player): boolean {
   return !professorTargetLegal(player);
 }
 
-export type RegistrationChoice = { player: Player; value: "good" | "evil" | "demon" };
+export type RegistrationChoice = {
+  player: Player;
+  value: "good" | "evil" | "demon" | "minion" | "townsfolk" | "outsider";
+};
 
+export { createdDemonDeathTarget as deathSourceTarget } from "../../core/engine/sv.ts";
 export { klutzEntryContext as klutzEntryProjection } from "../../core/engine/index.ts";
 
 /** Options the table supports and the engine will accept at this moment. */
@@ -93,8 +98,17 @@ export function registrationChoicesProjection(
   state: GameState,
   step: NightStep,
 ): RegistrationChoice[] {
+  const type = vortoxBalloonistType(state, step);
+  if (type) {
+    return orderedPlayers(state).flatMap((player) =>
+      registrationError(state, { [player.id]: type }, type) ? [] : [{ player, value: type }],
+    );
+  }
   const alignment =
-    step.roleId === "chef" || step.roleId === "empath" || step.roleId === "seamstress";
+    step.roleId === "chef" ||
+    step.roleId === "empath" ||
+    step.roleId === "seamstress" ||
+    (step.roleId === "bountyhunter" && vortoxFalsifies(state, step.roleId));
   const demon = step.roleId === "fortuneteller";
   if (!alignment && !demon) return [];
   return orderedPlayers(state).flatMap((player) => {
@@ -298,7 +312,9 @@ export function stepProjection(
   // A Sects & Violets Demon kills the player it chose (Fang Gu r3320). Only
   // the chosen targets are legal, a living unprotected target must die, and an
   // impaired or dead-target night may record no death.
-  const svDemon = Boolean(step.sv && DEMON_ROLES.has(step.roleId || ""));
+  // A newly created Demon's optional wake is the exception: the Pit-Hag
+  // lets the host decide who dies, including nobody (Pit-Hag r3326).
+  const svDemon = Boolean(step.sv && !step.arbitraryDeaths && DEMON_ROLES.has(step.roleId || ""));
   const chosen = svDemon ? [...new Set(targetIds.map(String))] : [];
   const target = chosen[0] ? playerById(state, chosen[0]) : null;
   const at = currentAt(state);

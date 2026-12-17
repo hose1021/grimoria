@@ -66,7 +66,7 @@ import {
   recoverClaim,
   reportJugglerGuesses,
   resetVotes,
-  savantVisit,
+  recordSavantVisit,
   tinkerDeath,
   useSlayer,
 } from "./day.ts";
@@ -136,6 +136,7 @@ interface RawOutcome {
   choice?: unknown;
   needsChoice?: boolean;
   needsRedirect?: boolean;
+  needsDeathSource?: boolean;
   needsSetup?: boolean;
   info?: { options?: unknown[] } | null;
   options?: unknown[];
@@ -162,6 +163,14 @@ function commandResult(raw: unknown): DomainOutcome {
         },
         errorCode: view.errorCode || null,
         reason: view.error || "Требуется решение ведущего.",
+      };
+    }
+    if (view.needsDeathSource) {
+      return {
+        status: COMMAND_STATUS.CHOICE,
+        choice: { kind: "death-source", options: view.options || [], context: raw },
+        errorCode: view.errorCode || null,
+        reason: view.error || "Укажите причину смерти.",
       };
     }
     if (view.needsRedirect) {
@@ -219,6 +228,13 @@ function completeNightStep(
   if (guard) return guard;
   const step = state.night.queue.find((candidate) => candidate.key === payload.key);
   if (!step) return { ok: false, errorCode: "error.36", error: "Шаг не найден." };
+  if (payload.targetDeath !== undefined && (!step.sv || !step.arbitraryDeaths)) {
+    return {
+      ok: false,
+      errorCode: "error.86",
+      error: "Укажите причину смерти только для отмеченной цели созданного Демона.",
+    };
+  }
   const options: Parameters<typeof completeStep>[2] = {
     targetIds: payload.targetIds || [],
     redirectId: payload.redirectId ?? null,
@@ -255,13 +271,20 @@ function completeNightStep(
       DEMON_ROLES.has(step.roleId || "");
     const hasSvRedirect =
       step.sv && payload.redirectId != null && resolvesSvMayorRedirect(ports.rulesetVersion);
-    if (deathIds.length || payload.resurrectId || checksEmptyDemon || hasSvRedirect) {
+    if (
+      deathIds.length ||
+      payload.resurrectId ||
+      checksEmptyDemon ||
+      hasSvRedirect ||
+      payload.targetDeath !== undefined
+    ) {
       const outcome = step.sv
         ? recordSvOutcome(
             state,
             step.key,
             {
               deathIds,
+              ...(payload.targetDeath === undefined ? {} : { targetDeath: payload.targetDeath }),
               poisonId: payload.poisonId ?? null,
               redirectId: payload.redirectId ?? null,
             },
@@ -437,8 +460,7 @@ const COMMANDS = {
       alsaahirGuess(state, payload.playerId, payload.minionIds, payload.demonIds, ports),
   },
   savantVisit: {
-    apply: (state, payload, ports) =>
-      savantVisit(state, payload.playerId, payload.statements, payload.truth, ports),
+    apply: (state, payload, ports) => recordSavantVisit(state, payload.playerId, payload, ports),
   },
   recordAbnormal: {
     apply: (state, payload, ports) =>
@@ -968,6 +990,7 @@ function runDraft(
   fingerprint: string,
   at: Date,
   runtime: Runtime,
+  mode: "live" | "replay" = "live",
 ) {
   const draft = clone(state);
   const atIso = at.toISOString();
@@ -976,6 +999,7 @@ function runDraft(
   const ports: CommandExecutionContext = {
     ...commandPorts(seedText, at, runtime),
     rulesetVersion: commandVersion(command),
+    replaying: mode === "replay",
   };
   let outcome: DomainOutcome;
   try {
@@ -1133,6 +1157,7 @@ export function applyCommand(
   state: GameState,
   command: Command,
   runtime = defaultRuntime,
+  mode: "live" | "replay" = "live",
 ): CommandResult {
   const normalized = normalizeCommand(command);
   if (!normalized.ok)
@@ -1160,7 +1185,7 @@ export function applyCommand(
   }
 
   const at = resolveTimestamp(command, fingerprint, state, false, runtime);
-  const { outcome, draft } = runDraft(state, command, fingerprint, at, runtime);
+  const { outcome, draft } = runDraft(state, command, fingerprint, at, runtime, mode);
   if (!outcome.ok) {
     if (outcome.status === COMMAND_STATUS.CHOICE) return outcome as CommandResult;
     return outcome as CommandResult;

@@ -5,8 +5,10 @@ import type {
   Death,
   JugglerGuess,
   RoleId,
+  SavantDelivery,
   SavantTruth,
 } from "../model/types.ts";
+import type { CharacterTeam } from "../model/role-ids.ts";
 import type { NightStepSpec } from "./types.ts";
 
 /** One pending delayed death the actor's ability currently owns. */
@@ -322,14 +324,17 @@ export interface SavantInformationContext {
   readonly vortox: boolean;
 }
 
-export interface SavantVisitContext extends SavantInformationContext {
-  readonly visitedToday: boolean;
-  readonly statements: readonly [string, string];
-  readonly truth: string;
-}
+export type SavantVisitContext = SavantInformationContext & { readonly visitedToday: boolean } & (
+    | { readonly spoken: true }
+    | {
+        readonly spoken?: never;
+        readonly statements: readonly [string, string];
+        readonly truth: string;
+      }
+  );
 
 export type SavantVisitDecision =
-  | { readonly ok: true; readonly statements: [string, string]; readonly truth: SavantTruth }
+  | ({ readonly ok: true } & SavantDelivery)
   | {
       readonly ok: false;
       readonly errorCode: "error.69" | "error.70" | "error.71";
@@ -475,10 +480,9 @@ export interface InformationContext {
    */
   readonly shownBountyHunterIds?: readonly string[];
   /**
-   * The players the Balloonist has been shown, in journal order. The next
-   * night names a player of a different character type (Balloonist r3392).
+   * The type used for the Balloonist's last reveal (Balloonist r3392).
    */
-  readonly shownBalloonistIds?: readonly string[];
+  readonly previousBalloonistType?: CharacterTeam | null;
   /**
    * The characters the player may register as to this ability, their own
    * first: more than one only while the Storyteller may still register them

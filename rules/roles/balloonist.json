@@ -28,6 +28,34 @@
         {
           "file": "src/ui/screens/table/step-context.test.ts",
           "name": "the Balloonist sheet offers only a different character type (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "the Balloonist card names a player without claiming they are evil (CAR-BALLOONIST-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Vortox Balloonist must show the previous type even if poisoned (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a poisoned Vortox does not reverse the Balloonist restriction (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a Vortox Balloonist answer respects explicit Spy and Recluse types (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "the Balloonist compares the registered type again on the third night (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a pre-fix Balloonist journal naming the Vortox still imports and replays (CAR-BALLOONIST-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/ui/screens/table/step-context.test.ts",
+          "name": "the Vortox Balloonist sheet drops a stale Spy answer when its registration changes (CAR-BALLOONIST-01, SNV-VORTOX-02)"
         }
       ]
     }

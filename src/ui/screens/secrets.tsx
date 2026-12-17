@@ -83,7 +83,9 @@ export function SecretsScreen() {
   // A Librarian with no Outsider must hold the zero information; the legacy
   // screen normalized this once on mount, and the command is idempotent.
   useEffect(() => {
-    if (normalized.current) return;
+    // Another tab may have supplied a rejected primary while this table
+    // still has a Librarian. Do not replace it with a mount-time write.
+    if (normalized.current || ports.game.getSnapshot().duplicateSave) return;
     const current = Object.values(state.players);
     if (!current.some((player) => player.roleId === "librarian")) return;
     if (current.some((player) => roleTeam(player.roleId ?? "") === "outsider")) return;

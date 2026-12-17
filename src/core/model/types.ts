@@ -470,6 +470,10 @@ export interface JournalEntry {
   rulesetVersion: string;
   fingerprint: string;
   undoable: boolean;
+  /** Verified v0.22.3 recipient list. Replay metadata only; never a command parameter. */
+  legacySharedMarionette?: true;
+  /** Verified v0.22.3 starter at 5–6 seats. Replay-only; never a command parameter. */
+  legacySmallMarionette?: true;
 }
 
 /** The deterministic command history: one base state plus ordered commands. */
@@ -552,13 +556,17 @@ export interface ArtistRecord {
 // true or both false (Savant r3356).
 export type SavantTruth = "first" | "second" | "both" | "neither";
 
-export interface SavantRecord {
+// A spoken visit attests only that information was delivered. Historical
+// transcriptions retain their exact payload, including the host's truth choice.
+export type SavantDelivery =
+  | { spoken: true; statements?: never; truth?: never }
+  | { spoken?: never; statements: [string, string]; truth: SavantTruth };
+
+export type SavantRecord = SavantDelivery & {
   day: number;
   playerId: string;
-  statements: [string, string];
-  truth: SavantTruth;
   [key: string]: unknown;
-}
+};
 
 export interface GameState {
   v: number;

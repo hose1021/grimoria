@@ -1,3 +1,7 @@
+import { nightOrderRank } from "../model/night-order.ts";
+import { scriptRunsAutomatically } from "../model/script-definition.ts";
+import { buildBmrNightQueue } from "./bmr.ts";
+import { makeRoleStep } from "./shared-role-step.ts";
 import { jugglerRecordFor } from "../model/juggler.ts";
 import type {
   DeadAt,
@@ -25,6 +29,7 @@ type StepSpec = {
   targetIds?: string[];
 };
 type SvOptions = {
+  targetDeath?: import("../commands/contracts.ts").TargetDeath;
   targetIds?: string[];
   given?: Record<string, unknown>;
   redirectId?: string | null;
@@ -35,7 +40,7 @@ type SvOptions = {
   poisonId?: string | null;
   resurrectId?: string | null;
 };
-type SvInfoOptions = { targetIds?: string[]; registrations?: Record<string, string> };
+type SvInfoOptions = Pick<SvOptions, "targetIds" | "registrations" | "given">;
 
 // Sects and Violets scenario support. Host-adjudicated: the Storyteller runs
 // the printed abilities; the engine owns the official night order, setup
@@ -43,6 +48,9 @@ type SvInfoOptions = { targetIds?: string[]; registrations?: Record<string, stri
 // Vortox/Evil Twin/Witch win conditions.
 import {
   isManualScript,
+  isMixedEdition,
+  isSnvScript,
+  roleEdition,
   isSupportedRole,
   nightSequence,
   roleLabel,
@@ -106,6 +114,7 @@ import {
 import { alignmentOf, informationFacts } from "./information-facts.ts";
 import { demonKillerId, stillWakes } from "../roles/sv-common.ts";
 import {
+  HARPY_MADNESS_RULESET_VERSION,
   comparesSeamstressRegistrations,
   excludesOnlyOwnMathematicianMark,
   enforcesSvCommandContracts,
@@ -113,7 +122,10 @@ import {
   perHolderJugglerDays,
   protectsFromDemonHarm,
   queuesChangeReveals,
+  attributesPitHagDeaths,
+  requiresCreatedDemonSource,
   queuesCreatedDemonWake,
+  usesMixedReplacementOrder,
   queuesTokenReveals,
   readsRegisteredLife,
   recordsAttackSource,
@@ -725,15 +737,43 @@ function requeueForCharacter(
   const spec = current ?? (night > 1 ? firstNightStepOf(declared) : undefined);
   if (!spec) return;
   if (!player.alive) return;
-  let index = nightSequence(night, "snv").indexOf(roleId);
-  if (current) {
-    if (index === -1 || index <= order) return;
+  // Mixed queues keep edition-local keys, but the current step's order is
+  // the shared nightsheet rank. Compare like with like (Pit-Hag r3326).
+  // Start-knowing roles still wake at creation; old commands retain S&V slots.
+  // Keep the legacy optional Demon wake until the host's arbitrary outcomes
+  // are supported for mixed queues. Native Demon actions can force a death
+  // or start poison before an outcome is entered (Pit-Hag r3326, #915).
+  const mixed =
+    current &&
+    !createdDemon &&
+    usesMixedReplacementOrder(version) &&
+    isMixedEdition(state.script.roles) &&
+    scriptRunsAutomatically(state.script);
+  const edition = mixed ? roleEdition(roleId) : "snv";
+  if (!edition) return;
+  const index = current ? nightSequence(night, edition).indexOf(roleId) : order + 0.1;
+  const rank = mixed ? nightOrderRank(roleId, night) : index;
+  if (current && (index < 0 || rank <= order)) return;
+
+  // Use the native resolver and validation. A foreign wake with sv:true
+  // would silently lose its own target and information contracts.
+  let step: NightStep | undefined;
+  if (edition === "bmr") {
+    const ports = version == null ? systemPorts : { ...systemPorts, rulesetVersion: version };
+    step = buildBmrNightQueue(state, ports).find(
+      (candidate) => candidate.roleId === roleId && candidate.actorId === player.id,
+    );
   } else {
-    index = order + 0.1;
+    if (mixed && spec.conditional) return;
+    const actor = nightActor(spec, state, night, player, version, true);
+    if (!actor || (mixed && actor.id !== player.id)) return;
+    step =
+      edition === "snv"
+        ? makeStep(state, index, roleId, actor, { ...spec })
+        : makeRoleStep(state, index, roleId, actor, spec.extra?.(state, night));
   }
-  const actor = nightActor(spec, state, night, player, version, true);
-  if (!actor) return;
-  const step = makeStep(state, index, roleId, actor, { ...spec });
+  if (!step) return;
+  step.order = rank;
   if (createdDemon) {
     // Skipping it is the host's "no one dies" answer, and its outcome may
     // record no death at all even for a living, unprotected target.
@@ -1072,6 +1112,7 @@ export function svInfoForStep(
   step: NightStep,
   options: SvInfoOptions = {},
   version?: string,
+  replaying = false,
 ) {
   const actor = step.actorId ? playerById(state, step.actorId) : null;
   const role = step.roleId;
@@ -1226,6 +1267,19 @@ export function svInfoForStep(
           : "Выберите игрока: покажите 1 добрую и 1 злую роль.",
       };
     }
+    // #800 narrowed both pools without changing the ruleset id. The last
+    // affected id is the unsuffixed 2026-12-15; earlier supported ids have
+    // an earlier ISO date. An off-script token identifies the old answer,
+    // so later on-script Spy/Recluse registrations under that same id survive.
+    const given = options.given?.pair;
+    const legacyDreamer =
+      replaying &&
+      version != null &&
+      version <= HARPY_MADNESS_RULESET_VERSION &&
+      Array.isArray(given) &&
+      given.length === 2 &&
+      given.every((id) => typeof id === "string" && isSupportedRole(id)) &&
+      given.some((id) => !state.script.roles.includes(id));
     // The role names the target, the two character pools and what the target
     // may register as. The engine decides which pairs are legal.
     const declared = roleModule(role);
@@ -1235,6 +1289,7 @@ export function svInfoForStep(
           informationFacts(state, {
             actorId: actor ? actor.id : "",
             infoKind: "dreamer",
+            legacyDreamer,
             targetIds,
             registrations: {},
             impaired,
@@ -1974,8 +2029,8 @@ export function completeSvStep(
       );
       return { ok: true };
     }
-    // "If a Demon is made, deaths tonight are arbitrary": the created Demon
-    // does not wake in its own slot and the host records the deaths here.
+    // A created Demon may wake in a remaining slot; the Storyteller
+    // still controls arbitrary deaths (Pit-Hag r3326).
     const createsDemon = roleTeam(decision.roleId) === "demon";
     replaceCharacter(state, decision.playerId, decision.roleId, {
       order,
@@ -2233,6 +2288,29 @@ export function svMayorRedirectNeeded(
   );
 }
 
+/** Pit-Hag r3326, Sage r3346. Only this shared seat needs a source.
+ * Every other marked death is additional; an unmarked target survives. */
+export function createdDemonDeathTarget(
+  state: GameState,
+  step: NightStep,
+  targets: readonly string[],
+  deaths: readonly string[],
+  version?: string,
+): string | null {
+  const target = targets[0];
+  return step.sv &&
+    step.arbitraryDeaths &&
+    DEMON_ROLES.has(step.roleId || "") &&
+    requiresCreatedDemonSource(version) &&
+    isSnvScript(state.script) &&
+    !isMixedEdition(state.script.roles) &&
+    !isManualScript(state.script) &&
+    target &&
+    deaths.includes(target)
+    ? target
+    : null;
+}
+
 export function recordSvOutcome(
   state: GameState,
   stepKey: string,
@@ -2262,6 +2340,53 @@ export function recordSvOutcome(
     };
   }
   const demon = DEMON_ROLES.has(step.roleId || "");
+  // A normal Mayor redirect remains a Demon attack. An older journal
+  // keeps its original attack, even if the host never recorded a source.
+  const separate = demon && step.arbitraryDeaths && attributesPitHagDeaths(ports.rulesetVersion);
+  const overlap = createdDemonDeathTarget(
+    state,
+    step,
+    step.targetIds ?? [],
+    deathIds,
+    ports.rulesetVersion,
+  );
+  const decision = options.targetDeath;
+  if (
+    decision !== undefined &&
+    (!overlap ||
+      !decision ||
+      typeof decision !== "object" ||
+      Array.isArray(decision) ||
+      Object.keys(decision).length !== 2 ||
+      decision.playerId !== overlap ||
+      (decision.source !== "attack" && decision.source !== "discretion"))
+  ) {
+    return {
+      ok: false,
+      errorCode: "error.86",
+      error: "Укажите причину смерти только для отмеченной цели созданного Демона.",
+    };
+  }
+  if (overlap && !decision) {
+    return {
+      ok: false,
+      needsDeathSource: true,
+      playerId: overlap,
+      options: ["attack", "discretion"],
+      errorCode: "error.87",
+      error: "Кто убил выбранного игрока: Демон или Яга?",
+    };
+  }
+  const isExtra = (id: string) =>
+    separate && (!step.targetIds?.includes(id) || decision?.source === "discretion");
+  const creator = separate
+    ? state.night.queue.find(
+        (candidate) =>
+          candidate.roleId === "pithag" &&
+          candidate.canKill &&
+          candidate.targetIds?.includes(step.actorId ?? ""),
+      )
+    : null;
   const chosenId = step.targetIds?.[0];
   const currentRedirect = resolvesSvMayorRedirect(ports.rulesetVersion);
   const needsRedirect = Boolean(
@@ -2293,7 +2418,12 @@ export function recordSvOutcome(
   // States r1039: a drunk or poisoned player has no ability, so a poisoned
   // Demon cannot kill anyone. The BMR path already enforces this; the S&V
   // outcome path is the only kill writer for its Demons.
-  if (demon && step.actorId && deathIds.length && isImpaired(state, step.actorId, at)) {
+  if (
+    demon &&
+    step.actorId &&
+    deathIds.some((id) => !isExtra(id)) &&
+    isImpaired(state, step.actorId, at)
+  ) {
     return {
       ok: false,
       errorCode: "error.52",
@@ -2304,8 +2434,8 @@ export function recordSvOutcome(
     const chosenTargets = Array.isArray(step.targetIds) ? step.targetIds.map(String) : [];
     // Fang Gu r3320: "Each night*, choose a player: they die." The Sects &
     // Violets outcome may only repeat the chosen target, and at most the
-    // number the step allows. A Demon the Pit-Hag created may kill any players
-    // that night (Pit-Hag r3326: "you may choose any players to kill").
+    // number the step allows. The Storyteller may record additional
+    // deaths on the Pit-Hag-created Demon's optional wake (Pit-Hag r3326).
     if (!step.arbitraryDeaths && deathIds.some((id) => !chosenTargets.includes(id))) {
       return {
         ok: false,
@@ -2362,13 +2492,14 @@ export function recordSvOutcome(
   if (needsRedirect && redirectId && chosenId) {
     deathIds = [redirectId === "none" ? chosenId : redirectId];
   }
+  const attackId = deathIds.find((id) => !isExtra(id));
   // "Minions you kill ... poison 1 Townsfolk neighbor" (Vigormortis r3318).
   // The legal neighbours are the nearest Townsfolk on each side; the host may
   // name either one, otherwise the clockwise nearest is the default.
   let poisonId: string | null = null;
   let poisonedMinionId: string | null = null;
   if (step.roleId === "vigormortis") {
-    const target = deathIds[0] ? playerById(state, deathIds[0]) : null;
+    const target = attackId ? playerById(state, attackId) : null;
     if (redirectId && options.poisonId != null && roleTeam(target?.roleId || "") !== "minion") {
       return { ok: false, errorCode: "error.56", error: "Выберите Горожанина-соседа." };
     }
@@ -2398,7 +2529,7 @@ export function recordSvOutcome(
   let jumped = false;
   if (step.roleId === "fanggu") {
     const oldDemon = step.actorId ? playerById(state, step.actorId) : null;
-    const target = deathIds[0] ? playerById(state, deathIds[0]) : null;
+    const target = attackId ? playerById(state, attackId) : null;
     if (
       oldDemon &&
       target &&
@@ -2456,12 +2587,15 @@ export function recordSvOutcome(
       reconcilePhilosopherDrunk(state);
     }
   }
-  if (!jumped) {
+  if (!jumped || separate) {
     for (const id of deathIds) {
+      const extra = isExtra(id);
+      if (jumped && !extra) continue;
+      const attackerId = extra ? creator?.actorId : step.actorId;
       // Monk r3257: a protected player is safe from the Demon tonight. The
       // BMR-Fool/Tea Lady/Sailor protections are in `kill`; the Monk's generic
       // protection is not a BMR role, so the S&V death writer checks it here.
-      if (demon && protectionFor(state, id, at)) {
+      if (demon && !extra && protectionFor(state, id, at)) {
         addLog(
           state,
           {
@@ -2482,12 +2616,12 @@ export function recordSvOutcome(
         "ability",
         at,
         {
-          demon,
-          ability: step.roleId || "",
-          ...(step.actorId && recordsAttackSource(ports.rulesetVersion)
-            ? { attackerId: step.actorId }
-            : {}),
-          ...(step.roleId === "vigormortis" && enforcesSvCommandContracts(ports.rulesetVersion)
+          demon: demon && !extra,
+          ability: extra ? "pithag" : step.roleId || "",
+          ...(attackerId && recordsAttackSource(ports.rulesetVersion) ? { attackerId } : {}),
+          ...(!extra &&
+          step.roleId === "vigormortis" &&
+          enforcesSvCommandContracts(ports.rulesetVersion)
             ? { killerBinding: true }
             : {}),
         },

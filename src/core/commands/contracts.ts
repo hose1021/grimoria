@@ -1,7 +1,7 @@
 // Core command surface: what a caller composes, what the engine receives, and
 // the runtime shadow of both. Pure: no DOM, no storage, no React.
 
-import type { ArtistAnswer, SavantTruth } from "../model/types.ts";
+import type { ArtistAnswer, SavantDelivery } from "../model/types.ts";
 
 export const COMMAND_TYPES = [
   "startNight",
@@ -61,6 +61,12 @@ export type CommandType = (typeof COMMAND_TYPES)[number];
 export type Phase = "setup" | "deal" | "seat" | "night" | "day" | "over";
 export type Alignment = "good" | "evil";
 export type InfoRoleId = "washerwoman" | "librarian" | "investigator";
+
+/** Existing S&V Demons attack one player. Bind the answer to that exact seat. */
+export interface TargetDeath {
+  playerId: string;
+  source: "attack" | "discretion";
+}
 
 export interface StepOptions {
   poisonId?: string | null;
@@ -154,6 +160,7 @@ export interface BmrOutcomeOptions {
 }
 
 export interface SvOutcomeOptions {
+  targetDeath?: TargetDeath;
   redirectId?: string | null;
   deathIds?: string[];
   poisonId?: string | null;
@@ -164,6 +171,7 @@ export interface CommandPayloads {
   completeStep: { key: string; options?: StepOptions };
   completeNightStep: {
     key: string;
+    targetDeath?: TargetDeath;
     targetIds?: string[];
     redirectId?: string | null;
     registrations?: Record<string, string>;
@@ -207,7 +215,7 @@ export interface CommandPayloads {
   artistQuestion: { playerId: string; question: string; answer: ArtistAnswer };
   fishermanAdvice: { playerId: string; advice: string };
   alsaahirGuess: { playerId: string; minionIds: string[]; demonIds: string[] };
-  savantVisit: { playerId: string; statements: [string, string]; truth: SavantTruth };
+  savantVisit: { playerId: string } & SavantDelivery;
   recordAbnormal: { playerId: string; reason: string };
   moonchildChoice: { targetId: string };
   recordKlutzChoice: { targetId: string; playerId?: string };
@@ -308,6 +316,7 @@ export const PAYLOAD_SCHEMA = {
   completeStep: { key: requiredString, options: object },
   completeNightStep: {
     key: requiredString,
+    targetDeath: object,
     targetIds: stringArray,
     redirectId: nullableString,
     registrations: object,
@@ -450,7 +459,11 @@ export function validatePayload(
   type: CommandType,
   payload: Record<string, unknown>,
 ): PayloadProblem[] {
-  const schema: Record<string, FieldSpec> = PAYLOAD_SCHEMA[type];
+  // A separate, closed shape keeps missing or mixed legacy fields invalid.
+  const schema: Record<string, FieldSpec> =
+    type === "savantVisit" && payload.spoken === true
+      ? { playerId: requiredString, spoken: ["boolean", true] }
+      : PAYLOAD_SCHEMA[type];
   const problems: PayloadProblem[] = [];
   for (const field of Object.keys(payload)) {
     const spec = schema[field];

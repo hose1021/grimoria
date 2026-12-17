@@ -19,7 +19,7 @@ import {
   tableProjection,
 } from "../../../application/read-models/table.ts";
 import type { JugglerProjection } from "../../../application/read-models/table.ts";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   hasAbility,
   hasTrueAbility,
@@ -46,6 +46,7 @@ import {
   infoText,
   localizeVars,
   normalizeJugglerGuesses,
+  pitHagDemonAlignment,
   redirectChoiceValue,
   roleNameOf,
   stepTitle,
@@ -198,10 +199,26 @@ function StepCard({
   const context = stepContext(state, drafts, step);
   const { draftKey, selected, registrations, given, redirect, derived } = context;
   const info = derived.info;
+  const falseBounty = step.roleId === "bountyhunter" && info.falsifiedSuffix;
+  const falsePlayer = falseBounty || info.sameBalloonistType;
   const { targetsIncomplete, deadImpTarget } = context;
   const needsSetup = Boolean(info.missing);
   const targetIsMayor = context.targetsMayor;
   const stepEffects = derived.effects;
+  const pitHagAlignment = useMemo(
+    () =>
+      pitHagDemonAlignment(step.roleId, context.selectedPlayer, context.payload.roleId, () =>
+        actions.preview({ type: "completeNightStep", payload: context.payload }),
+      ),
+    [actions.preview, step.roleId, view.viewVersion, JSON.stringify(context.payload)],
+  );
+  const pitHagPreview =
+    pitHagAlignment && context.selectedPlayer && context.payload.roleId
+      ? t(pitHagAlignment === "good" ? "ui.pitHagDemonGood" : "ui.pitHagDemonEvil", {
+          name: displayName(context.selectedPlayer, t),
+          role: roleNameOf(context.payload.roleId, ports.roles.byId),
+        })
+      : null;
 
   // Recovery aid: the untouched draft of this step survives a reload. It is
   // not a game mutation, so it never enters the store or the undo history.
@@ -258,7 +275,11 @@ function StepCard({
           </span>
         ) : null}
       </div>
-      {role?.ability ? (
+      {info.sameBalloonistType ? (
+        <p className={ALERT} data-step-note>
+          {t("note.carousel.balloonistFalse")}
+        </p>
+      ) : role?.ability ? (
         <p className="m-0 mt-2 text-[13px] leading-relaxed text-muted">{role.ability}</p>
       ) : null}
       {step.deadTonight ? <p className={`${ALERT} text-danger`}>{t("ui.deadWake")}</p> : null}
@@ -311,11 +332,13 @@ function StepCard({
           <p className={MUTED}>
             {t("ui.chosenTargets", { names: targetNames(selected, state, t) || "—" })}
           </p>
-          {step.noteKey || step.note ? (
+          {!info.sameBalloonistType && (step.noteKey || step.note) ? (
             <p className={MUTED} data-step-note>
-              {step.noteKey
-                ? t(step.noteKey, localizeVars(step.noteVars, ports.roles.byId))
-                : step.note}
+              {falseBounty
+                ? t("note.carousel.bountyhunterFalse")
+                : step.noteKey
+                  ? t(step.noteKey, localizeVars(step.noteVars, ports.roles.byId))
+                  : step.note}
             </p>
           ) : null}
           <div className="grid gap-1">
@@ -430,7 +453,7 @@ function StepCard({
                   </p>
                 ) : null}
               </div>
-            ) : derived.actorImpaired ? (
+            ) : derived.actorImpaired && !falsePlayer ? (
               info.kind === "note" ? null : (
                 <div className="mt-1 grid gap-1.5" data-template>
                   <label className={FIELD_BOX}>
@@ -466,6 +489,7 @@ function StepCard({
                 className="btn"
                 type="button"
                 data-act="show-info"
+                disabled={falsePlayer && !given}
                 data-key={key}
                 onClick={() => actions.openInfo(key)}
               >
@@ -486,9 +510,11 @@ function StepCard({
       ) : null}
 
       <BmrOutcome
+        sourceTarget={context.sourceTarget}
         view={view}
         step={step}
         draftKey={draftKey}
+        pitHagPreview={pitHagPreview}
         deaths={context.payload.deathIds ?? []}
         deathsAreDefault={context.deathsAreDefault}
         poisonChoices={context.poisonChoices}
@@ -565,9 +591,15 @@ function RegistrationStep({
             onChange={(event) => setReg(player.id, value, event.target.checked)}
           />
           <span>
-            {t(
-              value === "good" ? "ui.spyGood" : value === "demon" ? "recluseDemon" : "recluseEvil",
-            )}{" "}
+            {step.roleId === "balloonist"
+              ? t("ui.registerType", { type: t(value) })
+              : t(
+                  value === "good"
+                    ? "ui.spyGood"
+                    : value === "demon"
+                      ? "recluseDemon"
+                      : "recluseEvil",
+                )}{" "}
             — {displayName(player, t)}
           </span>
         </label>
@@ -686,7 +718,11 @@ function GivenSelect({
             drafts.dropGiven(draftKey);
             return;
           }
-          const next = applyGiven(drafts.givens.get(draftKey) || info, raw, kind);
+          const next = applyGiven(
+            kind === "player" ? info : drafts.givens.get(draftKey) || info,
+            raw,
+            kind,
+          );
           if (next) drafts.putGiven(draftKey, next);
         }}
       >
@@ -765,8 +801,10 @@ function BmrOutcome({
   view,
   step,
   draftKey,
+  pitHagPreview,
   deaths,
   deathsAreDefault,
+  sourceTarget,
   deathChoices,
   poisonChoices,
   poisonId,
@@ -776,8 +814,10 @@ function BmrOutcome({
   view: TableView;
   step: NightStep;
   draftKey: string;
+  pitHagPreview: string | null;
   deaths: string[];
   deathsAreDefault: boolean;
+  sourceTarget: string | null;
   deathChoices: string[] | null;
   poisonChoices: string[];
   poisonId: string | null;
@@ -816,6 +856,11 @@ function BmrOutcome({
               ))}
             </select>
           </label>
+          {pitHagPreview ? (
+            <p className={`${MUTED} m-0`} data-pithag-alignment-preview role="status">
+              {pitHagPreview}
+            </p>
+          ) : null}
         </div>
       ) : null}
       {step.roleId === "tinker" ? (
@@ -872,6 +917,10 @@ function BmrOutcome({
                     if (list.length <= minDeaths) return;
                     list.splice(at, 1);
                   }
+                  if (sourceTarget === player.id) {
+                    drafts.dropTargetDeath(draftKey);
+                    drafts.putBmrPoison(draftKey, null);
+                  }
                   drafts.putBmrDeaths(draftKey, list);
                 }}
               >
@@ -893,6 +942,38 @@ function BmrOutcome({
             ) : null}
           </p>
         </div>
+      ) : null}
+      {sourceTarget ? (
+        <fieldset
+          className="grid min-w-0 gap-2 rounded-sm border border-edge p-2"
+          data-death-source-target={sourceTarget}
+        >
+          <legend className="px-1">
+            {t("ui.needDeathSource")}: {targetNames([sourceTarget], state, t)}
+          </legend>
+          <div className="grid grid-cols-2 gap-2">
+            {(["attack", "discretion"] as const).map((source) => {
+              const selected = drafts.targetDeaths.get(draftKey);
+              const active = selected?.playerId === sourceTarget && selected.source === source;
+              return (
+                <button
+                  key={source}
+                  type="button"
+                  className={`${TARGET} min-h-11 ${active ? TARGET_ON : ""}`}
+                  data-death-source={source}
+                  aria-pressed={active}
+                  onClick={() => {
+                    if (active) return;
+                    drafts.putTargetDeath(draftKey, { playerId: sourceTarget, source });
+                    drafts.putBmrPoison(draftKey, null);
+                  }}
+                >
+                  {t(source === "attack" ? "ui.demonAttack" : "ui.pitHagDecision")}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
       ) : null}
       {poisonChoices.length ? (
         <label className={FIELD_BOX}>
@@ -1168,6 +1249,106 @@ export function DayCard({ view, sheet = false }: { view: TableView; sheet?: bool
   );
 }
 
+/** Cerenovus r3329: assess the effort, then decide separately whether to
+ * execute. The chosen verdict itself is the journal reason, not a made-up
+ * account of what the player said. A later breach can still be penalized. */
+function CerenovusReview({
+  view,
+  playerId,
+  effectId,
+  pending,
+  previous,
+}: {
+  view: TableView;
+  playerId: string;
+  effectId: string;
+  pending: boolean;
+  previous: string;
+}) {
+  const { state, actions, ports } = view;
+  const t = ports.strings.t;
+  const [failed, setFailed] = useState(false);
+  const canExecute = state.phase === "night" || (!state.day.execution && !state.day.ended);
+  const decide = (penalty: "execute" | "none", reason: string) => {
+    const result = actions.run({
+      type: "madnessPenalty",
+      payload: { playerId, effectId, penalty, reason },
+    });
+    if (result.status === "allowed") setFailed(false);
+  };
+  return (
+    <>
+      {pending ? (
+        <div className={INLINE}>
+          <button
+            type="button"
+            className="btn"
+            data-cerenovus-verdict="met"
+            onClick={() => decide("none", t("ui.cerenovusMet"))}
+          >
+            {t("ui.cerenovusMet")}
+          </button>
+          <button
+            type="button"
+            className="btn"
+            data-cerenovus-verdict="failed"
+            aria-pressed={failed}
+            onClick={() => setFailed(!failed)}
+          >
+            {t("ui.cerenovusFailed")}
+          </button>
+        </div>
+      ) : (
+        <>
+          <p className={`${MUTED} m-0`}>
+            {previous} · {t("ui.madnessReviewedNone")}
+          </p>
+          {canExecute && !failed ? (
+            <button
+              type="button"
+              className="btn"
+              data-cerenovus-verdict="failed"
+              onClick={() => setFailed(true)}
+            >
+              {t("ui.cerenovusLater")}
+            </button>
+          ) : null}
+        </>
+      )}
+      {failed ? (
+        <>
+          <p className={`${MUTED} m-0`}>{t("ui.cerenovusPenalty")}</p>
+          <div className={INLINE}>
+            {pending ? (
+              <button
+                type="button"
+                className="btn"
+                data-madness-action="none"
+                onClick={() => decide("none", t("ui.cerenovusFailed"))}
+              >
+                {t("ui.madnessNone")}
+              </button>
+            ) : (
+              <button type="button" className="btn" onClick={() => setFailed(false)}>
+                {t("cancel")}
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn"
+              data-madness-action="execute"
+              disabled={!canExecute}
+              onClick={() => decide("execute", t("ui.cerenovusFailed"))}
+            >
+              {t("ui.madnessExecute")}
+            </button>
+          </div>
+        </>
+      ) : null}
+    </>
+  );
+}
+
 /**
  * The day actions that are not role forms: the madness review, the abnormal
  * ability mark, the manual winner (manual scripts only) and the Tinker's
@@ -1268,7 +1449,9 @@ export function DayActionsPanel({ view }: { view: TableView }) {
           data-madness-review
         >
           <span className="label">{t("ui.madnessReviewTitle")}</span>
-          <p className={`${MUTED} m-0`}>{t("ui.madnessReviewHint")}</p>
+          {madnessReviews.some(({ effect }) => effect.madness !== "cerenovus") ? (
+            <p className={`${MUTED} m-0`}>{t("ui.madnessReviewHint")}</p>
+          ) : null}
           {madnessReviews.map(({ effect, playerId, pending }) => {
             const playerName = displayName(playerById(state, playerId), t);
             const harpy = effect.madness === "harpy";
@@ -1286,6 +1469,25 @@ export function DayActionsPanel({ view }: { view: TableView }) {
                   });
             const reason = madnessReasons[effect.id] || "";
             const executed = effect.decidedPenalty === "execute";
+            if (effect.madness === "cerenovus" && !executed) {
+              return (
+                <div
+                  key={effect.id}
+                  className="grid gap-1.5 rounded-sm border border-edge bg-crypt-2 p-2.5"
+                  data-madness-player={playerId}
+                  data-madness-status={pending ? "pending" : "reviewed"}
+                >
+                  <b>{condition}</b>
+                  <CerenovusReview
+                    view={view}
+                    playerId={playerId}
+                    effectId={effect.id}
+                    pending={pending}
+                    previous={String(effect.decidedReason || "")}
+                  />
+                </div>
+              );
+            }
             const killed = harpy && effect.decidedPenalty === "kill";
             const decidedKills = Array.isArray(effect.decidedKillIds)
               ? effect.decidedKillIds.map(String)
@@ -1577,13 +1779,6 @@ export function SlayerPanel({ view, slayerId }: { view: TableView; slayerId: str
   );
 }
 
-const TRUTH_LABEL: Record<SavantTruth, string> = {
-  first: "savantTruthFirst",
-  second: "savantTruthSecond",
-  both: "savantTruthBoth",
-  neither: "savantTruthNeither",
-};
-
 export function ArtistPanel({
   view,
   artistId,
@@ -1755,10 +1950,11 @@ export function SavantPanel({
   const { ports, actions } = view;
   const holder = showHolder ? playerById(view.state, savant.playerId) : null;
   const t = ports.strings.t;
-  const [first, setFirst] = useState("");
-  const [second, setSecond] = useState("");
-  const [truth, setTruth] = useState<SavantTruth>(savant.choices[0] ?? "first");
-  const chosen = savant.choices.includes(truth) ? truth : (savant.choices[0] ?? "first");
+  const hint = savant.choices.includes("both")
+    ? "savantImpairedHint"
+    : savant.choices.includes("neither")
+      ? "savantVortoxHint"
+      : "savantHint";
   return (
     <div
       className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5"
@@ -1768,55 +1964,17 @@ export function SavantPanel({
         {t("savant")}
         {holder ? ` · ${holder.seat} · ${displayName(holder, t)}` : ""}
       </span>
-      <p className={MUTED}>{t("savantHint")}</p>
-      <label className="grid gap-1 text-[13px]">
-        {t("savantFirstStatement")}
-        <input
-          className="field"
-          value={first}
-          data-savant-first
-          onChange={(event) => setFirst(event.target.value)}
-        />
-      </label>
-      <label className="grid gap-1 text-[13px]">
-        {t("savantSecondStatement")}
-        <input
-          className="field"
-          value={second}
-          data-savant-second
-          onChange={(event) => setSecond(event.target.value)}
-        />
-      </label>
-      <label className="grid gap-1 text-[13px]">
-        {t("savantTruth")}
-        <select
-          className="field"
-          value={chosen}
-          data-savant-truth
-          onChange={(event) => setTruth(event.target.value as SavantTruth)}
-        >
-          {savant.choices.map((choice) => (
-            <option key={choice} value={choice}>
-              {t(TRUTH_LABEL[choice])}
-            </option>
-          ))}
-        </select>
-      </label>
+      <p className={MUTED}>{t(hint)}</p>
       <button
         className="btn"
         type="button"
         data-act="savant-visit"
-        disabled={!first.trim() || !second.trim()}
-        onClick={() => {
-          const result = actions.run({
+        onClick={() =>
+          actions.run({
             type: "savantVisit",
-            payload: { playerId: savant.playerId, statements: [first, second], truth: chosen },
-          });
-          if (result.status === "allowed") {
-            setFirst("");
-            setSecond("");
-          }
-        }}
+            payload: { playerId: savant.playerId, spoken: true },
+          })
+        }
       >
         {t("recordSavant")}
       </button>

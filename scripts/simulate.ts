@@ -939,13 +939,21 @@ function oracleAfter(
     }
   }
   if (type === "completeNightStep" && step) {
-    if (step.roleId === "bountyhunter" && actorIsRole && !vortox && noRegistrationPlayers(before)) {
+    if (
+      step.roleId === "bountyhunter" &&
+      (actorIsRole || vortox) &&
+      noRegistrationPlayers(before)
+    ) {
       const value = typeof stepGiven?.value === "string" ? stepGiven.value : null;
-      const chosen = value ? before.players[value] : null;
-      const legal = Boolean(
-        chosen && (teamOf(before, chosen.id) === "evil" || chosen.roleId === "recluse"),
+      // Compare to the recorded team, never to the engine's proposed list.
+      // Vortox r3316 still applies to a poisoned Bounty Hunter.
+      const expected = vortox ? "good" : "evil";
+      oracleCheck(
+        host,
+        vortox ? "SNV-VORTOX-02" : "CAR-BOUNTYHUNTER-01",
+        value !== null && teamOf(before, value) === expected,
+        "bounty hunter expected " + expected + ", chose " + String(value),
       );
-      oracleCheck(host, "CAR-BOUNTYHUNTER-01", legal, "bounty hunter chose " + String(value));
       const prior = journalGivenValues(before, "bountyhunter");
       oracleCheck(
         host,
@@ -963,7 +971,12 @@ function oracleAfter(
         "general answer " + String(value),
       );
     }
-    if (step.roleId === "balloonist" && actorIsRole && !vortox) {
+    if (
+      step.roleId === "balloonist" &&
+      (actorIsRole ||
+        (vortox && step.actorId && before.players[step.actorId]?.roleId === "balloonist")) &&
+      (!vortox || noRegistrationPlayers(before))
+    ) {
       const value = typeof stepGiven?.value === "string" ? stepGiven.value : null;
       const prior = journalGivenValues(before, "balloonist");
       const previousId = prior.at(-1) ?? null;
@@ -976,7 +989,7 @@ function oracleAfter(
           oracleCheck(
             host,
             "CAR-BALLOONIST-01",
-            roleTeam(previousRole) !== roleTeam(currentRole),
+            (roleTeam(previousRole) === roleTeam(currentRole)) === vortox,
             `balloonist ${previousId}:${previousRole} then ${value}:${currentRole}`,
           );
         else oracleCheck(host, "CAR-BALLOONIST-01", true, "balloonist seat without a character");
@@ -1006,7 +1019,31 @@ function oracleAfter(
         distinct &&
         (targets.length === 0 || targets.length === 3);
       oracleCheck(host, "CAR-ALHADIKHIA-01", legal, "alhadikhia targets " + targets.join(","));
-      if (
+      // Check straightforward impairment independently of the engine. A
+      // suspended source is not enough evidence to predict either outcome.
+      const impaired =
+        !soberActor &&
+        before.effects.some((effect) => {
+          if (
+            effect.targetId !== step.actorId ||
+            !effectInWindow(before, effect) ||
+            (effect.kind !== "poison" && effect.kind !== "drunk")
+          )
+            return false;
+          if (effect.permanent || effect.onDeath) return true;
+          const source = effect.sourceId ? before.players[effect.sourceId] : null;
+          return source?.alive && obviouslySober(before, source.id);
+        });
+      if (targets.length === 3 && impaired) {
+        oracleCheck(
+          host,
+          "CAR-ALHADIKHIA-02",
+          targets.every((id) => state.players[id]?.alive === before.players[id]?.alive) &&
+            state.deaths.length === before.deaths.length,
+          "impaired Al-Hadikhia changed a life status: " + targets.join(","),
+        );
+      } else if (
+        soberActor &&
         targets.length === 3 &&
         targets.every((id) => before.players[id]) &&
         !hasProtectionRoles(before, targets)

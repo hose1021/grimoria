@@ -257,6 +257,65 @@ publish()                 new snapshot, viewVersion + 1, notify
 migration, the v3 default-name cleanup, stable player ids and `state.order` are
 unchanged; the store and the model own them.
 
+### Addendum: Replay metadata for shared Marionette introductions (#902)
+
+Both v0.22.3 and v0.22.4 could write the same ruleset identity and command
+journal for the first night, while addressing the Minion introduction to
+different players. If another Minion was present, the journal's introduction
+key does not identify the recipients.
+
+A v4 backup whose first-night queue proves the completed v0.22.3 introduction
+is re-exported with one optional `legacySharedMarionette: true` on that
+specific journal entry. The importer rebuilds the older queue from the known
+rules, checks the introduction command's fingerprint, and compares the full
+canonical saved state. It does not copy recipients supplied in the backup into
+a live prompt. Removing or undoing the entry removes the metadata with it.
+Pending prompts that were never shown do not need this metadata; they resume
+under the corrected wake order. Recorded prompts are not repeated or moved.
+After a recorded introduction, only the Demon's still-pending private card
+adds the Marionette's identity.
+
+The storage key `pg.game.v4`, envelope version, ruleset identity, commands and
+fingerprints are unchanged. Readers that predate this metadata can parse it;
+whether they can *play* the game still depends on whether their engine
+reconstructs the saved queue. A never-played old backup resumes with a corrected
+queue, so its new export is not a rollback to v0.22.3. The original backup is
+not changed. The metadata is not part of any player or public projection.
+
+Missing metadata does not prove old recipients. On a later-night backup that
+has lost the evidence, importing a reproducible saved state cannot recover
+which version showed the original card. This exception does not infer that
+history. The regression uses both tagged releases and a Marionette and Baron:
+by night two their unmarked journals and canonical states are identical.
+
+### Addendum: Replay metadata for played small-table Marionette saves (#904)
+
+At five or six seats there is no team-introduction command to distinguish
+v0.22.3 from v0.22.4. Published files can have byte-identical command journals
+and a different first-night queue. The queue also participates in the command
+seed, so removing the masked wake after replay changes recorded log or outcome
+identities instead of reproducing the game.
+
+- Before an action was recorded, match the known old pending queue and use the
+  corrected queue, with no extra journal field.
+- Prefer ordinary replay when it reproduces the supplied state. Otherwise, for
+  a first-night snapshot, prove the original starter and recorded completed
+  step, verify the command fingerprints, and rebuild the old queue before any
+  subsequent command. The entire canonical state and the log and corrections
+  must match. Only then record the optional `legacySmallMarionette: true` on
+  the proven starter. This does not change what a player was shown, and it
+  does not insert a retroactive Librarian wake.
+- Later replay keeps the proved queue selection. On marked reload or explicit
+  import, validate the historical witness, the fingerprints and the audit.
+  The historical prefix stops undo from erasing its witness without affecting
+  undo of new turns. If an original unmarked later snapshot has lost its
+  first-night evidence, do not infer a historical queue from the commands.
+- The `pg.game.v4` key, format version, ruleset identity, commands and
+  fingerprints are unchanged. The original file is not edited. Because a
+  compatible older v0.22.3 reader ignores the metadata and already knows the
+  old queue, it can still open a re-export of the proved old snapshot before
+  newer commands are recorded; v0.22.4 still cannot reconstruct the old queue.
+
 ## Facade
 
 `src/entry/store.ts` exports what the screens use: live `state`, `subscribe`,

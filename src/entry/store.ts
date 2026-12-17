@@ -36,6 +36,7 @@ const game = createGameStore({
 
 export const state = game.state;
 export const loadStatus = game.loadStatus;
+export const previewDuplicateCopy = game.previewDuplicateCopy;
 
 export function getSnapshot(): GameSnapshot {
   return game.getSnapshot();

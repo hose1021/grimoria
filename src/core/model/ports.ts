@@ -6,6 +6,8 @@
 export interface CommandExecutionContext {
   // Recorded commands carry their version; direct calls use current behavior.
   readonly rulesetVersion?: string;
+  // Set by journal playback, never by a command payload or a saved game.
+  readonly replaying?: boolean;
   readonly clock: { readonly now: () => string };
   readonly rng: { readonly next: () => number };
   readonly idFactory: { readonly suffix: (length: number) => string };

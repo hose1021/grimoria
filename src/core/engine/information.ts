@@ -2,6 +2,7 @@ import type { GameState, InfoPair, NightStep, Player, RoleId } from "../model/ty
 
 type Registrations = Record<string, string>;
 type InfoOptions = {
+  given?: Record<string, unknown>;
   targetIds?: string[];
   registrations?: Registrations;
   /** The Gambler's guess, when the step names a character as well as a player. */
@@ -27,6 +28,8 @@ export type InfoResult = {
   shown?: { playerId: string; roleId: RoleId | null }[];
   /** Runs of false information end with the shared Storyteller suffix. */
   falsifiedSuffix?: boolean;
+  /** The Vortox forces a same-type player choice, never a free-text answer. */
+  sameBalloonistType?: boolean;
   /** An impaired actor may receive false or true information; not mandatory. */
   mayBeFalseSuffix?: boolean;
   missing?: boolean;
@@ -43,10 +46,17 @@ export type InfoResult = {
 // Trouble Brewing domain: information. No DOM or persistence.
 import { ALL_ROLES, roleTeam } from "../model/rules.ts";
 import { orderedPlayers, playerById } from "../model/state.ts";
+import { oldMarionetteRecipient } from "./legacy-marionette.ts";
 
 import { nightAt } from "./context.ts";
 import { isImpaired } from "./effects.ts";
-import { characterChoices, informationFacts } from "./information-facts.ts";
+import { registrationError } from "./host-choice.ts";
+import {
+  alignmentOf,
+  characterChoices,
+  informationFacts,
+  previousBalloonistType,
+} from "./information-facts.ts";
 export {
   alignmentOf,
   registersAsDemon,
@@ -66,6 +76,8 @@ import { systemPorts } from "../model/ports.ts";
 import {
   answersZeroForAnyRole,
   falsifiesForeignVortoxInfo,
+  filtersBountyHunterAnswers,
+  filtersBalloonistAnswers,
   revalidatesLibrarianZero,
 } from "./command-versions.ts";
 import { svInfoForStep, vortoxFalsifies } from "./sv.ts";
@@ -355,6 +367,16 @@ function isTrueAnswer(info: InfoResult, option: unknown): boolean {
   return info.roleId != null && String(option) === String(info.roleId);
 }
 
+/** No previous reveal means there is no type to compare. Leave the first wake alone. */
+export function vortoxBalloonistType(state: GameState, step: NightStep, version?: string) {
+  return step.roleId === "balloonist" &&
+    state.night.number > 1 &&
+    filtersBalloonistAnswers(version) &&
+    vortoxFalsifies(state, step.roleId)
+    ? previousBalloonistType(state)
+    : null;
+}
+
 /**
  * Vortox r3316: "Townsfolk abilities yield false info." The Sects & Violets
  * path falsifies its own answers. This guard covers a Trouble Brewing or Bad
@@ -373,6 +395,25 @@ function crossEditionVortoxInfo(
   const role = step.roleId;
   if (!role || step.sv) return info;
   if (!falsifiesForeignVortoxInfo(ports.rulesetVersion)) return info;
+  // Balloonist r3392: every different type would be true. Vortox r3316
+  // requires the same type even when the Balloonist is drunk or poisoned.
+  const required = vortoxBalloonistType(state, step, ports.rulesetVersion);
+  if (required) {
+    const registrations = options.registrations ?? step.registrations ?? {};
+    return {
+      kind: "player",
+      impaired: info.impaired ?? false,
+      needsChoice: true,
+      options: state.order.filter((id) => {
+        const type = registrations[id];
+        if (type && !registrationError(state, { [id]: type }, required)) return true;
+        return roleTeam(state.players[id]?.roleId ?? "") === required;
+      }),
+      sameBalloonistType: true,
+      falsifiedSuffix: true,
+      mayBeFalseSuffix: false,
+    };
+  }
   if (!["number", "yes-no", "one-of-two", "character", "player"].includes(info.kind)) return info;
   if (!vortoxFalsifies(state, role)) return info;
   // Ask the role's own impaired branch for every value it may show, then drop
@@ -394,6 +435,28 @@ function crossEditionVortoxInfo(
       pair: [],
       needsChoice: true,
       options: possible.length ? possible : answerDomain(state, info),
+      falsifiedSuffix: true,
+      mayBeFalseSuffix: false,
+    };
+  }
+  // Bounty Hunter r3396 asks about alignment, not a single true player.
+  // The role's domain already excludes earlier reveals. Filter that domain
+  // by this wake's registrations even for a poisoned Hunter (Vortox r3316).
+  if (
+    role === "bountyhunter" &&
+    info.kind === "player" &&
+    filtersBountyHunterAnswers(ports.rulesetVersion)
+  ) {
+    const registrations = options.registrations ?? step.registrations ?? {};
+    return {
+      ...info,
+      value: undefined,
+      needsChoice: true,
+      options: offered.filter(
+        (id) =>
+          typeof id === "string" &&
+          alignmentOf(state, playerById(state, id), registrations) === "good",
+      ),
       falsifiedSuffix: true,
       mayBeFalseSuffix: false,
     };
@@ -435,7 +498,7 @@ function rawInfoForStep(
   ports: CommandExecutionContext = systemPorts,
 ): InfoResult {
   if (step.bmr) return bmrInfoForStep(state, step, options, ports);
-  if (step.sv) return svInfoForStep(state, step, options, ports.rulesetVersion);
+  if (step.sv) return svInfoForStep(state, step, options, ports.rulesetVersion, ports.replaying);
   const role = step.roleId;
 
   if (step.kind === "system") {
@@ -444,7 +507,12 @@ function rawInfoForStep(
         kind: "demon-info",
         bluffs: step.bluffs || [],
         lunaticId: (step.lunaticId as string | null | undefined) ?? null,
-        marionetteId: typeof step.marionetteId === "string" ? step.marionetteId : null,
+        // Old completed Minion info is historical; only supplement the
+        // still-pending private Demon card without rewriting a recorded answer.
+        marionetteId:
+          typeof step.marionetteId === "string"
+            ? step.marionetteId
+            : oldMarionetteRecipient(state, step, true),
       };
     }
     if (step.system === "minioninfo") {

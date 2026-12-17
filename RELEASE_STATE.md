@@ -2,9 +2,26 @@
 
 Canonical handoff for the owner-controlled release. Updated 2026-12-17.
 
-## Current state
+## Grimoria 1.0.1 release handoff (#921)
 
-- Published: Grimoria 1.0.0 on `main` at `1b569ec1be0281ae9b67f70a37f61a2bc69f6cbf`, annotated tag `v1.0.0` (tag object `55a2e8b50704d82fd877411ca853aefc6018f855`), the GitHub Release published 2026-12-16T22:56:29Z at https://github.com/hose1021/grimoria/releases/tag/v1.0.0, a successful Pages deployment from the same commit (run `49925925499`; deployed version `1.0.0` verified at https://hose1021.github.io/grimoria/), back-merged into `dev` at `3fc3cd84a849962d086cf319b971b79956d83c19`.
+- Published: Grimoria 1.0.1 is the prepared target for the owner-controlled release. This handoff is not evidence that the version was published.
+- Status: Grimoria 1.0.1 has not been published. Preparing this review does not authorize merging into main. No tag, GitHub Release or Pages deployment for 1.0.1 is recorded.
+- Last actually published: Grimoria 1.0.0 on `main` at `1b569ec1be0281ae9b67f70a37f61a2bc69f6cbf`, annotated tag `v1.0.0` (tag object `55a2e8b50704d82fd877411ca853aefc6018f855`), the GitHub Release published 2026-12-16T22:56:29Z at https://github.com/hose1021/grimoria/releases/tag/v1.0.0, a successful Pages deployment from the same commit (run `49925925499`; deployed version `1.0.0` verified at https://hose1021.github.io/grimoria/), back-merged into `dev` at `3fc3cd84a849962d086cf319b971b79956d83c19`.
+- Scope: Save import and replay repairs, rules corrections and simpler existing Storyteller decisions. New games use ruleset `tb-bmr-snv-2026-12-17.8`. The save schema version, storage key and dependencies are unchanged.
+- Verification: verify the exact release head against main. The #918 audit covered 33 proven old AL VS AL small-table backups and 33 later controls; this is not a claim about every legacy journal. See the release PR for actual observed results. No new soak, field games or cross-browser claims.
+
+## Release checklist 1.0.1
+
+- [x] Prepare the release metadata for owner review.
+- [ ] Verify all ten GitHub checks on the exact release pull request head and test save import and offline use.
+- [ ] Obtain explicit approval before merging into main and triggering Pages.
+- [ ] Verify the merged commit's checks and that Pages serves the new version.
+- [ ] Tag and publish the GitHub Release from the verified merge commit where authorized.
+- [ ] Record actual publication evidence and sync main back to dev.
+
+## Published baseline 1.0.0 (historical)
+
+- Grimoria 1.0.0 was published on `main` at `1b569ec1be0281ae9b67f70a37f61a2bc69f6cbf`, annotated tag `v1.0.0` (tag object `55a2e8b50704d82fd877411ca853aefc6018f855`), the GitHub Release published 2026-12-16T22:56:29Z at https://github.com/hose1021/grimoria/releases/tag/v1.0.0, a successful Pages deployment from the same commit (run `49925925499`; deployed version `1.0.0` verified at https://hose1021.github.io/grimoria/), back-merged into `dev` at `3fc3cd84a849962d086cf319b971b79956d83c19`.
 - 1.0.0 is the first stable release: 82 implemented characters across the four bundled scenarios and supported mixed scripts, with complete RU/EN/AZ localization, offline assets, persistence/replay and privacy protections, and the reviewed audit follow-up fixes (#870–#873).
 - New games use ruleset `tb-bmr-snv-2026-12-16.2`; earlier journal identities keep their recorded behavior.
 - Previous release, historical and not current: Grimoria 0.22.4 on `main` at `8fad996d`, annotated tag `v0.22.4` (tag object `35dbde2d`), the GitHub Release published 2026-12-15T18:14:35Z at https://github.com/hose1021/grimoria/releases/tag/v0.22.4, a successful Pages deployment from the same commit (run 49612296474), back-merged into `dev` at `d95ec8f8`.
