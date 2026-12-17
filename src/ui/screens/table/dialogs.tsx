@@ -6,11 +6,11 @@ import { useRef, useState } from "react";
 import {
   daySweetheartProjection,
   seatProjection,
-  stepProjection,
   tableProjection,
 } from "../../../application/read-models/table.ts";
 import { hasAbility, orderedPlayers, playerById, realTeamOf } from "../../../core/model/state.ts";
 import { roleTeam } from "../../../core/model/rules.ts";
+import { importReason } from "../../i18n/strings.ts";
 import { DialogClose } from "../../components/dialog.tsx";
 import { ShellDialog } from "./dialog-shell.tsx";
 import { TableRuleButton } from "./rule-sheet.tsx";
@@ -22,13 +22,14 @@ import {
   grimoirePairs,
   guideForStep,
   previewIdentity,
+  rejectionOf,
   rejectionText,
   roleNameOf,
   cardRoleId,
   shownCardText,
   stepTitle,
 } from "./helpers.ts";
-import type { StepInfo } from "./helpers.ts";
+import type { Rejection, StepInfo } from "./helpers.ts";
 import { EffectBadges, ConsequenceList, PanelHead, PlayerCardShell, RoleToken } from "./parts.tsx";
 import { DayActionsPanel, DayCard, NightCard, SlayerPanel } from "./cards.tsx";
 import { DayPanel, QueuePanel, SidePanel } from "./frame.tsx";
@@ -38,7 +39,7 @@ import { correctionContext } from "./handoff.ts";
 import { copyBackup } from "./copy-backup.ts";
 import { seatBadges, SEAT_BADGE_KEY } from "./ring.ts";
 import type { TableView } from "./view.ts";
-import { CHIPS, FIELD_BOX, GRIMOIRE, INLINE, MUTED, WARNING } from "./styles.ts";
+import { ALERT, ALERT_BAD, CHIPS, FIELD_BOX, GRIMOIRE, INLINE, MUTED, WARNING } from "./styles.ts";
 
 export function Overlays({ view }: { view: TableView }) {
   switch (view.drafts.overlay) {
@@ -192,14 +193,9 @@ function PlayerInfoCard({ view }: { view: TableView }) {
       </PlayerCardShell>
     );
   }
-  const draftKey = `${state.createdAt}:${state.night.number}:${step.key}`;
-  const derived = stepProjection(state, step, {
-    targetIds: drafts.targets.get(draftKey) || [],
-    registrations: drafts.registrations.get(draftKey) || {},
-  });
+  const { derived, given: draftGiven } = stepContext(state, drafts, step);
   // The draft and the command are one answer. Once the step is recorded the
   // draft is gone, so the card reads the answer the engine stored.
-  const draftGiven = drafts.givens.get(draftKey);
   const recorded = (step.given as StepInfo | null | undefined) || undefined;
   const shown = draftGiven || recorded || derived.info;
   const given = draftGiven || recorded;
@@ -1046,6 +1042,7 @@ function CorrectionDialog({ view }: { view: TableView }) {
   const { state, drafts, ports, actions } = view;
   const t = ports.strings.t;
   const players = orderedPlayers(state);
+  const [failure, setFailure] = useState("");
   const current = drafts.correction;
   if (!current) return null;
   const stillCurrent = () => {
@@ -1054,7 +1051,10 @@ function CorrectionDialog({ view }: { view: TableView }) {
     return false;
   };
   const selected = playerById(state, current.playerId);
-  const update = (patch: Partial<typeof current>) => drafts.setCorrection({ ...current, ...patch });
+  const update = (patch: Partial<typeof current>) => {
+    setFailure("");
+    drafts.setCorrection({ ...current, ...patch });
+  };
   const apply = () => {
     if (!stillCurrent()) return;
     if (!current.reason.trim()) {
@@ -1083,6 +1083,11 @@ function CorrectionDialog({ view }: { view: TableView }) {
                   : { kind: "clear-winner" as const, reason: current.reason };
     const result = actions.run({ type: "manualCorrection", payload: { change } });
     if (result.status === "allowed") actions.closeOverlay();
+    else {
+      // The host cannot see the table's rejection banner behind the modal.
+      setFailure(rejectionText(rejectionOf(result), t));
+      actions.dismissRejection();
+    }
   };
   return (
     <ShellDialog
@@ -1092,21 +1097,28 @@ function CorrectionDialog({ view }: { view: TableView }) {
       description={t("correctionHint")}
       closeLabel={t("close")}
       footer={
-        <div className={`${INLINE} mt-3`}>
-          <button
-            className="btn btn--accent"
-            type="button"
-            data-act="apply-correction"
-            onClick={apply}
-          >
-            {t("apply")}
-          </button>
-          <DialogClose>
-            <button className="btn" type="button" data-act="close" onClick={actions.closeOverlay}>
-              {t("cancel")}
+        <>
+          {failure ? (
+            <p role="alert" className={WARNING}>
+              {failure}
+            </p>
+          ) : null}
+          <div className={`${INLINE} mt-3`}>
+            <button
+              className="btn btn--accent"
+              type="button"
+              data-act="apply-correction"
+              onClick={apply}
+            >
+              {t("apply")}
             </button>
-          </DialogClose>
-        </div>
+            <DialogClose>
+              <button className="btn" type="button" data-act="close" onClick={actions.closeOverlay}>
+                {t("cancel")}
+              </button>
+            </DialogClose>
+          </div>
+        </>
       }
     >
       <label className={FIELD_BOX}>
@@ -1352,8 +1364,76 @@ function ExportDialog({ view }: { view: TableView }) {
 }
 
 function ImportDialog({ view }: { view: TableView }) {
+  const [failure, setFailure] = useState<Rejection | null>(null);
   const { drafts, ports, actions } = view;
   const t = ports.strings.t;
+  const [recovery, setRecovery] = useState(() =>
+    drafts.importText ? null : ports.previewDuplicateCopy(),
+  );
+  const [downloaded, setDownloaded] = useState(false);
+  if (recovery) {
+    const ready = recovery.status === "ready";
+    const download = () => {
+      if (!ready) return;
+      const text = recovery.download(t("ui.copyReason"));
+      if (!text) {
+        setRecovery({ status: "unavailable" });
+        return;
+      }
+      const anchor = document.createElement("a");
+      anchor.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+      anchor.download = "grimoria-recovered.json";
+      anchor.click();
+      URL.revokeObjectURL(anchor.href);
+      setDownloaded(true);
+    };
+    return (
+      <ShellDialog
+        open
+        title={t("ui.checkSavedCopy")}
+        closeLabel={t("close")}
+        onClose={actions.closeOverlay}
+        footer={
+          <div className={INLINE}>
+            {ready ? (
+              <button
+                type="button"
+                className="btn btn--accent"
+                data-act="download-duplicate-copy"
+                onClick={download}
+              >
+                {t("ui.downloadSavedCopy")}
+              </button>
+            ) : null}
+            <button
+              className="btn"
+              type="button"
+              data-act="back-to-import"
+              onClick={() => {
+                setRecovery(null);
+                setDownloaded(false);
+              }}
+            >
+              {t("import")}
+            </button>
+          </div>
+        }
+      >
+        <p data-duplicate-preview role={ready ? "status" : "alert"}>
+          {ready
+            ? t("ui.duplicatePreview", {
+                first: recovery.existingSeat,
+                second: recovery.correctedSeat,
+                role: roleNameOf(recovery.duplicate, ports.roles.byId),
+                previous: roleNameOf(recovery.previous, ports.roles.byId),
+              })
+            : t("ui.duplicateUnavailable")}
+        </p>
+        {ready ? <p className={WARNING}>{t("exportWarning")}</p> : null}
+        {downloaded ? <p role="status">{t("ui.copyDownloaded")}</p> : null}
+      </ShellDialog>
+    );
+  }
   return (
     <ShellDialog
       open
@@ -1366,7 +1446,16 @@ function ImportDialog({ view }: { view: TableView }) {
             className="btn btn--accent"
             type="button"
             data-act="apply-import"
-            onClick={actions.applyImport}
+            onClick={() => {
+              const proposal = ports.previewDuplicateCopy(drafts.importText);
+              if (proposal) {
+                setFailure(null);
+                setRecovery(proposal);
+                return;
+              }
+              const rejection = actions.applyImport();
+              if (rejection) setFailure(rejection);
+            }}
           >
             {t("apply")}
           </button>
@@ -1383,9 +1472,31 @@ function ImportDialog({ view }: { view: TableView }) {
         className="field min-h-[220px] w-full resize-y font-mono text-[12px]"
         data-import-text
         placeholder={t("importLabel")}
+        aria-label={t("importLabel")}
+        aria-describedby={failure ? "import-reason" : undefined}
+        aria-invalid={failure ? true : undefined}
         value={drafts.importText}
-        onChange={(event) => drafts.setImportText(event.target.value)}
+        onChange={(event) => {
+          setFailure(null);
+          drafts.setImportText(event.target.value);
+        }}
       />
+      {failure ? (
+        <div className={`${ALERT} ${ALERT_BAD} wrap-anywhere`} data-rejection>
+          <p id="import-reason" className="my-1" role="alert">
+            <b>{t("importError")}</b>{" "}
+            {failure.text !== t("importError") ? importReason(rejectionText(failure, t), t) : null}
+          </p>
+          <button
+            type="button"
+            className="btn"
+            data-act="dismiss-rejection"
+            onClick={() => setFailure(null)}
+          >
+            {t("ui.dismiss")}
+          </button>
+        </div>
+      ) : null}
     </ShellDialog>
   );
 }

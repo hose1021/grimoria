@@ -4,7 +4,7 @@
 // without importing the dispatcher and closing a cycle.
 import type { DeadAt, GameState, Player, RoleId } from "../model/types.ts";
 
-import { SUPPORTED_ROLES, roleTeam } from "../model/rules.ts";
+import { ALL_ROLES, SUPPORTED_ROLES, roleTeam } from "../model/rules.ts";
 import { playerById, realTeamOf, executionDeathForDay, registersAlive } from "../model/state.ts";
 
 import { aliveNeighbors } from "./context.ts";
@@ -98,6 +98,14 @@ export function characterChoices(
   // keeps every supported character.
   const scriptRoles = state.script?.roles?.length ? state.script.roles : SUPPORTED_ROLES;
   if (actorImpaired) return scriptRoles.slice();
+  return registrationChoices(state, targetId, scriptRoles);
+}
+
+function registrationChoices(
+  state: GameState,
+  targetId: string,
+  scriptRoles: readonly RoleId[],
+): RoleId[] {
   const player = playerById(state, targetId);
   if (!player) return [];
   // A drunk or poisoned Spy or Recluse has no registration to show.
@@ -230,6 +238,8 @@ export function informationFacts(
     registrations: Registrations;
     impaired: boolean;
     at: DeadAt;
+    /** v0.22.2 offered all supported tokens but only Trouble Brewing registrations. */
+    legacyDreamer?: boolean;
     /** The validated Evil Twin pair, when the caller's engine path has one. */
     twins?: InformationContext["twins"];
     /** The ruleset the command was recorded under. */
@@ -293,9 +303,12 @@ export function informationFacts(
     shownBalloonistIds: balloonistShows(state),
     // The seat's own character and, for a sober and healthy Spy or Recluse,
     // the characters it might register as, whatever the acting player's state.
-    mayRegisterAsCharacters: (playerId) => characterChoices(state, playerId),
+    mayRegisterAsCharacters: (playerId) =>
+      query.legacyDreamer
+        ? registrationChoices(state, playerId, ALL_ROLES)
+        : characterChoices(state, playerId),
     actualRoleOf: (playerId) => playerById(state, playerId)?.roleId ?? null,
     hasPlayer: (playerId) => playerById(state, playerId) != null,
-    scriptRoleIds: state.script?.roles ?? [],
+    scriptRoleIds: query.legacyDreamer ? SUPPORTED_ROLES : (state.script?.roles ?? []),
   };
 }

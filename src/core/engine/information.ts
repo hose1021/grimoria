@@ -2,6 +2,7 @@ import type { GameState, InfoPair, NightStep, Player, RoleId } from "../model/ty
 
 type Registrations = Record<string, string>;
 type InfoOptions = {
+  given?: Record<string, unknown>;
   targetIds?: string[];
   registrations?: Registrations;
   /** The Gambler's guess, when the step names a character as well as a player. */
@@ -47,7 +48,7 @@ import { oldMarionetteRecipient } from "./legacy-marionette.ts";
 
 import { nightAt } from "./context.ts";
 import { isImpaired } from "./effects.ts";
-import { characterChoices, informationFacts } from "./information-facts.ts";
+import { alignmentOf, characterChoices, informationFacts } from "./information-facts.ts";
 export {
   alignmentOf,
   registersAsDemon,
@@ -67,6 +68,7 @@ import { systemPorts } from "../model/ports.ts";
 import {
   answersZeroForAnyRole,
   falsifiesForeignVortoxInfo,
+  filtersBountyHunterAnswers,
   revalidatesLibrarianZero,
 } from "./command-versions.ts";
 import { svInfoForStep, vortoxFalsifies } from "./sv.ts";
@@ -399,6 +401,28 @@ function crossEditionVortoxInfo(
       mayBeFalseSuffix: false,
     };
   }
+  // Bounty Hunter r3396 asks about alignment, not a single true player.
+  // The role's domain already excludes earlier reveals. Filter that domain
+  // by this wake's registrations even for a poisoned Hunter (Vortox r3316).
+  if (
+    role === "bountyhunter" &&
+    info.kind === "player" &&
+    filtersBountyHunterAnswers(ports.rulesetVersion)
+  ) {
+    const registrations = options.registrations ?? step.registrations ?? {};
+    return {
+      ...info,
+      value: undefined,
+      needsChoice: true,
+      options: offered.filter(
+        (id) =>
+          typeof id === "string" &&
+          alignmentOf(state, playerById(state, id), registrations) === "good",
+      ),
+      falsifiedSuffix: true,
+      mayBeFalseSuffix: false,
+    };
+  }
   const falseOptions = offered.filter((option) => !isTrueAnswer(info, option));
   return {
     ...info,
@@ -436,7 +460,7 @@ function rawInfoForStep(
   ports: CommandExecutionContext = systemPorts,
 ): InfoResult {
   if (step.bmr) return bmrInfoForStep(state, step, options, ports);
-  if (step.sv) return svInfoForStep(state, step, options, ports.rulesetVersion);
+  if (step.sv) return svInfoForStep(state, step, options, ports.rulesetVersion, ports.replaying);
   const role = step.roleId;
 
   if (step.kind === "system") {

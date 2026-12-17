@@ -22,6 +22,8 @@ export const role = {
             errorCode: "error.69",
             error: "Савант уже посещал ведущего в этот день.",
           };
+        // The Storyteller speaks both statements privately; no truth is inferred.
+        if (context.spoken) return { ok: true, spoken: true };
         const first = String(context.statements?.[0] ?? "").trim();
         const second = String(context.statements?.[1] ?? "").trim();
         if (!first || !second)

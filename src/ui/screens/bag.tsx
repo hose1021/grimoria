@@ -1018,6 +1018,8 @@ export function BagScreen() {
     setLibrary(loaded.library);
     if (!loaded.ok)
       setLibraryError(t(loaded.error === "damaged" ? "bag.libraryDamaged" : "bag.importFail"));
+    // Merely opening the bag must not seed over a rejected primary (#893).
+    if (ports.game.getSnapshot().duplicateSave) return;
     if (!state.setup.roles.length && scriptRoles.length >= 5) {
       const bag = tryRandomBag(state.setup.count);
       if (bag) applyBag(bag, true);

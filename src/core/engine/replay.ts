@@ -142,7 +142,7 @@ export function replay(journal: GameJournal, runtime: Runtime = defaultRuntime):
   let restoredSharedIntro = false;
   const events: DomainEvent[] = [];
   for (const entry of journal.entries) {
-    const result = applyCommand(state, commandOf(entry), runtime);
+    const result = applyCommand(state, commandOf(entry), runtime, "replay");
     if (result.status !== "allowed") {
       return {
         ok: false,
@@ -192,6 +192,10 @@ export function replay(journal: GameJournal, runtime: Runtime = defaultRuntime):
         restoredSharedIntro = intro.legacySharedMarionette === true;
       }
     }
+    // applyCommand derives undoability from the command type. Carry the
+    // import boundary forward when undo/redo rebuilds a read-only prefix.
+    const recorded = state.journal.entries.at(-1);
+    if (entry.undoable === false && recorded && recorded.id === entry.id) recorded.undoable = false;
     events.push(...(result.events || []));
   }
   placeJournal(state, state.journal);

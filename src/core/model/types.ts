@@ -554,13 +554,17 @@ export interface ArtistRecord {
 // true or both false (Savant r3356).
 export type SavantTruth = "first" | "second" | "both" | "neither";
 
-export interface SavantRecord {
+// A spoken visit attests only that information was delivered. Historical
+// transcriptions retain their exact payload, including the host's truth choice.
+export type SavantDelivery =
+  | { spoken: true; statements?: never; truth?: never }
+  | { spoken?: never; statements: [string, string]; truth: SavantTruth };
+
+export type SavantRecord = SavantDelivery & {
   day: number;
   playerId: string;
-  statements: [string, string];
-  truth: SavantTruth;
   [key: string]: unknown;
-}
+};
 
 export interface GameState {
   v: number;

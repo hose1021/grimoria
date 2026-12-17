@@ -379,19 +379,20 @@ export function TableScreen() {
       ports.router.go("/bag");
     },
     applyImport: () => {
-      if (!window.confirm(ports.strings.t("ui.importConfirm"))) return;
+      if (!window.confirm(ports.strings.t("ui.importConfirm"))) return null;
       const result = ports.commands.dispatch({
         type: "importGame",
         payload: { text: drafts.importText },
       });
       if (result.status !== "allowed") {
-        setRejection(rejectionOf(result) ?? { text: ports.strings.t("importError"), code: null });
-        return;
+        // The console is hidden while Import is open. Keep the failure in the dialog.
+        return rejectionOf(result) ?? { text: ports.strings.t("importError"), code: null };
       }
       setRejection(null);
       drafts.resetStepDrafts();
       writeStepDraft(ports.prefs.write, null);
       closeOverlay();
+      return null;
     },
     download: () => {
       const blob = new Blob([drafts.exportText], { type: "application/json" });
@@ -433,6 +434,16 @@ export function TableScreen() {
         <ArcaneAppBar current="table" />
         <div className={`host ${HOST} flex min-h-0 flex-1 flex-col`} data-console="table">
           {rejectionWarning}
+          {snapshot.duplicateSave ? (
+            <button
+              className="btn"
+              type="button"
+              data-act="recover-duplicate"
+              onClick={actions.openImport}
+            >
+              {t("ui.checkSavedCopy")}
+            </button>
+          ) : null}
           <main
             className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-12 pt-8"
             data-table-stage

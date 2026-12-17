@@ -7193,6 +7193,99 @@ test("the Artist command rejects an empty question, an invalid answer and a play
   assert.equal(state.players["1"].used.artist, undefined, "no rejected attempt spends the ability");
 });
 
+test("a spoken Savant visit stores only delivery through replay, undo and JSON reload (SNV-SAVANT-01, SNV-SAVANT-04)", () => {
+  const state = make({ 1: "philosopher", 2: "savant", 6: "pithag", 7: "fanggu" }, { count: 7 });
+  dayOne(state);
+  state.players["1"].used.philosopherAbility = "savant";
+  const storage = revealStorage();
+  const game = createGameStore(revealStorePorts(storage));
+  assert.equal(game.replaceState(state).ok, true);
+  const publicBefore = publicGameView(game.state);
+  const seatsBefore = game.state.order.map((_, seat) => playerSnapshot(game.state, seat));
+  const typed = game.prepare({
+    type: "savantVisit",
+    payload: { playerId: "2", statements: ["Amber", "Violet"], truth: "second" },
+  });
+  assert.ok(typed.ok);
+  assert.equal(game.dispatch(typed.command).status, "allowed");
+  const previous = clone(game.state.savant!);
+  const spoken = game.prepare({ type: "savantVisit", payload: { playerId: "1", spoken: true } });
+  assert.ok(spoken.ok);
+  assert.equal(game.preview(spoken.command).status, "allowed");
+  assert.equal(game.dispatch(spoken.command).status, "allowed");
+  const delivered = { playerId: "1", day: 1, spoken: true };
+  assert.deepEqual(game.state.savant, delivered);
+  assert.deepEqual(game.state.savantVisits, [previous, delivered]);
+  assert.equal(game.state.log.at(-1)?.secret, true);
+  assert.deepEqual(publicGameView(game.state), publicBefore);
+  assert.deepEqual(
+    game.state.order.map((_, seat) => playerSnapshot(game.state, seat)),
+    seatsBefore,
+  );
+  for (const playerId of ["1", "2", "7"]) {
+    const again = game.prepare({ type: "savantVisit", payload: { playerId, spoken: true } });
+    assert.ok(again.ok);
+    const writes = storage.writes;
+    assert.equal(game.dispatch(again.command).status, "rejected");
+    assert.equal(storage.writes, writes);
+  }
+  const reloaded = createGameStore(revealStorePorts(storage));
+  assert.equal(reloaded.undo().ok, true);
+  assert.deepEqual(reloaded.state.savant, previous);
+  assert.equal(reloaded.redo().ok, true);
+  assert.deepEqual(reloaded.state.savantVisits, [previous, delivered]);
+  const restored = createGameStore(revealStorePorts(revealStorage()));
+  const incoming = restored.prepare({
+    type: "importGame",
+    payload: { text: reloaded.exportGame() },
+  });
+  assert.ok(incoming.ok);
+  assert.equal(restored.dispatch(incoming.command).status, "allowed");
+  assert.deepEqual(restored.state.savantVisits, [previous, delivered]);
+  assert.deepEqual(
+    restored.state.journal.entries,
+    reloaded.state.journal.entries.map((entry) => ({ ...entry, undoable: false })),
+    "import keeps the typed and spoken commands as a read-only prefix",
+  );
+  assert.equal(restored.canUndo(), false);
+  assert.equal(journalIntegrity(restored.state), null);
+  const replayed = replay(restored.state.journal);
+  assert.ok(replayed.ok);
+  assert.deepEqual(canonicalState(replayed.state), canonicalState(restored.state));
+});
+
+test("spoken Savant confirmation is explicit and never a fallback for malformed statements (SNV-SAVANT-01)", () => {
+  const state = make({ 1: "savant", 6: "pithag", 7: "fanggu" }, { count: 7 });
+  dayOne(state);
+  for (const malformed of [
+    {},
+    { spoken: false },
+    { spoken: true, truth: "first" },
+    { spoken: true, statements: ["A", "B"] },
+  ]) {
+    const invalid = applyCommand(state, {
+      id: "malformed" + JSON.stringify(malformed),
+      type: "savantVisit",
+      payload: { playerId: "1", ...malformed },
+    });
+    assert.equal(invalid.status, "rejected");
+    assert.equal(state.savant, null);
+  }
+  for (const day of [1, 2]) {
+    state.day.number = day;
+    const result = applyCommand(state, {
+      id: "spoken-" + day,
+      type: "savantVisit",
+      payload: { playerId: "1", spoken: true },
+    });
+    assert.equal(result.status, "allowed");
+    assert.deepEqual(state.savant, { day, playerId: "1", spoken: true });
+  }
+  const mixed = clone(state);
+  mixed.savant = Object.assign({}, mixed.savant, { truth: "both" });
+  assert.notDeepEqual(validateState(mixed), []);
+});
+
 test("the Savant records two statements and one true statement, once per day (SNV-SAVANT-01)", () => {
   const state = make({ 1: "savant", 6: "pithag", 7: "fanggu" }, { count: 7 });
   dayOne(state);
