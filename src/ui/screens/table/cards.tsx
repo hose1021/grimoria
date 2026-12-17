@@ -199,6 +199,7 @@ function StepCard({
   const { draftKey, selected, registrations, given, redirect, derived } = context;
   const info = derived.info;
   const falseBounty = step.roleId === "bountyhunter" && info.falsifiedSuffix;
+  const falsePlayer = falseBounty || info.sameBalloonistType;
   const { targetsIncomplete, deadImpTarget } = context;
   const needsSetup = Boolean(info.missing);
   const targetIsMayor = context.targetsMayor;
@@ -259,7 +260,11 @@ function StepCard({
           </span>
         ) : null}
       </div>
-      {role?.ability ? (
+      {info.sameBalloonistType ? (
+        <p className={ALERT} data-step-note>
+          {t("note.carousel.balloonistFalse")}
+        </p>
+      ) : role?.ability ? (
         <p className="m-0 mt-2 text-[13px] leading-relaxed text-muted">{role.ability}</p>
       ) : null}
       {step.deadTonight ? <p className={`${ALERT} text-danger`}>{t("ui.deadWake")}</p> : null}
@@ -312,7 +317,7 @@ function StepCard({
           <p className={MUTED}>
             {t("ui.chosenTargets", { names: targetNames(selected, state, t) || "—" })}
           </p>
-          {step.noteKey || step.note ? (
+          {!info.sameBalloonistType && (step.noteKey || step.note) ? (
             <p className={MUTED} data-step-note>
               {falseBounty
                 ? t("note.carousel.bountyhunterFalse")
@@ -433,7 +438,7 @@ function StepCard({
                   </p>
                 ) : null}
               </div>
-            ) : derived.actorImpaired && !falseBounty ? (
+            ) : derived.actorImpaired && !falsePlayer ? (
               info.kind === "note" ? null : (
                 <div className="mt-1 grid gap-1.5" data-template>
                   <label className={FIELD_BOX}>
@@ -469,7 +474,7 @@ function StepCard({
                 className="btn"
                 type="button"
                 data-act="show-info"
-                disabled={falseBounty && !given}
+                disabled={falsePlayer && !given}
                 data-key={key}
                 onClick={() => actions.openInfo(key)}
               >
@@ -569,9 +574,15 @@ function RegistrationStep({
             onChange={(event) => setReg(player.id, value, event.target.checked)}
           />
           <span>
-            {t(
-              value === "good" ? "ui.spyGood" : value === "demon" ? "recluseDemon" : "recluseEvil",
-            )}{" "}
+            {step.roleId === "balloonist"
+              ? t("ui.registerType", { type: t(value) })
+              : t(
+                  value === "good"
+                    ? "ui.spyGood"
+                    : value === "demon"
+                      ? "recluseDemon"
+                      : "recluseEvil",
+                )}{" "}
             — {displayName(player, t)}
           </span>
         </label>

@@ -240,7 +240,7 @@ test("a redirected Vigormortis kill requires a legal poison choice for the repla
   assert.equal(dead.payload.poisonId, null);
 });
 
-test("the Balloonist sheet offers only a different character type (CAR-BALLOONIST-01)", () => {
+function balloonistSheet() {
   const state = createGame(5);
   const roles: RoleId[] = ["balloonist", "chef", "empath", "poisoner", "imp"];
   state.setup.count = 5;
@@ -278,6 +278,32 @@ test("the Balloonist sheet offers only a different character type (CAR-BALLOONIS
     bmr: false,
     canKill: false,
   };
+  return { state, step };
+}
+
+test("the Vortox Balloonist sheet drops a stale Spy answer when its registration changes (CAR-BALLOONIST-01, SNV-VORTOX-02)", () => {
+  const { state, step } = balloonistSheet();
+  state.players["5"].roleId = "vortox";
+  const key = keyOf(state, step);
+  const choices = drafts(key, [], undefined);
+  const first = stepContext(state, choices, step);
+  assert.deepEqual(first.info.options, ["1", "2", "3"]);
+  assert.ok(first.blockers.includes("given"));
+  state.players["4"].roleId = "spy";
+  choices.registrations.set(key, { "4": "townsfolk" });
+  choices.givens.set(key, { kind: "player", value: "4" });
+  const registered = stepContext(state, choices, step);
+  assert.deepEqual(registered.info.options, ["1", "2", "3", "4"]);
+  assert.equal(registered.payload.given?.value, "4");
+  choices.registrations.clear();
+  const stale = stepContext(state, choices, step);
+  assert.equal(stale.given, undefined);
+  assert.equal(stale.payload.given, null);
+  assert.ok(stale.blockers.includes("given"));
+});
+
+test("the Balloonist sheet offers only a different character type (CAR-BALLOONIST-01)", () => {
+  const { state, step } = balloonistSheet();
   const info = stepContext(state, drafts(keyOf(state, step), [], undefined), step).info;
   assert.equal(info.kind, "player");
   assert.deepEqual(

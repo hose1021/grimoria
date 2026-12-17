@@ -8,6 +8,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- A working Vortox now requires every later Balloonist reveal with a known previous type to match that type, even when the Balloonist is impaired. The host chooses Spy and Recluse registrations. Earlier journals keep their original choices (#896).
 - Under a working Vortox, the Bounty Hunter can only be shown a new player who registers as good, even when the Hunter is poisoned. Changing a registration clears an invalid choice before handoff; earlier journals still replay (#889).
 - A drunk or poisoned Al-Hadikhia can no longer kill or revive players. New commands inherit the `tb-bmr-snv-2026-12-17` fix; old games replay their original outcomes (#885).
 - Restore v0.21.0 games saved after the Al-Hadikhia selected three players, without inventing their individual choices (#886).

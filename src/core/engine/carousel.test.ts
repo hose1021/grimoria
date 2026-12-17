@@ -539,6 +539,180 @@ test("an impaired Balloonist may be shown any seat (CAR-BALLOONIST-01)", () => {
   );
 });
 
+function secondBalloonistNight({
+  poisoned = "3",
+  previous = "2",
+  registrants = false,
+  version,
+}: { poisoned?: string; previous?: string; registrants?: boolean; version?: string } = {}) {
+  const assignment: Record<string, RoleId> = { ...BALLOONIST_ASSIGNMENT, "5": "vortox" };
+  if (registrants) {
+    assignment["4"] = "spy";
+    assignment["6"] = "recluse";
+  }
+  const game = startGameWith(
+    { ...BALLOONIST_SCRIPT, id: "custom-vox", edition: "custom", roles: Object.values(assignment) },
+    assignment,
+    {},
+    version,
+  );
+  const { state, run } = game;
+  const answer = (step: NightStep) => {
+    const value = infoForStep(state, step).options?.[0];
+    run("completeNightStep", { key: step.key, given: { kind: "number", value } });
+  };
+  for (const step of state.night.queue.slice()) {
+    if (step.roleId === "poisoner") run("completeNightStep", { key: step.key, targetIds: ["3"] });
+    else if (step.roleId === "balloonist") {
+      assert.deepEqual(
+        infoForStep(state, step).options,
+        state.order.slice(1),
+        "first-night options stay unchanged",
+      );
+      run("completeNightStep", { key: step.key, given: { kind: "player", value: previous } });
+    } else if (step.roleId === "spy") run("completeNightStep", { key: step.key });
+    else answer(step);
+  }
+  run("endNight");
+  run("executeByDecision", { playerId: "2" });
+  run("endDay");
+  if (!registrants)
+    run("completeNightStep", { key: stepFor(state, "poisoner").key, targetIds: [poisoned] });
+  run("completeNightStep", { key: stepFor(state, "vortox").key, targetIds: ["2"], deathIds: [] });
+  const empath = stepFor(state, "empath");
+  if (infoForStep(state, empath).needsChoice) answer(empath);
+  else run("completeNightStep", { key: empath.key });
+  return { ...game, step: stepFor(state, "balloonist") };
+}
+
+test("the Vortox Balloonist must show the previous type even if poisoned (CAR-BALLOONIST-01, SNV-VORTOX-02)", () => {
+  for (const poisoned of ["3", "1"]) {
+    const { state, run, runtime, step } = secondBalloonistNight({ poisoned });
+    const info = infoForStep(state, step);
+    assert.equal(info.impaired, poisoned === "1");
+    assert.equal(info.falsifiedSuffix, true);
+    assert.equal(info.needsChoice, true);
+    assert.equal(info.value, undefined);
+    assert.deepEqual(
+      info.options,
+      ["1", "2", "3"],
+      "the executed Chef is still a possible false answer",
+    );
+    const before = structuredClone(state);
+    for (const given of [
+      { kind: "player", value: "4" },
+      { kind: "player", value: "5" },
+      { kind: "number", value: "3" },
+      { kind: "player", value: "3", answerText: "Player 5" },
+    ]) {
+      const result = applyCommand(
+        state,
+        {
+          id: "bad-balloonist-" + given.value,
+          type: "completeNightStep",
+          payload: { key: step.key, given },
+          at: AT,
+        },
+        runtime,
+      );
+      assert.equal(result.status, "requires-storyteller-choice");
+      assert.deepEqual(state, before);
+    }
+    run("completeNightStep", { key: step.key, given: { kind: "player", value: "3" } });
+    assert.equal(stepFor(state, "balloonist").given?.value, "3");
+    assert.equal(journalIntegrity(state), null);
+  }
+});
+
+test("a poisoned Vortox does not reverse the Balloonist restriction (CAR-BALLOONIST-01, SNV-VORTOX-02)", () => {
+  const { state, step } = secondBalloonistNight({ poisoned: "5" });
+  assert.deepEqual(infoForStep(state, step).options, ["4", "5"]);
+  assert.notEqual(infoForStep(state, step).falsifiedSuffix, true);
+});
+
+test("a Vortox Balloonist answer respects explicit Spy and Recluse types (CAR-BALLOONIST-01, SNV-VORTOX-02)", () => {
+  for (const [previous, id, type] of [
+    ["2", "4", "townsfolk"],
+    ["6", "4", "outsider"],
+    ["4", "6", "minion"],
+    ["5", "6", "demon"],
+  ] as const) {
+    const { state, run, step, runtime } = secondBalloonistNight({ registrants: true, previous });
+    const base = infoForStep(state, step);
+    assert.equal(base.needsChoice, true);
+    assert.ok(!base.options?.includes(id));
+    const given = { kind: "player", value: id };
+    const denied = applyCommand(
+      state,
+      { id: "unregistered", type: "completeNightStep", payload: { key: step.key, given }, at: AT },
+      runtime,
+    );
+    assert.equal(denied.status, "requires-storyteller-choice");
+    const registrations = { [id]: type };
+    assert.ok(infoForStep(state, step, { registrations }).options?.includes(id));
+    const impaired = structuredClone(state);
+    poison(impaired, id, "5");
+    assert.ok(!infoForStep(impaired, step, { registrations }).options?.includes(id));
+    const before = structuredClone(impaired);
+    const rejected = applyCommand(
+      impaired,
+      {
+        id: "impaired-registration",
+        type: "completeNightStep",
+        payload: { key: step.key, registrations, given },
+        at: AT,
+      },
+      createRuntime(),
+    );
+    assert.equal(rejected.status, "rejected");
+    assert.deepEqual(impaired, before);
+    run("completeNightStep", { key: step.key, registrations, given });
+    assert.equal(journalIntegrity(state), null);
+    assert.doesNotMatch(JSON.stringify(publicGameView(state)), /registrations|balloonist|vortox/);
+  }
+});
+
+test("the Balloonist compares the registered type again on the third night (CAR-BALLOONIST-01, SNV-VORTOX-02)", () => {
+  const { state, step, run } = secondBalloonistNight({ registrants: true });
+  run("completeNightStep", {
+    key: step.key,
+    registrations: { "4": "townsfolk" },
+    given: { kind: "player", value: "4" },
+  });
+  run("completeNightStep", { key: stepFor(state, "spy").key });
+  run("endNight");
+  run("executeByDecision", { playerId: "3" });
+  run("endDay");
+  run("completeNightStep", { key: stepFor(state, "vortox").key, targetIds: ["2"], deathIds: [] });
+  const next = stepFor(state, "balloonist");
+  assert.deepEqual(
+    infoForStep(state, next).options,
+    ["1", "2", "3"],
+    "last night's registration is not preselected tonight",
+  );
+  run("completeNightStep", { key: next.key, given: { kind: "player", value: "3" } });
+  assert.equal(journalIntegrity(state), null);
+});
+
+test("a pre-fix Balloonist journal naming the Vortox still imports and replays (CAR-BALLOONIST-01, SNV-VORTOX-02)", () => {
+  for (const version of [
+    "tb-bmr-snv-2026-12-16.2",
+    "tb-bmr-snv-2026-12-17",
+    "tb-bmr-snv-2026-12-17.1",
+  ]) {
+    const { state, run, step } = secondBalloonistNight({ version });
+    run("completeNightStep", { key: step.key, given: { kind: "player", value: "5" } });
+    const saved = marionetteStorage();
+    const store = createGameStore(saved.ports());
+    assert.deepEqual(store.importGame(exportGame(state)), { ok: true });
+    const imported = createGameStore(saved.ports());
+    assert.equal(stepFor(imported.state, "balloonist").given?.value, "5");
+    const replayed = replay(imported.state.journal);
+    assert.ok(replayed.ok);
+    assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+  }
+});
+
 test("the Demon's kill awakens the Banshee for two nominations (CAR-BANSHEE-01)", () => {
   const { state, run, runtime } = startGameWith(BANSHEE_SCRIPT, BANSHEE_ASSIGNMENT, {});
   kill(state, "1", "ability", { phase: "night", number: 1 }, { demon: true, ability: "imp" });

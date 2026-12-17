@@ -971,7 +971,12 @@ function oracleAfter(
         "general answer " + String(value),
       );
     }
-    if (step.roleId === "balloonist" && actorIsRole && !vortox) {
+    if (
+      step.roleId === "balloonist" &&
+      (actorIsRole ||
+        (vortox && step.actorId && before.players[step.actorId]?.roleId === "balloonist")) &&
+      (!vortox || noRegistrationPlayers(before))
+    ) {
       const value = typeof stepGiven?.value === "string" ? stepGiven.value : null;
       const prior = journalGivenValues(before, "balloonist");
       const previousId = prior.at(-1) ?? null;
@@ -984,7 +989,7 @@ function oracleAfter(
           oracleCheck(
             host,
             "CAR-BALLOONIST-01",
-            roleTeam(previousRole) !== roleTeam(currentRole),
+            (roleTeam(previousRole) === roleTeam(currentRole)) === vortox,
             `balloonist ${previousId}:${previousRole} then ${value}:${currentRole}`,
           );
         else oracleCheck(host, "CAR-BALLOONIST-01", true, "balloonist seat without a character");

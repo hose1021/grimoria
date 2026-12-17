@@ -1,6 +1,7 @@
 // One contract for every discretionary Storyteller decision. The engine never
 // answers these: it names the case, shows the reason, offers only legal options
 // and records the answer the host gives.
+import type { CharacterTeam } from "../model/role-ids.ts";
 import type { GameState, NightStep, RoleId } from "../model/types.ts";
 import { addLog } from "./context.ts";
 import { systemPorts } from "../model/ports.ts";
@@ -262,6 +263,7 @@ export function legalRegistrations(roleId: RoleId | null | undefined): readonly 
 export function registrationError(
   state: GameState,
   registrations: Record<string, string> | null | undefined,
+  balloonistType?: CharacterTeam | null,
 ): string | null {
   for (const [playerId, value] of Object.entries(registrations || {})) {
     const player = state.players[playerId];
@@ -269,6 +271,15 @@ export function registrationError(
     const legal = legalRegistrations(player.roleId);
     if (!legal.length) return "Этот персонаж не меняет регистрацию.";
     if (isImpaired(state, player.id)) return "Игрок отравлен или пьян: регистрация не действует.";
+    // A false Balloonist answer reads a character type, not alignment.
+    // Only offer the registration that can match last night's type; do not
+    // extend the Spy's alignment choices for unrelated steps.
+    if (balloonistType) {
+      const declared =
+        balloonistType === "townsfolk" || balloonistType === "outsider" ? "good" : balloonistType;
+      if (value === balloonistType && legal.includes(declared)) continue;
+      return "Недопустимое значение регистрации.";
+    }
     if (!legal.includes(String(value))) return "Недопустимое значение регистрации.";
   }
   return null;
