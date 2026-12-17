@@ -26,6 +26,7 @@ import { toPreviewOutcome } from "../ui/screens/table/helpers.ts";
 import { parseSheetRoute, sheetPath } from "../ui/sheet-route.ts";
 import type { ShellPorts } from "../ui/ports.ts";
 import { createRouteStore } from "../ui/router.ts";
+import { recordNavVisit, screenFromPath } from "../ui/navigation.ts";
 import { roleFacts } from "../application/reference/role-facts.ts";
 
 const screens: ShellPorts["legacy"]["screens"] = {
@@ -124,12 +125,17 @@ async function boot(): Promise<void> {
   const route = createRouteStore({
     read: current,
     subscribe(listener) {
-      notify = listener;
+      const handler = () => {
+        recordNavVisit(screenFromPath(current()), store.state.phase, writePreference);
+        listener();
+      };
+      notify = handler;
       return () => {
-        if (notify === listener) notify = null;
+        if (notify === handler) notify = null;
       };
     },
   });
+  recordNavVisit(screenFromPath(current()), store.state.phase, writePreference);
 
   const notebookIds = createSystemPorts().ids;
   const ports: ShellPorts = {

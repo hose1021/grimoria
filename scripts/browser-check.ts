@@ -1191,7 +1191,11 @@ async function azReferenceAndTips() {
       /The role module counts each pair/,
       "no English fallback rule text",
     );
-    assert.equal((await tab.locator('[role="group"][aria-label="Dil"]').count()) > 0, true);
+    assert.equal(
+      await tab.locator('select.lang-switch[aria-label="Dil"]').count(),
+      1,
+      "the localized language dropdown is present",
+    );
     assert.equal(
       await tab.locator('[aria-label="Language"]').count(),
       0,
@@ -2204,6 +2208,7 @@ export const browserCases: BrowserCase[] = [
   { name: "bfcache-private-handoff", run: bfcachePrivateHandoffMasks, focused: true },
   { name: "reduced-motion", run: reducedMotionHome, focused: true },
   { name: "alvsal-360-locales", run: alVsAl360Locales, focused: true },
+  { name: "navigation-architecture", run: navigationArchitecture, focused: true },
 ];
 
 const browserCaseByName = new Map<string, BrowserCase>();
@@ -2585,17 +2590,20 @@ async function languageRetry() {
     });
     const tab = await reader.newPage();
     await tab.goto(new URL("reference/chef", url).href);
-    await tab.getByRole("button", { name: /^RU$/ }).click();
+    const language = tab.locator(".lang-switch");
+    await language.selectOption("ru");
     await tab.getByRole("button", { name: /^Retry$/ }).waitFor();
     assert.equal(await tab.locator("html").getAttribute("lang"), "en");
     assert.equal(await tab.getByRole("heading", { name: /^Chef$/ }).count(), 1);
+    assert.equal(
+      await language.inputValue(),
+      "en",
+      "a failed catalog load restores the selected language",
+    );
     await tab.getByRole("button", { name: /^Retry$/ }).click();
     await tab.getByRole("heading", { name: /^Повар$/ }).waitFor();
     assert.equal(await tab.locator("html").getAttribute("lang"), "ru");
-    assert.equal(
-      await tab.getByRole("button", { name: "RU" }).getAttribute("aria-pressed"),
-      "true",
-    );
+    assert.equal(await language.inputValue(), "ru");
     assert.equal(await tab.locator("#language-status").isVisible(), false);
   } finally {
     await reader.close();
@@ -2685,7 +2693,7 @@ async function referenceReading() {
     assert.match(reading, /Know/, "the reminder token is listed");
     await tab.getByRole("heading", { name: "Quick reference" }).waitFor();
     assert.equal(await tab.getByRole("heading", { name: "Character interactions" }).count(), 1);
-    await tab.getByRole("button", { name: "RU" }).click();
+    await tab.locator(".lang-switch").selectOption("ru");
     await tab.getByRole("heading", { name: "Охотник за головами" }).waitFor();
     await tab.getByRole("heading", { name: "Быстрая справка" }).waitFor();
     assert.match(
@@ -3015,15 +3023,8 @@ async function sheetLegibility(widths: number[], expected = 77) {
   }
 }
 async function chooseLanguage(lang: string) {
-  const toggle = page.locator("[data-app-bar-toggle]");
-  const usesMenu = await toggle.isVisible();
-  if (usesMenu && (await toggle.getAttribute("aria-expanded")) !== "true") {
-    await toggle.click();
-    await page.locator("[data-app-bar-menu]").waitFor({ state: "visible" });
-  }
-  await page.locator(`.lang-switch [data-lang="${lang}"]`).click();
+  await page.locator(".lang-switch:visible").selectOption(lang);
   await page.waitForSelector(`html[lang="${lang}"]`);
-  if (usesMenu && (await toggle.getAttribute("aria-expanded")) === "true") await toggle.click();
   await settled();
 }
 // The host tools live in the table menu; open it only when it is closed.
@@ -5696,11 +5697,7 @@ async function alVsAlSurfacesHelp() {
   await page.waitForSelector(".help");
   const setHelpLang = async (lang: string) => {
     if ((await page.evaluate(() => document.documentElement.lang)) === lang) return;
-    const toggle = page.locator("[data-app-bar-toggle]");
-    if ((await toggle.isVisible()) && (await toggle.getAttribute("aria-expanded")) !== "true") {
-      await toggle.click();
-    }
-    await page.locator("[data-app-bar-menu] .lang-switch").selectOption(lang);
+    await page.locator("header .lang-switch").selectOption(lang);
     await page.waitForFunction((code) => document.documentElement.lang === code, lang);
     await page.waitForSelector(".help");
     await settled();
@@ -14829,38 +14826,74 @@ async function legacyRoutesAndSheet() {
     }
   }
 
-  // App bar menu (issue #141): one burger below 1440 px so the grouped list
-  // never wraps, the inline row at desktop, and the same panel on the
-  // string-composed screens.
+  // Two-level contextual navigation: primary sections stay reachable, the
+  // contextual row follows the active section, and one dropdown carries the
+  // language. The version moved to the footer.
+  await page.evaluate(() => {
+    for (const key of ["pg.nav.play", "pg.nav.setup", "pg.nav.library"]) {
+      localStorage.removeItem(key);
+    }
+  });
   await page.setViewportSize({ width: 390, height: 844 });
   await route("/table");
   await page.waitForSelector(".host");
   const menuToggle = page.locator("[data-app-bar-toggle]");
   const menuPanel = page.locator("[data-app-bar-menu]");
-  assert.equal(await menuToggle.isVisible(), true, "the burger renders at 390 px");
-  assert.equal(await menuPanel.isVisible(), false, "the menu starts closed");
+  const primaryNav = page.locator("[data-primary-nav]");
+  assert.equal(await menuToggle.isVisible(), true, "the section switcher renders at 390 px");
+  assert.equal(await menuPanel.isVisible(), false, "the section panel starts closed");
   assert.equal(await menuToggle.getAttribute("aria-expanded"), "false");
+  assert.equal(
+    await primaryNav.isVisible(),
+    false,
+    "the inline primary row waits for tablet and desktop",
+  );
+  assert.equal(
+    await page.locator("header .lang-switch").isVisible(),
+    true,
+    "the language dropdown stays visible on phones",
+  );
+  assert.equal(
+    await page.locator("[data-app-context]").isVisible(),
+    true,
+    "the active section shows its contextual tabs",
+  );
+  const contextHrefs = await page
+    .locator("[data-app-context] a")
+    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href") || ""));
+  assert.equal(
+    new Set(contextHrefs).size,
+    contextHrefs.length,
+    "contextual tabs carry no duplicate route",
+  );
+  assert.ok(
+    contextHrefs.every((href) => !href.endsWith("/seat") && !href.endsWith("/secrets")),
+    `gameplay tabs do not repeat setup routes: ${JSON.stringify(contextHrefs)}`,
+  );
+  assert.equal(
+    /v\d+\.\d+\.\d+/.test(await page.locator("header").first().innerText()),
+    false,
+    "the version leaves the header for the footer",
+  );
   await menuToggle.click();
   assert.equal(await menuToggle.getAttribute("aria-expanded"), "true");
   assert.equal(await menuPanel.isVisible(), true);
-  assert.equal(
-    await menuPanel.locator(".lang-switch").isVisible(),
-    true,
-    "the language switch lives in the panel",
-  );
-  const menuHrefs = await menuPanel
+  const sectionHrefs = await menuPanel
     .locator("a")
     .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href") || ""));
+  assert.equal(sectionHrefs.length, 4, "the primary panel carries one link per section");
   assert.ok(
-    menuHrefs.includes(new URL(url).pathname),
-    `the panel links the home page: ${JSON.stringify(menuHrefs)}`,
+    sectionHrefs.some((href) => href.endsWith("/table")),
+    "the panel links the play section",
   );
-  for (const name of ["table", "bag", "seat", "secrets", "player", "sheet", "help"]) {
-    assert.ok(
-      menuHrefs.some((href) => href.endsWith("/" + name)),
-      `the panel links /${name}: ${JSON.stringify(menuHrefs)}`,
-    );
-  }
+  assert.ok(
+    sectionHrefs.some((href) => href.endsWith("/bag")),
+    "the panel links the setup section",
+  );
+  assert.ok(
+    sectionHrefs.some((href) => href.endsWith("/sheet")),
+    "the panel links the library section",
+  );
   const gameBeforeMenu = await page.evaluate(() => localStorage.getItem("pg.game.v4"));
   await page.keyboard.press("Escape");
   assert.equal(await menuToggle.getAttribute("aria-expanded"), "false", "Escape closes the menu");
@@ -14889,6 +14922,25 @@ async function legacyRoutesAndSheet() {
     "the next screen starts closed",
   );
   assert.equal(await page.locator("[data-app-bar-menu]").isVisible(), false);
+  const setupContextHrefs = await page
+    .locator("[data-app-context] a")
+    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href") || ""));
+  const setupRoutes = setupContextHrefs.map((href) => href.replace(/^.*\//, ""));
+  assert.equal(
+    new Set(setupRoutes).size,
+    setupRoutes.length,
+    "setup tabs carry no duplicate route",
+  );
+  for (const name of ["bag", "seat", "secrets"]) {
+    assert.ok(
+      setupRoutes.includes(name),
+      `preparation offers /${name}: ${JSON.stringify(setupRoutes)}`,
+    );
+  }
+  assert.ok(
+    !setupRoutes.includes("table") && !setupRoutes.includes("intel"),
+    `preparation does not repeat gameplay tabs: ${JSON.stringify(setupRoutes)}`,
+  );
 
   await page.setViewportSize({ width: 360, height: 640 });
   await route("/table");
@@ -14900,62 +14952,69 @@ async function legacyRoutesAndSheet() {
     .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height));
   assert.ok(
     menuRows.every((height) => height >= 44),
-    "every menu row is 44 px: " + JSON.stringify(menuRows),
+    "every section row is 44 px: " + JSON.stringify(menuRows),
   );
+  await page.keyboard.press("Escape");
 
   await page.setViewportSize({ width: 1024, height: 768 });
   await route("/table");
   await page.waitForSelector(".host");
-  // The panel keeps its open state across a rotation, so close it first: the
-  // height below measures the bar with its menu shut.
-  await page.keyboard.press("Escape");
-  await settled();
+  assert.equal(await primaryNav.isVisible(), true, "1024 px shows the inline primary section row");
+  assert.equal(await menuToggle.isVisible(), false, "the section switcher is hidden at tablet");
   assert.equal(
-    await page.locator("[data-app-bar-toggle]").isVisible(),
+    await menuPanel.isVisible(),
     true,
-    "1024 px keeps the list in the burger instead of wrapping it",
+    "the primary row sits inline at tablet instead of a closed panel",
   );
-  assert.equal(await page.locator("[data-app-bar-menu]").isVisible(), false);
+  assert.equal(await page.locator("[data-app-context]").isVisible(), true);
   const barHeight = await page
-    .locator("[data-app-bar-toggle]")
-    .evaluate((node) => node.closest("header")?.clientHeight ?? 0);
-  assert.ok(barHeight <= 64, "the bar stays one row at 1024 px: " + barHeight);
+    .locator("header")
+    .first()
+    .evaluate((node) => node.clientHeight);
+  assert.ok(barHeight <= 104, "the two-row header stays compact at tablet: " + barHeight);
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await route("/table");
   await page.waitForSelector(".host");
+  assert.equal(await menuToggle.isVisible(), false, "no section switcher at desktop");
+  assert.equal(await primaryNav.isVisible(), true, "the inline primary row stays visible");
+  assert.equal(await primaryNav.locator("a").count(), 4, "four sections share the top row");
   assert.equal(
-    await page.locator("[data-app-bar-toggle]").isVisible(),
-    false,
-    "no burger at desktop",
-  );
-  assert.equal(
-    await page.locator("[data-app-bar-menu]").isVisible(),
+    await page.locator("header .lang-switch").isVisible(),
     true,
-    "the inline navigation stays visible",
+    "the language dropdown stays in the header",
   );
-  assert.equal(await page.locator("[data-app-bar-menu] .lang-switch").isVisible(), true);
-  assert.ok((await page.locator("[data-app-bar-menu] a").count()) >= 8);
+  assert.equal(
+    await page.locator("header a[href$='/help']").count(),
+    0,
+    "Help belongs to the Library tabs, not the top bar",
+  );
 
   await page.setViewportSize({ width: 390, height: 844 });
   for (const path of ["/help", "/demo"]) {
     await route(path);
     await page.waitForSelector("#screen > *");
+    await page.locator("header .lang-switch").waitFor();
     assert.equal(
       await page.locator("[data-app-bar-toggle]").isVisible(),
       true,
-      `${path} renders the burger`,
+      `${path} renders the section switcher`,
+    );
+    assert.equal(
+      await page.locator("header .lang-switch").isVisible(),
+      true,
+      `${path} keeps the language dropdown in the header`,
+    );
+    assert.equal(
+      (await page.locator("[data-app-context]").count()) > 0,
+      path === "/help",
+      `${path} shows contextual tabs only inside a section`,
     );
     await page.locator("[data-app-bar-toggle]").click();
     assert.equal(
       await page.locator("[data-app-bar-menu]").isVisible(),
       true,
-      `${path} opens the panel`,
-    );
-    assert.equal(
-      await page.locator("[data-app-bar-menu] .lang-switch").isVisible(),
-      true,
-      `${path} keeps the language control in the panel`,
+      `${path} opens the section panel`,
     );
     await page.keyboard.press("Escape");
     if (path === "/demo") {
@@ -14971,15 +15030,14 @@ async function legacyRoutesAndSheet() {
   }
   await route("/help");
   await page.waitForSelector("#screen > *");
-  await page.locator("[data-app-bar-toggle]").click();
-  await page.locator("[data-app-bar-menu] .lang-switch").selectOption("en");
+  await page.locator("header .lang-switch").waitFor();
+  await page.locator("header .lang-switch").selectOption("en");
   await page.waitForFunction(() => document.documentElement.lang === "en");
   assert.equal(
     new URL(page.url()).pathname.endsWith("/help"),
     true,
-    "the panel language change keeps the route",
+    "the header language change keeps the route",
   );
-  await page.keyboard.press("Escape");
 
   // Role sheet scenario selector (issue #14): edition filtering, a separate
   // Travellers toggle, language/reload persistence and game-state isolation.
@@ -15124,31 +15182,40 @@ async function legacyRoutesAndSheet() {
   assert.equal(await page.locator("[data-travellers]").getAttribute("aria-pressed"), "true");
   await overflow();
 
-  // The app bar menu is the only navigation surface: the sheet header carries
-  // no route link and no language control of its own (issue #151).
+  // The shared header is the only navigation surface: the sheet header carries
+  // no route link and no language control of its own (issue #151). The
+  // Library context row carries the reference and help tabs.
   assert.equal(
     await page.locator(".sheet-head a").count(),
     0,
     "the sheet header repeats no navigation",
   );
-  await page.locator("[data-app-bar-toggle]").click();
-  await page.locator("[data-app-bar-menu]").waitFor({ state: "visible" });
   assert.equal(
-    await page.locator('[data-app-bar-menu] a[href$="/table"]').count(),
-    1,
-    "the panel carries the table link",
-  );
-  assert.equal(
-    await page.locator('[data-app-bar-menu] a[href$="/help"]').count(),
-    1,
-    "the panel carries the Help link",
-  );
-  assert.equal(
-    await page.locator("[data-app-bar-menu] .lang-switch").isVisible(),
+    await page.locator("[data-app-context]").isVisible(),
     true,
-    "the panel carries the language control",
+    "the Library context row is visible on the sheet",
   );
-  await page.keyboard.press("Escape");
+  const libraryTabs = await page
+    .locator("[data-app-context] a")
+    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href") || ""));
+  assert.ok(
+    libraryTabs.some((href) => href.endsWith("/reference")),
+    `the context row carries the reference tab: ${JSON.stringify(libraryTabs)}`,
+  );
+  assert.ok(
+    libraryTabs.some((href) => href.endsWith("/help")),
+    `the context row carries the Help tab: ${JSON.stringify(libraryTabs)}`,
+  );
+  assert.equal(
+    await page.locator('[data-app-context] a[href$="/sheet"]').getAttribute("aria-current"),
+    "page",
+    "the sheet tab is current",
+  );
+  assert.equal(
+    await page.locator("header .lang-switch").isVisible(),
+    true,
+    "the header carries the single language dropdown",
+  );
 
   // Language switching and reload keep both preferences.
   await page.locator('[data-scenario="bmr"]').click();
@@ -16277,11 +16344,11 @@ async function legacyPhoneAcceptance() {
 
       await tab.goto(url + "table");
       await tab.waitForSelector("[data-setup-board]");
-      // No configuration or saved-bag registry: a new profile may hold only
-      // the language preference before the first interaction.
+      // No configuration or saved-bag registry: a new profile holds only the
+      // language and last-tab preferences before the first interaction.
       assert.deepEqual(
         await tab.evaluate(() => Object.keys(localStorage).sort()),
-        ["pg.lang"],
+        ["pg.lang", "pg.nav.play"],
         `${label}: a clean profile holds no config or registry`,
       );
       await record("setup", "table");
@@ -16379,7 +16446,15 @@ async function legacyPhoneAcceptance() {
       );
       // A played game writes two records of its own: the save and the console's
       // night-step recovery aid. Neither is a configuration the host supplied.
-      const OWN_KEYS = ["pg.game.v4", "pg.lang", "pg.stepDraft", "pg.guided"];
+      const OWN_KEYS = [
+        "pg.game.v4",
+        "pg.lang",
+        "pg.stepDraft",
+        "pg.guided",
+        "pg.nav.play",
+        "pg.nav.setup",
+        "pg.nav.library",
+      ];
       const keys = await tab.evaluate(() => Object.keys(localStorage).sort());
       assert.deepEqual(
         keys.filter((key) => !OWN_KEYS.includes(key)),
@@ -16686,6 +16761,284 @@ async function legacyPhoneAcceptance() {
     await overflow();
     await page.screenshot({ path: join(screenshots, `retained-twin-${width}.png`) });
   }
+}
+
+// Two-level contextual navigation: primary sections stay reachable, the second
+// row follows the active section and game phase, the phase stays visible, one
+// dropdown carries RU/AZ/EN, the last tab of each section is remembered, and
+// public handoff routes keep no host navigation.
+async function navigationArchitecture() {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.evaluate(() => {
+    for (const key of ["pg.nav.play", "pg.nav.setup", "pg.nav.library"]) {
+      localStorage.removeItem(key);
+    }
+  });
+  await seed(7, "deal");
+  await route("/bag");
+  await page.waitForSelector(".setup");
+  const primary = page.locator("[data-primary-nav]");
+  assert.equal(await primary.isVisible(), true, "desktop shows the primary section row");
+  assert.equal(await primary.locator("a").count(), 4, "four primary sections are always present");
+  assert.equal(
+    await page.locator("[data-app-bar-toggle]").isVisible(),
+    false,
+    "the mobile section switcher hides on desktop",
+  );
+  assert.equal(
+    await page.locator("header [data-game-phase]").count(),
+    0,
+    "the header carries no phase status",
+  );
+  const language = page.locator("header .lang-switch");
+  assert.equal(await language.count(), 1, "the header carries one language dropdown");
+  assert.deepEqual(
+    await language
+      .locator("option")
+      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("value"))),
+    ["ru", "az", "en"],
+    "the dropdown lists RU, AZ and EN",
+  );
+  const headerLayout = await page.evaluate(() => {
+    const header = document.querySelector("header");
+    const nav = header?.querySelector("[data-primary-nav]");
+    const select = header?.querySelector(".lang-switch");
+    if (!header || !nav || !select) return null;
+    const navBox = nav.getBoundingClientRect();
+    const selectBox = select.getBoundingClientRect();
+    return { width: innerWidth, navLeft: navBox.left, selectRight: selectBox.right };
+  });
+  assert.ok(headerLayout, "desktop header exposes the primary nav and language select");
+  assert.ok(
+    headerLayout!.selectRight >= headerLayout!.width - 24,
+    "the language dropdown sits at the right edge",
+  );
+  assert.ok(
+    headerLayout!.navLeft > headerLayout!.width / 2,
+    "the primary sections are pressed to the right edge with the language control",
+  );
+  assert.equal(
+    await page.locator("header a[href$='/help']").count(),
+    0,
+    "Help lives in the Library tabs, not the primary bar",
+  );
+  assert.equal(
+    /v\d+\.\d+\.\d+/.test(await page.locator("header").first().innerText()),
+    false,
+    "the application version leaves the header",
+  );
+  const brandSubtitle = (await page.locator(".setup-brand small").innerText())
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "");
+  assert.match(brandSubtitle, /Trouble Brewing/i, "the brand subtitle keeps the script name");
+
+  // Preparation owns roles, names, seats and secrets, once each.
+  const setupTabs = page.locator("[data-app-context] a");
+  assert.equal(await setupTabs.count(), 4, "preparation shows four contextual tabs");
+  const setupHrefs = await setupTabs.evaluateAll((nodes) =>
+    nodes.map((node) => node.getAttribute("href") || ""),
+  );
+  assert.deepEqual(
+    setupHrefs.map((href) => href.replace(/^.*\//, "")),
+    ["bag", "player", "seat", "secrets"],
+    "preparation tabs follow the setup order",
+  );
+  assert.equal(new Set(setupHrefs).size, setupHrefs.length, "setup tabs carry no duplicate route");
+  assert.match(
+    await page.locator('[data-app-context] a[href$="/player"]').innerText(),
+    /имена|names|adlar/i,
+    "the preparation player tab is labelled Names",
+  );
+  assert.equal(
+    await page.locator('[data-app-context] a[href$="/bag"]').getAttribute("aria-current"),
+    "page",
+    "the active preparation tab is current",
+  );
+
+  // Remember the last setup tab and restore it from the primary section link.
+  await page.locator('[data-app-context] a[href$="/seat"]').click();
+  await page.waitForSelector('body[data-route="seat"]');
+  await page.locator("header .setup-brand").click();
+  await page.waitForSelector('body[data-route="home"]');
+  assert.match(
+    (await primary.locator("a").nth(2).getAttribute("href")) ?? "",
+    /\/seat$/,
+    "the setup section link restores its last tab",
+  );
+
+  // Library remembers its own last tab; reference has no second language control.
+  await primary.locator("a").nth(3).click();
+  await page.waitForSelector("body[data-route='sheet']");
+  await page.locator('[data-app-context] a[href$="/reference"]').click();
+  await page.waitForSelector('body[data-route="reference"]');
+  assert.equal(
+    await page.locator("header .lang-switch").count(),
+    1,
+    "reference uses the header dropdown",
+  );
+  assert.equal(
+    await page.locator("article [data-lang]").count(),
+    0,
+    "reference repeats no language control of its own",
+  );
+  await page.locator("header .setup-brand").click();
+  await page.waitForSelector('body[data-route="home"]');
+  assert.match(
+    (await primary.locator("a").nth(3).getAttribute("href")) ?? "",
+    /\/reference$/,
+    "the library section link restores its last tab",
+  );
+  assert.match(
+    await page.locator("main footer").innerText(),
+    /Grimoria v\d+\.\d+\.\d+/,
+    "the version lives in the footer",
+  );
+
+  // A remembered setup tab that belongs to another phase falls back safely.
+  await primary.locator("a").nth(2).click();
+  await page.waitForSelector('body[data-route="seat"]');
+  await page.locator('[data-app-context] a[href$="/player"]').click();
+  await page.waitForSelector('body[data-route="player"]');
+  assert.equal(
+    await page.locator("[data-primary-nav]").count(),
+    0,
+    "the player handoff keeps its minimal header and no host navigation",
+  );
+  await seed(7);
+  await route("/table");
+  await page.waitForSelector(".host");
+  const playTabs = page.locator("[data-app-context] a");
+  const playHrefs = await playTabs.evaluateAll((nodes) =>
+    nodes.map((node) => node.getAttribute("href") || ""),
+  );
+  assert.deepEqual(
+    playHrefs.map((href) => href.replace(/^.*\//, "")),
+    ["table", "intel", "player"],
+    "active play shows table, notebook and player handoff",
+  );
+  assert.equal(
+    await page.locator('[data-app-context] a[href$="/table"]').getAttribute("aria-current"),
+    "page",
+    "the table tab is current",
+  );
+  assert.match(
+    await page.locator('[data-app-context] a[href$="/player"]').innerText(),
+    /игрок|player|oyunçu/i,
+    "the active play handoff tab is labelled Player",
+  );
+  assert.match(
+    (await primary.locator("a").nth(2).getAttribute("href")) ?? "",
+    /\/bag$/,
+    "a setup tab invalid for the active phase falls back to the setup default",
+  );
+
+  // Play remembers its last tab; the notebook keeps its own header.
+  await page.locator('[data-app-context] a[href$="/intel"]').click();
+  await page.waitForSelector('body[data-route="intel"]');
+  assert.equal(
+    await page.locator("[data-app-bar-toggle]").count(),
+    0,
+    "the player notebook keeps its own header",
+  );
+  await page.goto(url);
+  await page.waitForSelector('body[data-route="home"]');
+  assert.match(
+    (await primary.locator("a").nth(1).getAttribute("href")) ?? "",
+    /\/intel$/,
+    "the play section link restores the notebook tab",
+  );
+
+  // Phone layout: stable header, section switcher, contextual tabs and 44 px targets.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/table");
+  await page.waitForSelector(".host");
+  assert.equal(await primary.isVisible(), false, "inline sections collapse on phones");
+  assert.equal(await page.locator("[data-app-bar-toggle]").isVisible(), true);
+  assert.equal(
+    await page.locator("[data-app-bar-toggle] svg").count(),
+    1,
+    "the phone menu trigger is a burger icon",
+  );
+  assert.equal(
+    (await page.locator("[data-app-bar-toggle]").innerText()).trim(),
+    "",
+    "the phone menu trigger carries no select-like label",
+  );
+  assert.equal(
+    await page.locator("header [data-game-phase]").count(),
+    0,
+    "the phone header carries no phase status",
+  );
+  assert.equal(await page.locator("[data-app-context]").isVisible(), true);
+  assert.equal(await page.locator("header .lang-switch").isVisible(), true);
+  await overflow();
+  const mobileTabHeights = await page
+    .locator("[data-app-context] a")
+    .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height));
+  assert.ok(
+    mobileTabHeights.every((height) => height >= 44),
+    "contextual tabs keep the 44 px touch target",
+  );
+  await page.locator("[data-app-bar-toggle]").click();
+  await page.locator("[data-app-bar-menu]").waitFor({ state: "visible" });
+  assert.equal(
+    await page.locator("[data-app-bar-menu] a").count(),
+    4,
+    "the phone panel lists the four primary sections",
+  );
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator("[data-app-bar-menu]").isVisible(), false);
+  await page.locator("header .lang-switch").selectOption("en");
+  await page.waitForFunction(() => document.documentElement.lang === "en");
+
+  await page.setViewportSize({ width: 320, height: 568 });
+  await route("/table");
+  await page.waitForSelector(".host");
+  await overflow();
+  assert.equal(await page.locator("[data-app-context]").isVisible(), true);
+
+  await page.setViewportSize({ width: 768, height: 900 });
+  await route("/table");
+  await page.waitForSelector(".host");
+  assert.equal(await primary.isVisible(), true, "tablet shows the inline primary row");
+  assert.equal(await page.locator("[data-app-bar-toggle]").isVisible(), false);
+
+  // The legacy help and demo screens share the same header model.
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["/help", "/demo"]) {
+    await route(path);
+    await page.waitForSelector("#screen > *");
+    await page.locator("header .lang-switch").waitFor();
+    assert.equal(
+      await page.locator("[data-game-phase]").count(),
+      0,
+      `${path} carries no phase status`,
+    );
+    assert.equal(
+      (await page.locator("[data-app-context]").count()) > 0,
+      path === "/help",
+      `${path} shows contextual tabs only inside a section`,
+    );
+  }
+  await route("/help");
+  await page.waitForSelector("#screen > *");
+  await page.locator("header .lang-switch").waitFor();
+  assert.equal(
+    (
+      (await page.locator('[data-app-context] a[aria-current="page"]').getAttribute("href")) ?? ""
+    ).endsWith("/help"),
+    true,
+    "help is the current Library tab",
+  );
+  await page.locator("header .lang-switch").selectOption("ru");
+  await page.waitForFunction(() => document.documentElement.lang === "ru");
+  assert.equal(
+    new URL(page.url()).pathname.endsWith("/help"),
+    true,
+    "the header language change keeps the help route",
+  );
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await overflow();
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

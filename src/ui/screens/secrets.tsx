@@ -319,7 +319,7 @@ export function SecretsScreen() {
     const lunatic = state.setup.lunaticShownId ? roleLabel(state.setup.lunaticShownId) : null;
     return (
       <SetupShell step="secrets">
-        <div className="secrets mx-auto flex min-h-[calc(100dvh-56px)] w-full max-w-[980px] flex-col">
+        <div className="secrets mx-auto flex min-h-[calc(100dvh-6.25rem)] w-full max-w-[980px] flex-col">
           {pageHead(t("bmrSecretsTitle"), t("bmrSecretsHint"), null)}
           {errors.length ? <div className="px-4 pt-3">{statusMarkup()}</div> : null}
           <main className="grid flex-1 content-start gap-4 p-4">
@@ -383,7 +383,7 @@ export function SecretsScreen() {
     const twin = state.setup.evilTwinGoodId ? roleLabel(state.setup.evilTwinGoodId) : null;
     return (
       <SetupShell step="secrets">
-        <div className="secrets mx-auto flex min-h-[calc(100dvh-56px)] w-full max-w-[980px] flex-col">
+        <div className="secrets mx-auto flex min-h-[calc(100dvh-6.25rem)] w-full max-w-[980px] flex-col">
           {pageHead(t("svSecretsTitle"), t("svSecretsHint"), null)}
           {errors.length ? <div className="px-4 pt-3">{statusMarkup()}</div> : null}
           <main className="grid flex-1 content-start gap-4 p-4">
@@ -798,7 +798,7 @@ export function SecretsScreen() {
 
   return (
     <SetupShell step="secrets">
-      <div className="secrets mx-auto flex min-h-[calc(100dvh-56px)] w-full max-w-[1180px] flex-col">
+      <div className="secrets mx-auto flex min-h-[calc(100dvh-6.25rem)] w-full max-w-[1180px] flex-col">
         {pageHead(
           t("secretsTitle"),
           t("secretsIntro"),

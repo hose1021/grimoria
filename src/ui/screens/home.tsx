@@ -7,22 +7,12 @@ import { livingPlayers, orderedPlayers } from "../../core/model/state.ts";
 import type { Role } from "../../core/model/types.ts";
 import { progressProjection, tableProjection } from "../../application/read-models/table.ts";
 import { ArcaneAppBar } from "../components/arcane/index.ts";
+import { phaseLabel } from "../navigation.ts";
 import { useShellPorts } from "../ports.ts";
 import { sheetPath } from "../sheet-route.ts";
 import { scriptNightOrder } from "../script-night.ts";
 import { useGame } from "../store/use-game.ts";
 import { APP_VERSION } from "../version.ts";
-
-const REFERENCE_LINKS = [
-  ["reference", "referenceNav"],
-  ["sheet", "roleSheet"],
-  ["help", "help"],
-] as const;
-
-const PLAY_LINKS = [
-  ["bag", "navBag"],
-  ["table", "table"],
-] as const;
 
 const EDITIONS = [
   { id: "tb", name: "sheetScenarioTb", emblem: "imp" },
@@ -60,16 +50,7 @@ export function HomeScreen() {
       state.setup.balloonistOutsider === 1 ? 1 : 0,
     ) ?? composition;
   const scriptName = state.script?.name ?? t("sheetScenarioTb");
-  const phase =
-    state.phase === "night"
-      ? `${t("night")} ${state.night.number}`
-      : state.phase === "day"
-        ? `${t("day")} ${state.day.number}`
-        : state.phase === "seat" || state.phase === "deal"
-          ? t("seats")
-          : state.phase === "over"
-            ? t("gameOver")
-            : t("setup");
+  const phase = phaseLabel(t, state);
   const scenarios = ports.roles.all().filter((role) => role.team !== "traveller");
   const edition =
     state.script?.edition === "bmr" || state.script?.edition === "snv"
@@ -503,7 +484,7 @@ export function HomeScreen() {
         </section>
 
         <footer className={PAGE}>
-          <div className="grid gap-8 py-9 min-[700px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="py-9">
             <div className="min-w-0">
               <p className="m-0 max-w-[32ch] text-[13.5px] leading-relaxed text-text">
                 {t("homeFormLead")}
@@ -515,30 +496,6 @@ export function HomeScreen() {
                 Grimoria v{APP_VERSION}
               </a>
             </div>
-            {(
-              [
-                ["homeResources", REFERENCE_LINKS],
-                ["navGroupPlay", PLAY_LINKS],
-              ] as const
-            ).map(([heading, links]) => (
-              <nav key={heading} aria-label={t(heading)}>
-                <h2 className="m-0 text-[10px] tracking-[.16em] uppercase text-muted">
-                  {t(heading)}
-                </h2>
-                <ul className="m-0 mt-2 flex list-none flex-col p-0">
-                  {links.map(([route, label]) => (
-                    <li key={route}>
-                      <a
-                        className="inline-flex min-h-11 items-center text-[13.5px] text-text underline-offset-4 hover:text-accent-text hover:underline"
-                        href={ports.router.path(route)}
-                      >
-                        {t(label)}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            ))}
           </div>
           <div
             aria-hidden="true"

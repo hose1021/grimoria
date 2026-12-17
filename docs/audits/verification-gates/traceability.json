@@ -41028,19 +41028,19 @@
     },
     {
       "id": "UI-003",
-      "surface": "App bar / dock",
+      "surface": "Dock",
       "element": "Phase, day, night, alive/dead counts",
       "mechanism": "state display",
       "ruleIds": [
         "SYS-VOTES-02"
       ],
-      "source": "src/ui/components/arcane/app-bar.tsx:35-45; src/ui/screens/table/dock.tsx:95-130",
+      "source": "src/ui/screens/table/dock.tsx:95-130",
       "tests": "scripts/browser-check.ts table surface",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "Counts come from livingPlayers/orderedPlayers, not from a UI copy.",
+      "note": "The header carries no phase status; the dock shows the current day/night and living/dead counts from livingPlayers/orderedPlayers, not from a UI copy.",
       "command": "",
-      "display": "Current phase and day/night; living and dead counts.",
+      "display": "Current day/night; living and dead counts.",
       "action": "None.",
       "validation": "Read-only.",
       "stateEffect": "None.",
@@ -41051,24 +41051,25 @@
     {
       "id": "UI-004",
       "surface": "App bar",
-      "element": "Language switch ru/en/az and pg.lang",
+      "element": "Language dropdown ru/az/en and pg.lang",
       "mechanism": "preference",
       "ruleIds": [
         "SYS-I18N-01"
       ],
-      "source": "src/ui/components/language-switch.tsx; src/entry/main.ts:60-95; src/ui/i18n/translate.ts:274-278",
-      "tests": "src/ui/i18n/strings.test.ts; scripts/browser-check.ts routes and sheet",
+      "source": "src/ui/components/language-switch.tsx; src/ui/i18n/languages.ts; src/entry/main.ts:60-95; src/ui/i18n/translate.ts:274-278",
+      "tests": "src/ui/i18n/strings.test.ts; scripts/browser-check.ts routes and sheet; navigation-architecture",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "Language change persists pg.lang and reloads the role catalog.",
+      "note": "One native dropdown carries RU, AZ and EN in every host and legacy header; a language change persists pg.lang and reloads the role catalog, and a failed load restores the active selection.",
       "command": "",
       "display": "Active language and translated copy.",
       "action": "Choose a language.",
-      "validation": "Catalog load failure falls back to en.",
+      "validation": "Catalog load failure keeps the previous language.",
       "stateEffect": "UI language and role catalog.",
       "testRefs": [
         "scripts/browser-check.ts",
         "src/entry/main.ts",
+        "src/ui/i18n/languages.ts",
         "src/ui/i18n/strings.test.ts",
         "src/ui/i18n/translate.ts"
       ]
@@ -42844,22 +42845,25 @@
     {
       "id": "UI-076",
       "surface": "App bar",
-      "element": "Navigation groups and route links",
+      "element": "Primary sections, contextual tabs and last-tab memory",
       "mechanism": "navigation",
       "ruleIds": [],
-      "source": "src/ui/components/arcane/app-bar-parts.ts; src/ui/components/arcane/app-bar.tsx",
-      "tests": "scripts/browser-check.ts routes and sheet",
+      "source": "src/ui/navigation.ts; src/ui/components/arcane/app-bar-parts.ts; src/ui/components/arcane/app-bar.tsx; src/ui/components/arcane/app-bar-html.ts",
+      "tests": "src/ui/navigation.test.ts; scripts/browser-check.ts routes and sheet; navigation-architecture",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "Play/setup/reference groups; public screen hides the menu; unknown route falls back.",
+      "note": "Four primary sections stay reachable, right-aligned with the language dropdown on desktop and behind a burger icon on phones; the second row follows the active section and phase. Seats and Secrets appear only in Preparation, /player switches context by phase, last tabs persist in pg.nav.play/setup/library with phase fallback, and the public handoff or notebook hides host navigation.",
       "command": "",
-      "display": "Menu links.",
+      "display": "Primary section links and contextual tabs.",
       "action": "Navigate.",
-      "validation": "Route store.",
-      "stateEffect": "None.",
+      "validation": "preferredRoute validates the remembered tab against the current phase.",
+      "stateEffect": "Preference keys pg.nav.play, pg.nav.setup and pg.nav.library only.",
       "testRefs": [
         "scripts/browser-check.ts",
-        "src/ui/components/arcane/app-bar-parts.ts"
+        "src/ui/components/arcane/app-bar-html.ts",
+        "src/ui/components/arcane/app-bar-parts.ts",
+        "src/ui/navigation.test.ts",
+        "src/ui/navigation.ts"
       ]
     },
     {
@@ -43057,11 +43061,11 @@
       "element": "Route and screen inventory completeness",
       "mechanism": "inventory",
       "ruleIds": [],
-      "source": "src/ui/shell.tsx; src/entry/main.ts screens",
-      "tests": "src/ui/screens/structure.test.ts; scripts/browser-check.ts routes and sheet",
+      "source": "src/ui/shell.tsx; src/ui/navigation.ts; src/entry/main.ts screens",
+      "tests": "src/ui/screens/structure.test.ts; scripts/browser-check.ts routes and sheet; navigation-architecture",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "Native routes: `/`, `/bag`, `/seat`, `/secrets`, `/table`, `/player`, `/reference`, `/reference/{roleId}`, `/sheet` and `/sheet/{lang}`; `/help` and `/demo` are legacy DOM screens; an unknown path, including the removed `/public`, falls back to `/table`.",
+      "note": "Native routes: `/`, `/bag`, `/seat`, `/secrets`, `/table`, `/player`, `/intel`, `/reference`, `/reference/{roleId}`, `/sheet`, `/sheet/{lang}`, `/sheet/{lang}/{edition}` and `/changelog`; `/help` and `/demo` are legacy DOM screens; an unknown path, including the removed `/public`, falls back to `/table`.",
       "command": "",
       "display": "All routes.",
       "action": "Navigate.",
@@ -43070,6 +43074,7 @@
       "testRefs": [
         "scripts/browser-check.ts",
         "src/entry/main.ts",
+        "src/ui/navigation.ts",
         "src/ui/screens/structure.test.ts"
       ]
     },

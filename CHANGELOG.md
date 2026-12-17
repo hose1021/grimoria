@@ -6,6 +6,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Reorganize navigation into four primary sections (Home, Play, Preparation, Library) with phase-aware contextual tabs, one right-aligned header language dropdown, a burger icon section menu on phones, remembered last tabs per section, and the application version moved to footers. Seats and Secrets appear only in Preparation, the shared `/player` route follows the game phase, and public handoff or notebook screens keep minimal headers.
+
 ## [1.0.1] - 2026-12-17
 
 ### Changed
