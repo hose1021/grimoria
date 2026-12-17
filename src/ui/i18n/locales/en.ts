@@ -860,6 +860,14 @@ export default {
   "ui.dead": "dead",
   "ui.skipReason": "Reason for skipping this step",
   "ui.newConfirm": "Press again to start a new game.",
+  "ui.checkSavedCopy": "Review saved game",
+  "ui.downloadSavedCopy": "Download repaired copy",
+  "ui.duplicatePreview":
+    "Two living players have the same character: {role}, seats {first} and {second}. In the copy, seat {second} will return to {previous}. Both corrections stay in the journal. The original and the current table will not change.",
+  "ui.duplicateUnavailable":
+    "Two living players share a character, but the journal cannot verify a safe repair. The original and current table are unchanged.",
+  "ui.copyReason": "Restored the previous character in a copy after a duplicate assignment.",
+  "ui.copyDownloaded": "To continue, import the repaired copy.",
   "ui.importConfirm": "Import will replace this game. Continue?",
   "ui.deadWake": "The player died tonight. Wake them for this step.",
   "ui.impaired": "The ability is impaired. Choose the information to show or simulate the action.",

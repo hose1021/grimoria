@@ -855,6 +855,14 @@ export default {
   "ui.dead": "ölü",
   "ui.skipReason": "Addımın ötürülmə səbəbi",
   "ui.newConfirm": "Yeni oyuna başlamaq üçün yenidən basın.",
+  "ui.checkSavedCopy": "Yadda saxlanmış oyunu yoxla",
+  "ui.downloadSavedCopy": "Düzəldilmiş surəti endir",
+  "ui.duplicatePreview":
+    "İki sağ oyunçunun rolu eynidir: {role}, yerlər {first} və {second}. Surətdə {second} nömrəli yerin əvvəlki rolu ({previous}) bərpa ediləcək. Hər iki düzəliş jurnalda qalacaq. Orijinal və cari masa dəyişməyəcək.",
+  "ui.duplicateUnavailable":
+    "İki sağ oyunçunun rolu eynidir, lakin jurnal təhlükəsiz düzəlişi təsdiqləmir. Orijinal və cari masa dəyişməyib.",
+  "ui.copyReason": "Təkrar təyinatdan sonra əvvəlki rol surətdə bərpa edildi.",
+  "ui.copyDownloaded": "Davam etmək üçün düzəldilmiş surəti idxal edin.",
   "ui.importConfirm": "İdxal cari oyunu əvəz edəcək. Davam edilsin?",
   "ui.deadWake": "Oyunçu bu gecə öldü. Bu addım üçün onu oyadın.",
   "ui.impaired": "Qabiliyyət işləmir. Göstəriləcək məlumatı seçin və ya hərəkəti təqlid edin.",

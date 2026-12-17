@@ -135,6 +135,7 @@ async function boot(): Promise<void> {
   const ports: ShellPorts = {
     intel: { storage: createIntelNotebookStorage(), newId: () => notebookIds.next("intel") },
     notes: store.notes,
+    previewDuplicateCopy: store.previewDuplicateCopy,
     router: { current, path, go },
     game: {
       subscribe: store.subscribe,

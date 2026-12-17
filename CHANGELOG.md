@@ -20,6 +20,7 @@ All notable changes to Grimoria are recorded here. The format follows
 - Keep earlier reveals when importing a saved game, so the Balloonist still sees a different character type and the Bounty Hunter still wakes after a known evil player dies. Undo stops at the imported position (#890).
 - Show the reason for a rejected save inside the import dialog, so the Storyteller can read or hear it and correct the pasted text without losing the current game (#891).
 - Restore older games where the Dreamer was shown a character outside the script, without offering that choice on new turns (#887).
+- Offer a private repaired download if the last recorded role correction created a duplicate and the complete save replays exactly. Review both seats and the previous character before downloading; import the copy separately. No automatic rollback or replacement. Ambiguous saves remain untouched (#893).
 
 ## [1.0.0] - 2026-12-17
 
