@@ -2,6 +2,7 @@ import type { GameState, InfoPair, NightStep, Player, RoleId } from "../model/ty
 
 type Registrations = Record<string, string>;
 type InfoOptions = {
+  given?: Record<string, unknown>;
   targetIds?: string[];
   registrations?: Registrations;
   /** The Gambler's guess, when the step names a character as well as a player. */
@@ -436,7 +437,7 @@ function rawInfoForStep(
   ports: CommandExecutionContext = systemPorts,
 ): InfoResult {
   if (step.bmr) return bmrInfoForStep(state, step, options, ports);
-  if (step.sv) return svInfoForStep(state, step, options, ports.rulesetVersion);
+  if (step.sv) return svInfoForStep(state, step, options, ports.rulesetVersion, ports.replaying);
   const role = step.roleId;
 
   if (step.kind === "system") {

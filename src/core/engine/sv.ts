@@ -35,7 +35,7 @@ type SvOptions = {
   poisonId?: string | null;
   resurrectId?: string | null;
 };
-type SvInfoOptions = { targetIds?: string[]; registrations?: Record<string, string> };
+type SvInfoOptions = Pick<SvOptions, "targetIds" | "registrations" | "given">;
 
 // Sects and Violets scenario support. Host-adjudicated: the Storyteller runs
 // the printed abilities; the engine owns the official night order, setup
@@ -106,6 +106,7 @@ import {
 import { alignmentOf, informationFacts } from "./information-facts.ts";
 import { demonKillerId, stillWakes } from "../roles/sv-common.ts";
 import {
+  HARPY_MADNESS_RULESET_VERSION,
   comparesSeamstressRegistrations,
   excludesOnlyOwnMathematicianMark,
   enforcesSvCommandContracts,
@@ -1072,6 +1073,7 @@ export function svInfoForStep(
   step: NightStep,
   options: SvInfoOptions = {},
   version?: string,
+  replaying = false,
 ) {
   const actor = step.actorId ? playerById(state, step.actorId) : null;
   const role = step.roleId;
@@ -1226,6 +1228,19 @@ export function svInfoForStep(
           : "Выберите игрока: покажите 1 добрую и 1 злую роль.",
       };
     }
+    // #800 narrowed both pools without changing the ruleset id. The last
+    // affected id is the unsuffixed 2026-12-15; earlier supported ids have
+    // an earlier ISO date. An off-script token identifies the old answer,
+    // so later on-script Spy/Recluse registrations under that same id survive.
+    const given = options.given?.pair;
+    const legacyDreamer =
+      replaying &&
+      version != null &&
+      version <= HARPY_MADNESS_RULESET_VERSION &&
+      Array.isArray(given) &&
+      given.length === 2 &&
+      given.every((id) => typeof id === "string" && isSupportedRole(id)) &&
+      given.some((id) => !state.script.roles.includes(id));
     // The role names the target, the two character pools and what the target
     // may register as. The engine decides which pairs are legal.
     const declared = roleModule(role);
@@ -1235,6 +1250,7 @@ export function svInfoForStep(
           informationFacts(state, {
             actorId: actor ? actor.id : "",
             infoKind: "dreamer",
+            legacyDreamer,
             targetIds,
             registrations: {},
             impaired,
