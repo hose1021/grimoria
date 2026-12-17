@@ -266,6 +266,10 @@ export const VIGORMORTIS_MONK_CHOICE_RULESET_VERSION = "tb-bmr-snv-2026-12-16.1"
 export const PUKKA_PROTECTED_POISON_RULESET_VERSION = "tb-bmr-snv-2026-12-16.2";
 /** Earlier journals applied the life/death choices even if the Demon was impaired. */
 export const ALHADIKHIA_IMPAIRMENT_RULESET_VERSION = "tb-bmr-snv-2026-12-17";
+// Bounty Hunter r3396 and Vortox r3316: a seat that registers evil is
+// always a true answer, not just the first seat in the Storyteller's list.
+// Earlier journals may have recorded one of those other evil seats.
+export const BOUNTY_HUNTER_VORTOX_RULESET_VERSION = "tb-bmr-snv-2026-12-17.1";
 /**
  * Mixed queues store a global rank, not the local S&V index. Earlier
  * journals must retain the exact steps their character changes queued.
@@ -277,6 +281,14 @@ export function usesMixedReplacementOrder(version: string | undefined): boolean 
   return version == null || version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION;
 }
 
+export function filtersBountyHunterAnswers(version: string | undefined): boolean {
+  return (
+    version == null ||
+    version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
+    version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION
+  );
+}
+
 /** v0.21.0 recorded the targets only; v0.22.0 added the three individual choices. */
 export function recordsAlHadikhiaTargetsOnly(version: string | undefined): boolean {
   return version === GAMBLER_REGISTRATION_RULESET_VERSION;
@@ -286,6 +298,7 @@ export function suppressesImpairedAlHadikhia(version: string | undefined): boole
   return (
     version == null ||
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
+    version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
     version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION
   );
 }
@@ -298,6 +311,7 @@ export function protectsFromDemonHarm(version: string | undefined): boolean {
     version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
     version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
+    version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
     version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION
   );
 }
@@ -309,6 +323,7 @@ export function keepsMonkProtectedVigormortisChoices(version: string | undefined
     version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
     version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
+    version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
     version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION
   );
 }
@@ -319,6 +334,7 @@ export function reconcilesProtectedPukkaPoison(version: string | undefined): boo
     version == null ||
     version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
+    version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
     version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION
   );
 }
@@ -332,6 +348,7 @@ export function harpyMadness(version: string | undefined): boolean {
     version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
     version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
+    version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
     version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION
   );
 }
@@ -351,6 +368,7 @@ export function falsifiesForeignVortoxInfo(version: string | undefined): boolean
     version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
     version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
+    version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
     version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION
   );
 }
@@ -366,6 +384,7 @@ export function includesNightInWitchEffectId(version: string | undefined): boole
     version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
     version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
+    version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
     version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION
   );
 }
@@ -384,6 +403,7 @@ export function requiresGamblerRegistration(version: string | undefined): boolea
     version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
     version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
+    version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
     version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION
   );
 }
@@ -400,6 +420,7 @@ export function resolvesMinstrelExecutionCycle(version: string | undefined): boo
     version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
     version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
+    version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
     version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION
   );
 }
@@ -418,6 +439,7 @@ export function triggersBorrowedMinstrel(version: string | undefined): boolean {
     version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
     version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
+    version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
     version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION
   );
 }
@@ -440,6 +462,7 @@ export function perHolderJugglerDays(version: string | undefined): boolean {
     version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
     version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
+    version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
     version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION
   );
 }
@@ -501,6 +524,7 @@ function usesIntegratedRules(version: string | undefined): boolean {
     version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
     version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
+    version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
     version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
     (version != null && comparesSeamstressRegistrations(version))
   );
@@ -603,6 +627,7 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   VIGORMORTIS_MONK_CHOICE_RULESET_VERSION,
   PUKKA_PROTECTED_POISON_RULESET_VERSION,
   ALHADIKHIA_IMPAIRMENT_RULESET_VERSION,
+  BOUNTY_HUNTER_VORTOX_RULESET_VERSION,
   MIXED_REPLACEMENT_WAKE_RULESET_VERSION,
 ]);
 

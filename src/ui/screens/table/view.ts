@@ -48,7 +48,7 @@ export interface TableActions {
   stopTimer(): void;
   armNew(): void;
   startNewGame(): void;
-  applyImport(): void;
+  applyImport(): Rejection | null;
   download(): void;
 }
 

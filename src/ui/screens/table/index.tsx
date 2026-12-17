@@ -379,19 +379,20 @@ export function TableScreen() {
       ports.router.go("/bag");
     },
     applyImport: () => {
-      if (!window.confirm(ports.strings.t("ui.importConfirm"))) return;
+      if (!window.confirm(ports.strings.t("ui.importConfirm"))) return null;
       const result = ports.commands.dispatch({
         type: "importGame",
         payload: { text: drafts.importText },
       });
       if (result.status !== "allowed") {
-        setRejection(rejectionOf(result) ?? { text: ports.strings.t("importError"), code: null });
-        return;
+        // The console is hidden while Import is open. Keep the failure in the dialog.
+        return rejectionOf(result) ?? { text: ports.strings.t("importError"), code: null };
       }
       setRejection(null);
       drafts.resetStepDrafts();
       writeStepDraft(ports.prefs.write, null);
       closeOverlay();
+      return null;
     },
     download: () => {
       const blob = new Blob([drafts.exportText], { type: "application/json" });

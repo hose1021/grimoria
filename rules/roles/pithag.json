@@ -11,7 +11,7 @@
       "assertingTests": [
         {
           "file": "src/core/engine/mixed.test.ts",
-          "name": "a mixed Pit-Hag creates an optional No Dashii after the Imp (SNV-PITHAG-01)"
+          "name": "a mixed Pit-Hag leaves non-S&V Demon deaths to the host on the creation night (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/mixed.test.ts",
@@ -24,6 +24,10 @@
         {
           "file": "src/core/engine/mixed.test.ts",
           "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "mixed Pit-Hag keeps existing S&V Demon wake behavior until the outcome is supported (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",

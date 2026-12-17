@@ -6,7 +6,6 @@ import { revealPartsFor } from "../model/reveal.ts";
 import { createGame, playerById } from "../model/state.ts";
 import {
   ALHADIKHIA_IMPAIRMENT_RULESET_VERSION,
-  MIXED_REPLACEMENT_WAKE_RULESET_VERSION,
   recordsAlHadikhiaTargetsOnly,
   suppressesImpairedAlHadikhia,
   ATTACK_ORDER_RULESET_VERSION,
@@ -19,6 +18,9 @@ import {
   VIGORMORTIS_MONK_CHOICE_RULESET_VERSION,
   keepsMonkProtectedVigormortisChoices,
   PUKKA_PROTECTED_POISON_RULESET_VERSION,
+  BOUNTY_HUNTER_VORTOX_RULESET_VERSION,
+  MIXED_REPLACEMENT_WAKE_RULESET_VERSION,
+  filtersBountyHunterAnswers,
   usesMixedReplacementOrder,
   protectsFromDemonHarm,
   reconcilesProtectedPukkaPoison,
@@ -145,6 +147,7 @@ const CURRENT_IDENTITIES = [
   VIGORMORTIS_MONK_CHOICE_RULESET_VERSION,
   PUKKA_PROTECTED_POISON_RULESET_VERSION,
   ALHADIKHIA_IMPAIRMENT_RULESET_VERSION,
+  BOUNTY_HUNTER_VORTOX_RULESET_VERSION,
   MIXED_REPLACEMENT_WAKE_RULESET_VERSION,
   ...BRANCH_IDENTITIES,
 ];
@@ -417,6 +420,20 @@ test("safe-from-Demon protection is on only for the new identity and direct call
   assert.equal(PUKKA_PROTECTED_POISON_RULESET_VERSION, "tb-bmr-snv-2026-12-16.2");
 });
 
+test("only new commands demand a false Bounty Hunter seat under Vortox", () => {
+  assert.equal(BOUNTY_HUNTER_VORTOX_RULESET_VERSION, "tb-bmr-snv-2026-12-17.1");
+  assert.equal(filtersBountyHunterAnswers(undefined), true);
+  for (const version of SUPPORTED_RULESET_VERSIONS) {
+    assert.equal(
+      filtersBountyHunterAnswers(version),
+      version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
+        version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION,
+      version,
+    );
+  }
+  assert.equal(reconcilesProtectedPukkaPoison(RULESET_VERSION), true);
+});
+
 test("standing Pukka poison obeys protection only from the successor identity", () => {
   assert.equal(reconcilesProtectedPukkaPoison(undefined), true);
   assert.equal(reconcilesProtectedPukkaPoison(PUKKA_PROTECTED_POISON_RULESET_VERSION), true);
@@ -468,6 +485,7 @@ test("the Goon alignment card is enabled from .17, but not .16 or earlier rule i
         version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
         version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
         version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
+        version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
         version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
         BRANCH_IDENTITIES.includes(version),
       version,
@@ -490,6 +508,7 @@ test("the Moonchild limit starts at .18 and stays enabled today", () => {
         version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
         version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
         version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
+        version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
         version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
         BRANCH_IDENTITIES.includes(version),
       version,
@@ -510,6 +529,7 @@ test("the returned Godfather card is gated to the new identity", () => {
         version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
         version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
         version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
+        version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
         version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
         BRANCH_IDENTITIES.includes(version),
       version,
@@ -551,6 +571,7 @@ test("the registered-dead nominator check stays enabled for later rulesets", () 
         version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
         version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
         version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
+        version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
         version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
         BRANCH_IDENTITIES.includes(version),
       version,
@@ -575,6 +596,7 @@ test("journals retain their recorded Mayor, Minstrel, Savant and Juggler behavio
     [VIGORMORTIS_MONK_CHOICE_RULESET_VERSION, [true, true, true, true]],
     [PUKKA_PROTECTED_POISON_RULESET_VERSION, [true, true, true, true]],
     [ALHADIKHIA_IMPAIRMENT_RULESET_VERSION, [true, true, true, true]],
+    [BOUNTY_HUNTER_VORTOX_RULESET_VERSION, [true, true, true, true]],
     [MIXED_REPLACEMENT_WAKE_RULESET_VERSION, [true, true, true, true]],
   ]);
   const predicates = [
@@ -607,6 +629,7 @@ test("Al-Hadikhia preserves both target-only and pre-impairment journals without
       suppressesImpairedAlHadikhia(version),
       version === undefined ||
         version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
+        version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
         version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION,
     );
   }
@@ -616,6 +639,7 @@ test("mixed replacement order is gated independently and retains the protection 
   assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-17.2");
   assert.equal(usesMixedReplacementOrder(undefined), true);
   assert.equal(suppressesImpairedAlHadikhia(RULESET_VERSION), true);
+  assert.equal(filtersBountyHunterAnswers(RULESET_VERSION), true);
   for (const version of SUPPORTED_RULESET_VERSIONS) {
     assert.equal(
       usesMixedReplacementOrder(version),

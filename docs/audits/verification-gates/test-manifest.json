@@ -2607,6 +2607,11 @@
       "name": "a malformed import is rejected without a write"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a manual correction cannot write a second living holder to disk (#909)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a manual correction cannot write a second living holder to disk (#909)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a mixed Vortox attack on a Mayor waits without writing until the Storyteller chooses who dies (TB-MAYOR-01, SNV-VORTOX-01)",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a mixed Vortox attack on a Mayor waits without writing until the Storyteller chooses who dies (TB-MAYOR-01, SNV-VORTOX-01)"
@@ -4282,6 +4287,16 @@
       "name": "a poisoned or drunk Plague Doctor death records no gained Minion ability (CAR-PLAGUEDOCTOR-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::a poisoned Vortox leaves the Bounty Hunter's evil seats intact (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a poisoned Vortox leaves the Bounty Hunter's evil seats intact (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::a pre-fix Bounty Hunter journal naming the Vortox still imports and replays (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a pre-fix Bounty Hunter journal naming the Vortox still imports and replays (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::a protected Al-Hadikhia target counts as alive for the all-live rule (CAR-ALHADIKHIA-02)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "a protected Al-Hadikhia target counts as alive for the all-live rule (CAR-ALHADIKHIA-02)"
@@ -4290,6 +4305,16 @@
       "key": "src/core/engine/carousel.test.ts::a sober Plague Doctor death records the gained Minion ability once through undo, replay and reload (CAR-PLAGUEDOCTOR-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "a sober Plague Doctor death records the gained Minion ability once through undo, replay and reload (CAR-PLAGUEDOCTOR-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::a Vortox Bounty Hunter repeat cannot recycle an earlier false answer (CAR-BOUNTYHUNTER-03, SNV-VORTOX-02)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a Vortox Bounty Hunter repeat cannot recycle an earlier false answer (CAR-BOUNTYHUNTER-03, SNV-VORTOX-02)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
     },
     {
       "key": "src/core/engine/carousel.test.ts::a wrong Alsaahir guess spends the day and does not win (CAR-ALSAAHIR-01)",
@@ -4335,6 +4360,11 @@
       "key": "src/core/engine/carousel.test.ts::JSON import preserves the Bounty Hunter's wake after execution without restoring undo (CAR-BOUNTYHUNTER-03)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "JSON import preserves the Bounty Hunter's wake after execution without restoring undo (CAR-BOUNTYHUNTER-03)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::Marionette replay still rejects a changed result, an unknown key or a modern command for the missing step",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "Marionette replay still rejects a changed result, an unknown key or a modern command for the missing step"
     },
     {
       "key": "src/core/engine/carousel.test.ts::minion info omits the Marionette while the Demon learns which player it is at 7 players (CAR-MARIONETTE-01)",
@@ -4477,9 +4507,24 @@
       "name": "the Storyteller may kill one Harpy player, and that death is not the day's execution (CAR-HARPY-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::the Vortox Bounty Hunter answer follows the chosen Spy and Recluse registrations (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "the Vortox Bounty Hunter answer follows the chosen Spy and Recluse registrations (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::the Vortox kill of the Banshee is announced publicly (JINX-BANSHEE-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "the Vortox kill of the Banshee is announced publicly (JINX-BANSHEE-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::undoing the obsolete Marionette introduction never offers the Minion card; redo keeps the historical result",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "undoing the obsolete Marionette introduction never offers the Minion card; redo keeps the historical result"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::v0.22.3 and v0.22.4 Marionette journals replay and import without waking the hidden Minion (CAR-MARIONETTE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "v0.22.3 and v0.22.4 Marionette journals replay and import without waking the hidden Minion (CAR-MARIONETTE-01)"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::.11 keeps the #630 contracts without the #629 rules, and 2026-12-06 keeps only the token reveals",
@@ -4515,6 +4560,11 @@
       "key": "src/core/engine/command-versions.test.ts::mixed replacement order is gated independently and retains the protection rules",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "mixed replacement order is gated independently and retains the protection rules"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::only new commands demand a false Bounty Hunter seat under Vortox",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "only new commands demand a false Bounty Hunter seat under Vortox"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::safe-from-Demon protection is on only for the new identity and direct calls",
@@ -7007,14 +7057,14 @@
       "name": "a mixed non-Demon ability respects the Innkeeper's protection (MIXED-PROTECTION-04)"
     },
     {
-      "key": "src/core/engine/mixed.test.ts::a mixed Pit-Hag creates an optional No Dashii after the Imp (SNV-PITHAG-01)",
-      "file": "src/core/engine/mixed.test.ts",
-      "name": "a mixed Pit-Hag creates an optional No Dashii after the Imp (SNV-PITHAG-01)"
-    },
-    {
       "key": "src/core/engine/mixed.test.ts::a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a mixed Pit-Hag leaves non-S&V Demon deaths to the host on the creation night (SNV-PITHAG-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a mixed Pit-Hag leaves non-S&V Demon deaths to the host on the creation night (SNV-PITHAG-01)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)",
@@ -7155,6 +7205,11 @@
       "key": "src/core/engine/mixed.test.ts::journals recorded before the demon-protection identity keep their old guardian and poison behavior",
       "file": "src/core/engine/mixed.test.ts",
       "name": "journals recorded before the demon-protection identity keep their old guardian and poison behavior"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::mixed Pit-Hag keeps existing S&V Demon wake behavior until the outcome is supported (SNV-PITHAG-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "mixed Pit-Hag keeps existing S&V Demon wake behavior until the outcome is supported (SNV-PITHAG-01)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::the current version refuses the truthful answer of an old Vortox journal (SNV-VORTOX-02)",
@@ -7322,6 +7377,11 @@
       "name": "a tampered save stays rejected at both explicit entry points"
     },
     {
+      "key": "src/core/engine/released-save-regression.test.ts::a v0.22.2 Dreamer answer imports, reloads and replays without losing the recorded pair",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "a v0.22.2 Dreamer answer imports, reloads and replays without losing the recorded pair"
+    },
+    {
       "key": "src/core/engine/released-save-regression.test.ts::an imported repair keeps journal entries and the undo baseline",
       "file": "src/core/engine/released-save-regression.test.ts",
       "name": "an imported repair keeps journal entries and the undo baseline"
@@ -7342,9 +7402,19 @@
       "name": "loading the released save repairs the base before the next write"
     },
     {
+      "key": "src/core/engine/released-save-regression.test.ts::old Dreamer entries keep the two Spy registration pools that shared a ruleset id",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "old Dreamer entries keep the two Spy registration pools that shared a ruleset id"
+    },
+    {
       "key": "src/core/engine/released-save-regression.test.ts::the core parser accepts the v0.14.0 repaired-pair save",
       "file": "src/core/engine/released-save-regression.test.ts",
       "name": "the core parser accepts the v0.14.0 repaired-pair save"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::the Dreamer replay exception rejects current, untrue and inconsistent answers",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "the Dreamer replay exception rejects current, untrue and inconsistent answers"
     },
     {
       "key": "src/core/engine/released-save-regression.test.ts::the engine command imports the v0.14.0 repaired-pair save",
@@ -7365,6 +7435,11 @@
       "key": "src/core/engine/released-save-regression.test.ts::the v0.14.0 repaired-pair save stores the repaired pair over the old journal base",
       "file": "src/core/engine/released-save-regression.test.ts",
       "name": "the v0.14.0 repaired-pair save stores the repaired pair over the old journal base"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::undoing the v0.22.2 Dreamer answer keeps redo but never offers a fresh off-script answer",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "undoing the v0.22.2 Dreamer answer keeps redo but never offers a fresh off-script answer"
     },
     {
       "key": "src/core/engine/released-save-regression.test.ts::v0.21.0 Al-Hadikhia: target-only step imports, reloads and replays without invented choices",
@@ -8267,6 +8342,11 @@
       "name": "a sober, healthy Sects & Violets Demon cannot record an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a spoken Savant visit stores only delivery through replay, undo and JSON reload (SNV-SAVANT-01, SNV-SAVANT-04)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a spoken Savant visit stores only delivery through replay, undo and JSON reload (SNV-SAVANT-01, SNV-SAVANT-04)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a store import keeps a two-good Evil Twin pair across reload (SNV-EVILTWIN-04)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a store import keeps a two-good Evil Twin pair across reload (SNV-EVILTWIN-04)"
@@ -8600,6 +8680,11 @@
       "key": "src/core/engine/snv.test.ts::setRoster clears the Fang Gu limit and a fresh deal allows one jump",
       "file": "src/core/engine/snv.test.ts",
       "name": "setRoster clears the Fang Gu limit and a fresh deal allows one jump"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::spoken Savant confirmation is explicit and never a fallback for malformed statements (SNV-SAVANT-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "spoken Savant confirmation is explicit and never a fallback for malformed statements (SNV-SAVANT-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::the abnormal command refuses the Mathematician's own ability (SNV-MATHEMATICIAN-04)",
@@ -11682,6 +11767,11 @@
       "name": "every reveal placard resolves in all three catalogs"
     },
     {
+      "key": "src/ui/i18n/strings.test.ts::import diagnostics keep entry IDs and unknown engine details literal (#891)",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "import diagnostics keep entry IDs and unknown engine details literal (#891)"
+    },
+    {
       "key": "src/ui/i18n/strings.test.ts::madness review guidance is translated in ru, en and az",
       "file": "src/ui/i18n/strings.test.ts",
       "name": "madness review guidance is translated in ru, en and az"
@@ -12297,6 +12387,11 @@
       "name": "the awakened Banshee joins the day's nominator choices (CAR-BANSHEE-01)"
     },
     {
+      "key": "src/ui/screens/table/helpers.test.ts::the Balloonist card names a player without claiming they are evil (CAR-BALLOONIST-01)",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "the Balloonist card names a player without claiming they are evil (CAR-BALLOONIST-01)"
+    },
+    {
       "key": "src/ui/screens/table/helpers.test.ts::the day-help count names the role forms plus the host actions the sheet shows",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "the day-help count names the role forms plus the host actions the sheet shows"
@@ -12435,6 +12530,11 @@
       "key": "src/ui/screens/table/step-context.test.ts::the Balloonist sheet offers only a different character type (CAR-BALLOONIST-01)",
       "file": "src/ui/screens/table/step-context.test.ts",
       "name": "the Balloonist sheet offers only a different character type (CAR-BALLOONIST-01)"
+    },
+    {
+      "key": "src/ui/screens/table/step-context.test.ts::the Bounty Hunter sheet drops stale player answers when registration changes under Vortox (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)",
+      "file": "src/ui/screens/table/step-context.test.ts",
+      "name": "the Bounty Hunter sheet drops stale player answers when registration changes under Vortox (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
     },
     {
       "key": "src/ui/screens/table/step-context.verification.test.ts::a healthy information step has no given blocker",
@@ -12762,6 +12862,11 @@
       "key": "scripts/browser-check.ts::heir-sheet",
       "file": "scripts/browser-check.ts",
       "name": "heir-sheet"
+    },
+    {
+      "key": "scripts/browser-check.ts::import-dialog-rejection",
+      "file": "scripts/browser-check.ts",
+      "name": "import-dialog-rejection"
     },
     {
       "key": "scripts/browser-check.ts::intel-notebook",
