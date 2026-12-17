@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "753c77743223d63d43b95eb78cd3ef0f665788e7",
+  "commit": "6d0333208c7e67efd4b3280401bd1610c7464773",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",
@@ -21372,6 +21372,26 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag leaves non-S&V Demon deaths to the host on the creation night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "mixed Pit-Hag keeps existing S&V Demon wake behavior until the outcome is supported (SNV-PITHAG-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
         },
@@ -21454,6 +21474,26 @@
         "SNV-PITHAG-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag leaves non-S&V Demon deaths to the host on the creation night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "mixed Pit-Hag keeps existing S&V Demon wake behavior until the outcome is supported (SNV-PITHAG-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
@@ -21538,6 +21578,26 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag leaves non-S&V Demon deaths to the host on the creation night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "mixed Pit-Hag keeps existing S&V Demon wake behavior until the outcome is supported (SNV-PITHAG-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
         },
@@ -21620,6 +21680,26 @@
         "SNV-PITHAG-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag leaves non-S&V Demon deaths to the host on the creation night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "mixed Pit-Hag keeps existing S&V Demon wake behavior until the outcome is supported (SNV-PITHAG-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
@@ -21704,6 +21784,26 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag leaves non-S&V Demon deaths to the host on the creation night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "mixed Pit-Hag keeps existing S&V Demon wake behavior until the outcome is supported (SNV-PITHAG-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
         },
@@ -21787,6 +21887,26 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag leaves non-S&V Demon deaths to the host on the creation night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "mixed Pit-Hag keeps existing S&V Demon wake behavior until the outcome is supported (SNV-PITHAG-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
         },
@@ -21869,6 +21989,26 @@
         "SNV-PITHAG-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag leaves non-S&V Demon deaths to the host on the creation night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "mixed Pit-Hag keeps existing S&V Demon wake behavior until the outcome is supported (SNV-PITHAG-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
@@ -24195,6 +24335,26 @@
         "SNV-PITHAG-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag leaves non-S&V Demon deaths to the host on the creation night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "mixed Pit-Hag keeps existing S&V Demon wake behavior until the outcome is supported (SNV-PITHAG-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
@@ -37934,6 +38094,26 @@
       "level": "verified",
       "revision": "r3326",
       "citations": [
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag leaves non-S&V Demon deaths to the host on the creation night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "mixed Pit-Hag keeps existing S&V Demon wake behavior until the outcome is supported (SNV-PITHAG-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
