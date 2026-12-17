@@ -91,6 +91,10 @@ export function replay(journal: GameJournal, runtime: Runtime = defaultRuntime):
         errors: null,
       };
     }
+    // applyCommand derives undoability from the command type. Carry the
+    // import boundary forward when undo/redo rebuilds a read-only prefix.
+    const recorded = state.journal.entries.at(-1);
+    if (entry.undoable === false && recorded && recorded.id === entry.id) recorded.undoable = false;
     events.push(...(result.events || []));
   }
   placeJournal(state, state.journal);

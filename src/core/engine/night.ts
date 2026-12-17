@@ -116,6 +116,7 @@ import {
   enforcesSvCommandContracts,
   resolvesSvMayorRedirect,
   requiresGamblerGuess,
+  recordsAlHadikhiaTargetsOnly,
 } from "./command-versions.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { systemPorts } from "../model/ports.ts";
@@ -905,6 +906,10 @@ export function completeStep(
   }
 
   if (step.roleId === "alhadikhia" && step.kind === "role") {
+    // v0.21.0 had no outcomes on this step. Preserve its exact shape and
+    // secret step log, not an invented set of choices or an extra public log.
+    if (recordsAlHadikhiaTargetsOnly(ports.rulesetVersion) && options.liveChoices === undefined)
+      return finishStep(state, step, options, targets, at, ports);
     const choiceError = alHadikhiaChoiceError(targets, options.liveChoices);
     if (choiceError)
       return { ok: false, errorCode: "error.alhadikhia-choices", error: choiceError };

@@ -11,6 +11,21 @@ export function commandVersion(command: Command): string {
   return command.rulesetVersion == null ? RULESET_VERSION : String(command.rulesetVersion);
 }
 
+/**
+ * Imported commands are needed to reconstruct night information, but the
+ * Storyteller must not be able to undo past the replacement. Keep the verified
+ * journal as a read-only prefix. Never record the import's JSON as a command.
+ */
+export function resetUndoHistory(state: GameState, source: "import" | "fresh"): void {
+  if (source === "import" && state.journal?.entries.length) {
+    for (const entry of state.journal.entries) entry.undoable = false;
+    return;
+  }
+  const base = clone(state);
+  delete (base as Partial<GameState>).journal;
+  state.journal = { base, entries: [] };
+}
+
 export function recordJournalEntry(
   state: GameState,
   command: Command,
@@ -22,11 +37,7 @@ export function recordJournalEntry(
   base: GameState | null,
 ): void {
   if (meta.resetHistory) {
-    // A reset command (new game, import) starts a new history: the state it
-    // produced is the base and nothing before it can be undone or replayed.
-    const resetBase = clone(state);
-    delete (resetBase as Partial<GameState>).journal;
-    state.journal = { base: resetBase, entries: [] };
+    resetUndoHistory(state, command.type === "importGame" ? "import" : "fresh");
     return;
   }
   const journal =

@@ -325,6 +325,88 @@ test("a journal with entries and no base stays rejected at both explicit entry p
   assert.equal(storage.writes, 0);
 });
 
+// Captured from the release tags using a synthetic five-seat table. v0.21.0
+// (64a45432) stored targets only; v1.0.0 (1b569ec1) resolved all three choices
+// even when the Demon was poisoned. Neither snapshot is rewritten on import.
+function replayAlHadikhiaSave(file: string, entries: number) {
+  const text = readFileSync(
+    new URL("../../../fixtures/regression/" + file, import.meta.url),
+    "utf8",
+  );
+  const saved = (JSON.parse(text) as { game: GameState }).game;
+  const storage = memoryStorage();
+  const game = createGameStore(storePorts(storage));
+  const result = game.importGame(text);
+  if (!result.ok) assert.fail(result.error);
+  // A file import deliberately starts a new undo baseline. Loading the
+  // original stored game separately must preserve the complete history.
+  const restored = createGameStore(storePorts(storage));
+  assert.deepEqual(canonicalState(restored.state), canonicalState(saved));
+  const reloaded = createGameStore(storePorts(memoryStorage(JSON.stringify(saved))));
+  assert.equal(reloaded.loadStatus.ok, true);
+  assert.equal(reloaded.state.journal.entries.length, entries);
+  assert.deepEqual(canonicalState(reloaded.state), canonicalState(saved));
+  assert.equal(reloaded.undo().ok, true);
+  assert.equal(reloaded.state.journal.entries.length, entries - 1);
+  assert.equal(reloaded.redo().ok, true);
+  assert.deepEqual(canonicalState(reloaded.state), canonicalState(saved));
+  assert.deepEqual(reloaded.state.journal.entries, saved.journal.entries);
+  return reloaded;
+}
+
+function chooseAlHadikhia(
+  game: ReturnType<typeof createGameStore>,
+  payload: { key: string; targetIds: string[]; liveChoices?: Record<string, boolean> },
+) {
+  const prepared = game.prepare({ type: "completeNightStep", payload });
+  if (!prepared.ok) assert.fail(prepared.reason);
+  return game.dispatch(prepared.command).status;
+}
+
+test("v0.21.0 Al-Hadikhia: target-only step imports, reloads and replays without invented choices", () => {
+  const game = replayAlHadikhiaSave("v0.21.0-alhadikhia-targets.json", 8);
+  const step = game.state.night.queue.find((candidate) => candidate.roleId === "alhadikhia");
+  assert.ok(step?.done);
+  assert.deepEqual(step.targetIds, ["2", "3", "4"]);
+  assert.equal(step.liveChoices, undefined);
+  assert.deepEqual(game.state.deaths, []);
+  assert.equal(game.undo().ok, true);
+  const targetIds = ["2", "3", "4"];
+  const payload = { key: step.key, targetIds };
+  const previous = canonicalState(game.state);
+  assert.equal(chooseAlHadikhia(game, payload), "rejected", "new steps still require choices");
+  assert.deepEqual(canonicalState(game.state), previous);
+  assert.equal(
+    chooseAlHadikhia(game, {
+      ...payload,
+      liveChoices: { "2": false, "3": true, "4": true },
+    }),
+    "allowed",
+  );
+  assert.equal(game.state.players["2"]!.alive, false);
+  const continued = createGameStore(storePorts(memoryStorage()));
+  assert.equal(continued.importGame(game.exportGame()).ok, true);
+  assert.deepEqual(canonicalState(continued.state), canonicalState(game.state));
+});
+
+test("v1.0.0 Al-Hadikhia: recorded poisoned deaths stay in the old journal", () => {
+  const game = replayAlHadikhiaSave("v1.0.0-alhadikhia-poisoned.json", 9);
+  assert.deepEqual(
+    game.state.deaths.map((d) => d.playerId),
+    ["2", "3", "5"],
+  );
+  assert.equal(game.undo().ok, true);
+  const step = game.state.night.queue.find((candidate) => candidate.roleId === "alhadikhia");
+  assert.ok(step);
+  const result = chooseAlHadikhia(game, {
+    key: step.key,
+    targetIds: ["2", "3", "5"],
+    liveChoices: { "2": true, "3": true, "5": true },
+  });
+  assert.equal(result, "allowed");
+  assert.deepEqual(game.state.deaths, [], "a fresh command does not repeat the old bug");
+});
+
 // Exported by v0.22.2 (ca6b62f), before #800 restricted the offered tokens to
 // the script. Clockmaker is the target's real character; Imp is off-script.
 const DREAMER_TEXT = readFileSync(
@@ -356,12 +438,29 @@ test("a v0.22.2 Dreamer answer imports, reloads and replays without losing the r
   const game = createGameStore(storePorts(storage));
   const result = game.importGame(DREAMER_TEXT);
   if (!result.ok) assert.fail(result.error);
+  // Explicit import keeps the verified old commands as a read-only prefix.
+  const prefix = original.journal.entries.map((entry) => ({ ...entry, undoable: false }));
+  assert.deepEqual(game.state.journal.entries, prefix);
+  assert.equal(game.canUndo(), false);
   assert.deepEqual(canonicalState(game.state), canonicalState(original));
-  assert.deepEqual(
-    canonicalState(createGameStore(storePorts(storage)).state),
-    canonicalState(original),
-  );
-  assert.equal(importCommand(game.exportGame(), "reimport-dreamer").status, "allowed");
+
+  const endNight = game.prepare({ type: "endNight", payload: {} });
+  if (!endNight.ok) assert.fail(endNight.reason);
+  assert.equal(game.dispatch(endNight.command).status, "allowed");
+  assert.equal(game.state.phase, "day");
+  assert.equal(game.undo().ok, true);
+  assert.equal(game.canUndo(), false);
+  assert.deepEqual(game.state.journal.entries, prefix);
+  assert.deepEqual(canonicalState(game.state), canonicalState(original));
+  assert.equal(game.redo().ok, true);
+
+  const reloaded = createGameStore(storePorts(storage));
+  assert.deepEqual(canonicalState(reloaded.state), canonicalState(game.state));
+  assert.deepEqual(reloaded.state.journal.entries.slice(0, prefix.length), prefix);
+  assert.equal(reloaded.undo().ok, true);
+  assert.equal(reloaded.canUndo(), false);
+  assert.deepEqual(canonicalState(reloaded.state), canonicalState(original));
+  assert.equal(importCommand(reloaded.exportGame(), "reimport-dreamer").status, "allowed");
 });
 
 test("undoing the v0.22.2 Dreamer answer keeps redo but never offers a fresh off-script answer", () => {
