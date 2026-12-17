@@ -2,6 +2,8 @@ import type { CommandExecutionContext } from "../model/ports.ts";
 import { roleTeam } from "../model/rules.ts";
 import { livingPlayers, playerById, seatName } from "../model/state.ts";
 import type { Death, GameState, NightStep } from "../model/types.ts";
+import { suppressesImpairedAlHadikhia } from "./command-versions.ts";
+import { isImpaired } from "./effects.ts";
 import { resurrectPlayer } from "./bmr.ts";
 import { addLog, currentAt } from "./context.ts";
 import { checkWin, kill, resolveDemonDeath } from "./death.ts";
@@ -88,7 +90,14 @@ export function recordAlHadikhiaOutcome(
   const resurrected: string[] = [];
   step.liveChoices = { ...liveChoices };
 
-  for (const id of chosen) {
+  // States r1039, Poisoner r3234: play through the choices, but an impaired
+  // Demon cannot change life status. Sample once before any target can die.
+  const impaired =
+    suppressesImpairedAlHadikhia(ports.rulesetVersion) &&
+    step.actorId != null &&
+    isImpaired(state, step.actorId, at);
+  const affected = impaired ? [] : chosen;
+  for (const id of affected) {
     const player = playerById(state, id);
     if (!player) continue;
     if (liveChoices[id]) {
@@ -112,9 +121,8 @@ export function recordAlHadikhiaOutcome(
 
   // "If all live, all die": read the table after the choices, so a protected
   // player who chose death still counts as alive here.
-  const allAlive = chosen.every((id) => Boolean(playerById(state, id)?.alive));
-  if (allAlive) {
-    for (const id of chosen) {
+  if (affected.length && affected.every((id) => playerById(state, id)?.alive)) {
+    for (const id of affected) {
       const death = kill(
         state,
         id,
@@ -133,7 +141,7 @@ export function recordAlHadikhiaOutcome(
     }
   }
 
-  checkWin(state, {}, ports);
+  if (!impaired) checkWin(state, {}, ports);
   addLog(
     state,
     {

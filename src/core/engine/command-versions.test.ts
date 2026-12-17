@@ -5,6 +5,9 @@ import { revealStep } from "./context.ts";
 import { revealPartsFor } from "../model/reveal.ts";
 import { createGame, playerById } from "../model/state.ts";
 import {
+  ALHADIKHIA_IMPAIRMENT_RULESET_VERSION,
+  recordsAlHadikhiaTargetsOnly,
+  suppressesImpairedAlHadikhia,
   ATTACK_ORDER_RULESET_VERSION,
   BMR_KILLING_OUTCOME_RULESET_VERSION,
   CHAMBERMAID_DECLINED_WAKE_RULESET_VERSION,
@@ -15,8 +18,12 @@ import {
   VIGORMORTIS_MONK_CHOICE_RULESET_VERSION,
   keepsMonkProtectedVigormortisChoices,
   PUKKA_PROTECTED_POISON_RULESET_VERSION,
+  BOUNTY_HUNTER_VORTOX_RULESET_VERSION,
+  MIXED_REPLACEMENT_WAKE_RULESET_VERSION,
   PITHAG_DEATH_SOURCE_RULESET_VERSION,
   attributesPitHagDeaths,
+  filtersBountyHunterAnswers,
+  usesMixedReplacementOrder,
   protectsFromDemonHarm,
   reconcilesProtectedPukkaPoison,
   INNKEEPER_NOTE_RULESET_VERSION,
@@ -141,6 +148,9 @@ const CURRENT_IDENTITIES = [
   DEMON_PROTECTION_RULESET_VERSION,
   VIGORMORTIS_MONK_CHOICE_RULESET_VERSION,
   PUKKA_PROTECTED_POISON_RULESET_VERSION,
+  ALHADIKHIA_IMPAIRMENT_RULESET_VERSION,
+  BOUNTY_HUNTER_VORTOX_RULESET_VERSION,
+  MIXED_REPLACEMENT_WAKE_RULESET_VERSION,
   PITHAG_DEATH_SOURCE_RULESET_VERSION,
   ...BRANCH_IDENTITIES,
 ];
@@ -413,14 +423,18 @@ test("safe-from-Demon protection is on only for the new identity and direct call
   assert.equal(PUKKA_PROTECTED_POISON_RULESET_VERSION, "tb-bmr-snv-2026-12-16.2");
 });
 
-test("only the new identity distinguishes additional Pit-Hag deaths, retaining earlier protections", () => {
-  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-17.3");
-  assert.equal(attributesPitHagDeaths(undefined), true);
+test("only new commands demand a false Bounty Hunter seat under Vortox", () => {
+  assert.equal(BOUNTY_HUNTER_VORTOX_RULESET_VERSION, "tb-bmr-snv-2026-12-17.1");
+  assert.equal(filtersBountyHunterAnswers(undefined), true);
   for (const version of SUPPORTED_RULESET_VERSIONS) {
-    assert.equal(attributesPitHagDeaths(version), version === PITHAG_DEATH_SOURCE_RULESET_VERSION);
+    assert.equal(
+      filtersBountyHunterAnswers(version),
+      version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
+        version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
+        version === PITHAG_DEATH_SOURCE_RULESET_VERSION,
+      version,
+    );
   }
-  assert.equal(protectsFromDemonHarm(RULESET_VERSION), true);
-  assert.equal(keepsMonkProtectedVigormortisChoices(RULESET_VERSION), true);
   assert.equal(reconcilesProtectedPukkaPoison(RULESET_VERSION), true);
 });
 
@@ -474,6 +488,9 @@ test("the Goon alignment card is enabled from .17, but not .16 or earlier rule i
         version === DEMON_PROTECTION_RULESET_VERSION ||
         version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
         version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
+        version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
+        version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
+        version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
         version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
         BRANCH_IDENTITIES.includes(version),
       version,
@@ -495,6 +512,9 @@ test("the Moonchild limit starts at .18 and stays enabled today", () => {
         version === DEMON_PROTECTION_RULESET_VERSION ||
         version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
         version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
+        version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
+        version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
+        version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
         version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
         BRANCH_IDENTITIES.includes(version),
       version,
@@ -514,6 +534,9 @@ test("the returned Godfather card is gated to the new identity", () => {
         version === DEMON_PROTECTION_RULESET_VERSION ||
         version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
         version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
+        version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
+        version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
+        version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
         version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
         BRANCH_IDENTITIES.includes(version),
       version,
@@ -554,6 +577,9 @@ test("the registered-dead nominator check stays enabled for later rulesets", () 
         version === DEMON_PROTECTION_RULESET_VERSION ||
         version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
         version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
+        version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
+        version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
+        version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
         version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
         BRANCH_IDENTITIES.includes(version),
       version,
@@ -577,6 +603,9 @@ test("journals retain their recorded Mayor, Minstrel, Savant and Juggler behavio
     [DEMON_PROTECTION_RULESET_VERSION, [true, true, true, true]],
     [VIGORMORTIS_MONK_CHOICE_RULESET_VERSION, [true, true, true, true]],
     [PUKKA_PROTECTED_POISON_RULESET_VERSION, [true, true, true, true]],
+    [ALHADIKHIA_IMPAIRMENT_RULESET_VERSION, [true, true, true, true]],
+    [BOUNTY_HUNTER_VORTOX_RULESET_VERSION, [true, true, true, true]],
+    [MIXED_REPLACEMENT_WAKE_RULESET_VERSION, [true, true, true, true]],
     [PITHAG_DEATH_SOURCE_RULESET_VERSION, [true, true, true, true]],
   ]);
   const predicates = [
@@ -596,4 +625,59 @@ test("journals retain their recorded Mayor, Minstrel, Savant and Juggler behavio
     predicates.map((predicate) => predicate(undefined)),
     [true, true, true, true],
   );
+});
+
+test("Al-Hadikhia preserves both target-only and pre-impairment journals without losing earlier rules", () => {
+  assert.equal(ALHADIKHIA_IMPAIRMENT_RULESET_VERSION, "tb-bmr-snv-2026-12-17");
+  assert.equal(protectsFromDemonHarm(RULESET_VERSION), true);
+  assert.equal(keepsMonkProtectedVigormortisChoices(RULESET_VERSION), true);
+  assert.equal(reconcilesProtectedPukkaPoison(RULESET_VERSION), true);
+  for (const version of [...SUPPORTED_RULESET_VERSIONS, undefined]) {
+    assert.equal(recordsAlHadikhiaTargetsOnly(version), version === "tb-bmr-snv-2026-12-14");
+    assert.equal(
+      suppressesImpairedAlHadikhia(version),
+      version === undefined ||
+        version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
+        version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
+        version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
+        version === PITHAG_DEATH_SOURCE_RULESET_VERSION,
+    );
+  }
+});
+
+test("unreleased .17.2-.17.4 drafts are not reused by the mixed replacement ruleset", () => {
+  for (const suffix of [2, 3, 4]) {
+    const draft = `tb-bmr-snv-2026-12-17.${suffix}`;
+    assert.equal(SUPPORTED_RULESET_VERSIONS.has(draft), false);
+    assert.equal(usesMixedReplacementOrder(draft), false);
+  }
+});
+
+test("mixed replacement order is gated independently and retains the protection rules", () => {
+  assert.equal(MIXED_REPLACEMENT_WAKE_RULESET_VERSION, "tb-bmr-snv-2026-12-17.5");
+  assert.equal(usesMixedReplacementOrder(undefined), true);
+  assert.equal(suppressesImpairedAlHadikhia(RULESET_VERSION), true);
+  assert.equal(filtersBountyHunterAnswers(RULESET_VERSION), true);
+  for (const version of SUPPORTED_RULESET_VERSIONS) {
+    assert.equal(
+      usesMixedReplacementOrder(version),
+      version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
+        version === PITHAG_DEATH_SOURCE_RULESET_VERSION,
+      version,
+    );
+  }
+  assert.equal(protectsFromDemonHarm(RULESET_VERSION), true);
+  assert.equal(keepsMonkProtectedVigormortisChoices(RULESET_VERSION), true);
+  assert.equal(reconcilesProtectedPukkaPoison(RULESET_VERSION), true);
+});
+
+test("only the new identity distinguishes additional Pit-Hag deaths, retaining earlier protections", () => {
+  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-17.6");
+  assert.equal(attributesPitHagDeaths(undefined), true);
+  for (const version of SUPPORTED_RULESET_VERSIONS) {
+    assert.equal(attributesPitHagDeaths(version), version === PITHAG_DEATH_SOURCE_RULESET_VERSION);
+  }
+  assert.equal(protectsFromDemonHarm(RULESET_VERSION), true);
+  assert.equal(keepsMonkProtectedVigormortisChoices(RULESET_VERSION), true);
+  assert.equal(reconcilesProtectedPukkaPoison(RULESET_VERSION), true);
 });

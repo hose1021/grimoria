@@ -5,9 +5,20 @@
 // live game used, with the entry's resolved `at` pinning the clock and the
 // existing seeded PRNG derived from id, fingerprint and canonical state. The
 // result is the saved state again, not a copy that merely resembles it.
-import type { Command, DomainEvent, GameJournal, GameState, JournalEntry } from "../model/types.ts";
+import type {
+  Command,
+  DomainEvent,
+  GameJournal,
+  GameState,
+  JournalEntry,
+  NightStep,
+} from "../model/types.ts";
 import { clone, placeJournal } from "../model/state.ts";
 import { applyCommand } from "./commands.ts";
+import { fingerprintOf } from "./command-state.ts";
+import { HARPY_MADNESS_RULESET_VERSION } from "./command-versions.ts";
+import { OLD_INTRO_KEY } from "./legacy-marionette.ts";
+import { makeSystemStep, normalizeMixedQueue } from "./night.ts";
 import { defaultRuntime } from "./runtime.ts";
 import type { Runtime } from "./runtime.ts";
 
@@ -29,6 +40,46 @@ function commandOf(entry: JournalEntry): Command {
     at: entry.at,
     rulesetVersion: entry.rulesetVersion,
   };
+}
+
+// Reconstruct the obsolete first-night queue on a replay copy. That build
+// omitted both the Demon's pointer and the Marionette's shown-role wake.
+export function legacyMarionetteQueue(state: GameState): NightStep[] | null {
+  if (
+    state.phase !== "night" ||
+    state.night.number !== 1 ||
+    !state.journal?.entries.some(
+      (entry) =>
+        (entry.type === "startGame" || entry.type === "startNight") &&
+        entry.rulesetVersion === HARPY_MADNESS_RULESET_VERSION,
+    )
+  )
+    return null;
+  const queue = state.night.queue;
+  const demon = queue.find((step) => step.system === "demoninfo");
+  const id = demon?.marionetteId;
+  if (
+    !demon?.demonId ||
+    demon.done ||
+    typeof id !== "string" ||
+    state.players[id]?.roleId !== "marionette" ||
+    queue.some((step) => step.system === "minioninfo")
+  )
+    return null;
+  const intro = makeSystemStep(state, 1, "minioninfo", { actorIds: [id], demonId: demon.demonId });
+  const steps = queue
+    .filter(
+      (step) =>
+        !(
+          step.kind === "role" &&
+          step.actorId === id &&
+          step.roleId === state.players[id]?.shownRoleId &&
+          !step.done
+        ),
+    )
+    .map((step) => ({ ...step }));
+  for (const step of steps) if (step.system === "demoninfo") delete step.marionetteId;
+  return normalizeMixedQueue([intro, ...steps], 1);
 }
 
 /**
@@ -68,7 +119,7 @@ export function replay(journal: GameJournal, runtime: Runtime = defaultRuntime):
 
   const events: DomainEvent[] = [];
   for (const entry of journal.entries) {
-    const result = applyCommand(state, commandOf(entry), runtime);
+    const result = applyCommand(state, commandOf(entry), runtime, "replay");
     if (result.status !== "allowed") {
       return {
         ok: false,
@@ -90,6 +141,23 @@ export function replay(journal: GameJournal, runtime: Runtime = defaultRuntime):
         entryId: entry.id,
         errors: null,
       };
+    }
+    // Only a recorded completion proves the lone Minion woke in v0.22.3.
+    // Undoing that command restores the safe modern start. Never expose
+    // this queue to live command preparation or bypass a failed command.
+    if (
+      (entry.type === "startGame" || entry.type === "startNight") &&
+      entry.rulesetVersion === HARPY_MADNESS_RULESET_VERSION &&
+      journal.entries.some(
+        (candidate) =>
+          (candidate.type === "completeNightStep" || candidate.type === "completeStep") &&
+          candidate.rulesetVersion === entry.rulesetVersion &&
+          candidate.payload?.key === OLD_INTRO_KEY &&
+          candidate.fingerprint === fingerprintOf(commandOf(candidate), candidate.rulesetVersion),
+      )
+    ) {
+      const legacy = legacyMarionetteQueue(state);
+      if (legacy) state.night.queue = legacy;
     }
     // applyCommand derives undoability from the command type. Carry the
     // import boundary forward when undo/redo rebuilds a read-only prefix.

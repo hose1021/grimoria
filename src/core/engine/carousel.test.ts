@@ -1,16 +1,20 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 
 import {
   applyCommand,
   canonicalState,
   createRuntime,
+  currentStep,
   infoForStep,
   isImpaired,
   kill,
   replay,
 } from "./index.ts";
-import { journalIntegrity } from "./import-integrity.ts";
+import { fingerprintOf } from "./command-state.ts";
+import { importPlayableGame, journalIntegrity } from "./import-integrity.ts";
+import { HARPY_MADNESS_RULESET_VERSION, RULESET_VERSION } from "./command-versions.ts";
 import { ALL_ROLES, CAROUSEL_ALL, bagErrors, compositionFor } from "../model/rules.ts";
 import type { SetupProblem } from "../model/rules.ts";
 import { dealGame, setupErrors } from "./setup.ts";
@@ -221,6 +225,7 @@ function startGameWith(
   script: Script,
   assignment: Record<string, RoleId>,
   patch: Record<string, unknown>,
+  rulesetVersion?: string,
 ): {
   state: GameState;
   run: (type: Command["type"], payload?: Record<string, unknown>) => void;
@@ -232,7 +237,7 @@ function startGameWith(
   const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
     const result = applyCommand(
       state,
-      { id: "carousel-" + ++sent, type, payload, at: AT } as Command,
+      { id: "carousel-" + ++sent, type, payload, at: AT, rulesetVersion } as Command,
       runtime,
     );
     assert.equal(result.status, "allowed", type + ": " + JSON.stringify(result));
@@ -339,6 +344,114 @@ test("an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-0
   assert.equal(info.impaired, true);
   assert.equal(info.needsChoice, true);
   assert.deepEqual((info.options as string[]).slice().sort(), ["1", "2", "3", "4", "5"]);
+});
+
+function startVortoxBounty(registrants = false, rulesetVersion?: string) {
+  const assignment: Record<string, RoleId> = { ...ASSIGNMENT, "5": "vortox" };
+  if (registrants) {
+    assignment["4"] = "spy";
+    assignment["6"] = "recluse";
+  }
+  return startGameWith(
+    {
+      id: "custom-bounty",
+      name: "Bounty",
+      edition: "custom",
+      source: "file",
+      roles: Object.values(assignment),
+    },
+    assignment,
+    { bountyHunterEvilId: "chef" },
+    rulesetVersion,
+  );
+}
+
+test("a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)", () => {
+  for (const impaired of [false, true]) {
+    const { state, run, runtime } = startVortoxBounty();
+    if (impaired)
+      run("completeNightStep", { key: stepFor(state, "poisoner").key, targetIds: ["1"] });
+    const step = stepFor(state, "bountyhunter");
+    const info = infoForStep(state, step);
+    assert.equal(info.impaired, impaired);
+    assert.equal(info.falsifiedSuffix, true);
+    assert.equal(info.needsChoice, true);
+    assert.equal(info.value, undefined);
+    assert.deepEqual(info.options, ["1", "3"]);
+    const before = structuredClone(state);
+    for (const given of [
+      { kind: "player", value: "2" },
+      { kind: "player", value: "4" },
+      { kind: "player", value: "5" },
+      { kind: "player", value: "3", answerText: "Player 4" },
+    ]) {
+      const result = applyCommand(
+        state,
+        {
+          id: "bounty-" + given.value,
+          type: "completeNightStep",
+          payload: { key: step.key, given },
+          at: AT,
+        },
+        runtime,
+      );
+      assert.equal(result.status, "requires-storyteller-choice", given.value);
+      assert.deepEqual(state, before);
+    }
+    run("completeNightStep", { key: step.key, given: { kind: "player", value: "3" } });
+    assert.equal(stepFor(state, "bountyhunter").given?.value, "3");
+    assert.equal(journalIntegrity(state), null);
+  }
+});
+
+test("the Vortox Bounty Hunter answer follows the chosen Spy and Recluse registrations (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)", () => {
+  const { state, run } = startVortoxBounty(true);
+  const step = stepFor(state, "bountyhunter");
+  assert.deepEqual(infoForStep(state, step).options, ["1", "3", "6"]);
+  const registrations = { "4": "good", "6": "evil" };
+  assert.deepEqual(infoForStep(state, step, { registrations }).options, ["1", "3", "4"]);
+  run("completeNightStep", { key: step.key, registrations, given: { kind: "player", value: "4" } });
+  assert.equal(journalIntegrity(state), null);
+});
+
+test("a Vortox Bounty Hunter repeat cannot recycle an earlier false answer (CAR-BOUNTYHUNTER-03, SNV-VORTOX-02)", () => {
+  const { state, run } = startVortoxBounty();
+  run("completeNightStep", {
+    key: stepFor(state, "bountyhunter").key,
+    given: { kind: "player", value: "3" },
+  });
+  completeNightThroughJournal(state, run, { poisonTarget: "3" });
+  run("endNight");
+  run("executeByDecision", { playerId: "3" });
+  run("endDay");
+  assert.equal(journalIntegrity(state), null);
+  const info = infoForStep(state, stepFor(state, "bountyhunter"));
+  assert.deepEqual(info.options, ["1"]);
+  assert.equal(info.needsChoice, true);
+});
+
+test("a poisoned Vortox leaves the Bounty Hunter's evil seats intact (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)", () => {
+  const { state, run } = startVortoxBounty();
+  run("completeNightStep", { key: stepFor(state, "poisoner").key, targetIds: ["5"] });
+  const info = infoForStep(state, stepFor(state, "bountyhunter"));
+  assert.deepEqual(info.options, ["2", "4", "5"]);
+  assert.notEqual(info.falsifiedSuffix, true);
+});
+
+test("a pre-fix Bounty Hunter journal naming the Vortox still imports and replays (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)", () => {
+  const { state, run } = startVortoxBounty(false, "tb-bmr-snv-2026-12-16.2");
+  run("completeNightStep", {
+    key: stepFor(state, "bountyhunter").key,
+    given: { kind: "player", value: "5" },
+  });
+  const saved = marionetteStorage();
+  const store = createGameStore(saved.ports());
+  assert.deepEqual(store.importGame(exportGame(state)), { ok: true });
+  const imported = createGameStore(saved.ports());
+  assert.equal(stepFor(imported.state, "bountyhunter").given?.value, "5");
+  const replayed = replay(imported.state.journal);
+  assert.ok(replayed.ok);
+  assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
 });
 
 test("the General learns the Storyteller's judgment every night (CAR-GENERAL-01)", () => {
@@ -996,6 +1109,63 @@ test("the Al-Hadikhia resolves each player's live or die choice (CAR-ALHADIKHIA-
   const replayed = replay(state.journal, runtime);
   assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
   if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+});
+
+test("a poisoned Al-Hadikhia kills nobody for individual or unanimous choices (CAR-ALHADIKHIA-02)", () => {
+  for (const life of [false, true]) {
+    const { state, run, runtime } = startGameWith(ALHADIKHIA_SCRIPT, ALHADIKHIA_ASSIGNMENT, {});
+    completeNightThroughJournal(state, run);
+    run("endNight");
+    run("endDay");
+    run("completeNightStep", { key: stepFor(state, "poisoner").key, targetIds: ["1"] });
+    assert.equal(isImpaired(state, "1"), true);
+    const liveChoices = { "2": life, "3": true, "5": true };
+    run("completeNightStep", {
+      key: stepFor(state, "alhadikhia").key,
+      targetIds: ["2", "3", "5"],
+      liveChoices,
+    });
+    assert.deepEqual(
+      state.deaths,
+      [],
+      "poison prevents both paths, including killing the Poisoner",
+    );
+    assert.ok(state.order.every((id) => state.players[id]!.alive));
+    const step = stepFor(state, "alhadikhia");
+    assert.equal(step.done, true);
+    assert.equal(step.impaired, true);
+    assert.deepEqual(step.liveChoices, liveChoices);
+    assert.equal(JSON.stringify(publicGameView(state)).includes("liveChoices"), false);
+    const replayed = replay(state.journal, runtime);
+    if (!replayed.ok) assert.fail(replayed.error);
+    assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+  }
+});
+
+test("a drunk Al-Hadikhia cannot resurrect a dead player (CAR-ALHADIKHIA-02)", () => {
+  const { state, run } = startGameWith(ALHADIKHIA_SCRIPT, ALHADIKHIA_ASSIGNMENT, {});
+  finishNight(state);
+  run("endNight");
+  run("endDay");
+  kill(state, "2", "ability", { phase: "night", number: 2 });
+  state.effects.push({
+    id: "drunk-demon",
+    kind: "drunk",
+    sourceId: "5",
+    targetId: "1",
+    start: { phase: "night", number: 2 },
+    expires: null,
+    active: true,
+  });
+  assert.equal(isImpaired(state, "1"), true);
+  run("completeNightStep", {
+    key: stepFor(state, "alhadikhia").key,
+    targetIds: ["2", "3", "5"],
+    liveChoices: { "2": true, "3": false, "5": true },
+  });
+  assert.equal(state.players["2"]!.alive, false);
+  assert.equal(state.players["3"]!.alive, true);
+  assert.equal(state.deaths.length, 1);
 });
 
 test("an all-live Al-Hadikhia choice kills all three (CAR-ALHADIKHIA-02)", () => {
@@ -1720,6 +1890,120 @@ function marionetteStorage(): {
     }),
   };
 }
+
+// Real exports from the same seven-seat AL VS AL setup: v0.22.3 (d93923a)
+// before/after Minion info, and v0.22.4 (8fad996) after Demon info. Both
+// releases recorded exactly the same ruleset identity.
+function marionetteBackup(kind: "pending" | "recorded" | "corrected"): string {
+  return readFileSync(
+    new URL(`./fixtures/legacy-marionette-${kind}-game.json`, import.meta.url),
+    "utf8",
+  );
+}
+
+test("v0.22.3 and v0.22.4 Marionette journals replay and import without waking the hidden Minion (CAR-MARIONETTE-01)", () => {
+  for (const kind of ["recorded", "pending", "corrected"] as const) {
+    const text = marionetteBackup(kind);
+    const original: GameState = JSON.parse(text).game;
+    assert.ok(
+      original.journal.entries.every(
+        (entry) => entry.rulesetVersion === HARPY_MADNESS_RULESET_VERSION,
+      ),
+    );
+    assert.equal(journalIntegrity(original), null, kind);
+    const imported = importPlayableGame(text);
+    assert.ok(imported.ok);
+    const { state } = imported;
+    assert.deepEqual(state.journal, original.journal);
+    assert.equal(journalIntegrity(state), null, kind);
+    const result = replay(state.journal);
+    assert.ok(result.ok);
+    assert.deepEqual(canonicalState(result.state), canonicalState(state));
+    if (kind !== "pending") assert.deepEqual(canonicalState(state), canonicalState(original));
+    const minion = state.night.queue.find((step) => step.system === "minioninfo");
+    if (kind === "recorded") {
+      assert.equal(minion?.done, true);
+      assert.deepEqual(minion.given, { kind: "minion-info", actorIds: ["1"], demonId: "2" });
+    } else assert.equal(minion, undefined);
+    const demon = state.night.queue.find((step) => step.system === "demoninfo");
+    assert.ok(demon);
+    assert.equal(infoForStep(state, demon).marionetteId, "1", kind);
+    assert.equal(demon.done, kind === "corrected");
+    if (!demon.done) assert.equal(currentStep(state)?.key, demon.key);
+
+    const viaCommand = createGame(7);
+    const applied = applyCommand(viaCommand, {
+      id: "import-marionette",
+      type: "importGame",
+      payload: { text },
+      at: AT,
+    });
+    assert.equal(applied.status, "allowed");
+    assert.deepEqual(canonicalState(viaCommand), canonicalState(state));
+
+    const saved = marionetteStorage();
+    const store = createGameStore(saved.ports());
+    assert.deepEqual(store.importGame(text), { ok: true });
+    const reloaded = createGameStore(saved.ports());
+    assert.deepEqual(canonicalState(reloaded.state), canonicalState(state));
+    // The import preserves the verified history as a read-only prefix (#890).
+    assert.deepEqual(
+      reloaded.state.journal.entries,
+      original.journal.entries.map((entry) => ({ ...entry, undoable: false })),
+    );
+    assert.equal(reloaded.canUndo(), false);
+    const again = createGameStore(marionetteStorage().ports());
+    assert.deepEqual(again.importGame(reloaded.exportGame()), { ok: true });
+    assert.equal(journalIntegrity(again.state), null);
+    assert.deepEqual(canonicalState(again.state), canonicalState(state));
+    assert.deepEqual(publicGameView(again.state), publicGameView(original));
+    assert.deepEqual(playerSnapshot(again.state, 0), playerSnapshot(original, 0));
+    assert.equal(playerSnapshot(again.state, 0)?.shownRoleId, "librarian");
+    assert.doesNotMatch(JSON.stringify(playerSnapshot(again.state, 0)), /marionette/);
+  }
+});
+
+test("undoing the obsolete Marionette introduction never offers the Minion card; redo keeps the historical result", () => {
+  const saved = marionetteStorage();
+  const original: GameState = JSON.parse(marionetteBackup("recorded")).game;
+  saved.storage.write(JSON.stringify(original));
+  const store = createGameStore(saved.ports());
+  assert.equal(store.canUndo(), true);
+  assert.equal(store.undo().ok, true);
+  assert.equal(currentStep(store.state)?.system, "demoninfo");
+  assert.equal(journalIntegrity(store.state), null);
+  assert.equal(store.redo().ok, true);
+  assert.deepEqual(canonicalState(store.state), canonicalState(original));
+  assert.equal(journalIntegrity(store.state), null);
+});
+
+test("Marionette replay still rejects a changed result, an unknown key or a modern command for the missing step", () => {
+  const original: GameState = JSON.parse(marionetteBackup("recorded")).game;
+  const recorded = original.night.queue.find((step) => step.system === "minioninfo")!;
+  recorded.given!.demonId = "5";
+  const store = createGameStore(marionetteStorage().ports());
+  const before = store.getSnapshot();
+  assert.equal(store.importGame(JSON.stringify(original)).ok, false);
+  assert.equal(store.getSnapshot(), before);
+  const pending: GameState = JSON.parse(marionetteBackup("pending")).game;
+  pending.night.queue[0].demonId = "5";
+  assert.equal(store.importGame(JSON.stringify(pending)).ok, false);
+  assert.equal(store.getSnapshot(), before);
+  const entry = original.journal.entries.at(-1)!;
+  const initial = entry.fingerprint;
+  entry.fingerprint = "not-a-valid-command";
+  assert.equal(replay(original.journal).ok, false);
+  entry.fingerprint = initial;
+  entry.payload = { key: "n1-2-minioninfo-all" };
+  assert.equal(replay(original.journal).ok, false);
+  entry.payload = { key: recorded.key };
+  entry.rulesetVersion = RULESET_VERSION;
+  entry.fingerprint = fingerprintOf(
+    { id: entry.id, type: entry.type, payload: entry.payload },
+    RULESET_VERSION,
+  );
+  assert.equal(replay(original.journal).ok, false);
+});
 
 test("the Marionette's shown role and first-night reveal stay private through undo, replay and reload (CAR-MARIONETTE-01, SYS-PRIVACY-01)", () => {
   const saved = marionetteStorage();

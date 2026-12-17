@@ -92,7 +92,17 @@ export function stepContext(
   const deaths = validStoredDeaths ? storedDeaths : derived.defaultDeaths;
   const deathsAreDefault = !validStoredDeaths && derived.defaultDeaths.length > 0;
   const info = derived.info;
-  const given = drafts.givens.get(draftKey);
+  // Registration changes and restored drafts can invalidate a previously
+  // selected seat. Keep it off both the handoff card and the command.
+  const storedGiven = drafts.givens.get(draftKey);
+  const given =
+    step.roleId === "bountyhunter" &&
+    info.falsifiedSuffix &&
+    (storedGiven?.kind !== "player" ||
+      storedGiven.answerText ||
+      !info.options?.includes(storedGiven.value))
+      ? undefined
+      : storedGiven;
   const { min: minTargets, max: maxTargets } = targetBounds(step);
   const targetsIncomplete = selected.length < minTargets || selected.length > maxTargets;
   const selectedPlayer = selected[0] ? playerById(state, selected[0]) : null;
@@ -147,7 +157,7 @@ export function stepContext(
     targetIds: selected,
     redirectId: redirect,
     registrations,
-    given: infoPayload(drafts.givens.get(draftKey) || null),
+    given: infoPayload(given),
     resurrectId: drafts.bmrResurrect.get(draftKey) || null,
     roleId: drafts.bmrRoles.get(draftKey) || null,
     drunkId: drafts.bmrDrunk.get(draftKey) || null,

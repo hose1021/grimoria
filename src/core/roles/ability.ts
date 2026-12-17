@@ -5,6 +5,7 @@ import type {
   Death,
   JugglerGuess,
   RoleId,
+  SavantDelivery,
   SavantTruth,
 } from "../model/types.ts";
 import type { NightStepSpec } from "./types.ts";
@@ -322,14 +323,17 @@ export interface SavantInformationContext {
   readonly vortox: boolean;
 }
 
-export interface SavantVisitContext extends SavantInformationContext {
-  readonly visitedToday: boolean;
-  readonly statements: readonly [string, string];
-  readonly truth: string;
-}
+export type SavantVisitContext = SavantInformationContext & { readonly visitedToday: boolean } & (
+    | { readonly spoken: true }
+    | {
+        readonly spoken?: never;
+        readonly statements: readonly [string, string];
+        readonly truth: string;
+      }
+  );
 
 export type SavantVisitDecision =
-  | { readonly ok: true; readonly statements: [string, string]; readonly truth: SavantTruth }
+  | ({ readonly ok: true } & SavantDelivery)
   | {
       readonly ok: false;
       readonly errorCode: "error.69" | "error.70" | "error.71";

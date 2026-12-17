@@ -42,6 +42,14 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "the Al-Hadikhia refuses a missing choice and accepts choosing no one (CAR-ALHADIKHIA-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a poisoned Al-Hadikhia kills nobody for individual or unanimous choices (CAR-ALHADIKHIA-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a drunk Al-Hadikhia cannot resurrect a dead player (CAR-ALHADIKHIA-02)"
         }
       ]
     }

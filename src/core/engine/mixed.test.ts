@@ -3,13 +3,16 @@ import test from "node:test";
 
 import {
   BORROWED_MINSTREL_RULESET_VERSION,
+  BOUNTY_HUNTER_VORTOX_RULESET_VERSION,
   DEMON_PROTECTION_RULESET_VERSION,
   HARPY_MADNESS_RULESET_VERSION,
   JUGGLER_HOLDER_DAY_RULESET_VERSION,
   MIXED_AND_DAY_ACTION_RULESET_VERSION,
+  MIXED_REPLACEMENT_WAKE_RULESET_VERSION,
   LATE_TWIN_WIN_RULESET_VERSION,
   MINSTREL_EXECUTION_CYCLE_RULESET_VERSION,
   RULESET_VERSION,
+  PUKKA_PROTECTED_POISON_RULESET_VERSION,
   SV_MAYOR_REDIRECT_RULESET_VERSION,
   VIGORMORTIS_MONK_CHOICE_RULESET_VERSION,
 } from "./command-versions.ts";
@@ -43,6 +46,7 @@ import { moduleInfoForStep } from "./information.ts";
 import { buildSvNightQueue, svInfoForStep } from "./sv.ts";
 import { roleModule } from "../roles/registry.ts";
 import { createGame, exportGame, importGame } from "../model/state.ts";
+import { nightOrderRank } from "../model/night-order.ts";
 import { roleTeam } from "../model/rules.ts";
 import { defineScript, scriptCompatibility } from "../model/script-definition.ts";
 import type { Command, GameState, NightStep, RoleId } from "../model/types.ts";
@@ -112,6 +116,266 @@ function startMixedGame(
   run("startGame", { options: { assignment } });
   return { state, runtime, run };
 }
+
+// #894: seven seats, no optional wakes before the transformation. Keep the
+// command path (including both private introductions and the handoff) real.
+function mixedPitHagNight(roleId: RoleId, version = RULESET_VERSION) {
+  const assignment: Record<string, RoleId> = {
+    1: "artist",
+    2: "savant",
+    3: "soldier",
+    4: "fisherman",
+    5: "banshee",
+    6: "pithag",
+    7: "imp",
+  };
+  const bluffs = ["ravenkeeper", "washerwoman", "chef"];
+  const { state, run } = startMixedGame(
+    { ...MIXED_SCRIPT, roles: [...Object.values(assignment), ...bluffs, roleId] },
+    assignment,
+    bluffs,
+    version,
+  );
+  assert.equal(state.script.manualOnly, false);
+  for (const step of state.night.queue.slice()) run("completeNightStep", { key: step.key });
+  run("endNight");
+  run("endDay");
+  const pit = currentStep(state);
+  assert.equal(pit?.roleId, "pithag");
+  run("completeNightStep", { key: pit!.key, targetIds: ["3"], roleId, deathIds: [] });
+  assert.equal(state.players["3"].roleId, roleId);
+  const card = currentStep(state);
+  assert.equal(card?.system, "rolechange");
+  assert.equal(card?.actorId, "3");
+  run("completeNightStep", { key: card!.key });
+  const imp = currentStep(state);
+  assert.equal(imp?.roleId, "imp");
+  run("completeNightStep", { key: imp!.key, targetIds: ["1"] });
+  assert.equal(journalIntegrity(state), null);
+  return { state, run };
+}
+
+function remainingWakes(state: GameState) {
+  return state.night.queue.filter((step) => !step.done && !step.skipped);
+}
+
+test("a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)", () => {
+  for (const roleId of ["empath", "balloonist", "chambermaid", "dreamer", "oracle"]) {
+    const { state, run } = mixedPitHagNight(roleId);
+    const wakes = remainingWakes(state);
+    assert.deepEqual(
+      wakes.map((step) => [step.roleId, step.actorId, step.order]),
+      [[roleId, "3", nightOrderRank(roleId, 2)]],
+      roleId,
+    );
+    // Compare the native shape, not just the name. A stray sv flag sends
+    // a foreign role's answers through the wrong validation and resolver.
+    const native = buildMixedNightQueue(structuredClone(state)).find(
+      (step) => step.roleId === roleId && step.actorId === "3",
+    );
+    assert.ok(native);
+    assert.deepEqual(wakes[0], native);
+    if (roleId === "dreamer" || roleId === "oracle") continue;
+    const targetIds = roleId === "chambermaid" ? ["6", "7"] : [];
+    const info = infoForStep(state, wakes[0]!, { targetIds });
+    const given =
+      roleId === "balloonist"
+        ? { kind: "player", value: "2" }
+        : { kind: "number", value: roleId === "chambermaid" ? 2 : 0 };
+    assert.equal(info.kind, given.kind);
+    if (given.kind === "number") assert.equal(info.value, given.value);
+    run("completeNightStep", { key: wakes[0]!.key, targetIds, given });
+    assert.deepEqual(remainingWakes(state), []);
+    run("endNight");
+    assert.equal(journalIntegrity(state), null);
+  }
+});
+
+test("mixed Pit-Hag keeps existing S&V Demon wake behavior until the outcome is supported (SNV-PITHAG-01)", () => {
+  for (const roleId of ["nodashii", "vortox", "fanggu", "vigormortis"]) {
+    const before = mixedPitHagNight(roleId, BOUNTY_HUNTER_VORTOX_RULESET_VERSION);
+    const updated = mixedPitHagNight(roleId, MIXED_REPLACEMENT_WAKE_RULESET_VERSION);
+    assert.deepEqual(
+      updated.state.night.queue.map((step) => [step.key, step.order, step.arbitraryDeaths]),
+      before.state.night.queue.map((step) => [step.key, step.order, step.arbitraryDeaths]),
+      roleId,
+    );
+    assert.deepEqual(remainingWakes(updated.state), []);
+    updated.run("endNight");
+    assert.equal(journalIntegrity(updated.state), null);
+  }
+});
+
+test("a mixed Pit-Hag leaves non-S&V Demon deaths to the host on the creation night (SNV-PITHAG-01)", async (t) => {
+  for (const roleId of ["imp", "po", "shabaloth", "zombuul", "pukka", "alhadikhia"]) {
+    await t.test(roleId, () => {
+      for (const deathIds of [[], ["4"]]) {
+        const assignment: Record<string, RoleId> = {
+          1: "artist",
+          2: "savant",
+          3: "soldier",
+          4: "fisherman",
+          5: "banshee",
+          6: "pithag",
+          7: roleId === "imp" ? "nodashii" : "imp",
+        };
+        const bluffs = ["ravenkeeper", "washerwoman", "chef"];
+        const { state, run } = startMixedGame(
+          { ...MIXED_SCRIPT, roles: [...Object.values(assignment), ...bluffs, roleId] },
+          assignment,
+          bluffs,
+        );
+        assert.equal(state.script.manualOnly, false);
+        for (const step of state.night.queue.slice()) run("completeNightStep", { key: step.key });
+        run("endNight");
+        run("endDay");
+
+        const pit = currentStep(state);
+        assert.equal(pit?.roleId, "pithag");
+        run("completeNightStep", { key: pit!.key, targetIds: ["7"], roleId, deathIds });
+        assert.equal(state.players["7"].roleId, roleId);
+        const card = currentStep(state);
+        assert.equal(card?.system, "rolechange");
+        assert.equal(card?.actorId, "7");
+        run("completeNightStep", { key: card!.key });
+        assert.deepEqual(remainingWakes(state), [], "no extra Demon outcome on its creation night");
+        assert.deepEqual(
+          state.deaths.map(({ playerId, ability, demon }) => [playerId, ability, demon]),
+          deathIds.map((id) => [id, "pithag", false]),
+          "the host may mark no death or a separate Pit-Hag death",
+        );
+        run("endNight");
+        run("endDay");
+
+        const next = remainingWakes(state).find(
+          (step) => step.actorId === "7" && step.roleId === roleId,
+        );
+        assert.ok(next, "the new Demon acts normally the following night");
+        assert.equal(next.arbitraryDeaths, undefined);
+        const imported = importGame(exportGame(state));
+        assert.ok(imported.ok);
+        assert.equal(journalIntegrity(imported.state), null);
+        assert.deepEqual(canonicalState(imported.state), canonicalState(state));
+      }
+    });
+  }
+});
+
+test("a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)", () => {
+  for (const roleId of ["monk", "poisoner", "undertaker"]) {
+    const { state, run } = mixedPitHagNight(roleId);
+    assert.deepEqual(remainingWakes(state), [], roleId);
+    run("endNight");
+    assert.equal(journalIntegrity(state), null);
+  }
+});
+
+test("a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)", () => {
+  for (const version of [
+    PUKKA_PROTECTED_POISON_RULESET_VERSION,
+    BOUNTY_HUNTER_VORTOX_RULESET_VERSION,
+  ]) {
+    for (const roleId of [
+      "empath",
+      "nodashii",
+      "po",
+      "shabaloth",
+      "zombuul",
+      "pukka",
+      "alhadikhia",
+    ]) {
+      const { state, run } = mixedPitHagNight(roleId, version);
+      assert.deepEqual(
+        state.night.queue.map((step) => step.key),
+        ["n2-4-pithag-6", "n2-11.05-rolechange-3", "n2-3-imp-7"],
+      );
+      run("endNight");
+      const imported = importGame(exportGame(state));
+      assert.ok(imported.ok);
+      assert.equal(journalIntegrity(imported.state), null);
+      assert.deepEqual(canonicalState(imported.state), canonicalState(state));
+    }
+  }
+});
+
+test("a mixed Snake Charmer exchange transfers the upcoming Imp wake, not a second charm (SNV-SNAKECHARMER-01)", () => {
+  const assignment = {
+    1: "artist",
+    2: "savant",
+    3: "snakecharmer",
+    4: "fisherman",
+    5: "banshee",
+    6: "pithag",
+    7: "imp",
+  };
+  const bluffs = ["ravenkeeper", "washerwoman", "chef"];
+  const { state, run } = startMixedGame(
+    { ...MIXED_SCRIPT, roles: [...Object.values(assignment), ...bluffs] },
+    assignment,
+    bluffs,
+  );
+  for (const step of state.night.queue.slice()) {
+    run("completeNightStep", {
+      key: step.key,
+      targetIds: step.roleId === "snakecharmer" ? ["1"] : [],
+    });
+  }
+  run("endNight");
+  run("endDay");
+  const charmer = currentStep(state);
+  assert.equal(charmer?.roleId, "snakecharmer");
+  run("completeNightStep", { key: charmer!.key, targetIds: ["7"] });
+  assert.deepEqual(
+    remainingWakes(state)
+      .filter((step) => !step.system)
+      .map((step) => [step.roleId, step.actorId]),
+    [
+      ["pithag", "6"],
+      ["imp", "3"],
+    ],
+  );
+  assert.equal(journalIntegrity(state), null);
+});
+
+test("a mixed Barber exchange moves the remaining Empath wake to its new holder (SNV-BARBER-01)", () => {
+  const assignment = {
+    1: "barber",
+    2: "soldier",
+    3: "empath",
+    4: "fisherman",
+    5: "banshee",
+    6: "pithag",
+    7: "imp",
+    8: "artist",
+  };
+  const bluffs = ["ravenkeeper", "washerwoman", "chef"];
+  const { state, run } = startMixedGame(
+    { ...MIXED_SCRIPT, roles: [...Object.values(assignment), ...bluffs] },
+    assignment,
+    bluffs,
+  );
+  for (const step of state.night.queue.slice()) {
+    if (step.roleId === "empath")
+      run("completeNightStep", { key: step.key, given: { kind: "number", value: 0 } });
+    else run("completeNightStep", { key: step.key });
+  }
+  run("endNight");
+  run("endDay");
+  run("completeNightStep", { key: currentStep(state)!.key, targetIds: ["2"], roleId: "soldier" });
+  run("completeNightStep", { key: currentStep(state)!.key, targetIds: ["1"] });
+  const barber = currentStep(state);
+  assert.equal(barber?.roleId, "barber");
+  run("completeNightStep", { key: barber!.key, targetIds: ["2", "3"] });
+  assert.deepEqual(
+    remainingWakes(state).map((step) => [step.roleId || step.system, step.actorId]),
+    [
+      ["rolechange", "2"],
+      ["rolechange", "3"],
+      ["empath", "2"],
+    ],
+  );
+  assert.equal(journalIntegrity(state), null);
+});
 
 test("a certified mixed script composes one official queue across TB, BMR and S&V (MIXED-QUEUE-01)", () => {
   const { state } = startMixedGame();

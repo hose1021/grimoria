@@ -17,17 +17,24 @@ import {
   createGame,
   copyOwnProperties,
   exportGame,
-  importGame,
   validateState,
 } from "../../core/model/state.ts";
 import { resetUndoHistory } from "../../core/engine/command-journal.ts";
-import { journalIntegrity } from "../../core/engine/import-integrity.ts";
+import {
+  importPlayableGame as importGame,
+  journalIntegrity,
+} from "../../core/engine/import-integrity.ts";
 import type { GameState, JournalEntry } from "../../core/model/types.ts";
 import { prepareCommand } from "../../core/commands/prepare.ts";
 import type { DispatchResult, DomainOutcome } from "../../core/commands/result.ts";
 import { cloneValidated, validatedFromUnknown } from "../../core/model/validated.ts";
 import { asDomainOutcome } from "../dispatch/adopt.ts";
 import type { ValidatedState } from "../../core/model/validated.ts";
+import {
+  DUPLICATE_HOLDER,
+  inspectDuplicate,
+  type DuplicateRecovery,
+} from "./duplicate-recovery.ts";
 import type { StorePorts } from "../ports/index.ts";
 
 export type SaveStatus =
@@ -37,6 +44,7 @@ export type SaveStatus =
 export interface GameSnapshot {
   readonly state: ValidatedState;
   readonly gameRevision: number;
+  readonly duplicateSave?: boolean;
   readonly viewVersion: number;
   readonly save: SaveStatus;
 }
@@ -83,6 +91,7 @@ export interface GameStore {
   reset(count: number): StoreMutationResult;
   replaceState(next: GameState): StoreMutationResult;
   run(mutator: (state: GameState) => unknown): RunOutcome;
+  previewDuplicateCopy(text?: string): DuplicateRecovery | null;
   importGame(text: string): { ok: true } | { ok: false; error: string };
   exportGame(notes?: string): string;
   getSnapshot(): GameSnapshot;
@@ -150,6 +159,9 @@ export function createGameStore(ports: StorePorts): GameStore {
   let save: SaveStatus = { status: "saved" };
   let viewVersion = 0;
   const pendingBackups = new Set<string>();
+  // Tie recovery to the exact rejected primary, never to the last UI error.
+  // A failed import can replace that error without replacing a single byte.
+  let duplicatePrimary: string | null = null;
 
   const loaded = load();
   const state = loaded.state;
@@ -175,7 +187,13 @@ export function createGameStore(ports: StorePorts): GameStore {
   });
 
   function build(): GameSnapshot {
-    return { state, gameRevision: Number(state.revision) || 0, viewVersion, save };
+    return {
+      state,
+      duplicateSave: duplicatePrimary !== null,
+      gameRevision: Number(state.revision) || 0,
+      viewVersion,
+      save,
+    };
   }
 
   function publish(): void {
@@ -321,6 +339,7 @@ export function createGameStore(ports: StorePorts): GameStore {
   }
 
   function reportDamage(game: GameState, error: string | null, raw: string, primary: boolean) {
+    if (primary) duplicatePrimary = error?.startsWith(DUPLICATE_HOLDER) ? raw : null;
     const backupKey = storage.backup(raw);
     // A legacy key remains on disk. Distinct damaged primaries can arrive
     // while quota is full, so retain each until its copy has been written.
@@ -373,6 +392,7 @@ export function createGameStore(ports: StorePorts): GameStore {
         storage.write(text);
         replaceContents(state, savedGame);
         diskSnapshot = text;
+        duplicatePrimary = null;
         cleanSnapshot = text;
         needsRepairSave = false;
         savedRevision = savedGame.revision;
@@ -456,18 +476,20 @@ export function createGameStore(ports: StorePorts): GameStore {
       // Keep the playable state and its history available for export or
       // repair. A write must still match these bytes and preserve a copy.
       diskSnapshot = raw;
-      needsRepairSave = true;
       reportDamage(state, primary.error, raw, true);
+      needsRepairSave = duplicatePrimary === null;
       publish();
       return true;
     }
     if (ports.canAdoptExternal?.(primary?.ok ? primary.state : null) === false) return false;
     if (primary?.ok) {
+      duplicatePrimary = null;
       next = primary;
       if (ensurePrimaryBackups()) clearLoadStatus();
       else next.state.storageError = loadStatus.error;
     } else {
       if (validPrimaryOnly) return false;
+      duplicatePrimary = null;
       if (!ensurePrimaryBackups()) {
         diskSnapshot = null;
         needsRepairSave = true;
@@ -491,6 +513,8 @@ export function createGameStore(ports: StorePorts): GameStore {
   }
 
   function loadedStateNeedsSaving(): boolean {
+    // Do not auto-save the placeholder over a recoverable primary (#893).
+    if (duplicatePrimary !== null) return false;
     if (diskSnapshot === null) return !loadStatus.ok;
     try {
       return serialize(JSON.parse(diskSnapshot) as GameState) !== cleanSnapshot;
@@ -581,6 +605,16 @@ export function createGameStore(ports: StorePorts): GameStore {
     },
 
     persist() {
+      // A blocked backup can make saveIfNeeded retry. Only retry the backup:
+      // the placeholder is not a replacement for this unchanged original.
+      if (duplicatePrimary !== null && !hasLocalEdits()) {
+        try {
+          if (ensurePrimaryBackups()) return { ok: true, error: null };
+        } catch {
+          // Keep the existing diagnostic and private recovery action visible.
+        }
+        return { ok: false, error: loadStatus.error ?? DUPLICATE_HOLDER };
+      }
       const saved = writeGame();
       if (saved.ok) publish();
       return saved;
@@ -712,6 +746,18 @@ export function createGameStore(ports: StorePorts): GameStore {
         redoStack.splice(0, redoStack.length, ...redoBefore);
         return { ok: false, error: messageOf(error), persisted: false };
       }
+    },
+
+    previewDuplicateCopy(text) {
+      if (text !== undefined) return inspectDuplicate(text, lifecyclePorts, ids, () => true);
+      const raw = duplicatePrimary;
+      if (raw === null) return null;
+      return inspectDuplicate(
+        raw,
+        lifecyclePorts,
+        ids,
+        () => duplicatePrimary === raw && diskSnapshot === raw && storage.readRaw() === raw,
+      );
     },
 
     importGame(text: string) {

@@ -860,6 +860,14 @@ function validateStateStructure(value: unknown): string[] {
       return;
     }
     check(typeof savant.day === "number", "Invalid Savant day.");
+    if ("spoken" in savant) {
+      check(
+        savant.spoken === true && !("statements" in savant) && !("truth" in savant),
+        "Invalid spoken Savant visit.",
+      );
+      check(validHolder(savant.playerId), "Invalid Savant player.");
+      return;
+    }
     check(
       Array.isArray(savant.statements) &&
         savant.statements.length === 2 &&

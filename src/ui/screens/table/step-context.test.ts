@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createGame } from "../../../core/model/state.ts";
 import type { GameState, NightStep, RoleId } from "../../../core/model/types.ts";
+import { givenLabelKey } from "./helpers.ts";
 import { stepContext } from "./step-context.ts";
 import type { StepDraftSource } from "./step-context.ts";
 
@@ -309,4 +310,41 @@ test("the Balloonist sheet offers only a different character type (CAR-BALLOONIS
     ["4", "5"],
     "the sheet omits the Townsfolk shown the previous night",
   );
+});
+
+test("the Bounty Hunter sheet drops stale player answers when registration changes under Vortox (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)", () => {
+  const state = svDemonState();
+  state.players["1"]!.roleId = "bountyhunter";
+  state.players["7"]!.roleId = "spy";
+  const step: NightStep = {
+    ...svDemonStep(),
+    roleId: "bountyhunter",
+    actorId: "1",
+    key: "n2-3-bountyhunter-1",
+    minTargets: 0,
+    maxTargets: 0,
+    infoKind: "player",
+    targetMode: "none",
+    sv: false,
+    canKill: false,
+  };
+  const key = keyOf(state, step);
+  const choices = drafts(key, [], undefined);
+  const first = stepContext(state, choices, step);
+  assert.deepEqual(
+    first.registrationChoices.map((item) => item.player.id),
+    ["7"],
+  );
+  assert.equal(givenLabelKey(first.info), "falseInfo");
+  assert.ok(!first.info.options?.includes("7"));
+  choices.registrations.set(key, { "7": "good" });
+  choices.givens.set(key, { kind: "player", value: "7" });
+  const registered = stepContext(state, choices, step);
+  assert.ok(registered.info.options?.includes("7"));
+  assert.equal(registered.payload.given?.value, "7");
+  choices.registrations.clear();
+  const stale = stepContext(state, choices, step);
+  assert.equal(stale.given, undefined);
+  assert.equal(stale.payload.given, null);
+  assert.ok(stale.blockers.includes("given"));
 });
