@@ -2457,6 +2457,16 @@
       "name": "the day threshold is the independent ceil(living / 2) rule for 5..15 seats"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a backup retry must not overwrite a rejected duplicate with the placeholder (#893)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a backup retry must not overwrite a rejected duplicate with the placeholder (#893)"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::a blocked local save survives reload, explicit copy and a competing tab (#893)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a blocked local save survives reload, explicit copy and a competing tab (#893)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a command applied before a reload is not applied twice after it",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a command applied before a reload is not applied twice after it"
@@ -2495,6 +2505,11 @@
       "key": "src/application/store/create-game-store.test.ts::a dispatch from a tab whose disk moved cannot publish or overwrite",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a dispatch from a tab whose disk moved cannot publish or overwrite"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::a failed confirmed copy import keeps its protected source across quota retries (#893)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a failed confirmed copy import keeps its protected source across quota retries (#893)"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::a failed direct save publishes only the save status, not a revision",
@@ -2607,6 +2622,11 @@
       "name": "a malformed import is rejected without a write"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a manual correction cannot write a second living holder to disk (#909)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a manual correction cannot write a second living holder to disk (#909)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a mixed Vortox attack on a Mayor waits without writing until the Storyteller chooses who dies (TB-MAYOR-01, SNV-VORTOX-01)",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a mixed Vortox attack on a Mayor waits without writing until the Storyteller chooses who dies (TB-MAYOR-01, SNV-VORTOX-01)"
@@ -2672,6 +2692,16 @@
       "name": "a reset command clears the legacy undo snapshot"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a retired mixed Pit-Hag draft is refused without changing the table or file",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a retired mixed Pit-Hag draft is refused without changing the table or file"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::a role whose earlier identity affects play cannot be restored by an ordinary correction (#893)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a role whose earlier identity affects play cannot be restored by an ordinary correction (#893)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a save with the pre-gate Witch effect id loads and stays undoable (SNV-WITCH-01)",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a save with the pre-gate Witch effect id loads and stays undoable (SNV-WITCH-01)"
@@ -2695,6 +2725,11 @@
       "key": "src/application/store/create-game-store.test.ts::a valid repair remains usable while the previous damaged bytes are waiting for backup space",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a valid repair remains usable while the previous damaged bytes are waiting for backup space"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::a verified v0.20.0 duplicate yields a private copy, never a silent replacement (#893)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a verified v0.20.0 duplicate yields a private copy, never a silent replacement (#893)"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::an accepted command persists, publishes once and advances the revision",
@@ -2787,6 +2822,11 @@
       "name": "damage reported by another window keeps the playable game, its export and its undo history"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::duplicate recovery follows external primaries, not ordinary storage errors (#893)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "duplicate recovery follows external primaries, not ordinary storage errors (#893)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::export and import round-trip the canonical state and the journal",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "export and import round-trip the canonical state and the journal"
@@ -2815,6 +2855,11 @@
       "key": "src/application/store/create-game-store.test.ts::legacy run undo restores the loaded undo floor",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "legacy run undo restores the loaded undo floor"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::no copy for malformed, divergent or later history and no recovery for ordinary saves (#893)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "no copy for malformed, divergent or later history and no recovery for ordinary saves (#893)"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::one dispatch executes one command draft and an idempotent retry executes none",
@@ -4252,6 +4297,11 @@
       "name": "a drunk or poisoned Alsaahir guess cannot win and spends the day (CAR-ALSAAHIR-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::a forged shared Marionette marker, recipient, result or fingerprint cannot make a backup valid",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a forged shared Marionette marker, recipient, result or fingerprint cannot make a backup valid"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::a Marionette away from the Demon is rejected (CAR-MARIONETTE-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "a Marionette away from the Demon is rejected (CAR-MARIONETTE-01)"
@@ -4307,9 +4357,19 @@
       "name": "a protected Al-Hadikhia target counts as alive for the all-live rule (CAR-ALHADIKHIA-02)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::a shared Marionette introduction needs the actual v0.22.3 or v0.22.4 saved state, not just the journal (CAR-MARIONETTE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a shared Marionette introduction needs the actual v0.22.3 or v0.22.4 saved state, not just the journal (CAR-MARIONETTE-01)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::a sober Plague Doctor death records the gained Minion ability once through undo, replay and reload (CAR-PLAGUEDOCTOR-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "a sober Plague Doctor death records the gained Minion ability once through undo, replay and reload (CAR-PLAGUEDOCTOR-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::a verified Marionette and Baron introduction survives into night two, when the unmarked releases agree (CAR-MARIONETTE-01)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a verified Marionette and Baron introduction survives into night two, when the unmarked releases agree (CAR-MARIONETTE-01)"
     },
     {
       "key": "src/core/engine/carousel.test.ts::a Vortox Balloonist answer respects explicit Spy and Recluse types (CAR-BALLOONIST-01, SNV-VORTOX-02)",
@@ -4537,6 +4597,11 @@
       "name": "the Vortox kill of the Banshee is announced publicly (JINX-BANSHEE-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::undoing a shared historical introduction wakes only the Poisoner; redo keeps the recorded recipients",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "undoing a shared historical introduction wakes only the Poisoner; redo keeps the recorded recipients"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::undoing the obsolete Marionette introduction never offers the Minion card; redo keeps the historical result",
       "file": "src/core/engine/carousel.test.ts",
       "name": "undoing the obsolete Marionette introduction never offers the Minion card; redo keeps the historical result"
@@ -4577,6 +4642,11 @@
       "name": "journals retain their recorded Mayor, Minstrel, Savant and Juggler behavior across the merge"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::mixed replacement order is gated independently and retains the protection rules",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "mixed replacement order is gated independently and retains the protection rules"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::only new commands demand a false Bounty Hunter seat under Vortox",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "only new commands demand a false Bounty Hunter seat under Vortox"
@@ -4585,6 +4655,11 @@
       "key": "src/core/engine/command-versions.test.ts::only new commands require the previous Balloonist type under a Vortox",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "only new commands require the previous Balloonist type under a Vortox"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::only the new identity distinguishes additional Pit-Hag deaths, retaining earlier protections",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "only the new identity distinguishes additional Pit-Hag deaths, retaining earlier protections"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::safe-from-Demon protection is on only for the new identity and direct calls",
@@ -4660,6 +4735,11 @@
       "key": "src/core/engine/command-versions.test.ts::the split identities compose: a new game gets both fixes, each older journal keeps one",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "the split identities compose: a new game gets both fixes, each older journal keeps one"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::unreleased .17.2-.17.4 drafts are not reused by the mixed replacement ruleset",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "unreleased .17.2-.17.4 drafts are not reused by the mixed replacement ruleset"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::wake-time Librarian validation is new and inherits every previous rule",
@@ -7052,6 +7132,11 @@
       "name": "a Minion killed by a redirected Vigormortis attack retains its ability and poisons the chosen neighbour (TB-MAYOR-01, SNV-VIGORMORTIS-01)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::a mixed Barber exchange moves the remaining Empath wake to its new holder (SNV-BARBER-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a mixed Barber exchange moves the remaining Empath wake to its new holder (SNV-BARBER-01)"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::a mixed Barber swaps a TB and an S&V character (MIXED-TRANSFORM-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a mixed Barber swaps a TB and an S&V character (MIXED-TRANSFORM-01)"
@@ -7072,6 +7157,21 @@
       "name": "a mixed non-Demon ability respects the Innkeeper's protection (MIXED-PROTECTION-04)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a mixed Pit-Hag does not repeat passed slots or invent conditional wakes (SNV-PITHAG-01)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a mixed Pit-Hag leaves non-S&V Demon deaths to the host on the creation night (SNV-PITHAG-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a mixed Pit-Hag leaves non-S&V Demon deaths to the host on the creation night (SNV-PITHAG-01)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a mixed Pit-Hag replacement takes its native future wake just once (SNV-PITHAG-01, MIXED-QUEUE-01)"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::a mixed pool applies the shared Demon-dead and two-alive win checks (MIXED-VICTORY-04)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a mixed pool applies the shared Demon-dead and two-alive win checks (MIXED-VICTORY-04)"
@@ -7090,6 +7190,11 @@
       "key": "src/core/engine/mixed.test.ts::a mixed S&V Demon respects the Monk and the Soldier (MIXED-PROTECTION-02)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a mixed S&V Demon respects the Monk and the Soldier (MIXED-PROTECTION-02)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a mixed Snake Charmer exchange transfers the upcoming Imp wake, not a second charm (SNV-SNAKECHARMER-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a mixed Snake Charmer exchange transfers the upcoming Imp wake, not a second charm (SNV-SNAKECHARMER-01)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)",
@@ -7135,6 +7240,11 @@
       "key": "src/core/engine/mixed.test.ts::a TB-only custom script keeps the Trouble Brewing win rules (MIXED-VICTORY-03)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a TB-only custom script keeps the Trouble Brewing win rules (MIXED-VICTORY-03)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a v1.0.0 mixed Pit-Hag journal keeps the original omitted wake (SNV-PITHAG-01)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::a Vigormortis Minion beside a Soldier and a Monk-protected Townsfolk still sets the permanent poison",
@@ -7195,6 +7305,11 @@
       "key": "src/core/engine/mixed.test.ts::journals recorded before the demon-protection identity keep their old guardian and poison behavior",
       "file": "src/core/engine/mixed.test.ts",
       "name": "journals recorded before the demon-protection identity keep their old guardian and poison behavior"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::mixed Pit-Hag keeps existing S&V Demon wake behavior until the outcome is supported (SNV-PITHAG-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "mixed Pit-Hag keeps existing S&V Demon wake behavior until the outcome is supported (SNV-PITHAG-01)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::the current version refuses the truthful answer of an old Vortox journal (SNV-VORTOX-02)",
@@ -8327,6 +8442,11 @@
       "name": "a sober, healthy Sects & Violets Demon cannot record an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a spoken Savant visit stores only delivery through replay, undo and JSON reload (SNV-SAVANT-01, SNV-SAVANT-04)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a spoken Savant visit stores only delivery through replay, undo and JSON reload (SNV-SAVANT-01, SNV-SAVANT-04)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a store import keeps a two-good Evil Twin pair across reload (SNV-EVILTWIN-04)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a store import keeps a two-good Evil Twin pair across reload (SNV-EVILTWIN-04)"
@@ -8592,6 +8712,11 @@
       "name": "executing the Vigormortis ends its poison while another Demon lives (SNV-VIGORMORTIS-02)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::extra Pit-Hag deaths do not borrow a Demon's protection checks or kill effects (SNV-PITHAG-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "extra Pit-Hag deaths do not borrow a Demon's protection checks or kill effects (SNV-PITHAG-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::good cannot win while both Evil Twins live even with no Demon (SNV-EVILTWIN-02)",
       "file": "src/core/engine/snv.test.ts",
       "name": "good cannot win while both Evil Twins live even with no Demon (SNV-EVILTWIN-02)"
@@ -8637,6 +8762,11 @@
       "name": "one Savant holder cannot visit twice in a day after another holder visits (SNV-SAVANT-04)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::only a Demon attack wakes the Sage, not an extra Pit-Hag death on either step (SNV-SAGE-01, SNV-PITHAG-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "only a Demon attack wakes the Sage, not an extra Pit-Hag death on either step (SNV-SAGE-01, SNV-PITHAG-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::random Sects and Violets bags are legal at every player count",
       "file": "src/core/engine/snv.test.ts",
       "name": "random Sects and Violets bags are legal at every player count"
@@ -8660,6 +8790,11 @@
       "key": "src/core/engine/snv.test.ts::setRoster clears the Fang Gu limit and a fresh deal allows one jump",
       "file": "src/core/engine/snv.test.ts",
       "name": "setRoster clears the Fang Gu limit and a fresh deal allows one jump"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::spoken Savant confirmation is explicit and never a fallback for malformed statements (SNV-SAVANT-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "spoken Savant confirmation is explicit and never a fallback for malformed statements (SNV-SAVANT-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::the abnormal command refuses the Mathematician's own ability (SNV-MATHEMATICIAN-04)",
@@ -11742,6 +11877,11 @@
       "name": "every reveal placard resolves in all three catalogs"
     },
     {
+      "key": "src/ui/i18n/strings.test.ts::import diagnostics keep entry IDs and unknown engine details literal (#891)",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "import diagnostics keep entry IDs and unknown engine details literal (#891)"
+    },
+    {
       "key": "src/ui/i18n/strings.test.ts::madness review guidance is translated in ru, en and az",
       "file": "src/ui/i18n/strings.test.ts",
       "name": "madness review guidance is translated in ru, en and az"
@@ -12357,6 +12497,11 @@
       "name": "the awakened Banshee joins the day's nominator choices (CAR-BANSHEE-01)"
     },
     {
+      "key": "src/ui/screens/table/helpers.test.ts::the Balloonist card names a player without claiming they are evil (CAR-BALLOONIST-01)",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "the Balloonist card names a player without claiming they are evil (CAR-BALLOONIST-01)"
+    },
+    {
       "key": "src/ui/screens/table/helpers.test.ts::the day-help count names the role forms plus the host actions the sheet shows",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "the day-help count names the role forms plus the host actions the sheet shows"
@@ -12475,6 +12620,11 @@
       "key": "src/ui/screens/table/step-context.test.ts::a mixed Demon targeting the Mayor requires a legal answer and keeps the original attack",
       "file": "src/ui/screens/table/step-context.test.ts",
       "name": "a mixed Demon targeting the Mayor requires a legal answer and keeps the original attack"
+    },
+    {
+      "key": "src/ui/screens/table/step-context.test.ts::a Pit-Hag-created Demon leaves the death decision to the host (SNV-PITHAG-01)",
+      "file": "src/ui/screens/table/step-context.test.ts",
+      "name": "a Pit-Hag-created Demon leaves the death decision to the host (SNV-PITHAG-01)"
     },
     {
       "key": "src/ui/screens/table/step-context.test.ts::a protected target keeps an intentionally cleared death draft",
@@ -12774,6 +12924,11 @@
       "name": "drunk-slayer"
     },
     {
+      "key": "scripts/browser-check.ts::duplicate-save-recovery",
+      "file": "scripts/browser-check.ts",
+      "name": "duplicate-save-recovery"
+    },
+    {
       "key": "scripts/browser-check.ts::evil-twin-card",
       "file": "scripts/browser-check.ts",
       "name": "evil-twin-card"
@@ -12832,6 +12987,11 @@
       "key": "scripts/browser-check.ts::heir-sheet",
       "file": "scripts/browser-check.ts",
       "name": "heir-sheet"
+    },
+    {
+      "key": "scripts/browser-check.ts::import-dialog-rejection",
+      "file": "scripts/browser-check.ts",
+      "name": "import-dialog-rejection"
     },
     {
       "key": "scripts/browser-check.ts::intel-notebook",

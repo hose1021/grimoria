@@ -2137,6 +2137,216 @@ test("v0.22.3 and v0.22.4 Marionette journals replay and import without waking t
   }
 });
 
+// Same base, timestamps, command IDs and payloads through each checkpoint.
+// Real 10-seat AL VS AL exports from v0.22.3 (d93923a) and v0.22.4 (8fad996).
+function sharedMarionetteBackup(
+  release: "0223" | "0224",
+  checkpoint: "start" | "minion" | "demon",
+): GameState {
+  const file = new URL(
+    `./fixtures/legacy-shared-marionette-${release}-${checkpoint}-game.json`,
+    import.meta.url,
+  );
+  return JSON.parse(readFileSync(file, "utf8")).game;
+}
+
+test("a shared Marionette introduction needs the actual v0.22.3 or v0.22.4 saved state, not just the journal (CAR-MARIONETTE-01)", () => {
+  for (const checkpoint of ["start", "minion", "demon"] as const) {
+    const old = sharedMarionetteBackup("0223", checkpoint);
+    const modern = sharedMarionetteBackup("0224", checkpoint);
+    assert.deepEqual(old.journal, modern.journal);
+    assert.notDeepEqual(canonicalState(old), canonicalState(modern));
+    for (const source of [modern, old]) {
+      const text = JSON.stringify(source);
+      const saved = marionetteStorage();
+      const game = createGameStore(saved.ports());
+      assert.equal(journalIntegrity(source), null);
+      assert.deepEqual(game.importGame(text), { ok: true });
+      const resumed = createGameStore(saved.ports());
+      const historical = source === old && checkpoint !== "start";
+      const expected = historical ? old : modern;
+      assert.deepEqual(canonicalState(resumed.state), canonicalState(expected));
+      const imported = importPlayableGame(text);
+      assert.ok(imported.ok);
+      assert.deepEqual(canonicalState(imported.state), canonicalState(expected));
+      const { entries } = imported.state.journal;
+      assert.deepEqual(
+        entries.map(({ legacySharedMarionette: _, ...entry }) => entry),
+        source.journal.entries,
+      );
+      assert.equal(entries.filter((e) => e.legacySharedMarionette).length, historical ? 1 : 0);
+      const again = createGameStore(marionetteStorage().ports());
+      assert.deepEqual(again.importGame(resumed.exportGame()), { ok: true });
+      assert.deepEqual(canonicalState(again.state), canonicalState(expected));
+      const played = replay(imported.state.journal);
+      assert.ok(played.ok);
+      assert.deepEqual(canonicalState(played.state), canonicalState(expected));
+      assert.deepEqual(played.state.journal, imported.state.journal);
+      const viaCommand = createGame(10);
+      assert.equal(
+        applyCommand(viaCommand, {
+          id: "import-shared-marionette",
+          type: "importGame",
+          payload: { text },
+          at: AT,
+        }).status,
+        "allowed",
+      );
+      assert.deepEqual(canonicalState(viaCommand), canonicalState(expected));
+      const minion = again.state.night.queue.find((step) => step.system === "minioninfo")!;
+      assert.deepEqual(minion.actorIds, historical ? ["1", "3"] : ["3"]);
+      assert.equal(minion.done, checkpoint !== "start");
+      if (checkpoint === "start") assert.equal(currentStep(again.state)?.key, minion.key);
+      if (checkpoint === "minion") {
+        const demon = currentStep(again.state)!;
+        assert.equal(demon.system, "demoninfo");
+        assert.equal(infoForStep(again.state, demon).marionetteId, "1");
+      }
+      assert.deepEqual(publicGameView(again.state), publicGameView(source));
+      assert.deepEqual(playerSnapshot(again.state, 0), playerSnapshot(source, 0));
+      assert.doesNotMatch(JSON.stringify(playerSnapshot(again.state, 0)), /marionette/);
+      assert.equal(JSON.stringify(source), text);
+    }
+  }
+});
+
+test("a verified Marionette and Baron introduction survives into night two, when the unmarked releases agree (CAR-MARIONETTE-01)", () => {
+  const firstNight = (release: "0223" | "0224") => {
+    const file = new URL(
+      `./fixtures/legacy-shared-marionette-baron-${release}-game.json`,
+      import.meta.url,
+    );
+    const text = readFileSync(file, "utf8");
+    return { state: JSON.parse(text).game as GameState, text };
+  };
+  const old = firstNight("0223");
+  const modern = firstNight("0224");
+  assert.deepEqual(
+    old.state.journal,
+    modern.state.journal,
+    "the two original releases used the same journal",
+  );
+  assert.notDeepEqual(canonicalState(old.state), canonicalState(modern.state));
+  const snapshots = [old, modern].map((source) => {
+    const saved = marionetteStorage();
+    let game = createGameStore(saved.ports());
+    assert.deepEqual(game.importGame(source.text), { ok: true });
+    const expected = source === old ? ["1", "3"] : ["3"];
+    const minion = game.state.night.queue.find((step) => step.system === "minioninfo");
+    const demon = game.state.night.queue.find((step) => step.system === "demoninfo");
+    assert.deepEqual(minion?.actorIds, expected);
+    assert.ok(minion?.done && demon?.done, "neither card appears again");
+    assert.equal(currentStep(game.state), null);
+    assert.deepEqual(game.state.log, source.state.log, "keep previously recorded displays");
+    assert.deepEqual(publicGameView(game.state), publicGameView(source.state));
+    for (let seat = 0; seat < 10; seat++) {
+      assert.deepEqual(playerSnapshot(game.state, seat), playerSnapshot(source.state, seat));
+      assert.doesNotMatch(JSON.stringify(playerSnapshot(game.state, seat)), /marionette/);
+    }
+
+    for (const type of ["endNight", "endDay"] as const) {
+      const prepared = game.prepare({ type, payload: {} });
+      assert.ok(prepared.ok);
+      assert.equal(game.dispatch(prepared.command).status, "allowed");
+    }
+    assert.equal(game.state.night.number, 2);
+    assert.equal(
+      game.state.night.queue.some((step) => step.system === "minioninfo"),
+      false,
+    );
+    game = createGameStore(saved.ports());
+    assert.equal(journalIntegrity(game.state), null);
+    assert.ok(game.undo().ok);
+    assert.ok(game.redo().ok);
+    const backup = JSON.parse(game.exportGame()) as { version: number; game: GameState };
+    assert.equal(backup.version, 4);
+    const again = createGameStore(marionetteStorage().ports());
+    assert.deepEqual(again.importGame(JSON.stringify(backup)), { ok: true });
+    const completed = again.state.journal.entries.find(
+      (entry) => entry.payload?.key === minion.key,
+    );
+    assert.ok(completed);
+    assert.equal(completed.legacySharedMarionette, source === old ? true : undefined);
+    assert.deepEqual(
+      again.state.journal.entries
+        .map(({ legacySharedMarionette: _, ...entry }) => entry)
+        .slice(0, source.state.journal.entries.length),
+      source.state.journal.entries.map((entry) => ({ ...entry, undoable: false })),
+    );
+    const firstNightAgain = replay({
+      ...again.state.journal,
+      entries: again.state.journal.entries.slice(0, source.state.journal.entries.length),
+    });
+    assert.ok(firstNightAgain.ok);
+    assert.deepEqual(
+      firstNightAgain.state.night.queue.find((step) => step.system === "minioninfo")?.actorIds,
+      expected,
+    );
+    return again.state;
+  });
+  const [legacy, current] = snapshots;
+  assert.ok(legacy && current);
+  const unmarked = structuredClone(legacy);
+  const historical = unmarked.journal.entries.find((entry) => entry.legacySharedMarionette);
+  assert.ok(historical);
+  delete historical.legacySharedMarionette;
+  assert.deepEqual(
+    unmarked.journal,
+    current.journal,
+    "without the flag the journals are identical",
+  );
+  assert.deepEqual(canonicalState(unmarked), canonicalState(current));
+  assert.equal(journalIntegrity(unmarked), null);
+  const unmarkedAgain = createGameStore(marionetteStorage().ports());
+  assert.deepEqual(unmarkedAgain.importGame(JSON.stringify(unmarked)), { ok: true });
+  assert.equal(
+    unmarkedAgain.state.journal.entries.some((entry) => entry.legacySharedMarionette),
+    false,
+    "a matching night-two save is not evidence for the older first-night recipients",
+  );
+});
+
+test("undoing a shared historical introduction wakes only the Poisoner; redo keeps the recorded recipients", () => {
+  const source = sharedMarionetteBackup("0223", "demon");
+  const saved = marionetteStorage();
+  saved.storage.write(JSON.stringify(source));
+  const game = createGameStore(saved.ports());
+  assert.equal(game.undo().ok, true);
+  assert.equal(currentStep(game.state)?.system, "demoninfo");
+  assert.equal(game.undo().ok, true);
+  assert.deepEqual(currentStep(game.state)?.actorIds, ["3"]);
+  assert.equal(journalIntegrity(game.state), null);
+  assert.equal(game.redo().ok, true);
+  assert.equal(game.redo().ok, true);
+  assert.deepEqual(canonicalState(game.state), canonicalState(source));
+  assert.equal(journalIntegrity(game.state), null);
+  const reloaded = createGameStore(saved.ports());
+  assert.equal(reloaded.state.journal.entries[2]?.legacySharedMarionette, true);
+  assert.equal(journalIntegrity(reloaded.state), null);
+  assert.equal(reloaded.canUndo(), true);
+});
+
+test("a forged shared Marionette marker, recipient, result or fingerprint cannot make a backup valid", () => {
+  const saved = marionetteStorage();
+  const game = createGameStore(saved.ports());
+  const before = game.getSnapshot();
+  for (const kind of ["marker", "recipient", "given", "fingerprint", "unrelated"] as const) {
+    const source = sharedMarionetteBackup(
+      kind === "marker" || kind === "unrelated" ? "0224" : "0223",
+      "minion",
+    );
+    const minion = source.night.queue.find((step) => step.system === "minioninfo")!;
+    if (kind === "marker") source.journal.entries[2]!.legacySharedMarionette = true;
+    if (kind === "unrelated") source.journal.entries[0]!.legacySharedMarionette = true;
+    if (kind === "recipient") minion.actorIds = ["1", "4"];
+    if (kind === "given") minion.given!.demonId = "5";
+    if (kind === "fingerprint") source.journal.entries[2]!.fingerprint = "invalid";
+    assert.equal(game.importGame(JSON.stringify(source)).ok, false, kind);
+    assert.equal(game.getSnapshot(), before);
+    assert.equal(saved.storage.readRaw(), null);
+  }
+});
+
 test("undoing the obsolete Marionette introduction never offers the Minion card; redo keeps the historical result", () => {
   const saved = marionetteStorage();
   const original: GameState = JSON.parse(marionetteBackup("recorded")).game;

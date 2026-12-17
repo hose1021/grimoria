@@ -230,8 +230,9 @@ test("the Snake Charmer and the Pit-Hag declare their step and resolve their cha
   const facts = roleModules();
   // sv.ts routes each change to its module by role and cause and applies it
   // through the shared swap or replacement; it builds the Pit-Hag's
-  // character list and both console notes.
-  const expected = { snakecharmer: ["sv.ts×4"], pithag: ["sv.ts×9"] };
+  // character list and both console notes, locates the step that created
+  // a Demon and identifies the source of extra deaths (Pit-Hag r3326).
+  const expected = { snakecharmer: ["sv.ts×4"], pithag: ["sv.ts×11"] };
   for (const [id, locations] of Object.entries(expected)) {
     const module = facts.find((candidate) => candidate.id === id);
     assert.ok(module, id);

@@ -1,0 +1,1046 @@
+{
+  "format": "pocket-grimoire",
+  "version": 4,
+  "exportedAt": "2026-12-17T10:00:00.000Z",
+  "warning": "Файл содержит секретные роли, эффекты и заметки Рассказчика.",
+  "game": {
+    "v": 4,
+    "scriptId": "custom-draft-894-no-dashii",
+    "script": {
+      "id": "custom-draft-894-no-dashii",
+      "name": "Synthetic draft #908",
+      "edition": "custom",
+      "source": "file",
+      "author": "",
+      "roles": [
+        "artist",
+        "savant",
+        "soldier",
+        "fisherman",
+        "banshee",
+        "pithag",
+        "imp",
+        "ravenkeeper",
+        "washerwoman",
+        "chef",
+        "nodashii"
+      ],
+      "manualOnly": false
+    },
+    "createdAt": "2026-12-17T10:00:00.000Z",
+    "updatedAt": "2026-12-17T10:00:00.000Z",
+    "phase": "night",
+    "setup": {
+      "count": 7,
+      "roles": [
+        "artist",
+        "savant",
+        "soldier",
+        "fisherman",
+        "banshee",
+        "pithag",
+        "imp"
+      ],
+      "bluffs": [
+        "ravenkeeper",
+        "washerwoman",
+        "chef"
+      ],
+      "drunkShownId": null,
+      "lunaticShownId": null,
+      "lunaticShownExplicit": false,
+      "lunaticBluffs": [],
+      "godfatherOutsider": 1,
+      "grandmotherId": null,
+      "evilTwinGoodId": null,
+      "evilTwinGoodPlayerId": null,
+      "evilTwinPlayerId": null,
+      "herringId": null,
+      "info": {
+        "washerwoman": null,
+        "librarian": null,
+        "investigator": null
+      },
+      "ready": true
+    },
+    "order": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+    ],
+    "players": {
+      "1": {
+        "id": "1",
+        "seat": 1,
+        "name": "",
+        "roleId": "artist",
+        "shownRoleId": "artist",
+        "team": "good",
+        "alive": false,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": {
+          "phase": "night",
+          "number": 2,
+          "cause": "demon"
+        },
+        "notes": ""
+      },
+      "2": {
+        "id": "2",
+        "seat": 2,
+        "name": "",
+        "roleId": "savant",
+        "shownRoleId": "savant",
+        "team": "good",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "3": {
+        "id": "3",
+        "seat": 3,
+        "name": "",
+        "roleId": "nodashii",
+        "shownRoleId": "nodashii",
+        "team": "good",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": "soldier",
+        "deadAt": null,
+        "notes": ""
+      },
+      "4": {
+        "id": "4",
+        "seat": 4,
+        "name": "",
+        "roleId": "fisherman",
+        "shownRoleId": "fisherman",
+        "team": "good",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "5": {
+        "id": "5",
+        "seat": 5,
+        "name": "",
+        "roleId": "banshee",
+        "shownRoleId": "banshee",
+        "team": "good",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "6": {
+        "id": "6",
+        "seat": 6,
+        "name": "",
+        "roleId": "pithag",
+        "shownRoleId": "pithag",
+        "team": "evil",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "7": {
+        "id": "7",
+        "seat": 7,
+        "name": "",
+        "roleId": "imp",
+        "shownRoleId": "imp",
+        "team": "evil",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      }
+    },
+    "bluffs": [
+      "ravenkeeper",
+      "washerwoman",
+      "chef"
+    ],
+    "herringId": null,
+    "gossip": null,
+    "juggler": null,
+    "jugglers": {},
+    "artist": null,
+    "savant": null,
+    "abnormal": [],
+    "lastDay": {
+      "number": 1,
+      "nominations": [],
+      "execution": null
+    },
+    "mastermind": null,
+    "fangguJumped": false,
+    "night": {
+      "number": 2,
+      "queue": [
+        {
+          "key": "n2-4-pithag-6",
+          "kind": "role",
+          "sv": true,
+          "roleId": "pithag",
+          "actorId": "6",
+          "actorName": "",
+          "actorAlive": true,
+          "order": 11,
+          "targetMode": "one-any",
+          "minTargets": 1,
+          "maxTargets": 1,
+          "infoKind": "note",
+          "optional": false,
+          "canKill": true,
+          "targetIds": [
+            "3"
+          ],
+          "given": {
+            "kind": "note",
+            "textKey": "note.sv.pithag",
+            "text": "Выберите игрока и роль: если роли нет в игре, он становится ею. Новый Демон убивает по решению ведущего."
+          },
+          "result": null,
+          "note": " становится: Но Даши. Смерти этой ночью выбирает ведущий.",
+          "pending": null,
+          "done": true,
+          "skipped": false,
+          "completedAt": "2026-12-17T10:00:00.000Z",
+          "roleChoices": [
+            "artist",
+            "savant",
+            "soldier",
+            "fisherman",
+            "banshee",
+            "pithag",
+            "imp",
+            "ravenkeeper",
+            "washerwoman",
+            "chef",
+            "nodashii"
+          ],
+          "noteKey": "note.characterBecame",
+          "noteVars": {
+            "name": "",
+            "role": "nodashii"
+          },
+          "registrations": {},
+          "impaired": false
+        },
+        {
+          "key": "n2-11.05-rolechange-3",
+          "kind": "system",
+          "system": "rolechange",
+          "roleId": null,
+          "actorId": "3",
+          "actorName": "",
+          "actorAlive": true,
+          "actorIds": [],
+          "order": 11.05,
+          "targetMode": "none",
+          "infoKind": "none",
+          "targetIds": [],
+          "given": {
+            "kind": "note",
+            "text": "Роль показана."
+          },
+          "result": null,
+          "note": null,
+          "pending": null,
+          "done": true,
+          "skipped": false,
+          "completedAt": "2026-12-17T10:00:00.000Z",
+          "revealParts": [
+            {
+              "kind": "placard",
+              "placard": "you-are"
+            },
+            {
+              "kind": "role",
+              "roleId": "nodashii"
+            }
+          ]
+        },
+        {
+          "key": "n2-3-imp-7",
+          "kind": "role",
+          "roleId": "imp",
+          "actorId": "7",
+          "actorName": "",
+          "actorAlive": true,
+          "order": 16,
+          "targetMode": "one-any",
+          "infoKind": "none",
+          "targetIds": [],
+          "redirectId": null,
+          "registrations": {},
+          "given": null,
+          "result": {
+            "noDeath": false,
+            "deathId": "1",
+            "redirected": false,
+            "wasDemon": false,
+            "inheritance": null,
+            "pendingInheritance": null
+          },
+          "note": "Погиб: .",
+          "pending": null,
+          "done": true,
+          "skipped": false,
+          "completedAt": "2026-12-17T10:00:00.000Z",
+          "noteKey": "note.impKilled",
+          "noteVars": {
+            "name": ""
+          }
+        },
+        {
+          "key": "n2-6-nodashii-3",
+          "kind": "role",
+          "sv": true,
+          "roleId": "nodashii",
+          "actorId": "3",
+          "actorName": "",
+          "actorAlive": true,
+          "order": 22,
+          "targetMode": "one-any",
+          "minTargets": 1,
+          "maxTargets": 1,
+          "infoKind": "none",
+          "optional": true,
+          "canKill": true,
+          "targetIds": [
+            "4"
+          ],
+          "given": null,
+          "result": null,
+          "note": "Шаг выполнен.",
+          "pending": null,
+          "done": true,
+          "skipped": false,
+          "completedAt": "2026-12-17T10:00:00.000Z",
+          "arbitraryDeaths": true,
+          "registrations": {},
+          "impaired": false,
+          "noteKey": "note.finished",
+          "noteVars": null
+        }
+      ],
+      "currentIndex": 0,
+      "demonChanged": false
+    },
+    "day": {
+      "number": 2,
+      "morning": [],
+      "nominations": [],
+      "activeNominationId": null,
+      "execution": null,
+      "ended": false,
+      "open": false
+    },
+    "deaths": [
+      {
+        "id": "death-1-8co4",
+        "playerId": "1",
+        "roleId": "artist",
+        "cause": "demon",
+        "phase": "night",
+        "number": 2,
+        "at": "2026-12-17T10:00:00.000Z",
+        "impaired": false,
+        "livingBefore": 7,
+        "attackerId": "7",
+        "demon": true
+      }
+    ],
+    "executions": [],
+    "effects": [
+      {
+        "id": "eff-nodashii-3-2",
+        "kind": "poison",
+        "nodashii": true,
+        "sourceId": "3",
+        "targetId": "2",
+        "start": {
+          "phase": "night",
+          "number": 2
+        },
+        "expires": null,
+        "active": true
+      },
+      {
+        "id": "eff-nodashii-3-4",
+        "kind": "poison",
+        "nodashii": true,
+        "sourceId": "3",
+        "targetId": "4",
+        "start": {
+          "phase": "night",
+          "number": 2
+        },
+        "expires": null,
+        "active": true
+      }
+    ],
+    "corrections": [],
+    "log": [
+      {
+        "id": "log-1-z1dfd",
+        "at": "2026-12-17T10:00:00.000Z",
+        "phase": "Подготовка",
+        "kind": "setup",
+        "title": "Роли разданы",
+        "detail": "Передайте устройство по кругу. Не обсуждайте роли до конца первой ночи.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-2-uhm1h",
+        "at": "2026-12-17T10:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "phase",
+        "title": "Ночь 1",
+        "detail": "Разбудите роли по порядку. Не называйте роли вслух.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-3-hyf8d",
+        "at": "2026-12-17T10:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "night",
+        "title": "Знакомство Приспешников",
+        "detail": "Информация показана.",
+        "playerId": null,
+        "secret": true
+      },
+      {
+        "id": "log-4-x3zxy",
+        "at": "2026-12-17T10:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "night",
+        "title": "Знакомство Демона",
+        "detail": "Информация показана.",
+        "playerId": null,
+        "secret": true
+      },
+      {
+        "id": "log-5-6mepz",
+        "at": "2026-12-17T10:00:00.000Z",
+        "phase": "День 1",
+        "kind": "phase",
+        "title": "Утро 1",
+        "detail": "Ночью никто не погиб.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-6-jo09e",
+        "at": "2026-12-17T10:00:00.000Z",
+        "phase": "Ночь 2",
+        "kind": "phase",
+        "title": "Ночь 2",
+        "detail": "Город засыпает. Разбудите роли по порядку.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-7-mrkej",
+        "at": "2026-12-17T10:00:00.000Z",
+        "phase": "Ночь 2",
+        "kind": "night",
+        "title": "Яга",
+        "detail": " становится: Но Даши. Смерти этой ночью выбирает ведущий.",
+        "playerId": null,
+        "secret": true,
+        "roleId": "pithag",
+        "phaseCode": "night",
+        "phaseNumber": 2,
+        "noteKey": "note.characterBecame",
+        "noteVars": {
+          "name": "",
+          "role": "nodashii"
+        }
+      },
+      {
+        "id": "log-8-3lcrx",
+        "at": "2026-12-17T10:00:00.000Z",
+        "phase": "Ночь 2",
+        "kind": "night",
+        "title": "Смена роли",
+        "detail": "Игрок увидел новую роль.",
+        "playerId": null,
+        "secret": true
+      },
+      {
+        "id": "log-9-wx342",
+        "at": "2026-12-17T10:00:00.000Z",
+        "phase": "Ночь 2",
+        "kind": "death",
+        "title": " погибает",
+        "detail": "Причина: demon. Роль: Художник.",
+        "playerId": "1",
+        "secret": true,
+        "consequence": "death"
+      },
+      {
+        "id": "log-10-u8l45",
+        "at": "2026-12-17T10:00:00.000Z",
+        "phase": "Ночь 2",
+        "kind": "night",
+        "title": "Имп атакует",
+        "detail": "Погиб: .",
+        "playerId": null,
+        "secret": true
+      },
+      {
+        "id": "log-11-069al",
+        "at": "2026-12-17T10:00:00.000Z",
+        "phase": "Ночь 2",
+        "kind": "night",
+        "title": "Но Даши",
+        "detail": "Шаг выполнен.",
+        "playerId": null,
+        "secret": true,
+        "roleId": "nodashii",
+        "phaseCode": "night",
+        "phaseNumber": 2,
+        "noteKey": "note.finished",
+        "noteVars": null
+      }
+    ],
+    "notes": "",
+    "winner": null,
+    "reviewOpen": false,
+    "publicRevealed": false,
+    "applied": {
+      "draft-894-1": {
+        "type": "bagUpdate",
+        "at": "2026-12-17T10:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-17.2",
+        "identity": "aec8ca62cce9f39fd4231220ed7ff90d",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "draft-894-2": {
+        "type": "startGame",
+        "at": "2026-12-17T10:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-17.2",
+        "identity": "f96ab350c1c2807f8ac04eba69c06619",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "draft-894-3": {
+        "type": "completeNightStep",
+        "at": "2026-12-17T10:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-17.2",
+        "identity": "823cec491b5a770e52636f07d1ca8694",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "draft-894-4": {
+        "type": "completeNightStep",
+        "at": "2026-12-17T10:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-17.2",
+        "identity": "45df505c945eb1859458a106da3bb7e7",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "draft-894-5": {
+        "type": "endNight",
+        "at": "2026-12-17T10:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-17.2",
+        "identity": "6fabbbbacb0351e5429f85fcaeff89bf",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "draft-894-6": {
+        "type": "endDay",
+        "at": "2026-12-17T10:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-17.2",
+        "identity": "44379cf6761b3de91c6bbec046295d4b",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "draft-894-7": {
+        "type": "completeNightStep",
+        "at": "2026-12-17T10:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-17.2",
+        "identity": "91a599470e054a38b4ab6c7d9a690aae",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "draft-894-8": {
+        "type": "completeNightStep",
+        "at": "2026-12-17T10:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-17.2",
+        "identity": "b0463988153f75c70206ed7e742f78e5",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "draft-894-9": {
+        "type": "completeNightStep",
+        "at": "2026-12-17T10:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-17.2",
+        "identity": "88aa45fe88de4293db5706a0926b1a45",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "draft-894-10": {
+        "type": "completeNightStep",
+        "at": "2026-12-17T10:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-17.2",
+        "identity": "00428b831e12dc843dd140c18cf11852",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      }
+    },
+    "journal": {
+      "base": {
+        "v": 4,
+        "scriptId": "tb",
+        "script": {
+          "id": "tb",
+          "name": "Trouble Brewing",
+          "edition": "tb",
+          "source": "official",
+          "roles": [
+            "washerwoman",
+            "librarian",
+            "investigator",
+            "chef",
+            "empath",
+            "fortuneteller",
+            "undertaker",
+            "monk",
+            "ravenkeeper",
+            "virgin",
+            "slayer",
+            "soldier",
+            "mayor",
+            "butler",
+            "drunk",
+            "recluse",
+            "saint",
+            "poisoner",
+            "spy",
+            "scarletwoman",
+            "baron",
+            "imp"
+          ]
+        },
+        "createdAt": "2026-12-17T10:00:00.000Z",
+        "updatedAt": "2026-12-17T10:00:00.000Z",
+        "phase": "setup",
+        "setup": {
+          "count": 7,
+          "roles": [],
+          "bluffs": [],
+          "drunkShownId": null,
+          "lunaticShownId": null,
+          "lunaticShownExplicit": false,
+          "lunaticBluffs": [],
+          "godfatherOutsider": 1,
+          "grandmotherId": null,
+          "evilTwinGoodId": null,
+          "evilTwinGoodPlayerId": null,
+          "evilTwinPlayerId": null,
+          "herringId": null,
+          "info": {
+            "washerwoman": null,
+            "librarian": null,
+            "investigator": null
+          },
+          "ready": false
+        },
+        "order": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "players": {
+          "1": {
+            "id": "1",
+            "seat": 1,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "2": {
+            "id": "2",
+            "seat": 2,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "3": {
+            "id": "3",
+            "seat": 3,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "4": {
+            "id": "4",
+            "seat": 4,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "5": {
+            "id": "5",
+            "seat": 5,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "6": {
+            "id": "6",
+            "seat": 6,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "7": {
+            "id": "7",
+            "seat": 7,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          }
+        },
+        "bluffs": [],
+        "herringId": null,
+        "gossip": null,
+        "juggler": null,
+        "jugglers": {},
+        "artist": null,
+        "savant": null,
+        "abnormal": [],
+        "lastDay": null,
+        "mastermind": null,
+        "fangguJumped": false,
+        "night": {
+          "number": 0,
+          "queue": [],
+          "currentIndex": 0,
+          "demonChanged": false
+        },
+        "day": {
+          "number": 0,
+          "morning": [],
+          "nominations": [],
+          "activeNominationId": null,
+          "execution": null,
+          "ended": false,
+          "open": false
+        },
+        "deaths": [],
+        "executions": [],
+        "effects": [],
+        "corrections": [],
+        "log": [],
+        "notes": "",
+        "winner": null,
+        "reviewOpen": false,
+        "publicRevealed": false,
+        "applied": {},
+        "storageError": null,
+        "migratedFrom": null
+      },
+      "entries": [
+        {
+          "id": "draft-894-1",
+          "type": "bagUpdate",
+          "payload": {
+            "patch": {
+              "script": {
+                "id": "custom-draft-894-no-dashii",
+                "name": "Synthetic draft #908",
+                "edition": "custom",
+                "source": "file",
+                "roles": [
+                  "artist",
+                  "savant",
+                  "soldier",
+                  "fisherman",
+                  "banshee",
+                  "pithag",
+                  "imp",
+                  "ravenkeeper",
+                  "washerwoman",
+                  "chef",
+                  "nodashii"
+                ]
+              },
+              "count": 7,
+              "resetRoster": true,
+              "roles": [
+                "artist",
+                "savant",
+                "soldier",
+                "fisherman",
+                "banshee",
+                "pithag",
+                "imp"
+              ],
+              "bluffs": [
+                "ravenkeeper",
+                "washerwoman",
+                "chef"
+              ]
+            }
+          },
+          "at": "2026-12-17T10:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-17.2",
+          "fingerprint": "{\"payload\":{\"patch\":{\"bluffs\":[\"ravenkeeper\",\"washerwoman\",\"chef\"],\"count\":7,\"resetRoster\":true,\"roles\":[\"artist\",\"savant\",\"soldier\",\"fisherman\",\"banshee\",\"pithag\",\"imp\"],\"script\":{\"edition\":\"custom\",\"id\":\"custom-draft-894-no-dashii\",\"name\":\"Synthetic draft #908\",\"roles\":[\"artist\",\"savant\",\"soldier\",\"fisherman\",\"banshee\",\"pithag\",\"imp\",\"ravenkeeper\",\"washerwoman\",\"chef\",\"nodashii\"],\"source\":\"file\"}}},\"rulesetVersion\":\"tb-bmr-snv-2026-12-17.2\",\"type\":\"bagUpdate\"}",
+          "undoable": true
+        },
+        {
+          "id": "draft-894-2",
+          "type": "startGame",
+          "payload": {
+            "options": {
+              "assignment": {
+                "1": "artist",
+                "2": "savant",
+                "3": "soldier",
+                "4": "fisherman",
+                "5": "banshee",
+                "6": "pithag",
+                "7": "imp"
+              }
+            }
+          },
+          "at": "2026-12-17T10:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-17.2",
+          "fingerprint": "{\"payload\":{\"options\":{\"assignment\":{\"1\":\"artist\",\"2\":\"savant\",\"3\":\"soldier\",\"4\":\"fisherman\",\"5\":\"banshee\",\"6\":\"pithag\",\"7\":\"imp\"}}},\"rulesetVersion\":\"tb-bmr-snv-2026-12-17.2\",\"type\":\"startGame\"}",
+          "undoable": true
+        },
+        {
+          "id": "draft-894-3",
+          "type": "completeNightStep",
+          "payload": {
+            "key": "n1-1-minioninfo-all"
+          },
+          "at": "2026-12-17T10:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-17.2",
+          "fingerprint": "{\"payload\":{\"key\":\"n1-1-minioninfo-all\"},\"rulesetVersion\":\"tb-bmr-snv-2026-12-17.2\",\"type\":\"completeNightStep\"}",
+          "undoable": true
+        },
+        {
+          "id": "draft-894-4",
+          "type": "completeNightStep",
+          "payload": {
+            "key": "n1-3-demoninfo-all"
+          },
+          "at": "2026-12-17T10:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-17.2",
+          "fingerprint": "{\"payload\":{\"key\":\"n1-3-demoninfo-all\"},\"rulesetVersion\":\"tb-bmr-snv-2026-12-17.2\",\"type\":\"completeNightStep\"}",
+          "undoable": true
+        },
+        {
+          "id": "draft-894-5",
+          "type": "endNight",
+          "payload": {},
+          "at": "2026-12-17T10:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-17.2",
+          "fingerprint": "{\"payload\":{},\"rulesetVersion\":\"tb-bmr-snv-2026-12-17.2\",\"type\":\"endNight\"}",
+          "undoable": true
+        },
+        {
+          "id": "draft-894-6",
+          "type": "endDay",
+          "payload": {},
+          "at": "2026-12-17T10:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-17.2",
+          "fingerprint": "{\"payload\":{},\"rulesetVersion\":\"tb-bmr-snv-2026-12-17.2\",\"type\":\"endDay\"}",
+          "undoable": true
+        },
+        {
+          "id": "draft-894-7",
+          "type": "completeNightStep",
+          "payload": {
+            "key": "n2-4-pithag-6",
+            "targetIds": [
+              "3"
+            ],
+            "roleId": "nodashii",
+            "deathIds": []
+          },
+          "at": "2026-12-17T10:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-17.2",
+          "fingerprint": "{\"payload\":{\"deathIds\":[],\"key\":\"n2-4-pithag-6\",\"roleId\":\"nodashii\",\"targetIds\":[\"3\"]},\"rulesetVersion\":\"tb-bmr-snv-2026-12-17.2\",\"type\":\"completeNightStep\"}",
+          "undoable": true
+        },
+        {
+          "id": "draft-894-8",
+          "type": "completeNightStep",
+          "payload": {
+            "key": "n2-11.05-rolechange-3"
+          },
+          "at": "2026-12-17T10:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-17.2",
+          "fingerprint": "{\"payload\":{\"key\":\"n2-11.05-rolechange-3\"},\"rulesetVersion\":\"tb-bmr-snv-2026-12-17.2\",\"type\":\"completeNightStep\"}",
+          "undoable": true
+        },
+        {
+          "id": "draft-894-9",
+          "type": "completeNightStep",
+          "payload": {
+            "key": "n2-3-imp-7",
+            "targetIds": [
+              "1"
+            ]
+          },
+          "at": "2026-12-17T10:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-17.2",
+          "fingerprint": "{\"payload\":{\"key\":\"n2-3-imp-7\",\"targetIds\":[\"1\"]},\"rulesetVersion\":\"tb-bmr-snv-2026-12-17.2\",\"type\":\"completeNightStep\"}",
+          "undoable": true
+        },
+        {
+          "id": "draft-894-10",
+          "type": "completeNightStep",
+          "payload": {
+            "key": "n2-6-nodashii-3",
+            "targetIds": [
+              "4"
+            ],
+            "deathIds": []
+          },
+          "at": "2026-12-17T10:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-17.2",
+          "fingerprint": "{\"payload\":{\"deathIds\":[],\"key\":\"n2-6-nodashii-3\",\"targetIds\":[\"4\"]},\"rulesetVersion\":\"tb-bmr-snv-2026-12-17.2\",\"type\":\"completeNightStep\"}",
+          "undoable": true
+        }
+      ]
+    },
+    "storageError": null,
+    "migratedFrom": null
+  }
+}

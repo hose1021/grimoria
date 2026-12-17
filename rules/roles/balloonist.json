@@ -30,6 +30,10 @@
           "name": "the Balloonist sheet offers only a different character type (CAR-BALLOONIST-01)"
         },
         {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "the Balloonist card names a player without claiming they are evil (CAR-BALLOONIST-01)"
+        },
+        {
           "file": "src/core/engine/carousel.test.ts",
           "name": "the Vortox Balloonist must show the previous type even if poisoned (CAR-BALLOONIST-01, SNV-VORTOX-02)"
         },

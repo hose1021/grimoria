@@ -270,18 +270,44 @@ export const ALHADIKHIA_IMPAIRMENT_RULESET_VERSION = "tb-bmr-snv-2026-12-17";
 // always a true answer, not just the first seat in the Storyteller's list.
 // Earlier journals may have recorded one of those other evil seats.
 export const BOUNTY_HUNTER_VORTOX_RULESET_VERSION = "tb-bmr-snv-2026-12-17.1";
+/**
+ * Mixed queues store a global rank, not the local S&V index. Earlier
+ * journals must retain the exact steps their character changes queued.
+ */
+export const MIXED_REPLACEMENT_WAKE_RULESET_VERSION = "tb-bmr-snv-2026-12-17.5";
+/** Sage r3346: extra Pit-Hag deaths are not attacks by the created Demon. */
+export const PITHAG_DEATH_SOURCE_RULESET_VERSION = "tb-bmr-snv-2026-12-17.6";
 /** Under a Vortox (r3316), older Balloonist journals (r3392) may name a different type. */
-export const BALLOONIST_VORTOX_RULESET_VERSION = "tb-bmr-snv-2026-12-17.4";
+export const BALLOONIST_VORTOX_RULESET_VERSION = "tb-bmr-snv-2026-12-17.7";
 export const RULESET_VERSION = BALLOONIST_VORTOX_RULESET_VERSION;
 
 export function filtersBalloonistAnswers(version: string | undefined): boolean {
   return version == null || version === BALLOONIST_VORTOX_RULESET_VERSION;
 }
 
+export function attributesPitHagDeaths(version: string | undefined): boolean {
+  return (
+    version == null ||
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
+    version === BALLOONIST_VORTOX_RULESET_VERSION
+  );
+}
+
+export function usesMixedReplacementOrder(version: string | undefined): boolean {
+  return (
+    version == null ||
+    version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
+    version === BALLOONIST_VORTOX_RULESET_VERSION
+  );
+}
+
 export function filtersBountyHunterAnswers(version: string | undefined): boolean {
   return (
     version == null ||
     version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
+    version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
     version === BALLOONIST_VORTOX_RULESET_VERSION
   );
 }
@@ -296,6 +322,8 @@ export function suppressesImpairedAlHadikhia(version: string | undefined): boole
     version == null ||
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
     version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
+    version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
     version === BALLOONIST_VORTOX_RULESET_VERSION
   );
 }
@@ -309,6 +337,8 @@ export function protectsFromDemonHarm(version: string | undefined): boolean {
     version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
     version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
+    version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
     version === BALLOONIST_VORTOX_RULESET_VERSION
   );
 }
@@ -321,6 +351,8 @@ export function keepsMonkProtectedVigormortisChoices(version: string | undefined
     version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
     version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
+    version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
     version === BALLOONIST_VORTOX_RULESET_VERSION
   );
 }
@@ -332,6 +364,8 @@ export function reconcilesProtectedPukkaPoison(version: string | undefined): boo
     version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
     version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
+    version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
     version === BALLOONIST_VORTOX_RULESET_VERSION
   );
 }
@@ -346,6 +380,8 @@ export function harpyMadness(version: string | undefined): boolean {
     version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
     version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
+    version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
     version === BALLOONIST_VORTOX_RULESET_VERSION
   );
 }
@@ -366,6 +402,8 @@ export function falsifiesForeignVortoxInfo(version: string | undefined): boolean
     version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
     version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
+    version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
     version === BALLOONIST_VORTOX_RULESET_VERSION
   );
 }
@@ -382,6 +420,8 @@ export function includesNightInWitchEffectId(version: string | undefined): boole
     version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
     version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
+    version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
     version === BALLOONIST_VORTOX_RULESET_VERSION
   );
 }
@@ -401,6 +441,8 @@ export function requiresGamblerRegistration(version: string | undefined): boolea
     version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
     version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
+    version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
     version === BALLOONIST_VORTOX_RULESET_VERSION
   );
 }
@@ -418,6 +460,8 @@ export function resolvesMinstrelExecutionCycle(version: string | undefined): boo
     version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
     version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
+    version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
     version === BALLOONIST_VORTOX_RULESET_VERSION
   );
 }
@@ -437,6 +481,8 @@ export function triggersBorrowedMinstrel(version: string | undefined): boolean {
     version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
     version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
+    version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
     version === BALLOONIST_VORTOX_RULESET_VERSION
   );
 }
@@ -460,6 +506,8 @@ export function perHolderJugglerDays(version: string | undefined): boolean {
     version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
     version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
+    version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
     version === BALLOONIST_VORTOX_RULESET_VERSION
   );
 }
@@ -522,6 +570,8 @@ function usesIntegratedRules(version: string | undefined): boolean {
     version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
     version === ALHADIKHIA_IMPAIRMENT_RULESET_VERSION ||
     version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
+    version === MIXED_REPLACEMENT_WAKE_RULESET_VERSION ||
+    version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
     version === BALLOONIST_VORTOX_RULESET_VERSION ||
     (version != null && comparesSeamstressRegistrations(version))
   );
@@ -625,6 +675,8 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   PUKKA_PROTECTED_POISON_RULESET_VERSION,
   ALHADIKHIA_IMPAIRMENT_RULESET_VERSION,
   BOUNTY_HUNTER_VORTOX_RULESET_VERSION,
+  MIXED_REPLACEMENT_WAKE_RULESET_VERSION,
+  PITHAG_DEATH_SOURCE_RULESET_VERSION,
   BALLOONIST_VORTOX_RULESET_VERSION,
 ]);
 

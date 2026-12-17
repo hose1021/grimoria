@@ -5671,6 +5671,133 @@ test("a Pit-Hag-created Demon takes an optional step, and a death on the Pit-Hag
   );
 });
 
+// Sage r3346 and Pit-Hag r3326: additional deaths are Pit-Hag attacks,
+// even if the Storyteller records one during the new Demon's optional wake.
+test("only a Demon attack wakes the Sage, not an extra Pit-Hag death on either step (SNV-SAGE-01, SNV-PITHAG-01)", () => {
+  for (const route of ["demon", "pit-hag", "extra", "legacy-extra"]) {
+    const state = make({ 1: "clockmaker", 5: "sage", 6: "pithag", 8: "fanggu" }, { count: 8 });
+    laterNight(state);
+    const legacy = route === "legacy-extra";
+    const submit = (roleId: RoleId, payload: Record<string, unknown>) => {
+      const result = applyCommand(state, {
+        id: "sage-source-" + roleId,
+        type: "completeNightStep",
+        payload: { key: stepFor(state, roleId).key, ...payload },
+        ...(legacy ? { rulesetVersion: "tb-bmr-snv-2026-12-16.2" } : {}),
+      });
+      assert.equal(result.status, "allowed", route + ": " + JSON.stringify(result));
+    };
+    if (route === "demon") {
+      submit("fanggu", { targetIds: ["5"], deathIds: ["5"] });
+    } else {
+      submit("pithag", {
+        targetIds: ["3"],
+        roleId: "nodashii",
+        ...(route === "pit-hag" ? { deathIds: ["5"] } : {}),
+      });
+      if (route !== "pit-hag") {
+        assert.equal(isImpaired(state, "5", { phase: "night", number: 2 }), false);
+        submit("nodashii", { targetIds: ["7"], deathIds: ["5"] });
+        assert.equal(state.players["7"].alive, true);
+      }
+    }
+    const death = state.deaths.find((item) => item.playerId === "5");
+    assert.ok(death);
+    const wakes = state.night.queue.some((item) => item.roleId === "sage" && item.actorId === "5");
+    const restored = importGame(exportGame(state));
+    assert.ok(restored.ok, JSON.stringify(restored));
+    assert.equal(journalIntegrity(restored.state), null);
+    const replayed = replay(restored.state.journal);
+    assert.ok(replayed.ok, JSON.stringify(replayed));
+    assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+    assert.deepEqual(
+      [death.demon, wakes, death.ability, death.attackerId],
+      route === "demon"
+        ? [true, true, "fanggu", "8"]
+        : legacy
+          ? [true, true, "nodashii", "3"]
+          : [false, false, "pithag", "6"],
+      route,
+    );
+  }
+});
+
+test("extra Pit-Hag deaths do not borrow a Demon's protection checks or kill effects (SNV-PITHAG-01)", () => {
+  function createdDemon(roleId: "fanggu" | "vigormortis") {
+    const state = make(
+      {
+        1: "clockmaker",
+        2: "klutz",
+        5: "sage",
+        6: "pithag",
+        8: roleId === "fanggu" ? "nodashii" : "fanggu",
+      },
+      { count: 8 },
+    );
+    laterNight(state);
+    const result = runStep(state, "create-demon", {
+      key: stepFor(state, "pithag").key,
+      targetIds: ["3"],
+      roleId,
+    });
+    assert.equal(result.status, "allowed", JSON.stringify(result));
+    return state;
+  }
+  function resolve(state: GameState, roleId: RoleId, target: string, deaths: string[]) {
+    const result = runStep(state, "mark-deaths", {
+      key: stepFor(state, roleId).key,
+      targetIds: [target],
+      deathIds: deaths,
+    });
+    assert.equal(result.status, "allowed", JSON.stringify(result));
+  }
+
+  const fang = createdDemon("fanggu");
+  resolve(fang, "fanggu", "5", ["2", "5"]);
+  assert.equal(fang.players["2"].alive, false, "an extra Outsider death cannot cause a jump");
+  assert.equal(fang.players["3"].alive, true);
+  assert.equal(stepFor(fang, "sage").actorId, "5", "a real attack still wakes the Sage");
+
+  const jump = createdDemon("fanggu");
+  resolve(jump, "fanggu", "2", ["5", "2"]);
+  assert.equal(jump.players["2"].roleId, "fanggu", "a direct Outsider attack still jumps");
+  assert.equal(jump.players["5"].alive, false, "a jump does not cancel an extra death");
+  assert.equal(jump.deaths.find((death) => death.playerId === "5")?.ability, "pithag");
+
+  const vigor = createdDemon("vigormortis");
+  resolve(vigor, "vigormortis", "7", ["6"]);
+  assert.equal(vigor.players["6"].alive, false);
+  assert.equal(minionRetainsAbility(vigor, "6"), false);
+  assert.equal(
+    vigor.effects.some((effect) => effect.vigormortis),
+    false,
+  );
+
+  const protectedState = createdDemon("vigormortis");
+  for (const targetId of ["5", "7"]) {
+    protectedState.effects.push({
+      id: "protected-" + targetId,
+      kind: "protected",
+      sourceId: "1",
+      targetId,
+      start: { phase: "night", number: 2 },
+      expires: { phase: "day", number: 2 },
+      active: true,
+    });
+  }
+  resolve(protectedState, "vigormortis", "7", ["5", "7"]);
+  assert.equal(
+    protectedState.players["5"].alive,
+    false,
+    "Demon protection cannot stop a Pit-Hag death",
+  );
+  assert.equal(
+    protectedState.players["7"].alive,
+    true,
+    "Demon protection still stops the real attack",
+  );
+});
+
 test("a Pit-Hag step records no arbitrary death until the host creates a Demon (SNV-PITHAG-01)", () => {
   const state = make({ 1: "clockmaker", 2: "sage", 6: "pithag", 8: "fanggu" }, { count: 8 });
   laterNight(state);
@@ -7191,6 +7318,99 @@ test("the Artist command rejects an empty question, an invalid answer and a play
   });
   assert.equal(wrong.status, "rejected");
   assert.equal(state.players["1"].used.artist, undefined, "no rejected attempt spends the ability");
+});
+
+test("a spoken Savant visit stores only delivery through replay, undo and JSON reload (SNV-SAVANT-01, SNV-SAVANT-04)", () => {
+  const state = make({ 1: "philosopher", 2: "savant", 6: "pithag", 7: "fanggu" }, { count: 7 });
+  dayOne(state);
+  state.players["1"].used.philosopherAbility = "savant";
+  const storage = revealStorage();
+  const game = createGameStore(revealStorePorts(storage));
+  assert.equal(game.replaceState(state).ok, true);
+  const publicBefore = publicGameView(game.state);
+  const seatsBefore = game.state.order.map((_, seat) => playerSnapshot(game.state, seat));
+  const typed = game.prepare({
+    type: "savantVisit",
+    payload: { playerId: "2", statements: ["Amber", "Violet"], truth: "second" },
+  });
+  assert.ok(typed.ok);
+  assert.equal(game.dispatch(typed.command).status, "allowed");
+  const previous = clone(game.state.savant!);
+  const spoken = game.prepare({ type: "savantVisit", payload: { playerId: "1", spoken: true } });
+  assert.ok(spoken.ok);
+  assert.equal(game.preview(spoken.command).status, "allowed");
+  assert.equal(game.dispatch(spoken.command).status, "allowed");
+  const delivered = { playerId: "1", day: 1, spoken: true };
+  assert.deepEqual(game.state.savant, delivered);
+  assert.deepEqual(game.state.savantVisits, [previous, delivered]);
+  assert.equal(game.state.log.at(-1)?.secret, true);
+  assert.deepEqual(publicGameView(game.state), publicBefore);
+  assert.deepEqual(
+    game.state.order.map((_, seat) => playerSnapshot(game.state, seat)),
+    seatsBefore,
+  );
+  for (const playerId of ["1", "2", "7"]) {
+    const again = game.prepare({ type: "savantVisit", payload: { playerId, spoken: true } });
+    assert.ok(again.ok);
+    const writes = storage.writes;
+    assert.equal(game.dispatch(again.command).status, "rejected");
+    assert.equal(storage.writes, writes);
+  }
+  const reloaded = createGameStore(revealStorePorts(storage));
+  assert.equal(reloaded.undo().ok, true);
+  assert.deepEqual(reloaded.state.savant, previous);
+  assert.equal(reloaded.redo().ok, true);
+  assert.deepEqual(reloaded.state.savantVisits, [previous, delivered]);
+  const restored = createGameStore(revealStorePorts(revealStorage()));
+  const incoming = restored.prepare({
+    type: "importGame",
+    payload: { text: reloaded.exportGame() },
+  });
+  assert.ok(incoming.ok);
+  assert.equal(restored.dispatch(incoming.command).status, "allowed");
+  assert.deepEqual(restored.state.savantVisits, [previous, delivered]);
+  assert.deepEqual(
+    restored.state.journal.entries,
+    reloaded.state.journal.entries.map((entry) => ({ ...entry, undoable: false })),
+    "import keeps the typed and spoken commands as a read-only prefix",
+  );
+  assert.equal(restored.canUndo(), false);
+  assert.equal(journalIntegrity(restored.state), null);
+  const replayed = replay(restored.state.journal);
+  assert.ok(replayed.ok);
+  assert.deepEqual(canonicalState(replayed.state), canonicalState(restored.state));
+});
+
+test("spoken Savant confirmation is explicit and never a fallback for malformed statements (SNV-SAVANT-01)", () => {
+  const state = make({ 1: "savant", 6: "pithag", 7: "fanggu" }, { count: 7 });
+  dayOne(state);
+  for (const malformed of [
+    {},
+    { spoken: false },
+    { spoken: true, truth: "first" },
+    { spoken: true, statements: ["A", "B"] },
+  ]) {
+    const invalid = applyCommand(state, {
+      id: "malformed" + JSON.stringify(malformed),
+      type: "savantVisit",
+      payload: { playerId: "1", ...malformed },
+    });
+    assert.equal(invalid.status, "rejected");
+    assert.equal(state.savant, null);
+  }
+  for (const day of [1, 2]) {
+    state.day.number = day;
+    const result = applyCommand(state, {
+      id: "spoken-" + day,
+      type: "savantVisit",
+      payload: { playerId: "1", spoken: true },
+    });
+    assert.equal(result.status, "allowed");
+    assert.deepEqual(state.savant, { day, playerId: "1", spoken: true });
+  }
+  const mixed = clone(state);
+  mixed.savant = Object.assign({}, mixed.savant, { truth: "both" });
+  assert.notDeepEqual(validateState(mixed), []);
 });
 
 test("the Savant records two statements and one true statement, once per day (SNV-SAVANT-01)", () => {

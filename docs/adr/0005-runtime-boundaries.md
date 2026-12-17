@@ -257,6 +257,37 @@ publish()                 new snapshot, viewVersion + 1, notify
 migration, the v3 default-name cleanup, stable player ids and `state.order` are
 unchanged; the store and the model own them.
 
+### Addendum: Replay metadata for shared Marionette introductions (#902)
+
+Both v0.22.3 and v0.22.4 could write the same ruleset identity and command
+journal for the first night, while addressing the Minion introduction to
+different players. If another Minion was present, the journal's introduction
+key does not identify the recipients.
+
+A v4 backup whose first-night queue proves the completed v0.22.3 introduction
+is re-exported with one optional `legacySharedMarionette: true` on that
+specific journal entry. The importer rebuilds the older queue from the known
+rules, checks the introduction command's fingerprint, and compares the full
+canonical saved state. It does not copy recipients supplied in the backup into
+a live prompt. Removing or undoing the entry removes the metadata with it.
+Pending prompts that were never shown do not need this metadata; they resume
+under the corrected wake order. Recorded prompts are not repeated or moved.
+After a recorded introduction, only the Demon's still-pending private card
+adds the Marionette's identity.
+
+The storage key `pg.game.v4`, envelope version, ruleset identity, commands and
+fingerprints are unchanged. Readers that predate this metadata can parse it;
+whether they can *play* the game still depends on whether their engine
+reconstructs the saved queue. A never-played old backup resumes with a corrected
+queue, so its new export is not a rollback to v0.22.3. The original backup is
+not changed. The metadata is not part of any player or public projection.
+
+Missing metadata does not prove old recipients. On a later-night backup that
+has lost the evidence, importing a reproducible saved state cannot recover
+which version showed the original card. This exception does not infer that
+history. The regression uses both tagged releases and a Marionette and Baron:
+by night two their unmarked journals and canonical states are identical.
+
 ## Facade
 
 `src/entry/store.ts` exports what the screens use: live `state`, `subscribe`,

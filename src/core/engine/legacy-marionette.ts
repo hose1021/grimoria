@@ -2,7 +2,7 @@ import type { GameState, NightStep } from "../model/types.ts";
 import { HARPY_MADNESS_RULESET_VERSION } from "./command-versions.ts";
 
 // v0.22.3 and v0.22.4 both wrote the Harpy identity, but only v0.22.3
-// addressed a Minion introduction to a lone Marionette (Marionette r3474).
+// addressed a Minion introduction to the Marionette (Marionette r3474).
 export const OLD_INTRO_KEY = "n1-1-minioninfo-all";
 
 // An untouched prompt may be replaced on import. A recorded one can only
@@ -28,13 +28,17 @@ export function oldMarionetteRecipient(
   )
     return null;
   const ids = intro.actorIds;
-  if (!Array.isArray(ids) || ids.length !== 1 || typeof ids[0] !== "string") return null;
-  if (state.players[ids[0]]?.roleId !== "marionette") return null;
+  if (!Array.isArray(ids)) return null;
+  const id = ids.find(
+    (actor): actor is string =>
+      typeof actor === "string" && state.players[actor]?.roleId === "marionette",
+  );
+  if (!id) return null;
   return Object.values(state.applied ?? {}).some(
     (entry) =>
       (entry?.type === "startGame" || entry?.type === "startNight") &&
       entry.rulesetVersion === HARPY_MADNESS_RULESET_VERSION,
   )
-    ? ids[0]
+    ? id
     : null;
 }

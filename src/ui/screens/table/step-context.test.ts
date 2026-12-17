@@ -85,6 +85,31 @@ function keyOf(state: GameState, step: NightStep): string {
   return `${state.createdAt}:${state.night.number}:${step.key}`;
 }
 
+test("a Pit-Hag-created Demon leaves the death decision to the host (SNV-PITHAG-01)", () => {
+  const state = svDemonState();
+  const step: NightStep = {
+    ...svDemonStep(),
+    roleId: "vigormortis",
+    optional: true,
+    arbitraryDeaths: true,
+  };
+  state.players["8"].roleId = "vigormortis";
+  const key = keyOf(state, step);
+  const choice = (target: string, deaths?: string[]) =>
+    stepContext(state, drafts(key, [target], deaths), step);
+  assert.deepEqual(choice("5").payload.deathIds, [], "an arbitrary outcome has no default death");
+  assert.equal(choice("5").derived.deathChoices, null, "all living players can be marked");
+  assert.deepEqual(choice("5", ["7"]).payload.deathIds, ["7"]);
+  assert.deepEqual(
+    choice("5", ["7"]).poisonChoices,
+    [],
+    "an extra Minion death does not grant poison",
+  );
+  const both = choice("7", ["5", "7"]);
+  assert.deepEqual(both.payload.deathIds, ["5", "7"]);
+  assert.ok(both.poisonChoices.length > 0, "an attacked Minion is still the poison source");
+});
+
 test("an Al-Hadikhia step blocks until each of the three choices is recorded (CAR-ALHADIKHIA-02)", () => {
   const state = svDemonState();
   const step: NightStep = {

@@ -84,7 +84,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `oracle` | snv | capability:night-step, capability:information | sv.ts×2 | SNV-ORACLE-01 (verified, r3358) | capability + engine reference |
 | `pacifist` | bmr | capability:execution | day.ts×1 | BMR-PACIFIST-01 (host-choice, r3290) | capability + engine reference |
 | `philosopher` | snv | capability:night-step | day.ts×1, sv.ts×10 | SNV-PHILOSOPHER-01 (verified, r3351)<br>SNV-PHILOSOPHER-02 (verified, r3351) | capability + engine reference |
-| `pithag` | snv | capability:night-step, capability:transformation | sv.ts×9 | SNV-PITHAG-01 (verified, r3326) | capability + engine reference |
+| `pithag` | snv | capability:night-step, capability:transformation | sv.ts×11 | SNV-PITHAG-01 (verified, r3326) | capability + engine reference |
 | `plaguedoctor` | carousel | — | night.ts×1 | CAR-PLAGUEDOCTOR-01 (host-choice, r3455) | engine branch |
 | `po` | bmr | capability:night-step | night.ts×2, bmr.ts×6 | BMR-PO-01 (verified, r3266) | capability + engine reference |
 | `poisoner` | tb | capability:night-step | — | TB-POISONER-01 (verified, r3234) | capability |
@@ -95,7 +95,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `sage` | snv | capability:night-step, capability:death-step | night.ts×5, sv.ts×5, host-choice.ts×1 | SNV-SAGE-01 (verified, r3346) | capability + engine reference |
 | `sailor` | bmr | capability:night-step | effects.ts×1, night.ts×3 | BMR-SAILOR-01 (verified, r3311)<br>BMR-SAILOR-02 (verified, r3311) | capability + engine reference |
 | `saint` | tb | capability:win | — | TB-SAINT-01 (verified, r3270)<br>TB-SAINT-02 (verified, r3270) | capability |
-| `savant` | snv | capability:day-action | day.ts×3 | SNV-SAVANT-01 (host-choice, r3356)<br>SNV-SAVANT-02 (host-choice, r3356)<br>SNV-SAVANT-03 (host-choice, r3356)<br>SNV-SAVANT-04 (host-choice, r3356) | capability + engine reference |
+| `savant` | snv | capability:day-action | day.ts×4 | SNV-SAVANT-01 (host-choice, r3356)<br>SNV-SAVANT-02 (host-choice, r3356)<br>SNV-SAVANT-03 (host-choice, r3356)<br>SNV-SAVANT-04 (host-choice, r3356) | capability + engine reference |
 | `scarletwoman` | tb | — | becoming.ts×1 | TB-SCARLETWOMAN-01 (verified, r3267)<br>TB-SCARLETWOMAN-02 (verified, r3267) | engine branch |
 | `seamstress` | snv | capability:night-step | night.ts×1, sv.ts×2 | SNV-SEAMSTRESS-01 (verified, r3354) | capability + engine reference |
 | `shabaloth` | bmr | capability:night-step | bmr.ts×6 | BMR-SHABALOTH-01 (verified, r3265) | capability + engine reference |

@@ -1073,17 +1073,18 @@
       "ruleIds": [
         "SNV-SAVANT-01",
         "SNV-SAVANT-02",
+        "SNV-SAVANT-03",
         "SNV-SAVANT-04"
       ],
       "source": "src/ui/screens/table/cards.tsx SavantPanel; src/application/read-models/table.ts savantProjections",
       "tests": "src/core/engine/snv.test.ts; src/application/read-models/table.test.ts; src/ui/screens/table/helpers.test.ts; scripts/browser-check.ts savant-visits",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "Each living holder can visit independently. The table offers the truth choices the role accepts for that holder.",
+      "note": "Each living holder can visit independently. The reminder reflects that holder's rules: one true, one false; host discretion if impaired; two false under active Vortox, even if impaired.",
       "command": "savantVisit",
-      "display": "Two statements and a truth pattern for each holder.",
+      "display": "Private reminder and a single delivery button for each holder.",
       "action": "Record a private visit for the selected holder.",
-      "validation": "Two distinct statements, a legal truth pattern and one visit per holder per day.",
+      "validation": "One visit per living holder per day. Only historical typed submissions validate two distinct statements and their truth pattern.",
       "stateEffect": "Appends a private record to savantVisits and updates savant with the latest visit."
     },
     {
@@ -1154,14 +1155,14 @@
         "SNV-MUTANT-01",
         "CAR-HARPY-01"
       ],
-      "source": "src/ui/screens/table/cards.tsx:1270-1470; src/application/read-models/table.ts madnessReviewProjection; src/core/engine/day.ts applyMadnessPenalty",
+      "source": "src/ui/screens/table/cards.tsx DayActionsPanel and CerenovusReview; src/application/read-models/table.ts madnessReviewProjection; src/core/engine/day.ts applyMadnessPenalty",
       "tests": "src/core/engine/snv.test.ts; src/core/engine/carousel.test.ts; src/application/read-models/table.test.ts; scripts/browser-check.ts madness-execution; scripts/browser-check.ts harpy-madness",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "The host judges the table; the app records execute/none with a reason. A Cerenovus token told this night waits for the next day. The Harpy card lets the host mark one, both or neither of the pair; on a kill the app records the deaths and reports that the day's execution stays free.",
+      "note": "The host judges the effort; a selected Cerenovus verdict is the reason. A breach alone never executes. Other sources keep their own reasons. A Cerenovus token told this night waits for the next day. The Harpy card lets the host mark one, both or neither of the pair; on a kill the app records the deaths and reports that the day's execution stays free.",
       "command": "madnessPenalty",
       "display": "Madness review cards.",
-      "action": "Execute or no penalty; kill one or both Harpy players.",
+      "action": "Confirm effort or choose the penalty after a breach; keep separate Mutant and Harpy actions.",
       "validation": "applyMadnessPenalty validates the effect, reason, day/night and the Harpy pair.",
       "stateEffect": "token.decidedPenalty and possibly execution; token.decidedKillIds and the Harpy deaths."
     },
