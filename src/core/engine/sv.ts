@@ -1,3 +1,7 @@
+import { nightOrderRank } from "../model/night-order.ts";
+import { scriptRunsAutomatically } from "../model/script-definition.ts";
+import { buildBmrNightQueue } from "./bmr.ts";
+import { makeRoleStep } from "./shared-role-step.ts";
 import { jugglerRecordFor } from "../model/juggler.ts";
 import type {
   DeadAt,
@@ -43,6 +47,8 @@ type SvInfoOptions = Pick<SvOptions, "targetIds" | "registrations" | "given">;
 // Vortox/Evil Twin/Witch win conditions.
 import {
   isManualScript,
+  isMixedEdition,
+  roleEdition,
   isSupportedRole,
   nightSequence,
   roleLabel,
@@ -115,6 +121,7 @@ import {
   protectsFromDemonHarm,
   queuesChangeReveals,
   queuesCreatedDemonWake,
+  usesMixedReplacementOrder,
   queuesTokenReveals,
   readsRegisteredLife,
   recordsAttackSource,
@@ -726,15 +733,43 @@ function requeueForCharacter(
   const spec = current ?? (night > 1 ? firstNightStepOf(declared) : undefined);
   if (!spec) return;
   if (!player.alive) return;
-  let index = nightSequence(night, "snv").indexOf(roleId);
-  if (current) {
-    if (index === -1 || index <= order) return;
+  // Mixed queues keep edition-local keys, but the current step's order is
+  // the shared nightsheet rank. Compare like with like (Pit-Hag r3326).
+  // Start-knowing roles still wake at creation; old commands retain S&V slots.
+  // Keep the legacy optional Demon wake until the host's arbitrary outcomes
+  // are supported for mixed queues. Native Demon actions can force a death
+  // or start poison before an outcome is entered (Pit-Hag r3326, #915).
+  const mixed =
+    current &&
+    !createdDemon &&
+    usesMixedReplacementOrder(version) &&
+    isMixedEdition(state.script.roles) &&
+    scriptRunsAutomatically(state.script);
+  const edition = mixed ? roleEdition(roleId) : "snv";
+  if (!edition) return;
+  const index = current ? nightSequence(night, edition).indexOf(roleId) : order + 0.1;
+  const rank = mixed ? nightOrderRank(roleId, night) : index;
+  if (current && (index < 0 || rank <= order)) return;
+
+  // Use the native resolver and validation. A foreign wake with sv:true
+  // would silently lose its own target and information contracts.
+  let step: NightStep | undefined;
+  if (edition === "bmr") {
+    const ports = version == null ? systemPorts : { ...systemPorts, rulesetVersion: version };
+    step = buildBmrNightQueue(state, ports).find(
+      (candidate) => candidate.roleId === roleId && candidate.actorId === player.id,
+    );
   } else {
-    index = order + 0.1;
+    if (mixed && spec.conditional) return;
+    const actor = nightActor(spec, state, night, player, version, true);
+    if (!actor || (mixed && actor.id !== player.id)) return;
+    step =
+      edition === "snv"
+        ? makeStep(state, index, roleId, actor, { ...spec })
+        : makeRoleStep(state, index, roleId, actor, spec.extra?.(state, night));
   }
-  const actor = nightActor(spec, state, night, player, version, true);
-  if (!actor) return;
-  const step = makeStep(state, index, roleId, actor, { ...spec });
+  if (!step) return;
+  step.order = rank;
   if (createdDemon) {
     // Skipping it is the host's "no one dies" answer, and its outcome may
     // record no death at all even for a living, unprotected target.
@@ -1990,8 +2025,8 @@ export function completeSvStep(
       );
       return { ok: true };
     }
-    // "If a Demon is made, deaths tonight are arbitrary": the created Demon
-    // does not wake in its own slot and the host records the deaths here.
+    // A created Demon may wake in a remaining slot; the Storyteller
+    // still controls arbitrary deaths (Pit-Hag r3326).
     const createsDemon = roleTeam(decision.roleId) === "demon";
     replaceCharacter(state, decision.playerId, decision.roleId, {
       order,
