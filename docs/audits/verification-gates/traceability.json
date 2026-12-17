@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "17dcd16af585b976b8a550759f09e359ca3a99b5",
+  "commit": "3fc3cd84a849962d086cf319b971b79956d83c19",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",
@@ -5170,6 +5170,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/carousel.test.ts",
+          "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
           "name": "an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-01)"
         },
         {
@@ -5234,6 +5238,10 @@
         "CAR-BOUNTYHUNTER-03"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a Vortox Bounty Hunter repeat cannot recycle an earlier false answer (CAR-BOUNTYHUNTER-03, SNV-VORTOX-02)"
+        },
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "the Bounty Hunter reveals one seat and never repeats it (CAR-BOUNTYHUNTER-01, CAR-BOUNTYHUNTER-03)"
@@ -30319,6 +30327,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a living Vortox forbids the true Clockmaker distance (SNV-CLOCKMAKER-02)"
         },
@@ -30365,6 +30377,10 @@
         "SNV-VORTOX-02"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a living Vortox forbids the true Clockmaker distance (SNV-CLOCKMAKER-02)"
@@ -30457,6 +30473,10 @@
         "SNV-VORTOX-03"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Demon's empty public outcome recorded under the earlier ruleset keeps its outcome and replays (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
@@ -36496,6 +36516,10 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-01)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
         }
       ],
       "source": "registry"
@@ -36522,6 +36546,10 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "the Bounty Hunter reveals one seat and never repeats it (CAR-BOUNTYHUNTER-01, CAR-BOUNTYHUNTER-03)"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a Vortox Bounty Hunter repeat cannot recycle an earlier false answer (CAR-BOUNTYHUNTER-03, SNV-VORTOX-02)"
         }
       ],
       "source": "registry"
@@ -38366,6 +38394,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "an impaired information role demands the host's answer"
+        },
+        {
+          "file": "src/core/engine/carousel.test.ts",
+          "name": "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"
         }
       ],
       "source": "registry"

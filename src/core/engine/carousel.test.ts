@@ -221,6 +221,7 @@ function startGameWith(
   script: Script,
   assignment: Record<string, RoleId>,
   patch: Record<string, unknown>,
+  rulesetVersion?: string,
 ): {
   state: GameState;
   run: (type: Command["type"], payload?: Record<string, unknown>) => void;
@@ -232,7 +233,7 @@ function startGameWith(
   const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
     const result = applyCommand(
       state,
-      { id: "carousel-" + ++sent, type, payload, at: AT } as Command,
+      { id: "carousel-" + ++sent, type, payload, at: AT, rulesetVersion } as Command,
       runtime,
     );
     assert.equal(result.status, "allowed", type + ": " + JSON.stringify(result));
@@ -339,6 +340,114 @@ test("an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-0
   assert.equal(info.impaired, true);
   assert.equal(info.needsChoice, true);
   assert.deepEqual((info.options as string[]).slice().sort(), ["1", "2", "3", "4", "5"]);
+});
+
+function startVortoxBounty(registrants = false, rulesetVersion?: string) {
+  const assignment: Record<string, RoleId> = { ...ASSIGNMENT, "5": "vortox" };
+  if (registrants) {
+    assignment["4"] = "spy";
+    assignment["6"] = "recluse";
+  }
+  return startGameWith(
+    {
+      id: "custom-bounty",
+      name: "Bounty",
+      edition: "custom",
+      source: "file",
+      roles: Object.values(assignment),
+    },
+    assignment,
+    { bountyHunterEvilId: "chef" },
+    rulesetVersion,
+  );
+}
+
+test("a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)", () => {
+  for (const impaired of [false, true]) {
+    const { state, run, runtime } = startVortoxBounty();
+    if (impaired)
+      run("completeNightStep", { key: stepFor(state, "poisoner").key, targetIds: ["1"] });
+    const step = stepFor(state, "bountyhunter");
+    const info = infoForStep(state, step);
+    assert.equal(info.impaired, impaired);
+    assert.equal(info.falsifiedSuffix, true);
+    assert.equal(info.needsChoice, true);
+    assert.equal(info.value, undefined);
+    assert.deepEqual(info.options, ["1", "3"]);
+    const before = structuredClone(state);
+    for (const given of [
+      { kind: "player", value: "2" },
+      { kind: "player", value: "4" },
+      { kind: "player", value: "5" },
+      { kind: "player", value: "3", answerText: "Player 4" },
+    ]) {
+      const result = applyCommand(
+        state,
+        {
+          id: "bounty-" + given.value,
+          type: "completeNightStep",
+          payload: { key: step.key, given },
+          at: AT,
+        },
+        runtime,
+      );
+      assert.equal(result.status, "requires-storyteller-choice", given.value);
+      assert.deepEqual(state, before);
+    }
+    run("completeNightStep", { key: step.key, given: { kind: "player", value: "3" } });
+    assert.equal(stepFor(state, "bountyhunter").given?.value, "3");
+    assert.equal(journalIntegrity(state), null);
+  }
+});
+
+test("the Vortox Bounty Hunter answer follows the chosen Spy and Recluse registrations (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)", () => {
+  const { state, run } = startVortoxBounty(true);
+  const step = stepFor(state, "bountyhunter");
+  assert.deepEqual(infoForStep(state, step).options, ["1", "3", "6"]);
+  const registrations = { "4": "good", "6": "evil" };
+  assert.deepEqual(infoForStep(state, step, { registrations }).options, ["1", "3", "4"]);
+  run("completeNightStep", { key: step.key, registrations, given: { kind: "player", value: "4" } });
+  assert.equal(journalIntegrity(state), null);
+});
+
+test("a Vortox Bounty Hunter repeat cannot recycle an earlier false answer (CAR-BOUNTYHUNTER-03, SNV-VORTOX-02)", () => {
+  const { state, run } = startVortoxBounty();
+  run("completeNightStep", {
+    key: stepFor(state, "bountyhunter").key,
+    given: { kind: "player", value: "3" },
+  });
+  completeNightThroughJournal(state, run, { poisonTarget: "3" });
+  run("endNight");
+  run("executeByDecision", { playerId: "3" });
+  run("endDay");
+  assert.equal(journalIntegrity(state), null);
+  const info = infoForStep(state, stepFor(state, "bountyhunter"));
+  assert.deepEqual(info.options, ["1"]);
+  assert.equal(info.needsChoice, true);
+});
+
+test("a poisoned Vortox leaves the Bounty Hunter's evil seats intact (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)", () => {
+  const { state, run } = startVortoxBounty();
+  run("completeNightStep", { key: stepFor(state, "poisoner").key, targetIds: ["5"] });
+  const info = infoForStep(state, stepFor(state, "bountyhunter"));
+  assert.deepEqual(info.options, ["2", "4", "5"]);
+  assert.notEqual(info.falsifiedSuffix, true);
+});
+
+test("a pre-fix Bounty Hunter journal naming the Vortox still imports and replays (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)", () => {
+  const { state, run } = startVortoxBounty(false, "tb-bmr-snv-2026-12-16.2");
+  run("completeNightStep", {
+    key: stepFor(state, "bountyhunter").key,
+    given: { kind: "player", value: "5" },
+  });
+  const saved = marionetteStorage();
+  const store = createGameStore(saved.ports());
+  assert.deepEqual(store.importGame(exportGame(state)), { ok: true });
+  const imported = createGameStore(saved.ports());
+  assert.equal(stepFor(imported.state, "bountyhunter").given?.value, "5");
+  const replayed = replay(imported.state.journal);
+  assert.ok(replayed.ok);
+  assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
 });
 
 test("the General learns the Storyteller's judgment every night (CAR-GENERAL-01)", () => {

@@ -939,13 +939,21 @@ function oracleAfter(
     }
   }
   if (type === "completeNightStep" && step) {
-    if (step.roleId === "bountyhunter" && actorIsRole && !vortox && noRegistrationPlayers(before)) {
+    if (
+      step.roleId === "bountyhunter" &&
+      (actorIsRole || vortox) &&
+      noRegistrationPlayers(before)
+    ) {
       const value = typeof stepGiven?.value === "string" ? stepGiven.value : null;
-      const chosen = value ? before.players[value] : null;
-      const legal = Boolean(
-        chosen && (teamOf(before, chosen.id) === "evil" || chosen.roleId === "recluse"),
+      // Compare to the recorded team, never to the engine's proposed list.
+      // Vortox r3316 still applies to a poisoned Bounty Hunter.
+      const expected = vortox ? "good" : "evil";
+      oracleCheck(
+        host,
+        vortox ? "SNV-VORTOX-02" : "CAR-BOUNTYHUNTER-01",
+        value !== null && teamOf(before, value) === expected,
+        "bounty hunter expected " + expected + ", chose " + String(value),
       );
-      oracleCheck(host, "CAR-BOUNTYHUNTER-01", legal, "bounty hunter chose " + String(value));
       const prior = journalGivenValues(before, "bountyhunter");
       oracleCheck(
         host,

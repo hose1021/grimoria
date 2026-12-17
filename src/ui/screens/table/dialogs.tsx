@@ -6,7 +6,6 @@ import { useRef, useState } from "react";
 import {
   daySweetheartProjection,
   seatProjection,
-  stepProjection,
   tableProjection,
 } from "../../../application/read-models/table.ts";
 import { hasAbility, orderedPlayers, playerById, realTeamOf } from "../../../core/model/state.ts";
@@ -192,14 +191,9 @@ function PlayerInfoCard({ view }: { view: TableView }) {
       </PlayerCardShell>
     );
   }
-  const draftKey = `${state.createdAt}:${state.night.number}:${step.key}`;
-  const derived = stepProjection(state, step, {
-    targetIds: drafts.targets.get(draftKey) || [],
-    registrations: drafts.registrations.get(draftKey) || {},
-  });
+  const { derived, given: draftGiven } = stepContext(state, drafts, step);
   // The draft and the command are one answer. Once the step is recorded the
   // draft is gone, so the card reads the answer the engine stored.
-  const draftGiven = drafts.givens.get(draftKey);
   const recorded = (step.given as StepInfo | null | undefined) || undefined;
   const shown = draftGiven || recorded || derived.info;
   const given = draftGiven || recorded;

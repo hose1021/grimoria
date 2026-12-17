@@ -264,7 +264,15 @@ export const VIGORMORTIS_MONK_CHOICE_RULESET_VERSION = "tb-bmr-snv-2026-12-16.1"
  * identity keeps its standing poison as recorded.
  */
 export const PUKKA_PROTECTED_POISON_RULESET_VERSION = "tb-bmr-snv-2026-12-16.2";
-export const RULESET_VERSION = PUKKA_PROTECTED_POISON_RULESET_VERSION;
+// Bounty Hunter r3396 and Vortox r3316: a seat that registers evil is
+// always a true answer, not just the first seat in the Storyteller's list.
+// Earlier journals may have recorded one of those other evil seats.
+export const BOUNTY_HUNTER_VORTOX_RULESET_VERSION = "tb-bmr-snv-2026-12-17.1";
+export const RULESET_VERSION = BOUNTY_HUNTER_VORTOX_RULESET_VERSION;
+
+export function filtersBountyHunterAnswers(version: string | undefined): boolean {
+  return version == null || version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION;
+}
 
 /** Whether a command recorded under this version protects from every harmful Demon effect. */
 export function protectsFromDemonHarm(version: string | undefined): boolean {
@@ -272,7 +280,8 @@ export function protectsFromDemonHarm(version: string | undefined): boolean {
     version == null ||
     version === DEMON_PROTECTION_RULESET_VERSION ||
     version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
-    version === PUKKA_PROTECTED_POISON_RULESET_VERSION
+    version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
+    version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION
   );
 }
 
@@ -281,13 +290,18 @@ export function keepsMonkProtectedVigormortisChoices(version: string | undefined
   return (
     version == null ||
     version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
-    version === PUKKA_PROTECTED_POISON_RULESET_VERSION
+    version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
+    version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION
   );
 }
 
 /** Whether a standing Pukka poison is suspended while protection works and resumes at dawn. */
 export function reconcilesProtectedPukkaPoison(version: string | undefined): boolean {
-  return version == null || version === PUKKA_PROTECTED_POISON_RULESET_VERSION;
+  return (
+    version == null ||
+    version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
+    version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION
+  );
 }
 
 /** Whether a Harpy step recorded under this version writes the madness. */
@@ -297,7 +311,8 @@ export function harpyMadness(version: string | undefined): boolean {
     version === HARPY_MADNESS_RULESET_VERSION ||
     version === DEMON_PROTECTION_RULESET_VERSION ||
     version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
-    version === PUKKA_PROTECTED_POISON_RULESET_VERSION
+    version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
+    version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION
   );
 }
 
@@ -314,7 +329,8 @@ export function falsifiesForeignVortoxInfo(version: string | undefined): boolean
     version === HARPY_MADNESS_RULESET_VERSION ||
     version === DEMON_PROTECTION_RULESET_VERSION ||
     version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
-    version === PUKKA_PROTECTED_POISON_RULESET_VERSION
+    version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
+    version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION
   );
 }
 
@@ -327,7 +343,8 @@ export function includesNightInWitchEffectId(version: string | undefined): boole
     version === HARPY_MADNESS_RULESET_VERSION ||
     version === DEMON_PROTECTION_RULESET_VERSION ||
     version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
-    version === PUKKA_PROTECTED_POISON_RULESET_VERSION
+    version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
+    version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION
   );
 }
 
@@ -343,7 +360,8 @@ export function requiresGamblerRegistration(version: string | undefined): boolea
     version === HARPY_MADNESS_RULESET_VERSION ||
     version === DEMON_PROTECTION_RULESET_VERSION ||
     version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
-    version === PUKKA_PROTECTED_POISON_RULESET_VERSION
+    version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
+    version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION
   );
 }
 
@@ -357,7 +375,8 @@ export function resolvesMinstrelExecutionCycle(version: string | undefined): boo
     version === HARPY_MADNESS_RULESET_VERSION ||
     version === DEMON_PROTECTION_RULESET_VERSION ||
     version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
-    version === PUKKA_PROTECTED_POISON_RULESET_VERSION
+    version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
+    version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION
   );
 }
 
@@ -373,7 +392,8 @@ export function triggersBorrowedMinstrel(version: string | undefined): boolean {
     version === HARPY_MADNESS_RULESET_VERSION ||
     version === DEMON_PROTECTION_RULESET_VERSION ||
     version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
-    version === PUKKA_PROTECTED_POISON_RULESET_VERSION
+    version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
+    version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION
   );
 }
 
@@ -393,7 +413,8 @@ export function perHolderJugglerDays(version: string | undefined): boolean {
     version === HARPY_MADNESS_RULESET_VERSION ||
     version === DEMON_PROTECTION_RULESET_VERSION ||
     version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
-    version === PUKKA_PROTECTED_POISON_RULESET_VERSION
+    version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
+    version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION
   );
 }
 
@@ -453,6 +474,7 @@ function usesIntegratedRules(version: string | undefined): boolean {
     version === DEMON_PROTECTION_RULESET_VERSION ||
     version === VIGORMORTIS_MONK_CHOICE_RULESET_VERSION ||
     version === PUKKA_PROTECTED_POISON_RULESET_VERSION ||
+    version === BOUNTY_HUNTER_VORTOX_RULESET_VERSION ||
     (version != null && comparesSeamstressRegistrations(version))
   );
 }
@@ -553,6 +575,7 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   DEMON_PROTECTION_RULESET_VERSION,
   VIGORMORTIS_MONK_CHOICE_RULESET_VERSION,
   PUKKA_PROTECTED_POISON_RULESET_VERSION,
+  BOUNTY_HUNTER_VORTOX_RULESET_VERSION,
 ]);
 
 /** Whether a command recorded under this version answers a zero held for any role. */
