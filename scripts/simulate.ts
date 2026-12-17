@@ -1006,7 +1006,31 @@ function oracleAfter(
         distinct &&
         (targets.length === 0 || targets.length === 3);
       oracleCheck(host, "CAR-ALHADIKHIA-01", legal, "alhadikhia targets " + targets.join(","));
-      if (
+      // Check straightforward impairment independently of the engine. A
+      // suspended source is not enough evidence to predict either outcome.
+      const impaired =
+        !soberActor &&
+        before.effects.some((effect) => {
+          if (
+            effect.targetId !== step.actorId ||
+            !effectInWindow(before, effect) ||
+            (effect.kind !== "poison" && effect.kind !== "drunk")
+          )
+            return false;
+          if (effect.permanent || effect.onDeath) return true;
+          const source = effect.sourceId ? before.players[effect.sourceId] : null;
+          return source?.alive && obviouslySober(before, source.id);
+        });
+      if (targets.length === 3 && impaired) {
+        oracleCheck(
+          host,
+          "CAR-ALHADIKHIA-02",
+          targets.every((id) => state.players[id]?.alive === before.players[id]?.alive) &&
+            state.deaths.length === before.deaths.length,
+          "impaired Al-Hadikhia changed a life status: " + targets.join(","),
+        );
+      } else if (
+        soberActor &&
         targets.length === 3 &&
         targets.every((id) => before.players[id]) &&
         !hasProtectionRoles(before, targets)
