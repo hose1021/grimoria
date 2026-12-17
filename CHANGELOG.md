@@ -14,6 +14,7 @@ All notable changes to Grimoria are recorded here. The format follows
 - A drunk or poisoned Al-Hadikhia can no longer kill or revive players. New commands inherit the `tb-bmr-snv-2026-12-17` fix; old games replay their original outcomes (#885).
 - Restore v0.21.0 games saved after the Al-Hadikhia selected three players, without inventing their individual choices (#886).
 - Keep earlier reveals when importing a saved game, so the Balloonist still sees a different character type and the Bounty Hunter still wakes after a known evil player dies. Undo stops at the imported position (#890).
+- Show the reason for a rejected save inside the import dialog, so the Storyteller can read or hear it and correct the pasted text without losing the current game (#891).
 - Restore older games where the Dreamer was shown a character outside the script, without offering that choice on new turns (#887).
 
 ## [1.0.0] - 2026-12-17

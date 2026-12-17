@@ -68,6 +68,28 @@ export function errorMessage(result: unknown): string {
   return failure?.errorCode ? t(failure.errorCode) : failure?.error || t("notAvailable");
 }
 
+// The import boundary returns plain diagnostic text, even for a failed replay.
+// Keep the journal entry and specific cause, including unknown diagnostics.
+export function importReason(
+  message: string,
+  translate: (key: string, vars?: Record<string, string>) => string,
+): string {
+  const replay = /^Запись журнала «(.+)» не воспроизводится: (.+)$/s.exec(message);
+  if (replay) {
+    const reason = replay[2]!;
+    const key = Object.entries(ru).find(
+      ([name, value]) => name.startsWith("error.") && value === reason,
+    )?.[0];
+    return translate("importReplay", { id: replay[1]!, reason: key ? translate(key) : reason });
+  }
+  const json = /^Файл не является JSON: (.+)$/s.exec(message);
+  if (json) return translate("importJson", { detail: json[1]! });
+  if (message === ru.importEmpty) return translate("importEmpty");
+  if (message === en.importMismatch) return translate("importMismatch");
+  if (message === en.importVersion) return translate("importVersion");
+  return message;
+}
+
 export function roleCount(count?: number | string): string {
   const value = Math.max(0, Number(count) || 0);
   if (uiLang === "ru") {

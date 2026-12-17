@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { missingTranslations, translationProblems, setUiLang, t } from "./strings.ts";
+import { importReason, missingTranslations, translationProblems, setUiLang, t } from "./strings.ts";
 import ru from "./locales/ru.ts";
 import en from "./locales/en.ts";
 import az from "./locales/az.ts";
@@ -41,6 +41,29 @@ test("English, Russian and Azerbaijani have matching translation keys and parame
     assert.match(t("voteMinimum", { count: 3, living: 6 }), /3/);
     assert.doesNotMatch(t("voteMinimum", { count: 3, living: 6 }), /\{/);
   }
+});
+
+test("import diagnostics keep entry IDs and unknown engine details literal (#891)", () => {
+  setUiLang("en");
+  assert.equal(
+    importReason("Запись журнала «{reason}» не воспроизводится: unseen failure $&", t),
+    "Cannot replay journal entry “{reason}”: unseen failure $&",
+  );
+  assert.equal(
+    importReason("Файл не является JSON: bad token", t),
+    "The file is not valid JSON: bad token",
+  );
+  assert.equal(
+    importReason("Файл не содержит состояния игры.", t),
+    "The file contains no game state.",
+  );
+  assert.equal(importReason("unexpected detail", t), "unexpected detail");
+  setUiLang("ru");
+  assert.equal(importReason("Unsupported schema version.", t), ru.importVersion);
+  assert.equal(
+    importReason("The journal does not reproduce the saved state.", t),
+    ru.importMismatch,
+  );
 });
 
 // `missingTranslations` and `translationProblems` compare against the English

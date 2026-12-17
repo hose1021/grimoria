@@ -10,6 +10,7 @@ import {
 } from "../../../application/read-models/table.ts";
 import { hasAbility, orderedPlayers, playerById, realTeamOf } from "../../../core/model/state.ts";
 import { roleTeam } from "../../../core/model/rules.ts";
+import { importReason } from "../../i18n/strings.ts";
 import { DialogClose } from "../../components/dialog.tsx";
 import { ShellDialog } from "./dialog-shell.tsx";
 import { TableRuleButton } from "./rule-sheet.tsx";
@@ -28,7 +29,7 @@ import {
   shownCardText,
   stepTitle,
 } from "./helpers.ts";
-import type { StepInfo } from "./helpers.ts";
+import type { Rejection, StepInfo } from "./helpers.ts";
 import { EffectBadges, ConsequenceList, PanelHead, PlayerCardShell, RoleToken } from "./parts.tsx";
 import { DayActionsPanel, DayCard, NightCard, SlayerPanel } from "./cards.tsx";
 import { DayPanel, QueuePanel, SidePanel } from "./frame.tsx";
@@ -38,7 +39,7 @@ import { correctionContext } from "./handoff.ts";
 import { copyBackup } from "./copy-backup.ts";
 import { seatBadges, SEAT_BADGE_KEY } from "./ring.ts";
 import type { TableView } from "./view.ts";
-import { CHIPS, FIELD_BOX, GRIMOIRE, INLINE, MUTED, WARNING } from "./styles.ts";
+import { ALERT, ALERT_BAD, CHIPS, FIELD_BOX, GRIMOIRE, INLINE, MUTED, WARNING } from "./styles.ts";
 
 export function Overlays({ view }: { view: TableView }) {
   switch (view.drafts.overlay) {
@@ -1363,6 +1364,7 @@ function ExportDialog({ view }: { view: TableView }) {
 }
 
 function ImportDialog({ view }: { view: TableView }) {
+  const [failure, setFailure] = useState<Rejection | null>(null);
   const { drafts, ports, actions } = view;
   const t = ports.strings.t;
   return (
@@ -1377,7 +1379,10 @@ function ImportDialog({ view }: { view: TableView }) {
             className="btn btn--accent"
             type="button"
             data-act="apply-import"
-            onClick={actions.applyImport}
+            onClick={() => {
+              const rejection = actions.applyImport();
+              if (rejection) setFailure(rejection);
+            }}
           >
             {t("apply")}
           </button>
@@ -1394,9 +1399,31 @@ function ImportDialog({ view }: { view: TableView }) {
         className="field min-h-[220px] w-full resize-y font-mono text-[12px]"
         data-import-text
         placeholder={t("importLabel")}
+        aria-label={t("importLabel")}
+        aria-describedby={failure ? "import-reason" : undefined}
+        aria-invalid={failure ? true : undefined}
         value={drafts.importText}
-        onChange={(event) => drafts.setImportText(event.target.value)}
+        onChange={(event) => {
+          setFailure(null);
+          drafts.setImportText(event.target.value);
+        }}
       />
+      {failure ? (
+        <div className={`${ALERT} ${ALERT_BAD} wrap-anywhere`} data-rejection>
+          <p id="import-reason" className="my-1" role="alert">
+            <b>{t("importError")}</b>{" "}
+            {failure.text !== t("importError") ? importReason(rejectionText(failure, t), t) : null}
+          </p>
+          <button
+            type="button"
+            className="btn"
+            data-act="dismiss-rejection"
+            onClick={() => setFailure(null)}
+          >
+            {t("ui.dismiss")}
+          </button>
+        </div>
+      ) : null}
     </ShellDialog>
   );
 }
