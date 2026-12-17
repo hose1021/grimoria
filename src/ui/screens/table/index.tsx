@@ -452,6 +452,7 @@ export function TableScreen() {
             {state.phase === "day" || state.phase === "night" ? (
               <TableRing
                 view={view}
+                showSecretAlignment={!privacy}
                 dismissedDawn={dismissedDawn}
                 onDismissDawn={(key) => setDismissedDawn((previous) => new Set(previous).add(key))}
               />

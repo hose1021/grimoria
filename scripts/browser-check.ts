@@ -2163,6 +2163,7 @@ export const browserCases: BrowserCase[] = [
   { name: "heir-sheet", run: heirQuestionLeadsAnOpenSheet, focused: true },
   { name: "chef-label", run: chefRegistrationIsLabelled, focused: true },
   { name: "pithag-deaths", run: pithagArbitraryDeathReachable, focused: true },
+  { name: "pithag-alignment", run: pithagAlignmentPrivate, focused: true },
   { name: "tinker-first-night", run: tinkerFirstNightDeathReachable, focused: true },
   { name: "journal-pairs", run: journalInformationPairsInspectable, focused: true },
   { name: "dreamer-pair", run: dreamerInformationPairThroughTable, focused: true },
@@ -8839,12 +8840,9 @@ async function chefRegistrationIsLabelled() {
   await page.keyboard.press("Escape");
 }
 
-// Pit-Hag r3326: "If a Demon is made, deaths tonight are arbitrary." The death
-// control must appear after the host drafts a not-in-play Demon, and the
-// outcome must land a real death that the journal replays and undo returns.
-async function pithagArbitraryDeathReachable() {
+async function seedPitHag(poisoned = false) {
   await page.setViewportSize({ width: 390, height: 844 });
-  const seeded = await page.evaluate(async () => {
+  const seeded = await page.evaluate(async (impaired: boolean) => {
     const { model, engine, store, rules } = await window.PG_MODULES();
     const roles = [
       "clockmaker",
@@ -8897,16 +8895,121 @@ async function pithagArbitraryDeathReachable() {
         queue: game.night.queue.map((s) => s.roleId),
       };
     }
+    if (impaired) {
+      game.effects.push({
+        id: "browser-pithag-poison",
+        kind: "poison",
+        sourceId: "9",
+        targetId: "8",
+        start: { phase: "night", number: 2 },
+        expires: { phase: "day", number: 2 },
+        active: true,
+      });
+    }
     const errors = model.validateState(game);
     if (errors.length) return { ok: false, errors };
     store.replaceState(game);
     dispatchEvent(new PopStateEvent("popstate"));
     return { ok: true };
-  });
+  }, poisoned);
   assert.equal(seeded.ok, true, JSON.stringify(seeded));
   await settled();
   await route("/table");
+}
 
+async function pithagAlignmentPrivate() {
+  const hint = page.locator("[data-pithag-alignment-preview]");
+  const badges = page.locator("[data-good-demon-badge]");
+  const rolePicker = page.locator("[data-bmr-role]");
+  const settings = [
+    {
+      lang: "ru",
+      good: /останется на стороне добра/,
+      evil: /останется на стороне зла/,
+      badge: "Добрый",
+    },
+    { lang: "en", good: /stay on the good team/, evil: /stay on the evil team/, badge: "Good" },
+    { lang: "az", good: /yaxşı tərəfdə qalacaq/, evil: /pis tərəfdə qalacaq/, badge: "Yaxşı" },
+  ];
+  const choose = async (seat: string, role: string) => {
+    await page.locator(`[data-target][data-id="${seat}"]`).click();
+    await page.locator('[data-act="complete"]').click();
+    await rolePicker.selectOption(role);
+    await settled();
+  };
+  const confirm = async () => {
+    await page.locator('[data-act="step-confirm"]').click();
+    await settled();
+  };
+  await seedPitHag(true);
+  await choose("1", "nodashii");
+  assert.equal(await hint.count(), 0, "a poisoned Pit-Hag cannot promise a transformation");
+  await page.keyboard.press("Escape");
+
+  for (const { lang, good, evil, badge } of settings) {
+    await seedPitHag();
+    await chooseLanguage(lang);
+    await choose("8", "fanggu");
+    assert.equal(await hint.count(), 0, "the original living Fang Gu cannot be duplicated");
+    await rolePicker.selectOption("nodashii");
+    assert.match(await hint.innerText(), evil);
+    assert.equal(await page.locator('[data-seat-open="8"] [data-seat-role="pithag"]').count(), 1);
+    await confirm();
+    assert.equal(await page.locator('[data-seat-open="8"] [data-seat-role="nodashii"]').count(), 1);
+    assert.equal(await page.locator('[data-seat-open="9"] [data-seat-role="fanggu"]').count(), 1);
+    assert.equal(await badges.count(), 0, "there are no extra badges on two evil Demons");
+
+    await seedPitHag();
+    await choose("1", "nodashii");
+    const text = await hint.innerText();
+    assert.match(text, /Player 1/);
+    assert.match(text, good);
+    await confirm();
+    const newDemon = page.locator('[data-seat-open="1"]');
+    const oldDemon = page.locator('[data-seat-open="9"]');
+    assert.equal(await newDemon.locator("[data-good-demon-badge]").innerText(), badge);
+    assert.equal(await oldDemon.locator("[data-good-demon-badge]").count(), 0);
+    assert.equal(await newDemon.locator('[data-seat-role="nodashii"]').count(), 1);
+    assert.equal(await oldDemon.locator('[data-seat-role="fanggu"]').count(), 1);
+    assert.ok((await newDemon.getAttribute("aria-label"))?.split(", ").includes(badge));
+    await overflow();
+
+    await page.locator('[data-act="complete"]').click();
+    await page.locator('[data-act="show-step-reveal"]').click();
+    await page.locator("[data-reveal-card]").waitFor();
+    assert.equal(await badges.count(), 0, "the host badge is not mounted during handoff");
+    assert.equal(await hint.count(), 0, "the player card does not contain the host's preview");
+    assert.ok(!(await newDemon.getAttribute("aria-label"))?.split(", ").includes(badge));
+    await page.locator('[data-act="hide-card"]').click();
+
+    await route("/player");
+    assert.equal(await badges.count(), 0, "no new fields on the player surface");
+    await route("/seat");
+    await page.locator("[data-seat-locked]").waitFor();
+    assert.equal(await badges.count(), 0, "no badge on the locked seating screen");
+    // The hide-roles control is a setup-only surface. Keep the role and team
+    // from this game but put the browser fixture back into that phase.
+    await page.evaluate(async () => {
+      const { store } = await window.PG_MODULES();
+      store.run((fixture) => {
+        fixture.phase = "seat";
+      });
+    });
+    const showRoles = page.locator('[data-act="seat-roles"]');
+    if ((await showRoles.getAttribute("aria-pressed")) === "true") await showRoles.click();
+    assert.equal(await showRoles.getAttribute("aria-pressed"), "false");
+    assert.equal(await page.locator("[data-seat-role]").count(), 0);
+    assert.equal(await badges.count(), 0, "no alignment badge in hidden seating mode");
+  }
+  await chooseLanguage("en");
+  await route("/table");
+}
+
+// Pit-Hag r3326: "If a Demon is made, deaths tonight are arbitrary." The death
+// control must appear after the host drafts a not-in-play Demon, and the
+// outcome must land a real death that the journal replays and undo returns.
+async function pithagArbitraryDeathReachable() {
+  await seedPitHag();
   await page.locator('[data-target][data-id="1"]').click();
   await settled();
   await page.locator('[data-act="complete"]').click();

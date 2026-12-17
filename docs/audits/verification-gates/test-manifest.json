@@ -12572,6 +12572,16 @@
       "name": "the Pit-Hag death control appears only for a not-in-play Demon draft (SNV-PITHAG-01)"
     },
     {
+      "key": "src/ui/screens/table/helpers.test.ts::the Pit-Hag shows alignment only for a real previewed Demon change (SNV-PITHAG-01)",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "the Pit-Hag shows alignment only for a real previewed Demon change (SNV-PITHAG-01)"
+    },
+    {
+      "key": "src/ui/screens/table/helpers.test.ts::the private Good badge uses a Demon's real character and alignment",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "the private Good badge uses a Demon's real character and alignment"
+    },
+    {
       "key": "src/ui/screens/table/helpers.test.ts::the seat picker collects every target a step allows",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "the seat picker collects every target a step allows"
@@ -13122,6 +13132,11 @@
       "key": "scripts/browser-check.ts::phone acceptance",
       "file": "scripts/browser-check.ts",
       "name": "phone acceptance"
+    },
+    {
+      "key": "scripts/browser-check.ts::pithag-alignment",
+      "file": "scripts/browser-check.ts",
+      "name": "pithag-alignment"
     },
     {
       "key": "scripts/browser-check.ts::pithag-deaths",

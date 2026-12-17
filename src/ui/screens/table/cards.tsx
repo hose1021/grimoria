@@ -19,7 +19,7 @@ import {
   tableProjection,
 } from "../../../application/read-models/table.ts";
 import type { JugglerProjection } from "../../../application/read-models/table.ts";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   hasAbility,
   hasTrueAbility,
@@ -46,6 +46,7 @@ import {
   infoText,
   localizeVars,
   normalizeJugglerGuesses,
+  pitHagDemonAlignment,
   redirectChoiceValue,
   roleNameOf,
   stepTitle,
@@ -204,6 +205,20 @@ function StepCard({
   const needsSetup = Boolean(info.missing);
   const targetIsMayor = context.targetsMayor;
   const stepEffects = derived.effects;
+  const pitHagAlignment = useMemo(
+    () =>
+      pitHagDemonAlignment(step.roleId, context.selectedPlayer, context.payload.roleId, () =>
+        actions.preview({ type: "completeNightStep", payload: context.payload }),
+      ),
+    [actions.preview, step.roleId, view.viewVersion, JSON.stringify(context.payload)],
+  );
+  const pitHagPreview =
+    pitHagAlignment && context.selectedPlayer && context.payload.roleId
+      ? t(pitHagAlignment === "good" ? "ui.pitHagDemonGood" : "ui.pitHagDemonEvil", {
+          name: displayName(context.selectedPlayer, t),
+          role: roleNameOf(context.payload.roleId, ports.roles.byId),
+        })
+      : null;
 
   // Recovery aid: the untouched draft of this step survives a reload. It is
   // not a game mutation, so it never enters the store or the undo history.
@@ -498,6 +513,7 @@ function StepCard({
         view={view}
         step={step}
         draftKey={draftKey}
+        pitHagPreview={pitHagPreview}
         deaths={context.payload.deathIds ?? []}
         deathsAreDefault={context.deathsAreDefault}
         poisonChoices={context.poisonChoices}
@@ -784,6 +800,7 @@ function BmrOutcome({
   view,
   step,
   draftKey,
+  pitHagPreview,
   deaths,
   deathsAreDefault,
   deathChoices,
@@ -795,6 +812,7 @@ function BmrOutcome({
   view: TableView;
   step: NightStep;
   draftKey: string;
+  pitHagPreview: string | null;
   deaths: string[];
   deathsAreDefault: boolean;
   deathChoices: string[] | null;
@@ -835,6 +853,11 @@ function BmrOutcome({
               ))}
             </select>
           </label>
+          {pitHagPreview ? (
+            <p className={`${MUTED} m-0`} data-pithag-alignment-preview role="status">
+              {pitHagPreview}
+            </p>
+          ) : null}
         </div>
       ) : null}
       {step.roleId === "tinker" ? (
