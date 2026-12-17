@@ -17,10 +17,12 @@ import {
   createGame,
   copyOwnProperties,
   exportGame,
-  importGame,
   validateState,
 } from "../../core/model/state.ts";
-import { journalIntegrity } from "../../core/engine/import-integrity.ts";
+import {
+  importPlayableGame as importGame,
+  journalIntegrity,
+} from "../../core/engine/import-integrity.ts";
 import type { GameState, JournalEntry } from "../../core/model/types.ts";
 import { prepareCommand } from "../../core/commands/prepare.ts";
 import type { DispatchResult, DomainOutcome } from "../../core/commands/result.ts";
