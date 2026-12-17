@@ -4242,6 +4242,11 @@
       "name": "a dead player cannot be killed again by the Harpy (CAR-HARPY-01)"
     },
     {
+      "key": "src/core/engine/carousel.test.ts::a drunk Al-Hadikhia cannot resurrect a dead player (CAR-ALHADIKHIA-02)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a drunk Al-Hadikhia cannot resurrect a dead player (CAR-ALHADIKHIA-02)"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::a drunk or poisoned Alsaahir guess cannot win and spends the day (CAR-ALSAAHIR-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "a drunk or poisoned Alsaahir guess cannot win and spends the day (CAR-ALSAAHIR-01)"
@@ -4265,6 +4270,11 @@
       "key": "src/core/engine/carousel.test.ts::a non-Demon or impaired Banshee death stays silent (CAR-BANSHEE-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "a non-Demon or impaired Banshee death stays silent (CAR-BANSHEE-01)"
+    },
+    {
+      "key": "src/core/engine/carousel.test.ts::a poisoned Al-Hadikhia kills nobody for individual or unanimous choices (CAR-ALHADIKHIA-02)",
+      "file": "src/core/engine/carousel.test.ts",
+      "name": "a poisoned Al-Hadikhia kills nobody for individual or unanimous choices (CAR-ALHADIKHIA-02)"
     },
     {
       "key": "src/core/engine/carousel.test.ts::a poisoned or drunk Plague Doctor death records no gained Minion ability (CAR-PLAGUEDOCTOR-01)",
@@ -4485,6 +4495,11 @@
       "key": "src/core/engine/command-versions.test.ts::a late Twin introduction is enabled only for new commands",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "a late Twin introduction is enabled only for new commands"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::Al-Hadikhia preserves both target-only and pre-impairment journals without losing earlier rules",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "Al-Hadikhia preserves both target-only and pre-impairment journals without losing earlier rules"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::every current ruleset identity enables every shared feature predicate",
@@ -7315,6 +7330,16 @@
       "key": "src/core/engine/released-save-regression.test.ts::the v0.14.0 repaired-pair save stores the repaired pair over the old journal base",
       "file": "src/core/engine/released-save-regression.test.ts",
       "name": "the v0.14.0 repaired-pair save stores the repaired pair over the old journal base"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::v0.21.0 Al-Hadikhia: target-only step imports, reloads and replays without invented choices",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "v0.21.0 Al-Hadikhia: target-only step imports, reloads and replays without invented choices"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::v1.0.0 Al-Hadikhia: recorded poisoned deaths stay in the old journal",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "v1.0.0 Al-Hadikhia: recorded poisoned deaths stay in the old journal"
     },
     {
       "key": "src/core/engine/setup.test.ts::a bluff shuffle with too few eligible roles rejects without changing either list (BMR-LUNATIC-01)",

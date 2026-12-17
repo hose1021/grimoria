@@ -998,6 +998,63 @@ test("the Al-Hadikhia resolves each player's live or die choice (CAR-ALHADIKHIA-
   if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
 });
 
+test("a poisoned Al-Hadikhia kills nobody for individual or unanimous choices (CAR-ALHADIKHIA-02)", () => {
+  for (const life of [false, true]) {
+    const { state, run, runtime } = startGameWith(ALHADIKHIA_SCRIPT, ALHADIKHIA_ASSIGNMENT, {});
+    completeNightThroughJournal(state, run);
+    run("endNight");
+    run("endDay");
+    run("completeNightStep", { key: stepFor(state, "poisoner").key, targetIds: ["1"] });
+    assert.equal(isImpaired(state, "1"), true);
+    const liveChoices = { "2": life, "3": true, "5": true };
+    run("completeNightStep", {
+      key: stepFor(state, "alhadikhia").key,
+      targetIds: ["2", "3", "5"],
+      liveChoices,
+    });
+    assert.deepEqual(
+      state.deaths,
+      [],
+      "poison prevents both paths, including killing the Poisoner",
+    );
+    assert.ok(state.order.every((id) => state.players[id]!.alive));
+    const step = stepFor(state, "alhadikhia");
+    assert.equal(step.done, true);
+    assert.equal(step.impaired, true);
+    assert.deepEqual(step.liveChoices, liveChoices);
+    assert.equal(JSON.stringify(publicGameView(state)).includes("liveChoices"), false);
+    const replayed = replay(state.journal, runtime);
+    if (!replayed.ok) assert.fail(replayed.error);
+    assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+  }
+});
+
+test("a drunk Al-Hadikhia cannot resurrect a dead player (CAR-ALHADIKHIA-02)", () => {
+  const { state, run } = startGameWith(ALHADIKHIA_SCRIPT, ALHADIKHIA_ASSIGNMENT, {});
+  finishNight(state);
+  run("endNight");
+  run("endDay");
+  kill(state, "2", "ability", { phase: "night", number: 2 });
+  state.effects.push({
+    id: "drunk-demon",
+    kind: "drunk",
+    sourceId: "5",
+    targetId: "1",
+    start: { phase: "night", number: 2 },
+    expires: null,
+    active: true,
+  });
+  assert.equal(isImpaired(state, "1"), true);
+  run("completeNightStep", {
+    key: stepFor(state, "alhadikhia").key,
+    targetIds: ["2", "3", "5"],
+    liveChoices: { "2": true, "3": false, "5": true },
+  });
+  assert.equal(state.players["2"]!.alive, false);
+  assert.equal(state.players["3"]!.alive, true);
+  assert.equal(state.deaths.length, 1);
+});
+
 test("an all-live Al-Hadikhia choice kills all three (CAR-ALHADIKHIA-02)", () => {
   const { state, run } = startGameWith(ALHADIKHIA_SCRIPT, ALHADIKHIA_ASSIGNMENT, {});
   finishNight(state);
