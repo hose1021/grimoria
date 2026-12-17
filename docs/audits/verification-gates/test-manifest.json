@@ -7287,6 +7287,11 @@
       "name": "a tampered save stays rejected at both explicit entry points"
     },
     {
+      "key": "src/core/engine/released-save-regression.test.ts::a v0.22.2 Dreamer answer imports, reloads and replays without losing the recorded pair",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "a v0.22.2 Dreamer answer imports, reloads and replays without losing the recorded pair"
+    },
+    {
       "key": "src/core/engine/released-save-regression.test.ts::an imported repair keeps journal entries and the undo baseline",
       "file": "src/core/engine/released-save-regression.test.ts",
       "name": "an imported repair keeps journal entries and the undo baseline"
@@ -7307,9 +7312,19 @@
       "name": "loading the released save repairs the base before the next write"
     },
     {
+      "key": "src/core/engine/released-save-regression.test.ts::old Dreamer entries keep the two Spy registration pools that shared a ruleset id",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "old Dreamer entries keep the two Spy registration pools that shared a ruleset id"
+    },
+    {
       "key": "src/core/engine/released-save-regression.test.ts::the core parser accepts the v0.14.0 repaired-pair save",
       "file": "src/core/engine/released-save-regression.test.ts",
       "name": "the core parser accepts the v0.14.0 repaired-pair save"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::the Dreamer replay exception rejects current, untrue and inconsistent answers",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "the Dreamer replay exception rejects current, untrue and inconsistent answers"
     },
     {
       "key": "src/core/engine/released-save-regression.test.ts::the engine command imports the v0.14.0 repaired-pair save",
@@ -7330,6 +7345,11 @@
       "key": "src/core/engine/released-save-regression.test.ts::the v0.14.0 repaired-pair save stores the repaired pair over the old journal base",
       "file": "src/core/engine/released-save-regression.test.ts",
       "name": "the v0.14.0 repaired-pair save stores the repaired pair over the old journal base"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::undoing the v0.22.2 Dreamer answer keeps redo but never offers a fresh off-script answer",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "undoing the v0.22.2 Dreamer answer keeps redo but never offers a fresh off-script answer"
     },
     {
       "key": "src/core/engine/released-save-regression.test.ts::v0.21.0 Al-Hadikhia: target-only step imports, reloads and replays without invented choices",
