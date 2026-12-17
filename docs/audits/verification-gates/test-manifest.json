@@ -8302,6 +8302,11 @@
       "name": "a sober, healthy Sects & Violets Demon cannot record an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a spoken Savant visit stores only delivery through replay, undo and JSON reload (SNV-SAVANT-01, SNV-SAVANT-04)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a spoken Savant visit stores only delivery through replay, undo and JSON reload (SNV-SAVANT-01, SNV-SAVANT-04)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a store import keeps a two-good Evil Twin pair across reload (SNV-EVILTWIN-04)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a store import keeps a two-good Evil Twin pair across reload (SNV-EVILTWIN-04)"
@@ -8635,6 +8640,11 @@
       "key": "src/core/engine/snv.test.ts::setRoster clears the Fang Gu limit and a fresh deal allows one jump",
       "file": "src/core/engine/snv.test.ts",
       "name": "setRoster clears the Fang Gu limit and a fresh deal allows one jump"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::spoken Savant confirmation is explicit and never a fallback for malformed statements (SNV-SAVANT-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "spoken Savant confirmation is explicit and never a fallback for malformed statements (SNV-SAVANT-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::the abnormal command refuses the Mathematician's own ability (SNV-MATHEMATICIAN-04)",

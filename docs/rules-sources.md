@@ -452,8 +452,8 @@ Barber, Snake Charmer and Philosopher character changes atomically.
   dawn). When the actor is impaired or a living, unimpaired Vortox is in play,
   the step requires a host-supplied answer instead of the computed one.
 - Storyteller-run: madness (Cerenovus/Mutant), the false information itself,
-  the Artist question and the Savant statements (recorded privately through
-  `artistQuestion` and `savantVisit`), the ABNORMAL marking for the
+  the private Artist question (`artistQuestion`) and the spoken Savant statements
+  (`savantVisit` confirms delivery only; older transcripts still replay), the ABNORMAL marking for the
   Mathematician, the Dreamer
   character pair, and the Sweetheart and Klutz choices.
 

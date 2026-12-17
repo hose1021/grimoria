@@ -492,16 +492,12 @@ export default {
   answerUnknown: "I don't know",
   recordArtist: "Record the private answer",
   savant: "Savant",
-  savantHint:
-    "Once per day, take the Savant aside. Give two game-related statements; exactly one is true unless the Savant is impaired or a Vortox is in play.",
-  savantFirstStatement: "First statement",
-  savantSecondStatement: "Second statement",
-  savantTruth: "Which statements are true",
-  savantTruthFirst: "Only the first statement is true",
-  savantTruthSecond: "Only the second statement is true",
-  savantTruthBoth: "Both statements are true",
-  savantTruthNeither: "Both statements are false",
-  recordSavant: "Record the private statements",
+  savantHint: "Privately tell the Savant two things about the game: one true and one false.",
+  savantImpairedHint:
+    "The Savant is drunk or poisoned. Give two statements in private. You decide how many are true.",
+  savantVortoxHint:
+    "Vortox is active. Give the Savant two false statements in private, even if drunk or poisoned.",
+  recordSavant: "Information delivered",
   "ui.abnormalTitle": "Abnormal ability",
   "ui.abnormalHint":
     "Mark a character whose ability worked abnormally because of another ability since dawn. The Mathematician counts the marked characters at night.",
@@ -885,7 +881,11 @@ export default {
   "ui.madnessReviewHint":
     "The Storyteller judges whether the player tried to convince the group. The app cannot assess the table conversation. The app records one decision per day; a no-penalty decision can still become an execution on the same day.",
   "ui.madnessCerenovus":
-    "{name} must convince the group they are {role}. The window is the next day and that night; a daytime execution uses that day's one execution.",
+    "Did {name} make a real effort to convince the group they are {role}? Judge the effort, not whether anyone believed them. The window is the next day and night. A daytime execution uses that day's one execution.",
+  "ui.cerenovusMet": "Convinced",
+  "ui.cerenovusFailed": "Did not convince",
+  "ui.cerenovusLater": "Later breach",
+  "ui.cerenovusPenalty": "Execution is optional. What do you decide?",
   "ui.madnessMutant":
     "{name} is not required to convince anyone; if {name} does try to convince the group they are an Outsider, the Storyteller may execute them. This can happen any time while {name} lives, even at night: a night execution may go ahead even if an execution already happened that day, and another execution may still happen the next day.",
   "ui.chooseTwinPartner": "Choose the other Twin",

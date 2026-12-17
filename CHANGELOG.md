@@ -6,6 +6,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Give the Savant information aloud and confirm the visit once, without typing statements or identifying the truth. Review the Cerenovus with two buttons, then decide separately whether a breach warrants execution (#898).
+
 ### Fixed
 
 - Show the Balloonist only the chosen player on their private card, without the Bounty Hunter’s evil-alignment message (#910).

@@ -149,8 +149,7 @@ await runScenario("sv-15-vortox", async ({ page }) => {
   await page.locator('[data-act="menu"]').click();
   await page.locator('[data-menu] [data-act="day-help"]').click();
   await page.waitForSelector("[data-madness-review]");
-  await page.locator('[data-madness-reason="2"]').fill("P2 stayed mad.");
-  await page.locator('[data-madness-action="none"]').click();
+  await page.locator('[data-madness-player="2"] [data-cerenovus-verdict="met"]').click();
   await page.keyboard.press("Escape");
 
   // Day 1 executes the Clockmaker so the game reaches night 2 with a living
