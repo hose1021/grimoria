@@ -2607,6 +2607,11 @@
       "name": "a malformed import is rejected without a write"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a manual correction cannot write a second living holder to disk (#909)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a manual correction cannot write a second living holder to disk (#909)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a mixed Vortox attack on a Mayor waits without writing until the Storyteller chooses who dies (TB-MAYOR-01, SNV-VORTOX-01)",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a mixed Vortox attack on a Mayor waits without writing until the Storyteller chooses who dies (TB-MAYOR-01, SNV-VORTOX-01)"

@@ -437,6 +437,8 @@ export default {
   pendingHeir: "Demonun varisini seç",
   pendingHeirText: "İmp özünü öldürdü. Yeni İmp olacaq sağ Minionu seçin.",
   correction: "Əl ilə düzəliş",
+  duplicateLivingRole:
+    "Bu rol artıq başqa sağ oyunçudadır. Əvvəlcə oyunçulardan birinin rolunu dəyişin.",
   correctionReason: "Səbəb",
   correctionHint: "Düzəliş gizli jurnala yazılır və adi oyun hərəkəti sayılmır.",
   apply: "Tətbiq et",

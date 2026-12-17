@@ -422,6 +422,8 @@ export default {
   pendingHeir: "Choose the Demon heir",
   pendingHeirText: "The Imp killed itself. Choose a living Minion to become the new Imp.",
   correction: "Manual correction",
+  duplicateLivingRole:
+    "Another living player already has this character. Change one of their characters first.",
   correctionReason: "Reason",
   correctionHint: "The correction is written to the secret log and is not a normal action.",
   apply: "Apply",
