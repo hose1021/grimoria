@@ -1367,6 +1367,73 @@ function ImportDialog({ view }: { view: TableView }) {
   const [failure, setFailure] = useState<Rejection | null>(null);
   const { drafts, ports, actions } = view;
   const t = ports.strings.t;
+  const [recovery, setRecovery] = useState(() =>
+    drafts.importText ? null : ports.previewDuplicateCopy(),
+  );
+  const [downloaded, setDownloaded] = useState(false);
+  if (recovery) {
+    const ready = recovery.status === "ready";
+    const download = () => {
+      if (!ready) return;
+      const text = recovery.download(t("ui.copyReason"));
+      if (!text) {
+        setRecovery({ status: "unavailable" });
+        return;
+      }
+      const anchor = document.createElement("a");
+      anchor.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+      anchor.download = "grimoria-recovered.json";
+      anchor.click();
+      URL.revokeObjectURL(anchor.href);
+      setDownloaded(true);
+    };
+    return (
+      <ShellDialog
+        open
+        title={t("ui.checkSavedCopy")}
+        closeLabel={t("close")}
+        onClose={actions.closeOverlay}
+        footer={
+          <div className={INLINE}>
+            {ready ? (
+              <button
+                type="button"
+                className="btn btn--accent"
+                data-act="download-duplicate-copy"
+                onClick={download}
+              >
+                {t("ui.downloadSavedCopy")}
+              </button>
+            ) : null}
+            <button
+              className="btn"
+              type="button"
+              data-act="back-to-import"
+              onClick={() => {
+                setRecovery(null);
+                setDownloaded(false);
+              }}
+            >
+              {t("import")}
+            </button>
+          </div>
+        }
+      >
+        <p data-duplicate-preview role={ready ? "status" : "alert"}>
+          {ready
+            ? t("ui.duplicatePreview", {
+                first: recovery.existingSeat,
+                second: recovery.correctedSeat,
+                role: roleNameOf(recovery.duplicate, ports.roles.byId),
+                previous: roleNameOf(recovery.previous, ports.roles.byId),
+              })
+            : t("ui.duplicateUnavailable")}
+        </p>
+        {ready ? <p className={WARNING}>{t("exportWarning")}</p> : null}
+        {downloaded ? <p role="status">{t("ui.copyDownloaded")}</p> : null}
+      </ShellDialog>
+    );
+  }
   return (
     <ShellDialog
       open
@@ -1380,6 +1447,12 @@ function ImportDialog({ view }: { view: TableView }) {
             type="button"
             data-act="apply-import"
             onClick={() => {
+              const proposal = ports.previewDuplicateCopy(drafts.importText);
+              if (proposal) {
+                setFailure(null);
+                setRecovery(proposal);
+                return;
+              }
               const rejection = actions.applyImport();
               if (rejection) setFailure(rejection);
             }}

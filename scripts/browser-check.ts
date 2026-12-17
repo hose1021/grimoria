@@ -2135,6 +2135,7 @@ export const browserCases: BrowserCase[] = [
   { name: "marionette-setup", run: marionetteSetup, focused: true },
   { name: "marionette-first-night", run: marionetteFirstNight, focused: true },
   { name: "role-corrections", run: currentScriptRoleCorrections, focused: true },
+  { name: "duplicate-save-recovery", run: duplicateSaveRecovery, focused: true },
   { name: "madness-execution", run: madnessExecutionFromTable, focused: true },
   { name: "abnormal-ledger", run: abnormalLedgerNeedsAWake, focused: true },
   { name: "sweetheart-day", run: sweetheartChoiceAtExecution, focused: true },
@@ -2435,6 +2436,78 @@ async function scriptRefusalLanguage() {
     } finally {
       await reader.close();
     }
+  }
+}
+
+// Keep recovery in an isolated browser profile: no test should inherit the
+// damaged primary, fallback table, or private download from #893.
+async function duplicateSaveRecovery() {
+  const source = await readFile(
+    join(root, "fixtures/regression/v0.20.0-duplicate-chef.json"),
+    "utf8",
+  );
+  const damaged = JSON.stringify(JSON.parse(source).game);
+  const reader = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    await reader.addInitScript(LANGUAGE_INIT.en!);
+    const tab = await reader.newPage();
+    const table = new URL("table", url).href;
+    await tab.goto(table);
+    const primary = () => tab.evaluate(() => localStorage.getItem("pg.game.v4"));
+    await openTableMenu(tab);
+    await tab.locator('[data-act="import"]:visible').click();
+    const original = await primary();
+    await tab.locator("[data-import-text]").fill(source);
+    await tab.locator('[data-act="apply-import"]').click();
+    const preview = tab.locator("[data-duplicate-preview]");
+    assert.match(await preview.innerText(), /Chef.*1.*2.*Empath/);
+    const download = tab.waitForEvent("download");
+    await tab.locator('[data-act="download-duplicate-copy"]').click();
+    const copy = await readFile(await (await download).path(), "utf8");
+    assert.equal(await primary(), original, "a download cannot adopt the copy");
+    await tab.locator('[data-act="back-to-import"]').click();
+    assert.equal(await tab.locator("[data-import-text]").inputValue(), source);
+    await tab.locator("[data-import-text]").fill(copy);
+    tab.once("dialog", (dialog) => dialog.accept());
+    await tab.locator('[data-act="apply-import"]').click();
+    await tab.locator("[data-import-text]").waitFor({ state: "detached" });
+    await tab.reload();
+    await tab.waitForSelector(".host");
+    const loaded = JSON.parse((await primary())!);
+    assert.equal(loaded.players["2"].roleId, "empath");
+    assert.equal(loaded.journal.entries.length, 4);
+
+    await tab.evaluate((raw) => localStorage.setItem("pg.game.v4", raw), damaged);
+    await tab.reload();
+    await tab.locator('[data-act="recover-duplicate"]').click();
+    assert.match(await preview.innerText(), /Chef.*1.*2.*Empath/);
+    assert.equal(await primary(), damaged);
+    await tab.goto(new URL("player", url).href);
+    await tab.waitForSelector(".player-view");
+    assert.equal(
+      await tab.locator('[data-duplicate-preview], [data-act="recover-duplicate"]').count(),
+      0,
+    );
+    assert.equal(await primary(), damaged);
+
+    // No candidate seats, characters or notes for an unproven snapshot.
+    const divergent = JSON.stringify({ ...JSON.parse(damaged), notes: "private mismatch" });
+    await tab.evaluate((raw) => localStorage.setItem("pg.game.v4", raw), divergent);
+    await tab.goto(table);
+    await tab.locator('[data-act="recover-duplicate"]').click();
+    assert.match(await preview.innerText(), /cannot verify/);
+    assert.doesNotMatch(await preview.innerText(), /Chef|Empath|private mismatch|[0-9]/);
+    assert.equal(await tab.locator('[data-act="download-duplicate-copy"]').count(), 0);
+    await tab.goto(new URL("player", url).href);
+    await tab.waitForSelector(".player-view");
+    assert.doesNotMatch(
+      await tab.locator(".player-view").innerText(),
+      /Chef|Empath|private mismatch/,
+    );
+    assert.equal(await tab.locator("[data-duplicate-preview]").count(), 0);
+    assert.equal(await primary(), divergent);
+  } finally {
+    await reader.close();
   }
 }
 

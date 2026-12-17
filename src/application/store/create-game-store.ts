@@ -30,6 +30,11 @@ import type { DispatchResult, DomainOutcome } from "../../core/commands/result.t
 import { cloneValidated, validatedFromUnknown } from "../../core/model/validated.ts";
 import { asDomainOutcome } from "../dispatch/adopt.ts";
 import type { ValidatedState } from "../../core/model/validated.ts";
+import {
+  DUPLICATE_HOLDER,
+  inspectDuplicate,
+  type DuplicateRecovery,
+} from "./duplicate-recovery.ts";
 import type { StorePorts } from "../ports/index.ts";
 
 export type SaveStatus =
@@ -39,6 +44,7 @@ export type SaveStatus =
 export interface GameSnapshot {
   readonly state: ValidatedState;
   readonly gameRevision: number;
+  readonly duplicateSave?: boolean;
   readonly viewVersion: number;
   readonly save: SaveStatus;
 }
@@ -85,6 +91,7 @@ export interface GameStore {
   reset(count: number): StoreMutationResult;
   replaceState(next: GameState): StoreMutationResult;
   run(mutator: (state: GameState) => unknown): RunOutcome;
+  previewDuplicateCopy(text?: string): DuplicateRecovery | null;
   importGame(text: string): { ok: true } | { ok: false; error: string };
   exportGame(notes?: string): string;
   getSnapshot(): GameSnapshot;
@@ -177,7 +184,13 @@ export function createGameStore(ports: StorePorts): GameStore {
   });
 
   function build(): GameSnapshot {
-    return { state, gameRevision: Number(state.revision) || 0, viewVersion, save };
+    return {
+      state,
+      duplicateSave: !loadStatus.ok && Boolean(loadStatus.error?.startsWith(DUPLICATE_HOLDER)),
+      gameRevision: Number(state.revision) || 0,
+      viewVersion,
+      save,
+    };
   }
 
   function publish(): void {
@@ -493,6 +506,8 @@ export function createGameStore(ports: StorePorts): GameStore {
   }
 
   function loadedStateNeedsSaving(): boolean {
+    // Do not auto-save the placeholder over a recoverable primary (#893).
+    if (loadStatus.error?.startsWith(DUPLICATE_HOLDER)) return false;
     if (diskSnapshot === null) return !loadStatus.ok;
     try {
       return serialize(JSON.parse(diskSnapshot) as GameState) !== cleanSnapshot;
@@ -583,6 +598,16 @@ export function createGameStore(ports: StorePorts): GameStore {
     },
 
     persist() {
+      // A blocked backup can make saveIfNeeded retry. Only retry the backup:
+      // the placeholder is not a replacement for this unchanged original.
+      if (loadStatus.error?.startsWith(DUPLICATE_HOLDER) && !hasLocalEdits()) {
+        try {
+          if (ensurePrimaryBackups()) return { ok: true, error: null };
+        } catch {
+          // Keep the existing diagnostic and private recovery action visible.
+        }
+        return { ok: false, error: loadStatus.error };
+      }
       const saved = writeGame();
       if (saved.ok) publish();
       return saved;
@@ -714,6 +739,18 @@ export function createGameStore(ports: StorePorts): GameStore {
         redoStack.splice(0, redoStack.length, ...redoBefore);
         return { ok: false, error: messageOf(error), persisted: false };
       }
+    },
+
+    previewDuplicateCopy(text) {
+      if (text !== undefined) return inspectDuplicate(text, lifecyclePorts, ids, () => true);
+      const raw = diskSnapshot;
+      if (!raw || !loadStatus.error?.startsWith(DUPLICATE_HOLDER)) return null;
+      return inspectDuplicate(
+        raw,
+        lifecyclePorts,
+        ids,
+        () => diskSnapshot === raw && storage.readRaw() === raw,
+      );
     },
 
     importGame(text: string) {

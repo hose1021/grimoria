@@ -114,6 +114,182 @@ function orderCommand(game: GameStore, order: string[]) {
   return command(game, { type: "setOrder", payload: { order } });
 }
 
+// Created by the real v0.20.0 engine (ec34db8) from a synthetic five-seat
+// roster, not by editing the final state. Both corrections remain auditable.
+function duplicateSource() {
+  return readFileSync(
+    new URL("../../../fixtures/regression/v0.20.0-duplicate-chef.json", import.meta.url),
+    "utf8",
+  );
+}
+
+test("a verified v0.20.0 duplicate yields a private copy, never a silent replacement (#893)", () => {
+  const source = duplicateSource();
+  const original = JSON.parse(source).game as GameState;
+  const strict = importSavedGame(source);
+  assert.ok(!strict.ok);
+  assert.equal(strict.error, "Duplicate living character.");
+  const historical = replay(original.journal);
+  assert.ok(historical.ok);
+  assert.deepEqual(historical.state, original);
+  const { game, storage } = store();
+  assert.equal(
+    game.dispatch(orderCommand(game, [...game.state.order].reverse())).status,
+    "allowed",
+  );
+  const before = game.getSnapshot();
+  const bytes = storage.readRaw();
+  const writes = storage.writes;
+  assert.equal(game.importGame(source).ok, false);
+  assert.equal(
+    game.dispatch(command(game, { type: "importGame", payload: { text: source } })).status,
+    "rejected",
+  );
+  const preview = game.previewDuplicateCopy(source);
+  assert.ok(preview?.status === "ready");
+  assert.deepEqual(
+    { ...preview, download: undefined },
+    {
+      status: "ready",
+      existingSeat: 1,
+      correctedSeat: 2,
+      duplicate: "chef",
+      previous: "empath",
+      download: undefined,
+    },
+  );
+  const copy = preview.download("Recover the previous character");
+  assert.ok(copy);
+  assert.equal(game.getSnapshot(), before);
+  assert.equal(storage.readRaw(), bytes);
+  assert.equal(storage.writes, writes);
+  assert.equal(source, duplicateSource());
+  assert.equal(game.previewDuplicateCopy(copy), null, "the copy already imports normally");
+  const repaired = importSavedGame(copy);
+  assert.ok(repaired.ok);
+  assert.equal(repaired.state.players["1"]!.roleId, "chef");
+  assert.equal(repaired.state.players["2"]!.roleId, "empath");
+  assert.deepEqual(
+    repaired.state.journal.entries.slice(0, -1),
+    original.journal.entries.map((entry) => ({ ...entry, undoable: false })),
+  );
+  assert.equal(repaired.state.journal.entries.at(-1)?.type, "manualCorrection");
+  assert.deepEqual(repaired.state.corrections.slice(0, -1), original.corrections);
+  assert.deepEqual(repaired.state.corrections.at(-1), {
+    at: repaired.state.journal.entries.at(-1)!.at,
+    kind: "role",
+    playerId: "2",
+    value: "empath",
+    reason: "Recover the previous character",
+  });
+  assert.doesNotMatch(
+    JSON.stringify(publicGameView(repaired.state)),
+    /host correction|Recover the previous character|chef|empath/,
+  );
+  const check = replay(repaired.state.journal);
+  assert.ok(check.ok);
+  assert.deepEqual(canonicalState(check.state), canonicalState(repaired.state));
+  assert.equal(
+    game.dispatch(command(game, { type: "importGame", payload: { text: copy } })).status,
+    "allowed",
+  );
+  assert.equal(game.canUndo(), false);
+  assert.equal(
+    game.dispatch(command(game, { type: "setNotes", payload: { notes: "after import" } })).status,
+    "allowed",
+  );
+  const loaded = store(storage).game;
+  assert.equal(loaded.loadStatus.ok, true);
+  assert.equal(loaded.state.notes, "after import");
+  assert.equal(loaded.state.players["2"]!.roleId, "empath");
+  assert.equal(loaded.canUndo(), false);
+  assert.equal(storage.backupText, null);
+});
+
+test("a blocked local save survives reload, explicit copy and a competing tab (#893)", () => {
+  const original = JSON.stringify({
+    ...JSON.parse(duplicateSource()).game,
+    revision: 3,
+    updatedAt: "2026-12-12T12:34:00.000Z",
+  });
+  const storage = memoryStorage(original);
+  for (let i = 0; i < 2; i++) {
+    const { game } = store(storage);
+    assert.equal(game.loadStatus.ok, false);
+    assert.equal(game.getSnapshot().duplicateSave, true);
+    assert.equal(game.hasLocalChanges(), false, "offline updates cannot auto-save the fallback");
+    const preview = game.previewDuplicateCopy();
+    assert.ok(preview?.status === "ready");
+    assert.ok(preview.download("recovery"));
+    assert.equal(storage.readRaw(), original);
+    assert.equal(storage.backupText, original);
+    assert.equal(storage.writes, 0);
+    if (i === 1) {
+      const other = JSON.stringify(createGame(7));
+      storage.values.set(KEY, other);
+      assert.equal(preview.download("stale copy"), null);
+      assert.equal(storage.readRaw(), other);
+    }
+    game.dispose();
+  }
+});
+
+test("a backup retry must not overwrite a rejected duplicate with the placeholder (#893)", () => {
+  const source = JSON.stringify(JSON.parse(duplicateSource()).game);
+  const storage = memoryStorage(source);
+  let blocked = true;
+  const game = createGameStore({
+    ...ports(storage),
+    storage: { ...storage, backup: (text) => (blocked ? null : storage.backup(text)) },
+  });
+  assert.equal(game.hasLocalChanges(), true);
+  assert.equal(game.persist().ok, false);
+  assert.equal(game.getSnapshot().duplicateSave, true);
+  blocked = false;
+  assert.equal(game.persist().ok, true);
+  assert.equal(game.hasLocalChanges(), false);
+  assert.equal(game.previewDuplicateCopy()?.status, "ready");
+  assert.equal(storage.backupText, source);
+  assert.equal(storage.readRaw(), source);
+  assert.equal(storage.writes, 0);
+});
+
+test("no copy for malformed, divergent or later history and no recovery for ordinary saves (#893)", () => {
+  const input = JSON.parse(duplicateSource()).game as GameState;
+  const { game, storage } = store();
+  const before = game.getSnapshot();
+  const earlier = replay({ ...input.journal, entries: input.journal.entries.slice(0, -1) });
+  assert.ok(earlier.ok);
+  assert.equal(game.previewDuplicateCopy(exportSavedGame(earlier.state)), null);
+  assert.equal(game.previewDuplicateCopy("not a game"), null);
+  const invalid = [
+    (s: GameState) => (s.journal.base = null),
+    (s: GameState) => s.journal.entries.pop(),
+    (s: GameState) => (s.journal.entries[2]!.fingerprint = "mismatch"),
+    (s: GameState) => (s.journal.entries[2]!.rulesetVersion = "unsupported"),
+    (s: GameState) => (s.players["2"]!.shownRoleId = "imp"),
+    (s: GameState) => (s.notes = "divergent snapshot"),
+    (s: GameState) => s.corrections.splice(0),
+    (s: GameState) => (s.journal.entries[0]!.payload = null),
+    (s: GameState) => (s.players["3"]!.roleId = "chef"),
+    (s: GameState) => s.order.push("1"),
+    (s: GameState) =>
+      assert.equal(
+        applyCommand(s, { id: "later", type: "setNotes", payload: { notes: "later" } }).status,
+        "allowed",
+      ),
+  ];
+  for (const mutate of invalid) {
+    const s = clone(input);
+    mutate(s);
+    const text = exportSavedGame(s);
+    assert.notEqual(game.previewDuplicateCopy(text)?.status, "ready", mutate.toString());
+    assert.equal(game.importGame(text).ok, false);
+  }
+  assert.equal(storage.writes, 0);
+  assert.equal(game.getSnapshot(), before);
+});
+
 test("the store loads a saved game through the codec", () => {
   const saved = createGame(7);
   saved.players["1"].name = "Alice";
