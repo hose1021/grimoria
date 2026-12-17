@@ -68,7 +68,7 @@ export function replay(journal: GameJournal, runtime: Runtime = defaultRuntime):
 
   const events: DomainEvent[] = [];
   for (const entry of journal.entries) {
-    const result = applyCommand(state, commandOf(entry), runtime);
+    const result = applyCommand(state, commandOf(entry), runtime, "replay");
     if (result.status !== "allowed") {
       return {
         ok: false,

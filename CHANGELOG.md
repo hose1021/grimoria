@@ -6,6 +6,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Restore older games where the Dreamer was shown a character outside the script, without offering that choice on new turns (#887).
+
 ## [1.0.0] - 2026-12-17
 
 ### Fixed
