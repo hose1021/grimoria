@@ -872,11 +872,10 @@ export function infoPayload(info: StepInfo | null | undefined): Record<string, u
  * way (Chef r3193, Example 4), so it is a registration.
  */
 export function givenLabelKey(info: StepInfo): "falseInfo" | "registration" | "ui.hostAnswer" {
-  if (info.impaired) return "falseInfo";
+  if (info.impaired || info.falsifiedSuffix) return "falseInfo";
   if (info.hostAnswer) return "ui.hostAnswer";
   if (info.kind === "player") return "ui.hostAnswer";
   if (info.kind === "alignment") return "ui.hostAnswer";
-  if (info.falsifiedSuffix) return "falseInfo";
   return "registration";
 }
 

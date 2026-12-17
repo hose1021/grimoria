@@ -1559,6 +1559,8 @@ export default {
   "note.bmr.pukka":
     "Choose a player: they are poisoned. The engine resolves the previous victim's death and applies the new poison.",
   "note.bmr.grandmotherDeath": "The Demon killed the grandchild. The Grandmother dies.",
+  "note.carousel.bountyhunterFalse":
+    "Vortox: show the Bounty Hunter a player who currently registers as good.",
   "note.carousel.bountyhunter": "Show the Bounty Hunter one evil player.",
   "note.carousel.general": "Ask the Storyteller which side is winning.",
   "note.carousel.balloonist":

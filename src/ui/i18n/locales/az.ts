@@ -1544,6 +1544,8 @@ export default {
   "note.bmr.pukka":
     "Oyunçu seçin: zəhərlənir. Mühərrik əvvəlki qurbanın ölümünü həll edib yeni zəhəri tətbiq edir.",
   "note.bmr.grandmotherDeath": "Demon nəvəni öldürdü. Nənə ölür.",
+  "note.carousel.bountyhunterFalse":
+    "Vortoks: Baş ovçusuna hazırda yaxşı sayılan oyunçunu göstərin.",
   "note.carousel.bountyhunter": "Baş ovçusuna bir pis oyunçu göstərin.",
   "note.carousel.general": "Hekayəçidən soruşun: hansı tərəf qazanır?",
   "note.carousel.balloonist":
