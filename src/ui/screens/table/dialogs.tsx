@@ -21,6 +21,7 @@ import {
   grimoirePairs,
   guideForStep,
   previewIdentity,
+  rejectionOf,
   rejectionText,
   roleNameOf,
   cardRoleId,
@@ -1040,6 +1041,7 @@ function CorrectionDialog({ view }: { view: TableView }) {
   const { state, drafts, ports, actions } = view;
   const t = ports.strings.t;
   const players = orderedPlayers(state);
+  const [failure, setFailure] = useState("");
   const current = drafts.correction;
   if (!current) return null;
   const stillCurrent = () => {
@@ -1048,7 +1050,10 @@ function CorrectionDialog({ view }: { view: TableView }) {
     return false;
   };
   const selected = playerById(state, current.playerId);
-  const update = (patch: Partial<typeof current>) => drafts.setCorrection({ ...current, ...patch });
+  const update = (patch: Partial<typeof current>) => {
+    setFailure("");
+    drafts.setCorrection({ ...current, ...patch });
+  };
   const apply = () => {
     if (!stillCurrent()) return;
     if (!current.reason.trim()) {
@@ -1077,6 +1082,11 @@ function CorrectionDialog({ view }: { view: TableView }) {
                   : { kind: "clear-winner" as const, reason: current.reason };
     const result = actions.run({ type: "manualCorrection", payload: { change } });
     if (result.status === "allowed") actions.closeOverlay();
+    else {
+      // The host cannot see the table's rejection banner behind the modal.
+      setFailure(rejectionText(rejectionOf(result), t));
+      actions.dismissRejection();
+    }
   };
   return (
     <ShellDialog
@@ -1086,21 +1096,28 @@ function CorrectionDialog({ view }: { view: TableView }) {
       description={t("correctionHint")}
       closeLabel={t("close")}
       footer={
-        <div className={`${INLINE} mt-3`}>
-          <button
-            className="btn btn--accent"
-            type="button"
-            data-act="apply-correction"
-            onClick={apply}
-          >
-            {t("apply")}
-          </button>
-          <DialogClose>
-            <button className="btn" type="button" data-act="close" onClick={actions.closeOverlay}>
-              {t("cancel")}
+        <>
+          {failure ? (
+            <p role="alert" className={WARNING}>
+              {failure}
+            </p>
+          ) : null}
+          <div className={`${INLINE} mt-3`}>
+            <button
+              className="btn btn--accent"
+              type="button"
+              data-act="apply-correction"
+              onClick={apply}
+            >
+              {t("apply")}
             </button>
-          </DialogClose>
-        </div>
+            <DialogClose>
+              <button className="btn" type="button" data-act="close" onClick={actions.closeOverlay}>
+                {t("cancel")}
+              </button>
+            </DialogClose>
+          </div>
+        </>
       }
     >
       <label className={FIELD_BOX}>
