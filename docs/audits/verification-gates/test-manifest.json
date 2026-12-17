@@ -7052,6 +7052,21 @@
       "name": "manual-only mode is rejected for a same-edition script (SYS-SCRIPTS-10)"
     },
     {
+      "key": "src/core/engine/marionette-small-import.test.ts::a damaged small Marionette backup cannot use the pending-wake exception",
+      "file": "src/core/engine/marionette-small-import.test.ts",
+      "name": "a damaged small Marionette backup cannot use the pending-wake exception"
+    },
+    {
+      "key": "src/core/engine/marionette-small-import.test.ts::an unplayed small Marionette save restores only the Librarian wake and can continue to the Chef (CAR-MARIONETTE-01, SYS-PRIVACY-01)",
+      "file": "src/core/engine/marionette-small-import.test.ts",
+      "name": "an unplayed small Marionette save restores only the Librarian wake and can continue to the Chef (CAR-MARIONETTE-01, SYS-PRIVACY-01)"
+    },
+    {
+      "key": "src/core/engine/marionette-small-import.test.ts::small Marionette saves after the Chef or Empath are not rewritten as an unplayed night",
+      "file": "src/core/engine/marionette-small-import.test.ts",
+      "name": "small Marionette saves after the Chef or Empath are not rewritten as an unplayed night"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::a certified mixed pool keeps the Godfather card and places it after its step (MIXED-REVEAL-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a certified mixed pool keeps the Godfather card and places it after its step (MIXED-REVEAL-01)"

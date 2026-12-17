@@ -1,9 +1,13 @@
 import type { GameJournal, GameState } from "../model/types.ts";
 import { importGame } from "../model/state.ts";
 import type { ClockPort } from "../model/ports.ts";
-import { canonicalState } from "./command-state.ts";
+import { canonicalState, fingerprintOf } from "./command-state.ts";
 import { OLD_INTRO_KEY, oldMarionetteRecipient } from "./legacy-marionette.ts";
-import { RULESET_VERSION, SV_COMMAND_CONTRACTS_RULESET_VERSION } from "./command-versions.ts";
+import {
+  HARPY_MADNESS_RULESET_VERSION,
+  RULESET_VERSION,
+  SV_COMMAND_CONTRACTS_RULESET_VERSION,
+} from "./command-versions.ts";
 import { isHistoricalIntro, legacyMarionetteQueue, replay } from "./replay.ts";
 
 const NON_REPRODUCING = "The journal does not reproduce the saved state.";
@@ -14,15 +18,88 @@ const AMBIGUOUS_DRAFT =
   RULESET_VERSION +
   ".";
 
-function hasOldPendingIntro(state: GameState): boolean {
+function unplayedSmallMarionette(state: GameState): string | null {
+  if (
+    state.phase !== "night" ||
+    state.night.number !== 1 ||
+    (state.order.length !== 5 && state.order.length !== 6) ||
+    state.night.queue.some(
+      (step) =>
+        step.done || step.skipped || step.system === "minioninfo" || step.system === "demoninfo",
+    )
+  )
+    return null;
+  const hidden = state.order.find((id) => state.players[id]?.roleId === "marionette");
+  return hidden && state.players[hidden]?.shownRoleId ? hidden : null;
+}
+
+// On a small table no introduction was ever due. A still-unplayed v0.22.3
+// queue omitted the masked role's wake, not a recorded player decision.
+function matchesPendingSmallMarionette(
+  state: GameState,
+  modern: GameState,
+  hidden: string,
+): boolean {
+  if (
+    unplayedSmallMarionette(modern) !== hidden ||
+    state.night.queue.some((step) => step.actorId === hidden)
+  )
+    return false;
+  const { entries } = state.journal;
+  let start = entries.length - 1;
+  while (
+    start >= 0 &&
+    entries[start]?.type !== "startGame" &&
+    entries[start]?.type !== "startNight"
+  )
+    start--;
+  if (
+    start < 0 ||
+    entries[start]?.rulesetVersion !== HARPY_MADNESS_RULESET_VERSION ||
+    entries
+      .slice(start + 1)
+      .some((entry) => entry.type !== "setNotes" && entry.type !== "setReviewOpen") ||
+    entries.some(
+      (entry) =>
+        entry.fingerprint !==
+        fingerprintOf(
+          {
+            id: entry.id,
+            type: entry.type,
+            payload: entry.payload || {},
+          },
+          entry.rulesetVersion,
+        ),
+    )
+  )
+    return false;
+  const wakes = modern.night.queue.filter(
+    (step) =>
+      step.kind === "role" &&
+      step.actorId === hidden &&
+      step.roleId === modern.players[hidden]?.shownRoleId,
+  );
+  if (wakes.length !== 1) return false;
+  const old = {
+    ...modern,
+    night: { ...modern.night, queue: modern.night.queue.filter((step) => step !== wakes[0]) },
+  };
+  return JSON.stringify(canonicalState(old)) === JSON.stringify(canonicalState(state));
+}
+
+function hasOldPendingMarionetteWake(state: GameState): boolean {
+  const hidden = unplayedSmallMarionette(state);
+  if (hidden) return !state.night.queue.some((step) => step.actorId === hidden);
   const demon = state.night.queue.find((step) => step.system === "demoninfo");
   return Boolean(demon && oldMarionetteRecipient(state, demon, false));
 }
 
-// v0.22.3 did not record a command for a prompt that was still pending.
-// Rebuild its exact old queue from the replay, not from the supplied actors.
-// Only an exact match may continue with the safe v0.22.4 wake order.
-function matchesPendingIntro(state: GameState, modern: GameState): boolean {
+// Rebuild the v0.22.3 queue from replay, not from the supplied actors.
+// A prompt that was still pending may use the corrected wake order only
+// if the old queue exactly reproduces the supplied canonical state.
+function matchesPendingMarionetteWake(state: GameState, modern: GameState): boolean {
+  const hidden = unplayedSmallMarionette(state);
+  if (hidden) return matchesPendingSmallMarionette(state, modern, hidden);
   const shared = modern.night.queue.some((step) => step.system === "minioninfo");
   const legacy = legacyMarionetteQueue(modern, shared);
   if (!legacy) return false;
@@ -69,9 +146,9 @@ export function importPlayableGame(
   const imported = importGame(value, ports);
   if (!imported.ok) return imported;
   const { state } = imported;
-  if (state.journal?.base && hasOldPendingIntro(state)) {
+  if (state.journal?.base && hasOldPendingMarionetteWake(state)) {
     const modern = replay(state.journal);
-    if (modern.ok && matchesPendingIntro(state, modern.state))
+    if (modern.ok && matchesPendingMarionetteWake(state, modern.state))
       state.night.queue = modern.state.night.queue;
   } else {
     const verified = verifiedSharedIntro(state);
@@ -98,7 +175,9 @@ export function journalIntegrity(state: GameState): string | null {
   const replayed = replay(journal);
   if (!replayed.ok) return ambiguous ? AMBIGUOUS_DRAFT : replayed.error;
   if (JSON.stringify(canonicalState(replayed.state)) !== JSON.stringify(canonicalState(state))) {
-    return hasOldPendingIntro(state) && matchesPendingIntro(state, replayed.state) ? null : failure;
+    return hasOldPendingMarionetteWake(state) && matchesPendingMarionetteWake(state, replayed.state)
+      ? null
+      : failure;
   }
   return null;
 }

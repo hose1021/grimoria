@@ -12,6 +12,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- Restore five- and six-player Marionette games saved in v0.22.3 before any first-night action, so the Marionette wakes as the character they were shown. Backups with first-night actions already recorded are not adapted by this fix (#904).
 - Recover v0.22.3 first-night saves where the Marionette and another Minion shared an introduction. Preserve cards already shown and correct pending private handoffs without rewriting the original backup (#902).
 - Do not wake the Sage for an extra death the Storyteller records on the Pit-Hag-created Demon's optional wake. New games use `tb-bmr-snv-2026-12-17.6`; earlier journals keep the recorded source and wake (#892).
 - Wake a character gained during a mixed night in its remaining official slot, using its own ability controls. The Pit-Hag's existing Demon-creation choices stay unchanged, as do published journals (#894).
