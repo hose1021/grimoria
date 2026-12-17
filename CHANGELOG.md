@@ -8,6 +8,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- Do not wake the Sage for an extra death the Storyteller records on the Pit-Hag-created Demon's optional wake. New games use `tb-bmr-snv-2026-12-17.3`; earlier journals keep the recorded source and wake (#892).
 - Keep earlier reveals when importing a saved game, so the Balloonist still sees a different character type and the Bounty Hunter still wakes after a known evil player dies. Undo stops at the imported position (#890).
 
 ## [1.0.0] - 2026-12-17
