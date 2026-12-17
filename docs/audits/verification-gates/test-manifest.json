@@ -2457,6 +2457,16 @@
       "name": "the day threshold is the independent ceil(living / 2) rule for 5..15 seats"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a backup retry must not overwrite a rejected duplicate with the placeholder (#893)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a backup retry must not overwrite a rejected duplicate with the placeholder (#893)"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::a blocked local save survives reload, explicit copy and a competing tab (#893)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a blocked local save survives reload, explicit copy and a competing tab (#893)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a command applied before a reload is not applied twice after it",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a command applied before a reload is not applied twice after it"
@@ -2495,6 +2505,11 @@
       "key": "src/application/store/create-game-store.test.ts::a dispatch from a tab whose disk moved cannot publish or overwrite",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a dispatch from a tab whose disk moved cannot publish or overwrite"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::a failed confirmed copy import keeps its protected source across quota retries (#893)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a failed confirmed copy import keeps its protected source across quota retries (#893)"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::a failed direct save publishes only the save status, not a revision",
@@ -2682,6 +2697,11 @@
       "name": "a retired mixed Pit-Hag draft is refused without changing the table or file"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a role whose earlier identity affects play cannot be restored by an ordinary correction (#893)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a role whose earlier identity affects play cannot be restored by an ordinary correction (#893)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a save with the pre-gate Witch effect id loads and stays undoable (SNV-WITCH-01)",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a save with the pre-gate Witch effect id loads and stays undoable (SNV-WITCH-01)"
@@ -2705,6 +2725,11 @@
       "key": "src/application/store/create-game-store.test.ts::a valid repair remains usable while the previous damaged bytes are waiting for backup space",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a valid repair remains usable while the previous damaged bytes are waiting for backup space"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::a verified v0.20.0 duplicate yields a private copy, never a silent replacement (#893)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a verified v0.20.0 duplicate yields a private copy, never a silent replacement (#893)"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::an accepted command persists, publishes once and advances the revision",
@@ -2797,6 +2822,11 @@
       "name": "damage reported by another window keeps the playable game, its export and its undo history"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::duplicate recovery follows external primaries, not ordinary storage errors (#893)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "duplicate recovery follows external primaries, not ordinary storage errors (#893)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::export and import round-trip the canonical state and the journal",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "export and import round-trip the canonical state and the journal"
@@ -2825,6 +2855,11 @@
       "key": "src/application/store/create-game-store.test.ts::legacy run undo restores the loaded undo floor",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "legacy run undo restores the loaded undo floor"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::no copy for malformed, divergent or later history and no recovery for ordinary saves (#893)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "no copy for malformed, divergent or later history and no recovery for ordinary saves (#893)"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::one dispatch executes one command draft and an idempotent retry executes none",
@@ -12812,6 +12847,11 @@
       "key": "scripts/browser-check.ts::drunk-slayer",
       "file": "scripts/browser-check.ts",
       "name": "drunk-slayer"
+    },
+    {
+      "key": "scripts/browser-check.ts::duplicate-save-recovery",
+      "file": "scripts/browser-check.ts",
+      "name": "duplicate-save-recovery"
     },
     {
       "key": "scripts/browser-check.ts::evil-twin-card",
