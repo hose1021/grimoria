@@ -7,6 +7,7 @@ import {
   livingPlayers,
   orderedPlayers,
   playerById,
+  realTeamOf,
 } from "../../../core/model/state.ts";
 import {
   ALL_ROLES as RULE_ROLES,
@@ -267,6 +268,34 @@ export function canMarkStepDeaths(
   return !orderedPlayers(state).some(
     (player) => hasAbility(player, draftedRole) || player.used?.philosopherAbility === draftedRole,
   );
+}
+
+/** Use the real command preview: an allowed no-op (e.g. an in-play
+ * character or poisoned Pit-Hag) emits no role change. */
+export function pitHagDemonAlignment(
+  stepRoleId: RoleId | null | undefined,
+  target: Player | null,
+  roleId: RoleId | null | undefined,
+  preview: () => PreviewOutcome,
+): "good" | "evil" | null {
+  if (stepRoleId !== "pithag" || !target || !roleId || roleTeam(roleId) !== "demon") return null;
+  const alignment = realTeamOf(target);
+  if (alignment !== "good" && alignment !== "evil") return null;
+  const outcome = preview();
+  if (outcome.status !== "allowed") return null;
+  const events = outcome.events?.filter((event) => event.payload.playerId === target.id) ?? [];
+  const newRole = events.some(
+    (event) => event.type === "player.role_changed" && event.payload.to === roleId,
+  );
+  const changedTeam = events.some(
+    (event) => event.type === "player.team_changed" && event.payload.to !== alignment,
+  );
+  return newRole && !changedTeam ? alignment : null;
+}
+
+/** The Storyteller label uses the real role and team, never the shown token. */
+export function hasGoodDemonBadge(player: Player): boolean {
+  return roleTeam(player.roleId || "") === "demon" && realTeamOf(player) === "good";
 }
 
 /**

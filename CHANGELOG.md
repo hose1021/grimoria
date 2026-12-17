@@ -8,6 +8,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Changed
 
+- Show the Storyteller which side a new Demon keeps before confirming the Pit-Hag's choice, and mark real good Demons on the private table (#916).
 - Give the Savant information aloud and confirm the visit once, without typing statements or identifying the truth. Review the Cerenovus with two buttons, then decide separately whether a breach warrants execution (#898).
 
 ### Fixed
