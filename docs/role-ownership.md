@@ -36,7 +36,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `alsaahir` | carousel | capability:day-action | day.ts×3 | CAR-ALSAAHIR-01 (verified, r3386) | capability + engine reference |
 | `artist` | snv | capability:day-action | day.ts×2 | SNV-ARTIST-01 (host-choice, r3348) | capability + engine reference |
 | `assassin` | bmr | capability:night-step | bmr.ts×5 | BMR-ASSASSIN-01 (verified, r3273)<br>BMR-ASSASSIN-02 (verified, r3273) | capability + engine reference |
-| `balloonist` | carousel | capability:night-step, capability:information | model/state.ts×2 | CAR-BALLOONIST-01 (verified, r3392) | capability + engine reference |
+| `balloonist` | carousel | capability:night-step, capability:information | model/state.ts×2, information.ts×1, information-facts.ts×1 | CAR-BALLOONIST-01 (verified, r3392) | capability + engine reference |
 | `banshee` | carousel | — | night.ts×1 | CAR-BANSHEE-01 (verified, r3395) | engine branch |
 | `barber` | snv | capability:night-step, capability:death-step | sv.ts×5 | SNV-BARBER-01 (verified, r3341)<br>SNV-BARBER-02 (verified, r3341)<br>SNV-BARBER-03 (verified, r3341)<br>SNV-BARBER-04 (verified, r3341) | capability + engine reference |
 | `baron` | tb | — | — | TB-BARON-01 (verified, r3268) | declarative (shared mechanic) |
@@ -84,7 +84,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `oracle` | snv | capability:night-step, capability:information | sv.ts×2 | SNV-ORACLE-01 (verified, r3358) | capability + engine reference |
 | `pacifist` | bmr | capability:execution | day.ts×1 | BMR-PACIFIST-01 (host-choice, r3290) | capability + engine reference |
 | `philosopher` | snv | capability:night-step | day.ts×1, sv.ts×10 | SNV-PHILOSOPHER-01 (verified, r3351)<br>SNV-PHILOSOPHER-02 (verified, r3351) | capability + engine reference |
-| `pithag` | snv | capability:night-step, capability:transformation | sv.ts×9 | SNV-PITHAG-01 (verified, r3326) | capability + engine reference |
+| `pithag` | snv | capability:night-step, capability:transformation | sv.ts×11 | SNV-PITHAG-01 (verified, r3326) | capability + engine reference |
 | `plaguedoctor` | carousel | — | night.ts×1 | CAR-PLAGUEDOCTOR-01 (host-choice, r3455) | engine branch |
 | `po` | bmr | capability:night-step | night.ts×2, bmr.ts×6 | BMR-PO-01 (verified, r3266) | capability + engine reference |
 | `poisoner` | tb | capability:night-step | — | TB-POISONER-01 (verified, r3234) | capability |

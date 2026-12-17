@@ -96,7 +96,7 @@ export function stepContext(
   // selected seat. Keep it off both the handoff card and the command.
   const storedGiven = drafts.givens.get(draftKey);
   const given =
-    step.roleId === "bountyhunter" &&
+    (step.roleId === "bountyhunter" || info.sameBalloonistType) &&
     info.falsifiedSuffix &&
     (storedGiven?.kind !== "player" ||
       storedGiven.answerText ||
@@ -137,7 +137,13 @@ export function stepContext(
   const needsChoices =
     step.roleId === "alhadikhia" && selected.some((id) => typeof liveChoices[id] !== "boolean");
   const poisonChoices =
-    step.roleId === "vigormortis" ? poisonChoicesProjection(state, deaths, redirect) : [];
+    step.roleId === "vigormortis"
+      ? poisonChoicesProjection(
+          state,
+          step.arbitraryDeaths ? deaths.filter((id) => selected.includes(id)) : deaths,
+          redirect,
+        )
+      : [];
   const storedPoison = drafts.bmrPoison.get(draftKey);
   const needsPoisonChoice = targetsMayor && poisonChoices.length > 1;
   const poisonId =

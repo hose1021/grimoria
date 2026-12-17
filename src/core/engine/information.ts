@@ -28,6 +28,8 @@ export type InfoResult = {
   shown?: { playerId: string; roleId: RoleId | null }[];
   /** Runs of false information end with the shared Storyteller suffix. */
   falsifiedSuffix?: boolean;
+  /** The Vortox forces a same-type player choice, never a free-text answer. */
+  sameBalloonistType?: boolean;
   /** An impaired actor may receive false or true information; not mandatory. */
   mayBeFalseSuffix?: boolean;
   missing?: boolean;
@@ -48,7 +50,13 @@ import { oldMarionetteRecipient } from "./legacy-marionette.ts";
 
 import { nightAt } from "./context.ts";
 import { isImpaired } from "./effects.ts";
-import { alignmentOf, characterChoices, informationFacts } from "./information-facts.ts";
+import { registrationError } from "./host-choice.ts";
+import {
+  alignmentOf,
+  characterChoices,
+  informationFacts,
+  previousBalloonistType,
+} from "./information-facts.ts";
 export {
   alignmentOf,
   registersAsDemon,
@@ -69,6 +77,7 @@ import {
   answersZeroForAnyRole,
   falsifiesForeignVortoxInfo,
   filtersBountyHunterAnswers,
+  filtersBalloonistAnswers,
   revalidatesLibrarianZero,
 } from "./command-versions.ts";
 import { svInfoForStep, vortoxFalsifies } from "./sv.ts";
@@ -358,6 +367,16 @@ function isTrueAnswer(info: InfoResult, option: unknown): boolean {
   return info.roleId != null && String(option) === String(info.roleId);
 }
 
+/** No previous reveal means there is no type to compare. Leave the first wake alone. */
+export function vortoxBalloonistType(state: GameState, step: NightStep, version?: string) {
+  return step.roleId === "balloonist" &&
+    state.night.number > 1 &&
+    filtersBalloonistAnswers(version) &&
+    vortoxFalsifies(state, step.roleId)
+    ? previousBalloonistType(state)
+    : null;
+}
+
 /**
  * Vortox r3316: "Townsfolk abilities yield false info." The Sects & Violets
  * path falsifies its own answers. This guard covers a Trouble Brewing or Bad
@@ -376,6 +395,25 @@ function crossEditionVortoxInfo(
   const role = step.roleId;
   if (!role || step.sv) return info;
   if (!falsifiesForeignVortoxInfo(ports.rulesetVersion)) return info;
+  // Balloonist r3392: every different type would be true. Vortox r3316
+  // requires the same type even when the Balloonist is drunk or poisoned.
+  const required = vortoxBalloonistType(state, step, ports.rulesetVersion);
+  if (required) {
+    const registrations = options.registrations ?? step.registrations ?? {};
+    return {
+      kind: "player",
+      impaired: info.impaired ?? false,
+      needsChoice: true,
+      options: state.order.filter((id) => {
+        const type = registrations[id];
+        if (type && !registrationError(state, { [id]: type }, required)) return true;
+        return roleTeam(state.players[id]?.roleId ?? "") === required;
+      }),
+      sameBalloonistType: true,
+      falsifiedSuffix: true,
+      mayBeFalseSuffix: false,
+    };
+  }
   if (!["number", "yes-no", "one-of-two", "character", "player"].includes(info.kind)) return info;
   if (!vortoxFalsifies(state, role)) return info;
   // Ask the role's own impaired branch for every value it may show, then drop

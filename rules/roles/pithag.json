@@ -84,6 +84,18 @@
         {
           "file": "src/core/roles/pithag/role.test.ts",
           "name": "a healthy Pit-Hag replaces the player's character when it is not in play, and nothing happens otherwise (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "only a Demon attack wakes the Sage, not an extra Pit-Hag death on either step (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "extra Pit-Hag deaths do not borrow a Demon's protection checks or kill effects (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/ui/screens/table/step-context.test.ts",
+          "name": "a Pit-Hag-created Demon leaves the death decision to the host (SNV-PITHAG-01)"
         }
       ]
     }

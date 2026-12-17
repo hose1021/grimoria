@@ -120,6 +120,7 @@ import {
   perHolderJugglerDays,
   protectsFromDemonHarm,
   queuesChangeReveals,
+  attributesPitHagDeaths,
   queuesCreatedDemonWake,
   usesMixedReplacementOrder,
   queuesTokenReveals,
@@ -2313,6 +2314,19 @@ export function recordSvOutcome(
     };
   }
   const demon = DEMON_ROLES.has(step.roleId || "");
+  // Pit-Hag r3326: additional deaths are Pit-Hag attacks. Only separate
+  // unambiguous off-target deaths on this optional wake. A normal Mayor
+  // redirect remains a Demon attack, and earlier journals keep their source.
+  const separate = demon && step.arbitraryDeaths && attributesPitHagDeaths(ports.rulesetVersion);
+  const isExtra = (id: string) => separate && !step.targetIds?.includes(id);
+  const creator = separate
+    ? state.night.queue.find(
+        (candidate) =>
+          candidate.roleId === "pithag" &&
+          candidate.canKill &&
+          candidate.targetIds?.includes(step.actorId ?? ""),
+      )
+    : null;
   const chosenId = step.targetIds?.[0];
   const currentRedirect = resolvesSvMayorRedirect(ports.rulesetVersion);
   const needsRedirect = Boolean(
@@ -2344,7 +2358,12 @@ export function recordSvOutcome(
   // States r1039: a drunk or poisoned player has no ability, so a poisoned
   // Demon cannot kill anyone. The BMR path already enforces this; the S&V
   // outcome path is the only kill writer for its Demons.
-  if (demon && step.actorId && deathIds.length && isImpaired(state, step.actorId, at)) {
+  if (
+    demon &&
+    step.actorId &&
+    deathIds.some((id) => !isExtra(id)) &&
+    isImpaired(state, step.actorId, at)
+  ) {
     return {
       ok: false,
       errorCode: "error.52",
@@ -2355,8 +2374,8 @@ export function recordSvOutcome(
     const chosenTargets = Array.isArray(step.targetIds) ? step.targetIds.map(String) : [];
     // Fang Gu r3320: "Each night*, choose a player: they die." The Sects &
     // Violets outcome may only repeat the chosen target, and at most the
-    // number the step allows. A Demon the Pit-Hag created may kill any players
-    // that night (Pit-Hag r3326: "you may choose any players to kill").
+    // number the step allows. The Storyteller may record additional
+    // deaths on the Pit-Hag-created Demon's optional wake (Pit-Hag r3326).
     if (!step.arbitraryDeaths && deathIds.some((id) => !chosenTargets.includes(id))) {
       return {
         ok: false,
@@ -2413,13 +2432,14 @@ export function recordSvOutcome(
   if (needsRedirect && redirectId && chosenId) {
     deathIds = [redirectId === "none" ? chosenId : redirectId];
   }
+  const attackId = deathIds.find((id) => !isExtra(id));
   // "Minions you kill ... poison 1 Townsfolk neighbor" (Vigormortis r3318).
   // The legal neighbours are the nearest Townsfolk on each side; the host may
   // name either one, otherwise the clockwise nearest is the default.
   let poisonId: string | null = null;
   let poisonedMinionId: string | null = null;
   if (step.roleId === "vigormortis") {
-    const target = deathIds[0] ? playerById(state, deathIds[0]) : null;
+    const target = attackId ? playerById(state, attackId) : null;
     if (redirectId && options.poisonId != null && roleTeam(target?.roleId || "") !== "minion") {
       return { ok: false, errorCode: "error.56", error: "Выберите Горожанина-соседа." };
     }
@@ -2449,7 +2469,7 @@ export function recordSvOutcome(
   let jumped = false;
   if (step.roleId === "fanggu") {
     const oldDemon = step.actorId ? playerById(state, step.actorId) : null;
-    const target = deathIds[0] ? playerById(state, deathIds[0]) : null;
+    const target = attackId ? playerById(state, attackId) : null;
     if (
       oldDemon &&
       target &&
@@ -2507,12 +2527,15 @@ export function recordSvOutcome(
       reconcilePhilosopherDrunk(state);
     }
   }
-  if (!jumped) {
+  if (!jumped || separate) {
     for (const id of deathIds) {
+      const extra = isExtra(id);
+      if (jumped && !extra) continue;
+      const attackerId = extra ? creator?.actorId : step.actorId;
       // Monk r3257: a protected player is safe from the Demon tonight. The
       // BMR-Fool/Tea Lady/Sailor protections are in `kill`; the Monk's generic
       // protection is not a BMR role, so the S&V death writer checks it here.
-      if (demon && protectionFor(state, id, at)) {
+      if (demon && !extra && protectionFor(state, id, at)) {
         addLog(
           state,
           {
@@ -2533,12 +2556,12 @@ export function recordSvOutcome(
         "ability",
         at,
         {
-          demon,
-          ability: step.roleId || "",
-          ...(step.actorId && recordsAttackSource(ports.rulesetVersion)
-            ? { attackerId: step.actorId }
-            : {}),
-          ...(step.roleId === "vigormortis" && enforcesSvCommandContracts(ports.rulesetVersion)
+          demon: demon && !extra,
+          ability: extra ? "pithag" : step.roleId || "",
+          ...(attackerId && recordsAttackSource(ports.rulesetVersion) ? { attackerId } : {}),
+          ...(!extra &&
+          step.roleId === "vigormortis" &&
+          enforcesSvCommandContracts(ports.rulesetVersion)
             ? { killerBinding: true }
             : {}),
         },

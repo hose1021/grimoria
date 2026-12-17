@@ -34,6 +34,7 @@ export {
   fortuneTellerYes,
   characterChoices,
   infoForStep,
+  vortoxBalloonistType,
 } from "./information.ts";
 export { jugglerRecordFor } from "../model/juggler.ts";
 export { executionDeathForDay } from "../model/state.ts";

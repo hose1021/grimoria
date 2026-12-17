@@ -1581,6 +1581,9 @@ export default {
     "Vortox: show the Bounty Hunter a player who currently registers as good.",
   "note.carousel.bountyhunter": "Show the Bounty Hunter one evil player.",
   "note.carousel.general": "Ask the Storyteller which side is winning.",
+  "note.carousel.balloonistFalse":
+    "With the Vortox in play, show the Balloonist a player of the same character type as last night. Do not name the type.",
+  "ui.registerType": "Register this player in the group: {type}",
   "note.carousel.balloonist":
     "Show the Balloonist a player of a different character type than last night.",
   "note.carousel.harpy":

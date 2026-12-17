@@ -539,6 +539,180 @@ test("an impaired Balloonist may be shown any seat (CAR-BALLOONIST-01)", () => {
   );
 });
 
+function secondBalloonistNight({
+  poisoned = "3",
+  previous = "2",
+  registrants = false,
+  version,
+}: { poisoned?: string; previous?: string; registrants?: boolean; version?: string } = {}) {
+  const assignment: Record<string, RoleId> = { ...BALLOONIST_ASSIGNMENT, "5": "vortox" };
+  if (registrants) {
+    assignment["4"] = "spy";
+    assignment["6"] = "recluse";
+  }
+  const game = startGameWith(
+    { ...BALLOONIST_SCRIPT, id: "custom-vox", edition: "custom", roles: Object.values(assignment) },
+    assignment,
+    {},
+    version,
+  );
+  const { state, run } = game;
+  const answer = (step: NightStep) => {
+    const value = infoForStep(state, step).options?.[0];
+    run("completeNightStep", { key: step.key, given: { kind: "number", value } });
+  };
+  for (const step of state.night.queue.slice()) {
+    if (step.roleId === "poisoner") run("completeNightStep", { key: step.key, targetIds: ["3"] });
+    else if (step.roleId === "balloonist") {
+      assert.deepEqual(
+        infoForStep(state, step).options,
+        state.order.slice(1),
+        "first-night options stay unchanged",
+      );
+      run("completeNightStep", { key: step.key, given: { kind: "player", value: previous } });
+    } else if (step.roleId === "spy") run("completeNightStep", { key: step.key });
+    else answer(step);
+  }
+  run("endNight");
+  run("executeByDecision", { playerId: "2" });
+  run("endDay");
+  if (!registrants)
+    run("completeNightStep", { key: stepFor(state, "poisoner").key, targetIds: [poisoned] });
+  run("completeNightStep", { key: stepFor(state, "vortox").key, targetIds: ["2"], deathIds: [] });
+  const empath = stepFor(state, "empath");
+  if (infoForStep(state, empath).needsChoice) answer(empath);
+  else run("completeNightStep", { key: empath.key });
+  return { ...game, step: stepFor(state, "balloonist") };
+}
+
+test("the Vortox Balloonist must show the previous type even if poisoned (CAR-BALLOONIST-01, SNV-VORTOX-02)", () => {
+  for (const poisoned of ["3", "1"]) {
+    const { state, run, runtime, step } = secondBalloonistNight({ poisoned });
+    const info = infoForStep(state, step);
+    assert.equal(info.impaired, poisoned === "1");
+    assert.equal(info.falsifiedSuffix, true);
+    assert.equal(info.needsChoice, true);
+    assert.equal(info.value, undefined);
+    assert.deepEqual(
+      info.options,
+      ["1", "2", "3"],
+      "the executed Chef is still a possible false answer",
+    );
+    const before = structuredClone(state);
+    for (const given of [
+      { kind: "player", value: "4" },
+      { kind: "player", value: "5" },
+      { kind: "number", value: "3" },
+      { kind: "player", value: "3", answerText: "Player 5" },
+    ]) {
+      const result = applyCommand(
+        state,
+        {
+          id: "bad-balloonist-" + given.value,
+          type: "completeNightStep",
+          payload: { key: step.key, given },
+          at: AT,
+        },
+        runtime,
+      );
+      assert.equal(result.status, "requires-storyteller-choice");
+      assert.deepEqual(state, before);
+    }
+    run("completeNightStep", { key: step.key, given: { kind: "player", value: "3" } });
+    assert.equal(stepFor(state, "balloonist").given?.value, "3");
+    assert.equal(journalIntegrity(state), null);
+  }
+});
+
+test("a poisoned Vortox does not reverse the Balloonist restriction (CAR-BALLOONIST-01, SNV-VORTOX-02)", () => {
+  const { state, step } = secondBalloonistNight({ poisoned: "5" });
+  assert.deepEqual(infoForStep(state, step).options, ["4", "5"]);
+  assert.notEqual(infoForStep(state, step).falsifiedSuffix, true);
+});
+
+test("a Vortox Balloonist answer respects explicit Spy and Recluse types (CAR-BALLOONIST-01, SNV-VORTOX-02)", () => {
+  for (const [previous, id, type] of [
+    ["2", "4", "townsfolk"],
+    ["6", "4", "outsider"],
+    ["4", "6", "minion"],
+    ["5", "6", "demon"],
+  ] as const) {
+    const { state, run, step, runtime } = secondBalloonistNight({ registrants: true, previous });
+    const base = infoForStep(state, step);
+    assert.equal(base.needsChoice, true);
+    assert.ok(!base.options?.includes(id));
+    const given = { kind: "player", value: id };
+    const denied = applyCommand(
+      state,
+      { id: "unregistered", type: "completeNightStep", payload: { key: step.key, given }, at: AT },
+      runtime,
+    );
+    assert.equal(denied.status, "requires-storyteller-choice");
+    const registrations = { [id]: type };
+    assert.ok(infoForStep(state, step, { registrations }).options?.includes(id));
+    const impaired = structuredClone(state);
+    poison(impaired, id, "5");
+    assert.ok(!infoForStep(impaired, step, { registrations }).options?.includes(id));
+    const before = structuredClone(impaired);
+    const rejected = applyCommand(
+      impaired,
+      {
+        id: "impaired-registration",
+        type: "completeNightStep",
+        payload: { key: step.key, registrations, given },
+        at: AT,
+      },
+      createRuntime(),
+    );
+    assert.equal(rejected.status, "rejected");
+    assert.deepEqual(impaired, before);
+    run("completeNightStep", { key: step.key, registrations, given });
+    assert.equal(journalIntegrity(state), null);
+    assert.doesNotMatch(JSON.stringify(publicGameView(state)), /registrations|balloonist|vortox/);
+  }
+});
+
+test("the Balloonist compares the registered type again on the third night (CAR-BALLOONIST-01, SNV-VORTOX-02)", () => {
+  const { state, step, run } = secondBalloonistNight({ registrants: true });
+  run("completeNightStep", {
+    key: step.key,
+    registrations: { "4": "townsfolk" },
+    given: { kind: "player", value: "4" },
+  });
+  run("completeNightStep", { key: stepFor(state, "spy").key });
+  run("endNight");
+  run("executeByDecision", { playerId: "3" });
+  run("endDay");
+  run("completeNightStep", { key: stepFor(state, "vortox").key, targetIds: ["2"], deathIds: [] });
+  const next = stepFor(state, "balloonist");
+  assert.deepEqual(
+    infoForStep(state, next).options,
+    ["1", "2", "3"],
+    "last night's registration is not preselected tonight",
+  );
+  run("completeNightStep", { key: next.key, given: { kind: "player", value: "3" } });
+  assert.equal(journalIntegrity(state), null);
+});
+
+test("a pre-fix Balloonist journal naming the Vortox still imports and replays (CAR-BALLOONIST-01, SNV-VORTOX-02)", () => {
+  for (const version of [
+    "tb-bmr-snv-2026-12-16.2",
+    "tb-bmr-snv-2026-12-17",
+    "tb-bmr-snv-2026-12-17.1",
+  ]) {
+    const { state, run, step } = secondBalloonistNight({ version });
+    run("completeNightStep", { key: step.key, given: { kind: "player", value: "5" } });
+    const saved = marionetteStorage();
+    const store = createGameStore(saved.ports());
+    assert.deepEqual(store.importGame(exportGame(state)), { ok: true });
+    const imported = createGameStore(saved.ports());
+    assert.equal(stepFor(imported.state, "balloonist").given?.value, "5");
+    const replayed = replay(imported.state.journal);
+    assert.ok(replayed.ok);
+    assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+  }
+});
+
 test("the Demon's kill awakens the Banshee for two nominations (CAR-BANSHEE-01)", () => {
   const { state, run, runtime } = startGameWith(BANSHEE_SCRIPT, BANSHEE_ASSIGNMENT, {});
   kill(state, "1", "ability", { phase: "night", number: 1 }, { demon: true, ability: "imp" });
@@ -1960,6 +2134,216 @@ test("v0.22.3 and v0.22.4 Marionette journals replay and import without waking t
     assert.deepEqual(playerSnapshot(again.state, 0), playerSnapshot(original, 0));
     assert.equal(playerSnapshot(again.state, 0)?.shownRoleId, "librarian");
     assert.doesNotMatch(JSON.stringify(playerSnapshot(again.state, 0)), /marionette/);
+  }
+});
+
+// Same base, timestamps, command IDs and payloads through each checkpoint.
+// Real 10-seat AL VS AL exports from v0.22.3 (d93923a) and v0.22.4 (8fad996).
+function sharedMarionetteBackup(
+  release: "0223" | "0224",
+  checkpoint: "start" | "minion" | "demon",
+): GameState {
+  const file = new URL(
+    `./fixtures/legacy-shared-marionette-${release}-${checkpoint}-game.json`,
+    import.meta.url,
+  );
+  return JSON.parse(readFileSync(file, "utf8")).game;
+}
+
+test("a shared Marionette introduction needs the actual v0.22.3 or v0.22.4 saved state, not just the journal (CAR-MARIONETTE-01)", () => {
+  for (const checkpoint of ["start", "minion", "demon"] as const) {
+    const old = sharedMarionetteBackup("0223", checkpoint);
+    const modern = sharedMarionetteBackup("0224", checkpoint);
+    assert.deepEqual(old.journal, modern.journal);
+    assert.notDeepEqual(canonicalState(old), canonicalState(modern));
+    for (const source of [modern, old]) {
+      const text = JSON.stringify(source);
+      const saved = marionetteStorage();
+      const game = createGameStore(saved.ports());
+      assert.equal(journalIntegrity(source), null);
+      assert.deepEqual(game.importGame(text), { ok: true });
+      const resumed = createGameStore(saved.ports());
+      const historical = source === old && checkpoint !== "start";
+      const expected = historical ? old : modern;
+      assert.deepEqual(canonicalState(resumed.state), canonicalState(expected));
+      const imported = importPlayableGame(text);
+      assert.ok(imported.ok);
+      assert.deepEqual(canonicalState(imported.state), canonicalState(expected));
+      const { entries } = imported.state.journal;
+      assert.deepEqual(
+        entries.map(({ legacySharedMarionette: _, ...entry }) => entry),
+        source.journal.entries,
+      );
+      assert.equal(entries.filter((e) => e.legacySharedMarionette).length, historical ? 1 : 0);
+      const again = createGameStore(marionetteStorage().ports());
+      assert.deepEqual(again.importGame(resumed.exportGame()), { ok: true });
+      assert.deepEqual(canonicalState(again.state), canonicalState(expected));
+      const played = replay(imported.state.journal);
+      assert.ok(played.ok);
+      assert.deepEqual(canonicalState(played.state), canonicalState(expected));
+      assert.deepEqual(played.state.journal, imported.state.journal);
+      const viaCommand = createGame(10);
+      assert.equal(
+        applyCommand(viaCommand, {
+          id: "import-shared-marionette",
+          type: "importGame",
+          payload: { text },
+          at: AT,
+        }).status,
+        "allowed",
+      );
+      assert.deepEqual(canonicalState(viaCommand), canonicalState(expected));
+      const minion = again.state.night.queue.find((step) => step.system === "minioninfo")!;
+      assert.deepEqual(minion.actorIds, historical ? ["1", "3"] : ["3"]);
+      assert.equal(minion.done, checkpoint !== "start");
+      if (checkpoint === "start") assert.equal(currentStep(again.state)?.key, minion.key);
+      if (checkpoint === "minion") {
+        const demon = currentStep(again.state)!;
+        assert.equal(demon.system, "demoninfo");
+        assert.equal(infoForStep(again.state, demon).marionetteId, "1");
+      }
+      assert.deepEqual(publicGameView(again.state), publicGameView(source));
+      assert.deepEqual(playerSnapshot(again.state, 0), playerSnapshot(source, 0));
+      assert.doesNotMatch(JSON.stringify(playerSnapshot(again.state, 0)), /marionette/);
+      assert.equal(JSON.stringify(source), text);
+    }
+  }
+});
+
+test("a verified Marionette and Baron introduction survives into night two, when the unmarked releases agree (CAR-MARIONETTE-01)", () => {
+  const firstNight = (release: "0223" | "0224") => {
+    const file = new URL(
+      `./fixtures/legacy-shared-marionette-baron-${release}-game.json`,
+      import.meta.url,
+    );
+    const text = readFileSync(file, "utf8");
+    return { state: JSON.parse(text).game as GameState, text };
+  };
+  const old = firstNight("0223");
+  const modern = firstNight("0224");
+  assert.deepEqual(
+    old.state.journal,
+    modern.state.journal,
+    "the two original releases used the same journal",
+  );
+  assert.notDeepEqual(canonicalState(old.state), canonicalState(modern.state));
+  const snapshots = [old, modern].map((source) => {
+    const saved = marionetteStorage();
+    let game = createGameStore(saved.ports());
+    assert.deepEqual(game.importGame(source.text), { ok: true });
+    const expected = source === old ? ["1", "3"] : ["3"];
+    const minion = game.state.night.queue.find((step) => step.system === "minioninfo");
+    const demon = game.state.night.queue.find((step) => step.system === "demoninfo");
+    assert.deepEqual(minion?.actorIds, expected);
+    assert.ok(minion?.done && demon?.done, "neither card appears again");
+    assert.equal(currentStep(game.state), null);
+    assert.deepEqual(game.state.log, source.state.log, "keep previously recorded displays");
+    assert.deepEqual(publicGameView(game.state), publicGameView(source.state));
+    for (let seat = 0; seat < 10; seat++) {
+      assert.deepEqual(playerSnapshot(game.state, seat), playerSnapshot(source.state, seat));
+      assert.doesNotMatch(JSON.stringify(playerSnapshot(game.state, seat)), /marionette/);
+    }
+
+    for (const type of ["endNight", "endDay"] as const) {
+      const prepared = game.prepare({ type, payload: {} });
+      assert.ok(prepared.ok);
+      assert.equal(game.dispatch(prepared.command).status, "allowed");
+    }
+    assert.equal(game.state.night.number, 2);
+    assert.equal(
+      game.state.night.queue.some((step) => step.system === "minioninfo"),
+      false,
+    );
+    game = createGameStore(saved.ports());
+    assert.equal(journalIntegrity(game.state), null);
+    assert.ok(game.undo().ok);
+    assert.ok(game.redo().ok);
+    const backup = JSON.parse(game.exportGame()) as { version: number; game: GameState };
+    assert.equal(backup.version, 4);
+    const again = createGameStore(marionetteStorage().ports());
+    assert.deepEqual(again.importGame(JSON.stringify(backup)), { ok: true });
+    const completed = again.state.journal.entries.find(
+      (entry) => entry.payload?.key === minion.key,
+    );
+    assert.ok(completed);
+    assert.equal(completed.legacySharedMarionette, source === old ? true : undefined);
+    assert.deepEqual(
+      again.state.journal.entries
+        .map(({ legacySharedMarionette: _, ...entry }) => entry)
+        .slice(0, source.state.journal.entries.length),
+      source.state.journal.entries.map((entry) => ({ ...entry, undoable: false })),
+    );
+    const firstNightAgain = replay({
+      ...again.state.journal,
+      entries: again.state.journal.entries.slice(0, source.state.journal.entries.length),
+    });
+    assert.ok(firstNightAgain.ok);
+    assert.deepEqual(
+      firstNightAgain.state.night.queue.find((step) => step.system === "minioninfo")?.actorIds,
+      expected,
+    );
+    return again.state;
+  });
+  const [legacy, current] = snapshots;
+  assert.ok(legacy && current);
+  const unmarked = structuredClone(legacy);
+  const historical = unmarked.journal.entries.find((entry) => entry.legacySharedMarionette);
+  assert.ok(historical);
+  delete historical.legacySharedMarionette;
+  assert.deepEqual(
+    unmarked.journal,
+    current.journal,
+    "without the flag the journals are identical",
+  );
+  assert.deepEqual(canonicalState(unmarked), canonicalState(current));
+  assert.equal(journalIntegrity(unmarked), null);
+  const unmarkedAgain = createGameStore(marionetteStorage().ports());
+  assert.deepEqual(unmarkedAgain.importGame(JSON.stringify(unmarked)), { ok: true });
+  assert.equal(
+    unmarkedAgain.state.journal.entries.some((entry) => entry.legacySharedMarionette),
+    false,
+    "a matching night-two save is not evidence for the older first-night recipients",
+  );
+});
+
+test("undoing a shared historical introduction wakes only the Poisoner; redo keeps the recorded recipients", () => {
+  const source = sharedMarionetteBackup("0223", "demon");
+  const saved = marionetteStorage();
+  saved.storage.write(JSON.stringify(source));
+  const game = createGameStore(saved.ports());
+  assert.equal(game.undo().ok, true);
+  assert.equal(currentStep(game.state)?.system, "demoninfo");
+  assert.equal(game.undo().ok, true);
+  assert.deepEqual(currentStep(game.state)?.actorIds, ["3"]);
+  assert.equal(journalIntegrity(game.state), null);
+  assert.equal(game.redo().ok, true);
+  assert.equal(game.redo().ok, true);
+  assert.deepEqual(canonicalState(game.state), canonicalState(source));
+  assert.equal(journalIntegrity(game.state), null);
+  const reloaded = createGameStore(saved.ports());
+  assert.equal(reloaded.state.journal.entries[2]?.legacySharedMarionette, true);
+  assert.equal(journalIntegrity(reloaded.state), null);
+  assert.equal(reloaded.canUndo(), true);
+});
+
+test("a forged shared Marionette marker, recipient, result or fingerprint cannot make a backup valid", () => {
+  const saved = marionetteStorage();
+  const game = createGameStore(saved.ports());
+  const before = game.getSnapshot();
+  for (const kind of ["marker", "recipient", "given", "fingerprint", "unrelated"] as const) {
+    const source = sharedMarionetteBackup(
+      kind === "marker" || kind === "unrelated" ? "0224" : "0223",
+      "minion",
+    );
+    const minion = source.night.queue.find((step) => step.system === "minioninfo")!;
+    if (kind === "marker") source.journal.entries[2]!.legacySharedMarionette = true;
+    if (kind === "unrelated") source.journal.entries[0]!.legacySharedMarionette = true;
+    if (kind === "recipient") minion.actorIds = ["1", "4"];
+    if (kind === "given") minion.given!.demonId = "5";
+    if (kind === "fingerprint") source.journal.entries[2]!.fingerprint = "invalid";
+    assert.equal(game.importGame(JSON.stringify(source)).ok, false, kind);
+    assert.equal(game.getSnapshot(), before);
+    assert.equal(saved.storage.readRaw(), null);
   }
 });
 

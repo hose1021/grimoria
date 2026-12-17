@@ -42,6 +42,7 @@ function validateGiven(
     options?: unknown[];
     impaired?: boolean;
     falsifiedSuffix?: boolean;
+    sameBalloonistType?: boolean;
   },
   options: NightOptions,
   version?: string,
@@ -50,8 +51,8 @@ function validateGiven(
   // An empty seat pool or free text must not bypass a mandatory false
   // player choice. The private card shows the selected seat, not a template.
   if (
-    step.roleId === "bountyhunter" &&
-    filtersBountyHunterAnswers(version) &&
+    ((step.roleId === "bountyhunter" && filtersBountyHunterAnswers(version)) ||
+      info.sameBalloonistType) &&
     options.given &&
     (info.kind === "none" ||
       (info.falsifiedSuffix &&
@@ -151,7 +152,7 @@ import {
   soldierSafe,
 } from "./effects.ts";
 
-import { infoForStep } from "./information.ts";
+import { infoForStep, vortoxBalloonistType } from "./information.ts";
 import { characterChoices } from "./information-facts.ts";
 import { bountyHunterReveals } from "./information-facts.ts";
 import { demonKillerId } from "../roles/sv-common.ts";
@@ -752,7 +753,11 @@ export function completeStep(
   const step = state.night.queue.find((candidate) => candidate.key === key);
   if (!step) return { ok: false, errorCode: "error.36", error: "Шаг не найден." };
   if (step.done) return { ok: false, errorCode: "error.37", error: "Этот шаг уже выполнен." };
-  const badRegistration = registrationError(state, options.registrations);
+  const badRegistration = registrationError(
+    state,
+    options.registrations,
+    vortoxBalloonistType(state, step, ports.rulesetVersion),
+  );
   if (badRegistration) {
     return { ok: false, errorCode: "error.67", error: badRegistration };
   }
