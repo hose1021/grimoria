@@ -9,10 +9,12 @@ import { scriptCharacterRole } from "../../core/model/scripts.ts";
 import type { Role } from "../../core/model/types.ts";
 import { scriptNightOrder } from "../../ui/script-night.ts";
 import { t, teamText } from "../../ui/i18n/strings.ts";
+import { createLocalPreferences } from "../../infrastructure/preferences/local-preferences.ts";
 import { path } from "../../infrastructure/routing/history-router.ts";
 import { state } from "../store.ts";
 
 let abort: AbortController | null = null;
+const preferences = createLocalPreferences();
 const STAGES: Array<readonly [string, string]> = [
   ["setup", "setup"],
   ["player", "playerHandoff"],
@@ -57,26 +59,19 @@ export function mount(root: HTMLElement): () => void {
     seen.add(id);
     listed.push(role);
   }
-  const phase =
-    state.phase === "night"
-      ? `${t("night")} ${state.night.number}`
-      : state.phase === "day"
-        ? `${t("day")} ${state.day.number}`
-        : "";
   root.innerHTML = `${appBarMarkup({
     active: "help",
     scriptName: state.script?.name ?? "",
-    phase,
+    gamePhase: state.phase,
     href: path,
     brandUrl: assetUrl("favicon.svg"),
+    readPref: (key) => preferences.get(key),
   })}
     <div class="help mx-auto w-[min(1120px,100%)] px-4 pt-3.5 pb-12 max-[640px]:px-3">
-    <header class="help-head flex flex-wrap items-start justify-between gap-3 border-b border-edge px-0 pt-1 pb-3.5"><div class="min-w-0">
+      <header class="help-head flex flex-wrap items-start justify-between gap-3 border-b border-edge px-0 pt-1 pb-3.5"><div class="min-w-0">
       <p class="mt-2 mb-0 text-[9.5px] font-[650] uppercase tracking-[0.18em] text-brass">${esc(t("help"))}</p>
       <h1 class="my-0.5 font-role text-[24px] font-normal text-text max-[640px]:text-[20px]">${esc(state.script ? state.script.name : "Trouble Brewing")} · ${esc(t("rulesFull"))}</h1>
       <p class="m-0 text-[12px] text-muted max-[640px]:text-[13px]">${esc(t("publicHint"))}</p>${bmr ? `<p class="m-0 text-[13px] leading-[1.45] text-muted">${esc(t("bmrHelpNote"))}</p>` : ""}</div>
-      <nav class="help-nav flex flex-wrap gap-1.5"><a class="btn" href="${path("table")}">${esc(t("table"))}</a>
-        <a class="btn" href="${path("bag")}">${esc(t("setup"))}</a><a class="btn" href="${path("sheet")}">${esc(t("roleSheet"))}</a></nav>
     </header>
     <main class="help-shell mt-3.5 grid grid-cols-1 gap-3">
       <section class="help-section min-w-0 rounded-md border border-edge bg-crypt-2 p-4"><h2 class="m-0 mb-2.5 font-role text-[17px] font-normal text-brass">${esc(t("stepHelp"))}</h2><div class="help-walk grid grid-cols-1 gap-2">

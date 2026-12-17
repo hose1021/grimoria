@@ -2933,7 +2933,7 @@ export function BagScreen() {
   return (
     <div className="setup" ref={root}>
       <SetupShell step="bag">
-        <div className="flex min-h-[calc(100dvh-56px)] flex-col">
+        <div className="flex min-h-[calc(100dvh-6.25rem)] flex-col">
           {hasGame ? (
             <div className="setup-banner mt-3 rounded-md border border-amber-dim bg-amber-dim/40 px-3 py-2.5 text-[12px] leading-relaxed">
               <b>{t("warning")}:</b> {t("dealAgain")}. {t("newGame")}. {t("discussWarning")}

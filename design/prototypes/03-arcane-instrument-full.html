@@ -29,22 +29,30 @@
   input,select{font:inherit;color:inherit}
   [hidden]{display:none !important}
 
-  .top{display:flex;align-items:center;gap:16px;height:56px;padding:0 16px;border-bottom:1px solid var(--edge);background:linear-gradient(180deg,#0f151b,#0a0e12);position:sticky;top:0;z-index:40}
+  .top{display:flex;flex-direction:column;border-bottom:1px solid var(--edge);background:linear-gradient(180deg,#0f151b,#0a0e12);position:sticky;top:0;z-index:40}
+  .top-row{display:flex;align-items:center;gap:16px;min-height:56px;padding:0 16px}
   .brand{display:flex;align-items:center;gap:10px;min-width:0}
   .brand img{width:26px;height:26px;opacity:.9}
   .brand b{display:block;font:400 13px/1.1 var(--serif);letter-spacing:.1em;text-transform:uppercase}
-  .brand small{display:block;color:var(--brass);font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;margin-top:2px}
-  .nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none;min-width:0}
-  .nav::-webkit-scrollbar{display:none}
-  .nav button{white-space:nowrap;padding:8px 12px;border:1px solid transparent;border-radius:4px;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-  .nav button[aria-pressed="true"]{border-color:var(--edge-2);background:var(--panel-2);color:var(--text)}
-  .nav button:hover{color:var(--text)}
-  .clock{display:flex;align-items:center;gap:8px;padding-left:14px;border-left:1px solid var(--edge);white-space:nowrap}
-  .clock b{font-size:12px;font-weight:600}
+  .brand small{display:block;color:var(--brass);font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .primary-nav{display:flex;align-items:stretch;gap:2px;min-width:0;margin-left:auto}
+  .primary-nav button{min-height:44px;padding:0 10px;border-bottom:2px solid transparent;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+  .primary-nav button[aria-current="true"]{border-bottom-color:var(--amber);color:var(--text)}
+  .primary-nav button:hover{color:var(--text)}
+  .section-switch{display:none;width:44px;height:44px;align-items:center;justify-content:center;margin-left:auto;padding:0;border:1px solid var(--edge-2);border-radius:4px;background:var(--panel);color:var(--text)}
+  .section-switch svg{width:20px;height:20px}
+  .tools{display:flex;align-items:center;gap:10px;white-space:nowrap}
+  .lang-select{min-height:44px;padding:0 8px;border:1px solid var(--edge-2);border-radius:4px;background:var(--panel);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text)}
+  .context-row{display:flex;align-items:stretch;gap:2px;min-height:44px;padding:0 16px;border-top:1px solid var(--edge);background:rgba(15,20,26,.7);overflow-x:auto;scrollbar-width:none}
+  .context-row::-webkit-scrollbar{display:none}
+  .context-row[hidden]{display:none}
+  .context-row button{min-height:44px;padding:0 12px;border-bottom:2px solid transparent;font-size:12px;color:var(--muted);white-space:nowrap}
+  .context-row button[aria-current="page"]{border-bottom-color:var(--amber);color:var(--amber)}
+  .context-row button:hover{color:var(--text)}
   .led{width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px rgba(230,169,76,.7)}
 
-  .layout{display:grid;grid-template-columns:290px minmax(0,1fr) 330px;height:calc(100dvh - 56px);max-width:1680px;margin:0 auto}
-  .layout.auto{height:auto;min-height:calc(100dvh - 56px)}
+  .layout{display:grid;grid-template-columns:290px minmax(0,1fr) 330px;height:calc(100dvh - 100px);max-width:1680px;margin:0 auto}
+  .layout.auto{height:auto;min-height:calc(100dvh - 100px)}
   .rail{border-right:1px solid var(--edge);padding:14px;overflow:auto;background:linear-gradient(180deg,#0b1015,#080b0e)}
   .side{border-left:1px solid var(--edge);padding:14px;overflow:auto;background:linear-gradient(180deg,#0b1015,#080b0e)}
   .stage{position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden}
@@ -71,7 +79,7 @@
   .btn.crimson:hover{background:#331615}
   .btn.ghost{border-color:transparent;background:transparent;color:var(--muted);min-height:34px;justify-content:flex-start;padding-left:2px}
   .btn.ghost:hover{color:var(--text);background:none}
-  .btn:focus-visible,.nav button:focus-visible,.role-tile:focus-visible,.sheet-card:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  .btn:focus-visible,.primary-nav button:focus-visible,.context-row button:focus-visible,.section-switch:focus-visible,.lang-select:focus-visible,.role-tile:focus-visible,.sheet-card:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
   .btns{display:grid;gap:6px;margin-top:10px}
 
   .phase-switch{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border:1px solid var(--edge);border-radius:6px;background:#0a0e12}
@@ -333,11 +341,16 @@
     .bag{height:auto}
     .role-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
+  @media (max-width:719px){
+    .primary-nav{display:none}
+    .section-switch{display:inline-flex}
+    .top[data-open] .primary-nav{display:flex;order:3;flex-wrap:wrap;width:100%;margin-left:0;padding:6px 0 0;border-top:1px solid var(--edge)}
+    .brand small{display:none}
+    .top-row{flex-wrap:wrap;gap:8px;padding:0 12px}
+    .tools{gap:6px}
+    .context-row{padding:0 12px}
+  }
   @media (max-width:860px){
-    .top{height:auto;flex-wrap:wrap;padding:9px 12px;gap:8px}
-    .clock{display:none}
-    .nav{order:3;width:100%;margin-left:0;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;overflow:visible}
-    .nav button{text-align:center}
     .layout,.bag{grid-template-columns:1fr;height:auto}
     .layout > .rail{order:2}
     .layout > .stage{order:1}
@@ -378,20 +391,45 @@
 <body>
 
 <header class="top">
-  <div class="brand">
-    <img src="/favicon.svg" alt="">
-    <span><b>Grimoria</b><small>Arcane Instrument</small></span>
+  <div class="top-row">
+    <div class="brand">
+      <img src="/favicon.svg" alt="">
+      <span><b>Grimoria</b><small>Arcane Instrument</small></span>
+    </div>
+    <button class="section-switch" type="button" data-section-switch aria-label="Разделы">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="primary-nav" aria-label="Разделы">
+      <button type="button" data-section="home">Главная</button>
+      <button type="button" data-section="play" aria-current="true">Игра</button>
+      <button type="button" data-section="setup">Подготовка</button>
+      <button type="button" data-section="library">Библиотека</button>
+    </nav>
+    <div class="tools">
+      <select class="lang-select" aria-label="Язык">
+        <option>RU</option>
+        <option>AZ</option>
+        <option>EN</option>
+      </select>
+    </div>
   </div>
-  <nav class="nav" aria-label="Экраны">
-    <button data-go="table" aria-pressed="true">Стол</button>
-    <button data-go="bag" aria-pressed="false">Сборка</button>
-    <button data-go="seat" aria-pressed="false">Места</button>
-    <button data-go="secrets" aria-pressed="false">Секреты</button>
-    <button data-go="player" aria-pressed="false">Игрок</button>
-    <button data-go="sheet" aria-pressed="false">Лист ролей</button>
-  </nav>
-  <div class="clock"><span class="led"></span><b>21:56</b><span style="font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)">День 3</span></div>
+  <nav class="context-row" aria-label="Игра" data-context></nav>
 </header>
+
+<!-- ================= HOME ================= -->
+<main data-screen="home" hidden>
+  <div class="bag" style="grid-template-columns:minmax(0,1fr)">
+    <section class="panel" style="max-width:720px;margin:24px auto">
+      <span class="eyebrow">Главная</span>
+      <h1 class="phase-card" style="margin:8px 0 0;padding:0;border:0;background:none;font:400 30px/1.1 var(--serif)">Город спит. Вы ведёте.</h1>
+      <p class="note" style="margin-top:10px">Обзор сессии: продолжить партию, открыть подготовку или библиотеку. Текущая фаза всегда видна в шапке.</p>
+      <div class="btns" style="max-width:280px">
+        <button class="btn amber" type="button" data-go="table">К столу</button>
+        <button class="btn" type="button" data-go="bag">Продолжить подготовку</button>
+      </div>
+    </section>
+  </div>
+</main>
 
 <!-- ================= TABLE ================= -->
 <main data-screen="table">
@@ -996,12 +1034,37 @@
 
   /* ---------- navigation ---------- */
   const screens = [...document.querySelectorAll("[data-screen]")];
+  const SECTION_LABEL = { home:"Главная", play:"Игра", setup:"Подготовка", library:"Библиотека" };
+  const NAV = {
+    home: { section:"home", tabs:[] },
+    table: { section:"play", tabs:[["table","Стол"],["player","Игрок"]] },
+    player: { section:"play", tabs:[["table","Стол"],["player","Игрок"]] },
+    bag: { section:"setup", tabs:[["bag","Сборка"],["player","Игрок"],["seat","Места"],["secrets","Секреты"]] },
+    seat: { section:"setup", tabs:[["bag","Сборка"],["player","Игрок"],["seat","Места"],["secrets","Секреты"]] },
+    secrets: { section:"setup", tabs:[["bag","Сборка"],["player","Игрок"],["seat","Места"],["secrets","Секреты"]] },
+    sheet: { section:"library", tabs:[["sheet","Лист ролей"]] },
+  };
+  const context = document.querySelector("[data-context]");
+  const sectionSwitch = document.querySelector("[data-section-switch]");
   const show = (name) => {
+    const nav = NAV[name] || NAV.table;
     screens.forEach((s) => { s.hidden = s.dataset.screen !== name; });
-    document.querySelectorAll(".nav button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.go === name)));
+    document.querySelectorAll("[data-section]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.section === nav.section)));
+    sectionSwitch.setAttribute("aria-label", "Разделы: " + SECTION_LABEL[nav.section]);
+    context.hidden = nav.tabs.length === 0;
+    context.setAttribute("aria-label", SECTION_LABEL[nav.section]);
+    context.innerHTML = nav.tabs.map(([route, label]) => `<button type="button" data-go="${route}" aria-current="${route === name ? "page" : "false"}">${label}</button>`).join("");
+    context.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => show(b.dataset.go)));
+    document.querySelector(".top").removeAttribute("data-open");
     window.scrollTo(0, 0);
   };
-  document.querySelectorAll(".nav button").forEach((b) => b.addEventListener("click", () => show(b.dataset.go)));
+  document.querySelectorAll("[data-section]").forEach((b) => b.addEventListener("click", () => {
+    const target = { home:"home", play:"table", setup:"bag", library:"sheet" }[b.dataset.section];
+    show(target);
+  }));
+  sectionSwitch.addEventListener("click", () => document.querySelector(".top").toggleAttribute("data-open"));
+  document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => show(b.dataset.go)));
+  show("table");
 
   /* ---------- table phase ---------- */
   const setPhase = (phase) => {

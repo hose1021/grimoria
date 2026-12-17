@@ -16,9 +16,8 @@ Closes #N
 
 ## Risk
 
-<!-- R0 docs/tooling, R1 UX or refactor, R2 localized gameplay fix, R3 role,
-     cross-role, command/state, storage/privacy/offline or policy. The diff
-     decides the minimum; a reviewer may elevate it. -->
+<!-- Computed from the diff by scripts/check-risk-tier.ts; a reviewer may
+     elevate it. -->
 
 Risk:
 

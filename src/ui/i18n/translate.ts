@@ -1,6 +1,7 @@
+import { LANGUAGES, LANGUAGE_SWITCH_CLASS } from "./languages.ts";
 import { t } from "./strings.ts";
 
-const LANGS: string[] = ["en", "ru", "az"];
+const LANGS: string[] = LANGUAGES.map((language) => language.code);
 
 type Dict = Record<string, string>;
 const DICT: Record<string, Dict> = {
@@ -361,8 +362,8 @@ export function apply(root: Element): void {
 
 function ensureSwitch(root: Element, onChange: (code: string) => void): void {
   // Only the app bar carries the control; a screen's own header must not get a
-  // second one. The React-free screens keep it in the menu panel, at the end of
-  // the tools strip so it lines up with the bar's other controls.
+  // second one. The React-free screens keep it in the tools strip beside the
+  // phase indicator, matching the React bar.
   const host =
     root.querySelector("[data-app-bar-tools]") ??
     root.querySelector("[data-app-bar-menu]") ??
@@ -376,14 +377,11 @@ function ensureSwitch(root: Element, onChange: (code: string) => void): void {
     return;
   }
   const select = document.createElement("select");
-  // These two screens render no React, so the language control is a native
-  // select; keep it the same size and colour as the bar's own controls.
-  select.className =
-    "lang-switch min-h-11 cursor-pointer rounded-sm border border-edge-2 bg-crypt-2 " +
-    "px-2 text-[10px] uppercase tracking-[.12em] text-muted";
+  select.className = LANGUAGE_SWITCH_CLASS;
   select.setAttribute("aria-label", t("language"));
-  select.innerHTML =
-    '<option value="en">EN</option><option value="ru">RU</option><option value="az">AZ</option>';
+  select.innerHTML = LANGUAGES.map(
+    (language) => `<option value="${language.code}">${language.label}</option>`,
+  ).join("");
   select.value = lang;
   select.addEventListener("change", () => {
     const requested = select.value;

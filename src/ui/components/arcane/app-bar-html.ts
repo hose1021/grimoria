@@ -1,27 +1,30 @@
-// The top bar for the two string-composed screens. It shares the list, the
-// menu controller and the class strings with the React bar, and the legacy
-// translator injects the language select into the panel because these screens
-// render no React.
+// The top bar for the string-composed screens. It shares the navigation model,
+// menu controller and class strings with the React bar; the legacy translator
+// injects the native language select into the tools strip.
+import type { Phase } from "../../../core/model/types.ts";
 import { esc } from "../../dom.ts";
 import { t } from "../../i18n/strings.ts";
-import { APP_VERSION } from "../../version.ts";
+import {
+  NAV_SECTIONS,
+  contextForScreen,
+  preferredRoute,
+  sectionLabelKey,
+} from "../../navigation.ts";
 import {
   APP_BAR,
   APP_BAR_BRAND,
-  APP_BAR_GROUP,
-  APP_BAR_GROUP_LABEL,
-  APP_BAR_HELP,
-  APP_BAR_LIST,
+  APP_BAR_CONTEXT,
+  APP_BAR_CONTEXT_NAV,
   APP_BAR_MENU,
   APP_BAR_NAME,
-  APP_BAR_NAV,
-  APP_BAR_PHASE,
+  APP_BAR_PRIMARY_NAV,
+  APP_BAR_ROW,
   APP_BAR_SUBTITLE,
   APP_BAR_TITLE,
   APP_BAR_TOGGLE,
   APP_BAR_TOOLS,
-  APP_BAR_VERSION,
   appBarNavLink,
+  appBarTabLink,
 } from "./app-bar-parts.ts";
 
 const BURGER =
@@ -32,57 +35,60 @@ const BURGER =
 export function appBarMarkup({
   active,
   scriptName = "",
-  phase = "",
+  gamePhase,
   href,
   brandUrl,
+  readPref,
 }: {
   active: string;
   scriptName?: string;
-  phase?: string;
+  gamePhase: Phase;
   href: (name: string) => string;
   brandUrl: string;
+  readPref: (key: string) => string | null;
 }): string {
-  const groups = APP_BAR_NAV.map(
-    (group) =>
-      `<div class="${APP_BAR_GROUP}" role="group" aria-label="${esc(
-        t(group.label),
-      )}"><span class="${APP_BAR_GROUP_LABEL}" aria-hidden="true">${esc(
-        t(group.label),
-      )}</span>${group.items
-        .map(
-          (item) =>
-            `<a class="${appBarNavLink(item.route === active)}" href="${esc(
-              href(item.route),
-            )}">${esc(t(item.label))}</a>`,
-        )
-        .join("")}</div>`,
-  ).join("");
+  const context = contextForScreen(active, gamePhase);
+  const labelKey = sectionLabelKey(active, gamePhase);
+  const sections = NAV_SECTIONS.map((section) => {
+    const isActive = context.section === section.id;
+    return `<a class="${appBarNavLink(isActive)}" href="${esc(
+      href(preferredRoute(section.id, gamePhase, readPref)),
+    )}"${isActive ? ' aria-current="page"' : ""}>${esc(t(section.label))}</a>`;
+  }).join("");
+  const tabs =
+    context.section && context.tabs.length
+      ? `<div class="${APP_BAR_CONTEXT}" data-app-context>
+      <nav aria-label="${esc(t(labelKey))}" class="${APP_BAR_CONTEXT_NAV}">${context.tabs
+        .map((tab) => {
+          const isActive = context.activeTab === tab.id;
+          return `<a class="${appBarTabLink(isActive)}" data-tab="${esc(
+            tab.id,
+          )}" href="${esc(href(tab.route))}"${
+            isActive ? ' aria-current="page"' : ""
+          }>${esc(t(tab.label))}</a>`;
+        })
+        .join("")}</nav>
+    </div>`
+      : "";
   return `<header class="${APP_BAR}">
-    <a class="${APP_BAR_BRAND}" href="${esc(href(""))}" aria-label="Grimoria">
-      <img class="brand-mark" src="${esc(brandUrl)}" alt="">
-      <span class="${APP_BAR_NAME}">
-        <b class="${APP_BAR_TITLE}">Grimoria</b>
-        <small class="${APP_BAR_SUBTITLE}">${esc(t(active))}${
-          scriptName ? ` · ${esc(scriptName)}` : ""
-        }</small>
-      </span>
-    </a>
-    <button type="button" class="${APP_BAR_TOGGLE}" data-app-bar-toggle aria-expanded="false" aria-controls="app-bar-menu" aria-label="${esc(
-      t("menu"),
-    )}">${BURGER}</button>
-    <div id="app-bar-menu" class="${APP_BAR_MENU}" data-app-bar-menu>
-      <nav aria-label="${esc(t("table"))}" class="${APP_BAR_LIST}">${groups}</nav>
-      <div class="${APP_BAR_TOOLS} max-[1199px]:border-t max-[1199px]:border-edge max-[1199px]:pl-0 max-[1199px]:pt-2" data-app-bar-tools>
-        ${
-          phase
-            ? `<span class="${APP_BAR_PHASE}"><i class="size-1.5 rounded-full bg-amber"></i>${esc(phase)}</span>`
-            : ""
-        }
-        <a class="${APP_BAR_HELP}" href="${esc(href("help"))}">${esc(t("help"))}</a>
-        <a class="${APP_BAR_VERSION}" href="${esc(href("changelog"))}" aria-label="${esc(
-          t("changelog"),
-        )}">v${esc(APP_VERSION)}</a>
+    <div class="${APP_BAR_ROW}">
+      <a class="${APP_BAR_BRAND}" href="${esc(href(""))}" aria-label="Grimoria" title="Grimoria">
+        <img class="brand-mark" src="${esc(brandUrl)}" alt="">
+        <span class="${APP_BAR_NAME}">
+          <b class="${APP_BAR_TITLE}">Grimoria</b>
+          <small class="${APP_BAR_SUBTITLE}">${esc(t(labelKey))}${
+            scriptName ? ` · ${esc(scriptName)}` : ""
+          }</small>
+        </span>
+      </a>
+      <button type="button" class="${APP_BAR_TOGGLE}" data-app-bar-toggle aria-expanded="false" aria-controls="app-bar-menu" aria-label="${esc(
+        t("navSections"),
+      )}">${BURGER}</button>
+      <div id="app-bar-menu" class="${APP_BAR_MENU}" data-app-bar-menu>
+        <nav data-primary-nav aria-label="${esc(t("navSections"))}" class="${APP_BAR_PRIMARY_NAV}">${sections}</nav>
       </div>
+      <div class="${APP_BAR_TOOLS}" data-app-bar-tools></div>
     </div>
+    ${tabs}
   </header>`;
 }

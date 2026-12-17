@@ -11997,6 +11997,56 @@
       "name": "user-facing surfaces route copy and accessibility labels through the catalog"
     },
     {
+      "key": "src/ui/navigation.test.ts::library tabs are sheet, reference and help in every phase",
+      "file": "src/ui/navigation.test.ts",
+      "name": "library tabs are sheet, reference and help in every phase"
+    },
+    {
+      "key": "src/ui/navigation.test.ts::paths map to screens, tabs and active sections",
+      "file": "src/ui/navigation.test.ts",
+      "name": "paths map to screens, tabs and active sections"
+    },
+    {
+      "key": "src/ui/navigation.test.ts::phase labels cover every phase and include the night and day numbers",
+      "file": "src/ui/navigation.test.ts",
+      "name": "phase labels cover every phase and include the night and day numbers"
+    },
+    {
+      "key": "src/ui/navigation.test.ts::play tabs include the player only while a game is active",
+      "file": "src/ui/navigation.test.ts",
+      "name": "play tabs include the player only while a game is active"
+    },
+    {
+      "key": "src/ui/navigation.test.ts::primary links resume the last valid tab and otherwise fall back to the default",
+      "file": "src/ui/navigation.test.ts",
+      "name": "primary links resume the last valid tab and otherwise fall back to the default"
+    },
+    {
+      "key": "src/ui/navigation.test.ts::primary sections are Home, Play, Setup and Library with their defaults",
+      "file": "src/ui/navigation.test.ts",
+      "name": "primary sections are Home, Play, Setup and Library with their defaults"
+    },
+    {
+      "key": "src/ui/navigation.test.ts::route visits record the active tab under the section preference key",
+      "file": "src/ui/navigation.test.ts",
+      "name": "route visits record the active tab under the section preference key"
+    },
+    {
+      "key": "src/ui/navigation.test.ts::seat and secrets belong only to setup and service routes belong to no section",
+      "file": "src/ui/navigation.test.ts",
+      "name": "seat and secrets belong only to setup and service routes belong to no section"
+    },
+    {
+      "key": "src/ui/navigation.test.ts::setup tabs include the player only during pre-game phases",
+      "file": "src/ui/navigation.test.ts",
+      "name": "setup tabs include the player only during pre-game phases"
+    },
+    {
+      "key": "src/ui/navigation.test.ts::the player route belongs to setup before the game and to play after it",
+      "file": "src/ui/navigation.test.ts",
+      "name": "the player route belongs to setup before the game and to play after it"
+    },
+    {
       "key": "src/ui/reference-route.test.ts::malformed reference paths use the ordinary route fallback",
       "file": "src/ui/reference-route.test.ts",
       "name": "malformed reference paths use the ordinary route fallback"
@@ -13137,6 +13187,11 @@
       "key": "scripts/browser-check.ts::moonchild-day",
       "file": "scripts/browser-check.ts",
       "name": "moonchild-day"
+    },
+    {
+      "key": "scripts/browser-check.ts::navigation-architecture",
+      "file": "scripts/browser-check.ts",
+      "name": "navigation-architecture"
     },
     {
       "key": "scripts/browser-check.ts::night-resurrection",
