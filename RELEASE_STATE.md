@@ -1,23 +1,19 @@
 # Release state
 
-Canonical handoff for the owner-controlled release. Updated 2026-12-17.
+Canonical handoff for the owner-controlled release. Updated 2026-12-18.
 
-## Grimoria 1.0.1 release handoff (#921)
+## Grimoria 1.0.2 release handoff (#926)
 
-- Published: Grimoria 1.0.1 is the prepared target for the owner-controlled release. This handoff is not evidence that the version was published.
-- Status: Grimoria 1.0.1 has not been published. Preparing this review does not authorize merging into main. No tag, GitHub Release or Pages deployment for 1.0.1 is recorded.
-- Last actually published: Grimoria 1.0.0 on `main` at `1b569ec1be0281ae9b67f70a37f61a2bc69f6cbf`, annotated tag `v1.0.0` (tag object `55a2e8b50704d82fd877411ca853aefc6018f855`), the GitHub Release published 2026-12-16T22:56:29Z at https://github.com/hose1021/grimoria/releases/tag/v1.0.0, a successful Pages deployment from the same commit (run `49925925499`; deployed version `1.0.0` verified at https://hose1021.github.io/grimoria/), back-merged into `dev` at `3fc3cd84a849962d086cf319b971b79956d83c19`.
-- Scope: Save import and replay repairs, rules corrections and simpler existing Storyteller decisions. New games use ruleset `tb-bmr-snv-2026-12-17.8`. The save schema version, storage key and dependencies are unchanged.
-- Verification: verify the exact release head against main. The #918 audit covered 33 proven old AL VS AL small-table backups and 33 later controls; this is not a claim about every legacy journal. See the release PR for actual observed results. No new soak, field games or cross-browser claims.
+- Published: Grimoria 1.0.2 is the target version for the owner-approved merge and Pages workflow; this entry is not deployment evidence.
+- Scope: contextual navigation (#925, #517), including phase-aware tabs, a single language selector, and separate last-tab preferences. No new game rules, dependencies or save format changes.
+- Baseline: Grimoria 1.0.1 deployed to Pages at `2a517562a3fd0ccc42128d4cc44a2ee05d741c10` ([run 50058415074](https://github.com/hose1021/grimoria/actions/runs/50058415074)); synced back to dev by #924. No v1.0.1 tag or GitHub Release was created.
+- Verification: see the release pull request for exact-head CI and review, and the Pages run for actual deployment. No new field trial, soak or cross-browser certification is claimed.
 
-## Release checklist 1.0.1
+## Release checklist 1.0.2
 
-- [x] Prepare the release metadata for owner review.
-- [ ] Verify all ten GitHub checks on the exact release pull request head and test save import and offline use.
-- [ ] Obtain explicit approval before merging into main and triggering Pages.
-- [ ] Verify the merged commit's checks and that Pages serves the new version.
-- [ ] Tag and publish the GitHub Release from the verified merge commit where authorized.
-- [ ] Record actual publication evidence and sync main back to dev.
+- [x] Prepare version and changelog from the current dev.
+- [ ] Verify all ten required checks on the exact release pull request head.
+- [ ] Verify the main merge commit and successful Pages deployment.
 
 ## Published baseline 1.0.0 (historical)
 
