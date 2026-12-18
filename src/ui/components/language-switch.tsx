@@ -1,10 +1,8 @@
-// The language control rendered in the app bar. The `lang-switch` container
-// stays as an inert hook because the browser checks select it by name.
+// Native select for the app bar. On a failed catalog load the value returns to
+// the active locale.
+import { useEffect, useState } from "react";
+import { LANGUAGES, LANGUAGE_SWITCH_CLASS } from "../i18n/languages.ts";
 import { useShellPorts } from "../ports.ts";
-
-const LANGS = ["ru", "az", "en"] as const;
-
-const SWITCH = "lang-switch flex items-center gap-1";
 
 export interface LanguageSwitchProps {
   className?: string;
@@ -13,30 +11,35 @@ export interface LanguageSwitchProps {
 export function LanguageSwitch({ className }: LanguageSwitchProps) {
   const ports = useShellPorts();
   const current = ports.locale.current();
-  const t = ports.strings.t;
+  const [value, setValue] = useState(current);
+
+  useEffect(() => {
+    setValue(current);
+  }, [current]);
+
   return (
-    <div
-      className={[SWITCH, className].filter(Boolean).join(" ")}
-      role="group"
-      aria-label={t("language")}
+    <select
+      className={className ? `${LANGUAGE_SWITCH_CLASS} ${className}` : LANGUAGE_SWITCH_CLASS}
+      value={value}
+      aria-label={ports.strings.t("language")}
+      onChange={(event) => {
+        const requested = event.target.value;
+        setValue(requested);
+        void (async () => {
+          try {
+            await ports.locale.change(requested);
+          } catch {
+            // Keep the active locale when the catalog cannot load.
+          }
+          setValue(ports.locale.current());
+        })();
+      }}
     >
-      {LANGS.map((code) => (
-        <button
-          key={code}
-          className={[
-            "min-h-11 min-w-11 cursor-pointer border px-3 text-[11px] font-medium uppercase tracking-[.08em]",
-            current === code
-              ? "border-amber bg-crypt-3 text-accent-text"
-              : "border-transparent text-muted hover:border-edge-2 hover:text-text",
-          ].join(" ")}
-          type="button"
-          data-lang={code}
-          aria-pressed={current === code}
-          onClick={() => void ports.locale.change(code)}
-        >
-          {code.toUpperCase()}
-        </button>
+      {LANGUAGES.map((language) => (
+        <option key={language.code} value={language.code}>
+          {language.label}
+        </option>
       ))}
-    </div>
+    </select>
   );
 }

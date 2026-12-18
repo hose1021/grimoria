@@ -34,6 +34,23 @@ build` emits `dist/`; `node scripts/serve-dist.ts --root dist` serves it with a
 real 404 fallback, like GitHub Pages. A `file://` page does not load the modules
 and language catalogs reliably.
 
+## Navigation
+
+The header has two levels. Four primary sections stay reachable on every host
+screen: Home (session overview), Play (the table and player tools), Preparation
+(roles, names, seats and secrets) and Library (role sheet, reference and help).
+The second row shows only the tabs of the active section; the player handoff
+`/player` belongs to Preparation while roles are being dealt and to Play after
+the first night starts. On desktop and tablet the primary sections and the one
+language dropdown (RU/AZ/EN) sit against the right edge; on phones the section
+menu uses a burger icon. The header shows no phase status: the current phase
+stays in the table dock and on the home screen. The last open tab of each
+section is stored under `pg.nav.play`, `pg.nav.setup` and `pg.nav.library`; a
+tab that no longer fits the current phase falls back to the section default.
+The application version lives in the footers instead of the header. The public
+handoff `/player` and the private notebook `/intel` keep minimal headers without
+the host navigation.
+
 ## Routes
 
 - `/` — the welcome page: the store shelf with the first night as rental tapes,
@@ -59,7 +76,11 @@ and language catalogs reliably.
 - `/seat` — seat order, swap, shuffle.
 - `/secrets` — red herring, host-chosen one-of-two pairs, reminders.
 - `/player` — safe device handoff: number, cover, shown role, name.
+- `/intel` — private player notebook: observations, deductions and poison
+  candidates, independent of the Storyteller save.
 - `/help` — compact rules and role reference.
+- `/reference`, `/reference/{roleId}` — Storyteller reference.
+- `/changelog` — version history and release notes.
 - `/demo` — scripted 10-player teaching game.
 - `/sheet` — role sheet in the current language.
 - `/sheet/ru`, `/sheet/en`, `/sheet/az` — the same role sheet in Russian,

@@ -334,10 +334,14 @@ identities instead of reproducing the game.
   a stable `{ path, version }` snapshot where `version` advances on every
   dispatch, so a bridge remounts exactly where the legacy router remounted a
   screen.
-- `src/ui/shell.tsx` resolves the path: `/sheet`, `/player`, `/bag`, `/seat`,
-  `/secrets` and `/table` render native screens, every other path renders
-  `legacy-bridge.tsx`, and an unknown path falls back to `/table`. The bridge
-  calls the legacy `mount` and cleanup in the same effect.
+- `src/ui/navigation.ts` owns the two-level section and contextual-tab model,
+  phase labels and last-tab validation (`pg.nav.play`, `pg.nav.setup`,
+  `pg.nav.library`); `src/entry/main.ts` records the active tab on route
+  changes. `src/ui/shell.tsx` resolves the path: `/sheet`, `/intel`, `/player`,
+  `/bag`, `/seat`, `/secrets`, `/reference` and `/table` render native screens,
+  `/help` and `/demo` render legacy DOM screens, and an unknown path falls back
+  to `/table`. The bridge calls the legacy `mount` and cleanup in the same
+  effect.
 - `src/ui/store/use-game.ts` is `useSyncExternalStore` over the store's cached
   snapshot. Identity changes only at publish, so there is no second state copy.
 - `css/app.css` is the only stylesheet. It declares the layer order first,

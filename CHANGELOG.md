@@ -6,6 +6,12 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-18
+
+### Changed
+
+- Reorganize navigation into four primary sections (Home, Play, Preparation, Library) with phase-aware contextual tabs, one right-aligned header language dropdown, a burger icon section menu on phones, remembered last tabs per section, and the application version moved to footers. Seats and Secrets appear only in Preparation, the shared `/player` route follows the game phase, and public handoff or notebook screens keep minimal headers.
+
 ## [1.0.1] - 2026-12-17
 
 ### Changed
@@ -620,7 +626,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 - Add the public and player projections that omit secret roles, bluffs and notes from shared views
 
-[Unreleased]: https://github.com/hose1021/grimoria/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/hose1021/grimoria/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/hose1021/grimoria/compare/2a517562a3fd0ccc42128d4cc44a2ee05d741c10...v1.0.2
 [1.0.1]: https://github.com/hose1021/grimoria/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/hose1021/grimoria/releases/tag/v1.0.0
 [0.21.0]: https://github.com/hose1021/grimoria/releases/tag/v0.21.0

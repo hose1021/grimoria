@@ -20,11 +20,13 @@ import {
 } from "../../core/engine/index.ts";
 import { t, teamText } from "../../ui/i18n/strings.ts";
 import { localizeLogText } from "../../ui/i18n/log-text.ts";
+import { createLocalPreferences } from "../../infrastructure/preferences/local-preferences.ts";
 import type { GameState } from "../../core/model/types.ts";
 
 type Scene = { title: string; text: string; run: () => void };
 
 let abort: AbortController | null = null;
+const preferences = createLocalPreferences();
 let demo: GameState | null = null;
 let sceneIndex = 0;
 let errorText = "";
@@ -297,9 +299,10 @@ export function mount(root: HTMLElement): () => void {
     root.innerHTML = `${appBarMarkup({
       active: "demo",
       scriptName: demo?.script?.name ?? "",
-      phase: t("demo"),
+      gamePhase: demo?.phase ?? "setup",
       href: path,
       brandUrl: assetUrl("favicon.svg"),
+      readPref: (key) => preferences.get(key),
     })}
     <div class="demo mx-auto w-[min(1120px,100%)] px-4 pt-3.5 pb-12 max-[640px]:px-3">
     <header class="demo-head flex flex-wrap items-start justify-between gap-3 border-b border-edge px-0 pt-1 pb-3.5">

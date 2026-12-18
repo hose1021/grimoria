@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { RoleFacts, ReferenceTarget } from "../../../application/reference/role-facts.ts";
 import { alVsAlScript } from "../../../core/model/scripts.ts";
 import type { Role } from "../../../core/model/types.ts";
+import { ArcaneAppBar } from "../../components/arcane/app-bar.tsx";
 import { useShellPorts } from "../../ports.ts";
 import { APP_VERSION } from "../../version.ts";
 import { matchesReference } from "./filter.ts";
@@ -80,20 +81,19 @@ export function ReferenceScreen({ roleId }: ReferenceScreenProps) {
   }, [roleId]);
 
   const role = roleId ? ports.roles.byId(roleId) : null;
-
-  if (!roleId)
-    return (
+  let content: ReactNode;
+  if (!roleId) {
+    content = (
       <ReferenceIndex
         lang={lang}
-        onLang={ports.locale.change}
         query={query}
         onQuery={setQuery}
         edition={edition}
         onEdition={setEdition}
       />
     );
-  if (!role)
-    return (
+  } else if (!role) {
+    content = (
       <div className={PAGE}>
         <div className="mx-auto w-full max-w-[792px] px-3 py-3 max-[480px]:px-2 max-[480px]:py-2">
           <div className={CARD}>
@@ -105,19 +105,19 @@ export function ReferenceScreen({ roleId }: ReferenceScreenProps) {
         </div>
       </div>
     );
+  } else {
+    content = <ReferenceDetail key={lang} role={role} lang={lang} />;
+  }
 
-  return <ReferenceDetail key={lang} role={role} lang={lang} onLang={ports.locale.change} />;
+  return (
+    <>
+      <ArcaneAppBar current="reference" />
+      {content}
+    </>
+  );
 }
 
-function ReferenceDetail({
-  role,
-  lang,
-  onLang,
-}: {
-  role: Role;
-  lang: string;
-  onLang: (code: string) => void;
-}) {
+function ReferenceDetail({ role, lang }: { role: Role; lang: string }) {
   const ports = useShellPorts();
   const [dataset, setDataset] = useState<ReferenceDataset | null>(null);
   const [failed, setFailed] = useState(false);
@@ -151,7 +151,7 @@ function ReferenceDetail({
           >
             ← {t("referenceBack")}
           </a>
-          <RoleHeader role={role} entry={entry} lang={lang} onLang={onLang} />
+          <RoleHeader role={role} entry={entry} />
           <Section title={t("referenceAbility")}>
             <p className="m-0 text-[16px] leading-[26px]">{role.ability}</p>
             {role.firstNight == null && role.otherNight != null && (
@@ -214,7 +214,7 @@ function ReferenceDetail({
   );
 }
 
-const PAGE = "min-h-dvh bg-ref-page text-ref-ink";
+const PAGE = "min-h-[calc(100dvh-6.25rem)] bg-ref-page text-ref-ink";
 const CARD =
   "mx-auto w-full max-w-[792px] rounded-[16px] border border-ref-edge bg-ref-surface p-4";
 
@@ -262,17 +262,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function RoleHeader({
-  role,
-  entry,
-  lang,
-  onLang,
-}: {
-  role: Role;
-  entry: ReferenceEntry | undefined;
-  lang: string;
-  onLang: (code: string) => void;
-}) {
+function RoleHeader({ role, entry }: { role: Role; entry: ReferenceEntry | undefined }) {
   const ports = useShellPorts();
   const t = ports.strings.t;
   const scenario =
@@ -292,22 +282,6 @@ function RoleHeader({
             {ports.strings.teamText(role.team)}
           </p>
         </div>
-      </div>
-      <div className="mt-5 flex items-center gap-1" role="group" aria-label={t("language")}>
-        {["ru", "en", "az"].map((code) => (
-          <button
-            key={code}
-            type="button"
-            className={`min-h-11 cursor-pointer rounded-[6px] px-3 text-[13px] font-medium uppercase tracking-[.04em] ${
-              lang === code ? "text-ref-ink" : "text-ref-dim hover:text-ref-muted"
-            }`}
-            data-lang={code}
-            aria-pressed={lang === code}
-            onClick={() => onLang(code)}
-          >
-            {code.toUpperCase()}
-          </button>
-        ))}
       </div>
     </header>
   );
@@ -571,14 +545,12 @@ function Sources({ entry, lang }: { entry: ReferenceEntry; lang: string }) {
 
 function ReferenceIndex({
   lang,
-  onLang,
   query,
   onQuery,
   edition,
   onEdition,
 }: {
   lang: string;
-  onLang: (code: string) => void;
   query: string;
   onQuery: (value: string) => void;
   edition: string;
@@ -636,7 +608,7 @@ function ReferenceIndex({
             <p className="m-0 mt-2 max-w-[60ch] text-[14px] leading-[22px] text-ref-muted">
               {t("referenceIntro")}
             </p>
-            <div className="mt-5 flex flex-col items-stretch gap-3 min-[560px]:flex-row min-[560px]:items-center min-[560px]:justify-between">
+            <div className="mt-5 flex flex-col items-stretch gap-3 min-[560px]:flex-row min-[560px]:items-center">
               <input
                 className="min-h-11 w-full rounded-[8px] border border-ref-edge bg-ref-well px-3 text-[14px] text-ref-ink placeholder:text-ref-dim focus:border-amber min-[560px]:max-w-[320px]"
                 type="search"
@@ -645,22 +617,6 @@ function ReferenceIndex({
                 placeholder={t("referenceFilter")}
                 onChange={(event) => onQuery(event.target.value)}
               />
-              <div className="flex items-center gap-1" role="group" aria-label={t("language")}>
-                {["ru", "en", "az"].map((code) => (
-                  <button
-                    key={code}
-                    type="button"
-                    className={`min-h-11 cursor-pointer rounded-[6px] px-3 text-[13px] font-medium uppercase tracking-[.04em] ${
-                      lang === code ? "text-ref-ink" : "text-ref-dim hover:text-ref-muted"
-                    }`}
-                    data-lang={code}
-                    aria-pressed={lang === code}
-                    onClick={() => onLang(code)}
-                  >
-                    {code.toUpperCase()}
-                  </button>
-                ))}
-              </div>
             </div>
             <div
               className="mt-4 flex flex-wrap gap-1.5"
