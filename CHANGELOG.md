@@ -6,6 +6,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Keep a player holding the device on the handoff screen when the browser or system Back is pressed, so the Storyteller console and roles stay hidden (#930).
+
 ## [1.0.2] - 2026-12-18
 
 ### Changed

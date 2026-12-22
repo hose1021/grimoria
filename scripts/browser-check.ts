@@ -2209,6 +2209,7 @@ export const browserCases: BrowserCase[] = [
   { name: "reduced-motion", run: reducedMotionHome, focused: true },
   { name: "alvsal-360-locales", run: alVsAl360Locales, focused: true },
   { name: "navigation-architecture", run: navigationArchitecture, focused: true },
+  { name: "player-back-guard", run: playerBackStaysOnHandoff, focused: true },
 ];
 
 const browserCaseByName = new Map<string, BrowserCase>();
@@ -11287,6 +11288,61 @@ async function playerCardHasNoCountdown() {
     "a reordered handoff requires a fresh reveal",
   );
   await page.clock.resume();
+}
+
+// Audit S1: a player holding the device must not reach the Storyteller console
+// with the browser or system Back. The handoff keeps a buffer history entry so
+// Back stays on `/player`; the confirmed Return control is the way out.
+async function playerBackStaysOnHandoff() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seed(7, "deal");
+  await route("/table");
+  await route("/player");
+  await page.waitForSelector("[data-seat]");
+  const back = async () => {
+    await page.evaluate(() => history.back());
+    await page.waitForTimeout(250);
+    await settled();
+  };
+  const state = () =>
+    page.evaluate(() => ({
+      route: document.body.dataset.route,
+      path: location.pathname,
+      console: document.querySelectorAll('[data-act="menu"]').length,
+    }));
+  await back();
+  let after = await state();
+  assert.equal(after.route, "player", "the first Back stays on the handoff");
+  assert.ok(after.path.endsWith("/player"), "Back keeps the handoff URL: " + after.path);
+  assert.equal(after.console, 0, "Back does not render the Storyteller console");
+  await back();
+  after = await state();
+  assert.equal(after.route, "player", "a repeated Back stays on the handoff");
+
+  await page.reload();
+  await page.waitForSelector("[data-seat]");
+  await back();
+  after = await state();
+  assert.equal(after.route, "player", "Back after a reload stays on the handoff");
+  assert.equal(after.console, 0, "Back after a reload does not render the console");
+
+  await page.locator('[data-act="back"]').click();
+  await page.locator('[data-act="back-confirm"]').click();
+  await page.waitForFunction(() => document.body.dataset.route === "table");
+  await settled();
+  assert.equal(
+    await page.evaluate(() => document.body.dataset.route),
+    "table",
+    "the confirmed Return control still reaches the table",
+  );
+
+  await page.goto(new URL("table", url).href);
+  await page.waitForSelector('body[data-route="table"]');
+  assert.equal(
+    await page.evaluate(() => document.body.dataset.route),
+    "table",
+    "a direct link to the table still loads the table",
+  );
 }
 
 // Storefront r384: `/` is the welcome page. At 390 px the language switch

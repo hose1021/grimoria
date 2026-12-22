@@ -37,6 +37,17 @@ export function go(name?: string): void {
   dispatch();
 }
 
+// Keeps one buffer entry so Back on a guarded route lands on it again.
+export function hold(name: string): void {
+  const route = "/" + String(name || "").replace(/^\/+/, "");
+  const next = route === "/" ? DEFAULT : route;
+  const keep = (): void => {
+    if (current() === next) window.history.pushState(null, "", path(next));
+  };
+  window.addEventListener("popstate", keep);
+  keep();
+}
+
 export function restorePath(value: string): string | null {
   if (typeof value !== "string" || !value.startsWith(ROOT)) return null;
   let url;

@@ -7,7 +7,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import vm from "node:vm";
-import { start, restorePath } from "./history-router.ts";
+import { hold, start, restorePath } from "./history-router.ts";
 
 test("release shortcuts use native fragment navigation and Pages restores the fragment on direct visits", (t) => {
   const location = new URL("https://example.test/grimoria/changelog");
@@ -120,4 +120,35 @@ test("a Pages deep link restores its local path, query and fragment when session
   navigate("/grimoria/#/../elsewhere");
   start({ root: "/grimoria/", handler() {} });
   assert.equal(location.pathname, "/grimoria/", "a route fragment cannot leave the deployment");
+});
+
+test("holding a route keeps one buffer entry on that route", (t) => {
+  const location = new URL("https://example.test/grimoria/player");
+  const pushed: string[] = [];
+  const history = {
+    pushState(_data: unknown, _title: string, value: string) {
+      pushed.push(value);
+    },
+  };
+  const window = Object.assign(new EventTarget(), { location, history });
+  for (const [key, value] of Object.entries({
+    window,
+    document: new EventTarget(),
+  })) {
+    const descriptor = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { configurable: true, value });
+    t.after(() =>
+      descriptor
+        ? Object.defineProperty(globalThis, key, descriptor)
+        : Reflect.deleteProperty(globalThis, key),
+    );
+  }
+  start({ root: "/grimoria/", handler() {} });
+  hold("/player");
+  assert.deepEqual(pushed, ["/grimoria/player"]);
+  window.dispatchEvent(new Event("popstate"));
+  assert.deepEqual(pushed, ["/grimoria/player", "/grimoria/player"]);
+  location.pathname = "/grimoria/table";
+  hold("/player");
+  assert.deepEqual(pushed, ["/grimoria/player", "/grimoria/player"]);
 });
