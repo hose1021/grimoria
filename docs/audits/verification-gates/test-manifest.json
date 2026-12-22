@@ -11812,6 +11812,11 @@
       "name": "a Pages deep link restores its local path, query and fragment when session storage is unavailable"
     },
     {
+      "key": "src/infrastructure/routing/history-router.test.ts::holding a route keeps one buffer entry on that route",
+      "file": "src/infrastructure/routing/history-router.test.ts",
+      "name": "holding a route keeps one buffer entry on that route"
+    },
+    {
       "key": "src/infrastructure/routing/history-router.test.ts::release shortcuts use native fragment navigation and Pages restores the fragment on direct visits",
       "file": "src/infrastructure/routing/history-router.test.ts",
       "name": "release shortcuts use native fragment navigation and Pages restores the fragment on direct visits"
@@ -13242,6 +13247,11 @@
       "key": "scripts/browser-check.ts::pithag-deaths",
       "file": "scripts/browser-check.ts",
       "name": "pithag-deaths"
+    },
+    {
+      "key": "scripts/browser-check.ts::player-back-guard",
+      "file": "scripts/browser-check.ts",
+      "name": "player-back-guard"
     },
     {
       "key": "scripts/browser-check.ts::player-card",

@@ -15,7 +15,7 @@ import { getUiLang, roleCount, setUiLang, t, teamText } from "../ui/i18n/strings
 import { setLang, translateText, watch } from "../ui/i18n/translate.ts";
 import { guideFor } from "./guidance.ts";
 import { assetUrl } from "../infrastructure/platform/asset-url.ts";
-import { current, go, path, start } from "../infrastructure/routing/history-router.ts";
+import { current, go, hold, path, start } from "../infrastructure/routing/history-router.ts";
 import { prepareOffline } from "./offline.ts";
 import { watchNotesLifecycle } from "./notes-lifecycle.ts";
 import { needsRestoredHandoff } from "./page-restore.ts";
@@ -98,6 +98,7 @@ function paintStorageStatus(status: HTMLElement): void {
 async function boot(): Promise<void> {
   let notify: (() => void) | null = null;
   start({ root: import.meta.env?.BASE_URL || "/", handler: () => notify?.() });
+  hold("/player");
   const language = parseSheetRoute(current())?.lang ?? savedLang;
   try {
     await loadLocale(language);
