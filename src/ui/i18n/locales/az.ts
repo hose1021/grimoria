@@ -1733,7 +1733,7 @@ export default {
     "Dəli seçilmiş oyunçuları Nökərlər kimi görür; ilk gecə seçimini Demona çatdırmaq lazım deyil.",
   referenceTitle: "Hekayəçi məlumatı",
   referenceNav: "Məlumat",
-  referenceIntro: "82 personaj: mühərrikin qərar verdiyi və Hekayəçinin qərar verdiyi hissələr.",
+  referenceIntro: "90 personaj: mühərrikin qərar verdiyi və Hekayəçinin qərar verdiyi hissələr.",
   referenceNoMatch: "Uyğun personaj tapılmadı.",
   referenceReset: "Filtrləri sıfırla",
   referenceFilter: "Personaj tap",

@@ -1978,7 +1978,7 @@ async function reducedMotionHome() {
 
 // #823: AL VS AL 2.3 surfaces at 360 px in EN and AZ: the bag lists the 24
 // characters, the home first-night list names the localized carousel roles in
-// order through #home-night, /help lists all 82 in the selected language, and
+// order through #home-night, /help lists all 90 in the selected language, and
 // none of the surfaces scroll horizontally.
 async function alVsAl360Locales() {
   const expected = {
@@ -5478,6 +5478,9 @@ async function communityScenariosSetup() {
       assert.equal(await role.count(), 1, `${scenario.name} offers unsupported ${id}`);
       assert.ok((await role.innerText()).trim().length > 0, `${id} renders its official data`);
     }
+    while (await page.locator(".bag-role.is-on").count()) {
+      await page.locator(".bag-role.is-on").first().click();
+    }
     for (const id of scenario.bag) {
       const role = page.locator(`.bag-role[data-role="${id}"]`);
       await role.scrollIntoViewIfNeeded();
@@ -5506,11 +5509,10 @@ async function communityScenariosSetup() {
       queue: store.state.night.queue.length,
     };
   });
-  assert.deepEqual(
-    started,
-    { id: "comradedemon", manualOnly: true, phase: "deal", queue: 0 },
-    "a community scenario starts in manual-only mode",
-  );
+  assert.equal(started.id, "comradedemon", "a community scenario starts as the active script");
+  assert.equal(started.manualOnly, false, "a community scenario is automatic");
+  assert.equal(started.phase, "deal");
+  assert.equal(started.queue, 0);
   await overflow();
 }
 
@@ -5558,6 +5560,7 @@ async function alVsAlScenarioPersists() {
   await page.locator('[data-act="script"]').click();
   await page.waitForSelector(".script-modal");
   await page.locator('input[name="script-pick"][value="alvsal"]').check();
+  page.once("dialog", (dialog) => dialog.accept());
   await page.locator('[data-act="apply-script"]').click();
   await page.waitForSelector(".script-modal", { state: "detached" });
   assert.match(await page.locator(".setup-brand small").innerText(), /AL VS AL 2\.3/i);
@@ -5584,8 +5587,8 @@ async function alVsAlScenarioPersists() {
   await settled();
 }
 
-// #816 F-07: the custom manual picker and pool editor list all 82 implemented
-// characters, including the ten carousel roles, while official scripts stay
+// #816 F-07: the custom manual picker and pool editor list all 90 implemented
+// characters, including the eighteen carousel roles, while official scripts stay
 // scoped to their own role pool.
 async function alVsAlSurfacesBag() {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -5839,8 +5842,8 @@ async function alVsAlSurfacesHelp() {
       assert.doesNotMatch(text, /\bsystem\.[a-z]/i, lang + ": /help shows no raw system.* keys");
       assert.equal(
         await page.locator(".help-role").count(),
-        82,
-        lang + ": /help lists all 82 implemented roles",
+        90,
+        lang + ": /help lists all 90 implemented roles",
       );
       const roles = await page.locator(".help-roles").innerText();
       for (const id of ["harpy", "marionette", "alhadikhia", "general"] as const) {
@@ -6038,7 +6041,7 @@ async function harpyMadness() {
   assert.equal(await card.getAttribute("data-madness-status"), "pending");
   assert.match(
     await card.innerText(),
-    /убедить|is mad|inandırmalıdır/i,
+    /убедить|must convince|inandırmalıdır/i,
     "the Harpy condition is translated",
   );
   await card.locator('[data-madness-kill="3"]').click();
@@ -13324,8 +13327,8 @@ async function legacyScriptSwitching() {
   assert.match(await page.locator(".setup-brand small").innerText(), /browser script/i);
   assert.equal(
     await page.locator(".bag-role").count(),
-    82,
-    "custom mode exposes the full 82-role catalog",
+    90,
+    "custom mode exposes the full 90-role catalog",
   );
   const shownRoles = await page
     .locator(".bag-role")
