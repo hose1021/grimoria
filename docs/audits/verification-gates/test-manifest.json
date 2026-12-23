@@ -10017,6 +10017,11 @@
       "name": "the AL VS AL 2.3 presets give three legal bags at every player count"
     },
     {
+      "key": "src/core/model/presets.test.ts::the community scenarios have three legal presets at their supported counts",
+      "file": "src/core/model/presets.test.ts",
+      "name": "the community scenarios have three legal presets at their supported counts"
+    },
+    {
       "key": "src/core/model/role-ids.test.ts::an unknown or prototype-named id has no edition",
       "file": "src/core/model/role-ids.test.ts",
       "name": "an unknown or prototype-named id has no edition"

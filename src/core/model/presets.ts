@@ -17,7 +17,7 @@ import {
   requiredBluffs,
   roleTeam,
 } from "./rules.ts";
-import { AL_VS_AL_ROLES } from "./scripts.ts";
+import { AL_VS_AL_ROLES, CHATASTROPHE_ROLES, COMRADE_DEMON_ROLES } from "./scripts.ts";
 import type { RoleId, Script } from "./types.ts";
 
 export type RoleTeam = "townsfolk" | "outsider" | "minion" | "demon";
@@ -64,6 +64,8 @@ export const PRESET_POOLS: Record<string, RoleId[]> = {
   bmr: BMR_ALL,
   snv: SNV_ALL,
   alvsal: AL_VS_AL_ROLES.slice(),
+  chatastrophe: CHATASTROPHE_ROLES.slice(),
+  comradedemon: COMRADE_DEMON_ROLES.slice(),
 };
 
 export const PRESET_LABELS: Record<string, string[]> = {
@@ -71,6 +73,16 @@ export const PRESET_LABELS: Record<string, string[]> = {
   bmr: ["preset.bmr.0.label", "preset.bmr.1.label", "preset.bmr.2.label"],
   snv: ["preset.snv.0.label", "preset.snv.1.label", "preset.snv.2.label"],
   alvsal: ["preset.alvsal.0.label", "preset.alvsal.1.label", "preset.alvsal.2.label"],
+  chatastrophe: [
+    "preset.chatastrophe.0.label",
+    "preset.chatastrophe.1.label",
+    "preset.chatastrophe.2.label",
+  ],
+  comradedemon: [
+    "preset.comradedemon.0.label",
+    "preset.comradedemon.1.label",
+    "preset.comradedemon.2.label",
+  ],
 };
 
 export const PRESET_NOTES: Record<string, string[]> = {
@@ -78,6 +90,16 @@ export const PRESET_NOTES: Record<string, string[]> = {
   bmr: ["preset.bmr.0.note", "preset.bmr.1.note", "preset.bmr.2.note"],
   snv: ["preset.snv.0.note", "preset.snv.1.note", "preset.snv.2.note"],
   alvsal: ["preset.alvsal.0.note", "preset.alvsal.1.note", "preset.alvsal.2.note"],
+  chatastrophe: [
+    "preset.chatastrophe.0.note",
+    "preset.chatastrophe.1.note",
+    "preset.chatastrophe.2.note",
+  ],
+  comradedemon: [
+    "preset.comradedemon.0.note",
+    "preset.comradedemon.1.note",
+    "preset.comradedemon.2.note",
+  ],
 };
 
 // Player count -> three rosters. Strings keep the table readable; each roster
@@ -312,6 +334,46 @@ const ROSTER_TEXT: Record<string, Record<number, string[]>> = {
       "librarian investigator chef empath dreamer savant seamstress general fisherman sweetheart recluse poisoner spy harpy alhadikhia",
       "chef empath dreamer savant seamstress general balloonist alsaahir fisherman barber plaguedoctor poisoner spy harpy alhadikhia",
       "librarian investigator dreamer balloonist alsaahir fisherman banshee general seamstress drunk plaguedoctor poisoner spy harpy alhadikhia",
+    ],
+  },
+  chatastrophe: {
+    // Teensyville rosters stay within the printed seat and bluff supply.
+    5: [
+      "highpriestess savant artist cerenovus lleech",
+      "fisherman juggler amnesiac goblin yaggababble",
+      "highpriestess fisherman amnesiac cerenovus yaggababble",
+    ],
+    6: [
+      "highpriestess savant artist drunk cerenovus lleech",
+      "fisherman juggler amnesiac lunatic goblin yaggababble",
+      "highpriestess artist amnesiac drunk goblin lleech",
+    ],
+    7: [
+      "highpriestess savant artist fisherman juggler cerenovus lleech",
+      "highpriestess savant amnesiac fisherman juggler goblin yaggababble",
+      "savant artist fisherman juggler amnesiac cerenovus yaggababble",
+    ],
+  },
+  comradedemon: {
+    5: [
+      "noble investigator empath spy pukka",
+      "dreamer nightwatchman fisherman spy lilmonsta",
+      "noble empath fisherman spy lilmonsta",
+    ],
+    6: [
+      "noble investigator empath moonchild spy pukka",
+      "dreamer nightwatchman fisherman barber spy lilmonsta",
+      "noble empath fisherman lunatic spy pukka",
+    ],
+    7: [
+      "noble investigator empath dreamer nightwatchman spy pukka",
+      "noble investigator nightwatchman dreamer fisherman spy lilmonsta",
+      "noble investigator empath dreamer fisherman spy lilmonsta",
+    ],
+    8: [
+      "noble investigator empath dreamer nightwatchman moonchild spy pukka",
+      "noble investigator empath dreamer fisherman barber spy lilmonsta",
+      "noble empath nightwatchman fisherman dreamer lunatic spy lilmonsta",
     ],
   },
 };
