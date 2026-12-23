@@ -253,7 +253,7 @@ test("every character has a screen support entry, so no manual fallback is silen
 
 test("the jinx table is versioned and every applicable pair has a source and a reason (SYS-SCRIPTS-08)", () => {
   assert.equal(JINX_SNAPSHOT.committed, JINX_RESOURCES_VERSION);
-  assert.equal(JINX_PAIRS.length, 25);
+  assert.equal(JINX_PAIRS.length, 27);
   const expected = new Set();
   for (const entry of JINX_SNAPSHOT.jinxes) {
     for (const jinx of entry.jinx ?? []) {

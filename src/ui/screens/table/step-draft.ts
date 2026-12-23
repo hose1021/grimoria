@@ -28,6 +28,8 @@ export interface StepDraft {
   bmrResurrect: string | null;
   bmrRoles: string | null;
   bmrDrunk: string | null;
+  /** The good player who learns a Widow is in play. */
+  widowKnow: string | null;
   /** The host-chosen Vigormortis poison neighbour. */
   bmrPoison: string | null;
   /** Al-Hadikhia r3492: each chosen player's live (true) or die (false) choice. */
@@ -111,6 +113,7 @@ export function parseStepDraft(raw: string | null): StepDraft | null {
     !isNullableString(record.bmrResurrect) ||
     !isNullableString(record.bmrRoles) ||
     !isNullableString(record.bmrDrunk) ||
+    (record.widowKnow !== undefined && !isNullableString(record.widowKnow)) ||
     (record.bmrPoison !== undefined && !isNullableString(record.bmrPoison)) ||
     (record.alhadikhiaChoices !== undefined && !isChoices(record.alhadikhiaChoices))
   ) {
@@ -127,6 +130,7 @@ export function parseStepDraft(raw: string | null): StepDraft | null {
     bmrResurrect: record.bmrResurrect,
     bmrRoles: record.bmrRoles,
     bmrDrunk: record.bmrDrunk,
+    widowKnow: (record.widowKnow as string | null | undefined) ?? null,
     bmrPoison: (record.bmrPoison as string | null | undefined) ?? null,
     alhadikhiaChoices:
       (record.alhadikhiaChoices as Record<string, boolean> | null | undefined) ?? null,

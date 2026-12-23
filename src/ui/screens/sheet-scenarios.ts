@@ -6,6 +6,8 @@
 import { ALL_ROLES, BMR_ALL, SNV_ALL } from "../../core/model/rules.ts";
 import {
   AL_VS_AL_ROLES,
+  CATFISHING_ROLES,
+  CATFISHING_TRAVELLERS,
   CHATASTROPHE_FABLED,
   CHATASTROPHE_ROLES,
   COMRADE_DEMON_FABLED,
@@ -19,6 +21,7 @@ export type SheetScenario =
   | "alvsal"
   | "chatastrophe"
   | "comradedemon"
+  | "catfishing"
   | "all";
 
 export const SCENARIO_ROLES: Record<SheetScenario, readonly string[]> = {
@@ -28,6 +31,7 @@ export const SCENARIO_ROLES: Record<SheetScenario, readonly string[]> = {
   alvsal: AL_VS_AL_ROLES,
   chatastrophe: [...CHATASTROPHE_ROLES, ...CHATASTROPHE_FABLED],
   comradedemon: [...COMRADE_DEMON_ROLES, ...COMRADE_DEMON_FABLED],
+  catfishing: CATFISHING_ROLES,
   all: [...ALL_ROLES, ...BMR_ALL, ...SNV_ALL],
 };
 
@@ -38,6 +42,7 @@ export const SCENARIO_TRAVELLERS: Record<SheetScenario, readonly string[]> = {
   alvsal: [],
   chatastrophe: [],
   comradedemon: [],
+  catfishing: CATFISHING_TRAVELLERS,
   all: [
     "scapegoat",
     "gunslinger",

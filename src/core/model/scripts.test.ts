@@ -13,10 +13,13 @@ import {
 import { autoSecrets, dealGame, setupErrors, startNight } from "../engine/index.ts";
 import {
   AL_VS_AL_ROLES,
+  CATFISHING_ROLES,
+  CATFISHING_TRAVELLERS,
   CHATASTROPHE_ROLES,
   COMRADE_DEMON_ROLES,
   OFFICIAL_SCRIPTS,
   alVsAlScript,
+  catfishingScript,
   chatastropheScript,
   comradeDemonScript,
   parseScript,
@@ -64,9 +67,17 @@ function customScript(roles: RoleId[] = SCRIPT_ROLES): Script {
 test("bundled scripts list every playable scenario, including the released Al vs Al script", () => {
   assert.deepEqual(
     OFFICIAL_SCRIPTS.map((entry) => entry.id),
-    ["tb", "bmr", "snv", "alvsal", "chatastrophe", "comradedemon"],
+    ["tb", "bmr", "snv", "alvsal", "chatastrophe", "comradedemon", "catfishing"],
   );
-  for (const id of ["tb", "bmr", "snv", "alvsal", "chatastrophe", "comradedemon"]) {
+  for (const id of [
+    "tb",
+    "bmr",
+    "snv",
+    "alvsal",
+    "chatastrophe",
+    "comradedemon",
+    "catfishing",
+  ]) {
     assert.equal(OFFICIAL_SCRIPTS.find((entry) => entry.id === id)!.supported, true);
   }
   assert.equal(OFFICIAL_SCRIPTS.find((entry) => entry.id === "snv")!.roleCount, 25);
@@ -84,6 +95,24 @@ test("bundled scripts list every playable scenario, including the released Al vs
   assert.equal(comrade.author, "Zets");
   assert.equal(comrade.roleCount, 13);
   assert.equal(comrade.status, undefined);
+  const catfishing = OFFICIAL_SCRIPTS.find((entry) => entry.id === "catfishing")!;
+  assert.equal(catfishing.name, "Catfishing");
+  assert.equal(catfishing.author, "Emily");
+  assert.equal(catfishing.roleCount, 25);
+  assert.equal(catfishing.status, undefined, "the scenario is released");
+});
+
+test("the bundled Catfishing scenario carries its roster and Travellers", () => {
+  const script = catfishingScript();
+  assert.equal(script.id, "catfishing");
+  assert.equal(script.name, "Catfishing");
+  assert.equal(script.author, "Emily");
+  assert.equal(script.edition, "custom");
+  assert.equal(script.manualOnly, undefined);
+  assert.deepEqual(script.roles, CATFISHING_ROLES);
+  assert.deepEqual(script.travellers, CATFISHING_TRAVELLERS);
+  assert.equal(CATFISHING_ROLES.length, 25);
+  assert.equal(scriptRunsAutomatically(script), true);
 });
 
 test("the bundled community scenarios carry their rosters as automated host-choice scripts", () => {

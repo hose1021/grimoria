@@ -1,5 +1,5 @@
 import { ALL_ROLES } from "../../model/rules.ts";
-import { effectiveRoleId, orderedPlayers } from "../../model/state.ts";
+import { hasAbility, orderedPlayers } from "../../model/state.ts";
 import type { RoleModule } from "../types.ts";
 
 export const role = {
@@ -19,7 +19,7 @@ export const role = {
           return (
             orderedPlayers(state).find(
               (player) =>
-                effectiveRoleId(player) === "ravenkeeper" &&
+                hasAbility(player, "ravenkeeper") &&
                 !player.alive &&
                 player.deadAt?.phase === "night" &&
                 player.deadAt.number === night,

@@ -6,7 +6,9 @@ export function parseSheetRoute(
   path: string,
 ): { lang: string | null; edition: SheetEdition | null } | null {
   const match =
-    /^\/sheet(?:\/(ru|en|az)(?:\/(tb|bmr|snv|alvsal|chatastrophe|comradedemon))?)?$/.exec(path);
+    /^\/sheet(?:\/(ru|en|az)(?:\/(tb|bmr|snv|alvsal|chatastrophe|comradedemon|catfishing))?)?$/.exec(
+      path,
+    );
   if (!match) return null;
   return { lang: match[1] ?? null, edition: (match[2] as SheetEdition | undefined) ?? null };
 }

@@ -17,7 +17,12 @@ import {
   requiredBluffs,
   roleTeam,
 } from "./rules.ts";
-import { AL_VS_AL_ROLES, CHATASTROPHE_ROLES, COMRADE_DEMON_ROLES } from "./scripts.ts";
+import {
+  AL_VS_AL_ROLES,
+  CATFISHING_ROLES,
+  CHATASTROPHE_ROLES,
+  COMRADE_DEMON_ROLES,
+} from "./scripts.ts";
 import type { RoleId, Script } from "./types.ts";
 
 export type RoleTeam = "townsfolk" | "outsider" | "minion" | "demon";
@@ -66,6 +71,7 @@ export const PRESET_POOLS: Record<string, RoleId[]> = {
   alvsal: AL_VS_AL_ROLES.slice(),
   chatastrophe: CHATASTROPHE_ROLES.slice(),
   comradedemon: COMRADE_DEMON_ROLES.slice(),
+  catfishing: CATFISHING_ROLES.slice(),
 };
 
 export const PRESET_LABELS: Record<string, string[]> = {
@@ -82,6 +88,11 @@ export const PRESET_LABELS: Record<string, string[]> = {
     "preset.comradedemon.0.label",
     "preset.comradedemon.1.label",
     "preset.comradedemon.2.label",
+  ],
+  catfishing: [
+    "preset.catfishing.0.label",
+    "preset.catfishing.1.label",
+    "preset.catfishing.2.label",
   ],
 };
 
@@ -100,6 +111,7 @@ export const PRESET_NOTES: Record<string, string[]> = {
     "preset.comradedemon.1.note",
     "preset.comradedemon.2.note",
   ],
+  catfishing: ["preset.catfishing.0.note", "preset.catfishing.1.note", "preset.catfishing.2.note"],
 };
 
 // Player count -> three rosters. Strings keep the table readable; each roster
@@ -374,6 +386,63 @@ const ROSTER_TEXT: Record<string, Record<number, string[]>> = {
       "noble investigator empath dreamer nightwatchman moonchild spy pukka",
       "noble investigator empath dreamer fisherman barber spy lilmonsta",
       "noble empath nightwatchman fisherman dreamer lunatic spy lilmonsta",
+    ],
+  },
+  catfishing: {
+    5: [
+      "chef dreamer savant widow imp",
+      "investigator fortuneteller balloonist cerenovus vigormortis",
+      "chef gambler sweetheart pithag fanggu",
+    ],
+    6: [
+      "chef dreamer savant sweetheart widow imp",
+      "investigator fortuneteller balloonist dreamer cerenovus vigormortis",
+      "chef gambler sweetheart mutant pithag fanggu",
+    ],
+    7: [
+      "chef dreamer savant fortuneteller balloonist widow imp",
+      "investigator chef gambler amnesiac cannibal cerenovus vigormortis",
+      "grandmother snakecharmer philosopher ravenkeeper sweetheart pithag fanggu",
+    ],
+    8: [
+      "chef dreamer savant fortuneteller balloonist sweetheart widow imp",
+      "investigator chef gambler amnesiac cannibal dreamer cerenovus vigormortis",
+      "grandmother snakecharmer philosopher ravenkeeper sweetheart mutant pithag fanggu",
+    ],
+    9: [
+      "chef dreamer savant fortuneteller balloonist sweetheart recluse widow imp",
+      "investigator chef gambler amnesiac cannibal dreamer sweetheart cerenovus vigormortis",
+      "grandmother snakecharmer philosopher ravenkeeper recluse mutant sweetheart pithag fanggu",
+    ],
+    10: [
+      "chef dreamer savant fortuneteller balloonist investigator gambler widow cerenovus imp",
+      "chef dreamer savant fortuneteller balloonist amnesiac cannibal pithag widow vigormortis",
+      "grandmother snakecharmer philosopher ravenkeeper savant gambler sweetheart cerenovus pithag fanggu",
+    ],
+    11: [
+      "chef dreamer savant fortuneteller balloonist investigator gambler sweetheart widow cerenovus imp",
+      "chef dreamer savant fortuneteller balloonist amnesiac cannibal investigator pithag widow vigormortis",
+      "grandmother snakecharmer philosopher ravenkeeper savant gambler sweetheart mutant cerenovus pithag fanggu",
+    ],
+    12: [
+      "chef dreamer savant fortuneteller balloonist investigator gambler sweetheart recluse widow cerenovus imp",
+      "chef dreamer savant fortuneteller balloonist amnesiac cannibal investigator sweetheart pithag widow vigormortis",
+      "grandmother snakecharmer philosopher ravenkeeper savant gambler sweetheart recluse mutant cerenovus pithag fanggu",
+    ],
+    13: [
+      "investigator chef grandmother balloonist dreamer fortuneteller gambler savant amnesiac widow cerenovus pithag imp",
+      "chef grandmother balloonist dreamer snakecharmer gambler savant philosopher ravenkeeper pithag widow cerenovus vigormortis",
+      "investigator dreamer fortuneteller snakecharmer gambler philosopher ravenkeeper amnesiac sweetheart cerenovus pithag widow fanggu",
+    ],
+    14: [
+      "investigator chef grandmother balloonist dreamer fortuneteller gambler savant amnesiac sweetheart widow cerenovus pithag imp",
+      "chef grandmother balloonist dreamer snakecharmer gambler savant philosopher ravenkeeper investigator pithag widow cerenovus vigormortis",
+      "investigator dreamer fortuneteller snakecharmer gambler philosopher ravenkeeper amnesiac sweetheart mutant cerenovus pithag widow fanggu",
+    ],
+    15: [
+      "investigator chef grandmother balloonist dreamer fortuneteller gambler savant amnesiac sweetheart recluse widow cerenovus pithag imp",
+      "chef grandmother balloonist dreamer snakecharmer gambler savant philosopher ravenkeeper investigator sweetheart pithag widow cerenovus vigormortis",
+      "investigator dreamer fortuneteller snakecharmer gambler philosopher ravenkeeper amnesiac sweetheart recluse mutant cerenovus pithag widow fanggu",
     ],
   },
 };

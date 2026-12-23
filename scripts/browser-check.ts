@@ -2098,6 +2098,208 @@ async function alVsAl360Locales() {
   }
 }
 
+// Catfishing end to end through the console: select the bundled script and a
+// recommended bag, run the Widow and Amnesiac first-night steps, record the
+// daily Amnesiac guess, execute a good player, and confirm the Cannibal wakes
+// with the borrowed Fortune Teller card on the next night.
+async function catfishingPlaythrough() {
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  await route("/bag");
+  await page.waitForSelector(".setup");
+  await page.locator('[data-act="script"]').click();
+  await page.waitForSelector(".script-modal");
+  await page.locator('input[name="script-pick"][value="catfishing"]').check();
+  await page.locator('[data-act="apply-script"]').click();
+  await page.waitForSelector(".script-modal", { state: "detached" });
+  assert.match(await page.locator(".setup-brand small").innerText(), /Catfishing/i);
+  await page.locator('[data-tab="recommended"]').click();
+  assert.equal(await page.locator(".bag-preset-card").count(), 3, "three Catfishing presets");
+  await page.locator(".bag-preset-card [data-apply]").nth(1).click();
+  await page.waitForSelector(".bag-status.is-ok");
+  assert.equal(await page.locator('[data-act="deal"]').isDisabled(), false);
+  await page.locator('[data-act="deal"]').click();
+  await page.waitForFunction(() => document.body.dataset.route === "player");
+  await settled();
+
+  const seeded = await page.evaluate(async () => {
+    const { model, scripts, engine, store } = await window.PG_MODULES();
+    const assignment: Record<string, string> = {
+      "1": "widow",
+      "2": "amnesiac",
+      "3": "cannibal",
+      "4": "fortuneteller",
+      "5": "chef",
+      "6": "dreamer",
+      "7": "imp",
+    };
+    const game = model.createGame(7);
+    game.script = scripts.catfishingScript();
+    game.scriptId = "catfishing";
+    for (const id of Object.keys(assignment)) {
+      game.players[id].name = "P" + id;
+      game.players[id].claimed = true;
+    }
+    game.setup.count = 7;
+    game.setup.roles = [...new Set(Object.values(assignment))];
+    game.setup.bluffs = ["investigator", "grandmother", "balloonist"];
+    const dealt = engine.dealGame(game, { assignment });
+    if (!dealt.ok) return { ok: false, step: "deal", detail: dealt };
+    engine.autoSecrets(game);
+    game.phase = "seat";
+    const begun = engine.startNight(game);
+    if (!begun.ok) return { ok: false, step: "startNight", detail: begun };
+    const replaced = store.replaceState(game);
+    if (!replaced.ok) return { ok: false, step: "replace", detail: replaced };
+    dispatchEvent(new PopStateEvent("popstate"));
+    return { ok: true };
+  });
+  assert.equal(seeded.ok, true, JSON.stringify(seeded));
+  await route("/table");
+  await settled();
+
+  const currentRole = () =>
+    page.evaluate(async () => {
+      const { engine, store } = await window.PG_MODULES();
+      return engine.currentStep(store.state)?.roleId ?? null;
+    });
+  for (let guard = 0; guard < 12 && (await currentRole()) !== "widow"; guard += 1)
+    await advanceFixtureStep();
+  assert.equal(await currentRole(), "widow", "the Widow is the first role step");
+
+  await page.locator('[data-target][data-id="5"]').click();
+  await page.locator('[data-act="complete"]').click();
+  await page.waitForSelector("[data-widow-know]");
+  const knowOptions = await page
+    .locator("[data-widow-know] option")
+    .evaluateAll((options) =>
+      options.map((option) => (option as HTMLOptionElement).value).filter(Boolean),
+    );
+  assert.ok(knowOptions.includes("4"), "the good-player select includes the Fortune Teller");
+  assert.equal(knowOptions.includes("1"), false, "the Widow cannot name herself");
+  assert.equal(knowOptions.includes("7"), false, "an evil player is not offered");
+  assert.equal(
+    await page.locator('[data-act="step-confirm"]').isDisabled(),
+    true,
+    "the Widow step waits for the good-player call",
+  );
+  await page.locator("[data-widow-know]").selectOption("4");
+  assert.equal(
+    await page.locator('[data-act="step-confirm"]').isDisabled(),
+    false,
+    "the Widow step becomes confirmable",
+  );
+  await page.locator('[data-act="show-grimoire"]').click();
+  await page.waitForSelector('[data-grimoire-seat="1"]');
+  assert.equal(
+    await page.locator("[data-grimoire-seat]").count(),
+    7,
+    "the Grimoire shows all seats",
+  );
+  await page.locator('[data-act="hide-grimoire"]').click();
+  await page.waitForSelector("[data-grimoire-seat]", { state: "detached" });
+  await page.locator('[data-act="complete"]').click();
+  await page.waitForSelector('[data-act="step-confirm"]');
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  const widow = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const step = store.state.night.queue.find((entry) => entry.roleId === "widow");
+    return {
+      done: step?.done,
+      know: step?.result?.knowId,
+      poison: store.state.effects.find((effect) => effect.widow === true)?.targetId,
+    };
+  });
+  assert.equal(widow.done, true, "the Widow step completed");
+  assert.equal(widow.know, "4", "the chosen good player is recorded");
+  assert.equal(widow.poison, "5", "the chosen player is poisoned");
+
+  assert.equal(await currentRole(), "amnesiac", "the Amnesiac reminder follows");
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  assert.equal(await currentRole(), "chef", "the remaining first-night steps follow");
+  await finishNight();
+
+  await route("/table");
+  if (await page.locator('[data-act="dawn-dismiss"]').count())
+    await page.locator('[data-act="dawn-dismiss"]').click();
+  if (!(await page.locator('[data-amnesiac-panel="2"]').count())) await openDayHelp();
+  const amnesiac = page.locator('[data-amnesiac-panel="2"]');
+  await amnesiac.waitFor();
+  const submit = amnesiac.locator('[data-act="amnesiac-guess"]');
+  assert.equal(await submit.isDisabled(), true, "the Amnesiac guess needs text");
+  await amnesiac.locator("[data-amnesiac-guess]").fill("I learn if a player is the Demon");
+  await amnesiac.locator("[data-amnesiac-accuracy]").selectOption("bingo");
+  assert.equal(await submit.isDisabled(), false, "the Amnesiac guess becomes confirmable");
+  await submit.click();
+  await page.waitForFunction(
+    async () => (await window.PG_MODULES()).store.state.players["2"].used.amnesiacDay === 1,
+  );
+  assert.equal(
+    await page.locator('[data-amnesiac-panel="2"]').count(),
+    0,
+    "the Amnesiac panel closes after one guess",
+  );
+  await page.keyboard.press("Escape");
+  await settled();
+
+  await page.locator('[data-seat-open="4"]').click();
+  await page.waitForSelector("[data-player-sheet]");
+  await page.locator('[data-act="player-execute"]').click();
+  await executeNow();
+  await page.waitForSelector("[data-executed]");
+  const cannibal = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    return {
+      ability: store.state.players["3"].used.cannibalAbility,
+      dead: store.state.players["4"].alive === false,
+      amnesiac: store.state.players["2"].used,
+    };
+  });
+  assert.equal(cannibal.ability, "fortuneteller", "the Cannibal gains the executed ability");
+  assert.equal(cannibal.dead, true, "the executed Fortune Teller dies");
+  assert.equal(cannibal.amnesiac.amnesiacGuess, "I learn if a player is the Demon");
+  assert.equal(cannibal.amnesiac.amnesiacAccuracy, "bingo");
+
+  await page.locator('[data-act="end-day"]').click();
+  await page.waitForFunction(async () => (await window.PG_MODULES()).store.state.phase === "night");
+  for (let guard = 0; guard < 12 && (await currentRole()) !== "fortuneteller"; guard += 1)
+    await advanceFixtureStep();
+  assert.equal(await currentRole(), "fortuneteller", "the Cannibal wakes with the borrowed step");
+  await page.locator('[data-target][data-id="2"]').click();
+  await page.locator('[data-target][data-id="5"]').click();
+  await page.locator('[data-act="complete"]').click();
+  await page.waitForSelector("[data-step-sheet]");
+  const names = await page.evaluate(() => {
+    const roles = (window.PG?.roles ?? []) as Array<{ id: string; name: string }>;
+    return {
+      fortune: roles.find((role) => role.id === "fortuneteller")?.name ?? "",
+      cannibal: roles.find((role) => role.id === "cannibal")?.name ?? "",
+    };
+  });
+  assert.ok(names.fortune, "the catalog names the Fortune Teller");
+  const stepText = await page.locator("[data-step-sheet]").innerText();
+  assert.match(stepText, new RegExp(names.fortune), "the step sheet names the borrowed ability");
+  assert.equal(
+    stepText.includes(names.cannibal),
+    false,
+    "the borrowed-ability step sheet does not show the Cannibal",
+  );
+  await page.locator('[data-act="show-info"]').click();
+  await page.waitForSelector("[data-player-card-role]");
+  const cardTitle = await page.locator("[data-player-card-role]").innerText();
+  assert.match(cardTitle, new RegExp(names.fortune), "the night card names the borrowed ability");
+  assert.equal(
+    cardTitle.includes(names.cannibal),
+    false,
+    "the borrowed-ability card does not show the Cannibal",
+  );
+  await page.screenshot({ path: join(screenshots, "catfishing-cannibal-night2-390.png") });
+  await page.locator('[data-act="hide-card"]').click();
+}
+
 export const browserCases: BrowserCase[] = [
   { name: "load and identity", run: legacyLoadAndIdentity, focused: false },
   { name: "fallback matrix", run: legacyFallbackMatrix, focused: false },
@@ -2210,6 +2412,7 @@ export const browserCases: BrowserCase[] = [
   { name: "bfcache-private-handoff", run: bfcachePrivateHandoffMasks, focused: true },
   { name: "reduced-motion", run: reducedMotionHome, focused: true },
   { name: "alvsal-360-locales", run: alVsAl360Locales, focused: true },
+  { name: "catfishing-playthrough", run: catfishingPlaythrough, focused: true },
   { name: "navigation-architecture", run: navigationArchitecture, focused: true },
   { name: "player-back-guard", run: playerBackStaysOnHandoff, focused: true },
 ];
@@ -5587,8 +5790,8 @@ async function alVsAlScenarioPersists() {
   await settled();
 }
 
-// #816 F-07: the custom manual picker and pool editor list all 90 implemented
-// characters, including the eighteen carousel roles, while official scripts stay
+// #816 F-07: the custom manual picker and pool editor list all 92 implemented
+// characters, including the twenty carousel roles, while official scripts stay
 // scoped to their own role pool.
 async function alVsAlSurfacesBag() {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -5615,8 +5818,8 @@ async function alVsAlSurfacesBag() {
   await page.locator('[data-tab="manual"]').click();
   assert.equal(
     await page.locator(".bag-role").count(),
-    90,
-    "the custom manual picker lists all 90 implemented characters",
+    92,
+    "the custom manual picker lists all 92 implemented characters",
   );
   for (const id of ["harpy", "marionette", "alhadikhia", "general"]) {
     assert.equal(
@@ -5638,8 +5841,8 @@ async function alVsAlSurfacesBag() {
   await page.locator('[data-act="edit-pool"]').click();
   assert.equal(
     await page.locator(".bag-role").count(),
-    90,
-    "the custom pool editor lists all 90 implemented characters",
+    92,
+    "the custom pool editor lists all 92 implemented characters",
   );
   const pooledHarpy = page.locator('.bag-role[data-role="harpy"]');
   await pooledHarpy.scrollIntoViewIfNeeded();
@@ -5842,8 +6045,8 @@ async function alVsAlSurfacesHelp() {
       assert.doesNotMatch(text, /\bsystem\.[a-z]/i, lang + ": /help shows no raw system.* keys");
       assert.equal(
         await page.locator(".help-role").count(),
-        90,
-        lang + ": /help lists all 90 implemented roles",
+        92,
+        lang + ": /help lists all 92 implemented roles",
       );
       const roles = await page.locator(".help-roles").innerText();
       for (const id of ["harpy", "marionette", "alhadikhia", "general"] as const) {

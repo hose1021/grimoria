@@ -14,7 +14,7 @@ import type {
   StepProjection,
 } from "../../../application/read-models/table.ts";
 import type { CommandPayloads, TargetDeath } from "../../../core/commands/contracts.ts";
-import { playerById } from "../../../core/model/state.ts";
+import { orderedPlayers, playerById, realTeamOf } from "../../../core/model/state.ts";
 import type { GameState, NightStep, Player } from "../../../core/model/types.ts";
 import type { StepInfo } from "./helpers.ts";
 import { infoPayload, stepBlockers } from "./helpers.ts";
@@ -30,6 +30,7 @@ export interface StepDraftSource {
   bmrResurrect: Map<string, string | null>;
   bmrRoles: Map<string, string | null>;
   bmrDrunk: Map<string, string | null>;
+  widowKnow: Map<string, string | null>;
   bmrPoison: Map<string, string | null>;
   alhadikhiaChoices: Map<string, Record<string, boolean>>;
 }
@@ -52,6 +53,8 @@ export interface StepContext {
   blockers: StepBlocker[];
   sourceTarget: string | null;
   poisonChoices: string[];
+  knowChoices: string[];
+  knowId: string | null;
   liveChoices: Record<string, boolean>;
   /** The projected death list is shown because the host has not edited one. */
   deathsAreDefault: boolean;
@@ -153,6 +156,16 @@ export function stepContext(
           redirect,
         )
       : [];
+  const knowChoices =
+    step.roleId === "widow"
+      ? orderedPlayers(state)
+          .filter((player) => realTeamOf(player) === "good")
+          .map((player) => player.id)
+      : [];
+  const storedKnow = drafts.widowKnow.get(draftKey) || null;
+  const knowId = storedKnow && knowChoices.includes(storedKnow) ? storedKnow : null;
+  const needsKnow =
+    step.roleId === "widow" && !derived.actorImpaired && !targetsIncomplete && !knowId;
   const storedPoison = drafts.bmrPoison.get(draftKey);
   const needsPoisonChoice = (targetsMayor || !!sourceTarget) && poisonChoices.length > 1;
   const poisonId =
@@ -170,6 +183,7 @@ export function stepContext(
     resurrectId: drafts.bmrResurrect.get(draftKey) || null,
     roleId: drafts.bmrRoles.get(draftKey) || null,
     drunkId: drafts.bmrDrunk.get(draftKey) || null,
+    knowId,
     poisonId,
     deathIds: deaths,
     ...(targetDeath ? { targetDeath } : {}),
@@ -195,6 +209,7 @@ export function stepContext(
       targetsIncomplete,
       needsRole,
       needsDrunk,
+      needsKnow,
       needsChoices,
       needsGiven: Boolean(info.needsChoice && !given && !targetsIncomplete),
       needsRedirect,
@@ -203,6 +218,8 @@ export function stepContext(
     }),
     sourceTarget,
     poisonChoices,
+    knowChoices,
+    knowId,
     liveChoices,
     deathsAreDefault,
     payload,

@@ -20,6 +20,7 @@ export const NIGHT_FIRST_ORDER: readonly RoleId[] = [
   "lilmonsta",
   "lleech",
   "poisoner",
+  "widow",
   "courtier",
   "snakecharmer",
   "godfather",
@@ -165,6 +166,7 @@ const FIRST_LEGACY_RANK: Record<string, number> = {
   noble: 26.5,
   nightwatchman: 28.5,
   highpriestess: 29.5,
+  widow: 6.5,
 };
 
 const OTHER_LEGACY_RANK: Record<string, number> = {

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "CAR-CANNIBAL-01",
+      "roleId": "cannibal",
+      "edition": "carousel",
+      "level": "verified",
+      "revision": "r3578",
+      "requirement": "You have the ability of the recently killed executee. If they are evil, you are poisoned until a good player dies by execution.",
+      "assertingTests": [
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "the Cannibal gains the executed good ability and wakes with it (CAR-CANNIBAL-01)"
+        }
+      ]
+    },
+    {
+      "id": "CAR-CANNIBAL-02",
+      "roleId": "cannibal",
+      "edition": "carousel",
+      "level": "verified",
+      "revision": "r3578",
+      "requirement": "You have the ability of the recently killed executee. If they are evil, you are poisoned until a good player dies by execution.",
+      "assertingTests": [
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "an evil execution poisons the Cannibal until a good player is executed (CAR-CANNIBAL-02)"
+        }
+      ]
+    },
+    {
+      "id": "CAR-CANNIBAL-03",
+      "roleId": "cannibal",
+      "edition": "carousel",
+      "level": "host-choice",
+      "revision": "r3578",
+      "requirement": "You have the ability of the recently killed executee. If they are evil, you are poisoned until a good player dies by execution.",
+      "assertingTests": [
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "the Cannibal's gained ability stays private and the host resolves edge cases (CAR-CANNIBAL-03)"
+        }
+      ]
+    }
+  ]
+}

@@ -49,6 +49,7 @@ import {
   rejectionText,
   shownCardText,
   stepBlockers,
+  stepCardRoleId,
   stepTitle,
   timerText,
   toPreviewOutcome,
@@ -555,6 +556,22 @@ test("a player card names the shown role, not the real role", () => {
   assert.equal(cardRoleId(player({ roleId: "drunk", shownRoleId: "washerwoman" })), "washerwoman");
   assert.equal(cardRoleId(player({ roleId: "drunk", shownRoleId: "" })), "drunk");
   assert.equal(cardRoleId(null), null);
+});
+
+test("the night card names the ability the Cannibal borrowed (CAR-CANNIBAL-01, CAR-CANNIBAL-02)", () => {
+  const cannibal = player({
+    roleId: "cannibal",
+    shownRoleId: "cannibal",
+    used: { cannibalAbility: "fortuneteller" },
+  });
+  assert.equal(stepCardRoleId(cannibal, { roleId: "fortuneteller" } as NightStep), "fortuneteller");
+  assert.equal(
+    stepCardRoleId(player({ roleId: "drunk", shownRoleId: "washerwoman" }), {
+      roleId: "chef",
+    } as NightStep),
+    "washerwoman",
+  );
+  assert.equal(stepCardRoleId(null, { roleId: "chef" } as NightStep), "chef");
 });
 
 test("the seat picker collects every target a step allows", () => {

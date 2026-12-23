@@ -98,7 +98,7 @@ export function legacyMarionetteQueue(state: GameState, shared: boolean): NightS
     )
     .map((step) => ({ ...step }));
   for (const step of steps) if (step.system === "demoninfo") delete step.marionetteId;
-  return normalizeMixedQueue([intro, ...steps], 1);
+  return normalizeMixedQueue([intro, ...steps], 1, state.script.roles);
 }
 
 /**

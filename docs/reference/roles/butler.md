@@ -40,3 +40,7 @@ If the Butler accidentally votes illegally, tally the Butler's vote anyway. If y
 - The Butler chooses Abdallah to be their Master. Tomorrow, if Abdallah raises his hand to vote on an execution, then the Butler may too. If not, the Butler may not raise their hand.
 - A nomination is in progress. The Butler and their Master both have their hands raised to vote. As the Storyteller is counting votes, the Master lowers their hand at the last second. The Butler must lower their hand immediately.
 - The Butler is dead. Because dead players have no ability, the Butler may vote with their vote token at any time.
+
+## Jinxes
+
+- **Butler + Cannibal**: If the Cannibal gains the Butler ability, the Cannibal learns this.

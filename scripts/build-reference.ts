@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
-import { AL_VS_AL_ROLES } from "../src/core/model/scripts.ts";
+import { AL_VS_AL_ROLES, CATFISHING_ROLES } from "../src/core/model/scripts.ts";
 
 interface OfficialRole {
   id: string;
@@ -66,8 +66,8 @@ const RU_OUT = join(ROOT, "public/assets/data/reference.ru.json");
 const AZ_OUT = join(ROOT, "public/assets/data/reference.az.json");
 
 const SUPPORTED_EDITIONS: Record<string, true> = { tb: true, bmr: true, snv: true };
-/** The bundled AL VS AL roster: its carousel characters join the reference. */
-const AL_VS_AL = new Set<string>(AL_VS_AL_ROLES);
+/** Carousel characters named by the bundled AL VS AL and Catfishing scripts. */
+const BUNDLED_CAROUSEL = new Set<string>([...AL_VS_AL_ROLES, ...CATFISHING_ROLES]);
 const RULE_ID = /\b(?:TB|BMR|SNV|ROLE|CAR)-[A-Z0-9]+-\d+\b/;
 const ANY_RULE_ID = /\b(?:(?:TB|BMR|SNV|ROLE|CAR|SYS|INFO)-[A-Z0-9]+-\d+|(?:INFO|SYS)-\d+)\b/g;
 
@@ -197,11 +197,13 @@ export function buildReference(sources: ReferenceSources = {}): Record<string, R
       .filter((role) => SUPPORTED_EDITIONS[role.edition] === true && role.team !== "traveller")
       .map((role) => [role.id, role] as const),
   );
-  // The Al vs Al carousel characters are not an edition, so the bundled
-  // script names them. Every other carousel character stays out of the page.
+  // Carousel characters are not an edition, so the bundled scripts name them.
+  // Every other carousel character stays out of the page.
   const carousel = new Map(
     official
-      .filter((role) => AL_VS_AL.has(role.id) && !core.has(role.id) && role.team !== "traveller")
+      .filter(
+        (role) => BUNDLED_CAROUSEL.has(role.id) && !core.has(role.id) && role.team !== "traveller",
+      )
       .map((role) => [role.id, role] as const),
   );
   const parsed = parseRules(matrix);

@@ -17,6 +17,7 @@ type NightOptions = {
   resurrectId?: string | null;
   roleId?: RoleId | null;
   drunkId?: string | null;
+  knowId?: string | null;
   deathIds?: string[];
   liveChoices?: Record<string, boolean>;
 };
@@ -111,6 +112,7 @@ import {
 import { nightOrderRank } from "../model/night-order.ts";
 import { scriptRunsAutomatically } from "../model/script-definition.ts";
 import {
+  cannibalAbilityOf,
   effectiveRoleId,
   livingPlayers,
   nowIso,
@@ -331,7 +333,8 @@ function buildTbNightQueue(state: GameState): NightStep[] {
     if (!spec) return;
     const actor = spec.actor
       ? spec.actor(state, night)
-      : (living.find((p) => effectiveRoleId(p) === roleId) ?? null);
+      : (living.find((p) => effectiveRoleId(p) === roleId || cannibalAbilityOf(p) === roleId) ??
+        null);
     if (!actor) return;
     steps.push(makeRoleStep(state, index, roleId, actor, spec.extra?.(state, night) ?? {}));
   });
@@ -353,7 +356,9 @@ export function buildCarouselNightQueue(state: GameState): NightStep[] {
     if (!spec || spec.conditional) return;
     const actor = spec.actor
       ? spec.actor(state, night)
-      : (living.find((player) => effectiveRoleId(player) === roleId) ?? null);
+      : (living.find(
+          (player) => effectiveRoleId(player) === roleId || cannibalAbilityOf(player) === roleId,
+        ) ?? null);
     if (!actor) return;
     // Keep the printed order for the queue while old journals keep their
     // original local sequence index in the step key.
@@ -910,6 +915,20 @@ export function completeStep(
   ) {
     return { ok: false, errorCode: "error.39", error: "Выберите трёх игроков." };
   }
+  if (step.roleId === "widow" && step.kind === "role") {
+    const impaired = actor ? isImpaired(state, actor.id, at) : false;
+    if (!impaired) {
+      const knowId = options.knowId == null ? "" : String(options.knowId);
+      const know = knowId ? playerById(state, knowId) : null;
+      if (!know || realTeamOf(know) !== "good" || (actor && know.id === actor.id)) {
+        return {
+          ok: false,
+          errorCode: "error.88",
+          error: "Выберите доброго игрока, который узнает о Вдове.",
+        };
+      }
+    }
+  }
 
   if (step.roleId === "alhadikhia" && step.kind === "role") {
     // v0.21.0 had no outcomes on this step. Preserve its exact shape and
@@ -1042,7 +1061,7 @@ export function completeStep(
       step,
       targets,
       at,
-      { redirectId: options.redirectId || null },
+      { redirectId: options.redirectId || null, knowId: options.knowId ?? null },
       ports,
     );
     if (outcome.kind === "needs-redirect") {
@@ -1285,6 +1304,7 @@ export function finishStep(
     );
   }
   step.impaired = step.actorId ? isImpaired(state, step.actorId, at) : false;
+  if (step.infoKind === "grimoire" && !step.given) step.given = { kind: "grimoire" };
   step.done = true;
   step.completedAt = nowIso(ports);
   if (!step.note) setStepNote(step, "note.finished", null, "Шаг выполнен.");

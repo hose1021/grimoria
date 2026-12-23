@@ -2118,6 +2118,12 @@ function completeStep(host: Host, step: NightStep): boolean {
       const dead = orderedPlayers(state).filter((player) => !player.alive);
       if (dead.length) variants.push({ ...base, resurrectId: pick(dead, host.rng).id });
     }
+    if (step.roleId === "widow") {
+      const good = orderedPlayers(state).filter(
+        (player) => player.id !== step.actorId && realTeamOf(player) === "good",
+      );
+      if (good.length) variants.unshift({ ...base, knowId: pick(good, host.rng).id });
+    }
     const registrations = registrationVariant(state, step);
     if (registrations) variants.unshift({ ...base, registrations });
     if (step.canKill && targetIds.length) {

@@ -2,14 +2,15 @@
 
 Checked on 2026-11-10 for the Storyteller app, with all three standard
 scenarios rechecked; the jinx snapshot was added on 2026-11-11, and this page
-was updated on 2026-12-16 for the 90-character tree. The app implements the
+was updated on 2026-12-23 for the 92-character tree. The app implements the
 three core editions — Trouble Brewing, Bad Moon Rising and Sects & Violets —
-and eighteen carousel roles across the bundled AL VS AL 2.3, Chatastrophe and
-Comrade Demon scenarios. Chatastrophe by TieGuyTravis and Comrade Demon by Zets
-are bundled automatic host-choice scripts: every character has an engine
-module, Storyteller choices are recorded, and Fabled roles stay outside the
-seat pool. The role catalog and role art come from the existing `assets/data`
-and `assets/img` files.
+and twenty carousel roles across the bundled AL VS AL 2.3 (10 carousel roles
+with 14 core roles), Chatastrophe, Comrade Demon and Catfishing (25 roles with
+Amnesiac, Cannibal and Widow, plus five recommended Travellers). Chatastrophe
+by TieGuyTravis and Comrade Demon by Zets are bundled automatic host-choice
+scripts: every character has an engine module, Storyteller choices are
+recorded, and Fabled roles stay outside the seat pool. The role catalog and
+role art come from the existing `assets/data` and `assets/img` files.
 
 The audited ruleset, per-role source revisions, test references and current
 implementation status live in [rules-matrix.md](rules-matrix.md). This document
@@ -17,7 +18,9 @@ explains the sources and the interpretations; it is not a normative
 specification by itself. A role is claimed as automated only when its matrix
 row is `verified`; the AL VS AL 2.3 scenario runs automatically with 16
 verified roles and 8 `requires-storyteller-choice` roles (14 host-choice rows),
-and the owner's accepted support level remains question 1 in #825.
+and Catfishing runs automatically with 17 verified roles and 8
+`requires-storyteller-choice` roles. The owner's accepted support level remains
+question 1 in #825.
 
 Each supported role has one module in `src/core/roles/<role-id>/`. `role.ts`
 carries the role's night-step and death hooks and, for a migrated role, a
@@ -29,11 +32,12 @@ audits and the asserting tests. Test names carry those identifiers,
 `node scripts/rules-for.ts <roleId>` prints one role's dossier.
 
 The pinned ruleset covers the three core editions — the 22 Trouble Brewing, 25
-Bad Moon Rising and 25 Sects & Violets roles — and ten carousel roles.
-Travellers, Fabled and Loric remain outside the supported set. The 18 official
+Bad Moon Rising and 25 Sects & Violets roles — and twenty carousel roles.
+Travellers, Fabled and Loric remain outside the supported set; Catfishing
+lists its five recommended Travellers only as script metadata. The 27 official
 jinx pairs whose two characters this build implements are pinned in
-`docs/official/jinxes.json`: 9 are `verified`, 4 are
-`requires-storyteller-choice` and 5 are `unsupported`. A `verified` pair runs
+`docs/official/jinxes.json`: 9 are `verified`, 12 are
+`requires-storyteller-choice` and 6 are `unsupported`. A `verified` pair runs
 automatically, a `requires-storyteller-choice` pair records the host's
 command path, and a pool with an `unsupported` pair requires the explicit
 manual-only fallback.
@@ -211,16 +215,17 @@ pool keeps the explicit manual-only fallback.
 
 ## Known limitations
 
-- The 72 standard roles and eighteen carousel roles are implemented, and the
+- The 72 standard roles and twenty carousel roles are implemented. The
   bundled AL VS AL 2.3 scenario runs automatically as a host-choice scenario
   (16 verified roles and 8 `requires-storyteller-choice` roles, 14 host-choice
-  rows). An imported custom script may use supported characters from one
-  edition or several. A certified mixed pool composes every edition's role
+  rows); Catfishing runs automatically with 17 verified roles and 8
+  `requires-storyteller-choice` roles. An imported custom script may use
+  supported characters from one edition or several. A certified mixed pool composes every edition's role
   steps into one official night order and runs automatically; an uncertified
   pool (an unknown character, or an interaction with no implemented behavior
-  and no asserting test) requires the explicit manual-only fallback. The 18
-  registered official jinx pairs are 9 `verified`, 4 `requires-storyteller-choice`
-  and 5 `unsupported`: a pool can trigger a `verified` pair automatically,
+  and no asserting test) requires the explicit manual-only fallback. The 27
+  registered official jinx pairs are 9 `verified`, 12 `requires-storyteller-choice`
+  and 6 `unsupported`: a pool can trigger a `verified` pair automatically,
   records the host's choice for a `requires-storyteller-choice` pair, and needs
   the explicit manual-only fallback for a pair marked `unsupported`.
 - The bundled Chatastrophe and Comrade Demon community scenarios run
@@ -248,9 +253,9 @@ pool keeps the explicit manual-only fallback.
   report the same counts, and `scripts/check-acceptance.ts` fails when they
   diverge, when a `verified` row loses its passing test, or when that test loses
   the identifier declared in the role's `rules/roles/<role>.json`.
-- The 18 official jinx pairs whose two characters this build implements are
+- The 20 official jinx pairs whose two characters this build implements are
   pinned in the versioned table taken from `docs/official/jinxes.json`
-  (committed 2026-11-11): 9 `verified`, 4 `requires-storyteller-choice` and 5
+  (committed 2026-11-11): 9 `verified`, 5 `requires-storyteller-choice` and 6
   `unsupported`. Each pair stores the official reason, a snapshot source and
   its status; `verified` pairs run automatically, `requires-storyteller-choice`
   pairs record the host's command path, and `unsupported` pairs lower a script
@@ -267,7 +272,7 @@ pool keeps the explicit manual-only fallback.
   and offers allowed alternatives; it does not claim that every alternative is
   equally likely or strategically right.
 - Random legal bags are not advertised as balanced. Curated suggested bags
-  exist for every count from 5 to 15 in all four bundled scenarios, and a
+  exist for every count from 5 to 15 in all five bundled scenarios, and a
   custom pool generates up to three deterministic suggestions per count. Legal
   does not mean balanced.
 - Live UI catalogs, role guides, reference, tips and help support en/ru/az

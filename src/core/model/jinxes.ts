@@ -140,6 +140,12 @@ export const JINX_PAIRS: readonly JinxPair[] = [
     "If the Mastermind is alive and the Lleech host dies by execution, the Lleech lives but loses their ability.",
   ),
   pair("lleech", "slayer", "If the Slayer slays the Lleech host, the host dies."),
+  pair("butler", "cannibal", "If the Cannibal gains the Butler ability, the Cannibal learns this."),
+  pair(
+    "cannibal",
+    "juggler",
+    "If the Juggler guesses on their first day and dies by execution, tonight the living Cannibal learns how many guesses the Juggler got correct.",
+  ),
 ];
 
 const PAIRS_BY_KEY = new Map(JINX_PAIRS.map((entry) => [entry.roles.join("+"), entry]));

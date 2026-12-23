@@ -41,6 +41,7 @@ type BmrInfoOptions = {
 import { BMR_ALL, isGoodRole, roleTeam, nightSequence, roleLabel } from "../model/rules.ts";
 
 import {
+  cannibalAbilityOf,
   effectiveRoleId,
   characterTokensOf,
   livingPlayers,
@@ -453,7 +454,9 @@ export function buildBmrNightQueue(
     if (!declaration) return;
     const actor = declaration.actor
       ? declaration.actor(state, night)
-      : (livingPlayers(state).find((player) => effectiveRoleId(player) === roleId) ?? null);
+      : (livingPlayers(state).find(
+          (player) => effectiveRoleId(player) === roleId || cannibalAbilityOf(player) === roleId,
+        ) ?? null);
     if (!actor) return;
     const spec: StepSpec = { ...declaration };
     // A journal recorded before `GAMBLER_GUESS_RULESET_VERSION` carries a
@@ -536,7 +539,9 @@ export function buildBmrNightQueue(
   if (night === 1 && buildsFirstNightTinker(ports.rulesetVersion)) {
     const declaration = nightStepFor(roleModule("tinker"), 1);
     const actor =
-      livingPlayers(state).find((player) => effectiveRoleId(player) === "tinker") ?? null;
+      livingPlayers(state).find(
+        (player) => effectiveRoleId(player) === "tinker" || cannibalAbilityOf(player) === "tinker",
+      ) ?? null;
     if (declaration && actor) {
       steps.push(makeBmrStep(state, sequence.length, "tinker", actor, { ...declaration }));
     }

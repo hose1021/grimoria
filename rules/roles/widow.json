@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "CAR-WIDOW-01",
+      "roleId": "widow",
+      "edition": "carousel",
+      "level": "verified",
+      "revision": "r3616",
+      "requirement": "On your 1st night, look at the Grimoire & choose a player: they are poisoned. 1 good player knows a Widow is in play.",
+      "assertingTests": [
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "the Widow poisons one player until she dies or is impaired (CAR-WIDOW-01)"
+        }
+      ]
+    },
+    {
+      "id": "CAR-WIDOW-02",
+      "roleId": "widow",
+      "edition": "carousel",
+      "level": "host-choice",
+      "revision": "r3616",
+      "requirement": "On your 1st night, look at the Grimoire & choose a player: they are poisoned. 1 good player knows a Widow is in play.",
+      "assertingTests": [
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "the Widow records one good player who learns a Widow is in play (CAR-WIDOW-02)"
+        }
+      ]
+    }
+  ]
+}

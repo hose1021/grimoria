@@ -12,6 +12,10 @@
         {
           "file": "src/core/engine/carousel-new-roles.test.ts",
           "name": "bundled scenarios build automatic queues for the new carousel roles"
+        },
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "the Amnesiac records one private guess and accuracy per day (CAR-AMNESIAC-01)"
         }
       ]
     }

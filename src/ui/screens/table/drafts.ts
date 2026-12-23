@@ -122,6 +122,8 @@ export interface TableDrafts {
   putBmrRole(key: string, value: string | null): void;
   bmrDrunk: Map<string, string | null>;
   putBmrDrunk(key: string, value: string | null): void;
+  widowKnow: Map<string, string | null>;
+  putWidowKnow(key: string, value: string | null): void;
   bmrPoison: Map<string, string | null>;
   putBmrPoison(key: string, value: string | null): void;
   alhadikhiaChoices: Map<string, Record<string, boolean>>;
@@ -171,6 +173,7 @@ export function useTableDrafts(
   const bmrResurrect = useMap<string | null>(restoredMap(restored, restored?.bmrResurrect));
   const bmrRoles = useMap<string | null>(restoredMap(restored, restored?.bmrRoles));
   const bmrDrunk = useMap<string | null>(restoredMap(restored, restored?.bmrDrunk));
+  const widowKnow = useMap<string | null>(restoredMap(restored, restored?.widowKnow));
   const bmrPoison = useMap<string | null>(restoredMap(restored, restored?.bmrPoison));
   const alhadikhiaChoices = useMap<Record<string, boolean>>(
     restoredMap(restored, restored?.alhadikhiaChoices),
@@ -187,6 +190,7 @@ export function useTableDrafts(
       bmrResurrect.drop(key);
       bmrRoles.drop(key);
       bmrDrunk.drop(key);
+      widowKnow.drop(key);
       bmrPoison.drop(key);
       alhadikhiaChoices.drop(key);
     },
@@ -200,6 +204,7 @@ export function useTableDrafts(
       bmrResurrect.drop,
       bmrRoles.drop,
       bmrDrunk.drop,
+      widowKnow.drop,
       bmrPoison.drop,
       alhadikhiaChoices.drop,
     ],
@@ -215,6 +220,7 @@ export function useTableDrafts(
     bmrResurrect.reset();
     bmrRoles.reset();
     bmrDrunk.reset();
+    widowKnow.reset();
     bmrPoison.reset();
     alhadikhiaChoices.reset();
   }, [
@@ -227,6 +233,7 @@ export function useTableDrafts(
     bmrResurrect.reset,
     bmrRoles.reset,
     bmrDrunk.reset,
+    widowKnow.reset,
     bmrPoison.reset,
     alhadikhiaChoices.reset,
   ]);
@@ -309,6 +316,8 @@ export function useTableDrafts(
     putBmrRole: bmrRoles.put,
     bmrDrunk: bmrDrunk.map,
     putBmrDrunk: bmrDrunk.put,
+    widowKnow: widowKnow.map,
+    putWidowKnow: widowKnow.put,
     bmrPoison: bmrPoison.map,
     putBmrPoison: bmrPoison.put,
     alhadikhiaChoices: alhadikhiaChoices.map,

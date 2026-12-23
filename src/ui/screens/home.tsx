@@ -14,17 +14,18 @@ import { scriptNightOrder } from "../script-night.ts";
 import { useGame } from "../store/use-game.ts";
 import { APP_VERSION } from "../version.ts";
 
+const CUSTOM_SCRIPTS_EMBLEM: Record<string, string> = {
+  alvsal: "alhadikhia",
+  chatastrophe: "cerenovus",
+  comradedemon: "pukka",
+  catfishing: "widow",
+};
+
 const EDITIONS = [
   { id: "tb", name: "sheetScenarioTb", emblem: "imp" },
   { id: "bmr", name: "sheetScenarioBmr", emblem: "zombuul" },
   { id: "snv", name: "sheetScenarioSnv", emblem: "vortox" },
 ] as const;
-
-const CUSTOM_SCRIPTS_EMBLEM: Record<string, string> = {
-  alvsal: "alhadikhia",
-  chatastrophe: "cerenovus",
-  comradedemon: "pukka",
-};
 
 const TEAMS = ["townsfolk", "outsider", "minion", "demon"] as const;
 const TEAM_INK: Record<string, string> = {

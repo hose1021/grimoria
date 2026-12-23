@@ -481,6 +481,17 @@ export default {
   alsaahirDemon: "Demon",
   alsaahirNone: "—",
   alsaahirGuess: "Make the guess",
+  amnesiac: "Amnesiac",
+  amnesiacHint:
+    "Each day, take the Amnesiac aside. Record the private guess and the accuracy answer you give.",
+  amnesiacGuess: "Amnesiac's guess",
+  amnesiacAccuracy: "Accuracy answer",
+  amnesiacCold: "Cold",
+  amnesiacWarm: "Warm",
+  amnesiacHot: "Hot",
+  amnesiacBingo: "Bingo",
+  recordAmnesiac: "Record the guess",
+  widowKnow: "Good player who learns a Widow is in play",
   fishermanHint: "Once per game, take the Fisherman aside and record the advice you give.",
   fishermanAdvice: "Advice given",
   recordFisherman: "Record the advice",
@@ -992,6 +1003,7 @@ export default {
   "ui.needSecrets": "Open secrets",
   "ui.needRole": "Choose a role",
   "ui.needDrunk": "Choose the drunk player",
+  "ui.needKnow": "Choose the good player",
   "ui.needGiven": "Choose the info",
   "ui.needChoices": "Record the live or die choices",
   "ui.needRedirect": "Resolve the Mayor",
@@ -1194,6 +1206,10 @@ export default {
   "error.83": "Record the advice you gave the Fisherman.",
   "error.84": "The Alsaahir has already guessed today.",
   "error.85": "The guess names an unknown player or the same player twice.",
+  "error.88": "Choose a good player who learns a Widow is in play.",
+  "error.89": "The Amnesiac has already guessed today.",
+  "error.90": "Record the Amnesiac's guess.",
+  "error.91": "The accuracy answer must be cold, warm, hot or bingo.",
   "error.73": "This madness was given tonight: decide on the next day or the night after it.",
 
   "error.62": "The player has no active madness.",
@@ -1563,6 +1579,13 @@ export default {
   "preset.comradedemon.1.note": "Investigator and Empath cross-check the claims.",
   "preset.comradedemon.2.label": "Pressure",
   "preset.comradedemon.2.note": "Pukka, Lil' Monsta and the outsiders tighten the noose.",
+  "preset.catfishing.0.label": "Information",
+  "preset.catfishing.0.note":
+    "Amnesiac, Fortuneteller and Savant learn while the Widow poisons one seat.",
+  "preset.catfishing.1.label": "Cannibal feast",
+  "preset.catfishing.1.note": "Cannibal, Dreamer and Balloonist adapt after executions.",
+  "preset.catfishing.2.label": "Pressure",
+  "preset.catfishing.2.note": "Philosopher and Snakecharmer face the Pit-Hag and Cerenovus.",
   "custom.info.label": "Information-first",
   "custom.info.note": "Information and protection, fewer complex interactions.",
   "custom.balanced.label": "Balanced pressure",
@@ -1629,6 +1652,9 @@ export default {
     "If the Goblin publicly claimed to be the Goblin when nominated and was executed that day, their team wins.",
   goblinClaim: "Record the public claim",
   "ui.registerType": "Register this player in the group: {type}",
+  "note.carousel.widow": "Poisoned: {target}. Learns a Widow is in play: {know}.",
+  "note.carousel.widowFailed":
+    "The Widow is drunk or poisoned: the poison does not apply, and no good player learns a Widow is in play.",
   "note.carousel.balloonist":
     "Show the Balloonist a player of a different character type than last night.",
   "note.carousel.harpy":
@@ -1743,6 +1769,7 @@ export default {
 
   "ui.blockRole": "Choose the character the ability names.",
   "ui.blockDrunk": "Choose who is drunk until dusk.",
+  "ui.blockKnow": "Choose the good player who learns a Widow is in play.",
   "ui.chooseTargetOnTable": "Choose a target on the table",
   "ui.chooseRedirect": "Choose the Mayor's fate",
   "ui.pacifistSurvives": "The Pacifist ability applies: this executed good player survives",
