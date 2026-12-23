@@ -54,6 +54,7 @@ import {
   execute,
   executeByDecision,
   fishermanAdvice,
+  goblinClaim,
   gossipStatement,
   jugglerGuess,
   moonchildChoice,
@@ -445,6 +446,9 @@ const COMMANDS = {
   },
   gossipStatement: {
     apply: (state, payload, ports) => gossipStatement(state, Boolean(payload.truth), ports),
+  },
+  goblinClaim: {
+    apply: (state, payload, ports) => goblinClaim(state, payload.playerId, ports),
   },
   jugglerGuess: { apply: (state, payload, ports) => applyJugglerGuess(state, payload, ports) },
   artistQuestion: {

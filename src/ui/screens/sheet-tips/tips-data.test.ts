@@ -83,9 +83,9 @@ test("the lead tip is not repeated among the other tips", () => {
   }
 });
 
-test("the advice covers all 82 supported characters", () => {
+test("the advice covers all 90 supported characters", () => {
   const en = load("tips.json");
-  assert.equal(Object.keys(en).length, 82, "72 standard characters and the 10 carousel ones");
+  assert.equal(Object.keys(en).length, 90, "72 standard characters and the 18 carousel ones");
   for (const [id, entry] of Object.entries(en))
     assert.ok(entry.play.length + entry.bluff.length > 0, id);
 });

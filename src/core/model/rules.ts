@@ -159,6 +159,14 @@ export const ROLE_NAME_RU: Record<RoleId, string> = {
   plaguedoctor: "Чумной доктор",
   alsaahir: "Аль-Сахир",
   marionette: "Марионетка",
+  highpriestess: "Верховная Жрица",
+  noble: "Дворянин",
+  amnesiac: "Амнезиак",
+  nightwatchman: "Ночной сторож",
+  goblin: "Гоблин",
+  yaggababble: "Яггабаббл",
+  lleech: "Лич",
+  lilmonsta: "Малыш Монстр",
 };
 
 export const ROLE_NAME: Record<RoleId, string> = {
@@ -240,6 +248,14 @@ export const ROLE_NAME: Record<RoleId, string> = {
   plaguedoctor: "Plague Doctor",
   alsaahir: "Alsaahir",
   marionette: "Marionette",
+  highpriestess: "High Priestess",
+  noble: "Noble",
+  amnesiac: "Amnesiac",
+  nightwatchman: "Nightwatchman",
+  goblin: "Goblin",
+  yaggababble: "Yaggababble",
+  lleech: "Lleech",
+  lilmonsta: "Lil' Monsta",
 };
 
 // Official app night order. The app orders the Spy last so the Spy sees the
@@ -370,6 +386,14 @@ export const ROLE_REMINDERS_RU: Record<RoleId, string[]> = {
   plaguedoctor: ["Способность"],
   alsaahir: ["Догадка"],
   marionette: ["Сосед Демона"],
+  highpriestess: ["Поговорить"],
+  noble: ["Знает", "Знает", "Знает"],
+  amnesiac: ["?", "?", "?"],
+  nightwatchman: ["Без способности"],
+  goblin: ["Заявил"],
+  yaggababble: ["Мёртв", "Мёртв", "Мёртв"],
+  lleech: ["Хозяин", "Отравлен"],
+  lilmonsta: ["Хранитель"],
 };
 
 export function isTbRole(id: RoleId): boolean {
@@ -818,6 +842,7 @@ export function bagErrors({
   pool = ALL_ROLES,
   godfatherOutsider = 1,
   balloonistOutsider = 0,
+  hostComposition = false,
   teamOf = roleTeam,
 }: {
   count: number;
@@ -833,6 +858,12 @@ export function bagErrors({
   pool?: RoleId[];
   godfatherOutsider?: 1 | -1;
   balloonistOutsider?: 0 | 1;
+  /**
+   * A script with sandbox character definitions resolves unsupported setup
+   * text at the table, so the Storyteller chooses the team counts. The bag
+   * still needs the right size, one Demon and the masks below.
+   */
+  hostComposition?: boolean;
   teamOf?: TeamOf;
 }): SetupProblem[] {
   const errors: SetupProblem[] = [];
@@ -867,7 +898,11 @@ export function bagErrors({
 
   const required = compositionFor(count, roles, godfatherOutsider, balloonistOutsider);
   const got = bagCounts(roles, teamOf);
-  if (required) {
+  // ponytail: a sandbox script's unsupported characters can shift Minions or
+  // Outsiders in ways this build does not model (Lil' Monsta, Sentinel).
+  // Skip the printed-team check for those scripts; add structured modifiers
+  // when a later build certifies those characters.
+  if (required && !hostComposition) {
     const impossible =
       required.townsfolk < 0 || required.outsider < 0 || required.minion < 0 || required.demon < 0;
     // A modifier is blamed only when the composition it is part of is really

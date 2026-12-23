@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "CAR-NOBLE-01",
+      "roleId": "noble",
+      "edition": "carousel",
+      "level": "host-choice",
+      "revision": "r3553",
+      "requirement": "You start knowing 3 players, 1 and only 1 of which is evil.",
+      "assertingTests": [
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Noble requires three distinct players and records them"
+        }
+      ]
+    }
+  ]
+}

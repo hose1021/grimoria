@@ -20,7 +20,12 @@ import {
   isTbRole,
   roleTeam,
 } from "./rules.ts";
-import { AL_VS_AL_ROLES, troubleBrewingScript } from "./scripts.ts";
+import {
+  AL_VS_AL_ROLES,
+  CHATASTROPHE_ROLES,
+  COMRADE_DEMON_ROLES,
+  troubleBrewingScript,
+} from "./scripts.ts";
 import { scriptRunsAutomatically } from "./script-definition.ts";
 import { effectGraph } from "./effect-graph.ts";
 import type { ClockPort } from "./ports.ts";
@@ -605,6 +610,12 @@ function validateStateStructure(value: unknown): string[] {
           script.travellers.every((id: unknown) => typeof id === "string")),
       "Invalid script travellers.",
     );
+    check(
+      script.fabled === undefined ||
+        (Array.isArray(script.fabled) &&
+          script.fabled.every((id: unknown) => typeof id === "string" && id.length > 0)),
+      "Invalid script fabled characters.",
+    );
     for (const [id, entry] of Object.entries(characters)) {
       const character = object(entry) ? entry : null;
       check(character !== null, "Invalid script character: " + id);
@@ -693,6 +704,20 @@ function validateStateStructure(value: unknown): string[] {
         scriptRoles.length === AL_VS_AL_ROLES.length &&
           AL_VS_AL_ROLES.every((id) => scriptRoles.includes(id)),
         "Invalid Al vs Al roster.",
+      );
+    } else if (script.id === "chatastrophe") {
+      check(script.edition === "custom", "Invalid Chatastrophe edition.");
+      check(
+        scriptRoles.length === CHATASTROPHE_ROLES.length &&
+          CHATASTROPHE_ROLES.every((id) => scriptRoles.includes(id)),
+        "Invalid Chatastrophe roster.",
+      );
+    } else if (script.id === "comradedemon") {
+      check(script.edition === "custom", "Invalid Comrade Demon edition.");
+      check(
+        scriptRoles.length === COMRADE_DEMON_ROLES.length &&
+          COMRADE_DEMON_ROLES.every((id) => scriptRoles.includes(id)),
+        "Invalid Comrade Demon roster.",
       );
     } else {
       check(

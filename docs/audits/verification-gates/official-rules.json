@@ -7472,5 +7472,109 @@
       "revision": 3455,
       "section": "Summary"
     }
+  },
+  {
+    "id": "ROLE-HIGH-PRIESTESS-001",
+    "statement": "Each night, learn which player the Storyteller believes you should talk to most.",
+    "category": "ROLE-HIGH-PRIESTESS",
+    "classification": "MANDATORY",
+    "role": "highpriestess",
+    "source": {
+      "file": "docs/official/wiki/High_Priestess.r3566.wikitext",
+      "page": "High Priestess",
+      "revision": 3566,
+      "section": "Summary"
+    }
+  },
+  {
+    "id": "ROLE-NOBLE-001",
+    "statement": "You start knowing 3 players, 1 and only 1 of which is evil.",
+    "category": "ROLE-NOBLE",
+    "classification": "MANDATORY",
+    "role": "noble",
+    "source": {
+      "file": "docs/official/wiki/Noble.r3553.wikitext",
+      "page": "Noble",
+      "revision": 3553,
+      "section": "Summary"
+    }
+  },
+  {
+    "id": "ROLE-AMNESIAC-001",
+    "statement": "You do not know what your ability is. Each day, privately guess what it is: you learn how accurate you are.",
+    "category": "ROLE-AMNESIAC",
+    "classification": "MANDATORY",
+    "role": "amnesiac",
+    "source": {
+      "file": "docs/official/wiki/Amnesiac.r3587.wikitext",
+      "page": "Amnesiac",
+      "revision": 3587,
+      "section": "Summary"
+    }
+  },
+  {
+    "id": "ROLE-NIGHTWATCHMAN-001",
+    "statement": "Once per game, at night, choose a player: they learn you are the Nightwatchman.",
+    "category": "ROLE-NIGHTWATCHMAN",
+    "classification": "MANDATORY",
+    "role": "nightwatchman",
+    "source": {
+      "file": "docs/official/wiki/Nightwatchman.r3554.wikitext",
+      "page": "Nightwatchman",
+      "revision": 3554,
+      "section": "Summary"
+    }
+  },
+  {
+    "id": "ROLE-GOBLIN-001",
+    "statement": "If you publicly claim to be the Goblin when nominated & are executed that day, your team wins.",
+    "category": "ROLE-GOBLIN",
+    "classification": "MANDATORY",
+    "role": "goblin",
+    "source": {
+      "file": "docs/official/wiki/Goblin.r3631.wikitext",
+      "page": "Goblin",
+      "revision": 3631,
+      "section": "Summary"
+    }
+  },
+  {
+    "id": "ROLE-YAGGABABBLE-001",
+    "statement": "You start knowing a secret phrase. For each time you said it publicly today, a player might die.",
+    "category": "ROLE-YAGGABABBLE",
+    "classification": "MANDATORY",
+    "role": "yaggababble",
+    "source": {
+      "file": "docs/official/wiki/Yaggababble.r3637.wikitext",
+      "page": "Yaggababble",
+      "revision": 3637,
+      "section": "Summary"
+    }
+  },
+  {
+    "id": "ROLE-LLEECH-001",
+    "statement": "Each night*, choose a player: they die. You start by choosing a player: they are poisoned. You die if & only if they are dead.",
+    "category": "ROLE-LLEECH",
+    "classification": "MANDATORY",
+    "role": "lleech",
+    "source": {
+      "file": "docs/official/wiki/Lleech.r3642.wikitext",
+      "page": "Lleech",
+      "revision": 3642,
+      "section": "Summary"
+    }
+  },
+  {
+    "id": "ROLE-LIL-MONSTA-001",
+    "statement": "Each night, Minions choose who babysits Lil' Monsta & \"is the Demon\". Each night*, a player might die. [+1 Minion]",
+    "category": "ROLE-LIL-MONSTA",
+    "classification": "MANDATORY",
+    "role": "lilmonsta",
+    "source": {
+      "file": "docs/official/wiki/Lil'_Monsta.r3704.wikitext",
+      "page": "Lil' Monsta",
+      "revision": 3704,
+      "section": "Summary"
+    }
   }
 ]

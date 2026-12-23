@@ -59,6 +59,28 @@ test("the AL VS AL 2.3 presets give three legal bags at every player count", () 
   assert.equal(checked, 33);
 });
 
+test("the community scenarios have three legal presets at their supported counts", () => {
+  for (const [scriptId, counts] of [
+    ["chatastrophe", [5, 6, 7]],
+    ["comradedemon", [5, 6, 7, 8]],
+  ] as const) {
+    for (const count of counts) {
+      const seen = new Set<string>();
+      for (let variant = 0; variant < 3; variant += 1) {
+        const bag = presetBag(scriptId, count, variant);
+        assert.ok(bag, `${scriptId} ${count} variant ${variant} is missing`);
+        assert.deepEqual(bag.errors, [], `${scriptId} ${count}/${variant}`);
+        assert.equal(bag.valid, true);
+        assert.equal(bag.roles.length, count);
+        assert.equal(new Set(bag.roles).size, count);
+        const key = bag.roles.slice().sort().join(",");
+        assert.equal(seen.has(key), false, `${scriptId} ${count} repeats ${key}`);
+        seen.add(key);
+      }
+    }
+  }
+});
+
 test("every official preset has the exact count, pool membership and team composition", () => {
   for (const scriptId of ["tb", "bmr", "snv", "alvsal"]) {
     const pool = new Set(PRESET_POOLS[scriptId]);

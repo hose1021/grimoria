@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "e7d6e75d923610fc97894cb242641831500f51ef",
+  "commit": "50b21efc2b44a9cd18cfbf463b1613c11126e023",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",
@@ -3773,6 +3773,37 @@
       "status": "ENGINE_VERIFIED",
       "uiCoverage": "UI_COVERED",
       "note": ""
+    },
+    {
+      "id": "ROLE-AMNESIAC-001",
+      "statement": "You do not know what your ability is. Each day, privately guess what it is: you learn how accurate you are.",
+      "category": "ROLE-AMNESIAC",
+      "classification": "MANDATORY",
+      "role": "amnesiac",
+      "source": {
+        "file": "docs/official/wiki/Amnesiac.r3587.wikitext",
+        "page": "Amnesiac",
+        "revision": 3587,
+        "section": "Summary"
+      },
+      "engineRuleIds": [
+        "CAR-AMNESIAC-01"
+      ],
+      "engineTests": [
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "bundled scenarios build automatic queues for the new carousel roles"
+        }
+      ],
+      "engineLevels": [
+        "host-choice"
+      ],
+      "uiContractIds": [],
+      "uiTests": [],
+      "mapping": "atomic",
+      "status": "ENGINE_PARTIAL",
+      "uiCoverage": "NO_UI_CONTRACT",
+      "note": "Part of the rule is left to the Storyteller (host-choice); the engine offers the legal options."
     },
     {
       "id": "ROLE-ARTIST-001",
@@ -12358,6 +12389,37 @@
       "note": "Part of the rule is left to the Storyteller (host-choice); the engine offers the legal options."
     },
     {
+      "id": "ROLE-GOBLIN-001",
+      "statement": "If you publicly claim to be the Goblin when nominated & are executed that day, your team wins.",
+      "category": "ROLE-GOBLIN",
+      "classification": "MANDATORY",
+      "role": "goblin",
+      "source": {
+        "file": "docs/official/wiki/Goblin.r3631.wikitext",
+        "page": "Goblin",
+        "revision": 3631,
+        "section": "Summary"
+      },
+      "engineRuleIds": [
+        "CAR-GOBLIN-01"
+      ],
+      "engineTests": [
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Goblin claim followed by that day's execution wins for evil"
+        }
+      ],
+      "engineLevels": [
+        "host-choice"
+      ],
+      "uiContractIds": [],
+      "uiTests": [],
+      "mapping": "atomic",
+      "status": "ENGINE_PARTIAL",
+      "uiCoverage": "NO_UI_CONTRACT",
+      "note": "Part of the rule is left to the Storyteller (host-choice); the engine offers the legal options."
+    },
+    {
       "id": "ROLE-GODFATHER-001",
       "statement": "При подготовке Godfather добавляет одного Outsider и убирает одного Townsfolk либо убирает одного Outsider и добавляет одного Townsfolk.",
       "category": "ROLE-GODFATHER",
@@ -13582,6 +13644,37 @@
       "status": "ENGINE_VERIFIED",
       "uiCoverage": "UI_COVERED",
       "note": ""
+    },
+    {
+      "id": "ROLE-HIGH-PRIESTESS-001",
+      "statement": "Each night, learn which player the Storyteller believes you should talk to most.",
+      "category": "ROLE-HIGH-PRIESTESS",
+      "classification": "MANDATORY",
+      "role": "highpriestess",
+      "source": {
+        "file": "docs/official/wiki/High_Priestess.r3566.wikitext",
+        "page": "High Priestess",
+        "revision": 3566,
+        "section": "Summary"
+      },
+      "engineRuleIds": [
+        "CAR-HIGHPRIESTESS-01"
+      ],
+      "engineTests": [
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "bundled scenarios build automatic queues for the new carousel roles"
+        }
+      ],
+      "engineLevels": [
+        "host-choice"
+      ],
+      "uiContractIds": [],
+      "uiTests": [],
+      "mapping": "atomic",
+      "status": "ENGINE_PARTIAL",
+      "uiCoverage": "NO_UI_CONTRACT",
+      "note": "Part of the rule is left to the Storyteller (host-choice); the engine offers the legal options."
     },
     {
       "id": "ROLE-IMP-001",
@@ -16902,6 +16995,68 @@
       "status": "ENGINE_VERIFIED",
       "uiCoverage": "UI_COVERED",
       "note": ""
+    },
+    {
+      "id": "ROLE-LIL-MONSTA-001",
+      "statement": "Each night, Minions choose who babysits Lil' Monsta & \"is the Demon\". Each night*, a player might die. [+1 Minion]",
+      "category": "ROLE-LIL-MONSTA",
+      "classification": "MANDATORY",
+      "role": "lilmonsta",
+      "source": {
+        "file": "docs/official/wiki/Lil'_Monsta.r3704.wikitext",
+        "page": "Lil' Monsta",
+        "revision": 3704,
+        "section": "Summary"
+      },
+      "engineRuleIds": [
+        "CAR-LILMONSTA-01"
+      ],
+      "engineTests": [
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "bundled scenarios build automatic queues for the new carousel roles"
+        }
+      ],
+      "engineLevels": [
+        "host-choice"
+      ],
+      "uiContractIds": [],
+      "uiTests": [],
+      "mapping": "atomic",
+      "status": "ENGINE_PARTIAL",
+      "uiCoverage": "NO_UI_CONTRACT",
+      "note": "Part of the rule is left to the Storyteller (host-choice); the engine offers the legal options."
+    },
+    {
+      "id": "ROLE-LLEECH-001",
+      "statement": "Each night*, choose a player: they die. You start by choosing a player: they are poisoned. You die if & only if they are dead.",
+      "category": "ROLE-LLEECH",
+      "classification": "MANDATORY",
+      "role": "lleech",
+      "source": {
+        "file": "docs/official/wiki/Lleech.r3642.wikitext",
+        "page": "Lleech",
+        "revision": 3642,
+        "section": "Summary"
+      },
+      "engineRuleIds": [
+        "CAR-LLEECH-01"
+      ],
+      "engineTests": [
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Lleech poisons its host, cannot die while the host lives, and dies with the host"
+        }
+      ],
+      "engineLevels": [
+        "host-choice"
+      ],
+      "uiContractIds": [],
+      "uiTests": [],
+      "mapping": "atomic",
+      "status": "ENGINE_PARTIAL",
+      "uiCoverage": "NO_UI_CONTRACT",
+      "note": "Part of the rule is left to the Storyteller (host-choice); the engine offers the legal options."
     },
     {
       "id": "ROLE-LUNATIC-001",
@@ -20277,6 +20432,37 @@
       "note": "Mapped only at role/topic level; no explicit official-rule mapping yet, so this rule is not verified."
     },
     {
+      "id": "ROLE-NIGHTWATCHMAN-001",
+      "statement": "Once per game, at night, choose a player: they learn you are the Nightwatchman.",
+      "category": "ROLE-NIGHTWATCHMAN",
+      "classification": "MANDATORY",
+      "role": "nightwatchman",
+      "source": {
+        "file": "docs/official/wiki/Nightwatchman.r3554.wikitext",
+        "page": "Nightwatchman",
+        "revision": 3554,
+        "section": "Summary"
+      },
+      "engineRuleIds": [
+        "CAR-NIGHTWATCHMAN-01"
+      ],
+      "engineTests": [
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Nightwatchman wakes once and then loses the wake"
+        }
+      ],
+      "engineLevels": [
+        "host-choice"
+      ],
+      "uiContractIds": [],
+      "uiTests": [],
+      "mapping": "atomic",
+      "status": "ENGINE_PARTIAL",
+      "uiCoverage": "NO_UI_CONTRACT",
+      "note": "Part of the rule is left to the Storyteller (host-choice); the engine offers the legal options."
+    },
+    {
       "id": "ROLE-NO-DASHII-001",
       "statement": "Каждую ночь, кроме первой, No Dashii выбирает игрока, и тот умирает.",
       "category": "ROLE-NO-DASHII",
@@ -20510,6 +20696,37 @@
       "status": "ENGINE_VERIFIED",
       "uiCoverage": "NO_UI_CONTRACT",
       "note": ""
+    },
+    {
+      "id": "ROLE-NOBLE-001",
+      "statement": "You start knowing 3 players, 1 and only 1 of which is evil.",
+      "category": "ROLE-NOBLE",
+      "classification": "MANDATORY",
+      "role": "noble",
+      "source": {
+        "file": "docs/official/wiki/Noble.r3553.wikitext",
+        "page": "Noble",
+        "revision": 3553,
+        "section": "Summary"
+      },
+      "engineRuleIds": [
+        "CAR-NOBLE-01"
+      ],
+      "engineTests": [
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Noble requires three distinct players and records them"
+        }
+      ],
+      "engineLevels": [
+        "host-choice"
+      ],
+      "uiContractIds": [],
+      "uiTests": [],
+      "mapping": "atomic",
+      "status": "ENGINE_PARTIAL",
+      "uiCoverage": "NO_UI_CONTRACT",
+      "note": "Part of the rule is left to the Storyteller (host-choice); the engine offers the legal options."
     },
     {
       "id": "ROLE-ORACLE-001",
@@ -31905,6 +32122,37 @@
       "note": ""
     },
     {
+      "id": "ROLE-YAGGABABBLE-001",
+      "statement": "You start knowing a secret phrase. For each time you said it publicly today, a player might die.",
+      "category": "ROLE-YAGGABABBLE",
+      "classification": "MANDATORY",
+      "role": "yaggababble",
+      "source": {
+        "file": "docs/official/wiki/Yaggababble.r3637.wikitext",
+        "page": "Yaggababble",
+        "revision": 3637,
+        "section": "Summary"
+      },
+      "engineRuleIds": [
+        "CAR-YAGGABABBLE-01"
+      ],
+      "engineTests": [
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Yaggababble kills the players named on a later night"
+        }
+      ],
+      "engineLevels": [
+        "host-choice"
+      ],
+      "uiContractIds": [],
+      "uiTests": [],
+      "mapping": "atomic",
+      "status": "ENGINE_PARTIAL",
+      "uiCoverage": "NO_UI_CONTRACT",
+      "note": "Part of the rule is left to the Storyteller (host-choice); the engine offers the legal options."
+    },
+    {
       "id": "ROLE-ZOMBUUL-001",
       "statement": "Каждую ночь, кроме первой, если сегодня никто не умер, Zombuul выбирает игрока, и тот умирает.",
       "category": "ROLE-ZOMBUUL",
@@ -36878,6 +37126,19 @@
       "source": "registry"
     },
     {
+      "id": "CAR-AMNESIAC-01",
+      "role": "amnesiac",
+      "level": "host-choice",
+      "revision": "r3587",
+      "citations": [
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "bundled scenarios build automatic queues for the new carousel roles"
+        }
+      ],
+      "source": "registry"
+    },
+    {
       "id": "CAR-BALLOONIST-01",
       "role": "balloonist",
       "level": "verified",
@@ -37049,6 +37310,19 @@
       "source": "registry"
     },
     {
+      "id": "CAR-GOBLIN-01",
+      "role": "goblin",
+      "level": "host-choice",
+      "revision": "r3631",
+      "citations": [
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Goblin claim followed by that day's execution wins for evil"
+        }
+      ],
+      "source": "registry"
+    },
+    {
       "id": "CAR-HARPY-01",
       "role": "harpy",
       "level": "verified",
@@ -37098,6 +37372,45 @@
       "source": "registry"
     },
     {
+      "id": "CAR-HIGHPRIESTESS-01",
+      "role": "highpriestess",
+      "level": "host-choice",
+      "revision": "r3566",
+      "citations": [
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "bundled scenarios build automatic queues for the new carousel roles"
+        }
+      ],
+      "source": "registry"
+    },
+    {
+      "id": "CAR-LILMONSTA-01",
+      "role": "lilmonsta",
+      "level": "host-choice",
+      "revision": "r3704",
+      "citations": [
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "bundled scenarios build automatic queues for the new carousel roles"
+        }
+      ],
+      "source": "registry"
+    },
+    {
+      "id": "CAR-LLEECH-01",
+      "role": "lleech",
+      "level": "host-choice",
+      "revision": "r3642",
+      "citations": [
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Lleech poisons its host, cannot die while the host lives, and dies with the host"
+        }
+      ],
+      "source": "registry"
+    },
+    {
       "id": "CAR-MARIONETTE-01",
       "role": "marionette",
       "level": "verified",
@@ -37139,6 +37452,32 @@
       "source": "registry"
     },
     {
+      "id": "CAR-NIGHTWATCHMAN-01",
+      "role": "nightwatchman",
+      "level": "host-choice",
+      "revision": "r3554",
+      "citations": [
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Nightwatchman wakes once and then loses the wake"
+        }
+      ],
+      "source": "registry"
+    },
+    {
+      "id": "CAR-NOBLE-01",
+      "role": "noble",
+      "level": "host-choice",
+      "revision": "r3553",
+      "citations": [
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Noble requires three distinct players and records them"
+        }
+      ],
+      "source": "registry"
+    },
+    {
       "id": "CAR-PLAGUEDOCTOR-01",
       "role": "plaguedoctor",
       "level": "host-choice",
@@ -37159,6 +37498,19 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "a sober Plague Doctor death records the gained Minion ability once through undo, replay and reload (CAR-PLAGUEDOCTOR-01)"
+        }
+      ],
+      "source": "registry"
+    },
+    {
+      "id": "CAR-YAGGABABBLE-01",
+      "role": "yaggababble",
+      "level": "host-choice",
+      "revision": "r3637",
+      "citations": [
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Yaggababble kills the players named on a later night"
         }
       ],
       "source": "registry"
@@ -43205,14 +43557,14 @@
     }
   ],
   "summary": {
-    "officialRules": 535,
-    "engineRules": 193,
+    "officialRules": 543,
+    "engineRules": 201,
     "uiContracts": 90,
     "ENGINE_VERIFIED": 401,
     "UI_COVERED": 218,
     "ROLE_LEVEL_ONLY": 105,
     "UI_CANDIDATE_ONLY": 88,
-    "NO_UI_CONTRACT": 229,
-    "ENGINE_PARTIAL": 29
+    "NO_UI_CONTRACT": 237,
+    "ENGINE_PARTIAL": 37
   }
 }

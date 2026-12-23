@@ -187,12 +187,79 @@ export const CAROUSEL_CHARACTERS = {
     edition: "carousel",
     support: "verified",
   },
+  highpriestess: {
+    team: "townsfolk",
+    edition: "carousel",
+    support: "requires-storyteller-choice",
+  },
+  noble: {
+    team: "townsfolk",
+    edition: "carousel",
+    support: "requires-storyteller-choice",
+  },
+  amnesiac: {
+    team: "townsfolk",
+    edition: "carousel",
+    support: "requires-storyteller-choice",
+  },
+  nightwatchman: {
+    team: "townsfolk",
+    edition: "carousel",
+    support: "requires-storyteller-choice",
+  },
+  goblin: {
+    team: "minion",
+    edition: "carousel",
+    support: "requires-storyteller-choice",
+  },
+  yaggababble: {
+    team: "demon",
+    edition: "carousel",
+    support: "requires-storyteller-choice",
+  },
+  lleech: {
+    team: "demon",
+    edition: "carousel",
+    support: "requires-storyteller-choice",
+  },
+  lilmonsta: {
+    team: "demon",
+    edition: "carousel",
+    support: "requires-storyteller-choice",
+  },
 } as const satisfies Record<string, CharacterRecord>;
 
 export type CarouselRoleId = keyof typeof CAROUSEL_CHARACTERS;
 export type EngineRoleId = SupportedRoleId | CarouselRoleId;
 
 export const CAROUSEL_ROLE_IDS = Object.keys(CAROUSEL_CHARACTERS) as readonly CarouselRoleId[];
+
+/**
+ * Fabled characters printed on a scenario but never seated or dealt. They
+ * carry Storyteller-facing setup rules, so they stay outside the seat pools.
+ */
+export interface FabledCharacterRecord {
+  readonly team: "fabled";
+  readonly edition: "fabled";
+  readonly support: SupportLevel;
+}
+
+export const FABLED_CHARACTERS = {
+  sentinel: {
+    team: "fabled",
+    edition: "fabled",
+    support: "requires-storyteller-choice",
+  },
+  revolutionary: {
+    team: "fabled",
+    edition: "fabled",
+    support: "requires-storyteller-choice",
+  },
+} as const satisfies Record<string, FabledCharacterRecord>;
+
+export type FabledRoleId = keyof typeof FABLED_CHARACTERS;
+
+export const FABLED_ROLE_IDS = Object.keys(FABLED_CHARACTERS) as readonly FabledRoleId[];
 
 export type SupportedRoleId = keyof typeof CHARACTERS;
 

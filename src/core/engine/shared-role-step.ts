@@ -3,6 +3,26 @@ import { nightStepFor } from "../roles/night-step.ts";
 import { roleModule } from "../roles/registry.ts";
 import { nightAt, stepKey } from "./context.ts";
 
+/** The step key index a carousel role keeps from earlier supported rosters. */
+export function carouselKeyIndex(roleId: string, night: number, index: number): number {
+  if (night === 1) {
+    if (roleId === "marionette") return 1;
+    if (roleId === "harpy") return 2;
+    if (roleId === "balloonist") return 3;
+    if (roleId === "bountyhunter") return 4;
+    if (roleId === "general") return 5;
+    return index;
+  }
+  if (roleId === "harpy") return 0;
+  if (roleId === "alhadikhia") return 1;
+  if (roleId === "plaguedoctor") return 2;
+  if (roleId === "banshee") return 3;
+  if (roleId === "balloonist") return 4;
+  if (roleId === "bountyhunter") return 5;
+  if (roleId === "general") return 6;
+  return index;
+}
+
 // Trouble Brewing and carousel roles share one step shape, including when
 // another edition changes a character during a mixed night.
 export function makeRoleStep(
@@ -31,6 +51,7 @@ export function makeRoleStep(
     result: null,
     note: null,
     ...(declared?.noteKey ? { noteKey: declared.noteKey } : {}),
+    ...(declared?.optional ? { optional: true } : {}),
     pending: null,
     done: false,
     skipped: false,

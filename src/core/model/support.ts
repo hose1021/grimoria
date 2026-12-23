@@ -2,8 +2,10 @@ import type { RoleId } from "./types.js";
 import {
   CAROUSEL_CHARACTERS,
   CHARACTERS,
+  FABLED_CHARACTERS,
   SUPPORTED_ROLE_IDS,
   type CarouselRoleId,
+  type FabledRoleId,
   type SupportLevel,
   type SupportedRoleId,
 } from "./role-ids.ts";
@@ -59,6 +61,10 @@ export function roleSupport(id: RoleId): SupportVerdict {
     const level = CAROUSEL_CHARACTERS[id as CarouselRoleId].support;
     return { level, status: "implemented", reason: REASONS[level] };
   }
+  if (Object.hasOwn(FABLED_CHARACTERS, id)) {
+    const level = FABLED_CHARACTERS[id as FabledRoleId].support;
+    return { level, status: "implemented", reason: REASONS[level] };
+  }
   if (Object.hasOwn(ROLE_SUPPORT, id)) {
     const level = ROLE_SUPPORT[id]!;
     return { level, status: "implemented", reason: REASONS[level] };
@@ -103,7 +109,9 @@ export function roleSupportEntries(roles: readonly RoleId[] = []): RoleSupportEn
       ? ROLE_SUPPORT[roleId]!
       : Object.hasOwn(CAROUSEL_CHARACTERS, roleId)
         ? CAROUSEL_CHARACTERS[roleId as CarouselRoleId].support
-        : "unsupported";
+        : Object.hasOwn(FABLED_CHARACTERS, roleId)
+          ? FABLED_CHARACTERS[roleId as FabledRoleId].support
+          : "unsupported";
     return {
       roleId,
       status: UI_STATUS[level],

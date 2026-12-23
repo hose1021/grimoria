@@ -38,6 +38,7 @@ When this Minion would normally act, the relevant choices are made by the Storyt
 
 - **Plague Doctor + Baron**: If the Storyteller would gain the Baron ability, up to two players become Outsiders.
 - **Plague Doctor + Evil Twin**: If the Storyteller would gain the Evil Twin ability, a player becomes the Evil Twin.
+- **Plague Doctor + Goblin**: If the Storyteller would gain the Goblin ability, a Minion gains it, and learns this.
 - **Plague Doctor + Marionette**: If the Storyteller would gain the Marionette ability, one of the Demon's good neighbors becomes the Marionette.
 - **Plague Doctor + Scarlet Woman**: If the Storyteller would gain the Scarlet Woman ability, a Minion gains it, and learns this.
 - **Plague Doctor + Spy**: If the Storyteller would gain the Spy ability, a Minion gains it, and learns this.

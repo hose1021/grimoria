@@ -399,6 +399,7 @@ type DayHelpForm =
   | "alsaahir"
   | "savant"
   | "gossip"
+  | "goblin"
   | "juggler"
   | "moonchild"
   | "klutz"
@@ -433,6 +434,15 @@ export function dayHelpForms(state: GameState): DayHelpForm[] {
       ? players.find((player) => player.roleId === "gossip" && player.alive)
       : null;
     if (gossip && !(state.gossip && state.gossip.day === state.day.number)) forms.push("gossip");
+    const goblin = scriptRoles.includes("goblin")
+      ? players.find(
+          (player) =>
+            hasAbility(player, "goblin") &&
+            player.alive &&
+            player.used.goblinClaimDay !== state.day.number,
+        )
+      : null;
+    if (goblin) forms.push("goblin");
     forms.push(...jugglerProjections(state).map(() => "juggler" as const));
   }
   // A public death-triggered choice remains open even after an execution.

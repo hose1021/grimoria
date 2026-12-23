@@ -41,13 +41,18 @@ const TEAM_DOT: Record<string, string> = {
   minion: "bg-minion",
   demon: "bg-demon",
 };
-const TARGET_KEYS: Record<ReferenceTarget, string> = {
+const TARGET_KEYS: Record<Exclude<ReferenceTarget, "any">, string> = {
   none: "referenceNoTarget",
   "one-any": "referenceAnyPlayer",
   "one-other": "referenceOneOther",
   two: "referenceTwoPlayers",
   po: "referenceOneOrNobody",
 };
+
+function targetKey(target: ReferenceTarget | null | undefined): string {
+  if (target === "any") return "referenceAnyPlayers";
+  return TARGET_KEYS[target ?? "none"];
+}
 
 function usesKey(ability: string): string {
   if (/once per game/i.test(ability)) return "referenceOncePerGame";
@@ -328,7 +333,7 @@ function BasicInformation({
   const t = ports.strings.t;
   const ability = entry.ability;
   const entryUses = usesKey(ability);
-  const target = TARGET_KEYS[facts?.target ?? "none"] ?? "referenceNoTarget";
+  const target = targetKey(facts?.target);
   const tokens = Array.isArray(role.reminders)
     ? role.reminders.filter((token): token is string => typeof token === "string")
     : [];
@@ -501,7 +506,7 @@ function QuickReference({
   const tokens = Array.isArray(role.reminders)
     ? role.reminders.filter((token): token is string => typeof token === "string")
     : [];
-  const target = TARGET_KEYS[facts?.target ?? "none"] ?? "referenceNoTarget";
+  const target = targetKey(facts?.target);
   const verified = entry.rules.filter((rule) => rule.status === "verified").length;
   const rows: Array<[string, string]> = [
     [t("referenceFirstNightOrder"), role.firstNight != null ? `#${role.firstNight}` : "—"],

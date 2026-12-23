@@ -43,5 +43,6 @@ Treat the Marionette as if they were **drunk**. They wake when their good charac
 ## Jinxes
 
 - **Marionette + Balloonist**: If the Marionette thinks that they are the Balloonist, an Outsider might have been added during setup.
+- **Marionette + Lil' Monsta**: If there would be a Marionette in play, they enter play after the Demon & must start as their neighbor.
 - **Marionette + Mathematician**: The Mathematician learns if the Marionette’s ability yielded false info or failed to work properly.
 - **Marionette + Plague Doctor**: If the Storyteller would gain the Marionette ability, one of the Demon's good neighbors becomes the Marionette.

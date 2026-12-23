@@ -24,6 +24,7 @@ export const COMMAND_TYPES = [
   "endDay",
   "useSlayer",
   "gossipStatement",
+  "goblinClaim",
   "jugglerGuess",
   "artistQuestion",
   "fishermanAdvice",
@@ -206,6 +207,7 @@ export interface CommandPayloads {
   endDay: Record<string, never>;
   useSlayer: { slayerId: string; targetId: string; options?: SlayerOptions };
   gossipStatement: { truth: boolean };
+  goblinClaim: { playerId: string };
   jugglerGuess: {
     actorId?: string;
     guesses?: Array<{ playerId: string; roleId: string }>;
@@ -355,6 +357,7 @@ export const PAYLOAD_SCHEMA = {
   endDay: {},
   useSlayer: { slayerId: requiredString, targetId: requiredString, options: object },
   gossipStatement: { truth: ["boolean", true] },
+  goblinClaim: { playerId: requiredString },
   jugglerGuess: { actorId: string, guesses: ["guess-array"], playerId: string, roleId: string },
   artistQuestion: {
     playerId: requiredString,

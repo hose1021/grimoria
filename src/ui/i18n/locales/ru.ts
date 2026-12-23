@@ -570,6 +570,7 @@ export default {
   sheetPlayers: "Игроки",
   nightExceptFirst: "* — каждую ночь, кроме первой.",
   traveller: "Странники",
+  fabled: "Сказочники",
   firstNightList: "Первая ночь",
   otherNightList: "Последующие ночи",
   dayHelp: "День",
@@ -1544,6 +1545,18 @@ export default {
   "preset.alvsal.1.note": "Скрытые способности и обман искажают сведения добрых.",
   "preset.alvsal.2.label": "Давление",
   "preset.alvsal.2.note": "Гарпия и рискованные персонажи давят на добрых.",
+  "preset.chatastrophe.0.label": "Беседа",
+  "preset.chatastrophe.0.note": "Верховная Жрица, Савант и Художник не дают столу замолчать.",
+  "preset.chatastrophe.1.label": "Безумие",
+  "preset.chatastrophe.1.note": "Цереновус и Гоблин выворачивают каждое заявление.",
+  "preset.chatastrophe.2.label": "Фразы",
+  "preset.chatastrophe.2.note": "Яггабаббл и Лич наказывают за лишние слова.",
+  "preset.comradedemon.0.label": "Совет",
+  "preset.comradedemon.0.note": "Дворянин, Ночной сторож и Сновидец направляют добрых.",
+  "preset.comradedemon.1.label": "Расследование",
+  "preset.comradedemon.1.note": "Сыщик и Эмпат перепроверяют заявления.",
+  "preset.comradedemon.2.label": "Давление",
+  "preset.comradedemon.2.note": "Пукка, Малыш Монстр и Изгои затягивают петлю.",
   "custom.info.label": "Сначала информация",
   "custom.info.note": "Информация и защита, меньше сложных взаимодействий.",
   "custom.balanced.label": "Сбалансированное давление",
@@ -1583,6 +1596,32 @@ export default {
   "note.carousel.general": "Спросите ведущего: какая сторона побеждает?",
   "note.carousel.balloonistFalse":
     "При действующем Вортоксе покажите Аэронавту игрока того же типа, что и прошлой ночью. Не называйте тип.",
+  "note.carousel.highpriestess":
+    "Выберите игрока, с которым Верховная Жрица должна поговорить сегодня.",
+  "note.carousel.noble": "Выберите трёх игроков: ровно один из них злой.",
+  "note.carousel.amnesiac":
+    "Амнезиак не знает свою способность. Запишите скрытую способность и ответ на его догадку.",
+  "note.carousel.nightwatchman":
+    "Один раз за игру: выберите игрока. Он узнаёт, что вы — Ночной сторож.",
+  "note.carousel.nightwatchmanChoice": "Цель узнаёт, что вы — Ночной сторож.",
+  "note.carousel.nightwatchmanFailed":
+    "Ночной сторож отравлен или пьян: способность не сработала, способность потрачена.",
+  "note.carousel.yaggababbleFirst": "Покажите Яггабабблу секретную фразу.",
+  "note.carousel.yaggababble":
+    "Выберите игрока за каждое публичное произнесение фразы сегодня: он может умереть.",
+  "note.carousel.yaggababbleFailed": "Яггабаббл отравлен или пьян: никто не умирает.",
+  "note.carousel.lleechFirst":
+    "Выберите игрока: он отравлен, пока Лич жив. Лич умирает, только если этот игрок мёртв.",
+  "note.carousel.lleech": "Выберите игрока: он умирает.",
+  "note.carousel.lleechFailed": "Лич отравлен или пьян: хозяин не отравлен.",
+  "note.carousel.lilmonstaFirst":
+    "Приспешники выбирают игрока, который присматривает за Малышом Монстром.",
+  "note.carousel.lilmonstaHolder": "Выбран хранитель Монстра.",
+  "note.carousel.lilmonsta": "Выберите игрока: он может умереть.",
+  goblinPanel: "Гоблин",
+  goblinHint:
+    "Если Гоблин публично заявил о себе при номинации и был казнён в тот день, его команда побеждает.",
+  goblinClaim: "Записать публичное заявление",
   "ui.registerType": "Считать игрока частью группы «{type}»",
   "note.carousel.balloonist": "Покажите Аэронавту игрока другого типа, чем прошлой ночью.",
   "note.carousel.harpy":
@@ -1717,7 +1756,7 @@ export default {
     "Безумец видит выбранных игроков как Приспешников; сообщать его выбор Демону в первую ночь не нужно.",
   referenceTitle: "Справочник ведущего",
   referenceNav: "Справочник",
-  referenceIntro: "Все 82 персонажа: что решает движок и что остаётся ведущему.",
+  referenceIntro: "Все 90 персонажей: что решает движок и что остаётся ведущему.",
   referenceNoMatch: "Персонажи не найдены.",
   referenceReset: "Сбросить фильтры",
   referenceFilter: "Найти персонажа",
@@ -1746,6 +1785,7 @@ export default {
   referencePassive: "Постоянно",
   referenceFirstTime: "Первый раз",
   referenceAnyPlayer: "Любой игрок",
+  referenceAnyPlayers: "Любое число игроков",
   referenceOneOther: "Другой игрок",
   referenceTwoPlayers: "Два игрока",
   referenceThreePlayers: "Три игрока",

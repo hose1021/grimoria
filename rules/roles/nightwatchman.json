@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "CAR-NIGHTWATCHMAN-01",
+      "roleId": "nightwatchman",
+      "edition": "carousel",
+      "level": "host-choice",
+      "revision": "r3554",
+      "requirement": "Once per game, at night, choose a player: they learn you are the Nightwatchman.",
+      "assertingTests": [
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Nightwatchman wakes once and then loses the wake"
+        }
+      ]
+    }
+  ]
+}

@@ -20,6 +20,12 @@ const EDITIONS = [
   { id: "snv", name: "sheetScenarioSnv", emblem: "vortox" },
 ] as const;
 
+const CUSTOM_SCRIPTS_EMBLEM: Record<string, string> = {
+  alvsal: "alhadikhia",
+  chatastrophe: "cerenovus",
+  comradedemon: "pukka",
+};
+
 const TEAMS = ["townsfolk", "outsider", "minion", "demon"] as const;
 const TEAM_INK: Record<string, string> = {
   townsfolk: "text-townsfolk",
@@ -229,7 +235,7 @@ export function HomeScreen() {
                 );
               })}
               {OFFICIAL_SCRIPTS.filter((entry) => entry.edition === "custom").map((entry) => {
-                const role = ports.roles.byId(entry.id === "alvsal" ? "alhadikhia" : "");
+                const role = ports.roles.byId(CUSTOM_SCRIPTS_EMBLEM[entry.id] ?? "");
                 return (
                   <article key={entry.id} className="bg-crypt">
                     <a

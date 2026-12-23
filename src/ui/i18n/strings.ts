@@ -57,6 +57,7 @@ const TEAM_KEYS: Record<string, string> = {
   minion: "minion",
   demon: "demon",
   traveller: "traveller",
+  fabled: "fabled",
 };
 
 export function teamText(team: string): string {

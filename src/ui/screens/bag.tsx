@@ -25,6 +25,8 @@ import {
   OFFICIAL_SCRIPTS,
   alVsAlScript,
   badMoonRisingScript,
+  chatastropheScript,
+  comradeDemonScript,
   parseScript,
   scriptCharacterRole,
   scriptHasCharacters,
@@ -47,7 +49,16 @@ import { commandRejectionText, setupProblemText } from "./setup-messages.ts";
 
 const MIN = 5;
 const MAX = 15;
-const SCRIPT_IDS = ["tb", "bmr", "snv", "alvsal"];
+const SCRIPT_FACTORIES: Record<string, () => Script> = {
+  tb: troubleBrewingScript,
+  bmr: badMoonRisingScript,
+  snv: sectsAndVioletsScript,
+  alvsal: alVsAlScript,
+  chatastrophe: chatastropheScript,
+  comradedemon: comradeDemonScript,
+};
+const SCRIPT_IDS = Object.keys(SCRIPT_FACTORIES);
+const SCENARIO_TABS = [...SCRIPT_IDS, "custom"];
 const LIBRARY_ERRORS = new Map([
   ["backup-failed", "bag.libraryBackupFailed"],
   ["damaged", "bag.libraryDamaged"],
@@ -598,10 +609,8 @@ export function BagScreen() {
   };
 
   const applyPickerChoice = () => {
-    if (pickerChoice === "tb") return applyScript(troubleBrewingScript());
-    if (pickerChoice === "bmr") return applyScript(badMoonRisingScript());
-    if (pickerChoice === "snv") return applyScript(sectsAndVioletsScript());
-    if (pickerChoice === "alvsal") return applyScript(alVsAlScript());
+    const factory = SCRIPT_FACTORIES[pickerChoice];
+    if (factory) return applyScript(factory());
     if (pickerPreview) return applyScript(pickerPreview.script);
     setPickerError(t("scriptNothingSelected"));
   };
@@ -644,12 +653,7 @@ export function BagScreen() {
       setBagError("");
       return;
     }
-    const factory = {
-      tb: troubleBrewingScript,
-      bmr: badMoonRisingScript,
-      snv: sectsAndVioletsScript,
-      alvsal: alVsAlScript,
-    }[key];
+    const factory = SCRIPT_FACTORIES[key];
     if (!factory) return;
     if (isOfficial && state.script?.id === key) {
       return;
@@ -3125,7 +3129,7 @@ export function BagScreen() {
                   role="tablist"
                   aria-label={t("script")}
                 >
-                  {(["tb", "bmr", "snv", "alvsal", "custom"] as const).map((key) => {
+                  {SCENARIO_TABS.map((key) => {
                     const official = OFFICIAL_SCRIPTS.find((entry) => entry.id === key);
                     return (
                       <button

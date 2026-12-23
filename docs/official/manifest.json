@@ -822,6 +822,78 @@
       "revisionTimestamp": "2026-11-11T21:14:50Z",
       "retrieved": "2026-12-06",
       "sha256": "a6c0a5699f1202563a23a9d008cb77f3e7bce63c7f2c2b6aa6038ca488de4aed"
+    },
+    {
+      "path": "docs/official/wiki/Amnesiac.r3587.wikitext",
+      "source": "https://wiki.bloodontheclocktower.com/index.php?title=Amnesiac&oldid=3587",
+      "title": "Amnesiac",
+      "revid": 3587,
+      "revisionTimestamp": "2026-12-02T03:08:40Z",
+      "retrieved": "2026-12-23",
+      "sha256": "83910f79d108a255a9f12c8865c109282ac1669c770785f5c27908d4cf328640"
+    },
+    {
+      "path": "docs/official/wiki/Goblin.r3631.wikitext",
+      "source": "https://wiki.bloodontheclocktower.com/index.php?title=Goblin&oldid=3631",
+      "title": "Goblin",
+      "revid": 3631,
+      "revisionTimestamp": "2026-12-02T07:23:46Z",
+      "retrieved": "2026-12-23",
+      "sha256": "a73f4ef3d00b13272fcb0abc75f1fa705122fda4e80fbc7e95cf54175d4f8464"
+    },
+    {
+      "path": "docs/official/wiki/High_Priestess.r3566.wikitext",
+      "source": "https://wiki.bloodontheclocktower.com/index.php?title=High_Priestess&oldid=3566",
+      "title": "High Priestess",
+      "revid": 3566,
+      "revisionTimestamp": "2026-12-01T07:19:01Z",
+      "retrieved": "2026-12-23",
+      "sha256": "06a7aad9672489788cd93adeb8a8b604d4ff8d402449632c71793f05c9f42d62"
+    },
+    {
+      "path": "docs/official/wiki/Lil'_Monsta.r3704.wikitext",
+      "source": "https://wiki.bloodontheclocktower.com/index.php?title=Lil'_Monsta&oldid=3704",
+      "title": "Lil' Monsta",
+      "revid": 3704,
+      "revisionTimestamp": "2026-12-06T23:22:15Z",
+      "retrieved": "2026-12-23",
+      "sha256": "53e63eab489ff6b31e07ab69028a2cf644b8ad9078dd472d2ce79e33f51498f4"
+    },
+    {
+      "path": "docs/official/wiki/Lleech.r3642.wikitext",
+      "source": "https://wiki.bloodontheclocktower.com/index.php?title=Lleech&oldid=3642",
+      "title": "Lleech",
+      "revid": 3642,
+      "revisionTimestamp": "2026-12-02T08:17:50Z",
+      "retrieved": "2026-12-23",
+      "sha256": "a989ebac832489a21dd044abaddda35800d15754b389b3c3e3f60e6edb75d137"
+    },
+    {
+      "path": "docs/official/wiki/Nightwatchman.r3554.wikitext",
+      "source": "https://wiki.bloodontheclocktower.com/index.php?title=Nightwatchman&oldid=3554",
+      "title": "Nightwatchman",
+      "revid": 3554,
+      "revisionTimestamp": "2026-12-01T06:16:35Z",
+      "retrieved": "2026-12-23",
+      "sha256": "1ead4d6cb65ba1d578c3977bc527e892f2370561885ca7280b96d150738f63b9"
+    },
+    {
+      "path": "docs/official/wiki/Noble.r3553.wikitext",
+      "source": "https://wiki.bloodontheclocktower.com/index.php?title=Noble&oldid=3553",
+      "title": "Noble",
+      "revid": 3553,
+      "revisionTimestamp": "2026-12-01T06:07:45Z",
+      "retrieved": "2026-12-23",
+      "sha256": "8cb736becff35333da0bfae3eefc6fd71fd98f999a547f132bd5c32b632a6f88"
+    },
+    {
+      "path": "docs/official/wiki/Yaggababble.r3637.wikitext",
+      "source": "https://wiki.bloodontheclocktower.com/index.php?title=Yaggababble&oldid=3637",
+      "title": "Yaggababble",
+      "revid": 3637,
+      "revisionTimestamp": "2026-12-02T07:56:36Z",
+      "retrieved": "2026-12-23",
+      "sha256": "e944fd395c26d2dc7ade003599ae65bbcadc7b525a0379d229b76a97ea6378bd"
     }
   ]
 }
