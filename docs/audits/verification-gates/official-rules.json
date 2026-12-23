@@ -7576,5 +7576,70 @@
       "revision": 3704,
       "section": "Summary"
     }
+  },
+  {
+    "id": "ROLE-CANNIBAL-001",
+    "statement": "You have the ability of the recently killed executee. If they are evil, you are poisoned until a good player dies by execution.",
+    "category": "ROLE-CANNIBAL",
+    "classification": "MANDATORY",
+    "role": "cannibal",
+    "source": {
+      "file": "docs/official/wiki/Cannibal.r3578.wikitext",
+      "page": "Cannibal",
+      "revision": 3578,
+      "section": "Summary"
+    }
+  },
+  {
+    "id": "ROLE-CANNIBAL-002",
+    "statement": "You have the ability of the recently killed executee. If they are evil, you are poisoned until a good player dies by execution.",
+    "category": "ROLE-CANNIBAL",
+    "classification": "MANDATORY",
+    "role": "cannibal",
+    "source": {
+      "file": "docs/official/wiki/Cannibal.r3578.wikitext",
+      "page": "Cannibal",
+      "revision": 3578,
+      "section": "Summary"
+    }
+  },
+  {
+    "id": "ROLE-CANNIBAL-003",
+    "statement": "You have the ability of the recently killed executee. If they are evil, you are poisoned until a good player dies by execution.",
+    "category": "ROLE-CANNIBAL",
+    "classification": "MANDATORY",
+    "role": "cannibal",
+    "source": {
+      "file": "docs/official/wiki/Cannibal.r3578.wikitext",
+      "page": "Cannibal",
+      "revision": 3578,
+      "section": "Summary"
+    }
+  },
+  {
+    "id": "ROLE-WIDOW-001",
+    "statement": "On your 1st night, look at the Grimoire & choose a player: they are poisoned. 1 good player knows a Widow is in play.",
+    "category": "ROLE-WIDOW",
+    "classification": "MANDATORY",
+    "role": "widow",
+    "source": {
+      "file": "docs/official/wiki/Widow.r3616.wikitext",
+      "page": "Widow",
+      "revision": 3616,
+      "section": "Summary"
+    }
+  },
+  {
+    "id": "ROLE-WIDOW-002",
+    "statement": "On your 1st night, look at the Grimoire & choose a player: they are poisoned. 1 good player knows a Widow is in play.",
+    "category": "ROLE-WIDOW",
+    "classification": "MANDATORY",
+    "role": "widow",
+    "source": {
+      "file": "docs/official/wiki/Widow.r3616.wikitext",
+      "page": "Widow",
+      "revision": 3616,
+      "section": "Summary"
+    }
   }
 ]

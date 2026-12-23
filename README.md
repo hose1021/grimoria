@@ -1,11 +1,13 @@
 # Grimoria
 
 A standalone Storyteller aid for **Blood on the Clocktower**. The rules engine
-implements **90 characters**: the 72 standard roles of **Trouble Brewing**,
-**Bad Moon Rising** and **Sects & Violets**, plus eighteen carousel roles in
-the bundled **AL VS AL 2.3**, **Chatastrophe** and **Comrade Demon** scenarios.
-Chatastrophe and Comrade Demon are automatic host-choice scenarios: every role
-has an engine module, while Storyteller decisions stay recorded choices. Each character has one audit level: the engine automates
+implements **92 characters**: the 72 standard roles of **Trouble Brewing**,
+**Bad Moon Rising** and **Sects & Violets**, plus twenty carousel roles in
+the bundled **AL VS AL 2.3**, **Chatastrophe**, **Comrade Demon** and
+**Catfishing** scenarios. Chatastrophe and Comrade Demon are automatic
+host-choice scenarios: every role has an engine module, while Storyteller
+decisions stay recorded choices. Catfishing adds Amnesiac, Cannibal and Widow
+and five recommended Travellers. Each character has one audit level: the engine automates
 the roles the rules matrix marks `verified` and leaves the rest to the
 Storyteller, who still gets the official night order, setup choices, targets
 and death bookkeeping. The support table below is derived from
@@ -21,6 +23,7 @@ counts.
 | AL VS AL 2.3   |       16 |                  8 |           0 |
 | Chatastrophe    |        3 |                  9 |           0 |
 | Comrade Demon   |        6 |                  7 |           0 |
+| Catfishing      |       17 |                  8 |           0 |
 
 The community scenario role-sheet tabs also list the Fabled Sentinel and Revolutionary. They are host-choice characters and never enter the seat bag.
 
@@ -59,7 +62,7 @@ the host navigation.
 ## Routes
 
 - `/` — the welcome page: the store shelf with the first night as rental tapes,
-  the current game as one action, the six bundled scenarios as staff picks.
+  the current game as one action, the seven bundled scenarios as staff picks.
 - `/table` — Storyteller console: one host table with the seat ring, the centre
   hub and the fixed action dock. The hub carries the dawn report, the
   nomination, the votes and the `ceil(living / 2)` threshold; the dock records
@@ -67,8 +70,9 @@ the host navigation.
   card, the night information or a host template. Win and review stay in the
   table window.
 - `/bag` — player count, scenario picker (Trouble Brewing, Bad Moon Rising,
-  Sects & Violets, AL VS AL 2.3, Chatastrophe, Comrade Demon and custom
-  scripts), three suggested bags per count, a searchable 90-character picker, a random legal bag, Drunk mask and
+  Sects & Violets, AL VS AL 2.3, Chatastrophe, Comrade Demon, Catfishing and
+  custom scripts), three suggested bags per count, a searchable 92-character
+  picker, a random legal bag, Drunk mask and
   Demon bluffs. Named pools and bags can be saved, exported and imported.
   Same-edition custom pools play with their supported engine; a certified mixed
   pool composes its editions automatically, while an uncertified pool requires
@@ -94,9 +98,10 @@ the host navigation.
 
 The role sheet filters between Trouble Brewing (22 roles), Bad Moon Rising
 (25 roles), Sects & Violets (25 roles), AL VS AL 2.3 (24 roles), Chatastrophe
-(12 roles), Comrade Demon (13 roles) and all three standard scenarios (72
-roles). Travellers are a separate toggle for the selected scenario: each
-standard scenario brings its own five, all scenarios shows all fifteen, and AL
+(12 roles), Comrade Demon (13 roles), Catfishing (25 roles) and all three
+standard scenarios (72 roles). Travellers are a separate toggle for the
+selected scenario: each standard scenario brings its own five, Catfishing
+brings its five recommended Travellers, all scenarios shows all fifteen, and AL
 VS AL, Chatastrophe and Comrade Demon have none, so they are never counted with
 the selected scenario. The filter and Travellers toggle are reading
 preferences: they never change the saved game.
@@ -117,11 +122,11 @@ npm test
 ```
 
 The tests cover composition, the Drunk, bluffs, night order, all 72 standard
-roles and the eighteen carousel roles, effects, execution versus death,
+roles and the twenty carousel roles, effects, execution versus death,
 the at-least-half vote threshold, win priorities, the Mastermind extra
 day, migration and import/export, script parsing, certified mixed automation
 and manual fallback, the three character support levels and the versioned
-25-pair jinx table.
+27-pair jinx table.
 
 ## Rules
 

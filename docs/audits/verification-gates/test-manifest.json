@@ -1172,9 +1172,9 @@
       "name": "the Gambler and the Pukka declare their resolver on the night-step capability"
     },
     {
-      "key": "scripts/role-ownership.test.ts::the ledger covers all 90 supported roles once",
+      "key": "scripts/role-ownership.test.ts::the ledger covers all 92 supported roles once",
       "file": "scripts/role-ownership.test.ts",
-      "name": "the ledger covers all 90 supported roles once"
+      "name": "the ledger covers all 92 supported roles once"
     },
     {
       "key": "scripts/role-ownership.test.ts::the owner classifier separates a capability from an engine branch",
@@ -4640,6 +4640,46 @@
       "key": "src/core/engine/carousel.test.ts::v0.22.3 and v0.22.4 Marionette journals replay and import without waking the hidden Minion (CAR-MARIONETTE-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "v0.22.3 and v0.22.4 Marionette journals replay and import without waking the hidden Minion (CAR-MARIONETTE-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::an evil execution poisons the Cannibal until a good player is executed (CAR-CANNIBAL-02)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "an evil execution poisons the Cannibal until a good player is executed (CAR-CANNIBAL-02)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::the Amnesiac records one private guess and accuracy per day (CAR-AMNESIAC-01)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "the Amnesiac records one private guess and accuracy per day (CAR-AMNESIAC-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::the Cannibal gains the executed good ability and wakes with it (CAR-CANNIBAL-01)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "the Cannibal gains the executed good ability and wakes with it (CAR-CANNIBAL-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::the Cannibal learns when they gain the Butler ability (JINX-CANNIBAL-01)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "the Cannibal learns when they gain the Butler ability (JINX-CANNIBAL-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::the Cannibal's gained ability stays private and the host resolves edge cases (CAR-CANNIBAL-03)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "the Cannibal's gained ability stays private and the host resolves edge cases (CAR-CANNIBAL-03)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::the Catfishing bundle exposes its roles and Travellers and imports the archive script",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "the Catfishing bundle exposes its roles and Travellers and imports the archive script"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::the Widow poisons one player until she dies or is impaired (CAR-WIDOW-01)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "the Widow poisons one player until she dies or is impaired (CAR-WIDOW-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::the Widow records one good player who learns a Widow is in play (CAR-WIDOW-02)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "the Widow records one good player who learns a Widow is in play (CAR-WIDOW-02)"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::.11 keeps the #630 contracts without the #629 rules, and 2026-12-06 keeps only the token reveals",
@@ -10017,6 +10057,11 @@
       "name": "the AL VS AL 2.3 presets give three legal bags at every player count"
     },
     {
+      "key": "src/core/model/presets.test.ts::the Catfishing presets give three legal bags at every player count",
+      "file": "src/core/model/presets.test.ts",
+      "name": "the Catfishing presets give three legal bags at every player count"
+    },
+    {
       "key": "src/core/model/presets.test.ts::the community scenarios have three legal presets at their supported counts",
       "file": "src/core/model/presets.test.ts",
       "name": "the community scenarios have three legal presets at their supported counts"
@@ -10235,6 +10280,11 @@
       "key": "src/core/model/scripts.test.ts::the bundled Al vs Al scenario carries the 24-role roster",
       "file": "src/core/model/scripts.test.ts",
       "name": "the bundled Al vs Al scenario carries the 24-role roster"
+    },
+    {
+      "key": "src/core/model/scripts.test.ts::the bundled Catfishing scenario carries its roster and Travellers",
+      "file": "src/core/model/scripts.test.ts",
+      "name": "the bundled Catfishing scenario carries its roster and Travellers"
     },
     {
       "key": "src/core/model/scripts.test.ts::the bundled community scenarios carry their rosters as automated host-choice scripts",
@@ -11912,9 +11962,9 @@
       "name": "the role catalogs carry every supported ability (SYS-I18N-02)"
     },
     {
-      "key": "src/ui/i18n/role-catalog.test.ts::the role catalogs name all 82 implemented characters, including carousel roles",
+      "key": "src/ui/i18n/role-catalog.test.ts::the role catalogs name all 92 implemented characters, including carousel roles",
       "file": "src/ui/i18n/role-catalog.test.ts",
-      "name": "the role catalogs name all 82 implemented characters, including carousel roles"
+      "name": "the role catalogs name all 92 implemented characters, including carousel roles"
     },
     {
       "key": "src/ui/i18n/strings.test.ts::a Fabled character imports as script data, not as a refusal (SYS-SANDBOX-01)",
@@ -12362,9 +12412,9 @@
       "name": "every AL VS AL role carries advice in both languages"
     },
     {
-      "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the advice covers all 90 supported characters",
+      "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the advice covers all 92 supported characters",
       "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
-      "name": "the advice covers all 90 supported characters"
+      "name": "the advice covers all 92 supported characters"
     },
     {
       "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the Azerbaijani tips mirror every role, tip and nested bullet of the English set",
@@ -12712,6 +12762,11 @@
       "name": "the Mayor select has no value for an unanswered redirect"
     },
     {
+      "key": "src/ui/screens/table/helpers.test.ts::the night card names the ability the Cannibal borrowed (CAR-CANNIBAL-01, CAR-CANNIBAL-02)",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "the night card names the ability the Cannibal borrowed (CAR-CANNIBAL-01, CAR-CANNIBAL-02)"
+    },
+    {
       "key": "src/ui/screens/table/helpers.test.ts::the Pit-Hag death control appears only for a not-in-play Demon draft (SNV-PITHAG-01)",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "the Pit-Hag death control appears only for a not-in-play Demon draft (SNV-PITHAG-01)"
@@ -12825,6 +12880,11 @@
       "key": "src/ui/screens/table/step-context.verification.test.ts::an impaired information step is blocked until a given answer exists",
       "file": "src/ui/screens/table/step-context.verification.test.ts",
       "name": "an impaired information step is blocked until a given answer exists"
+    },
+    {
+      "key": "src/ui/screens/table/step-context.verification.test.ts::the Widow sheet requires a good player who learns a Widow is in play (CAR-WIDOW-01, CAR-WIDOW-02)",
+      "file": "src/ui/screens/table/step-context.verification.test.ts",
+      "name": "the Widow sheet requires a good player who learns a Widow is in play (CAR-WIDOW-01, CAR-WIDOW-02)"
     },
     {
       "key": "src/ui/screens/table/step-draft.test.ts::a draft for another step or a corrupt value is ignored",
@@ -13022,6 +13082,11 @@
       "key": "scripts/browser-check.ts::bluffs-card",
       "file": "scripts/browser-check.ts",
       "name": "bluffs-card"
+    },
+    {
+      "key": "scripts/browser-check.ts::catfishing-playthrough",
+      "file": "scripts/browser-check.ts",
+      "name": "catfishing-playthrough"
     },
     {
       "key": "scripts/browser-check.ts::cerenovus-privacy",

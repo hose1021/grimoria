@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "50b21efc2b44a9cd18cfbf463b1613c11126e023",
+  "commit": "2cc65875bac948cfa7b6b3c93b8242a37d2b56fa",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",
@@ -3793,6 +3793,10 @@
         {
           "file": "src/core/engine/carousel-new-roles.test.ts",
           "name": "bundled scenarios build automatic queues for the new carousel roles"
+        },
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "the Amnesiac records one private guess and accuracy per day (CAR-AMNESIAC-01)"
         }
       ],
       "engineLevels": [
@@ -5855,6 +5859,113 @@
       "status": "ROLE_LEVEL_ONLY",
       "uiCoverage": "UI_CANDIDATE_ONLY",
       "note": "Mapped only at role/topic level; no explicit official-rule mapping yet, so this rule is not verified."
+    },
+    {
+      "id": "ROLE-CANNIBAL-001",
+      "statement": "You have the ability of the recently killed executee. If they are evil, you are poisoned until a good player dies by execution.",
+      "category": "ROLE-CANNIBAL",
+      "classification": "MANDATORY",
+      "role": "cannibal",
+      "source": {
+        "file": "docs/official/wiki/Cannibal.r3578.wikitext",
+        "page": "Cannibal",
+        "revision": 3578,
+        "section": "Summary"
+      },
+      "engineRuleIds": [
+        "CAR-CANNIBAL-01"
+      ],
+      "engineTests": [
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "the Cannibal gains the executed good ability and wakes with it (CAR-CANNIBAL-01)"
+        }
+      ],
+      "engineLevels": [
+        "verified"
+      ],
+      "uiContractIds": [
+        "UI-093"
+      ],
+      "uiTests": [
+        "src/core/engine/cannibal.ts",
+        "src/core/engine/catfishing.test.ts",
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
+      "mapping": "atomic",
+      "status": "ENGINE_VERIFIED",
+      "uiCoverage": "UI_COVERED",
+      "note": ""
+    },
+    {
+      "id": "ROLE-CANNIBAL-002",
+      "statement": "You have the ability of the recently killed executee. If they are evil, you are poisoned until a good player dies by execution.",
+      "category": "ROLE-CANNIBAL",
+      "classification": "MANDATORY",
+      "role": "cannibal",
+      "source": {
+        "file": "docs/official/wiki/Cannibal.r3578.wikitext",
+        "page": "Cannibal",
+        "revision": 3578,
+        "section": "Summary"
+      },
+      "engineRuleIds": [
+        "CAR-CANNIBAL-02"
+      ],
+      "engineTests": [
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "an evil execution poisons the Cannibal until a good player is executed (CAR-CANNIBAL-02)"
+        }
+      ],
+      "engineLevels": [
+        "verified"
+      ],
+      "uiContractIds": [
+        "UI-093"
+      ],
+      "uiTests": [
+        "src/core/engine/cannibal.ts",
+        "src/core/engine/catfishing.test.ts",
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ],
+      "mapping": "atomic",
+      "status": "ENGINE_VERIFIED",
+      "uiCoverage": "UI_COVERED",
+      "note": ""
+    },
+    {
+      "id": "ROLE-CANNIBAL-003",
+      "statement": "You have the ability of the recently killed executee. If they are evil, you are poisoned until a good player dies by execution.",
+      "category": "ROLE-CANNIBAL",
+      "classification": "MANDATORY",
+      "role": "cannibal",
+      "source": {
+        "file": "docs/official/wiki/Cannibal.r3578.wikitext",
+        "page": "Cannibal",
+        "revision": 3578,
+        "section": "Summary"
+      },
+      "engineRuleIds": [
+        "CAR-CANNIBAL-03"
+      ],
+      "engineTests": [
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "the Cannibal's gained ability stays private and the host resolves edge cases (CAR-CANNIBAL-03)"
+        }
+      ],
+      "engineLevels": [
+        "host-choice"
+      ],
+      "uiContractIds": [],
+      "uiTests": [],
+      "mapping": "atomic",
+      "status": "ENGINE_PARTIAL",
+      "uiCoverage": "NO_UI_CONTRACT",
+      "note": "Part of the rule is left to the Storyteller (host-choice); the engine offers the legal options."
     },
     {
       "id": "ROLE-CERENOVUS-001",
@@ -31827,6 +31938,82 @@
       "note": "Mapped only at role/topic level; no explicit official-rule mapping yet, so this rule is not verified."
     },
     {
+      "id": "ROLE-WIDOW-001",
+      "statement": "On your 1st night, look at the Grimoire & choose a player: they are poisoned. 1 good player knows a Widow is in play.",
+      "category": "ROLE-WIDOW",
+      "classification": "MANDATORY",
+      "role": "widow",
+      "source": {
+        "file": "docs/official/wiki/Widow.r3616.wikitext",
+        "page": "Widow",
+        "revision": 3616,
+        "section": "Summary"
+      },
+      "engineRuleIds": [
+        "CAR-WIDOW-01"
+      ],
+      "engineTests": [
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "the Widow poisons one player until she dies or is impaired (CAR-WIDOW-01)"
+        }
+      ],
+      "engineLevels": [
+        "verified"
+      ],
+      "uiContractIds": [
+        "UI-094"
+      ],
+      "uiTests": [
+        "src/core/engine/catfishing.test.ts",
+        "src/core/roles/widow/role.ts",
+        "src/ui/screens/table/step-context.ts",
+        "src/ui/screens/table/step-context.verification.test.ts"
+      ],
+      "mapping": "atomic",
+      "status": "ENGINE_VERIFIED",
+      "uiCoverage": "UI_COVERED",
+      "note": ""
+    },
+    {
+      "id": "ROLE-WIDOW-002",
+      "statement": "On your 1st night, look at the Grimoire & choose a player: they are poisoned. 1 good player knows a Widow is in play.",
+      "category": "ROLE-WIDOW",
+      "classification": "MANDATORY",
+      "role": "widow",
+      "source": {
+        "file": "docs/official/wiki/Widow.r3616.wikitext",
+        "page": "Widow",
+        "revision": 3616,
+        "section": "Summary"
+      },
+      "engineRuleIds": [
+        "CAR-WIDOW-02"
+      ],
+      "engineTests": [
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "the Widow records one good player who learns a Widow is in play (CAR-WIDOW-02)"
+        }
+      ],
+      "engineLevels": [
+        "host-choice"
+      ],
+      "uiContractIds": [
+        "UI-094"
+      ],
+      "uiTests": [
+        "src/core/engine/catfishing.test.ts",
+        "src/core/roles/widow/role.ts",
+        "src/ui/screens/table/step-context.ts",
+        "src/ui/screens/table/step-context.verification.test.ts"
+      ],
+      "mapping": "atomic",
+      "status": "ENGINE_PARTIAL",
+      "uiCoverage": "UI_COVERED",
+      "note": "Part of the rule is left to the Storyteller (host-choice); the engine offers the legal options."
+    },
+    {
       "id": "ROLE-WITCH-001",
       "statement": "Каждую ночь Witch выбирает игрока и отмечает его CURSED.",
       "category": "ROLE-WITCH",
@@ -37134,6 +37321,10 @@
         {
           "file": "src/core/engine/carousel-new-roles.test.ts",
           "name": "bundled scenarios build automatic queues for the new carousel roles"
+        },
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "the Amnesiac records one private guess and accuracy per day (CAR-AMNESIAC-01)"
         }
       ],
       "source": "registry"
@@ -37279,6 +37470,45 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "a Vortox Bounty Hunter repeat cannot recycle an earlier false answer (CAR-BOUNTYHUNTER-03, SNV-VORTOX-02)"
+        }
+      ],
+      "source": "registry"
+    },
+    {
+      "id": "CAR-CANNIBAL-01",
+      "role": "cannibal",
+      "level": "verified",
+      "revision": "r3578",
+      "citations": [
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "the Cannibal gains the executed good ability and wakes with it (CAR-CANNIBAL-01)"
+        }
+      ],
+      "source": "registry"
+    },
+    {
+      "id": "CAR-CANNIBAL-02",
+      "role": "cannibal",
+      "level": "verified",
+      "revision": "r3578",
+      "citations": [
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "an evil execution poisons the Cannibal until a good player is executed (CAR-CANNIBAL-02)"
+        }
+      ],
+      "source": "registry"
+    },
+    {
+      "id": "CAR-CANNIBAL-03",
+      "role": "cannibal",
+      "level": "host-choice",
+      "revision": "r3578",
+      "citations": [
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "the Cannibal's gained ability stays private and the host resolves edge cases (CAR-CANNIBAL-03)"
         }
       ],
       "source": "registry"
@@ -37498,6 +37728,32 @@
         {
           "file": "src/core/engine/carousel.test.ts",
           "name": "a sober Plague Doctor death records the gained Minion ability once through undo, replay and reload (CAR-PLAGUEDOCTOR-01)"
+        }
+      ],
+      "source": "registry"
+    },
+    {
+      "id": "CAR-WIDOW-01",
+      "role": "widow",
+      "level": "verified",
+      "revision": "r3616",
+      "citations": [
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "the Widow poisons one player until she dies or is impaired (CAR-WIDOW-01)"
+        }
+      ],
+      "source": "registry"
+    },
+    {
+      "id": "CAR-WIDOW-02",
+      "role": "widow",
+      "level": "host-choice",
+      "revision": "r3616",
+      "citations": [
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "the Widow records one good player who learns a Widow is in play (CAR-WIDOW-02)"
         }
       ],
       "source": "registry"
@@ -43554,17 +43810,69 @@
         "src/core/engine/day.ts",
         "src/ui/screens/table/helpers.test.ts"
       ]
+    },
+    {
+      "id": "UI-093",
+      "surface": "Table / night step sheet",
+      "element": "Cannibal borrowed ability card",
+      "mechanism": "state display",
+      "ruleIds": [
+        "CAR-CANNIBAL-01",
+        "CAR-CANNIBAL-02"
+      ],
+      "source": "src/ui/screens/table/dialogs.tsx; src/ui/screens/table/helpers.ts stepCardRoleId; src/core/engine/cannibal.ts",
+      "tests": "src/core/engine/catfishing.test.ts; src/ui/screens/table/helpers.test.ts",
+      "evidence": "CONTRACT_TESTED",
+      "status": "COMPLIANT",
+      "note": "The night step card names the good ability the Cannibal borrowed instead of the Cannibal card; the engine records the gained ability and the evil-execution poison.",
+      "command": "",
+      "display": "The borrowed ability name and text on the night step card.",
+      "action": "Resolve the borrowed ability's night step.",
+      "validation": "Only a matching borrowed ability replaces the actor's card.",
+      "stateEffect": "None; the engine owns the gained ability and poison.",
+      "testRefs": [
+        "src/core/engine/cannibal.ts",
+        "src/core/engine/catfishing.test.ts",
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
+      ]
+    },
+    {
+      "id": "UI-094",
+      "surface": "Table / night step sheet",
+      "element": "Widow Grimoire and good-player call",
+      "mechanism": "host choice",
+      "ruleIds": [
+        "CAR-WIDOW-01",
+        "CAR-WIDOW-02"
+      ],
+      "source": "src/ui/screens/table/cards.tsx; src/ui/screens/table/step-context.ts; src/core/roles/widow/role.ts",
+      "tests": "src/core/engine/catfishing.test.ts; src/ui/screens/table/step-context.verification.test.ts",
+      "evidence": "CONTRACT_TESTED",
+      "status": "COMPLIANT",
+      "note": "The first-night sheet shows the Grimoire warning and requires one good player who learns a Widow is in play; an impaired Widow skips the good-player choice.",
+      "command": "completeNightStep",
+      "display": "The poison target and the good-player select.",
+      "action": "Choose the poisoned player and the good player who learns.",
+      "validation": "The good-player choice is required while the Widow is healthy and excludes evil players.",
+      "stateEffect": "The Widow poison effect, the good-player result and the secret log.",
+      "testRefs": [
+        "src/core/engine/catfishing.test.ts",
+        "src/core/roles/widow/role.ts",
+        "src/ui/screens/table/step-context.ts",
+        "src/ui/screens/table/step-context.verification.test.ts"
+      ]
     }
   ],
   "summary": {
-    "officialRules": 543,
-    "engineRules": 201,
-    "uiContracts": 90,
-    "ENGINE_VERIFIED": 401,
-    "UI_COVERED": 218,
+    "officialRules": 548,
+    "engineRules": 206,
+    "uiContracts": 92,
+    "ENGINE_VERIFIED": 404,
+    "UI_COVERED": 222,
     "ROLE_LEVEL_ONLY": 105,
     "UI_CANDIDATE_ONLY": 88,
-    "NO_UI_CONTRACT": 237,
-    "ENGINE_PARTIAL": 37
+    "NO_UI_CONTRACT": 238,
+    "ENGINE_PARTIAL": 39
   }
 }

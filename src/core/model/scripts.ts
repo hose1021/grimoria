@@ -92,6 +92,14 @@ export const OFFICIAL_SCRIPTS: readonly BundledScript[] = [
     roleCount: 13,
     author: "Zets",
   },
+  {
+    id: "catfishing",
+    name: "Catfishing",
+    edition: "custom",
+    supported: true,
+    roleCount: 25,
+    author: "Emily",
+  },
 ];
 
 /** AL VS AL 2.3 by Ekin: the 24-role mixed script from the Ravenswood archive. */
@@ -193,6 +201,59 @@ export function comradeDemonScript(): Script {
     author: "Zets",
     roles: COMRADE_DEMON_ROLES.slice(),
     fabled: COMRADE_DEMON_FABLED.slice(),
+  };
+}
+
+/**
+ * Catfishing v11.1.1 by Emily: the 25-role mixed script with its five
+ * recommended Travellers from the botcscripts archive. Travellers never enter
+ * the bag; the script keeps them as metadata.
+ */
+export const CATFISHING_ROLES: readonly RoleId[] = [
+  "investigator",
+  "chef",
+  "grandmother",
+  "balloonist",
+  "dreamer",
+  "fortuneteller",
+  "snakecharmer",
+  "gambler",
+  "savant",
+  "philosopher",
+  "ravenkeeper",
+  "amnesiac",
+  "cannibal",
+  "drunk",
+  "recluse",
+  "sweetheart",
+  "mutant",
+  "lunatic",
+  "godfather",
+  "cerenovus",
+  "pithag",
+  "widow",
+  "imp",
+  "vigormortis",
+  "fanggu",
+];
+
+export const CATFISHING_TRAVELLERS: readonly RoleId[] = [
+  "apprentice",
+  "barista",
+  "beggar",
+  "bonecollector",
+  "harlot",
+];
+
+export function catfishingScript(): Script {
+  return {
+    id: "catfishing",
+    name: "Catfishing",
+    edition: "custom",
+    source: "official",
+    author: "Emily",
+    roles: CATFISHING_ROLES.slice(),
+    travellers: CATFISHING_TRAVELLERS.slice(),
   };
 }
 

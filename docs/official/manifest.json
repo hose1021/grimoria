@@ -894,6 +894,24 @@
       "revisionTimestamp": "2026-12-02T07:56:36Z",
       "retrieved": "2026-12-23",
       "sha256": "e944fd395c26d2dc7ade003599ae65bbcadc7b525a0379d229b76a97ea6378bd"
+    },
+    {
+      "path": "docs/official/wiki/Cannibal.r3578.wikitext",
+      "source": "https://wiki.bloodontheclocktower.com/index.php?title=Cannibal&oldid=3578",
+      "title": "Cannibal",
+      "revid": 3578,
+      "revisionTimestamp": "2026-12-01T08:05:40Z",
+      "retrieved": "2026-12-23",
+      "sha256": "8ffb5270f4cb9e7e15f9f2ae2cac62388d2eff63b0d818f67678562cec99cd8a"
+    },
+    {
+      "path": "docs/official/wiki/Widow.r3616.wikitext",
+      "source": "https://wiki.bloodontheclocktower.com/index.php?title=Widow&oldid=3616",
+      "title": "Widow",
+      "revid": 3616,
+      "revisionTimestamp": "2026-12-02T05:52:48Z",
+      "retrieved": "2026-12-23",
+      "sha256": "b134403991ec1280928a3554d0561a085fb3e8ad64995d10a56d6603326821b4"
     }
   ]
 }

@@ -997,7 +997,7 @@ function dayAbilityHolder(
   state: GameState,
   playerId: string,
   roleId: RoleId,
-  type: "artistQuestion" | "fishermanAdvice" | "alsaahirGuess" | "savantVisit",
+  type: "artistQuestion" | "fishermanAdvice" | "alsaahirGuess" | "amnesiacGuess" | "savantVisit",
 ): DayAbilityLookup {
   const guard = lifecycleGuard(state, type);
   if (guard) return { ok: false, result: guard };
@@ -1144,6 +1144,53 @@ export function alsaahirGuess(
   );
   if (correct && !impaired) return setWinner(state, "good", "alsaahir", ports);
   return { ok: true, correct: false };
+}
+
+// Amnesiac r3587: "Each day, privately guess what it is: you learn how
+// accurate you are." The Storyteller chooses the hidden ability and the
+// accuracy answer; the engine records one private guess per holder per day.
+export function amnesiacGuess(
+  state: GameState,
+  playerId: string,
+  guess: string,
+  accuracy: string,
+  ports: CommandExecutionContext = systemPorts,
+) {
+  const lookup = dayAbilityHolder(state, playerId, "amnesiac", "amnesiacGuess");
+  if (!lookup.ok) return lookup.result;
+  const player = lookup.player;
+  const action = dayActionFor(roleModule("amnesiac"), "amnesiac-guess");
+  if (!action)
+    return { ok: false, errorCode: "error.5", error: "Способность Амнезиака не объявлена." };
+  const decision = action.resolve({
+    spentToday: player.used.amnesiacDay === state.day.number,
+    guess,
+    accuracy,
+  });
+  if (!decision.ok) return decision;
+  player.used.amnesiacDay = state.day.number;
+  player.used.amnesiacGuess = decision.guess;
+  player.used.amnesiacAccuracy = decision.accuracy;
+  addLog(
+    state,
+    {
+      secret: true,
+      kind: "ability",
+      title: "Амнезиак: догадка",
+      detail: "Догадка: " + decision.guess + ". Ответ: " + decision.accuracy + ".",
+      playerId: player.id,
+    },
+    ports,
+  );
+  return {
+    ok: true,
+    amnesiac: {
+      day: state.day.number,
+      playerId: player.id,
+      guess: decision.guess,
+      accuracy: decision.accuracy,
+    },
+  };
 }
 
 function savantInformationContext(state: GameState, playerId: string): SavantInformationContext {

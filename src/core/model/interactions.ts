@@ -175,6 +175,18 @@ const JINX_BEHAVIOR: Record<
     statusReason: "The host applies the Slayer slaying the Lleech host at the table.",
     test: "the Comrade Demon scenario records the Slayer hitting the Lleech host",
   },
+  "butler+cannibal": {
+    status: "requires-storyteller-choice",
+    statusReason:
+      "The execution hook records the gained Butler ability and the host tells the Cannibal at the table.",
+    test: "the Cannibal learns when they gain the Butler ability (JINX-CANNIBAL-01)",
+  },
+  "cannibal+juggler": {
+    status: "unsupported",
+    statusReason:
+      "The engine does not queue the living Cannibal's Juggler-correct-count information after the Juggler is executed.",
+    test: null,
+  },
 };
 
 function jinxInteraction(pair: JinxPair): InteractionDefinition {

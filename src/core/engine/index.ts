@@ -88,6 +88,7 @@ export {
   jugglerCanGuess,
   reportJugglerGuesses,
   artistQuestion,
+  amnesiacGuess,
   savantVisit,
   savantTruthChoices,
   savantVisitedToday,

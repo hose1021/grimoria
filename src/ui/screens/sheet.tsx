@@ -6,9 +6,11 @@ import { useEffect, useState } from "react";
 import { COMPOSITION, isSupportedRole } from "../../core/model/rules.ts";
 import {
   AL_VS_AL_ROLES,
+  CATFISHING_ROLES,
   CHATASTROPHE_ROLES,
   COMRADE_DEMON_ROLES,
   alVsAlScript,
+  catfishingScript,
   chatastropheScript,
   comradeDemonScript,
 } from "../../core/model/scripts.ts";
@@ -32,6 +34,7 @@ const SHEET_IDS = SCENARIO_ROLES.all.concat(
   AL_VS_AL_ROLES,
   CHATASTROPHE_ROLES,
   COMRADE_DEMON_ROLES,
+  CATFISHING_ROLES,
   ALL_TRAVELLER_IDS,
 );
 
@@ -43,6 +46,7 @@ const SCENARIO_ORDER: readonly ScenarioKey[] = [
   "alvsal",
   "chatastrophe",
   "comradedemon",
+  "catfishing",
   "all",
 ];
 const SCENARIO_LABELS: Record<ScenarioKey, string> = {
@@ -53,6 +57,7 @@ const SCENARIO_LABELS: Record<ScenarioKey, string> = {
   alvsal: alVsAlScript().name,
   chatastrophe: chatastropheScript().name,
   comradedemon: comradeDemonScript().name,
+  catfishing: catfishingScript().name,
   all: "sheetScenarioAll",
 };
 const SCENARIO_KEY = "pg.sheetScenario";
@@ -120,7 +125,8 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
       scriptId === "snv" ||
       scriptId === "alvsal" ||
       scriptId === "chatastrophe" ||
-      scriptId === "comradedemon"
+      scriptId === "comradedemon" ||
+      scriptId === "catfishing"
       ? scriptId
       : "tb";
   });

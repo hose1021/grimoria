@@ -27,6 +27,7 @@ import {
   roleNameOf,
   cardRoleId,
   shownCardText,
+  stepCardRoleId,
   stepTitle,
 } from "./helpers.ts";
 import type { Rejection, StepInfo } from "./helpers.ts";
@@ -200,7 +201,7 @@ function PlayerInfoCard({ view }: { view: TableView }) {
   const shown = draftGiven || recorded || derived.info;
   const given = draftGiven || recorded;
   const actor = step.actorId ? playerById(state, step.actorId) : null;
-  const roleId = actor ? cardRoleId(actor) : step.roleId;
+  const roleId = stepCardRoleId(actor, step);
   const role = roleId ? ports.roles.byId(roleId) : null;
   const generic = step.system === "minioninfo" || step.system === "demoninfo" ? step.system : null;
   const text = shownCardText(

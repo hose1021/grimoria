@@ -207,7 +207,17 @@ export const CAROUSEL_CHARACTERS = {
     edition: "carousel",
     support: "requires-storyteller-choice",
   },
+  cannibal: {
+    team: "townsfolk",
+    edition: "carousel",
+    support: "requires-storyteller-choice",
+  },
   goblin: {
+    team: "minion",
+    edition: "carousel",
+    support: "requires-storyteller-choice",
+  },
+  widow: {
     team: "minion",
     edition: "carousel",
     support: "requires-storyteller-choice",

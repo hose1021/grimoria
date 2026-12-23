@@ -21,12 +21,12 @@ generator, then review the diff. `--check` fails on a stale ledger.
 
 | Owner | Roles |
 | --- | --- |
-| Typed capability only | 10 |
-| Typed capability with an engine reference | 65 |
-| Engine branch | 14 |
+| Typed capability only | 9 |
+| Typed capability with an engine reference | 67 |
+| Engine branch | 15 |
 | Declarative shared mechanic | 1 |
 | Missing module | 0 |
-| **Total** | **90** |
+| **Total** | **92** |
 
 ## Roles
 
@@ -34,7 +34,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | --- | --- | --- | --- | --- | --- |
 | `alhadikhia` | carousel | capability:night-step | night.ts×2 | CAR-ALHADIKHIA-01 (verified, r3492)<br>CAR-ALHADIKHIA-02 (verified, r3492) | capability + engine reference |
 | `alsaahir` | carousel | capability:day-action | day.ts×3 | CAR-ALSAAHIR-01 (verified, r3386) | capability + engine reference |
-| `amnesiac` | carousel | capability:night-step | — | CAR-AMNESIAC-01 (host-choice, r3587) | capability |
+| `amnesiac` | carousel | capability:night-step, capability:day-action | day.ts×2 | CAR-AMNESIAC-01 (host-choice, r3587) | capability + engine reference |
 | `artist` | snv | capability:day-action | day.ts×2 | SNV-ARTIST-01 (host-choice, r3348) | capability + engine reference |
 | `assassin` | bmr | capability:night-step | bmr.ts×5 | BMR-ASSASSIN-01 (verified, r3273)<br>BMR-ASSASSIN-02 (verified, r3273) | capability + engine reference |
 | `balloonist` | carousel | capability:night-step, capability:information | model/state.ts×2, information.ts×1, information-facts.ts×1 | CAR-BALLOONIST-01 (verified, r3392) | capability + engine reference |
@@ -43,6 +43,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `baron` | tb | — | — | TB-BARON-01 (verified, r3268) | declarative (shared mechanic) |
 | `bountyhunter` | carousel | capability:night-step, capability:information | night.ts×5, setup.ts×1, information.ts×1 | CAR-BOUNTYHUNTER-01 (host-choice, r3396)<br>CAR-BOUNTYHUNTER-02 (host-choice, r3396)<br>CAR-BOUNTYHUNTER-03 (host-choice, r3396) | capability + engine reference |
 | `butler` | tb | capability:night-step | effects.ts×2, day.ts×1 | TB-BUTLER-01 (verified, r3262) | capability + engine reference |
+| `cannibal` | carousel | — | model/state.ts×1 | CAR-CANNIBAL-01 (verified, r3578)<br>CAR-CANNIBAL-02 (verified, r3578)<br>CAR-CANNIBAL-03 (host-choice, r3578) | engine branch |
 | `cerenovus` | snv | capability:night-step | effects.ts×2, day.ts×1, sv.ts×3, ability.ts×2 | SNV-CERENOVUS-01 (host-choice, r3329) | capability + engine reference |
 | `chambermaid` | bmr | capability:night-step, capability:information | night.ts×1, bmr.ts×1 | BMR-CHAMBERMAID-01 (verified, r3310)<br>BMR-CHAMBERMAID-02 (verified, r3310)<br>BMR-CHAMBERMAID-03 (verified, r3310)<br>BMR-CHAMBERMAID-04 (host-choice, r3310)<br>BMR-CHAMBERMAID-05 (verified, r3310) | capability + engine reference |
 | `chef` | tb | capability:night-step, capability:information | information.ts×1 | TB-CHEF-01 (verified, r3193)<br>TB-CHEF-02 (host-choice, r3193) | capability + engine reference |
@@ -119,6 +120,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `virgin` | tb | — | day.ts×5 | TB-VIRGIN-01 (verified, r3211) | engine branch |
 | `vortox` | snv | capability:night-step | death.ts×2, sv.ts×2 | SNV-VORTOX-01 (verified, r3316)<br>SNV-VORTOX-02 (host-choice, r3316)<br>SNV-VORTOX-03 (verified, r3316) | capability + engine reference |
 | `washerwoman` | tb | capability:night-step, capability:information | setup.ts×3 | TB-WASHERWOMAN-01 (verified, r2630) | capability + engine reference |
+| `widow` | carousel | capability:night-step, capability:information | night.ts×1 | CAR-WIDOW-01 (verified, r3616)<br>CAR-WIDOW-02 (host-choice, r3616) | capability + engine reference |
 | `witch` | snv | capability:night-step | effects.ts×2, day.ts×2, sv.ts×3 | SNV-WITCH-01 (verified, r3332) | capability + engine reference |
 | `yaggababble` | carousel | capability:night-step | — | CAR-YAGGABABBLE-01 (host-choice, r3637) | capability |
 | `zombuul` | bmr | capability:night-step | effects.ts×2, death.ts×1, bmr.ts×2 | BMR-ZOMBUUL-01 (verified, r3263)<br>BMR-ZOMBUUL-02 (verified, r3263) | capability + engine reference |

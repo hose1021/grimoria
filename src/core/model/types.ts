@@ -26,6 +26,7 @@ export type CommandType =
   | "artistQuestion"
   | "fishermanAdvice"
   | "alsaahirGuess"
+  | "amnesiacGuess"
   | "savantVisit"
   | "recordAbnormal"
   | "moonchildChoice"
@@ -169,8 +170,13 @@ export interface DeadAt {
 }
 
 export interface Used {
+  amnesiacDay?: number;
+  amnesiacGuess?: string;
+  amnesiacAccuracy?: AmnesiacAccuracy;
   artist?: boolean;
   assassin?: boolean;
+  cannibalAbility?: RoleId;
+  cannibalLastRole?: RoleId;
   courtier?: boolean;
   exorcistTarget?: string | null;
   fanggu?: boolean;
@@ -553,6 +559,8 @@ export interface ArtistRecord {
   answer: ArtistAnswer;
   [key: string]: unknown;
 }
+
+export type AmnesiacAccuracy = "cold" | "warm" | "hot" | "bingo";
 
 // Which of the Savant's two private statements is true. The four values cover
 // the printed one-true/one-false case and the impaired case where both may be

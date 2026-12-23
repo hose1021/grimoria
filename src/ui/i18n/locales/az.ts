@@ -496,6 +496,17 @@ export default {
   alsaahirDemon: "Demon",
   alsaahirNone: "—",
   alsaahirGuess: "Təxmin et",
+  amnesiac: "Amneziya",
+  amnesiacHint:
+    "Hər gün Amneziyanı kənara aparın. Onun gizli təxminini və verdiyiniz dəqiqlik cavabını qeyd edin.",
+  amnesiacGuess: "Amneziyanın təxmini",
+  amnesiacAccuracy: "Dəqiqlik cavabı",
+  amnesiacCold: "Soyuq",
+  amnesiacWarm: "İsti",
+  amnesiacHot: "Çox isti",
+  amnesiacBingo: "Bingo",
+  recordAmnesiac: "Təxmini qeyd et",
+  widowKnow: "Dul qadının oyunda olduğunu öyrənən xeyir oyunçu",
   fishermanHint: "Oyun ərzində bir dəfə Balıqçını kənara aparın və verdiyiniz məsləhəti qeyd edin.",
   fishermanAdvice: "Balıqçıya məsləhət",
   recordFisherman: "Məsləhəti qeyd et",
@@ -986,6 +997,7 @@ export default {
   "ui.needSecrets": "Sirləri aç",
   "ui.needRole": "Rol seçin",
   "ui.needDrunk": "Sərxoşu seçin",
+  "ui.needKnow": "Xeyir oyunçunu seçin",
   "ui.needGiven": "Məlumatı seçin",
   "ui.needChoices": "Yaşamaq və ya ölmək seçimini qeyd edin",
   "ui.needRedirect": "Mer üçün qərar verin",
@@ -1185,6 +1197,10 @@ export default {
   "error.83": "Balıqçıya verdiyiniz məsləhəti qeyd edin.",
   "error.84": "Əl-Sahir bu gün artıq təxmin edib.",
   "error.85": "Təxmin naməlum oyunçu və ya eyni oyunçunu iki dəfə göstərir.",
+  "error.88": "Dul qadının oyunda olduğunu öyrənən xeyir oyunçunu seçin.",
+  "error.89": "Amneziya bu gün artıq təxmin edib.",
+  "error.90": "Amneziyanın təxminini qeyd edin.",
+  "error.91": "Dəqiqlik cavabı cold, warm, hot və ya bingo olmalıdır.",
   "error.73": "Bu dəlilik bu gecə verilib: qərar növbəti gün və ya ondan sonrakı gecə verilir.",
 
   "error.62": "Oyunçuda aktiv dəlilik yoxdur.",
@@ -1549,6 +1565,14 @@ export default {
   "preset.comradedemon.1.note": "Müstəntiq və Empat iddiaları yoxlayır.",
   "preset.comradedemon.2.label": "Təzyiq",
   "preset.comradedemon.2.note": "Pukka, Kiçik Monsta və kənar oyunçular tələni sıxır.",
+  "preset.catfishing.0.label": "Məlumat",
+  "preset.catfishing.0.note":
+    "Amneziya, Falçı və Alim həqiqəti axtararkən Dul qadın bir yeri zəhərləyir.",
+  "preset.catfishing.1.label": "Kannibal ziyafəti",
+  "preset.catfishing.1.note":
+    "Kannibal, Yuxugörən və Balonçu edamlardan sonra yeni qabiliyyətlər alır.",
+  "preset.catfishing.2.label": "Təzyiq",
+  "preset.catfishing.2.note": "Filosof və İlan ovçusu Pit-Hag və Cerenovusa qarşı dayanır.",
   "custom.info.label": "Əvvəlcə məlumat",
   "custom.info.note": "Məlumat və qoruma, daha az mürəkkəb qarşılıqlı təsir.",
   "custom.balanced.label": "Balanslı təzyiq",
@@ -1613,6 +1637,9 @@ export default {
     "Qoblin namizəd göstəriləndə açıq şəkildə özünü Qoblin adlandırıb həmin gün edam olunarsa, komandası qazanır.",
   goblinClaim: "Açıq iddianı qeyd et",
   "ui.registerType": "Oyunçunu bu qrupa aid edin: {type}",
+  "note.carousel.widow": "Zəhərlənib: {target}. Dul qadının oyunda olduğunu öyrənir: {know}.",
+  "note.carousel.widowFailed":
+    "Dul qadın sərxoşdur və ya zəhərlənib: zəhər işləmir və heç bir xeyir oyunçu Dul qadının oyunda olduğunu öyrənmir.",
   "note.carousel.balloonist":
     "Şarvana keçən gecəkindən fərqli personaj tipində olan oyunçu göstərin.",
   "note.carousel.harpy":
@@ -1723,6 +1750,7 @@ export default {
 
   "ui.blockRole": "Qabiliyyətin adlandırdığı rolu seçin.",
   "ui.blockDrunk": "Gün batana qədər kimin sərxoş olduğunu seçin.",
+  "ui.blockKnow": "Dul qadının oyunda olduğunu öyrənən xeyir oyunçunu seçin.",
   "ui.chooseTargetOnTable": "Masada hədəf seçin",
   "ui.chooseRedirect": "Merin taleyini seçin",
   "ui.pacifistSurvives": "Pasifist qabiliyyəti: edam edilən xeyir oyunçu sağ qalır",

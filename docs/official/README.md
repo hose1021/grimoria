@@ -15,11 +15,11 @@ a missing file, a changed byte or an unlisted file.
 | `jinxes.json`     | <https://release.botc.app/resources/data/jinxes.json>     | 2026-11-11 | `69bb3ba` |
 
 `roles.json` is a bare array of all 181 official characters; this build
-implements 82 of them: the 72 standard roles (22 Trouble Brewing, 25 Bad Moon
-Rising, 25 Sects & Violets) and the ten carousel roles in the bundled AL VS AL
-2.3 scenario. `nightsheet.json` holds the first-night and other-night order.
-`jinxes.json` keeps its own `source` and `committed` fields, which agree with
-the manifest.
+implements 85 of them: the 72 standard roles (22 Trouble Brewing, 25 Bad Moon
+Rising, 25 Sects & Violets) and the thirteen carousel roles in the bundled AL
+VS AL 2.3 and Catfishing scenarios. `nightsheet.json` holds the first-night and
+other-night order. `jinxes.json` keeps its own `source` and `committed` fields,
+which agree with the manifest.
 
 The matrix, not this directory, pins the wiki revisions: every rule claim links
 to a permanent `oldid` revision. `docs/official/manifest.json` records each
@@ -41,9 +41,9 @@ changes the rule text, update the rule claim and its test in the same change.
 - Every refresh writes committed entries. A `localOnly` marker or a missing
   snapshot fails `node scripts/check-official.ts`.
 - `node scripts/build-official-roles.ts` writes `docs/reference/`: one markdown
-  file per implemented role (82), one per pinned standard scenario (three), and
-  an index that also lists the ten carousel roles of the bundled AL VS AL 2.3
-  scenario. It reads only `docs/official/`, never the network. `--check` fails
+  file per implemented role (85), one per pinned standard scenario (three), and
+  an index that also lists the thirteen carousel roles of the bundled AL VS AL
+  2.3 and Catfishing scenarios. It reads only `docs/official/`, never the network. `--check` fails
   on a missing, stale or extra file and on a section that is empty or still
   contains wiki markup. `npm run verify` runs `--check`, and `docs/reference/`
   is committed.

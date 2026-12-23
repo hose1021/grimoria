@@ -1,0 +1,361 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { applyCommand, createRuntime, infoForStep, isImpaired, kill } from "./index.ts";
+import type { Runtime } from "./runtime.ts";
+import { nightOrderRank } from "../model/night-order.ts";
+import { scriptCompatibility, scriptRunsAutomatically } from "../model/script-definition.ts";
+import {
+  CATFISHING_ROLES,
+  CATFISHING_TRAVELLERS,
+  catfishingScript,
+  parseScript,
+} from "../model/scripts.ts";
+import { createGame, hasTrueAbility, publicGameView } from "../model/state.ts";
+import type {
+  Command,
+  CommandResult,
+  GameState,
+  NightStep,
+  Role,
+  RoleId,
+  Script,
+} from "../model/types.ts";
+
+const AT = "2030-01-01T00:00:00.000Z";
+
+function startGameWith(
+  script: Script,
+  assignment: Record<string, RoleId>,
+): {
+  state: GameState;
+  run: (type: Command["type"], payload?: Record<string, unknown>) => void;
+  attempt: (type: Command["type"], payload?: Record<string, unknown>) => CommandResult;
+  runtime: Runtime;
+} {
+  const state = createGame(Object.keys(assignment).length);
+  const runtime = createRuntime();
+  let sent = 0;
+  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+    const result = applyCommand(
+      state,
+      { id: "catfishing-" + ++sent, type, payload, at: AT } as Command,
+      runtime,
+    );
+    assert.equal(result.status, "allowed", type + ": " + JSON.stringify(result));
+  };
+  const attempt = (type: Command["type"], payload: Record<string, unknown> = {}) =>
+    applyCommand(state, { id: "catfishing-" + ++sent, type, payload, at: AT } as Command, runtime);
+  run("bagUpdate", {
+    patch: {
+      script,
+      count: Object.keys(assignment).length,
+      resetRoster: true,
+      roles: Object.values(assignment),
+      bluffs: [],
+    },
+  });
+  run("startGame", { options: { assignment } });
+  return { state, run, attempt, runtime };
+}
+
+function customScript(id: string, roles: readonly RoleId[]): Script {
+  return {
+    id,
+    name: id,
+    edition: "custom",
+    source: "file",
+    roles: [...roles],
+  };
+}
+
+function stepFor(state: GameState, roleId: string): NightStep {
+  const step = state.night.queue.find((candidate) => candidate.roleId === roleId);
+  assert.ok(step, roleId + " has no step");
+  return step;
+}
+
+function finishNight(state: GameState) {
+  for (const step of state.night.queue) if (!step.done) step.skipped = true;
+}
+
+function startCannibalGame() {
+  const assignment: Record<string, RoleId> = {
+    "1": "cannibal",
+    "2": "fortuneteller",
+    "3": "chef",
+    "4": "poisoner",
+    "5": "imp",
+  };
+  return startGameWith(customScript("catfishing-cannibal", Object.values(assignment)), assignment);
+}
+
+function startAmnesiacGame() {
+  const assignment: Record<string, RoleId> = {
+    "1": "amnesiac",
+    "2": "chef",
+    "3": "empath",
+    "4": "poisoner",
+    "5": "imp",
+  };
+  return startGameWith(customScript("catfishing-amnesiac", Object.values(assignment)), assignment);
+}
+
+function startWidowGame() {
+  const assignment: Record<string, RoleId> = {
+    "1": "widow",
+    "2": "chef",
+    "3": "empath",
+    "4": "soldier",
+    "5": "imp",
+  };
+  return startGameWith(customScript("catfishing-widow", Object.values(assignment)), assignment);
+}
+
+test("the Cannibal gains the executed good ability and wakes with it (CAR-CANNIBAL-01)", () => {
+  const { state, run } = startCannibalGame();
+  finishNight(state);
+  run("endNight");
+  run("executeByDecision", { playerId: "2" });
+  assert.equal(state.players["1"].used.cannibalAbility, "fortuneteller");
+  assert.equal(state.players["1"].used.cannibalLastRole, "fortuneteller");
+  run("endDay");
+  assert.equal(state.phase, "night");
+  const gained = stepFor(state, "fortuneteller");
+  assert.equal(gained.actorId, "1");
+  assert.equal(state.players["1"].alive, true);
+});
+
+test("an evil execution poisons the Cannibal until a good player is executed (CAR-CANNIBAL-02)", () => {
+  const { state } = startCannibalGame();
+  kill(state, "4", "execution", { phase: "day", number: 1 });
+  assert.equal(state.players["1"].used.cannibalAbility, undefined);
+  assert.equal(state.players["1"].used.cannibalLastRole, "poisoner");
+  assert.equal(isImpaired(state, "1", { phase: "day", number: 1 }), true);
+  const poison = state.effects.find((effect) => effect.cannibal === true);
+  assert.ok(poison);
+  assert.equal(poison.kind, "poison");
+  assert.equal(poison.permanent, true);
+  kill(state, "2", "execution", { phase: "day", number: 1 });
+  assert.equal(state.players["1"].used.cannibalAbility, "fortuneteller");
+  assert.equal(isImpaired(state, "1", { phase: "day", number: 1 }), false);
+  assert.equal(poison.active, false);
+});
+
+test("the Cannibal's gained ability stays private and the host resolves edge cases (CAR-CANNIBAL-03)", () => {
+  const { state } = startCannibalGame();
+  kill(state, "2", "execution", { phase: "day", number: 1 });
+  const publicView = JSON.stringify(publicGameView(state));
+  assert.equal(publicView.includes("fortuneteller"), false);
+  assert.equal(publicView.includes("Каннибал"), false);
+  assert.ok(state.log.some((entry) => entry.secret && entry.title.includes("Каннибал")));
+
+  const sweetheartAssignment: Record<string, RoleId> = {
+    "1": "cannibal",
+    "2": "sweetheart",
+    "3": "chef",
+    "4": "empath",
+    "5": "poisoner",
+    "6": "imp",
+  };
+  const sweet = startGameWith(
+    customScript("catfishing-cannibal-sweetheart", Object.values(sweetheartAssignment)),
+    sweetheartAssignment,
+  );
+  kill(sweet.state, "2", "execution", { phase: "day", number: 1 });
+  assert.equal(sweet.state.players["1"].used.cannibalAbility, "sweetheart");
+  kill(sweet.state, "1", "execution", { phase: "day", number: 1 });
+  assert.equal(sweet.state.players["1"].alive, false);
+  assert.equal(hasTrueAbility(sweet.state.players["1"], "sweetheart"), true);
+});
+
+test("the Cannibal learns when they gain the Butler ability (JINX-CANNIBAL-01)", () => {
+  const assignment: Record<string, RoleId> = {
+    "1": "cannibal",
+    "2": "butler",
+    "3": "chef",
+    "4": "empath",
+    "5": "poisoner",
+    "6": "imp",
+  };
+  const { state } = startGameWith(
+    customScript("catfishing-cannibal-butler", Object.values(assignment)),
+    assignment,
+  );
+  kill(state, "2", "execution", { phase: "day", number: 1 });
+  assert.equal(state.players["1"].used.cannibalAbility, "butler");
+  assert.ok(
+    state.log.some((entry) => entry.secret && entry.title === "Джинкс: Каннибал и Дворецкий"),
+  );
+});
+
+test("the Amnesiac records one private guess and accuracy per day (CAR-AMNESIAC-01)", () => {
+  const { state, run, attempt } = startAmnesiacGame();
+  const step = stepFor(state, "amnesiac");
+  assert.equal(step.order, nightOrderRank("amnesiac", 1));
+  finishNight(state);
+  run("endNight");
+
+  run("amnesiacGuess", {
+    playerId: "1",
+    guess: "I learn if either is a Minion",
+    accuracy: "hot",
+  });
+  assert.equal(state.players["1"].used.amnesiacDay, 1);
+  assert.equal(state.players["1"].used.amnesiacGuess, "I learn if either is a Minion");
+  assert.equal(state.players["1"].used.amnesiacAccuracy, "hot");
+  assert.ok(state.log.some((entry) => entry.secret && entry.title.includes("Амнезиак")));
+
+  const before = structuredClone(state.players["1"].used);
+  const second = attempt("amnesiacGuess", {
+    playerId: "1",
+    guess: "I learn who is a Minion",
+    accuracy: "cold",
+  });
+  assert.equal(second.status, "rejected");
+  assert.equal(second.errorCode, "error.89");
+  assert.deepEqual(state.players["1"].used, before);
+
+  const fresh = startAmnesiacGame();
+  finishNight(fresh.state);
+  fresh.run("endNight");
+  const blank = fresh.attempt("amnesiacGuess", {
+    playerId: "1",
+    guess: "   ",
+    accuracy: "cold",
+  });
+  assert.equal(blank.status, "rejected");
+  assert.equal(blank.errorCode, "error.90");
+  assert.equal(fresh.state.players["1"].used.amnesiacGuess, undefined);
+  const badAccuracy = fresh.attempt("amnesiacGuess", {
+    playerId: "1",
+    guess: "I learn who is a Minion",
+    accuracy: "wrong",
+  });
+  assert.equal(badAccuracy.status, "rejected");
+  assert.equal(badAccuracy.errorCode, "error.91");
+
+  run("endDay");
+  finishNight(state);
+  run("endNight");
+  assert.equal(state.day.number, 2);
+  run("amnesiacGuess", {
+    playerId: "1",
+    guess: "I learn if either is a Minion",
+    accuracy: "warm",
+  });
+  assert.equal(state.players["1"].used.amnesiacDay, 2);
+  assert.equal(state.players["1"].used.amnesiacAccuracy, "warm");
+});
+
+test("the Widow poisons one player until she dies or is impaired (CAR-WIDOW-01)", () => {
+  const { state, run } = startWidowGame();
+  const step = stepFor(state, "widow");
+  assert.equal(step.order, nightOrderRank("widow", 1));
+  assert.equal(step.targetMode, "one-any");
+  assert.equal(step.infoKind, "grimoire");
+  assert.deepEqual(infoForStep(state, step), { kind: "grimoire" });
+  run("completeNightStep", { key: step.key, targetIds: ["2"], knowId: "3" });
+  const poison = state.effects.find((effect) => effect.widow === true);
+  assert.ok(poison);
+  assert.equal(poison.kind, "poison");
+  assert.equal(poison.sourceId, "1");
+  assert.equal(poison.targetId, "2");
+  assert.equal(isImpaired(state, "2", { phase: "night", number: 1 }), true);
+
+  kill(state, "1", "execution", { phase: "day", number: 1 });
+  assert.equal(isImpaired(state, "2", { phase: "day", number: 1 }), false);
+
+  const second = startWidowGame();
+  const secondStep = stepFor(second.state, "widow");
+  second.run("completeNightStep", { key: secondStep.key, targetIds: ["2"], knowId: "3" });
+  assert.equal(isImpaired(second.state, "2", { phase: "night", number: 1 }), true);
+  second.state.effects.push({
+    id: "widow-test-drunk",
+    kind: "drunk",
+    sourceId: "4",
+    targetId: "1",
+    start: { phase: "night", number: 1 },
+    active: true,
+  });
+  assert.equal(isImpaired(second.state, "2", { phase: "night", number: 1 }), false);
+  const drunk = second.state.effects.find((effect) => effect.id === "widow-test-drunk");
+  assert.ok(drunk);
+  drunk.active = false;
+  assert.equal(isImpaired(second.state, "2", { phase: "night", number: 1 }), true);
+});
+
+test("the Widow records one good player who learns a Widow is in play (CAR-WIDOW-02)", () => {
+  const { state, run, attempt } = startWidowGame();
+  const step = stepFor(state, "widow");
+  const missing = attempt("completeNightStep", { key: step.key, targetIds: ["2"] });
+  assert.equal(missing.status, "rejected");
+  assert.equal(missing.errorCode, "error.88");
+  const nonGood = attempt("completeNightStep", {
+    key: step.key,
+    targetIds: ["2"],
+    knowId: "5",
+  });
+  assert.equal(nonGood.status, "rejected");
+  assert.equal(nonGood.errorCode, "error.88");
+
+  run("completeNightStep", { key: step.key, targetIds: ["2"], knowId: "3" });
+  const done = state.night.queue.find((candidate) => candidate.key === step.key);
+  assert.ok(done);
+  assert.equal(done.done, true);
+  assert.equal(done.result?.knowId, "3");
+  assert.equal(done.noteKey, "note.carousel.widow");
+  assert.ok(state.log.some((entry) => entry.secret && entry.title.includes("Вдова")));
+
+  const impaired = startWidowGame();
+  const impairedStep = stepFor(impaired.state, "widow");
+  impaired.state.effects.push({
+    id: "widow-impaired",
+    kind: "drunk",
+    sourceId: "4",
+    targetId: "1",
+    start: { phase: "night", number: 1 },
+    active: true,
+  });
+  impaired.run("completeNightStep", { key: impairedStep.key, targetIds: ["2"] });
+  const impairedDone = impaired.state.night.queue.find(
+    (candidate) => candidate.key === impairedStep.key,
+  );
+  assert.ok(impairedDone);
+  assert.equal(impairedDone.noteKey, "note.carousel.widowFailed");
+  assert.equal(
+    impaired.state.effects.some((effect) => effect.widow === true),
+    false,
+  );
+});
+
+test("the Catfishing bundle exposes its roles and Travellers and imports the archive script", () => {
+  const script = catfishingScript();
+  assert.equal(script.name, "Catfishing");
+  assert.equal(script.author, "Emily");
+  assert.deepEqual(script.roles, CATFISHING_ROLES);
+  assert.deepEqual(script.travellers, CATFISHING_TRAVELLERS);
+  assert.equal(scriptCompatibility(script).level, "requires-storyteller-choice");
+  assert.equal(scriptRunsAutomatically(script), true);
+
+  const archive = JSON.stringify([
+    { id: "_meta", author: "Emily", name: "Catfishing" },
+    ...CATFISHING_ROLES,
+    ...CATFISHING_TRAVELLERS,
+  ]);
+  const catalog: Role[] = CATFISHING_TRAVELLERS.map((id) => ({
+    id,
+    name: id,
+    team: "traveller",
+    edition: "traveller",
+  }));
+  const parsed = parseScript(archive, catalog);
+  assert.equal(parsed.ok, true);
+  if (parsed.ok) {
+    assert.equal(parsed.script.name, "Catfishing");
+    assert.equal(parsed.script.author, "Emily");
+    assert.deepEqual(parsed.script.roles, CATFISHING_ROLES);
+    assert.deepEqual(parsed.script.travellers, CATFISHING_TRAVELLERS);
+    assert.equal(parsed.script.manualOnly, undefined);
+  }
+});

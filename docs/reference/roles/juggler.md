@@ -35,3 +35,7 @@ If an evil player is bluffing as the Juggler, it can help their bluff if you pre
 
 - During the first day, the Juggler guesses that Marianna is the Town Crier, Lachlan is the No Dashii, and Abdallah is the Sage. That night, the Juggler learns a "2", meaning two of those guesses were correct.
 - During the fourth night, the Savant gets turned into the Juggler. The next day, the new Juggler guesses that Ben is the Pit-Hag, that Ben is the Witch, and that Amy is the Pit-Hag. That night, the Juggler learns a "1".
+
+## Jinxes
+
+- **Juggler + Cannibal**: If the Juggler guesses on their first day and dies by execution, tonight the living Cannibal learns how many guesses the Juggler got correct.

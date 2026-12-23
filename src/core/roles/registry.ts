@@ -91,6 +91,8 @@ import { role as goblin } from "./goblin/role.ts";
 import { role as yaggababble } from "./yaggababble/role.ts";
 import { role as lleech } from "./lleech/role.ts";
 import { role as lilmonsta } from "./lilmonsta/role.ts";
+import { role as cannibal } from "./cannibal/role.ts";
+import { role as widow } from "./widow/role.ts";
 
 /** Every supported character, keyed by its role id. */
 export const ROLE_MODULES = {
@@ -184,6 +186,8 @@ export const ROLE_MODULES = {
   yaggababble,
   lleech,
   lilmonsta,
+  cannibal,
+  widow,
 } satisfies Record<EngineRoleId, RoleModule>;
 
 /** The module for one role id, or null for a role the game does not support. */

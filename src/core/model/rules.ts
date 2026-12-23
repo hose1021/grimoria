@@ -167,6 +167,8 @@ export const ROLE_NAME_RU: Record<RoleId, string> = {
   yaggababble: "Яггабаббл",
   lleech: "Лич",
   lilmonsta: "Малыш Монстр",
+  cannibal: "Каннибал",
+  widow: "Вдова",
 };
 
 export const ROLE_NAME: Record<RoleId, string> = {
@@ -256,6 +258,8 @@ export const ROLE_NAME: Record<RoleId, string> = {
   yaggababble: "Yaggababble",
   lleech: "Lleech",
   lilmonsta: "Lil' Monsta",
+  cannibal: "Cannibal",
+  widow: "Widow",
 };
 
 // Official app night order. The app orders the Spy last so the Spy sees the
@@ -394,6 +398,8 @@ export const ROLE_REMINDERS_RU: Record<RoleId, string[]> = {
   yaggababble: ["Мёртв", "Мёртв", "Мёртв"],
   lleech: ["Хозяин", "Отравлен"],
   lilmonsta: ["Хранитель"],
+  cannibal: ["Отравлен", "Обед"],
+  widow: ["Отравлен", "Знает"],
 };
 
 export function isTbRole(id: RoleId): boolean {

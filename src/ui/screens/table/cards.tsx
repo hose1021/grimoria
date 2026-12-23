@@ -1,6 +1,7 @@
 // The phase cards: night, day, deal/setup and the over/review card. Each card
 // reads the published state and the draft hook; it keeps no state of its own.
 import {
+  amnesiacProjections,
   artistProjection,
   alsaahirProjection,
   daySweetheartProjection,
@@ -31,7 +32,12 @@ import {
 import { stepReveal } from "../../../core/model/reveal.ts";
 import { ALL_ROLES, isManualScript } from "../../../core/model/rules.ts";
 import { roleSupportEntries } from "../../../core/model/support.ts";
-import type { ArtistAnswer, NightStep, SavantTruth } from "../../../core/model/types.ts";
+import type {
+  AmnesiacAccuracy,
+  ArtistAnswer,
+  NightStep,
+  SavantTruth,
+} from "../../../core/model/types.ts";
 import {
   alignmentLabelKey,
   applyGiven,
@@ -232,6 +238,7 @@ function StepCard({
     bmrResurrect: drafts.bmrResurrect.get(draftKey) || null,
     bmrRoles: drafts.bmrRoles.get(draftKey) || null,
     bmrDrunk: drafts.bmrDrunk.get(draftKey) || null,
+    widowKnow: context.payload.knowId ?? null,
     bmrPoison: context.payload.poisonId ?? null,
     alhadikhiaChoices: drafts.alhadikhiaChoices.get(draftKey) || null,
   };
@@ -418,6 +425,30 @@ function StepCard({
 
       <RegistrationStep view={view} step={step} context={context} />
 
+      {step.roleId === "widow" && selected.length && !derived.actorImpaired ? (
+        <label className={FIELD_BOX}>
+          <span className="label">{t("widowKnow")}</span>
+          <select
+            className="field"
+            data-widow-know={key}
+            value={drafts.widowKnow.get(draftKey) || ""}
+            onChange={(event) => drafts.putWidowKnow(draftKey, event.target.value || null)}
+          >
+            <option value="" disabled>
+              {t("ui.choosePlayer")}
+            </option>
+            {context.knowChoices.map((id) => {
+              const player = playerById(state, id);
+              return (
+                <option key={id} value={id}>
+                  {player ? displayName(player, t) : id}
+                </option>
+              );
+            })}
+          </select>
+        </label>
+      ) : null}
+
       {step.infoKind !== "none" || info.needsChoice ? (
         <div className={SECTION}>
           <span className="label">{t("computed")}</span>
@@ -437,7 +468,7 @@ function StepCard({
             </p>
           ) : null}
           {!needsSetup && !targetsIncomplete ? (
-            step.roleId === "spy" ? (
+            step.roleId === "spy" || step.roleId === "widow" ? (
               <div className="grid gap-1">
                 <button
                   className="btn"
@@ -449,7 +480,9 @@ function StepCard({
                 </button>
                 {derived.actorImpaired ? (
                   <p className={`${ALERT} text-accent-text`} data-warning="spyFalseGrimoire">
-                    {t("ui.spyFalseGrimoire")}
+                    {t(
+                      step.roleId === "widow" ? "note.carousel.widowFailed" : "ui.spyFalseGrimoire",
+                    )}
                   </p>
                 ) : null}
               </div>
@@ -1079,6 +1112,7 @@ export function DayCard({ view, sheet = false }: { view: TableView; sheet?: bool
   const artist = !manual ? artistProjection(state) : null;
   const fisherman = !manual ? fishermanProjection(state) : null;
   const alsaahir = !manual ? alsaahirProjection(state) : null;
+  const amnesiacs = !manual ? amnesiacProjections(state) : [];
   const savants = !manual ? savantProjections(state) : [];
   const forms = dayHelpForms(state);
   const jugglers = forms.includes("juggler") ? jugglerProjections(state) : [];
@@ -1221,6 +1255,17 @@ export function DayCard({ view, sheet = false }: { view: TableView; sheet?: bool
       {forms.includes("alsaahir") && alsaahir ? (
         <AlsaahirPanel view={view} alsaahirId={alsaahir.playerId} />
       ) : null}
+      {forms.includes("amnesiac") &&
+        amnesiacs
+          .filter((holder) => !holder.guessedToday)
+          .map((holder) => (
+            <AmnesiacPanel
+              key={holder.playerId}
+              view={view}
+              playerId={holder.playerId}
+              showHolder={amnesiacs.length > 1}
+            />
+          ))}
       {forms.includes("savant") &&
         savants
           .filter((holder) => !holder.visitedToday)
@@ -1876,6 +1921,72 @@ export function FishermanPanel({ view, fishermanId }: { view: TableView; fisherm
         }}
       >
         {t("recordFisherman")}
+      </button>
+    </div>
+  );
+}
+
+export function AmnesiacPanel({
+  view,
+  playerId,
+  showHolder,
+}: {
+  view: TableView;
+  playerId: string;
+  showHolder: boolean;
+}) {
+  const { state, ports, actions } = view;
+  const t = ports.strings.t;
+  const [guess, setGuess] = useState("");
+  const [accuracy, setAccuracy] = useState<AmnesiacAccuracy>("cold");
+  const player = playerById(state, playerId);
+  return (
+    <div
+      className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5"
+      data-amnesiac-panel={playerId}
+    >
+      <span className="label">
+        {t("amnesiac")}
+        {showHolder && player ? " · " + displayName(player, t) : ""}
+      </span>
+      <p className={MUTED}>{t("amnesiacHint")}</p>
+      <label className="grid gap-1 text-[13px]">
+        {t("amnesiacGuess")}
+        <input
+          className="field"
+          value={guess}
+          data-amnesiac-guess
+          onChange={(event) => setGuess(event.target.value)}
+        />
+      </label>
+      <label className="grid gap-1 text-[13px]">
+        {t("amnesiacAccuracy")}
+        <select
+          className="field"
+          value={accuracy}
+          data-amnesiac-accuracy
+          onChange={(event) => setAccuracy(event.target.value as AmnesiacAccuracy)}
+        >
+          <option value="cold">{t("amnesiacCold")}</option>
+          <option value="warm">{t("amnesiacWarm")}</option>
+          <option value="hot">{t("amnesiacHot")}</option>
+          <option value="bingo">{t("amnesiacBingo")}</option>
+        </select>
+      </label>
+      <button
+        className="btn"
+        type="button"
+        data-act="amnesiac-guess"
+        disabled={!guess.trim()}
+        onClick={() => {
+          const result = actions.run({
+            type: "amnesiacGuess",
+            payload: { playerId, guess, accuracy },
+          });
+          if (result.status === "allowed") setGuess("");
+        }}
+      >
+        {t("recordAmnesiac")}
       </button>
     </div>
   );

@@ -44,6 +44,8 @@ const ALIAS: Record<string, string> = {
   evil_twin: "eviltwin",
   fang_gu: "fanggu",
   fortune_teller: "fortuneteller",
+  high_priestess: "highpriestess",
+  "lil'_monsta": "lilmonsta",
   no_dashii: "nodashii",
   plague_doctor: "plaguedoctor",
   "pit-hag": "pithag",

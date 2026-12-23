@@ -25,6 +25,7 @@ import {
   OFFICIAL_SCRIPTS,
   alVsAlScript,
   badMoonRisingScript,
+  catfishingScript,
   chatastropheScript,
   comradeDemonScript,
   parseScript,
@@ -56,6 +57,7 @@ const SCRIPT_FACTORIES: Record<string, () => Script> = {
   alvsal: alVsAlScript,
   chatastrophe: chatastropheScript,
   comradedemon: comradeDemonScript,
+  catfishing: catfishingScript,
 };
 const SCRIPT_IDS = Object.keys(SCRIPT_FACTORIES);
 const SCENARIO_TABS = [...SCRIPT_IDS, "custom"];

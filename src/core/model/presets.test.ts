@@ -81,8 +81,26 @@ test("the community scenarios have three legal presets at their supported counts
   }
 });
 
+test("the Catfishing presets give three legal bags at every player count", () => {
+  let checked = 0;
+  for (const count of COUNTS) {
+    for (let variant = 0; variant < 3; variant += 1) {
+      const bag = presetBag("catfishing", count, variant);
+      assert.ok(bag, `catfishing ${count} variant ${variant} is missing`);
+      assert.deepEqual(
+        bag.errors,
+        [],
+        `catfishing ${count} variant ${variant}: ${bag.errors.map((error) => error.message).join(", ")}`,
+      );
+      assert.equal(bag.valid, true);
+      checked += 1;
+    }
+  }
+  assert.equal(checked, 33);
+});
+
 test("every official preset has the exact count, pool membership and team composition", () => {
-  for (const scriptId of ["tb", "bmr", "snv", "alvsal"]) {
+  for (const scriptId of ["tb", "bmr", "snv", "alvsal", "catfishing"]) {
     const pool = new Set(PRESET_POOLS[scriptId]);
     for (const count of COUNTS) {
       const seen = new Set();

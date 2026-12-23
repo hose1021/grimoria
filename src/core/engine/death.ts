@@ -40,6 +40,7 @@ import { resolveDeathCapability } from "./death-ability.ts";
 import { resolveWinCapability } from "./win-ability.ts";
 import { roleModule } from "../roles/registry.ts";
 import type { DeathOutcome } from "../roles/types.ts";
+import { recordCannibalExecution } from "./cannibal.ts";
 
 const DEMON_REASONS = {
   "demon-dead": "Демон мёртв, и никто не унаследовал его роль.",
@@ -206,6 +207,7 @@ export function kill(
       continue;
     kill(state, candidate.id, "lleech-host", at, { ability: "lleech" }, ports);
   }
+  recordCannibalExecution(state, death, at, ports);
   return death;
 }
 

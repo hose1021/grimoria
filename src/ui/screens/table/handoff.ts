@@ -69,7 +69,7 @@ export function privateContext(
   const { step, pendingDemonChange } = tableProjection(state);
   if (state.phase !== "night" || state.winner || pendingDemonChange || !step || step.key !== key)
     return null;
-  if (kind === "grimoire" && step.roleId !== "spy") return null;
+  if (kind === "grimoire" && step.roleId !== "spy" && step.roleId !== "widow") return null;
   return JSON.stringify([
     session,
     state.night.number,

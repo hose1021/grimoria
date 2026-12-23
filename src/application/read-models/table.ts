@@ -206,6 +206,22 @@ export function alsaahirProjection(state: GameState): { playerId: string } | nul
   return player && player.used.alsaahirDay !== state.day.number ? { playerId: player.id } : null;
 }
 
+export interface AmnesiacProjection {
+  playerId: string;
+  guessedToday: boolean;
+}
+
+/** Each living Amnesiac holder, including a Philosopher or Cannibal who has it. */
+export function amnesiacProjections(state: GameState): AmnesiacProjection[] {
+  if (isManualScript(state.script)) return [];
+  return orderedPlayers(state)
+    .filter((player) => player.alive && hasAbility(player, "amnesiac"))
+    .map((player) => ({
+      playerId: player.id,
+      guessedToday: player.used.amnesiacDay === state.day.number,
+    }));
+}
+
 export interface JugglerProjection {
   holder: Player;
   guesses: Juggler["guesses"] | null;
