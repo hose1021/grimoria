@@ -54,6 +54,7 @@ export const COMMAND_PHASES: Record<CommandType, PhasePolicy> = {
   endDay: { phases: ["day"], reject: NOT_DAY },
   useSlayer: { phases: ["day"], reject: NOT_DAY },
   gossipStatement: { phases: ["day"], reject: NOT_DAY },
+  goblinClaim: { phases: ["day"], reject: NOT_DAY },
   jugglerGuess: { phases: ["day"], reject: NOT_DAY },
   artistQuestion: { phases: ["day"], reject: NOT_DAY },
   fishermanAdvice: { phases: ["day"], reject: NOT_DAY },

@@ -108,7 +108,7 @@ import {
   roleLabel,
   roleTeam,
 } from "../model/rules.ts";
-import { nightOrderRank, officialNightOrder } from "../model/night-order.ts";
+import { nightOrderRank } from "../model/night-order.ts";
 import { scriptRunsAutomatically } from "../model/script-definition.ts";
 import {
   effectiveRoleId,
@@ -182,7 +182,7 @@ import { minionRetainsAbility } from "./retention.ts";
 import { informationOf, nightResolverFor, nightStepFor } from "../roles/night-step.ts";
 import { roleModule } from "../roles/registry.ts";
 
-import { makeRoleStep } from "./shared-role-step.ts";
+import { carouselKeyIndex, makeRoleStep } from "./shared-role-step.ts";
 
 export { stepKey, makeRoleStep };
 
@@ -207,6 +207,7 @@ export function targetBounds(step: NightStep): TargetBounds {
   // Al-Hadikhia r3492: "you may choose 3 players"; choosing no one is a legal
   // quiet night, and one or two players are not a choice the ability allows.
   if (step.roleId === "alhadikhia") return { min: 0, max: 3 };
+  if (step.targetMode === "any") return { min: 0, max: 15 };
   const min =
     step.bmr || step.sv
       ? step.minTargets || 0
@@ -354,7 +355,14 @@ export function buildCarouselNightQueue(state: GameState): NightStep[] {
       ? spec.actor(state, night)
       : (living.find((player) => effectiveRoleId(player) === roleId) ?? null);
     if (!actor) return;
-    steps.push(makeRoleStep(state, index, roleId, actor, spec.extra?.(state, night) ?? {}));
+    // Keep the printed order for the queue while old journals keep their
+    // original local sequence index in the step key.
+    steps.push(
+      makeRoleStep(state, carouselKeyIndex(roleId, night, index), roleId, actor, {
+        order: index,
+        ...spec.extra?.(state, night),
+      }),
+    );
   });
   return steps;
 }
@@ -396,18 +404,21 @@ function buildMixedSystemSteps(state: GameState, night: number): NightStep[] {
   const demon = living.find((player) => roleTeam(player.roleId || "") === "demon");
   const marionette = living.find((player) => player.roleId === "marionette");
   if (!demon) return [];
-  const order = officialNightOrder(1);
   const lunatic = living.find((player) => player.roleId === "lunatic") ?? null;
+  // The printed order moves when new characters are added, but saved journals
+  // keep the introduction keys they were created with.
+  const minionInfoKey = 1;
+  const demonInfoKey = 3;
   return [
     ...(minions.length
       ? [
-          makeSystemStep(state, order.indexOf("minioninfo"), "minioninfo", {
+          makeSystemStep(state, minionInfoKey, "minioninfo", {
             actorIds: minions.map((player) => player.id),
             demonId: demon.id,
           }),
         ]
       : []),
-    makeSystemStep(state, order.indexOf("demoninfo"), "demoninfo", {
+    makeSystemStep(state, demonInfoKey, "demoninfo", {
       actorIds: [demon.id],
       demonId: demon.id,
       bluffs: (state.bluffs || []).slice(),
@@ -420,7 +431,7 @@ function buildMixedSystemSteps(state: GameState, night: number): NightStep[] {
 /** The official position of a step; an unprinted step follows the printed ones. */
 function mixedStepRank(step: NightStep, night: number): number {
   if (step.system === "minioninfo" || step.system === "demoninfo") {
-    return officialNightOrder(1).indexOf(step.system);
+    return nightOrderRank(step.system, 1);
   }
   if (step.system === "demonchange") {
     // The shared succession already placed this step next to the Demon's
@@ -837,10 +848,13 @@ export function completeStep(
   // printed text says "two/three players" (Innkeeper r3305, Shabaloth r3265,
   // Po r3266, Barber r3341), and one seat cannot be chosen twice.
   if (
-    ((step.maxTargets || 0) > 1 || step.targetMode === "two") &&
+    ((step.maxTargets || 0) > 1 || step.targetMode === "two" || step.targetMode === "any") &&
     new Set(targets).size !== targets.length
   ) {
     return { ok: false, errorCode: "error.42", error: "Выберите разных игроков." };
+  }
+  if (step.roleId === "noble" && step.kind === "role" && targets.length !== 3) {
+    return { ok: false, errorCode: "error.39", error: "Выберите трёх игроков." };
   }
   // Bad Moon Rising target text: Sailor r3311 and Devil's Advocate r3278 choose
   // an alive/living player, Chambermaid r3310 chooses 2 alive players (not

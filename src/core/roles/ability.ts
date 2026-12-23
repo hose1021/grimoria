@@ -99,6 +99,8 @@ export type RoleEffect =
    * delayed death clears it.
    */
   | { readonly kind: "poison"; readonly playerId: string }
+  /** A poison with no expiry, owned by the acting ability while it works. */
+  | { readonly kind: "lasting-poison"; readonly playerId: string }
   /** A death that waits until the named night. */
   | { readonly kind: "delay-death"; readonly playerId: string; readonly resolveAtNight: number }
   /** Hold a pending death; `resumeOnHealthy` makes the source's recovery release it. */
@@ -378,6 +380,7 @@ export interface WinContext {
   /** The player's real alignment; a registration never changes it. */
   teamOf(playerId: string): Alignment | null;
   hasPlayer(playerId: string): boolean;
+  goblinClaimedToday(playerId: string): boolean;
 }
 
 export type WinDecision =

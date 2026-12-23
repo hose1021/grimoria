@@ -2086,7 +2086,7 @@ async function alVsAl360Locales() {
       await open("help");
       await tab.locator(".help").waitFor();
       const helpText = await tab.locator(".help").innerText();
-      assert.equal(await tab.locator(".help-role").count(), 82, `${lang}: /help lists 82 roles`);
+      assert.equal(await tab.locator(".help-role").count(), 90, `${lang}: /help lists 90 roles`);
       for (const id of ["harpy", "marionette", "alhadikhia", "general"] as const) {
         assert.ok(helpText.includes(expected[lang][id]), `${lang}: /help names ${id}`);
       }
@@ -2129,6 +2129,8 @@ export const browserCases: BrowserCase[] = [
   { name: "mobile-bag-order", run: mobileBagOrder, focused: true },
   { name: "random-swap", run: randomTabSwap, focused: true },
   { name: "no-beta-labels", run: officialScriptsAreNotBeta, focused: true },
+  { name: "community-scenarios-setup", run: communityScenariosSetup, focused: true },
+  { name: "community-scenarios-sheet", run: communityScenariosSheet, focused: true },
   { name: "alvsal-setup", run: alVsAlScenarioPersists, focused: true },
   { name: "alvsal-surfaces-bag", run: alVsAlSurfacesBag, focused: true },
   { name: "alvsal-surfaces-home", run: alVsAlSurfacesHome, focused: true },
@@ -5402,7 +5404,7 @@ async function mobileBagOrder() {
 async function officialScriptsAreNotBeta() {
   await page.setViewportSize({ width: 390, height: 844 });
   await route("/bag");
-  for (const id of ["tb", "bmr", "snv", "alvsal"]) {
+  for (const id of ["tb", "bmr", "snv", "alvsal", "chatastrophe", "comradedemon"]) {
     assert.doesNotMatch(
       (await page.locator(`[data-scenario="${id}"]`).innerText()) ?? "",
       /beta|бета/i,
@@ -5411,7 +5413,7 @@ async function officialScriptsAreNotBeta() {
   }
   await page.locator('[data-act="script"]').click();
   await page.waitForSelector(".script-modal");
-  for (const id of ["tb", "bmr", "snv", "alvsal"]) {
+  for (const id of ["tb", "bmr", "snv", "alvsal", "chatastrophe", "comradedemon"]) {
     const label = page.locator(`input[name="script-pick"][value="${id}"]`).locator("..");
     assert.doesNotMatch(
       await label.innerText(),
@@ -5421,6 +5423,129 @@ async function officialScriptsAreNotBeta() {
   }
   await page.keyboard.press("Escape");
   await settled();
+}
+
+// Chatastrophe and Comrade Demon are selectable sandbox scenarios: their
+// published rosters appear in the bag editor and a manual bag can start.
+async function communityScenariosSetup() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/bag");
+  await page.waitForSelector(".setup");
+  const count = await page.evaluate(
+    async () => (await window.PG_MODULES()).store.state.setup.count,
+  );
+  for (let current = count; current > 5; current -= 1) {
+    await page.locator('[data-count="-1"]').click();
+  }
+  for (let current = count; current < 5; current += 1) {
+    await page.locator('[data-count="1"]').click();
+  }
+  const scenarios = [
+    {
+      id: "chatastrophe",
+      name: "Chatastrophe",
+      roster: 12,
+      unsupported: ["highpriestess", "amnesiac", "goblin", "yaggababble", "lleech"],
+      bag: ["savant", "artist", "fisherman", "cerenovus", "lleech"],
+    },
+    {
+      id: "comradedemon",
+      name: "Comrade Demon",
+      roster: 13,
+      unsupported: ["noble", "nightwatchman", "lilmonsta"],
+      bag: ["investigator", "empath", "dreamer", "spy", "pukka"],
+    },
+  ] as const;
+  for (const scenario of scenarios) {
+    await page.locator('[data-act="script"]').click();
+    await page.waitForSelector(".script-modal");
+    await page.locator(`input[name="script-pick"][value="${scenario.id}"]`).check();
+    await page.locator('[data-act="apply-script"]').click();
+    await page.waitForSelector(".script-modal", { state: "detached" });
+    assert.match(
+      await page.locator(".setup-brand small").innerText(),
+      new RegExp(scenario.name, "i"),
+      `${scenario.name} is the active scenario`,
+    );
+    await page.locator('[data-tab="manual"]').click();
+    assert.equal(
+      await page.locator(".bag-role").count(),
+      scenario.roster,
+      `${scenario.name} lists its published roster`,
+    );
+    for (const id of scenario.unsupported) {
+      const role = page.locator(`.bag-role[data-role="${id}"]`);
+      assert.equal(await role.count(), 1, `${scenario.name} offers unsupported ${id}`);
+      assert.ok((await role.innerText()).trim().length > 0, `${id} renders its official data`);
+    }
+    for (const id of scenario.bag) {
+      const role = page.locator(`.bag-role[data-role="${id}"]`);
+      await role.scrollIntoViewIfNeeded();
+      await role.click();
+    }
+    await page.waitForFunction(() => {
+      const button = document.querySelector<HTMLButtonElement>('[data-act="deal"]');
+      return button !== null && !button.disabled;
+    });
+    assert.equal(
+      await page.locator(".bag-selected .bag-token").count(),
+      5,
+      `${scenario.name} accepts a five-player manual bag`,
+    );
+    await overflow();
+  }
+  await page.locator('[data-act="deal"]').click();
+  await page.waitForFunction(() => document.body.dataset.route === "player");
+  assert.ok((await page.locator(".player-view").count()) > 0, "the scenario starts the deal");
+  const started = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    return {
+      id: store.state.script?.id,
+      manualOnly: store.state.script?.manualOnly,
+      phase: store.state.phase,
+      queue: store.state.night.queue.length,
+    };
+  });
+  assert.deepEqual(
+    started,
+    { id: "comradedemon", manualOnly: true, phase: "deal", queue: 0 },
+    "a community scenario starts in manual-only mode",
+  );
+  await overflow();
+}
+
+// The role sheet exposes both community scenario rosters; unsupported
+// characters show their official catalog text without a fake tips entry.
+async function communityScenariosSheet() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await sheetRouteFor(page, "/sheet/en");
+  for (const scenario of [
+    { id: "chatastrophe", count: 13, role: "goblin" },
+    { id: "comradedemon", count: 15, role: "lilmonsta" },
+  ]) {
+    await page.locator(`[data-scenario="${scenario.id}"]`).click();
+    await page.waitForFunction(
+      (count) => document.querySelectorAll(".sheet-role").length === count,
+      scenario.count,
+    );
+    assert.equal(
+      await page.locator(`.sheet-role[data-role-id="${scenario.role}"]`).count(),
+      1,
+      `${scenario.id} lists ${scenario.role}`,
+    );
+    assert.ok(
+      (
+        (await page.locator(`.sheet-role[data-role-id="${scenario.role}"]`).innerText()) ?? ""
+      ).trim().length > 0,
+      `${scenario.role} shows its official data`,
+    );
+    assert.equal(
+      await page.locator(`[data-role-tips="${scenario.role}"]`).count(),
+      1,
+      `${scenario.role} has its tips button`,
+    );
+  }
+  await overflow();
 }
 
 // #481: the scenario must survive a reload as the active script, offer
@@ -5487,8 +5612,8 @@ async function alVsAlSurfacesBag() {
   await page.locator('[data-tab="manual"]').click();
   assert.equal(
     await page.locator(".bag-role").count(),
-    82,
-    "the custom manual picker lists all 82 implemented characters",
+    90,
+    "the custom manual picker lists all 90 implemented characters",
   );
   for (const id of ["harpy", "marionette", "alhadikhia", "general"]) {
     assert.equal(
@@ -5510,8 +5635,8 @@ async function alVsAlSurfacesBag() {
   await page.locator('[data-act="edit-pool"]').click();
   assert.equal(
     await page.locator(".bag-role").count(),
-    82,
-    "the custom pool editor lists all 82 implemented characters",
+    90,
+    "the custom pool editor lists all 90 implemented characters",
   );
   const pooledHarpy = page.locator('.bag-role[data-role="harpy"]');
   await pooledHarpy.scrollIntoViewIfNeeded();
@@ -11414,7 +11539,11 @@ async function storefrontWelcomeAt390() {
   await page.setViewportSize({ width: 1440, height: 900 });
   await overflow();
   const sheets = page.locator("main article a");
-  assert.equal(await sheets.count(), 4, "the three editions and the Al vs Al scenario are listed");
+  assert.equal(
+    await sheets.count(),
+    6,
+    "the three editions and three community scenarios are listed",
+  );
   for (let index = 0; index < 3; index++) {
     const box = await sheets.nth(index).boundingBox();
     assert.ok(
@@ -11435,6 +11564,22 @@ async function storefrontWelcomeAt390() {
     alvsalBox && alvsalBox.height >= 44 && alvsalBox.y + alvsalBox.height <= 900,
     "the Al vs Al scenario is visible and tappable",
   );
+  for (const [index, id, name] of [
+    [4, "chatastrophe", "Chatastrophe"],
+    [5, "comradedemon", "Comrade Demon"],
+  ] as const) {
+    const card = sheets.nth(index);
+    const text = (await card.innerText()).toLowerCase();
+    assert.ok(text.includes(name.toLowerCase()), `${name} scenario is listed`);
+    assert.equal(text.includes("beta"), false, `${name} shows no beta label`);
+    assert.ok(
+      ((await card.getAttribute("href")) ?? "").endsWith("/bag"),
+      `${name} opens the setup`,
+    );
+    const box = await card.boundingBox();
+    assert.ok(box && box.height >= 44, `${name} is tappable`);
+    assert.equal(await card.getAttribute("data-scenario-card"), id);
+  }
   await page.screenshot({ path: join(screenshots, "storefront-welcome-en-1440.png") });
   await page.setViewportSize({ width: 390, height: 844 });
 

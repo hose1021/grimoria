@@ -931,6 +931,34 @@ export function jugglerGuess(
   return recordJugglerGuesses(state, { playerId, roleId }, ports, actorId);
 }
 
+export function goblinClaim(
+  state: GameState,
+  playerId: string,
+  ports: CommandExecutionContext = systemPorts,
+) {
+  const guard = lifecycleGuard(state, "goblinClaim");
+  if (guard) return guard;
+  if (state.day.ended) return { ok: false, errorCode: "error.8", error: "День уже завершён." };
+  const player = playerById(state, playerId);
+  if (!player) return { ok: false, errorCode: "error.1", error: "Игрок не найден." };
+  if (!player.alive || !hasAbility(player, "goblin"))
+    return { ok: false, errorCode: "error.29", error: "Гоблина нет среди живых." };
+  player.used = player.used || {};
+  player.used.goblinClaimDay = state.day.number;
+  addLog(
+    state,
+    {
+      secret: false,
+      kind: "ability",
+      title: "Гоблин публично заявляет о себе",
+      detail: "Если Гоблина казнят сегодня, его команда побеждает.",
+      playerId: player.id,
+    },
+    ports,
+  );
+  return { ok: true, playerId: player.id, day: state.day.number };
+}
+
 export function gossipStatement(
   state: GameState,
   truth: boolean,

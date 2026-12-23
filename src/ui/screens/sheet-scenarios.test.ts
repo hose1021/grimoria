@@ -6,7 +6,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { AL_VS_AL_ROLES } from "../../core/model/scripts.ts";
+import {
+  AL_VS_AL_ROLES,
+  CHATASTROPHE_ROLES,
+  COMRADE_DEMON_ROLES,
+} from "../../core/model/scripts.ts";
 import { ALL_TRAVELLER_IDS, SCENARIO_ROLES, SCENARIO_TRAVELLERS } from "./sheet-scenarios.ts";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
@@ -50,4 +54,16 @@ test("the Al vs Al tab shows the bundled script roster, not a copy", () => {
     "Travellers stay out of the scenario",
   );
   assert.deepEqual([...SCENARIO_TRAVELLERS.alvsal], [], "the script prints no Travellers");
+});
+
+test("the community scenario tabs show their bundled rosters with Fabled and no Travellers", () => {
+  assert.deepEqual([...SCENARIO_ROLES.chatastrophe], [...CHATASTROPHE_ROLES, "sentinel"]);
+  assert.deepEqual(
+    [...SCENARIO_ROLES.comradedemon],
+    [...COMRADE_DEMON_ROLES, "sentinel", "revolutionary"],
+  );
+  assert.equal(SCENARIO_ROLES.chatastrophe.length, 13);
+  assert.equal(SCENARIO_ROLES.comradedemon.length, 15);
+  assert.deepEqual([...SCENARIO_TRAVELLERS.chatastrophe], []);
+  assert.deepEqual([...SCENARIO_TRAVELLERS.comradedemon], []);
 });

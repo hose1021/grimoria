@@ -570,6 +570,7 @@ export default {
   sheetPlayers: "Игроки",
   nightExceptFirst: "* — каждую ночь, кроме первой.",
   traveller: "Странники",
+  fabled: "Сказочники",
   firstNightList: "Первая ночь",
   otherNightList: "Последующие ночи",
   dayHelp: "День",
@@ -1583,6 +1584,32 @@ export default {
   "note.carousel.general": "Спросите ведущего: какая сторона побеждает?",
   "note.carousel.balloonistFalse":
     "При действующем Вортоксе покажите Аэронавту игрока того же типа, что и прошлой ночью. Не называйте тип.",
+  "note.carousel.highpriestess":
+    "Выберите игрока, с которым Верховная Жрица должна поговорить сегодня.",
+  "note.carousel.noble": "Выберите трёх игроков: ровно один из них злой.",
+  "note.carousel.amnesiac":
+    "Амнезиак не знает свою способность. Запишите скрытую способность и ответ на его догадку.",
+  "note.carousel.nightwatchman":
+    "Один раз за игру: выберите игрока. Он узнаёт, что вы — Ночной сторож.",
+  "note.carousel.nightwatchmanChoice": "Цель узнаёт, что вы — Ночной сторож.",
+  "note.carousel.nightwatchmanFailed":
+    "Ночной сторож отравлен или пьян: способность не сработала, способность потрачена.",
+  "note.carousel.yaggababbleFirst": "Покажите Яггабабблу секретную фразу.",
+  "note.carousel.yaggababble":
+    "Выберите игрока за каждое публичное произнесение фразы сегодня: он может умереть.",
+  "note.carousel.yaggababbleFailed": "Яггабаббл отравлен или пьян: никто не умирает.",
+  "note.carousel.lleechFirst":
+    "Выберите игрока: он отравлен, пока Лич жив. Лич умирает, только если этот игрок мёртв.",
+  "note.carousel.lleech": "Выберите игрока: он умирает.",
+  "note.carousel.lleechFailed": "Лич отравлен или пьян: хозяин не отравлен.",
+  "note.carousel.lilmonstaFirst":
+    "Приспешники выбирают игрока, который присматривает за Малышом Монстром.",
+  "note.carousel.lilmonstaHolder": "Выбран хранитель Монстра.",
+  "note.carousel.lilmonsta": "Выберите игрока: он может умереть.",
+  goblinPanel: "Гоблин",
+  goblinHint:
+    "Если Гоблин публично заявил о себе при номинации и был казнён в тот день, его команда побеждает.",
+  goblinClaim: "Записать публичное заявление",
   "ui.registerType": "Считать игрока частью группы «{type}»",
   "note.carousel.balloonist": "Покажите Аэронавту игрока другого типа, чем прошлой ночью.",
   "note.carousel.harpy":
@@ -1746,6 +1773,7 @@ export default {
   referencePassive: "Постоянно",
   referenceFirstTime: "Первый раз",
   referenceAnyPlayer: "Любой игрок",
+  referenceAnyPlayers: "Любое число игроков",
   referenceOneOther: "Другой игрок",
   referenceTwoPlayers: "Два игрока",
   referenceThreePlayers: "Три игрока",

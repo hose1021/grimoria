@@ -6,6 +6,12 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Bundle the community Teensyville scenarios Chatastrophe and Comrade Demon with engine modules for every role, including High Priestess, Noble, Amnesiac, Nightwatchman, Goblin, Yaggababble, Lleech and Lil' Monsta. Both scenarios run automatically as host-choice scripts, and Fabled Sentinel and Revolutionary stay outside the seat pool.
+- Show the Chatastrophe and Comrade Demon rosters as role-sheet tabs with their catalogued names, teams and abilities, including the Fabled Sentinel and Revolutionary rows; each carousel role now has its night step, rule dossier, reference entry and tips.
+- Add the eight new characters to the character picker, reference, rule matrix, night order, setup rules and localized catalogs.
+
 ### Fixed
 
 - Keep a player holding the device on the handoff screen when the browser or system Back is pressed, so the Storyteller console and roles stay hidden (#930).

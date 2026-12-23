@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "CAR-GOBLIN-01",
+      "roleId": "goblin",
+      "edition": "carousel",
+      "level": "host-choice",
+      "revision": "r3631",
+      "requirement": "If you publicly claim to be the Goblin when nominated & are executed that day, your team wins.",
+      "assertingTests": [
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Goblin claim followed by that day's execution wins for evil"
+        }
+      ]
+    }
+  ]
+}

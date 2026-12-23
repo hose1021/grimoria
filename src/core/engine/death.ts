@@ -72,6 +72,27 @@ export function kill(
 ): Death | null {
   const player = playerById(state, playerId);
   if (!player || !player.alive) return null;
+  // Lleech r3642: "You die if & only if they [the host] are dead." While the
+  // host lives and the Lleech's ability works, no death reaches the Lleech.
+  if (!extra.bypassProtection && player.roleId === "lleech" && !isImpaired(state, playerId, at)) {
+    const hostId = player.used.lleechTarget;
+    const host = typeof hostId === "string" ? playerById(state, hostId) : null;
+    if (host && host.alive) {
+      addLog(
+        state,
+        {
+          secret: true,
+          kind: "death",
+          title: player.name + ": смерть Лича предотвращена",
+          detail: "Хозяин Лича ещё жив.",
+          playerId,
+          consequence: "prevented",
+        },
+        ports,
+      );
+      return null;
+    }
+  }
   // The Fool, Tea Lady, Sailor and Zombuul must still stop the kill in any
   // script that carries them.
   if (!isManualScript(state.script)) {
@@ -173,6 +194,18 @@ export function kill(
     },
     ports,
   );
+  // Lleech r3642: the host's death kills the Lleech through the same path.
+  for (const candidate of orderedPlayers(state)) {
+    if (
+      candidate.id === playerId ||
+      candidate.roleId !== "lleech" ||
+      !candidate.alive ||
+      candidate.used.lleechTarget !== playerId ||
+      isImpaired(state, candidate.id, at)
+    )
+      continue;
+    kill(state, candidate.id, "lleech-host", at, { ability: "lleech" }, ports);
+  }
   return death;
 }
 

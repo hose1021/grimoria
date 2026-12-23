@@ -47,6 +47,7 @@ const TARGET_KEYS: Record<ReferenceTarget, string> = {
   "one-other": "referenceOneOther",
   two: "referenceTwoPlayers",
   po: "referenceOneOrNobody",
+  any: "referenceAnyPlayers",
 };
 
 function usesKey(ability: string): string {

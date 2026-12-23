@@ -2,11 +2,14 @@
 
 Checked on 2026-11-10 for the Storyteller app, with all three standard
 scenarios rechecked; the jinx snapshot was added on 2026-11-11, and this page
-was updated on 2026-12-16 for the 82-character tree. The app implements the
+was updated on 2026-12-16 for the 90-character tree. The app implements the
 three core editions — Trouble Brewing, Bad Moon Rising and Sects & Violets —
-and ten carousel roles that form the bundled AL VS AL 2.3 scenario with
-fourteen core roles. The role catalog and role art come from the existing
-`assets/data` and `assets/img` files.
+and eighteen carousel roles across the bundled AL VS AL 2.3, Chatastrophe and
+Comrade Demon scenarios. Chatastrophe by TieGuyTravis and Comrade Demon by Zets
+are bundled automatic host-choice scripts: every character has an engine
+module, Storyteller choices are recorded, and Fabled roles stay outside the
+seat pool. The role catalog and role art come from the existing `assets/data`
+and `assets/img` files.
 
 The audited ruleset, per-role source revisions, test references and current
 implementation status live in [rules-matrix.md](rules-matrix.md). This document
@@ -208,7 +211,7 @@ pool keeps the explicit manual-only fallback.
 
 ## Known limitations
 
-- The 72 standard roles and ten carousel roles are implemented, and the
+- The 72 standard roles and eighteen carousel roles are implemented, and the
   bundled AL VS AL 2.3 scenario runs automatically as a host-choice scenario
   (16 verified roles and 8 `requires-storyteller-choice` roles, 14 host-choice
   rows). An imported custom script may use supported characters from one
@@ -220,6 +223,11 @@ pool keeps the explicit manual-only fallback.
   and 5 `unsupported`: a pool can trigger a `verified` pair automatically,
   records the host's choice for a `requires-storyteller-choice` pair, and needs
   the explicit manual-only fallback for a pair marked `unsupported`.
+- The bundled Chatastrophe and Comrade Demon community scenarios run
+  automatically with host-choice outcomes. Their characters are modeled by
+  engine modules; missing optional rules such as Lil' Monsta's +1 Minion and
+  Sentinel's Outsider shift remain host-recorded choices, and the scenario bag
+  accepts the Storyteller's team composition.
 - Bad Moon Rising and Sects & Violets are host-adjudicated in part. The engine
   tracks the Pukka's poison and delayed death, the Goon's trigger and alignment,
   the Lunatic's mask and Demon report, and the Cerenovus and Mutant madness

@@ -283,6 +283,8 @@
     "src/core/model/scripts.test.ts::official scripts mark all three core scenarios as supported": "A fourth bundled scenario (AL VS AL 2.3, beta) joins the picker, so the list test covers four scenarios.",
     "src/core/model/scripts.test.ts::bundled scripts list every playable scenario, including the Al vs Al beta": "#481 releases the scenario from beta, so the list test names it as released.",
     "src/ui/screens/sheet-tips/tips-data.test.ts::the advice covers all 72 supported characters": "Renamed to 'the advice covers all 82 supported characters' once the ten carousel characters joined the tips data (#481).",
+    "src/ui/screens/sheet-tips/tips-data.test.ts::the advice covers all 82 supported characters": "Renamed to 'the advice covers all 90 supported characters' after the eight scenario roles joined the tips data (#825).",
+    "scripts/role-ownership.test.ts::the ledger covers all 82 supported roles once": "Renamed to 'the ledger covers all 90 supported roles once' after the eight scenario roles joined the engine (#825).",
     "src/application/read-models/read-models.test.ts::the public snapshot matches the legacy projection": "Renamed to 'the public snapshot has the documented public shape': #823 replaces the self-comparison tautology with explicit expected shape assertions."
   }
 }

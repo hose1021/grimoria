@@ -10,15 +10,20 @@ import {
   migrateV3,
   validateState,
 } from "./state.ts";
-import { dealGame, setupErrors, startNight } from "../engine/index.ts";
+import { autoSecrets, dealGame, setupErrors, startNight } from "../engine/index.ts";
 import {
   AL_VS_AL_ROLES,
+  CHATASTROPHE_ROLES,
+  COMRADE_DEMON_ROLES,
   OFFICIAL_SCRIPTS,
   alVsAlScript,
+  chatastropheScript,
+  comradeDemonScript,
   parseScript,
   troubleBrewingScript,
 } from "./scripts.ts";
 import { scriptRunsAutomatically } from "./script-definition.ts";
+import { roleSupport, scriptSupport } from "./support.ts";
 
 const CATALOG: Role[] = ALL_ROLES.map((id) => ({
   id,
@@ -59,9 +64,9 @@ function customScript(roles: RoleId[] = SCRIPT_ROLES): Script {
 test("bundled scripts list every playable scenario, including the released Al vs Al script", () => {
   assert.deepEqual(
     OFFICIAL_SCRIPTS.map((entry) => entry.id),
-    ["tb", "bmr", "snv", "alvsal"],
+    ["tb", "bmr", "snv", "alvsal", "chatastrophe", "comradedemon"],
   );
-  for (const id of ["tb", "bmr", "snv", "alvsal"]) {
+  for (const id of ["tb", "bmr", "snv", "alvsal", "chatastrophe", "comradedemon"]) {
     assert.equal(OFFICIAL_SCRIPTS.find((entry) => entry.id === id)!.supported, true);
   }
   assert.equal(OFFICIAL_SCRIPTS.find((entry) => entry.id === "snv")!.roleCount, 25);
@@ -69,6 +74,99 @@ test("bundled scripts list every playable scenario, including the released Al vs
   assert.equal(alsa.name, "AL VS AL 2.3");
   assert.equal(alsa.roleCount, 24);
   assert.equal(alsa.status, undefined, "the scenario is released");
+  const chat = OFFICIAL_SCRIPTS.find((entry) => entry.id === "chatastrophe")!;
+  assert.equal(chat.name, "Chatastrophe");
+  assert.equal(chat.author, "TieGuyTravis");
+  assert.equal(chat.roleCount, 12);
+  assert.equal(chat.status, undefined);
+  const comrade = OFFICIAL_SCRIPTS.find((entry) => entry.id === "comradedemon")!;
+  assert.equal(comrade.name, "Comrade Demon");
+  assert.equal(comrade.author, "Zets");
+  assert.equal(comrade.roleCount, 13);
+  assert.equal(comrade.status, undefined);
+});
+
+test("the bundled community scenarios carry their rosters as automated host-choice scripts", () => {
+  const chat = chatastropheScript();
+  assert.equal(chat.id, "chatastrophe");
+  assert.equal(chat.name, "Chatastrophe");
+  assert.equal(chat.author, "TieGuyTravis");
+  assert.equal(chat.edition, "custom");
+  assert.equal(chat.manualOnly, undefined);
+  assert.deepEqual(chat.roles, CHATASTROPHE_ROLES);
+  assert.equal(CHATASTROPHE_ROLES.length, 12);
+  assert.deepEqual(chat.fabled, ["sentinel"]);
+  assert.equal(roleSupport("sentinel").status, "implemented");
+  assert.equal(roleSupport("sentinel").level, "requires-storyteller-choice");
+  assert.equal(scriptRunsAutomatically(chat), true);
+  assert.equal(scriptSupport(chat.roles).counts.unsupported, 0);
+  assert.equal(scriptSupport(chat.roles).counts["requires-storyteller-choice"], 9);
+
+  const comrade = comradeDemonScript();
+  assert.equal(comrade.id, "comradedemon");
+  assert.equal(comrade.name, "Comrade Demon");
+  assert.equal(comrade.author, "Zets");
+  assert.equal(comrade.edition, "custom");
+  assert.equal(comrade.manualOnly, undefined);
+  assert.deepEqual(comrade.roles, COMRADE_DEMON_ROLES);
+  assert.equal(COMRADE_DEMON_ROLES.length, 13);
+  assert.deepEqual(comrade.fabled, ["sentinel", "revolutionary"]);
+  assert.equal(roleSupport("revolutionary").status, "implemented");
+  assert.equal(roleSupport("revolutionary").level, "requires-storyteller-choice");
+  assert.equal(comrade.roles.includes("sentinel"), false, "a Fabled stays out of the bag");
+  assert.equal(comrade.roles.includes("revolutionary"), false, "a Fabled stays out of the bag");
+  assert.equal(scriptRunsAutomatically(comrade), true);
+  assert.equal(scriptSupport(comrade.roles).counts.unsupported, 0);
+  assert.equal(scriptSupport(comrade.roles).counts["requires-storyteller-choice"], 7);
+});
+
+test("bundled sandbox scenarios deal their printed composition shifts", () => {
+  const chat = createGame(5);
+  chat.script = chatastropheScript();
+  chat.scriptId = chat.script.id;
+  chat.setup.roles = ["highpriestess", "savant", "lunatic", "cerenovus", "lleech"];
+  chat.setup.bluffs = [];
+  chat.setup.lunaticShownId = "lleech";
+  assert.deepEqual(setupErrors(chat), [], "Sentinel's extra Outsider is legal");
+  assert.equal(dealGame(chat).ok, true);
+  assert.deepEqual(validateState(chat), []);
+  assert.equal(startNight(chat).ok, true);
+  assert.ok(
+    chat.night.queue.some((step) => step.roleId === "lleech"),
+    "the scenario builds automatic night steps",
+  );
+
+  const comrade = createGame(5);
+  comrade.script = comradeDemonScript();
+  comrade.scriptId = comrade.script.id;
+  comrade.setup.roles = ["noble", "investigator", "spy", "marionette", "lilmonsta"];
+  comrade.setup.bluffs = [];
+  comrade.setup.marionetteShownId = "empath";
+  comrade.setup.info.investigator = {
+    roleId: "spy",
+    pair: ["2", "3"],
+    matchIndex: 1,
+  };
+  assert.deepEqual(setupErrors(comrade), [], "Lil' Monsta's +1 Minion is legal");
+  assert.equal(
+    dealGame(comrade, {
+      assignment: {
+        1: "lilmonsta",
+        2: "marionette",
+        3: "spy",
+        4: "noble",
+        5: "investigator",
+      },
+    }).ok,
+    true,
+  );
+  assert.deepEqual(validateState(comrade), []);
+  autoSecrets(comrade);
+  assert.equal(startNight(comrade).ok, true);
+  assert.ok(
+    comrade.night.queue.some((step) => step.roleId === "lilmonsta"),
+    "the scenario builds automatic night steps",
+  );
 });
 
 test("the bundled Al vs Al scenario carries the 24-role roster", () => {

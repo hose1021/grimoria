@@ -244,6 +244,20 @@ function applyEffect(
       return null;
     case "poison":
       return poisonPukkaPlayer(state, actorId, effect.playerId, at, ports.rulesetVersion);
+    case "lasting-poison": {
+      if (!playerById(state, effect.playerId)) return null;
+      const poison = {
+        id: "eff-" + (state.effects.length + 1) + "-" + idSuffix(ports, 4),
+        kind: "poison",
+        sourceId: actorId,
+        targetId: effect.playerId,
+        start: at,
+        expires: null,
+        active: true,
+      };
+      state.effects.push(poison);
+      return poison;
+    }
     case "delay-death":
       return delayPukkaDeath(
         state,

@@ -1,7 +1,7 @@
 import { nightOrderRank } from "../model/night-order.ts";
 import { scriptRunsAutomatically } from "../model/script-definition.ts";
 import { buildBmrNightQueue } from "./bmr.ts";
-import { makeRoleStep } from "./shared-role-step.ts";
+import { carouselKeyIndex, makeRoleStep } from "./shared-role-step.ts";
 import { jugglerRecordFor } from "../model/juggler.ts";
 import type {
   DeadAt,
@@ -767,10 +767,11 @@ function requeueForCharacter(
     if (mixed && spec.conditional) return;
     const actor = nightActor(spec, state, night, player, version, true);
     if (!actor || (mixed && actor.id !== player.id)) return;
+    const keyIndex = edition === "carousel" ? carouselKeyIndex(roleId, night, index) : index;
     step =
       edition === "snv"
         ? makeStep(state, index, roleId, actor, { ...spec })
-        : makeRoleStep(state, index, roleId, actor, spec.extra?.(state, night));
+        : makeRoleStep(state, keyIndex, roleId, actor, spec.extra?.(state, night));
   }
   if (!step) return;
   step.order = rank;

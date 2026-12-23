@@ -36,3 +36,7 @@ During the next day or night, if you feel that the mad player has not done their
 - The Cerenovus makes the Barber mad about being the Savant. Tomorrow, the Barber claims to be the Savant, talks to the Storyteller, and tells the group two facts that they made up. When asked whether they are mad, the Barber says "no" emphatically, so avoids being executed.
 - The dead Artist is made mad about being the Sage. The next day, they say nothing about being the Sage. The Artist is executed.
 - The Cerenovus makes the Flowergirl mad about being the Clockmaker. The Flowergirl says to the group that they are the Clockmaker and learned that the Demon is two seats away from their nearest Minion, but hints privately to other players that they are mad. The Storyteller overhears this and executes the Flowergirl.
+
+## Jinxes
+
+- **Cerenovus + Goblin**: The Cerenovus may choose to make a player mad that they are the Goblin.

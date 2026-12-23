@@ -109,6 +109,37 @@ export const JINX_PAIRS: readonly JinxPair[] = [
     "spy",
     "If the Storyteller would gain the Spy ability, a Minion gains it, and learns this.",
   ),
+  pair(
+    "cerenovus",
+    "goblin",
+    "The Cerenovus may choose to make a player mad that they are the Goblin.",
+  ),
+  pair(
+    "exorcist",
+    "yaggababble",
+    "If the Exorcist chooses the Yaggababble, the Yaggababble does not kill tonight.",
+  ),
+  pair(
+    "goblin",
+    "plaguedoctor",
+    "If the Storyteller would gain the Goblin ability, a Minion gains it, and learns this.",
+  ),
+  pair(
+    "lilmonsta",
+    "marionette",
+    "If there would be a Marionette in play, they enter play after the Demon & must start as their neighbor.",
+  ),
+  pair(
+    "lilmonsta",
+    "scarletwoman",
+    "If Lil' Monsta dies with 5 or more players alive, the Scarlet Woman babysits Lil' Monsta for the rest of the game.",
+  ),
+  pair(
+    "lleech",
+    "mastermind",
+    "If the Mastermind is alive and the Lleech host dies by execution, the Lleech lives but loses their ability.",
+  ),
+  pair("lleech", "slayer", "If the Slayer slays the Lleech host, the host dies."),
 ];
 
 const PAIRS_BY_KEY = new Map(JINX_PAIRS.map((entry) => [entry.roles.join("+"), entry]));

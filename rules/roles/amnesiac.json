@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "CAR-AMNESIAC-01",
+      "roleId": "amnesiac",
+      "edition": "carousel",
+      "level": "host-choice",
+      "revision": "r3587",
+      "requirement": "You do not know what your ability is. Each day, privately guess what it is: you learn how accurate you are.",
+      "assertingTests": [
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "bundled scenarios build automatic queues for the new carousel roles"
+        }
+      ]
+    }
+  ]
+}

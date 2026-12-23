@@ -7,6 +7,8 @@ import { fileURLToPath } from "node:url";
 import {
   alVsAlScript,
   badMoonRisingScript,
+  chatastropheScript,
+  comradeDemonScript,
   sectsAndVioletsScript,
   troubleBrewingScript,
 } from "../src/core/model/scripts.ts";
@@ -30,6 +32,8 @@ test("README support rows match each bundled scenario roster", () => {
     ["Bad Moon Rising", badMoonRisingScript()],
     ["Sects & Violets", sectsAndVioletsScript()],
     ["AL VS AL 2.3", alVsAlScript()],
+    ["Chatastrophe", chatastropheScript()],
+    ["Comrade Demon", comradeDemonScript()],
   ] as const) {
     const row = readme.split("\n").find((line) => cellsOf(line)?.[0] === label);
     assert.ok(row, `README has no support row for ${label}`);

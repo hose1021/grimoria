@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "CAR-HIGHPRIESTESS-01",
+      "roleId": "highpriestess",
+      "edition": "carousel",
+      "level": "host-choice",
+      "revision": "r3566",
+      "requirement": "Each night, learn which player the Storyteller believes you should talk to most.",
+      "assertingTests": [
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "bundled scenarios build automatic queues for the new carousel roles"
+        }
+      ]
+    }
+  ]
+}

@@ -69,8 +69,8 @@ their own test citations and do not change the pinned sources below.
 | [Glossary](https://wiki.bloodontheclocktower.com/index.php?title=Glossary&oldid=3403)                   | r3403 | Terms: alive, dead, execution, poison, drunk, register.                                             |
 | [States](https://wiki.bloodontheclocktower.com/index.php?title=States&oldid=1039)                       | r1039 | Drunk and poison behavior and timing.                                                               |
 | `docs/official/nightsheet.json`                                                                         | committed 2026-11-03 | Night order for all bundled scenarios.                                                              |
-| `docs/official/roles.json`                                                                              | committed 2026-11-03 | Role metadata and ability text (181 entries; 82 implemented roles used here: 72 standard and 10 carousel). |
-| `docs/official/jinxes.json`                                                                             | committed 2026-11-11 | Official jinx pairs; the 18 pairs whose two characters this build implements are pinned in the engine table. |
+| `docs/official/roles.json`                                                                              | committed 2026-11-03 | Role metadata and ability text (181 entries; 90 implemented roles used here: 72 standard and 18 carousel). |
+| `docs/official/jinxes.json`                                                                             | committed 2026-11-11 | Official jinx pairs; the 25 pairs whose two characters this build implements are pinned in the engine table. |
 
 Role rows link to the permanent `oldid` revision, for example
 [r2630](https://wiki.bloodontheclocktower.com/index.php?title=Washerwoman&oldid=2630).
@@ -79,11 +79,12 @@ pairs applicable to the supported characters in a versioned table (see "Custom
 scripts").
 
 The standard ruleset is the three core editions: 22 Trouble Brewing, 25 Bad
-Moon Rising and 25 Sects & Violets roles. Ten Carousel roles join the engine
+Moon Rising and 25 Sects & Violets roles. Eighteen Carousel roles join the engine
 as a fourth, imported-script edition; they carry their own rows below and stay
-outside the 72-character standard set. Those ten carousel roles join fourteen
-core roles in the bundled AL VS AL 2.3 scenario, which runs automatically as a
-host-choice scenario. Travellers, Fabled and Loric remain outside the engine.
+outside the 72-character standard set. Eighteen carousel roles ship across the
+bundled AL VS AL 2.3, Chatastrophe and Comrade Demon scenarios; every role is
+implemented and the three scenarios run automatically as host-choice
+scenarios. Travellers, Fabled and Loric remain outside the engine.
 
 ## Status legend
 
@@ -220,8 +221,8 @@ change.
   (`BMR-PUKKA-06`).
 - Registration after death is asserted for the Recluse and Spy lookup; other registration-dependent queries remain review tasks.
 - Jinx pairs among the implemented characters are pinned in the versioned
-  table: 18 registered pairs, of which 9 are `verified` (7 standard and 2
-  carousel), 4 are `requires-storyteller-choice`, and 5 are `unsupported`. A
+  table: 25 registered pairs, of which 9 are `verified` (7 standard and 2
+  carousel), 11 are `requires-storyteller-choice`, and 5 are `unsupported`. A
   `verified` pair runs automatically, a `requires-storyteller-choice` pair has
   the host's recorded command path and an asserting test, and an `unsupported`
   pair lowers its script to manual play.
@@ -459,6 +460,14 @@ accepted v1.0.0 support level remains owner question 1 in #825.
 
 | Character | Rule text | Timing | Engine behavior | Storyteller choice | Asserting tests | Status |
 |---|---|---|---|---|---|---|
+| `highpriestess` [r3566](https://wiki.bloodontheclocktower.com/index.php?title=High_Priestess&oldid=3566) `CAR-HIGHPRIESTESS-01` | Each night, learn which player the Storyteller believes you should talk to most. | Every night | The step takes the chosen player; the host points the player and records the answer. | Point the player to talk to. | `src/core/engine/carousel-new-roles.test.ts` "bundled scenarios build automatic queues for the new carousel roles" | host-choice |
+| `noble` [r3553](https://wiki.bloodontheclocktower.com/index.php?title=Noble&oldid=3553) `CAR-NOBLE-01` | You start knowing 3 players, 1 and only 1 of which is evil. | First night | The step requires three distinct targets; the host chooses and records them. | Point the three players. | `src/core/engine/carousel-new-roles.test.ts` "Noble requires three distinct players and records them" | host-choice |
+| `amnesiac` [r3587](https://wiki.bloodontheclocktower.com/index.php?title=Amnesiac&oldid=3587) `CAR-AMNESIAC-01` | You do not know what your ability is. Each day, privately guess what it is: you learn how accurate you are. | Every night | The nightly step is a host reminder for the hidden ability and the day's private guess. | Resolve the hidden ability and answer the guess. | `src/core/engine/carousel-new-roles.test.ts` "bundled scenarios build automatic queues for the new carousel roles" | host-choice |
+| `nightwatchman` [r3554](https://wiki.bloodontheclocktower.com/index.php?title=Nightwatchman&oldid=3554) `CAR-NIGHTWATCHMAN-01` | Once per game, at night, choose a player: they learn you are the Nightwatchman. | Once per game, at night | The optional step records the chosen player; a chosen player spends the ability and removes later wakes. | Choose a player to learn the Nightwatchman. | `src/core/engine/carousel-new-roles.test.ts` "Nightwatchman wakes once and then loses the wake" | host-choice |
+| `goblin` [r3631](https://wiki.bloodontheclocktower.com/index.php?title=Goblin&oldid=3631) `CAR-GOBLIN-01` | If you publicly claim to be the Goblin when nominated & are executed that day, your team wins. | Day execution | The host records the public claim; executing the Goblin that day while healthy sets the evil win with reason `goblin`. | Record the public claim. | `src/core/engine/carousel-new-roles.test.ts` "Goblin claim followed by that day's execution wins for evil" | host-choice |
+| `yaggababble` [r3637](https://wiki.bloodontheclocktower.com/index.php?title=Yaggababble&oldid=3637) `CAR-YAGGABABBLE-01` | You start knowing a secret phrase. For each time you said it publicly today, a player might die. | First and later nights | The host learns the phrase on the first night and chooses one target per public repetition on later nights; the engine kills the chosen players unless impaired. | Name the players for the public repetitions. | `src/core/engine/carousel-new-roles.test.ts` "Yaggababble kills the players named on a later night" | host-choice |
+| `lleech` [r3642](https://wiki.bloodontheclocktower.com/index.php?title=Lleech&oldid=3642) `CAR-LLEECH-01` | Each night*, choose a player: they die. You start by choosing a player: they are poisoned. You die if & only if they are dead. | First and later nights | The first step poisons and records the host; later steps attack. The Lleech cannot die while the host lives and dies with the host. | Choose the host and each night's victim. | `src/core/engine/carousel-new-roles.test.ts` "Lleech poisons its host, cannot die while the host lives, and dies with the host" | host-choice |
+| `lilmonsta` [r3704](https://wiki.bloodontheclocktower.com/index.php?title=Lil%27_Monsta&oldid=3704) `CAR-LILMONSTA-01` | Each night, Minions choose who babysits Lil' Monsta & "is the Demon". Each night*, a player might die. [+1 Minion] | Every night | The first step records the chosen holder; later steps attack one player. | Choose the holder and the night's victim. | `src/core/engine/carousel-new-roles.test.ts` "bundled scenarios build automatic queues for the new carousel roles" | host-choice |
 | `bountyhunter` [r3396](https://wiki.bloodontheclocktower.com/index.php?title=Bounty_Hunter&oldid=3396) `CAR-BOUNTYHUNTER-01` | You start knowing 1 evil player. If the player you know dies, you learn another evil player tonight. [1 Townsfolk is evil] | First night | The first-night step offers every seat that is evil or may register as evil, and the impair branch offers every unseen seat; a shown seat is never offered again. | Pick one evil player. | `src/core/engine/carousel.test.ts` "a working Vortox rules out all true Bounty Hunter answers, even when poisoned (CAR-BOUNTYHUNTER-01, SNV-VORTOX-02)"; `src/core/engine/carousel.test.ts` "an impaired Bounty Hunter may be shown any unseen seat (CAR-BOUNTYHUNTER-01)"; `src/core/engine/carousel.test.ts` "the Bounty Hunter starts knowing one evil player and offers only evil seats (CAR-BOUNTYHUNTER-01)" | host-choice |
 | `bountyhunter` [r3396](https://wiki.bloodontheclocktower.com/index.php?title=Bounty_Hunter&oldid=3396) `CAR-BOUNTYHUNTER-02` | You start knowing 1 evil player. If the player you know dies, you learn another evil player tonight. [1 Townsfolk is evil] | Setup | `setup.bountyHunterEvilId` names the Townsfolk, the chosen seat starts evil, and the value survives export and import. | Pick the evil Townsfolk. | `src/core/engine/setup.test.ts` "the Bounty Hunter makes one chosen Townsfolk evil (CAR-BOUNTYHUNTER-02)" | host-choice |
 | `bountyhunter` [r3396](https://wiki.bloodontheclocktower.com/index.php?title=Bounty_Hunter&oldid=3396) `CAR-BOUNTYHUNTER-03` | You start knowing 1 evil player. If the player you know dies, you learn another evil player tonight. [1 Townsfolk is evil] | Later nights | The journal keeps the shown seats; the death trigger queues one repeat at the character's printed other-night position, and the offered seats exclude every shown player. | Pick another evil player. | `src/core/engine/carousel.test.ts` "a Vortox Bounty Hunter repeat cannot recycle an earlier false answer (CAR-BOUNTYHUNTER-03, SNV-VORTOX-02)"; `src/core/engine/carousel.test.ts` "the Bounty Hunter reveals one seat and never repeats it (CAR-BOUNTYHUNTER-01, CAR-BOUNTYHUNTER-03)" | host-choice |

@@ -21,6 +21,7 @@ export type CommandType =
   | "endDay"
   | "useSlayer"
   | "gossipStatement"
+  | "goblinClaim"
   | "jugglerGuess"
   | "artistQuestion"
   | "fishermanAdvice"
@@ -150,6 +151,8 @@ export interface Script {
   characters?: Record<RoleId, ScriptCharacter>;
   /** Recommended travellers the script lists; they never enter the bag. */
   travellers?: RoleId[];
+  /** Fabled characters printed with the script; they stay outside the seats. */
+  fabled?: RoleId[];
   source?: string;
   author?: string;
   manualOnly?: boolean;

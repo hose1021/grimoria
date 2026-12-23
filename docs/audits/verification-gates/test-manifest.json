@@ -1172,9 +1172,9 @@
       "name": "the Gambler and the Pukka declare their resolver on the night-step capability"
     },
     {
-      "key": "scripts/role-ownership.test.ts::the ledger covers all 82 supported roles once",
+      "key": "scripts/role-ownership.test.ts::the ledger covers all 90 supported roles once",
       "file": "scripts/role-ownership.test.ts",
-      "name": "the ledger covers all 82 supported roles once"
+      "name": "the ledger covers all 90 supported roles once"
     },
     {
       "key": "scripts/role-ownership.test.ts::the owner classifier separates a capability from an engine branch",
@@ -4280,6 +4280,36 @@
       "key": "src/core/engine/bmr.test.ts::two Outsider deaths in one day still give the Godfather one night kill (ROLE-GODFATHER-005)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "two Outsider deaths in one day still give the Godfather one night kill (ROLE-GODFATHER-005)"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::bundled scenarios build automatic queues for the new carousel roles",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "bundled scenarios build automatic queues for the new carousel roles"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Goblin claim followed by that day's execution wins for evil",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Goblin claim followed by that day's execution wins for evil"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Lleech poisons its host, cannot die while the host lives, and dies with the host",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Lleech poisons its host, cannot die while the host lives, and dies with the host"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Nightwatchman wakes once and then loses the wake",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Nightwatchman wakes once and then loses the wake"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Noble requires three distinct players and records them",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Noble requires three distinct players and records them"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Yaggababble kills the players named on a later night",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Yaggababble kills the players named on a later night"
     },
     {
       "key": "src/core/engine/carousel.test.ts::a dead player cannot be killed again by the Harpy (CAR-HARPY-01)",
@@ -10157,6 +10187,11 @@
       "name": "an empty catalog still accepts implemented characters"
     },
     {
+      "key": "src/core/model/scripts.test.ts::bundled sandbox scenarios deal their printed composition shifts",
+      "file": "src/core/model/scripts.test.ts",
+      "name": "bundled sandbox scenarios deal their printed composition shifts"
+    },
+    {
       "key": "src/core/model/scripts.test.ts::bundled scripts list every playable scenario, including the released Al vs Al script",
       "file": "src/core/model/scripts.test.ts",
       "name": "bundled scripts list every playable scenario, including the released Al vs Al script"
@@ -10195,6 +10230,11 @@
       "key": "src/core/model/scripts.test.ts::the bundled Al vs Al scenario carries the 24-role roster",
       "file": "src/core/model/scripts.test.ts",
       "name": "the bundled Al vs Al scenario carries the 24-role roster"
+    },
+    {
+      "key": "src/core/model/scripts.test.ts::the bundled community scenarios carry their rosters as automated host-choice scripts",
+      "file": "src/core/model/scripts.test.ts",
+      "name": "the bundled community scenarios carry their rosters as automated host-choice scripts"
     },
     {
       "key": "src/core/model/scripts.test.ts::the same script text produces a stable custom id",
@@ -12302,6 +12342,11 @@
       "name": "the all-roles sheet lists every Traveller once"
     },
     {
+      "key": "src/ui/screens/sheet-scenarios.test.ts::the community scenario tabs show their bundled rosters with Fabled and no Travellers",
+      "file": "src/ui/screens/sheet-scenarios.test.ts",
+      "name": "the community scenario tabs show their bundled rosters with Fabled and no Travellers"
+    },
+    {
       "key": "src/ui/screens/sheet-tips/tips-data.test.ts::each carousel character ships the wiki advice for its page",
       "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
       "name": "each carousel character ships the wiki advice for its page"
@@ -12312,9 +12357,9 @@
       "name": "every AL VS AL role carries advice in both languages"
     },
     {
-      "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the advice covers all 82 supported characters",
+      "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the advice covers all 90 supported characters",
       "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
-      "name": "the advice covers all 82 supported characters"
+      "name": "the advice covers all 90 supported characters"
     },
     {
       "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the Azerbaijani tips mirror every role, tip and nested bullet of the English set",
@@ -12982,6 +13027,16 @@
       "key": "scripts/browser-check.ts::chef-label",
       "file": "scripts/browser-check.ts",
       "name": "chef-label"
+    },
+    {
+      "key": "scripts/browser-check.ts::community-scenarios-setup",
+      "file": "scripts/browser-check.ts",
+      "name": "community-scenarios-setup"
+    },
+    {
+      "key": "scripts/browser-check.ts::community-scenarios-sheet",
+      "file": "scripts/browser-check.ts",
+      "name": "community-scenarios-sheet"
     },
     {
       "key": "scripts/browser-check.ts::console dialogs",

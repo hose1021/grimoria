@@ -265,6 +265,7 @@ export default {
   minion: "Minionlar",
   demon: "Demonlar",
   traveller: "Səyahətçilər",
+  fabled: "Fabled",
   roleSheet: "Rollar vərəqi",
   roleSheetIntro: "Trouble Brewing, Bad Moon Rising və Sects and Violets; Səyahətçilər ayrıca",
   roleSheetCount: "rol",
@@ -1576,6 +1577,29 @@ export default {
   "note.carousel.general": "Hekayəçidən soruşun: hansı tərəf qazanır?",
   "note.carousel.balloonistFalse":
     "Vortoksun bacarığı işləyirsə, Şarvana keçən gecə ilə eyni personaj tipində bir oyunçu göstərin. Tipi deməyin.",
+  "note.carousel.highpriestess": "Baş Kahinənin bu gün ən çox danışmalı olduğu oyunçunu seçin.",
+  "note.carousel.noble": "Üç oyunçu seçin: yalnız biri pis oyunçudur.",
+  "note.carousel.amnesiac":
+    "Amneziyak öz bacarığını bilmir. Gizli bacarığı və təxmininə cavabı qeyd edin.",
+  "note.carousel.nightwatchman":
+    "Oyunda bir dəfə: bir oyunçu seçin. O, sizin Gecə Gözətçisi olduğunuzu bilir.",
+  "note.carousel.nightwatchmanChoice": "Hədəf Gecə Gözətçisi olduğunuzu bilir.",
+  "note.carousel.nightwatchmanFailed":
+    "Gecə Gözətçisi sərxoş və ya zəhərlənib: bacarıq işləmədi və xərcləndi.",
+  "note.carousel.yaggababbleFirst": "Yaqqababbula gizli ifadəni göstərin.",
+  "note.carousel.yaggababble": "Bugün ifadəni hər açıq təkrarı üçün bir oyunçu seçin: ölə bilər.",
+  "note.carousel.yaggababbleFailed": "Yaqqababbl sərxoş və ya zəhərlənib: heç kim ölmür.",
+  "note.carousel.lleechFirst":
+    "Bir oyunçu seçin: Liç sağ olduqca zəhərlənir. Liç yalnız həmin oyunçu öləndə ölür.",
+  "note.carousel.lleech": "Bir oyunçu seçin: ölür.",
+  "note.carousel.lleechFailed": "Liç sərxoş və ya zəhərlənib: sahibi zəhərlənmir.",
+  "note.carousel.lilmonstaFirst": "Qulluqçular Kiçik Monstera baxan oyunçunu seçir.",
+  "note.carousel.lilmonstaHolder": "Saxlayıcı qeyd edildi.",
+  "note.carousel.lilmonsta": "Bir oyunçu seçin: ölə bilər.",
+  goblinPanel: "Qoblin",
+  goblinHint:
+    "Qoblin namizəd göstəriləndə açıq şəkildə özünü Qoblin adlandırıb həmin gün edam olunarsa, komandası qazanır.",
+  goblinClaim: "Açıq iddianı qeyd et",
   "ui.registerType": "Oyunçunu bu qrupa aid edin: {type}",
   "note.carousel.balloonist":
     "Şarvana keçən gecəkindən fərqli personaj tipində olan oyunçu göstərin.",
@@ -1738,6 +1762,7 @@ export default {
   referencePassive: "Daimi",
   referenceFirstTime: "İlk dəfə",
   referenceAnyPlayer: "İstənilən oyunçu",
+  referenceAnyPlayers: "İstənilən sayda oyunçu",
   referenceOneOther: "Başqa oyunçu",
   referenceTwoPlayers: "İki oyunçu",
   referenceThreePlayers: "Üç oyunçu",

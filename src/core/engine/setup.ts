@@ -37,6 +37,10 @@ export function setupErrors(state: GameState): SetupProblem[] {
     pool: state.script.roles,
     godfatherOutsider: state.setup.godfatherOutsider || 1,
     balloonistOutsider: state.setup.balloonistOutsider === 1 ? 1 : 0,
+    hostComposition:
+      scriptHasCharacters(state.script) ||
+      Boolean(state.script.fabled?.includes("sentinel")) ||
+      state.script.roles.includes("lilmonsta"),
     teamOf,
   });
   if (

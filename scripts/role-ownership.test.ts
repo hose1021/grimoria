@@ -9,10 +9,10 @@ import {
   ruleRows,
 } from "./role-ownership.ts";
 
-test("the ledger covers all 82 supported roles once", () => {
+test("the ledger covers all 90 supported roles once", () => {
   const modules = roleModules();
-  assert.equal(modules.length, 82);
-  assert.equal(new Set(modules.map((module) => module.id)).size, 82);
+  assert.equal(modules.length, 90);
+  assert.equal(new Set(modules.map((module) => module.id)).size, 90);
 });
 
 test("every role dossier names at least one rule identifier", () => {

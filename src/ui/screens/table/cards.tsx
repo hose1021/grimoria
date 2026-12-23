@@ -1233,6 +1233,7 @@ export function DayCard({ view, sheet = false }: { view: TableView; sheet?: bool
             />
           ))}
       {forms.includes("gossip") ? <GossipPanel view={view} /> : null}
+      {forms.includes("goblin") ? <GoblinPanel view={view} /> : null}
       {jugglers.map((juggler) => (
         <JugglerPanel
           key={juggler.holder.id}
@@ -2015,6 +2016,34 @@ function GossipPanel({ view }: { view: TableView }) {
           {t("gossipFalse")}
         </button>
       </div>
+    </div>
+  );
+}
+
+function GoblinPanel({ view }: { view: TableView }) {
+  const { state, ports, actions } = view;
+  const t = ports.strings.t;
+  const goblin = orderedPlayers(state).find(
+    (player) =>
+      hasAbility(player, "goblin") &&
+      player.alive &&
+      player.used.goblinClaimDay !== state.day.number,
+  );
+  if (!goblin || state.day.execution || state.day.ended) return null;
+  return (
+    <div className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5">
+      <span className="label">{t("goblinPanel")}</span>
+      <p className={MUTED}>
+        {displayName(goblin, t)}: {t("goblinHint")}
+      </p>
+      <button
+        className="btn"
+        type="button"
+        data-act="goblin-claim"
+        onClick={() => actions.run({ type: "goblinClaim", payload: { playerId: goblin.id } })}
+      >
+        {t("goblinClaim")}
+      </button>
     </div>
   );
 }
