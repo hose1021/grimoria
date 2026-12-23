@@ -1978,7 +1978,7 @@ async function reducedMotionHome() {
 
 // #823: AL VS AL 2.3 surfaces at 360 px in EN and AZ: the bag lists the 24
 // characters, the home first-night list names the localized carousel roles in
-// order through #home-night, /help lists all 90 in the selected language, and
+// order through #home-night, /help lists all 92 in the selected language, and
 // none of the surfaces scroll horizontally.
 async function alVsAl360Locales() {
   const expected = {
@@ -2086,7 +2086,7 @@ async function alVsAl360Locales() {
       await open("help");
       await tab.locator(".help").waitFor();
       const helpText = await tab.locator(".help").innerText();
-      assert.equal(await tab.locator(".help-role").count(), 90, `${lang}: /help lists 90 roles`);
+      assert.equal(await tab.locator(".help-role").count(), 92, `${lang}: /help lists 92 roles`);
       for (const id of ["harpy", "marionette", "alhadikhia", "general"] as const) {
         assert.ok(helpText.includes(expected[lang][id]), `${lang}: /help names ${id}`);
       }
@@ -2110,9 +2110,20 @@ async function catfishingPlaythrough() {
   await page.locator('[data-act="script"]').click();
   await page.waitForSelector(".script-modal");
   await page.locator('input[name="script-pick"][value="catfishing"]').check();
-  await page.locator('[data-act="apply-script"]').click();
-  await page.waitForSelector(".script-modal", { state: "detached" });
-  assert.match(await page.locator(".setup-brand small").innerText(), /Catfishing/i);
+  const acceptDialog = (dialog: PageDialog) => dialog.accept();
+  page.on("dialog", acceptDialog);
+  try {
+    await page.locator('[data-act="apply-script"]').click();
+    await page.waitForSelector(".script-modal", { state: "detached" });
+  } finally {
+    page.off("dialog", acceptDialog);
+  }
+  assert.equal(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.scriptId),
+    "catfishing",
+    "the Catfishing script is active",
+  );
+  assert.match(await page.locator(".setup-brand small").innerText(), /catf/i);
   await page.locator('[data-tab="recommended"]').click();
   assert.equal(await page.locator(".bag-preset-card").count(), 3, "three Catfishing presets");
   await page.locator(".bag-preset-card [data-apply]").nth(1).click();
@@ -11747,8 +11758,8 @@ async function storefrontWelcomeAt390() {
   const sheets = page.locator("main article a");
   assert.equal(
     await sheets.count(),
-    6,
-    "the three editions and three community scenarios are listed",
+    7,
+    "the three editions and four community scenarios are listed",
   );
   for (let index = 0; index < 3; index++) {
     const box = await sheets.nth(index).boundingBox();
@@ -11773,6 +11784,7 @@ async function storefrontWelcomeAt390() {
   for (const [index, id, name] of [
     [4, "chatastrophe", "Chatastrophe"],
     [5, "comradedemon", "Comrade Demon"],
+    [6, "catfishing", "Catfishing"],
   ] as const) {
     const card = sheets.nth(index);
     const text = (await card.innerText()).toLowerCase();
@@ -13530,8 +13542,8 @@ async function legacyScriptSwitching() {
   assert.match(await page.locator(".setup-brand small").innerText(), /browser script/i);
   assert.equal(
     await page.locator(".bag-role").count(),
-    90,
-    "custom mode exposes the full 90-role catalog",
+    92,
+    "custom mode exposes the full 92-role catalog",
   );
   const shownRoles = await page
     .locator(".bag-role")
