@@ -69,15 +69,7 @@ test("bundled scripts list every playable scenario, including the released Al vs
     OFFICIAL_SCRIPTS.map((entry) => entry.id),
     ["tb", "bmr", "snv", "alvsal", "chatastrophe", "comradedemon", "catfishing"],
   );
-  for (const id of [
-    "tb",
-    "bmr",
-    "snv",
-    "alvsal",
-    "chatastrophe",
-    "comradedemon",
-    "catfishing",
-  ]) {
+  for (const id of ["tb", "bmr", "snv", "alvsal", "chatastrophe", "comradedemon", "catfishing"]) {
     assert.equal(OFFICIAL_SCRIPTS.find((entry) => entry.id === id)!.supported, true);
   }
   assert.equal(OFFICIAL_SCRIPTS.find((entry) => entry.id === "snv")!.roleCount, 25);
