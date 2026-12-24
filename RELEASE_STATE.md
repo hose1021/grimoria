@@ -7,12 +7,13 @@ Canonical handoff for the owner-controlled release. Updated 2026-12-24.
 - Published: Grimoria 1.1.0 is the target version for the owner-approved merge and Pages workflow; this entry is not deployment evidence.
 - Scope: Chatastrophe, Comrade Demon and Catfishing scenarios, 92 implemented characters, the Lil' Monsta Demon-token model, the Amnesiac reminder panel and the table seat-label readability fix. No new dependencies or save schema changes.
 - Baseline: Grimoria 1.0.2 deployed to Pages at `163d08053d83d4ff885fb51bbc513da6ccbb650c` (run 50273281006); no v1.0.2 tag or GitHub Release was created.
+- Release merge: release PR #940 merged into `main` at `5d2ce5447d54311c225aad1021428da3b2836d08`; this follow-up records the checked release checklist from a conventional main commit.
 - Verification: see the release pull request for exact-head CI and review, and the Pages run for actual deployment. No new field trial, soak or cross-browser certification is claimed.
 
 ## Release checklist 1.1.0
 
 - [x] Prepare version and changelog from the current dev.
-- [ ] Verify all ten required checks on the exact release pull request head.
+- [x] Verify all ten required checks on the exact release pull request head.
 - [ ] Verify the main merge commit and successful Pages deployment.
 - [ ] Tag, publish the GitHub Release and back-merge into dev.
 
