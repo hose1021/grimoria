@@ -6,6 +6,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-24
+
 ### Added
 
 - Bundle the community Teensyville scenarios Chatastrophe and Comrade Demon with engine modules for every role, including High Priestess, Noble, Amnesiac, Nightwatchman, Goblin, Yaggababble, Lleech and Lil' Monsta. Both scenarios run automatically as host-choice scripts, and Fabled Sentinel and Revolutionary stay outside the seat pool.
