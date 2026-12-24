@@ -15,6 +15,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- Keep every seat name and role readable on the table: labels sit outside the central summary, the summary no longer masks them, and wide desktop tables use the available width instead of crowding labels together.
 - Turn the Amnesiac day panel into a reminder: answer cold, warm, hot or bingo without recording the private guess and accuracy.
 - Make Lil' Monsta a token instead of a player: setup adds one Minion, Minions choose the holder each night, the holder counts as the Demon and a dead holder gives good the win, and the Storyteller chooses any night death.
 - Keep a player holding the device on the handoff screen when the browser or system Back is pressed, so the Storyteller console and roles stay hidden (#930).
