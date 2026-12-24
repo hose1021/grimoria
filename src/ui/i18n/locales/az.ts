@@ -498,14 +498,7 @@ export default {
   alsaahirGuess: "Təxmin et",
   amnesiac: "Amneziya",
   amnesiacHint:
-    "Hər gün Amneziyanı kənara aparın. Onun gizli təxminini və verdiyiniz dəqiqlik cavabını qeyd edin.",
-  amnesiacGuess: "Amneziyanın təxmini",
-  amnesiacAccuracy: "Dəqiqlik cavabı",
-  amnesiacCold: "Soyuq",
-  amnesiacWarm: "İsti",
-  amnesiacHot: "Çox isti",
-  amnesiacBingo: "Bingo",
-  recordAmnesiac: "Təxmini qeyd et",
+    "Hər gün Amneziyanı kənara aparın və təxmininə cavab verin: soyuq, isti, çox isti və ya bingo.",
   widowKnow: "Dul qadının oyunda olduğunu öyrənən xeyir oyunçu",
   fishermanHint: "Oyun ərzində bir dəfə Balıqçını kənara aparın və verdiyiniz məsləhəti qeyd edin.",
   fishermanAdvice: "Balıqçıya məsləhət",
@@ -1235,6 +1228,7 @@ export default {
     "Tərkib modifikatorları mümkün deyil: {count} oyunçu üçün baza tərkibi seçilmiş dəyişiklikləri ödəmir.",
   "error.team": "{team}: {required} içində {count}.",
   "error.demon": "Oyunda dəqiq bir Demon olmalıdır.",
+  "error.lilmonsta-player": "Kiçik Monsta ayrı oyunçu deyil: əlavə bir Qulluqçu seçin.",
   "error.drunk-unused": "Sərxoşun göstərilən rolu verilib, amma oyunda Sərxoş yoxdur.",
   "error.drunk-shown": "Sərxoşun görəcəyi Şəhər sakinini seçin.",
   "error.drunk-team": "Sərxoşa yalnız Şəhər sakini göstərilə bilər.",
@@ -1616,7 +1610,7 @@ export default {
   "note.carousel.highpriestess": "Baş Kahinənin bu gün ən çox danışmalı olduğu oyunçunu seçin.",
   "note.carousel.noble": "Üç oyunçu seçin: yalnız biri pis oyunçudur.",
   "note.carousel.amnesiac":
-    "Amneziyak öz bacarığını bilmir. Gizli bacarığı və təxmininə cavabı qeyd edin.",
+    "Amneziya öz bacarığını bilmir. Onu seçin və hər gün təxmininə cavab verin.",
   "note.carousel.nightwatchman":
     "Oyunda bir dəfə: bir oyunçu seçin. O, sizin Gecə Gözətçisi olduğunuzu bilir.",
   "note.carousel.nightwatchmanChoice": "Hədəf Gecə Gözətçisi olduğunuzu bilir.",
@@ -1629,9 +1623,11 @@ export default {
     "Bir oyunçu seçin: Liç sağ olduqca zəhərlənir. Liç yalnız həmin oyunçu öləndə ölür.",
   "note.carousel.lleech": "Bir oyunçu seçin: ölür.",
   "note.carousel.lleechFailed": "Liç sərxoş və ya zəhərlənib: sahibi zəhərlənmir.",
-  "note.carousel.lilmonstaFirst": "Qulluqçular Kiçik Monstera baxan oyunçunu seçir.",
-  "note.carousel.lilmonstaHolder": "Saxlayıcı qeyd edildi.",
-  "note.carousel.lilmonsta": "Bir oyunçu seçin: ölə bilər.",
+  "note.carousel.lilmonstaFirst":
+    "Marionetdən başqa bütün Qulluqçuları oyadın. Onlar birlikdə Kiçik Monstaya kimin baxacağını seçir.",
+  "note.carousel.lilmonstaHolder": "Kiçik Monsta saxlayıcısı: {name}.",
+  "note.carousel.lilmonsta":
+    "Bu gecə kiminsə öləcəyini Hekayəçi qərarlaşdırır. Oyunçu seçin və ya addımı buraxın.",
   goblinPanel: "Qoblin",
   goblinHint:
     "Qoblin namizəd göstəriləndə açıq şəkildə özünü Qoblin adlandırıb həmin gün edam olunarsa, komandası qazanır.",

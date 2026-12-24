@@ -230,9 +230,9 @@ pool keeps the explicit manual-only fallback.
   the explicit manual-only fallback for a pair marked `unsupported`.
 - The bundled Chatastrophe and Comrade Demon community scenarios run
   automatically with host-choice outcomes. Their characters are modeled by
-  engine modules; missing optional rules such as Lil' Monsta's +1 Minion and
-  Sentinel's Outsider shift remain host-recorded choices, and the scenario bag
-  accepts the Storyteller's team composition.
+  engine modules; Lil' Monsta's +1 Minion and token holder are modeled, while
+  Sentinel's Outsider shift remains a host-recorded choice, and the scenario
+  bag accepts the Storyteller's team composition.
 - Bad Moon Rising and Sects & Violets are host-adjudicated in part. The engine
   tracks the Pukka's poison and delayed death, the Goon's trigger and alignment,
   the Lunatic's mask and Demon report, and the Cerenovus and Mutant madness

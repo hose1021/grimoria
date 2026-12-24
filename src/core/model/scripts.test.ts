@@ -160,9 +160,9 @@ test("bundled sandbox scenarios deal their printed composition shifts", () => {
   const comrade = createGame(5);
   comrade.script = comradeDemonScript();
   comrade.scriptId = comrade.script.id;
-  comrade.setup.roles = ["noble", "investigator", "spy", "marionette", "lilmonsta"];
+  comrade.setup.roles = ["noble", "investigator", "empath", "spy", "marionette"];
   comrade.setup.bluffs = [];
-  comrade.setup.marionetteShownId = "empath";
+  comrade.setup.marionetteShownId = "dreamer";
   comrade.setup.info.investigator = {
     roleId: "spy",
     pair: ["2", "3"],
@@ -172,11 +172,11 @@ test("bundled sandbox scenarios deal their printed composition shifts", () => {
   assert.equal(
     dealGame(comrade, {
       assignment: {
-        1: "lilmonsta",
-        2: "marionette",
-        3: "spy",
-        4: "noble",
-        5: "investigator",
+        1: "noble",
+        2: "investigator",
+        3: "empath",
+        4: "spy",
+        5: "marionette",
       },
     }).ok,
     true,
@@ -187,6 +187,11 @@ test("bundled sandbox scenarios deal their printed composition shifts", () => {
   assert.ok(
     comrade.night.queue.some((step) => step.roleId === "lilmonsta"),
     "the scenario builds automatic night steps",
+  );
+  assert.equal(
+    Object.values(comrade.players).some((player) => player.roleId === "lilmonsta"),
+    false,
+    "Lil' Monsta is a token, not a player role",
   );
 });
 

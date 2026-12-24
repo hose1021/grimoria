@@ -13,6 +13,7 @@ import { scriptRunsAutomatically } from "../model/script-definition.ts";
 import { scriptRoleTeam, scriptHasCharacters } from "../model/scripts.ts";
 import type { SetupProblem } from "../model/rules.ts";
 import { orderedPlayers, playerById, realTeamOf } from "../model/state.ts";
+import { lilMonstaInPlay } from "../model/lilmonsta.ts";
 
 import { addLog } from "./context.ts";
 import { lifecycleGuard } from "./lifecycle.ts";
@@ -396,6 +397,7 @@ export function dealGame(
   });
 
   state.bluffs = (state.setup.count >= 7 ? state.setup.bluffs : []).slice();
+  if (lilMonstaInPlay(state)) state.bluffs = [];
   // Bounty Hunter r3396: the chosen Townsfolk is evil from the start.
   const evilTownsfolk = state.setup.bountyHunterEvilId;
   if (evilTownsfolk) {

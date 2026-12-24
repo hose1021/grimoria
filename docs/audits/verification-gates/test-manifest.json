@@ -4292,6 +4292,16 @@
       "name": "Goblin claim followed by that day's execution wins for evil"
     },
     {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Lil' Monsta is a token passed by Minions and the holder is the Demon (CAR-LILMONSTA-01)",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Lil' Monsta is a token passed by Minions and the holder is the Demon (CAR-LILMONSTA-01)"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Lil' Monsta moves each night and the Storyteller chooses the night death (CAR-LILMONSTA-01)",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Lil' Monsta moves each night and the Storyteller chooses the night death (CAR-LILMONSTA-01)"
+    },
+    {
       "key": "src/core/engine/carousel-new-roles.test.ts::Lleech poisons its host, cannot die while the host lives, and dies with the host",
       "file": "src/core/engine/carousel-new-roles.test.ts",
       "name": "Lleech poisons its host, cannot die while the host lives, and dies with the host"

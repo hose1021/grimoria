@@ -7,6 +7,7 @@ import type { DeadAt, GameState, Player, RoleId } from "../model/types.ts";
 
 import { ALL_ROLES, SUPPORTED_ROLES, roleTeam } from "../model/rules.ts";
 import { playerById, realTeamOf, executionDeathForDay, registersAlive } from "../model/state.ts";
+import { isLilMonstaHolder } from "../model/lilmonsta.ts";
 
 import { aliveNeighbors } from "./context.ts";
 import { excludesOnlyOwnMathematicianMark, readsRegisteredLife } from "./command-versions.ts";
@@ -41,7 +42,7 @@ export function registersAsDemon(
   registrations: Registrations = {},
 ): boolean {
   if (!player) return false;
-  if (roleTeam(player.roleId || "") === "demon") return true;
+  if (roleTeam(player.roleId || "") === "demon" || isLilMonstaHolder(state, player)) return true;
   if (player.roleId === "recluse") {
     return registrationApplies(state, player) && registrations[player.id] === "demon";
   }
