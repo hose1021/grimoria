@@ -586,30 +586,30 @@ export function checkWin(
       // Before the first-night choice there is no holder yet; the game has not
       // reached the Demon token and must not end as a Demon death.
       if (!holder && state.phase === "night" && state.night.number === 1) return null;
-      return setWinner(state, "good", "demon-dead", ports);
-    }
-    // Evil Twin r3323: if the Pit-Hag just created an Evil Twin, the host's
-    // choice can still leave two living twins and block this good win.
-    // Let the existing same-night introductions finish before naming a winner.
-    if (
-      state.phase === "night" &&
-      defersUnpairedTwinWin(ports.rulesetVersion) &&
-      (evilTwinPartnerMissing(state) ||
-        state.night.queue.some(
-          (step) =>
-            !step.done &&
-            !step.skipped &&
-            (step.system === "eviltwin" || step.roleId === "eviltwin"),
-        ))
-    ) {
-      return null;
-    }
-    const twins = evilTwinPair(state);
-    if (twins && twins.evil.alive && twins.good.alive) {
-      // Evil Twin r3323 removes the good win while both twins live; it does
-      // not suspend the separate two-alive evil win (Rules Explanation r1310).
-      if (living.length <= 2) return setWinner(state, "evil", "two-alive", ports);
-      return null;
+    } else {
+      // Evil Twin r3323: if the Pit-Hag just created an Evil Twin, the host's
+      // choice can still leave two living twins and block this good win.
+      // Let the existing same-night introductions finish before naming a winner.
+      if (
+        state.phase === "night" &&
+        defersUnpairedTwinWin(ports.rulesetVersion) &&
+        (evilTwinPartnerMissing(state) ||
+          state.night.queue.some(
+            (step) =>
+              !step.done &&
+              !step.skipped &&
+              (step.system === "eviltwin" || step.roleId === "eviltwin"),
+          ))
+      ) {
+        return null;
+      }
+      const twins = evilTwinPair(state);
+      if (twins && twins.evil.alive && twins.good.alive) {
+        // Evil Twin r3323 removes the good win while both twins live; it does
+        // not suspend the separate two-alive evil win (Rules Explanation r1310).
+        if (living.length <= 2) return setWinner(state, "evil", "two-alive", ports);
+        return null;
+      }
     }
     return setWinner(state, "good", "demon-dead", ports);
   }
