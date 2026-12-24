@@ -1978,7 +1978,7 @@ async function reducedMotionHome() {
 
 // #823: AL VS AL 2.3 surfaces at 360 px in EN and AZ: the bag lists the 24
 // characters, the home first-night list names the localized carousel roles in
-// order through #home-night, /help lists all 82 in the selected language, and
+// order through #home-night, /help lists all 92 in the selected language, and
 // none of the surfaces scroll horizontally.
 async function alVsAl360Locales() {
   const expected = {
@@ -2086,7 +2086,7 @@ async function alVsAl360Locales() {
       await open("help");
       await tab.locator(".help").waitFor();
       const helpText = await tab.locator(".help").innerText();
-      assert.equal(await tab.locator(".help-role").count(), 82, `${lang}: /help lists 82 roles`);
+      assert.equal(await tab.locator(".help-role").count(), 92, `${lang}: /help lists 92 roles`);
       for (const id of ["harpy", "marionette", "alhadikhia", "general"] as const) {
         assert.ok(helpText.includes(expected[lang][id]), `${lang}: /help names ${id}`);
       }
@@ -2096,6 +2096,218 @@ async function alVsAl360Locales() {
       await reader.close();
     }
   }
+}
+
+// Catfishing end to end through the console: select the bundled script and a
+// recommended bag, run the Widow and Amnesiac first-night steps, confirm the
+// daily Amnesiac reminder, execute a good player, and confirm the Cannibal
+// wakes with the borrowed Fortune Teller card on the next night.
+async function catfishingPlaythrough() {
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  await route("/bag");
+  await page.waitForSelector(".setup");
+  await page.locator('[data-act="script"]').click();
+  await page.waitForSelector(".script-modal");
+  await page.locator('input[name="script-pick"][value="catfishing"]').check();
+  const acceptDialog = (dialog: PageDialog) => dialog.accept();
+  page.on("dialog", acceptDialog);
+  try {
+    await page.locator('[data-act="apply-script"]').click();
+    await page.waitForSelector(".script-modal", { state: "detached" });
+  } finally {
+    page.off("dialog", acceptDialog);
+  }
+  assert.equal(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.scriptId),
+    "catfishing",
+    "the Catfishing script is active",
+  );
+  assert.match(await page.locator(".setup-brand small").innerText(), /catf/i);
+  await page.locator('[data-tab="recommended"]').click();
+  assert.equal(await page.locator(".bag-preset-card").count(), 3, "three Catfishing presets");
+  await page.locator(".bag-preset-card [data-apply]").nth(1).click();
+  await page.waitForSelector(".bag-status.is-ok");
+  assert.equal(await page.locator('[data-act="deal"]').isDisabled(), false);
+  await page.locator('[data-act="deal"]').click();
+  await page.waitForFunction(() => document.body.dataset.route === "player");
+  await settled();
+
+  const seeded = await page.evaluate(async () => {
+    const { model, scripts, engine, store } = await window.PG_MODULES();
+    const assignment: Record<string, string> = {
+      "1": "widow",
+      "2": "amnesiac",
+      "3": "cannibal",
+      "4": "fortuneteller",
+      "5": "chef",
+      "6": "dreamer",
+      "7": "imp",
+    };
+    const game = model.createGame(7);
+    game.script = scripts.catfishingScript();
+    game.scriptId = "catfishing";
+    for (const id of Object.keys(assignment)) {
+      game.players[id].name = "P" + id;
+      game.players[id].claimed = true;
+    }
+    game.setup.count = 7;
+    game.setup.roles = [...new Set(Object.values(assignment))];
+    game.setup.bluffs = ["investigator", "grandmother", "balloonist"];
+    const dealt = engine.dealGame(game, { assignment });
+    if (!dealt.ok) return { ok: false, step: "deal", detail: dealt };
+    engine.autoSecrets(game);
+    game.phase = "seat";
+    const begun = engine.startNight(game);
+    if (!begun.ok) return { ok: false, step: "startNight", detail: begun };
+    const replaced = store.replaceState(game);
+    if (!replaced.ok) return { ok: false, step: "replace", detail: replaced };
+    dispatchEvent(new PopStateEvent("popstate"));
+    return { ok: true };
+  });
+  assert.equal(seeded.ok, true, JSON.stringify(seeded));
+  await route("/table");
+  await settled();
+
+  const currentRole = () =>
+    page.evaluate(async () => {
+      const { engine, store } = await window.PG_MODULES();
+      return engine.currentStep(store.state)?.roleId ?? null;
+    });
+  for (let guard = 0; guard < 12 && (await currentRole()) !== "widow"; guard += 1)
+    await advanceFixtureStep();
+  assert.equal(await currentRole(), "widow", "the Widow is the first role step");
+
+  await page.locator('[data-target][data-id="5"]').click();
+  await page.locator('[data-act="complete"]').click();
+  await page.waitForSelector("[data-widow-know]");
+  const knowOptions = await page
+    .locator("[data-widow-know] option")
+    .evaluateAll((options) =>
+      options.map((option) => (option as HTMLOptionElement).value).filter(Boolean),
+    );
+  assert.ok(knowOptions.includes("4"), "the good-player select includes the Fortune Teller");
+  assert.equal(knowOptions.includes("1"), false, "the Widow cannot name herself");
+  assert.equal(knowOptions.includes("7"), false, "an evil player is not offered");
+  assert.equal(
+    await page.locator('[data-act="step-confirm"]').isDisabled(),
+    true,
+    "the Widow step waits for the good-player call",
+  );
+  await page.locator("[data-widow-know]").selectOption("4");
+  assert.equal(
+    await page.locator('[data-act="step-confirm"]').isDisabled(),
+    false,
+    "the Widow step becomes confirmable",
+  );
+  await page.locator('[data-act="show-grimoire"]').click();
+  await page.waitForSelector('[data-grimoire-seat="1"]');
+  assert.equal(
+    await page.locator("[data-grimoire-seat]").count(),
+    7,
+    "the Grimoire shows all seats",
+  );
+  await page.locator('[data-act="hide-grimoire"]').click();
+  await page.waitForSelector("[data-grimoire-seat]", { state: "detached" });
+  await page.locator('[data-act="complete"]').click();
+  await page.waitForSelector('[data-act="step-confirm"]');
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  const widow = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const step = store.state.night.queue.find((entry) => entry.roleId === "widow");
+    return {
+      done: step?.done,
+      know: step?.result?.knowId,
+      poison: store.state.effects.find((effect) => effect.widow === true)?.targetId,
+    };
+  });
+  assert.equal(widow.done, true, "the Widow step completed");
+  assert.equal(widow.know, "4", "the chosen good player is recorded");
+  assert.equal(widow.poison, "5", "the chosen player is poisoned");
+
+  assert.equal(await currentRole(), "amnesiac", "the Amnesiac reminder follows");
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  assert.equal(await currentRole(), "chef", "the remaining first-night steps follow");
+  await finishNight();
+
+  await route("/table");
+  if (await page.locator('[data-act="dawn-dismiss"]').count())
+    await page.locator('[data-act="dawn-dismiss"]').click();
+  if (!(await page.locator('[data-amnesiac-panel="2"]').count())) await openDayHelp();
+  const amnesiac = page.locator('[data-amnesiac-panel="2"]');
+  await amnesiac.waitFor();
+  assert.equal(
+    await amnesiac.locator("input, select, button").count(),
+    0,
+    "the Amnesiac panel is a reminder, not a recording form",
+  );
+  assert.equal(
+    await page.evaluate(
+      async () => (await window.PG_MODULES()).store.state.players["2"].used.amnesiacDay,
+    ),
+    undefined,
+    "the Amnesiac reminder records nothing",
+  );
+  await page.keyboard.press("Escape");
+  await settled();
+
+  await page.locator('[data-seat-open="4"]').click();
+  await page.waitForSelector("[data-player-sheet]");
+  await page.locator('[data-act="player-execute"]').click();
+  await executeNow();
+  await page.waitForSelector("[data-executed]");
+  const cannibal = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    return {
+      ability: store.state.players["3"].used.cannibalAbility,
+      dead: store.state.players["4"].alive === false,
+      amnesiac: store.state.players["2"].used,
+    };
+  });
+  assert.equal(cannibal.ability, "fortuneteller", "the Cannibal gains the executed ability");
+  assert.equal(cannibal.dead, true, "the executed Fortune Teller dies");
+  assert.equal(cannibal.amnesiac.amnesiacDay, undefined);
+  assert.equal(cannibal.amnesiac.amnesiacGuess, undefined);
+  assert.equal(cannibal.amnesiac.amnesiacAccuracy, undefined);
+
+  await page.locator('[data-act="end-day"]').click();
+  await page.waitForFunction(async () => (await window.PG_MODULES()).store.state.phase === "night");
+  for (let guard = 0; guard < 12 && (await currentRole()) !== "fortuneteller"; guard += 1)
+    await advanceFixtureStep();
+  assert.equal(await currentRole(), "fortuneteller", "the Cannibal wakes with the borrowed step");
+  await page.locator('[data-target][data-id="2"]').click();
+  await page.locator('[data-target][data-id="5"]').click();
+  await page.locator('[data-act="complete"]').click();
+  await page.waitForSelector("[data-step-sheet]");
+  const names = await page.evaluate(() => {
+    const roles = (window.PG?.roles ?? []) as Array<{ id: string; name: string }>;
+    return {
+      fortune: roles.find((role) => role.id === "fortuneteller")?.name ?? "",
+      cannibal: roles.find((role) => role.id === "cannibal")?.name ?? "",
+    };
+  });
+  assert.ok(names.fortune, "the catalog names the Fortune Teller");
+  const stepText = await page.locator("[data-step-sheet]").innerText();
+  assert.match(stepText, new RegExp(names.fortune), "the step sheet names the borrowed ability");
+  assert.equal(
+    stepText.includes(names.cannibal),
+    false,
+    "the borrowed-ability step sheet does not show the Cannibal",
+  );
+  await page.locator('[data-act="show-info"]').click();
+  await page.waitForSelector("[data-player-card-role]");
+  const cardTitle = await page.locator("[data-player-card-role]").innerText();
+  assert.match(cardTitle, new RegExp(names.fortune), "the night card names the borrowed ability");
+  assert.equal(
+    cardTitle.includes(names.cannibal),
+    false,
+    "the borrowed-ability card does not show the Cannibal",
+  );
+  await page.screenshot({ path: join(screenshots, "catfishing-cannibal-night2-390.png") });
+  await page.locator('[data-act="hide-card"]').click();
 }
 
 export const browserCases: BrowserCase[] = [
@@ -2129,6 +2341,8 @@ export const browserCases: BrowserCase[] = [
   { name: "mobile-bag-order", run: mobileBagOrder, focused: true },
   { name: "random-swap", run: randomTabSwap, focused: true },
   { name: "no-beta-labels", run: officialScriptsAreNotBeta, focused: true },
+  { name: "community-scenarios-setup", run: communityScenariosSetup, focused: true },
+  { name: "community-scenarios-sheet", run: communityScenariosSheet, focused: true },
   { name: "alvsal-setup", run: alVsAlScenarioPersists, focused: true },
   { name: "alvsal-surfaces-bag", run: alVsAlSurfacesBag, focused: true },
   { name: "alvsal-surfaces-home", run: alVsAlSurfacesHome, focused: true },
@@ -2208,7 +2422,9 @@ export const browserCases: BrowserCase[] = [
   { name: "bfcache-private-handoff", run: bfcachePrivateHandoffMasks, focused: true },
   { name: "reduced-motion", run: reducedMotionHome, focused: true },
   { name: "alvsal-360-locales", run: alVsAl360Locales, focused: true },
+  { name: "catfishing-playthrough", run: catfishingPlaythrough, focused: true },
   { name: "navigation-architecture", run: navigationArchitecture, focused: true },
+  { name: "player-back-guard", run: playerBackStaysOnHandoff, focused: true },
 ];
 
 const browserCaseByName = new Map<string, BrowserCase>();
@@ -5401,7 +5617,7 @@ async function mobileBagOrder() {
 async function officialScriptsAreNotBeta() {
   await page.setViewportSize({ width: 390, height: 844 });
   await route("/bag");
-  for (const id of ["tb", "bmr", "snv", "alvsal"]) {
+  for (const id of ["tb", "bmr", "snv", "alvsal", "chatastrophe", "comradedemon"]) {
     assert.doesNotMatch(
       (await page.locator(`[data-scenario="${id}"]`).innerText()) ?? "",
       /beta|бета/i,
@@ -5410,7 +5626,7 @@ async function officialScriptsAreNotBeta() {
   }
   await page.locator('[data-act="script"]').click();
   await page.waitForSelector(".script-modal");
-  for (const id of ["tb", "bmr", "snv", "alvsal"]) {
+  for (const id of ["tb", "bmr", "snv", "alvsal", "chatastrophe", "comradedemon"]) {
     const label = page.locator(`input[name="script-pick"][value="${id}"]`).locator("..");
     assert.doesNotMatch(
       await label.innerText(),
@@ -5420,6 +5636,131 @@ async function officialScriptsAreNotBeta() {
   }
   await page.keyboard.press("Escape");
   await settled();
+}
+
+// Chatastrophe and Comrade Demon are selectable sandbox scenarios: their
+// published rosters appear in the bag editor and a manual bag can start.
+async function communityScenariosSetup() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/bag");
+  await page.waitForSelector(".setup");
+  const count = await page.evaluate(
+    async () => (await window.PG_MODULES()).store.state.setup.count,
+  );
+  for (let current = count; current > 5; current -= 1) {
+    await page.locator('[data-count="-1"]').click();
+  }
+  for (let current = count; current < 5; current += 1) {
+    await page.locator('[data-count="1"]').click();
+  }
+  const scenarios = [
+    {
+      id: "chatastrophe",
+      name: "Chatastrophe",
+      roster: 12,
+      unsupported: ["highpriestess", "amnesiac", "goblin", "yaggababble", "lleech"],
+      bag: ["savant", "artist", "fisherman", "cerenovus", "lleech"],
+    },
+    {
+      id: "comradedemon",
+      name: "Comrade Demon",
+      roster: 13,
+      unsupported: ["noble", "nightwatchman", "lilmonsta"],
+      bag: ["investigator", "empath", "dreamer", "spy", "pukka"],
+    },
+  ] as const;
+  for (const scenario of scenarios) {
+    await page.locator('[data-act="script"]').click();
+    await page.waitForSelector(".script-modal");
+    await page.locator(`input[name="script-pick"][value="${scenario.id}"]`).check();
+    await page.locator('[data-act="apply-script"]').click();
+    await page.waitForSelector(".script-modal", { state: "detached" });
+    assert.match(
+      await page.locator(".setup-brand small").innerText(),
+      new RegExp(scenario.name, "i"),
+      `${scenario.name} is the active scenario`,
+    );
+    await page.locator('[data-tab="manual"]').click();
+    assert.equal(
+      await page.locator(".bag-role").count(),
+      scenario.roster,
+      `${scenario.name} lists its published roster`,
+    );
+    for (const id of scenario.unsupported) {
+      const role = page.locator(`.bag-role[data-role="${id}"]`);
+      assert.equal(await role.count(), 1, `${scenario.name} offers unsupported ${id}`);
+      assert.ok((await role.innerText()).trim().length > 0, `${id} renders its official data`);
+    }
+    while (await page.locator(".bag-role.is-on").count()) {
+      await page.locator(".bag-role.is-on").first().click();
+    }
+    for (const id of scenario.bag) {
+      const role = page.locator(`.bag-role[data-role="${id}"]`);
+      await role.scrollIntoViewIfNeeded();
+      await role.click();
+    }
+    await page.waitForFunction(() => {
+      const button = document.querySelector<HTMLButtonElement>('[data-act="deal"]');
+      return button !== null && !button.disabled;
+    });
+    assert.equal(
+      await page.locator(".bag-selected .bag-token").count(),
+      5,
+      `${scenario.name} accepts a five-player manual bag`,
+    );
+    await overflow();
+  }
+  await page.locator('[data-act="deal"]').click();
+  await page.waitForFunction(() => document.body.dataset.route === "player");
+  assert.ok((await page.locator(".player-view").count()) > 0, "the scenario starts the deal");
+  const started = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    return {
+      id: store.state.script?.id,
+      manualOnly: store.state.script?.manualOnly,
+      phase: store.state.phase,
+      queue: store.state.night.queue.length,
+    };
+  });
+  assert.equal(started.id, "comradedemon", "a community scenario starts as the active script");
+  assert.equal(started.manualOnly, false, "a community scenario is automatic");
+  assert.equal(started.phase, "deal");
+  assert.equal(started.queue, 0);
+  await overflow();
+}
+
+// The role sheet exposes both community scenario rosters; unsupported
+// characters show their official catalog text without a fake tips entry.
+async function communityScenariosSheet() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await sheetRouteFor(page, "/sheet/en");
+  for (const scenario of [
+    { id: "chatastrophe", count: 13, role: "goblin" },
+    { id: "comradedemon", count: 15, role: "lilmonsta" },
+  ]) {
+    await page.locator(`[data-scenario="${scenario.id}"]`).click();
+    await page.waitForFunction(
+      (count) => document.querySelectorAll(".sheet-role").length === count,
+      scenario.count,
+    );
+    assert.equal(
+      await page.locator(`.sheet-role[data-role-id="${scenario.role}"]`).count(),
+      1,
+      `${scenario.id} lists ${scenario.role}`,
+    );
+    assert.ok(
+      (
+        (await page.locator(`.sheet-role[data-role-id="${scenario.role}"]`).innerText()) ?? ""
+      ).trim().length > 0,
+      `${scenario.role} shows its official data`,
+    );
+    assert.equal(
+      await page.locator(`[data-role-tips="${scenario.role}"]`).count(),
+      1,
+      `${scenario.role} has its tips button`,
+    );
+  }
+  await overflow();
 }
 
 // #481: the scenario must survive a reload as the active script, offer
@@ -5432,6 +5773,7 @@ async function alVsAlScenarioPersists() {
   await page.locator('[data-act="script"]').click();
   await page.waitForSelector(".script-modal");
   await page.locator('input[name="script-pick"][value="alvsal"]').check();
+  page.once("dialog", (dialog) => dialog.accept());
   await page.locator('[data-act="apply-script"]').click();
   await page.waitForSelector(".script-modal", { state: "detached" });
   assert.match(await page.locator(".setup-brand small").innerText(), /AL VS AL 2\.3/i);
@@ -5458,8 +5800,8 @@ async function alVsAlScenarioPersists() {
   await settled();
 }
 
-// #816 F-07: the custom manual picker and pool editor list all 82 implemented
-// characters, including the ten carousel roles, while official scripts stay
+// #816 F-07: the custom manual picker and pool editor list all 92 implemented
+// characters, including the twenty carousel roles, while official scripts stay
 // scoped to their own role pool.
 async function alVsAlSurfacesBag() {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -5486,8 +5828,8 @@ async function alVsAlSurfacesBag() {
   await page.locator('[data-tab="manual"]').click();
   assert.equal(
     await page.locator(".bag-role").count(),
-    82,
-    "the custom manual picker lists all 82 implemented characters",
+    92,
+    "the custom manual picker lists all 92 implemented characters",
   );
   for (const id of ["harpy", "marionette", "alhadikhia", "general"]) {
     assert.equal(
@@ -5509,8 +5851,8 @@ async function alVsAlSurfacesBag() {
   await page.locator('[data-act="edit-pool"]').click();
   assert.equal(
     await page.locator(".bag-role").count(),
-    82,
-    "the custom pool editor lists all 82 implemented characters",
+    92,
+    "the custom pool editor lists all 92 implemented characters",
   );
   const pooledHarpy = page.locator('.bag-role[data-role="harpy"]');
   await pooledHarpy.scrollIntoViewIfNeeded();
@@ -5713,8 +6055,8 @@ async function alVsAlSurfacesHelp() {
       assert.doesNotMatch(text, /\bsystem\.[a-z]/i, lang + ": /help shows no raw system.* keys");
       assert.equal(
         await page.locator(".help-role").count(),
-        82,
-        lang + ": /help lists all 82 implemented roles",
+        92,
+        lang + ": /help lists all 92 implemented roles",
       );
       const roles = await page.locator(".help-roles").innerText();
       for (const id of ["harpy", "marionette", "alhadikhia", "general"] as const) {
@@ -5912,7 +6254,7 @@ async function harpyMadness() {
   assert.equal(await card.getAttribute("data-madness-status"), "pending");
   assert.match(
     await card.innerText(),
-    /убедить|is mad|inandırmalıdır/i,
+    /убедить|must convince|inandırmalıdır/i,
     "the Harpy condition is translated",
   );
   await card.locator('[data-madness-kill="3"]').click();
@@ -11289,6 +11631,61 @@ async function playerCardHasNoCountdown() {
   await page.clock.resume();
 }
 
+// Audit S1: a player holding the device must not reach the Storyteller console
+// with the browser or system Back. The handoff keeps a buffer history entry so
+// Back stays on `/player`; the confirmed Return control is the way out.
+async function playerBackStaysOnHandoff() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seed(7, "deal");
+  await route("/table");
+  await route("/player");
+  await page.waitForSelector("[data-seat]");
+  const back = async () => {
+    await page.evaluate(() => history.back());
+    await page.waitForTimeout(250);
+    await settled();
+  };
+  const state = () =>
+    page.evaluate(() => ({
+      route: document.body.dataset.route,
+      path: location.pathname,
+      console: document.querySelectorAll('[data-act="menu"]').length,
+    }));
+  await back();
+  let after = await state();
+  assert.equal(after.route, "player", "the first Back stays on the handoff");
+  assert.ok(after.path.endsWith("/player"), "Back keeps the handoff URL: " + after.path);
+  assert.equal(after.console, 0, "Back does not render the Storyteller console");
+  await back();
+  after = await state();
+  assert.equal(after.route, "player", "a repeated Back stays on the handoff");
+
+  await page.reload();
+  await page.waitForSelector("[data-seat]");
+  await back();
+  after = await state();
+  assert.equal(after.route, "player", "Back after a reload stays on the handoff");
+  assert.equal(after.console, 0, "Back after a reload does not render the console");
+
+  await page.locator('[data-act="back"]').click();
+  await page.locator('[data-act="back-confirm"]').click();
+  await page.waitForFunction(() => document.body.dataset.route === "table");
+  await settled();
+  assert.equal(
+    await page.evaluate(() => document.body.dataset.route),
+    "table",
+    "the confirmed Return control still reaches the table",
+  );
+
+  await page.goto(new URL("table", url).href);
+  await page.waitForSelector('body[data-route="table"]');
+  assert.equal(
+    await page.evaluate(() => document.body.dataset.route),
+    "table",
+    "a direct link to the table still loads the table",
+  );
+}
+
 // Storefront r384: `/` is the welcome page. At 390 px the language switch
 // works, the yellow action opens the setup route, a saved game continues into
 // the table, and the page never scrolls sideways.
@@ -11358,7 +11755,11 @@ async function storefrontWelcomeAt390() {
   await page.setViewportSize({ width: 1440, height: 900 });
   await overflow();
   const sheets = page.locator("main article a");
-  assert.equal(await sheets.count(), 4, "the three editions and the Al vs Al scenario are listed");
+  assert.equal(
+    await sheets.count(),
+    7,
+    "the three editions and four community scenarios are listed",
+  );
   for (let index = 0; index < 3; index++) {
     const box = await sheets.nth(index).boundingBox();
     assert.ok(
@@ -11379,6 +11780,23 @@ async function storefrontWelcomeAt390() {
     alvsalBox && alvsalBox.height >= 44 && alvsalBox.y + alvsalBox.height <= 900,
     "the Al vs Al scenario is visible and tappable",
   );
+  for (const [index, id, name] of [
+    [4, "chatastrophe", "Chatastrophe"],
+    [5, "comradedemon", "Comrade Demon"],
+    [6, "catfishing", "Catfishing"],
+  ] as const) {
+    const card = sheets.nth(index);
+    const text = (await card.innerText()).toLowerCase();
+    assert.ok(text.includes(name.toLowerCase()), `${name} scenario is listed`);
+    assert.equal(text.includes("beta"), false, `${name} shows no beta label`);
+    assert.ok(
+      ((await card.getAttribute("href")) ?? "").endsWith("/bag"),
+      `${name} opens the setup`,
+    );
+    const box = await card.boundingBox();
+    assert.ok(box && box.height >= 44, `${name} is tappable`);
+    assert.equal(await card.getAttribute("data-scenario-card"), id);
+  }
   await page.screenshot({ path: join(screenshots, "storefront-welcome-en-1440.png") });
   await page.setViewportSize({ width: 390, height: 844 });
 
@@ -13123,8 +13541,8 @@ async function legacyScriptSwitching() {
   assert.match(await page.locator(".setup-brand small").innerText(), /browser script/i);
   assert.equal(
     await page.locator(".bag-role").count(),
-    82,
-    "custom mode exposes the full 82-role catalog",
+    92,
+    "custom mode exposes the full 92-role catalog",
   );
   const shownRoles = await page
     .locator(".bag-role")

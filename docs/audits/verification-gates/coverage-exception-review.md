@@ -1,7 +1,7 @@
 # Coverage exception review register (#823)
 
 This record reviews the unresolved coverage exceptions: the official rules
-whose trace status is `ROLE_LEVEL_ONLY` (105) or `ENGINE_PARTIAL` (29), and the
+whose trace status is `ROLE_LEVEL_ONLY` (105) or `ENGINE_PARTIAL` (32), and the
 UI exceptions in `ui-rule-exceptions.json` (99) and
 `ui-contract-exceptions.json` (10). The current tree has 109 UI exceptions,
 not 111: #816 removed the stale `UI-072` exception after the AL VS AL `/help`
@@ -49,20 +49,21 @@ Counts below come from each row's `review.disposition` and `review.risk`.
 | `tb.json` | 12 | 6 non-mechanical; 6 out-of-scope | 12 low |
 | `bmr.json` | 19 | 15 non-mechanical; 3 evidence-mapped; 1 out-of-scope | 16 low; 3 medium |
 | `snv.json` | 52 | 25 non-mechanical; 21 evidence-mapped; 6 out-of-scope | 31 low; 21 medium |
-| `carousel.json` | 6 | 6 evidence-mapped | 6 medium |
+| `carousel.json` | 9 | 9 evidence-mapped | 6 medium; 3 low pending owner review |
 | `shared.json` | 45 | 31 non-mechanical; 9 evidence-mapped; 5 out-of-scope | 36 low; 9 medium |
 | `ui-rule-exceptions.json` | 99 | 82 shared-surface; 13 missing-screen-test; 4 app-internal-surface | 82 low; 17 medium |
 | `ui-contract-exceptions.json` | 10 | 10 missing-screen-test | 10 medium |
 
-The 134 official entries equal the trace count (`ROLE_LEVEL_ONLY` 105 +
-`ENGINE_PARTIAL` 29): 77 `non-mechanical`, 39 `evidence-mapped` and 18
-`out-of-scope`. There are zero `mechanical-gap` rows. The 109 UI entries are
+The 137 official entries equal the trace count (`ROLE_LEVEL_ONLY` 105 +
+`ENGINE_PARTIAL` 32): 77 `non-mechanical`, 42 `evidence-mapped` and 18
+`out-of-scope`. The three Catfishing host-choice rows await owner review. There
+are zero `mechanical-gap` rows. The 109 UI entries are
 99 verified engine rules without a dedicated UI contract plus 10 contracts
 without behavioral evidence.
 
 ## Owner decision and independent review status
 
-All 243 remaining rows are **independently reviewed and owner-approved**
+The 243 rows reviewed under #825 are **independently reviewed and owner-approved**
 (`review.independentReview: "approved"`, `review.ownerApproval: "approved"`,
 `review.ownerReference: "https://github.com/hose1021/grimoria/issues/825#issuecomment-7778022131"`,
 `decidedBy: "Owner approval 2026-12-16 (#825 comment 7778022131)"`). The

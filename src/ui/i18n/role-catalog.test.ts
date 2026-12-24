@@ -42,7 +42,7 @@ test("the role catalogs carry every supported ability (SYS-I18N-02)", () => {
   }
 });
 
-test("the role catalogs name all 82 implemented characters, including carousel roles", () => {
+test("the role catalogs name all 92 implemented characters, including carousel roles", () => {
   for (const [locale, roles] of Object.entries(catalogs)) {
     for (const id of [...SUPPORTED_ROLES, ...CAROUSEL_ROLE_IDS]) {
       const role = roles.get(id);

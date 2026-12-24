@@ -1,7 +1,7 @@
 // Core command surface: what a caller composes, what the engine receives, and
 // the runtime shadow of both. Pure: no DOM, no storage, no React.
 
-import type { ArtistAnswer, SavantDelivery } from "../model/types.ts";
+import type { AmnesiacAccuracy, ArtistAnswer, SavantDelivery } from "../model/types.ts";
 
 export const COMMAND_TYPES = [
   "startNight",
@@ -24,10 +24,12 @@ export const COMMAND_TYPES = [
   "endDay",
   "useSlayer",
   "gossipStatement",
+  "goblinClaim",
   "jugglerGuess",
   "artistQuestion",
   "fishermanAdvice",
   "alsaahirGuess",
+  "amnesiacGuess",
   "savantVisit",
   "recordAbnormal",
   "moonchildChoice",
@@ -77,6 +79,7 @@ export interface StepOptions {
   resurrectId?: string | null;
   roleId?: string | null;
   drunkId?: string | null;
+  knowId?: string | null;
   liveChoices?: Record<string, boolean>;
 }
 
@@ -179,6 +182,7 @@ export interface CommandPayloads {
     resurrectId?: string | null;
     roleId?: string | null;
     drunkId?: string | null;
+    knowId?: string | null;
     deathIds?: string[];
     poisonId?: string | null;
     liveChoices?: Record<string, boolean>;
@@ -206,6 +210,7 @@ export interface CommandPayloads {
   endDay: Record<string, never>;
   useSlayer: { slayerId: string; targetId: string; options?: SlayerOptions };
   gossipStatement: { truth: boolean };
+  goblinClaim: { playerId: string };
   jugglerGuess: {
     actorId?: string;
     guesses?: Array<{ playerId: string; roleId: string }>;
@@ -215,6 +220,7 @@ export interface CommandPayloads {
   artistQuestion: { playerId: string; question: string; answer: ArtistAnswer };
   fishermanAdvice: { playerId: string; advice: string };
   alsaahirGuess: { playerId: string; minionIds: string[]; demonIds: string[] };
+  amnesiacGuess: { playerId: string; guess: string; accuracy: AmnesiacAccuracy };
   savantVisit: { playerId: string } & SavantDelivery;
   recordAbnormal: { playerId: string; reason: string };
   moonchildChoice: { targetId: string };
@@ -324,6 +330,7 @@ export const PAYLOAD_SCHEMA = {
     resurrectId: nullableString,
     roleId: nullableString,
     drunkId: nullableString,
+    knowId: nullableString,
     deathIds: stringArray,
     poisonId: nullableString,
     liveChoices: object,
@@ -355,6 +362,7 @@ export const PAYLOAD_SCHEMA = {
   endDay: {},
   useSlayer: { slayerId: requiredString, targetId: requiredString, options: object },
   gossipStatement: { truth: ["boolean", true] },
+  goblinClaim: { playerId: requiredString },
   jugglerGuess: { actorId: string, guesses: ["guess-array"], playerId: string, roleId: string },
   artistQuestion: {
     playerId: requiredString,
@@ -369,6 +377,11 @@ export const PAYLOAD_SCHEMA = {
     playerId: requiredString,
     minionIds: ["string-array", true],
     demonIds: ["string-array", true],
+  },
+  amnesiacGuess: {
+    playerId: requiredString,
+    guess: requiredString,
+    accuracy: requiredString,
   },
   savantVisit: {
     playerId: requiredString,

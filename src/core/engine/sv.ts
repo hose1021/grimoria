@@ -1,7 +1,8 @@
 import { nightOrderRank } from "../model/night-order.ts";
 import { scriptRunsAutomatically } from "../model/script-definition.ts";
 import { buildBmrNightQueue } from "./bmr.ts";
-import { makeRoleStep } from "./shared-role-step.ts";
+import { clearCannibalState } from "./cannibal.ts";
+import { carouselKeyIndex, makeRoleStep } from "./shared-role-step.ts";
 import { jugglerRecordFor } from "../model/juggler.ts";
 import type {
   DeadAt,
@@ -58,6 +59,7 @@ import {
 } from "../model/rules.ts";
 
 import {
+  cannibalAbilityOf,
   effectiveRoleId,
   hasAbility,
   livingPlayers,
@@ -767,10 +769,11 @@ function requeueForCharacter(
     if (mixed && spec.conditional) return;
     const actor = nightActor(spec, state, night, player, version, true);
     if (!actor || (mixed && actor.id !== player.id)) return;
+    const keyIndex = edition === "carousel" ? carouselKeyIndex(roleId, night, index) : index;
     step =
       edition === "snv"
         ? makeStep(state, index, roleId, actor, { ...spec })
-        : makeRoleStep(state, index, roleId, actor, spec.extra?.(state, night));
+        : makeRoleStep(state, keyIndex, roleId, actor, spec.extra?.(state, night));
   }
   if (!step) return;
   step.order = rank;
@@ -813,6 +816,7 @@ export function replaceCharacter(
   player.roleId = roleId;
   player.shownRoleId = roleId;
   player.used = player.used || {};
+  clearCannibalState(state, player);
   if (roleId === "goon" && options.cause === "pithag") {
     // Pit-Hag r3326 + Goon r3286 jinx: only a Goon the Pit-Hag creates from an
     // evil player is barred from turning good through its own ability.
@@ -882,6 +886,7 @@ function swapCharacters(
     player.shownRoleId = roleId;
     if (options.alignments) player.team = team;
     player.used = player.used || {};
+    clearCannibalState(state, player);
     delete player.used.goonFromEvil;
     if (roleId !== "philosopher") delete player.used.philosopherAbility;
     else delete player.used.philosopher;
@@ -969,7 +974,9 @@ export function buildSvNightQueue(
     // change: the dead old Demon and the living new one. The living holder is
     // the one that wakes.
     const holders = orderedPlayers(state).filter((player) =>
-      roleTeam(roleId) === "demon" ? player.roleId === roleId : effectiveRoleId(player) === roleId,
+      roleTeam(roleId) === "demon"
+        ? player.roleId === roleId
+        : effectiveRoleId(player) === roleId || cannibalAbilityOf(player) === roleId,
     );
     const candidate =
       roleTeam(roleId) === "demon"

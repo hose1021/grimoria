@@ -1,5 +1,6 @@
 import type {
   Alignment,
+  AmnesiacAccuracy,
   ArtistAnswer,
   DeadAt,
   Death,
@@ -38,6 +39,8 @@ export interface AbilityContext {
    * named nobody; the command path checks the answer against the step.
    */
   readonly drunkId: string | null;
+  /** The good player the Widow's Storyteller wakes to learn a Widow is in play. */
+  readonly knowId?: string | null;
   /** True when the effect graph says the actor is drunk or poisoned now. */
   readonly impaired: boolean;
   /** The night the step resolves in. */
@@ -99,6 +102,10 @@ export type RoleEffect =
    * delayed death clears it.
    */
   | { readonly kind: "poison"; readonly playerId: string }
+  /** A poison with no expiry, owned by the acting ability while it works. */
+  | { readonly kind: "lasting-poison"; readonly playerId: string }
+  /** An indefinite poison that ends when the acting Widow dies or is impaired. */
+  | { readonly kind: "widow-poison"; readonly playerId: string }
   /** A death that waits until the named night. */
   | { readonly kind: "delay-death"; readonly playerId: string; readonly resolveAtNight: number }
   /** Hold a pending death; `resumeOnHealthy` makes the source's recovery release it. */
@@ -260,6 +267,7 @@ export type DayActionKind =
   | "artist-question"
   | "fisherman-advice"
   | "alsaahir-guess"
+  | "amnesiac-guess"
   | "savant-visit"
   | "juggler-guess"
   | "gossip-statement"
@@ -272,7 +280,12 @@ export interface DayContext {
   readonly actorId: string;
   readonly action: Exclude<
     DayActionKind,
-    "artist-question" | "fisherman-advice" | "alsaahir-guess" | "savant-visit" | "juggler-guess"
+    | "artist-question"
+    | "fisherman-advice"
+    | "alsaahir-guess"
+    | "amnesiac-guess"
+    | "savant-visit"
+    | "juggler-guess"
   >;
   readonly targetIds: readonly string[];
   readonly targetId: string;
@@ -317,6 +330,21 @@ export interface AlsaahirGuessContext {
 export type AlsaahirGuessDecision =
   | { readonly ok: true; readonly minionIds: string[]; readonly demonIds: string[] }
   | { readonly ok: false; readonly errorCode: "error.84" | "error.85"; readonly error: string };
+
+/** Facts for the Amnesiac's once-per-day private guess and its accuracy answer. */
+export interface AmnesiacGuessContext {
+  readonly spentToday: boolean;
+  readonly guess: string;
+  readonly accuracy: string;
+}
+
+export type AmnesiacGuessDecision =
+  | { readonly ok: true; readonly guess: string; readonly accuracy: AmnesiacAccuracy }
+  | {
+      readonly ok: false;
+      readonly errorCode: "error.89" | "error.90" | "error.91";
+      readonly error: string;
+    };
 
 /** Facts that determine the information a Savant can receive. */
 export interface SavantInformationContext {
@@ -378,6 +406,7 @@ export interface WinContext {
   /** The player's real alignment; a registration never changes it. */
   teamOf(playerId: string): Alignment | null;
   hasPlayer(playerId: string): boolean;
+  goblinClaimedToday(playerId: string): boolean;
 }
 
 export type WinDecision =
@@ -674,6 +703,11 @@ export type RoleCapability =
       readonly kind: "day-action";
       readonly action: "alsaahir-guess";
       readonly resolve: (context: AlsaahirGuessContext) => AlsaahirGuessDecision;
+    }
+  | {
+      readonly kind: "day-action";
+      readonly action: "amnesiac-guess";
+      readonly resolve: (context: AmnesiacGuessContext) => AmnesiacGuessDecision;
     }
   | {
       readonly kind: "day-action";

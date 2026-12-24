@@ -1,5 +1,5 @@
 import { ALL_ROLES } from "../../model/rules.ts";
-import { effectiveRoleId, executionDeathForDay, livingPlayers } from "../../model/state.ts";
+import { executionDeathForDay, hasAbility, livingPlayers } from "../../model/state.ts";
 import type { RoleModule } from "../types.ts";
 
 export const role = {
@@ -16,9 +16,7 @@ export const role = {
         infoKind: "character",
         actor(state, night) {
           if (!executionDeathForDay(state, night - 1)) return null;
-          return (
-            livingPlayers(state).find((player) => effectiveRoleId(player) === "undertaker") ?? null
-          );
+          return livingPlayers(state).find((player) => hasAbility(player, "undertaker")) ?? null;
         },
         extra(state, night) {
           const death = executionDeathForDay(state, night - 1);

@@ -3,8 +3,17 @@
 // Styling is Tailwind only; `css/sheet.css` is gone. The legacy class names
 // remain as inert hooks for the browser checks.
 import { useEffect, useState } from "react";
-import { COMPOSITION } from "../../core/model/rules.ts";
-import { AL_VS_AL_ROLES, alVsAlScript } from "../../core/model/scripts.ts";
+import { COMPOSITION, isSupportedRole } from "../../core/model/rules.ts";
+import {
+  AL_VS_AL_ROLES,
+  CATFISHING_ROLES,
+  CHATASTROPHE_ROLES,
+  COMRADE_DEMON_ROLES,
+  alVsAlScript,
+  catfishingScript,
+  chatastropheScript,
+  comradeDemonScript,
+} from "../../core/model/scripts.ts";
 import type { Role } from "../../core/model/types.ts";
 import { RoleCard } from "../components/arcane/role-card.tsx";
 import { ArcaneAppBar } from "../components/arcane/app-bar.tsx";
@@ -21,22 +30,40 @@ import {
 
 type ScenarioKey = SheetScenario;
 
-const SHEET_IDS = SCENARIO_ROLES.all.concat(AL_VS_AL_ROLES, ALL_TRAVELLER_IDS);
+const SHEET_IDS = SCENARIO_ROLES.all.concat(
+  AL_VS_AL_ROLES,
+  CHATASTROPHE_ROLES,
+  COMRADE_DEMON_ROLES,
+  CATFISHING_ROLES,
+  ALL_TRAVELLER_IDS,
+);
 
 // The sheet filter is a reading preference: it never touches game setup.
-const SCENARIO_ORDER: readonly ScenarioKey[] = ["tb", "bmr", "snv", "alvsal", "all"];
+const SCENARIO_ORDER: readonly ScenarioKey[] = [
+  "tb",
+  "bmr",
+  "snv",
+  "alvsal",
+  "chatastrophe",
+  "comradedemon",
+  "catfishing",
+  "all",
+];
 const SCENARIO_LABELS: Record<ScenarioKey, string> = {
   tb: "sheetScenarioTb",
   bmr: "sheetScenarioBmr",
   snv: "sheetScenarioSnv",
-  // The script title reads the same in every language, so it is not a locale key.
+  // The script titles read the same in every language, so they are not locale keys.
   alvsal: alVsAlScript().name,
+  chatastrophe: chatastropheScript().name,
+  comradedemon: comradeDemonScript().name,
+  catfishing: catfishingScript().name,
   all: "sheetScenarioAll",
 };
 const SCENARIO_KEY = "pg.sheetScenario";
 const TRAVELLERS_KEY = "pg.sheetTravellers";
 
-const TEAMS = ["townsfolk", "outsider", "minion", "demon"] as const;
+const TEAMS = ["townsfolk", "outsider", "minion", "demon", "fabled"] as const;
 
 const TEAM_BORDER: Record<string, string> = {
   townsfolk: "data-[team=townsfolk]:border-l-townsfolk",
@@ -44,6 +71,7 @@ const TEAM_BORDER: Record<string, string> = {
   minion: "data-[team=minion]:border-l-minion",
   demon: "data-[team=demon]:border-l-demon",
   traveller: "data-[team=traveller]:border-l-traveller",
+  fabled: "data-[team=fabled]:border-l-edge",
 };
 const TEAM_DOT: Record<string, string> = {
   townsfolk: "group-data-[team=townsfolk]:bg-townsfolk",
@@ -51,12 +79,14 @@ const TEAM_DOT: Record<string, string> = {
   minion: "group-data-[team=minion]:bg-minion",
   demon: "group-data-[team=demon]:bg-demon",
   traveller: "group-data-[team=traveller]:bg-traveller",
+  fabled: "group-data-[team=fabled]:bg-muted",
 };
 const TEAM_TEXT: Record<string, string> = {
   townsfolk: "text-townsfolk",
   outsider: "text-outsider",
   minion: "text-minion",
   demon: "text-demon",
+  fabled: "text-muted",
 };
 
 // All three scenarios use the same setup sheet counts, so one table serves
@@ -91,7 +121,14 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
     const saved = ports.prefs.read(SCENARIO_KEY);
     if (saved && Object.hasOwn(SCENARIO_ROLES, saved)) return saved as ScenarioKey;
     const scriptId = game.state.script?.id;
-    return scriptId === "bmr" || scriptId === "snv" || scriptId === "alvsal" ? scriptId : "tb";
+    return scriptId === "bmr" ||
+      scriptId === "snv" ||
+      scriptId === "alvsal" ||
+      scriptId === "chatastrophe" ||
+      scriptId === "comradedemon" ||
+      scriptId === "catfishing"
+      ? scriptId
+      : "tb";
   });
   const scenario = edition ?? preferredScenario;
   const [showTravellers, setShowTravellers] = useState(
@@ -349,18 +386,20 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
                         mode="compact"
                         className="h-full transition-colors hover:border-brass/50"
                         action={
-                          <button
-                            type="button"
-                            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center whitespace-nowrap rounded-sm border border-edge-2 px-2 py-1 text-[10px] font-medium uppercase tracking-[.06em] text-muted transition-colors hover:border-amber-dim hover:text-accent-text"
-                            data-role-tips={role.id}
-                            aria-haspopup="dialog"
-                            aria-label={ports.strings.t("sheetTipsTitle", {
-                              role: role.name,
-                            })}
-                            onClick={() => setTipsFor(role)}
-                          >
-                            {ports.strings.t("sheetTips")}
-                          </button>
+                          isSupportedRole(role.id) ? (
+                            <button
+                              type="button"
+                              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center whitespace-nowrap rounded-sm border border-edge-2 px-2 py-1 text-[10px] font-medium uppercase tracking-[.06em] text-muted transition-colors hover:border-amber-dim hover:text-accent-text"
+                              data-role-tips={role.id}
+                              aria-haspopup="dialog"
+                              aria-label={ports.strings.t("sheetTipsTitle", {
+                                role: role.name,
+                              })}
+                              onClick={() => setTipsFor(role)}
+                            >
+                              {ports.strings.t("sheetTips")}
+                            </button>
+                          ) : undefined
                         }
                       />
                     </div>

@@ -14,6 +14,13 @@ import { scriptNightOrder } from "../script-night.ts";
 import { useGame } from "../store/use-game.ts";
 import { APP_VERSION } from "../version.ts";
 
+const CUSTOM_SCRIPTS_EMBLEM: Record<string, string> = {
+  alvsal: "alhadikhia",
+  chatastrophe: "cerenovus",
+  comradedemon: "pukka",
+  catfishing: "widow",
+};
+
 const EDITIONS = [
   { id: "tb", name: "sheetScenarioTb", emblem: "imp" },
   { id: "bmr", name: "sheetScenarioBmr", emblem: "zombuul" },
@@ -229,7 +236,7 @@ export function HomeScreen() {
                 );
               })}
               {OFFICIAL_SCRIPTS.filter((entry) => entry.edition === "custom").map((entry) => {
-                const role = ports.roles.byId(entry.id === "alvsal" ? "alhadikhia" : "");
+                const role = ports.roles.byId(CUSTOM_SCRIPTS_EMBLEM[entry.id] ?? "");
                 return (
                   <article key={entry.id} className="bg-crypt">
                     <a

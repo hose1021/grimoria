@@ -41,12 +41,12 @@ Demons: [Fang Gu](roles/fanggu.md), [No Dashii](roles/nodashii.md), [Vigormortis
 
 ## AL VS AL 2.3 (carousel)
 
-The ten carousel characters below join fourteen core characters in the bundled AL VS AL 2.3 scenario; each role file carries its pinned wiki revision. The roster and support counts are in [rules-matrix.md](../rules-matrix.md#carousel).
+The thirteen carousel characters below join the bundled AL VS AL 2.3 (14 core roles) and Catfishing (25 roles and five recommended Travellers) scenarios; each role file carries its pinned wiki revision. The roster and support counts are in [rules-matrix.md](../rules-matrix.md#carousel).
 
-Townsfolk: [Alsaahir](roles/alsaahir.md), [Balloonist](roles/balloonist.md), [Banshee](roles/banshee.md), [Bounty Hunter](roles/bountyhunter.md), [Fisherman](roles/fisherman.md), [General](roles/general.md)
+Townsfolk: [Alsaahir](roles/alsaahir.md), [Amnesiac](roles/amnesiac.md), [Balloonist](roles/balloonist.md), [Banshee](roles/banshee.md), [Bounty Hunter](roles/bountyhunter.md), [Cannibal](roles/cannibal.md), [Fisherman](roles/fisherman.md), [General](roles/general.md), [High Priestess](roles/highpriestess.md), [Nightwatchman](roles/nightwatchman.md), [Noble](roles/noble.md)
 
 Outsiders: [Plague Doctor](roles/plaguedoctor.md)
 
-Minions: [Harpy](roles/harpy.md), [Marionette](roles/marionette.md)
+Minions: [Goblin](roles/goblin.md), [Harpy](roles/harpy.md), [Marionette](roles/marionette.md), [Widow](roles/widow.md)
 
-Demons: [Al-Hadikhia](roles/alhadikhia.md)
+Demons: [Al-Hadikhia](roles/alhadikhia.md), [Lil' Monsta](roles/lilmonsta.md), [Lleech](roles/lleech.md), [Yaggababble](roles/yaggababble.md)

@@ -6,6 +6,22 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-24
+
+### Added
+
+- Bundle the community Teensyville scenarios Chatastrophe and Comrade Demon with engine modules for every role, including High Priestess, Noble, Amnesiac, Nightwatchman, Goblin, Yaggababble, Lleech and Lil' Monsta. Both scenarios run automatically as host-choice scripts, and Fabled Sentinel and Revolutionary stay outside the seat pool.
+- Show the Chatastrophe and Comrade Demon rosters as role-sheet tabs with their catalogued names, teams and abilities, including the Fabled Sentinel and Revolutionary rows; each carousel role now has its night step, rule dossier, reference entry and tips.
+- Add the eight new characters to the character picker, reference, rule matrix, night order, setup rules and localized catalogs.
+- Implement the bundled Catfishing scenario with Amnesiac, Cannibal and Widow, including their night and day choices, the Widow's good-player call, the Cannibal's borrowed ability and Butler jinx, and the Catfishing script with five recommended Travellers.
+
+### Fixed
+
+- Keep every seat name and role readable on the table: labels sit outside the central summary, the summary no longer masks them, and wide desktop tables use the available width instead of crowding labels together.
+- Turn the Amnesiac day panel into a reminder: answer cold, warm, hot or bingo without recording the private guess and accuracy.
+- Make Lil' Monsta a token instead of a player: setup adds one Minion, Minions choose the holder each night, the holder counts as the Demon and a dead holder gives good the win, and the Storyteller chooses any night death.
+- Keep a player holding the device on the handoff screen when the browser or system Back is pressed, so the Storyteller console and roles stay hidden (#930).
+
 ## [1.0.2] - 2026-12-18
 
 ### Changed

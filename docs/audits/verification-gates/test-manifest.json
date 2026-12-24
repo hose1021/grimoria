@@ -1172,9 +1172,9 @@
       "name": "the Gambler and the Pukka declare their resolver on the night-step capability"
     },
     {
-      "key": "scripts/role-ownership.test.ts::the ledger covers all 82 supported roles once",
+      "key": "scripts/role-ownership.test.ts::the ledger covers all 92 supported roles once",
       "file": "scripts/role-ownership.test.ts",
-      "name": "the ledger covers all 82 supported roles once"
+      "name": "the ledger covers all 92 supported roles once"
     },
     {
       "key": "scripts/role-ownership.test.ts::the owner classifier separates a capability from an engine branch",
@@ -4282,6 +4282,46 @@
       "name": "two Outsider deaths in one day still give the Godfather one night kill (ROLE-GODFATHER-005)"
     },
     {
+      "key": "src/core/engine/carousel-new-roles.test.ts::bundled scenarios build automatic queues for the new carousel roles",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "bundled scenarios build automatic queues for the new carousel roles"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Goblin claim followed by that day's execution wins for evil",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Goblin claim followed by that day's execution wins for evil"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Lil' Monsta is a token passed by Minions and the holder is the Demon (CAR-LILMONSTA-01)",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Lil' Monsta is a token passed by Minions and the holder is the Demon (CAR-LILMONSTA-01)"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Lil' Monsta moves each night and the Storyteller chooses the night death (CAR-LILMONSTA-01)",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Lil' Monsta moves each night and the Storyteller chooses the night death (CAR-LILMONSTA-01)"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Lleech poisons its host, cannot die while the host lives, and dies with the host",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Lleech poisons its host, cannot die while the host lives, and dies with the host"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Nightwatchman wakes once and then loses the wake",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Nightwatchman wakes once and then loses the wake"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Noble requires three distinct players and records them",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Noble requires three distinct players and records them"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Yaggababble kills the players named on a later night",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Yaggababble kills the players named on a later night"
+    },
+    {
       "key": "src/core/engine/carousel.test.ts::a dead player cannot be killed again by the Harpy (CAR-HARPY-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "a dead player cannot be killed again by the Harpy (CAR-HARPY-01)"
@@ -4610,6 +4650,46 @@
       "key": "src/core/engine/carousel.test.ts::v0.22.3 and v0.22.4 Marionette journals replay and import without waking the hidden Minion (CAR-MARIONETTE-01)",
       "file": "src/core/engine/carousel.test.ts",
       "name": "v0.22.3 and v0.22.4 Marionette journals replay and import without waking the hidden Minion (CAR-MARIONETTE-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::an evil execution poisons the Cannibal until a good player is executed (CAR-CANNIBAL-02)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "an evil execution poisons the Cannibal until a good player is executed (CAR-CANNIBAL-02)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::the Amnesiac records one private guess and accuracy per day (CAR-AMNESIAC-01)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "the Amnesiac records one private guess and accuracy per day (CAR-AMNESIAC-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::the Cannibal gains the executed good ability and wakes with it (CAR-CANNIBAL-01)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "the Cannibal gains the executed good ability and wakes with it (CAR-CANNIBAL-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::the Cannibal learns when they gain the Butler ability (JINX-CANNIBAL-01)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "the Cannibal learns when they gain the Butler ability (JINX-CANNIBAL-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::the Cannibal's gained ability stays private and the host resolves edge cases (CAR-CANNIBAL-03)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "the Cannibal's gained ability stays private and the host resolves edge cases (CAR-CANNIBAL-03)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::the Catfishing bundle exposes its roles and Travellers and imports the archive script",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "the Catfishing bundle exposes its roles and Travellers and imports the archive script"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::the Widow poisons one player until she dies or is impaired (CAR-WIDOW-01)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "the Widow poisons one player until she dies or is impaired (CAR-WIDOW-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::the Widow records one good player who learns a Widow is in play (CAR-WIDOW-02)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "the Widow records one good player who learns a Widow is in play (CAR-WIDOW-02)"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::.11 keeps the #630 contracts without the #629 rules, and 2026-12-06 keeps only the token reveals",
@@ -9987,6 +10067,16 @@
       "name": "the AL VS AL 2.3 presets give three legal bags at every player count"
     },
     {
+      "key": "src/core/model/presets.test.ts::the Catfishing presets give three legal bags at every player count",
+      "file": "src/core/model/presets.test.ts",
+      "name": "the Catfishing presets give three legal bags at every player count"
+    },
+    {
+      "key": "src/core/model/presets.test.ts::the community scenarios have three legal presets at their supported counts",
+      "file": "src/core/model/presets.test.ts",
+      "name": "the community scenarios have three legal presets at their supported counts"
+    },
+    {
       "key": "src/core/model/role-ids.test.ts::an unknown or prototype-named id has no edition",
       "file": "src/core/model/role-ids.test.ts",
       "name": "an unknown or prototype-named id has no edition"
@@ -10157,6 +10247,11 @@
       "name": "an empty catalog still accepts implemented characters"
     },
     {
+      "key": "src/core/model/scripts.test.ts::bundled sandbox scenarios deal their printed composition shifts",
+      "file": "src/core/model/scripts.test.ts",
+      "name": "bundled sandbox scenarios deal their printed composition shifts"
+    },
+    {
       "key": "src/core/model/scripts.test.ts::bundled scripts list every playable scenario, including the released Al vs Al script",
       "file": "src/core/model/scripts.test.ts",
       "name": "bundled scripts list every playable scenario, including the released Al vs Al script"
@@ -10195,6 +10290,16 @@
       "key": "src/core/model/scripts.test.ts::the bundled Al vs Al scenario carries the 24-role roster",
       "file": "src/core/model/scripts.test.ts",
       "name": "the bundled Al vs Al scenario carries the 24-role roster"
+    },
+    {
+      "key": "src/core/model/scripts.test.ts::the bundled Catfishing scenario carries its roster and Travellers",
+      "file": "src/core/model/scripts.test.ts",
+      "name": "the bundled Catfishing scenario carries its roster and Travellers"
+    },
+    {
+      "key": "src/core/model/scripts.test.ts::the bundled community scenarios carry their rosters as automated host-choice scripts",
+      "file": "src/core/model/scripts.test.ts",
+      "name": "the bundled community scenarios carry their rosters as automated host-choice scripts"
     },
     {
       "key": "src/core/model/scripts.test.ts::the same script text produces a stable custom id",
@@ -11812,6 +11917,11 @@
       "name": "a Pages deep link restores its local path, query and fragment when session storage is unavailable"
     },
     {
+      "key": "src/infrastructure/routing/history-router.test.ts::holding a route keeps one buffer entry on that route",
+      "file": "src/infrastructure/routing/history-router.test.ts",
+      "name": "holding a route keeps one buffer entry on that route"
+    },
+    {
       "key": "src/infrastructure/routing/history-router.test.ts::release shortcuts use native fragment navigation and Pages restores the fragment on direct visits",
       "file": "src/infrastructure/routing/history-router.test.ts",
       "name": "release shortcuts use native fragment navigation and Pages restores the fragment on direct visits"
@@ -11862,9 +11972,9 @@
       "name": "the role catalogs carry every supported ability (SYS-I18N-02)"
     },
     {
-      "key": "src/ui/i18n/role-catalog.test.ts::the role catalogs name all 82 implemented characters, including carousel roles",
+      "key": "src/ui/i18n/role-catalog.test.ts::the role catalogs name all 92 implemented characters, including carousel roles",
       "file": "src/ui/i18n/role-catalog.test.ts",
-      "name": "the role catalogs name all 82 implemented characters, including carousel roles"
+      "name": "the role catalogs name all 92 implemented characters, including carousel roles"
     },
     {
       "key": "src/ui/i18n/strings.test.ts::a Fabled character imports as script data, not as a refusal (SYS-SANDBOX-01)",
@@ -12297,6 +12407,11 @@
       "name": "the all-roles sheet lists every Traveller once"
     },
     {
+      "key": "src/ui/screens/sheet-scenarios.test.ts::the community scenario tabs show their bundled rosters with Fabled and no Travellers",
+      "file": "src/ui/screens/sheet-scenarios.test.ts",
+      "name": "the community scenario tabs show their bundled rosters with Fabled and no Travellers"
+    },
+    {
       "key": "src/ui/screens/sheet-tips/tips-data.test.ts::each carousel character ships the wiki advice for its page",
       "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
       "name": "each carousel character ships the wiki advice for its page"
@@ -12307,9 +12422,9 @@
       "name": "every AL VS AL role carries advice in both languages"
     },
     {
-      "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the advice covers all 82 supported characters",
+      "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the advice covers all 92 supported characters",
       "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
-      "name": "the advice covers all 82 supported characters"
+      "name": "the advice covers all 92 supported characters"
     },
     {
       "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the Azerbaijani tips mirror every role, tip and nested bullet of the English set",
@@ -12657,6 +12772,11 @@
       "name": "the Mayor select has no value for an unanswered redirect"
     },
     {
+      "key": "src/ui/screens/table/helpers.test.ts::the night card names the ability the Cannibal borrowed (CAR-CANNIBAL-01, CAR-CANNIBAL-02)",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "the night card names the ability the Cannibal borrowed (CAR-CANNIBAL-01, CAR-CANNIBAL-02)"
+    },
+    {
       "key": "src/ui/screens/table/helpers.test.ts::the Pit-Hag death control appears only for a not-in-play Demon draft (SNV-PITHAG-01)",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "the Pit-Hag death control appears only for a not-in-play Demon draft (SNV-PITHAG-01)"
@@ -12770,6 +12890,11 @@
       "key": "src/ui/screens/table/step-context.verification.test.ts::an impaired information step is blocked until a given answer exists",
       "file": "src/ui/screens/table/step-context.verification.test.ts",
       "name": "an impaired information step is blocked until a given answer exists"
+    },
+    {
+      "key": "src/ui/screens/table/step-context.verification.test.ts::the Widow sheet requires a good player who learns a Widow is in play (CAR-WIDOW-01, CAR-WIDOW-02)",
+      "file": "src/ui/screens/table/step-context.verification.test.ts",
+      "name": "the Widow sheet requires a good player who learns a Widow is in play (CAR-WIDOW-01, CAR-WIDOW-02)"
     },
     {
       "key": "src/ui/screens/table/step-draft.test.ts::a draft for another step or a corrupt value is ignored",
@@ -12969,6 +13094,11 @@
       "name": "bluffs-card"
     },
     {
+      "key": "scripts/browser-check.ts::catfishing-playthrough",
+      "file": "scripts/browser-check.ts",
+      "name": "catfishing-playthrough"
+    },
+    {
       "key": "scripts/browser-check.ts::cerenovus-privacy",
       "file": "scripts/browser-check.ts",
       "name": "cerenovus-privacy"
@@ -12977,6 +13107,16 @@
       "key": "scripts/browser-check.ts::chef-label",
       "file": "scripts/browser-check.ts",
       "name": "chef-label"
+    },
+    {
+      "key": "scripts/browser-check.ts::community-scenarios-setup",
+      "file": "scripts/browser-check.ts",
+      "name": "community-scenarios-setup"
+    },
+    {
+      "key": "scripts/browser-check.ts::community-scenarios-sheet",
+      "file": "scripts/browser-check.ts",
+      "name": "community-scenarios-sheet"
     },
     {
       "key": "scripts/browser-check.ts::console dialogs",
@@ -13242,6 +13382,11 @@
       "key": "scripts/browser-check.ts::pithag-deaths",
       "file": "scripts/browser-check.ts",
       "name": "pithag-deaths"
+    },
+    {
+      "key": "scripts/browser-check.ts::player-back-guard",
+      "file": "scripts/browser-check.ts",
+      "name": "player-back-guard"
     },
     {
       "key": "scripts/browser-check.ts::player-card",

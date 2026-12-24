@@ -39,6 +39,7 @@ import {
   svMayorRedirectNeeded,
   pendingMoonchild,
 } from "../../core/engine/index.ts";
+import { isDemonPlayer } from "../../core/model/lilmonsta.ts";
 import {
   hasAbility,
   livingPlayers,
@@ -46,7 +47,7 @@ import {
   playerById,
   registersAlive,
 } from "../../core/model/state.ts";
-import { isManualScript, roleTeam } from "../../core/model/rules.ts";
+import { isManualScript } from "../../core/model/rules.ts";
 import type {
   Effect,
   GameState,
@@ -204,6 +205,22 @@ export function alsaahirProjection(state: GameState): { playerId: string } | nul
     (candidate) => candidate.alive && hasAbility(candidate, "alsaahir"),
   );
   return player && player.used.alsaahirDay !== state.day.number ? { playerId: player.id } : null;
+}
+
+export interface AmnesiacProjection {
+  playerId: string;
+  guessedToday: boolean;
+}
+
+/** Each living Amnesiac holder, including a Philosopher or Cannibal who has it. */
+export function amnesiacProjections(state: GameState): AmnesiacProjection[] {
+  if (isManualScript(state.script)) return [];
+  return orderedPlayers(state)
+    .filter((player) => player.alive && hasAbility(player, "amnesiac"))
+    .map((player) => ({
+      playerId: player.id,
+      guessedToday: player.used.amnesiacDay === state.day.number,
+    }));
 }
 
 export interface JugglerProjection {
@@ -505,7 +522,7 @@ export function barberPromptProjection(
   if (state.phase !== "night" || state.winner) return null;
   const step = currentStep(state);
   if (!step || step.roleId !== "barber" || step.done || step.skipped) return null;
-  const demons = livingPlayers(state).filter((player) => roleTeam(player.roleId || "") === "demon");
+  const demons = livingPlayers(state).filter((player) => isDemonPlayer(state, player));
   const demon = actingDemonId ? demons.find((player) => player.id === actingDemonId) : demons[0];
   if (!demon) return null;
   const players = orderedPlayers(state);
@@ -513,8 +530,6 @@ export function barberPromptProjection(
     stepKey: step.key,
     demons,
     demonId: demon.id,
-    seats: players.filter(
-      (player) => player.id === demon.id || roleTeam(player.roleId || "") !== "demon",
-    ),
+    seats: players.filter((player) => player.id === demon.id || !isDemonPlayer(state, player)),
   };
 }

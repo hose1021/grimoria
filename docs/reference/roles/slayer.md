@@ -35,3 +35,7 @@ When the Slayer declares that they wish to use their ability, give the group a m
 - The Slayer chooses the Imp. The Imp dies, and good wins!
 - The Slayer chooses the Recluse. The Recluse dies, but the game continues, because the Recluse is registering as the Imp.
 - The Imp is bluffing as the Slayer. They declare that they use their Slayer ability on the Scarlet Woman. Nothing happens.
+
+## Jinxes
+
+- **Slayer + Lleech**: If the Slayer slays the Lleech host, the host dies.

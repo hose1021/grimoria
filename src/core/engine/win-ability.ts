@@ -33,5 +33,13 @@ export function resolveWinCapability(
     actualRoleOf: (playerId) => playerById(state, playerId)?.roleId ?? null,
     teamOf: (playerId) => realTeamOf(playerById(state, playerId)),
     hasPlayer: (playerId) => playerById(state, playerId) != null,
+    goblinClaimedToday: (playerId) => {
+      const player = playerById(state, playerId);
+      return Boolean(
+        player &&
+        player.used.goblinClaimDay != null &&
+        player.used.goblinClaimDay === state.day?.number,
+      );
+    },
   });
 }

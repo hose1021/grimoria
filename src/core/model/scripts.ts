@@ -76,6 +76,30 @@ export const OFFICIAL_SCRIPTS: readonly BundledScript[] = [
     roleCount: 24,
     author: "Ekin",
   },
+  {
+    id: "chatastrophe",
+    name: "Chatastrophe",
+    edition: "custom",
+    supported: true,
+    roleCount: 12,
+    author: "TieGuyTravis",
+  },
+  {
+    id: "comradedemon",
+    name: "Comrade Demon",
+    edition: "custom",
+    supported: true,
+    roleCount: 13,
+    author: "Zets",
+  },
+  {
+    id: "catfishing",
+    name: "Catfishing",
+    edition: "custom",
+    supported: true,
+    roleCount: 25,
+    author: "Emily",
+  },
 ];
 
 /** AL VS AL 2.3 by Ekin: the 24-role mixed script from the Ravenswood archive. */
@@ -114,6 +138,122 @@ export function alVsAlScript(): Script {
     source: "official",
     author: "Ekin",
     roles: AL_VS_AL_ROLES.slice(),
+  };
+}
+
+/**
+ * Chatastrophe by TieGuyTravis: a Teensyville community scenario. Every role
+ * has an engine module; Fabled Sentinel stays outside the seat pool.
+ */
+export const CHATASTROPHE_ROLES: readonly RoleId[] = [
+  "highpriestess",
+  "savant",
+  "artist",
+  "fisherman",
+  "juggler",
+  "amnesiac",
+  "lunatic",
+  "drunk",
+  "cerenovus",
+  "goblin",
+  "yaggababble",
+  "lleech",
+];
+
+/** Comrade Demon by Zets: a Teensyville community scenario with Fabled data. */
+export const CHATASTROPHE_FABLED: readonly RoleId[] = ["sentinel"];
+
+export const COMRADE_DEMON_FABLED: readonly RoleId[] = ["sentinel", "revolutionary"];
+export const COMRADE_DEMON_ROLES: readonly RoleId[] = [
+  "noble",
+  "investigator",
+  "empath",
+  "dreamer",
+  "nightwatchman",
+  "fisherman",
+  "moonchild",
+  "barber",
+  "lunatic",
+  "spy",
+  "marionette",
+  "pukka",
+  "lilmonsta",
+];
+
+export function chatastropheScript(): Script {
+  return {
+    id: "chatastrophe",
+    name: "Chatastrophe",
+    edition: "custom",
+    source: "official",
+    author: "TieGuyTravis",
+    roles: CHATASTROPHE_ROLES.slice(),
+    fabled: CHATASTROPHE_FABLED.slice(),
+  };
+}
+
+export function comradeDemonScript(): Script {
+  return {
+    id: "comradedemon",
+    name: "Comrade Demon",
+    edition: "custom",
+    source: "official",
+    author: "Zets",
+    roles: COMRADE_DEMON_ROLES.slice(),
+    fabled: COMRADE_DEMON_FABLED.slice(),
+  };
+}
+
+/**
+ * Catfishing v11.1.1 by Emily: the 25-role mixed script with its five
+ * recommended Travellers from the botcscripts archive. Travellers never enter
+ * the bag; the script keeps them as metadata.
+ */
+export const CATFISHING_ROLES: readonly RoleId[] = [
+  "investigator",
+  "chef",
+  "grandmother",
+  "balloonist",
+  "dreamer",
+  "fortuneteller",
+  "snakecharmer",
+  "gambler",
+  "savant",
+  "philosopher",
+  "ravenkeeper",
+  "amnesiac",
+  "cannibal",
+  "drunk",
+  "recluse",
+  "sweetheart",
+  "mutant",
+  "lunatic",
+  "godfather",
+  "cerenovus",
+  "pithag",
+  "widow",
+  "imp",
+  "vigormortis",
+  "fanggu",
+];
+
+export const CATFISHING_TRAVELLERS: readonly RoleId[] = [
+  "apprentice",
+  "barista",
+  "beggar",
+  "bonecollector",
+  "harlot",
+];
+
+export function catfishingScript(): Script {
+  return {
+    id: "catfishing",
+    name: "Catfishing",
+    edition: "custom",
+    source: "official",
+    author: "Emily",
+    roles: CATFISHING_ROLES.slice(),
+    travellers: CATFISHING_TRAVELLERS.slice(),
   };
 }
 

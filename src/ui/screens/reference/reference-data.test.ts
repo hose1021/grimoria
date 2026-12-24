@@ -205,7 +205,7 @@ test("the bundled Al vs Al roster is readable in both reference datasets", () =>
 test("the reference shows only user-facing rule text, not internal rule ids", () => {
   const en = load("reference.json");
   const total = Object.values(en).reduce((count, entry) => count + entry.rules.length, 0);
-  assert.equal(total, 147);
+  assert.equal(total, 153);
   for (const file of ["reference.ru.json", "reference.az.json"]) {
     for (const [id, entry] of Object.entries(load(file))) {
       for (const rule of entry.rules) {

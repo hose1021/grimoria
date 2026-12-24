@@ -4,7 +4,7 @@
 import { roleModule } from "../../core/roles/registry.ts";
 import type { RoleCapability } from "../../core/roles/ability.ts";
 
-export type ReferenceTarget = "none" | "one-any" | "one-other" | "two" | "po";
+export type ReferenceTarget = "none" | "one-any" | "one-other" | "two" | "po" | "any";
 
 export interface RoleFacts {
   /** Player targeting of the role's night step, if it has one. */

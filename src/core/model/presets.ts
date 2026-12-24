@@ -17,7 +17,12 @@ import {
   requiredBluffs,
   roleTeam,
 } from "./rules.ts";
-import { AL_VS_AL_ROLES } from "./scripts.ts";
+import {
+  AL_VS_AL_ROLES,
+  CATFISHING_ROLES,
+  CHATASTROPHE_ROLES,
+  COMRADE_DEMON_ROLES,
+} from "./scripts.ts";
 import type { RoleId, Script } from "./types.ts";
 
 export type RoleTeam = "townsfolk" | "outsider" | "minion" | "demon";
@@ -46,6 +51,7 @@ export type BagSuccess = {
 export type BagExtras = {
   bluffs: RoleId[];
   drunkShownId: RoleId | null;
+  marionetteShownId: RoleId | null;
   lunaticShownId: RoleId | null;
   lunaticShownExplicit: boolean;
   lunaticBluffs: RoleId[];
@@ -64,6 +70,9 @@ export const PRESET_POOLS: Record<string, RoleId[]> = {
   bmr: BMR_ALL,
   snv: SNV_ALL,
   alvsal: AL_VS_AL_ROLES.slice(),
+  chatastrophe: CHATASTROPHE_ROLES.slice(),
+  comradedemon: COMRADE_DEMON_ROLES.slice(),
+  catfishing: CATFISHING_ROLES.slice(),
 };
 
 export const PRESET_LABELS: Record<string, string[]> = {
@@ -71,6 +80,21 @@ export const PRESET_LABELS: Record<string, string[]> = {
   bmr: ["preset.bmr.0.label", "preset.bmr.1.label", "preset.bmr.2.label"],
   snv: ["preset.snv.0.label", "preset.snv.1.label", "preset.snv.2.label"],
   alvsal: ["preset.alvsal.0.label", "preset.alvsal.1.label", "preset.alvsal.2.label"],
+  chatastrophe: [
+    "preset.chatastrophe.0.label",
+    "preset.chatastrophe.1.label",
+    "preset.chatastrophe.2.label",
+  ],
+  comradedemon: [
+    "preset.comradedemon.0.label",
+    "preset.comradedemon.1.label",
+    "preset.comradedemon.2.label",
+  ],
+  catfishing: [
+    "preset.catfishing.0.label",
+    "preset.catfishing.1.label",
+    "preset.catfishing.2.label",
+  ],
 };
 
 export const PRESET_NOTES: Record<string, string[]> = {
@@ -78,6 +102,17 @@ export const PRESET_NOTES: Record<string, string[]> = {
   bmr: ["preset.bmr.0.note", "preset.bmr.1.note", "preset.bmr.2.note"],
   snv: ["preset.snv.0.note", "preset.snv.1.note", "preset.snv.2.note"],
   alvsal: ["preset.alvsal.0.note", "preset.alvsal.1.note", "preset.alvsal.2.note"],
+  chatastrophe: [
+    "preset.chatastrophe.0.note",
+    "preset.chatastrophe.1.note",
+    "preset.chatastrophe.2.note",
+  ],
+  comradedemon: [
+    "preset.comradedemon.0.note",
+    "preset.comradedemon.1.note",
+    "preset.comradedemon.2.note",
+  ],
+  catfishing: ["preset.catfishing.0.note", "preset.catfishing.1.note", "preset.catfishing.2.note"],
 };
 
 // Player count -> three rosters. Strings keep the table readable; each roster
@@ -314,6 +349,103 @@ const ROSTER_TEXT: Record<string, Record<number, string[]>> = {
       "librarian investigator dreamer balloonist alsaahir fisherman banshee general seamstress drunk plaguedoctor poisoner spy harpy alhadikhia",
     ],
   },
+  chatastrophe: {
+    // Teensyville rosters stay within the printed seat and bluff supply.
+    5: [
+      "highpriestess savant artist cerenovus lleech",
+      "fisherman juggler amnesiac goblin yaggababble",
+      "highpriestess fisherman amnesiac cerenovus yaggababble",
+    ],
+    6: [
+      "highpriestess savant artist drunk cerenovus lleech",
+      "fisherman juggler amnesiac lunatic goblin yaggababble",
+      "highpriestess artist amnesiac drunk goblin lleech",
+    ],
+    7: [
+      "highpriestess savant artist fisherman juggler cerenovus lleech",
+      "highpriestess savant amnesiac fisherman juggler goblin yaggababble",
+      "savant artist fisherman juggler amnesiac cerenovus yaggababble",
+    ],
+  },
+  comradedemon: {
+    5: [
+      "noble investigator empath spy pukka",
+      "dreamer nightwatchman fisherman spy marionette",
+      "noble empath fisherman spy marionette",
+    ],
+    6: [
+      "noble investigator empath moonchild spy pukka",
+      "dreamer nightwatchman fisherman barber spy marionette",
+      "noble empath fisherman lunatic spy pukka",
+    ],
+    7: [
+      "noble investigator empath dreamer nightwatchman spy pukka",
+      "noble investigator nightwatchman dreamer fisherman spy marionette",
+      "noble investigator empath dreamer fisherman spy marionette",
+    ],
+    8: [
+      "noble investigator empath dreamer nightwatchman moonchild spy pukka",
+      "noble investigator empath dreamer fisherman barber spy marionette",
+      "noble empath nightwatchman fisherman dreamer lunatic spy marionette",
+    ],
+  },
+  catfishing: {
+    5: [
+      "chef dreamer savant widow imp",
+      "investigator fortuneteller balloonist cerenovus vigormortis",
+      "chef gambler sweetheart pithag fanggu",
+    ],
+    6: [
+      "chef dreamer savant sweetheart widow imp",
+      "investigator fortuneteller balloonist dreamer cerenovus vigormortis",
+      "chef gambler sweetheart mutant pithag fanggu",
+    ],
+    7: [
+      "chef dreamer savant fortuneteller balloonist widow imp",
+      "investigator chef gambler amnesiac cannibal cerenovus vigormortis",
+      "grandmother snakecharmer philosopher ravenkeeper sweetheart pithag fanggu",
+    ],
+    8: [
+      "chef dreamer savant fortuneteller balloonist sweetheart widow imp",
+      "investigator chef gambler amnesiac cannibal dreamer cerenovus vigormortis",
+      "grandmother snakecharmer philosopher ravenkeeper sweetheart mutant pithag fanggu",
+    ],
+    9: [
+      "chef dreamer savant fortuneteller balloonist sweetheart recluse widow imp",
+      "investigator chef gambler amnesiac cannibal dreamer sweetheart cerenovus vigormortis",
+      "grandmother snakecharmer philosopher ravenkeeper recluse mutant sweetheart pithag fanggu",
+    ],
+    10: [
+      "chef dreamer savant fortuneteller balloonist investigator gambler widow cerenovus imp",
+      "chef dreamer savant fortuneteller balloonist amnesiac cannibal pithag widow vigormortis",
+      "grandmother snakecharmer philosopher ravenkeeper savant gambler sweetheart cerenovus pithag fanggu",
+    ],
+    11: [
+      "chef dreamer savant fortuneteller balloonist investigator gambler sweetheart widow cerenovus imp",
+      "chef dreamer savant fortuneteller balloonist amnesiac cannibal investigator pithag widow vigormortis",
+      "grandmother snakecharmer philosopher ravenkeeper savant gambler sweetheart mutant cerenovus pithag fanggu",
+    ],
+    12: [
+      "chef dreamer savant fortuneteller balloonist investigator gambler sweetheart recluse widow cerenovus imp",
+      "chef dreamer savant fortuneteller balloonist amnesiac cannibal investigator sweetheart pithag widow vigormortis",
+      "grandmother snakecharmer philosopher ravenkeeper savant gambler sweetheart recluse mutant cerenovus pithag fanggu",
+    ],
+    13: [
+      "investigator chef grandmother balloonist dreamer fortuneteller gambler savant amnesiac widow cerenovus pithag imp",
+      "chef grandmother balloonist dreamer snakecharmer gambler savant philosopher ravenkeeper pithag widow cerenovus vigormortis",
+      "investigator dreamer fortuneteller snakecharmer gambler philosopher ravenkeeper amnesiac sweetheart cerenovus pithag widow fanggu",
+    ],
+    14: [
+      "investigator chef grandmother balloonist dreamer fortuneteller gambler savant amnesiac sweetheart widow cerenovus pithag imp",
+      "chef grandmother balloonist dreamer snakecharmer gambler savant philosopher ravenkeeper investigator pithag widow cerenovus vigormortis",
+      "investigator dreamer fortuneteller snakecharmer gambler philosopher ravenkeeper amnesiac sweetheart mutant cerenovus pithag widow fanggu",
+    ],
+    15: [
+      "investigator chef grandmother balloonist dreamer fortuneteller gambler savant amnesiac sweetheart recluse widow cerenovus pithag imp",
+      "chef grandmother balloonist dreamer snakecharmer gambler savant philosopher ravenkeeper investigator sweetheart pithag widow cerenovus vigormortis",
+      "investigator dreamer fortuneteller snakecharmer gambler philosopher ravenkeeper amnesiac sweetheart recluse mutant cerenovus pithag widow fanggu",
+    ],
+  },
 };
 
 const split = (text: string): RoleId[] => text.split(/\s+/).filter(Boolean);
@@ -349,15 +481,22 @@ export function deriveBagExtras(count: number, roles: RoleId[], pool: RoleId[] =
   const drunkShownId = used.has("drunk")
     ? pool.find((id) => roleTeam(id) === "townsfolk" && !used.has(id)) || null
     : null;
+  const lilMonsta = pool.includes("lilmonsta") && !roles.some((id) => roleTeam(id) === "demon");
   const bluffs =
-    requiredBluffs(count) === 3 ? unusedGood(pool, used, drunkShownId).slice(0, 3) : [];
+    !lilMonsta && requiredBluffs(count) === 3
+      ? unusedGood(pool, used, drunkShownId).slice(0, 3)
+      : [];
   const demon =
     roles.find((id) => roleTeam(id) === "demon") ||
     pool.find((id) => roleTeam(id) === "demon") ||
     null;
+  const marionetteShownId = used.has("marionette")
+    ? pool.find((id) => !used.has(id) && isGoodRole(id)) || null
+    : null;
   return {
     bluffs,
     drunkShownId,
+    marionetteShownId,
     lunaticShownId: used.has("lunatic") ? demon : null,
     lunaticShownExplicit: false,
     lunaticBluffs: [],
@@ -379,6 +518,7 @@ export function presetBag(scriptId: string, count: number, variant = 0): PresetB
     roles: bag.roles,
     bluffs: bag.bluffs,
     drunkShownId: bag.drunkShownId,
+    marionetteShownId: bag.marionetteShownId,
     lunaticShownId: bag.lunaticShownId,
     pool,
   });
@@ -597,13 +737,14 @@ function buildCustomBag(
   const base = COMPOSITION[count];
   if (!base) return { ok: false, code: "count" };
   const teams = teamsIn(pool);
-  if (!teams.demon.length) return { ok: false, code: "no-demon" };
+  const demons = teams.demon.filter((id) => id !== "lilmonsta");
+  if (!demons.length) return { ok: false, code: "no-demon" };
   if (teams.minion.length < base[2]) return { ok: false, code: "no-minions" };
 
   const minions = orderedByPreference(teams.minion, profile.minion, rng).slice(0, base[2]);
   let demon = null;
   let shift = 0;
-  for (const candidate of orderedByPreference(teams.demon, profile.demon, rng)) {
+  for (const candidate of orderedByPreference(demons, profile.demon, rng)) {
     const candidateShift = outsiderShift([...minions, candidate], 1);
     const townCount = base[0] - candidateShift;
     const outsiderCount = base[1] + candidateShift;
@@ -656,6 +797,7 @@ function buildCustomBag(
     roles: bag.roles,
     bluffs: bag.bluffs,
     drunkShownId: bag.drunkShownId,
+    marionetteShownId: bag.marionetteShownId,
     lunaticShownId: bag.lunaticShownId,
     pool,
   });

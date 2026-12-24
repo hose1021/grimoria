@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "CAR-LILMONSTA-01",
+      "roleId": "lilmonsta",
+      "edition": "carousel",
+      "level": "host-choice",
+      "revision": "r3704",
+      "requirement": "Each night, Minions choose who babysits Lil' Monsta & \"is the Demon\". Each night*, a player might die. [+1 Minion]",
+      "assertingTests": [
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "bundled scenarios build automatic queues for the new carousel roles"
+        },
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Lil' Monsta is a token passed by Minions and the holder is the Demon (CAR-LILMONSTA-01)"
+        },
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Lil' Monsta moves each night and the Storyteller chooses the night death (CAR-LILMONSTA-01)"
+        }
+      ]
+    }
+  ]
+}

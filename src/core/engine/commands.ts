@@ -48,12 +48,14 @@ import { completeStep, endNight, skipStep, startNight, svDemonOutcomeMissing } f
 import {
   applyMadnessPenalty,
   alsaahirGuess,
+  amnesiacGuess,
   artistQuestion,
   cancelNomination,
   endDay,
   execute,
   executeByDecision,
   fishermanAdvice,
+  goblinClaim,
   gossipStatement,
   jugglerGuess,
   moonchildChoice,
@@ -242,6 +244,7 @@ function completeNightStep(
     resurrectId: payload.resurrectId ?? null,
     roleId: payload.roleId ?? null,
     drunkId: payload.drunkId ?? null,
+    knowId: payload.knowId ?? null,
     ...(payload.liveChoices === undefined ? {} : { liveChoices: payload.liveChoices }),
   };
   if (payload.given != null) options.given = payload.given;
@@ -446,6 +449,9 @@ const COMMANDS = {
   gossipStatement: {
     apply: (state, payload, ports) => gossipStatement(state, Boolean(payload.truth), ports),
   },
+  goblinClaim: {
+    apply: (state, payload, ports) => goblinClaim(state, payload.playerId, ports),
+  },
   jugglerGuess: { apply: (state, payload, ports) => applyJugglerGuess(state, payload, ports) },
   artistQuestion: {
     apply: (state, payload, ports) =>
@@ -458,6 +464,10 @@ const COMMANDS = {
   alsaahirGuess: {
     apply: (state, payload, ports) =>
       alsaahirGuess(state, payload.playerId, payload.minionIds, payload.demonIds, ports),
+  },
+  amnesiacGuess: {
+    apply: (state, payload, ports) =>
+      amnesiacGuess(state, payload.playerId, payload.guess, payload.accuracy, ports),
   },
   savantVisit: {
     apply: (state, payload, ports) => recordSavantVisit(state, payload.playerId, payload, ports),

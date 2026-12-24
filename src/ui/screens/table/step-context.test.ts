@@ -77,6 +77,7 @@ function drafts(
     bmrResurrect: new Map(),
     bmrRoles: new Map<string, RoleId>(guess ? [[key, guess]] : []),
     bmrDrunk: new Map(),
+    widowKnow: new Map(),
     bmrPoison: new Map(),
     targetDeaths: new Map(),
     alhadikhiaChoices: new Map(),

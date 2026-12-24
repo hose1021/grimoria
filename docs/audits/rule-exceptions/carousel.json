@@ -6,8 +6,8 @@
   ],
   "generatedFrom": "docs/audits/verification-gates/traceability.json",
   "counts": {
-    "total": 6,
-    "covered-but-unmapped": 6,
+    "total": 16,
+    "covered-but-unmapped": 16,
     "non-mechanical-exception": 0,
     "mechanical-gap": 0
   },
@@ -160,6 +160,246 @@
         "expiresOn": "2027-06-30",
         "disposition": "evidence-mapped",
         "ruleId": "ROLE-PLAGUE-DOCTOR-001"
+      }
+    },
+    {
+      "id": "ROLE-HIGH-PRIESTESS-001",
+      "statement": "Each night, learn which player the Storyteller believes you should talk to most.",
+      "source": {
+        "file": "docs/official/wiki/High_Priestess.r3566.wikitext",
+        "page": "High Priestess",
+        "revision": 3566,
+        "section": "Summary"
+      },
+      "status": "covered-but-unmapped",
+      "reason": "The Storyteller chooses the player, so the engine records the selected target as a host-choice step.",
+      "decidedBy": "Owner approval pending",
+      "evidence": "src/core/engine/carousel-new-roles.test.ts::bundled scenarios build automatic queues for the new carousel roles",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-23",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "medium",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "ROLE-HIGH-PRIESTESS-001"
+      }
+    },
+    {
+      "id": "ROLE-NOBLE-001",
+      "statement": "You start knowing 3 players, 1 and only 1 of which is evil.",
+      "source": {
+        "file": "docs/official/wiki/Noble.r3553.wikitext",
+        "page": "Noble",
+        "revision": 3553,
+        "section": "Summary"
+      },
+      "status": "covered-but-unmapped",
+      "reason": "The Storyteller chooses the three players; the engine requires three distinct targets and records them.",
+      "decidedBy": "Owner approval pending",
+      "evidence": "src/core/engine/carousel-new-roles.test.ts::Noble requires three distinct players and records them",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-23",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "medium",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "ROLE-NOBLE-001"
+      }
+    },
+    {
+      "id": "ROLE-AMNESIAC-001",
+      "statement": "You do not know what your ability is. Each day, privately guess what it is: you learn how accurate you are.",
+      "source": {
+        "file": "docs/official/wiki/Amnesiac.r3587.wikitext",
+        "page": "Amnesiac",
+        "revision": 3587,
+        "section": "Summary"
+      },
+      "status": "covered-but-unmapped",
+      "reason": "The Storyteller chooses the hidden ability and answers each daily guess, so the row is host-choice; the cited test asserts one private guess and accuracy answer per holder per day, rejects a second guess and invalid answers, and allows a new guess the next day.",
+      "decidedBy": "Pending owner review",
+      "evidence": "src/core/engine/catfishing.test.ts::the Amnesiac records one private guess and accuracy per day (CAR-AMNESIAC-01)",
+      "review": {
+        "reviewedBy": "ImplementCatfishing",
+        "reviewedAt": "2026-12-23",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "ROLE-AMNESIAC-001"
+      }
+    },
+    {
+      "id": "ROLE-NIGHTWATCHMAN-001",
+      "statement": "Once per game, at night, choose a player: they learn you are the Nightwatchman.",
+      "source": {
+        "file": "docs/official/wiki/Nightwatchman.r3554.wikitext",
+        "page": "Nightwatchman",
+        "revision": 3554,
+        "section": "Summary"
+      },
+      "status": "covered-but-unmapped",
+      "reason": "The host records the chosen player and the once-per-game use; the target learns the role at the table.",
+      "decidedBy": "Owner approval pending",
+      "evidence": "src/core/engine/carousel-new-roles.test.ts::Nightwatchman wakes once and then loses the wake",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-23",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "medium",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "ROLE-NIGHTWATCHMAN-001"
+      }
+    },
+    {
+      "id": "ROLE-GOBLIN-001",
+      "statement": "If you publicly claim to be the Goblin when nominated & are executed that day, your team wins.",
+      "source": {
+        "file": "docs/official/wiki/Goblin.r3631.wikitext",
+        "page": "Goblin",
+        "revision": 3631,
+        "section": "Summary"
+      },
+      "status": "covered-but-unmapped",
+      "reason": "The host records the public claim and the execution; the engine awards the evil win when both occur on the same day.",
+      "decidedBy": "Owner approval pending",
+      "evidence": "src/core/engine/carousel-new-roles.test.ts::Goblin claim followed by that day's execution wins for evil",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-23",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "medium",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "ROLE-GOBLIN-001"
+      }
+    },
+    {
+      "id": "ROLE-YAGGABABBLE-001",
+      "statement": "You start knowing a secret phrase. For each time you said it publicly today, a player might die.",
+      "source": {
+        "file": "docs/official/wiki/Yaggababble.r3637.wikitext",
+        "page": "Yaggababble",
+        "revision": 3637,
+        "section": "Summary"
+      },
+      "status": "covered-but-unmapped",
+      "reason": "The Storyteller chooses one target per public repetition; the engine kills the selected targets on later nights.",
+      "decidedBy": "Owner approval pending",
+      "evidence": "src/core/engine/carousel-new-roles.test.ts::Yaggababble kills the players named on a later night",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-23",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "medium",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "ROLE-YAGGABABBLE-001"
+      }
+    },
+    {
+      "id": "ROLE-LLEECH-001",
+      "statement": "Each night*, choose a player: they die. You start by choosing a player: they are poisoned. You die if & only if they are dead.",
+      "source": {
+        "file": "docs/official/wiki/Lleech.r3642.wikitext",
+        "page": "Lleech",
+        "revision": 3642,
+        "section": "Summary"
+      },
+      "status": "covered-but-unmapped",
+      "reason": "The host chooses the host and nightly victim; the engine poisons the host, stops the Lleech's death while the host lives, and kills the Lleech with the host.",
+      "decidedBy": "Owner approval pending",
+      "evidence": "src/core/engine/carousel-new-roles.test.ts::Lleech poisons its host, cannot die while the host lives, and dies with the host",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-23",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "medium",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "ROLE-LLEECH-001"
+      }
+    },
+    {
+      "id": "ROLE-LIL-MONSTA-001",
+      "statement": "Each night, Minions choose who babysits Lil' Monsta & \"is the Demon\". Each night*, a player might die. [+1 Minion]",
+      "source": {
+        "file": "docs/official/wiki/Lil'_Monsta.r3704.wikitext",
+        "page": "Lil' Monsta",
+        "revision": 3704,
+        "section": "Summary"
+      },
+      "status": "covered-but-unmapped",
+      "reason": "The host chooses the holder and nightly victim; the engine records the choice and resolves the attack, while the printed +1 Minion composition shift stays a host setup choice.",
+      "decidedBy": "Owner approval pending",
+      "evidence": "src/core/engine/carousel-new-roles.test.ts::bundled scenarios build automatic queues for the new carousel roles",
+      "review": {
+        "reviewedBy": "Implement823",
+        "reviewedAt": "2026-12-23",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "medium",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "ROLE-LIL-MONSTA-001"
+      }
+    },
+    {
+      "id": "ROLE-CANNIBAL-003",
+      "statement": "You have the ability of the recently killed executee. If they are evil, you are poisoned until a good player dies by execution.",
+      "source": {
+        "file": "docs/official/wiki/Cannibal.r3578.wikitext",
+        "page": "Cannibal",
+        "revision": 3578,
+        "section": "Summary"
+      },
+      "status": "covered-but-unmapped",
+      "reason": "The Storyteller adjudicates the gained ability's edge cases, the evil executee's pretend ability and the Butler jinx, so the row is host-choice; the cited test asserts the gained ability stays out of public projections and the dead-working ability remains recorded.",
+      "decidedBy": "Pending owner review",
+      "evidence": "src/core/engine/catfishing.test.ts::the Cannibal's gained ability stays private and the host resolves edge cases (CAR-CANNIBAL-03)",
+      "review": {
+        "reviewedBy": "ImplementCatfishing",
+        "reviewedAt": "2026-12-23",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "ROLE-CANNIBAL-003"
+      }
+    },
+    {
+      "id": "ROLE-WIDOW-002",
+      "statement": "On your 1st night, look at the Grimoire & choose a player: they are poisoned. 1 good player knows a Widow is in play.",
+      "source": {
+        "file": "docs/official/wiki/Widow.r3616.wikitext",
+        "page": "Widow",
+        "revision": 3616,
+        "section": "Summary"
+      },
+      "status": "covered-but-unmapped",
+      "reason": "The Storyteller chooses the good player who learns a Widow is in play, so the row is host-choice; the cited test asserts the good-player choice is required while the Widow is healthy, rejects evil players, and is skipped while the Widow is impaired.",
+      "decidedBy": "Pending owner review",
+      "evidence": "src/core/engine/catfishing.test.ts::the Widow records one good player who learns a Widow is in play (CAR-WIDOW-02)",
+      "review": {
+        "reviewedBy": "ImplementCatfishing",
+        "reviewedAt": "2026-12-23",
+        "independentReview": "pending",
+        "ownerApproval": "pending",
+        "risk": "low",
+        "expiresOn": "2027-06-30",
+        "disposition": "evidence-mapped",
+        "ruleId": "ROLE-WIDOW-002"
       }
     }
   ]

@@ -18,6 +18,7 @@ import {
 import type { GameState, NightStep, Player, Role, RoleId } from "../../../core/model/types.ts";
 import {
   abnormalLedgerConsumer,
+  amnesiacProjections,
   artistProjection,
   alsaahirProjection,
   daySweetheartProjection,
@@ -132,6 +133,7 @@ export type StepBlocker =
   | "targets"
   | "role"
   | "drunk"
+  | "know"
   | "given"
   | "redirect"
   | "poison"
@@ -145,6 +147,7 @@ export interface StepGate {
   needsRedirect: boolean;
   needsRole?: boolean;
   needsDrunk?: boolean;
+  needsKnow?: boolean;
   needsSource?: boolean;
   needsPoison?: boolean;
   needsChoices?: boolean;
@@ -157,6 +160,7 @@ export function stepBlockers(gate: StepGate): StepBlocker[] {
   if (gate.targetsIncomplete) blockers.push("targets");
   if (gate.needsRole) blockers.push("role");
   if (gate.needsDrunk) blockers.push("drunk");
+  if (gate.needsKnow) blockers.push("know");
   if (gate.needsChoices) blockers.push("choices");
   if (gate.needsGiven) blockers.push("given");
   if (gate.needsRedirect) blockers.push("redirect");
@@ -171,6 +175,7 @@ export function blockerText(blocker: StepBlocker, minTargets: number, t: Transla
   if (blocker === "secrets") return t("ui.blockSecrets");
   if (blocker === "role") return t("ui.blockRole");
   if (blocker === "drunk") return t("ui.blockDrunk");
+  if (blocker === "know") return t("ui.blockKnow");
   if (blocker === "given") return t("ui.blockGiven");
   if (blocker === "source") return t("error.87");
   if (blocker === "poison") return t("error.56");
@@ -188,6 +193,7 @@ export function blockerActionText(blocker: StepBlocker, t: Translate): string {
   if (blocker === "secrets") return t("ui.needSecrets");
   if (blocker === "role") return t("ui.needRole");
   if (blocker === "drunk") return t("ui.needDrunk");
+  if (blocker === "know") return t("ui.needKnow");
   if (blocker === "given") return t("ui.needGiven");
   if (blocker === "source") return t("ui.needDeathSource");
   if (blocker === "poison") return t("bmrPoisonChoice");
@@ -312,6 +318,22 @@ export function cardRoleId(player: Player | null | undefined): string | null {
 }
 
 /**
+ * The role a night step card names: a Cannibal or Philosopher acting with a
+ * borrowed ability shows that ability, not their printed character.
+ */
+export function stepCardRoleId(player: Player | null | undefined, step: NightStep): string | null {
+  if (
+    player &&
+    step.roleId &&
+    ((player.roleId === "cannibal" && player.used?.cannibalAbility === step.roleId) ||
+      (player.roleId === "philosopher" && player.used?.philosopherAbility === step.roleId))
+  ) {
+    return step.roleId;
+  }
+  return player ? cardRoleId(player) : (step.roleId ?? null);
+}
+
+/**
  * The text of the private information card. An impaired actor shows the answer
  * the host gave, including its wording; a healthy actor shows the computed
  * information.
@@ -397,8 +419,10 @@ type DayHelpForm =
   | "artist"
   | "fisherman"
   | "alsaahir"
+  | "amnesiac"
   | "savant"
   | "gossip"
+  | "goblin"
   | "juggler"
   | "moonchild"
   | "klutz"
@@ -426,6 +450,9 @@ export function dayHelpForms(state: GameState): DayHelpForm[] {
     if (artist && !artist.used) forms.push("artist");
     if (fishermanProjection(state)) forms.push("fisherman");
     if (alsaahirProjection(state)) forms.push("alsaahir");
+    for (const holder of amnesiacProjections(state)) {
+      if (!holder.guessedToday) forms.push("amnesiac");
+    }
     for (const holder of savantProjections(state)) {
       if (!holder.visitedToday) forms.push("savant");
     }
@@ -433,6 +460,15 @@ export function dayHelpForms(state: GameState): DayHelpForm[] {
       ? players.find((player) => player.roleId === "gossip" && player.alive)
       : null;
     if (gossip && !(state.gossip && state.gossip.day === state.day.number)) forms.push("gossip");
+    const goblin = scriptRoles.includes("goblin")
+      ? players.find(
+          (player) =>
+            hasAbility(player, "goblin") &&
+            player.alive &&
+            player.used.goblinClaimDay !== state.day.number,
+        )
+      : null;
+    if (goblin) forms.push("goblin");
     forms.push(...jugglerProjections(state).map(() => "juggler" as const));
   }
   // A public death-triggered choice remains open even after an execution.

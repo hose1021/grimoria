@@ -83,6 +83,16 @@ import { role as marionette } from "./marionette/role.ts";
 import { role as banshee } from "./banshee/role.ts";
 import { role as harpy } from "./harpy/role.ts";
 import { role as alhadikhia } from "./alhadikhia/role.ts";
+import { role as highpriestess } from "./highpriestess/role.ts";
+import { role as noble } from "./noble/role.ts";
+import { role as amnesiac } from "./amnesiac/role.ts";
+import { role as nightwatchman } from "./nightwatchman/role.ts";
+import { role as goblin } from "./goblin/role.ts";
+import { role as yaggababble } from "./yaggababble/role.ts";
+import { role as lleech } from "./lleech/role.ts";
+import { role as lilmonsta } from "./lilmonsta/role.ts";
+import { role as cannibal } from "./cannibal/role.ts";
+import { role as widow } from "./widow/role.ts";
 
 /** Every supported character, keyed by its role id. */
 export const ROLE_MODULES = {
@@ -168,6 +178,16 @@ export const ROLE_MODULES = {
   banshee,
   harpy,
   alhadikhia,
+  highpriestess,
+  noble,
+  amnesiac,
+  nightwatchman,
+  goblin,
+  yaggababble,
+  lleech,
+  lilmonsta,
+  cannibal,
+  widow,
 } satisfies Record<EngineRoleId, RoleModule>;
 
 /** The module for one role id, or null for a role the game does not support. */

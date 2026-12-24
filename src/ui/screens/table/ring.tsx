@@ -81,7 +81,7 @@ export function TableRing({
   return (
     <div
       ref={tableRef}
-      className="relative isolate mx-auto h-full min-h-[400px] w-full max-w-[560px] min-[620px]:aspect-[1.42] min-[620px]:h-full min-[620px]:min-h-[320px] min-[620px]:w-auto min-[620px]:max-w-none"
+      className="relative isolate mx-auto h-full min-h-[400px] w-full max-w-[560px] min-[620px]:h-full min-[620px]:min-h-[320px] min-[620px]:w-[calc(100%_-_82px)] min-[620px]:max-w-[900px]"
       data-game-table
       aria-label={t("table")}
       role="group"
@@ -159,7 +159,8 @@ export function TableRing({
         const goodDemon = showSecretAlignment && hasGoodDemonBadge(player);
         const goodDemonLabel = goodDemon ? t("ui.goodDemonBadge") : "";
         const badgeText = [goodDemonLabel, ...badgeLabels].filter(Boolean).join(", ");
-        const labelSide = placement.y > 62 ? "above" : "below";
+        // Labels point away from the hub: above the midline they rise, below it they drop.
+        const labelSide = placement.y > 50 ? "below" : "above";
         const voteCount = state.phase === "day" ? state.day.voteCounts?.[player.id] : undefined;
         const voteText = voteCount === undefined ? "" : t("ui.seatVoteCount", { n: voteCount });
         return (
@@ -236,7 +237,7 @@ export function TableRing({
             </span>
             <span
               style={{ zIndex: placement.z }}
-              className={`absolute flex w-max max-w-[96px] flex-col gap-0.5 rounded-[1px] bg-[#0a0a0c]/92 px-1.5 py-0.5 min-[620px]:max-w-[170px] ${SEAT_LABEL_SIDE[labelSide]}`}
+              className={`absolute flex w-max max-w-[92px] flex-col gap-0.5 rounded-[1px] bg-[#0a0a0c]/92 px-1.5 py-0.5 min-[620px]:max-w-[170px] ${SEAT_LABEL_SIDE[labelSide]}`}
             >
               <b
                 data-seat-name=""
@@ -325,7 +326,7 @@ function Hub({
   if (state.phase === "night") {
     const role = step?.roleId ? ports.roles.byId(step.roleId) : null;
     return (
-      <div className="screen pointer-events-none absolute left-1/2 top-1/2 z-10 flex w-[min(178px,52%)] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 px-2.5 py-3 text-center min-[620px]:w-[min(320px,50%)] min-[620px]:gap-2 min-[620px]:px-4">
+      <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 flex w-[min(178px,52%)] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 px-2.5 py-3 text-center min-[620px]:w-[min(320px,50%)] min-[620px]:gap-2 min-[620px]:px-4">
         <span data-hub-phase className={phaseLabel}>
           {t("night")} {state.night.number}
         </span>
@@ -365,7 +366,7 @@ function Hub({
   }
 
   return (
-    <div className="screen pointer-events-none absolute left-1/2 top-1/2 z-10 flex w-[min(184px,54%)] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 px-2.5 py-3 text-center min-[620px]:w-[min(330px,52%)] min-[620px]:gap-1.5 min-[620px]:px-4">
+    <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 flex w-[min(184px,54%)] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 px-2.5 py-3 text-center min-[620px]:w-[min(330px,52%)] min-[620px]:gap-1.5 min-[620px]:px-4">
       <span data-hub-phase className={phaseLabel}>
         {t("day")} {state.day.number}
       </span>

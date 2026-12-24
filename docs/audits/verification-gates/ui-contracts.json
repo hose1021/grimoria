@@ -1763,6 +1763,46 @@
       "action": "Nominate twice and record the two hands.",
       "validation": "Only an awakened Banshee may nominate dead and twice; the vote count adds her second hand.",
       "stateEffect": "Two nominations, a tokenless vote and the doubled count."
+    },
+    {
+      "id": "UI-093",
+      "surface": "Table / night step sheet",
+      "element": "Cannibal borrowed ability card",
+      "mechanism": "state display",
+      "ruleIds": [
+        "CAR-CANNIBAL-01",
+        "CAR-CANNIBAL-02"
+      ],
+      "source": "src/ui/screens/table/dialogs.tsx; src/ui/screens/table/helpers.ts stepCardRoleId; src/core/engine/cannibal.ts",
+      "tests": "src/core/engine/catfishing.test.ts; src/ui/screens/table/helpers.test.ts",
+      "evidence": "CONTRACT_TESTED",
+      "status": "COMPLIANT",
+      "note": "The night step card names the good ability the Cannibal borrowed instead of the Cannibal card; the engine records the gained ability and the evil-execution poison.",
+      "command": "",
+      "display": "The borrowed ability name and text on the night step card.",
+      "action": "Resolve the borrowed ability's night step.",
+      "validation": "Only a matching borrowed ability replaces the actor's card.",
+      "stateEffect": "None; the engine owns the gained ability and poison."
+    },
+    {
+      "id": "UI-094",
+      "surface": "Table / night step sheet",
+      "element": "Widow Grimoire and good-player call",
+      "mechanism": "host choice",
+      "ruleIds": [
+        "CAR-WIDOW-01",
+        "CAR-WIDOW-02"
+      ],
+      "source": "src/ui/screens/table/cards.tsx; src/ui/screens/table/step-context.ts; src/core/roles/widow/role.ts",
+      "tests": "src/core/engine/catfishing.test.ts; src/ui/screens/table/step-context.verification.test.ts",
+      "evidence": "CONTRACT_TESTED",
+      "status": "COMPLIANT",
+      "note": "The first-night sheet shows the Grimoire warning and requires one good player who learns a Widow is in play; an impaired Widow skips the good-player choice.",
+      "command": "completeNightStep",
+      "display": "The poison target and the good-player select.",
+      "action": "Choose the poisoned player and the good player who learns.",
+      "validation": "The good-player choice is required while the Widow is healthy and excludes evil players.",
+      "stateEffect": "The Widow poison effect, the good-player result and the secret log."
     }
   ]
 }

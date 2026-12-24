@@ -3,7 +3,7 @@ import type { DeadAt, GameState, Player, RoleId } from "../model/types.ts";
 import type { RoleCapability } from "./ability.ts";
 
 /** The player targeting a role night step takes. */
-export type TargetMode = "none" | "one-any" | "one-other" | "two" | "po";
+export type TargetMode = "none" | "one-any" | "one-other" | "two" | "po" | "any";
 
 export interface NightStepSpec {
   readonly target?: TargetMode;

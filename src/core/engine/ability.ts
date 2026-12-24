@@ -49,6 +49,8 @@ export interface HostAnswers {
   readonly redirectId?: string | null;
   /** Who the ability makes drunk: the Sailor's or the Innkeeper's answer. */
   readonly drunkId?: string | null;
+  /** The good player who learns a Widow is in play: the Storyteller's answer. */
+  readonly knowId?: string | null;
   /**
    * The Storyteller's answer when a Spy or Recluse might register as the
    * character an ability names: true when the registration applies. Null when
@@ -99,6 +101,7 @@ export function applyRoleAbility(
     targetIds: targets,
     chosenRoleId: answers.chosenRoleId ?? null,
     drunkId: answers.drunkId ?? null,
+    knowId: answers.knowId ?? null,
     registrationGuess: answers.registrationGuess ?? null,
     impaired: isImpaired(state, actorId, at),
     at: { phase: "night", number: at.number },
@@ -244,6 +247,31 @@ function applyEffect(
       return null;
     case "poison":
       return poisonPukkaPlayer(state, actorId, effect.playerId, at, ports.rulesetVersion);
+    case "lasting-poison": {
+      if (!playerById(state, effect.playerId)) return null;
+      const poison = {
+        id: "eff-" + (state.effects.length + 1) + "-" + idSuffix(ports, 4),
+        kind: "poison",
+        sourceId: actorId,
+        targetId: effect.playerId,
+        start: at,
+        expires: null,
+        active: true,
+      };
+      state.effects.push(poison);
+      return poison;
+    }
+    case "widow-poison":
+      state.effects.push({
+        id: "eff-" + (state.effects.length + 1) + "-" + idSuffix(ports, 4),
+        kind: "poison",
+        sourceId: actorId,
+        targetId: effect.playerId,
+        start: at,
+        active: true,
+        widow: true,
+      });
+      return null;
     case "delay-death":
       return delayPukkaDeath(
         state,

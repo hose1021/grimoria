@@ -139,6 +139,54 @@ const JINX_BEHAVIOR: Record<
       "The Plague Doctor trigger records the gained Spy ability; the host tells one Minion and keeps the grimoire private.",
     test: "the Plague Doctor's gained Spy ability keeps the grimoire private (JINX-PLAGUEDOCTOR-05)",
   },
+  "cerenovus+goblin": {
+    status: "requires-storyteller-choice",
+    statusReason: "The host chooses the Goblin madness claim and records it at the table.",
+    test: "the Chatastrophe scenario records the Cerenovus Goblin madness choice",
+  },
+  "exorcist+yaggababble": {
+    status: "requires-storyteller-choice",
+    statusReason: "The host records which Yaggababble night the Exorcist blocks.",
+    test: "the Chatastrophe scenario records the Exorcist Yaggababble block",
+  },
+  "goblin+plaguedoctor": {
+    status: "requires-storyteller-choice",
+    statusReason: "The host assigns the gained Goblin ability to one Minion.",
+    test: "the Chatastrophe scenario records the Plague Doctor Goblin ability",
+  },
+  "lilmonsta+marionette": {
+    status: "requires-storyteller-choice",
+    statusReason: "The host places the Marionette next to the Demon and records the role.",
+    test: "the Comrade Demon scenario records the Lil' Monsta Marionette placement",
+  },
+  "lilmonsta+scarletwoman": {
+    status: "requires-storyteller-choice",
+    statusReason: "The host resolves the Scarlet Woman babysitting Lil' Monsta after its death.",
+    test: "the Comrade Demon scenario records the Lil' Monsta Scarlet Woman babysitter",
+  },
+  "lleech+mastermind": {
+    status: "requires-storyteller-choice",
+    statusReason:
+      "The host resolves the Mastermind extra day and the Lleech losing its ability after the host's execution.",
+    test: "the Comrade Demon scenario records the Lleech Mastermind extra day",
+  },
+  "lleech+slayer": {
+    status: "requires-storyteller-choice",
+    statusReason: "The host applies the Slayer slaying the Lleech host at the table.",
+    test: "the Comrade Demon scenario records the Slayer hitting the Lleech host",
+  },
+  "butler+cannibal": {
+    status: "requires-storyteller-choice",
+    statusReason:
+      "The execution hook records the gained Butler ability and the host tells the Cannibal at the table.",
+    test: "the Cannibal learns when they gain the Butler ability (JINX-CANNIBAL-01)",
+  },
+  "cannibal+juggler": {
+    status: "unsupported",
+    statusReason:
+      "The engine does not queue the living Cannibal's Juggler-correct-count information after the Juggler is executed.",
+    test: null,
+  },
 };
 
 function jinxInteraction(pair: JinxPair): InteractionDefinition {

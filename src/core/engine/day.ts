@@ -19,6 +19,7 @@ type DayOptions = {
 
 // Trouble Brewing domain: day. No DOM or persistence.
 import { isManualScript, isSupportedRole, roleTeam } from "../model/rules.ts";
+import { isDemonPlayer } from "../model/lilmonsta.ts";
 import {
   effectiveRoleId,
   hasAbility,
@@ -565,7 +566,7 @@ export function recordVotes(
   // fact at vote time; a later character change must not rewrite it.
   nomination.demonVoters = ordered.filter((id) => {
     const player = playerById(state, id);
-    return Boolean(player && roleTeam(player.roleId || "") === "demon");
+    return Boolean(player && isDemonPlayer(state, player));
   });
   state.day.activeNominationId = null;
   addLog(
@@ -931,6 +932,34 @@ export function jugglerGuess(
   return recordJugglerGuesses(state, { playerId, roleId }, ports, actorId);
 }
 
+export function goblinClaim(
+  state: GameState,
+  playerId: string,
+  ports: CommandExecutionContext = systemPorts,
+) {
+  const guard = lifecycleGuard(state, "goblinClaim");
+  if (guard) return guard;
+  if (state.day.ended) return { ok: false, errorCode: "error.8", error: "День уже завершён." };
+  const player = playerById(state, playerId);
+  if (!player) return { ok: false, errorCode: "error.1", error: "Игрок не найден." };
+  if (!player.alive || !hasAbility(player, "goblin"))
+    return { ok: false, errorCode: "error.29", error: "Гоблина нет среди живых." };
+  player.used = player.used || {};
+  player.used.goblinClaimDay = state.day.number;
+  addLog(
+    state,
+    {
+      secret: false,
+      kind: "ability",
+      title: "Гоблин публично заявляет о себе",
+      detail: "Если Гоблина казнят сегодня, его команда побеждает.",
+      playerId: player.id,
+    },
+    ports,
+  );
+  return { ok: true, playerId: player.id, day: state.day.number };
+}
+
 export function gossipStatement(
   state: GameState,
   truth: boolean,
@@ -969,7 +998,7 @@ function dayAbilityHolder(
   state: GameState,
   playerId: string,
   roleId: RoleId,
-  type: "artistQuestion" | "fishermanAdvice" | "alsaahirGuess" | "savantVisit",
+  type: "artistQuestion" | "fishermanAdvice" | "alsaahirGuess" | "amnesiacGuess" | "savantVisit",
 ): DayAbilityLookup {
   const guard = lifecycleGuard(state, type);
   if (guard) return { ok: false, result: guard };
@@ -1087,7 +1116,11 @@ export function alsaahirGuess(
 
   const idsOf = (team: string) =>
     orderedPlayers(state)
-      .filter((candidate) => roleTeam(candidate.roleId || "") === team)
+      .filter((candidate) =>
+        team === "demon"
+          ? isDemonPlayer(state, candidate)
+          : roleTeam(candidate.roleId || "") === team,
+      )
       .map((candidate) => candidate.id);
   const sameSet = (guessed: readonly string[], actual: readonly string[]) =>
     guessed.length === actual.length && guessed.every((id) => actual.includes(id));
@@ -1116,6 +1149,53 @@ export function alsaahirGuess(
   );
   if (correct && !impaired) return setWinner(state, "good", "alsaahir", ports);
   return { ok: true, correct: false };
+}
+
+// Amnesiac r3587: "Each day, privately guess what it is: you learn how
+// accurate you are." The Storyteller chooses the hidden ability and the
+// accuracy answer; the engine records one private guess per holder per day.
+export function amnesiacGuess(
+  state: GameState,
+  playerId: string,
+  guess: string,
+  accuracy: string,
+  ports: CommandExecutionContext = systemPorts,
+) {
+  const lookup = dayAbilityHolder(state, playerId, "amnesiac", "amnesiacGuess");
+  if (!lookup.ok) return lookup.result;
+  const player = lookup.player;
+  const action = dayActionFor(roleModule("amnesiac"), "amnesiac-guess");
+  if (!action)
+    return { ok: false, errorCode: "error.5", error: "Способность Амнезиака не объявлена." };
+  const decision = action.resolve({
+    spentToday: player.used.amnesiacDay === state.day.number,
+    guess,
+    accuracy,
+  });
+  if (!decision.ok) return decision;
+  player.used.amnesiacDay = state.day.number;
+  player.used.amnesiacGuess = decision.guess;
+  player.used.amnesiacAccuracy = decision.accuracy;
+  addLog(
+    state,
+    {
+      secret: true,
+      kind: "ability",
+      title: "Амнезиак: догадка",
+      detail: "Догадка: " + decision.guess + ". Ответ: " + decision.accuracy + ".",
+      playerId: player.id,
+    },
+    ports,
+  );
+  return {
+    ok: true,
+    amnesiac: {
+      day: state.day.number,
+      playerId: player.id,
+      guess: decision.guess,
+      accuracy: decision.accuracy,
+    },
+  };
 }
 
 function savantInformationContext(state: GameState, playerId: string): SavantInformationContext {
@@ -1741,7 +1821,7 @@ export function useSlayer(
   );
 
   const targetRegistersDemon =
-    roleTeam(target.roleId || "") === "demon" ||
+    isDemonPlayer(state, target) ||
     (target.roleId === "recluse" &&
       options.recluseRegistersDemon === true &&
       !isImpaired(state, target.id, at));

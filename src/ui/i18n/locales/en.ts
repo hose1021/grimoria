@@ -481,6 +481,10 @@ export default {
   alsaahirDemon: "Demon",
   alsaahirNone: "—",
   alsaahirGuess: "Make the guess",
+  amnesiac: "Amnesiac",
+  amnesiacHint:
+    "Each day, take the Amnesiac aside and answer their guess: cold, warm, hot, or bingo.",
+  widowKnow: "Good player who learns a Widow is in play",
   fishermanHint: "Once per game, take the Fisherman aside and record the advice you give.",
   fishermanAdvice: "Advice given",
   recordFisherman: "Record the advice",
@@ -569,6 +573,7 @@ export default {
   sheetPlayers: "Players",
   nightExceptFirst: "* — each night except the first.",
   traveller: "Travellers",
+  fabled: "Fabled",
   firstNightList: "First night",
   otherNightList: "Other nights",
   dayHelp: "Day",
@@ -991,6 +996,7 @@ export default {
   "ui.needSecrets": "Open secrets",
   "ui.needRole": "Choose a role",
   "ui.needDrunk": "Choose the drunk player",
+  "ui.needKnow": "Choose the good player",
   "ui.needGiven": "Choose the info",
   "ui.needChoices": "Record the live or die choices",
   "ui.needRedirect": "Resolve the Mayor",
@@ -1193,6 +1199,10 @@ export default {
   "error.83": "Record the advice you gave the Fisherman.",
   "error.84": "The Alsaahir has already guessed today.",
   "error.85": "The guess names an unknown player or the same player twice.",
+  "error.88": "Choose a good player who learns a Widow is in play.",
+  "error.89": "The Amnesiac has already guessed today.",
+  "error.90": "Record the Amnesiac's guess.",
+  "error.91": "The accuracy answer must be cold, warm, hot or bingo.",
   "error.73": "This madness was given tonight: decide on the next day or the night after it.",
 
   "error.62": "The player has no active madness.",
@@ -1229,6 +1239,7 @@ export default {
     "These composition modifiers are impossible: the base composition for {count} players cannot supply the chosen shifts.",
   "error.team": "{team}: {count} of {required}.",
   "error.demon": "Exactly one Demon must be in play.",
+  "error.lilmonsta-player": "Lil' Monsta is not a separate player: choose one extra Minion.",
   "error.drunk-unused": "A Drunk shown role is set, but no Drunk is in play.",
   "error.drunk-shown": "Choose the Townsfolk the Drunk is shown.",
   "error.drunk-team": "The Drunk can be shown a Townsfolk only.",
@@ -1550,6 +1561,25 @@ export default {
   "preset.alvsal.1.note": "Hidden abilities and deceit distort what good learns.",
   "preset.alvsal.2.label": "Pressure",
   "preset.alvsal.2.note": "The Harpy and risky characters pressure the good team.",
+  "preset.chatastrophe.0.label": "Conversation",
+  "preset.chatastrophe.0.note": "High Priestess, Savant and Artist keep the table talking.",
+  "preset.chatastrophe.1.label": "Madness",
+  "preset.chatastrophe.1.note": "Cerenovus and Goblin twist every claim.",
+  "preset.chatastrophe.2.label": "Phrases",
+  "preset.chatastrophe.2.note": "Yaggababble and Lleech punish loose talk.",
+  "preset.comradedemon.0.label": "Advice",
+  "preset.comradedemon.0.note": "Noble, Nightwatchman and Dreamer guide the good team.",
+  "preset.comradedemon.1.label": "Investigation",
+  "preset.comradedemon.1.note": "Investigator and Empath cross-check the claims.",
+  "preset.comradedemon.2.label": "Pressure",
+  "preset.comradedemon.2.note": "Pukka, Lil' Monsta and the outsiders tighten the noose.",
+  "preset.catfishing.0.label": "Information",
+  "preset.catfishing.0.note":
+    "Amnesiac, Fortuneteller and Savant learn while the Widow poisons one seat.",
+  "preset.catfishing.1.label": "Cannibal feast",
+  "preset.catfishing.1.note": "Cannibal, Dreamer and Balloonist adapt after executions.",
+  "preset.catfishing.2.label": "Pressure",
+  "preset.catfishing.2.note": "Philosopher and Snakecharmer face the Pit-Hag and Cerenovus.",
   "custom.info.label": "Information-first",
   "custom.info.note": "Information and protection, fewer complex interactions.",
   "custom.balanced.label": "Balanced pressure",
@@ -1591,7 +1621,36 @@ export default {
   "note.carousel.general": "Ask the Storyteller which side is winning.",
   "note.carousel.balloonistFalse":
     "With the Vortox in play, show the Balloonist a player of the same character type as last night. Do not name the type.",
+  "note.carousel.highpriestess": "Choose the player the High Priestess should talk to most today.",
+  "note.carousel.noble": "Choose three players: one and only one of them is evil.",
+  "note.carousel.amnesiac":
+    "The Amnesiac does not know their ability. Choose it and answer their guess each day.",
+  "note.carousel.nightwatchman":
+    "Once per game: choose a player. They learn that you are the Nightwatchman.",
+  "note.carousel.nightwatchmanChoice": "The target learns that you are the Nightwatchman.",
+  "note.carousel.nightwatchmanFailed":
+    "The Nightwatchman is drunk or poisoned: the ability failed, and the ability is spent.",
+  "note.carousel.yaggababbleFirst": "Show the Yaggababble the secret phrase.",
+  "note.carousel.yaggababble":
+    "Choose one player for each public repetition of the phrase today: they might die.",
+  "note.carousel.yaggababbleFailed": "The Yaggababble is drunk or poisoned: nobody dies.",
+  "note.carousel.lleechFirst":
+    "Choose a player: they are poisoned while the Lleech lives. The Lleech dies only if that player is dead.",
+  "note.carousel.lleech": "Choose a player: they die.",
+  "note.carousel.lleechFailed": "The Lleech is drunk or poisoned: the host is not poisoned.",
+  "note.carousel.lilmonstaFirst":
+    "Wake all Minions except the Marionette. They choose together who babysits Lil' Monsta.",
+  "note.carousel.lilmonstaHolder": "Lil' Monsta holder: {name}.",
+  "note.carousel.lilmonsta":
+    "The Storyteller decides whether anyone dies tonight. Choose a player or skip the step.",
+  goblinPanel: "Goblin",
+  goblinHint:
+    "If the Goblin publicly claimed to be the Goblin when nominated and was executed that day, their team wins.",
+  goblinClaim: "Record the public claim",
   "ui.registerType": "Register this player in the group: {type}",
+  "note.carousel.widow": "Poisoned: {target}. Learns a Widow is in play: {know}.",
+  "note.carousel.widowFailed":
+    "The Widow is drunk or poisoned: the poison does not apply, and no good player learns a Widow is in play.",
   "note.carousel.balloonist":
     "Show the Balloonist a player of a different character type than last night.",
   "note.carousel.harpy":
@@ -1706,6 +1765,7 @@ export default {
 
   "ui.blockRole": "Choose the character the ability names.",
   "ui.blockDrunk": "Choose who is drunk until dusk.",
+  "ui.blockKnow": "Choose the good player who learns a Widow is in play.",
   "ui.chooseTargetOnTable": "Choose a target on the table",
   "ui.chooseRedirect": "Choose the Mayor's fate",
   "ui.pacifistSurvives": "The Pacifist ability applies: this executed good player survives",
@@ -1728,7 +1788,7 @@ export default {
     "The Lunatic sees the chosen players as Minions; the first-night choice is not reported to the Demon.",
   referenceTitle: "Storyteller Reference",
   referenceNav: "Reference",
-  referenceIntro: "All 82 characters: what the engine decides and what stays with the Storyteller.",
+  referenceIntro: "All 90 characters: what the engine decides and what stays with the Storyteller.",
   referenceNoMatch: "No matching characters.",
   referenceReset: "Reset filters",
   referenceFilter: "Find a character",
@@ -1757,6 +1817,7 @@ export default {
   referencePassive: "Passive",
   referenceFirstTime: "The first time",
   referenceAnyPlayer: "Any player",
+  referenceAnyPlayers: "Any number of players",
   referenceOneOther: "Another player",
   referenceTwoPlayers: "Two players",
   referenceThreePlayers: "Three players",

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "CAR-LLEECH-01",
+      "roleId": "lleech",
+      "edition": "carousel",
+      "level": "host-choice",
+      "revision": "r3642",
+      "requirement": "Each night*, choose a player: they die. You start by choosing a player: they are poisoned. You die if & only if they are dead.",
+      "assertingTests": [
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Lleech poisons its host, cannot die while the host lives, and dies with the host"
+        }
+      ]
+    }
+  ]
+}

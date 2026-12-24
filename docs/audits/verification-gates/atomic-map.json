@@ -57,6 +57,24 @@
     "ROLE-ALHADIKHIA-002": [
       "CAR-ALHADIKHIA-02"
     ],
+    "ROLE-AMNESIAC-001": [
+      "CAR-AMNESIAC-01"
+    ],
+    "ROLE-CANNIBAL-001": [
+      "CAR-CANNIBAL-01"
+    ],
+    "ROLE-CANNIBAL-002": [
+      "CAR-CANNIBAL-02"
+    ],
+    "ROLE-CANNIBAL-003": [
+      "CAR-CANNIBAL-03"
+    ],
+    "ROLE-WIDOW-001": [
+      "CAR-WIDOW-01"
+    ],
+    "ROLE-WIDOW-002": [
+      "CAR-WIDOW-02"
+    ],
     "ROLE-ALSAAHIR-001": [
       "CAR-ALSAAHIR-01"
     ],
@@ -102,6 +120,30 @@
     ],
     "ROLE-PLAGUE-DOCTOR-001": [
       "CAR-PLAGUEDOCTOR-01"
+    ],
+    "ROLE-HIGH-PRIESTESS-001": [
+      "CAR-HIGHPRIESTESS-01"
+    ],
+    "ROLE-NOBLE-001": [
+      "CAR-NOBLE-01"
+    ],
+    "ROLE-AMNESIAC-001": [
+      "CAR-AMNESIAC-01"
+    ],
+    "ROLE-NIGHTWATCHMAN-001": [
+      "CAR-NIGHTWATCHMAN-01"
+    ],
+    "ROLE-GOBLIN-001": [
+      "CAR-GOBLIN-01"
+    ],
+    "ROLE-YAGGABABBLE-001": [
+      "CAR-YAGGABABBLE-01"
+    ],
+    "ROLE-LLEECH-001": [
+      "CAR-LLEECH-01"
+    ],
+    "ROLE-LIL-MONSTA-001": [
+      "CAR-LILMONSTA-01"
     ],
     "ROLE-ASSASSIN-002": [
       "BMR-ASSASSIN-01"

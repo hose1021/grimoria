@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createGame } from "../../../core/model/state.ts";
-import { troubleBrewingScript } from "../../../core/model/scripts.ts";
+import { catfishingScript, troubleBrewingScript } from "../../../core/model/scripts.ts";
 import { dealGame, startNight } from "../../../core/engine/index.ts";
 import type { Effect, GameState, NightStep } from "../../../core/model/types.ts";
 import { stepContext } from "./step-context.ts";
@@ -17,6 +17,7 @@ function drafts(): StepDraftSource {
     bmrResurrect: new Map(),
     bmrRoles: new Map(),
     bmrDrunk: new Map(),
+    widowKnow: new Map(),
     bmrPoison: new Map(),
     targetDeaths: new Map(),
     alhadikhiaChoices: new Map(),
@@ -70,6 +71,35 @@ test("a healthy information step has no given blocker", () => {
   const context = stepContext(game, drafts(), chefStep(game));
   assert.equal(context.info.needsChoice, false);
   assert.equal(context.blockers.includes("given"), false);
+});
+
+test("the Widow sheet requires a good player who learns a Widow is in play (CAR-WIDOW-01, CAR-WIDOW-02)", () => {
+  const game = createGame(5);
+  game.script = catfishingScript();
+  game.scriptId = "catfishing";
+  game.setup.count = 5;
+  game.setup.roles = ["widow", "chef", "dreamer", "savant", "imp"];
+  game.setup.bluffs = [];
+  assert.equal(
+    dealGame(game, {
+      assignment: { 1: "widow", 2: "chef", 3: "dreamer", 4: "savant", 5: "imp" },
+    }).ok,
+    true,
+  );
+  assert.equal(startNight(game).ok, true);
+  const step = game.night.queue.find((entry) => entry.roleId === "widow");
+  assert.ok(step);
+  const source = drafts();
+  const initial = stepContext(game, source, step);
+  assert.deepEqual(initial.knowChoices.slice().sort(), ["2", "3", "4"]);
+  assert.equal(initial.payload.knowId, null);
+  source.targets.set(initial.draftKey, ["2"]);
+  const targetOnly = stepContext(game, source, step);
+  assert.equal(targetOnly.blockers.includes("know"), true);
+  source.widowKnow.set(initial.draftKey, "2");
+  const ready = stepContext(game, source, step);
+  assert.equal(ready.blockers.includes("know"), false);
+  assert.equal(ready.payload.knowId, "2");
 });
 
 test("a stale Recluse registration is ignored by both the Chef preview and completion", () => {

@@ -265,6 +265,7 @@ export default {
   minion: "Minionlar",
   demon: "Demonlar",
   traveller: "Səyahətçilər",
+  fabled: "Fabled",
   roleSheet: "Rollar vərəqi",
   roleSheetIntro: "Trouble Brewing, Bad Moon Rising və Sects and Violets; Səyahətçilər ayrıca",
   roleSheetCount: "rol",
@@ -495,6 +496,10 @@ export default {
   alsaahirDemon: "Demon",
   alsaahirNone: "—",
   alsaahirGuess: "Təxmin et",
+  amnesiac: "Amneziya",
+  amnesiacHint:
+    "Hər gün Amneziyanı kənara aparın və təxmininə cavab verin: soyuq, isti, çox isti və ya bingo.",
+  widowKnow: "Dul qadının oyunda olduğunu öyrənən xeyir oyunçu",
   fishermanHint: "Oyun ərzində bir dəfə Balıqçını kənara aparın və verdiyiniz məsləhəti qeyd edin.",
   fishermanAdvice: "Balıqçıya məsləhət",
   recordFisherman: "Məsləhəti qeyd et",
@@ -985,6 +990,7 @@ export default {
   "ui.needSecrets": "Sirləri aç",
   "ui.needRole": "Rol seçin",
   "ui.needDrunk": "Sərxoşu seçin",
+  "ui.needKnow": "Xeyir oyunçunu seçin",
   "ui.needGiven": "Məlumatı seçin",
   "ui.needChoices": "Yaşamaq və ya ölmək seçimini qeyd edin",
   "ui.needRedirect": "Mer üçün qərar verin",
@@ -1184,6 +1190,10 @@ export default {
   "error.83": "Balıqçıya verdiyiniz məsləhəti qeyd edin.",
   "error.84": "Əl-Sahir bu gün artıq təxmin edib.",
   "error.85": "Təxmin naməlum oyunçu və ya eyni oyunçunu iki dəfə göstərir.",
+  "error.88": "Dul qadının oyunda olduğunu öyrənən xeyir oyunçunu seçin.",
+  "error.89": "Amneziya bu gün artıq təxmin edib.",
+  "error.90": "Amneziyanın təxminini qeyd edin.",
+  "error.91": "Dəqiqlik cavabı cold, warm, hot və ya bingo olmalıdır.",
   "error.73": "Bu dəlilik bu gecə verilib: qərar növbəti gün və ya ondan sonrakı gecə verilir.",
 
   "error.62": "Oyunçuda aktiv dəlilik yoxdur.",
@@ -1218,6 +1228,7 @@ export default {
     "Tərkib modifikatorları mümkün deyil: {count} oyunçu üçün baza tərkibi seçilmiş dəyişiklikləri ödəmir.",
   "error.team": "{team}: {required} içində {count}.",
   "error.demon": "Oyunda dəqiq bir Demon olmalıdır.",
+  "error.lilmonsta-player": "Kiçik Monsta ayrı oyunçu deyil: əlavə bir Qulluqçu seçin.",
   "error.drunk-unused": "Sərxoşun göstərilən rolu verilib, amma oyunda Sərxoş yoxdur.",
   "error.drunk-shown": "Sərxoşun görəcəyi Şəhər sakinini seçin.",
   "error.drunk-team": "Sərxoşa yalnız Şəhər sakini göstərilə bilər.",
@@ -1536,6 +1547,26 @@ export default {
   "preset.alvsal.1.note": "Gizli qabiliyyətlər və hiylə yaxşının öyrəndiklərini təhrif edir.",
   "preset.alvsal.2.label": "Təzyiq",
   "preset.alvsal.2.note": "Harpiya və riskli personajlar yaxşı komandaya təzyiq edir.",
+  "preset.chatastrophe.0.label": "Söhbət",
+  "preset.chatastrophe.0.note": "Baş Kahinə, Alim və Rəssam masanı danışıqda saxlayır.",
+  "preset.chatastrophe.1.label": "Dəlilik",
+  "preset.chatastrophe.1.note": "Serenovus və Qoblin hər iddianı çevirir.",
+  "preset.chatastrophe.2.label": "İfadələr",
+  "preset.chatastrophe.2.note": "Yaqqababbl və Liç boş söhbəti cəzalandırır.",
+  "preset.comradedemon.0.label": "Məsləhət",
+  "preset.comradedemon.0.note": "Zadəgan, Gecə Gözətçisi və Xəyalpərəst yaxşı komandaya yön verir.",
+  "preset.comradedemon.1.label": "Araşdırma",
+  "preset.comradedemon.1.note": "Müstəntiq və Empat iddiaları yoxlayır.",
+  "preset.comradedemon.2.label": "Təzyiq",
+  "preset.comradedemon.2.note": "Pukka, Kiçik Monsta və kənar oyunçular tələni sıxır.",
+  "preset.catfishing.0.label": "Məlumat",
+  "preset.catfishing.0.note":
+    "Amneziya, Falçı və Alim həqiqəti axtararkən Dul qadın bir yeri zəhərləyir.",
+  "preset.catfishing.1.label": "Kannibal ziyafəti",
+  "preset.catfishing.1.note":
+    "Kannibal, Yuxugörən və Balonçu edamlardan sonra yeni qabiliyyətlər alır.",
+  "preset.catfishing.2.label": "Təzyiq",
+  "preset.catfishing.2.note": "Filosof və İlan ovçusu Pit-Hag və Cerenovusa qarşı dayanır.",
   "custom.info.label": "Əvvəlcə məlumat",
   "custom.info.note": "Məlumat və qoruma, daha az mürəkkəb qarşılıqlı təsir.",
   "custom.balanced.label": "Balanslı təzyiq",
@@ -1576,7 +1607,35 @@ export default {
   "note.carousel.general": "Hekayəçidən soruşun: hansı tərəf qazanır?",
   "note.carousel.balloonistFalse":
     "Vortoksun bacarığı işləyirsə, Şarvana keçən gecə ilə eyni personaj tipində bir oyunçu göstərin. Tipi deməyin.",
+  "note.carousel.highpriestess": "Baş Kahinənin bu gün ən çox danışmalı olduğu oyunçunu seçin.",
+  "note.carousel.noble": "Üç oyunçu seçin: yalnız biri pis oyunçudur.",
+  "note.carousel.amnesiac":
+    "Amneziya öz bacarığını bilmir. Onu seçin və hər gün təxmininə cavab verin.",
+  "note.carousel.nightwatchman":
+    "Oyunda bir dəfə: bir oyunçu seçin. O, sizin Gecə Gözətçisi olduğunuzu bilir.",
+  "note.carousel.nightwatchmanChoice": "Hədəf Gecə Gözətçisi olduğunuzu bilir.",
+  "note.carousel.nightwatchmanFailed":
+    "Gecə Gözətçisi sərxoş və ya zəhərlənib: bacarıq işləmədi və xərcləndi.",
+  "note.carousel.yaggababbleFirst": "Yaqqababbula gizli ifadəni göstərin.",
+  "note.carousel.yaggababble": "Bugün ifadəni hər açıq təkrarı üçün bir oyunçu seçin: ölə bilər.",
+  "note.carousel.yaggababbleFailed": "Yaqqababbl sərxoş və ya zəhərlənib: heç kim ölmür.",
+  "note.carousel.lleechFirst":
+    "Bir oyunçu seçin: Liç sağ olduqca zəhərlənir. Liç yalnız həmin oyunçu öləndə ölür.",
+  "note.carousel.lleech": "Bir oyunçu seçin: ölür.",
+  "note.carousel.lleechFailed": "Liç sərxoş və ya zəhərlənib: sahibi zəhərlənmir.",
+  "note.carousel.lilmonstaFirst":
+    "Marionetdən başqa bütün Qulluqçuları oyadın. Onlar birlikdə Kiçik Monstaya kimin baxacağını seçir.",
+  "note.carousel.lilmonstaHolder": "Kiçik Monsta saxlayıcısı: {name}.",
+  "note.carousel.lilmonsta":
+    "Bu gecə kiminsə öləcəyini Hekayəçi qərarlaşdırır. Oyunçu seçin və ya addımı buraxın.",
+  goblinPanel: "Qoblin",
+  goblinHint:
+    "Qoblin namizəd göstəriləndə açıq şəkildə özünü Qoblin adlandırıb həmin gün edam olunarsa, komandası qazanır.",
+  goblinClaim: "Açıq iddianı qeyd et",
   "ui.registerType": "Oyunçunu bu qrupa aid edin: {type}",
+  "note.carousel.widow": "Zəhərlənib: {target}. Dul qadının oyunda olduğunu öyrənir: {know}.",
+  "note.carousel.widowFailed":
+    "Dul qadın sərxoşdur və ya zəhərlənib: zəhər işləmir və heç bir xeyir oyunçu Dul qadının oyunda olduğunu öyrənmir.",
   "note.carousel.balloonist":
     "Şarvana keçən gecəkindən fərqli personaj tipində olan oyunçu göstərin.",
   "note.carousel.harpy":
@@ -1687,6 +1746,7 @@ export default {
 
   "ui.blockRole": "Qabiliyyətin adlandırdığı rolu seçin.",
   "ui.blockDrunk": "Gün batana qədər kimin sərxoş olduğunu seçin.",
+  "ui.blockKnow": "Dul qadının oyunda olduğunu öyrənən xeyir oyunçunu seçin.",
   "ui.chooseTargetOnTable": "Masada hədəf seçin",
   "ui.chooseRedirect": "Merin taleyini seçin",
   "ui.pacifistSurvives": "Pasifist qabiliyyəti: edam edilən xeyir oyunçu sağ qalır",
@@ -1709,7 +1769,7 @@ export default {
     "Dəli seçilmiş oyunçuları Nökərlər kimi görür; ilk gecə seçimini Demona çatdırmaq lazım deyil.",
   referenceTitle: "Hekayəçi məlumatı",
   referenceNav: "Məlumat",
-  referenceIntro: "82 personaj: mühərrikin qərar verdiyi və Hekayəçinin qərar verdiyi hissələr.",
+  referenceIntro: "90 personaj: mühərrikin qərar verdiyi və Hekayəçinin qərar verdiyi hissələr.",
   referenceNoMatch: "Uyğun personaj tapılmadı.",
   referenceReset: "Filtrləri sıfırla",
   referenceFilter: "Personaj tap",
@@ -1738,6 +1798,7 @@ export default {
   referencePassive: "Daimi",
   referenceFirstTime: "İlk dəfə",
   referenceAnyPlayer: "İstənilən oyunçu",
+  referenceAnyPlayers: "İstənilən sayda oyunçu",
   referenceOneOther: "Başqa oyunçu",
   referenceTwoPlayers: "İki oyunçu",
   referenceThreePlayers: "Üç oyunçu",

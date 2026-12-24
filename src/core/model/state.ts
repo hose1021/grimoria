@@ -20,7 +20,13 @@ import {
   isTbRole,
   roleTeam,
 } from "./rules.ts";
-import { AL_VS_AL_ROLES, troubleBrewingScript } from "./scripts.ts";
+import {
+  AL_VS_AL_ROLES,
+  CATFISHING_ROLES,
+  CHATASTROPHE_ROLES,
+  COMRADE_DEMON_ROLES,
+  troubleBrewingScript,
+} from "./scripts.ts";
 import { scriptRunsAutomatically } from "./script-definition.ts";
 import { effectGraph } from "./effect-graph.ts";
 import type { ClockPort } from "./ports.ts";
@@ -347,10 +353,17 @@ export function effectiveRoleId(player: Player | null | undefined): RoleId | nul
  * good character the Philosopher borrowed (Philosopher r3351). The caller
  * still owns the alive check and any impairment decision.
  */
+export function cannibalAbilityOf(player: Player | null | undefined): RoleId | null {
+  if (!player || player.roleId !== "cannibal") return null;
+  const ability = player.used?.cannibalAbility;
+  return typeof ability === "string" ? ability : null;
+}
+
 export function hasAbility(player: Player | null | undefined, roleId: RoleId): boolean {
   if (!player) return false;
   if (effectiveRoleId(player) === roleId) return true;
-  return player.used?.philosopherAbility === roleId;
+  if (player.used?.philosopherAbility === roleId) return true;
+  return cannibalAbilityOf(player) === roleId;
 }
 
 /**
@@ -361,7 +374,11 @@ export function hasAbility(player: Player | null | undefined, roleId: RoleId): b
  */
 export function hasTrueAbility(player: Player | null | undefined, roleId: RoleId): boolean {
   if (!player) return false;
-  return player.roleId === roleId || player.used?.philosopherAbility === roleId;
+  return (
+    player.roleId === roleId ||
+    player.used?.philosopherAbility === roleId ||
+    cannibalAbilityOf(player) === roleId
+  );
 }
 
 export function publicGameView(state: GameState) {
@@ -605,6 +622,12 @@ function validateStateStructure(value: unknown): string[] {
           script.travellers.every((id: unknown) => typeof id === "string")),
       "Invalid script travellers.",
     );
+    check(
+      script.fabled === undefined ||
+        (Array.isArray(script.fabled) &&
+          script.fabled.every((id: unknown) => typeof id === "string" && id.length > 0)),
+      "Invalid script fabled characters.",
+    );
     for (const [id, entry] of Object.entries(characters)) {
       const character = object(entry) ? entry : null;
       check(character !== null, "Invalid script character: " + id);
@@ -664,7 +687,10 @@ function validateStateStructure(value: unknown): string[] {
         script.id === "tb" ||
         script.id === "bmr" ||
         script.id === "snv" ||
-        script.id === "alvsal"
+        script.id === "alvsal" ||
+        script.id === "chatastrophe" ||
+        script.id === "comradedemon" ||
+        script.id === "catfishing"
       ) || Object.keys(characters).length === 0,
       "Official scripts cannot carry character definitions.",
     );
@@ -693,6 +719,27 @@ function validateStateStructure(value: unknown): string[] {
         scriptRoles.length === AL_VS_AL_ROLES.length &&
           AL_VS_AL_ROLES.every((id) => scriptRoles.includes(id)),
         "Invalid Al vs Al roster.",
+      );
+    } else if (script.id === "chatastrophe") {
+      check(script.edition === "custom", "Invalid Chatastrophe edition.");
+      check(
+        scriptRoles.length === CHATASTROPHE_ROLES.length &&
+          CHATASTROPHE_ROLES.every((id) => scriptRoles.includes(id)),
+        "Invalid Chatastrophe roster.",
+      );
+    } else if (script.id === "comradedemon") {
+      check(script.edition === "custom", "Invalid Comrade Demon edition.");
+      check(
+        scriptRoles.length === COMRADE_DEMON_ROLES.length &&
+          COMRADE_DEMON_ROLES.every((id) => scriptRoles.includes(id)),
+        "Invalid Comrade Demon roster.",
+      );
+    } else if (script.id === "catfishing") {
+      check(script.edition === "custom", "Invalid Catfishing edition.");
+      check(
+        scriptRoles.length === CATFISHING_ROLES.length &&
+          CATFISHING_ROLES.every((id) => scriptRoles.includes(id)),
+        "Invalid Catfishing roster.",
       );
     } else {
       check(

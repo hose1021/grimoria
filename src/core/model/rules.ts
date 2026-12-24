@@ -159,6 +159,16 @@ export const ROLE_NAME_RU: Record<RoleId, string> = {
   plaguedoctor: "Чумной доктор",
   alsaahir: "Аль-Сахир",
   marionette: "Марионетка",
+  highpriestess: "Верховная Жрица",
+  noble: "Дворянин",
+  amnesiac: "Амнезиак",
+  nightwatchman: "Ночной сторож",
+  goblin: "Гоблин",
+  yaggababble: "Яггабаббл",
+  lleech: "Лич",
+  lilmonsta: "Малыш Монстр",
+  cannibal: "Каннибал",
+  widow: "Вдова",
 };
 
 export const ROLE_NAME: Record<RoleId, string> = {
@@ -240,6 +250,16 @@ export const ROLE_NAME: Record<RoleId, string> = {
   plaguedoctor: "Plague Doctor",
   alsaahir: "Alsaahir",
   marionette: "Marionette",
+  highpriestess: "High Priestess",
+  noble: "Noble",
+  amnesiac: "Amnesiac",
+  nightwatchman: "Nightwatchman",
+  goblin: "Goblin",
+  yaggababble: "Yaggababble",
+  lleech: "Lleech",
+  lilmonsta: "Lil' Monsta",
+  cannibal: "Cannibal",
+  widow: "Widow",
 };
 
 // Official app night order. The app orders the Spy last so the Spy sees the
@@ -370,6 +390,16 @@ export const ROLE_REMINDERS_RU: Record<RoleId, string[]> = {
   plaguedoctor: ["Способность"],
   alsaahir: ["Догадка"],
   marionette: ["Сосед Демона"],
+  highpriestess: ["Поговорить"],
+  noble: ["Знает", "Знает", "Знает"],
+  amnesiac: ["?", "?", "?"],
+  nightwatchman: ["Без способности"],
+  goblin: ["Заявил"],
+  yaggababble: ["Мёртв", "Мёртв", "Мёртв"],
+  lleech: ["Хозяин", "Отравлен"],
+  lilmonsta: ["Хранитель"],
+  cannibal: ["Отравлен", "Обед"],
+  widow: ["Отравлен", "Знает"],
 };
 
 export function isTbRole(id: RoleId): boolean {
@@ -732,7 +762,10 @@ export function randomBag(
   const minions = take(teams.minion, baseMinion, rng);
   let demons: RoleId[] | null = null;
   let required: Composition | null = null;
-  for (const candidate of shuffle(teams.demon, rng)) {
+  for (const candidate of shuffle(
+    teams.demon.filter((id) => id !== "lilmonsta"),
+    rng,
+  )) {
     const candidateRequired = compositionFor(
       count,
       [...minions, candidate],
@@ -818,6 +851,7 @@ export function bagErrors({
   pool = ALL_ROLES,
   godfatherOutsider = 1,
   balloonistOutsider = 0,
+  hostComposition = false,
   teamOf = roleTeam,
 }: {
   count: number;
@@ -833,6 +867,12 @@ export function bagErrors({
   pool?: RoleId[];
   godfatherOutsider?: 1 | -1;
   balloonistOutsider?: 0 | 1;
+  /**
+   * A script with sandbox character definitions resolves unsupported setup
+   * text at the table, so the Storyteller chooses the team counts. The bag
+   * still needs the right size, one Demon and the masks below.
+   */
+  hostComposition?: boolean;
   teamOf?: TeamOf;
 }): SetupProblem[] {
   const errors: SetupProblem[] = [];
@@ -865,9 +905,26 @@ export function bagErrors({
       add("outside-script", `${roleLabel(id)} не входит в выбранный сценарий.`, { role: id });
   }
 
-  const required = compositionFor(count, roles, godfatherOutsider, balloonistOutsider);
+  if (roles.includes("lilmonsta")) {
+    add(
+      "lilmonsta-player",
+      "Малыш Монстр не является отдельным игроком: выберите дополнительного Приспешника.",
+    );
+  }
+  const requiredBase = compositionFor(count, roles, godfatherOutsider, balloonistOutsider);
   const got = bagCounts(roles, teamOf);
-  if (required) {
+  // Lil' Monsta r3704: during setup, remove Lil' Monsta and add a Minion.
+  const lilMonstaSetup =
+    inScript.has("lilmonsta") && got.demon === 0 && !roles.includes("lilmonsta");
+  const required =
+    requiredBase && lilMonstaSetup
+      ? { ...requiredBase, minion: requiredBase.minion + 1, demon: 0 }
+      : requiredBase;
+  // ponytail: a sandbox script's unsupported characters can shift Minions or
+  // Outsiders in ways this build does not model (Sentinel).
+  // Skip the printed-team check for those scripts; Lil' Monsta's +1 Minion
+  // is explicit above.
+  if (required && (!hostComposition || lilMonstaSetup)) {
     const impossible =
       required.townsfolk < 0 || required.outsider < 0 || required.minion < 0 || required.demon < 0;
     // A modifier is blamed only when the composition it is part of is really
@@ -908,7 +965,7 @@ export function bagErrors({
       }
     }
   }
-  if (got.demon !== 1) add("demon", "В игре должен быть ровно один Демон.");
+  if (got.demon !== 1 && !lilMonstaSetup) add("demon", "В игре должен быть ровно один Демон.");
 
   const drunk = roles.includes("drunk");
   if (!drunk && drunkShownId) {
@@ -992,7 +1049,7 @@ export function bagErrors({
     );
   }
 
-  const needed = requiredBluffs(count);
+  const needed = lilMonstaSetup ? 0 : requiredBluffs(count);
   if (bluffs.length !== needed) {
     add(
       "bluffs-count",

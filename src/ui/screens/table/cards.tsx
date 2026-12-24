@@ -1,6 +1,7 @@
 // The phase cards: night, day, deal/setup and the over/review card. Each card
 // reads the published state and the draft hook; it keeps no state of its own.
 import {
+  amnesiacProjections,
   artistProjection,
   alsaahirProjection,
   daySweetheartProjection,
@@ -232,6 +233,7 @@ function StepCard({
     bmrResurrect: drafts.bmrResurrect.get(draftKey) || null,
     bmrRoles: drafts.bmrRoles.get(draftKey) || null,
     bmrDrunk: drafts.bmrDrunk.get(draftKey) || null,
+    widowKnow: context.payload.knowId ?? null,
     bmrPoison: context.payload.poisonId ?? null,
     alhadikhiaChoices: drafts.alhadikhiaChoices.get(draftKey) || null,
   };
@@ -418,6 +420,30 @@ function StepCard({
 
       <RegistrationStep view={view} step={step} context={context} />
 
+      {step.roleId === "widow" && selected.length && !derived.actorImpaired ? (
+        <label className={FIELD_BOX}>
+          <span className="label">{t("widowKnow")}</span>
+          <select
+            className="field"
+            data-widow-know={key}
+            value={drafts.widowKnow.get(draftKey) || ""}
+            onChange={(event) => drafts.putWidowKnow(draftKey, event.target.value || null)}
+          >
+            <option value="" disabled>
+              {t("ui.choosePlayer")}
+            </option>
+            {context.knowChoices.map((id) => {
+              const player = playerById(state, id);
+              return (
+                <option key={id} value={id}>
+                  {player ? displayName(player, t) : id}
+                </option>
+              );
+            })}
+          </select>
+        </label>
+      ) : null}
+
       {step.infoKind !== "none" || info.needsChoice ? (
         <div className={SECTION}>
           <span className="label">{t("computed")}</span>
@@ -437,7 +463,7 @@ function StepCard({
             </p>
           ) : null}
           {!needsSetup && !targetsIncomplete ? (
-            step.roleId === "spy" ? (
+            step.roleId === "spy" || step.roleId === "widow" ? (
               <div className="grid gap-1">
                 <button
                   className="btn"
@@ -449,7 +475,9 @@ function StepCard({
                 </button>
                 {derived.actorImpaired ? (
                   <p className={`${ALERT} text-accent-text`} data-warning="spyFalseGrimoire">
-                    {t("ui.spyFalseGrimoire")}
+                    {t(
+                      step.roleId === "widow" ? "note.carousel.widowFailed" : "ui.spyFalseGrimoire",
+                    )}
                   </p>
                 ) : null}
               </div>
@@ -1079,6 +1107,7 @@ export function DayCard({ view, sheet = false }: { view: TableView; sheet?: bool
   const artist = !manual ? artistProjection(state) : null;
   const fisherman = !manual ? fishermanProjection(state) : null;
   const alsaahir = !manual ? alsaahirProjection(state) : null;
+  const amnesiacs = !manual ? amnesiacProjections(state) : [];
   const savants = !manual ? savantProjections(state) : [];
   const forms = dayHelpForms(state);
   const jugglers = forms.includes("juggler") ? jugglerProjections(state) : [];
@@ -1221,6 +1250,17 @@ export function DayCard({ view, sheet = false }: { view: TableView; sheet?: bool
       {forms.includes("alsaahir") && alsaahir ? (
         <AlsaahirPanel view={view} alsaahirId={alsaahir.playerId} />
       ) : null}
+      {forms.includes("amnesiac") &&
+        amnesiacs
+          .filter((holder) => !holder.guessedToday)
+          .map((holder) => (
+            <AmnesiacPanel
+              key={holder.playerId}
+              view={view}
+              playerId={holder.playerId}
+              showHolder={amnesiacs.length > 1}
+            />
+          ))}
       {forms.includes("savant") &&
         savants
           .filter((holder) => !holder.visitedToday)
@@ -1233,6 +1273,7 @@ export function DayCard({ view, sheet = false }: { view: TableView; sheet?: bool
             />
           ))}
       {forms.includes("gossip") ? <GossipPanel view={view} /> : null}
+      {forms.includes("goblin") ? <GoblinPanel view={view} /> : null}
       {jugglers.map((juggler) => (
         <JugglerPanel
           key={juggler.holder.id}
@@ -1880,6 +1921,32 @@ export function FishermanPanel({ view, fishermanId }: { view: TableView; fisherm
   );
 }
 
+export function AmnesiacPanel({
+  view,
+  playerId,
+  showHolder,
+}: {
+  view: TableView;
+  playerId: string;
+  showHolder: boolean;
+}) {
+  const { state, ports } = view;
+  const t = ports.strings.t;
+  const player = playerById(state, playerId);
+  return (
+    <div
+      className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5"
+      data-amnesiac-panel={playerId}
+    >
+      <span className="label">
+        {t("amnesiac")}
+        {showHolder && player ? " · " + displayName(player, t) : ""}
+      </span>
+      <p className={MUTED}>{t("amnesiacHint")}</p>
+    </div>
+  );
+}
+
 export function AlsaahirPanel({ view, alsaahirId }: { view: TableView; alsaahirId: string }) {
   const { ports, actions, state } = view;
   const t = ports.strings.t;
@@ -2015,6 +2082,34 @@ function GossipPanel({ view }: { view: TableView }) {
           {t("gossipFalse")}
         </button>
       </div>
+    </div>
+  );
+}
+
+function GoblinPanel({ view }: { view: TableView }) {
+  const { state, ports, actions } = view;
+  const t = ports.strings.t;
+  const goblin = orderedPlayers(state).find(
+    (player) =>
+      hasAbility(player, "goblin") &&
+      player.alive &&
+      player.used.goblinClaimDay !== state.day.number,
+  );
+  if (!goblin || state.day.execution || state.day.ended) return null;
+  return (
+    <div className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5">
+      <span className="label">{t("goblinPanel")}</span>
+      <p className={MUTED}>
+        {displayName(goblin, t)}: {t("goblinHint")}
+      </p>
+      <button
+        className="btn"
+        type="button"
+        data-act="goblin-claim"
+        onClick={() => actions.run({ type: "goblinClaim", payload: { playerId: goblin.id } })}
+      >
+        {t("goblinClaim")}
+      </button>
     </div>
   );
 }

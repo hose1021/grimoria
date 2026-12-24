@@ -268,7 +268,7 @@ function indexMarkdown(roles: OfficialRole[]): string {
     );
     if (edition === "carousel")
       lines.push(
-        "The ten carousel characters below join fourteen core characters in the bundled AL VS AL 2.3 scenario; each role file carries its pinned wiki revision. The roster and support counts are in [rules-matrix.md](../rules-matrix.md#carousel).",
+        "The thirteen carousel characters below join the bundled AL VS AL 2.3 (14 core roles) and Catfishing (25 roles and five recommended Travellers) scenarios; each role file carries its pinned wiki revision. The roster and support counts are in [rules-matrix.md](../rules-matrix.md#carousel).",
         "",
       );
     for (const team of TEAMS) {
