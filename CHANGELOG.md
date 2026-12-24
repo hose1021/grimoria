@@ -15,6 +15,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- Keep every seat name and role readable on the table: labels sit outside the central summary, the summary no longer masks them, and wide desktop tables use the available width instead of crowding labels together.
 - Keep a player holding the device on the handoff screen when the browser or system Back is pressed, so the Storyteller console and roles stay hidden (#930).
 
 ## [1.0.2] - 2026-12-18
