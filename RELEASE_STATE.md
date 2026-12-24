@@ -1,19 +1,25 @@
 # Release state
 
-Canonical handoff for the owner-controlled release. Updated 2026-12-18.
+Canonical handoff for the owner-controlled release. Updated 2026-12-24.
 
-## Grimoria 1.0.2 release handoff (#926)
+## Grimoria 1.1.0 release handoff
 
-- Published: Grimoria 1.0.2 is the target version for the owner-approved merge and Pages workflow; this entry is not deployment evidence.
-- Scope: contextual navigation (#925, #517), including phase-aware tabs, a single language selector, and separate last-tab preferences. No new game rules, dependencies or save format changes.
-- Baseline: Grimoria 1.0.1 deployed to Pages at `2a517562a3fd0ccc42128d4cc44a2ee05d741c10` ([run 50058415074](https://github.com/hose1021/grimoria/actions/runs/50058415074)); synced back to dev by #924. No v1.0.1 tag or GitHub Release was created.
+- Published: Grimoria 1.1.0 is the target version for the owner-approved merge and Pages workflow; this entry is not deployment evidence.
+- Scope: Chatastrophe, Comrade Demon and Catfishing scenarios, 92 implemented characters, the Lil' Monsta Demon-token model, the Amnesiac reminder panel and the table seat-label readability fix. No new dependencies or save schema changes.
+- Baseline: Grimoria 1.0.2 deployed to Pages at `163d08053d83d4ff885fb51bbc513da6ccbb650c` (run 50273281006); no v1.0.2 tag or GitHub Release was created.
+- Release merge: release PR #940 merged into `main` at `5d2ce5447d54311c225aad1021428da3b2836d08`; this follow-up records the checked release checklist from a conventional main commit.
 - Verification: see the release pull request for exact-head CI and review, and the Pages run for actual deployment. No new field trial, soak or cross-browser certification is claimed.
 
-## Release checklist 1.0.2
+## Release checklist 1.1.0
 
 - [x] Prepare version and changelog from the current dev.
-- [ ] Verify all ten required checks on the exact release pull request head.
+- [x] Verify all ten required checks on the exact release pull request head.
 - [ ] Verify the main merge commit and successful Pages deployment.
+- [ ] Tag, publish the GitHub Release and back-merge into dev.
+
+## Published baseline 1.0.2 (historical)
+
+- Grimoria 1.0.2 was deployed to Pages from `main` at `163d08053d83d4ff885fb51bbc513da6ccbb650c` (run 50273281006); no v1.0.2 tag or GitHub Release was created.
 
 ## Published baseline 1.0.0 (historical)
 
