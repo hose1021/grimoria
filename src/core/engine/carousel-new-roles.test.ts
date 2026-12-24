@@ -1,13 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import {
-  applyCommand,
-  createRuntime,
-  isImpaired,
-  kill,
-  registersAsDemon,
-} from "./index.ts";
+import { applyCommand, createRuntime, isImpaired, kill, registersAsDemon } from "./index.ts";
 import { createGame, realTeamOf } from "../model/state.ts";
 import { isDemonPlayer, lilMonstaHolder } from "../model/lilmonsta.ts";
 import { chatastropheScript, comradeDemonScript } from "../model/scripts.ts";
