@@ -11,6 +11,12 @@ import type {
 // Trouble Brewing domain: death. No DOM or persistence.
 import { isManualScript, roleLabel, roleTeam } from "../model/rules.ts";
 import {
+  isDemonPlayer,
+  isLilMonstaHolder,
+  lilMonstaHolder,
+  lilMonstaInPlay,
+} from "../model/lilmonsta.ts";
+import {
   livingPlayers,
   nowIso,
   orderedPlayers,
@@ -282,7 +288,8 @@ export function attackBlockReason(
   const attacker = playerById(state, attackerId);
   const target = playerById(state, targetId);
   if (!attacker || !target) return "Цель не найдена.";
-  if (isImpaired(state, attackerId, at)) return "Демон отравлен или пьян: смерти нет.";
+  if (!isLilMonstaHolder(state, attacker) && isImpaired(state, attackerId, at))
+    return "Демон отравлен или пьян: смерти нет.";
   if (!target.alive) return "Игрок уже мёртв: повторной смерти нет.";
   if (protectionFor(state, targetId, at)) return "Цель защищена Монахом.";
   if (soldierSafe(state, targetId, at)) return "Солдат не может умереть от Демона.";
@@ -359,11 +366,11 @@ export function resolveAttack(
   // record that a Demon made it. Older journals have no such fields, so their
   // replay stays byte-identical.
   const attacker = playerById(state, attackerId);
-  const demonAttack = Boolean(attacker && roleTeam(attacker.roleId || "") === "demon");
+  const demonAttack = isDemonPlayer(state, attacker);
   // Scarlet Woman r3267: "5 or more players alive" excludes a player other
   // abilities see as dead, such as a registered-dead Zombuul.
   const livingBefore = livingPlayers(state).filter(registersAlive).length;
-  const selfKill = !redirected && victimId === attackerId;
+  const selfKill = !redirected && victimId === attackerId && !isLilMonstaHolder(state, victim);
   const death = kill(
     state,
     victimId,
@@ -520,7 +527,7 @@ export function checkWin(
     const death = execution.deathId
       ? state.deaths.find((candidate) => candidate.id === execution.deathId)
       : null;
-    if (death && !death.fake && roleTeam(death.roleId || "") === "demon") {
+    if (death && !death.fake && isDemonPlayer(state, playerById(state, death.playerId))) {
       const mastermind = orderedPlayers(state).find(
         (player) =>
           player.roleId === "mastermind" &&
@@ -567,30 +574,42 @@ export function checkWin(
     if (mayor) return setWinner(state, "good", "mayor", ports);
   }
 
-  const demon = living.find((player) => roleTeam(player.roleId || "") === "demon");
+  const lilMonsta = lilMonstaInPlay(state);
+  const holder = lilMonsta ? lilMonstaHolder(state) : null;
+  const demon = lilMonsta
+    ? holder && holder.alive
+      ? holder
+      : null
+    : living.find((player) => roleTeam(player.roleId || "") === "demon");
   if (!demon) {
-    // Evil Twin r3323: if the Pit-Hag just created an Evil Twin, the host's
-    // choice can still leave two living twins and block this good win.
-    // Let the existing same-night introductions finish before naming a winner.
-    if (
-      state.phase === "night" &&
-      defersUnpairedTwinWin(ports.rulesetVersion) &&
-      (evilTwinPartnerMissing(state) ||
-        state.night.queue.some(
-          (step) =>
-            !step.done &&
-            !step.skipped &&
-            (step.system === "eviltwin" || step.roleId === "eviltwin"),
-        ))
-    ) {
-      return null;
-    }
-    const twins = evilTwinPair(state);
-    if (twins && twins.evil.alive && twins.good.alive) {
-      // Evil Twin r3323 removes the good win while both twins live; it does
-      // not suspend the separate two-alive evil win (Rules Explanation r1310).
-      if (living.length <= 2) return setWinner(state, "evil", "two-alive", ports);
-      return null;
+    if (lilMonsta) {
+      // Before the first-night choice there is no holder yet; the game has not
+      // reached the Demon token and must not end as a Demon death.
+      if (!holder && state.phase === "night" && state.night.number === 1) return null;
+    } else {
+      // Evil Twin r3323: if the Pit-Hag just created an Evil Twin, the host's
+      // choice can still leave two living twins and block this good win.
+      // Let the existing same-night introductions finish before naming a winner.
+      if (
+        state.phase === "night" &&
+        defersUnpairedTwinWin(ports.rulesetVersion) &&
+        (evilTwinPartnerMissing(state) ||
+          state.night.queue.some(
+            (step) =>
+              !step.done &&
+              !step.skipped &&
+              (step.system === "eviltwin" || step.roleId === "eviltwin"),
+          ))
+      ) {
+        return null;
+      }
+      const twins = evilTwinPair(state);
+      if (twins && twins.evil.alive && twins.good.alive) {
+        // Evil Twin r3323 removes the good win while both twins live; it does
+        // not suspend the separate two-alive evil win (Rules Explanation r1310).
+        if (living.length <= 2) return setWinner(state, "evil", "two-alive", ports);
+        return null;
+      }
     }
     return setWinner(state, "good", "demon-dead", ports);
   }

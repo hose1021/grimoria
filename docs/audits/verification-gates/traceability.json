@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "2cc65875bac948cfa7b6b3c93b8242a37d2b56fa",
+  "commit": "347b4c779b52369eb1a70e74685cac5ea4a99153",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",
@@ -17126,6 +17126,14 @@
         {
           "file": "src/core/engine/carousel-new-roles.test.ts",
           "name": "bundled scenarios build automatic queues for the new carousel roles"
+        },
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Lil' Monsta is a token passed by Minions and the holder is the Demon (CAR-LILMONSTA-01)"
+        },
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Lil' Monsta moves each night and the Storyteller chooses the night death (CAR-LILMONSTA-01)"
         }
       ],
       "engineLevels": [
@@ -37623,6 +37631,14 @@
         {
           "file": "src/core/engine/carousel-new-roles.test.ts",
           "name": "bundled scenarios build automatic queues for the new carousel roles"
+        },
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Lil' Monsta is a token passed by Minions and the holder is the Demon (CAR-LILMONSTA-01)"
+        },
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Lil' Monsta moves each night and the Storyteller chooses the night death (CAR-LILMONSTA-01)"
         }
       ],
       "source": "registry"

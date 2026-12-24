@@ -19,6 +19,7 @@ type DayOptions = {
 
 // Trouble Brewing domain: day. No DOM or persistence.
 import { isManualScript, isSupportedRole, roleTeam } from "../model/rules.ts";
+import { isDemonPlayer } from "../model/lilmonsta.ts";
 import {
   effectiveRoleId,
   hasAbility,
@@ -565,7 +566,7 @@ export function recordVotes(
   // fact at vote time; a later character change must not rewrite it.
   nomination.demonVoters = ordered.filter((id) => {
     const player = playerById(state, id);
-    return Boolean(player && roleTeam(player.roleId || "") === "demon");
+    return Boolean(player && isDemonPlayer(state, player));
   });
   state.day.activeNominationId = null;
   addLog(
@@ -1115,7 +1116,11 @@ export function alsaahirGuess(
 
   const idsOf = (team: string) =>
     orderedPlayers(state)
-      .filter((candidate) => roleTeam(candidate.roleId || "") === team)
+      .filter((candidate) =>
+        team === "demon"
+          ? isDemonPlayer(state, candidate)
+          : roleTeam(candidate.roleId || "") === team,
+      )
       .map((candidate) => candidate.id);
   const sameSet = (guessed: readonly string[], actual: readonly string[]) =>
     guessed.length === actual.length && guessed.every((id) => actual.includes(id));
@@ -1816,7 +1821,7 @@ export function useSlayer(
   );
 
   const targetRegistersDemon =
-    roleTeam(target.roleId || "") === "demon" ||
+    isDemonPlayer(state, target) ||
     (target.roleId === "recluse" &&
       options.recluseRegistersDemon === true &&
       !isImpaired(state, target.id, at));

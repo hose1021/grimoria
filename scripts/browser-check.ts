@@ -2099,9 +2099,9 @@ async function alVsAl360Locales() {
 }
 
 // Catfishing end to end through the console: select the bundled script and a
-// recommended bag, run the Widow and Amnesiac first-night steps, record the
-// daily Amnesiac guess, execute a good player, and confirm the Cannibal wakes
-// with the borrowed Fortune Teller card on the next night.
+// recommended bag, run the Widow and Amnesiac first-night steps, confirm the
+// daily Amnesiac reminder, execute a good player, and confirm the Cannibal
+// wakes with the borrowed Fortune Teller card on the next night.
 async function catfishingPlaythrough() {
   await page.setViewportSize({ width: 390, height: 844 });
 
@@ -2239,19 +2239,17 @@ async function catfishingPlaythrough() {
   if (!(await page.locator('[data-amnesiac-panel="2"]').count())) await openDayHelp();
   const amnesiac = page.locator('[data-amnesiac-panel="2"]');
   await amnesiac.waitFor();
-  const submit = amnesiac.locator('[data-act="amnesiac-guess"]');
-  assert.equal(await submit.isDisabled(), true, "the Amnesiac guess needs text");
-  await amnesiac.locator("[data-amnesiac-guess]").fill("I learn if a player is the Demon");
-  await amnesiac.locator("[data-amnesiac-accuracy]").selectOption("bingo");
-  assert.equal(await submit.isDisabled(), false, "the Amnesiac guess becomes confirmable");
-  await submit.click();
-  await page.waitForFunction(
-    async () => (await window.PG_MODULES()).store.state.players["2"].used.amnesiacDay === 1,
+  assert.equal(
+    await amnesiac.locator("input, select, button").count(),
+    0,
+    "the Amnesiac panel is a reminder, not a recording form",
   );
   assert.equal(
-    await page.locator('[data-amnesiac-panel="2"]').count(),
-    0,
-    "the Amnesiac panel closes after one guess",
+    await page.evaluate(
+      async () => (await window.PG_MODULES()).store.state.players["2"].used.amnesiacDay,
+    ),
+    undefined,
+    "the Amnesiac reminder records nothing",
   );
   await page.keyboard.press("Escape");
   await settled();
@@ -2271,8 +2269,9 @@ async function catfishingPlaythrough() {
   });
   assert.equal(cannibal.ability, "fortuneteller", "the Cannibal gains the executed ability");
   assert.equal(cannibal.dead, true, "the executed Fortune Teller dies");
-  assert.equal(cannibal.amnesiac.amnesiacGuess, "I learn if a player is the Demon");
-  assert.equal(cannibal.amnesiac.amnesiacAccuracy, "bingo");
+  assert.equal(cannibal.amnesiac.amnesiacDay, undefined);
+  assert.equal(cannibal.amnesiac.amnesiacGuess, undefined);
+  assert.equal(cannibal.amnesiac.amnesiacAccuracy, undefined);
 
   await page.locator('[data-act="end-day"]').click();
   await page.waitForFunction(async () => (await window.PG_MODULES()).store.state.phase === "night");

@@ -51,6 +51,7 @@ export type BagSuccess = {
 export type BagExtras = {
   bluffs: RoleId[];
   drunkShownId: RoleId | null;
+  marionetteShownId: RoleId | null;
   lunaticShownId: RoleId | null;
   lunaticShownExplicit: boolean;
   lunaticBluffs: RoleId[];
@@ -369,23 +370,23 @@ const ROSTER_TEXT: Record<string, Record<number, string[]>> = {
   comradedemon: {
     5: [
       "noble investigator empath spy pukka",
-      "dreamer nightwatchman fisherman spy lilmonsta",
-      "noble empath fisherman spy lilmonsta",
+      "dreamer nightwatchman fisherman spy marionette",
+      "noble empath fisherman spy marionette",
     ],
     6: [
       "noble investigator empath moonchild spy pukka",
-      "dreamer nightwatchman fisherman barber spy lilmonsta",
+      "dreamer nightwatchman fisherman barber spy marionette",
       "noble empath fisherman lunatic spy pukka",
     ],
     7: [
       "noble investigator empath dreamer nightwatchman spy pukka",
-      "noble investigator nightwatchman dreamer fisherman spy lilmonsta",
-      "noble investigator empath dreamer fisherman spy lilmonsta",
+      "noble investigator nightwatchman dreamer fisherman spy marionette",
+      "noble investigator empath dreamer fisherman spy marionette",
     ],
     8: [
       "noble investigator empath dreamer nightwatchman moonchild spy pukka",
-      "noble investigator empath dreamer fisherman barber spy lilmonsta",
-      "noble empath nightwatchman fisherman dreamer lunatic spy lilmonsta",
+      "noble investigator empath dreamer fisherman barber spy marionette",
+      "noble empath nightwatchman fisherman dreamer lunatic spy marionette",
     ],
   },
   catfishing: {
@@ -480,15 +481,22 @@ export function deriveBagExtras(count: number, roles: RoleId[], pool: RoleId[] =
   const drunkShownId = used.has("drunk")
     ? pool.find((id) => roleTeam(id) === "townsfolk" && !used.has(id)) || null
     : null;
+  const lilMonsta = pool.includes("lilmonsta") && !roles.some((id) => roleTeam(id) === "demon");
   const bluffs =
-    requiredBluffs(count) === 3 ? unusedGood(pool, used, drunkShownId).slice(0, 3) : [];
+    !lilMonsta && requiredBluffs(count) === 3
+      ? unusedGood(pool, used, drunkShownId).slice(0, 3)
+      : [];
   const demon =
     roles.find((id) => roleTeam(id) === "demon") ||
     pool.find((id) => roleTeam(id) === "demon") ||
     null;
+  const marionetteShownId = used.has("marionette")
+    ? pool.find((id) => !used.has(id) && isGoodRole(id)) || null
+    : null;
   return {
     bluffs,
     drunkShownId,
+    marionetteShownId,
     lunaticShownId: used.has("lunatic") ? demon : null,
     lunaticShownExplicit: false,
     lunaticBluffs: [],
@@ -510,6 +518,7 @@ export function presetBag(scriptId: string, count: number, variant = 0): PresetB
     roles: bag.roles,
     bluffs: bag.bluffs,
     drunkShownId: bag.drunkShownId,
+    marionetteShownId: bag.marionetteShownId,
     lunaticShownId: bag.lunaticShownId,
     pool,
   });
@@ -728,13 +737,14 @@ function buildCustomBag(
   const base = COMPOSITION[count];
   if (!base) return { ok: false, code: "count" };
   const teams = teamsIn(pool);
-  if (!teams.demon.length) return { ok: false, code: "no-demon" };
+  const demons = teams.demon.filter((id) => id !== "lilmonsta");
+  if (!demons.length) return { ok: false, code: "no-demon" };
   if (teams.minion.length < base[2]) return { ok: false, code: "no-minions" };
 
   const minions = orderedByPreference(teams.minion, profile.minion, rng).slice(0, base[2]);
   let demon = null;
   let shift = 0;
-  for (const candidate of orderedByPreference(teams.demon, profile.demon, rng)) {
+  for (const candidate of orderedByPreference(demons, profile.demon, rng)) {
     const candidateShift = outsiderShift([...minions, candidate], 1);
     const townCount = base[0] - candidateShift;
     const outsiderCount = base[1] + candidateShift;
@@ -787,6 +797,7 @@ function buildCustomBag(
     roles: bag.roles,
     bluffs: bag.bluffs,
     drunkShownId: bag.drunkShownId,
+    marionetteShownId: bag.marionetteShownId,
     lunaticShownId: bag.lunaticShownId,
     pool,
   });

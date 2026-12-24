@@ -17,7 +17,6 @@
     "goblinClaim",
     "jugglerGuess",
     "artistQuestion",
-    "amnesiacGuess",
     "savantVisit",
     "recordAbnormal",
     "moonchildChoice",
@@ -51,6 +50,7 @@
   ],
   "internal": [
     "completeStep",
+    "amnesiacGuess",
     "startGame",
     "autoSecrets",
     "resurrectPlayer",

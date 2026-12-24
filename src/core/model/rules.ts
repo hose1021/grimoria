@@ -762,7 +762,10 @@ export function randomBag(
   const minions = take(teams.minion, baseMinion, rng);
   let demons: RoleId[] | null = null;
   let required: Composition | null = null;
-  for (const candidate of shuffle(teams.demon, rng)) {
+  for (const candidate of shuffle(
+    teams.demon.filter((id) => id !== "lilmonsta"),
+    rng,
+  )) {
     const candidateRequired = compositionFor(
       count,
       [...minions, candidate],
@@ -902,13 +905,26 @@ export function bagErrors({
       add("outside-script", `${roleLabel(id)} не входит в выбранный сценарий.`, { role: id });
   }
 
-  const required = compositionFor(count, roles, godfatherOutsider, balloonistOutsider);
+  if (roles.includes("lilmonsta")) {
+    add(
+      "lilmonsta-player",
+      "Малыш Монстр не является отдельным игроком: выберите дополнительного Приспешника.",
+    );
+  }
+  const requiredBase = compositionFor(count, roles, godfatherOutsider, balloonistOutsider);
   const got = bagCounts(roles, teamOf);
+  // Lil' Monsta r3704: during setup, remove Lil' Monsta and add a Minion.
+  const lilMonstaSetup =
+    inScript.has("lilmonsta") && got.demon === 0 && !roles.includes("lilmonsta");
+  const required =
+    requiredBase && lilMonstaSetup
+      ? { ...requiredBase, minion: requiredBase.minion + 1, demon: 0 }
+      : requiredBase;
   // ponytail: a sandbox script's unsupported characters can shift Minions or
-  // Outsiders in ways this build does not model (Lil' Monsta, Sentinel).
-  // Skip the printed-team check for those scripts; add structured modifiers
-  // when a later build certifies those characters.
-  if (required && !hostComposition) {
+  // Outsiders in ways this build does not model (Sentinel).
+  // Skip the printed-team check for those scripts; Lil' Monsta's +1 Minion
+  // is explicit above.
+  if (required && (!hostComposition || lilMonstaSetup)) {
     const impossible =
       required.townsfolk < 0 || required.outsider < 0 || required.minion < 0 || required.demon < 0;
     // A modifier is blamed only when the composition it is part of is really
@@ -949,7 +965,7 @@ export function bagErrors({
       }
     }
   }
-  if (got.demon !== 1) add("demon", "В игре должен быть ровно один Демон.");
+  if (got.demon !== 1 && !lilMonstaSetup) add("demon", "В игре должен быть ровно один Демон.");
 
   const drunk = roles.includes("drunk");
   if (!drunk && drunkShownId) {
@@ -1033,7 +1049,7 @@ export function bagErrors({
     );
   }
 
-  const needed = requiredBluffs(count);
+  const needed = lilMonstaSetup ? 0 : requiredBluffs(count);
   if (bluffs.length !== needed) {
     add(
       "bluffs-count",
