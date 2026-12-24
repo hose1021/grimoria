@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { applyCommand, createRuntime, isImpaired, kill } from "./index.ts";
-import { createGame } from "../model/state.ts";
+import { applyCommand, createRuntime, isImpaired, kill, registersAsDemon } from "./index.ts";
+import { createGame, realTeamOf } from "../model/state.ts";
+import { isDemonPlayer, lilMonstaHolder } from "../model/lilmonsta.ts";
 import { chatastropheScript, comradeDemonScript } from "../model/scripts.ts";
 import type { Command, GameState, NightStep, RoleId, Script } from "../model/types.ts";
 import type { Runtime } from "./runtime.ts";
@@ -73,11 +74,87 @@ test("bundled scenarios build automatic queues for the new carousel roles", () =
     "2": "nightwatchman",
     "3": "dreamer",
     "4": "spy",
-    "5": "lilmonsta",
+    "5": "marionette",
   });
   assert.equal(stepFor(comrade.state, "noble").targetMode, "po");
   assert.equal(stepFor(comrade.state, "nightwatchman").optional, true);
   assert.equal(stepFor(comrade.state, "lilmonsta").targetMode, "one-any");
+  assert.equal(
+    Object.values(comrade.state.players).some((player) => player.roleId === "lilmonsta"),
+    false,
+    "Lil' Monsta is not dealt to a player",
+  );
+});
+
+test("Lil' Monsta is a token passed by Minions and the holder is the Demon (CAR-LILMONSTA-01)", () => {
+  const { state, run } = startGameWith(comradeDemonScript(), {
+    "1": "noble",
+    "2": "nightwatchman",
+    "3": "dreamer",
+    "4": "spy",
+    "5": "marionette",
+  });
+  const holderStep = stepFor(state, "lilmonsta");
+  assert.equal(holderStep.lilmonstaStep, "holder");
+  assert.equal(holderStep.actorId, "4", "a Minion wakes; the Marionette does not");
+  assert.equal(lilMonstaHolder(state), null, "no holder before the first choice");
+  run("completeNightStep", { key: holderStep.key, targetIds: ["1"] });
+  assert.equal(lilMonstaHolder(state)?.id, "1");
+  assert.equal(state.players["1"].roleId, "noble", "the holder keeps their own role");
+  assert.equal(realTeamOf(state.players["1"]), "good", "a good holder stays good");
+  assert.equal(
+    registersAsDemon(state, state.players["1"]!),
+    true,
+    "the holder registers as the Demon",
+  );
+  assert.equal(isDemonPlayer(state, state.players["1"]), true);
+  assert.equal(Boolean(state.winner), false, "a living holder keeps the game running");
+  finishNight(state);
+  run("endNight");
+  assert.equal(Boolean(state.winner), false);
+  run("executeByDecision", { playerId: "1" });
+  assert.equal(state.winner?.team, "good");
+  assert.equal(state.winner?.reason, "demon-dead");
+});
+
+test("Lil' Monsta moves each night and the Storyteller chooses the night death (CAR-LILMONSTA-01)", () => {
+  const { state, run } = startGameWith(comradeDemonScript(), {
+    "1": "noble",
+    "2": "nightwatchman",
+    "3": "dreamer",
+    "4": "spy",
+    "5": "marionette",
+  });
+  const first = stepFor(state, "lilmonsta");
+  run("completeNightStep", { key: first.key, targetIds: ["1"] });
+  finishNight(state);
+  run("endNight");
+  run("endDay");
+  run("startNight");
+  const second = state.night.queue.filter((step) => step.roleId === "lilmonsta");
+  assert.equal(second.length, 2, "the holder choice and the optional night death");
+  const holderStep = second.find((step) => step.lilmonstaStep === "holder")!;
+  const deathStep = second.find((step) => step.lilmonstaStep === "death")!;
+  assert.equal(deathStep.optional, true);
+  run("completeNightStep", { key: holderStep.key, targetIds: ["2"] });
+  assert.equal(lilMonstaHolder(state)?.id, "2", "the holder moves");
+  assert.equal(state.players["1"].used.lilmonstaHolder, undefined);
+  run("skipStep", { key: deathStep.key });
+  assert.equal(state.deaths.length, 0, "the Storyteller may choose no death");
+  finishNight(state);
+  run("endNight");
+  run("endDay");
+  run("startNight");
+  const nextHolder = state.night.queue.find(
+    (step) => step.roleId === "lilmonsta" && step.lilmonstaStep === "holder",
+  )!;
+  const nextDeath = state.night.queue.find(
+    (step) => step.roleId === "lilmonsta" && step.lilmonstaStep === "death",
+  )!;
+  run("completeNightStep", { key: nextHolder.key, targetIds: ["2"] });
+  run("completeNightStep", { key: nextDeath.key, targetIds: ["3"] });
+  assert.equal(state.players["3"].alive, false, "the Storyteller's chosen player dies");
+  assert.equal(state.winner, null, "the living holder keeps the game running");
 });
 
 test("Noble requires three distinct players and records them", () => {

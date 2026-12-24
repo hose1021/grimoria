@@ -32,12 +32,7 @@ import {
 import { stepReveal } from "../../../core/model/reveal.ts";
 import { ALL_ROLES, isManualScript } from "../../../core/model/rules.ts";
 import { roleSupportEntries } from "../../../core/model/support.ts";
-import type {
-  AmnesiacAccuracy,
-  ArtistAnswer,
-  NightStep,
-  SavantTruth,
-} from "../../../core/model/types.ts";
+import type { ArtistAnswer, NightStep, SavantTruth } from "../../../core/model/types.ts";
 import {
   alignmentLabelKey,
   applyGiven,
@@ -1935,10 +1930,8 @@ export function AmnesiacPanel({
   playerId: string;
   showHolder: boolean;
 }) {
-  const { state, ports, actions } = view;
+  const { state, ports } = view;
   const t = ports.strings.t;
-  const [guess, setGuess] = useState("");
-  const [accuracy, setAccuracy] = useState<AmnesiacAccuracy>("cold");
   const player = playerById(state, playerId);
   return (
     <div
@@ -1950,44 +1943,6 @@ export function AmnesiacPanel({
         {showHolder && player ? " · " + displayName(player, t) : ""}
       </span>
       <p className={MUTED}>{t("amnesiacHint")}</p>
-      <label className="grid gap-1 text-[13px]">
-        {t("amnesiacGuess")}
-        <input
-          className="field"
-          value={guess}
-          data-amnesiac-guess
-          onChange={(event) => setGuess(event.target.value)}
-        />
-      </label>
-      <label className="grid gap-1 text-[13px]">
-        {t("amnesiacAccuracy")}
-        <select
-          className="field"
-          value={accuracy}
-          data-amnesiac-accuracy
-          onChange={(event) => setAccuracy(event.target.value as AmnesiacAccuracy)}
-        >
-          <option value="cold">{t("amnesiacCold")}</option>
-          <option value="warm">{t("amnesiacWarm")}</option>
-          <option value="hot">{t("amnesiacHot")}</option>
-          <option value="bingo">{t("amnesiacBingo")}</option>
-        </select>
-      </label>
-      <button
-        className="btn"
-        type="button"
-        data-act="amnesiac-guess"
-        disabled={!guess.trim()}
-        onClick={() => {
-          const result = actions.run({
-            type: "amnesiacGuess",
-            payload: { playerId, guess, accuracy },
-          });
-          if (result.status === "allowed") setGuess("");
-        }}
-      >
-        {t("recordAmnesiac")}
-      </button>
     </div>
   );
 }

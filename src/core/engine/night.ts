@@ -158,7 +158,8 @@ import { infoForStep, vortoxBalloonistType } from "./information.ts";
 import { characterChoices } from "./information-facts.ts";
 import { bountyHunterReveals } from "./information-facts.ts";
 import { demonKillerId } from "../roles/sv-common.ts";
-import { checkWin, evilTwinPartnerMissing } from "./death.ts";
+import { checkWin, evilTwinPartnerMissing, resolveAttack } from "./death.ts";
+import { lilMonstaHolder, lilMonstaInPlay } from "../model/lilmonsta.ts";
 import { secretsErrors, setupErrors } from "./setup.ts";
 import {
   appendBmrConditionalSteps,
@@ -197,6 +198,7 @@ const DEATH_TRIGGERED: Record<string, true> = {
   sweetheart: true,
   sage: true,
   klutz: true,
+  lilmonsta: true,
 };
 
 /** The target count a step takes; mirrors the bounds the completion check enforces. */
@@ -352,6 +354,36 @@ export function buildCarouselNightQueue(state: GameState): NightStep[] {
   const steps: NightStep[] = [];
   const living = livingPlayers(state);
   sequence.forEach((roleId, index) => {
+    if (roleId === "lilmonsta") {
+      if (!lilMonstaInPlay(state)) return;
+      // Lil' Monsta r3704: all Minions wake together; the Marionette does not
+      // wake to a Minion ability. Dead Minions still wake, so the step keeps
+      // the first Minion in play as its representative actor.
+      const minions = orderedPlayers(state).filter(
+        (player) => roleTeam(player.roleId || "") === "minion" && player.roleId !== "marionette",
+      );
+      const actor = minions.find((player) => player.alive) ?? minions[0] ?? null;
+      steps.push(
+        makeRoleStep(state, carouselKeyIndex(roleId, night, index), roleId, actor, {
+          order: index,
+          targetMode: "one-any",
+          noteKey: "note.carousel.lilmonstaFirst",
+          lilmonstaStep: "holder",
+        }),
+      );
+      if (night > 1) {
+        steps.push(
+          makeRoleStep(state, carouselKeyIndex(roleId, night, index) + 0.1, roleId, null, {
+            order: index + 0.1,
+            targetMode: "one-any",
+            optional: true,
+            noteKey: "note.carousel.lilmonsta",
+            lilmonstaStep: "death",
+          }),
+        );
+      }
+      return;
+    }
     const spec = nightStepFor(roleModule(roleId), night);
     if (!spec || spec.conditional) return;
     const actor = spec.actor
@@ -401,6 +433,7 @@ export function buildMixedNightQueue(
 
 /** The one system-introduction pair, at its official position. */
 function buildMixedSystemSteps(state: GameState, night: number): NightStep[] {
+  if (lilMonstaInPlay(state)) return [];
   if (night !== 1 || orderedPlayers(state).length < 7) return [];
   const living = livingPlayers(state);
   const minions = living.filter(
@@ -930,6 +963,10 @@ export function completeStep(
     }
   }
 
+  if (step.roleId === "lilmonsta" && lilMonstaInPlay(state)) {
+    return completeLilMonstaStep(state, step, options, targets, at, ports);
+  }
+
   if (step.roleId === "alhadikhia" && step.kind === "role") {
     // v0.21.0 had no outcomes on this step. Preserve its exact shape and
     // secret step log, not an invented set of choices or an extra public log.
@@ -1177,6 +1214,67 @@ function finishAttackStep(
   }
   checkWin(state, {}, ports);
   return { ok: true, step, result: step.result };
+}
+
+/**
+ * Lil' Monsta r3704: the Minions choose the holder every night, and on later
+ * nights the Storyteller may choose one player to die. The holder keeps their
+ * own character and ability; the token is the only Demon marker.
+ */
+function completeLilMonstaStep(
+  state: GameState,
+  step: NightStep,
+  options: NightOptions,
+  targets: string[],
+  at: DeadAt,
+  ports: CommandExecutionContext,
+) {
+  if (step.lilmonstaStep === "death") {
+    const holder = lilMonstaHolder(state);
+    if (!holder) {
+      return { ok: false, errorCode: "error.1", error: "Хранитель Монстра не выбран." };
+    }
+    const attack = resolveAttack(
+      state,
+      {
+        attackerId: holder.id,
+        targetId: targets[0]!,
+        at,
+        redirectId: options.redirectId ?? null,
+      },
+      ports,
+    );
+    if (attack.needsRedirect) {
+      return {
+        ok: false,
+        needsRedirect: true,
+        options: attack.options,
+        errorCode: "error.43",
+        error: "Выберите, умирает Мэр, кто-то вместо него или никто.",
+      };
+    }
+    return finishAttackStep(
+      state,
+      step,
+      options,
+      targets,
+      attack,
+      "Малыш Монстр выбирает жертву",
+      ports,
+    );
+  }
+  const holder = playerById(state, targets[0]!);
+  if (!holder) return { ok: false, errorCode: "error.31", error: "Цель не найдена." };
+  for (const player of orderedPlayers(state)) {
+    delete player.used.lilmonstaHolder;
+    delete player.used.lilmonstaHolderNight;
+  }
+  holder.used.lilmonstaHolder = true;
+  holder.used.lilmonstaHolderNight = at.number;
+  step.result = { holderId: holder.id };
+  const name = holder.name || "Игрок " + holder.seat;
+  setStepNote(step, "note.carousel.lilmonstaHolder", { name }, "Хранитель Монстра: " + name + ".");
+  return finishStep(state, step, options, targets, at, ports);
 }
 
 /**

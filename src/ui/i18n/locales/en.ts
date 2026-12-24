@@ -483,14 +483,7 @@ export default {
   alsaahirGuess: "Make the guess",
   amnesiac: "Amnesiac",
   amnesiacHint:
-    "Each day, take the Amnesiac aside. Record the private guess and the accuracy answer you give.",
-  amnesiacGuess: "Amnesiac's guess",
-  amnesiacAccuracy: "Accuracy answer",
-  amnesiacCold: "Cold",
-  amnesiacWarm: "Warm",
-  amnesiacHot: "Hot",
-  amnesiacBingo: "Bingo",
-  recordAmnesiac: "Record the guess",
+    "Each day, take the Amnesiac aside and answer their guess: cold, warm, hot, or bingo.",
   widowKnow: "Good player who learns a Widow is in play",
   fishermanHint: "Once per game, take the Fisherman aside and record the advice you give.",
   fishermanAdvice: "Advice given",
@@ -1246,6 +1239,7 @@ export default {
     "These composition modifiers are impossible: the base composition for {count} players cannot supply the chosen shifts.",
   "error.team": "{team}: {count} of {required}.",
   "error.demon": "Exactly one Demon must be in play.",
+  "error.lilmonsta-player": "Lil' Monsta is not a separate player: choose one extra Minion.",
   "error.drunk-unused": "A Drunk shown role is set, but no Drunk is in play.",
   "error.drunk-shown": "Choose the Townsfolk the Drunk is shown.",
   "error.drunk-team": "The Drunk can be shown a Townsfolk only.",
@@ -1630,7 +1624,7 @@ export default {
   "note.carousel.highpriestess": "Choose the player the High Priestess should talk to most today.",
   "note.carousel.noble": "Choose three players: one and only one of them is evil.",
   "note.carousel.amnesiac":
-    "The Amnesiac does not know their ability. Record the hidden ability and the answer to their guess.",
+    "The Amnesiac does not know their ability. Choose it and answer their guess each day.",
   "note.carousel.nightwatchman":
     "Once per game: choose a player. They learn that you are the Nightwatchman.",
   "note.carousel.nightwatchmanChoice": "The target learns that you are the Nightwatchman.",
@@ -1644,9 +1638,11 @@ export default {
     "Choose a player: they are poisoned while the Lleech lives. The Lleech dies only if that player is dead.",
   "note.carousel.lleech": "Choose a player: they die.",
   "note.carousel.lleechFailed": "The Lleech is drunk or poisoned: the host is not poisoned.",
-  "note.carousel.lilmonstaFirst": "The Minions choose who babysits Lil' Monsta.",
-  "note.carousel.lilmonstaHolder": "The holder is recorded.",
-  "note.carousel.lilmonsta": "Choose a player: they might die.",
+  "note.carousel.lilmonstaFirst":
+    "Wake all Minions except the Marionette. They choose together who babysits Lil' Monsta.",
+  "note.carousel.lilmonstaHolder": "Lil' Monsta holder: {name}.",
+  "note.carousel.lilmonsta":
+    "The Storyteller decides whether anyone dies tonight. Choose a player or skip the step.",
   goblinPanel: "Goblin",
   goblinHint:
     "If the Goblin publicly claimed to be the Goblin when nominated and was executed that day, their team wins.",
