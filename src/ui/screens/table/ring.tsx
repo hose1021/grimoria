@@ -1,6 +1,7 @@
 // The host table: one stadium of seats around a centre hub. The screen owns
 // every action; a seat only reports the target choice, and the hub reads the
 // published state. The rail, the felt and the seats share one contour.
+import { initialLilMonstaHolderAllowed } from "../../../core/model/lilmonsta.ts";
 import { orderedPlayers, playerById } from "../../../core/model/state.ts";
 import {
   professorSeatDisabled,
@@ -117,6 +118,8 @@ export function TableRing({
                 ["dreamer", "seamstress"].includes(String(targetStep.roleId)) &&
                 player.id === targetStep.actorId) ||
               (targetStep.sv && targetStep.roleId === "snakecharmer" && !player.alive) ||
+              (targetStep.lilmonstaStep === "holder" &&
+                !initialLilMonstaHolderAllowed(state, player.id)) ||
               targetStep.previousTarget === player.id ||
               (targetStep.bmr &&
                 targetStep.roleId === "professor" &&

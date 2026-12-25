@@ -29,3 +29,17 @@ export function isDemonPlayer(state: GameState, player: Player | null | undefine
   if (!player) return false;
   return roleTeam(player.roleId || "") === "demon" || isLilMonstaHolder(state, player);
 }
+
+/** Lil' Monsta r3704 + Marionette: their initial Demon must be a neighboring seat. */
+export function initialLilMonstaHolderAllowed(state: GameState, holderId: string): boolean {
+  if (state.night.number !== 1) return true;
+  const players = orderedPlayers(state);
+  const marionette = players.findIndex((player) => player.roleId === "marionette");
+  if (marionette < 0) return true;
+  const holder = players.findIndex((player) => player.id === holderId);
+  return (
+    holder >= 0 &&
+    holder !== marionette &&
+    (Math.abs(holder - marionette) === 1 || Math.abs(holder - marionette) === players.length - 1)
+  );
+}

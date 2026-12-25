@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { applyCommand, createRuntime, isImpaired, kill, registersAsDemon } from "./index.ts";
-import { CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION } from "./command-versions.ts";
+import {
+  CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION,
+  LILMONSTA_HOLDER_SKIP_RULESET_VERSION,
+} from "./command-versions.ts";
 import { createGame, realTeamOf } from "../model/state.ts";
 import { isDemonPlayer, lilMonstaHolder } from "../model/lilmonsta.ts";
 import { chatastropheScript, comradeDemonScript } from "../model/scripts.ts";
@@ -365,4 +368,49 @@ test("Yaggababble kills the players named on a later night", () => {
   run("completeNightStep", { key: second.key, targetIds: ["3", "4"] });
   assert.equal(state.players["3"].alive, false);
   assert.equal(state.players["4"].alive, false);
+});
+
+test("initial Lil' Monsta holder neighbors the Marionette but later holders are unrestricted (CAR-LILMONSTA-01)", () => {
+  const assignment = {
+    "1": "noble",
+    "2": "nightwatchman",
+    "3": "dreamer",
+    "4": "spy",
+    "5": "marionette",
+  } as const;
+  for (const validId of ["1", "4"]) {
+    const { state, runtime, run } = startGameWith(comradeDemonScript(), assignment);
+    const holderStep = stepFor(state, "lilmonsta");
+    for (const invalidId of ["2", "3", "5"]) {
+      const rejected = applyCommand(
+        state,
+        {
+          id: "invalid-holder-" + invalidId,
+          type: "completeNightStep",
+          payload: { key: holderStep.key, targetIds: [invalidId] },
+          at: AT,
+        },
+        runtime,
+      );
+      assert.equal(rejected.status, "rejected");
+      assert.equal(rejected.errorCode, "error.marionette-neighbor");
+      assert.equal(lilMonstaHolder(state), null);
+    }
+    run("completeNightStep", { key: holderStep.key, targetIds: [validId] });
+    assert.equal(lilMonstaHolder(state)?.id, validId);
+  }
+  const { state, runtime } = startGameWith(comradeDemonScript(), assignment);
+  const result = applyCommand(
+    state,
+    {
+      id: "legacy-holder-choice",
+      type: "completeNightStep",
+      payload: { key: stepFor(state, "lilmonsta").key, targetIds: ["2"] },
+      rulesetVersion: LILMONSTA_HOLDER_SKIP_RULESET_VERSION,
+      at: AT,
+    },
+    runtime,
+  );
+  assert.equal(result.status, "allowed");
+  assert.equal(lilMonstaHolder(state)?.id, "2");
 });
