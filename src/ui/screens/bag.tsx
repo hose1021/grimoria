@@ -264,7 +264,18 @@ export function BagScreen() {
   const [tab, setTab] = useState("recommended");
   const [revolutionaryStart, setRevolutionaryStart] = useState("");
   const [revolutionarySpy, setRevolutionarySpy] = useState(false);
-  const [revolutionaryConsent, setRevolutionaryConsent] = useState(false);
+  const [revolutionaryConsentKey, setRevolutionaryConsentKey] = useState<string | null>(null);
+  const consentKey = JSON.stringify([
+    state.createdAt,
+    state.script.id,
+    state.order,
+    state.order.map((id) => state.players[id]?.name || ""),
+    state.journal?.entries.at(-1)?.id || "",
+    revolutionaryStart,
+    revolutionarySpy,
+  ]);
+  const revolutionaryConsent = revolutionaryConsentKey === consentKey;
+
   const [bluffEdit, setBluffEdit] = useState(false);
   const [swapFrom, setSwapFrom] = useState<RoleId | null>(null);
   const [lunaticBluffEdit, setLunaticBluffEdit] = useState(false);
@@ -2997,6 +3008,8 @@ export function BagScreen() {
                   <button
                     type="button"
                     className="btn"
+                    data-revolutionary-remove
+                    disabled={state.phase !== "setup"}
                     onClick={() => send({ revolutionaryManual: false })}
                   >
                     {t("revolutionaryRemove")}
@@ -3018,9 +3031,11 @@ export function BagScreen() {
                   <button
                     type="button"
                     className="btn"
+                    data-revolutionary-remove
+                    disabled={state.phase !== "setup"}
                     onClick={() => {
                       send({ revolutionary: null });
-                      setRevolutionaryConsent(false);
+                      setRevolutionaryConsentKey(null);
                     }}
                   >
                     {t("revolutionaryRemove")}
@@ -3035,10 +3050,11 @@ export function BagScreen() {
                         <select
                           className="field"
                           data-revolutionary-pair-select
+                          disabled={state.phase !== "setup"}
                           value={revolutionaryStart}
                           onChange={(event) => {
                             setRevolutionaryStart(event.target.value);
-                            setRevolutionaryConsent(false);
+                            setRevolutionaryConsentKey(null);
                           }}
                         >
                           <option value="">{t("ui.choosePlayer")}</option>
@@ -3059,9 +3075,10 @@ export function BagScreen() {
                           <input
                             type="checkbox"
                             checked={revolutionarySpy}
+                            disabled={state.phase !== "setup"}
                             onChange={(event) => {
                               setRevolutionarySpy(event.target.checked);
-                              setRevolutionaryConsent(false);
+                              setRevolutionaryConsentKey(null);
                             }}
                           />{" "}
                           {t("revolutionarySpyOption")}
@@ -3072,7 +3089,10 @@ export function BagScreen() {
                           type="checkbox"
                           data-revolutionary-consent
                           checked={revolutionaryConsent}
-                          onChange={(event) => setRevolutionaryConsent(event.target.checked)}
+                          disabled={state.phase !== "setup"}
+                          onChange={(event) =>
+                            setRevolutionaryConsentKey(event.target.checked ? consentKey : null)
+                          }
                         />{" "}
                         {t("revolutionaryConsent")}
                       </label>
@@ -3081,6 +3101,7 @@ export function BagScreen() {
                         className="btn"
                         data-revolutionary-confirm
                         disabled={
+                          state.phase !== "setup" ||
                           !revolutionaryStart ||
                           !revolutionaryConsent ||
                           !state.order.includes(revolutionaryStart)
@@ -3110,6 +3131,7 @@ export function BagScreen() {
                     type="button"
                     className="btn"
                     data-revolutionary-manual-choice
+                    disabled={state.phase !== "setup"}
                     onClick={() => send({ revolutionaryManual: true, revolutionary: null })}
                   >
                     {t("revolutionaryManualChoice")}

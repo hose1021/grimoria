@@ -54,7 +54,9 @@ function validateGiven(
 ): { rejection: Record<string, unknown> } | { pending: PendingChoice | null } {
   const hasOptions = Array.isArray(info.options) && info.options.length > 0;
   if (
-    Object.values(options.registrations ?? {}).some((value) => value.startsWith("rev:")) &&
+    supportsRevolutionary(version) &&
+    Boolean(state.setup.revolutionary) &&
+    !info.impaired &&
     !info.needsChoice &&
     (info.kind === "number" || info.kind === "yes-no") &&
     options.given &&

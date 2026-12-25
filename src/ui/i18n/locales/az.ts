@@ -1447,10 +1447,13 @@ export default {
   revolutionaryNoRegistration: "Yanlış qeydiyyat yoxdur",
   revolutionaryManualChoice: "İnqilabçıları əl ilə idarə et",
   revolutionaryManualSelected: "Əl rejimi: cütlük və yanlış qeydiyyat aparıcının məsuliyyətidir.",
+  fishermanOptionalNote: "İxtiyari qeyd (məsləhəti şifahi verin)",
   revolutionarySpent: "Yanlış qeydiyyat istifadə olunub",
   revolutionaryAvailable: "Yanlış qeydiyyat mövcuddur",
   revolutionaryManualRemaining:
     "İnqilabçının avtomatik cütlüyü və qeydiyyatı yalnız orijinal Comrade Demon ssenarisində dəstəklənir. Digər ssenarilərdə əl ilə idarə edin.",
+  "error.revolutionary-locked":
+    "Paylamadan sonra cütlük sabitlənir; dəyişmək üçün yenidən paylayın.",
   "error.revolutionary-pair": "Razılıq verən iki qonşunu seçin.",
   "error.revolutionary-deal": "Seçilmiş rollarla bu cütlük mümkün deyil.",
   "error.revolutionary-registration": "Cari müşahidə üçün bu qeydiyyat mümkün deyil.",

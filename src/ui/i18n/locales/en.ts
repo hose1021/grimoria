@@ -1464,10 +1464,12 @@ export default {
   revolutionaryManualChoice: "Manage Revolutionary manually",
   revolutionaryManualSelected:
     "Manual mode: pair setup and false registration are the Storyteller’s responsibility.",
+  fishermanOptionalNote: "Optional note (give the advice aloud)",
   revolutionarySpent: "False registration used",
   revolutionaryAvailable: "False registration available",
   revolutionaryManualRemaining:
     "Automatic Revolutionary setup and registration are supported for the bundled Comrade Demon roster only. In other scripts, manage the Fabled manually.",
+  "error.revolutionary-locked": "The pair is locked after dealing; reset or redeal to change it.",
   "error.revolutionary-pair": "Choose two adjacent consenting players.",
   "error.revolutionary-deal": "The chosen bag cannot supply the declared pair.",
   "error.revolutionary-registration": "This registration is not legal for the current observation.",

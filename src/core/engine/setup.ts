@@ -55,7 +55,11 @@ export function setupErrors(state: GameState, version?: string): SetupProblem[] 
   });
   if (
     supportsRevolutionary(version) &&
-    state.phase === "setup" &&
+    (state.phase === "setup" ||
+      ((state.phase === "deal" || state.phase === "seat") &&
+        Object.values(state.applied ?? {}).some(
+          (entry) => entry.type === "dealGame" && supportsRevolutionary(entry.rulesetVersion),
+        ))) &&
     hasRevolutionary(state.script) &&
     !pair &&
     !state.setup.revolutionaryManual
@@ -76,6 +80,26 @@ export function setupErrors(state: GameState, version?: string): SetupProblem[] 
       code: "revolutionary-deal",
       message: "Выберите допустимый состав для пары Революционеров.",
     });
+  }
+  if (
+    supportsRevolutionary(version) &&
+    (state.phase === "deal" || state.phase === "seat") &&
+    pair
+  ) {
+    const a = playerById(state, pair.pair[0]),
+      b = playerById(state, pair.pair[1]);
+    const ta = realTeamOf(a),
+      tb = realTeamOf(b);
+    const legal =
+      pair.spyAsGood === true
+        ? (a?.roleId === "spy" && ta === "evil" && tb === "good") ||
+          (b?.roleId === "spy" && tb === "evil" && ta === "good")
+        : ta !== null && ta === tb;
+    if (!legal)
+      errors.push({
+        code: "revolutionary-deal",
+        message: "Стороны розданных Революционеров не совпадают с подтверждённой парой.",
+      });
   }
   if (
     isMixedEdition(state.script.roles) &&

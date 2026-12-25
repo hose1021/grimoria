@@ -402,3 +402,162 @@ test("healthy Noble cannot select zero or two evil registrants, but ordinary Spy
     "Spy uses own registration, not Fabled",
   );
 });
+
+test("confirmed Revolutionary pair and manual mode cannot be changed or deleted after deal", () => {
+  const { state, attempt, run } = fixture();
+  run("bagUpdate", { patch: { revolutionary: { pair: ["1", "2"], consentConfirmed: true } } });
+  run("dealGame", { options: { assignment: roles } });
+  const before = canonicalState(state);
+  for (const patch of [
+    { revolutionary: { pair: ["1", "5"], consentConfirmed: true } },
+    { revolutionary: null },
+    { revolutionaryManual: true },
+  ]) {
+    assert.equal(attempt("bagUpdate", { patch }).status, "rejected");
+    assert.deepEqual(canonicalState(state), before);
+  }
+  run("startGame", {});
+  assert.deepEqual(state.setup.revolutionary?.pair, ["1", "2"]);
+});
+test("healthy automatic Comrade Empath cannot bypass a registration by entering an arbitrary answer", () => {
+  const { state, attempt, run } = fixture();
+  run("bagUpdate", { patch: { revolutionary: { pair: ["1", "2"], consentConfirmed: true } } });
+  run("startGame", { options: { assignment: roles } });
+  const step = state.night.queue.find((s) => s.roleId === "empath")!;
+  const before = canonicalState(state);
+  assert.equal(infoForStep(state, step, {}).value, 0);
+  assert.notEqual(
+    attempt("completeNightStep", { key: step.key, given: { kind: "number", value: 2 } }).status,
+    "allowed",
+  );
+  assert.deepEqual(canonicalState(state), before);
+  run("completeNightStep", { key: step.key, given: { kind: "number", value: 0 } });
+  assert.equal(state.setup.revolutionary?.spent, undefined);
+});
+test("Moonchild may use healthy Spy's ordinary good registration even after the Fabled use, but not poisoned Spy", () => {
+  const assignment = { ...roles, 6: "moonchild" };
+  for (const poisoned of [false, true]) {
+    const { state, attempt, run } = fixture(comradeDemonScript(), assignment);
+    run("bagUpdate", {
+      patch: { revolutionary: { pair: ["3", "4"], consentConfirmed: true, spyAsGood: true } },
+    });
+    run("startGame", { options: { assignment } });
+    for (const step of state.night.queue.slice()) {
+      if (step.done || step.skipped) continue;
+      if (step.roleId === "pukka")
+        run("completeNightStep", { key: step.key, targetIds: [poisoned ? "4" : "2"] });
+      else if (step.roleId === "noble")
+        run("completeNightStep", {
+          key: step.key,
+          targetIds: ["1", "2", "3"],
+          registrations: { "3": "rev::evil" },
+        });
+      else if (step.roleId === "dreamer")
+        run("completeNightStep", {
+          key: step.key,
+          targetIds: ["2"],
+          given: { kind: "role-pair", pair: ["empath", "pukka"] },
+        });
+      else if (step.roleId === "empath")
+        run("completeNightStep", { key: step.key, given: { kind: "number", value: 0 } });
+      else if (step.roleId === "spy") run("completeNightStep", { key: step.key });
+      else run("skipStep", { key: step.key, reason: "fixture" });
+    }
+    const spent = structuredClone(state.setup.revolutionary?.spent);
+    assert.ok(spent);
+    run("endNight", {});
+    run("executeByDecision", { playerId: "6" });
+    if (poisoned) {
+      assert.notEqual(
+        attempt("moonchildChoice", { targetId: "4", spyRegistersGood: true }).status,
+        "allowed",
+      );
+      run("moonchildChoice", { targetId: "4" });
+      assert.equal(state.players["6"].used?.moonchildTargetEvil, true);
+    } else {
+      run("moonchildChoice", { targetId: "4", spyRegistersGood: true });
+      assert.equal(state.players["6"].used?.moonchildTargetEvil, false);
+    }
+    assert.deepEqual(state.setup.revolutionary?.spent, spent);
+    run("endDay", {});
+    const moon = state.night.queue.find((s) => s.roleId === "moonchild");
+    if (!poisoned) {
+      assert.ok(moon);
+      run("completeNightStep", { key: moon.key, targetIds: ["4"], deathIds: ["4"] });
+      assert.equal(state.players["4"].alive, false);
+    }
+    const restored = replay(state.journal);
+    assert.equal(restored.ok, true, JSON.stringify(restored));
+    assert.deepEqual(canonicalState(restored.state), canonicalState(state));
+  }
+});
+
+test("healthy Empath's ordinary Spy registration is checked without spending Revolutionary", () => {
+  const assignment = { "1": "noble", "2": "dreamer", "3": "empath", "4": "spy", "5": "pukka" };
+  const { state, attempt, run } = fixture(comradeDemonScript(), assignment);
+  run("bagUpdate", { patch: { revolutionary: { pair: ["1", "2"], consentConfirmed: true } } });
+  run("startGame", { options: { assignment } });
+  const empath = state.night.queue.find((s) => s.roleId === "empath")!;
+  assert.equal(infoForStep(state, empath, {}).value, 1);
+  assert.equal(infoForStep(state, empath, { registrations: { "4": "good" } }).value, 0);
+  assert.notEqual(
+    attempt("completeNightStep", {
+      key: empath.key,
+      registrations: { "4": "good" },
+      given: { kind: "number", value: 1 },
+    }).status,
+    "allowed",
+  );
+  run("completeNightStep", {
+    key: empath.key,
+    registrations: { "4": "good" },
+    given: { kind: "number", value: 0 },
+  });
+  assert.equal(state.setup.revolutionary?.spent, undefined);
+});
+test("Fisherman oral advice optionally spends the one shared registration exactly once", () => {
+  const assignment = { ...roles, 3: "fisherman" };
+  const { state, attempt, run } = fixture(comradeDemonScript(), assignment);
+  run("bagUpdate", { patch: { revolutionary: { pair: ["1", "2"], consentConfirmed: true } } });
+  run("startGame", { options: { assignment } });
+  for (const step of state.night.queue.slice()) {
+    if (step.done || step.skipped) continue;
+    if (step.roleId === "pukka") run("completeNightStep", { key: step.key, targetIds: ["4"] });
+    else if (step.roleId === "noble")
+      run("completeNightStep", { key: step.key, targetIds: ["1", "2", "5"] });
+    else if (["empath", "spy"].includes(step.roleId || ""))
+      run("completeNightStep", { key: step.key });
+    else run("skipStep", { key: step.key, reason: "fixture" });
+  }
+  run("endNight", {});
+  const before = canonicalState(state);
+  assert.notEqual(
+    attempt("fishermanAdvice", {
+      playerId: "3",
+      advice: "",
+      revolutionaryRegistration: { playerId: "4", value: "rev::good" },
+    }).status,
+    "allowed",
+  );
+  assert.deepEqual(canonicalState(state), before);
+  run("fishermanAdvice", {
+    playerId: "3",
+    advice: "",
+    revolutionaryRegistration: { playerId: "1", value: "rev::evil" },
+  });
+  assert.equal(state.players["3"].used.fisherman, true);
+  assert.equal(state.setup.revolutionary?.spent?.playerId, "1");
+  const after = canonicalState(state);
+  assert.notEqual(
+    attempt("fishermanAdvice", {
+      playerId: "3",
+      advice: "",
+      revolutionaryRegistration: { playerId: "2", value: "rev::evil" },
+    }).status,
+    "allowed",
+  );
+  assert.deepEqual(canonicalState(state), after);
+  const restored = replay(state.journal);
+  assert.equal(restored.ok, true, JSON.stringify(restored));
+  assert.deepEqual(canonicalState(restored.state), after);
+});

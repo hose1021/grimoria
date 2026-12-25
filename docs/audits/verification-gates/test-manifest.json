@@ -7692,6 +7692,11 @@
       "name": "Comrade Demon permits only an explicitly chosen good+Spy pairing"
     },
     {
+      "key": "src/core/engine/revolutionary.test.ts::confirmed Revolutionary pair and manual mode cannot be changed or deleted after deal",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "confirmed Revolutionary pair and manual mode cannot be changed or deleted after deal"
+    },
+    {
       "key": "src/core/engine/revolutionary.test.ts::custom Revolutionary scripts preserve metadata but require explicit manual handling",
       "file": "src/core/engine/revolutionary.test.ts",
       "name": "custom Revolutionary scripts preserve metadata but require explicit manual handling"
@@ -7707,6 +7712,21 @@
       "name": "Empath registration changes only the chosen observation and is consumed atomically"
     },
     {
+      "key": "src/core/engine/revolutionary.test.ts::Fisherman oral advice optionally spends the one shared registration exactly once",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "Fisherman oral advice optionally spends the one shared registration exactly once"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::healthy automatic Comrade Empath cannot bypass a registration by entering an arbitrary answer",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "healthy automatic Comrade Empath cannot bypass a registration by entering an arbitrary answer"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::healthy Empath's ordinary Spy registration is checked without spending Revolutionary",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "healthy Empath's ordinary Spy registration is checked without spending Revolutionary"
+    },
+    {
       "key": "src/core/engine/revolutionary.test.ts::healthy Noble cannot select zero or two evil registrants, but ordinary Spy registration is still independent",
       "file": "src/core/engine/revolutionary.test.ts",
       "name": "healthy Noble cannot select zero or two evil registrants, but ordinary Spy registration is still independent"
@@ -7715,6 +7735,11 @@
       "key": "src/core/engine/revolutionary.test.ts::Moonchild chooses the pair's explicit registered alignment at announcement, and replays the spent mark",
       "file": "src/core/engine/revolutionary.test.ts",
       "name": "Moonchild chooses the pair's explicit registered alignment at announcement, and replays the spent mark"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::Moonchild may use healthy Spy's ordinary good registration even after the Fabled use, but not poisoned Spy",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "Moonchild may use healthy Spy's ordinary good registration even after the Fabled use, but not poisoned Spy"
     },
     {
       "key": "src/core/engine/revolutionary.test.ts::new games must record pair or manual mode, while old journal keeps implicit manual setup",
@@ -13527,6 +13552,11 @@
       "key": "scripts/browser-check.ts::reveal-placards",
       "file": "scripts/browser-check.ts",
       "name": "reveal-placards"
+    },
+    {
+      "key": "scripts/browser-check.ts::revolutionary-day-choices",
+      "file": "scripts/browser-check.ts",
+      "name": "revolutionary-day-choices"
     },
     {
       "key": "scripts/browser-check.ts::revolutionary-registration",

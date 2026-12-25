@@ -3106,4 +3106,36 @@ test("Revolutionary pair and one-time registration persist through undo, redo, r
   assert.equal(imported.importGame(JSON.stringify(forged)).ok, false);
   assert.equal(importedStorage.readRaw(), bytes);
   assert.deepEqual(canonicalState(imported.state), after);
+  for (const mutate of [
+    (file: { game: GameState }) => {
+      file.game.setup.revolutionary!.pair = ["1", "5"];
+    },
+    (file: { game: GameState }) => {
+      file.game.setup.revolutionary!.spent = {
+        playerId: "1",
+        observation: "nonexistent",
+        value: "rev:unknownrole:evil",
+      };
+    },
+    (file: { game: GameState }) => {
+      file.game.setup.revolutionary!.spent = {
+        playerId: "1",
+        observation: "nonexistent",
+        value: "rev:noble:",
+      };
+    },
+  ]) {
+    const file = JSON.parse(game.exportGame());
+    file.game.journal = { base: null, entries: [] };
+    mutate(file);
+    assert.equal(imported.importGame(JSON.stringify(file)).ok, false);
+    assert.equal(importedStorage.readRaw(), bytes);
+    assert.deepEqual(canonicalState(imported.state), after);
+  }
+  const forgedBase = JSON.parse(game.exportGame());
+  forgedBase.game.journal.base.setup.revolutionary = structuredClone(
+    game.state.setup.revolutionary,
+  );
+  assert.equal(imported.importGame(JSON.stringify(forgedBase)).ok, false);
+  assert.equal(importedStorage.readRaw(), bytes);
 });

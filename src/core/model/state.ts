@@ -524,6 +524,18 @@ export function migrateV3(old: Record<string, unknown>): GameState {
   state.script = troubleBrewingScript();
   state.migratedFrom = "v3";
   if (!state.journal) state.journal = emptyJournal();
+  if (
+    (state.setup.revolutionary || state.setup.revolutionaryManual) &&
+    (!state.journal.base ||
+      !state.journal.entries.length ||
+      state.journal.base.setup.revolutionary ||
+      state.journal.base.setup.revolutionaryManual)
+  )
+    return {
+      ok: false,
+      error: "The journal does not reproduce the saved state.",
+      errorCode: "journal-invalid",
+    };
   placeJournal(state, state.journal);
   // The v3 seat screen saved a reordered `order`; validateState requires each
   // `seat` to match its position, so renumber before the caller validates.
@@ -990,6 +1002,10 @@ function validateStateStructure(value: unknown): string[] {
       check(validRevolutionaryPair(pair, order, script), "Invalid Revolutionary pair.");
       if (object(pair)) {
         const spent = pair.spent;
+        const registration =
+          object(spent) && typeof spent.value === "string"
+            ? decodeRevolutionaryRegistration(spent.value)
+            : null;
         check(
           spent === undefined ||
             (object(spent) &&
@@ -998,7 +1014,8 @@ function validateStateStructure(value: unknown): string[] {
               typeof spent.observation === "string" &&
               spent.observation.length > 0 &&
               typeof spent.value === "string" &&
-              decodeRevolutionaryRegistration(spent.value) !== null),
+              registration !== null &&
+              (registration.roleId === null || inScript(registration.roleId))),
           "Invalid Revolutionary spent observation.",
         );
       }

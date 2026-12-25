@@ -364,6 +364,19 @@ export function bagUpdate(
   // A roster reset is the supported route back to setup. Every other bag edit
   // belongs to the setup family and must not reach a running game.
   const resets = patch.resetRoster === true || patch.count != null;
+  if (
+    supportsRevolutionary(ports.rulesetVersion) &&
+    state.phase !== "setup" &&
+    !resets &&
+    (patch.revolutionary !== undefined ||
+      patch.revolutionaryManual !== undefined ||
+      (patch.script && (state.setup.revolutionary || state.setup.revolutionaryManual)))
+  )
+    return {
+      ok: false,
+      errorCode: "error.revolutionary-locked",
+      error: "Пара уже подтверждена и роли розданы. Для изменения начните новую раздачу.",
+    };
   if (!resets) {
     const guard = lifecycleGuard(state, "bagUpdate");
     if (guard) return guard;

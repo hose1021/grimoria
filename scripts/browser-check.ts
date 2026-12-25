@@ -2355,8 +2355,22 @@ async function revolutionaryRegistration() {
       const { engine, store } = await window.PG_MODULES();
       return engine.currentStep(store.state)?.roleId;
     });
-  for (let guard = 0; guard < 12 && (await role()) !== "dreamer"; guard++)
-    await advanceFixtureStep();
+  for (let guard = 0; guard < 12 && (await role()) !== "dreamer"; guard++) {
+    const advanced = await page.evaluate(async () => {
+      const { engine, store } = await window.PG_MODULES();
+      const step = engine.currentStep(store.state);
+      if (!step) return null;
+      const payload =
+        step.roleId === "pukka"
+          ? { key: step.key, targetIds: ["4"] }
+          : step.roleId === "noble"
+            ? { key: step.key, targetIds: ["1", "2", "5"] }
+            : { key: step.key };
+      return store.dispatch({ type: "completeNightStep", payload });
+    });
+    assert.equal(advanced?.status, "allowed", JSON.stringify(advanced));
+    await settled();
+  }
   assert.equal(await role(), "dreamer");
   await page.locator('[data-target][data-id="1"]').click();
   await page.locator('[data-act="complete"]').click();
@@ -2394,7 +2408,105 @@ async function revolutionaryRegistration() {
   await overflow();
 }
 
+async function revolutionaryDayChoices() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/bag");
+  const seeded = await page.evaluate(async () => {
+    const { store, scripts, engine } = await window.PG_MODULES();
+    const assignment = {
+      "1": "noble",
+      "2": "empath",
+      "3": "fisherman",
+      "4": "spy",
+      "5": "pukka",
+      "6": "moonchild",
+    };
+    const inputs = [
+      {
+        type: "bagUpdate",
+        payload: {
+          patch: {
+            script: scripts.comradeDemonScript(),
+            resetRoster: true,
+            count: 6,
+            phase: "setup",
+            roles: Object.values(assignment),
+            bluffs: [],
+          },
+        },
+      },
+      {
+        type: "bagUpdate",
+        payload: {
+          patch: { revolutionary: { pair: ["3", "4"], consentConfirmed: true, spyAsGood: true } },
+        },
+      },
+      { type: "startGame", payload: { options: { assignment } } },
+    ] as const;
+    for (const input of inputs) {
+      const result = store.dispatch(input);
+      if (result.status !== "allowed") return result;
+    }
+    for (let guard = 0; guard < 20; guard++) {
+      const step = engine.currentStep(store.state);
+      if (!step) break;
+      const payload =
+        step.roleId === "pukka"
+          ? { key: step.key, targetIds: ["2"] }
+          : step.roleId === "noble"
+            ? { key: step.key, targetIds: ["1", "3", "5"] }
+            : step.roleId === "empath"
+              ? { key: step.key, given: { kind: "number", value: 0 } }
+              : { key: step.key };
+      const result = store.dispatch({ type: "completeNightStep", payload });
+      if (result.status !== "allowed") return result;
+    }
+    return store.dispatch({ type: "endNight", payload: {} });
+  });
+  assert.equal(seeded.status, "allowed", JSON.stringify(seeded));
+  await route("/table");
+  await openDayHelp();
+  const sheet = page.locator('[role="dialog"]');
+  const advice = sheet.locator('[data-act="fisherman-advice"]');
+  await advice.waitFor();
+  assert.equal(await advice.isDisabled(), false, "oral advice needs no text");
+  await sheet.locator("[data-fisherman-revolutionary]").selectOption("4|rev:empath:");
+  await advice.click();
+  await page.waitForFunction(
+    async () =>
+      (await window.PG_MODULES()).store.state.setup.revolutionary?.spent?.playerId === "4",
+  );
+  const spent = await page.evaluate(
+    async () => (await window.PG_MODULES()).store.state.setup.revolutionary?.spent,
+  );
+  await page.keyboard.press("Escape");
+  const execution = await page.evaluate(async () =>
+    (await window.PG_MODULES()).store.dispatch({
+      type: "executeByDecision",
+      payload: { playerId: "6" },
+    }),
+  );
+  assert.equal(execution.status, "allowed", JSON.stringify(execution));
+  await openDayHelp();
+  await sheet.locator("[data-moonchild-target]").selectOption("4");
+  await sheet.locator("[data-moonchild-spy]").check();
+  await sheet.locator('[data-act="moonchild-choice"]').click();
+  await page.waitForFunction(
+    async () => (await window.PG_MODULES()).store.state.players["6"].used.moonchildTarget === "4",
+  );
+  const result = await page.evaluate(async () => {
+    const { state } = (await window.PG_MODULES()).store;
+    return {
+      targetEvil: state.players["6"].used.moonchildTargetEvil,
+      spent: state.setup.revolutionary?.spent,
+    };
+  });
+  assert.equal(result.targetEvil, false);
+  assert.deepEqual(result.spent, spent);
+  await overflow();
+}
 export const browserCases: BrowserCase[] = [
+  { name: "revolutionary-day-choices", run: revolutionaryDayChoices, focused: true },
   { name: "revolutionary-registration", run: revolutionaryRegistration, focused: true },
   { name: "load and identity", run: legacyLoadAndIdentity, focused: false },
   { name: "fallback matrix", run: legacyFallbackMatrix, focused: false },
@@ -5786,6 +5898,17 @@ async function communityScenariosSetup() {
     }
     if (scenario.id === "comradedemon") {
       assert.equal(await page.locator('[data-act="deal"]').isDisabled(), true);
+      await page.locator("[data-revolutionary-pair-select]").selectOption("5");
+      await page.locator("[data-revolutionary-consent]").check();
+      assert.equal(await page.locator("[data-revolutionary-confirm]").isDisabled(), false);
+      await page.locator('[data-count="1"]').click();
+      assert.equal(
+        await page.locator("[data-revolutionary-consent]").isChecked(),
+        false,
+        "5+6 cannot inherit consent from 5+1",
+      );
+      assert.equal(await page.locator("[data-revolutionary-confirm]").isDisabled(), true);
+      await page.locator('[data-count="-1"]').click();
       await page.locator("[data-revolutionary-pair-select]").selectOption("1");
       assert.equal(await page.locator("[data-revolutionary-confirm]").isDisabled(), true);
       await page.locator("[data-revolutionary-consent]").check();
@@ -5824,6 +5947,13 @@ async function communityScenariosSetup() {
   assert.equal(started.phase, "deal");
   assert.equal(started.queue, 0);
   await overflow();
+  await route("/bag");
+  await page.locator("[data-revolutionary-remove]").waitFor();
+  assert.equal(
+    await page.locator("[data-revolutionary-remove]").isDisabled(),
+    true,
+    "consent is locked once roles are dealt",
+  );
 }
 
 // The role sheet exposes both community scenario rosters; unsupported

@@ -1,4 +1,7 @@
-import { encodeRevolutionaryRegistration } from "../../core/model/revolutionary.ts";
+import {
+  encodeRevolutionaryRegistration,
+  automaticRevolutionary,
+} from "../../core/model/revolutionary.ts";
 import { revolutionaryRegistrationError } from "../../core/engine/revolutionary.ts";
 // Screen projections for the storyteller console. The screens render these
 // derived values; they never call the engine to compute a rule themselves.
@@ -220,6 +223,37 @@ export function artistProjection(state: GameState): ArtistProjection | null {
     used: Boolean(player.used.artist),
     falseAnswer: vortoxFalsifies(state, "artist"),
   };
+}
+
+export function fishermanRevolutionaryChoices(
+  state: GameState,
+  actorId: string,
+): RegistrationChoice[] {
+  if (
+    !automaticRevolutionary(state.script) ||
+    !state.setup.revolutionary ||
+    state.setup.revolutionary.spent ||
+    isImpaired(state, actorId)
+  )
+    return [];
+  const choices: RegistrationChoice[] = [];
+  for (const id of state.setup.revolutionary.pair) {
+    const player = playerById(state, id);
+    if (!player) continue;
+    const opposite = realTeamOf(player) === "good" ? "evil" : "good";
+    choices.push({ player, value: encodeRevolutionaryRegistration(null, opposite) });
+    for (const roleId of state.script.roles)
+      if (roleId !== player.roleId) {
+        choices.push(
+          { player, value: encodeRevolutionaryRegistration(roleId, null) },
+          { player, value: encodeRevolutionaryRegistration(roleId, opposite) },
+        );
+      }
+  }
+  return choices;
+}
+export function fishermanOralAdvice(state: GameState): boolean {
+  return automaticRevolutionary(state.script);
 }
 
 export function fishermanProjection(state: GameState): { playerId: string } | null {
@@ -561,4 +595,14 @@ export function barberPromptProjection(
     demonId: demon.id,
     seats: players.filter((player) => player.id === demon.id || !isDemonPlayer(state, player)),
   };
+}
+
+export function moonchildSpyRegistrationAllowed(state: GameState, targetId: string): boolean {
+  const target = playerById(state, targetId);
+  return (
+    automaticRevolutionary(state.script) &&
+    target?.roleId === "spy" &&
+    realTeamOf(target) === "evil" &&
+    !registrationError(state, { [targetId]: "good" })
+  );
 }

@@ -1456,10 +1456,13 @@ export default {
   revolutionaryNoRegistration: "Без ложной регистрации",
   revolutionaryManualChoice: "Управлять Революционерами вручную",
   revolutionaryManualSelected: "Ручной режим: пару и ложную регистрацию контролирует ведущий.",
+  fishermanOptionalNote: "Необязательная заметка (совет дайте устно)",
   revolutionarySpent: "Ложная регистрация использована",
   revolutionaryAvailable: "Ложная регистрация доступна",
   revolutionaryManualRemaining:
     "Автоматическая пара и регистрация Революционера поддерживаются только в оригинальном сценарии Comrade Demon. В остальных сценариях управляйте Сказочником вручную.",
+  "error.revolutionary-locked":
+    "После раздачи пара зафиксирована. Для изменения начните новую раздачу.",
   "error.revolutionary-pair": "Выберите двух соседей, подтвердивших согласие.",
   "error.revolutionary-deal": "Выбранный мешок не позволяет раздать согласованную пару.",
   "error.revolutionary-registration": "Эта регистрация недопустима для текущего действия.",

@@ -10,10 +10,13 @@ import {
   alsaahirProjection,
   daySweetheartProjection,
   fishermanProjection,
+  fishermanRevolutionaryChoices,
+  fishermanOralAdvice,
   jugglerProjections,
   klutzEntryProjection,
   madnessReviewProjection,
   moonchildProjection,
+  moonchildSpyRegistrationAllowed,
   nominatorChoices,
   resurrectChoices,
   savantProjections,
@@ -1940,15 +1943,19 @@ export function ArtistPanel({
 }
 
 export function FishermanPanel({ view, fishermanId }: { view: TableView; fishermanId: string }) {
-  const { ports, actions } = view;
+  const { state, ports, actions } = view;
   const t = ports.strings.t;
   const [advice, setAdvice] = useState("");
+  const [registration, setRegistration] = useState("");
+  const oral = fishermanOralAdvice(state);
+  const choices = fishermanRevolutionaryChoices(state, fishermanId);
+  const selected = choices.find((item) => item.player.id + "|" + item.value === registration);
   return (
     <div className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5" data-fisherman-panel>
       <span className="label">{t("fisherman")}</span>
       <p className={MUTED}>{t("fishermanHint")}</p>
       <label className="grid gap-1 text-[13px]">
-        {t("fishermanAdvice")}
+        {oral ? t("fishermanOptionalNote") : t("fishermanAdvice")}
         <textarea
           className="field min-h-[52px] resize-y"
           value={advice}
@@ -1956,17 +1963,59 @@ export function FishermanPanel({ view, fishermanId }: { view: TableView; fisherm
           onChange={(event) => setAdvice(event.target.value)}
         />
       </label>
+      {choices.length ? (
+        <label className={FIELD_BOX}>
+          <span className="label">{t("revolutionaryRegistration")}</span>
+          <select
+            className="field"
+            data-fisherman-revolutionary
+            value={selected ? registration : ""}
+            onChange={(event) => setRegistration(event.target.value)}
+          >
+            <option value="">{t("revolutionaryNoRegistration")}</option>
+            {choices.map(({ player, value }) => {
+              const rev = decodeRevolutionaryRegistration(value)!;
+              const key = player.id + "|" + value;
+              return (
+                <option key={key} value={key}>
+                  {displayName(player, t)} —{" "}
+                  {[
+                    rev.roleId ? roleNameOf(rev.roleId, ports.roles.byId) : null,
+                    rev.alignment ? t(rev.alignment) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" / ")}
+                </option>
+              );
+            })}
+          </select>
+        </label>
+      ) : null}
       <button
         className="btn"
         type="button"
         data-act="fisherman-advice"
-        disabled={!advice.trim()}
+        disabled={!oral && !advice.trim()}
         onClick={() => {
           const result = actions.run({
             type: "fishermanAdvice",
-            payload: { playerId: fishermanId, advice },
+            payload: {
+              playerId: fishermanId,
+              advice,
+              ...(selected
+                ? {
+                    revolutionaryRegistration: {
+                      playerId: selected.player.id,
+                      value: selected.value,
+                    },
+                  }
+                : {}),
+            },
           });
-          if (result.status === "allowed") setAdvice("");
+          if (result.status === "allowed") {
+            setAdvice("");
+            setRegistration("");
+          }
         }}
       >
         {t("recordFisherman")}
@@ -2384,6 +2433,8 @@ function MoonchildPanel({ view }: { view: TableView }) {
   const t = ports.strings.t;
   const moonchild = moonchildProjection(state);
   const [revTarget, setRevTarget] = useState("");
+  const [spyTarget, setSpyTarget] = useState("");
+  const spyChoice = moonchildSpyRegistrationAllowed(state, drafts.moonchildTarget);
   const revChoice =
     state.setup.revolutionary &&
     !state.setup.revolutionary.spent &&
@@ -2423,6 +2474,9 @@ function MoonchildPanel({ view }: { view: TableView }) {
               type: "moonchildChoice",
               payload: {
                 targetId: drafts.moonchildTarget,
+                ...(spyChoice && spyTarget === drafts.moonchildTarget
+                  ? { spyRegistersGood: true }
+                  : {}),
                 ...(chosen
                   ? {
                       revolutionaryRegistration: encodeRevolutionaryRegistration(
@@ -2443,9 +2497,26 @@ function MoonchildPanel({ view }: { view: TableView }) {
           <input
             type="checkbox"
             checked={revTarget === drafts.moonchildTarget}
-            onChange={(event) => setRevTarget(event.target.checked ? drafts.moonchildTarget : "")}
+            onChange={(event) => {
+              setRevTarget(event.target.checked ? drafts.moonchildTarget : "");
+              setSpyTarget("");
+            }}
           />
           {t("revolutionaryRegistration")}
+        </label>
+      ) : null}
+      {spyChoice ? (
+        <label className={CHECK}>
+          <input
+            type="checkbox"
+            data-moonchild-spy
+            checked={spyTarget === drafts.moonchildTarget}
+            onChange={(event) => {
+              setSpyTarget(event.target.checked ? drafts.moonchildTarget : "");
+              setRevTarget("");
+            }}
+          />
+          {t("ui.spyGood")}
         </label>
       ) : null}
     </div>

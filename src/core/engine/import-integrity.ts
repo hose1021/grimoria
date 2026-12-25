@@ -224,6 +224,22 @@ function verifiedPlayedSmallMarionette(state: GameState): GameJournal | null {
     : null;
 }
 
+/** New Revolutionary state has no pre-journal source. A canonical replay must
+ * establish it through actual validated commands from a marker-free base. */
+function revolutionaryJournalIntegrity(state: GameState): string | null {
+  if (!state.setup.revolutionary && !state.setup.revolutionaryManual) return null;
+  const journal = state.journal;
+  if (
+    !journal?.base ||
+    !journal.entries.length ||
+    journal.base.setup.revolutionary ||
+    journal.base.setup.revolutionaryManual
+  )
+    return NON_REPRODUCING;
+  const reconstructed = replay(journal);
+  return reconstructed.ok && sameCanonical(reconstructed.state, state) ? null : NON_REPRODUCING;
+}
+
 export function importPlayableGame(
   value: unknown,
   ports?: ClockPort,
@@ -231,6 +247,9 @@ export function importPlayableGame(
   const imported = importGame(value, ports);
   if (!imported.ok) return imported;
   const { state } = imported;
+  const revolutionaryError = revolutionaryJournalIntegrity(state);
+  if (revolutionaryError)
+    return { ok: false, error: revolutionaryError, errorCode: "journal-invalid" };
   if (hasSmallMarker(state.journal)) {
     const error = markedSmallMarionetteIntegrity(state);
     return error ? { ok: false, error, errorCode: "journal-invalid" } : imported;
@@ -258,6 +277,8 @@ export function importPlayableGame(
  * can never be proved, so an adopted state with one is rejected.
  */
 export function journalIntegrity(state: GameState): string | null {
+  if (state.setup.revolutionary || state.setup.revolutionaryManual)
+    return revolutionaryJournalIntegrity(state);
   const journal = state.journal;
   if (!journal) return null;
   if (hasSmallMarker(journal)) return markedSmallMarionetteIntegrity(state);
