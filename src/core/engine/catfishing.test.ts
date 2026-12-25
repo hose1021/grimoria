@@ -359,3 +359,32 @@ test("the Catfishing bundle exposes its roles and Travellers and imports the arc
     assert.equal(parsed.script.manualOnly, undefined);
   }
 });
+
+test("the Widow self-poisons without revealing her presence (CAR-WIDOW-02)", () => {
+  const { state, run } = startWidowGame();
+  const step = stepFor(state, "widow");
+  run("completeNightStep", { key: step.key, targetIds: ["1"], knowId: "3" });
+  const done = stepFor(state, "widow");
+  assert.equal(done.result?.knowId, null);
+  assert.equal(done.noteKey, "note.carousel.widowSelf");
+  assert.equal(isImpaired(state, "1"), true);
+});
+
+test("the old Widow self-poison record retains its previously recorded recipient", () => {
+  const { state, runtime } = startWidowGame();
+  const step = stepFor(state, "widow");
+  const result = applyCommand(
+    state,
+    {
+      id: "legacy-widow",
+      type: "completeNightStep",
+      payload: { key: step.key, targetIds: ["1"], knowId: "3" },
+      rulesetVersion: "tb-bmr-snv-2026-12-25",
+      at: AT,
+    },
+    runtime,
+  );
+  assert.equal(result.status, "allowed");
+  assert.equal(stepFor(state, "widow").result?.knowId, "3");
+  assert.equal(stepFor(state, "widow").noteKey, "note.carousel.widow");
+});

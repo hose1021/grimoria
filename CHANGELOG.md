@@ -8,6 +8,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- The Widow may poison herself without notifying a good player; preserve earlier journals.
+
 - Confirm Goblin public claims only while nominated, before voting; explicit confirmation also supports physical-table play without inventing nominations.
 - Require the first Lil' Monsta holder to sit beside the Marionette; later nights remain unrestricted and earlier journals retain their original choices.
 - Keep real in-app player handoff navigation guarded against browser Back, including repeat presses and reloads (#930).

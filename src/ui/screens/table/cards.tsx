@@ -421,7 +421,10 @@ function StepCard({
 
       <RegistrationStep view={view} step={step} context={context} />
 
-      {step.roleId === "widow" && selected.length && !derived.actorImpaired ? (
+      {step.roleId === "widow" &&
+      selected.length &&
+      !selected.includes(step.actorId ?? "") &&
+      !derived.actorImpaired ? (
         <label className={FIELD_BOX}>
           <span className="label">{t("widowKnow")}</span>
           <select

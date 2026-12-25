@@ -53,7 +53,7 @@ function load(entry: { path: string }) {
 }
 
 test("new games combine the mixed-script and day-action fixes and keep earlier ruleset identities readable", () => {
-  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-25.11");
+  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-25.12");
   assert.equal(BORROWED_MINSTREL_RULESET_VERSION, "tb-bmr-snv-2026-12-11.1");
   assert.equal(JUGGLER_HOLDER_DAY_RULESET_VERSION, "tb-bmr-snv-2026-12-11");
   assert.equal(SAVANT_VISIT_HISTORY_RULESET_VERSION, "tb-bmr-snv-2026-12-10.1");
@@ -182,6 +182,31 @@ test("the actual isolated Goblin .8 late-claim journal is refused without rewrit
   });
   assert.equal(result.status, "rejected");
   assert.match(JSON.stringify(result), /2026-12-25\.8/);
+  assert.deepEqual(canonicalState(live), before);
+  assert.equal(readFileSync(ROOT + entry.path, "utf8"), text);
+});
+
+test("the actual isolated Widow .3 journal is refused without rewriting the source or live game", () => {
+  const entry = MANIFEST.saves.find((save) => save.id === "widow-isolated-25-3")!;
+  const { text, state } = load(entry);
+  assert.equal(state.night.queue.find((step) => step.roleId === "widow")?.result?.knowId, null);
+  assert.ok(
+    state.journal?.entries.every((command) => command.rulesetVersion === entry.rulesetVersion),
+  );
+  const invalid = replay(state.journal!);
+  assert.equal(invalid.ok, false);
+  if (!invalid.ok) assert.match(invalid.error, /2026-12-25\.3/);
+  const live = createGame(8);
+  const before = canonicalState(live);
+  const result = applyCommand(live, {
+    id: "widow-draft-import",
+    type: "importGame",
+    payload: { text },
+    at: "2030-01-01T00:00:00Z",
+    rulesetVersion: RULESET_VERSION,
+  });
+  assert.equal(result.status, "rejected");
+  assert.match(JSON.stringify(result), /2026-12-25\.3/);
   assert.deepEqual(canonicalState(live), before);
   assert.equal(readFileSync(ROOT + entry.path, "utf8"), text);
 });

@@ -26,6 +26,10 @@
         {
           "file": "src/core/engine/catfishing.test.ts",
           "name": "the Widow records one good player who learns a Widow is in play (CAR-WIDOW-02)"
+        },
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "the Widow self-poisons without revealing her presence (CAR-WIDOW-02)"
         }
       ]
     }

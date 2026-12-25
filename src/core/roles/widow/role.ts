@@ -19,9 +19,11 @@ const resolve: NightStepResolver = ({ targetIds, impaired, nameOf, knowId }) => 
     kind: "effects",
     effects: [{ kind: "widow-poison", playerId: targetId }],
     note: {
-      key: "note.carousel.widow",
+      key: knowId ? "note.carousel.widow" : "note.carousel.widowSelf",
       vars: { target: targetName, know: knowName },
-      text: "Отравлен: " + targetName + ". О Вдове узнаёт: " + knowName + ".",
+      text: knowId
+        ? "Отравлен: " + targetName + ". О Вдове узнаёт: " + knowName + "."
+        : "Вдова отравляет себя; никто не узнаёт о Вдове.",
     },
     result: { knowId: knowId ?? null },
   };

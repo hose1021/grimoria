@@ -4732,6 +4732,11 @@
       "name": "the Catfishing bundle exposes its roles and Travellers and imports the archive script"
     },
     {
+      "key": "src/core/engine/catfishing.test.ts::the old Widow self-poison record retains its previously recorded recipient",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "the old Widow self-poison record retains its previously recorded recipient"
+    },
+    {
       "key": "src/core/engine/catfishing.test.ts::the Widow poisons one player until she dies or is impaired (CAR-WIDOW-01)",
       "file": "src/core/engine/catfishing.test.ts",
       "name": "the Widow poisons one player until she dies or is impaired (CAR-WIDOW-01)"
@@ -4740,6 +4745,11 @@
       "key": "src/core/engine/catfishing.test.ts::the Widow records one good player who learns a Widow is in play (CAR-WIDOW-02)",
       "file": "src/core/engine/catfishing.test.ts",
       "name": "the Widow records one good player who learns a Widow is in play (CAR-WIDOW-02)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::the Widow self-poisons without revealing her presence (CAR-WIDOW-02)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "the Widow self-poisons without revealing her presence (CAR-WIDOW-02)"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::.11 keeps the #630 contracts without the #629 rules, and 2026-12-06 keeps only the token reveals",
@@ -4830,6 +4840,11 @@
       "key": "src/core/engine/command-versions.test.ts::the cumulative Goblin ruleset preserves the Marionette gate without reusing the isolated .2 or .8 drafts",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "the cumulative Goblin ruleset preserves the Marionette gate without reusing the isolated .2 or .8 drafts"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the cumulative Widow fix preserves earlier identities and rejects the isolated .3 draft",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the cumulative Widow fix preserves earlier identities and rejects the isolated .3 draft"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::the freeze rule is the only behavior the token identity adds",
@@ -5335,6 +5350,11 @@
       "key": "src/core/engine/draft-saves.test.ts::the actual isolated Goblin .8 late-claim journal is refused without rewriting the source or live game",
       "file": "src/core/engine/draft-saves.test.ts",
       "name": "the actual isolated Goblin .8 late-claim journal is refused without rewriting the source or live game"
+    },
+    {
+      "key": "src/core/engine/draft-saves.test.ts::the actual isolated Widow .3 journal is refused without rewriting the source or live game",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "the actual isolated Widow .3 journal is refused without rewriting the source or live game"
     },
     {
       "key": "src/core/engine/engine.test.ts::5–6 player first night has no evil introduction and no bluffs (SYS-SETUP-04)",
