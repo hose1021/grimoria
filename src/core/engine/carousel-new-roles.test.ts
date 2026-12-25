@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   applyCommand,
+  bagSummary,
   canonicalState,
   replay,
   createRuntime,
@@ -17,6 +18,7 @@ import {
 import { createGame, realTeamOf } from "../model/state.ts";
 import { isDemonPlayer, lilMonstaHolder } from "../model/lilmonsta.ts";
 import { chatastropheScript, comradeDemonScript } from "../model/scripts.ts";
+import { bagCounts, swapCandidates, swapBagRole } from "../model/rules.ts";
 import type { Command, GameState, NightStep, RoleId, Script } from "../model/types.ts";
 import type { Runtime } from "./runtime.ts";
 
@@ -379,7 +381,8 @@ test("Yaggababble kills the players named on a later night", () => {
 });
 
 test("Sentinel permits one extra or one fewer Outsider, never two", () => {
-  const testBag = (roles: RoleId[], expected: boolean, count = roles.length) => {
+  const testBag = (roles: RoleId[], expected: boolean, script: Script = chatastropheScript()) => {
+    const count = roles.length;
     const state = createGame(count);
     const runtime = createRuntime();
     let id = 0;
@@ -399,7 +402,6 @@ test("Sentinel permits one extra or one fewer Outsider, never two", () => {
         } as Command,
         runtime,
       );
-    const script = chatastropheScript();
     assert.equal(
       run("bagUpdate", {
         patch: {
@@ -414,7 +416,43 @@ test("Sentinel permits one extra or one fewer Outsider, never two", () => {
       }).status,
       "allowed",
     );
-    assert.deepEqual(state.script.fabled, ["sentinel"]);
+    assert.deepEqual(state.script.fabled, script.fabled);
+    if (expected) {
+      assert.deepEqual(
+        bagSummary(state).required,
+        bagCounts(roles),
+        "read model agrees with legal bag",
+      );
+      const swapFrom = roles[0]!;
+      const swaps = swapCandidates({
+        count,
+        roles,
+        pool: script.roles,
+        from: swapFrom,
+        sentinel: true,
+      });
+      assert.ok(swaps.length, "a legal shifted bag allows a same-team swap");
+      const swapped = swapBagRole(
+        {
+          ...state.setup,
+          lunaticBluffs: state.setup.lunaticBluffs ?? [],
+          evilTwinGoodId: state.setup.evilTwinGoodId ?? null,
+          godfatherOutsider: state.setup.godfatherOutsider === -1 ? -1 : 1,
+          balloonistOutsider: state.setup.balloonistOutsider === 1 ? 1 : 0,
+          sentinel: true,
+        },
+        swapFrom,
+        swaps[0]!,
+        script.roles,
+        () => 0.5,
+      );
+      assert.ok(swapped);
+      assert.deepEqual(
+        bagCounts(swapped.roles),
+        bagCounts(roles),
+        "swap preserves effective team counts",
+      );
+    }
     const assignment = Object.fromEntries(roles.map((role, i) => [String(i + 1), role]));
     const started = run("startGame", { options: { assignment } });
     assert.equal(started.status === "allowed", expected, JSON.stringify(started));
@@ -429,6 +467,10 @@ test("Sentinel permits one extra or one fewer Outsider, never two", () => {
   testBag(["highpriestess", "drunk", "lunatic", "goblin", "lleech"], false);
   testBag(["highpriestess", "amnesiac", "fisherman", "artist", "goblin", "lleech"], true);
   testBag(["highpriestess", "amnesiac", "drunk", "goblin", "cerenovus", "lleech"], false);
+  testBag(["noble", "dreamer", "moonchild", "spy", "marionette"], true, comradeDemonScript());
+  testBag(["noble", "moonchild", "barber", "spy", "marionette"], false, comradeDemonScript());
+  testBag(["noble", "dreamer", "moonchild", "spy", "pukka"], true, comradeDemonScript());
+  testBag(["noble", "dreamer", "spy", "marionette", "pukka"], false, comradeDemonScript());
 });
 
 test("old bag journal still drops Fabled exactly as before", () => {

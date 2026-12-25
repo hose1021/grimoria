@@ -5710,6 +5710,79 @@ async function communityScenariosSetup() {
     );
     await overflow();
   }
+  // Sentinel +/-1 and the Lil' Monsta token must agree in the validator,
+  // bag counters, home setup summary, and an actual same-team swap.
+  const shifted = [
+    {
+      script: "chatastrophe",
+      roles: ["highpriestess", "amnesiac", "drunk", "goblin", "lleech"],
+      counters: ["2/2", "1/1", "1/1", "1/1"],
+      from: "highpriestess",
+      to: "artist",
+    },
+    {
+      script: "chatastrophe",
+      roles: ["highpriestess", "amnesiac", "artist", "savant", "goblin", "lleech"],
+      counters: ["4/4", "0/0", "1/1", "1/1"],
+      from: "savant",
+      to: "fisherman",
+    },
+    {
+      script: "comradedemon",
+      roles: ["noble", "dreamer", "moonchild", "spy", "marionette"],
+      counters: ["2/2", "1/1", "2/2", "0/0"],
+      from: "noble",
+      to: "empath",
+    },
+  ] as const;
+  for (const fixture of shifted) {
+    const configured = await page.evaluate(async (fixture) => {
+      const { store, scripts } = await window.PG_MODULES();
+      const script =
+        fixture.script === "chatastrophe"
+          ? scripts.chatastropheScript()
+          : scripts.comradeDemonScript();
+      return store.dispatch({
+        type: "bagUpdate",
+        payload: {
+          patch: {
+            script,
+            count: fixture.roles.length,
+            resetRoster: true,
+            roles: [...fixture.roles],
+            bluffs: [],
+            drunkShownId: [...fixture.roles].includes("drunk") ? "fisherman" : null,
+          },
+        },
+      });
+    }, fixture);
+    assert.equal(configured.status, "allowed");
+    await page.locator('[data-tab="manual"]').click();
+    assert.deepEqual(
+      await page.locator("[data-team-group] [data-team-count] b").allTextContents(),
+      [...fixture.counters],
+    );
+    assert.equal(await page.locator('[data-act="deal"]').isEnabled(), true);
+    await page.evaluate(() => {
+      history.pushState(null, "", "/pocket/");
+      dispatchEvent(new PopStateEvent("popstate"));
+    });
+    await page.waitForSelector('body[data-route="home"]');
+    assert.deepEqual((await page.locator("dl dd").allTextContents()).slice(-4), [
+      ...fixture.counters,
+    ]);
+    await route("/bag");
+    await page.locator('[data-tab="random"]').click();
+    await page.locator(`[data-rolled="${fixture.from}"]`).click();
+    await page.locator(`[data-swap-to="${fixture.to}"]`).click();
+    await page.locator('[data-tab="manual"]').click();
+    assert.deepEqual(
+      await page.locator("[data-team-group] [data-team-count] b").allTextContents(),
+      [...fixture.counters],
+    );
+    assert.equal(await page.locator('[data-act="deal"]').isEnabled(), true);
+    await overflow();
+  }
   await page.locator('[data-act="deal"]').click();
   await page.waitForFunction(() => document.body.dataset.route === "player");
   assert.ok((await page.locator(".player-view").count()) > 0, "the scenario starts the deal");
