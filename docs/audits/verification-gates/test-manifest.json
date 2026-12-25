@@ -4702,6 +4702,11 @@
       "name": "v0.22.3 and v0.22.4 Marionette journals replay and import without waking the hidden Minion (CAR-MARIONETTE-01)"
     },
     {
+      "key": "src/core/engine/catfishing.test.ts::a legacy Cannibal execution still follows the recorded role category",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "a legacy Cannibal execution still follows the recorded role category"
+    },
+    {
       "key": "src/core/engine/catfishing.test.ts::an evil execution poisons the Cannibal until a good player is executed (CAR-CANNIBAL-02)",
       "file": "src/core/engine/catfishing.test.ts",
       "name": "an evil execution poisons the Cannibal until a good player is executed (CAR-CANNIBAL-02)"
@@ -4710,6 +4715,11 @@
       "key": "src/core/engine/catfishing.test.ts::the Amnesiac records one private guess and accuracy per day (CAR-AMNESIAC-01)",
       "file": "src/core/engine/catfishing.test.ts",
       "name": "the Amnesiac records one private guess and accuracy per day (CAR-AMNESIAC-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::the Cannibal checks the executee alignment after Pit-Hag character changes (CAR-CANNIBAL-02)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "the Cannibal checks the executee alignment after Pit-Hag character changes (CAR-CANNIBAL-02)"
     },
     {
       "key": "src/core/engine/catfishing.test.ts::the Cannibal gains the executed good ability and wakes with it (CAR-CANNIBAL-01)",
@@ -4835,6 +4845,11 @@
       "key": "src/core/engine/command-versions.test.ts::the command-contract identity is the only one that enforces the four audited contracts",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "the command-contract identity is the only one that enforces the four audited contracts"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the cumulative Cannibal fix preserves earlier identities and rejects the isolated .4 draft",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the cumulative Cannibal fix preserves earlier identities and rejects the isolated .4 draft"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::the cumulative Goblin ruleset preserves the Marionette gate without reusing the isolated .2 or .8 drafts",
@@ -5340,6 +5355,11 @@
       "key": "src/core/engine/draft-saves.test.ts::the .11 journal recorded with the #629 rules is refused, not migrated",
       "file": "src/core/engine/draft-saves.test.ts",
       "name": "the .11 journal recorded with the #629 rules is refused, not migrated"
+    },
+    {
+      "key": "src/core/engine/draft-saves.test.ts::the actual isolated Cannibal .4 journal is refused without rewriting the source or live game",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "the actual isolated Cannibal .4 journal is refused without rewriting the source or live game"
     },
     {
       "key": "src/core/engine/draft-saves.test.ts::the actual isolated Goblin .2 journal is refused without rewriting the source or live game",

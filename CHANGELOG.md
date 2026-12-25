@@ -8,6 +8,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- The Cannibal gains abilities or becomes poisoned according to the executed player’s actual alignment, not their character category; preserve earlier journals.
+
 - The Widow may poison herself without notifying a good player; preserve earlier journals.
 
 - Confirm Goblin public claims only while nominated, before voting; explicit confirmation also supports physical-table play without inventing nominations.

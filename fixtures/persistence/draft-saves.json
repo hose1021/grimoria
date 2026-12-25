@@ -73,6 +73,14 @@
       "capturedFrom": "abc45dcd0aa1fff090e65308f9de2f40c7bdbf7e (isolated PR draft)",
       "status": "incompatible",
       "reason": "The standalone Widow .3 implemented only its one fix and older rules, not the cumulative predecessor gates. The cumulative identity tb-bmr-snv-2026-12-25.12 must not reinterpret that unreleased draft. Reject it without changing its file or the current game."
+    },
+    {
+      "id": "cannibal-isolated-25-4",
+      "path": "src/core/engine/fixtures/draft-cannibal-isolated-25-4-game.json",
+      "rulesetVersion": "tb-bmr-snv-2026-12-25.4",
+      "capturedFrom": "e7ed90a535939ad1f8761f3a3c6212ca59a3bbc2 (isolated PR draft)",
+      "status": "incompatible",
+      "reason": "The standalone Cannibal .4 implemented only its one fix and older rules, not the cumulative predecessor gates. The cumulative identity tb-bmr-snv-2026-12-25.13 must not reinterpret that unreleased draft. Reject it without changing its file or the current game."
     }
   ]
 }
