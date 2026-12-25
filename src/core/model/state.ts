@@ -28,7 +28,11 @@ import {
   troubleBrewingScript,
 } from "./scripts.ts";
 import { scriptRunsAutomatically } from "./script-definition.ts";
-import { decodeRevolutionaryRegistration, validRevolutionaryPair } from "./revolutionary.ts";
+import {
+  decodeRevolutionaryRegistration,
+  validRevolutionaryPair,
+  hasRevolutionary,
+} from "./revolutionary.ts";
 import { effectGraph } from "./effect-graph.ts";
 import type { ClockPort } from "./ports.ts";
 import { systemPorts } from "./ports.ts";
@@ -229,6 +233,7 @@ export function setRoster(state: GameState, count: number): GameState {
   state.setup.godfatherOutsider = 1;
   delete state.setup.balloonistOutsider;
   delete state.setup.revolutionary;
+  delete state.setup.revolutionaryManual;
   state.setup.grandmotherId = null;
   delete state.setup.bountyHunterEvilId;
   delete state.setup.marionetteShownId;
@@ -973,6 +978,13 @@ function validateStateStructure(value: unknown): string[] {
   if (!object(setup)) errors.push("Missing setup.");
   else {
     check(setup.count === order.length, "Invalid player count.");
+    check(
+      setup.revolutionaryManual === undefined ||
+        (setup.revolutionaryManual === true &&
+          setup.revolutionary === undefined &&
+          hasRevolutionary(script as unknown as Script)),
+      "Invalid manual Revolutionary choice.",
+    );
     if (setup.revolutionary !== undefined) {
       const pair = setup.revolutionary;
       check(

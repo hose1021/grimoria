@@ -107,6 +107,7 @@ export interface ScriptInput {
 }
 
 export interface BagPatch {
+  revolutionaryManual?: boolean;
   revolutionary?: { pair: [string, string]; consentConfirmed: true; spyAsGood?: true } | null;
   script?: ScriptInput;
   count?: number;

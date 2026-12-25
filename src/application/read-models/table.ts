@@ -111,6 +111,7 @@ export function registrationChoicesProjection(
   }
   const alignment =
     step.roleId === "chef" ||
+    (step.roleId === "noble" && !!state.setup.revolutionary) ||
     step.roleId === "empath" ||
     step.roleId === "seamstress" ||
     (step.roleId === "bountyhunter" && vortoxFalsifies(state, step.roleId));

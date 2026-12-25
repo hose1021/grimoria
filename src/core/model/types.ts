@@ -249,6 +249,7 @@ export interface RevolutionaryPair {
 
 export interface Setup {
   revolutionary?: RevolutionaryPair;
+  revolutionaryManual?: true;
   count: number;
   roles: RoleId[];
   bluffs: RoleId[];

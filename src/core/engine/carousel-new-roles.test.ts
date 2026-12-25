@@ -37,6 +37,7 @@ function startGameWith(
       resetRoster: true,
       roles: Object.values(assignment),
       bluffs: [],
+      ...(script.id === "comradedemon" ? { revolutionaryManual: true } : {}),
     },
   });
   run("startGame", { options: { assignment } });

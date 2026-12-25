@@ -2,7 +2,7 @@
 // secrets. Editor state is local until a command commits it; the screen reads
 // the published snapshot for the bag, the errors and the script.
 import { useEffect, useRef, useState } from "react";
-import { hasRevolutionary } from "../../core/model/revolutionary.ts";
+import { hasRevolutionary, automaticRevolutionary } from "../../core/model/revolutionary.ts";
 import type { BagPatch } from "../../core/commands/contracts.ts";
 import { setupProjection } from "../../application/read-models/table.ts";
 import {
@@ -2991,7 +2991,18 @@ export function BagScreen() {
             <section className="setup-banner mt-3 grid gap-2 rounded-md border border-edge bg-surface-2/60 px-3 py-2.5 text-[12px]">
               <b>{t("revolutionarySetup")}</b>
               <span>{t("revolutionarySetupHint")}</span>
-              {state.setup.revolutionary ? (
+              {state.setup.revolutionaryManual ? (
+                <>
+                  <span data-revolutionary-manual>{t("revolutionaryManualSelected")}</span>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => send({ revolutionaryManual: false })}
+                  >
+                    {t("revolutionaryRemove")}
+                  </button>
+                </>
+              ) : state.setup.revolutionary ? (
                 <>
                   <span data-revolutionary-pair>
                     {state.setup.revolutionary.pair
@@ -3017,75 +3028,91 @@ export function BagScreen() {
                 </>
               ) : (
                 <>
-                  <label className="grid gap-1">
-                    {t("revolutionaryPair")}
-                    <select
-                      className="field"
-                      data-revolutionary-pair-select
-                      value={revolutionaryStart}
-                      onChange={(event) => {
-                        setRevolutionaryStart(event.target.value);
-                        setRevolutionaryConsent(false);
-                      }}
-                    >
-                      <option value="">{t("ui.choosePlayer")}</option>
-                      {state.order.map((id, index) => {
-                        const next = state.order[(index + 1) % state.order.length]!;
-                        return (
-                          <option value={id} key={id}>
-                            {state.players[id]?.name || index + 1} +{" "}
-                            {state.players[next]?.name || ((index + 1) % state.order.length) + 1}
-                          </option>
-                        );
-                      })}
-                    </select>
-                  </label>
-                  {state.script.id === "comradedemon" ? (
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={revolutionarySpy}
-                        onChange={(event) => {
-                          setRevolutionarySpy(event.target.checked);
-                          setRevolutionaryConsent(false);
+                  {automaticRevolutionary(state.script) ? (
+                    <>
+                      <label className="grid gap-1">
+                        {t("revolutionaryPair")}
+                        <select
+                          className="field"
+                          data-revolutionary-pair-select
+                          value={revolutionaryStart}
+                          onChange={(event) => {
+                            setRevolutionaryStart(event.target.value);
+                            setRevolutionaryConsent(false);
+                          }}
+                        >
+                          <option value="">{t("ui.choosePlayer")}</option>
+                          {state.order.map((id, index) => {
+                            const next = state.order[(index + 1) % state.order.length]!;
+                            return (
+                              <option value={id} key={id}>
+                                {state.players[id]?.name || index + 1} +{" "}
+                                {state.players[next]?.name ||
+                                  ((index + 1) % state.order.length) + 1}
+                              </option>
+                            );
+                          })}
+                        </select>
+                      </label>
+                      {state.script.id === "comradedemon" ? (
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={revolutionarySpy}
+                            onChange={(event) => {
+                              setRevolutionarySpy(event.target.checked);
+                              setRevolutionaryConsent(false);
+                            }}
+                          />{" "}
+                          {t("revolutionarySpyOption")}
+                        </label>
+                      ) : null}
+                      <label>
+                        <input
+                          type="checkbox"
+                          data-revolutionary-consent
+                          checked={revolutionaryConsent}
+                          onChange={(event) => setRevolutionaryConsent(event.target.checked)}
+                        />{" "}
+                        {t("revolutionaryConsent")}
+                      </label>
+                      <button
+                        type="button"
+                        className="btn"
+                        data-revolutionary-confirm
+                        disabled={
+                          !revolutionaryStart ||
+                          !revolutionaryConsent ||
+                          !state.order.includes(revolutionaryStart)
+                        }
+                        onClick={() => {
+                          const i = state.order.indexOf(revolutionaryStart);
+                          if (i < 0 || !revolutionaryConsent) return;
+                          send({
+                            revolutionary: {
+                              pair: [
+                                revolutionaryStart,
+                                state.order[(i + 1) % state.order.length]!,
+                              ],
+                              consentConfirmed: true,
+                              ...(state.script.id === "comradedemon" && revolutionarySpy
+                                ? { spyAsGood: true }
+                                : {}),
+                            },
+                          });
                         }}
-                      />{" "}
-                      {t("revolutionarySpyOption")}
-                    </label>
+                      >
+                        {t("revolutionaryConfirm")}
+                      </button>
+                    </>
                   ) : null}
-                  <label>
-                    <input
-                      type="checkbox"
-                      data-revolutionary-consent
-                      checked={revolutionaryConsent}
-                      onChange={(event) => setRevolutionaryConsent(event.target.checked)}
-                    />{" "}
-                    {t("revolutionaryConsent")}
-                  </label>
                   <button
                     type="button"
                     className="btn"
-                    data-revolutionary-confirm
-                    disabled={
-                      !revolutionaryStart ||
-                      !revolutionaryConsent ||
-                      !state.order.includes(revolutionaryStart)
-                    }
-                    onClick={() => {
-                      const i = state.order.indexOf(revolutionaryStart);
-                      if (i < 0 || !revolutionaryConsent) return;
-                      send({
-                        revolutionary: {
-                          pair: [revolutionaryStart, state.order[(i + 1) % state.order.length]!],
-                          consentConfirmed: true,
-                          ...(state.script.id === "comradedemon" && revolutionarySpy
-                            ? { spyAsGood: true }
-                            : {}),
-                        },
-                      });
-                    }}
+                    data-revolutionary-manual-choice
+                    onClick={() => send({ revolutionaryManual: true, revolutionary: null })}
                   >
-                    {t("revolutionaryConfirm")}
+                    {t("revolutionaryManualChoice")}
                   </button>
                 </>
               )}

@@ -2882,6 +2882,11 @@
       "name": "replaceState with the live state object keeps the game instead of emptying it"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::Revolutionary pair and one-time registration persist through undo, redo, reload and import (#956)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "Revolutionary pair and one-time registration persist through undo, redo, reload and import (#956)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::storage denying reads cannot overwrite an unread save even if writes are available",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "storage denying reads cannot overwrite an unread save even if writes are available"
@@ -7677,9 +7682,19 @@
       "name": "v1.0.0 Al-Hadikhia: recorded poisoned deaths stay in the old journal"
     },
     {
+      "key": "src/core/engine/revolutionary.test.ts::Comrade Demon Barber swaps characters without moving the consenting pair, side or spent registration",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "Comrade Demon Barber swaps characters without moving the consenting pair, side or spent registration"
+    },
+    {
       "key": "src/core/engine/revolutionary.test.ts::Comrade Demon permits only an explicitly chosen good+Spy pairing",
       "file": "src/core/engine/revolutionary.test.ts",
       "name": "Comrade Demon permits only an explicitly chosen good+Spy pairing"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::custom Revolutionary scripts preserve metadata but require explicit manual handling",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "custom Revolutionary scripts preserve metadata but require explicit manual handling"
     },
     {
       "key": "src/core/engine/revolutionary.test.ts::Dreamer uses one explicitly chosen Revolutionary registration without weakening correct answers",
@@ -7692,14 +7707,34 @@
       "name": "Empath registration changes only the chosen observation and is consumed atomically"
     },
     {
-      "key": "src/core/engine/revolutionary.test.ts::imported generic Revolutionary script keeps its Fabled identity but rejects good+Spy exception",
+      "key": "src/core/engine/revolutionary.test.ts::healthy Noble cannot select zero or two evil registrants, but ordinary Spy registration is still independent",
       "file": "src/core/engine/revolutionary.test.ts",
-      "name": "imported generic Revolutionary script keeps its Fabled identity but rejects good+Spy exception"
+      "name": "healthy Noble cannot select zero or two evil registrants, but ordinary Spy registration is still independent"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::Moonchild chooses the pair's explicit registered alignment at announcement, and replays the spent mark",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "Moonchild chooses the pair's explicit registered alignment at announcement, and replays the spent mark"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::new games must record pair or manual mode, while old journal keeps implicit manual setup",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "new games must record pair or manual mode, while old journal keeps implicit manual setup"
     },
     {
       "key": "src/core/engine/revolutionary.test.ts::Noble may spend Revolutionary registration only on a valid one-evil trio",
       "file": "src/core/engine/revolutionary.test.ts",
       "name": "Noble may spend Revolutionary registration only on a valid one-evil trio"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::prepared Investigator needs an explicit registration at the wake and spends it only after delivery",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "prepared Investigator needs an explicit registration at the wake and spends it only after delivery"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::random Comrade Pukka/Marionette deals satisfy both Revolutionary pair and Demon neighbour constraints",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "random Comrade Pukka/Marionette deals satisfy both Revolutionary pair and Demon neighbour constraints"
     },
     {
       "key": "src/core/engine/revolutionary.test.ts::Revolutionary deal constrains random role assignments and preserves pair adjacency",
@@ -13492,6 +13527,11 @@
       "key": "scripts/browser-check.ts::reveal-placards",
       "file": "scripts/browser-check.ts",
       "name": "reveal-placards"
+    },
+    {
+      "key": "scripts/browser-check.ts::revolutionary-registration",
+      "file": "scripts/browser-check.ts",
+      "name": "revolutionary-registration"
     },
     {
       "key": "scripts/browser-check.ts::role steps",

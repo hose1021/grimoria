@@ -665,6 +665,7 @@ function RegistrationStep({
                 );
                 if (event.target.value) next[id] = event.target.value;
                 drafts.putRegistrations(draftKey, next);
+                drafts.dropGiven(draftKey);
               }}
             >
               <option value="">{t("revolutionaryNoRegistration")}</option>

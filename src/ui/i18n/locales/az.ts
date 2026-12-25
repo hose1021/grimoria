@@ -1445,8 +1445,12 @@ export default {
   revolutionaryConfirm: "Cütlüyü təsdiqlə",
   revolutionaryRegistration: "İnqilabçının yanlış qeydiyyatı (oyunda bir dəfə)",
   revolutionaryNoRegistration: "Yanlış qeydiyyat yoxdur",
+  revolutionaryManualChoice: "İnqilabçıları əl ilə idarə et",
+  revolutionaryManualSelected: "Əl rejimi: cütlük və yanlış qeydiyyat aparıcının məsuliyyətidir.",
+  revolutionarySpent: "Yanlış qeydiyyat istifadə olunub",
+  revolutionaryAvailable: "Yanlış qeydiyyat mövcuddur",
   revolutionaryManualRemaining:
-    "Avtomatik qeydiyyat hazırda Dreamer, Empath, Noble, ilkin məlumat və Moonchild üçün işləyir. Digər halları aparıcı əl ilə həll edir.",
+    "İnqilabçının avtomatik cütlüyü və qeydiyyatı yalnız orijinal Comrade Demon ssenarisində dəstəklənir. Digər ssenarilərdə əl ilə idarə edin.",
   "error.revolutionary-pair": "Razılıq verən iki qonşunu seçin.",
   "error.revolutionary-deal": "Seçilmiş rollarla bu cütlük mümkün deyil.",
   "error.revolutionary-registration": "Cari müşahidə üçün bu qeydiyyat mümkün deyil.",

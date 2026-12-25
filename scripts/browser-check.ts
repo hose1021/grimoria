@@ -2310,7 +2310,92 @@ async function catfishingPlaythrough() {
   await page.locator('[data-act="hide-card"]').click();
 }
 
+async function revolutionaryRegistration() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/bag");
+  const seeded = await page.evaluate(async () => {
+    const { store, scripts } = await window.PG_MODULES();
+    const assignment = { "1": "noble", "2": "empath", "3": "dreamer", "4": "spy", "5": "pukka" };
+    const setup = store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: {
+          script: scripts.comradeDemonScript(),
+          resetRoster: true,
+          count: 5,
+          phase: "setup",
+          roles: Object.values(assignment),
+          bluffs: [],
+        },
+      },
+    });
+    if (setup.status !== "allowed") return setup;
+    return store.dispatch({
+      type: "bagUpdate",
+      payload: { patch: { revolutionary: { pair: ["1", "2"], consentConfirmed: true } } },
+    });
+  });
+  assert.equal(seeded.status, "allowed", JSON.stringify(seeded));
+  const started = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    return store.dispatch({
+      type: "startGame",
+      payload: {
+        options: {
+          assignment: { "1": "noble", "2": "empath", "3": "dreamer", "4": "spy", "5": "pukka" },
+        },
+      },
+    });
+  });
+  assert.equal(started.status, "allowed", JSON.stringify(started));
+  await route("/table");
+  await settled();
+  const role = () =>
+    page.evaluate(async () => {
+      const { engine, store } = await window.PG_MODULES();
+      return engine.currentStep(store.state)?.roleId;
+    });
+  for (let guard = 0; guard < 12 && (await role()) !== "dreamer"; guard++)
+    await advanceFixtureStep();
+  assert.equal(await role(), "dreamer");
+  await page.locator('[data-target][data-id="1"]').click();
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-revolutionary-registration="1"]').selectOption("rev:fisherman:");
+  const selection = page.locator('[data-given-kind="pair"]');
+  await selection.waitFor();
+  await selection.selectOption("fisherman|pukka");
+  await page.locator('[data-act="show-info"]').click();
+  assert.equal(
+    await page.locator("[data-revolutionary-registration]").count(),
+    0,
+    "private handoff hides the registration control",
+  );
+  await page.locator('[data-act="hide-card"]').click();
+  if (!(await page.locator('[data-act="step-confirm"]').isVisible()))
+    await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  const spent = await page.evaluate(
+    async () => (await window.PG_MODULES()).store.state.setup.revolutionary?.spent,
+  );
+  assert.equal(spent?.playerId, "1");
+  assert.equal(spent?.value, "rev:fisherman:");
+  await page.reload();
+  await page.waitForFunction(() => document.body.dataset.route === "table");
+  assert.deepEqual(
+    await page.evaluate(
+      async () => (await window.PG_MODULES()).store.state.setup.revolutionary?.spent,
+    ),
+    spent,
+  );
+  await page.locator('[data-act="menu"]').click();
+  await page.locator("[data-revolutionary-status]").waitFor();
+  assert.match(await page.locator("[data-revolutionary-status]").innerText(), /использована|used/i);
+  await overflow();
+}
+
 export const browserCases: BrowserCase[] = [
+  { name: "revolutionary-registration", run: revolutionaryRegistration, focused: true },
   { name: "load and identity", run: legacyLoadAndIdentity, focused: false },
   { name: "fallback matrix", run: legacyFallbackMatrix, focused: false },
   { name: "demo isolation", run: legacyDemoIsolation, focused: false },
@@ -5699,6 +5784,14 @@ async function communityScenariosSetup() {
       await role.scrollIntoViewIfNeeded();
       await role.click();
     }
+    if (scenario.id === "comradedemon") {
+      assert.equal(await page.locator('[data-act="deal"]').isDisabled(), true);
+      await page.locator("[data-revolutionary-pair-select]").selectOption("1");
+      assert.equal(await page.locator("[data-revolutionary-confirm]").isDisabled(), true);
+      await page.locator("[data-revolutionary-consent]").check();
+      await page.locator("[data-revolutionary-confirm]").click();
+      await page.locator("[data-revolutionary-pair]").waitFor();
+    }
     await page.waitForFunction(() => {
       const button = document.querySelector<HTMLButtonElement>('[data-act="deal"]');
       return button !== null && !button.disabled;
@@ -5720,8 +5813,12 @@ async function communityScenariosSetup() {
       manualOnly: store.state.script?.manualOnly,
       phase: store.state.phase,
       queue: store.state.night.queue.length,
+      pair: store.state.setup.revolutionary?.pair,
+      teams: store.state.setup.revolutionary?.pair.map((id) => store.state.players[id]?.team),
     };
   });
+  assert.deepEqual(started.pair, ["1", "2"]);
+  assert.equal(started.teams?.[0], started.teams?.[1]);
   assert.equal(started.id, "comradedemon", "a community scenario starts as the active script");
   assert.equal(started.manualOnly, false, "a community scenario is automatic");
   assert.equal(started.phase, "deal");

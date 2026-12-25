@@ -1,4 +1,5 @@
 import { revolutionaryRegistrationError, spendRevolutionaryRegistration } from "./revolutionary.ts";
+import { supportsRevolutionary } from "./command-versions.ts";
 import { alignmentOf } from "./information-facts.ts";
 import type { DeadAt, GameState, NightStep, Player, RoleId } from "../model/types.ts";
 import {
@@ -41,6 +42,7 @@ function validateGiven(
   step: NightStep,
   info: {
     kind?: string;
+    value?: unknown;
     needsChoice?: boolean;
     options?: unknown[];
     impaired?: boolean;
@@ -51,6 +53,14 @@ function validateGiven(
   version?: string,
 ): { rejection: Record<string, unknown> } | { pending: PendingChoice | null } {
   const hasOptions = Array.isArray(info.options) && info.options.length > 0;
+  if (
+    Object.values(options.registrations ?? {}).some((value) => value.startsWith("rev:")) &&
+    !info.needsChoice &&
+    (info.kind === "number" || info.kind === "yes-no") &&
+    options.given &&
+    (options.given.kind !== info.kind || options.given.value !== info.value)
+  )
+    return { rejection: givenRejected(info) };
   // An empty seat pool or free text must not bypass a mandatory false
   // player choice. The private card shows the selected seat, not a template.
   if (
@@ -759,7 +769,9 @@ export function startNight(state: GameState, ports: CommandExecutionContext = sy
   if (state.phase === "night" && state.night.queue.length) {
     return { ok: true, queue: state.night.queue, resumed: true };
   }
-  const errors = isManualScript(state.script) ? setupErrors(state) : secretsErrors(state);
+  const errors = isManualScript(state.script)
+    ? setupErrors(state, ports.rulesetVersion)
+    : secretsErrors(state, ports.rulesetVersion);
   if (errors.length) return { ok: false, errors };
   if (!state.setup.roles.length)
     return { ok: false, errorCode: "error.34", error: "Сначала раздайте роли." };
@@ -908,7 +920,9 @@ export function completeStep(
   }
   if (
     step.roleId === "noble" &&
-    Object.values(options.registrations ?? {}).some((value) => value.startsWith("rev:")) &&
+    supportsRevolutionary(ports.rulesetVersion) &&
+    Boolean(state.setup.revolutionary) &&
+    !isImpaired(state, step.actorId || "", at) &&
     targets.filter(
       (id) => alignmentOf(state, playerById(state, id), options.registrations) === "evil",
     ).length !== 1

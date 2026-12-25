@@ -16,8 +16,10 @@ import { orderedPlayers, playerById, realTeamOf } from "../model/state.ts";
 import { supportsRevolutionary } from "./command-versions.ts";
 import {
   arrangeRevolutionaryDeal,
+  revolutionaryAssignmentLegal,
   eligibleRevolutionaryRoles,
   validRevolutionaryPair,
+  hasRevolutionary,
 } from "../model/revolutionary.ts";
 import { lilMonstaInPlay } from "../model/lilmonsta.ts";
 
@@ -27,7 +29,7 @@ import type { PhaseRejection } from "./lifecycle.ts";
 import { systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 
-export function setupErrors(state: GameState): SetupProblem[] {
+export function setupErrors(state: GameState, version?: string): SetupProblem[] {
   const teamOf: TeamOf = (id) => {
     const team = scriptRoleTeam(state.script, id);
     return team === "townsfolk" || team === "outsider" || team === "minion" || team === "demon"
@@ -51,6 +53,18 @@ export function setupErrors(state: GameState): SetupProblem[] {
       state.script.roles.includes("lilmonsta"),
     teamOf,
   });
+  if (
+    supportsRevolutionary(version) &&
+    state.phase === "setup" &&
+    hasRevolutionary(state.script) &&
+    !pair &&
+    !state.setup.revolutionaryManual
+  ) {
+    errors.push({
+      code: "revolutionary-pair",
+      message: "Подтвердите согласие пары Революционеров или выберите ручное управление.",
+    });
+  }
   if (
     pair &&
     (!validRevolutionaryPair(pair, state.order, state.script) ||
@@ -134,8 +148,8 @@ export function setupErrors(state: GameState): SetupProblem[] {
   return errors;
 }
 
-export function secretsErrors(state: GameState): SetupProblem[] {
-  const errors = setupErrors(state);
+export function secretsErrors(state: GameState, version?: string): SetupProblem[] {
+  const errors = setupErrors(state, version);
   if (errors.length) return errors;
   if (state.phase === "setup") {
     errors.push({ code: "not-dealt", message: "Сначала раздайте роли." });
@@ -353,7 +367,7 @@ export function dealGame(
 ) {
   const guard = lifecycleGuard(state, "dealGame");
   if (guard) return guard;
-  const errors = setupErrors(state);
+  const errors = setupErrors(state, ports.rulesetVersion);
   if (errors.length) return { ok: false, errors };
   const roles = state.setup.roles.slice();
   const assignment = options.assignment || null;
@@ -401,7 +415,10 @@ export function dealGame(
     pair &&
     (!validRevolutionaryPair(pair, state.order, state.script) ||
       (assignment
-        ? !eligibleRevolutionaryRoles(state, assignment[pair.pair[0]]!, assignment[pair.pair[1]]!)
+        ? !revolutionaryAssignmentLegal(
+            state,
+            state.order.map((id) => assignment[id]!),
+          )
         : !arrangeRevolutionaryDeal(state, shuffled)))
   ) {
     return {

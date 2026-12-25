@@ -1461,8 +1461,13 @@ export default {
   revolutionaryConfirm: "Confirm pair",
   revolutionaryRegistration: "Revolutionary false registration (once per game)",
   revolutionaryNoRegistration: "No false registration",
+  revolutionaryManualChoice: "Manage Revolutionary manually",
+  revolutionaryManualSelected:
+    "Manual mode: pair setup and false registration are the Storyteller’s responsibility.",
+  revolutionarySpent: "False registration used",
+  revolutionaryAvailable: "False registration available",
   revolutionaryManualRemaining:
-    "Automatic registration is currently supported for Dreamer, Empath, Noble, prepared information and Moonchild. Resolve other Revolutionary interactions manually.",
+    "Automatic Revolutionary setup and registration are supported for the bundled Comrade Demon roster only. In other scripts, manage the Fabled manually.",
   "error.revolutionary-pair": "Choose two adjacent consenting players.",
   "error.revolutionary-deal": "The chosen bag cannot supply the declared pair.",
   "error.revolutionary-registration": "This registration is not legal for the current observation.",

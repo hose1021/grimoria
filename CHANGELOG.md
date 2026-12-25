@@ -8,7 +8,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Added
 
-- Record a consenting adjacent Revolutionary pair in preparation, constrain the deal to their chosen registration conditions, and let the Storyteller spend a verified once-per-game registration for supported information observations. Earlier journals remain unchanged. Other Revolutionary interactions still require Storyteller handling.
+- In the bundled Comrade Demon scenario, confirm a consenting adjacent Revolutionary pair before dealing (or explicitly manage the Fabled manually). Choose the one-time false registration during a supported information observation and track its use in the private Storyteller menu. Other scripts keep explicit manual Revolutionary handling. Earlier journals remain unchanged.
 
 ## [1.2.0] - 2026-12-26
 

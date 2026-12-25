@@ -492,7 +492,26 @@ export function bagUpdate(
   if (patch.evilTwinGoodId !== undefined) state.setup.evilTwinGoodId = patch.evilTwinGoodId;
 
   if (supportsRevolutionary(ports.rulesetVersion)) {
-    if (!hasRevolutionary(state.script)) delete state.setup.revolutionary;
+    if (!hasRevolutionary(state.script)) {
+      delete state.setup.revolutionary;
+      delete state.setup.revolutionaryManual;
+    }
+    if (patch.revolutionaryManual !== undefined) {
+      if (
+        typeof patch.revolutionaryManual !== "boolean" ||
+        !hasRevolutionary(state.script) ||
+        (patch.revolutionaryManual && patch.revolutionary)
+      )
+        return {
+          ok: false,
+          errorCode: "error.revolutionary-pair",
+          error: "Выберите ручное или автоматическое управление Революционерами.",
+        };
+      if (patch.revolutionaryManual) {
+        delete state.setup.revolutionary;
+        state.setup.revolutionaryManual = true;
+      } else delete state.setup.revolutionaryManual;
+    }
     if (patch.revolutionary !== undefined) {
       if (patch.revolutionary === null) delete state.setup.revolutionary;
       else if (
@@ -504,12 +523,14 @@ export function bagUpdate(
           errorCode: "error.revolutionary-pair",
           error: "Выберите двух соседей, подтвердивших согласие.",
         };
-      } else
+      } else {
+        delete state.setup.revolutionaryManual;
         state.setup.revolutionary = {
           pair: [...patch.revolutionary.pair],
           consentConfirmed: true,
           ...(patch.revolutionary.spyAsGood ? { spyAsGood: true } : {}),
         };
+      }
     }
   }
   normalizeBag(state);
