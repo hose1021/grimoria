@@ -4297,6 +4297,11 @@
       "name": "Goblin claim followed by that day's execution wins for evil"
     },
     {
+      "key": "src/core/engine/carousel-new-roles.test.ts::initial Lil' Monsta holder neighbors the Marionette but later holders are unrestricted (CAR-LILMONSTA-01)",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "initial Lil' Monsta holder neighbors the Marionette but later holders are unrestricted (CAR-LILMONSTA-01)"
+    },
+    {
       "key": "src/core/engine/carousel-new-roles.test.ts::Lil' Monsta is a token passed by Minions and the holder is the Demon (CAR-LILMONSTA-01)",
       "file": "src/core/engine/carousel-new-roles.test.ts",
       "name": "Lil' Monsta is a token passed by Minions and the holder is the Demon (CAR-LILMONSTA-01)"
@@ -4750,6 +4755,11 @@
       "key": "src/core/engine/command-versions.test.ts::only new commands demand a false Bounty Hunter seat under Vortox",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "only new commands demand a false Bounty Hunter seat under Vortox"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::only new commands require the initial Lil' Monsta holder to neighbor the Marionette",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "only new commands require the initial Lil' Monsta holder to neighbor the Marionette"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::only new commands require the previous Balloonist type under a Vortox",

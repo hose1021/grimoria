@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "b6dda7928d9a2b706042b2ebbb249407f182bdcd",
+  "commit": "b91cff6757f0f5ee1627caf6a860d2faa2480ff8",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",
@@ -17126,6 +17126,10 @@
         {
           "file": "src/core/engine/carousel-new-roles.test.ts",
           "name": "bundled scenarios build automatic queues for the new carousel roles"
+        },
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "initial Lil' Monsta holder neighbors the Marionette but later holders are unrestricted (CAR-LILMONSTA-01)"
         },
         {
           "file": "src/core/engine/carousel-new-roles.test.ts",
@@ -37647,6 +37651,10 @@
         {
           "file": "src/core/engine/carousel-new-roles.test.ts",
           "name": "the first-night Lil' Monsta holder choice cannot be skipped (CAR-LILMONSTA-01)"
+        },
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "initial Lil' Monsta holder neighbors the Marionette but later holders are unrestricted (CAR-LILMONSTA-01)"
         }
       ],
       "source": "registry"

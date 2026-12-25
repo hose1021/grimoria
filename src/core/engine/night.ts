@@ -132,6 +132,7 @@ import {
   queuesChangeReveals,
   recordsStepChoice,
   refusesLilMonstaHolderSkip,
+  requiresLilMonstaMarionetteNeighbor,
   rejectsMandatorySkip,
   requiresSweetheartDeathChoice,
   resolvesDaySweetheart,
@@ -160,7 +161,11 @@ import { characterChoices } from "./information-facts.ts";
 import { bountyHunterReveals } from "./information-facts.ts";
 import { demonKillerId } from "../roles/sv-common.ts";
 import { checkWin, evilTwinPartnerMissing, resolveAttack } from "./death.ts";
-import { lilMonstaHolder, lilMonstaInPlay } from "../model/lilmonsta.ts";
+import {
+  initialLilMonstaHolderAllowed,
+  lilMonstaHolder,
+  lilMonstaInPlay,
+} from "../model/lilmonsta.ts";
 import { secretsErrors, setupErrors } from "./setup.ts";
 import {
   appendBmrConditionalSteps,
@@ -1266,6 +1271,16 @@ function completeLilMonstaStep(
   }
   const holder = playerById(state, targets[0]!);
   if (!holder) return { ok: false, errorCode: "error.31", error: "Цель не найдена." };
+  if (
+    requiresLilMonstaMarionetteNeighbor(ports.rulesetVersion) &&
+    !initialLilMonstaHolderAllowed(state, holder.id)
+  ) {
+    return {
+      ok: false,
+      errorCode: "error.marionette-neighbor",
+      error: "Марионетка должна сидеть рядом с Демоном.",
+    };
+  }
   for (const player of orderedPlayers(state)) {
     delete player.used.lilmonstaHolder;
     delete player.used.lilmonstaHolderNight;
