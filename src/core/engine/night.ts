@@ -131,6 +131,7 @@ import {
   protectsFromDemonHarm,
   queuesChangeReveals,
   recordsStepChoice,
+  refusesLilMonstaHolderSkip,
   rejectsMandatorySkip,
   requiresSweetheartDeathChoice,
   resolvesDaySweetheart,
@@ -1631,13 +1632,22 @@ export function endNight(state: GameState, ports: CommandExecutionContext = syst
  * steps without a living actor, the death-triggered wakes and a Sweetheart
  * whose ability failed at the death can be skipped.
  */
-export function canSkipStep(state: GameState, step: NightStep): boolean {
+export function canSkipStep(state: GameState, step: NightStep, version?: string): boolean {
   if (step.done || step.skipped) return false;
   if (step.optional) return true;
   // A system handoff names an actor only to address the reveal; it never
   // becomes a mandatory wake the host cannot skip.
   if (step.system) return true;
   if (!step.actorId) return true;
+  // Lil' Monsta r3704: the Minions choose the holder every night (dead Minions
+  // still wake), so the holder step cannot be skipped. A journal recorded
+  // before the fix keeps its recorded skip so replay stays exact.
+  if (
+    step.roleId === "lilmonsta" &&
+    step.lilmonstaStep === "holder" &&
+    refusesLilMonstaHolderSkip(version)
+  )
+    return false;
   if (DEATH_TRIGGERED[step.roleId || ""]) {
     // Sweetheart r3338: the death choice is owed while the ability works, so
     // only an ability that failed at the death leaves nothing to record.
@@ -1659,7 +1669,7 @@ export function skipStep(
   const step = state.night.queue.find((candidate) => candidate.key === key);
   if (!step) return { ok: false, errorCode: "error.36", error: "Шаг не найден." };
   if (step.done) return { ok: false, errorCode: "error.46", error: "Шаг уже выполнен." };
-  const mandatory = !canSkipStep(state, step);
+  const mandatory = !canSkipStep(state, step, ports.rulesetVersion);
   const gated =
     step.roleId === "sweetheart"
       ? requiresSweetheartDeathChoice(ports.rulesetVersion)

@@ -4282,6 +4282,11 @@
       "name": "two Outsider deaths in one day still give the Godfather one night kill (ROLE-GODFATHER-005)"
     },
     {
+      "key": "src/core/engine/carousel-new-roles.test.ts::a journal recorded before the Lil' Monsta holder-skip fix keeps its old skip",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "a journal recorded before the Lil' Monsta holder-skip fix keeps its old skip"
+    },
+    {
       "key": "src/core/engine/carousel-new-roles.test.ts::bundled scenarios build automatic queues for the new carousel roles",
       "file": "src/core/engine/carousel-new-roles.test.ts",
       "name": "bundled scenarios build automatic queues for the new carousel roles"
@@ -4315,6 +4320,11 @@
       "key": "src/core/engine/carousel-new-roles.test.ts::Noble requires three distinct players and records them",
       "file": "src/core/engine/carousel-new-roles.test.ts",
       "name": "Noble requires three distinct players and records them"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::the first-night Lil' Monsta holder choice cannot be skipped (CAR-LILMONSTA-01)",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "the first-night Lil' Monsta holder choice cannot be skipped (CAR-LILMONSTA-01)"
     },
     {
       "key": "src/core/engine/carousel-new-roles.test.ts::Yaggababble kills the players named on a later night",
@@ -4730,6 +4740,11 @@
       "key": "src/core/engine/command-versions.test.ts::only current commands ask who killed a created Demon's target",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "only current commands ask who killed a created Demon's target"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::only current commands refuse to skip Lil' Monsta's holder choice",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "only current commands refuse to skip Lil' Monsta's holder choice"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::only new commands demand a false Bounty Hunter seat under Vortox",
@@ -12390,6 +12405,11 @@
       "key": "src/ui/screens/sheet-scenarios.test.ts::a scenario never mixes another edition's Travellers in",
       "file": "src/ui/screens/sheet-scenarios.test.ts",
       "name": "a scenario never mixes another edition's Travellers in"
+    },
+    {
+      "key": "src/ui/screens/sheet-scenarios.test.ts::each scenario tab shows its printed or roster night order",
+      "file": "src/ui/screens/sheet-scenarios.test.ts",
+      "name": "each scenario tab shows its printed or roster night order"
     },
     {
       "key": "src/ui/screens/sheet-scenarios.test.ts::every scenario lists exactly its own edition's Travellers",

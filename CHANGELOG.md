@@ -6,6 +6,16 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-26
+
+### Added
+
+- Show each scenario's first-night and other-night order on the role sheet, with localized role names and system introduction steps
+
+### Fixed
+
+- Fix Lil' Monsta games ending in a false no-Demon good win when the first-night holder choice was skipped: the holder step is mandatory and a missing holder no longer counts as a dead Demon, while earlier journals keep their recorded skip and result
+
 ## [1.1.0] - 2026-12-24
 
 ### Added

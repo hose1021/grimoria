@@ -20,6 +20,10 @@
         {
           "file": "src/core/engine/carousel-new-roles.test.ts",
           "name": "Lil' Monsta moves each night and the Storyteller chooses the night death (CAR-LILMONSTA-01)"
+        },
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "the first-night Lil' Monsta holder choice cannot be skipped (CAR-LILMONSTA-01)"
         }
       ]
     }
