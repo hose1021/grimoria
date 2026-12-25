@@ -763,7 +763,9 @@ export function startNight(state: GameState, ports: CommandExecutionContext = sy
   if (state.phase === "night" && state.night.queue.length) {
     return { ok: true, queue: state.night.queue, resumed: true };
   }
-  const errors = isManualScript(state.script) ? setupErrors(state) : secretsErrors(state);
+  const errors = isManualScript(state.script)
+    ? setupErrors(state, ports.rulesetVersion)
+    : secretsErrors(state, ports.rulesetVersion);
   if (errors.length) return { ok: false, errors };
   if (!state.setup.roles.length)
     return { ok: false, errorCode: "error.34", error: "Сначала раздайте роли." };

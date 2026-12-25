@@ -4362,6 +4362,16 @@
       "name": "Noble requires three distinct players and records them"
     },
     {
+      "key": "src/core/engine/carousel-new-roles.test.ts::old bag journal still drops Fabled exactly as before",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "old bag journal still drops Fabled exactly as before"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Sentinel permits one extra or one fewer Outsider, never two",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Sentinel permits one extra or one fewer Outsider, never two"
+    },
+    {
       "key": "src/core/engine/carousel-new-roles.test.ts::the first-night Lil' Monsta holder choice cannot be skipped (CAR-LILMONSTA-01)",
       "file": "src/core/engine/carousel-new-roles.test.ts",
       "name": "the first-night Lil' Monsta holder choice cannot be skipped (CAR-LILMONSTA-01)"
@@ -4855,6 +4865,11 @@
       "key": "src/core/engine/command-versions.test.ts::the cumulative Goblin ruleset preserves the Marionette gate without reusing the isolated .2 or .8 drafts",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "the cumulative Goblin ruleset preserves the Marionette gate without reusing the isolated .2 or .8 drafts"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the cumulative Sentinel fix preserves prior identities and refuses the isolated .5 draft",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the cumulative Sentinel fix preserves prior identities and refuses the isolated .5 draft"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::the cumulative Widow fix preserves earlier identities and rejects the isolated .3 draft",
@@ -5370,6 +5385,11 @@
       "key": "src/core/engine/draft-saves.test.ts::the actual isolated Goblin .8 late-claim journal is refused without rewriting the source or live game",
       "file": "src/core/engine/draft-saves.test.ts",
       "name": "the actual isolated Goblin .8 late-claim journal is refused without rewriting the source or live game"
+    },
+    {
+      "key": "src/core/engine/draft-saves.test.ts::the actual isolated Sentinel .5 journal is refused without rewriting the source or live game",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "the actual isolated Sentinel .5 journal is refused without rewriting the source or live game"
     },
     {
       "key": "src/core/engine/draft-saves.test.ts::the actual isolated Widow .3 journal is refused without rewriting the source or live game",

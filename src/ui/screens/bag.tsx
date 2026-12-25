@@ -8,7 +8,7 @@ import {
   TEAMS,
   bagCounts,
   bluffCandidates,
-  compositionFor,
+  bagCompositionFor,
   isBmrScript,
   isMixedEdition,
   isSnvScript,
@@ -1102,12 +1102,16 @@ export function BagScreen() {
   const compatibility = scriptCompatibility(state.script);
   const automaticMixed = mixed && compatibility.automatic;
   const manualOnly = Boolean(state.script?.manualOnly);
-  const composition = compositionFor(
+  const sentinel = Boolean(state.script.fabled?.includes("sentinel"));
+  const composition = bagCompositionFor({
     count,
-    state.setup.roles,
-    shiftOf(state),
-    balloonistShiftOf(state),
-  );
+    roles: state.setup.roles,
+    pool: scriptRoles,
+    godfatherOutsider: shiftOf(state),
+    balloonistOutsider: balloonistShiftOf(state),
+    sentinel,
+    teamOf: scriptTeamOf,
+  });
 
   const sectionHead = (
     numeral: string,
@@ -1206,12 +1210,7 @@ export function BagScreen() {
   };
 
   const compositionMarkup = () => {
-    const req = compositionFor(
-      count,
-      state.setup.roles,
-      shiftOf(state),
-      balloonistShiftOf(state),
-    ) || {
+    const req = composition || {
       townsfolk: 0,
       outsider: 0,
       minion: 0,
@@ -1283,12 +1282,7 @@ export function BagScreen() {
       vars.count = count;
     } else if (code.startsWith("team-")) {
       const team = code.slice("team-".length) as (typeof TEAMS)[number];
-      const required = compositionFor(
-        count,
-        state.setup.roles,
-        shiftOf(state),
-        balloonistShiftOf(state),
-      );
+      const required = composition;
       const got = countsOf(state.setup.roles);
       vars.count = got[team];
       vars.required = required ? required[team] : 0;
@@ -2119,12 +2113,7 @@ export function BagScreen() {
         ) : null}
         <div className="grid gap-3">
           {groupedRoles().map((group) => {
-            const required = compositionFor(
-              count,
-              state.setup.roles,
-              shiftOf(state),
-              balloonistShiftOf(state),
-            );
+            const required = composition;
             const selected = countsOf(state.setup.roles)[group.team];
             const wanted = required?.[group.team] ?? 0;
             const delta = selected - wanted;
@@ -2162,6 +2151,7 @@ export function BagScreen() {
       from: id,
       godfatherOutsider: shiftOf(state),
       balloonistOutsider: balloonistShiftOf(state),
+      sentinel,
       teamOf: scriptTeamOf,
     });
 
@@ -2178,6 +2168,7 @@ export function BagScreen() {
         evilTwinGoodId: state.setup.evilTwinGoodId ?? null,
         godfatherOutsider: shiftOf(state),
         balloonistOutsider: balloonistShiftOf(state),
+        sentinel,
       },
       from,
       to,
@@ -2981,6 +2972,12 @@ export function BagScreen() {
                 />
                 <span>{t("manualOnlyToggle")}</span>
               </label>
+              {state.script.fabled?.includes("revolutionary") ||
+              state.script.id === "comradedemon" ? (
+                <p className="mt-2" data-revolutionary-manual>
+                  {t("bag.revolutionaryManual")}
+                </p>
+              ) : null}
             </div>
           ) : null}
           {bagError ? (

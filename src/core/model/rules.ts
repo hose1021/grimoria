@@ -506,6 +506,7 @@ export function compositionFor(
   roles: RoleId[] = [],
   godfatherOutsider: 1 | -1 = 1,
   balloonistOutsider: 0 | 1 = 0,
+  sentinel = false,
 ): Composition | null {
   const base = COMPOSITION[count];
   if (!base) return null;
@@ -523,6 +524,14 @@ export function compositionFor(
   // a Townsfolk token". With nothing to remove the shift changes nothing.
   for (const modifier of modifiers) {
     if (modifier.onlyIfPositive && outsider > 0) outsider += modifier.amount;
+  }
+  // Sentinel r3381: the host may substitute exactly one Townsfolk for
+  // one Outsider, or vice versa. The selected bag records this decision.
+  if (sentinel) {
+    const desired = bagCounts(roles).outsider - outsider;
+    const adjustment = Math.max(-1, Math.min(1, desired));
+    if (outsider + adjustment >= 0 && townsfolk - (outsider + adjustment - baseOutsider) >= 0)
+      outsider += adjustment;
   }
   const shift = outsider - baseOutsider;
   return {
@@ -542,6 +551,42 @@ export function bagCounts(roles: RoleId[], teamOf: TeamOf = roleTeam): Record<Ro
     if (team) counts[team] += 1;
   }
   return counts;
+}
+
+/** The effective seat composition includes the optional Sentinel exchange and
+ * the extra Minion that replaces Lil' Monsta's player token. All setup
+ * validation and display consumers should use this shared target. */
+export function bagCompositionFor({
+  count,
+  roles,
+  pool,
+  godfatherOutsider = 1,
+  balloonistOutsider = 0,
+  sentinel = false,
+  teamOf = roleTeam,
+}: {
+  count: number;
+  roles: readonly RoleId[];
+  pool: readonly RoleId[];
+  godfatherOutsider?: 1 | -1 | undefined;
+  balloonistOutsider?: 0 | 1 | undefined;
+  sentinel?: boolean | undefined;
+  teamOf?: TeamOf;
+}): Composition | null {
+  const required = compositionFor(
+    count,
+    roles.slice(),
+    godfatherOutsider,
+    balloonistOutsider,
+    sentinel,
+  );
+  const lilMonstaSetup =
+    pool.includes("lilmonsta") &&
+    !roles.some((id) => teamOf(id) === "demon") &&
+    !roles.includes("lilmonsta");
+  return required && lilMonstaSetup
+    ? { ...required, minion: required.minion + 1, demon: 0 }
+    : required;
 }
 
 export function requiredBluffs(count: number): number {
@@ -590,6 +635,7 @@ export function swapCandidates({
   from,
   godfatherOutsider = 1,
   balloonistOutsider = 0,
+  sentinel = false,
   teamOf = roleTeam,
 }: {
   count: number;
@@ -598,14 +644,24 @@ export function swapCandidates({
   from: RoleId;
   godfatherOutsider?: 1 | -1 | undefined;
   balloonistOutsider?: 0 | 1 | undefined;
+  sentinel?: boolean | undefined;
   teamOf?: TeamOf;
 }): RoleId[] {
   const team = teamOf(from);
   if (!team || !roles.includes(from)) return [];
   return [...new Set(pool)].filter((id) => {
-    if (id === from || roles.includes(id) || teamOf(id) !== team) return false;
+    if (id === from || id === "lilmonsta" || roles.includes(id) || teamOf(id) !== team)
+      return false;
     const next = roles.map((role) => (role === from ? id : role));
-    const need = compositionFor(count, next, godfatherOutsider, balloonistOutsider);
+    const need = bagCompositionFor({
+      count,
+      roles: next,
+      pool,
+      godfatherOutsider,
+      balloonistOutsider,
+      sentinel,
+      teamOf,
+    });
     if (!need) return false;
     const have = bagCounts(next, teamOf);
     return TEAMS.every((key) => have[key] === need[key]);
@@ -623,11 +679,12 @@ export type SwappableBag = {
   evilTwinGoodId: RoleId | null;
   godfatherOutsider?: 1 | -1 | undefined;
   balloonistOutsider?: 0 | 1 | undefined;
+  sentinel?: boolean | undefined;
 };
 
 export type BagSwap = Omit<
   SwappableBag,
-  "count" | "lunaticShownExplicit" | "godfatherOutsider" | "balloonistOutsider"
+  "count" | "lunaticShownExplicit" | "godfatherOutsider" | "balloonistOutsider" | "sentinel"
 >;
 
 // Swap one role and repair what depended on the old bag: the Drunk's mask and
@@ -650,6 +707,7 @@ export function swapBagRole(
     from,
     godfatherOutsider: bag.godfatherOutsider,
     balloonistOutsider: bag.balloonistOutsider,
+    sentinel: bag.sentinel,
     teamOf,
   });
   if (!offered.includes(to)) return null;
@@ -852,6 +910,7 @@ export function bagErrors({
   godfatherOutsider = 1,
   balloonistOutsider = 0,
   hostComposition = false,
+  sentinel = false,
   teamOf = roleTeam,
 }: {
   count: number;
@@ -873,6 +932,7 @@ export function bagErrors({
    * still needs the right size, one Demon and the masks below.
    */
   hostComposition?: boolean;
+  sentinel?: boolean;
   teamOf?: TeamOf;
 }): SetupProblem[] {
   const errors: SetupProblem[] = [];
@@ -911,15 +971,20 @@ export function bagErrors({
       "Малыш Монстр не является отдельным игроком: выберите дополнительного Приспешника.",
     );
   }
-  const requiredBase = compositionFor(count, roles, godfatherOutsider, balloonistOutsider);
+  const required = bagCompositionFor({
+    count,
+    roles,
+    pool,
+    godfatherOutsider,
+    balloonistOutsider,
+    sentinel,
+    teamOf,
+  });
   const got = bagCounts(roles, teamOf);
   // Lil' Monsta r3704: during setup, remove Lil' Monsta and add a Minion.
   const lilMonstaSetup =
     inScript.has("lilmonsta") && got.demon === 0 && !roles.includes("lilmonsta");
-  const required =
-    requiredBase && lilMonstaSetup
-      ? { ...requiredBase, minion: requiredBase.minion + 1, demon: 0 }
-      : requiredBase;
+
   // ponytail: a sandbox script's unsupported characters can shift Minions or
   // Outsiders in ways this build does not model (Sentinel).
   // Skip the printed-team check for those scripts; Lil' Monsta's +1 Minion

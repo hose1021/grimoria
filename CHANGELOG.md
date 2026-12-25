@@ -8,6 +8,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- Preserve bundled Fabled metadata and allow the Sentinel to exchange one Townsfolk for one Outsider or vice versa; show consistent effective team counts and valid same-team swaps for Sentinel and Lil Monsta. Preserve earlier journals (#955).
+
 - The Cannibal gains abilities or becomes poisoned according to the executed player’s actual alignment, not their character category; preserve earlier journals.
 
 - The Widow may poison herself without notifying a good player; preserve earlier journals.

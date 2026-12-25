@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   applyCommand,
+  bagSummary,
   canonicalState,
   createRuntime,
   isImpaired,
@@ -17,6 +18,7 @@ import {
 import { createGame, realTeamOf } from "../model/state.ts";
 import { isDemonPlayer, lilMonstaHolder } from "../model/lilmonsta.ts";
 import { chatastropheScript, comradeDemonScript } from "../model/scripts.ts";
+import { bagCounts, swapCandidates, swapBagRole } from "../model/rules.ts";
 import type { Command, GameState, NightStep, RoleId, Script } from "../model/types.ts";
 import type { Runtime } from "./runtime.ts";
 
@@ -734,4 +736,125 @@ test("initial Lil' Monsta holder neighbors the Marionette but later holders are 
   );
   assert.equal(result.status, "allowed");
   assert.equal(lilMonstaHolder(state)?.id, "2");
+});
+
+test("Sentinel permits one extra or one fewer Outsider, never two", () => {
+  const testBag = (roles: RoleId[], expected: boolean, script: Script = chatastropheScript()) => {
+    const count = roles.length;
+    const state = createGame(count);
+    const runtime = createRuntime();
+    let id = 0;
+    const run = (
+      type: Command["type"],
+      payload: Record<string, unknown>,
+      rulesetVersion?: string,
+    ) =>
+      applyCommand(
+        state,
+        {
+          id: "sentinel-" + ++id,
+          type,
+          payload,
+          at: AT,
+          ...(rulesetVersion ? { rulesetVersion } : {}),
+        } as Command,
+        runtime,
+      );
+    assert.equal(
+      run("bagUpdate", {
+        patch: {
+          script,
+          count,
+          resetRoster: true,
+          roles,
+          bluffs: [],
+          drunkShownId: roles.includes("drunk") ? "fisherman" : null,
+          lunaticShownId: roles.includes("lunatic") ? "lleech" : null,
+        },
+      }).status,
+      "allowed",
+    );
+    assert.deepEqual(state.script.fabled, script.fabled);
+    if (expected) {
+      assert.deepEqual(
+        bagSummary(state).required,
+        bagCounts(roles),
+        "read model agrees with legal bag",
+      );
+      const swapFrom = roles[0]!;
+      const swaps = swapCandidates({
+        count,
+        roles,
+        pool: script.roles,
+        from: swapFrom,
+        sentinel: true,
+      });
+      assert.ok(swaps.length, "a legal shifted bag allows a same-team swap");
+      const swapped = swapBagRole(
+        {
+          ...state.setup,
+          lunaticBluffs: state.setup.lunaticBluffs ?? [],
+          evilTwinGoodId: state.setup.evilTwinGoodId ?? null,
+          godfatherOutsider: state.setup.godfatherOutsider === -1 ? -1 : 1,
+          balloonistOutsider: state.setup.balloonistOutsider === 1 ? 1 : 0,
+          sentinel: true,
+        },
+        swapFrom,
+        swaps[0]!,
+        script.roles,
+        () => 0.5,
+      );
+      assert.ok(swapped);
+      assert.deepEqual(
+        bagCounts(swapped.roles),
+        bagCounts(roles),
+        "swap preserves effective team counts",
+      );
+    }
+    const assignment = Object.fromEntries(roles.map((role, i) => [String(i + 1), role]));
+    const started = run("startGame", { options: { assignment } });
+    assert.equal(started.status === "allowed", expected, JSON.stringify(started));
+    if (expected) {
+      const restored = replay(state.journal);
+      assert.equal(restored.ok, true, JSON.stringify(restored));
+      assert.deepEqual(canonicalState(restored.state), canonicalState(state));
+    }
+  };
+  testBag(["highpriestess", "amnesiac", "drunk", "goblin", "lleech"], true);
+  testBag(["highpriestess", "amnesiac", "fisherman", "goblin", "lleech"], true);
+  testBag(["highpriestess", "drunk", "lunatic", "goblin", "lleech"], false);
+  testBag(["highpriestess", "amnesiac", "fisherman", "artist", "goblin", "lleech"], true);
+  testBag(["highpriestess", "amnesiac", "drunk", "goblin", "cerenovus", "lleech"], false);
+  testBag(["noble", "dreamer", "moonchild", "spy", "marionette"], true, comradeDemonScript());
+  testBag(["noble", "moonchild", "barber", "spy", "marionette"], false, comradeDemonScript());
+  testBag(["noble", "dreamer", "moonchild", "spy", "pukka"], true, comradeDemonScript());
+  testBag(["noble", "dreamer", "spy", "marionette", "pukka"], false, comradeDemonScript());
+});
+
+test("old bag journal still drops Fabled exactly as before", () => {
+  const state = createGame(5);
+  const runtime = createRuntime();
+  const result = applyCommand(
+    state,
+    {
+      id: "legacy-fabled",
+      type: "bagUpdate",
+      payload: {
+        patch: {
+          script: chatastropheScript(),
+          count: 5,
+          resetRoster: true,
+          roles: ["highpriestess", "amnesiac", "fisherman", "goblin", "lleech"],
+        },
+      },
+      at: AT,
+      rulesetVersion: LILMONSTA_HOLDER_SKIP_RULESET_VERSION,
+    },
+    runtime,
+  );
+  assert.equal(result.status, "allowed");
+  assert.equal(state.script.fabled, undefined);
+  const restored = replay(state.journal);
+  assert.equal(restored.ok, true);
+  assert.deepEqual(canonicalState(restored.state), canonicalState(state));
 });

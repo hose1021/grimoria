@@ -1436,6 +1436,8 @@ export default {
   "tab.random": "Təsadüfi",
   "bag.roleOutside": "Bu rol ssenaridə yoxdur. İstifadə etmək üçün «Fərdi ssenari»yə keçin.",
   "bag.poolEmpty": "Hovuz boşdur. Ən azı beş rol əlavə edin.",
+  "bag.revolutionaryManual":
+    "İnqilabçı: mühərrik cütlüyü və oyunda bir dəfə yanlış qeydiyyatı izləmir. Bu Fabled-dən istifadə edirsinizsə, əl rejimini aktiv edin.",
   "bag.poolHint":
     "Hovuz redaktəsi: rolu hovuza əlavə etmək və ya çıxarmaq üçün ona basın. Dəst yalnız hovuzdakı rolları istifadə edə bilər.",
   "bag.editPool": "Hovuzu redaktə et",
