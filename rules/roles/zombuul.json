@@ -36,6 +36,18 @@
         {
           "file": "src/core/engine/mandatory-outcome.test.ts",
           "name": "a woken Zombuul cannot complete without the death it chose (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR Zombuul self-attack registers its first apparent death without marking a death (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR a protected or impaired Zombuul does not get a spurious first death (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "released .25.23 BMR journals retain their historical unspent first death (BMR-FOOL-01, BMR-ZOMBUUL-01)"
         }
       ]
     },

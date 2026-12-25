@@ -933,6 +933,8 @@ export default {
   "ui.targetChosen": "Выбрано: {count}",
   "ui.consequences": "Последствия (предпросмотр)",
   "ui.defaultDeaths": "По умолчанию",
+  "ui.foolFirstDeath": "Выживает и автоматически теряет защиту от первой смерти.",
+  "ui.zombuulFirstDeath": "Автоматически регистрируется мёртвым, но остаётся жив.",
   "ui.pitHagDemonGood": "{name} станет {role} и останется на стороне добра.",
   "ui.pitHagDemonEvil": "{name} станет {role} и останется на стороне зла.",
   "ui.goodDemonBadge": "Добрый",

@@ -16,6 +16,18 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Fool is not spent when Tea Lady or Innkeeper protection prevents the death (BMR-FOOL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR default Po outcome spends the Fool once, then kills (BMR-FOOL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR automatic replacement respects Innkeeper and Tea Lady, including attack order (BMR-FOOL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "released .25.23 BMR journals retain their historical unspent first death (BMR-FOOL-01, BMR-ZOMBUUL-01)"
         }
       ]
     }

@@ -927,6 +927,8 @@ export default {
   "ui.targetChosen": "Seçildi: {count}",
   "ui.consequences": "Nəticələr (önizləmə)",
   "ui.defaultDeaths": "Standart",
+  "ui.foolFirstDeath": "Sağ qalır və ilk ölüm müdafiəsini avtomatik itirir.",
+  "ui.zombuulFirstDeath": "Avtomatik ölü kimi qeydə alınır, amma sağ qalır.",
   "ui.pitHagDemonGood": "{name} {role} personajına çevriləcək və yaxşı tərəfdə qalacaq.",
   "ui.pitHagDemonEvil": "{name} {role} personajına çevriləcək və pis tərəfdə qalacaq.",
   "ui.goodDemonBadge": "Yaxşı",

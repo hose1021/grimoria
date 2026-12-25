@@ -10,6 +10,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 - Recolor the app in the gothic dark-ink palette: Woodcut Ink surfaces, Parchment Bone type, Rusted Iron edges and Affliction Red actions, with matching favicon, app icons and theme metadata (#1007).
 
+### Fixed
+
+- Automatically resolve the Fool’s spent first-death protection and the Zombuul’s first apparent death when a working Bad Moon Rising night attack would kill them, even without an actual-death checkbox (#990). Earlier journals retain their recorded outcomes; new commands use `tb-bmr-snv-2026-12-26.1`.
+
 ## [1.3.0] - 2026-12-26
 
 ### Added

@@ -28,7 +28,7 @@ import {
   survivalProjection,
   tableProjection,
 } from "../../../application/read-models/table.ts";
-import type { JugglerProjection } from "../../../application/read-models/table.ts";
+import type { StepProjection, JugglerProjection } from "../../../application/read-models/table.ts";
 import { useEffect, useMemo, useState } from "react";
 import {
   hasAbility,
@@ -558,6 +558,7 @@ function StepCard({
         pitHagPreview={pitHagPreview}
         deaths={context.payload.deathIds ?? []}
         deathsAreDefault={context.deathsAreDefault}
+        firstDeathReplacements={derived.firstDeathReplacements}
         poisonChoices={context.poisonChoices}
         poisonId={context.payload.poisonId ?? null}
         deathChoices={derived.deathChoices}
@@ -894,6 +895,7 @@ function BmrOutcome({
   pitHagPreview,
   deaths,
   deathsAreDefault,
+  firstDeathReplacements,
   sourceTarget,
   deathChoices,
   poisonChoices,
@@ -907,6 +909,7 @@ function BmrOutcome({
   pitHagPreview: string | null;
   deaths: string[];
   deathsAreDefault: boolean;
+  firstDeathReplacements: StepProjection["firstDeathReplacements"];
   sourceTarget: string | null;
   deathChoices: string[] | null;
   poisonChoices: string[];
@@ -928,6 +931,12 @@ function BmrOutcome({
     <div className={`${SECTION} grid gap-1`}>
       <span className="label">{t("bmrOutcome")}</span>
       <p className={MUTED}>{t(step.roleId === "pukka" ? "bmrPukkaAuto" : "bmrHostRuns")}</p>
+      {firstDeathReplacements.map(({ playerId, kind }) => (
+        <p key={playerId} data-first-death-replacement={kind} className={MUTED} role="status">
+          {targetNames([playerId], state, t)}:{" "}
+          {t(kind === "fool" ? "ui.foolFirstDeath" : "ui.zombuulFirstDeath")}
+        </p>
+      ))}
       {Array.isArray(step.roleChoices) && step.roleChoices.length ? (
         <div className="grid gap-1 rounded-sm border border-edge p-2" data-bmr-decision="role">
           <label className={FIELD_BOX}>

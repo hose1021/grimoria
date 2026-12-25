@@ -931,6 +931,8 @@ export default {
   "ui.targetChosen": "Chosen: {count}",
   "ui.consequences": "Consequences (preview)",
   "ui.defaultDeaths": "Default",
+  "ui.foolFirstDeath": "Survives and spends their first-death protection automatically.",
+  "ui.zombuulFirstDeath": "Registers as dead automatically; remains alive.",
   "ui.pitHagDemonGood": "{name} will become {role} and stay on the good team.",
   "ui.pitHagDemonEvil": "{name} will become {role} and stay on the evil team.",
   "ui.goodDemonBadge": "Good",
