@@ -95,7 +95,7 @@ export function HomeScreen() {
         <section className="relative isolate overflow-hidden border-b border-edge">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(52%_64%_at_88%_22%,rgba(62,111,182,.2),transparent_68%)]"
+            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(52%_64%_at_88%_22%,rgba(182,34,36,.2),transparent_68%)]"
           />
 
           {resume && (
@@ -292,7 +292,7 @@ export function HomeScreen() {
             <div className="relative overflow-hidden border border-edge-2 bg-crypt-2">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_90%_at_70%_0%,rgba(62,111,182,.16),transparent_70%)]"
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_90%_at_70%_0%,rgba(182,34,36,.16),transparent_70%)]"
               />
               <div className="relative border-b border-edge px-5 py-4 min-[720px]:px-7">
                 <h2
