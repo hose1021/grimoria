@@ -45,7 +45,7 @@ export function TableFelt({ layout, phase }: { layout: TableLayout; phase: GameS
   const pad = Math.max(24, Math.min(46, Math.round(layout.bounds.width * 0.075)));
   return (
     <div
-      className="absolute overflow-hidden rounded-full border-[6px] border-[#26262e] bg-[#0a0a0d] shadow-[0_24px_60px_rgba(0,0,0,.65)] min-[620px]:border-[9px]"
+      className="absolute overflow-hidden rounded-full border-[6px] border-edge bg-crypt shadow-[0_24px_60px_rgba(0,0,0,.65)] min-[620px]:border-[9px]"
       style={{
         left: layout.bounds.left - pad,
         top: layout.bounds.top - pad,
@@ -56,14 +56,14 @@ export function TableFelt({ layout, phase }: { layout: TableLayout; phase: GameS
       aria-hidden="true"
     >
       <div
-        className="relative h-full w-full overflow-hidden rounded-full bg-[radial-gradient(120%_90%_at_50%_0%,#1c1c24,#0d0d12_70%)]"
+        className="relative h-full w-full overflow-hidden rounded-full bg-[radial-gradient(120%_90%_at_50%_0%,var(--color-crypt-3),var(--color-field)_70%)]"
         data-table-felt
         data-phase={phase}
       >
         {phase === "night" ? (
-          <span className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,rgba(61,123,255,.16),transparent_70%)]" />
+          <span className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,rgba(182,34,36,.14),transparent_70%)]" />
         ) : (
-          <span className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_34%,rgba(255,201,60,.14),transparent_70%)]" />
+          <span className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_34%,rgba(212,194,163,.1),transparent_70%)]" />
         )}
       </div>
     </div>

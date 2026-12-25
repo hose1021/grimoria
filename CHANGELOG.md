@@ -6,6 +6,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Recolor the app in the gothic dark-ink palette: Woodcut Ink surfaces, Parchment Bone type, Rusted Iron edges and Affliction Red actions, with matching favicon, app icons and theme metadata (#1007).
+
 ## [1.3.0] - 2026-12-26
 
 ### Added
