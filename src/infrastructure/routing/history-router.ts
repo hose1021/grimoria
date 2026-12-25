@@ -9,9 +9,30 @@ let ROOT = "/";
 type RouteHandler = (route: string) => void;
 
 let onRoute: RouteHandler | null = null;
+let heldRoute: string | null = null;
+let lastRoute: string | null = null;
 
 function dispatch(): void {
-  if (onRoute) onRoute(current());
+  const next = current();
+  // A real in-app link uses go(), not popstate. Buffer the handoff before
+  // rendering it, regardless of how it was entered.
+  if (next === heldRoute && lastRoute !== next) {
+    window.history.pushState(null, "", path(next));
+  }
+  lastRoute = next;
+  if (onRoute) onRoute(next);
+}
+
+function onPopState(event: Event): void {
+  const next = current();
+  // Browser history is not the Storyteller's confirmed Return action.
+  // Restore the guarded URL before notifying any screen subscribers, even
+  // if the browser skips over the buffer entry.
+  if (heldRoute && (next === heldRoute || (event.isTrusted && lastRoute === heldRoute))) {
+    window.history.pushState(null, "", path(heldRoute));
+    lastRoute = heldRoute;
+  }
+  dispatch();
 }
 
 export function current(): string {
@@ -41,11 +62,9 @@ export function go(name?: string): void {
 export function hold(name: string): void {
   const route = "/" + String(name || "").replace(/^\/+/, "");
   const next = route === "/" ? DEFAULT : route;
-  const keep = (): void => {
-    if (current() === next) window.history.pushState(null, "", path(next));
-  };
-  window.addEventListener("popstate", keep);
-  keep();
+  if (heldRoute === next) return;
+  heldRoute = next;
+  if (current() === next) window.history.pushState(null, "", path(next));
 }
 
 export function restorePath(value: string): string | null {
@@ -70,6 +89,8 @@ export function restorePath(value: string): string | null {
 export function start({ root, handler }: { root?: string; handler: RouteHandler }): void {
   ROOT = normalizeBasePath(root);
   onRoute = handler;
+  lastRoute = null;
+  heldRoute = null;
   let legacyRedirect: string | null = null;
   try {
     // Pages fallbacks from earlier releases handed off through session storage.
@@ -85,7 +106,7 @@ export function start({ root, handler }: { root?: string; handler: RouteHandler 
     const restored = restorePath(legacyRedirect);
     if (restored) window.history.replaceState(null, "", restored);
   }
-  window.addEventListener("popstate", dispatch);
+  window.addEventListener("popstate", onPopState);
   document.addEventListener(
     "click",
     (event) => {
