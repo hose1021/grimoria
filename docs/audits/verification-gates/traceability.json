@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "e17bb205a33cd4602e8173b701b51f7acb6f30ae",
+  "commit": "6003f443f662df9177899c03b5697c00b8f9807e",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",
@@ -5917,6 +5917,10 @@
         {
           "file": "src/core/engine/catfishing.test.ts",
           "name": "an evil execution poisons the Cannibal until a good player is executed (CAR-CANNIBAL-02)"
+        },
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "the Cannibal checks the executee alignment after Pit-Hag character changes (CAR-CANNIBAL-02)"
         }
       ],
       "engineLevels": [
@@ -37544,6 +37548,10 @@
         {
           "file": "src/core/engine/catfishing.test.ts",
           "name": "an evil execution poisons the Cannibal until a good player is executed (CAR-CANNIBAL-02)"
+        },
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "the Cannibal checks the executee alignment after Pit-Hag character changes (CAR-CANNIBAL-02)"
         }
       ],
       "source": "registry"

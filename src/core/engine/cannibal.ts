@@ -1,9 +1,10 @@
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { idSuffix, systemPorts } from "../model/ports.ts";
 import { isManualScript, roleLabel, roleTeam } from "../model/rules.ts";
-import { orderedPlayers } from "../model/state.ts";
+import { orderedPlayers, realTeamOf } from "../model/state.ts";
 import type { DeadAt, Death, GameState, Player } from "../model/types.ts";
 import { addLog } from "./context.ts";
+import { usesCannibalAlignment } from "./command-versions.ts";
 
 // Cannibal r3578: "You have the ability of the recently killed executee. If
 // they are evil, you are poisoned until a good player dies by execution." The
@@ -26,7 +27,11 @@ export function recordCannibalExecution(
   cannibal.used = cannibal.used || {};
   cannibal.used.cannibalLastRole = death.roleId;
   const team = roleTeam(death.roleId);
-  if (team === "townsfolk" || team === "outsider") {
+  // The character change does not change the executee’s alignment (Cannibal r3578).
+  const good = usesCannibalAlignment(ports.rulesetVersion)
+    ? realTeamOf(state.players[death.playerId]) === "good"
+    : team === "townsfolk" || team === "outsider";
+  if (good) {
     cannibal.used.cannibalAbility = death.roleId;
     addLog(
       state,

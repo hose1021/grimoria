@@ -26,6 +26,10 @@
         {
           "file": "src/core/engine/catfishing.test.ts",
           "name": "an evil execution poisons the Cannibal until a good player is executed (CAR-CANNIBAL-02)"
+        },
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "the Cannibal checks the executee alignment after Pit-Hag character changes (CAR-CANNIBAL-02)"
         }
       ]
     },

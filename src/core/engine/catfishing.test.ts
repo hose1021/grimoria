@@ -52,7 +52,7 @@ function startGameWith(
       count: Object.keys(assignment).length,
       resetRoster: true,
       roles: Object.values(assignment),
-      bluffs: [],
+      bluffs: Object.keys(assignment).length > 6 ? ["chef", "gambler", "grandmother"] : [],
     },
   });
   run("startGame", { options: { assignment } });
@@ -387,4 +387,61 @@ test("the old Widow self-poison record retains its previously recorded recipient
   assert.equal(result.status, "allowed");
   assert.equal(stepFor(state, "widow").result?.knowId, "3");
   assert.equal(stepFor(state, "widow").noteKey, "note.carousel.widow");
+});
+
+function changedCannibalExecutee(target: string, roleId: RoleId) {
+  const assignment: Record<string, RoleId> = {
+    1: "cannibal",
+    2: "dreamer",
+    3: "savant",
+    4: "fortuneteller",
+    5: "balloonist",
+    6: "amnesiac",
+    7: "investigator",
+    8: "pithag",
+    9: "widow",
+    10: "vigormortis",
+  };
+  const game = startGameWith(catfishingScript(), assignment);
+  finishNight(game.state);
+  game.run("endNight");
+  game.run("endDay");
+  const hag = stepFor(game.state, "pithag");
+  game.run("completeNightStep", { key: hag.key, targetIds: [target], roleId });
+  assert.equal(game.state.players[target]?.roleId, roleId);
+  finishNight(game.state);
+  game.run("endNight");
+  return game;
+}
+
+test("the Cannibal checks the executee alignment after Pit-Hag character changes (CAR-CANNIBAL-02)", () => {
+  const evil = changedCannibalExecutee("9", "chef");
+  assert.equal(evil.state.players["9"].team, "evil");
+  evil.run("executeByDecision", { playerId: "9" });
+  assert.equal(evil.state.players["1"].used.cannibalAbility, undefined);
+  assert.equal(isImpaired(evil.state, "1"), true);
+
+  const good = changedCannibalExecutee("2", "cerenovus");
+  assert.equal(good.state.players["2"].team, "good");
+  good.run("executeByDecision", { playerId: "2" });
+  assert.equal(good.state.players["1"].used.cannibalAbility, "cerenovus");
+  assert.equal(isImpaired(good.state, "1"), false);
+});
+
+test("a legacy Cannibal execution still follows the recorded role category", () => {
+  const game = changedCannibalExecutee("9", "chef");
+  const result = applyCommand(
+    game.state,
+    {
+      id: "legacy-cannibal",
+      type: "executeByDecision",
+      payload: { playerId: "9" },
+      rulesetVersion: "tb-bmr-snv-2026-12-25",
+      at: AT,
+    },
+    game.runtime,
+  );
+  assert.equal(result.status, "allowed");
+  assert.equal(game.state.players["1"].used.cannibalAbility, "chef");
+  assert.equal(isImpaired(game.state, "1"), false);
 });
