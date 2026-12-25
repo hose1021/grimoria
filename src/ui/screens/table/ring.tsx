@@ -199,11 +199,11 @@ export function TableRing({
               style={{ zIndex: 100 + placement.z }}
               className={`relative mx-auto block size-11 rounded-[2px] bg-table-chip shadow-[0_6px_14px_rgba(0,0,0,.45)] transition-[border-color,box-shadow] group-hover:border-table-primary/70 group-hover:brightness-110 min-[620px]:size-[64px] ${
                 step?.actorId === player.id
-                  ? "border-2 border-table-primary shadow-[0_0_0_2px_var(--color-table-primary),0_0_22px_rgba(255,201,60,.35)]"
+                  ? "border-2 border-table-primary shadow-[0_0_0_2px_var(--color-table-primary),0_0_22px_rgba(182,34,36,.45)]"
                   : minionIntro
-                    ? "border-2 border-table-primary shadow-[0_0_0_2px_var(--color-table-primary),0_0_22px_rgba(255,201,60,.35)]"
+                    ? "border-2 border-table-primary shadow-[0_0_0_2px_var(--color-table-primary),0_0_22px_rgba(182,34,36,.45)]"
                     : nominated
-                      ? "border-2 border-table-danger shadow-[0_0_0_2px_var(--color-table-danger),0_0_22px_rgba(255,107,94,.35)]"
+                      ? "border-2 border-table-danger shadow-[0_0_0_2px_var(--color-table-danger),0_0_22px_rgba(242,106,92,.45)]"
                       : selected
                         ? "border-2 border-table-primary shadow-[0_0_0_2px_var(--color-table-primary)]"
                         : "border border-table-rim"
@@ -225,7 +225,7 @@ export function TableRing({
               )}
               {seat.poisoned && !isDrunkRole ? (
                 <span
-                  className="pointer-events-none absolute inset-0 rounded-full bg-[repeating-linear-gradient(45deg,rgba(111,191,139,.35)_0_3px,transparent_3px_6px)]"
+                  className="pointer-events-none absolute inset-0 rounded-full bg-[repeating-linear-gradient(45deg,rgba(167,176,135,.35)_0_3px,transparent_3px_6px)]"
                   aria-hidden="true"
                 />
               ) : null}
@@ -250,7 +250,7 @@ export function TableRing({
             </span>
             <span
               style={{ zIndex: placement.z }}
-              className={`absolute flex w-max max-w-[92px] flex-col gap-0.5 rounded-[1px] bg-[#0a0a0c]/92 px-1.5 py-0.5 min-[620px]:max-w-[170px] ${SEAT_LABEL_SIDE[labelSide]}`}
+              className={`absolute flex w-max max-w-[92px] flex-col gap-0.5 rounded-[1px] bg-crypt/92 px-1.5 py-0.5 min-[620px]:max-w-[170px] ${SEAT_LABEL_SIDE[labelSide]}`}
             >
               <b
                 data-seat-name=""
