@@ -7,12 +7,13 @@ Canonical handoff for the owner-controlled release. Updated 2026-12-26.
 - Published: Grimoria 1.2.0 is the target version for the owner-approved merge and Pages workflow; this entry is not deployment evidence.
 - Scope: show each scenario's first-night and other-night order on the role sheet, and require the Lil' Monsta first-night holder choice under ruleset `tb-bmr-snv-2026-12-25`. No new dependencies or save schema changes.
 - Baseline: Grimoria 1.1.0 was published on `main` at `010d7659560d3c3efa529c88599130f5ca80979b`, annotated tag `v1.1.0` (tag object `1327d593dbb4d8f8716cdb883acfb270e07d8781`), the GitHub Release published 2026-12-24T14:51:02Z at https://github.com/hose1021/grimoria/releases/tag/v1.1.0, a successful Pages deployment from the same commit (run `51607247113`; deployed version `1.1.0` verified at https://hose1021.github.io/grimoria/), back-merged into `dev` by PR #942.
+- Release merge: release PR #949 merged into `main` at `c04bfc6495f091b29a44de51108120885d7235a3`; this follow-up records the checked release checklist from a conventional main commit.
 - Verification: see the release pull request for exact-head CI and review, and the Pages run for actual deployment. No new field trial, soak or cross-browser certification is claimed.
 
 ## Release checklist 1.2.0
 
 - [x] Prepare version and changelog from the current dev.
-- [ ] Verify all ten required checks on the exact release pull request head.
+- [x] Verify all ten required checks on the exact release pull request head.
 - [ ] Verify the main merge commit and successful Pages deployment.
 - [ ] Tag, publish the GitHub Release and back-merge into dev.
 
