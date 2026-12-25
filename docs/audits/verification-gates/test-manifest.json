@@ -4287,14 +4287,49 @@
       "name": "a journal recorded before the Lil' Monsta holder-skip fix keeps its old skip"
     },
     {
+      "key": "src/core/engine/carousel-new-roles.test.ts::A legacy recount and cancellation cannot reopen a current Goblin claim window",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "A legacy recount and cancellation cannot reopen a current Goblin claim window"
+    },
+    {
       "key": "src/core/engine/carousel-new-roles.test.ts::bundled scenarios build automatic queues for the new carousel roles",
       "file": "src/core/engine/carousel-new-roles.test.ts",
       "name": "bundled scenarios build automatic queues for the new carousel roles"
     },
     {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Cancelling a tracked nomination does not erase an external Goblin claim",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Cancelling a tracked nomination does not erase an external Goblin claim"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Goblin active nomination cannot claim after host tally or cancelled recount",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Goblin active nomination cannot claim after host tally or cancelled recount"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Goblin cannot claim after recording or resetting votes, and old journals keep their claim",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Goblin cannot claim after recording or resetting votes, and old journals keep their claim"
+    },
+    {
       "key": "src/core/engine/carousel-new-roles.test.ts::Goblin claim followed by that day's execution wins for evil",
       "file": "src/core/engine/carousel-new-roles.test.ts",
       "name": "Goblin claim followed by that day's execution wins for evil"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Goblin external nomination claim is unavailable after a recorded tally",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Goblin external nomination claim is unavailable after a recorded tally"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Goblin external nomination claim must be explicitly attested before recording votes",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Goblin external nomination claim must be explicitly attested before recording votes"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Goblin recount cancellation retains voting day, but the next day allows a fresh claim",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Goblin recount cancellation retains voting day, but the next day allows a fresh claim"
     },
     {
       "key": "src/core/engine/carousel-new-roles.test.ts::initial Lil' Monsta holder neighbors the Marionette but later holders are unrestricted (CAR-LILMONSTA-01)",
@@ -4792,6 +4827,11 @@
       "name": "the command-contract identity is the only one that enforces the four audited contracts"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::the cumulative Goblin ruleset preserves the Marionette gate without reusing the isolated .2 or .8 drafts",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the cumulative Goblin ruleset preserves the Marionette gate without reusing the isolated .2 or .8 drafts"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::the freeze rule is the only behavior the token identity adds",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "the freeze rule is the only behavior the token identity adds"
@@ -5285,6 +5325,16 @@
       "key": "src/core/engine/draft-saves.test.ts::the .11 journal recorded with the #629 rules is refused, not migrated",
       "file": "src/core/engine/draft-saves.test.ts",
       "name": "the .11 journal recorded with the #629 rules is refused, not migrated"
+    },
+    {
+      "key": "src/core/engine/draft-saves.test.ts::the actual isolated Goblin .2 journal is refused without rewriting the source or live game",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "the actual isolated Goblin .2 journal is refused without rewriting the source or live game"
+    },
+    {
+      "key": "src/core/engine/draft-saves.test.ts::the actual isolated Goblin .8 late-claim journal is refused without rewriting the source or live game",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "the actual isolated Goblin .8 late-claim journal is refused without rewriting the source or live game"
     },
     {
       "key": "src/core/engine/engine.test.ts::5–6 player first night has no evil introduction and no bluffs (SYS-SETUP-04)",

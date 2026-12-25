@@ -1137,6 +1137,7 @@ export default {
   "error.14": "This player has already been nominated today.",
   "error.15": "The Virgin ability is unavailable.",
   "error.16": "Select a player and enter a reason.",
+  "error.goblinClaim": "The Goblin can claim only during their nomination, before voting.",
   "error.17": "Nomination not found.",
   "error.18": "Votes have already been recorded.",
   "error.19": "Votes are recorded. Use a manual correction.",
@@ -1646,7 +1647,7 @@ export default {
   goblinPanel: "Goblin",
   goblinHint:
     "If the Goblin publicly claimed to be the Goblin when nominated and was executed that day, their team wins.",
-  goblinClaim: "Record the public claim",
+  goblinClaim: "Confirm: claimed while nominated, before voting",
   "ui.registerType": "Register this player in the group: {type}",
   "note.carousel.widow": "Poisoned: {target}. Learns a Widow is in play: {know}.",
   "note.carousel.widowFailed":

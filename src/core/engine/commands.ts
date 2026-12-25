@@ -450,7 +450,8 @@ const COMMANDS = {
     apply: (state, payload, ports) => gossipStatement(state, Boolean(payload.truth), ports),
   },
   goblinClaim: {
-    apply: (state, payload, ports) => goblinClaim(state, payload.playerId, ports),
+    apply: (state, payload, ports) =>
+      goblinClaim(state, payload.playerId, ports, payload.externalNominationBeforeVoting === true),
   },
   jugglerGuess: { apply: (state, payload, ports) => applyJugglerGuess(state, payload, ports) },
   artistQuestion: {

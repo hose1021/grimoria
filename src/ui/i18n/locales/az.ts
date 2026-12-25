@@ -1128,6 +1128,7 @@ export default {
   "error.14": "Bu oyunçu bu gün artıq namizəd göstərilib.",
   "error.15": "Bakirənin qabiliyyətindən istifadə mümkün deyil.",
   "error.16": "Oyunçu seçin və səbəb daxil edin.",
+  "error.goblinClaim": "Qoblin yalnız öz namizədliyi zamanı, səsvermədən əvvəl iddia edə bilər.",
   "error.17": "Namizədlik tapılmadı.",
   "error.18": "Səslər artıq qeyd olunub.",
   "error.19": "Səslər qeyd olunub. Əl ilə düzəlişdən istifadə edin.",
@@ -1631,7 +1632,7 @@ export default {
   goblinPanel: "Qoblin",
   goblinHint:
     "Qoblin namizəd göstəriləndə açıq şəkildə özünü Qoblin adlandırıb həmin gün edam olunarsa, komandası qazanır.",
-  goblinClaim: "Açıq iddianı qeyd et",
+  goblinClaim: "Təsdiqlə: namizədlik zamanı, səsvermədən əvvəl iddia etdi",
   "ui.registerType": "Oyunçunu bu qrupa aid edin: {type}",
   "note.carousel.widow": "Zəhərlənib: {target}. Dul qadının oyunda olduğunu öyrənir: {know}.",
   "note.carousel.widowFailed":
