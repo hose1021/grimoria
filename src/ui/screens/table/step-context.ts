@@ -68,7 +68,8 @@ export function stepContext(
   step: NightStep,
 ): StepContext {
   const draftKey = `${state.createdAt}:${state.night.number}:${step.key}`;
-  const registrationChoices = registrationChoicesProjection(state, step);
+  const selected = drafts.targets.get(draftKey) || [];
+  const registrationChoices = registrationChoicesProjection(state, step, selected);
   const storedRegistrations = drafts.registrations.get(draftKey);
   // A correction may invalidate a choice made before the current snapshot.
   const registrations = Object.fromEntries(
@@ -76,7 +77,6 @@ export function stepContext(
       storedRegistrations?.[player.id] === value ? [[player.id, value]] : [],
     ),
   );
-  const selected = drafts.targets.get(draftKey) || [];
   const derived = stepProjection(state, step, {
     targetIds: selected,
     registrations,

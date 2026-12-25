@@ -105,6 +105,14 @@
       "capturedFrom": "f448e3af10d94e66e841f80f9d7437dc21b5c1aa (PR #970 isolated draft)",
       "status": "incompatible",
       "reason": "The .16 draft revived dormant poison on manual alive correction following a legacy death. New rules reject this isolated draft so no journal is reinterpreted."
+    },
+    {
+      "id": "revolutionary-isolated-25-6",
+      "path": "src/core/engine/fixtures/draft-revolutionary-isolated-25-6-game.json",
+      "rulesetVersion": "tb-bmr-snv-2026-12-25.6",
+      "capturedFrom": "e53ccc44e021010568818bd3eb9d9c06f39de8f9 (initial isolated PR #971)",
+      "status": "incompatible",
+      "reason": "The isolated .6 draft permitted a sober Empath to record an incorrect number without spending the Revolutionary registration. The cumulative .22 cannot reinterpret this draft; reject without changing its file or current game."
     }
   ]
 }

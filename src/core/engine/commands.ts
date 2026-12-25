@@ -460,7 +460,13 @@ const COMMANDS = {
   },
   fishermanAdvice: {
     apply: (state, payload, ports) =>
-      fishermanAdvice(state, payload.playerId, payload.advice, ports),
+      fishermanAdvice(
+        state,
+        payload.playerId,
+        payload.advice,
+        ports,
+        payload.revolutionaryRegistration,
+      ),
   },
   alsaahirGuess: {
     apply: (state, payload, ports) =>
@@ -478,7 +484,14 @@ const COMMANDS = {
       recordAbnormal(state, payload.playerId, payload.reason, ports),
   },
   moonchildChoice: {
-    apply: (state, payload, ports) => moonchildChoice(state, payload.targetId, ports),
+    apply: (state, payload, ports) =>
+      moonchildChoice(
+        state,
+        payload.targetId,
+        ports,
+        payload.revolutionaryRegistration,
+        payload.spyRegistersGood,
+      ),
   },
   recordKlutzChoice: {
     apply: (state, payload, ports) =>

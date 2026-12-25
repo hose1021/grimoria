@@ -1452,8 +1452,28 @@ export default {
   "tab.random": "Random",
   "bag.roleOutside": "This role is not in the script. Switch to Custom to use it.",
   "bag.poolEmpty": "The custom pool is empty. Add at least five roles.",
-  "bag.revolutionaryManual":
-    "Revolutionary: the automatic engine does not track the pair or its once-per-game false registration. Use manual mode if you use this Fabled.",
+  revolutionarySetup: "Revolutionary",
+  revolutionarySetupHint:
+    "Choose adjacent seats and confirm both players consent before dealing. The pair is announced to the group.",
+  revolutionaryPair: "Adjacent pair",
+  revolutionaryConsent: "Both players consent",
+  revolutionarySpyOption: "Comrade Demon: good player + Spy registering good",
+  revolutionaryRemove: "Remove pair",
+  revolutionaryConfirm: "Confirm pair",
+  revolutionaryRegistration: "Revolutionary false registration (once per game)",
+  revolutionaryNoRegistration: "No false registration",
+  revolutionaryManualChoice: "Manage Revolutionary manually",
+  revolutionaryManualSelected:
+    "Manual mode: pair setup and false registration are the Storyteller’s responsibility.",
+  fishermanOptionalNote: "Optional note (give the advice aloud)",
+  revolutionarySpent: "False registration used",
+  revolutionaryAvailable: "False registration available",
+  revolutionaryManualRemaining:
+    "Automatic Revolutionary setup and registration are supported for the bundled Comrade Demon roster only. In other scripts, manage the Fabled manually.",
+  "error.revolutionary-locked": "The pair is locked after dealing; reset or redeal to change it.",
+  "error.revolutionary-pair": "Choose two adjacent consenting players.",
+  "error.revolutionary-deal": "The chosen bag cannot supply the declared pair.",
+  "error.revolutionary-registration": "This registration is not legal for the current observation.",
   "bag.poolHint":
     "Pool editing: click a role to add or remove it from the pool. The bag can use only pool roles.",
   "bag.editPool": "Edit pool",

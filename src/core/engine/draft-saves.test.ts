@@ -6,6 +6,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import type { GameState } from "../model/types.ts";
 import { createGame, importGame } from "../model/state.ts";
 import { canonicalState } from "./command-state.ts";
 import { applyCommand } from "./index.ts";
@@ -53,7 +54,7 @@ function load(entry: { path: string }) {
 }
 
 test("new games combine the mixed-script and day-action fixes and keep earlier ruleset identities readable", () => {
-  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-25.21");
+  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-25.22");
   assert.equal(BORROWED_MINSTREL_RULESET_VERSION, "tb-bmr-snv-2026-12-11.1");
   assert.equal(JUGGLER_HOLDER_DAY_RULESET_VERSION, "tb-bmr-snv-2026-12-11");
   assert.equal(SAVANT_VISIT_HISTORY_RULESET_VERSION, "tb-bmr-snv-2026-12-10.1");
@@ -312,6 +313,33 @@ test("the actual isolated Widow .16 manual revival journal is refused without ch
   });
   assert.equal(result.status, "rejected");
   assert.match(JSON.stringify(result), /tb-bmr-snv-2026-12-25\.16/);
+  assert.deepEqual(canonicalState(live), before);
+  assert.equal(readFileSync(ROOT + entry.path, "utf8"), text);
+});
+
+test("actual isolated Revolutionary .6 rejects rather than reinterpret a sober false Empath answer", () => {
+  const entry = MANIFEST.saves.find((save) => save.id === "revolutionary-isolated-25-6")!;
+  const text = readFileSync(ROOT + entry.path, "utf8");
+  const original = JSON.parse(text).game as GameState;
+  assert.equal(original.setup.revolutionary?.spent, undefined);
+  const empath = original.night.queue.find((step) => step.roleId === "empath")!;
+  assert.equal(empath.given?.value, 2);
+  assert.ok(
+    original.journal.entries.every((command) => command.rulesetVersion === entry.rulesetVersion),
+  );
+  const replayed = replay(original.journal);
+  assert.equal(replayed.ok, false);
+  const live = createGame(8),
+    before = canonicalState(live);
+  const result = applyCommand(live, {
+    id: "revolutionary-draft-import",
+    type: "importGame",
+    payload: { text },
+    at: "2030-01-01T00:00:00Z",
+    rulesetVersion: RULESET_VERSION,
+  });
+  assert.equal(result.status, "rejected");
+  assert.match(JSON.stringify(result), /tb-bmr-snv-2026-12-25\.6/);
   assert.deepEqual(canonicalState(live), before);
   assert.equal(readFileSync(ROOT + entry.path, "utf8"), text);
 });

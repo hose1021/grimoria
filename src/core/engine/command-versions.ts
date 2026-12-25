@@ -301,17 +301,28 @@ export const CANNIBAL_ALIGNMENT_RULESET_VERSION = "tb-bmr-snv-2026-12-25.13";
 export const SENTINEL_RULESET_VERSION = "tb-bmr-snv-2026-12-25.14";
 /** Cumulative Widow source-loss and revival cleanup. Isolated .7, .16 and .20 drafts are not supported. */
 export const WIDOW_SOURCE_LOSS_RULESET_VERSION = "tb-bmr-snv-2026-12-25.21";
-export const RULESET_VERSION = WIDOW_SOURCE_LOSS_RULESET_VERSION;
+/** Cumulative Revolutionary Comrade Demon setup and scoped registration. Isolated .6 draft is unsupported. */
+export const REVOLUTIONARY_RULESET_VERSION = "tb-bmr-snv-2026-12-25.22";
+export const RULESET_VERSION = REVOLUTIONARY_RULESET_VERSION;
+
+export function supportsRevolutionary(version: string | undefined): boolean {
+  return version == null || version === REVOLUTIONARY_RULESET_VERSION;
+}
 
 export function clearsWidowPoisonOnAbilityLoss(version: string | undefined): boolean {
-  return version == null || version === WIDOW_SOURCE_LOSS_RULESET_VERSION;
+  return (
+    version == null ||
+    version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
+    version === REVOLUTIONARY_RULESET_VERSION
+  );
 }
 
 export function preservesFabled(version: string | undefined): boolean {
   return (
     version == null ||
     version === SENTINEL_RULESET_VERSION ||
-    version === WIDOW_SOURCE_LOSS_RULESET_VERSION
+    version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
+    version === REVOLUTIONARY_RULESET_VERSION
   );
 }
 
@@ -320,7 +331,8 @@ export function usesCannibalAlignment(version: string | undefined): boolean {
     version == null ||
     version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
     version === SENTINEL_RULESET_VERSION ||
-    version === WIDOW_SOURCE_LOSS_RULESET_VERSION
+    version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
+    version === REVOLUTIONARY_RULESET_VERSION
   );
 }
 
@@ -330,7 +342,8 @@ export function suppressesWidowSelfPoisonNotice(version: string | undefined): bo
     version === WIDOW_SELF_POISON_RULESET_VERSION ||
     version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
     version === SENTINEL_RULESET_VERSION ||
-    version === WIDOW_SOURCE_LOSS_RULESET_VERSION
+    version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
+    version === REVOLUTIONARY_RULESET_VERSION
   );
 }
 
@@ -341,7 +354,8 @@ export function requiresGoblinNomination(version: string | undefined): boolean {
     version === WIDOW_SELF_POISON_RULESET_VERSION ||
     version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
     version === SENTINEL_RULESET_VERSION ||
-    version === WIDOW_SOURCE_LOSS_RULESET_VERSION
+    version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
+    version === REVOLUTIONARY_RULESET_VERSION
   );
 }
 
@@ -353,7 +367,8 @@ export function requiresLilMonstaMarionetteNeighbor(version: string | undefined)
     version === WIDOW_SELF_POISON_RULESET_VERSION ||
     version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
     version === SENTINEL_RULESET_VERSION ||
-    version === WIDOW_SOURCE_LOSS_RULESET_VERSION
+    version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
+    version === REVOLUTIONARY_RULESET_VERSION
   );
 }
 
@@ -367,7 +382,8 @@ export function refusesLilMonstaHolderSkip(version: string | undefined): boolean
     version === WIDOW_SELF_POISON_RULESET_VERSION ||
     version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
     version === SENTINEL_RULESET_VERSION ||
-    version === WIDOW_SOURCE_LOSS_RULESET_VERSION
+    version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
+    version === REVOLUTIONARY_RULESET_VERSION
   );
 }
 
@@ -381,7 +397,8 @@ export function requiresCreatedDemonSource(version: string | undefined): boolean
     version === WIDOW_SELF_POISON_RULESET_VERSION ||
     version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
     version === SENTINEL_RULESET_VERSION ||
-    version === WIDOW_SOURCE_LOSS_RULESET_VERSION
+    version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
+    version === REVOLUTIONARY_RULESET_VERSION
   );
 }
 
@@ -396,7 +413,8 @@ export function filtersBalloonistAnswers(version: string | undefined): boolean {
     version === WIDOW_SELF_POISON_RULESET_VERSION ||
     version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
     version === SENTINEL_RULESET_VERSION ||
-    version === WIDOW_SOURCE_LOSS_RULESET_VERSION
+    version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
+    version === REVOLUTIONARY_RULESET_VERSION
   );
 }
 
@@ -412,7 +430,8 @@ export function attributesPitHagDeaths(version: string | undefined): boolean {
     version === WIDOW_SELF_POISON_RULESET_VERSION ||
     version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
     version === SENTINEL_RULESET_VERSION ||
-    version === WIDOW_SOURCE_LOSS_RULESET_VERSION
+    version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
+    version === REVOLUTIONARY_RULESET_VERSION
   );
 }
 
@@ -429,7 +448,8 @@ export function usesMixedReplacementOrder(version: string | undefined): boolean 
     version === WIDOW_SELF_POISON_RULESET_VERSION ||
     version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
     version === SENTINEL_RULESET_VERSION ||
-    version === WIDOW_SOURCE_LOSS_RULESET_VERSION
+    version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
+    version === REVOLUTIONARY_RULESET_VERSION
   );
 }
 
@@ -447,7 +467,8 @@ export function filtersBountyHunterAnswers(version: string | undefined): boolean
     version === WIDOW_SELF_POISON_RULESET_VERSION ||
     version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
     version === SENTINEL_RULESET_VERSION ||
-    version === WIDOW_SOURCE_LOSS_RULESET_VERSION
+    version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
+    version === REVOLUTIONARY_RULESET_VERSION
   );
 }
 
@@ -471,7 +492,8 @@ export function suppressesImpairedAlHadikhia(version: string | undefined): boole
     version === WIDOW_SELF_POISON_RULESET_VERSION ||
     version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
     version === SENTINEL_RULESET_VERSION ||
-    version === WIDOW_SOURCE_LOSS_RULESET_VERSION
+    version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
+    version === REVOLUTIONARY_RULESET_VERSION
   );
 }
 
@@ -494,7 +516,8 @@ export function protectsFromDemonHarm(version: string | undefined): boolean {
     version === WIDOW_SELF_POISON_RULESET_VERSION ||
     version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
     version === SENTINEL_RULESET_VERSION ||
-    version === WIDOW_SOURCE_LOSS_RULESET_VERSION
+    version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
+    version === REVOLUTIONARY_RULESET_VERSION
   );
 }
 
@@ -516,7 +539,8 @@ export function keepsMonkProtectedVigormortisChoices(version: string | undefined
     version === WIDOW_SELF_POISON_RULESET_VERSION ||
     version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
     version === SENTINEL_RULESET_VERSION ||
-    version === WIDOW_SOURCE_LOSS_RULESET_VERSION
+    version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
+    version === REVOLUTIONARY_RULESET_VERSION
   );
 }
 
@@ -537,7 +561,8 @@ export function reconcilesProtectedPukkaPoison(version: string | undefined): boo
     version === WIDOW_SELF_POISON_RULESET_VERSION ||
     version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
     version === SENTINEL_RULESET_VERSION ||
-    version === WIDOW_SOURCE_LOSS_RULESET_VERSION
+    version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
+    version === REVOLUTIONARY_RULESET_VERSION
   );
 }
 
@@ -561,7 +586,8 @@ export function harpyMadness(version: string | undefined): boolean {
     version === WIDOW_SELF_POISON_RULESET_VERSION ||
     version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
     version === SENTINEL_RULESET_VERSION ||
-    version === WIDOW_SOURCE_LOSS_RULESET_VERSION
+    version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
+    version === REVOLUTIONARY_RULESET_VERSION
   );
 }
 
@@ -591,7 +617,8 @@ export function falsifiesForeignVortoxInfo(version: string | undefined): boolean
     version === WIDOW_SELF_POISON_RULESET_VERSION ||
     version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
     version === SENTINEL_RULESET_VERSION ||
-    version === WIDOW_SOURCE_LOSS_RULESET_VERSION
+    version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
+    version === REVOLUTIONARY_RULESET_VERSION
   );
 }
 
@@ -617,7 +644,8 @@ export function includesNightInWitchEffectId(version: string | undefined): boole
     version === WIDOW_SELF_POISON_RULESET_VERSION ||
     version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
     version === SENTINEL_RULESET_VERSION ||
-    version === WIDOW_SOURCE_LOSS_RULESET_VERSION
+    version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
+    version === REVOLUTIONARY_RULESET_VERSION
   );
 }
 
@@ -646,7 +674,8 @@ export function requiresGamblerRegistration(version: string | undefined): boolea
     version === WIDOW_SELF_POISON_RULESET_VERSION ||
     version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
     version === SENTINEL_RULESET_VERSION ||
-    version === WIDOW_SOURCE_LOSS_RULESET_VERSION
+    version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
+    version === REVOLUTIONARY_RULESET_VERSION
   );
 }
 
@@ -673,7 +702,8 @@ export function resolvesMinstrelExecutionCycle(version: string | undefined): boo
     version === WIDOW_SELF_POISON_RULESET_VERSION ||
     version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
     version === SENTINEL_RULESET_VERSION ||
-    version === WIDOW_SOURCE_LOSS_RULESET_VERSION
+    version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
+    version === REVOLUTIONARY_RULESET_VERSION
   );
 }
 
@@ -702,7 +732,8 @@ export function triggersBorrowedMinstrel(version: string | undefined): boolean {
     version === WIDOW_SELF_POISON_RULESET_VERSION ||
     version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
     version === SENTINEL_RULESET_VERSION ||
-    version === WIDOW_SOURCE_LOSS_RULESET_VERSION
+    version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
+    version === REVOLUTIONARY_RULESET_VERSION
   );
 }
 
@@ -735,7 +766,8 @@ export function perHolderJugglerDays(version: string | undefined): boolean {
     version === WIDOW_SELF_POISON_RULESET_VERSION ||
     version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
     version === SENTINEL_RULESET_VERSION ||
-    version === WIDOW_SOURCE_LOSS_RULESET_VERSION
+    version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
+    version === REVOLUTIONARY_RULESET_VERSION
   );
 }
 
@@ -808,6 +840,7 @@ function usesIntegratedRules(version: string | undefined): boolean {
     version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
     version === SENTINEL_RULESET_VERSION ||
     version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
+    version === REVOLUTIONARY_RULESET_VERSION ||
     (version != null && comparesSeamstressRegistrations(version))
   );
 }
@@ -921,6 +954,7 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   CANNIBAL_ALIGNMENT_RULESET_VERSION,
   SENTINEL_RULESET_VERSION,
   WIDOW_SOURCE_LOSS_RULESET_VERSION,
+  REVOLUTIONARY_RULESET_VERSION,
 ]);
 
 /** Whether a command recorded under this version answers a zero held for any role. */

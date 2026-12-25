@@ -18,6 +18,8 @@ import {
 } from "../model/rules.ts";
 import { FABLED_ROLE_IDS } from "../model/role-ids.ts";
 import { preservesFabled } from "./command-versions.ts";
+import { supportsRevolutionary } from "./command-versions.ts";
+import { hasRevolutionary, validRevolutionaryPair, adjacentPair } from "../model/revolutionary.ts";
 import { scriptRoleTeam } from "../model/scripts.ts";
 import { autoSecrets, dealGame } from "./setup.ts";
 import { startNight } from "./night.ts";
@@ -371,6 +373,19 @@ export function bagUpdate(
   // A roster reset is the supported route back to setup. Every other bag edit
   // belongs to the setup family and must not reach a running game.
   const resets = patch.resetRoster === true || patch.count != null;
+  if (
+    supportsRevolutionary(ports.rulesetVersion) &&
+    state.phase !== "setup" &&
+    !resets &&
+    (patch.revolutionary !== undefined ||
+      patch.revolutionaryManual !== undefined ||
+      (patch.script && (state.setup.revolutionary || state.setup.revolutionaryManual)))
+  )
+    return {
+      ok: false,
+      errorCode: "error.revolutionary-locked",
+      error: "Пара уже подтверждена и роли розданы. Для изменения начните новую раздачу.",
+    };
   if (!resets) {
     const guard = lifecycleGuard(state, "bagUpdate");
     if (guard) return guard;
@@ -498,6 +513,48 @@ export function bagUpdate(
   }
   if (patch.evilTwinGoodId !== undefined) state.setup.evilTwinGoodId = patch.evilTwinGoodId;
 
+  if (supportsRevolutionary(ports.rulesetVersion)) {
+    if (!hasRevolutionary(state.script)) {
+      delete state.setup.revolutionary;
+      delete state.setup.revolutionaryManual;
+    }
+    if (patch.revolutionaryManual !== undefined) {
+      if (
+        typeof patch.revolutionaryManual !== "boolean" ||
+        !hasRevolutionary(state.script) ||
+        (patch.revolutionaryManual && patch.revolutionary)
+      )
+        return {
+          ok: false,
+          errorCode: "error.revolutionary-pair",
+          error: "Выберите ручное или автоматическое управление Революционерами.",
+        };
+      if (patch.revolutionaryManual) {
+        delete state.setup.revolutionary;
+        state.setup.revolutionaryManual = true;
+      } else delete state.setup.revolutionaryManual;
+    }
+    if (patch.revolutionary !== undefined) {
+      if (patch.revolutionary === null) delete state.setup.revolutionary;
+      else if (
+        !validRevolutionaryPair(patch.revolutionary, state.order, state.script) ||
+        "spent" in patch.revolutionary
+      ) {
+        return {
+          ok: false,
+          errorCode: "error.revolutionary-pair",
+          error: "Выберите двух соседей, подтвердивших согласие.",
+        };
+      } else {
+        delete state.setup.revolutionaryManual;
+        state.setup.revolutionary = {
+          pair: [...patch.revolutionary.pair],
+          consentConfirmed: true,
+          ...(patch.revolutionary.spyAsGood ? { spyAsGood: true } : {}),
+        };
+      }
+    }
+  }
   normalizeBag(state);
   if (patch.shuffleBluffs !== undefined) {
     const recipient = patch.shuffleBluffs;
@@ -558,6 +615,16 @@ export function setOrder(
       error: "Порядок мест должен содержать каждого игрока один раз.",
     };
   }
+  if (
+    supportsRevolutionary(ports.rulesetVersion) &&
+    state.setup.revolutionary &&
+    !adjacentPair(order, state.setup.revolutionary.pair)
+  )
+    return {
+      ok: false,
+      errorCode: "error.revolutionary-pair",
+      error: "Революционеры должны сидеть рядом.",
+    };
   state.order = order;
   // `seat` mirrors the order: validateState and importGame require it, so an
   // unsynced reorder would save a game that cannot be loaded back.

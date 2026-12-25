@@ -41,6 +41,7 @@ export function infoRoleChoices({
   held,
   scriptRoles,
   pairRoles,
+  revolutionaryCandidate = false,
 }: {
   team: Team;
   forDrunk: boolean;
@@ -48,6 +49,7 @@ export function infoRoleChoices({
   scriptRoles: readonly RoleId[];
   /** The roles of the two chosen players, or of the chosen player still pending. */
   pairRoles: ReadonlyArray<string | null | undefined>;
+  revolutionaryCandidate?: boolean;
 }): RoleId[] {
   if (forDrunk) return ALL_ROLES.filter((id) => roleTeam(id) === team);
   const choices = held.filter((id) => roleTeam(id) === team);
@@ -56,7 +58,7 @@ export function infoRoleChoices({
   const registering = pairRoles.some((roleId) =>
     team === "minion" ? roleId === "recluse" : roleId === "spy",
   );
-  if (registering) {
+  if (registering || revolutionaryCandidate) {
     for (const id of scriptRoles) {
       if (roleTeam(id) === team && !held.includes(id) && !choices.includes(id)) choices.push(id);
     }

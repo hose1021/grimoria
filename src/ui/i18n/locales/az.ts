@@ -1436,8 +1436,28 @@ export default {
   "tab.random": "Təsadüfi",
   "bag.roleOutside": "Bu rol ssenaridə yoxdur. İstifadə etmək üçün «Fərdi ssenari»yə keçin.",
   "bag.poolEmpty": "Hovuz boşdur. Ən azı beş rol əlavə edin.",
-  "bag.revolutionaryManual":
-    "İnqilabçı: mühərrik cütlüyü və oyunda bir dəfə yanlış qeydiyyatı izləmir. Bu Fabled-dən istifadə edirsinizsə, əl rejimini aktiv edin.",
+  revolutionarySetup: "İnqilabçı",
+  revolutionarySetupHint:
+    "Paylamadan əvvəl qonşu yerləri seçin, hər iki oyunçunun razılığını təsdiqləyin və cütlüyü elan edin.",
+  revolutionaryPair: "Qonşu cütlük",
+  revolutionaryConsent: "Hər iki oyunçu razıdır",
+  revolutionarySpyOption: "Comrade Demon: yaxşı oyunçu + yaxşı kimi qeydiyyatdan keçən Casus",
+  revolutionaryRemove: "Cütlüyü sil",
+  revolutionaryConfirm: "Cütlüyü təsdiqlə",
+  revolutionaryRegistration: "İnqilabçının yanlış qeydiyyatı (oyunda bir dəfə)",
+  revolutionaryNoRegistration: "Yanlış qeydiyyat yoxdur",
+  revolutionaryManualChoice: "İnqilabçıları əl ilə idarə et",
+  revolutionaryManualSelected: "Əl rejimi: cütlük və yanlış qeydiyyat aparıcının məsuliyyətidir.",
+  fishermanOptionalNote: "İxtiyari qeyd (məsləhəti şifahi verin)",
+  revolutionarySpent: "Yanlış qeydiyyat istifadə olunub",
+  revolutionaryAvailable: "Yanlış qeydiyyat mövcuddur",
+  revolutionaryManualRemaining:
+    "İnqilabçının avtomatik cütlüyü və qeydiyyatı yalnız orijinal Comrade Demon ssenarisində dəstəklənir. Digər ssenarilərdə əl ilə idarə edin.",
+  "error.revolutionary-locked":
+    "Paylamadan sonra cütlük sabitlənir; dəyişmək üçün yenidən paylayın.",
+  "error.revolutionary-pair": "Razılıq verən iki qonşunu seçin.",
+  "error.revolutionary-deal": "Seçilmiş rollarla bu cütlük mümkün deyil.",
+  "error.revolutionary-registration": "Cari müşahidə üçün bu qeydiyyat mümkün deyil.",
   "bag.poolHint":
     "Hovuz redaktəsi: rolu hovuza əlavə etmək və ya çıxarmaq üçün ona basın. Dəst yalnız hovuzdakı rolları istifadə edə bilər.",
   "bag.editPool": "Hovuzu redaktə et",

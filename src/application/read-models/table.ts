@@ -1,3 +1,8 @@
+import {
+  encodeRevolutionaryRegistration,
+  automaticRevolutionary,
+} from "../../core/model/revolutionary.ts";
+import { revolutionaryRegistrationError } from "../../core/engine/revolutionary.ts";
 // Screen projections for the storyteller console. The screens render these
 // derived values; they never call the engine to compute a rule themselves.
 import {
@@ -46,6 +51,7 @@ import {
   orderedPlayers,
   playerById,
   registersAlive,
+  realTeamOf,
 } from "../../core/model/state.ts";
 import { isManualScript } from "../../core/model/rules.ts";
 import type {
@@ -88,7 +94,7 @@ export function professorSeatDisabled(player: Player): boolean {
 
 export type RegistrationChoice = {
   player: Player;
-  value: "good" | "evil" | "demon" | "minion" | "townsfolk" | "outsider";
+  value: string;
 };
 
 export { createdDemonDeathTarget as deathSourceTarget } from "../../core/engine/sv.ts";
@@ -98,6 +104,7 @@ export { klutzEntryContext as klutzEntryProjection } from "../../core/engine/ind
 export function registrationChoicesProjection(
   state: GameState,
   step: NightStep,
+  targets: readonly string[] = [],
 ): RegistrationChoice[] {
   const type = vortoxBalloonistType(state, step);
   if (type) {
@@ -107,22 +114,47 @@ export function registrationChoicesProjection(
   }
   const alignment =
     step.roleId === "chef" ||
+    (step.roleId === "noble" && !!state.setup.revolutionary) ||
     step.roleId === "empath" ||
     step.roleId === "seamstress" ||
     (step.roleId === "bountyhunter" && vortoxFalsifies(state, step.roleId));
   const demon = step.roleId === "fortuneteller";
-  if (!alignment && !demon) return [];
-  return orderedPlayers(state).flatMap((player) => {
-    const value =
-      player.roleId === "recluse"
-        ? demon
-          ? "demon"
-          : "evil"
-        : alignment && player.roleId === "spy"
-          ? "good"
-          : null;
-    return value && !registrationError(state, { [player.id]: value }) ? [{ player, value }] : [];
-  });
+  const ordinary =
+    alignment || demon
+      ? orderedPlayers(state).flatMap((player) => {
+          const value =
+            player.roleId === "recluse"
+              ? demon
+                ? "demon"
+                : "evil"
+              : alignment && player.roleId === "spy"
+                ? "good"
+                : null;
+          return value && !registrationError(state, { [player.id]: value })
+            ? [{ player, value }]
+            : [];
+        })
+      : [];
+  const choices: RegistrationChoice[] = [...ordinary];
+  if (!state.setup.revolutionary || state.setup.revolutionary.spent) return choices;
+  for (const id of state.setup.revolutionary.pair) {
+    const player = playerById(state, id);
+    if (!player) continue;
+    const opposite = realTeamOf(player) === "good" ? "evil" : "good";
+    const values = [encodeRevolutionaryRegistration(null, opposite)];
+    for (const roleId of state.script.roles) {
+      if (roleId === player.roleId) continue;
+      values.push(
+        encodeRevolutionaryRegistration(roleId, null),
+        encodeRevolutionaryRegistration(roleId, opposite),
+      );
+    }
+    for (const value of values) {
+      if (!revolutionaryRegistrationError(state, step, targets, { [id]: value }))
+        choices.push({ player, value });
+    }
+  }
+  return choices;
 }
 
 // Only an actual Mathematician wake reads the abnormal ledger
@@ -191,6 +223,37 @@ export function artistProjection(state: GameState): ArtistProjection | null {
     used: Boolean(player.used.artist),
     falseAnswer: vortoxFalsifies(state, "artist"),
   };
+}
+
+export function fishermanRevolutionaryChoices(
+  state: GameState,
+  actorId: string,
+): RegistrationChoice[] {
+  if (
+    !automaticRevolutionary(state.script) ||
+    !state.setup.revolutionary ||
+    state.setup.revolutionary.spent ||
+    isImpaired(state, actorId)
+  )
+    return [];
+  const choices: RegistrationChoice[] = [];
+  for (const id of state.setup.revolutionary.pair) {
+    const player = playerById(state, id);
+    if (!player) continue;
+    const opposite = realTeamOf(player) === "good" ? "evil" : "good";
+    choices.push({ player, value: encodeRevolutionaryRegistration(null, opposite) });
+    for (const roleId of state.script.roles)
+      if (roleId !== player.roleId) {
+        choices.push(
+          { player, value: encodeRevolutionaryRegistration(roleId, null) },
+          { player, value: encodeRevolutionaryRegistration(roleId, opposite) },
+        );
+      }
+  }
+  return choices;
+}
+export function fishermanOralAdvice(state: GameState): boolean {
+  return automaticRevolutionary(state.script);
 }
 
 export function fishermanProjection(state: GameState): { playerId: string } | null {
@@ -532,4 +595,14 @@ export function barberPromptProjection(
     demonId: demon.id,
     seats: players.filter((player) => player.id === demon.id || !isDemonPlayer(state, player)),
   };
+}
+
+export function moonchildSpyRegistrationAllowed(state: GameState, targetId: string): boolean {
+  const target = playerById(state, targetId);
+  return (
+    automaticRevolutionary(state.script) &&
+    target?.roleId === "spy" &&
+    realTeamOf(target) === "evil" &&
+    !registrationError(state, { [targetId]: "good" })
+  );
 }

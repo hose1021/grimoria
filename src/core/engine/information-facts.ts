@@ -1,3 +1,4 @@
+import { decodeRevolutionaryRegistration } from "../model/revolutionary.ts";
 // The engine's facts for one information ability. Extracted from
 // `information.ts` so an engine path that decorates an answer in place (the
 // Sects & Violets answer factory) can hand a role module the same context
@@ -31,6 +32,8 @@ export function alignmentOf(
   registrations: Registrations = {},
 ): "good" | "evil" | null {
   if (!player) return null;
+  const rev = decodeRevolutionaryRegistration(registrations[player.id]);
+  if (rev?.alignment) return rev.alignment;
   const override = registrationApplies(state, player) ? registrations[player.id] : undefined;
   if (override === "good" || override === "evil") return override;
   return realTeamOf(player) === "evil" ? "evil" : "good";
@@ -95,11 +98,14 @@ export function characterChoices(
   state: GameState,
   targetId: string,
   actorImpaired: boolean = false,
+  registrations: Registrations = {},
 ): RoleId[] {
   // The token bag holds the script's characters; a game without a script
   // keeps every supported character.
   const scriptRoles = state.script?.roles?.length ? state.script.roles : SUPPORTED_ROLES;
   if (actorImpaired) return scriptRoles.slice();
+  const rev = decodeRevolutionaryRegistration(registrations[targetId]);
+  if (rev?.roleId && scriptRoles.includes(rev.roleId)) return [rev.roleId];
   return registrationChoices(state, targetId, scriptRoles);
 }
 
@@ -316,7 +322,7 @@ export function informationFacts(
     mayRegisterAsCharacters: (playerId) =>
       query.legacyDreamer
         ? registrationChoices(state, playerId, ALL_ROLES)
-        : characterChoices(state, playerId),
+        : characterChoices(state, playerId, false, registrations),
     actualRoleOf: (playerId) => playerById(state, playerId)?.roleId ?? null,
     hasPlayer: (playerId) => playerById(state, playerId) != null,
     scriptRoleIds: query.legacyDreamer ? SUPPORTED_ROLES : (state.script?.roles ?? []),

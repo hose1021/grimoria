@@ -28,6 +28,11 @@ import {
   troubleBrewingScript,
 } from "./scripts.ts";
 import { scriptRunsAutomatically } from "./script-definition.ts";
+import {
+  decodeRevolutionaryRegistration,
+  validRevolutionaryPair,
+  hasRevolutionary,
+} from "./revolutionary.ts";
 import { effectGraph } from "./effect-graph.ts";
 import type { ClockPort } from "./ports.ts";
 import { systemPorts } from "./ports.ts";
@@ -227,6 +232,8 @@ export function setRoster(state: GameState, count: number): GameState {
   if (state.setup.lunaticBluffs !== undefined) state.setup.lunaticBluffs = [];
   state.setup.godfatherOutsider = 1;
   delete state.setup.balloonistOutsider;
+  delete state.setup.revolutionary;
+  delete state.setup.revolutionaryManual;
   state.setup.grandmotherId = null;
   delete state.setup.bountyHunterEvilId;
   delete state.setup.marionetteShownId;
@@ -971,6 +978,36 @@ function validateStateStructure(value: unknown): string[] {
   if (!object(setup)) errors.push("Missing setup.");
   else {
     check(setup.count === order.length, "Invalid player count.");
+    check(
+      setup.revolutionaryManual === undefined ||
+        (setup.revolutionaryManual === true &&
+          setup.revolutionary === undefined &&
+          hasRevolutionary(script)),
+      "Invalid manual Revolutionary choice.",
+    );
+    if (setup.revolutionary !== undefined) {
+      const pair = setup.revolutionary;
+      check(validRevolutionaryPair(pair, order, script), "Invalid Revolutionary pair.");
+      if (object(pair)) {
+        const spent = pair.spent;
+        const registration =
+          object(spent) && typeof spent.value === "string"
+            ? decodeRevolutionaryRegistration(spent.value)
+            : null;
+        check(
+          spent === undefined ||
+            (object(spent) &&
+              Array.isArray(pair.pair) &&
+              pair.pair.includes(spent.playerId) &&
+              typeof spent.observation === "string" &&
+              spent.observation.length > 0 &&
+              typeof spent.value === "string" &&
+              registration !== null &&
+              (registration.roleId === null || inScript(registration.roleId))),
+          "Invalid Revolutionary spent observation.",
+        );
+      }
+    }
     for (const key of ["roles", "bluffs"])
       check(Array.isArray(setup[key]) && setup[key].every(inScript), "Invalid setup " + key + ".");
     if (Array.isArray(setup.roles))
@@ -1283,6 +1320,18 @@ export function importGame(
   }
   const state = cloneValidated(outcome.state);
   if (!state.journal) state.journal = emptyJournal();
+  if (
+    (state.setup.revolutionary || state.setup.revolutionaryManual) &&
+    (!state.journal.base ||
+      !state.journal.entries.length ||
+      state.journal.base.setup.revolutionary ||
+      state.journal.base.setup.revolutionaryManual)
+  )
+    return {
+      ok: false,
+      error: "The journal does not reproduce the saved state.",
+      errorCode: "journal-invalid",
+    };
   placeJournal(state, state.journal);
   state.storageError = null;
   state.migratedFrom = typeof candidate.migratedFrom === "string" ? candidate.migratedFrom : null;
