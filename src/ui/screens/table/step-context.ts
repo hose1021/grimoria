@@ -156,8 +156,9 @@ export function stepContext(
           redirect,
         )
       : [];
+  const selfPoison = step.roleId === "widow" && selected.includes(step.actorId ?? "");
   const knowChoices =
-    step.roleId === "widow"
+    step.roleId === "widow" && !selfPoison
       ? orderedPlayers(state)
           .filter((player) => realTeamOf(player) === "good")
           .map((player) => player.id)
@@ -165,7 +166,11 @@ export function stepContext(
   const storedKnow = drafts.widowKnow.get(draftKey) || null;
   const knowId = storedKnow && knowChoices.includes(storedKnow) ? storedKnow : null;
   const needsKnow =
-    step.roleId === "widow" && !derived.actorImpaired && !targetsIncomplete && !knowId;
+    step.roleId === "widow" &&
+    !selfPoison &&
+    !derived.actorImpaired &&
+    !targetsIncomplete &&
+    !knowId;
   const storedPoison = drafts.bmrPoison.get(draftKey);
   const needsPoisonChoice = (targetsMayor || !!sourceTarget) && poisonChoices.length > 1;
   const poisonId =

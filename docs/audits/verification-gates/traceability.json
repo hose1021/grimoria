@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "a3a2ee987344cd3febd15cd3b85cb1d796f3b3d7",
+  "commit": "e17bb205a33cd4602e8173b701b51f7acb6f30ae",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",
@@ -32038,6 +32038,10 @@
         {
           "file": "src/core/engine/catfishing.test.ts",
           "name": "the Widow records one good player who learns a Widow is in play (CAR-WIDOW-02)"
+        },
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "the Widow self-poisons without revealing her presence (CAR-WIDOW-02)"
         }
       ],
       "engineLevels": [
@@ -37842,6 +37846,10 @@
         {
           "file": "src/core/engine/catfishing.test.ts",
           "name": "the Widow records one good player who learns a Widow is in play (CAR-WIDOW-02)"
+        },
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "the Widow self-poisons without revealing her presence (CAR-WIDOW-02)"
         }
       ],
       "source": "registry"

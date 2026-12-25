@@ -133,6 +133,7 @@ import {
   recordsStepChoice,
   refusesLilMonstaHolderSkip,
   requiresLilMonstaMarionetteNeighbor,
+  suppressesWidowSelfPoisonNotice,
   rejectsMandatorySkip,
   requiresSweetheartDeathChoice,
   resolvesDaySweetheart,
@@ -956,7 +957,10 @@ export function completeStep(
   }
   if (step.roleId === "widow" && step.kind === "role") {
     const impaired = actor ? isImpaired(state, actor.id, at) : false;
-    if (!impaired) {
+    if (
+      !impaired &&
+      !(actor && targets[0] === actor.id && suppressesWidowSelfPoisonNotice(ports.rulesetVersion))
+    ) {
       const knowId = options.knowId == null ? "" : String(options.knowId);
       const know = knowId ? playerById(state, knowId) : null;
       if (!know || realTeamOf(know) !== "good" || (actor && know.id === actor.id)) {
@@ -1104,7 +1108,16 @@ export function completeStep(
       step,
       targets,
       at,
-      { redirectId: options.redirectId || null, knowId: options.knowId ?? null },
+      {
+        redirectId: options.redirectId || null,
+        knowId:
+          role === "widow" &&
+          actor &&
+          targets[0] === actor.id &&
+          suppressesWidowSelfPoisonNotice(ports.rulesetVersion)
+            ? null
+            : (options.knowId ?? null),
+      },
       ports,
     );
     if (outcome.kind === "needs-redirect") {

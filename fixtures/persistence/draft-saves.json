@@ -65,6 +65,14 @@
       "capturedFrom": "91c87f8f203cf66c30ab3368945faf7dc84847d5 (PR #963 intermediate draft)",
       "status": "incompatible",
       "reason": "The active Goblin nomination already had a recorded tally of 3 votes, but .8 accepted its late claim. Corrected .11 rejects it; the isolated draft is not migrated."
+    },
+    {
+      "id": "widow-isolated-25-3",
+      "path": "src/core/engine/fixtures/draft-widow-isolated-25-3-game.json",
+      "rulesetVersion": "tb-bmr-snv-2026-12-25.3",
+      "capturedFrom": "abc45dcd0aa1fff090e65308f9de2f40c7bdbf7e (isolated PR draft)",
+      "status": "incompatible",
+      "reason": "The standalone Widow .3 implemented only its one fix and older rules, not the cumulative predecessor gates. The cumulative identity tb-bmr-snv-2026-12-25.12 must not reinterpret that unreleased draft. Reject it without changing its file or the current game."
     }
   ]
 }

@@ -120,7 +120,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `virgin` | tb | — | day.ts×5 | TB-VIRGIN-01 (verified, r3211) | engine branch |
 | `vortox` | snv | capability:night-step | death.ts×2, sv.ts×2 | SNV-VORTOX-01 (verified, r3316)<br>SNV-VORTOX-02 (host-choice, r3316)<br>SNV-VORTOX-03 (verified, r3316) | capability + engine reference |
 | `washerwoman` | tb | capability:night-step, capability:information | setup.ts×3 | TB-WASHERWOMAN-01 (verified, r2630) | capability + engine reference |
-| `widow` | carousel | capability:night-step, capability:information | night.ts×1 | CAR-WIDOW-01 (verified, r3616)<br>CAR-WIDOW-02 (host-choice, r3616) | capability + engine reference |
+| `widow` | carousel | capability:night-step, capability:information | night.ts×2 | CAR-WIDOW-01 (verified, r3616)<br>CAR-WIDOW-02 (host-choice, r3616) | capability + engine reference |
 | `witch` | snv | capability:night-step | effects.ts×2, day.ts×2, sv.ts×3 | SNV-WITCH-01 (verified, r3332) | capability + engine reference |
 | `yaggababble` | carousel | capability:night-step | — | CAR-YAGGABABBLE-01 (host-choice, r3637) | capability |
 | `zombuul` | bmr | capability:night-step | effects.ts×2, death.ts×1, bmr.ts×2 | BMR-ZOMBUUL-01 (verified, r3263)<br>BMR-ZOMBUUL-02 (verified, r3263) | capability + engine reference |

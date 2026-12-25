@@ -1650,6 +1650,7 @@ export default {
   goblinClaim: "Confirm: claimed while nominated, before voting",
   "ui.registerType": "Register this player in the group: {type}",
   "note.carousel.widow": "Poisoned: {target}. Learns a Widow is in play: {know}.",
+  "note.carousel.widowSelf": "The Widow poisons herself; no good player learns of the Widow.",
   "note.carousel.widowFailed":
     "The Widow is drunk or poisoned: the poison does not apply, and no good player learns a Widow is in play.",
   "note.carousel.balloonist":

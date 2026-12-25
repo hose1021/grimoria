@@ -1635,6 +1635,8 @@ export default {
   goblinClaim: "Təsdiqlə: namizədlik zamanı, səsvermədən əvvəl iddia etdi",
   "ui.registerType": "Oyunçunu bu qrupa aid edin: {type}",
   "note.carousel.widow": "Zəhərlənib: {target}. Dul qadının oyunda olduğunu öyrənir: {know}.",
+  "note.carousel.widowSelf":
+    "Dul qadın özünü zəhərləyir; heç bir xeyir oyunçu Dul qadın haqqında öyrənmir.",
   "note.carousel.widowFailed":
     "Dul qadın sərxoşdur və ya zəhərlənib: zəhər işləmir və heç bir xeyir oyunçu Dul qadının oyunda olduğunu öyrənmir.",
   "note.carousel.balloonist":
