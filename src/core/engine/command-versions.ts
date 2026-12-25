@@ -289,18 +289,29 @@ export const CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION = "tb-bmr-snv-2026-12-1
  * and result so replay stays exact.
  */
 export const LILMONSTA_HOLDER_SKIP_RULESET_VERSION = "tb-bmr-snv-2026-12-25";
-export const RULESET_VERSION = LILMONSTA_HOLDER_SKIP_RULESET_VERSION;
+export const SENTINEL_RULESET_VERSION = "tb-bmr-snv-2026-12-25.5";
+export const RULESET_VERSION = SENTINEL_RULESET_VERSION;
+
+/** Preserve Fabled script metadata and constrain Sentinel to +/- one Outsider. */
+export function preservesFabled(version: string | undefined): boolean {
+  return version == null || version === SENTINEL_RULESET_VERSION;
+}
 
 /** Whether a command recorded under this version refuses to skip Lil' Monsta's holder step. */
 export function refusesLilMonstaHolderSkip(version: string | undefined): boolean {
-  return version == null || version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION;
+  return (
+    version == null ||
+    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION ||
+    version === SENTINEL_RULESET_VERSION
+  );
 }
 
 export function requiresCreatedDemonSource(version: string | undefined): boolean {
   return (
     version == null ||
     version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION ||
-    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION
+    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION ||
+    version === SENTINEL_RULESET_VERSION
   );
 }
 
@@ -309,7 +320,8 @@ export function filtersBalloonistAnswers(version: string | undefined): boolean {
     version == null ||
     version === BALLOONIST_VORTOX_RULESET_VERSION ||
     version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION ||
-    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION
+    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION ||
+    version === SENTINEL_RULESET_VERSION
   );
 }
 
@@ -319,7 +331,8 @@ export function attributesPitHagDeaths(version: string | undefined): boolean {
     version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
     version === BALLOONIST_VORTOX_RULESET_VERSION ||
     version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION ||
-    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION
+    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION ||
+    version === SENTINEL_RULESET_VERSION
   );
 }
 
@@ -330,7 +343,8 @@ export function usesMixedReplacementOrder(version: string | undefined): boolean 
     version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
     version === BALLOONIST_VORTOX_RULESET_VERSION ||
     version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION ||
-    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION
+    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION ||
+    version === SENTINEL_RULESET_VERSION
   );
 }
 
@@ -342,7 +356,8 @@ export function filtersBountyHunterAnswers(version: string | undefined): boolean
     version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
     version === BALLOONIST_VORTOX_RULESET_VERSION ||
     version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION ||
-    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION
+    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION ||
+    version === SENTINEL_RULESET_VERSION
   );
 }
 
@@ -360,7 +375,8 @@ export function suppressesImpairedAlHadikhia(version: string | undefined): boole
     version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
     version === BALLOONIST_VORTOX_RULESET_VERSION ||
     version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION ||
-    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION
+    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION ||
+    version === SENTINEL_RULESET_VERSION
   );
 }
 
@@ -377,7 +393,8 @@ export function protectsFromDemonHarm(version: string | undefined): boolean {
     version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
     version === BALLOONIST_VORTOX_RULESET_VERSION ||
     version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION ||
-    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION
+    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION ||
+    version === SENTINEL_RULESET_VERSION
   );
 }
 
@@ -393,7 +410,8 @@ export function keepsMonkProtectedVigormortisChoices(version: string | undefined
     version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
     version === BALLOONIST_VORTOX_RULESET_VERSION ||
     version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION ||
-    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION
+    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION ||
+    version === SENTINEL_RULESET_VERSION
   );
 }
 
@@ -408,7 +426,8 @@ export function reconcilesProtectedPukkaPoison(version: string | undefined): boo
     version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
     version === BALLOONIST_VORTOX_RULESET_VERSION ||
     version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION ||
-    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION
+    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION ||
+    version === SENTINEL_RULESET_VERSION
   );
 }
 
@@ -426,7 +445,8 @@ export function harpyMadness(version: string | undefined): boolean {
     version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
     version === BALLOONIST_VORTOX_RULESET_VERSION ||
     version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION ||
-    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION
+    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION ||
+    version === SENTINEL_RULESET_VERSION
   );
 }
 
@@ -450,7 +470,8 @@ export function falsifiesForeignVortoxInfo(version: string | undefined): boolean
     version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
     version === BALLOONIST_VORTOX_RULESET_VERSION ||
     version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION ||
-    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION
+    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION ||
+    version === SENTINEL_RULESET_VERSION
   );
 }
 
@@ -470,7 +491,8 @@ export function includesNightInWitchEffectId(version: string | undefined): boole
     version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
     version === BALLOONIST_VORTOX_RULESET_VERSION ||
     version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION ||
-    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION
+    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION ||
+    version === SENTINEL_RULESET_VERSION
   );
 }
 
@@ -493,7 +515,8 @@ export function requiresGamblerRegistration(version: string | undefined): boolea
     version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
     version === BALLOONIST_VORTOX_RULESET_VERSION ||
     version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION ||
-    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION
+    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION ||
+    version === SENTINEL_RULESET_VERSION
   );
 }
 
@@ -514,7 +537,8 @@ export function resolvesMinstrelExecutionCycle(version: string | undefined): boo
     version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
     version === BALLOONIST_VORTOX_RULESET_VERSION ||
     version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION ||
-    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION
+    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION ||
+    version === SENTINEL_RULESET_VERSION
   );
 }
 
@@ -537,7 +561,8 @@ export function triggersBorrowedMinstrel(version: string | undefined): boolean {
     version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
     version === BALLOONIST_VORTOX_RULESET_VERSION ||
     version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION ||
-    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION
+    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION ||
+    version === SENTINEL_RULESET_VERSION
   );
 }
 
@@ -564,7 +589,8 @@ export function perHolderJugglerDays(version: string | undefined): boolean {
     version === PITHAG_DEATH_SOURCE_RULESET_VERSION ||
     version === BALLOONIST_VORTOX_RULESET_VERSION ||
     version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION ||
-    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION
+    version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION ||
+    version === SENTINEL_RULESET_VERSION
   );
 }
 
@@ -631,6 +657,7 @@ function usesIntegratedRules(version: string | undefined): boolean {
     version === BALLOONIST_VORTOX_RULESET_VERSION ||
     version === CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION ||
     version === LILMONSTA_HOLDER_SKIP_RULESET_VERSION ||
+    version === SENTINEL_RULESET_VERSION ||
     (version != null && comparesSeamstressRegistrations(version))
   );
 }
@@ -738,6 +765,7 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   BALLOONIST_VORTOX_RULESET_VERSION,
   CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION,
   LILMONSTA_HOLDER_SKIP_RULESET_VERSION,
+  SENTINEL_RULESET_VERSION,
 ]);
 
 /** Whether a command recorded under this version answers a zero held for any role. */

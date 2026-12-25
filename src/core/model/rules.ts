@@ -506,6 +506,7 @@ export function compositionFor(
   roles: RoleId[] = [],
   godfatherOutsider: 1 | -1 = 1,
   balloonistOutsider: 0 | 1 = 0,
+  sentinel = false,
 ): Composition | null {
   const base = COMPOSITION[count];
   if (!base) return null;
@@ -523,6 +524,14 @@ export function compositionFor(
   // a Townsfolk token". With nothing to remove the shift changes nothing.
   for (const modifier of modifiers) {
     if (modifier.onlyIfPositive && outsider > 0) outsider += modifier.amount;
+  }
+  // Sentinel r3381: the host may substitute exactly one Townsfolk for
+  // one Outsider, or vice versa. The selected bag records this decision.
+  if (sentinel) {
+    const desired = bagCounts(roles).outsider - outsider;
+    const adjustment = Math.max(-1, Math.min(1, desired));
+    if (outsider + adjustment >= 0 && townsfolk - (outsider + adjustment - baseOutsider) >= 0)
+      outsider += adjustment;
   }
   const shift = outsider - baseOutsider;
   return {
@@ -852,6 +861,7 @@ export function bagErrors({
   godfatherOutsider = 1,
   balloonistOutsider = 0,
   hostComposition = false,
+  sentinel = false,
   teamOf = roleTeam,
 }: {
   count: number;
@@ -873,6 +883,7 @@ export function bagErrors({
    * still needs the right size, one Demon and the masks below.
    */
   hostComposition?: boolean;
+  sentinel?: boolean;
   teamOf?: TeamOf;
 }): SetupProblem[] {
   const errors: SetupProblem[] = [];
@@ -911,7 +922,13 @@ export function bagErrors({
       "Малыш Монстр не является отдельным игроком: выберите дополнительного Приспешника.",
     );
   }
-  const requiredBase = compositionFor(count, roles, godfatherOutsider, balloonistOutsider);
+  const requiredBase = compositionFor(
+    count,
+    roles,
+    godfatherOutsider,
+    balloonistOutsider,
+    sentinel,
+  );
   const got = bagCounts(roles, teamOf);
   // Lil' Monsta r3704: during setup, remove Lil' Monsta and add a Minion.
   const lilMonstaSetup =

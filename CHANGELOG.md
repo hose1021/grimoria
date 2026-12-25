@@ -12,6 +12,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- Preserve bundled Fabled metadata; Sentinel allows a Storyteller to exchange one Townsfolk for one Outsider, or vice versa, while preserving older journals (#955).
 - Fix Lil' Monsta games ending in a false no-Demon good win when the first-night holder choice was skipped: the holder step is mandatory and a missing holder no longer counts as a dead Demon, while earlier journals keep their recorded skip and result
 
 ## [1.1.0] - 2026-12-24

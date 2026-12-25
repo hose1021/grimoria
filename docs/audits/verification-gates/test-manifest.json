@@ -4322,6 +4322,16 @@
       "name": "Noble requires three distinct players and records them"
     },
     {
+      "key": "src/core/engine/carousel-new-roles.test.ts::old bag journal still drops Fabled exactly as before",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "old bag journal still drops Fabled exactly as before"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Sentinel permits one extra or one fewer Outsider, never two",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Sentinel permits one extra or one fewer Outsider, never two"
+    },
+    {
       "key": "src/core/engine/carousel-new-roles.test.ts::the first-night Lil' Monsta holder choice cannot be skipped (CAR-LILMONSTA-01)",
       "file": "src/core/engine/carousel-new-roles.test.ts",
       "name": "the first-night Lil' Monsta holder choice cannot be skipped (CAR-LILMONSTA-01)"

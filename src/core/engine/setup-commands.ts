@@ -16,6 +16,8 @@ import {
   requiredBluffs,
   roleTeam,
 } from "../model/rules.ts";
+import { FABLED_ROLE_IDS } from "../model/role-ids.ts";
+import { preservesFabled } from "./command-versions.ts";
 import { scriptRoleTeam } from "../model/scripts.ts";
 import { autoSecrets, dealGame } from "./setup.ts";
 import { startNight } from "./night.ts";
@@ -69,7 +71,7 @@ function scriptTeamOf(state: GameState) {
   };
 }
 
-function normalizeScript(script: unknown) {
+function normalizeScript(script: unknown, version?: string) {
   if (!script || typeof script !== "object")
     return { ok: false, errorCode: "error.script", error: "Некорректный сценарий." };
   const value = script as Record<string, unknown>;
@@ -168,6 +170,17 @@ function normalizeScript(script: unknown) {
   const travellers = Array.isArray(value.travellers)
     ? value.travellers.filter((id): id is string => typeof id === "string")
     : [];
+  const fabled =
+    preservesFabled(version) && Array.isArray(value.fabled)
+      ? [
+          ...new Set(
+            value.fabled.filter(
+              (id): id is string =>
+                typeof id === "string" && (FABLED_ROLE_IDS as readonly string[]).includes(id),
+            ),
+          ),
+        ]
+      : [];
   const mixed = isMixedEdition(unique);
   if (value.manualOnly === true && !mixed && !hasCharacters) {
     return {
@@ -185,6 +198,7 @@ function normalizeScript(script: unknown) {
     roles: unique,
     ...(hasCharacters ? { characters } : {}),
     ...(travellers.length ? { travellers } : {}),
+    ...(fabled.length ? { fabled } : {}),
     ...(typeof value.rulesetRevision === "string"
       ? { rulesetRevision: value.rulesetRevision }
       : {}),
@@ -370,7 +384,7 @@ export function bagUpdate(
   }
 
   if (patch.script) {
-    const normalized = normalizeScript(patch.script);
+    const normalized = normalizeScript(patch.script, ports.rulesetVersion);
     if (!normalized.ok) return normalized;
     if (!normalized.script)
       return { ok: false, errorCode: "error.script", error: "Некорректный сценарий." };

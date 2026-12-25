@@ -1107,6 +1107,7 @@ export function BagScreen() {
     state.setup.roles,
     shiftOf(state),
     balloonistShiftOf(state),
+    Boolean(state.script.fabled?.includes("sentinel")),
   );
 
   const sectionHead = (
@@ -1211,6 +1212,7 @@ export function BagScreen() {
       state.setup.roles,
       shiftOf(state),
       balloonistShiftOf(state),
+      Boolean(state.script.fabled?.includes("sentinel")),
     ) || {
       townsfolk: 0,
       outsider: 0,
@@ -1288,6 +1290,7 @@ export function BagScreen() {
         state.setup.roles,
         shiftOf(state),
         balloonistShiftOf(state),
+        Boolean(state.script.fabled?.includes("sentinel")),
       );
       const got = countsOf(state.setup.roles);
       vars.count = got[team];
@@ -2124,6 +2127,7 @@ export function BagScreen() {
               state.setup.roles,
               shiftOf(state),
               balloonistShiftOf(state),
+              Boolean(state.script.fabled?.includes("sentinel")),
             );
             const selected = countsOf(state.setup.roles)[group.team];
             const wanted = required?.[group.team] ?? 0;
@@ -2981,6 +2985,12 @@ export function BagScreen() {
                 />
                 <span>{t("manualOnlyToggle")}</span>
               </label>
+              {state.script.fabled?.includes("revolutionary") ||
+              state.script.id === "comradedemon" ? (
+                <p className="mt-2" data-revolutionary-manual>
+                  {t("bag.revolutionaryManual")}
+                </p>
+              ) : null}
             </div>
           ) : null}
           {bagError ? (

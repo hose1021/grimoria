@@ -1,8 +1,19 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { applyCommand, createRuntime, isImpaired, kill, registersAsDemon } from "./index.ts";
-import { CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION } from "./command-versions.ts";
+import {
+  applyCommand,
+  canonicalState,
+  replay,
+  createRuntime,
+  isImpaired,
+  kill,
+  registersAsDemon,
+} from "./index.ts";
+import {
+  CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION,
+  LILMONSTA_HOLDER_SKIP_RULESET_VERSION,
+} from "./command-versions.ts";
 import { createGame, realTeamOf } from "../model/state.ts";
 import { isDemonPlayer, lilMonstaHolder } from "../model/lilmonsta.ts";
 import { chatastropheScript, comradeDemonScript } from "../model/scripts.ts";
@@ -365,4 +376,85 @@ test("Yaggababble kills the players named on a later night", () => {
   run("completeNightStep", { key: second.key, targetIds: ["3", "4"] });
   assert.equal(state.players["3"].alive, false);
   assert.equal(state.players["4"].alive, false);
+});
+
+test("Sentinel permits one extra or one fewer Outsider, never two", () => {
+  const testBag = (roles: RoleId[], expected: boolean, count = roles.length) => {
+    const state = createGame(count);
+    const runtime = createRuntime();
+    let id = 0;
+    const run = (
+      type: Command["type"],
+      payload: Record<string, unknown>,
+      rulesetVersion?: string,
+    ) =>
+      applyCommand(
+        state,
+        {
+          id: "sentinel-" + ++id,
+          type,
+          payload,
+          at: AT,
+          ...(rulesetVersion ? { rulesetVersion } : {}),
+        } as Command,
+        runtime,
+      );
+    const script = chatastropheScript();
+    assert.equal(
+      run("bagUpdate", {
+        patch: {
+          script,
+          count,
+          resetRoster: true,
+          roles,
+          bluffs: [],
+          drunkShownId: roles.includes("drunk") ? "fisherman" : null,
+          lunaticShownId: roles.includes("lunatic") ? "lleech" : null,
+        },
+      }).status,
+      "allowed",
+    );
+    assert.deepEqual(state.script.fabled, ["sentinel"]);
+    const assignment = Object.fromEntries(roles.map((role, i) => [String(i + 1), role]));
+    const started = run("startGame", { options: { assignment } });
+    assert.equal(started.status === "allowed", expected, JSON.stringify(started));
+    if (expected) {
+      const restored = replay(state.journal);
+      assert.equal(restored.ok, true, JSON.stringify(restored));
+      assert.deepEqual(canonicalState(restored.state), canonicalState(state));
+    }
+  };
+  testBag(["highpriestess", "amnesiac", "drunk", "goblin", "lleech"], true);
+  testBag(["highpriestess", "amnesiac", "fisherman", "goblin", "lleech"], true);
+  testBag(["highpriestess", "drunk", "lunatic", "goblin", "lleech"], false);
+  testBag(["highpriestess", "amnesiac", "fisherman", "artist", "goblin", "lleech"], true);
+  testBag(["highpriestess", "amnesiac", "drunk", "goblin", "cerenovus", "lleech"], false);
+});
+
+test("old bag journal still drops Fabled exactly as before", () => {
+  const state = createGame(5);
+  const runtime = createRuntime();
+  const result = applyCommand(
+    state,
+    {
+      id: "legacy-fabled",
+      type: "bagUpdate",
+      payload: {
+        patch: {
+          script: chatastropheScript(),
+          count: 5,
+          resetRoster: true,
+          roles: ["highpriestess", "amnesiac", "fisherman", "goblin", "lleech"],
+        },
+      },
+      at: AT,
+      rulesetVersion: LILMONSTA_HOLDER_SKIP_RULESET_VERSION,
+    },
+    runtime,
+  );
+  assert.equal(result.status, "allowed");
+  assert.equal(state.script.fabled, undefined);
+  const restored = replay(state.journal);
+  assert.equal(restored.ok, true);
+  assert.deepEqual(canonicalState(restored.state), canonicalState(state));
 });
