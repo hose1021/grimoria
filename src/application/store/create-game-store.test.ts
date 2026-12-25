@@ -2328,6 +2328,72 @@ test("a game whose older ruleset brought a player back on the Tinker's step refu
   assert.deepEqual(canonicalState(game.getSnapshot().state), continued);
 });
 
+function malformedNominationSave(): GameState {
+  // The #983 browser reproduction used this real old save, stripped of history
+  // as permitted for journal-less legacy snapshots, with a corrupt threshold.
+  const text = readFileSync(
+    new URL("../../../fixtures/regression/v0.22.2-dreamer-imp.json", import.meta.url),
+    "utf8",
+  );
+  const saved = JSON.parse(text).game as GameState;
+  saved.phase = "day";
+  saved.day.number = 1;
+  saved.day.open = true;
+  saved.day.ended = false;
+  saved.journal = { base: null, entries: [] };
+  saved.day.nominations = [
+    {
+      id: "n1",
+      nominatorId: "1",
+      nomineeId: "2",
+      at: "2026-12-25T23:00:00Z",
+      votes: [],
+      count: 0,
+      threshold: 4294967296,
+      recorded: false,
+    },
+  ];
+  saved.day.activeNominationId = "n1";
+  return saved;
+}
+
+test("an oversized nomination threshold cannot replace a healthy saved game when importing (#983)", () => {
+  const { game, storage } = store();
+  assert.equal(
+    game.dispatch(orderCommand(game, [...game.state.order].reverse())).status,
+    "allowed",
+  );
+  const before = JSON.stringify(game.state);
+  const disk = storage.readRaw();
+  const writes = storage.writes;
+  const source = exportSavedGame(malformedNominationSave());
+  const imported = game.importGame(source);
+  assert.equal(imported.ok, false);
+  assert.equal(JSON.stringify(game.state), before);
+  assert.equal(storage.readRaw(), disk);
+  assert.equal(storage.writes, writes);
+  assert.equal(
+    game.dispatch(command(game, { type: "importGame", payload: { text: source } })).status,
+    "rejected",
+  );
+  assert.equal(JSON.stringify(game.state), before);
+  assert.equal(storage.readRaw(), disk);
+  assert.equal(storage.writes, writes);
+});
+
+test("an invalid nomination in the primary save is backed up without loading the broken table (#983)", () => {
+  const corrupt = JSON.stringify(malformedNominationSave());
+  const storage = memoryStorage(corrupt);
+  const { game } = store(storage);
+  assert.equal(game.loadStatus.ok, false);
+  assert.match(game.loadStatus.error ?? "", /nomination/i);
+  assert.equal(storage.backupText, corrupt);
+  assert.equal(storage.readRaw(), corrupt);
+  assert.equal(storage.writes, 0);
+  assert.deepEqual(validateState(game.state), []);
+  assert.equal(game.state.day.nominations.length, 0);
+});
+
 test("a corrupt save is backed up, left in place and reported with an explicit error", () => {
   const corrupt = JSON.stringify({ v: 4, players: null });
   const storage = memoryStorage(corrupt);

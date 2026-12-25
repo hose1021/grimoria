@@ -522,6 +522,7 @@ export default {
   importEmpty: "The file contains no game state.",
   importMismatch: "The journal does not reproduce the saved state.",
   importVersion: "Unsupported schema version.",
+  importNomination: "Invalid nomination record.",
   storageError: "Storage problem",
   choose: "Choose",
   all: "All",

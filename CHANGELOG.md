@@ -10,6 +10,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 - Recolor the app in the gothic dark-ink palette: Woodcut Ink surfaces, Parchment Bone type, Rusted Iron edges and Affliction Red actions, with matching favicon, app icons and theme metadata (#1007).
 
+### Fixed
+
+- Reject corrupt nomination tallies and voter records before importing or loading a game; keep existing saves and recovery copies intact, and bound the table display (#983).
+
 ## [1.3.0] - 2026-12-26
 
 ### Added

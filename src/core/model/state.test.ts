@@ -12,6 +12,7 @@ import {
   normalizeScriptState,
   publicGameView,
   realTeamOf,
+  savedNominationTally,
   validateState,
 } from "./state.ts";
 import { ALL_ROLES } from "./rules.ts";
@@ -149,6 +150,67 @@ test("optional manual vote maps retain v4 compatibility and reject malformed imp
         JSON.stringify(saved[container]),
       );
       assert.equal(importGame(JSON.stringify(saved)).ok, false);
+    }
+  }
+});
+
+test("nomination snapshots reject invalid tallies, voter arrays and identifiers when importing (#983)", () => {
+  const state = createGame(5);
+  const valid = {
+    id: "nom-1-1",
+    nominatorId: "1",
+    nomineeId: "2",
+    at: FIXED_NOW,
+    votes: ["1", "2", "3", "4", "5"],
+    // A Banshee may cast two votes. Preserve recorded historical tallies.
+    count: 6,
+    threshold: 3,
+    recorded: true,
+    deadVoters: ["1"],
+    demonVoters: ["5"],
+  };
+  assert.deepEqual(savedNominationTally(valid, 5), { count: 6, threshold: 3 });
+  assert.equal(savedNominationTally({ ...valid, threshold: 4294967296 }, 5), null);
+  assert.equal(savedNominationTally({ ...valid, count: {} }, 5), null);
+  assert.equal(savedNominationTally(null, 5), null);
+  assert.equal(savedNominationTally({ count: 0, threshold: 4294967296 }, 2 ** 34), null);
+  for (const activeNominationId of [42, {}, "", "absent"]) {
+    const saved = { ...state, day: { ...state.day, nominations: [valid], activeNominationId } };
+    assert.ok(validateState(saved).length);
+    assert.equal(importGame(JSON.stringify(saved)).ok, false);
+  }
+  for (const container of ["day", "lastDay"] as const) {
+    const day = container === "day" ? state.day : { number: 1, nominations: [], execution: null };
+    for (const nominations of [[valid], [{ ...valid, threshold: 0 }]]) {
+      const saved = { ...state, [container]: { ...day, nominations } };
+      assert.deepEqual(validateState(saved), []);
+      assert.ok(importGame(JSON.stringify(saved)).ok);
+    }
+    for (const nominations of [
+      [{ ...valid, threshold: 4294967296 }],
+      [{ ...valid, threshold: 4 }],
+      [{ ...valid, threshold: -1 }],
+      [{ ...valid, threshold: 1.5 }],
+      [{ ...valid, threshold: "3" }],
+      [{ ...valid, threshold: null }],
+      [{ ...valid, count: 7 }],
+      [{ ...valid, count: -1 }],
+      [{ ...valid, count: 1.5 }],
+      [{ ...valid, count: "3" }],
+      [{ ...valid, count: null }],
+      [{ ...valid, votes: {} }],
+      [{ ...valid, votes: ["1", "1"] }],
+      [{ ...valid, votes: ["absent"] }],
+      [{ ...valid, deadVoters: [2] }],
+      [{ ...valid, demonVoters: "5" }],
+      [{ ...valid, id: "" }],
+      [{ ...valid, id: 1 }],
+      [{ ...valid, recorded: "true" }],
+      [valid, valid],
+    ]) {
+      const saved = { ...state, [container]: { ...day, nominations } };
+      assert.ok(validateState(saved).length, JSON.stringify(saved[container]));
+      assert.equal(importGame(JSON.stringify(saved)).ok, false, JSON.stringify(saved[container]));
     }
   }
 });

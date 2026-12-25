@@ -2,7 +2,7 @@
 // every action; a seat only reports the target choice, and the hub reads the
 // published state. The rail, the felt and the seats share one contour.
 import { initialLilMonstaHolderAllowed } from "../../../core/model/lilmonsta.ts";
-import { orderedPlayers, playerById } from "../../../core/model/state.ts";
+import { orderedPlayers, playerById, savedNominationTally } from "../../../core/model/state.ts";
 import {
   professorSeatDisabled,
   seatProjection,
@@ -323,6 +323,7 @@ function Hub({
   const { state, ports } = view;
   const t = ports.strings.t;
   const projection = tableProjection(state);
+  const tally = savedNominationTally(nomination, state.order.length);
   const executed = state.day.execution ? playerById(state, state.day.execution.playerId) : null;
   const diedToday =
     executed !== null &&
@@ -434,12 +435,12 @@ function Hub({
             {displayName(playerById(state, nomination.nomineeId), t)}
           </span>
           <span className="flex justify-center gap-0.5" aria-hidden="true">
-            {Array.from({ length: nomination.threshold }, (_, index) => (
+            {Array.from({ length: tally?.threshold ?? 0 }, (_, index) => (
               <i
                 key={index}
-                data-nomination-dot={index < nomination.count ? "filled" : "empty"}
+                data-nomination-dot={index < (tally?.count ?? 0) ? "filled" : "empty"}
                 className={`size-1.5 rounded-full border ${
-                  index < nomination.count
+                  index < (tally?.count ?? 0)
                     ? "border-amber bg-amber"
                     : "border-edge-2 bg-transparent"
                 }`}
@@ -450,7 +451,7 @@ function Hub({
             data-nomination-tally
             className="font-marquee text-[30px] leading-none tabular-nums text-accent-text min-[620px]:text-[38px]"
           >
-            {nomination.count} / {nomination.threshold}
+            {tally ? `${tally.count} / ${tally.threshold}` : "—"}
           </b>
           <span className={sub}>{t("votes")}</span>
         </div>

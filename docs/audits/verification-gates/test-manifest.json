@@ -2792,6 +2792,11 @@
       "name": "an invalid legacy save is backed up and the fresh game can be saved"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::an invalid nomination in the primary save is backed up without loading the broken table (#983)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "an invalid nomination in the primary save is backed up without loading the broken table (#983)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::an invalid replacement is rejected without writing or publishing",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "an invalid replacement is rejected without writing or publishing"
@@ -2800,6 +2805,11 @@
       "key": "src/application/store/create-game-store.test.ts::an old mixed Vortox save imports with undo available (SNV-VORTOX-02)",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "an old mixed Vortox save imports with undo available (SNV-VORTOX-02)"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::an oversized nomination threshold cannot replace a healthy saved game when importing (#983)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "an oversized nomination threshold cannot replace a healthy saved game when importing (#983)"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::an undone id leaves the ledger and applies again",
@@ -10757,6 +10767,11 @@
       "name": "migration does not invent an interval for an undated effect"
     },
     {
+      "key": "src/core/model/state.test.ts::nomination snapshots reject invalid tallies, voter arrays and identifiers when importing (#983)",
+      "file": "src/core/model/state.test.ts",
+      "name": "nomination snapshots reject invalid tallies, voter arrays and identifiers when importing (#983)"
+    },
+    {
       "key": "src/core/model/state.test.ts::optional manual vote maps retain v4 compatibility and reject malformed imports",
       "file": "src/core/model/state.test.ts",
       "name": "optional manual vote maps retain v4 compatibility and reject malformed imports"
@@ -13632,6 +13647,11 @@
       "key": "scripts/browser-check.ts::madness-execution",
       "file": "scripts/browser-check.ts",
       "name": "madness-execution"
+    },
+    {
+      "key": "scripts/browser-check.ts::malformed-nomination-import",
+      "file": "scripts/browser-check.ts",
+      "name": "malformed-nomination-import"
     },
     {
       "key": "scripts/browser-check.ts::mandatory-skip",
