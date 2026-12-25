@@ -29,6 +29,11 @@ test("the manifest indexes exactly the executable browser cases", () => {
   assert.deepEqual(manifest, browserCases.map((entry) => entry.name).sort());
 });
 
+test("the full browser run opens the application before any focused check", () => {
+  assert.equal(browserCases[0]?.name, "load and identity");
+  assert.equal(browserCases[0]?.focused, false);
+});
+
 test("a legacy sequence is marked full-run only, so a focused run cannot start mid-state", () => {
   const sequences = browserCases.filter((entry) => !entry.focused).map((entry) => entry.name);
   assert.deepEqual(sequences, [

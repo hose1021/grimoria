@@ -2506,8 +2506,6 @@ async function revolutionaryDayChoices() {
   await overflow();
 }
 export const browserCases: BrowserCase[] = [
-  { name: "revolutionary-day-choices", run: revolutionaryDayChoices, focused: true },
-  { name: "revolutionary-registration", run: revolutionaryRegistration, focused: true },
   { name: "load and identity", run: legacyLoadAndIdentity, focused: false },
   { name: "fallback matrix", run: legacyFallbackMatrix, focused: false },
   { name: "demo isolation", run: legacyDemoIsolation, focused: false },
@@ -2540,6 +2538,8 @@ export const browserCases: BrowserCase[] = [
   { name: "no-beta-labels", run: officialScriptsAreNotBeta, focused: true },
   { name: "community-scenarios-setup", run: communityScenariosSetup, focused: true },
   { name: "community-scenarios-sheet", run: communityScenariosSheet, focused: true },
+  { name: "revolutionary-day-choices", run: revolutionaryDayChoices, focused: true },
+  { name: "revolutionary-registration", run: revolutionaryRegistration, focused: true },
   { name: "alvsal-setup", run: alVsAlScenarioPersists, focused: true },
   { name: "alvsal-surfaces-bag", run: alVsAlSurfacesBag, focused: true },
   { name: "alvsal-surfaces-home", run: alVsAlSurfacesHome, focused: true },
