@@ -7677,6 +7677,41 @@
       "name": "v1.0.0 Al-Hadikhia: recorded poisoned deaths stay in the old journal"
     },
     {
+      "key": "src/core/engine/revolutionary.test.ts::Comrade Demon permits only an explicitly chosen good+Spy pairing",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "Comrade Demon permits only an explicitly chosen good+Spy pairing"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::Dreamer uses one explicitly chosen Revolutionary registration without weakening correct answers",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "Dreamer uses one explicitly chosen Revolutionary registration without weakening correct answers"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::Empath registration changes only the chosen observation and is consumed atomically",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "Empath registration changes only the chosen observation and is consumed atomically"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::imported generic Revolutionary script keeps its Fabled identity but rejects good+Spy exception",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "imported generic Revolutionary script keeps its Fabled identity but rejects good+Spy exception"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::Noble may spend Revolutionary registration only on a valid one-evil trio",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "Noble may spend Revolutionary registration only on a valid one-evil trio"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::Revolutionary deal constrains random role assignments and preserves pair adjacency",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "Revolutionary deal constrains random role assignments and preserves pair adjacency"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::Revolutionary requires consent and circular adjacency, and forbids cross-alignment assignments",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "Revolutionary requires consent and circular adjacency, and forbids cross-alignment assignments"
+    },
+    {
       "key": "src/core/engine/setup.test.ts::a bluff shuffle with too few eligible roles rejects without changing either list (BMR-LUNATIC-01)",
       "file": "src/core/engine/setup.test.ts",
       "name": "a bluff shuffle with too few eligible roles rejects without changing either list (BMR-LUNATIC-01)"

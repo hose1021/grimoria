@@ -6,6 +6,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Record a consenting adjacent Revolutionary pair in preparation, constrain the deal to their chosen registration conditions, and let the Storyteller spend a verified once-per-game registration for supported information observations. Earlier journals remain unchanged. Other Revolutionary interactions still require Storyteller handling.
+
 ## [1.2.0] - 2026-12-26
 
 ### Added

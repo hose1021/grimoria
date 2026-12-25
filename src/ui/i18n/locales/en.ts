@@ -1451,6 +1451,21 @@ export default {
   "tab.random": "Random",
   "bag.roleOutside": "This role is not in the script. Switch to Custom to use it.",
   "bag.poolEmpty": "The custom pool is empty. Add at least five roles.",
+  revolutionarySetup: "Revolutionary",
+  revolutionarySetupHint:
+    "Choose adjacent seats and confirm both players consent before dealing. The pair is announced to the group.",
+  revolutionaryPair: "Adjacent pair",
+  revolutionaryConsent: "Both players consent",
+  revolutionarySpyOption: "Comrade Demon: good player + Spy registering good",
+  revolutionaryRemove: "Remove pair",
+  revolutionaryConfirm: "Confirm pair",
+  revolutionaryRegistration: "Revolutionary false registration (once per game)",
+  revolutionaryNoRegistration: "No false registration",
+  revolutionaryManualRemaining:
+    "Automatic registration is currently supported for Dreamer, Empath, Noble, prepared information and Moonchild. Resolve other Revolutionary interactions manually.",
+  "error.revolutionary-pair": "Choose two adjacent consenting players.",
+  "error.revolutionary-deal": "The chosen bag cannot supply the declared pair.",
+  "error.revolutionary-registration": "This registration is not legal for the current observation.",
   "bag.poolHint":
     "Pool editing: click a role to add or remove it from the pool. The bag can use only pool roles.",
   "bag.editPool": "Edit pool",

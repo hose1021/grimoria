@@ -107,6 +107,7 @@ export interface ScriptInput {
 }
 
 export interface BagPatch {
+  revolutionary?: { pair: [string, string]; consentConfirmed: true; spyAsGood?: true } | null;
   script?: ScriptInput;
   count?: number;
   resetRoster?: boolean;
@@ -223,7 +224,7 @@ export interface CommandPayloads {
   amnesiacGuess: { playerId: string; guess: string; accuracy: AmnesiacAccuracy };
   savantVisit: { playerId: string } & SavantDelivery;
   recordAbnormal: { playerId: string; reason: string };
-  moonchildChoice: { targetId: string };
+  moonchildChoice: { targetId: string; revolutionaryRegistration?: string };
   recordKlutzChoice: { targetId: string; playerId?: string };
   recordKlutzHistory: { playerId: string; targetId: string };
   tinkerDeath: { playerId: string };
@@ -389,7 +390,7 @@ export const PAYLOAD_SCHEMA = {
     truth: requiredString,
   },
   recordAbnormal: { playerId: requiredString, reason: requiredString },
-  moonchildChoice: { targetId: requiredString },
+  moonchildChoice: { targetId: requiredString, revolutionaryRegistration: string },
   recordKlutzChoice: { targetId: requiredString, playerId: string },
   recordKlutzHistory: { playerId: requiredString, targetId: requiredString },
   tinkerDeath: { playerId: requiredString },

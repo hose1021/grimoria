@@ -1298,7 +1298,7 @@ export function svInfoForStep(
             infoKind: "dreamer",
             legacyDreamer,
             targetIds,
-            registrations: {},
+            registrations: options.registrations || {},
             impaired,
             at: currentAt(state),
             rulesetVersion: version,

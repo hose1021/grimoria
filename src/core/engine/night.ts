@@ -1,3 +1,5 @@
+import { revolutionaryRegistrationError, spendRevolutionaryRegistration } from "./revolutionary.ts";
+import { alignmentOf } from "./information-facts.ts";
 import type { DeadAt, GameState, NightStep, Player, RoleId } from "../model/types.ts";
 import {
   caseForStep,
@@ -815,6 +817,15 @@ export function completeStep(
   const at = nightAt(state);
   const actor = (step.actorId ? playerById(state, step.actorId) : null) as Player;
   let targets = Array.isArray(options.targetIds) ? options.targetIds.map(String) : [];
+  const revolutionaryError = revolutionaryRegistrationError(
+    state,
+    step,
+    targets,
+    options.registrations,
+    ports.rulesetVersion,
+  );
+  if (revolutionaryError)
+    return { ok: false, errorCode: "error.revolutionary-registration", error: revolutionaryError };
   if (step.roleId === "moonchild") {
     // The public choice made when the Moonchild died is the only legal target.
     // A missing target reuses the record; a different one is a rejection.
@@ -894,6 +905,19 @@ export function completeStep(
   }
   if (step.roleId === "noble" && step.kind === "role" && targets.length !== 3) {
     return { ok: false, errorCode: "error.39", error: "Выберите трёх игроков." };
+  }
+  if (
+    step.roleId === "noble" &&
+    Object.values(options.registrations ?? {}).some((value) => value.startsWith("rev:")) &&
+    targets.filter(
+      (id) => alignmentOf(state, playerById(state, id), options.registrations) === "evil",
+    ).length !== 1
+  ) {
+    return {
+      ok: false,
+      errorCode: "error.revolutionary-registration",
+      error: "Среди выбранных должен регистрироваться злым ровно один игрок.",
+    };
   }
   // Bad Moon Rising target text: Sailor r3311 and Devil's Advocate r3278 choose
   // an alive/living player, Chambermaid r3310 chooses 2 alive players (not
@@ -1383,6 +1407,7 @@ export function finishStep(
 ) {
   step.targetIds = targets.slice();
   step.registrations = options.registrations || {};
+  spendRevolutionaryRegistration(state, step, step.registrations, ports.rulesetVersion);
   if (step.roleId === "sage" && step.sv) recordSageRecluseRegistration(state, step);
   if (Object.keys(step.registrations).length) {
     recordHostChoice(

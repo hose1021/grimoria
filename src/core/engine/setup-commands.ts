@@ -16,6 +16,8 @@ import {
   requiredBluffs,
   roleTeam,
 } from "../model/rules.ts";
+import { supportsRevolutionary } from "./command-versions.ts";
+import { hasRevolutionary, validRevolutionaryPair, adjacentPair } from "../model/revolutionary.ts";
 import { scriptRoleTeam } from "../model/scripts.ts";
 import { autoSecrets, dealGame } from "./setup.ts";
 import { startNight } from "./night.ts";
@@ -69,7 +71,7 @@ function scriptTeamOf(state: GameState) {
   };
 }
 
-function normalizeScript(script: unknown) {
+function normalizeScript(script: unknown, version?: string) {
   if (!script || typeof script !== "object")
     return { ok: false, errorCode: "error.script", error: "Некорректный сценарий." };
   const value = script as Record<string, unknown>;
@@ -185,6 +187,11 @@ function normalizeScript(script: unknown) {
     roles: unique,
     ...(hasCharacters ? { characters } : {}),
     ...(travellers.length ? { travellers } : {}),
+    ...(supportsRevolutionary(version) &&
+    Array.isArray(value.fabled) &&
+    value.fabled.includes("revolutionary")
+      ? { fabled: ["revolutionary"] }
+      : {}),
     ...(typeof value.rulesetRevision === "string"
       ? { rulesetRevision: value.rulesetRevision }
       : {}),
@@ -370,7 +377,7 @@ export function bagUpdate(
   }
 
   if (patch.script) {
-    const normalized = normalizeScript(patch.script);
+    const normalized = normalizeScript(patch.script, ports.rulesetVersion);
     if (!normalized.ok) return normalized;
     if (!normalized.script)
       return { ok: false, errorCode: "error.script", error: "Некорректный сценарий." };
@@ -484,6 +491,27 @@ export function bagUpdate(
   }
   if (patch.evilTwinGoodId !== undefined) state.setup.evilTwinGoodId = patch.evilTwinGoodId;
 
+  if (supportsRevolutionary(ports.rulesetVersion)) {
+    if (!hasRevolutionary(state.script)) delete state.setup.revolutionary;
+    if (patch.revolutionary !== undefined) {
+      if (patch.revolutionary === null) delete state.setup.revolutionary;
+      else if (
+        !validRevolutionaryPair(patch.revolutionary, state.order, state.script) ||
+        "spent" in patch.revolutionary
+      ) {
+        return {
+          ok: false,
+          errorCode: "error.revolutionary-pair",
+          error: "Выберите двух соседей, подтвердивших согласие.",
+        };
+      } else
+        state.setup.revolutionary = {
+          pair: [...patch.revolutionary.pair],
+          consentConfirmed: true,
+          ...(patch.revolutionary.spyAsGood ? { spyAsGood: true } : {}),
+        };
+    }
+  }
   normalizeBag(state);
   if (patch.shuffleBluffs !== undefined) {
     const recipient = patch.shuffleBluffs;
@@ -544,6 +572,16 @@ export function setOrder(
       error: "Порядок мест должен содержать каждого игрока один раз.",
     };
   }
+  if (
+    supportsRevolutionary(ports.rulesetVersion) &&
+    state.setup.revolutionary &&
+    !adjacentPair(order, state.setup.revolutionary.pair)
+  )
+    return {
+      ok: false,
+      errorCode: "error.revolutionary-pair",
+      error: "Революционеры должны сидеть рядом.",
+    };
   state.order = order;
   // `seat` mirrors the order: validateState and importGame require it, so an
   // unsynced reorder would save a game that cannot be loaded back.

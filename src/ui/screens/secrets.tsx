@@ -599,6 +599,11 @@ export function SecretsScreen() {
       held,
       scriptRoles: state.script?.roles ?? [],
       pairRoles: pairPlayers.map((player) => player && player.roleId),
+      revolutionaryCandidate: Boolean(
+        state.setup.revolutionary &&
+        !state.setup.revolutionary.spent &&
+        pairOf(roleId).some((id) => state.setup.revolutionary?.pair.includes(id)),
+      ),
     });
     // The zero is a shaped answer only the Librarian gives, and a Drunk shown
     // the Librarian may be told it as false information. A stored zero stays

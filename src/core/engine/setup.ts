@@ -13,6 +13,12 @@ import { scriptRunsAutomatically } from "../model/script-definition.ts";
 import { scriptRoleTeam, scriptHasCharacters } from "../model/scripts.ts";
 import type { SetupProblem } from "../model/rules.ts";
 import { orderedPlayers, playerById, realTeamOf } from "../model/state.ts";
+import { supportsRevolutionary } from "./command-versions.ts";
+import {
+  arrangeRevolutionaryDeal,
+  eligibleRevolutionaryRoles,
+  validRevolutionaryPair,
+} from "../model/revolutionary.ts";
 import { lilMonstaInPlay } from "../model/lilmonsta.ts";
 
 import { addLog } from "./context.ts";
@@ -28,6 +34,7 @@ export function setupErrors(state: GameState): SetupProblem[] {
       ? team
       : null;
   };
+  const pair = state.setup.revolutionary;
   const errors = bagErrors({
     count: state.setup.count,
     roles: state.setup.roles,
@@ -44,6 +51,18 @@ export function setupErrors(state: GameState): SetupProblem[] {
       state.script.roles.includes("lilmonsta"),
     teamOf,
   });
+  if (
+    pair &&
+    (!validRevolutionaryPair(pair, state.order, state.script) ||
+      !state.setup.roles.some((a) =>
+        state.setup.roles.some((b) => eligibleRevolutionaryRoles(state, a, b)),
+      ))
+  ) {
+    errors.push({
+      code: "revolutionary-deal",
+      message: "Выберите допустимый состав для пары Революционеров.",
+    });
+  }
   if (
     isMixedEdition(state.script.roles) &&
     !isManualScript(state.script) &&
@@ -195,28 +214,38 @@ export function secretsErrors(state: GameState): SetupProblem[] {
     const pairPlayers = pairInfo.pair.map((id) => playerById(state, id));
     // A shown character that is not in play is legal when a Spy registers as
     // it (Townsfolk or Outsider) or a Recluse registers as a Minion.
-    const registering = pairPlayers.some(
-      (player) =>
-        player &&
-        (infoTeam === "townsfolk" || infoTeam === "outsider"
-          ? player.roleId === "spy"
-          : infoTeam === "minion"
-            ? player.roleId === "recluse"
-            : false),
+    const revolutionaryChoice = Boolean(
+      state.setup.revolutionary &&
+      !state.setup.revolutionary.spent &&
+      state.script.roles.includes(pairInfo.roleId) &&
+      pairInfo.pair.some((id) => state.setup.revolutionary?.pair.includes(id)),
     );
+    const registering =
+      revolutionaryChoice ||
+      pairPlayers.some(
+        (player) =>
+          player &&
+          (infoTeam === "townsfolk" || infoTeam === "outsider"
+            ? player.roleId === "spy"
+            : infoTeam === "minion"
+              ? player.roleId === "recluse"
+              : false),
+      );
     if (!state.setup.roles.includes(pairInfo.roleId) && !registering) {
       errors.push({
         code: "info-inplay-" + roleId,
         message: label + ": выбранная роль должна быть в игре.",
       });
     }
-    const includesTrue = pairPlayers.some(
-      (player) =>
-        player &&
-        (player.roleId === pairInfo.roleId ||
-          ((infoTeam === "townsfolk" || infoTeam === "outsider") && player.roleId === "spy") ||
-          (infoTeam === "minion" && player.roleId === "recluse")),
-    );
+    const includesTrue =
+      revolutionaryChoice ||
+      pairPlayers.some(
+        (player) =>
+          player &&
+          (player.roleId === pairInfo.roleId ||
+            ((infoTeam === "townsfolk" || infoTeam === "outsider") && player.roleId === "spy") ||
+            (infoTeam === "minion" && player.roleId === "recluse")),
+      );
     if (!includesTrue) {
       errors.push({
         code: "info-true-" + roleId,
@@ -367,6 +396,21 @@ export function dealGame(
     }
   }
 
+  const pair = supportsRevolutionary(ports.rulesetVersion) ? state.setup.revolutionary : undefined;
+  if (
+    pair &&
+    (!validRevolutionaryPair(pair, state.order, state.script) ||
+      (assignment
+        ? !eligibleRevolutionaryRoles(state, assignment[pair.pair[0]]!, assignment[pair.pair[1]]!)
+        : !arrangeRevolutionaryDeal(state, shuffled)))
+  ) {
+    return {
+      ok: false,
+      errorCode: "error.revolutionary-deal",
+      error: "Невозможно раздать Революционерам согласованные стороны.",
+    };
+  }
+  if (pair) delete pair.spent;
   orderedPlayers(state).forEach((player, index) => {
     const roleId = assignment ? assignment[player.id] : shuffled[index];
     const shown =

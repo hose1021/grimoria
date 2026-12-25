@@ -477,7 +477,8 @@ const COMMANDS = {
       recordAbnormal(state, payload.playerId, payload.reason, ports),
   },
   moonchildChoice: {
-    apply: (state, payload, ports) => moonchildChoice(state, payload.targetId, ports),
+    apply: (state, payload, ports) =>
+      moonchildChoice(state, payload.targetId, ports, payload.revolutionaryRegistration),
   },
   recordKlutzChoice: {
     apply: (state, payload, ports) =>

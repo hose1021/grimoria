@@ -1,3 +1,7 @@
+import {
+  decodeRevolutionaryRegistration,
+  encodeRevolutionaryRegistration,
+} from "../../../core/model/revolutionary.ts";
 // The phase cards: night, day, deal/setup and the over/review card. Each card
 // reads the published state and the draft hook; it keeps no state of its own.
 import {
@@ -28,6 +32,7 @@ import {
   orderedPlayers,
   playerById,
   registersAlive,
+  realTeamOf,
 } from "../../../core/model/state.ts";
 import { stepReveal } from "../../../core/model/reveal.ts";
 import { ALL_ROLES, isManualScript } from "../../../core/model/rules.ts";
@@ -607,31 +612,79 @@ function RegistrationStep({
   return (
     <div className="mb-2 grid gap-1">
       <span className="label">{t("registration")}</span>
-      {registrationChoices.map(({ player, value }) => (
-        <label key={player.id} className={CHECK}>
-          <input
-            type="checkbox"
-            className="mt-0.5"
-            data-reg={step.key}
-            data-reg-player={player.id}
-            data-reg-value={value}
-            checked={registrations[player.id] === value}
-            onChange={(event) => setReg(player.id, value, event.target.checked)}
-          />
-          <span>
-            {step.roleId === "balloonist"
-              ? t("ui.registerType", { type: t(value) })
-              : t(
-                  value === "good"
-                    ? "ui.spyGood"
-                    : value === "demon"
-                      ? "recluseDemon"
-                      : "recluseEvil",
-                )}{" "}
-            — {displayName(player, t)}
-          </span>
-        </label>
-      ))}
+      {registrationChoices
+        .filter(({ value }) => !value.startsWith("rev:"))
+        .map(({ player, value }) => (
+          <label key={player.id} className={CHECK}>
+            <input
+              type="checkbox"
+              className="mt-0.5"
+              data-reg={step.key}
+              data-reg-player={player.id}
+              data-reg-value={value}
+              checked={registrations[player.id] === value}
+              onChange={(event) => setReg(player.id, value, event.target.checked)}
+            />
+            <span>
+              {step.roleId === "balloonist"
+                ? t("ui.registerType", { type: t(value) })
+                : t(
+                    value === "good"
+                      ? "ui.spyGood"
+                      : value === "demon"
+                        ? "recluseDemon"
+                        : "recluseEvil",
+                  )}{" "}
+              — {displayName(player, t)}
+            </span>
+          </label>
+        ))}
+      {[
+        ...new Set(
+          registrationChoices
+            .filter((choice) => choice.value.startsWith("rev:"))
+            .map((choice) => choice.player.id),
+        ),
+      ].map((id) => {
+        const items = registrationChoices.filter(
+          (choice) => choice.player.id === id && choice.value.startsWith("rev:"),
+        );
+        const chosen = registrations[id]?.startsWith("rev:") ? registrations[id] : "";
+        return (
+          <label key={"rev-" + id} className={FIELD_BOX}>
+            <span className="label">
+              {t("revolutionaryRegistration")} — {displayName(items[0]!.player, t)}
+            </span>
+            <select
+              className="field"
+              data-revolutionary-registration={id}
+              value={chosen}
+              onChange={(event) => {
+                const next = Object.fromEntries(
+                  Object.entries(registrations).filter(([, value]) => !value.startsWith("rev:")),
+                );
+                if (event.target.value) next[id] = event.target.value;
+                drafts.putRegistrations(draftKey, next);
+              }}
+            >
+              <option value="">{t("revolutionaryNoRegistration")}</option>
+              {items.map(({ value }) => {
+                const rev = decodeRevolutionaryRegistration(value)!;
+                return (
+                  <option key={value} value={value}>
+                    {[
+                      rev.roleId ? roleNameOf(rev.roleId, ports.roles.byId) : null,
+                      rev.alignment ? t(rev.alignment) : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" / ")}
+                  </option>
+                );
+              })}
+            </select>
+          </label>
+        );
+      })}
     </div>
   );
 }
@@ -2329,6 +2382,11 @@ function MoonchildPanel({ view }: { view: TableView }) {
   const { state, drafts, ports, actions } = view;
   const t = ports.strings.t;
   const moonchild = moonchildProjection(state);
+  const [revTarget, setRevTarget] = useState("");
+  const revChoice =
+    state.setup.revolutionary &&
+    !state.setup.revolutionary.spent &&
+    state.setup.revolutionary.pair.includes(drafts.moonchildTarget);
   if (!moonchild) return null;
   return (
     <div className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5">
@@ -2358,12 +2416,37 @@ function MoonchildPanel({ view }: { view: TableView }) {
           data-act="moonchild-choice"
           onClick={() => {
             if (!drafts.moonchildTarget) return;
-            actions.run({ type: "moonchildChoice", payload: { targetId: drafts.moonchildTarget } });
+            const target = playerById(state, drafts.moonchildTarget);
+            const chosen = revChoice && revTarget === drafts.moonchildTarget && target;
+            actions.run({
+              type: "moonchildChoice",
+              payload: {
+                targetId: drafts.moonchildTarget,
+                ...(chosen
+                  ? {
+                      revolutionaryRegistration: encodeRevolutionaryRegistration(
+                        null,
+                        realTeamOf(target) === "good" ? "evil" : "good",
+                      ),
+                    }
+                  : {}),
+              },
+            });
           }}
         >
           {t("recordChoice")}
         </button>
       </div>
+      {revChoice ? (
+        <label className={CHECK}>
+          <input
+            type="checkbox"
+            checked={revTarget === drafts.moonchildTarget}
+            onChange={(event) => setRevTarget(event.target.checked ? drafts.moonchildTarget : "")}
+          />
+          {t("revolutionaryRegistration")}
+        </label>
+      ) : null}
     </div>
   );
 }

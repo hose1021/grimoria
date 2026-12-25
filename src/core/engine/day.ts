@@ -1,3 +1,5 @@
+import { decodeRevolutionaryRegistration } from "../model/revolutionary.ts";
+import { supportsRevolutionary } from "./command-versions.ts";
 import type {
   ArtistAnswer,
   DeadAt,
@@ -768,6 +770,7 @@ export function moonchildChoice(
   state: GameState,
   targetId: string,
   ports: CommandExecutionContext = systemPorts,
+  revolutionaryRegistration?: string,
 ) {
   const guard = lifecycleGuard(state, "moonchildChoice");
   if (guard) return guard;
@@ -786,6 +789,32 @@ export function moonchildChoice(
     : Boolean(target && target.alive);
   if (!target || !targetAlive)
     return { ok: false, errorCode: "error.31", error: "Цель должна быть живой." };
+  let registeredTeam = realTeamOf(target);
+  if (revolutionaryRegistration !== undefined) {
+    const pair = state.setup.revolutionary;
+    const override = decodeRevolutionaryRegistration(revolutionaryRegistration);
+    if (
+      !supportsRevolutionary(ports.rulesetVersion) ||
+      !pair ||
+      pair.spent ||
+      !pair.pair.includes(target.id) ||
+      !override?.alignment ||
+      override.alignment === registeredTeam ||
+      (override.roleId &&
+        (!state.script.roles.includes(override.roleId) || override.roleId === target.roleId))
+    )
+      return {
+        ok: false,
+        errorCode: "error.revolutionary-registration",
+        error: "Эта регистрация не относится к выбору Дитя Луны.",
+      };
+    registeredTeam = override.alignment;
+    pair.spent = {
+      playerId: target.id,
+      observation: "moonchild:" + moonchild.id + ":" + state.day.number,
+      value: revolutionaryRegistration,
+    };
+  }
   moonchild.used = moonchild.used || {};
   moonchild.used.moonchildTarget = target.id;
   // Moonchild r3281: only the choice-time alignment is stored. Impairment is
@@ -793,7 +822,7 @@ export function moonchildChoice(
   // kills when the Moonchild is sober and healthy then.
   // Moonchild r3281: the choice-time alignment decides, even if the Goon turns
   // evil before the curse resolves.
-  moonchild.used.moonchildTargetEvil = realTeamOf(target) === "evil";
+  moonchild.used.moonchildTargetEvil = registeredTeam === "evil";
   addLog(
     state,
     {

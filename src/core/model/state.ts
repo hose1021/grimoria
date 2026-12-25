@@ -28,6 +28,7 @@ import {
   troubleBrewingScript,
 } from "./scripts.ts";
 import { scriptRunsAutomatically } from "./script-definition.ts";
+import { decodeRevolutionaryRegistration, validRevolutionaryPair } from "./revolutionary.ts";
 import { effectGraph } from "./effect-graph.ts";
 import type { ClockPort } from "./ports.ts";
 import { systemPorts } from "./ports.ts";
@@ -227,6 +228,7 @@ export function setRoster(state: GameState, count: number): GameState {
   if (state.setup.lunaticBluffs !== undefined) state.setup.lunaticBluffs = [];
   state.setup.godfatherOutsider = 1;
   delete state.setup.balloonistOutsider;
+  delete state.setup.revolutionary;
   state.setup.grandmotherId = null;
   delete state.setup.bountyHunterEvilId;
   delete state.setup.marionetteShownId;
@@ -971,6 +973,27 @@ function validateStateStructure(value: unknown): string[] {
   if (!object(setup)) errors.push("Missing setup.");
   else {
     check(setup.count === order.length, "Invalid player count.");
+    if (setup.revolutionary !== undefined) {
+      const pair = setup.revolutionary;
+      check(
+        validRevolutionaryPair(pair, order, script as unknown as Script),
+        "Invalid Revolutionary pair.",
+      );
+      if (object(pair)) {
+        const spent = pair.spent;
+        check(
+          spent === undefined ||
+            (object(spent) &&
+              Array.isArray(pair.pair) &&
+              pair.pair.includes(spent.playerId) &&
+              typeof spent.observation === "string" &&
+              spent.observation.length > 0 &&
+              typeof spent.value === "string" &&
+              decodeRevolutionaryRegistration(spent.value) !== null),
+          "Invalid Revolutionary spent observation.",
+        );
+      }
+    }
     for (const key of ["roles", "bluffs"])
       check(Array.isArray(setup[key]) && setup[key].every(inScript), "Invalid setup " + key + ".");
     if (Array.isArray(setup.roles))

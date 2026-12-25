@@ -150,6 +150,7 @@ function preparedInfo(
   possible: readonly InformationValue[],
   zeroAnswered: boolean,
   version: string | undefined,
+  registrations: Registrations = {},
 ): InfoResult {
   const setup = state.setup.info[roleId];
   // The players a false answer points at until the host chooses: the first
@@ -230,7 +231,9 @@ function preparedInfo(
   const shownRoleStillPossible =
     !impaired &&
     (!pairHasPlayers ||
-      pairInfo.pair.some((id) => characterChoices(state, id).includes(pairInfo.roleId as RoleId)));
+      pairInfo.pair.some((id) =>
+        characterChoices(state, id, false, registrations).includes(pairInfo.roleId as RoleId),
+      ));
   if (!impaired && !shownRoleStillPossible) {
     return { kind: "one-of-two", missing: true, needsChoice: true };
   }
@@ -305,6 +308,7 @@ export function moduleInfoForStep(
       // its answer, so its journal replays as written.
       decision.orZero === true || answersZeroForAnyRole(ports.rulesetVersion),
       ports.rulesetVersion,
+      options.registrations || step.registrations || {},
     );
   }
   if (decision?.kind !== "answer") {
