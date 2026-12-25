@@ -3054,7 +3054,7 @@ test("a manual correction cannot write a second living holder to disk (#909)", (
   assert.equal(storage.backupText, null);
 });
 
-test("Revolutionary pair and one-time registration persist through undo, redo, reload and import (#956)", () => {
+test("Revolutionary pair and one-time registration persist through undo, redo, reload and imported saves (#956)", () => {
   const { game, storage } = store();
   const assignment = { "1": "noble", "2": "empath", "3": "dreamer", "4": "spy", "5": "pukka" };
   const send = (input: Parameters<GameStore["prepare"]>[0]) => {

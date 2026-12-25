@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "47844a8646ed1e8ad3a0bd410d5c4ee8aae9c26c",
+  "commit": "bfcd07250f225ba28ecdeeb23aad606d51882593",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",

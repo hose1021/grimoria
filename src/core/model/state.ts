@@ -982,15 +982,12 @@ function validateStateStructure(value: unknown): string[] {
       setup.revolutionaryManual === undefined ||
         (setup.revolutionaryManual === true &&
           setup.revolutionary === undefined &&
-          hasRevolutionary(script as unknown as Script)),
+          hasRevolutionary(script)),
       "Invalid manual Revolutionary choice.",
     );
     if (setup.revolutionary !== undefined) {
       const pair = setup.revolutionary;
-      check(
-        validRevolutionaryPair(pair, order, script as unknown as Script),
-        "Invalid Revolutionary pair.",
-      );
+      check(validRevolutionaryPair(pair, order, script), "Invalid Revolutionary pair.");
       if (object(pair)) {
         const spent = pair.spent;
         check(

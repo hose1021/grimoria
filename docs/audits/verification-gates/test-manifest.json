@@ -2882,9 +2882,9 @@
       "name": "replaceState with the live state object keeps the game instead of emptying it"
     },
     {
-      "key": "src/application/store/create-game-store.test.ts::Revolutionary pair and one-time registration persist through undo, redo, reload and import (#956)",
+      "key": "src/application/store/create-game-store.test.ts::Revolutionary pair and one-time registration persist through undo, redo, reload and imported saves (#956)",
       "file": "src/application/store/create-game-store.test.ts",
-      "name": "Revolutionary pair and one-time registration persist through undo, redo, reload and import (#956)"
+      "name": "Revolutionary pair and one-time registration persist through undo, redo, reload and imported saves (#956)"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::storage denying reads cannot overwrite an unread save even if writes are available",

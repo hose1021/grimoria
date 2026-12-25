@@ -1,19 +1,25 @@
-import type { Alignment, GameState, RevolutionaryPair, RoleId, Script } from "./types.ts";
+import type { Alignment, GameState, RevolutionaryPair, RoleId } from "./types.ts";
 import { COMRADE_DEMON_ROLES, scriptRoleTeam } from "./scripts.ts";
 
 /** Automatic Revolutionary play is certified only for the exact bundled roster. */
-export function automaticRevolutionary(script: Script): boolean {
-  return Boolean(
-    script &&
+export function automaticRevolutionary(value: unknown): boolean {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const script = value as Record<string, unknown>;
+  const roles = script.roles;
+  return (
     script.id === "comradedemon" &&
-    script.roles.length === COMRADE_DEMON_ROLES.length &&
-    COMRADE_DEMON_ROLES.every((role) => script.roles.includes(role)),
+    Array.isArray(roles) &&
+    roles.length === COMRADE_DEMON_ROLES.length &&
+    COMRADE_DEMON_ROLES.every((role) => roles.includes(role))
   );
 }
 /** The bundled script's identity is supported even in imported pre-Fabled metadata. */
-export function hasRevolutionary(script: Script): boolean {
-  return Boolean(
-    script && (script.id === "comradedemon" || script.fabled?.includes("revolutionary")),
+export function hasRevolutionary(value: unknown): boolean {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const script = value as Record<string, unknown>;
+  return (
+    script.id === "comradedemon" ||
+    (Array.isArray(script.fabled) && script.fabled.includes("revolutionary"))
   );
 }
 
@@ -27,7 +33,7 @@ export function adjacentPair(order: readonly string[], pair: readonly string[]):
 export function validRevolutionaryPair(
   value: unknown,
   order: readonly string[],
-  script: Script,
+  script: unknown,
 ): value is RevolutionaryPair {
   if (
     !value ||
