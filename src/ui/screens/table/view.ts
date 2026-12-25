@@ -18,13 +18,15 @@ export interface TableActions {
   undo(): void;
   redo(): void;
   closeOverlay(): void;
+  /** Only the Storyteller's explicit return clears the private table latch. */
+  returnHandoff(): void;
   /** Closes the role card back to the overlay it opened from. */
   closeRole(): void;
   openRole(id: string): void;
   /** Opens the private full-screen role card of one player. */
   openPlayerCard(id: string): void;
   openInfo(key: string): void;
-  /** Closes the information card and returns to the step sheet. */
+  /** Covers the information card until the Storyteller confirms return. */
   closeInfo(): void;
   openCorrection(playerId: string, kind?: "alive" | "twin"): void;
   /** Selects or deselects a target on the table for the current night step. */

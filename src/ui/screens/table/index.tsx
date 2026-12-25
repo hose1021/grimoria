@@ -57,7 +57,7 @@ export function TableScreen() {
   const [restoredDraft] = useState(() =>
     stepDraftKey ? readStepDraft(ports.prefs.read, stepDraftKey) : null,
   );
-  const drafts = useTableDrafts(guidedPreference, restoredDraft);
+  const drafts = useTableDrafts(guidedPreference, restoredDraft, ports.router.tableHandoffActive());
   // A day, over or setup table has no live night step: a stored or in-memory
   // draft left by an older step must not outlive it.
   useEffect(() => {
@@ -85,6 +85,7 @@ export function TableScreen() {
   const [dismissedDawn, setDismissedDawn] = useState<Set<string>>(() => new Set());
   const returnFocus = useRef<HTMLElement | null>(null);
   const hadOverlay = useRef(false);
+  const returnAfterHandoff = useRef<{ overlay: "step" | "barberHost"; key: string } | null>(null);
 
   // An import, a fresh game, a new day or a phase change must not reuse the
   // previous execution target or its survival flag. The key moves with the
@@ -96,10 +97,14 @@ export function TableScreen() {
   }, [state.createdAt, dayKey, drafts.setExecuteTarget, drafts.setExecuteSurvives]);
 
   const resetOverlay = drafts.closeOverlay;
-  const closeOverlay = useCallback(() => {
-    setHandoff(null);
-    resetOverlay();
-  }, [resetOverlay]);
+  const coverHandoff = useCallback(
+    (destination: typeof returnAfterHandoff.current = null) => {
+      returnAfterHandoff.current = destination;
+      setHandoff(null);
+      drafts.setOverlay("covered");
+    },
+    [drafts.setOverlay],
+  );
   const overlay = drafts.overlay;
   const isHandoff =
     overlay === "player" ||
@@ -108,6 +113,32 @@ export function TableScreen() {
     overlay === "reveal" ||
     overlay === "bluffs" ||
     overlay === "barberPrompt";
+  const closeOverlay = useCallback(() => {
+    if (overlay === "covered") return;
+    if (isHandoff || ports.router.tableHandoffActive()) {
+      coverHandoff();
+      return;
+    }
+    setHandoff(null);
+    resetOverlay();
+  }, [overlay, isHandoff, ports.router, coverHandoff, resetOverlay]);
+  useEffect(() => {
+    const interrupt = () => coverHandoff();
+    const onHidden = () => {
+      if (document.hidden && ports.router.tableHandoffActive()) interrupt();
+    };
+    const onPageHide = () => {
+      if (ports.router.tableHandoffActive()) interrupt();
+    };
+    const unsubscribe = ports.router.onTableHandoffInterrupt(interrupt);
+    document.addEventListener("visibilitychange", onHidden);
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      unsubscribe();
+      document.removeEventListener("visibilitychange", onHidden);
+      window.removeEventListener("pagehide", onPageHide);
+    };
+  }, [ports.router, coverHandoff]);
   // Replace the private view before React commits replacement content. Once
   // covered, even restoring the original game cannot reopen it on the device.
   if (
@@ -115,8 +146,7 @@ export function TableScreen() {
     (!handoff?.context ||
       handoff.context !== privateContext(state, overlay, handoff.key, handoff.barberDemonId))
   ) {
-    drafts.setOverlay("covered");
-    setHandoff(null);
+    coverHandoff();
   }
   if (overlay === "correction" && drafts.correction?.context !== correctionContext(state)) {
     closeOverlay();
@@ -199,6 +229,13 @@ export function TableScreen() {
   };
 
   const openHandoff = (kind: PrivateOverlay, key: string | null, demonId?: string) => {
+    // Arm the reload/history guard before any private content is mounted.
+    if (!ports.router.beginTableHandoff()) {
+      resetOverlay();
+      setRejection({ code: null, text: ports.strings.t("tableHandoffUnavailable") });
+      return;
+    }
+    returnAfterHandoff.current = null;
     captureFocus();
     // The store keeps the top-level state object across publications. Keep the
     // handed-out contents fixed while an unrelated save updates that object.
@@ -246,6 +283,29 @@ export function TableScreen() {
       closeOverlay();
     },
     closeOverlay,
+    returnHandoff: () => {
+      if (overlay !== "covered") return;
+      if (!ports.router.returnTableHandoff()) {
+        window.alert(ports.strings.t("tableHandoffUnavailable"));
+        return;
+      }
+      const destination = returnAfterHandoff.current;
+      returnAfterHandoff.current = null;
+      setHandoff(null);
+      resetOverlay();
+      if (
+        !state.winner &&
+        destination?.overlay === "step" &&
+        tableProjection(state).step?.key === destination.key
+      )
+        drafts.setOverlay("step");
+      if (
+        !state.winner &&
+        destination?.overlay === "barberHost" &&
+        barberPromptProjection(state, barberDemonId)?.stepKey === destination.key
+      )
+        drafts.setOverlay("barberHost");
+    },
     closeRole: () => {
       drafts.setOverlay(drafts.roleCardBack);
       drafts.setRoleCardBack(null);
@@ -266,9 +326,8 @@ export function TableScreen() {
       openHandoff("info", key);
     },
     closeInfo: () => {
-      setHandoff(null);
-      drafts.setInfoKey(null);
-      drafts.setOverlay("step");
+      if (handoff?.key) coverHandoff({ overlay: "step", key: handoff.key });
+      else coverHandoff();
     },
     openCorrection,
     selectSeat: (playerId) => {
@@ -331,10 +390,9 @@ export function TableScreen() {
       if (prompt) openHandoff("barberPrompt", prompt.stepKey, id);
     },
     closeBarberInvite: () => {
-      if (barberPromptProjection(state, barberDemonId)) {
-        setHandoff(null);
-        drafts.setOverlay("barberHost");
-      } else closeOverlay();
+      if (handoff?.key && barberPromptProjection(state, barberDemonId))
+        coverHandoff({ overlay: "barberHost", key: handoff.key });
+      else coverHandoff();
     },
     showReveal: (reveal) => {
       drafts.setReveal(reveal);

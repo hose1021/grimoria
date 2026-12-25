@@ -1623,6 +1623,9 @@ export default {
   "ui.zombuulExecution":
     "The Zombuul registers as dead: {names}. Check whether it still acts before the execution.",
   "winReason.demon-executed": "The Demon was executed.",
+  tableHandoffReturn: "I am the Storyteller, open the table",
+  tableHandoffUnavailable:
+    "The private card cannot be protected across reloads. Give the information aloud or restore browser storage access.",
   backToTableConfirm: "Back to the table",
   "ui.tinkerDecision": "Tinker decision",
   "ui.tinkerHint": "The Storyteller decides whether the Tinker dies tonight.",
