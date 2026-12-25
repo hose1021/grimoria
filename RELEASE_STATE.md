@@ -2,14 +2,14 @@
 
 Canonical handoff for the owner-controlled release. Updated 2026-12-26.
 
-## Grimoria 1.3.0 release handoff
+## Grimoria 1.4.0 release handoff
 
-- Published: Grimoria 1.3.0 is the target version for the owner-approved merge and Pages workflow; this entry is not deployment evidence.
-- Scope: bundled Comrade Demon Revolutionary pair and one-use registration workflow, Sentinel setup and effective bag counts, Lil' Monsta initial Marionette adjacency, Goblin nomination timing, Widow self-poison and permanent ability loss, Cannibal executee alignment, acquired Widow in Catfishing, dense mobile table labels and private handoff navigation. New games use ruleset `tb-bmr-snv-2026-12-25.23`; supported historical journals retain their original behavior. No new dependencies or save-format version bump; Revolutionary setup state is journal-backed. Generic custom Fabled and broader mixed-script acquisition/retention are deferred (#972, #973).
-- Baseline: Grimoria 1.2.0 was published on `main` at `c57046f1fa2a4ffa682726cb88c683320f47a664`, annotated tag `v1.2.0` (tag object `9207c3acad8d79b4bbb2187b3bf5f5b4bba51ff7`), the GitHub Release published 2026-12-25T20:24:31Z at https://github.com/hose1021/grimoria/releases/tag/v1.2.0, a successful Pages deployment from the same commit (run `51842458190`; deployed version `1.2.0` verified at https://hose1021.github.io/grimoria/), back-merged into `dev` by PR #951.
+- Published: Grimoria 1.4.0 is the target version for the owner-approved merge and Pages workflow; this entry is not deployment evidence.
+- Scope: gothic dark-ink palette across the app surfaces and brand assets: Woodcut Ink ground `#141112`, Parchment Bone type `#D4C2A3`, Rusted Iron edges and Affliction Red actions `#B62224`, with matching favicon, logo, app icons, manifest and theme metadata (#1007). No new dependencies, save schema or ruleset changes; layout, behavior and localization are unchanged.
+- Baseline: Grimoria 1.3.0 was deployed to Pages from `main` at `e57ecc500bef899db71560a53eedc9a6d7192273` (run `51860303723`; deployed version `1.3.0` verified at https://hose1021.github.io/grimoria/) and back-merged into `dev` at `b7cde78806a787a6dace423d375f15b7326df7d5`; its tag and GitHub Release were not published (#978). The latest published release is Grimoria 1.2.0 on `main` at `c57046f1fa2a4ffa682726cb88c683320f47a664`, annotated tag `v1.2.0` (tag object `9207c3acad8d79b4bbb2187b3bf5f5b4bba51ff7`), the GitHub Release published 2026-12-25T20:24:31Z at https://github.com/hose1021/grimoria/releases/tag/v1.2.0, a successful Pages deployment from the same commit (run `51842458190`; deployed version `1.2.0` verified at https://hose1021.github.io/grimoria/), back-merged into `dev` by PR #951.
 - Verification: see the release pull request for exact-head CI and review, and the Pages run for actual deployment. No new field trial, soak or cross-browser certification is claimed.
 
-## Release checklist 1.3.0
+## Release checklist 1.4.0
 
 - [x] Prepare version and changelog from the current dev.
 - [ ] Verify all ten required checks on the exact release pull request head.
