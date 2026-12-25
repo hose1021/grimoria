@@ -1,3 +1,4 @@
+import { goblinClaimCandidates } from "../../../core/model/goblin.ts";
 // The phase cards: night, day, deal/setup and the over/review card. Each card
 // reads the published state and the draft hook; it keeps no state of its own.
 import {
@@ -2089,15 +2090,8 @@ function GossipPanel({ view }: { view: TableView }) {
 function GoblinPanel({ view }: { view: TableView }) {
   const { state, ports, actions } = view;
   const t = ports.strings.t;
-  const goblin = orderedPlayers(state).find(
-    (player) =>
-      hasAbility(player, "goblin") &&
-      player.alive &&
-      player.used.goblinClaimDay !== state.day.number,
-  );
-  if (!goblin || state.day.execution || state.day.ended) return null;
-  return (
-    <div className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5">
+  return goblinClaimCandidates(state, true).map((goblin) => (
+    <div key={goblin.id} className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5">
       <span className="label">{t("goblinPanel")}</span>
       <p className={MUTED}>
         {displayName(goblin, t)}: {t("goblinHint")}
@@ -2106,12 +2100,20 @@ function GoblinPanel({ view }: { view: TableView }) {
         className="btn"
         type="button"
         data-act="goblin-claim"
-        onClick={() => actions.run({ type: "goblinClaim", payload: { playerId: goblin.id } })}
+        onClick={() =>
+          actions.run({
+            type: "goblinClaim",
+            payload: {
+              playerId: goblin.id,
+              externalNominationBeforeVoting: !state.day.activeNominationId,
+            },
+          })
+        }
       >
         {t("goblinClaim")}
       </button>
     </div>
-  );
+  ));
 }
 
 function JugglerPanel({

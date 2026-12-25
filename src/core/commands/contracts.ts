@@ -210,7 +210,7 @@ export interface CommandPayloads {
   endDay: Record<string, never>;
   useSlayer: { slayerId: string; targetId: string; options?: SlayerOptions };
   gossipStatement: { truth: boolean };
-  goblinClaim: { playerId: string };
+  goblinClaim: { playerId: string; externalNominationBeforeVoting?: boolean };
   jugglerGuess: {
     actorId?: string;
     guesses?: Array<{ playerId: string; roleId: string }>;
@@ -362,7 +362,7 @@ export const PAYLOAD_SCHEMA = {
   endDay: {},
   useSlayer: { slayerId: requiredString, targetId: requiredString, options: object },
   gossipStatement: { truth: ["boolean", true] },
-  goblinClaim: { playerId: requiredString },
+  goblinClaim: { playerId: requiredString, externalNominationBeforeVoting: boolean },
   jugglerGuess: { actorId: string, guesses: ["guess-array"], playerId: string, roleId: string },
   artistQuestion: {
     playerId: requiredString,

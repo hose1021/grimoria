@@ -53,7 +53,7 @@ function load(entry: { path: string }) {
 }
 
 test("new games combine the mixed-script and day-action fixes and keep earlier ruleset identities readable", () => {
-  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-25.1");
+  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-25.11");
   assert.equal(BORROWED_MINSTREL_RULESET_VERSION, "tb-bmr-snv-2026-12-11.1");
   assert.equal(JUGGLER_HOLDER_DAY_RULESET_VERSION, "tb-bmr-snv-2026-12-11");
   assert.equal(SAVANT_VISIT_HISTORY_RULESET_VERSION, "tb-bmr-snv-2026-12-10.1");
@@ -132,4 +132,56 @@ test("importing the ambiguous draft through a command rejects it and leaves the 
   assert.match(JSON.stringify(result), /tb-bmr-snv-2026-12-06\.11/);
   assert.deepEqual(canonicalState(live), before, "the live game is not replaced");
   assert.equal(readFileSync(ROOT + entry.path, "utf8"), incompatible, "the file is unchanged");
+});
+
+test("the actual isolated Goblin .2 journal is refused without rewriting the source or live game", () => {
+  const entry = MANIFEST.saves.find((save) => save.id === "goblin-isolated-25-2")!;
+  const { text, state } = load(entry);
+  assert.equal(state.players["5"].roleId, "marionette");
+  assert.equal(state.players["2"].used.lilmonstaHolder, true);
+  assert.ok(
+    state.journal?.entries.every((command) => command.rulesetVersion === entry.rulesetVersion),
+  );
+  const invalid = replay(state.journal!);
+  assert.equal(invalid.ok, false);
+  if (!invalid.ok) assert.match(invalid.error, /2026-12-25\.2/);
+  const live = createGame(8);
+  const before = canonicalState(live);
+  const result = applyCommand(live, {
+    id: "goblin-draft-import",
+    type: "importGame",
+    payload: { text },
+    at: "2030-01-01T00:00:00Z",
+    rulesetVersion: RULESET_VERSION,
+  });
+  assert.equal(result.status, "rejected");
+  assert.match(JSON.stringify(result), /2026-12-25\.2/);
+  assert.deepEqual(canonicalState(live), before);
+  assert.equal(readFileSync(ROOT + entry.path, "utf8"), text);
+});
+
+test("the actual isolated Goblin .8 late-claim journal is refused without rewriting the source or live game", () => {
+  const entry = MANIFEST.saves.find((save) => save.id === "goblin-isolated-25-8")!;
+  const { text, state } = load(entry);
+  assert.equal(state.day.voteCounts?.["1"], 3);
+  assert.equal(state.players["1"].used.goblinClaimDay, state.day.number);
+  assert.ok(
+    state.journal?.entries.every((command) => command.rulesetVersion === entry.rulesetVersion),
+  );
+  const invalid = replay(state.journal!);
+  assert.equal(invalid.ok, false);
+  if (!invalid.ok) assert.match(invalid.error, /2026-12-25\.8/);
+  const live = createGame(8);
+  const before = canonicalState(live);
+  const result = applyCommand(live, {
+    id: "goblin-draft-8-import",
+    type: "importGame",
+    payload: { text },
+    at: "2030-01-02T00:00:00Z",
+    rulesetVersion: RULESET_VERSION,
+  });
+  assert.equal(result.status, "rejected");
+  assert.match(JSON.stringify(result), /2026-12-25\.8/);
+  assert.deepEqual(canonicalState(live), before);
+  assert.equal(readFileSync(ROOT + entry.path, "utf8"), text);
 });

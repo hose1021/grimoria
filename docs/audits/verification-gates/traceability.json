@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "b91cff6757f0f5ee1627caf6a860d2faa2480ff8",
+  "commit": "a3a2ee987344cd3febd15cd3b85cb1d796f3b3d7",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",
@@ -12517,7 +12517,35 @@
       "engineTests": [
         {
           "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "A legacy recount and cancellation cannot reopen a current Goblin claim window"
+        },
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Cancelling a tracked nomination does not erase an external Goblin claim"
+        },
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Goblin active nomination cannot claim after host tally or cancelled recount"
+        },
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Goblin cannot claim after recording or resetting votes, and old journals keep their claim"
+        },
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
           "name": "Goblin claim followed by that day's execution wins for evil"
+        },
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Goblin external nomination claim is unavailable after a recorded tally"
+        },
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Goblin external nomination claim must be explicitly attested before recording votes"
+        },
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Goblin recount cancellation retains voting day, but the next day allows a fresh claim"
         }
       ],
       "engineLevels": [
@@ -37564,6 +37592,34 @@
         {
           "file": "src/core/engine/carousel-new-roles.test.ts",
           "name": "Goblin claim followed by that day's execution wins for evil"
+        },
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Goblin cannot claim after recording or resetting votes, and old journals keep their claim"
+        },
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Goblin external nomination claim must be explicitly attested before recording votes"
+        },
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Goblin external nomination claim is unavailable after a recorded tally"
+        },
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Goblin active nomination cannot claim after host tally or cancelled recount"
+        },
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Goblin recount cancellation retains voting day, but the next day allows a fresh claim"
+        },
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "Cancelling a tracked nomination does not erase an external Goblin claim"
+        },
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "A legacy recount and cancellation cannot reopen a current Goblin claim window"
         }
       ],
       "source": "registry"

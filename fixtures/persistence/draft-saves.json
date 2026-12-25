@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Draft journals captured from the original builds. A compatible entry replays to the same state in the full build. An incompatible entry shares a ruleset number with a different behavior; the import is refused with the .11 explanation and the source file is not rewritten. Nothing here is a released save.",
+  "note": "Captured draft journals. Compatible entries replay unchanged; incompatible .11 (December 6), isolated .25.2 and .25.8 journals are explicitly refused, never migrated or rewritten. Nothing here is a released save.",
   "saves": [
     {
       "id": "token-reveals-12-06",
@@ -49,6 +49,22 @@
       "capturedFrom": "37d0bf210c (#649)",
       "status": "compatible",
       "reason": "Private introductions from a newly corrected pair replay, including corrected stale cards."
+    },
+    {
+      "id": "goblin-isolated-25-2",
+      "path": "src/core/engine/fixtures/draft-goblin-isolated-25-2-game.json",
+      "rulesetVersion": "tb-bmr-snv-2026-12-25.2",
+      "capturedFrom": "434efa2fd6a7fb332d61fd5125632a1b1a324a79 (PR #963 isolated draft)",
+      "status": "incompatible",
+      "reason": "The standalone Goblin .2 allowed the first Lil Monsta holder on seat 2 while the Marionette was on seat 5. The cumulative .8 requires adjacency. Reject the unpublished isolated draft instead of reinterpreting its recorded choice."
+    },
+    {
+      "id": "goblin-isolated-25-8",
+      "path": "src/core/engine/fixtures/draft-goblin-isolated-25-8-game.json",
+      "rulesetVersion": "tb-bmr-snv-2026-12-25.8",
+      "capturedFrom": "91c87f8f203cf66c30ab3368945faf7dc84847d5 (PR #963 intermediate draft)",
+      "status": "incompatible",
+      "reason": "The active Goblin nomination already had a recorded tally of 3 votes, but .8 accepted its late claim. Corrected .11 rejects it; the isolated draft is not migrated."
     }
   ]
 }

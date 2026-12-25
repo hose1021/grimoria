@@ -33,6 +33,7 @@ import {
   seatOf,
 } from "../model/state.ts";
 
+import { goblinClaimCandidates } from "../model/goblin.ts";
 import { jugglerRecordFor, latestJugglerHolderId } from "../model/juggler.ts";
 import { executionThreshold, dayAt, currentAt, addLog } from "./context.ts";
 import { recordHostChoice } from "./host-choice.ts";
@@ -53,6 +54,7 @@ import {
   perHolderJugglerDays,
   rejectsRegisteredDeadChoice,
   refusesRegisteredDeadNominator,
+  requiresGoblinNomination,
   repeatsDemonWake,
   requiresMoonchildAnnouncementDay,
   resolvesDaySweetheart,
@@ -555,6 +557,10 @@ export function recordVotes(
   nomination.count = ordered.length + bansheeSecond;
   nomination.threshold = executionThreshold(livingPlayers(state).length);
   nomination.recorded = true;
+  if (requiresGoblinNomination(ports.rulesetVersion)) {
+    const nominee = playerById(state, nomination.nomineeId);
+    if (nominee) nominee.used.nominationVotingDay = state.day.number;
+  }
   nomination.result = nomination.count >= nomination.threshold ? "qualified" : "failed";
   nomination.butlerWarning = warnings;
   nomination.deadVoters = ordered.filter((id) => {
@@ -597,6 +603,17 @@ export function cancelNomination(
       errorCode: "error.19",
       error: "Голоса уже записаны. Используйте ручную правку.",
     };
+  if (requiresGoblinNomination(ports.rulesetVersion)) {
+    const nominee = playerById(state, nomination.nomineeId);
+    if (
+      nominee &&
+      nominee.used.goblinClaimDay === state.day.number &&
+      nominee.used.goblinClaimNominationId === nomination.id
+    ) {
+      delete nominee.used.goblinClaimDay;
+      delete nominee.used.goblinClaimNominationId;
+    }
+  }
   state.day.nominations = state.day.nominations.filter((item) => item.id !== nominationId);
   if (state.day.activeNominationId === nominationId) state.day.activeNominationId = null;
   addLog(
@@ -631,6 +648,10 @@ export function resetVotes(
   for (const id of nomination.deadVoters || ([] as string[])) {
     const player = playerById(state, id);
     if (player && !registersAlive(player)) player.voteToken = true;
+  }
+  if (requiresGoblinNomination(ports.rulesetVersion)) {
+    const nominee = playerById(state, nomination.nomineeId);
+    if (nominee) nominee.used.nominationVotingDay = state.day.number;
   }
   nomination.votes = [];
   nomination.deadVoters = [];
@@ -936,6 +957,7 @@ export function goblinClaim(
   state: GameState,
   playerId: string,
   ports: CommandExecutionContext = systemPorts,
+  externalNominationBeforeVoting = false,
 ) {
   const guard = lifecycleGuard(state, "goblinClaim");
   if (guard) return guard;
@@ -945,7 +967,20 @@ export function goblinClaim(
   if (!player.alive || !hasAbility(player, "goblin"))
     return { ok: false, errorCode: "error.29", error: "Гоблина нет среди живых." };
   player.used = player.used || {};
+  if (
+    requiresGoblinNomination(ports.rulesetVersion) &&
+    !goblinClaimCandidates(state, externalNominationBeforeVoting).some(
+      (candidate) => candidate.id === playerId,
+    )
+  )
+    return {
+      ok: false,
+      errorCode: "error.goblinClaim",
+      error: "Гоблин должен быть номинирован, до голосования.",
+    };
   player.used.goblinClaimDay = state.day.number;
+  if (requiresGoblinNomination(ports.rulesetVersion))
+    player.used.goblinClaimNominationId = state.day.activeNominationId;
   addLog(
     state,
     {
