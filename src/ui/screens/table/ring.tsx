@@ -79,10 +79,20 @@ export function TableRing({
     state.day.morning,
   );
 
+  // On phone-sized boards, a dense ring needs enough arc length for both
+  // the 44px tap targets and their stacked labels. The stage already scrolls;
+  // preserve the ordinary small-table layout and give dense rings more room.
+  const densePhoneHeight =
+    players.length >= 13
+      ? "min-h-[820px]"
+      : players.length >= 10
+        ? "min-h-[650px]"
+        : "min-h-[400px]";
+
   return (
     <div
       ref={tableRef}
-      className="relative isolate mx-auto h-full min-h-[400px] w-full max-w-[560px] min-[620px]:h-full min-[620px]:min-h-[320px] min-[620px]:w-[calc(100%_-_82px)] min-[620px]:max-w-[900px]"
+      className={`relative isolate mx-auto h-full w-full max-w-[560px] min-[620px]:h-full min-[620px]:min-h-[320px] min-[620px]:w-[calc(100%_-_82px)] min-[620px]:max-w-[900px] ${densePhoneHeight}`}
       data-game-table
       aria-label={t("table")}
       role="group"

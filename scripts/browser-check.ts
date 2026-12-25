@@ -12884,11 +12884,120 @@ async function legacyTableSurface() {
   await seed(15);
   for (const [width, height, scrolls] of [
     [1440, 900, false],
-    [390, 844, false],
+    [390, 844, true],
     [360, 640, true],
   ] as [number, number, boolean][]) {
     await tableWindow(width, height, { scrolls });
   }
+
+  // A visibility query alone misses names painted behind adjacent tokens.
+  // Use long localized names plus a status badge, in each phase and width.
+  for (const phase of ["night", "day"]) {
+    await seed(15, phase);
+    await page.evaluate(async (phase) => {
+      const { store, engine } = await window.PG_MODULES();
+      store.run((game) => {
+        if (phase === "day") {
+          for (const step of game.night.queue) window.fixtureSkip(engine, game, step.key);
+          if (!engine.endNight(game).ok) throw new Error("Cannot advance fixture to day");
+        } else {
+          let step = engine.currentStep(game);
+          while (step && step.roleId !== "poisoner") {
+            window.fixtureSkip(engine, game, step.key);
+            step = engine.currentStep(game);
+          }
+          if (!step) throw new Error("Cannot reach target selection fixture");
+        }
+        for (const player of Object.values(game.players)) {
+          player.name = "Александр Константинович " + player.seat;
+        }
+        game.effects.push({
+          id: "dense-seat-poison",
+          kind: "poison",
+          sourceId: "12",
+          targetId: "4",
+          start: { phase: "night", number: 1 },
+          expires: { phase: "night", number: 2 },
+          active: true,
+        });
+        return { ok: true };
+      });
+      dispatchEvent(new PopStateEvent("popstate"));
+    }, phase);
+    for (const [width, height] of [
+      [390, 844],
+      [360, 640],
+    ]) {
+      await page.setViewportSize({ width: width!, height: height! });
+      await route("/table");
+      await settled();
+      const overlaps = await page.locator("[data-seat-open]").evaluateAll((nodes) => {
+        const intersect = (a: DOMRect, b: DOMRect) =>
+          Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+          Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+        const seats = nodes.map((node) => {
+          const label = node.querySelector("[data-seat-name]")?.parentElement;
+          if (!label) throw new Error("Seat label missing");
+          return {
+            id: node.getAttribute("data-seat-open"),
+            chip: node.getBoundingClientRect(),
+            label: label.getBoundingClientRect(),
+          };
+        });
+        return seats.flatMap((seat) =>
+          seats
+            .filter(
+              (other) =>
+                other.id !== seat.id &&
+                (intersect(seat.label, other.chip) || intersect(seat.label, other.label)),
+            )
+            .map((other) => [seat.id, other.id]),
+        );
+      });
+      assert.deepEqual(overlaps, [], `${phase} ${width}px: no adjacent seat obscures a label`);
+      const lowestId = await page
+        .locator("[data-seat-open]")
+        .evaluateAll((nodes) =>
+          nodes
+            .reduce((lowest, node) =>
+              node.getBoundingClientRect().bottom > lowest.getBoundingClientRect().bottom
+                ? node
+                : lowest,
+            )
+            .getAttribute("data-seat-open"),
+        );
+      const bottomSeat = page.locator(`[data-seat-open="${lowestId}"]`);
+      await bottomSeat.scrollIntoViewIfNeeded();
+      const bottomBox = await bottomSeat.boundingBox();
+      const dock = await page.locator("[data-table-dock]").boundingBox();
+      assert.ok(bottomBox && dock, "bottom seat and action dock render");
+      assert.ok(bottomBox.y + bottomBox.height <= dock.y + 1, "bottom seat scrolls above the dock");
+      assert.ok(
+        Math.abs(dock.y + dock.height - height!) <= 2,
+        "the dock remains fixed while scrolling",
+      );
+      if (phase === "day") {
+        await bottomSeat.click();
+        await page.waitForSelector("[data-player-sheet]");
+        await page.locator('[data-act="player-execute"]').click();
+        assert.equal(await page.locator('[data-act="execute"]').isEnabled(), true);
+        await bottomSeat.click();
+        await page.waitForSelector("[data-player-sheet]");
+        await page.locator('[data-act="player-execute"]').click();
+      } else {
+        if ((await bottomSeat.getAttribute("aria-pressed")) === "true") await bottomSeat.click();
+        await bottomSeat.click();
+        assert.equal(
+          await bottomSeat.getAttribute("aria-pressed"),
+          "true",
+          "bottom target is selectable",
+        );
+        await bottomSeat.click();
+      }
+      await overflow();
+    }
+  }
+  await seed(15);
 
   // Desktop: the table fits the viewport above the dock, without scrolling.
   await page.setViewportSize({ width: 1440, height: 900 });
