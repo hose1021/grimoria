@@ -81,6 +81,7 @@ export interface Page {
   evaluate<R>(pageFunction: () => R | Promise<R>): Promise<R>;
   evaluate<A, R>(pageFunction: (arg: A) => R | Promise<R>, arg: A): Promise<R>;
   getByRole(role: string, options?: { name?: string | RegExp; exact?: boolean }): PageHandle;
+  goBack(options?: { timeout?: number }): Promise<unknown>;
   goto(url: string, options?: { timeout?: number }): Promise<unknown>;
   hover(selector: string): Promise<void>;
   keyboard: { press(key: string): Promise<void> };

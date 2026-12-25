@@ -2753,6 +2753,18 @@ async function duplicateSaveRecovery() {
     );
     assert.equal(await primary(), damaged);
 
+    // A same-tab host navigation cannot bypass a live player handoff. The
+    // recovery fixture must explicitly return the device before testing bag
+    // auto-seeding (the damaged primary remains protected throughout).
+    await tab.goto(new URL("bag", url).href);
+    await tab.waitForSelector(".player-view");
+    assert.equal(tab.url(), new URL("player", url).href);
+    assert.equal(await primary(), damaged);
+    await tab.locator('[data-act="back"]').click();
+    await tab.locator('[data-act="back-confirm"]').click();
+    await tab.waitForSelector('body[data-route="table"]');
+    assert.equal(await primary(), damaged);
+
     // Opening the bag normally seeds a roster. Navigation alone must not
     // overwrite the protected source with the eight-seat fallback.
     await tab.goto(new URL("bag", url).href);
@@ -11637,11 +11649,21 @@ async function playerCardHasNoCountdown() {
 async function playerBackStaysOnHandoff() {
   await page.setViewportSize({ width: 390, height: 844 });
   await seed(7, "deal");
-  await route("/table");
-  await route("/player");
-  await page.waitForSelector("[data-seat]");
+  // Enter through the real link. The route() fixture dispatches popstate
+  // artificially, masking a missing buffer on normal in-app navigation.
+  await route("/seat");
+  if (!(await page.locator("[data-seat-role]").count())) {
+    await page.locator('[data-act="seat-roles"]').click();
+  }
+  assert.equal(
+    await page.locator("[data-seat-role]").count(),
+    7,
+    "host roles are visible before handoff",
+  );
+  await page.locator('a[href$="/player"]').first().click();
+  await page.waitForSelector('body[data-route="player"] [data-seat]');
   const back = async () => {
-    await page.evaluate(() => history.back());
+    await page.goBack();
     await page.waitForTimeout(250);
     await settled();
   };
@@ -11650,15 +11672,18 @@ async function playerBackStaysOnHandoff() {
       route: document.body.dataset.route,
       path: location.pathname,
       console: document.querySelectorAll('[data-act="menu"]').length,
+      roles: document.querySelectorAll("[data-seat-role]").length,
     }));
   await back();
   let after = await state();
   assert.equal(after.route, "player", "the first Back stays on the handoff");
   assert.ok(after.path.endsWith("/player"), "Back keeps the handoff URL: " + after.path);
   assert.equal(after.console, 0, "Back does not render the Storyteller console");
+  assert.equal(after.roles, 0, "Back does not render the actual secret roles");
   await back();
   after = await state();
   assert.equal(after.route, "player", "a repeated Back stays on the handoff");
+  assert.equal(after.roles, 0, "repeated Back does not render secret roles");
 
   await page.reload();
   await page.waitForSelector("[data-seat]");
@@ -11666,6 +11691,7 @@ async function playerBackStaysOnHandoff() {
   after = await state();
   assert.equal(after.route, "player", "Back after a reload stays on the handoff");
   assert.equal(after.console, 0, "Back after a reload does not render the console");
+  assert.equal(after.roles, 0, "Back after a reload does not render secret roles");
 
   await page.locator('[data-act="back"]').click();
   await page.locator('[data-act="back-confirm"]').click();
@@ -11676,6 +11702,22 @@ async function playerBackStaysOnHandoff() {
     "table",
     "the confirmed Return control still reaches the table",
   );
+
+  // The table also has a real handoff link. A history jump bypassing both
+  // same-route entries may not reveal the covered host screen either.
+  await page.locator('a[href$="/player"]:visible').first().click();
+  await page.waitForSelector('body[data-route="player"] [data-seat]');
+  await page.reload();
+  await page.waitForSelector('body[data-route="player"] [data-seat]');
+  await page.evaluate(() => history.go(-3));
+  await page.waitForTimeout(250);
+  await settled();
+  after = await state();
+  assert.equal(after.route, "player", "jumping past the buffer after reload stays on the handoff");
+  assert.equal(after.roles, 0, "the host roles stay hidden across a history jump");
+  await page.locator('[data-act="back"]').click();
+  await page.locator('[data-act="back-confirm"]').click();
+  await page.waitForFunction(() => document.body.dataset.route === "table");
 
   await page.goto(new URL("table", url).href);
   await page.waitForSelector('body[data-route="table"]');

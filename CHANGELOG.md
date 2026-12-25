@@ -6,6 +6,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Keep real in-app player handoff navigation guarded against browser Back, including repeat presses and reloads (#930).
+
 ## [1.2.0] - 2026-12-26
 
 ### Added
