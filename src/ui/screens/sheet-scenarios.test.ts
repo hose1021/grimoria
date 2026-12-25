@@ -11,7 +11,14 @@ import {
   CHATASTROPHE_ROLES,
   COMRADE_DEMON_ROLES,
 } from "../../core/model/scripts.ts";
-import { ALL_TRAVELLER_IDS, SCENARIO_ROLES, SCENARIO_TRAVELLERS } from "./sheet-scenarios.ts";
+import { nightSequence } from "../../core/model/rules.ts";
+import { orderedScriptRoles } from "../../core/model/night-order.ts";
+import {
+  ALL_TRAVELLER_IDS,
+  SCENARIO_ROLES,
+  SCENARIO_TRAVELLERS,
+  scenarioNightOrder,
+} from "./sheet-scenarios.ts";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const official = JSON.parse(readFileSync(ROOT + "docs/official/roles.json", "utf8")) as Array<{
@@ -66,4 +73,28 @@ test("the community scenario tabs show their bundled rosters with Fabled and no 
   assert.equal(SCENARIO_ROLES.comradedemon.length, 15);
   assert.deepEqual([...SCENARIO_TRAVELLERS.chatastrophe], []);
   assert.deepEqual([...SCENARIO_TRAVELLERS.comradedemon], []);
+});
+
+test("each scenario tab shows its printed or roster night order", () => {
+  for (const night of [1, 2]) {
+    for (const edition of ["tb", "bmr", "snv"] as const) {
+      assert.deepEqual(scenarioNightOrder(edition, night), nightSequence(night, edition), edition);
+    }
+    assert.deepEqual(
+      scenarioNightOrder("alvsal", night),
+      orderedScriptRoles(AL_VS_AL_ROLES, night),
+    );
+    assert.deepEqual(
+      scenarioNightOrder("all", night),
+      orderedScriptRoles(SCENARIO_ROLES.all, night),
+    );
+  }
+  for (const scenario of ["alvsal", "chatastrophe", "comradedemon", "catfishing"] as const) {
+    const roster = new Set(SCENARIO_ROLES[scenario]);
+    for (const night of [1, 2]) {
+      for (const id of scenarioNightOrder(scenario, night)) {
+        assert.equal(roster.has(id), true, `${scenario} night ${night}: ${id}`);
+      }
+    }
+  }
 });

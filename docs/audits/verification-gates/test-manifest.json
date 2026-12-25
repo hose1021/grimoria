@@ -12392,6 +12392,11 @@
       "name": "a scenario never mixes another edition's Travellers in"
     },
     {
+      "key": "src/ui/screens/sheet-scenarios.test.ts::each scenario tab shows its printed or roster night order",
+      "file": "src/ui/screens/sheet-scenarios.test.ts",
+      "name": "each scenario tab shows its printed or roster night order"
+    },
+    {
       "key": "src/ui/screens/sheet-scenarios.test.ts::every scenario lists exactly its own edition's Travellers",
       "file": "src/ui/screens/sheet-scenarios.test.ts",
       "name": "every scenario lists exactly its own edition's Travellers"

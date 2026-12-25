@@ -25,6 +25,7 @@ import {
   ALL_TRAVELLER_IDS,
   SCENARIO_ROLES,
   SCENARIO_TRAVELLERS,
+  scenarioNightOrder,
   type SheetScenario,
 } from "./sheet-scenarios.ts";
 
@@ -177,6 +178,17 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
     .filter((role): role is Role => role !== undefined);
   const summaryCount = SCENARIO_ROLES[scenario].length;
   const summary = `${ports.strings.t(SCENARIO_LABELS[scenario])} · ${summaryCount} ${ports.strings.roleCount(summaryCount)}`;
+  const nightLabel = (id: string) => {
+    const role = byId.get(id);
+    if (role) return role.name;
+    const key = "system." + id;
+    const label = ports.strings.t(key);
+    return label === key ? id : label;
+  };
+  const nightOrder = [
+    ["firstNightList", scenarioNightOrder(scenario, 1)],
+    ["otherNightList", scenarioNightOrder(scenario, 2)],
+  ] as const;
 
   return (
     <>
@@ -349,6 +361,34 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
             </table>
           </div>
         </section>
+
+        {catalog ? (
+          <div
+            className="sheet-night-order mt-3.5 grid gap-2.5 min-[720px]:grid-cols-2"
+            data-sheet-night-order=""
+          >
+            {nightOrder.map(([titleKey, ids]) => (
+              <section
+                key={titleKey}
+                className="min-w-0 rounded-md border border-edge bg-crypt-2 p-3"
+              >
+                <h2 className="m-0 mb-2 text-[14px] font-semibold tracking-[0.02em] text-text">
+                  {ports.strings.t(titleKey)}
+                </h2>
+                <ol className="m-0 grid list-none gap-1 p-0">
+                  {ids.map((id, index) => (
+                    <li key={id} className="flex items-baseline gap-2 text-[11.5px] leading-[1.4]">
+                      <span className="w-4 shrink-0 text-right text-[9px] tabular-nums text-brass">
+                        {index + 1}
+                      </span>
+                      <span className="min-w-0 text-text">{nightLabel(id)}</span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ))}
+          </div>
+        ) : null}
 
         <main className="sheet-sections mt-3.5 grid gap-2.5" data-sheet-sections="">
           {TEAMS.map((team) => {
