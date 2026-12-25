@@ -6,25 +6,25 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-26
+
 ### Added
 
-- In the bundled Comrade Demon scenario, confirm a consenting adjacent Revolutionary pair before dealing (or explicitly manage the Fabled manually). Choose the one-time false registration during a supported information observation and track its use in the private Storyteller menu. Other scripts keep explicit manual Revolutionary handling. Earlier journals remain unchanged.
+- In the bundled Comrade Demon scenario, confirm a consenting adjacent Revolutionary pair before dealing (or explicitly manage the Fabled manually). Choose the one-time false registration during a supported information observation and track its use in the private Storyteller menu. Other scripts keep explicit manual Revolutionary handling (#956).
 
 ### Fixed
 
 - In Catfishing, a newly created Widow and a Cannibal who gains a good Widow’s ability receive their first wake, poison choice and good-player notification; the borrowed wake does not repeat each night (#975).
+- End the Widow’s old poison when her ability is permanently lost or she dies normally; a resurrection or manual revival cannot restart it, while temporary impairment does not erase an ongoing effect (#969).
+- Preserve bundled Fabled metadata and allow the Sentinel to exchange one Townsfolk for one Outsider or vice versa; show consistent effective team counts and valid same-team swaps for Sentinel and Lil' Monsta (#955).
+- The Cannibal gains abilities or becomes poisoned according to the executed player’s actual alignment, not their character category (#965).
+- The Widow may poison herself without notifying a good player (#957).
+- Confirm Goblin public claims only while nominated, before voting; explicit confirmation also supports physical-table play without inventing nominations (#953).
+- Require the first Lil' Monsta holder to sit beside the Marionette; later nights remain unrestricted (#954).
+- Keep player names and role labels legible on dense mobile tables, including 15 seats with status badges, preserving circle layout and tap selection (#961).
+- Keep real in-app player handoff navigation guarded against browser Back, including repeat presses and reloads. Explicitly returning to the Storyteller is still available (#930).
 
-- End the Widow’s old poison when her ability is permanently lost or she dies normally; a resurrection or manual revival cannot restart it, while temporary impairment does not erase an ongoing effect.
-
-- Preserve bundled Fabled metadata and allow the Sentinel to exchange one Townsfolk for one Outsider or vice versa; show consistent effective team counts and valid same-team swaps for Sentinel and Lil Monsta. Preserve earlier journals (#955).
-
-- The Cannibal gains abilities or becomes poisoned according to the executed player’s actual alignment, not their character category; preserve earlier journals.
-
-- The Widow may poison herself without notifying a good player; preserve earlier journals.
-
-- Confirm Goblin public claims only while nominated, before voting; explicit confirmation also supports physical-table play without inventing nominations.
-- Require the first Lil' Monsta holder to sit beside the Marionette; later nights remain unrestricted and earlier journals retain their original choices.
-- Keep real in-app player handoff navigation guarded against browser Back, including repeat presses and reloads (#930).
+New games use ruleset `tb-bmr-snv-2026-12-25.23`; earlier supported journals retain their recorded behavior. Generic custom Fabled and broader mixed-script acquisition/retention remain outside the implemented scope (#972, #973).
 
 ## [1.2.0] - 2026-12-26
 
@@ -672,7 +672,9 @@ All notable changes to Grimoria are recorded here. The format follows
 
 - Add the public and player projections that omit secret roles, bluffs and notes from shared views
 
-[Unreleased]: https://github.com/hose1021/grimoria/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/hose1021/grimoria/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/hose1021/grimoria/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/hose1021/grimoria/compare/v1.1.0...v1.2.0
 [1.0.2]: https://github.com/hose1021/grimoria/compare/2a517562a3fd0ccc42128d4cc44a2ee05d741c10...v1.0.2
 [1.0.1]: https://github.com/hose1021/grimoria/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/hose1021/grimoria/releases/tag/v1.0.0
