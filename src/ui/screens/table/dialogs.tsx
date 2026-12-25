@@ -717,11 +717,12 @@ function PlayerRoleCard({ view }: { view: TableView }) {
 function GrimoireOverlay({ view }: { view: TableView }) {
   const { state, ports, actions } = view;
   const t = ports.strings.t;
+  const widow = tableProjection(state).step?.roleId === "widow";
   return (
     <div className={GRIMOIRE} role="dialog" aria-modal="true" aria-label={t("ui.grimoire")}>
       <div className="mx-auto w-[min(1000px,100%)] rounded-md border border-edge-2 bg-crypt-2 p-4">
         <PanelHead
-          label={`${t("ui.spy")} · ${t("ui.grimoire")}`}
+          label={widow ? t("ui.grimoire") : `${t("ui.spy")} · ${t("ui.grimoire")}`}
           note={
             <button
               className="btn"
@@ -733,7 +734,7 @@ function GrimoireOverlay({ view }: { view: TableView }) {
             </button>
           }
         />
-        <p className={MUTED}>{t("ui.spyOnly")}</p>
+        <p className={MUTED}>{t(widow ? "ui.privateGrimoire" : "ui.spyOnly")}</p>
         <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-1.5">
           {orderedPlayers(state).map((player) => (
             <article

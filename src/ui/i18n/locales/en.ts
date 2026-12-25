@@ -1041,6 +1041,7 @@ export default {
   "ui.spy": "Spy",
   "ui.hideGrimoire": "Hide grimoire",
   "ui.spyOnly": "Show only to the Spy, without commentary.",
+  "ui.privateGrimoire": "Show only to the acting player, without commentary.",
   "ui.minions": "Minions",
   "ui.bluffs": "Bluffs",
   "ui.noBluffs": "No bluffs.",

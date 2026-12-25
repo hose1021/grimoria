@@ -12,6 +12,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- In Catfishing, a newly created Widow and a Cannibal who gains a good Widow’s ability receive their first wake, poison choice and good-player notification; the borrowed wake does not repeat each night (#975).
+
 - End the Widow’s old poison when her ability is permanently lost or she dies normally; a resurrection or manual revival cannot restart it, while temporary impairment does not erase an ongoing effect.
 
 - Preserve bundled Fabled metadata and allow the Sentinel to exchange one Townsfolk for one Outsider or vice versa; show consistent effective team counts and valid same-team swaps for Sentinel and Lil Monsta. Preserve earlier journals (#955).

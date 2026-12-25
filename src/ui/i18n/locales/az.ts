@@ -1034,6 +1034,7 @@ export default {
   "ui.spy": "Casus",
   "ui.hideGrimoire": "Qrimuarı gizlət",
   "ui.spyOnly": "Yalnız Casusa göstərin, şərh etməyin.",
+  "ui.privateGrimoire": "Yalnız hərəkət edən oyunçuya göstərin, şərh etməyin.",
   "ui.minions": "Minionlar",
   "ui.bluffs": "Bleflər",
   "ui.noBluffs": "Blef yoxdur.",

@@ -788,3 +788,197 @@ test("Widow ability loss preserves real Vigormortis poison on the same target (C
   assert.equal(other?.active, true);
   assert.equal(isImpaired(state, "7"), true);
 });
+
+/** A normal five-seat bundled game, without skipping or rewriting any step. */
+function acquiredWidowGame(version?: string) {
+  const assignment = { 1: "cannibal", 2: "chef", 3: "savant", 4: "pithag", 5: "imp" };
+  const state = createGame(5);
+  const runtime = createRuntime();
+  let serial = 0;
+  const attempt = (type: Command["type"], payload: Record<string, unknown> = {}) =>
+    applyCommand(
+      state,
+      {
+        type,
+        payload,
+        id: "acquired-widow-" + ++serial,
+        at: AT,
+        ...(version ? { rulesetVersion: version } : {}),
+      } as Command,
+      runtime,
+    );
+  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+    const result = attempt(type, payload);
+    assert.equal(result.status, "allowed", JSON.stringify(result));
+  };
+  const finish = (roles: Record<string, Record<string, unknown>>) => {
+    for (const step of state.night.queue.slice()) {
+      if (!step.done && !step.skipped)
+        run("completeNightStep", { key: step.key, ...roles[step.roleId ?? ""] });
+    }
+  };
+  run("bagUpdate", {
+    patch: {
+      script: catfishingScript(),
+      count: 5,
+      resetRoster: true,
+      roles: Object.values(assignment),
+      bluffs: [],
+    },
+  });
+  run("startGame", { options: { assignment } });
+  finish({});
+  run("endNight");
+  run("endDay");
+  run("completeNightStep", {
+    key: stepFor(state, "pithag").key,
+    targetIds: ["2"],
+    roleId: "widow",
+  });
+  return { state, run, attempt, finish };
+}
+
+test("a Pit-Hag-created Widow and Cannibal's borrowed Widow resolve their fresh first wake in Catfishing (CAR-WIDOW-01, CAR-WIDOW-02, CAR-CANNIBAL-01)", () => {
+  const { state, run, attempt, finish } = acquiredWidowGame();
+  const widow = stepFor(state, "widow");
+  assert.equal(state.players["2"].team, "good");
+  assert.equal(widow.sv, undefined);
+  assert.equal(widow.acquiredWidowWake, true);
+  const reveal = state.night.queue.find((step) => step.system === "rolechange")!;
+  assert.ok(reveal.order! < widow.order! && widow.order! < stepFor(state, "imp").order!);
+  run("completeNightStep", { key: reveal.key });
+  for (const knowId of [undefined, "2", "4", "5"]) {
+    const before = canonicalState(state);
+    assert.notEqual(
+      attempt("completeNightStep", { key: widow.key, targetIds: ["3"], knowId }).status,
+      "allowed",
+    );
+    assert.deepEqual(canonicalState(state), before);
+  }
+  run("completeNightStep", { key: widow.key, targetIds: ["3"], knowId: "1" });
+  assert.deepEqual(stepFor(state, "widow").result, { knowId: "1" });
+  assert.equal(isImpaired(state, "3"), true);
+  const effect = state.effects.find((e) => e.widow && e.sourceId === "2")!;
+  assert.deepEqual(effect.start, { phase: "night", number: 2 });
+  finish({ imp: { targetIds: ["4"] } });
+  run("endNight");
+  run("executeByDecision", { playerId: "2" });
+  assert.equal(state.players["1"].used.cannibalAbility, "widow");
+  assert.equal(state.effects.find((e) => e.widow && e.sourceId === "2")!.active, false);
+  assert.equal(isImpaired(state, "3"), false);
+  run("endDay");
+  const borrowed = stepFor(state, "widow");
+  assert.equal(borrowed.actorId, "1");
+  assert.equal(state.players["1"].roleId, "cannibal");
+  assert.equal(borrowed.acquiredWidowWake, true);
+  const before = canonicalState(state);
+  assert.notEqual(
+    attempt("completeNightStep", { key: borrowed.key, targetIds: ["5"], knowId: "1" }).status,
+    "allowed",
+  );
+  assert.deepEqual(canonicalState(state), before);
+  run("completeNightStep", { key: borrowed.key, targetIds: ["5"], knowId: "3" });
+  assert.equal(isImpaired(state, "5"), true);
+  assert.deepEqual(stepFor(state, "widow").result, { knowId: "3" });
+  assert.deepEqual(state.effects.find((e) => e.widow && e.sourceId === "1")!.start, {
+    phase: "night",
+    number: 3,
+  });
+  finish({ imp: { targetIds: ["1"] } });
+  run("endNight");
+  run("endDay");
+  assert.ok(!state.night.queue.some((step) => step.roleId === "widow"));
+  assert.equal(isImpaired(state, "5"), true);
+  finish({ imp: { targetIds: ["1"] } });
+  run("endNight");
+  run("executeByDecision", { playerId: "3" });
+  assert.equal(state.effects.find((e) => e.widow && e.sourceId === "1")!.active, false);
+  assert.equal(isImpaired(state, "5"), false);
+  const restored = replay(state.journal);
+  assert.equal(restored.ok, true, JSON.stringify(restored));
+  assert.deepEqual(canonicalState(restored.state), canonicalState(state));
+});
+
+test("newly gained Widow honors self-poison and impaired ability without a notice (CAR-WIDOW-02)", () => {
+  for (const impaired of [false, true]) {
+    const { state, run } = acquiredWidowGame();
+    const widow = stepFor(state, "widow");
+    if (impaired)
+      state.effects.push({
+        id: "test-independent-poison",
+        kind: "poison",
+        sourceId: "5",
+        targetId: "2",
+        start: { phase: "night", number: 2 },
+        active: true,
+      });
+    run("completeNightStep", { key: widow.key, targetIds: [impaired ? "3" : "2"], knowId: "1" });
+    if (impaired) {
+      assert.equal(
+        state.effects.some((e) => e.widow),
+        false,
+      );
+      assert.equal(stepFor(state, "widow").result?.knowId, undefined);
+    } else {
+      assert.equal(state.effects.find((e) => e.widow)?.targetId, "2");
+      assert.equal(stepFor(state, "widow").result?.knowId, null);
+    }
+  }
+});
+
+test("older Catfishing journals keep the old newly gained Widow path and no borrowed wake", () => {
+  const { state, run, finish } = acquiredWidowGame("tb-bmr-snv-2026-12-25.21");
+  assert.equal(stepFor(state, "widow").sv, true);
+  finish({ imp: { targetIds: ["4"] }, widow: { targetIds: ["3"], knowId: "1" } });
+  assert.equal(
+    state.effects.some((e) => e.widow),
+    false,
+  );
+  run("endNight");
+  run("executeByDecision", { playerId: "2" });
+  run("endDay");
+  assert.equal(state.players["1"].used.cannibalAbility, "widow");
+  assert.ok(!state.night.queue.some((step) => step.roleId === "widow"));
+  const restored = replay(state.journal);
+  assert.equal(restored.ok, true, JSON.stringify(restored));
+  assert.deepEqual(canonicalState(restored.state), canonicalState(state));
+});
+
+test("a fresh command completes an already pending legacy Catfishing Widow wake natively", () => {
+  const { state } = acquiredWidowGame("tb-bmr-snv-2026-12-25.21");
+  const widow = stepFor(state, "widow");
+  const key = widow.key;
+  assert.equal(widow.sv, true);
+  const result = applyCommand(state, {
+    type: "completeNightStep",
+    id: "fresh-legacy-pending-widow",
+    at: AT,
+    payload: { key, targetIds: ["3"], knowId: "1" },
+  });
+  assert.equal(result.status, "allowed");
+  assert.equal(stepFor(state, "widow").key, key);
+  assert.deepEqual(stepFor(state, "widow").result, { knowId: "1" });
+  assert.equal(isImpaired(state, "3"), true);
+  const restored = replay(state.journal);
+  assert.equal(restored.ok, true, JSON.stringify(restored));
+  assert.deepEqual(canonicalState(restored.state), canonicalState(state));
+});
+
+test("an acquired Widow wake cannot be used after a manual character correction", () => {
+  const { state, run, attempt } = acquiredWidowGame();
+  const key = stepFor(state, "widow").key;
+  run("manualCorrection", {
+    change: { kind: "role", playerId: "2", value: "chef", reason: "remove Widow" },
+  });
+  assert.equal(stepFor(state, "widow").skipped, true);
+  const before = canonicalState(state);
+  assert.equal(
+    attempt("completeNightStep", { key, targetIds: ["3"], knowId: "1" }).status,
+    "rejected",
+  );
+  assert.deepEqual(canonicalState(state), before);
+  assert.equal(
+    state.effects.some((effect) => effect.widow),
+    false,
+  );
+});

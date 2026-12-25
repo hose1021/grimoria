@@ -336,6 +336,8 @@ export interface NightStep {
   pending?: PendingStep | null;
   bmr?: boolean;
   sv?: boolean;
+  /** First use of the Widow ability gained in a later night, not a new first night. */
+  acquiredWidowWake?: boolean;
   legacy?: boolean;
   title?: string;
   instruction?: string;

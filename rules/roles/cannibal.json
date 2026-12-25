@@ -12,6 +12,10 @@
         {
           "file": "src/core/engine/catfishing.test.ts",
           "name": "the Cannibal gains the executed good ability and wakes with it (CAR-CANNIBAL-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "a Pit-Hag-created Widow and Cannibal's borrowed Widow resolve their fresh first wake in Catfishing (CAR-WIDOW-01, CAR-WIDOW-02, CAR-CANNIBAL-01)"
         }
       ]
     },
