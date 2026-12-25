@@ -3,7 +3,9 @@
 // each edition prints its own five, so the sheet shows the Travellers of the
 // selected scenario instead of the TB five on every scenario. The AL VS AL
 // script prints no Travellers of its own.
-import { ALL_ROLES, BMR_ALL, SNV_ALL } from "../../core/model/rules.ts";
+import { ALL_ROLES, BMR_ALL, SNV_ALL, nightSequence } from "../../core/model/rules.ts";
+import { orderedScriptRoles } from "../../core/model/night-order.ts";
+import type { RoleId } from "../../core/model/types.ts";
 import {
   AL_VS_AL_ROLES,
   CATFISHING_ROLES,
@@ -24,7 +26,7 @@ export type SheetScenario =
   | "catfishing"
   | "all";
 
-export const SCENARIO_ROLES: Record<SheetScenario, readonly string[]> = {
+export const SCENARIO_ROLES: Record<SheetScenario, readonly RoleId[]> = {
   tb: ALL_ROLES,
   bmr: BMR_ALL,
   snv: SNV_ALL,
@@ -63,3 +65,11 @@ export const SCENARIO_TRAVELLERS: Record<SheetScenario, readonly string[]> = {
 };
 
 export const ALL_TRAVELLER_IDS: readonly string[] = SCENARIO_TRAVELLERS.all;
+
+/** The scenario's night order: printed edition sequences keep their system steps; other tabs follow the roster. */
+export function scenarioNightOrder(scenario: SheetScenario, night: number): readonly RoleId[] {
+  if (scenario === "tb" || scenario === "bmr" || scenario === "snv") {
+    return nightSequence(night, scenario);
+  }
+  return orderedScriptRoles(SCENARIO_ROLES[scenario], night);
+}

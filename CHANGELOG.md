@@ -6,6 +6,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Show each scenario's first-night and other-night order on the role sheet, with localized role names and system introduction steps
+
 ## [1.1.0] - 2026-12-24
 
 ### Added
