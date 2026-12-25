@@ -1,20 +1,25 @@
 # Release state
 
-Canonical handoff for the owner-controlled release. Updated 2026-12-24.
+Canonical handoff for the owner-controlled release. Updated 2026-12-26.
 
-## Grimoria 1.1.0 release handoff
+## Grimoria 1.2.0 release handoff
 
-- Published: Grimoria 1.1.0 was published on `main` at `010d7659560d3c3efa529c88599130f5ca80979b`, annotated tag `v1.1.0` (tag object `1327d593dbb4d8f8716cdb883acfb270e07d8781`), the GitHub Release published 2026-12-24T14:51:02Z at https://github.com/hose1021/grimoria/releases/tag/v1.1.0, a successful Pages deployment from the same commit (run `51607247113`; deployed version `1.1.0` verified at https://hose1021.github.io/grimoria/), back-merged into `dev` by PR #942.
-- Scope: Chatastrophe, Comrade Demon and Catfishing scenarios, 92 implemented characters, the Lil' Monsta Demon-token model, the Amnesiac reminder panel and the table seat-label readability fix. No new dependencies or save schema changes.
-- Baseline: Grimoria 1.0.2 deployed to Pages at `163d08053d83d4ff885fb51bbc513da6ccbb650c` (run 50273281006); no v1.0.2 tag or GitHub Release was created.
-- Verification: release PR #940 passed all ten required checks on `712c0591`; the Pages workflow verified the built `1.1.0` artifact. No new field trial, soak or cross-browser certification is claimed.
+- Published: Grimoria 1.2.0 is the target version for the owner-approved merge and Pages workflow; this entry is not deployment evidence.
+- Scope: show each scenario's first-night and other-night order on the role sheet, and require the Lil' Monsta first-night holder choice under ruleset `tb-bmr-snv-2026-12-25`. No new dependencies or save schema changes.
+- Baseline: Grimoria 1.1.0 was published on `main` at `010d7659560d3c3efa529c88599130f5ca80979b`, annotated tag `v1.1.0` (tag object `1327d593dbb4d8f8716cdb883acfb270e07d8781`), the GitHub Release published 2026-12-24T14:51:02Z at https://github.com/hose1021/grimoria/releases/tag/v1.1.0, a successful Pages deployment from the same commit (run `51607247113`; deployed version `1.1.0` verified at https://hose1021.github.io/grimoria/), back-merged into `dev` by PR #942.
+- Verification: see the release pull request for exact-head CI and review, and the Pages run for actual deployment. No new field trial, soak or cross-browser certification is claimed.
 
-## Release checklist 1.1.0
+## Release checklist 1.2.0
 
 - [x] Prepare version and changelog from the current dev.
-- [x] Verify all ten required checks on the exact release pull request head.
-- [x] Verify the main merge commit and successful Pages deployment.
-- [x] Tag, publish the GitHub Release and back-merge into dev.
+- [ ] Verify all ten required checks on the exact release pull request head.
+- [ ] Verify the main merge commit and successful Pages deployment.
+- [ ] Tag, publish the GitHub Release and back-merge into dev.
+
+## Published baseline 1.1.0 (historical)
+
+- Grimoria 1.1.0 was published on `main` at `010d7659560d3c3efa529c88599130f5ca80979b` (Pages run `51607247113`; deployed version `1.1.0` verified at https://hose1021.github.io/grimoria/), annotated tag `v1.1.0` (tag object `1327d593dbb4d8f8716cdb883acfb270e07d8781`), GitHub Release https://github.com/hose1021/grimoria/releases/tag/v1.1.0 published 2026-12-24T14:51:02Z, back-merged into `dev` by PR #942.
+- Scope: Chatastrophe, Comrade Demon and Catfishing scenarios, 92 implemented characters, the Lil' Monsta Demon-token model, the Amnesiac reminder panel and the table seat-label readability fix.
 
 ## Published baseline 1.0.2 (historical)
 
