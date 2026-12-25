@@ -524,18 +524,6 @@ export function migrateV3(old: Record<string, unknown>): GameState {
   state.script = troubleBrewingScript();
   state.migratedFrom = "v3";
   if (!state.journal) state.journal = emptyJournal();
-  if (
-    (state.setup.revolutionary || state.setup.revolutionaryManual) &&
-    (!state.journal.base ||
-      !state.journal.entries.length ||
-      state.journal.base.setup.revolutionary ||
-      state.journal.base.setup.revolutionaryManual)
-  )
-    return {
-      ok: false,
-      error: "The journal does not reproduce the saved state.",
-      errorCode: "journal-invalid",
-    };
   placeJournal(state, state.journal);
   // The v3 seat screen saved a reordered `order`; validateState requires each
   // `seat` to match its position, so renumber before the caller validates.
@@ -1332,6 +1320,18 @@ export function importGame(
   }
   const state = cloneValidated(outcome.state);
   if (!state.journal) state.journal = emptyJournal();
+  if (
+    (state.setup.revolutionary || state.setup.revolutionaryManual) &&
+    (!state.journal.base ||
+      !state.journal.entries.length ||
+      state.journal.base.setup.revolutionary ||
+      state.journal.base.setup.revolutionaryManual)
+  )
+    return {
+      ok: false,
+      error: "The journal does not reproduce the saved state.",
+      errorCode: "journal-invalid",
+    };
   placeJournal(state, state.journal);
   state.storageError = null;
   state.migratedFrom = typeof candidate.migratedFrom === "string" ? candidate.migratedFrom : null;
