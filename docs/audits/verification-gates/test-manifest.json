@@ -332,6 +332,16 @@
       "name": "every required push-to-main check is a job in a workflow triggered on push main"
     },
     {
+      "key": "scripts/check-release-gate.test.ts::main push reruns preserve valid earlier jobs but choose the latest run and check ids",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "main push reruns preserve valid earlier jobs but choose the latest run and check ids"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::main push workflow provenance and attempt status fail closed",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "main push workflow provenance and attempt status fail closed"
+    },
+    {
       "key": "scripts/check-release-gate.test.ts::manual dispatch cannot mint a PR-only required check",
       "file": "scripts/check-release-gate.test.ts",
       "name": "manual dispatch cannot mint a PR-only required check"
@@ -375,6 +385,11 @@
       "key": "scripts/check-release-gate.test.ts::the gate waits for pending checks and fails fast on a red check or timeout",
       "file": "scripts/check-release-gate.test.ts",
       "name": "the gate waits for pending checks and fails fast on a red check or timeout"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::the main push gate rejects conflicting same-SHA PR evidence in both directions",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "the main push gate rejects conflicting same-SHA PR evidence in both directions"
     },
     {
       "key": "scripts/check-release-gate.test.ts::the newest check run for a name decides the result after a rerun",

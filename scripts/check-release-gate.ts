@@ -14,18 +14,24 @@ import { releaseStateProblems } from "./release-state.ts";
  * these job names also triggers on push to main, so a Pages deploy sees the
  * complete set. Branch protection requires the same contexts on dev and main.
  */
-export const PUSH_REQUIRED_CHECKS = [
-  "Type check",
-  "Lint and format",
-  "Unit tests",
-  "Playwright regression checks",
-  "Full-game scenarios",
-  "Semantic contracts and traceability",
-  "Known findings register",
-  "Critical mutation probes",
-  "Specifications",
-  "Branch and pull request title",
-] as const;
+export const PUSH_REQUIRED_WORKFLOWS = {
+  ".github/workflows/ci.yml": [
+    "Type check",
+    "Lint and format",
+    "Unit tests",
+    "Playwright regression checks",
+    "Full-game scenarios",
+  ],
+  ".github/workflows/verification.yml": [
+    "Semantic contracts and traceability",
+    "Known findings register",
+    "Critical mutation probes",
+  ],
+  ".github/workflows/specifications.yml": ["Specifications"],
+  ".github/workflows/git-conventions.yml": ["Branch and pull request title"],
+} as const;
+
+export const PUSH_REQUIRED_CHECKS = Object.values(PUSH_REQUIRED_WORKFLOWS).flat();
 
 /** A pull request runs the same complete set as a push to main. */
 export const PULL_REQUEST_REQUIRED_CHECKS = PUSH_REQUIRED_CHECKS;
@@ -37,6 +43,24 @@ export interface CheckRun {
   conclusion?: unknown;
   head_sha?: unknown;
   app?: unknown;
+  check_suite?: unknown;
+}
+
+export interface WorkflowRun {
+  id?: unknown;
+  path?: unknown;
+  event?: unknown;
+  head_branch?: unknown;
+  head_sha?: unknown;
+  status?: unknown;
+  conclusion?: unknown;
+  check_suite_id?: unknown;
+  run_attempt?: unknown;
+}
+
+export interface PushCheckEvidence {
+  workflows: readonly WorkflowRun[];
+  checks: readonly CheckRun[];
 }
 
 const GITHUB_ACTIONS_APP_ID = 15368;
@@ -88,6 +112,78 @@ export function evaluateChecks(
   return { ok: errors.length === 0 && pending.length === 0, errors, pending };
 }
 
+/** The same commit can be both a push to main and a PR head. A PR's checks
+ * must neither block nor satisfy publication of the exact main push. Select
+ * the latest run of each expected workflow, then its own check suite. A run
+ * waiting for a rerun must not borrow the previous attempt's green checks.
+ */
+export function evaluatePushChecks(
+  evidence: PushCheckEvidence,
+  required: readonly string[],
+  sha: string,
+): CheckEvaluation {
+  const errors: string[] = [];
+  const pending: string[] = [];
+  const latestWorkflows = new Map<string, WorkflowRun>();
+  for (const workflow of evidence.workflows) {
+    if (workflow.event !== "push" || workflow.head_branch !== "main" || workflow.head_sha !== sha)
+      continue;
+    if (typeof workflow.path !== "string" || !Object.hasOwn(PUSH_REQUIRED_WORKFLOWS, workflow.path))
+      continue;
+    if (typeof workflow.id !== "number" || !Number.isSafeInteger(workflow.id) || workflow.id <= 0)
+      continue;
+    const previous = latestWorkflows.get(workflow.path);
+    const attempt = typeof workflow.run_attempt === "number" ? workflow.run_attempt : 0;
+    const previousAttempt = typeof previous?.run_attempt === "number" ? previous.run_attempt : 0;
+    if (
+      !previous ||
+      (previous.id as number) < workflow.id ||
+      (previous.id === workflow.id && attempt > previousAttempt)
+    )
+      latestWorkflows.set(workflow.path, workflow);
+  }
+  for (const [path, ownedChecks] of Object.entries(PUSH_REQUIRED_WORKFLOWS)) {
+    const names = ownedChecks.filter((name) => required.includes(name));
+    if (!names.length) continue;
+    const run = latestWorkflows.get(path);
+    if (!run || run.status !== "completed") {
+      pending.push(...names);
+      continue;
+    }
+    if (run.conclusion !== "success") {
+      errors.push(`${path}: main push workflow concluded ${String(run.conclusion)}`);
+      continue;
+    }
+    if (
+      typeof run.check_suite_id !== "number" ||
+      !Number.isSafeInteger(run.check_suite_id) ||
+      run.check_suite_id <= 0 ||
+      typeof run.run_attempt !== "number" ||
+      !Number.isSafeInteger(run.run_attempt) ||
+      run.run_attempt <= 0
+    ) {
+      errors.push(`${path}: main push workflow is missing its check suite or attempt`);
+      continue;
+    }
+    const suite = evidence.checks.filter((check) => {
+      const candidate = check.check_suite;
+      return (
+        typeof candidate === "object" &&
+        candidate !== null &&
+        (candidate as { id?: unknown }).id === run.check_suite_id
+      );
+    });
+    const result = evaluateChecks(suite, names, sha);
+    errors.push(...result.errors);
+    pending.push(...result.pending);
+  }
+  for (const name of required) {
+    if (!(PUSH_REQUIRED_CHECKS as readonly string[]).includes(name))
+      errors.push(`${name}: required check has no main push workflow owner`);
+  }
+  return { ok: errors.length === 0 && pending.length === 0, errors, pending };
+}
+
 export interface WaitForChecksOptions {
   repository: string;
   sha: string;
@@ -95,18 +191,15 @@ export interface WaitForChecksOptions {
   required: readonly string[];
   timeoutSeconds: number;
   intervalMs?: number;
-  fetchRuns?: (repository: string, sha: string, token: string) => Promise<CheckRun[]>;
+  fetchEvidence?: (repository: string, sha: string, token: string) => Promise<PushCheckEvidence>;
   sleep?: (ms: number) => Promise<void>;
   now?: () => number;
 }
 
-async function fetchCheckRuns(repository: string, sha: string, token: string): Promise<CheckRun[]> {
-  const runs: CheckRun[] = [];
+async function fetchPages<T>(url: string, key: string, token: string): Promise<T[]> {
+  const items: T[] = [];
   for (let page = 1; page <= 10; page += 1) {
-    const url =
-      `https://api.github.com/repos/${repository}/commits/${sha}/check-runs` +
-      `?per_page=100&filter=latest&page=${page}`;
-    const response = await fetch(url, {
+    const response = await fetch(`${url}&per_page=100&page=${page}`, {
       headers: {
         Authorization: `Bearer ${token}`,
         Accept: "application/vnd.github+json",
@@ -114,20 +207,42 @@ async function fetchCheckRuns(repository: string, sha: string, token: string): P
       },
     });
     if (!response.ok) {
-      throw new Error(
-        `GitHub check-runs request failed: ${response.status} ${await response.text()}`,
-      );
+      throw new Error(`GitHub ${key} request failed: ${response.status} ${await response.text()}`);
     }
-    const body = (await response.json()) as { check_runs?: CheckRun[] };
-    const batch = body.check_runs ?? [];
-    runs.push(...batch);
-    if (batch.length < 100) break;
+    const body = (await response.json()) as Record<string, unknown>;
+    if (!Array.isArray(body[key])) throw new Error(`GitHub ${key} response is missing its list`);
+    const batch = body[key] as T[];
+    items.push(...batch);
+    if (batch.length < 100) return items;
   }
-  return runs;
+  throw new Error(`GitHub ${key} result exceeded the pagination limit`);
+}
+
+async function fetchPushEvidence(
+  repository: string,
+  sha: string,
+  token: string,
+): Promise<PushCheckEvidence> {
+  const base = `https://api.github.com/repos/${repository}`;
+  // Include historical attempts: a successful partial rerun retains earlier
+  // successful jobs. Selection remains newest by check id inside ONE suite.
+  const checks = await fetchPages<CheckRun>(
+    `${base}/commits/${encodeURIComponent(sha)}/check-runs?filter=all`,
+    "check_runs",
+    token,
+  );
+  // Read run metadata after the check records. A queued/in-progress rerun
+  // blocks even if the previous attempt's green checks are still visible.
+  const workflows = await fetchPages<WorkflowRun>(
+    `${base}/actions/runs?event=push&branch=main&head_sha=${encodeURIComponent(sha)}`,
+    "workflow_runs",
+    token,
+  );
+  return { workflows, checks };
 }
 
 export async function waitForChecks(options: WaitForChecksOptions): Promise<void> {
-  const fetchRuns = options.fetchRuns ?? fetchCheckRuns;
+  const fetchEvidence = options.fetchEvidence ?? fetchPushEvidence;
   const sleep =
     options.sleep ??
     ((ms: number) => {
@@ -139,11 +254,11 @@ export async function waitForChecks(options: WaitForChecksOptions): Promise<void
   const intervalMs = options.intervalMs ?? 10_000;
   const deadline = now() + options.timeoutSeconds * 1000;
   for (;;) {
-    const runs = await fetchRuns(options.repository, options.sha, options.token);
-    const result = evaluateChecks(runs, options.required, options.sha);
+    const evidence = await fetchEvidence(options.repository, options.sha, options.token);
+    const result = evaluatePushChecks(evidence, options.required, options.sha);
     if (result.ok) {
       console.log(
-        `Release gate passed: ${options.required.length} exact-head required checks are green on ${options.sha}.`,
+        `Release gate passed: ${options.required.length} exact main-push required checks are green on ${options.sha}.`,
       );
       return;
     }
