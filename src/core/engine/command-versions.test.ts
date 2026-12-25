@@ -29,6 +29,8 @@ import {
   WIDOW_SELF_POISON_RULESET_VERSION,
   CANNIBAL_ALIGNMENT_RULESET_VERSION,
   SENTINEL_RULESET_VERSION,
+  WIDOW_SOURCE_LOSS_RULESET_VERSION,
+  clearsWidowPoisonOnAbilityLoss,
   usesCannibalAlignment,
   preservesFabled,
   suppressesWidowSelfPoisonNotice,
@@ -176,6 +178,7 @@ const CURRENT_IDENTITIES = [
   WIDOW_SELF_POISON_RULESET_VERSION,
   CANNIBAL_ALIGNMENT_RULESET_VERSION,
   SENTINEL_RULESET_VERSION,
+  WIDOW_SOURCE_LOSS_RULESET_VERSION,
   ...BRANCH_IDENTITIES,
 ];
 
@@ -308,7 +311,7 @@ test("the outcome rule is the only new behavior the reveal identity does not hav
 });
 
 test("the command-contract identity is the only one that enforces the four audited contracts", () => {
-  assert.equal(RULESET_VERSION, SENTINEL_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, WIDOW_SOURCE_LOSS_RULESET_VERSION);
   assert.equal(enforcesSvCommandContracts(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
   assert.equal(enforcesSvCommandContracts(undefined), true, "a direct call uses the current rule");
   assert.equal(requiresSweetheartDeathChoice(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
@@ -355,7 +358,7 @@ test("the reveal writer freezes a card only under the identity that introduced t
 });
 
 test("the split identities compose: a new game gets both fixes, each older journal keeps one", () => {
-  assert.equal(RULESET_VERSION, SENTINEL_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, WIDOW_SOURCE_LOSS_RULESET_VERSION);
   assert.notEqual(TOKEN_REVEALS_RULESET_VERSION, SV_COMMAND_CONTRACTS_RULESET_VERSION);
   for (const version of [undefined, SV_COMMAND_CONTRACTS_RULESET_VERSION]) {
     assert.equal(queuesTokenReveals(version), true, "token reveals for " + version);
@@ -396,7 +399,7 @@ test("a journal recorded under either current identity replays deterministically
 });
 
 test("the full identity turns on every merged fix, and the released identities turn them off", () => {
-  assert.equal(RULESET_VERSION, SENTINEL_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, WIDOW_SOURCE_LOSS_RULESET_VERSION);
   const everyFix = [
     ...MERGED_FEATURES,
     enforcesSvCommandContracts,
@@ -443,7 +446,7 @@ test("safe-from-Demon protection is on only for the new identity and direct call
   assert.equal(keepsMonkProtectedVigormortisChoices(PUKKA_PROTECTED_POISON_RULESET_VERSION), true);
   assert.equal(keepsMonkProtectedVigormortisChoices(DEMON_PROTECTION_RULESET_VERSION), false);
   assert.equal(keepsMonkProtectedVigormortisChoices(HARPY_MADNESS_RULESET_VERSION), false);
-  assert.equal(RULESET_VERSION, SENTINEL_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, WIDOW_SOURCE_LOSS_RULESET_VERSION);
   assert.equal(PUKKA_PROTECTED_POISON_RULESET_VERSION, "tb-bmr-snv-2026-12-16.2");
 });
 
@@ -463,7 +466,8 @@ test("only new commands demand a false Bounty Hunter seat under Vortox", () => {
         version === GOBLIN_NOMINATION_RULESET_VERSION ||
         version === WIDOW_SELF_POISON_RULESET_VERSION ||
         version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
-        version === SENTINEL_RULESET_VERSION,
+        version === SENTINEL_RULESET_VERSION ||
+        version === WIDOW_SOURCE_LOSS_RULESET_VERSION,
       version,
     );
   }
@@ -532,6 +536,7 @@ test("the Goon alignment card is enabled from .17, but not .16 or earlier rule i
         version === WIDOW_SELF_POISON_RULESET_VERSION ||
         version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
         version === SENTINEL_RULESET_VERSION ||
+        version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
         BRANCH_IDENTITIES.includes(version),
       version,
     );
@@ -564,6 +569,7 @@ test("the Moonchild limit starts at .18 and stays enabled today", () => {
         version === WIDOW_SELF_POISON_RULESET_VERSION ||
         version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
         version === SENTINEL_RULESET_VERSION ||
+        version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
         BRANCH_IDENTITIES.includes(version),
       version,
     );
@@ -594,6 +600,7 @@ test("the returned Godfather card is gated to the new identity", () => {
         version === WIDOW_SELF_POISON_RULESET_VERSION ||
         version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
         version === SENTINEL_RULESET_VERSION ||
+        version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
         BRANCH_IDENTITIES.includes(version),
       version,
     );
@@ -645,6 +652,7 @@ test("the registered-dead nominator check stays enabled for later rulesets", () 
         version === WIDOW_SELF_POISON_RULESET_VERSION ||
         version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
         version === SENTINEL_RULESET_VERSION ||
+        version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
         BRANCH_IDENTITIES.includes(version),
       version,
     );
@@ -679,6 +687,7 @@ test("journals retain their recorded Mayor, Minstrel, Savant and Juggler behavio
     [WIDOW_SELF_POISON_RULESET_VERSION, [true, true, true, true]],
     [CANNIBAL_ALIGNMENT_RULESET_VERSION, [true, true, true, true]],
     [SENTINEL_RULESET_VERSION, [true, true, true, true]],
+    [WIDOW_SOURCE_LOSS_RULESET_VERSION, [true, true, true, true]],
   ]);
   const predicates = [
     resolvesSvMayorRedirect,
@@ -720,7 +729,8 @@ test("Al-Hadikhia preserves both target-only and pre-impairment journals without
         version === GOBLIN_NOMINATION_RULESET_VERSION ||
         version === WIDOW_SELF_POISON_RULESET_VERSION ||
         version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
-        version === SENTINEL_RULESET_VERSION,
+        version === SENTINEL_RULESET_VERSION ||
+        version === WIDOW_SOURCE_LOSS_RULESET_VERSION,
     );
   }
 });
@@ -750,7 +760,8 @@ test("mixed replacement order is gated independently and retains the protection 
         version === GOBLIN_NOMINATION_RULESET_VERSION ||
         version === WIDOW_SELF_POISON_RULESET_VERSION ||
         version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
-        version === SENTINEL_RULESET_VERSION,
+        version === SENTINEL_RULESET_VERSION ||
+        version === WIDOW_SOURCE_LOSS_RULESET_VERSION,
       version,
     );
   }
@@ -773,7 +784,8 @@ test("only the new identity distinguishes additional Pit-Hag deaths, retaining e
         version === GOBLIN_NOMINATION_RULESET_VERSION ||
         version === WIDOW_SELF_POISON_RULESET_VERSION ||
         version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
-        version === SENTINEL_RULESET_VERSION,
+        version === SENTINEL_RULESET_VERSION ||
+        version === WIDOW_SOURCE_LOSS_RULESET_VERSION,
     );
   }
   assert.equal(protectsFromDemonHarm(RULESET_VERSION), true);
@@ -794,14 +806,15 @@ test("only new commands require the previous Balloonist type under a Vortox", ()
         version === GOBLIN_NOMINATION_RULESET_VERSION ||
         version === WIDOW_SELF_POISON_RULESET_VERSION ||
         version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
-        version === SENTINEL_RULESET_VERSION,
+        version === SENTINEL_RULESET_VERSION ||
+        version === WIDOW_SOURCE_LOSS_RULESET_VERSION,
       version,
     );
   }
 });
 
 test("only current commands ask who killed a created Demon's target", () => {
-  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-25.14");
+  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-25.21");
   for (const version of [...SUPPORTED_RULESET_VERSIONS, undefined]) {
     assert.equal(
       requiresCreatedDemonSource(version),
@@ -812,7 +825,8 @@ test("only current commands ask who killed a created Demon's target", () => {
         version === GOBLIN_NOMINATION_RULESET_VERSION ||
         version === WIDOW_SELF_POISON_RULESET_VERSION ||
         version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
-        version === SENTINEL_RULESET_VERSION,
+        version === SENTINEL_RULESET_VERSION ||
+        version === WIDOW_SOURCE_LOSS_RULESET_VERSION,
       version,
     );
   }
@@ -829,7 +843,8 @@ test("only current commands refuse to skip Lil' Monsta's holder choice", () => {
         version === GOBLIN_NOMINATION_RULESET_VERSION ||
         version === WIDOW_SELF_POISON_RULESET_VERSION ||
         version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
-        version === SENTINEL_RULESET_VERSION,
+        version === SENTINEL_RULESET_VERSION ||
+        version === WIDOW_SOURCE_LOSS_RULESET_VERSION,
       version,
     );
   }
@@ -844,7 +859,8 @@ test("only new commands require the initial Lil' Monsta holder to neighbor the M
         version === GOBLIN_NOMINATION_RULESET_VERSION ||
         version === WIDOW_SELF_POISON_RULESET_VERSION ||
         version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
-        version === SENTINEL_RULESET_VERSION,
+        version === SENTINEL_RULESET_VERSION ||
+        version === WIDOW_SOURCE_LOSS_RULESET_VERSION,
     );
   }
 });
@@ -876,7 +892,8 @@ test("the cumulative Widow fix preserves earlier identities and rejects the isol
       suppressesWidowSelfPoisonNotice(version),
       version === WIDOW_SELF_POISON_RULESET_VERSION ||
         version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
-        version === SENTINEL_RULESET_VERSION,
+        version === SENTINEL_RULESET_VERSION ||
+        version === WIDOW_SOURCE_LOSS_RULESET_VERSION,
       version,
     );
   assert.equal(SUPPORTED_RULESET_VERSIONS.has("tb-bmr-snv-2026-12-25.3"), false);
@@ -899,7 +916,9 @@ test("the cumulative Cannibal fix preserves earlier identities and rejects the i
   for (const version of SUPPORTED_RULESET_VERSIONS)
     assert.equal(
       usesCannibalAlignment(version),
-      version === CANNIBAL_ALIGNMENT_RULESET_VERSION || version === SENTINEL_RULESET_VERSION,
+      version === CANNIBAL_ALIGNMENT_RULESET_VERSION ||
+        version === SENTINEL_RULESET_VERSION ||
+        version === WIDOW_SOURCE_LOSS_RULESET_VERSION,
       version,
     );
   assert.equal(SUPPORTED_RULESET_VERSIONS.has("tb-bmr-snv-2026-12-25.4"), false);
@@ -920,7 +939,11 @@ test("the cumulative Cannibal fix preserves earlier identities and rejects the i
 test("the cumulative Sentinel fix preserves prior identities and refuses the isolated .5 draft", () => {
   assert.equal(preservesFabled(undefined), true);
   for (const version of SUPPORTED_RULESET_VERSIONS)
-    assert.equal(preservesFabled(version), version === SENTINEL_RULESET_VERSION, version);
+    assert.equal(
+      preservesFabled(version),
+      version === SENTINEL_RULESET_VERSION || version === WIDOW_SOURCE_LOSS_RULESET_VERSION,
+      version,
+    );
   assert.equal(SUPPORTED_RULESET_VERSIONS.has("tb-bmr-snv-2026-12-25.5"), false);
   assert.equal(usesCannibalAlignment(RULESET_VERSION), true);
   assert.equal(suppressesWidowSelfPoisonNotice(RULESET_VERSION), true);
@@ -938,4 +961,33 @@ test("the cumulative Sentinel fix preserves prior identities and refuses the iso
   assert.equal(result.status, "rejected");
   assert.equal(result.errorCode, "ruleset-version-unsupported");
   assert.deepEqual(canonicalState(state), before);
+});
+
+test("the cumulative Widow source-loss ruleset rejects the isolated .7, .16 and .20 identities", () => {
+  for (const version of SUPPORTED_RULESET_VERSIONS)
+    assert.equal(
+      clearsWidowPoisonOnAbilityLoss(version),
+      version === WIDOW_SOURCE_LOSS_RULESET_VERSION,
+      version,
+    );
+  assert.equal(clearsWidowPoisonOnAbilityLoss(undefined), true);
+  for (const version of [
+    "tb-bmr-snv-2026-12-25.7",
+    "tb-bmr-snv-2026-12-25.16",
+    "tb-bmr-snv-2026-12-25.20",
+  ]) {
+    assert.equal(SUPPORTED_RULESET_VERSIONS.has(version), false);
+    const state = createGame(5);
+    const before = canonicalState(state);
+    const result = applyCommand(state, {
+      id: "isolated-widow-source-loss",
+      type: "startNight",
+      payload: {},
+      rulesetVersion: version,
+      at: "2030-01-01T00:00:00Z",
+    });
+    assert.equal(result.status, "rejected");
+    assert.equal(result.errorCode, "ruleset-version-unsupported");
+    assert.deepEqual(canonicalState(state), before);
+  }
 });
