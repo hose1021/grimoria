@@ -1467,6 +1467,11 @@
       "name": "every browser case has a unique name and an executable body"
     },
     {
+      "key": "scripts/verification/browser-registry.test.ts::the full browser run opens the application before any focused check",
+      "file": "scripts/verification/browser-registry.test.ts",
+      "name": "the full browser run opens the application before any focused check"
+    },
+    {
       "key": "scripts/verification/browser-registry.test.ts::the manifest indexes exactly the executable browser cases",
       "file": "scripts/verification/browser-registry.test.ts",
       "name": "the manifest indexes exactly the executable browser cases"
