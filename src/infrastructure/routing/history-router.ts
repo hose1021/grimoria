@@ -11,6 +11,24 @@ type RouteHandler = (route: string) => void;
 let onRoute: RouteHandler | null = null;
 let heldRoute: string | null = null;
 let lastRoute: string | null = null;
+const HANDOFF_GUARD_KEY = "pg.handoff.active";
+
+function hasHandoffGuard(): boolean {
+  try {
+    return window.sessionStorage.getItem(HANDOFF_GUARD_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function writeHandoffGuard(active: boolean): void {
+  try {
+    if (active) window.sessionStorage.setItem(HANDOFF_GUARD_KEY, "1");
+    else window.sessionStorage.removeItem(HANDOFF_GUARD_KEY);
+  } catch {
+    // Same-document history is still guarded if session storage is unavailable.
+  }
+}
 
 function dispatch(): void {
   const next = current();
@@ -20,6 +38,7 @@ function dispatch(): void {
     window.history.pushState(null, "", path(next));
   }
   lastRoute = next;
+  if (heldRoute) writeHandoffGuard(next === heldRoute);
   if (onRoute) onRoute(next);
 }
 
@@ -64,7 +83,17 @@ export function hold(name: string): void {
   const next = route === "/" ? DEFAULT : route;
   if (heldRoute === next) return;
   heldRoute = next;
-  if (current() === next) window.history.pushState(null, "", path(next));
+  // A browser history jump can reload an earlier document and discard all
+  // in-memory router state. Carry only the active handoff flag in this tab
+  // until an explicit app navigation leaves it. Restore before host rendering.
+  if (hasHandoffGuard() && current() !== next) {
+    window.history.replaceState(null, "", path(next));
+  }
+  if (current() === next) {
+    window.history.pushState(null, "", path(next));
+    lastRoute = next;
+    writeHandoffGuard(true);
+  }
 }
 
 export function restorePath(value: string): string | null {
@@ -86,7 +115,15 @@ export function restorePath(value: string): string | null {
   return pathname + url.search + url.hash;
 }
 
-export function start({ root, handler }: { root?: string; handler: RouteHandler }): void {
+export function start({
+  root,
+  handler,
+  guard,
+}: {
+  root?: string;
+  handler: RouteHandler;
+  guard?: string;
+}): void {
   ROOT = normalizeBasePath(root);
   onRoute = handler;
   lastRoute = null;
@@ -106,6 +143,7 @@ export function start({ root, handler }: { root?: string; handler: RouteHandler 
     const restored = restorePath(legacyRedirect);
     if (restored) window.history.replaceState(null, "", restored);
   }
+  if (guard) hold(guard);
   window.addEventListener("popstate", onPopState);
   document.addEventListener(
     "click",

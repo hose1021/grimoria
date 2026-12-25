@@ -11695,11 +11695,13 @@ async function playerBackStaysOnHandoff() {
   // same-route entries may not reveal the covered host screen either.
   await page.locator('a[href$="/player"]:visible').first().click();
   await page.waitForSelector('body[data-route="player"] [data-seat]');
-  await page.evaluate(() => history.go(-2));
+  await page.reload();
+  await page.waitForSelector('body[data-route="player"] [data-seat]');
+  await page.evaluate(() => history.go(-3));
   await page.waitForTimeout(250);
   await settled();
   after = await state();
-  assert.equal(after.route, "player", "jumping past the buffer stays on the handoff");
+  assert.equal(after.route, "player", "jumping past the buffer after reload stays on the handoff");
   assert.equal(after.roles, 0, "the host roles stay hidden across a history jump");
   await page.locator('[data-act="back"]').click();
   await page.locator('[data-act="back-confirm"]').click();
