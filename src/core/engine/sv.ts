@@ -2,6 +2,8 @@ import { nightOrderRank } from "../model/night-order.ts";
 import { scriptRunsAutomatically } from "../model/script-definition.ts";
 import { buildBmrNightQueue } from "./bmr.ts";
 import { clearCannibalState } from "./cannibal.ts";
+import { clearWidowPoison } from "./widow-poison.ts";
+import { acquiredWidowStep, usesAcquiredWidowWake } from "./widow-wake.ts";
 import { carouselKeyIndex, makeRoleStep } from "./shared-role-step.ts";
 import { jugglerRecordFor } from "../model/juggler.ts";
 import type {
@@ -723,6 +725,16 @@ function requeueForCharacter(
   if (state.phase !== "night" || !player.roleId) return;
   const night = nightAt(state).number;
   const roleId = player.roleId;
+  // A newly created Widow acts her first night using the carousel resolver.
+  // The normal mixed replacement path only picks the native edition when
+  // there is a printed step tonight, which is not true for first-only roles.
+  if (roleId === "widow" && player.alive && usesAcquiredWidowWake(state, version)) {
+    const step = acquiredWidowStep(state, player, order + 0.1);
+    if (!state.night.queue.some((candidate) => candidate.key === step.key)) {
+      insertStepInto(state.night.queue, step);
+    }
+    return;
+  }
   // Pit-Hag r3326: the host may "wake the Demon, see who they choose to attack,
   // and decide that no one dies". A created Demon that would be suppressed
   // takes its printed step as an optional wake instead; an old journal keeps
@@ -817,6 +829,7 @@ export function replaceCharacter(
   player.shownRoleId = roleId;
   player.used = player.used || {};
   clearCannibalState(state, player);
+  clearWidowPoison(state, player.id, options.version);
   if (roleId === "goon" && options.cause === "pithag") {
     // Pit-Hag r3326 + Goon r3286 jinx: only a Goon the Pit-Hag creates from an
     // evil player is barred from turning good through its own ability.
@@ -887,6 +900,7 @@ function swapCharacters(
     if (options.alignments) player.team = team;
     player.used = player.used || {};
     clearCannibalState(state, player);
+    clearWidowPoison(state, player.id, options.version);
     delete player.used.goonFromEvil;
     if (roleId !== "philosopher") delete player.used.philosopherAbility;
     else delete player.used.philosopher;
@@ -1298,7 +1312,7 @@ export function svInfoForStep(
             infoKind: "dreamer",
             legacyDreamer,
             targetIds,
-            registrations: {},
+            registrations: options.registrations || {},
             impaired,
             at: currentAt(state),
             rulesetVersion: version,
@@ -2553,6 +2567,7 @@ export function recordSvOutcome(
       oldDemon.used.fanggu = true;
       target.changedFrom = target.roleId;
       target.roleId = "fanggu";
+      clearWidowPoison(state, target.id, ports.rulesetVersion);
       target.shownRoleId = "fanggu";
       target.team = "evil";
       target.used = target.used || {};

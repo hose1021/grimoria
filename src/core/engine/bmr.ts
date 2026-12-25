@@ -1,3 +1,4 @@
+import { clearWidowPoisonOnRevival } from "./widow-poison.ts";
 import type { DeadAt, GameState, NightStep, Player, RoleId } from "../model/types.ts";
 
 import type { AbilityNote } from "../roles/ability.ts";
@@ -1563,6 +1564,10 @@ export function resurrectPlayer(
 ): Player | null {
   const player = playerById(state, playerId);
   if (!player || player.alive) return null;
+  // A legacy journal can still contain a dormant Widow poison from an
+  // earlier death. On a current resurrection, do not revive that effect
+  // with the fresh ability (Shabaloth r3265).
+  clearWidowPoisonOnRevival(state, player.id, ports.rulesetVersion);
   player.alive = true;
   player.deadAt = null;
   player.registeredDead = false;

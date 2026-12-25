@@ -717,11 +717,12 @@ function PlayerRoleCard({ view }: { view: TableView }) {
 function GrimoireOverlay({ view }: { view: TableView }) {
   const { state, ports, actions } = view;
   const t = ports.strings.t;
+  const widow = tableProjection(state).step?.roleId === "widow";
   return (
     <div className={GRIMOIRE} role="dialog" aria-modal="true" aria-label={t("ui.grimoire")}>
       <div className="mx-auto w-[min(1000px,100%)] rounded-md border border-edge-2 bg-crypt-2 p-4">
         <PanelHead
-          label={`${t("ui.spy")} · ${t("ui.grimoire")}`}
+          label={widow ? t("ui.grimoire") : `${t("ui.spy")} · ${t("ui.grimoire")}`}
           note={
             <button
               className="btn"
@@ -733,7 +734,7 @@ function GrimoireOverlay({ view }: { view: TableView }) {
             </button>
           }
         />
-        <p className={MUTED}>{t("ui.spyOnly")}</p>
+        <p className={MUTED}>{t(widow ? "ui.privateGrimoire" : "ui.spyOnly")}</p>
         <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-1.5">
           {orderedPlayers(state).map((player) => (
             <article
@@ -929,6 +930,24 @@ function MenuDialog({ view }: { view: TableView }) {
   return (
     <ShellDialog open onClose={actions.closeOverlay} title={t("tableMenu")} closeLabel={t("close")}>
       <div className="grid max-h-[68dvh] gap-2 overflow-y-auto" data-menu>
+        {state.setup.revolutionary ? (
+          <div className="rounded-md border border-edge p-2 text-sm" data-revolutionary-status>
+            <b>{t("revolutionarySetup")}</b>
+            <p>
+              {state.setup.revolutionary.pair
+                .map((id) => displayName(state.players[id]!, t))
+                .join(" + ")}
+            </p>
+            <span>
+              {t(state.setup.revolutionary.spent ? "revolutionarySpent" : "revolutionaryAvailable")}
+            </span>
+          </div>
+        ) : state.setup.revolutionaryManual ? (
+          <p data-revolutionary-status className="text-sm text-muted">
+            {t("revolutionaryManualSelected")}
+          </p>
+        ) : null}
+
         <button
           className="btn min-h-11 !justify-center"
           type="button"

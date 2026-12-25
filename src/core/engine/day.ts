@@ -1,3 +1,5 @@
+import { decodeRevolutionaryRegistration, automaticRevolutionary } from "../model/revolutionary.ts";
+import { supportsRevolutionary } from "./command-versions.ts";
 import type {
   ArtistAnswer,
   DeadAt,
@@ -33,6 +35,7 @@ import {
   seatOf,
 } from "../model/state.ts";
 
+import { goblinClaimCandidates } from "../model/goblin.ts";
 import { jugglerRecordFor, latestJugglerHolderId } from "../model/juggler.ts";
 import { executionThreshold, dayAt, currentAt, addLog } from "./context.ts";
 import { recordHostChoice } from "./host-choice.ts";
@@ -53,6 +56,7 @@ import {
   perHolderJugglerDays,
   rejectsRegisteredDeadChoice,
   refusesRegisteredDeadNominator,
+  requiresGoblinNomination,
   repeatsDemonWake,
   requiresMoonchildAnnouncementDay,
   resolvesDaySweetheart,
@@ -555,6 +559,10 @@ export function recordVotes(
   nomination.count = ordered.length + bansheeSecond;
   nomination.threshold = executionThreshold(livingPlayers(state).length);
   nomination.recorded = true;
+  if (requiresGoblinNomination(ports.rulesetVersion)) {
+    const nominee = playerById(state, nomination.nomineeId);
+    if (nominee) nominee.used.nominationVotingDay = state.day.number;
+  }
   nomination.result = nomination.count >= nomination.threshold ? "qualified" : "failed";
   nomination.butlerWarning = warnings;
   nomination.deadVoters = ordered.filter((id) => {
@@ -597,6 +605,17 @@ export function cancelNomination(
       errorCode: "error.19",
       error: "Голоса уже записаны. Используйте ручную правку.",
     };
+  if (requiresGoblinNomination(ports.rulesetVersion)) {
+    const nominee = playerById(state, nomination.nomineeId);
+    if (
+      nominee &&
+      nominee.used.goblinClaimDay === state.day.number &&
+      nominee.used.goblinClaimNominationId === nomination.id
+    ) {
+      delete nominee.used.goblinClaimDay;
+      delete nominee.used.goblinClaimNominationId;
+    }
+  }
   state.day.nominations = state.day.nominations.filter((item) => item.id !== nominationId);
   if (state.day.activeNominationId === nominationId) state.day.activeNominationId = null;
   addLog(
@@ -631,6 +650,10 @@ export function resetVotes(
   for (const id of nomination.deadVoters || ([] as string[])) {
     const player = playerById(state, id);
     if (player && !registersAlive(player)) player.voteToken = true;
+  }
+  if (requiresGoblinNomination(ports.rulesetVersion)) {
+    const nominee = playerById(state, nomination.nomineeId);
+    if (nominee) nominee.used.nominationVotingDay = state.day.number;
   }
   nomination.votes = [];
   nomination.deadVoters = [];
@@ -768,6 +791,8 @@ export function moonchildChoice(
   state: GameState,
   targetId: string,
   ports: CommandExecutionContext = systemPorts,
+  revolutionaryRegistration?: string,
+  spyRegistersGood?: boolean,
 ) {
   const guard = lifecycleGuard(state, "moonchildChoice");
   if (guard) return guard;
@@ -786,6 +811,48 @@ export function moonchildChoice(
     : Boolean(target && target.alive);
   if (!target || !targetAlive)
     return { ok: false, errorCode: "error.31", error: "Цель должна быть живой." };
+  let registeredTeam = realTeamOf(target);
+  if (spyRegistersGood === true) {
+    if (
+      !supportsRevolutionary(ports.rulesetVersion) ||
+      !automaticRevolutionary(state.script) ||
+      revolutionaryRegistration !== undefined ||
+      target.roleId !== "spy" ||
+      registeredTeam !== "evil" ||
+      isImpaired(state, target.id, dayAt(state))
+    )
+      return {
+        ok: false,
+        errorCode: "error.revolutionary-registration",
+        error: "Шпион не может зарегистрироваться добрым для этого выбора.",
+      };
+    registeredTeam = "good";
+  }
+  if (revolutionaryRegistration !== undefined) {
+    const pair = state.setup.revolutionary;
+    const override = decodeRevolutionaryRegistration(revolutionaryRegistration);
+    if (
+      !supportsRevolutionary(ports.rulesetVersion) ||
+      !pair ||
+      pair.spent ||
+      !pair.pair.includes(target.id) ||
+      !override?.alignment ||
+      override.alignment === registeredTeam ||
+      (override.roleId &&
+        (!state.script.roles.includes(override.roleId) || override.roleId === target.roleId))
+    )
+      return {
+        ok: false,
+        errorCode: "error.revolutionary-registration",
+        error: "Эта регистрация не относится к выбору Дитя Луны.",
+      };
+    registeredTeam = override.alignment;
+    pair.spent = {
+      playerId: target.id,
+      observation: "moonchild:" + moonchild.id + ":" + state.day.number,
+      value: revolutionaryRegistration,
+    };
+  }
   moonchild.used = moonchild.used || {};
   moonchild.used.moonchildTarget = target.id;
   // Moonchild r3281: only the choice-time alignment is stored. Impairment is
@@ -793,7 +860,7 @@ export function moonchildChoice(
   // kills when the Moonchild is sober and healthy then.
   // Moonchild r3281: the choice-time alignment decides, even if the Goon turns
   // evil before the curse resolves.
-  moonchild.used.moonchildTargetEvil = realTeamOf(target) === "evil";
+  moonchild.used.moonchildTargetEvil = registeredTeam === "evil";
   addLog(
     state,
     {
@@ -936,6 +1003,7 @@ export function goblinClaim(
   state: GameState,
   playerId: string,
   ports: CommandExecutionContext = systemPorts,
+  externalNominationBeforeVoting = false,
 ) {
   const guard = lifecycleGuard(state, "goblinClaim");
   if (guard) return guard;
@@ -945,7 +1013,20 @@ export function goblinClaim(
   if (!player.alive || !hasAbility(player, "goblin"))
     return { ok: false, errorCode: "error.29", error: "Гоблина нет среди живых." };
   player.used = player.used || {};
+  if (
+    requiresGoblinNomination(ports.rulesetVersion) &&
+    !goblinClaimCandidates(state, externalNominationBeforeVoting).some(
+      (candidate) => candidate.id === playerId,
+    )
+  )
+    return {
+      ok: false,
+      errorCode: "error.goblinClaim",
+      error: "Гоблин должен быть номинирован, до голосования.",
+    };
   player.used.goblinClaimDay = state.day.number;
+  if (requiresGoblinNomination(ports.rulesetVersion))
+    player.used.goblinClaimNominationId = state.day.activeNominationId;
   addLog(
     state,
     {
@@ -1065,6 +1146,7 @@ export function fishermanAdvice(
   playerId: string,
   advice: string,
   ports: CommandExecutionContext = systemPorts,
+  revolutionaryRegistration?: { playerId: string; value: string },
 ) {
   const lookup = dayAbilityHolder(state, playerId, "fisherman", "fishermanAdvice");
   if (!lookup.ok) return lookup.result;
@@ -1072,8 +1154,42 @@ export function fishermanAdvice(
   const action = dayActionFor(roleModule("fisherman"), "fisherman-advice");
   if (!action)
     return { ok: false, errorCode: "error.5", error: "Способность Рыбака не объявлена." };
-  const decision = action.resolve({ spent: Boolean(player.used.fisherman), advice });
+  const oral = supportsRevolutionary(ports.rulesetVersion) && automaticRevolutionary(state.script);
+  const decision = action.resolve({
+    spent: Boolean(player.used.fisherman),
+    advice: oral && !advice.trim() ? "Совет передан устно." : advice,
+  });
   if (!decision.ok) return decision;
+  if (revolutionaryRegistration !== undefined) {
+    const pair = state.setup.revolutionary;
+    const chosen = revolutionaryRegistration;
+    const target = typeof chosen?.playerId === "string" ? playerById(state, chosen.playerId) : null;
+    const override =
+      typeof chosen?.value === "string" ? decodeRevolutionaryRegistration(chosen.value) : null;
+    if (
+      !oral ||
+      !pair ||
+      pair.spent ||
+      !target ||
+      !pair.pair.includes(target.id) ||
+      !override ||
+      Object.keys(chosen).length !== 2 ||
+      isImpaired(state, player.id, dayAt(state)) ||
+      (override.roleId &&
+        (!state.script.roles.includes(override.roleId) || override.roleId === target.roleId)) ||
+      (override.alignment && override.alignment === realTeamOf(target))
+    )
+      return {
+        ok: false,
+        errorCode: "error.revolutionary-registration",
+        error: "Эту регистрацию нельзя использовать для совета Рыбака.",
+      };
+    pair.spent = {
+      playerId: target.id,
+      observation: "fisherman:" + player.id + ":" + state.day.number,
+      value: chosen.value,
+    };
+  }
   player.used.fisherman = true;
   addLog(
     state,

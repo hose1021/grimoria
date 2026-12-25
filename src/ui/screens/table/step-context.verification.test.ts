@@ -100,6 +100,10 @@ test("the Widow sheet requires a good player who learns a Widow is in play (CAR-
   const ready = stepContext(game, source, step);
   assert.equal(ready.blockers.includes("know"), false);
   assert.equal(ready.payload.knowId, "2");
+  source.targets.set(initial.draftKey, ["1"]);
+  const self = stepContext(game, source, step);
+  assert.equal(self.blockers.includes("know"), false);
+  assert.equal(self.payload.knowId, null);
 });
 
 test("a stale Recluse registration is ignored by both the Chef preview and completion", () => {

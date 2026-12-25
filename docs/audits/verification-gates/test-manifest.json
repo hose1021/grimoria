@@ -1467,6 +1467,11 @@
       "name": "every browser case has a unique name and an executable body"
     },
     {
+      "key": "scripts/verification/browser-registry.test.ts::the full browser run opens the application before any focused check",
+      "file": "scripts/verification/browser-registry.test.ts",
+      "name": "the full browser run opens the application before any focused check"
+    },
+    {
       "key": "scripts/verification/browser-registry.test.ts::the manifest indexes exactly the executable browser cases",
       "file": "scripts/verification/browser-registry.test.ts",
       "name": "the manifest indexes exactly the executable browser cases"
@@ -2882,6 +2887,11 @@
       "name": "replaceState with the live state object keeps the game instead of emptying it"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::Revolutionary pair and one-time registration persist through undo, redo, reload and imported saves (#956)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "Revolutionary pair and one-time registration persist through undo, redo, reload and imported saves (#956)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::storage denying reads cannot overwrite an unread save even if writes are available",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "storage denying reads cannot overwrite an unread save even if writes are available"
@@ -4287,14 +4297,54 @@
       "name": "a journal recorded before the Lil' Monsta holder-skip fix keeps its old skip"
     },
     {
+      "key": "src/core/engine/carousel-new-roles.test.ts::A legacy recount and cancellation cannot reopen a current Goblin claim window",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "A legacy recount and cancellation cannot reopen a current Goblin claim window"
+    },
+    {
       "key": "src/core/engine/carousel-new-roles.test.ts::bundled scenarios build automatic queues for the new carousel roles",
       "file": "src/core/engine/carousel-new-roles.test.ts",
       "name": "bundled scenarios build automatic queues for the new carousel roles"
     },
     {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Cancelling a tracked nomination does not erase an external Goblin claim",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Cancelling a tracked nomination does not erase an external Goblin claim"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Goblin active nomination cannot claim after host tally or cancelled recount",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Goblin active nomination cannot claim after host tally or cancelled recount"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Goblin cannot claim after recording or resetting votes, and old journals keep their claim",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Goblin cannot claim after recording or resetting votes, and old journals keep their claim"
+    },
+    {
       "key": "src/core/engine/carousel-new-roles.test.ts::Goblin claim followed by that day's execution wins for evil",
       "file": "src/core/engine/carousel-new-roles.test.ts",
       "name": "Goblin claim followed by that day's execution wins for evil"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Goblin external nomination claim is unavailable after a recorded tally",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Goblin external nomination claim is unavailable after a recorded tally"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Goblin external nomination claim must be explicitly attested before recording votes",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Goblin external nomination claim must be explicitly attested before recording votes"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Goblin recount cancellation retains voting day, but the next day allows a fresh claim",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Goblin recount cancellation retains voting day, but the next day allows a fresh claim"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::initial Lil' Monsta holder neighbors the Marionette but later holders are unrestricted (CAR-LILMONSTA-01)",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "initial Lil' Monsta holder neighbors the Marionette but later holders are unrestricted (CAR-LILMONSTA-01)"
     },
     {
       "key": "src/core/engine/carousel-new-roles.test.ts::Lil' Monsta is a token passed by Minions and the holder is the Demon (CAR-LILMONSTA-01)",
@@ -4320,6 +4370,16 @@
       "key": "src/core/engine/carousel-new-roles.test.ts::Noble requires three distinct players and records them",
       "file": "src/core/engine/carousel-new-roles.test.ts",
       "name": "Noble requires three distinct players and records them"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::old bag journal still drops Fabled exactly as before",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "old bag journal still drops Fabled exactly as before"
+    },
+    {
+      "key": "src/core/engine/carousel-new-roles.test.ts::Sentinel permits one extra or one fewer Outsider, never two",
+      "file": "src/core/engine/carousel-new-roles.test.ts",
+      "name": "Sentinel permits one extra or one fewer Outsider, never two"
     },
     {
       "key": "src/core/engine/carousel-new-roles.test.ts::the first-night Lil' Monsta holder choice cannot be skipped (CAR-LILMONSTA-01)",
@@ -4662,14 +4722,89 @@
       "name": "v0.22.3 and v0.22.4 Marionette journals replay and import without waking the hidden Minion (CAR-MARIONETTE-01)"
     },
     {
+      "key": "src/core/engine/catfishing.test.ts::a fresh command completes an already pending legacy Catfishing Widow wake natively",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "a fresh command completes an already pending legacy Catfishing Widow wake natively"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::a legacy Cannibal execution still follows the recorded role category",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "a legacy Cannibal execution still follows the recorded role category"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::a manual revival keeps a genuinely Vigormortis-retained Widow effect stored",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "a manual revival keeps a genuinely Vigormortis-retained Widow effect stored"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::a Pit-Hag-created Widow and Cannibal's borrowed Widow resolve their fresh first wake in Catfishing (CAR-WIDOW-01, CAR-WIDOW-02, CAR-CANNIBAL-01)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "a Pit-Hag-created Widow and Cannibal's borrowed Widow resolve their fresh first wake in Catfishing (CAR-WIDOW-01, CAR-WIDOW-02, CAR-CANNIBAL-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::a Vigormortis-killed Widow keeps her stored ability effect rather than losing it",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "a Vigormortis-killed Widow keeps her stored ability effect rather than losing it"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::an acquired Widow wake cannot be used after a manual character correction",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "an acquired Widow wake cannot be used after a manual character correction"
+    },
+    {
       "key": "src/core/engine/catfishing.test.ts::an evil execution poisons the Cannibal until a good player is executed (CAR-CANNIBAL-02)",
       "file": "src/core/engine/catfishing.test.ts",
       "name": "an evil execution poisons the Cannibal until a good player is executed (CAR-CANNIBAL-02)"
     },
     {
+      "key": "src/core/engine/catfishing.test.ts::an old Widow death and resurrection keep their original active poison",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "an old Widow death and resurrection keep their original active poison"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::an older Widow source-loss command replays its previously active poison",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "an older Widow source-loss command replays its previously active poison"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::changing Widow by manual correction never clears independent poison",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "changing Widow by manual correction never clears independent poison"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::current resurrection clears dormant poison left by an old Widow death journal",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "current resurrection clears dormant poison left by an old Widow death journal"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::manual revival of a legacy ordinarily killed Widow does not restore poison (CAR-WIDOW-01)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "manual revival of a legacy ordinarily killed Widow does not restore poison (CAR-WIDOW-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::newly gained Widow honors self-poison and impaired ability without a notice (CAR-WIDOW-02)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "newly gained Widow honors self-poison and impaired ability without a notice (CAR-WIDOW-02)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::older Catfishing journals keep the old newly gained Widow path and no borrowed wake",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "older Catfishing journals keep the old newly gained Widow path and no borrowed wake"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::Pit-Hag removes the former Widow's poison when her character changes (CAR-WIDOW-01)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "Pit-Hag removes the former Widow's poison when her character changes (CAR-WIDOW-01)"
+    },
+    {
       "key": "src/core/engine/catfishing.test.ts::the Amnesiac records one private guess and accuracy per day (CAR-AMNESIAC-01)",
       "file": "src/core/engine/catfishing.test.ts",
       "name": "the Amnesiac records one private guess and accuracy per day (CAR-AMNESIAC-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::the Cannibal checks the executee alignment after Pit-Hag character changes (CAR-CANNIBAL-02)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "the Cannibal checks the executee alignment after Pit-Hag character changes (CAR-CANNIBAL-02)"
     },
     {
       "key": "src/core/engine/catfishing.test.ts::the Cannibal gains the executed good ability and wakes with it (CAR-CANNIBAL-01)",
@@ -4692,6 +4827,11 @@
       "name": "the Catfishing bundle exposes its roles and Travellers and imports the archive script"
     },
     {
+      "key": "src/core/engine/catfishing.test.ts::the old Widow self-poison record retains its previously recorded recipient",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "the old Widow self-poison record retains its previously recorded recipient"
+    },
+    {
       "key": "src/core/engine/catfishing.test.ts::the Widow poisons one player until she dies or is impaired (CAR-WIDOW-01)",
       "file": "src/core/engine/catfishing.test.ts",
       "name": "the Widow poisons one player until she dies or is impaired (CAR-WIDOW-01)"
@@ -4700,6 +4840,21 @@
       "key": "src/core/engine/catfishing.test.ts::the Widow records one good player who learns a Widow is in play (CAR-WIDOW-02)",
       "file": "src/core/engine/catfishing.test.ts",
       "name": "the Widow records one good player who learns a Widow is in play (CAR-WIDOW-02)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::the Widow self-poisons without revealing her presence (CAR-WIDOW-02)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "the Widow self-poisons without revealing her presence (CAR-WIDOW-02)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::Widow ability loss preserves real Vigormortis poison on the same target (CAR-WIDOW-01)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "Widow ability loss preserves real Vigormortis poison on the same target (CAR-WIDOW-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::Widow poison ends on ordinary death and cannot resume on resurrection (CAR-WIDOW-01)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "Widow poison ends on ordinary death and cannot resume on resurrection (CAR-WIDOW-01)"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::.11 keeps the #630 contracts without the #629 rules, and 2026-12-06 keeps only the token reveals",
@@ -4720,6 +4875,11 @@
       "key": "src/core/engine/command-versions.test.ts::Al-Hadikhia preserves both target-only and pre-impairment journals without losing earlier rules",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "Al-Hadikhia preserves both target-only and pre-impairment journals without losing earlier rules"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::cumulative Revolutionary gate preserves every predecessor and rejects isolated .25.6",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "cumulative Revolutionary gate preserves every predecessor and rejects isolated .25.6"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::every current ruleset identity enables every shared feature predicate",
@@ -4752,9 +4912,19 @@
       "name": "only new commands demand a false Bounty Hunter seat under Vortox"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::only new commands require the initial Lil' Monsta holder to neighbor the Marionette",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "only new commands require the initial Lil' Monsta holder to neighbor the Marionette"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::only new commands require the previous Balloonist type under a Vortox",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "only new commands require the previous Balloonist type under a Vortox"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::only the cumulative acquired Widow ruleset adds the new first wake",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "only the cumulative acquired Widow ruleset adds the new first wake"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::only the new identity distinguishes additional Pit-Hag deaths, retaining earlier protections",
@@ -4780,6 +4950,31 @@
       "key": "src/core/engine/command-versions.test.ts::the command-contract identity is the only one that enforces the four audited contracts",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "the command-contract identity is the only one that enforces the four audited contracts"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the cumulative Cannibal fix preserves earlier identities and rejects the isolated .4 draft",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the cumulative Cannibal fix preserves earlier identities and rejects the isolated .4 draft"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the cumulative Goblin ruleset preserves the Marionette gate without reusing the isolated .2 or .8 drafts",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the cumulative Goblin ruleset preserves the Marionette gate without reusing the isolated .2 or .8 drafts"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the cumulative Sentinel fix preserves prior identities and refuses the isolated .5 draft",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the cumulative Sentinel fix preserves prior identities and refuses the isolated .5 draft"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the cumulative Widow fix preserves earlier identities and rejects the isolated .3 draft",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the cumulative Widow fix preserves earlier identities and rejects the isolated .3 draft"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the cumulative Widow source-loss ruleset rejects the isolated .7, .16 and .20 identities",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the cumulative Widow source-loss ruleset rejects the isolated .7, .16 and .20 identities"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::the freeze rule is the only behavior the token identity adds",
@@ -5252,6 +5447,11 @@
       "name": "the Pukka's new poison lands before the old victim dies, and undo restores both (BMR-PUKKA-01, BMR-PUKKA-02)"
     },
     {
+      "key": "src/core/engine/draft-saves.test.ts::actual isolated Revolutionary .6 rejects rather than reinterpret a sober false Empath answer",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "actual isolated Revolutionary .6 rejects rather than reinterpret a sober false Empath answer"
+    },
+    {
       "key": "src/core/engine/draft-saves.test.ts::both draft identities are kept apart: .12-06 is the token reveal, .11 is the #630 contracts",
       "file": "src/core/engine/draft-saves.test.ts",
       "name": "both draft identities are kept apart: .12-06 is the token reveal, .11 is the #630 contracts"
@@ -5275,6 +5475,41 @@
       "key": "src/core/engine/draft-saves.test.ts::the .11 journal recorded with the #629 rules is refused, not migrated",
       "file": "src/core/engine/draft-saves.test.ts",
       "name": "the .11 journal recorded with the #629 rules is refused, not migrated"
+    },
+    {
+      "key": "src/core/engine/draft-saves.test.ts::the actual isolated Cannibal .4 journal is refused without rewriting the source or live game",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "the actual isolated Cannibal .4 journal is refused without rewriting the source or live game"
+    },
+    {
+      "key": "src/core/engine/draft-saves.test.ts::the actual isolated Goblin .2 journal is refused without rewriting the source or live game",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "the actual isolated Goblin .2 journal is refused without rewriting the source or live game"
+    },
+    {
+      "key": "src/core/engine/draft-saves.test.ts::the actual isolated Goblin .8 late-claim journal is refused without rewriting the source or live game",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "the actual isolated Goblin .8 late-claim journal is refused without rewriting the source or live game"
+    },
+    {
+      "key": "src/core/engine/draft-saves.test.ts::the actual isolated Sentinel .5 journal is refused without rewriting the source or live game",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "the actual isolated Sentinel .5 journal is refused without rewriting the source or live game"
+    },
+    {
+      "key": "src/core/engine/draft-saves.test.ts::the actual isolated Widow .16 manual revival journal is refused without changing source or live state",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "the actual isolated Widow .16 manual revival journal is refused without changing source or live state"
+    },
+    {
+      "key": "src/core/engine/draft-saves.test.ts::the actual isolated Widow .3 journal is refused without rewriting the source or live game",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "the actual isolated Widow .3 journal is refused without rewriting the source or live game"
+    },
+    {
+      "key": "src/core/engine/draft-saves.test.ts::the actual isolated Widow .7 journal is refused without rewriting the source or live game",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "the actual isolated Widow .7 journal is refused without rewriting the source or live game"
     },
     {
       "key": "src/core/engine/engine.test.ts::5–6 player first night has no evil introduction and no bluffs (SYS-SETUP-04)",
@@ -7675,6 +7910,96 @@
       "key": "src/core/engine/released-save-regression.test.ts::v1.0.0 Al-Hadikhia: recorded poisoned deaths stay in the old journal",
       "file": "src/core/engine/released-save-regression.test.ts",
       "name": "v1.0.0 Al-Hadikhia: recorded poisoned deaths stay in the old journal"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::Comrade Demon Barber swaps characters without moving the consenting pair, side or spent registration",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "Comrade Demon Barber swaps characters without moving the consenting pair, side or spent registration"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::Comrade Demon permits only an explicitly chosen good+Spy pairing",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "Comrade Demon permits only an explicitly chosen good+Spy pairing"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::confirmed Revolutionary pair and manual mode cannot be changed or deleted after deal",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "confirmed Revolutionary pair and manual mode cannot be changed or deleted after deal"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::custom Revolutionary scripts preserve metadata but require explicit manual handling",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "custom Revolutionary scripts preserve metadata but require explicit manual handling"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::Dreamer uses one explicitly chosen Revolutionary registration without weakening correct answers",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "Dreamer uses one explicitly chosen Revolutionary registration without weakening correct answers"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::Empath registration changes only the chosen observation and is consumed atomically",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "Empath registration changes only the chosen observation and is consumed atomically"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::Fisherman oral advice optionally spends the one shared registration exactly once",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "Fisherman oral advice optionally spends the one shared registration exactly once"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::healthy automatic Comrade Empath cannot bypass a registration by entering an arbitrary answer",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "healthy automatic Comrade Empath cannot bypass a registration by entering an arbitrary answer"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::healthy Empath's ordinary Spy registration is checked without spending Revolutionary",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "healthy Empath's ordinary Spy registration is checked without spending Revolutionary"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::healthy Noble cannot select zero or two evil registrants, but ordinary Spy registration is still independent",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "healthy Noble cannot select zero or two evil registrants, but ordinary Spy registration is still independent"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::Moonchild chooses the pair's explicit registered alignment at announcement, and replays the spent mark",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "Moonchild chooses the pair's explicit registered alignment at announcement, and replays the spent mark"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::Moonchild may use healthy Spy's ordinary good registration even after the Fabled use, but not poisoned Spy",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "Moonchild may use healthy Spy's ordinary good registration even after the Fabled use, but not poisoned Spy"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::new games must record pair or manual mode, while old journal keeps implicit manual setup",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "new games must record pair or manual mode, while old journal keeps implicit manual setup"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::Noble may spend Revolutionary registration only on a valid one-evil trio",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "Noble may spend Revolutionary registration only on a valid one-evil trio"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::prepared Investigator needs an explicit registration at the wake and spends it only after delivery",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "prepared Investigator needs an explicit registration at the wake and spends it only after delivery"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::random Comrade Pukka/Marionette deals satisfy both Revolutionary pair and Demon neighbour constraints",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "random Comrade Pukka/Marionette deals satisfy both Revolutionary pair and Demon neighbour constraints"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::Revolutionary deal constrains random role assignments and preserves pair adjacency",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "Revolutionary deal constrains random role assignments and preserves pair adjacency"
+    },
+    {
+      "key": "src/core/engine/revolutionary.test.ts::Revolutionary requires consent and circular adjacency, and forbids cross-alignment assignments",
+      "file": "src/core/engine/revolutionary.test.ts",
+      "name": "Revolutionary requires consent and circular adjacency, and forbids cross-alignment assignments"
     },
     {
       "key": "src/core/engine/setup.test.ts::a bluff shuffle with too few eligible roles rejects without changing either list (BMR-LUNATIC-01)",
@@ -13039,6 +13364,11 @@
       "name": "abnormal-ledger"
     },
     {
+      "key": "scripts/browser-check.ts::acquired-widow-playthrough",
+      "file": "scripts/browser-check.ts",
+      "name": "acquired-widow-playthrough"
+    },
+    {
       "key": "scripts/browser-check.ts::adjudication-persistence",
       "file": "scripts/browser-check.ts",
       "name": "adjudication-persistence"
@@ -13457,6 +13787,16 @@
       "key": "scripts/browser-check.ts::reveal-placards",
       "file": "scripts/browser-check.ts",
       "name": "reveal-placards"
+    },
+    {
+      "key": "scripts/browser-check.ts::revolutionary-day-choices",
+      "file": "scripts/browser-check.ts",
+      "name": "revolutionary-day-choices"
+    },
+    {
+      "key": "scripts/browser-check.ts::revolutionary-registration",
+      "file": "scripts/browser-check.ts",
+      "name": "revolutionary-registration"
     },
     {
       "key": "scripts/browser-check.ts::role steps",

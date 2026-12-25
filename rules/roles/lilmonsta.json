@@ -24,6 +24,10 @@
         {
           "file": "src/core/engine/carousel-new-roles.test.ts",
           "name": "the first-night Lil' Monsta holder choice cannot be skipped (CAR-LILMONSTA-01)"
+        },
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "initial Lil' Monsta holder neighbors the Marionette but later holders are unrestricted (CAR-LILMONSTA-01)"
         }
       ]
     }

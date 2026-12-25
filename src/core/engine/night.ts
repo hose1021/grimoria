@@ -1,3 +1,6 @@
+import { revolutionaryRegistrationError, spendRevolutionaryRegistration } from "./revolutionary.ts";
+import { supportsRevolutionary } from "./command-versions.ts";
+import { alignmentOf } from "./information-facts.ts";
 import type { DeadAt, GameState, NightStep, Player, RoleId } from "../model/types.ts";
 import {
   caseForStep,
@@ -8,6 +11,7 @@ import {
   registrationError,
 } from "./host-choice.ts";
 import { alHadikhiaChoiceError, recordAlHadikhiaOutcome } from "./carousel.ts";
+import { borrowedWidowSteps, usesAcquiredWidowWake, widowResolverNight } from "./widow-wake.ts";
 
 type NightOptions = {
   given?: Record<string, unknown>;
@@ -39,6 +43,7 @@ function validateGiven(
   step: NightStep,
   info: {
     kind?: string;
+    value?: unknown;
     needsChoice?: boolean;
     options?: unknown[];
     impaired?: boolean;
@@ -49,6 +54,16 @@ function validateGiven(
   version?: string,
 ): { rejection: Record<string, unknown> } | { pending: PendingChoice | null } {
   const hasOptions = Array.isArray(info.options) && info.options.length > 0;
+  if (
+    supportsRevolutionary(version) &&
+    Boolean(state.setup.revolutionary) &&
+    !info.impaired &&
+    !info.needsChoice &&
+    (info.kind === "number" || info.kind === "yes-no") &&
+    options.given &&
+    (options.given.kind !== info.kind || options.given.value !== info.value)
+  )
+    return { rejection: givenRejected(info) };
   // An empty seat pool or free text must not bypass a mandatory false
   // player choice. The private card shows the selected seat, not a template.
   if (
@@ -132,6 +147,8 @@ import {
   queuesChangeReveals,
   recordsStepChoice,
   refusesLilMonstaHolderSkip,
+  requiresLilMonstaMarionetteNeighbor,
+  suppressesWidowSelfPoisonNotice,
   rejectsMandatorySkip,
   requiresSweetheartDeathChoice,
   resolvesDaySweetheart,
@@ -160,7 +177,11 @@ import { characterChoices } from "./information-facts.ts";
 import { bountyHunterReveals } from "./information-facts.ts";
 import { demonKillerId } from "../roles/sv-common.ts";
 import { checkWin, evilTwinPartnerMissing, resolveAttack } from "./death.ts";
-import { lilMonstaHolder, lilMonstaInPlay } from "../model/lilmonsta.ts";
+import {
+  initialLilMonstaHolderAllowed,
+  lilMonstaHolder,
+  lilMonstaInPlay,
+} from "../model/lilmonsta.ts";
 import { secretsErrors, setupErrors } from "./setup.ts";
 import {
   appendBmrConditionalSteps,
@@ -422,6 +443,7 @@ export function buildMixedNightQueue(
     ...buildBmrNightQueue(state, ports),
     ...buildSvNightQueue(state, ports),
     ...buildCarouselNightQueue(state),
+    ...borrowedWidowSteps(state, ports.rulesetVersion),
   ].filter(
     // The introduction pair is rebuilt below at its official position. Every
     // other system step is a rule-driven reveal with its own pinned placement,
@@ -477,7 +499,7 @@ function mixedStepRank(step: NightStep, night: number): number {
     // printed slot; keep that rank instead of naming the Demon here.
     return Number(step.order) || 1000;
   }
-  if (isRevealStep(step)) {
+  if (step.acquiredWidowWake === true || isRevealStep(step)) {
     // The reveal placed itself right after the step that caused it; keep that
     // rank instead of naming the character here.
     return Number(step.order) || 1000;
@@ -757,7 +779,9 @@ export function startNight(state: GameState, ports: CommandExecutionContext = sy
   if (state.phase === "night" && state.night.queue.length) {
     return { ok: true, queue: state.night.queue, resumed: true };
   }
-  const errors = isManualScript(state.script) ? setupErrors(state) : secretsErrors(state);
+  const errors = isManualScript(state.script)
+    ? setupErrors(state, ports.rulesetVersion)
+    : secretsErrors(state, ports.rulesetVersion);
   if (errors.length) return { ok: false, errors };
   if (!state.setup.roles.length)
     return { ok: false, errorCode: "error.34", error: "Сначала раздайте роли." };
@@ -803,6 +827,13 @@ export function completeStep(
   const step = state.night.queue.find((candidate) => candidate.key === key);
   if (!step) return { ok: false, errorCode: "error.36", error: "Шаг не найден." };
   if (step.done) return { ok: false, errorCode: "error.37", error: "Этот шаг уже выполнен." };
+  // A saved pre-fix game can already contain the Pending S&V-shaped Widow
+  // wake. Only a fresh command converts that pending step in place; historical
+  // completions continue to replay their original no-op.
+  if (step.roleId === "widow" && step.sv && usesAcquiredWidowWake(state, ports.rulesetVersion)) {
+    delete step.sv;
+    step.acquiredWidowWake = true;
+  }
   const badRegistration = registrationError(
     state,
     options.registrations,
@@ -815,6 +846,15 @@ export function completeStep(
   const at = nightAt(state);
   const actor = (step.actorId ? playerById(state, step.actorId) : null) as Player;
   let targets = Array.isArray(options.targetIds) ? options.targetIds.map(String) : [];
+  const revolutionaryError = revolutionaryRegistrationError(
+    state,
+    step,
+    targets,
+    options.registrations,
+    ports.rulesetVersion,
+  );
+  if (revolutionaryError)
+    return { ok: false, errorCode: "error.revolutionary-registration", error: revolutionaryError };
   if (step.roleId === "moonchild") {
     // The public choice made when the Moonchild died is the only legal target.
     // A missing target reuses the record; a different one is a rejection.
@@ -895,6 +935,21 @@ export function completeStep(
   if (step.roleId === "noble" && step.kind === "role" && targets.length !== 3) {
     return { ok: false, errorCode: "error.39", error: "Выберите трёх игроков." };
   }
+  if (
+    step.roleId === "noble" &&
+    supportsRevolutionary(ports.rulesetVersion) &&
+    Boolean(state.setup.revolutionary) &&
+    !isImpaired(state, step.actorId || "", at) &&
+    targets.filter(
+      (id) => alignmentOf(state, playerById(state, id), options.registrations) === "evil",
+    ).length !== 1
+  ) {
+    return {
+      ok: false,
+      errorCode: "error.revolutionary-registration",
+      error: "Среди выбранных должен регистрироваться злым ровно один игрок.",
+    };
+  }
   // Bad Moon Rising target text: Sailor r3311 and Devil's Advocate r3278 choose
   // an alive/living player, Chambermaid r3310 chooses 2 alive players (not
   // themself). A registered-dead Zombuul counts as dead for the ability.
@@ -950,8 +1005,22 @@ export function completeStep(
     return { ok: false, errorCode: "error.39", error: "Выберите трёх игроков." };
   }
   if (step.roleId === "widow" && step.kind === "role") {
+    if (
+      step.acquiredWidowWake &&
+      usesAcquiredWidowWake(state, ports.rulesetVersion) &&
+      actor?.roleId !== "widow" &&
+      cannibalAbilityOf(actor) !== "widow"
+    )
+      return {
+        ok: false,
+        errorCode: "error.38",
+        error: "Игрок больше не обладает способностью Вдовы.",
+      };
     const impaired = actor ? isImpaired(state, actor.id, at) : false;
-    if (!impaired) {
+    if (
+      !impaired &&
+      !(actor && targets[0] === actor.id && suppressesWidowSelfPoisonNotice(ports.rulesetVersion))
+    ) {
       const knowId = options.knowId == null ? "" : String(options.knowId);
       const know = knowId ? playerById(state, knowId) : null;
       if (!know || realTeamOf(know) !== "good" || (actor && know.id === actor.id)) {
@@ -1090,7 +1159,10 @@ export function completeStep(
   const role = step.roleId;
 
   const module = role ? roleModule(role) : null;
-  if (module && nightResolverFor(module, at.number)) {
+  if (
+    module &&
+    nightResolverFor(module, widowResolverNight(step, at.number, ports.rulesetVersion))
+  ) {
     // A migrated role never falls through to the branches below, so a missing
     // resolution is a visible test failure instead of a silent fallback.
     const outcome = applyRoleAbility(
@@ -1099,7 +1171,16 @@ export function completeStep(
       step,
       targets,
       at,
-      { redirectId: options.redirectId || null, knowId: options.knowId ?? null },
+      {
+        redirectId: options.redirectId || null,
+        knowId:
+          role === "widow" &&
+          actor &&
+          targets[0] === actor.id &&
+          suppressesWidowSelfPoisonNotice(ports.rulesetVersion)
+            ? null
+            : (options.knowId ?? null),
+      },
       ports,
     );
     if (outcome.kind === "needs-redirect") {
@@ -1266,6 +1347,16 @@ function completeLilMonstaStep(
   }
   const holder = playerById(state, targets[0]!);
   if (!holder) return { ok: false, errorCode: "error.31", error: "Цель не найдена." };
+  if (
+    requiresLilMonstaMarionetteNeighbor(ports.rulesetVersion) &&
+    !initialLilMonstaHolderAllowed(state, holder.id)
+  ) {
+    return {
+      ok: false,
+      errorCode: "error.marionette-neighbor",
+      error: "Марионетка должна сидеть рядом с Демоном.",
+    };
+  }
   for (const player of orderedPlayers(state)) {
     delete player.used.lilmonstaHolder;
     delete player.used.lilmonstaHolderNight;
@@ -1383,6 +1474,7 @@ export function finishStep(
 ) {
   step.targetIds = targets.slice();
   step.registrations = options.registrations || {};
+  spendRevolutionaryRegistration(state, step, step.registrations, ports.rulesetVersion);
   if (step.roleId === "sage" && step.sv) recordSageRecluseRegistration(state, step);
   if (Object.keys(step.registrations).length) {
     recordHostChoice(

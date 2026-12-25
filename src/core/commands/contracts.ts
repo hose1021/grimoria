@@ -107,6 +107,8 @@ export interface ScriptInput {
 }
 
 export interface BagPatch {
+  revolutionaryManual?: boolean;
+  revolutionary?: { pair: [string, string]; consentConfirmed: true; spyAsGood?: true } | null;
   script?: ScriptInput;
   count?: number;
   resetRoster?: boolean;
@@ -210,7 +212,7 @@ export interface CommandPayloads {
   endDay: Record<string, never>;
   useSlayer: { slayerId: string; targetId: string; options?: SlayerOptions };
   gossipStatement: { truth: boolean };
-  goblinClaim: { playerId: string };
+  goblinClaim: { playerId: string; externalNominationBeforeVoting?: boolean };
   jugglerGuess: {
     actorId?: string;
     guesses?: Array<{ playerId: string; roleId: string }>;
@@ -218,12 +220,20 @@ export interface CommandPayloads {
     roleId?: string;
   };
   artistQuestion: { playerId: string; question: string; answer: ArtistAnswer };
-  fishermanAdvice: { playerId: string; advice: string };
+  fishermanAdvice: {
+    playerId: string;
+    advice: string;
+    revolutionaryRegistration?: { playerId: string; value: string };
+  };
   alsaahirGuess: { playerId: string; minionIds: string[]; demonIds: string[] };
   amnesiacGuess: { playerId: string; guess: string; accuracy: AmnesiacAccuracy };
   savantVisit: { playerId: string } & SavantDelivery;
   recordAbnormal: { playerId: string; reason: string };
-  moonchildChoice: { targetId: string };
+  moonchildChoice: {
+    targetId: string;
+    revolutionaryRegistration?: string;
+    spyRegistersGood?: boolean;
+  };
   recordKlutzChoice: { targetId: string; playerId?: string };
   recordKlutzHistory: { playerId: string; targetId: string };
   tinkerDeath: { playerId: string };
@@ -362,7 +372,7 @@ export const PAYLOAD_SCHEMA = {
   endDay: {},
   useSlayer: { slayerId: requiredString, targetId: requiredString, options: object },
   gossipStatement: { truth: ["boolean", true] },
-  goblinClaim: { playerId: requiredString },
+  goblinClaim: { playerId: requiredString, externalNominationBeforeVoting: boolean },
   jugglerGuess: { actorId: string, guesses: ["guess-array"], playerId: string, roleId: string },
   artistQuestion: {
     playerId: requiredString,
@@ -372,6 +382,7 @@ export const PAYLOAD_SCHEMA = {
   fishermanAdvice: {
     playerId: requiredString,
     advice: requiredString,
+    revolutionaryRegistration: object,
   },
   alsaahirGuess: {
     playerId: requiredString,
@@ -389,7 +400,11 @@ export const PAYLOAD_SCHEMA = {
     truth: requiredString,
   },
   recordAbnormal: { playerId: requiredString, reason: requiredString },
-  moonchildChoice: { targetId: requiredString },
+  moonchildChoice: {
+    targetId: requiredString,
+    revolutionaryRegistration: string,
+    spyRegistersGood: boolean,
+  },
   recordKlutzChoice: { targetId: requiredString, playerId: string },
   recordKlutzHistory: { playerId: requiredString, targetId: requiredString },
   tinkerDeath: { playerId: requiredString },

@@ -47,6 +47,7 @@ import { resolveDeathCapability } from "./death-ability.ts";
 import { resolveWinCapability } from "./win-ability.ts";
 import { roleModule } from "../roles/registry.ts";
 import type { DeathOutcome } from "../roles/types.ts";
+import { clearWidowPoison, widowAbilityRetainedAtDeath } from "./widow-poison.ts";
 import { recordCannibalExecution } from "./cannibal.ts";
 
 const DEMON_REASONS = {
@@ -190,6 +191,9 @@ export function kill(
     ...extra,
   };
   state.deaths.push(death);
+  // Widow r3616: poison ends with the ability on death. The
+  // Vigormortis-retained Minion is not losing that ability.
+  if (!widowAbilityRetainedAtDeath(death)) clearWidowPoison(state, player.id, ports.rulesetVersion);
   addLog(
     state,
     {

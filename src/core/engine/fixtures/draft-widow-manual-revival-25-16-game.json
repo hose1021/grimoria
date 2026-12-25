@@ -1,0 +1,848 @@
+{
+  "format": "pocket-grimoire",
+  "version": 4,
+  "exportedAt": "2030-01-01T00:00:00Z",
+  "warning": "Файл содержит секретные роли, эффекты и заметки Рассказчика.",
+  "game": {
+    "v": 4,
+    "scriptId": "catfishing",
+    "script": {
+      "id": "catfishing",
+      "name": "Catfishing",
+      "edition": "custom",
+      "source": "official",
+      "author": "Emily",
+      "roles": [
+        "investigator",
+        "chef",
+        "grandmother",
+        "balloonist",
+        "dreamer",
+        "fortuneteller",
+        "snakecharmer",
+        "gambler",
+        "savant",
+        "philosopher",
+        "ravenkeeper",
+        "amnesiac",
+        "cannibal",
+        "drunk",
+        "recluse",
+        "sweetheart",
+        "mutant",
+        "lunatic",
+        "godfather",
+        "cerenovus",
+        "pithag",
+        "widow",
+        "imp",
+        "vigormortis",
+        "fanggu"
+      ],
+      "travellers": ["apprentice", "barista", "beggar", "bonecollector", "harlot"],
+      "manualOnly": false
+    },
+    "createdAt": "2030-01-01T00:00:00Z",
+    "updatedAt": "2030-01-01T00:00:00Z",
+    "phase": "day",
+    "setup": {
+      "count": 5,
+      "roles": ["widow", "cannibal", "savant", "amnesiac", "imp"],
+      "bluffs": [],
+      "drunkShownId": null,
+      "lunaticShownId": null,
+      "lunaticShownExplicit": false,
+      "lunaticBluffs": [],
+      "godfatherOutsider": 1,
+      "grandmotherId": null,
+      "evilTwinGoodId": null,
+      "evilTwinGoodPlayerId": null,
+      "evilTwinPlayerId": null,
+      "herringId": null,
+      "info": {
+        "washerwoman": null,
+        "librarian": null,
+        "investigator": null
+      },
+      "ready": true
+    },
+    "order": ["1", "2", "3", "4", "5"],
+    "players": {
+      "1": {
+        "id": "1",
+        "seat": 1,
+        "name": "",
+        "roleId": "widow",
+        "shownRoleId": "widow",
+        "team": "evil",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "2": {
+        "id": "2",
+        "seat": 2,
+        "name": "",
+        "roleId": "cannibal",
+        "shownRoleId": "cannibal",
+        "team": "good",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {
+          "cannibalLastRole": "widow"
+        },
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "3": {
+        "id": "3",
+        "seat": 3,
+        "name": "",
+        "roleId": "savant",
+        "shownRoleId": "savant",
+        "team": "good",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "4": {
+        "id": "4",
+        "seat": 4,
+        "name": "",
+        "roleId": "amnesiac",
+        "shownRoleId": "amnesiac",
+        "team": "good",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "5": {
+        "id": "5",
+        "seat": 5,
+        "name": "",
+        "roleId": "imp",
+        "shownRoleId": "imp",
+        "team": "evil",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      }
+    },
+    "bluffs": [],
+    "herringId": null,
+    "gossip": null,
+    "juggler": null,
+    "jugglers": {},
+    "artist": null,
+    "savant": null,
+    "abnormal": [],
+    "lastDay": null,
+    "mastermind": null,
+    "fangguJumped": false,
+    "night": {
+      "number": 1,
+      "queue": [
+        {
+          "key": "n1-5-widow-1",
+          "kind": "role",
+          "roleId": "widow",
+          "actorId": "1",
+          "actorName": "",
+          "actorAlive": true,
+          "order": 6.5,
+          "targetMode": "one-any",
+          "infoKind": "grimoire",
+          "targetIds": ["3"],
+          "redirectId": null,
+          "registrations": {},
+          "given": {
+            "kind": "grimoire"
+          },
+          "result": {
+            "knowId": "4"
+          },
+          "note": "Отравлен: . О Вдове узнаёт: .",
+          "noteKey": "note.carousel.widow",
+          "pending": null,
+          "done": true,
+          "skipped": false,
+          "completedAt": "2030-01-01T00:00:00.000Z",
+          "noteVars": {
+            "target": "",
+            "know": ""
+          },
+          "impaired": false
+        },
+        {
+          "key": "n1-7-amnesiac-4",
+          "kind": "role",
+          "roleId": "amnesiac",
+          "actorId": "4",
+          "actorName": "",
+          "actorAlive": true,
+          "order": 15.5,
+          "targetMode": "none",
+          "infoKind": "none",
+          "targetIds": [],
+          "redirectId": null,
+          "registrations": {},
+          "given": null,
+          "result": null,
+          "note": "Шаг выполнен.",
+          "noteKey": "note.finished",
+          "pending": null,
+          "done": true,
+          "skipped": false,
+          "completedAt": "2030-01-01T00:00:00.000Z",
+          "impaired": false,
+          "noteVars": null
+        }
+      ],
+      "currentIndex": 0,
+      "demonChanged": false
+    },
+    "day": {
+      "number": 1,
+      "morning": [],
+      "nominations": [],
+      "activeNominationId": null,
+      "execution": {
+        "playerId": "1",
+        "cause": "vote",
+        "at": "2030-01-01T00:00:00.000Z",
+        "nominationId": null,
+        "deathId": "death-1-i42p"
+      },
+      "ended": true,
+      "open": false
+    },
+    "deaths": [
+      {
+        "id": "death-1-i42p",
+        "playerId": "1",
+        "roleId": "widow",
+        "cause": "execution",
+        "phase": "day",
+        "number": 1,
+        "at": "2030-01-01T00:00:00.000Z",
+        "impaired": false,
+        "livingBefore": 5
+      }
+    ],
+    "executions": [
+      {
+        "playerId": "1",
+        "cause": "vote",
+        "at": "2030-01-01T00:00:00.000Z",
+        "deathId": "death-1-i42p"
+      }
+    ],
+    "effects": [
+      {
+        "id": "eff-1-3zi6",
+        "kind": "poison",
+        "sourceId": "1",
+        "targetId": "3",
+        "start": {
+          "phase": "night",
+          "number": 1
+        },
+        "active": true,
+        "widow": true
+      },
+      {
+        "id": "eff-cannibal-2-2-fyxs",
+        "kind": "poison",
+        "sourceId": "2",
+        "targetId": "2",
+        "start": {
+          "phase": "day",
+          "number": 1
+        },
+        "active": true,
+        "permanent": true,
+        "cannibal": true
+      }
+    ],
+    "corrections": [
+      {
+        "at": "2030-01-01T00:00:00.000Z",
+        "reason": "manual revive in isolated draft",
+        "kind": "alive",
+        "playerId": "1",
+        "value": true
+      }
+    ],
+    "log": [
+      {
+        "id": "log-1-9lu96",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Подготовка",
+        "kind": "setup",
+        "title": "Роли разданы",
+        "detail": "Передайте устройство по кругу. Не обсуждайте роли до конца первой ночи.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-2-v2igd",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "phase",
+        "title": "Ночь 1",
+        "detail": "Разбудите роли по порядку. Не называйте роли вслух.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-3-zh09u",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "night",
+        "title": "Вдова",
+        "detail": "Отравлен: . О Вдове узнаёт: .",
+        "playerId": null,
+        "secret": true,
+        "roleId": "widow",
+        "phaseCode": "night",
+        "phaseNumber": 1,
+        "noteKey": "note.carousel.widow",
+        "noteVars": {
+          "target": "",
+          "know": ""
+        }
+      },
+      {
+        "id": "log-4-0edx2",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "night",
+        "title": "Амнезиак",
+        "detail": "Шаг выполнен.",
+        "playerId": null,
+        "secret": true,
+        "roleId": "amnesiac",
+        "phaseCode": "night",
+        "phaseNumber": 1,
+        "noteKey": "note.finished",
+        "noteVars": null
+      },
+      {
+        "id": "log-5-f6v4x",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "День 1",
+        "kind": "phase",
+        "title": "Утро 1",
+        "detail": "Ночью никто не погиб.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-6-ssft8",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "День 1",
+        "kind": "death",
+        "title": " погибает",
+        "detail": "Причина: execution. Роль: Вдова.",
+        "playerId": "1",
+        "secret": true,
+        "consequence": "death"
+      },
+      {
+        "id": "log-7-wcyda",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "День 1",
+        "kind": "ability",
+        "title": "Каннибал: отравлен",
+        "detail": "Казнённый был злым (Вдова). Каннибал отравлен до казни доброго игрока; ведущий может разыграть чужую способность.",
+        "playerId": "2",
+        "secret": true
+      },
+      {
+        "id": "log-8-v0c3g",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "День 1",
+        "kind": "execution",
+        "title": "Казнь: Игрок 1",
+        "detail": "Казнён и умер.",
+        "playerId": "1",
+        "secret": false,
+        "consequence": "death"
+      },
+      {
+        "id": "log-9-q33ch",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "День 1",
+        "kind": "correction",
+        "title": "Ручная правка: возвращён",
+        "detail": ". Причина: manual revive in isolated draft",
+        "playerId": "1",
+        "secret": true
+      }
+    ],
+    "notes": "",
+    "winner": null,
+    "reviewOpen": false,
+    "publicRevealed": false,
+    "applied": {
+      "draft-widow-revival-7": {
+        "type": "manualCorrection",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-25.16",
+        "identity": "818d47b410586301bc73dcbecd097403",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      }
+    },
+    "storageError": null,
+    "migratedFrom": null,
+    "journal": {
+      "base": {
+        "v": 4,
+        "scriptId": "catfishing",
+        "script": {
+          "id": "catfishing",
+          "name": "Catfishing",
+          "edition": "custom",
+          "source": "official",
+          "author": "Emily",
+          "roles": [
+            "investigator",
+            "chef",
+            "grandmother",
+            "balloonist",
+            "dreamer",
+            "fortuneteller",
+            "snakecharmer",
+            "gambler",
+            "savant",
+            "philosopher",
+            "ravenkeeper",
+            "amnesiac",
+            "cannibal",
+            "drunk",
+            "recluse",
+            "sweetheart",
+            "mutant",
+            "lunatic",
+            "godfather",
+            "cerenovus",
+            "pithag",
+            "widow",
+            "imp",
+            "vigormortis",
+            "fanggu"
+          ],
+          "travellers": ["apprentice", "barista", "beggar", "bonecollector", "harlot"],
+          "manualOnly": false
+        },
+        "createdAt": "2030-01-01T00:00:00Z",
+        "updatedAt": "2030-01-01T00:00:00Z",
+        "phase": "day",
+        "setup": {
+          "count": 5,
+          "roles": ["widow", "cannibal", "savant", "amnesiac", "imp"],
+          "bluffs": [],
+          "drunkShownId": null,
+          "lunaticShownId": null,
+          "lunaticShownExplicit": false,
+          "lunaticBluffs": [],
+          "godfatherOutsider": 1,
+          "grandmotherId": null,
+          "evilTwinGoodId": null,
+          "evilTwinGoodPlayerId": null,
+          "evilTwinPlayerId": null,
+          "herringId": null,
+          "info": {
+            "washerwoman": null,
+            "librarian": null,
+            "investigator": null
+          },
+          "ready": true
+        },
+        "order": ["1", "2", "3", "4", "5"],
+        "players": {
+          "1": {
+            "id": "1",
+            "seat": 1,
+            "name": "",
+            "roleId": "widow",
+            "shownRoleId": "widow",
+            "team": "evil",
+            "alive": false,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": {
+              "phase": "day",
+              "number": 1,
+              "cause": "execution"
+            },
+            "notes": ""
+          },
+          "2": {
+            "id": "2",
+            "seat": 2,
+            "name": "",
+            "roleId": "cannibal",
+            "shownRoleId": "cannibal",
+            "team": "good",
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {
+              "cannibalLastRole": "widow"
+            },
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "3": {
+            "id": "3",
+            "seat": 3,
+            "name": "",
+            "roleId": "savant",
+            "shownRoleId": "savant",
+            "team": "good",
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "4": {
+            "id": "4",
+            "seat": 4,
+            "name": "",
+            "roleId": "amnesiac",
+            "shownRoleId": "amnesiac",
+            "team": "good",
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "5": {
+            "id": "5",
+            "seat": 5,
+            "name": "",
+            "roleId": "imp",
+            "shownRoleId": "imp",
+            "team": "evil",
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          }
+        },
+        "bluffs": [],
+        "herringId": null,
+        "gossip": null,
+        "juggler": null,
+        "jugglers": {},
+        "artist": null,
+        "savant": null,
+        "abnormal": [],
+        "lastDay": null,
+        "mastermind": null,
+        "fangguJumped": false,
+        "night": {
+          "number": 1,
+          "queue": [
+            {
+              "key": "n1-5-widow-1",
+              "kind": "role",
+              "roleId": "widow",
+              "actorId": "1",
+              "actorName": "",
+              "actorAlive": true,
+              "order": 6.5,
+              "targetMode": "one-any",
+              "infoKind": "grimoire",
+              "targetIds": ["3"],
+              "redirectId": null,
+              "registrations": {},
+              "given": {
+                "kind": "grimoire"
+              },
+              "result": {
+                "knowId": "4"
+              },
+              "note": "Отравлен: . О Вдове узнаёт: .",
+              "noteKey": "note.carousel.widow",
+              "pending": null,
+              "done": true,
+              "skipped": false,
+              "completedAt": "2030-01-01T00:00:00.000Z",
+              "noteVars": {
+                "target": "",
+                "know": ""
+              },
+              "impaired": false
+            },
+            {
+              "key": "n1-7-amnesiac-4",
+              "kind": "role",
+              "roleId": "amnesiac",
+              "actorId": "4",
+              "actorName": "",
+              "actorAlive": true,
+              "order": 15.5,
+              "targetMode": "none",
+              "infoKind": "none",
+              "targetIds": [],
+              "redirectId": null,
+              "registrations": {},
+              "given": null,
+              "result": null,
+              "note": "Шаг выполнен.",
+              "noteKey": "note.finished",
+              "pending": null,
+              "done": true,
+              "skipped": false,
+              "completedAt": "2030-01-01T00:00:00.000Z",
+              "impaired": false,
+              "noteVars": null
+            }
+          ],
+          "currentIndex": 0,
+          "demonChanged": false
+        },
+        "day": {
+          "number": 1,
+          "morning": [],
+          "nominations": [],
+          "activeNominationId": null,
+          "execution": {
+            "playerId": "1",
+            "cause": "vote",
+            "at": "2030-01-01T00:00:00.000Z",
+            "nominationId": null,
+            "deathId": "death-1-i42p"
+          },
+          "ended": true,
+          "open": false
+        },
+        "deaths": [
+          {
+            "id": "death-1-i42p",
+            "playerId": "1",
+            "roleId": "widow",
+            "cause": "execution",
+            "phase": "day",
+            "number": 1,
+            "at": "2030-01-01T00:00:00.000Z",
+            "impaired": false,
+            "livingBefore": 5
+          }
+        ],
+        "executions": [
+          {
+            "playerId": "1",
+            "cause": "vote",
+            "at": "2030-01-01T00:00:00.000Z",
+            "deathId": "death-1-i42p"
+          }
+        ],
+        "effects": [
+          {
+            "id": "eff-1-3zi6",
+            "kind": "poison",
+            "sourceId": "1",
+            "targetId": "3",
+            "start": {
+              "phase": "night",
+              "number": 1
+            },
+            "active": true,
+            "widow": true
+          },
+          {
+            "id": "eff-cannibal-2-2-fyxs",
+            "kind": "poison",
+            "sourceId": "2",
+            "targetId": "2",
+            "start": {
+              "phase": "day",
+              "number": 1
+            },
+            "active": true,
+            "permanent": true,
+            "cannibal": true
+          }
+        ],
+        "corrections": [],
+        "log": [
+          {
+            "id": "log-1-9lu96",
+            "at": "2030-01-01T00:00:00.000Z",
+            "phase": "Подготовка",
+            "kind": "setup",
+            "title": "Роли разданы",
+            "detail": "Передайте устройство по кругу. Не обсуждайте роли до конца первой ночи.",
+            "playerId": null,
+            "secret": false
+          },
+          {
+            "id": "log-2-v2igd",
+            "at": "2030-01-01T00:00:00.000Z",
+            "phase": "Ночь 1",
+            "kind": "phase",
+            "title": "Ночь 1",
+            "detail": "Разбудите роли по порядку. Не называйте роли вслух.",
+            "playerId": null,
+            "secret": false
+          },
+          {
+            "id": "log-3-zh09u",
+            "at": "2030-01-01T00:00:00.000Z",
+            "phase": "Ночь 1",
+            "kind": "night",
+            "title": "Вдова",
+            "detail": "Отравлен: . О Вдове узнаёт: .",
+            "playerId": null,
+            "secret": true,
+            "roleId": "widow",
+            "phaseCode": "night",
+            "phaseNumber": 1,
+            "noteKey": "note.carousel.widow",
+            "noteVars": {
+              "target": "",
+              "know": ""
+            }
+          },
+          {
+            "id": "log-4-0edx2",
+            "at": "2030-01-01T00:00:00.000Z",
+            "phase": "Ночь 1",
+            "kind": "night",
+            "title": "Амнезиак",
+            "detail": "Шаг выполнен.",
+            "playerId": null,
+            "secret": true,
+            "roleId": "amnesiac",
+            "phaseCode": "night",
+            "phaseNumber": 1,
+            "noteKey": "note.finished",
+            "noteVars": null
+          },
+          {
+            "id": "log-5-f6v4x",
+            "at": "2030-01-01T00:00:00.000Z",
+            "phase": "День 1",
+            "kind": "phase",
+            "title": "Утро 1",
+            "detail": "Ночью никто не погиб.",
+            "playerId": null,
+            "secret": false
+          },
+          {
+            "id": "log-6-ssft8",
+            "at": "2030-01-01T00:00:00.000Z",
+            "phase": "День 1",
+            "kind": "death",
+            "title": " погибает",
+            "detail": "Причина: execution. Роль: Вдова.",
+            "playerId": "1",
+            "secret": true,
+            "consequence": "death"
+          },
+          {
+            "id": "log-7-wcyda",
+            "at": "2030-01-01T00:00:00.000Z",
+            "phase": "День 1",
+            "kind": "ability",
+            "title": "Каннибал: отравлен",
+            "detail": "Казнённый был злым (Вдова). Каннибал отравлен до казни доброго игрока; ведущий может разыграть чужую способность.",
+            "playerId": "2",
+            "secret": true
+          },
+          {
+            "id": "log-8-v0c3g",
+            "at": "2030-01-01T00:00:00.000Z",
+            "phase": "День 1",
+            "kind": "execution",
+            "title": "Казнь: Игрок 1",
+            "detail": "Казнён и умер.",
+            "playerId": "1",
+            "secret": false,
+            "consequence": "death"
+          }
+        ],
+        "notes": "",
+        "winner": null,
+        "reviewOpen": false,
+        "publicRevealed": false,
+        "applied": {},
+        "storageError": null,
+        "migratedFrom": null
+      },
+      "entries": [
+        {
+          "id": "draft-widow-revival-7",
+          "type": "manualCorrection",
+          "payload": {
+            "change": {
+              "kind": "alive",
+              "playerId": "1",
+              "value": true,
+              "reason": "manual revive in isolated draft"
+            }
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-25.16",
+          "fingerprint": "{\"payload\":{\"change\":{\"kind\":\"alive\",\"playerId\":\"1\",\"reason\":\"manual revive in isolated draft\",\"value\":true}},\"rulesetVersion\":\"tb-bmr-snv-2026-12-25.16\",\"type\":\"manualCorrection\"}",
+          "undoable": true
+        }
+      ]
+    }
+  }
+}

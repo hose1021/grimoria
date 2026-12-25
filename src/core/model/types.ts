@@ -238,7 +238,18 @@ export interface SetupInfoMap {
   [key: string]: SetupInfo;
 }
 
+export interface RevolutionaryPair {
+  pair: [string, string];
+  consentConfirmed: true;
+  /** Comrade Demon v1.9.0 permits a good player paired with a Spy registering good. */
+  spyAsGood?: true;
+  /** A successful observation spends the one choice across the entire pair. */
+  spent?: { playerId: string; observation: string; value: string };
+}
+
 export interface Setup {
+  revolutionary?: RevolutionaryPair;
+  revolutionaryManual?: true;
   count: number;
   roles: RoleId[];
   bluffs: RoleId[];
@@ -325,6 +336,8 @@ export interface NightStep {
   pending?: PendingStep | null;
   bmr?: boolean;
   sv?: boolean;
+  /** First use of the Widow ability gained in a later night, not a new first night. */
+  acquiredWidowWake?: boolean;
   legacy?: boolean;
   title?: string;
   instruction?: string;

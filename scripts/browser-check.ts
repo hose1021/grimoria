@@ -2310,6 +2310,319 @@ async function catfishingPlaythrough() {
   await page.locator('[data-act="hide-card"]').click();
 }
 
+async function revolutionaryRegistration() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/bag");
+  const seeded = await page.evaluate(async () => {
+    const { store, scripts } = await window.PG_MODULES();
+    const assignment = { "1": "noble", "2": "empath", "3": "dreamer", "4": "spy", "5": "pukka" };
+    const setup = store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: {
+          script: scripts.comradeDemonScript(),
+          resetRoster: true,
+          count: 5,
+          phase: "setup",
+          roles: Object.values(assignment),
+          bluffs: [],
+        },
+      },
+    });
+    if (setup.status !== "allowed") return setup;
+    return store.dispatch({
+      type: "bagUpdate",
+      payload: { patch: { revolutionary: { pair: ["1", "2"], consentConfirmed: true } } },
+    });
+  });
+  assert.equal(seeded.status, "allowed", JSON.stringify(seeded));
+  const started = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    return store.dispatch({
+      type: "startGame",
+      payload: {
+        options: {
+          assignment: { "1": "noble", "2": "empath", "3": "dreamer", "4": "spy", "5": "pukka" },
+        },
+      },
+    });
+  });
+  assert.equal(started.status, "allowed", JSON.stringify(started));
+  await route("/table");
+  await settled();
+  const role = () =>
+    page.evaluate(async () => {
+      const { engine, store } = await window.PG_MODULES();
+      return engine.currentStep(store.state)?.roleId;
+    });
+  for (let guard = 0; guard < 12 && (await role()) !== "dreamer"; guard++) {
+    const advanced = await page.evaluate(async () => {
+      const { engine, store } = await window.PG_MODULES();
+      const step = engine.currentStep(store.state);
+      if (!step) return null;
+      const payload =
+        step.roleId === "pukka"
+          ? { key: step.key, targetIds: ["4"] }
+          : step.roleId === "noble"
+            ? { key: step.key, targetIds: ["1", "2", "5"] }
+            : { key: step.key };
+      return store.dispatch({ type: "completeNightStep", payload });
+    });
+    assert.equal(advanced?.status, "allowed", JSON.stringify(advanced));
+    await settled();
+  }
+  assert.equal(await role(), "dreamer");
+  await page.locator('[data-target][data-id="1"]').click();
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-revolutionary-registration="1"]').selectOption("rev:fisherman:");
+  const selection = page.locator('[data-given-kind="pair"]');
+  await selection.waitFor();
+  await selection.selectOption("fisherman|pukka");
+  await page.locator('[data-act="show-info"]').click();
+  assert.equal(
+    await page.locator("[data-revolutionary-registration]").count(),
+    0,
+    "private handoff hides the registration control",
+  );
+  await page.locator('[data-act="hide-card"]').click();
+  if (!(await page.locator('[data-act="step-confirm"]').isVisible()))
+    await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  const spent = await page.evaluate(
+    async () => (await window.PG_MODULES()).store.state.setup.revolutionary?.spent,
+  );
+  assert.equal(spent?.playerId, "1");
+  assert.equal(spent?.value, "rev:fisherman:");
+  await page.reload();
+  await page.waitForFunction(() => document.body.dataset.route === "table");
+  assert.deepEqual(
+    await page.evaluate(
+      async () => (await window.PG_MODULES()).store.state.setup.revolutionary?.spent,
+    ),
+    spent,
+  );
+  await page.locator('[data-act="menu"]').click();
+  await page.locator("[data-revolutionary-status]").waitFor();
+  assert.match(await page.locator("[data-revolutionary-status]").innerText(), /использована|used/i);
+  await overflow();
+}
+
+async function revolutionaryDayChoices() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/bag");
+  const seeded = await page.evaluate(async () => {
+    const { store, scripts, engine } = await window.PG_MODULES();
+    const assignment = {
+      "1": "noble",
+      "2": "empath",
+      "3": "fisherman",
+      "4": "spy",
+      "5": "pukka",
+      "6": "moonchild",
+    };
+    const inputs = [
+      {
+        type: "bagUpdate",
+        payload: {
+          patch: {
+            script: scripts.comradeDemonScript(),
+            resetRoster: true,
+            count: 6,
+            phase: "setup",
+            roles: Object.values(assignment),
+            bluffs: [],
+          },
+        },
+      },
+      {
+        type: "bagUpdate",
+        payload: {
+          patch: { revolutionary: { pair: ["3", "4"], consentConfirmed: true, spyAsGood: true } },
+        },
+      },
+      { type: "startGame", payload: { options: { assignment } } },
+    ] as const;
+    for (const input of inputs) {
+      const result = store.dispatch(input);
+      if (result.status !== "allowed") return result;
+    }
+    for (let guard = 0; guard < 20; guard++) {
+      const step = engine.currentStep(store.state);
+      if (!step) break;
+      const payload =
+        step.roleId === "pukka"
+          ? { key: step.key, targetIds: ["2"] }
+          : step.roleId === "noble"
+            ? { key: step.key, targetIds: ["1", "3", "5"] }
+            : step.roleId === "empath"
+              ? { key: step.key, given: { kind: "number", value: 0 } }
+              : { key: step.key };
+      const result = store.dispatch({ type: "completeNightStep", payload });
+      if (result.status !== "allowed") return result;
+    }
+    return store.dispatch({ type: "endNight", payload: {} });
+  });
+  assert.equal(seeded.status, "allowed", JSON.stringify(seeded));
+  await route("/table");
+  await openDayHelp();
+  const sheet = page.locator('[role="dialog"]');
+  const advice = sheet.locator('[data-act="fisherman-advice"]');
+  await advice.waitFor();
+  assert.equal(await advice.isDisabled(), false, "oral advice needs no text");
+  await sheet.locator("[data-fisherman-revolutionary]").selectOption("4|rev:empath:");
+  await advice.click();
+  await page.waitForFunction(
+    async () =>
+      (await window.PG_MODULES()).store.state.setup.revolutionary?.spent?.playerId === "4",
+  );
+  const spent = await page.evaluate(
+    async () => (await window.PG_MODULES()).store.state.setup.revolutionary?.spent,
+  );
+  await page.keyboard.press("Escape");
+  const execution = await page.evaluate(async () =>
+    (await window.PG_MODULES()).store.dispatch({
+      type: "executeByDecision",
+      payload: { playerId: "6" },
+    }),
+  );
+  assert.equal(execution.status, "allowed", JSON.stringify(execution));
+  await openDayHelp();
+  await sheet.locator("[data-moonchild-target]").selectOption("4");
+  await sheet.locator("[data-moonchild-spy]").check();
+  await sheet.locator('[data-act="moonchild-choice"]').click();
+  await page.waitForFunction(
+    async () => (await window.PG_MODULES()).store.state.players["6"].used.moonchildTarget === "4",
+  );
+  const result = await page.evaluate(async () => {
+    const { state } = (await window.PG_MODULES()).store;
+    return {
+      targetEvil: state.players["6"].used.moonchildTargetEvil,
+      spent: state.setup.revolutionary?.spent,
+    };
+  });
+  assert.equal(result.targetEvil, false);
+  assert.deepEqual(result.spent, spent);
+  await overflow();
+}
+// #975: native Widow wake gained by the Pit-Hag and inherited by a Cannibal.
+async function acquiredWidowPlaythrough() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/bag");
+  const setup = await page.evaluate(async () => {
+    const { scripts, store } = await window.PG_MODULES();
+    const assignment = { "1": "cannibal", "2": "chef", "3": "savant", "4": "pithag", "5": "imp" };
+    const dispatch = (type: string, payload: Record<string, unknown> = {}) =>
+      store.dispatch({ type, payload } as Parameters<typeof store.dispatch>[0]);
+    const results = [
+      dispatch("bagUpdate", {
+        patch: {
+          script: scripts.catfishingScript(),
+          count: 5,
+          resetRoster: true,
+          roles: Object.values(assignment),
+          bluffs: [],
+        },
+      }),
+      dispatch("startGame", { options: { assignment } }),
+    ];
+    const chef = store.state.night.queue.find((step) => step.roleId === "chef")!;
+    results.push(
+      dispatch("completeNightStep", { key: chef.key }),
+      dispatch("endNight"),
+      dispatch("endDay"),
+    );
+    const hag = store.state.night.queue.find((step) => step.roleId === "pithag")!;
+    results.push(
+      dispatch("completeNightStep", { key: hag.key, targetIds: ["2"], roleId: "widow" }),
+    );
+    const reveal = store.state.night.queue.find((step) => step.system === "rolechange")!;
+    results.push(dispatch("completeNightStep", { key: reveal.key }));
+    return results.map((result) => result.status);
+  });
+  assert.ok(
+    setup.every((status) => status === "allowed"),
+    JSON.stringify(setup),
+  );
+  await route("/table");
+  const wake = async (actor: string, target: string, recipient: string) => {
+    assert.equal(
+      await page.evaluate(async () => {
+        const { store, engine } = await window.PG_MODULES();
+        return engine.currentStep(store.state)?.actorId;
+      }),
+      actor,
+    );
+    await page.locator(`[data-target][data-id="${target}"]`).click();
+    await page.locator('[data-act="complete"]').click();
+    await page.waitForSelector("[data-widow-know]");
+    const choices = await page
+      .locator("[data-widow-know] option")
+      .evaluateAll((nodes) =>
+        nodes.map((node) => (node as HTMLOptionElement).value).filter(Boolean),
+      );
+    assert.ok(choices.includes(recipient));
+    assert.ok(!choices.includes(actor));
+    assert.ok(!choices.includes("5"));
+    assert.equal(await page.locator('[data-act="step-confirm"]').isDisabled(), true);
+    await page.locator("[data-widow-know]").selectOption(recipient);
+    await page.locator('[data-act="show-grimoire"]').click();
+    await page.waitForSelector("[data-grimoire-seat]");
+    const header = await page.locator('[role="dialog"][aria-modal="true"]').innerText();
+    const roles = await page.evaluate(
+      () => (window.PG?.roles ?? []) as Array<{ id: string; name: string }>,
+    );
+    const title = await page
+      .locator('[role="dialog"][aria-modal="true"] .label')
+      .first()
+      .innerText();
+    const privateRoleNames = roles
+      .filter((role) => ["widow", "cannibal", "spy"].includes(role.id))
+      .map((role) => role.name);
+    assert.equal(privateRoleNames.length, 3);
+    assert.ok(
+      privateRoleNames.every((name) => !title.includes(name)),
+      title,
+    );
+    assert.ok(header.length > 0);
+    await page.locator('[data-act="hide-grimoire"]').click();
+    await page.waitForSelector("[data-grimoire-seat]", { state: "detached" });
+    await page.locator('[data-act="complete"]').click();
+    await page.locator('[data-act="step-confirm"]').click();
+    const result = await page.evaluate(async (actor) => {
+      const { store } = await window.PG_MODULES();
+      const step = store.state.night.queue.find(
+        (step) => step.roleId === "widow" && step.actorId === actor,
+      );
+      return {
+        done: step?.done,
+        know: step?.result?.knowId,
+        poison: store.state.effects.find((effect) => effect.widow && effect.sourceId === actor)
+          ?.targetId,
+      };
+    }, actor);
+    assert.deepEqual(result, { done: true, know: recipient, poison: target });
+    await overflow();
+  };
+  await wake("2", "3", "1");
+  const transition = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const imp = store.state.night.queue.find((step) => step.roleId === "imp")!;
+    return [
+      store.dispatch({ type: "completeNightStep", payload: { key: imp.key, targetIds: ["4"] } }),
+      store.dispatch({ type: "endNight", payload: {} }),
+      store.dispatch({ type: "executeByDecision", payload: { playerId: "2" } }),
+      store.dispatch({ type: "endDay", payload: {} }),
+    ].map((result) => result.status);
+  });
+  assert.ok(
+    transition.every((status) => status === "allowed"),
+    JSON.stringify(transition),
+  );
+  await route("/table");
+  await wake("1", "5", "3");
+}
+
 export const browserCases: BrowserCase[] = [
   { name: "load and identity", run: legacyLoadAndIdentity, focused: false },
   { name: "fallback matrix", run: legacyFallbackMatrix, focused: false },
@@ -2343,6 +2656,8 @@ export const browserCases: BrowserCase[] = [
   { name: "no-beta-labels", run: officialScriptsAreNotBeta, focused: true },
   { name: "community-scenarios-setup", run: communityScenariosSetup, focused: true },
   { name: "community-scenarios-sheet", run: communityScenariosSheet, focused: true },
+  { name: "revolutionary-day-choices", run: revolutionaryDayChoices, focused: true },
+  { name: "revolutionary-registration", run: revolutionaryRegistration, focused: true },
   { name: "alvsal-setup", run: alVsAlScenarioPersists, focused: true },
   { name: "alvsal-surfaces-bag", run: alVsAlSurfacesBag, focused: true },
   { name: "alvsal-surfaces-home", run: alVsAlSurfacesHome, focused: true },
@@ -2423,6 +2738,7 @@ export const browserCases: BrowserCase[] = [
   { name: "reduced-motion", run: reducedMotionHome, focused: true },
   { name: "alvsal-360-locales", run: alVsAl360Locales, focused: true },
   { name: "catfishing-playthrough", run: catfishingPlaythrough, focused: true },
+  { name: "acquired-widow-playthrough", run: acquiredWidowPlaythrough, focused: true },
   { name: "navigation-architecture", run: navigationArchitecture, focused: true },
   { name: "player-back-guard", run: playerBackStaysOnHandoff, focused: true },
 ];
@@ -2751,6 +3067,18 @@ async function duplicateSaveRecovery() {
       await tab.locator('[data-duplicate-preview], [data-act="recover-duplicate"]').count(),
       0,
     );
+    assert.equal(await primary(), damaged);
+
+    // A same-tab host navigation cannot bypass a live player handoff. The
+    // recovery fixture must explicitly return the device before testing bag
+    // auto-seeding (the damaged primary remains protected throughout).
+    await tab.goto(new URL("bag", url).href);
+    await tab.waitForSelector(".player-view");
+    assert.equal(tab.url(), new URL("player", url).href);
+    assert.equal(await primary(), damaged);
+    await tab.locator('[data-act="back"]').click();
+    await tab.locator('[data-act="back-confirm"]').click();
+    await tab.waitForSelector('body[data-route="table"]');
     assert.equal(await primary(), damaged);
 
     // Opening the bag normally seeds a roster. Navigation alone must not
@@ -5699,6 +6027,25 @@ async function communityScenariosSetup() {
       await role.scrollIntoViewIfNeeded();
       await role.click();
     }
+    if (scenario.id === "comradedemon") {
+      assert.equal(await page.locator('[data-act="deal"]').isDisabled(), true);
+      await page.locator("[data-revolutionary-pair-select]").selectOption("5");
+      await page.locator("[data-revolutionary-consent]").check();
+      assert.equal(await page.locator("[data-revolutionary-confirm]").isDisabled(), false);
+      await page.locator('[data-count="1"]').click();
+      assert.equal(
+        await page.locator("[data-revolutionary-consent]").isChecked(),
+        false,
+        "5+6 cannot inherit consent from 5+1",
+      );
+      assert.equal(await page.locator("[data-revolutionary-confirm]").isDisabled(), true);
+      await page.locator('[data-count="-1"]').click();
+      await page.locator("[data-revolutionary-pair-select]").selectOption("1");
+      assert.equal(await page.locator("[data-revolutionary-confirm]").isDisabled(), true);
+      await page.locator("[data-revolutionary-consent]").check();
+      await page.locator("[data-revolutionary-confirm]").click();
+      await page.locator("[data-revolutionary-pair]").waitFor();
+    }
     await page.waitForFunction(() => {
       const button = document.querySelector<HTMLButtonElement>('[data-act="deal"]');
       return button !== null && !button.disabled;
@@ -5708,6 +6055,97 @@ async function communityScenariosSetup() {
       5,
       `${scenario.name} accepts a five-player manual bag`,
     );
+    await overflow();
+  }
+  // Sentinel +/-1 and the Lil' Monsta token must agree in the validator,
+  // bag counters, home setup summary, and an actual same-team swap.
+  const shifted = [
+    {
+      script: "chatastrophe",
+      roles: ["highpriestess", "amnesiac", "drunk", "goblin", "lleech"],
+      counters: ["2/2", "1/1", "1/1", "1/1"],
+      from: "highpriestess",
+      to: "artist",
+    },
+    {
+      script: "chatastrophe",
+      roles: ["highpriestess", "amnesiac", "artist", "savant", "goblin", "lleech"],
+      counters: ["4/4", "0/0", "1/1", "1/1"],
+      from: "savant",
+      to: "fisherman",
+    },
+    {
+      script: "comradedemon",
+      roles: ["noble", "dreamer", "moonchild", "spy", "marionette"],
+      counters: ["2/2", "1/1", "2/2", "0/0"],
+      from: "noble",
+      to: "empath",
+    },
+  ] as const;
+  for (const fixture of shifted) {
+    const configured = await page.evaluate(async (fixture) => {
+      const { store, scripts } = await window.PG_MODULES();
+      const script =
+        fixture.script === "chatastrophe"
+          ? scripts.chatastropheScript()
+          : scripts.comradeDemonScript();
+      return store.dispatch({
+        type: "bagUpdate",
+        payload: {
+          patch: {
+            script,
+            count: fixture.roles.length,
+            resetRoster: true,
+            roles: [...fixture.roles],
+            bluffs: [],
+            drunkShownId: [...fixture.roles].includes("drunk") ? "fisherman" : null,
+          },
+        },
+      });
+    }, fixture);
+    assert.equal(configured.status, "allowed");
+    await page.locator('[data-tab="manual"]').click();
+    assert.deepEqual(
+      await page.locator("[data-team-group] [data-team-count] b").allTextContents(),
+      [...fixture.counters],
+    );
+    if (
+      fixture.script === "comradedemon" &&
+      !(await page.locator("[data-revolutionary-pair]").count())
+    ) {
+      await page.locator("[data-revolutionary-pair-select]").selectOption("1");
+      await page.locator("[data-revolutionary-consent]").check();
+      await page.locator("[data-revolutionary-confirm]").click();
+      await page.locator("[data-revolutionary-pair]").waitFor();
+    }
+    assert.equal(await page.locator('[data-act="deal"]').isEnabled(), true);
+    await page.evaluate(() => {
+      history.pushState(null, "", "/pocket/");
+      dispatchEvent(new PopStateEvent("popstate"));
+    });
+    await page.waitForSelector('body[data-route="home"]');
+    assert.deepEqual((await page.locator("dl dd").allTextContents()).slice(-4), [
+      ...fixture.counters,
+    ]);
+    await route("/bag");
+    await page.locator('[data-tab="random"]').click();
+    await page.locator(`[data-rolled="${fixture.from}"]`).click();
+    await page.locator(`[data-swap-to="${fixture.to}"]`).click();
+    await page.locator('[data-tab="manual"]').click();
+    assert.deepEqual(
+      await page.locator("[data-team-group] [data-team-count] b").allTextContents(),
+      [...fixture.counters],
+    );
+    if (
+      fixture.script === "comradedemon" &&
+      !(await page.locator("[data-revolutionary-pair]").count())
+    ) {
+      await page.locator("[data-revolutionary-pair-select]").selectOption("1");
+      await page.locator("[data-revolutionary-consent]").check();
+      await page.locator("[data-revolutionary-confirm]").click();
+      await page.locator("[data-revolutionary-pair]").waitFor();
+    }
+    assert.equal(await page.locator('[data-act="deal"]').isEnabled(), true);
     await overflow();
   }
   await page.locator('[data-act="deal"]').click();
@@ -5720,13 +6158,24 @@ async function communityScenariosSetup() {
       manualOnly: store.state.script?.manualOnly,
       phase: store.state.phase,
       queue: store.state.night.queue.length,
+      pair: store.state.setup.revolutionary?.pair,
+      teams: store.state.setup.revolutionary?.pair.map((id) => store.state.players[id]?.team),
     };
   });
+  assert.deepEqual(started.pair, ["1", "2"]);
+  assert.equal(started.teams?.[0], started.teams?.[1]);
   assert.equal(started.id, "comradedemon", "a community scenario starts as the active script");
   assert.equal(started.manualOnly, false, "a community scenario is automatic");
   assert.equal(started.phase, "deal");
   assert.equal(started.queue, 0);
   await overflow();
+  await route("/bag");
+  await page.locator("[data-revolutionary-remove]").waitFor();
+  assert.equal(
+    await page.locator("[data-revolutionary-remove]").isDisabled(),
+    true,
+    "consent is locked once roles are dealt",
+  );
 }
 
 // The role sheet exposes both community scenario rosters; unsupported
@@ -11637,11 +12086,21 @@ async function playerCardHasNoCountdown() {
 async function playerBackStaysOnHandoff() {
   await page.setViewportSize({ width: 390, height: 844 });
   await seed(7, "deal");
-  await route("/table");
-  await route("/player");
-  await page.waitForSelector("[data-seat]");
+  // Enter through the real link. The route() fixture dispatches popstate
+  // artificially, masking a missing buffer on normal in-app navigation.
+  await route("/seat");
+  if (!(await page.locator("[data-seat-role]").count())) {
+    await page.locator('[data-act="seat-roles"]').click();
+  }
+  assert.equal(
+    await page.locator("[data-seat-role]").count(),
+    7,
+    "host roles are visible before handoff",
+  );
+  await page.locator('a[href$="/player"]').first().click();
+  await page.waitForSelector('body[data-route="player"] [data-seat]');
   const back = async () => {
-    await page.evaluate(() => history.back());
+    await page.goBack();
     await page.waitForTimeout(250);
     await settled();
   };
@@ -11650,15 +12109,18 @@ async function playerBackStaysOnHandoff() {
       route: document.body.dataset.route,
       path: location.pathname,
       console: document.querySelectorAll('[data-act="menu"]').length,
+      roles: document.querySelectorAll("[data-seat-role]").length,
     }));
   await back();
   let after = await state();
   assert.equal(after.route, "player", "the first Back stays on the handoff");
   assert.ok(after.path.endsWith("/player"), "Back keeps the handoff URL: " + after.path);
   assert.equal(after.console, 0, "Back does not render the Storyteller console");
+  assert.equal(after.roles, 0, "Back does not render the actual secret roles");
   await back();
   after = await state();
   assert.equal(after.route, "player", "a repeated Back stays on the handoff");
+  assert.equal(after.roles, 0, "repeated Back does not render secret roles");
 
   await page.reload();
   await page.waitForSelector("[data-seat]");
@@ -11666,6 +12128,7 @@ async function playerBackStaysOnHandoff() {
   after = await state();
   assert.equal(after.route, "player", "Back after a reload stays on the handoff");
   assert.equal(after.console, 0, "Back after a reload does not render the console");
+  assert.equal(after.roles, 0, "Back after a reload does not render secret roles");
 
   await page.locator('[data-act="back"]').click();
   await page.locator('[data-act="back-confirm"]').click();
@@ -11676,6 +12139,22 @@ async function playerBackStaysOnHandoff() {
     "table",
     "the confirmed Return control still reaches the table",
   );
+
+  // The table also has a real handoff link. A history jump bypassing both
+  // same-route entries may not reveal the covered host screen either.
+  await page.locator('a[href$="/player"]:visible').first().click();
+  await page.waitForSelector('body[data-route="player"] [data-seat]');
+  await page.reload();
+  await page.waitForSelector('body[data-route="player"] [data-seat]');
+  await page.evaluate(() => history.go(-3));
+  await page.waitForTimeout(250);
+  await settled();
+  after = await state();
+  assert.equal(after.route, "player", "jumping past the buffer after reload stays on the handoff");
+  assert.equal(after.roles, 0, "the host roles stay hidden across a history jump");
+  await page.locator('[data-act="back"]').click();
+  await page.locator('[data-act="back-confirm"]').click();
+  await page.waitForFunction(() => document.body.dataset.route === "table");
 
   await page.goto(new URL("table", url).href);
   await page.waitForSelector('body[data-route="table"]');
@@ -12842,11 +13321,120 @@ async function legacyTableSurface() {
   await seed(15);
   for (const [width, height, scrolls] of [
     [1440, 900, false],
-    [390, 844, false],
+    [390, 844, true],
     [360, 640, true],
   ] as [number, number, boolean][]) {
     await tableWindow(width, height, { scrolls });
   }
+
+  // A visibility query alone misses names painted behind adjacent tokens.
+  // Use long localized names plus a status badge, in each phase and width.
+  for (const phase of ["night", "day"]) {
+    await seed(15, phase);
+    await page.evaluate(async (phase) => {
+      const { store, engine } = await window.PG_MODULES();
+      store.run((game) => {
+        if (phase === "day") {
+          for (const step of game.night.queue) window.fixtureSkip(engine, game, step.key);
+          if (!engine.endNight(game).ok) throw new Error("Cannot advance fixture to day");
+        } else {
+          let step = engine.currentStep(game);
+          while (step && step.roleId !== "poisoner") {
+            window.fixtureSkip(engine, game, step.key);
+            step = engine.currentStep(game);
+          }
+          if (!step) throw new Error("Cannot reach target selection fixture");
+        }
+        for (const player of Object.values(game.players)) {
+          player.name = "Александр Константинович " + player.seat;
+        }
+        game.effects.push({
+          id: "dense-seat-poison",
+          kind: "poison",
+          sourceId: "12",
+          targetId: "4",
+          start: { phase: "night", number: 1 },
+          expires: { phase: "night", number: 2 },
+          active: true,
+        });
+        return { ok: true };
+      });
+      dispatchEvent(new PopStateEvent("popstate"));
+    }, phase);
+    for (const [width, height] of [
+      [390, 844],
+      [360, 640],
+    ]) {
+      await page.setViewportSize({ width: width!, height: height! });
+      await route("/table");
+      await settled();
+      const overlaps = await page.locator("[data-seat-open]").evaluateAll((nodes) => {
+        const intersect = (a: DOMRect, b: DOMRect) =>
+          Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+          Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+        const seats = nodes.map((node) => {
+          const label = node.querySelector("[data-seat-name]")?.parentElement;
+          if (!label) throw new Error("Seat label missing");
+          return {
+            id: node.getAttribute("data-seat-open"),
+            chip: node.getBoundingClientRect(),
+            label: label.getBoundingClientRect(),
+          };
+        });
+        return seats.flatMap((seat) =>
+          seats
+            .filter(
+              (other) =>
+                other.id !== seat.id &&
+                (intersect(seat.label, other.chip) || intersect(seat.label, other.label)),
+            )
+            .map((other) => [seat.id, other.id]),
+        );
+      });
+      assert.deepEqual(overlaps, [], `${phase} ${width}px: no adjacent seat obscures a label`);
+      const lowestId = await page
+        .locator("[data-seat-open]")
+        .evaluateAll((nodes) =>
+          nodes
+            .reduce((lowest, node) =>
+              node.getBoundingClientRect().bottom > lowest.getBoundingClientRect().bottom
+                ? node
+                : lowest,
+            )
+            .getAttribute("data-seat-open"),
+        );
+      const bottomSeat = page.locator(`[data-seat-open="${lowestId}"]`);
+      await bottomSeat.scrollIntoViewIfNeeded();
+      const bottomBox = await bottomSeat.boundingBox();
+      const dock = await page.locator("[data-table-dock]").boundingBox();
+      assert.ok(bottomBox && dock, "bottom seat and action dock render");
+      assert.ok(bottomBox.y + bottomBox.height <= dock.y + 1, "bottom seat scrolls above the dock");
+      assert.ok(
+        Math.abs(dock.y + dock.height - height!) <= 2,
+        "the dock remains fixed while scrolling",
+      );
+      if (phase === "day") {
+        await bottomSeat.click();
+        await page.waitForSelector("[data-player-sheet]");
+        await page.locator('[data-act="player-execute"]').click();
+        assert.equal(await page.locator('[data-act="execute"]').isEnabled(), true);
+        await bottomSeat.click();
+        await page.waitForSelector("[data-player-sheet]");
+        await page.locator('[data-act="player-execute"]').click();
+      } else {
+        if ((await bottomSeat.getAttribute("aria-pressed")) === "true") await bottomSeat.click();
+        await bottomSeat.click();
+        assert.equal(
+          await bottomSeat.getAttribute("aria-pressed"),
+          "true",
+          "bottom target is selectable",
+        );
+        await bottomSeat.click();
+      }
+      await overflow();
+    }
+  }
+  await seed(15);
 
   // Desktop: the table fits the viewport above the dock, without scrolling.
   await page.setViewportSize({ width: 1440, height: 900 });

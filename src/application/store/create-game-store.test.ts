@@ -36,7 +36,11 @@ import {
   TOKEN_REVEALS_RULESET_VERSION,
   VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION,
 } from "../../core/engine/command-versions.ts";
-import { alVsAlScript, sectsAndVioletsScript } from "../../core/model/scripts.ts";
+import {
+  alVsAlScript,
+  sectsAndVioletsScript,
+  comradeDemonScript,
+} from "../../core/model/scripts.ts";
 import { playerSnapshot } from "../read-models/index.ts";
 import { systemPorts } from "../../core/model/ports.ts";
 import { fingerprintOf } from "../../core/engine/command-state.ts";
@@ -3048,4 +3052,90 @@ test("a manual correction cannot write a second living holder to disk (#909)", (
   assert.equal(loaded.getSnapshot().state.players["2"]!.roleId, "mayor");
   assert.equal(loaded.getSnapshot().state.players["2"]!.alive, true);
   assert.equal(storage.backupText, null);
+});
+
+test("Revolutionary pair and one-time registration persist through undo, redo, reload and imported saves (#956)", () => {
+  const { game, storage } = store();
+  const assignment = { "1": "noble", "2": "empath", "3": "dreamer", "4": "spy", "5": "pukka" };
+  const send = (input: Parameters<GameStore["prepare"]>[0]) => {
+    const result = game.dispatch(command(game, input));
+    assert.equal(result.status, "allowed", JSON.stringify(result));
+  };
+  send({
+    type: "bagUpdate",
+    payload: {
+      patch: {
+        script: comradeDemonScript(),
+        count: 5,
+        resetRoster: true,
+        roles: Object.values(assignment),
+        bluffs: [],
+      },
+    },
+  });
+  send({
+    type: "bagUpdate",
+    payload: { patch: { revolutionary: { pair: ["1", "2"], consentConfirmed: true } } },
+  });
+  send({ type: "startGame", payload: { options: { assignment } } });
+  const dreamer = game.state.night.queue.find((s) => s.roleId === "dreamer")!;
+  send({
+    type: "completeNightStep",
+    payload: {
+      key: dreamer.key,
+      targetIds: ["1"],
+      registrations: { "1": "rev:fisherman:" },
+      given: { kind: "role-pair", pair: ["fisherman", "pukka"] },
+    },
+  });
+  const after = canonicalState(game.state);
+  assert.equal(game.state.setup.revolutionary?.spent?.playerId, "1");
+  assert.equal(game.undo().ok, true);
+  assert.equal(game.state.setup.revolutionary?.spent, undefined);
+  assert.equal(game.redo().ok, true);
+  assert.deepEqual(canonicalState(game.state), after);
+  const reloaded = createGameStore(ports(storage));
+  assert.deepEqual(canonicalState(reloaded.state), after);
+  const { game: imported, storage: importedStorage } = store();
+  assert.equal(imported.importGame(game.exportGame()).ok, true);
+  assert.deepEqual(canonicalState(imported.state), after);
+  assert.ok(!JSON.stringify(publicGameView(imported.state)).includes("revolutionary"));
+  const bytes = importedStorage.readRaw();
+  const forged = JSON.parse(game.exportGame());
+  forged.game.setup.revolutionary.spent.playerId = "2";
+  assert.equal(imported.importGame(JSON.stringify(forged)).ok, false);
+  assert.equal(importedStorage.readRaw(), bytes);
+  assert.deepEqual(canonicalState(imported.state), after);
+  for (const mutate of [
+    (file: { game: GameState }) => {
+      file.game.setup.revolutionary!.pair = ["1", "5"];
+    },
+    (file: { game: GameState }) => {
+      file.game.setup.revolutionary!.spent = {
+        playerId: "1",
+        observation: "nonexistent",
+        value: "rev:unknownrole:evil",
+      };
+    },
+    (file: { game: GameState }) => {
+      file.game.setup.revolutionary!.spent = {
+        playerId: "1",
+        observation: "nonexistent",
+        value: "rev:noble:",
+      };
+    },
+  ]) {
+    const file = JSON.parse(game.exportGame());
+    file.game.journal = { base: null, entries: [] };
+    mutate(file);
+    assert.equal(imported.importGame(JSON.stringify(file)).ok, false);
+    assert.equal(importedStorage.readRaw(), bytes);
+    assert.deepEqual(canonicalState(imported.state), after);
+  }
+  const forgedBase = JSON.parse(game.exportGame());
+  forgedBase.game.journal.base.setup.revolutionary = structuredClone(
+    game.state.setup.revolutionary,
+  );
+  assert.equal(imported.importGame(JSON.stringify(forgedBase)).ok, false);
+  assert.equal(importedStorage.readRaw(), bytes);
 });

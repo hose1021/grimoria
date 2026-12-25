@@ -1,6 +1,7 @@
 // The host table: one stadium of seats around a centre hub. The screen owns
 // every action; a seat only reports the target choice, and the hub reads the
 // published state. The rail, the felt and the seats share one contour.
+import { initialLilMonstaHolderAllowed } from "../../../core/model/lilmonsta.ts";
 import { orderedPlayers, playerById } from "../../../core/model/state.ts";
 import {
   professorSeatDisabled,
@@ -78,10 +79,20 @@ export function TableRing({
     state.day.morning,
   );
 
+  // On phone-sized boards, a dense ring needs enough arc length for both
+  // the 44px tap targets and their stacked labels. The stage already scrolls;
+  // preserve the ordinary small-table layout and give dense rings more room.
+  const densePhoneHeight =
+    players.length >= 13
+      ? "min-h-[820px]"
+      : players.length >= 10
+        ? "min-h-[650px]"
+        : "min-h-[400px]";
+
   return (
     <div
       ref={tableRef}
-      className="relative isolate mx-auto h-full min-h-[400px] w-full max-w-[560px] min-[620px]:h-full min-[620px]:min-h-[320px] min-[620px]:w-[calc(100%_-_82px)] min-[620px]:max-w-[900px]"
+      className={`relative isolate mx-auto h-full w-full max-w-[560px] min-[620px]:h-full min-[620px]:min-h-[320px] min-[620px]:w-[calc(100%_-_82px)] min-[620px]:max-w-[900px] ${densePhoneHeight}`}
       data-game-table
       aria-label={t("table")}
       role="group"
@@ -117,6 +128,8 @@ export function TableRing({
                 ["dreamer", "seamstress"].includes(String(targetStep.roleId)) &&
                 player.id === targetStep.actorId) ||
               (targetStep.sv && targetStep.roleId === "snakecharmer" && !player.alive) ||
+              (targetStep.lilmonstaStep === "holder" &&
+                !initialLilMonstaHolderAllowed(state, player.id)) ||
               targetStep.previousTarget === player.id ||
               (targetStep.bmr &&
                 targetStep.roleId === "professor" &&

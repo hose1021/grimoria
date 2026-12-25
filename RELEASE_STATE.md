@@ -2,19 +2,26 @@
 
 Canonical handoff for the owner-controlled release. Updated 2026-12-26.
 
-## Grimoria 1.2.0 release handoff
+## Grimoria 1.3.0 release handoff
 
-- Published: Grimoria 1.2.0 was published on `main` at `c57046f1fa2a4ffa682726cb88c683320f47a664`, annotated tag `v1.2.0` (tag object `9207c3acad8d79b4bbb2187b3bf5f5b4bba51ff7`), the GitHub Release published 2026-12-25T20:24:31Z at https://github.com/hose1021/grimoria/releases/tag/v1.2.0, a successful Pages deployment from the same commit (run `51842458190`; deployed version `1.2.0` verified at https://hose1021.github.io/grimoria/), back-merged into `dev` by PR #951.
+- Published: Grimoria 1.3.0 is the target version for the owner-approved merge and Pages workflow; this entry is not deployment evidence.
+- Scope: bundled Comrade Demon Revolutionary pair and one-use registration workflow, Sentinel setup and effective bag counts, Lil' Monsta initial Marionette adjacency, Goblin nomination timing, Widow self-poison and permanent ability loss, Cannibal executee alignment, acquired Widow in Catfishing, dense mobile table labels and private handoff navigation. New games use ruleset `tb-bmr-snv-2026-12-25.23`; supported historical journals retain their original behavior. No new dependencies or save-format version bump; Revolutionary setup state is journal-backed. Generic custom Fabled and broader mixed-script acquisition/retention are deferred (#972, #973).
+- Baseline: Grimoria 1.2.0 was published on `main` at `c57046f1fa2a4ffa682726cb88c683320f47a664`, annotated tag `v1.2.0` (tag object `9207c3acad8d79b4bbb2187b3bf5f5b4bba51ff7`), the GitHub Release published 2026-12-25T20:24:31Z at https://github.com/hose1021/grimoria/releases/tag/v1.2.0, a successful Pages deployment from the same commit (run `51842458190`; deployed version `1.2.0` verified at https://hose1021.github.io/grimoria/), back-merged into `dev` by PR #951.
+- Verification: see the release pull request for exact-head CI and review, and the Pages run for actual deployment. No new field trial, soak or cross-browser certification is claimed.
+
+## Release checklist 1.3.0
+
+- [x] Prepare version and changelog from the current dev.
+- [ ] Verify all ten required checks on the exact release pull request head.
+- [ ] Verify the main merge commit and successful Pages deployment.
+- [ ] Tag, publish the GitHub Release and back-merge into dev.
+
+## Published baseline 1.2.0 (historical)
+
+- Grimoria 1.2.0 was published on `main` at `c57046f1fa2a4ffa682726cb88c683320f47a664`, annotated tag `v1.2.0` (tag object `9207c3acad8d79b4bbb2187b3bf5f5b4bba51ff7`), the GitHub Release published 2026-12-25T20:24:31Z at https://github.com/hose1021/grimoria/releases/tag/v1.2.0, a successful Pages deployment from the same commit (run `51842458190`; deployed version `1.2.0` verified at https://hose1021.github.io/grimoria/), back-merged into `dev` by PR #951.
 - Scope: show each scenario's first-night and other-night order on the role sheet, and require the Lil' Monsta first-night holder choice under ruleset `tb-bmr-snv-2026-12-25`. No new dependencies or save schema changes.
 - Baseline: Grimoria 1.1.0 was published on `main` at `010d7659560d3c3efa529c88599130f5ca80979b`, annotated tag `v1.1.0` (tag object `1327d593dbb4d8f8716cdb883acfb270e07d8781`), the GitHub Release published 2026-12-24T14:51:02Z at https://github.com/hose1021/grimoria/releases/tag/v1.1.0, a successful Pages deployment from the same commit (run `51607247113`; deployed version `1.1.0` verified at https://hose1021.github.io/grimoria/), back-merged into `dev` by PR #942.
 - Verification: release PR #949 passed all ten required checks on `d3978432c52b68196d8bd7f8df0a45284169d8ee`; the Pages workflow verified the built `1.2.0` artifact. No new field trial, soak or cross-browser certification is claimed.
-
-## Release checklist 1.2.0
-
-- [x] Prepare version and changelog from the current dev.
-- [x] Verify all ten required checks on the exact release pull request head.
-- [x] Verify the main merge commit and successful Pages deployment.
-- [x] Tag, publish the GitHub Release and back-merge into dev.
 
 ## Published baseline 1.1.0 (historical)
 

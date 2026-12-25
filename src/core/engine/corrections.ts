@@ -1,7 +1,7 @@
 import type { GameState, RoleId } from "../model/types.ts";
 
 // Trouble Brewing domain: corrections. No DOM or persistence.
-import { compositionFor, isSnvScript, isSupportedRole, roleTeam } from "../model/rules.ts";
+import { bagCompositionFor, isSnvScript, isSupportedRole, roleTeam } from "../model/rules.ts";
 import { scriptRoleLabel, scriptRoleTeam } from "../model/scripts.ts";
 import { nowIso, playerById, realTeamOf } from "../model/state.ts";
 
@@ -11,6 +11,8 @@ import { systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 
 import { isRevealStep, type RevealStepKind } from "../model/reveal.ts";
+import { clearWidowPoison, clearWidowPoisonOnRevival } from "./widow-poison.ts";
+import { cancelAcquiredWidowWake } from "./widow-wake.ts";
 import { queuesMidgameTwinReveals } from "./command-versions.ts";
 import { evilTwinPair } from "./death.ts";
 
@@ -85,10 +87,12 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
     if (!player) return { ok: false, errorCode: "error.1", error: "Игрок не найден." };
     const alive = Boolean(view.value);
     if (alive && !player.alive) {
+      clearWidowPoisonOnRevival(state, player.id, ports.rulesetVersion);
       player.alive = true;
       player.deadAt = null;
       player.voteToken = true;
     } else if (!alive && player.alive) {
+      clearWidowPoison(state, player.id, ports.rulesetVersion);
       player.alive = false;
       player.deadAt = {
         phase: state.phase === "day" ? "day" : "night",
@@ -123,6 +127,10 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
       return { ok: false, errorCode: "error.2", error: "Неизвестная роль." };
     }
     const team = scriptRoleTeam(state.script, roleId);
+    if (player.roleId !== roleId) {
+      clearWidowPoison(state, player.id, ports.rulesetVersion);
+      cancelAcquiredWidowWake(state, player.id, ports.rulesetVersion);
+    }
     player.changedFrom = player.roleId;
     player.roleId = roleId;
     player.shownRoleId = roleId;
@@ -291,12 +299,14 @@ export function manualCorrection(
 export function bagSummary(state: GameState) {
   return {
     count: state.setup.count,
-    required: compositionFor(
-      state.setup.count,
-      state.setup.roles,
-      state.setup.godfatherOutsider || 1,
-      state.setup.balloonistOutsider === 1 ? 1 : 0,
-    ),
+    required: bagCompositionFor({
+      count: state.setup.count,
+      roles: state.setup.roles,
+      pool: state.script.roles,
+      godfatherOutsider: state.setup.godfatherOutsider || 1,
+      balloonistOutsider: state.setup.balloonistOutsider === 1 ? 1 : 0,
+      sentinel: Boolean(state.script.fabled?.includes("sentinel")),
+    }),
     errors: setupErrors(state),
     secrets: secretsErrors(state),
   };

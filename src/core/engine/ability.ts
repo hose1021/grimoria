@@ -16,6 +16,7 @@ import type {
   ExecutionDecision,
 } from "../roles/ability.ts";
 import { nightArmFor } from "../roles/night-step.ts";
+import { widowResolverNight } from "./widow-wake.ts";
 import { dayActionFor } from "../roles/registry.ts";
 import type { RoleModule } from "../roles/types.ts";
 import { insertRevealStep, setStepNote } from "./context.ts";
@@ -89,7 +90,7 @@ export function applyRoleAbility(
   answers: HostAnswers = {},
   ports: CommandExecutionContext = systemPorts,
 ): AbilityOutcome {
-  const arm = nightArmFor(module, at.number);
+  const arm = nightArmFor(module, widowResolverNight(step, at.number, ports.rulesetVersion));
   const resolve = arm?.resolve;
   const actorId = step.actorId;
   if (!resolve || !actorId) return APPLIED;

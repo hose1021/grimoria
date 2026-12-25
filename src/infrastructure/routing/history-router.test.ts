@@ -7,7 +7,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import vm from "node:vm";
-import { hold, start, restorePath } from "./history-router.ts";
+import { go, hold, start, restorePath } from "./history-router.ts";
 
 test("release shortcuts use native fragment navigation and Pages restores the fragment on direct visits", (t) => {
   const location = new URL("https://example.test/grimoria/changelog");
@@ -123,14 +123,26 @@ test("a Pages deep link restores its local path, query and fragment when session
 });
 
 test("holding a route keeps one buffer entry on that route", (t) => {
-  const location = new URL("https://example.test/grimoria/player");
+  const location = new URL("https://example.test/grimoria/table");
   const pushed: string[] = [];
+  const rendered: string[] = [];
+  const storage = new Map<string, string>();
+  const sessionStorage = {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, value: string) => storage.set(key, value),
+    removeItem: (key: string) => storage.delete(key),
+  };
   const history = {
     pushState(_data: unknown, _title: string, value: string) {
       pushed.push(value);
+      location.pathname = value;
     },
   };
-  const window = Object.assign(new EventTarget(), { location, history });
+  const window = Object.assign(new EventTarget(), {
+    location,
+    history: { ...history, replaceState: history.pushState },
+    sessionStorage,
+  });
   for (const [key, value] of Object.entries({
     window,
     document: new EventTarget(),
@@ -143,12 +155,29 @@ test("holding a route keeps one buffer entry on that route", (t) => {
         : Reflect.deleteProperty(globalThis, key),
     );
   }
-  start({ root: "/grimoria/", handler() {} });
+  start({ root: "/grimoria/", handler: (route) => rendered.push(route) });
   hold("/player");
-  assert.deepEqual(pushed, ["/grimoria/player"]);
+  assert.deepEqual(pushed, []);
+  go("/player");
+  assert.deepEqual(pushed, ["/grimoria/player", "/grimoria/player"]);
   window.dispatchEvent(new Event("popstate"));
-  assert.deepEqual(pushed, ["/grimoria/player", "/grimoria/player"]);
-  location.pathname = "/grimoria/table";
+  assert.deepEqual(pushed, ["/grimoria/player", "/grimoria/player", "/grimoria/player"]);
+  assert.deepEqual(rendered, ["/table", "/player", "/player"]);
+  go("/player");
+  assert.equal(pushed.length, 3, "redispatching the same route does not grow history");
+  go("/table");
+  assert.equal(rendered.at(-1), "/table", "confirmed navigation can leave the handoff");
   hold("/player");
-  assert.deepEqual(pushed, ["/grimoria/player", "/grimoria/player"]);
+  assert.equal(pushed.length, 4, "holding is idempotent away from the handoff");
+  assert.equal(storage.size, 0, "confirmed Return clears the tab latch");
+  go("/player");
+  assert.equal(storage.size, 1);
+  // A fresh document with an old host location is restored before dispatch.
+  location.pathname = "/grimoria/table";
+  rendered.length = 0;
+  start({ root: "/grimoria/", guard: "/player", handler: (route) => rendered.push(route) });
+  assert.deepEqual(rendered, ["/player"], "no host route was dispatched on restore");
+  go("/table");
+  assert.equal(storage.size, 0);
+  assert.equal(rendered.at(-1), "/table");
 });

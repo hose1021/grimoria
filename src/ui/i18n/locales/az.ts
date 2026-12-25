@@ -1034,6 +1034,7 @@ export default {
   "ui.spy": "Casus",
   "ui.hideGrimoire": "Qrimuarı gizlət",
   "ui.spyOnly": "Yalnız Casusa göstərin, şərh etməyin.",
+  "ui.privateGrimoire": "Yalnız hərəkət edən oyunçuya göstərin, şərh etməyin.",
   "ui.minions": "Minionlar",
   "ui.bluffs": "Bleflər",
   "ui.noBluffs": "Blef yoxdur.",
@@ -1128,6 +1129,7 @@ export default {
   "error.14": "Bu oyunçu bu gün artıq namizəd göstərilib.",
   "error.15": "Bakirənin qabiliyyətindən istifadə mümkün deyil.",
   "error.16": "Oyunçu seçin və səbəb daxil edin.",
+  "error.goblinClaim": "Qoblin yalnız öz namizədliyi zamanı, səsvermədən əvvəl iddia edə bilər.",
   "error.17": "Namizədlik tapılmadı.",
   "error.18": "Səslər artıq qeyd olunub.",
   "error.19": "Səslər qeyd olunub. Əl ilə düzəlişdən istifadə edin.",
@@ -1435,6 +1437,28 @@ export default {
   "tab.random": "Təsadüfi",
   "bag.roleOutside": "Bu rol ssenaridə yoxdur. İstifadə etmək üçün «Fərdi ssenari»yə keçin.",
   "bag.poolEmpty": "Hovuz boşdur. Ən azı beş rol əlavə edin.",
+  revolutionarySetup: "İnqilabçı",
+  revolutionarySetupHint:
+    "Paylamadan əvvəl qonşu yerləri seçin, hər iki oyunçunun razılığını təsdiqləyin və cütlüyü elan edin.",
+  revolutionaryPair: "Qonşu cütlük",
+  revolutionaryConsent: "Hər iki oyunçu razıdır",
+  revolutionarySpyOption: "Comrade Demon: yaxşı oyunçu + yaxşı kimi qeydiyyatdan keçən Casus",
+  revolutionaryRemove: "Cütlüyü sil",
+  revolutionaryConfirm: "Cütlüyü təsdiqlə",
+  revolutionaryRegistration: "İnqilabçının yanlış qeydiyyatı (oyunda bir dəfə)",
+  revolutionaryNoRegistration: "Yanlış qeydiyyat yoxdur",
+  revolutionaryManualChoice: "İnqilabçıları əl ilə idarə et",
+  revolutionaryManualSelected: "Əl rejimi: cütlük və yanlış qeydiyyat aparıcının məsuliyyətidir.",
+  fishermanOptionalNote: "İxtiyari qeyd (məsləhəti şifahi verin)",
+  revolutionarySpent: "Yanlış qeydiyyat istifadə olunub",
+  revolutionaryAvailable: "Yanlış qeydiyyat mövcuddur",
+  revolutionaryManualRemaining:
+    "İnqilabçının avtomatik cütlüyü və qeydiyyatı yalnız orijinal Comrade Demon ssenarisində dəstəklənir. Digər ssenarilərdə əl ilə idarə edin.",
+  "error.revolutionary-locked":
+    "Paylamadan sonra cütlük sabitlənir; dəyişmək üçün yenidən paylayın.",
+  "error.revolutionary-pair": "Razılıq verən iki qonşunu seçin.",
+  "error.revolutionary-deal": "Seçilmiş rollarla bu cütlük mümkün deyil.",
+  "error.revolutionary-registration": "Cari müşahidə üçün bu qeydiyyat mümkün deyil.",
   "bag.poolHint":
     "Hovuz redaktəsi: rolu hovuza əlavə etmək və ya çıxarmaq üçün ona basın. Dəst yalnız hovuzdakı rolları istifadə edə bilər.",
   "bag.editPool": "Hovuzu redaktə et",
@@ -1631,9 +1655,11 @@ export default {
   goblinPanel: "Qoblin",
   goblinHint:
     "Qoblin namizəd göstəriləndə açıq şəkildə özünü Qoblin adlandırıb həmin gün edam olunarsa, komandası qazanır.",
-  goblinClaim: "Açıq iddianı qeyd et",
+  goblinClaim: "Təsdiqlə: namizədlik zamanı, səsvermədən əvvəl iddia etdi",
   "ui.registerType": "Oyunçunu bu qrupa aid edin: {type}",
   "note.carousel.widow": "Zəhərlənib: {target}. Dul qadının oyunda olduğunu öyrənir: {know}.",
+  "note.carousel.widowSelf":
+    "Dul qadın özünü zəhərləyir; heç bir xeyir oyunçu Dul qadın haqqında öyrənmir.",
   "note.carousel.widowFailed":
     "Dul qadın sərxoşdur və ya zəhərlənib: zəhər işləmir və heç bir xeyir oyunçu Dul qadının oyunda olduğunu öyrənmir.",
   "note.carousel.balloonist":

@@ -1,7 +1,7 @@
 // The session entry. Composition follows the reference poster: a full-bleed
 // hero with the script's seals behind the display type, a status board, a
 // full-width action bar, then the scripts, the opening night and the materials.
-import { bagCounts, compositionFor } from "../../core/model/rules.ts";
+import { bagCounts, bagCompositionFor } from "../../core/model/rules.ts";
 import { OFFICIAL_SCRIPTS } from "../../core/model/scripts.ts";
 import { livingPlayers, orderedPlayers } from "../../core/model/state.ts";
 import type { Role } from "../../core/model/types.ts";
@@ -50,12 +50,14 @@ export function HomeScreen() {
   const progress = progressProjection(state);
   const composition = bagCounts(state.setup.roles);
   const target =
-    compositionFor(
-      state.setup.count,
-      state.setup.roles,
-      state.setup.godfatherOutsider === -1 ? -1 : 1,
-      state.setup.balloonistOutsider === 1 ? 1 : 0,
-    ) ?? composition;
+    bagCompositionFor({
+      count: state.setup.count,
+      roles: state.setup.roles,
+      pool: state.script.roles,
+      godfatherOutsider: state.setup.godfatherOutsider === -1 ? -1 : 1,
+      balloonistOutsider: state.setup.balloonistOutsider === 1 ? 1 : 0,
+      sentinel: Boolean(state.script.fabled?.includes("sentinel")),
+    }) ?? composition;
   const scriptName = state.script?.name ?? t("sheetScenarioTb");
   const phase = phaseLabel(t, state);
   const scenarios = ports.roles.all().filter((role) => role.team !== "traveller");

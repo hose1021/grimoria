@@ -1041,6 +1041,7 @@ export default {
   "ui.spy": "Spy",
   "ui.hideGrimoire": "Hide grimoire",
   "ui.spyOnly": "Show only to the Spy, without commentary.",
+  "ui.privateGrimoire": "Show only to the acting player, without commentary.",
   "ui.minions": "Minions",
   "ui.bluffs": "Bluffs",
   "ui.noBluffs": "No bluffs.",
@@ -1137,6 +1138,7 @@ export default {
   "error.14": "This player has already been nominated today.",
   "error.15": "The Virgin ability is unavailable.",
   "error.16": "Select a player and enter a reason.",
+  "error.goblinClaim": "The Goblin can claim only during their nomination, before voting.",
   "error.17": "Nomination not found.",
   "error.18": "Votes have already been recorded.",
   "error.19": "Votes are recorded. Use a manual correction.",
@@ -1451,6 +1453,28 @@ export default {
   "tab.random": "Random",
   "bag.roleOutside": "This role is not in the script. Switch to Custom to use it.",
   "bag.poolEmpty": "The custom pool is empty. Add at least five roles.",
+  revolutionarySetup: "Revolutionary",
+  revolutionarySetupHint:
+    "Choose adjacent seats and confirm both players consent before dealing. The pair is announced to the group.",
+  revolutionaryPair: "Adjacent pair",
+  revolutionaryConsent: "Both players consent",
+  revolutionarySpyOption: "Comrade Demon: good player + Spy registering good",
+  revolutionaryRemove: "Remove pair",
+  revolutionaryConfirm: "Confirm pair",
+  revolutionaryRegistration: "Revolutionary false registration (once per game)",
+  revolutionaryNoRegistration: "No false registration",
+  revolutionaryManualChoice: "Manage Revolutionary manually",
+  revolutionaryManualSelected:
+    "Manual mode: pair setup and false registration are the Storyteller’s responsibility.",
+  fishermanOptionalNote: "Optional note (give the advice aloud)",
+  revolutionarySpent: "False registration used",
+  revolutionaryAvailable: "False registration available",
+  revolutionaryManualRemaining:
+    "Automatic Revolutionary setup and registration are supported for the bundled Comrade Demon roster only. In other scripts, manage the Fabled manually.",
+  "error.revolutionary-locked": "The pair is locked after dealing; reset or redeal to change it.",
+  "error.revolutionary-pair": "Choose two adjacent consenting players.",
+  "error.revolutionary-deal": "The chosen bag cannot supply the declared pair.",
+  "error.revolutionary-registration": "This registration is not legal for the current observation.",
   "bag.poolHint":
     "Pool editing: click a role to add or remove it from the pool. The bag can use only pool roles.",
   "bag.editPool": "Edit pool",
@@ -1646,9 +1670,10 @@ export default {
   goblinPanel: "Goblin",
   goblinHint:
     "If the Goblin publicly claimed to be the Goblin when nominated and was executed that day, their team wins.",
-  goblinClaim: "Record the public claim",
+  goblinClaim: "Confirm: claimed while nominated, before voting",
   "ui.registerType": "Register this player in the group: {type}",
   "note.carousel.widow": "Poisoned: {target}. Learns a Widow is in play: {know}.",
+  "note.carousel.widowSelf": "The Widow poisons herself; no good player learns of the Widow.",
   "note.carousel.widowFailed":
     "The Widow is drunk or poisoned: the poison does not apply, and no good player learns a Widow is in play.",
   "note.carousel.balloonist":

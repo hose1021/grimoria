@@ -68,7 +68,8 @@ export function stepContext(
   step: NightStep,
 ): StepContext {
   const draftKey = `${state.createdAt}:${state.night.number}:${step.key}`;
-  const registrationChoices = registrationChoicesProjection(state, step);
+  const selected = drafts.targets.get(draftKey) || [];
+  const registrationChoices = registrationChoicesProjection(state, step, selected);
   const storedRegistrations = drafts.registrations.get(draftKey);
   // A correction may invalidate a choice made before the current snapshot.
   const registrations = Object.fromEntries(
@@ -76,7 +77,6 @@ export function stepContext(
       storedRegistrations?.[player.id] === value ? [[player.id, value]] : [],
     ),
   );
-  const selected = drafts.targets.get(draftKey) || [];
   const derived = stepProjection(state, step, {
     targetIds: selected,
     registrations,
@@ -156,16 +156,21 @@ export function stepContext(
           redirect,
         )
       : [];
+  const selfPoison = step.roleId === "widow" && selected.includes(step.actorId ?? "");
   const knowChoices =
-    step.roleId === "widow"
+    step.roleId === "widow" && !selfPoison
       ? orderedPlayers(state)
-          .filter((player) => realTeamOf(player) === "good")
+          .filter((player) => realTeamOf(player) === "good" && player.id !== step.actorId)
           .map((player) => player.id)
       : [];
   const storedKnow = drafts.widowKnow.get(draftKey) || null;
   const knowId = storedKnow && knowChoices.includes(storedKnow) ? storedKnow : null;
   const needsKnow =
-    step.roleId === "widow" && !derived.actorImpaired && !targetsIncomplete && !knowId;
+    step.roleId === "widow" &&
+    !selfPoison &&
+    !derived.actorImpaired &&
+    !targetsIncomplete &&
+    !knowId;
   const storedPoison = drafts.bmrPoison.get(draftKey);
   const needsPoisonChoice = (targetsMayor || !!sourceTarget) && poisonChoices.length > 1;
   const poisonId =
