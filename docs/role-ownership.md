@@ -87,7 +87,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `moonchild` | bmr | capability:night-step | night.ts×1, day.ts×1, bmr.ts×5 | BMR-MOONCHILD-01 (verified, r3281)<br>BMR-MOONCHILD-02 (verified, r3281)<br>BMR-MOONCHILD-03 (verified, r3281) | capability + engine reference |
 | `mutant` | snv | — | sv.ts×4 | SNV-MUTANT-01 (host-choice, r3344) | engine branch |
 | `nightwatchman` | carousel | capability:night-step | — | CAR-NIGHTWATCHMAN-01 (host-choice, r3554) | capability |
-| `noble` | carousel | capability:night-step | night.ts×1 | CAR-NOBLE-01 (host-choice, r3553) | capability + engine reference |
+| `noble` | carousel | capability:night-step | night.ts×2 | CAR-NOBLE-01 (host-choice, r3553) | capability + engine reference |
 | `nodashii` | snv | capability:night-step | sv.ts×3 | SNV-NODASHII-01 (verified, r3317)<br>SNV-NODASHII-02 (verified, r3317)<br>SNV-NODASHII-03 (verified, r3317) | capability + engine reference |
 | `oracle` | snv | capability:night-step, capability:information | sv.ts×2 | SNV-ORACLE-01 (verified, r3358) | capability + engine reference |
 | `pacifist` | bmr | capability:execution | day.ts×1 | BMR-PACIFIST-01 (host-choice, r3290) | capability + engine reference |
@@ -110,7 +110,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `slayer` | tb | capability:day-action | day.ts×2 | TB-SLAYER-01 (verified, r3259) | capability + engine reference |
 | `snakecharmer` | snv | capability:night-step, capability:transformation | sv.ts×4 | SNV-SNAKECHARMER-01 (verified, r3367) | capability + engine reference |
 | `soldier` | tb | — | effects.ts×3 | TB-SOLDIER-01 (verified, r3260) | engine branch |
-| `spy` | tb | capability:night-step, capability:information, capability:adjudication | day.ts×2, setup.ts×2, information-facts.ts×4 | TB-SPY-01 (verified, r3269) | capability + engine reference |
+| `spy` | tb | capability:night-step, capability:information, capability:adjudication | day.ts×3, setup.ts×4, information-facts.ts×4 | TB-SPY-01 (verified, r3269) | capability + engine reference |
 | `sweetheart` | snv | capability:night-step, capability:death-step | night.ts×2, sv.ts×6 | SNV-SWEETHEART-01 (verified, r3338)<br>SNV-SWEETHEART-02 (verified, r3338) | capability + engine reference |
 | `tealady` | bmr | — | effects.ts×2 | BMR-TEALADY-01 (verified, r3293) | engine branch |
 | `tinker` | bmr | capability:night-step | day.ts×2, bmr.ts×4 | BMR-TINKER-01 (host-choice, r3282) | capability + engine reference |

@@ -1445,8 +1445,28 @@ export default {
   "tab.random": "Случайно",
   "bag.roleOutside": "Этой роли нет в сценарии. Переключитесь на «Свой сценарий».",
   "bag.poolEmpty": "Пул пуст. Добавьте хотя бы пять ролей.",
-  "bag.revolutionaryManual":
-    "Революционер: движок не отслеживает пару и её одноразовую ложную регистрацию. Если используете этого Сказочника, включите ручной режим.",
+  revolutionarySetup: "Революционер",
+  revolutionarySetupHint:
+    "До раздачи выберите соседние места и подтвердите согласие обоих игроков. Объявите пару всем игрокам.",
+  revolutionaryPair: "Пара соседей",
+  revolutionaryConsent: "Оба игрока согласны",
+  revolutionarySpyOption: "Comrade Demon: добрый игрок + Шпион, регистрирующийся добрым",
+  revolutionaryRemove: "Убрать пару",
+  revolutionaryConfirm: "Подтвердить пару",
+  revolutionaryRegistration: "Ложная регистрация Революционера (один раз за игру)",
+  revolutionaryNoRegistration: "Без ложной регистрации",
+  revolutionaryManualChoice: "Управлять Революционерами вручную",
+  revolutionaryManualSelected: "Ручной режим: пару и ложную регистрацию контролирует ведущий.",
+  fishermanOptionalNote: "Необязательная заметка (совет дайте устно)",
+  revolutionarySpent: "Ложная регистрация использована",
+  revolutionaryAvailable: "Ложная регистрация доступна",
+  revolutionaryManualRemaining:
+    "Автоматическая пара и регистрация Революционера поддерживаются только в оригинальном сценарии Comrade Demon. В остальных сценариях управляйте Сказочником вручную.",
+  "error.revolutionary-locked":
+    "После раздачи пара зафиксирована. Для изменения начните новую раздачу.",
+  "error.revolutionary-pair": "Выберите двух соседей, подтвердивших согласие.",
+  "error.revolutionary-deal": "Выбранный мешок не позволяет раздать согласованную пару.",
+  "error.revolutionary-registration": "Эта регистрация недопустима для текущего действия.",
   "bag.poolHint":
     "Редактирование пула: нажмите роль, чтобы добавить или убрать её. Набор может использовать только роли из пула.",
   "bag.editPool": "Изменить пул",

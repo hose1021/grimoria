@@ -929,6 +929,24 @@ function MenuDialog({ view }: { view: TableView }) {
   return (
     <ShellDialog open onClose={actions.closeOverlay} title={t("tableMenu")} closeLabel={t("close")}>
       <div className="grid max-h-[68dvh] gap-2 overflow-y-auto" data-menu>
+        {state.setup.revolutionary ? (
+          <div className="rounded-md border border-edge p-2 text-sm" data-revolutionary-status>
+            <b>{t("revolutionarySetup")}</b>
+            <p>
+              {state.setup.revolutionary.pair
+                .map((id) => displayName(state.players[id]!, t))
+                .join(" + ")}
+            </p>
+            <span>
+              {t(state.setup.revolutionary.spent ? "revolutionarySpent" : "revolutionaryAvailable")}
+            </span>
+          </div>
+        ) : state.setup.revolutionaryManual ? (
+          <p data-revolutionary-status className="text-sm text-muted">
+            {t("revolutionaryManualSelected")}
+          </p>
+        ) : null}
+
         <button
           className="btn min-h-11 !justify-center"
           type="button"

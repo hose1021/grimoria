@@ -1,3 +1,4 @@
+import { decodeRevolutionaryRegistration } from "../model/revolutionary.ts";
 // One contract for every discretionary Storyteller decision. The engine never
 // answers these: it names the case, shows the reason, offers only legal options
 // and records the answer the host gives.
@@ -268,6 +269,18 @@ export function registrationError(
   for (const [playerId, value] of Object.entries(registrations || {})) {
     const player = state.players[playerId];
     if (!player) return "Нет такого игрока для регистрации.";
+    // Revolutionary is checked separately against the specific observation by
+    // completeStep; this generic validator still rejects malformed values.
+    if (typeof value === "string" && value.startsWith("rev:")) {
+      if (
+        !state.setup.revolutionary ||
+        state.setup.revolutionary.spent ||
+        !state.setup.revolutionary.pair.includes(playerId) ||
+        !decodeRevolutionaryRegistration(value)
+      )
+        return "Ложная регистрация Революционеров недоступна.";
+      continue;
+    }
     const legal = legalRegistrations(player.roleId);
     if (!legal.length) return "Этот персонаж не меняет регистрацию.";
     if (isImpaired(state, player.id)) return "Игрок отравлен или пьян: регистрация не действует.";

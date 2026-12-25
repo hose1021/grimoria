@@ -6,6 +6,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- In the bundled Comrade Demon scenario, confirm a consenting adjacent Revolutionary pair before dealing (or explicitly manage the Fabled manually). Choose the one-time false registration during a supported information observation and track its use in the private Storyteller menu. Other scripts keep explicit manual Revolutionary handling. Earlier journals remain unchanged.
+
 ### Fixed
 
 - End the Widow’s old poison when her ability is permanently lost or she dies normally; a resurrection or manual revival cannot restart it, while temporary impairment does not erase an ongoing effect.

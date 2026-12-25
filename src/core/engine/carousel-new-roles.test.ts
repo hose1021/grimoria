@@ -50,6 +50,7 @@ function startGameWith(
       resetRoster: true,
       roles: Object.values(assignment),
       bluffs: [],
+      ...(script.id === "comradedemon" ? { revolutionaryManual: true } : {}),
     },
   });
   run("startGame", { options: { assignment } });
@@ -768,6 +769,7 @@ test("Sentinel permits one extra or one fewer Outsider, never two", () => {
           resetRoster: true,
           roles,
           bluffs: [],
+          ...(script.fabled?.includes("revolutionary") ? { revolutionaryManual: true } : {}),
           drunkShownId: roles.includes("drunk") ? "fisherman" : null,
           lunaticShownId: roles.includes("lunatic") ? "lleech" : null,
         },

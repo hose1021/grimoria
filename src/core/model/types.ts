@@ -238,7 +238,18 @@ export interface SetupInfoMap {
   [key: string]: SetupInfo;
 }
 
+export interface RevolutionaryPair {
+  pair: [string, string];
+  consentConfirmed: true;
+  /** Comrade Demon v1.9.0 permits a good player paired with a Spy registering good. */
+  spyAsGood?: true;
+  /** A successful observation spends the one choice across the entire pair. */
+  spent?: { playerId: string; observation: string; value: string };
+}
+
 export interface Setup {
+  revolutionary?: RevolutionaryPair;
+  revolutionaryManual?: true;
   count: number;
   roles: RoleId[];
   bluffs: RoleId[];

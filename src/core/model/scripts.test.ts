@@ -162,6 +162,7 @@ test("bundled sandbox scenarios deal their printed composition shifts", () => {
   comrade.scriptId = comrade.script.id;
   comrade.setup.roles = ["noble", "investigator", "empath", "spy", "marionette"];
   comrade.setup.bluffs = [];
+  comrade.setup.revolutionaryManual = true;
   comrade.setup.marionetteShownId = "dreamer";
   comrade.setup.info.investigator = {
     roleId: "spy",
