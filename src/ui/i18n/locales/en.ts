@@ -1452,6 +1452,8 @@ export default {
   "tab.random": "Random",
   "bag.roleOutside": "This role is not in the script. Switch to Custom to use it.",
   "bag.poolEmpty": "The custom pool is empty. Add at least five roles.",
+  "bag.revolutionaryManual":
+    "Revolutionary: the automatic engine does not track the pair or its once-per-game false registration. Use manual mode if you use this Fabled.",
   "bag.poolHint":
     "Pool editing: click a role to add or remove it from the pool. The bag can use only pool roles.",
   "bag.editPool": "Edit pool",

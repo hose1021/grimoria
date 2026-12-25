@@ -16,12 +16,14 @@ import { orderedPlayers, playerById, realTeamOf } from "../model/state.ts";
 import { lilMonstaInPlay } from "../model/lilmonsta.ts";
 
 import { addLog } from "./context.ts";
+import { preservesFabled } from "./command-versions.ts";
 import { lifecycleGuard } from "./lifecycle.ts";
 import type { PhaseRejection } from "./lifecycle.ts";
 import { systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 
-export function setupErrors(state: GameState): SetupProblem[] {
+export function setupErrors(state: GameState, version?: string): SetupProblem[] {
+  const sentinel = Boolean(state.script.fabled?.includes("sentinel")) && preservesFabled(version);
   const teamOf: TeamOf = (id) => {
     const team = scriptRoleTeam(state.script, id);
     return team === "townsfolk" || team === "outsider" || team === "minion" || team === "demon"
@@ -38,10 +40,12 @@ export function setupErrors(state: GameState): SetupProblem[] {
     pool: state.script.roles,
     godfatherOutsider: state.setup.godfatherOutsider || 1,
     balloonistOutsider: state.setup.balloonistOutsider === 1 ? 1 : 0,
+    sentinel,
     hostComposition:
       scriptHasCharacters(state.script) ||
-      Boolean(state.script.fabled?.includes("sentinel")) ||
-      state.script.roles.includes("lilmonsta"),
+      (!sentinel &&
+        (Boolean(state.script.fabled?.includes("sentinel")) ||
+          state.script.roles.includes("lilmonsta"))),
     teamOf,
   });
   if (
@@ -115,8 +119,8 @@ export function setupErrors(state: GameState): SetupProblem[] {
   return errors;
 }
 
-export function secretsErrors(state: GameState): SetupProblem[] {
-  const errors = setupErrors(state);
+export function secretsErrors(state: GameState, version?: string): SetupProblem[] {
+  const errors = setupErrors(state, version);
   if (errors.length) return errors;
   if (state.phase === "setup") {
     errors.push({ code: "not-dealt", message: "Сначала раздайте роли." });
@@ -324,7 +328,7 @@ export function dealGame(
 ) {
   const guard = lifecycleGuard(state, "dealGame");
   if (guard) return guard;
-  const errors = setupErrors(state);
+  const errors = setupErrors(state, ports.rulesetVersion);
   if (errors.length) return { ok: false, errors };
   const roles = state.setup.roles.slice();
   const assignment = options.assignment || null;

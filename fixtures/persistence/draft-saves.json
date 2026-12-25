@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Captured draft journals. Compatible entries replay unchanged; incompatible .11 (December 6), isolated .25.2 and .25.8 journals are explicitly refused, never migrated or rewritten. Nothing here is a released save.",
+  "note": "Captured draft journals. Compatible entries replay unchanged; incompatible .11 (December 6) and isolated .25.2/.3/.4/.5/.8 journals are explicitly refused, never migrated or rewritten. Nothing here is a released save.",
   "saves": [
     {
       "id": "token-reveals-12-06",
@@ -81,6 +81,14 @@
       "capturedFrom": "e7ed90a535939ad1f8761f3a3c6212ca59a3bbc2 (isolated PR draft)",
       "status": "incompatible",
       "reason": "The standalone Cannibal .4 implemented only its one fix and older rules, not the cumulative predecessor gates. The cumulative identity tb-bmr-snv-2026-12-25.13 must not reinterpret that unreleased draft. Reject it without changing its file or the current game."
+    },
+    {
+      "id": "sentinel-isolated-25-5",
+      "path": "src/core/engine/fixtures/draft-sentinel-isolated-25-5-game.json",
+      "rulesetVersion": "tb-bmr-snv-2026-12-25.5",
+      "capturedFrom": "9bc7d58061f0f2095664b522274d05e16ff3204d (corrected isolated PR #968)",
+      "status": "incompatible",
+      "reason": "Actual isolated Sentinel draft accepted the first Lil Monsta holder on seat 2 while Marionette was on seat 5. The cumulative .25.14 preserves the required adjacency and cannot reinterpret the isolated identity. Reject without changing source file or current game."
     }
   ]
 }

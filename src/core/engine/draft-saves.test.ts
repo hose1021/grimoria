@@ -53,7 +53,7 @@ function load(entry: { path: string }) {
 }
 
 test("new games combine the mixed-script and day-action fixes and keep earlier ruleset identities readable", () => {
-  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-25.13");
+  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-25.14");
   assert.equal(BORROWED_MINSTREL_RULESET_VERSION, "tb-bmr-snv-2026-12-11.1");
   assert.equal(JUGGLER_HOLDER_DAY_RULESET_VERSION, "tb-bmr-snv-2026-12-11");
   assert.equal(SAVANT_VISIT_HISTORY_RULESET_VERSION, "tb-bmr-snv-2026-12-10.1");
@@ -234,6 +234,33 @@ test("the actual isolated Cannibal .4 journal is refused without rewriting the s
   });
   assert.equal(result.status, "rejected");
   assert.match(JSON.stringify(result), /2026-12-25\.4/);
+  assert.deepEqual(canonicalState(live), before);
+  assert.equal(readFileSync(ROOT + entry.path, "utf8"), text);
+});
+
+test("the actual isolated Sentinel .5 journal is refused without rewriting the source or live game", () => {
+  const entry = MANIFEST.saves.find((save) => save.id === "sentinel-isolated-25-5")!;
+  const { text, state } = load(entry);
+  assert.ok(state.script.fabled?.includes("sentinel"));
+  assert.equal(state.players["5"].roleId, "marionette");
+  assert.equal(state.players["2"].used.lilmonstaHolder, true);
+  assert.ok(
+    state.journal?.entries.every((command) => command.rulesetVersion === entry.rulesetVersion),
+  );
+  const invalid = replay(state.journal!);
+  assert.equal(invalid.ok, false);
+  if (!invalid.ok) assert.match(invalid.error, /2026-12-25\.5/);
+  const live = createGame(8);
+  const before = canonicalState(live);
+  const result = applyCommand(live, {
+    id: "sentinel-draft-import",
+    type: "importGame",
+    payload: { text },
+    at: "2030-01-01T00:00:00Z",
+    rulesetVersion: RULESET_VERSION,
+  });
+  assert.equal(result.status, "rejected");
+  assert.match(JSON.stringify(result), /2026-12-25\.5/);
   assert.deepEqual(canonicalState(live), before);
   assert.equal(readFileSync(ROOT + entry.path, "utf8"), text);
 });
