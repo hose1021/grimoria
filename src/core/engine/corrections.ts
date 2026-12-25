@@ -11,6 +11,7 @@ import { systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 
 import { isRevealStep, type RevealStepKind } from "../model/reveal.ts";
+import { clearWidowPoison, clearWidowPoisonOnRevival } from "./widow-poison.ts";
 import { queuesMidgameTwinReveals } from "./command-versions.ts";
 import { evilTwinPair } from "./death.ts";
 
@@ -85,10 +86,12 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
     if (!player) return { ok: false, errorCode: "error.1", error: "Игрок не найден." };
     const alive = Boolean(view.value);
     if (alive && !player.alive) {
+      clearWidowPoisonOnRevival(state, player.id, ports.rulesetVersion);
       player.alive = true;
       player.deadAt = null;
       player.voteToken = true;
     } else if (!alive && player.alive) {
+      clearWidowPoison(state, player.id, ports.rulesetVersion);
       player.alive = false;
       player.deadAt = {
         phase: state.phase === "day" ? "day" : "night",
@@ -123,6 +126,7 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
       return { ok: false, errorCode: "error.2", error: "Неизвестная роль." };
     }
     const team = scriptRoleTeam(state.script, roleId);
+    if (player.roleId !== roleId) clearWidowPoison(state, player.id, ports.rulesetVersion);
     player.changedFrom = player.roleId;
     player.roleId = roleId;
     player.shownRoleId = roleId;

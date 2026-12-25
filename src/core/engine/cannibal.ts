@@ -5,6 +5,7 @@ import { orderedPlayers, realTeamOf } from "../model/state.ts";
 import type { DeadAt, Death, GameState, Player } from "../model/types.ts";
 import { addLog } from "./context.ts";
 import { usesCannibalAlignment } from "./command-versions.ts";
+import { clearWidowPoison } from "./widow-poison.ts";
 
 // Cannibal r3578: "You have the ability of the recently killed executee. If
 // they are evil, you are poisoned until a good player dies by execution." The
@@ -21,6 +22,8 @@ export function recordCannibalExecution(
     (player) => player.roleId === "cannibal" && player.alive && player.id !== death.playerId,
   );
   if (!cannibal) return;
+  // Cannibal r3578: each execution death replaces the previous ability.
+  clearWidowPoison(state, cannibal.id, ports.rulesetVersion);
   for (const effect of state.effects) {
     if (effect.cannibal === true) effect.active = false;
   }

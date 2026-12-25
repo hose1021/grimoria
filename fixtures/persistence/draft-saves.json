@@ -89,6 +89,22 @@
       "capturedFrom": "9bc7d58061f0f2095664b522274d05e16ff3204d (corrected isolated PR #968)",
       "status": "incompatible",
       "reason": "Actual isolated Sentinel draft accepted the first Lil Monsta holder on seat 2 while Marionette was on seat 5. The cumulative .25.14 preserves the required adjacency and cannot reinterpret the isolated identity. Reject without changing source file or current game."
+    },
+    {
+      "id": "widow-isolated-25-7",
+      "path": "src/core/engine/fixtures/draft-widow-source-loss-25-7-game.json",
+      "rulesetVersion": "tb-bmr-snv-2026-12-25.7",
+      "capturedFrom": "8101a5f7e1 (PR #970 original isolated draft)",
+      "status": "incompatible",
+      "reason": "The .7 draft restored old Widow poison at resurrection. The expanded ruleset rejects this isolated draft instead of silently changing the recorded game."
+    },
+    {
+      "id": "widow-manual-revival-25-16",
+      "path": "src/core/engine/fixtures/draft-widow-manual-revival-25-16-game.json",
+      "rulesetVersion": "tb-bmr-snv-2026-12-25.16",
+      "capturedFrom": "f448e3af10d94e66e841f80f9d7437dc21b5c1aa (PR #970 isolated draft)",
+      "status": "incompatible",
+      "reason": "The .16 draft revived dormant poison on manual alive correction following a legacy death. New rules reject this isolated draft so no journal is reinterpreted."
     }
   ]
 }

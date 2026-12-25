@@ -53,7 +53,7 @@ function load(entry: { path: string }) {
 }
 
 test("new games combine the mixed-script and day-action fixes and keep earlier ruleset identities readable", () => {
-  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-25.14");
+  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-25.21");
   assert.equal(BORROWED_MINSTREL_RULESET_VERSION, "tb-bmr-snv-2026-12-11.1");
   assert.equal(JUGGLER_HOLDER_DAY_RULESET_VERSION, "tb-bmr-snv-2026-12-11");
   assert.equal(SAVANT_VISIT_HISTORY_RULESET_VERSION, "tb-bmr-snv-2026-12-10.1");
@@ -261,6 +261,57 @@ test("the actual isolated Sentinel .5 journal is refused without rewriting the s
   });
   assert.equal(result.status, "rejected");
   assert.match(JSON.stringify(result), /2026-12-25\.5/);
+  assert.deepEqual(canonicalState(live), before);
+  assert.equal(readFileSync(ROOT + entry.path, "utf8"), text);
+});
+
+test("the actual isolated Widow .7 journal is refused without rewriting the source or live game", () => {
+  const entry = MANIFEST.saves.find((save) => save.id === "widow-isolated-25-7")!;
+  const text = readFileSync(ROOT + entry.path, "utf8");
+  const { game: original } = JSON.parse(text);
+  assert.ok(
+    original.journal.entries.every(
+      (command: { rulesetVersion: string }) => command.rulesetVersion === entry.rulesetVersion,
+    ),
+  );
+  assert.equal(original.effects.find((effect: { widow?: boolean }) => effect.widow).active, true);
+  const live = createGame(8);
+  const before = canonicalState(live);
+  const result = applyCommand(live, {
+    id: "widow-draft-import-incompatible",
+    type: "importGame",
+    payload: { text },
+    at: "2030-01-01T00:00:00Z",
+    rulesetVersion: RULESET_VERSION,
+  });
+  assert.equal(result.status, "rejected", JSON.stringify(result));
+  assert.match(JSON.stringify(result), /tb-bmr-snv-2026-12-25\.7/);
+  assert.deepEqual(canonicalState(live), before);
+  assert.equal(readFileSync(ROOT + entry.path, "utf8"), text);
+});
+
+test("the actual isolated Widow .16 manual revival journal is refused without changing source or live state", () => {
+  const entry = MANIFEST.saves.find((save) => save.id === "widow-manual-revival-25-16")!;
+  const text = readFileSync(ROOT + entry.path, "utf8");
+  const { game: original } = JSON.parse(text);
+  assert.equal(original.players["1"].alive, true);
+  assert.equal(original.effects.find((effect: { widow?: boolean }) => effect.widow).active, true);
+  assert.ok(
+    original.journal.entries.every(
+      (command: { rulesetVersion: string }) => command.rulesetVersion === entry.rulesetVersion,
+    ),
+  );
+  const live = createGame(8);
+  const before = canonicalState(live);
+  const result = applyCommand(live, {
+    id: "widow16-draft-import",
+    type: "importGame",
+    payload: { text },
+    at: "2030-01-01T00:00:00Z",
+    rulesetVersion: RULESET_VERSION,
+  });
+  assert.equal(result.status, "rejected");
+  assert.match(JSON.stringify(result), /tb-bmr-snv-2026-12-25\.16/);
   assert.deepEqual(canonicalState(live), before);
   assert.equal(readFileSync(ROOT + entry.path, "utf8"), text);
 });

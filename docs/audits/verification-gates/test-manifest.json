@@ -4717,9 +4717,49 @@
       "name": "a legacy Cannibal execution still follows the recorded role category"
     },
     {
+      "key": "src/core/engine/catfishing.test.ts::a manual revival keeps a genuinely Vigormortis-retained Widow effect stored",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "a manual revival keeps a genuinely Vigormortis-retained Widow effect stored"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::a Vigormortis-killed Widow keeps her stored ability effect rather than losing it",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "a Vigormortis-killed Widow keeps her stored ability effect rather than losing it"
+    },
+    {
       "key": "src/core/engine/catfishing.test.ts::an evil execution poisons the Cannibal until a good player is executed (CAR-CANNIBAL-02)",
       "file": "src/core/engine/catfishing.test.ts",
       "name": "an evil execution poisons the Cannibal until a good player is executed (CAR-CANNIBAL-02)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::an old Widow death and resurrection keep their original active poison",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "an old Widow death and resurrection keep their original active poison"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::an older Widow source-loss command replays its previously active poison",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "an older Widow source-loss command replays its previously active poison"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::changing Widow by manual correction never clears independent poison",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "changing Widow by manual correction never clears independent poison"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::current resurrection clears dormant poison left by an old Widow death journal",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "current resurrection clears dormant poison left by an old Widow death journal"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::manual revival of a legacy ordinarily killed Widow does not restore poison (CAR-WIDOW-01)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "manual revival of a legacy ordinarily killed Widow does not restore poison (CAR-WIDOW-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::Pit-Hag removes the former Widow's poison when her character changes (CAR-WIDOW-01)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "Pit-Hag removes the former Widow's poison when her character changes (CAR-WIDOW-01)"
     },
     {
       "key": "src/core/engine/catfishing.test.ts::the Amnesiac records one private guess and accuracy per day (CAR-AMNESIAC-01)",
@@ -4770,6 +4810,16 @@
       "key": "src/core/engine/catfishing.test.ts::the Widow self-poisons without revealing her presence (CAR-WIDOW-02)",
       "file": "src/core/engine/catfishing.test.ts",
       "name": "the Widow self-poisons without revealing her presence (CAR-WIDOW-02)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::Widow ability loss preserves real Vigormortis poison on the same target (CAR-WIDOW-01)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "Widow ability loss preserves real Vigormortis poison on the same target (CAR-WIDOW-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::Widow poison ends on ordinary death and cannot resume on resurrection (CAR-WIDOW-01)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "Widow poison ends on ordinary death and cannot resume on resurrection (CAR-WIDOW-01)"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::.11 keeps the #630 contracts without the #629 rules, and 2026-12-06 keeps only the token reveals",
@@ -4875,6 +4925,11 @@
       "key": "src/core/engine/command-versions.test.ts::the cumulative Widow fix preserves earlier identities and rejects the isolated .3 draft",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "the cumulative Widow fix preserves earlier identities and rejects the isolated .3 draft"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the cumulative Widow source-loss ruleset rejects the isolated .7, .16 and .20 identities",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the cumulative Widow source-loss ruleset rejects the isolated .7, .16 and .20 identities"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::the freeze rule is the only behavior the token identity adds",
@@ -5392,9 +5447,19 @@
       "name": "the actual isolated Sentinel .5 journal is refused without rewriting the source or live game"
     },
     {
+      "key": "src/core/engine/draft-saves.test.ts::the actual isolated Widow .16 manual revival journal is refused without changing source or live state",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "the actual isolated Widow .16 manual revival journal is refused without changing source or live state"
+    },
+    {
       "key": "src/core/engine/draft-saves.test.ts::the actual isolated Widow .3 journal is refused without rewriting the source or live game",
       "file": "src/core/engine/draft-saves.test.ts",
       "name": "the actual isolated Widow .3 journal is refused without rewriting the source or live game"
+    },
+    {
+      "key": "src/core/engine/draft-saves.test.ts::the actual isolated Widow .7 journal is refused without rewriting the source or live game",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "the actual isolated Widow .7 journal is refused without rewriting the source or live game"
     },
     {
       "key": "src/core/engine/engine.test.ts::5–6 player first night has no evil introduction and no bluffs (SYS-SETUP-04)",

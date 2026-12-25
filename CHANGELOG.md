@@ -8,6 +8,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- End the Widow’s old poison when her ability is permanently lost or she dies normally; a resurrection or manual revival cannot restart it, while temporary impairment does not erase an ongoing effect.
+
 - Preserve bundled Fabled metadata and allow the Sentinel to exchange one Townsfolk for one Outsider or vice versa; show consistent effective team counts and valid same-team swaps for Sentinel and Lil Monsta. Preserve earlier journals (#955).
 
 - The Cannibal gains abilities or becomes poisoned according to the executed player’s actual alignment, not their character category; preserve earlier journals.

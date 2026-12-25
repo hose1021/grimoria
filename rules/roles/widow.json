@@ -12,6 +12,22 @@
         {
           "file": "src/core/engine/catfishing.test.ts",
           "name": "the Widow poisons one player until she dies or is impaired (CAR-WIDOW-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "Pit-Hag removes the former Widow's poison when her character changes (CAR-WIDOW-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "Widow poison ends on ordinary death and cannot resume on resurrection (CAR-WIDOW-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "manual revival of a legacy ordinarily killed Widow does not restore poison (CAR-WIDOW-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "Widow ability loss preserves real Vigormortis poison on the same target (CAR-WIDOW-01)"
         }
       ]
     },

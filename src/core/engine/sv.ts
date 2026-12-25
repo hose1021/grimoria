@@ -2,6 +2,7 @@ import { nightOrderRank } from "../model/night-order.ts";
 import { scriptRunsAutomatically } from "../model/script-definition.ts";
 import { buildBmrNightQueue } from "./bmr.ts";
 import { clearCannibalState } from "./cannibal.ts";
+import { clearWidowPoison } from "./widow-poison.ts";
 import { carouselKeyIndex, makeRoleStep } from "./shared-role-step.ts";
 import { jugglerRecordFor } from "../model/juggler.ts";
 import type {
@@ -817,6 +818,7 @@ export function replaceCharacter(
   player.shownRoleId = roleId;
   player.used = player.used || {};
   clearCannibalState(state, player);
+  clearWidowPoison(state, player.id, options.version);
   if (roleId === "goon" && options.cause === "pithag") {
     // Pit-Hag r3326 + Goon r3286 jinx: only a Goon the Pit-Hag creates from an
     // evil player is barred from turning good through its own ability.
@@ -887,6 +889,7 @@ function swapCharacters(
     if (options.alignments) player.team = team;
     player.used = player.used || {};
     clearCannibalState(state, player);
+    clearWidowPoison(state, player.id, options.version);
     delete player.used.goonFromEvil;
     if (roleId !== "philosopher") delete player.used.philosopherAbility;
     else delete player.used.philosopher;
@@ -2553,6 +2556,7 @@ export function recordSvOutcome(
       oldDemon.used.fanggu = true;
       target.changedFrom = target.roleId;
       target.roleId = "fanggu";
+      clearWidowPoison(state, target.id, ports.rulesetVersion);
       target.shownRoleId = "fanggu";
       target.team = "evil";
       target.used = target.used || {};
