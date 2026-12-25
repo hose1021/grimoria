@@ -28,6 +28,10 @@
         {
           "file": "src/core/engine/catfishing.test.ts",
           "name": "Widow ability loss preserves real Vigormortis poison on the same target (CAR-WIDOW-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "a Pit-Hag-created Widow and Cannibal's borrowed Widow resolve their fresh first wake in Catfishing (CAR-WIDOW-01, CAR-WIDOW-02, CAR-CANNIBAL-01)"
         }
       ]
     },
@@ -46,6 +50,14 @@
         {
           "file": "src/core/engine/catfishing.test.ts",
           "name": "the Widow self-poisons without revealing her presence (CAR-WIDOW-02)"
+        },
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "a Pit-Hag-created Widow and Cannibal's borrowed Widow resolve their fresh first wake in Catfishing (CAR-WIDOW-01, CAR-WIDOW-02, CAR-CANNIBAL-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "newly gained Widow honors self-poison and impaired ability without a notice (CAR-WIDOW-02)"
         }
       ]
     }

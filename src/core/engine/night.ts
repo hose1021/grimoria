@@ -11,6 +11,7 @@ import {
   registrationError,
 } from "./host-choice.ts";
 import { alHadikhiaChoiceError, recordAlHadikhiaOutcome } from "./carousel.ts";
+import { borrowedWidowSteps, usesAcquiredWidowWake, widowResolverNight } from "./widow-wake.ts";
 
 type NightOptions = {
   given?: Record<string, unknown>;
@@ -442,6 +443,7 @@ export function buildMixedNightQueue(
     ...buildBmrNightQueue(state, ports),
     ...buildSvNightQueue(state, ports),
     ...buildCarouselNightQueue(state),
+    ...borrowedWidowSteps(state, ports.rulesetVersion),
   ].filter(
     // The introduction pair is rebuilt below at its official position. Every
     // other system step is a rule-driven reveal with its own pinned placement,
@@ -497,7 +499,7 @@ function mixedStepRank(step: NightStep, night: number): number {
     // printed slot; keep that rank instead of naming the Demon here.
     return Number(step.order) || 1000;
   }
-  if (isRevealStep(step)) {
+  if (step.acquiredWidowWake === true || isRevealStep(step)) {
     // The reveal placed itself right after the step that caused it; keep that
     // rank instead of naming the character here.
     return Number(step.order) || 1000;
@@ -825,6 +827,13 @@ export function completeStep(
   const step = state.night.queue.find((candidate) => candidate.key === key);
   if (!step) return { ok: false, errorCode: "error.36", error: "Шаг не найден." };
   if (step.done) return { ok: false, errorCode: "error.37", error: "Этот шаг уже выполнен." };
+  // A saved pre-fix game can already contain the Pending S&V-shaped Widow
+  // wake. Only a fresh command converts that pending step in place; historical
+  // completions continue to replay their original no-op.
+  if (step.roleId === "widow" && step.sv && usesAcquiredWidowWake(state, ports.rulesetVersion)) {
+    delete step.sv;
+    step.acquiredWidowWake = true;
+  }
   const badRegistration = registrationError(
     state,
     options.registrations,
@@ -996,6 +1005,17 @@ export function completeStep(
     return { ok: false, errorCode: "error.39", error: "Выберите трёх игроков." };
   }
   if (step.roleId === "widow" && step.kind === "role") {
+    if (
+      step.acquiredWidowWake &&
+      usesAcquiredWidowWake(state, ports.rulesetVersion) &&
+      actor?.roleId !== "widow" &&
+      cannibalAbilityOf(actor) !== "widow"
+    )
+      return {
+        ok: false,
+        errorCode: "error.38",
+        error: "Игрок больше не обладает способностью Вдовы.",
+      };
     const impaired = actor ? isImpaired(state, actor.id, at) : false;
     if (
       !impaired &&
@@ -1139,7 +1159,10 @@ export function completeStep(
   const role = step.roleId;
 
   const module = role ? roleModule(role) : null;
-  if (module && nightResolverFor(module, at.number)) {
+  if (
+    module &&
+    nightResolverFor(module, widowResolverNight(step, at.number, ports.rulesetVersion))
+  ) {
     // A migrated role never falls through to the branches below, so a missing
     // resolution is a visible test failure instead of a silent fallback.
     const outcome = applyRoleAbility(

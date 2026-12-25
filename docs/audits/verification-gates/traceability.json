@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "8bb21d824f0cdcd17de5a40c430dd90cfafd802b",
+  "commit": "8d5eaffd7cc6f2d5cbcd0f2034ed8a8d3577a5bb",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",
@@ -5876,6 +5876,10 @@
         "CAR-CANNIBAL-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "a Pit-Hag-created Widow and Cannibal's borrowed Widow resolve their fresh first wake in Catfishing (CAR-WIDOW-01, CAR-WIDOW-02, CAR-CANNIBAL-01)"
+        },
         {
           "file": "src/core/engine/catfishing.test.ts",
           "name": "the Cannibal gains the executed good ability and wakes with it (CAR-CANNIBAL-01)"
@@ -32003,6 +32007,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/catfishing.test.ts",
+          "name": "a Pit-Hag-created Widow and Cannibal's borrowed Widow resolve their fresh first wake in Catfishing (CAR-WIDOW-01, CAR-WIDOW-02, CAR-CANNIBAL-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing.test.ts",
           "name": "manual revival of a legacy ordinarily killed Widow does not restore poison (CAR-WIDOW-01)"
         },
         {
@@ -32055,6 +32063,14 @@
         "CAR-WIDOW-02"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "a Pit-Hag-created Widow and Cannibal's borrowed Widow resolve their fresh first wake in Catfishing (CAR-WIDOW-01, CAR-WIDOW-02, CAR-CANNIBAL-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "newly gained Widow honors self-poison and impaired ability without a notice (CAR-WIDOW-02)"
+        },
         {
           "file": "src/core/engine/catfishing.test.ts",
           "name": "the Widow records one good player who learns a Widow is in play (CAR-WIDOW-02)"
@@ -37551,6 +37567,10 @@
         {
           "file": "src/core/engine/catfishing.test.ts",
           "name": "the Cannibal gains the executed good ability and wakes with it (CAR-CANNIBAL-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "a Pit-Hag-created Widow and Cannibal's borrowed Widow resolve their fresh first wake in Catfishing (CAR-WIDOW-01, CAR-WIDOW-02, CAR-CANNIBAL-01)"
         }
       ],
       "source": "registry"
@@ -37873,6 +37893,10 @@
         {
           "file": "src/core/engine/catfishing.test.ts",
           "name": "Widow ability loss preserves real Vigormortis poison on the same target (CAR-WIDOW-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "a Pit-Hag-created Widow and Cannibal's borrowed Widow resolve their fresh first wake in Catfishing (CAR-WIDOW-01, CAR-WIDOW-02, CAR-CANNIBAL-01)"
         }
       ],
       "source": "registry"
@@ -37890,6 +37914,14 @@
         {
           "file": "src/core/engine/catfishing.test.ts",
           "name": "the Widow self-poisons without revealing her presence (CAR-WIDOW-02)"
+        },
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "a Pit-Hag-created Widow and Cannibal's borrowed Widow resolve their fresh first wake in Catfishing (CAR-WIDOW-01, CAR-WIDOW-02, CAR-CANNIBAL-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing.test.ts",
+          "name": "newly gained Widow honors self-poison and impaired ability without a notice (CAR-WIDOW-02)"
         }
       ],
       "source": "registry"

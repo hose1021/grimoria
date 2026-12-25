@@ -4722,6 +4722,11 @@
       "name": "v0.22.3 and v0.22.4 Marionette journals replay and import without waking the hidden Minion (CAR-MARIONETTE-01)"
     },
     {
+      "key": "src/core/engine/catfishing.test.ts::a fresh command completes an already pending legacy Catfishing Widow wake natively",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "a fresh command completes an already pending legacy Catfishing Widow wake natively"
+    },
+    {
       "key": "src/core/engine/catfishing.test.ts::a legacy Cannibal execution still follows the recorded role category",
       "file": "src/core/engine/catfishing.test.ts",
       "name": "a legacy Cannibal execution still follows the recorded role category"
@@ -4732,9 +4737,19 @@
       "name": "a manual revival keeps a genuinely Vigormortis-retained Widow effect stored"
     },
     {
+      "key": "src/core/engine/catfishing.test.ts::a Pit-Hag-created Widow and Cannibal's borrowed Widow resolve their fresh first wake in Catfishing (CAR-WIDOW-01, CAR-WIDOW-02, CAR-CANNIBAL-01)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "a Pit-Hag-created Widow and Cannibal's borrowed Widow resolve their fresh first wake in Catfishing (CAR-WIDOW-01, CAR-WIDOW-02, CAR-CANNIBAL-01)"
+    },
+    {
       "key": "src/core/engine/catfishing.test.ts::a Vigormortis-killed Widow keeps her stored ability effect rather than losing it",
       "file": "src/core/engine/catfishing.test.ts",
       "name": "a Vigormortis-killed Widow keeps her stored ability effect rather than losing it"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::an acquired Widow wake cannot be used after a manual character correction",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "an acquired Widow wake cannot be used after a manual character correction"
     },
     {
       "key": "src/core/engine/catfishing.test.ts::an evil execution poisons the Cannibal until a good player is executed (CAR-CANNIBAL-02)",
@@ -4765,6 +4780,16 @@
       "key": "src/core/engine/catfishing.test.ts::manual revival of a legacy ordinarily killed Widow does not restore poison (CAR-WIDOW-01)",
       "file": "src/core/engine/catfishing.test.ts",
       "name": "manual revival of a legacy ordinarily killed Widow does not restore poison (CAR-WIDOW-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::newly gained Widow honors self-poison and impaired ability without a notice (CAR-WIDOW-02)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "newly gained Widow honors self-poison and impaired ability without a notice (CAR-WIDOW-02)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::older Catfishing journals keep the old newly gained Widow path and no borrowed wake",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "older Catfishing journals keep the old newly gained Widow path and no borrowed wake"
     },
     {
       "key": "src/core/engine/catfishing.test.ts::Pit-Hag removes the former Widow's poison when her character changes (CAR-WIDOW-01)",
@@ -4895,6 +4920,11 @@
       "key": "src/core/engine/command-versions.test.ts::only new commands require the previous Balloonist type under a Vortox",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "only new commands require the previous Balloonist type under a Vortox"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::only the cumulative acquired Widow ruleset adds the new first wake",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "only the cumulative acquired Widow ruleset adds the new first wake"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::only the new identity distinguishes additional Pit-Hag deaths, retaining earlier protections",
@@ -13332,6 +13362,11 @@
       "key": "scripts/browser-check.ts::abnormal-ledger",
       "file": "scripts/browser-check.ts",
       "name": "abnormal-ledger"
+    },
+    {
+      "key": "scripts/browser-check.ts::acquired-widow-playthrough",
+      "file": "scripts/browser-check.ts",
+      "name": "acquired-widow-playthrough"
     },
     {
       "key": "scripts/browser-check.ts::adjudication-persistence",

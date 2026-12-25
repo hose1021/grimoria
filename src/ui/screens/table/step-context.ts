@@ -160,7 +160,7 @@ export function stepContext(
   const knowChoices =
     step.roleId === "widow" && !selfPoison
       ? orderedPlayers(state)
-          .filter((player) => realTeamOf(player) === "good")
+          .filter((player) => realTeamOf(player) === "good" && player.id !== step.actorId)
           .map((player) => player.id)
       : [];
   const storedKnow = drafts.widowKnow.get(draftKey) || null;

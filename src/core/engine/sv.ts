@@ -3,6 +3,7 @@ import { scriptRunsAutomatically } from "../model/script-definition.ts";
 import { buildBmrNightQueue } from "./bmr.ts";
 import { clearCannibalState } from "./cannibal.ts";
 import { clearWidowPoison } from "./widow-poison.ts";
+import { acquiredWidowStep, usesAcquiredWidowWake } from "./widow-wake.ts";
 import { carouselKeyIndex, makeRoleStep } from "./shared-role-step.ts";
 import { jugglerRecordFor } from "../model/juggler.ts";
 import type {
@@ -724,6 +725,16 @@ function requeueForCharacter(
   if (state.phase !== "night" || !player.roleId) return;
   const night = nightAt(state).number;
   const roleId = player.roleId;
+  // A newly created Widow acts her first night using the carousel resolver.
+  // The normal mixed replacement path only picks the native edition when
+  // there is a printed step tonight, which is not true for first-only roles.
+  if (roleId === "widow" && player.alive && usesAcquiredWidowWake(state, version)) {
+    const step = acquiredWidowStep(state, player, order + 0.1);
+    if (!state.night.queue.some((candidate) => candidate.key === step.key)) {
+      insertStepInto(state.night.queue, step);
+    }
+    return;
+  }
   // Pit-Hag r3326: the host may "wake the Demon, see who they choose to attack,
   // and decide that no one dies". A created Demon that would be suppressed
   // takes its printed step as an optional wake instead; an old journal keeps

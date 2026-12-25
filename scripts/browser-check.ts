@@ -2505,6 +2505,124 @@ async function revolutionaryDayChoices() {
   assert.deepEqual(result.spent, spent);
   await overflow();
 }
+// #975: native Widow wake gained by the Pit-Hag and inherited by a Cannibal.
+async function acquiredWidowPlaythrough() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/bag");
+  const setup = await page.evaluate(async () => {
+    const { scripts, store } = await window.PG_MODULES();
+    const assignment = { "1": "cannibal", "2": "chef", "3": "savant", "4": "pithag", "5": "imp" };
+    const dispatch = (type: string, payload: Record<string, unknown> = {}) =>
+      store.dispatch({ type, payload } as Parameters<typeof store.dispatch>[0]);
+    const results = [
+      dispatch("bagUpdate", {
+        patch: {
+          script: scripts.catfishingScript(),
+          count: 5,
+          resetRoster: true,
+          roles: Object.values(assignment),
+          bluffs: [],
+        },
+      }),
+      dispatch("startGame", { options: { assignment } }),
+    ];
+    const chef = store.state.night.queue.find((step) => step.roleId === "chef")!;
+    results.push(
+      dispatch("completeNightStep", { key: chef.key }),
+      dispatch("endNight"),
+      dispatch("endDay"),
+    );
+    const hag = store.state.night.queue.find((step) => step.roleId === "pithag")!;
+    results.push(
+      dispatch("completeNightStep", { key: hag.key, targetIds: ["2"], roleId: "widow" }),
+    );
+    const reveal = store.state.night.queue.find((step) => step.system === "rolechange")!;
+    results.push(dispatch("completeNightStep", { key: reveal.key }));
+    return results.map((result) => result.status);
+  });
+  assert.ok(
+    setup.every((status) => status === "allowed"),
+    JSON.stringify(setup),
+  );
+  await route("/table");
+  const wake = async (actor: string, target: string, recipient: string) => {
+    assert.equal(
+      await page.evaluate(async () => {
+        const { store, engine } = await window.PG_MODULES();
+        return engine.currentStep(store.state)?.actorId;
+      }),
+      actor,
+    );
+    await page.locator(`[data-target][data-id="${target}"]`).click();
+    await page.locator('[data-act="complete"]').click();
+    await page.waitForSelector("[data-widow-know]");
+    const choices = await page
+      .locator("[data-widow-know] option")
+      .evaluateAll((nodes) =>
+        nodes.map((node) => (node as HTMLOptionElement).value).filter(Boolean),
+      );
+    assert.ok(choices.includes(recipient));
+    assert.ok(!choices.includes(actor));
+    assert.ok(!choices.includes("5"));
+    assert.equal(await page.locator('[data-act="step-confirm"]').isDisabled(), true);
+    await page.locator("[data-widow-know]").selectOption(recipient);
+    await page.locator('[data-act="show-grimoire"]').click();
+    await page.waitForSelector("[data-grimoire-seat]");
+    const header = await page.locator('[role="dialog"][aria-modal="true"]').innerText();
+    const roles = await page.evaluate(
+      () => (window.PG?.roles ?? []) as Array<{ id: string; name: string }>,
+    );
+    const title = await page
+      .locator('[role="dialog"][aria-modal="true"] .label')
+      .first()
+      .innerText();
+    const privateRoleNames = roles
+      .filter((role) => ["widow", "cannibal", "spy"].includes(role.id))
+      .map((role) => role.name);
+    assert.equal(privateRoleNames.length, 3);
+    assert.ok(
+      privateRoleNames.every((name) => !title.includes(name)),
+      title,
+    );
+    assert.ok(header.length > 0);
+    await page.locator('[data-act="hide-grimoire"]').click();
+    await page.waitForSelector("[data-grimoire-seat]", { state: "detached" });
+    await page.locator('[data-act="complete"]').click();
+    await page.locator('[data-act="step-confirm"]').click();
+    const result = await page.evaluate(async (actor) => {
+      const { store } = await window.PG_MODULES();
+      const step = store.state.night.queue.find(
+        (step) => step.roleId === "widow" && step.actorId === actor,
+      );
+      return {
+        done: step?.done,
+        know: step?.result?.knowId,
+        poison: store.state.effects.find((effect) => effect.widow && effect.sourceId === actor)
+          ?.targetId,
+      };
+    }, actor);
+    assert.deepEqual(result, { done: true, know: recipient, poison: target });
+    await overflow();
+  };
+  await wake("2", "3", "1");
+  const transition = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const imp = store.state.night.queue.find((step) => step.roleId === "imp")!;
+    return [
+      store.dispatch({ type: "completeNightStep", payload: { key: imp.key, targetIds: ["4"] } }),
+      store.dispatch({ type: "endNight", payload: {} }),
+      store.dispatch({ type: "executeByDecision", payload: { playerId: "2" } }),
+      store.dispatch({ type: "endDay", payload: {} }),
+    ].map((result) => result.status);
+  });
+  assert.ok(
+    transition.every((status) => status === "allowed"),
+    JSON.stringify(transition),
+  );
+  await route("/table");
+  await wake("1", "5", "3");
+}
+
 export const browserCases: BrowserCase[] = [
   { name: "load and identity", run: legacyLoadAndIdentity, focused: false },
   { name: "fallback matrix", run: legacyFallbackMatrix, focused: false },
@@ -2620,6 +2738,7 @@ export const browserCases: BrowserCase[] = [
   { name: "reduced-motion", run: reducedMotionHome, focused: true },
   { name: "alvsal-360-locales", run: alVsAl360Locales, focused: true },
   { name: "catfishing-playthrough", run: catfishingPlaythrough, focused: true },
+  { name: "acquired-widow-playthrough", run: acquiredWidowPlaythrough, focused: true },
   { name: "navigation-architecture", run: navigationArchitecture, focused: true },
   { name: "player-back-guard", run: playerBackStaysOnHandoff, focused: true },
 ];
