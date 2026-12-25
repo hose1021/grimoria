@@ -2753,6 +2753,18 @@ async function duplicateSaveRecovery() {
     );
     assert.equal(await primary(), damaged);
 
+    // A same-tab host navigation cannot bypass a live player handoff. The
+    // recovery fixture must explicitly return the device before testing bag
+    // auto-seeding (the damaged primary remains protected throughout).
+    await tab.goto(new URL("bag", url).href);
+    await tab.waitForSelector(".player-view");
+    assert.equal(tab.url(), new URL("player", url).href);
+    assert.equal(await primary(), damaged);
+    await tab.locator('[data-act="back"]').click();
+    await tab.locator('[data-act="back-confirm"]').click();
+    await tab.waitForSelector('body[data-route="table"]');
+    assert.equal(await primary(), damaged);
+
     // Opening the bag normally seeds a roster. Navigation alone must not
     // overwrite the protected source with the eight-seat fallback.
     await tab.goto(new URL("bag", url).href);
