@@ -75,7 +75,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `juggler` | snv | capability:day-action, capability:night-step | day.ts×5, sv.ts×2 | SNV-JUGGLER-01 (verified, r3347)<br>SNV-JUGGLER-02 (verified, r3347) | capability + engine reference |
 | `klutz` | snv | capability:death-step | sv.ts×7 | SNV-KLUTZ-01 (verified, r3335)<br>SNV-KLUTZ-02 (verified, r3335) | capability + engine reference |
 | `librarian` | tb | capability:night-step, capability:information | setup.ts×4 | TB-LIBRARIAN-01 (verified, r3256) | capability + engine reference |
-| `lilmonsta` | carousel | capability:night-step | night.ts×2, setup.ts×1 | CAR-LILMONSTA-01 (host-choice, r3704) | capability + engine reference |
+| `lilmonsta` | carousel | capability:night-step | night.ts×3, setup.ts×1 | CAR-LILMONSTA-01 (host-choice, r3704) | capability + engine reference |
 | `lleech` | carousel | capability:night-step | death.ts×3 | CAR-LLEECH-01 (host-choice, r3642) | capability + engine reference |
 | `lunatic` | bmr | capability:night-step | model/state.ts×1, night.ts×3, setup.ts×1, bmr.ts×11, sv.ts×3 | BMR-LUNATIC-01 (verified, r3112) | capability + engine reference |
 | `marionette` | carousel | — | model/state.ts×1, night.ts×5, setup.ts×2, information.ts×1, sv.ts×2 | CAR-MARIONETTE-01 (verified, r3474) | engine branch |

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { applyCommand, createRuntime, isImpaired, kill, registersAsDemon } from "./index.ts";
+import { CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION } from "./command-versions.ts";
 import { createGame, realTeamOf } from "../model/state.ts";
 import { isDemonPlayer, lilMonstaHolder } from "../model/lilmonsta.ts";
 import { chatastropheScript, comradeDemonScript } from "../model/scripts.ts";
@@ -155,6 +156,79 @@ test("Lil' Monsta moves each night and the Storyteller chooses the night death (
   run("completeNightStep", { key: nextDeath.key, targetIds: ["3"] });
   assert.equal(state.players["3"].alive, false, "the Storyteller's chosen player dies");
   assert.equal(state.winner, null, "the living holder keeps the game running");
+});
+
+test("the first-night Lil' Monsta holder choice cannot be skipped (CAR-LILMONSTA-01)", () => {
+  const { state, runtime } = startGameWith(comradeDemonScript(), {
+    "1": "noble",
+    "2": "nightwatchman",
+    "3": "dreamer",
+    "4": "spy",
+    "5": "marionette",
+  });
+  const holderStep = stepFor(state, "lilmonsta");
+  assert.equal(holderStep.lilmonstaStep, "holder");
+  const skipped = applyCommand(
+    state,
+    {
+      id: "lilmonsta-holder-skip",
+      type: "skipStep",
+      payload: { key: holderStep.key, reason: "host pressed skip" },
+      at: AT,
+    },
+    runtime,
+  );
+  assert.equal(skipped.status, "rejected", JSON.stringify(skipped));
+  assert.equal(skipped.errorCode, "error.80");
+  assert.equal(holderStep.skipped, false, "the holder choice stays open");
+  assert.equal(lilMonstaHolder(state), null);
+  assert.equal(state.winner, null, "the missing holder has not lost the game");
+  finishNight(state);
+  const ended = applyCommand(
+    state,
+    { id: "lilmonsta-holder-end-night", type: "endNight", payload: {}, at: AT },
+    runtime,
+  );
+  assert.equal(ended.status, "allowed", JSON.stringify(ended));
+  assert.equal(state.winner, null, "an unchosen holder is not a dead Demon");
+});
+
+test("a journal recorded before the Lil' Monsta holder-skip fix keeps its old skip", () => {
+  const { state, runtime } = startGameWith(comradeDemonScript(), {
+    "1": "noble",
+    "2": "nightwatchman",
+    "3": "dreamer",
+    "4": "spy",
+    "5": "marionette",
+  });
+  const holderStep = stepFor(state, "lilmonsta");
+  const skipped = applyCommand(
+    state,
+    {
+      id: "legacy-lilmonsta-holder-skip",
+      type: "skipStep",
+      payload: { key: holderStep.key, reason: "legacy" },
+      rulesetVersion: CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION,
+      at: AT,
+    },
+    runtime,
+  );
+  assert.equal(skipped.status, "allowed", JSON.stringify(skipped));
+  finishNight(state);
+  const ended = applyCommand(
+    state,
+    {
+      id: "legacy-lilmonsta-end-night",
+      type: "endNight",
+      payload: {},
+      rulesetVersion: CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION,
+      at: AT,
+    },
+    runtime,
+  );
+  assert.equal(ended.status, "allowed", JSON.stringify(ended));
+  assert.equal(state.winner?.team, "good", "the old journal keeps its recorded result");
+  assert.equal(state.winner?.reason, "demon-dead");
 });
 
 test("Noble requires three distinct players and records them", () => {
