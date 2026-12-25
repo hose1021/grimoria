@@ -38,6 +38,7 @@ import {
   defersUnpairedTwinWin,
   recordsAttackSource,
   recordsDemonAttackSource,
+  refusesLilMonstaHolderSkip,
   repeatsDemonWake,
 } from "./command-versions.ts";
 import { mastermindRetainsAbility, minionRetainsAbility } from "./retention.ts";
@@ -584,8 +585,14 @@ export function checkWin(
   if (!demon) {
     if (lilMonsta) {
       // Before the first-night choice there is no holder yet; the game has not
-      // reached the Demon token and must not end as a Demon death.
-      if (!holder && state.phase === "night" && state.night.number === 1) return null;
+      // reached the Demon token and must not end as a Demon death. New
+      // commands also never treat a missing holder as a dead Demon.
+      if (
+        !holder &&
+        ((state.phase === "night" && state.night.number === 1) ||
+          refusesLilMonstaHolderSkip(ports.rulesetVersion))
+      )
+        return null;
     } else {
       // Evil Twin r3323: if the Pit-Hag just created an Evil Twin, the host's
       // choice can still leave two living twins and block this good win.

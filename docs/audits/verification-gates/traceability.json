@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "347b4c779b52369eb1a70e74685cac5ea4a99153",
+  "commit": "b6dda7928d9a2b706042b2ebbb249407f182bdcd",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",
@@ -17134,6 +17134,10 @@
         {
           "file": "src/core/engine/carousel-new-roles.test.ts",
           "name": "Lil' Monsta moves each night and the Storyteller chooses the night death (CAR-LILMONSTA-01)"
+        },
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "the first-night Lil' Monsta holder choice cannot be skipped (CAR-LILMONSTA-01)"
         }
       ],
       "engineLevels": [
@@ -37639,6 +37643,10 @@
         {
           "file": "src/core/engine/carousel-new-roles.test.ts",
           "name": "Lil' Monsta moves each night and the Storyteller chooses the night death (CAR-LILMONSTA-01)"
+        },
+        {
+          "file": "src/core/engine/carousel-new-roles.test.ts",
+          "name": "the first-night Lil' Monsta holder choice cannot be skipped (CAR-LILMONSTA-01)"
         }
       ],
       "source": "registry"
