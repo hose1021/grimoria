@@ -1284,6 +1284,7 @@ export default {
     "{role} is the Drunk's mask. Giving it to the Demon as a bluff hints at the Drunk.",
   "error.bluffs-lunatic":
     "{role} is the Lunatic's mask. Giving it to the Demon as a bluff hints at the Lunatic.",
+  "error.catfishing-herring": "Choose a good player as the red herring.",
   "error.herring-team": "The red herring must be a good player.",
   "error.mixed-edition": "Mixed editions need manual-only mode.",
   "error.evil-twin-good": "Choose the good player who is the other Twin.",
@@ -1737,6 +1738,8 @@ export default {
   "note.bmr.tinker": "The Tinker might die. Record the death only if it happens.",
   "note.bmr.moonchild":
     "The Moonchild chose this player when they died. If the player is good, they die.",
+  "note.catfishing.herring":
+    "Choose a good player as the Red Herring. This is Storyteller-only setup.",
   "note.bmr.lunaticFirst":
     "Show the Lunatic {minions} Minion tips and 3 good characters (they may be in play): {bluffs}.",
   "note.bmr.lunaticReportSuppressed":

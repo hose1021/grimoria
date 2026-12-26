@@ -32,6 +32,30 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Philosopher who gains an information ability wakes for it in its slot, at once for a first-night ability on a later night, and from the next night when gained on the first (SNV-PHILOSOPHER-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "Catfishing Philosopher gains native chef wake (#992, SNV-PHILOSOPHER-01, TB-CHEF-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "Catfishing Philosopher gains native investigator wake (#992, SNV-PHILOSOPHER-01, TB-INVESTIGATOR-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "Catfishing Philosopher gains native grandmother wake (#992, SNV-PHILOSOPHER-01, BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "Catfishing Philosopher gains native fortuneteller wake (#992, SNV-PHILOSOPHER-01, TB-FORTUNETELLER-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "native and borrowed Fortune Teller holders keep independent red herrings and native recurring wakes (SNV-PHILOSOPHER-01, TB-FORTUNETELLER-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "native and borrowed Catfishing Grandmothers have independent children (SNV-PHILOSOPHER-01, BMR-GRANDMOTHER-01, BMR-GRANDMOTHER-02)"
         }
       ]
     },

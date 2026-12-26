@@ -1,3 +1,9 @@
+import {
+  usesNativeCatfishingAcquisition,
+  nativeCatfishingQueue,
+  nativeCatfishingHolderHas,
+  isLegacyAcquiredCatfishingWake,
+} from "./catfishing-acquired.ts";
 import { revolutionaryRegistrationError, spendRevolutionaryRegistration } from "./revolutionary.ts";
 import {
   enforcesSoberInformation,
@@ -474,7 +480,13 @@ export function buildMixedNightQueue(
     (step) =>
       step.kind !== "system" || (step.system !== "minioninfo" && step.system !== "demoninfo"),
   );
-  return normalizeMixedQueue([...buildMixedSystemSteps(state, night), ...steps], night);
+  return normalizeMixedQueue(
+    [
+      ...buildMixedSystemSteps(state, night),
+      ...nativeCatfishingQueue(state, steps, ports.rulesetVersion),
+    ],
+    night,
+  );
 }
 
 /** The one system-introduction pair, at its official position. */
@@ -522,7 +534,7 @@ function mixedStepRank(step: NightStep, night: number): number {
     // printed slot; keep that rank instead of naming the Demon here.
     return Number(step.order) || 1000;
   }
-  if (step.acquiredWidowWake === true || isRevealStep(step)) {
+  if (step.acquiredWidowWake === true || step.acquiredRoleWake === true || isRevealStep(step)) {
     // The reveal placed itself right after the step that caused it; keep that
     // rank instead of naming the character here.
     return Number(step.order) || 1000;
@@ -731,23 +743,25 @@ function appendTbConditionalSteps(
   const night = nightAt(state).number;
   const queue = state.night.queue;
 
-  const ravenkeeper = orderedPlayers(state).find(
+  const nativeCatfishing = usesNativeCatfishingAcquisition(state, ports.rulesetVersion);
+  const ravenkeepers = orderedPlayers(state).filter(
     (p) =>
-      effectiveRoleId(p) === "ravenkeeper" &&
+      (effectiveRoleId(p) === "ravenkeeper" ||
+        (nativeCatfishing && cannibalAbilityOf(p) === "ravenkeeper")) &&
       !p.alive &&
       p.deadAt &&
       p.deadAt.phase === "night" &&
       p.deadAt.number === night,
   );
-  if (
-    ravenkeeper &&
-    !queue.some((step) => step.roleId === "ravenkeeper" && step.actorId === ravenkeeper.id)
-  ) {
+  for (const ravenkeeper of nativeCatfishing ? ravenkeepers : ravenkeepers.slice(0, 1)) {
+    if (queue.some((step) => step.roleId === "ravenkeeper" && step.actorId === ravenkeeper.id))
+      continue;
     const sequence = nightSequence(night);
     const order = sequence.indexOf("ravenkeeper");
     const step = makeRoleStep(state, order, "ravenkeeper", ravenkeeper, {
       actorAlive: false,
       deadTonight: true,
+      ...(nativeCatfishing && ravenkeeper.roleId === "cannibal" ? { hideBorrowedRole: true } : {}),
     });
     insertStepByOrder(state, step);
   }
@@ -869,6 +883,22 @@ export function completeStep(
     delete step.sv;
     step.acquiredWidowWake = true;
   }
+  if (
+    isLegacyAcquiredCatfishingWake(state, step, ports.rulesetVersion) &&
+    step.roleId !== "fortuneteller"
+  ) {
+    delete step.sv;
+    step.acquiredRoleWake = true;
+    if (step.roleId === "grandmother") {
+      step.bmr = true;
+      step.targetMode = "one-any";
+      step.minTargets = 1;
+      step.maxTargets = 1;
+      step.infoKind = "character";
+    }
+    if (step.actorId && state.players[step.actorId]?.roleId === "cannibal")
+      step.hideBorrowedRole = true;
+  }
   const badRegistration = registrationError(
     state,
     options.registrations,
@@ -880,6 +910,16 @@ export function completeStep(
 
   const at = nightAt(state);
   const actor = (step.actorId ? playerById(state, step.actorId) : null) as Player;
+  if (
+    step.acquiredRoleWake &&
+    usesNativeCatfishingAcquisition(state, ports.rulesetVersion) &&
+    (!actor?.alive || !step.roleId || !nativeCatfishingHolderHas(actor, step.roleId))
+  )
+    return {
+      ok: false,
+      errorCode: "error.38",
+      error: "Игрок больше не обладает этой способностью.",
+    };
   let targets = Array.isArray(options.targetIds) ? options.targetIds.map(String) : [];
   const revolutionaryError = revolutionaryRegistrationError(
     state,
@@ -1039,6 +1079,52 @@ export function completeStep(
   ) {
     return { ok: false, errorCode: "error.39", error: "Выберите трёх игроков." };
   }
+  if (step.acquiredHerringChoice && usesNativeCatfishingAcquisition(state, ports.rulesetVersion)) {
+    const chosen = targets[0] ? playerById(state, targets[0]) : null;
+    if (
+      !actor ||
+      !chosen ||
+      realTeamOf(chosen) !== "good" ||
+      !nativeCatfishingHolderHas(actor, "fortuneteller")
+    )
+      return {
+        ok: false,
+        errorCode: "error.catfishing-herring",
+        error: "Выберите доброго игрока для Красной Селёдки.",
+      };
+    actor.used.catHerringId = chosen.id;
+    return finishStep(state, step, options, targets, at, ports);
+  }
+  if (
+    step.roleId === "investigator" &&
+    step.acquiredRoleWake &&
+    usesNativeCatfishingAcquisition(state, ports.rulesetVersion)
+  ) {
+    const given = options.given,
+      role = given?.roleId,
+      pair = given?.pair;
+    if (
+      !actor ||
+      !nativeCatfishingHolderHas(actor, "investigator") ||
+      given?.kind !== "one-of-two" ||
+      typeof role !== "string" ||
+      roleTeam(role) !== "minion" ||
+      !state.script.roles.includes(role) ||
+      !Array.isArray(pair) ||
+      pair.length !== 2 ||
+      pair[0] === pair[1] ||
+      !pair.every((id) => typeof id === "string" && state.players[id]) ||
+      (!isImpaired(state, actor.id, at) &&
+        !pair.some((id) =>
+          characterChoices(state, id, false, options.registrations || {}).includes(role),
+        ))
+    )
+      return {
+        ok: false,
+        errorCode: "error.66",
+        error: "Выберите персонажа и двух игроков, соответствующих информации.",
+      };
+  }
   if (step.roleId === "widow" && step.kind === "role") {
     if (
       step.acquiredWidowWake &&
@@ -1163,6 +1249,7 @@ export function completeStep(
       step.roleId === "grandmother" &&
       step.kind === "role" &&
       (nightAt(state).number === 1 ||
+        (step.acquiredRoleWake && usesNativeCatfishingAcquisition(state, ports.rulesetVersion)) ||
         ((usesOrdinaryShabalothRegurgitation(state, ports.rulesetVersion) ||
           usesOrdinaryGrandmotherDeathEvent(state, ports.rulesetVersion)) &&
           step.restoredGrandmotherFor))
@@ -1180,7 +1267,12 @@ export function completeStep(
           error: "Внук должен быть добрым Горожанином или Изгоем.",
         };
       }
-      state.setup.grandmotherId = grandchild.id;
+      if (usesNativeCatfishingAcquisition(state, ports.rulesetVersion)) {
+        if (!actor) return { ok: false, errorCode: "error.1" };
+        actor.used.catGrandchildId = grandchild.id;
+        actor.used.catGrandchildDeathsSeen = state.deaths.length;
+        if (actor.roleId === "grandmother") state.setup.grandmotherId = grandchild.id;
+      } else state.setup.grandmotherId = grandchild.id;
     }
     if (
       step.roleId === "lunatic" &&

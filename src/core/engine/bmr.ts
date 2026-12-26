@@ -1,3 +1,4 @@
+import { usesNativeCatfishingAcquisition } from "./catfishing-acquired.ts";
 import { clearWidowPoisonOnRevival } from "./widow-poison.ts";
 import type { DeadAt, GameState, NightStep, Player, RoleId } from "../model/types.ts";
 
@@ -815,7 +816,11 @@ export function appendBmrConditionalSteps(
   state: GameState,
   ports: CommandExecutionContext = systemPorts,
 ) {
-  if (usesOrdinaryGrandmotherDeathEvent(state, ports.rulesetVersion)) return;
+  if (
+    usesOrdinaryGrandmotherDeathEvent(state, ports.rulesetVersion) ||
+    usesNativeCatfishingAcquisition(state, ports.rulesetVersion)
+  )
+    return;
   const night = nightAt(state).number;
   const grandmother = orderedPlayers(state).find(
     (player) => player.roleId === "grandmother" && player.alive,

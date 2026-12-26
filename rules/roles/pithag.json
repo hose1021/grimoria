@@ -124,6 +124,34 @@
         {
           "file": "src/core/engine/pithag-all-demon-outcomes.test.ts",
           "name": "published earlier Pit-Hag journals preserve the original mandatory Demon death"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "Catfishing Pit-Hag creates native chef wake (#993, SNV-PITHAG-01, TB-CHEF-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "Catfishing Pit-Hag creates native investigator wake (#993, SNV-PITHAG-01, TB-INVESTIGATOR-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "Catfishing Pit-Hag creates native grandmother wake (#993, SNV-PITHAG-01, BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "Catfishing Pit-Hag creates native fortuneteller wake (#993, SNV-PITHAG-01, TB-FORTUNETELLER-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "new command completes a legacy Catfishing pending chef wake natively (SNV-PITHAG-01, TB-CHEF-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "new command completes a legacy Catfishing pending investigator wake natively (SNV-PITHAG-01, TB-INVESTIGATOR-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "legacy acquired Fortune Teller keeps its pending old wake, while the fresh next queue gets its own Herring (SNV-PITHAG-01, TB-FORTUNETELLER-01)"
         }
       ]
     }

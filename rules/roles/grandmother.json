@@ -60,6 +60,22 @@
         {
           "file": "src/core/engine/grandmother-death-event.test.ts",
           "name": "self-grandchild Grandmother is not killed again by a late death scan after Professor resurrection (BMR-PROFESSOR-01, BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "Catfishing Philosopher gains native grandmother wake (#992, SNV-PHILOSOPHER-01, BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "Catfishing Pit-Hag creates native grandmother wake (#993, SNV-PITHAG-01, BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "Catfishing Cannibal with Grandmother's power only dies when its own chosen child is killed by the Demon (#993) (CAR-CANNIBAL-01, BMR-GRANDMOTHER-01, BMR-GRANDMOTHER-02)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "native and borrowed Catfishing Grandmothers have independent children (SNV-PHILOSOPHER-01, BMR-GRANDMOTHER-01, BMR-GRANDMOTHER-02)"
         }
       ]
     },
@@ -78,6 +94,14 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the grandchild learns nothing about the Grandmother (ROLE-GRANDMOTHER-002)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "Catfishing Cannibal with Grandmother's power only dies when its own chosen child is killed by the Demon (#993) (CAR-CANNIBAL-01, BMR-GRANDMOTHER-01, BMR-GRANDMOTHER-02)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "native and borrowed Catfishing Grandmothers have independent children (SNV-PHILOSOPHER-01, BMR-GRANDMOTHER-01, BMR-GRANDMOTHER-02)"
         }
       ]
     }

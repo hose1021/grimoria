@@ -28,6 +28,7 @@ import {
   cardRoleId,
   shownCardText,
   hostOnlyInformation,
+  hostOnlyAcquiredSetup,
   stepCardRoleId,
   stepTitle,
 } from "./helpers.ts";
@@ -202,10 +203,15 @@ function PlayerInfoCard({ view }: { view: TableView }) {
   // draft is gone, so the card reads the answer the engine stored.
   const recorded = (step.given as StepInfo | null | undefined) || undefined;
   const shown = draftGiven || recorded || derived.info;
-  if (hostOnlyInformation(derived.info) || hostOnlyInformation(shown)) return null;
+  if (
+    hostOnlyAcquiredSetup(step) ||
+    hostOnlyInformation(derived.info) ||
+    hostOnlyInformation(shown)
+  )
+    return null;
   const given = draftGiven || recorded;
   const actor = step.actorId ? playerById(state, step.actorId) : null;
-  const roleId = stepCardRoleId(actor, step);
+  const roleId = stepCardRoleId(actor, step, state);
   const role = roleId ? ports.roles.byId(roleId) : null;
   const generic = step.system === "minioninfo" || step.system === "demoninfo" ? step.system : null;
   const text = shownCardText(

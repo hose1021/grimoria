@@ -1,3 +1,7 @@
+import {
+  usesNativeCatfishingAcquisition,
+  clearCatfishingHolderSetup,
+} from "./catfishing-acquired.ts";
 import type { GameState, RoleId } from "../model/types.ts";
 
 // Trouble Brewing domain: corrections. No DOM or persistence.
@@ -130,6 +134,15 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
     const team = scriptRoleTeam(state.script, roleId);
     if (player.roleId !== roleId) {
       clearPersistentAbilityEffects(state, player.id, ports.rulesetVersion);
+      if (usesNativeCatfishingAcquisition(state, ports.rulesetVersion)) {
+        clearCatfishingHolderSetup(state, player, ports.rulesetVersion);
+        for (const step of state.night.queue) {
+          if (step.actorId === player.id && step.acquiredRoleWake && !step.done && !step.skipped) {
+            step.done = true;
+            step.skipped = true;
+          }
+        }
+      }
       clearWidowPoison(state, player.id, ports.rulesetVersion);
       cancelAcquiredWidowWake(state, player.id, ports.rulesetVersion);
     }

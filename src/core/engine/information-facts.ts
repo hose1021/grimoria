@@ -1,3 +1,4 @@
+import { usesNativeCatfishingAcquisition } from "./catfishing-acquired.ts";
 import { decodeRevolutionaryRegistration } from "../model/revolutionary.ts";
 // The engine's facts for one information ability. Extracted from
 // `information.ts` so an engine path that decorates an answer in place (the
@@ -269,6 +270,7 @@ export function informationFacts(
   },
 ): InformationContext {
   const { registrations } = query;
+  const acquiredHerring = state.players[query.actorId]?.used?.catHerringId;
   const wakeRules: WakeRules =
     query.rulesetVersion === undefined
       ? CURRENT_WAKE_RULES
@@ -309,7 +311,13 @@ export function informationFacts(
       registersAsDemon(state, playerById(state, playerId), registrations),
     // The setup secret first, then the top-level field, as before the move.
     redHerringId:
-      (state.setup && state.setup.herringId ? state.setup.herringId : state.herringId) ?? null,
+      (usesNativeCatfishingAcquisition(state, query.rulesetVersion) &&
+      query.infoKind === "fortuneteller" &&
+      typeof acquiredHerring === "string"
+        ? acquiredHerring
+        : state.setup && state.setup.herringId
+          ? state.setup.herringId
+          : state.herringId) ?? null,
     // Undertaker r3202: the death by execution of the day that just ended.
     executedToday: executedOn(state, query.at.number - 1),
     // The Flowergirl and Town Crier read the votes of the day that just ended.

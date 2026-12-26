@@ -8,6 +8,9 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- In Catfishing, newly gained Chef, Investigator, Grandmother and Fortune Teller use their native abilities; each holder gets independent private setup, and historical pending wakes remain compatible (#992, #993).
+- Resolve borrowed Ravenkeeper and Sweetheart death abilities in Catfishing without revealing the Cannibal’s borrowed character; Sweetheart choices and Red Herring setup are Storyteller-only (#995).
+
 - Grant a fresh Artist, Seamstress or Juggler ability after a genuine reacquisition in ordinary Sects & Violets, preserving earlier guessing history (#987).
 - End the old Pukka poison and delayed death or Sweetheart drunkenness when the source genuinely loses its ability; temporary impairment suspends ongoing effects rather than erasing them (#994).
 

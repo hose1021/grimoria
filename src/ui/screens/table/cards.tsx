@@ -56,6 +56,7 @@ import {
   displayName,
   givenLabelKey,
   hostOnlyInformation,
+  hostOnlyAcquiredSetup,
   guideForStep,
   infoText,
   localizeVars,
@@ -483,7 +484,10 @@ function StepCard({
               {t("given")}: {infoText(state, step, given, ports.roles.byId, t)}
             </p>
           ) : null}
-          {!needsSetup && !targetsIncomplete && !hostOnlyInformation(info) ? (
+          {!needsSetup &&
+          !targetsIncomplete &&
+          !hostOnlyInformation(info) &&
+          !hostOnlyAcquiredSetup(step) ? (
             step.roleId === "spy" || step.roleId === "widow" ? (
               <div className="grid gap-1">
                 <button

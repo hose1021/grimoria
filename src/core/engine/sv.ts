@@ -1,3 +1,9 @@
+import {
+  usesNativeCatfishingAcquisition,
+  isCatNativeRole,
+  gainedCatfishingSteps,
+  clearCatfishingHolderSetup,
+} from "./catfishing-acquired.ts";
 import { nightOrderRank } from "../model/night-order.ts";
 import { scriptRunsAutomatically } from "../model/script-definition.ts";
 import { buildBmrNightQueue } from "./bmr.ts";
@@ -729,6 +735,11 @@ function requeueForCharacter(
   if (state.phase !== "night" || !player.roleId) return;
   const night = nightAt(state).number;
   const roleId = player.roleId;
+  if (player.alive && usesNativeCatfishingAcquisition(state, version) && isCatNativeRole(roleId)) {
+    for (const step of gainedCatfishingSteps(state, player, roleId, order))
+      insertStepInto(state.night.queue, step);
+    return;
+  }
   // A newly created Widow acts her first night using the carousel resolver.
   // The normal mixed replacement path only picks the native edition when
   // there is a printed step tonight, which is not true for first-only roles.
@@ -854,6 +865,7 @@ export function replaceCharacter(
   player.shownRoleId = roleId;
   player.used = player.used || {};
   clearPersistentAbilityEffects(state, player.id, options.version);
+  clearCatfishingHolderSetup(state, player, options.version);
   clearCannibalState(state, player);
   clearWidowPoison(state, player.id, options.version);
   if (roleId === "goon" && options.cause === "pithag") {
@@ -927,6 +939,7 @@ function swapCharacters(
     if (options.alignments) player.team = team;
     player.used = player.used || {};
     clearPersistentAbilityEffects(state, player.id, options.version);
+    clearCatfishingHolderSetup(state, player, options.version);
     clearCannibalState(state, player);
     clearWidowPoison(state, player.id, options.version);
     delete player.used.goonFromEvil;
@@ -976,6 +989,17 @@ function philosopherAbilityStep(
   if (typeof ability !== "string") return null;
   const roleId = ability as RoleId;
   const night = nightAt(state).number;
+  if (usesNativeCatfishingAcquisition(state, version) && isCatNativeRole(roleId)) {
+    if (chosenNow) {
+      const own = state.night.queue.find(
+        (candidate) => candidate.roleId === "philosopher" && candidate.actorId === player.id,
+      );
+      const native = gainedCatfishingSteps(state, player, roleId, Number(own?.order) || 0);
+      for (const step of native.slice(0, -1)) insertStepInto(state.night.queue, step);
+      return native.at(-1) ?? null;
+    }
+    return null; // mixed builder adds the recurring native Fortune Teller step
+  }
   const declared = roleModule(roleId);
   // r2421: "If this ability is used on the first night only, they use it
   // tonight." A first-night ability gained on a later night has no slot in that
@@ -2780,17 +2804,42 @@ export function appendSvConditionalSteps(
     }
     const candidate =
       actorOverride || orderedPlayers(state).find((player) => player.roleId === roleId) || null;
-    const actor = spec.actor ? spec.actor(state, night, candidate) : candidate;
+    const borrowedSweetheart =
+      roleId === "sweetheart" &&
+      usesNativeCatfishingAcquisition(state, ports.rulesetVersion) &&
+      cannibalAbilityOf(candidate) === "sweetheart";
+    const actor = borrowedSweetheart
+      ? candidate &&
+        !candidate.alive &&
+        state.deaths.some(
+          (death) =>
+            !death.fake &&
+            death.playerId === candidate.id &&
+            death.roleId === "cannibal" &&
+            ((death.phase === "night" && death.number === night) ||
+              (death.phase === "day" && death.number === night - 1)),
+        )
+        ? candidate
+        : null
+      : spec.actor
+        ? spec.actor(state, night, candidate)
+        : candidate;
     if (!actor || ownsDaySweetheartChoice(roleId, actor, ports)) return;
     // The queue orders by the compressed sequence index, not the printed
     // 0-99 sheet number. A role without a slot wakes after the last step.
     const slot = sequence.indexOf(roleId);
     const step = makeStep(state, slot < 0 ? sequence.length : slot, roleId, actor, { ...spec });
+    if (borrowedSweetheart) step.hideBorrowedRole = true;
     if (queue.some((candidate) => candidate.key === step.key)) return;
     insertStepInto(queue, step);
   };
   const sweetheart = deathStepOf(roleModule("sweetheart"));
-  if (sweetheart) add("sweetheart", sweetheart);
+  if (sweetheart) {
+    add("sweetheart", sweetheart);
+    if (usesNativeCatfishingAcquisition(state, ports.rulesetVersion))
+      for (const player of orderedPlayers(state))
+        if (cannibalAbilityOf(player) === "sweetheart") add("sweetheart", sweetheart, player);
+  }
   const barber = deathStepOf(roleModule("barber"));
   if (barber) add("barber", barber);
   const sage = deathStepOf(roleModule("sage"));

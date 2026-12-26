@@ -1,3 +1,7 @@
+import {
+  isCatNativeRole,
+  usesNativeCatfishingAcquisition,
+} from "../../core/engine/catfishing-acquired.ts";
 import { givenIsLegal } from "../../core/engine/host-choice.ts";
 import {
   encodeRevolutionaryRegistration,
@@ -669,3 +673,17 @@ export function informationDraftProjection(
 }
 
 export { requiresShabalothGrandmotherReturn };
+
+/** Mask the borrowed role in old pending native Catfishing cards without altering their journal. */
+export function masksLegacyCatfishingBorrowedRole(
+  state: GameState | undefined,
+  player: Player,
+  step: NightStep,
+): boolean {
+  return (
+    !!state &&
+    usesNativeCatfishingAcquisition(state) &&
+    isCatNativeRole(step.roleId) &&
+    player.used.cannibalAbility === step.roleId
+  );
+}
