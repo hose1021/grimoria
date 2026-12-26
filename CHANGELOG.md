@@ -9,6 +9,7 @@ All notable changes to Grimoria are recorded here. The format follows
 ### Fixed
 
 - Reject corrupt nomination tallies and voter records before importing or loading a game; keep existing saves and recovery copies intact, and bound the table display (#983).
+- Automatically resolve the Fool’s spent first-death protection and the Zombuul’s first apparent death when a working Bad Moon Rising night attack would kill them, even without an actual-death checkbox (#990). Earlier journals retain their recorded outcomes; new commands use `tb-bmr-snv-2026-12-26.1`.
 
 ## [1.4.0] - 2026-12-26
 

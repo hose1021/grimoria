@@ -11,6 +11,8 @@ import {
   bansheeAwake,
   bmrDrunkEffect,
   bmrKillableTargets,
+  bmrFirstDeathReplacements,
+  type BmrFirstDeathReplacement,
   butlerMaster,
   bmrCannotDie,
   canSkipStep,
@@ -371,6 +373,8 @@ export interface StepProjection {
   actorImpaired: boolean;
   /** The deaths the outcome control starts with. */
   defaultDeaths: string[];
+  /** First-death replacements resolve automatically, outside actual-death markers. */
+  firstDeathReplacements: BmrFirstDeathReplacement[];
   /** The seats a Sects & Violets Demon may mark; null keeps the other controls. */
   deathChoices: string[] | null;
   /** The legal death count for a Sects & Violets Demon outcome. */
@@ -421,6 +425,7 @@ export function stepProjection(
     needsRedirect,
     actorImpaired,
     defaultDeaths,
+    firstDeathReplacements: bmrFirstDeathReplacements(state, step, at, targetIds),
     deathChoices: resolvingSvMayor
       ? []
       : svDemon
