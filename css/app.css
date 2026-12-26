@@ -141,6 +141,8 @@ html {
 }
 
 @theme {
+  /* Seat captions use a narrower fallback on phones; the 620px utility expands it. */
+  --seat-label-limit: 92px;
   /* Gothic dark-ink palette: Woodcut Ink ground, Parchment Bone type, Rusted
      Iron borders and the one Affliction Red action. */
   --color-intel-caution: #d9a35f;

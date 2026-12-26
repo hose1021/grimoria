@@ -136,6 +136,29 @@ export function tableLayout(count: number, width: number, height: number): Table
   return { bounds, seats, vertical };
 }
 
+/** A label is centred on its medallion. Keep its maximum width inside the
+ * table's horizontal padding, and divide closely spaced seats on the same
+ * side into separate columns. The 44/64px medallion is never resized. */
+export function seatLabelMaxWidth(layout: TableLayout, seat: SeatGeometry): number {
+  const width = layout.bounds.width + INSET_X * 2;
+  const height = layout.bounds.height + INSET_Y * 2;
+  const x = (seat.x / 100) * width;
+  const y = (seat.y / 100) * height;
+  // The scroll stage has 12px horizontal padding; leave a pixel to spare.
+  const edgeWidth = Math.min(x + 12, width - x + 12) * 2 - 2;
+  let neighbourWidth = 170;
+  if (layout.seats.length >= 9) {
+    for (const other of layout.seats) {
+      if (other.index === seat.index || seat.y > 50 !== other.y > 50) continue;
+      const dx = Math.abs(x - (other.x / 100) * width);
+      const dy = Math.abs(y - (other.y / 100) * height);
+      // Along a straight vertical rail titles are stacked, not columns.
+      if (dy <= 78 && dx >= 40) neighbourWidth = Math.min(neighbourWidth, dx - 6);
+    }
+  }
+  return Math.max(40, Math.floor(Math.min(170, edgeWidth, neighbourWidth)));
+}
+
 export type SeatBadge =
   | "acting"
   | "nominated"

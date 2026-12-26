@@ -41,6 +41,7 @@ import {
 } from "../../../core/model/state.ts";
 import { stepReveal } from "../../../core/model/reveal.ts";
 import { ALL_ROLES, isManualScript } from "../../../core/model/rules.ts";
+import { OFFICIAL_SCRIPTS } from "../../../core/model/scripts.ts";
 import { roleSupportEntries } from "../../../core/model/support.ts";
 import type { ArtistAnswer, NightStep, SavantTruth } from "../../../core/model/types.ts";
 import {
@@ -1961,13 +1962,17 @@ export function FishermanPanel({ view, fishermanId }: { view: TableView; fisherm
   const t = ports.strings.t;
   const [advice, setAdvice] = useState("");
   const [registration, setRegistration] = useState("");
-  const oral = fishermanOralAdvice(state);
+  const nativeOral = fishermanOralAdvice(state);
+  const oral =
+    nativeOral ||
+    (state.script.source === "official" &&
+      OFFICIAL_SCRIPTS.some((script) => script.id === state.script.id && script.supported));
   const choices = fishermanRevolutionaryChoices(state, fishermanId);
   const selected = choices.find((item) => item.player.id + "|" + item.value === registration);
   return (
     <div className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5" data-fisherman-panel>
       <span className="label">{t("fisherman")}</span>
-      <p className={MUTED}>{t("fishermanHint")}</p>
+      <p className={MUTED}>{t(oral ? "fishermanOralHint" : "fishermanHint")}</p>
       <label className="grid gap-1 text-[13px]">
         {oral ? t("fishermanOptionalNote") : t("fishermanAdvice")}
         <textarea
@@ -2015,7 +2020,7 @@ export function FishermanPanel({ view, fishermanId }: { view: TableView; fisherm
             type: "fishermanAdvice",
             payload: {
               playerId: fishermanId,
-              advice,
+              advice: oral && !nativeOral && !advice.trim() ? "Совет передан устно." : advice,
               ...(selected
                 ? {
                     revolutionaryRegistration: {
@@ -2032,7 +2037,7 @@ export function FishermanPanel({ view, fishermanId }: { view: TableView; fisherm
           }
         }}
       >
-        {t("recordFisherman")}
+        {t(oral ? "fishermanAdviceGiven" : "recordFisherman")}
       </button>
     </div>
   );

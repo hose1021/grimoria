@@ -128,3 +128,30 @@ test("an unknown log line keeps its stored text and localized phase", () => {
   assert.equal(line.detail, "Ночная запись.");
   setUiLang("ru");
 });
+
+test("Fisherman oral confirmation localizes only the explicit generic record", () => {
+  const entry = {
+    kind: "ability",
+    phase: "День 1",
+    title: "Рыбак: совет",
+    detail: "Совет передан устно.",
+    secret: true,
+  } as const;
+  for (const lang of ["ru", "en", "az"]) {
+    setUiLang(lang);
+    const line = localizeLogText(
+      entry as Parameters<typeof localizeLogText>[0],
+      {},
+      (id) => id ?? "",
+    );
+    assert.equal(line.title, t("fishermanLogTitle"));
+    assert.equal(line.detail, t("fishermanOralRecorded"));
+    const note = localizeLogText(
+      { ...entry, detail: "A real optional note" } as Parameters<typeof localizeLogText>[0],
+      {},
+      (id) => id ?? "",
+    );
+    assert.equal(note.detail, "A real optional note");
+  }
+  setUiLang("ru");
+});
