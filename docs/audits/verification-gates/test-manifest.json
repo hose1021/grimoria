@@ -5062,6 +5062,11 @@
       "name": "only the cumulative BMR first-death ruleset resolves automatic first-death replacements"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::only the new cumulative identity adds ordinary Pit-Hag arbitrary deaths to every Demon turn",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "only the new cumulative identity adds ordinary Pit-Hag arbitrary deaths to every Demon turn"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::only the new identity distinguishes additional Pit-Hag deaths, retaining earlier protections",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "only the new identity distinguishes additional Pit-Hag deaths, retaining earlier protections"
@@ -7995,6 +8000,36 @@
       "key": "src/core/engine/persistence-corpus.test.ts::the corpus covers every accepted ruleset identity",
       "file": "src/core/engine/persistence-corpus.test.ts",
       "name": "the corpus covers every accepted ruleset identity"
+    },
+    {
+      "key": "src/core/engine/pithag-all-demon-outcomes.test.ts::ordinary Pit-Hag Demon creation makes both Demon outcomes arbitrary but retains existing wake (SNV-PITHAG-01)",
+      "file": "src/core/engine/pithag-all-demon-outcomes.test.ts",
+      "name": "ordinary Pit-Hag Demon creation makes both Demon outcomes arbitrary but retains existing wake (SNV-PITHAG-01)"
+    },
+    {
+      "key": "src/core/engine/pithag-all-demon-outcomes.test.ts::original Demon coincident marked death requires explicit source and only its attack wakes Sage (SNV-SAGE-01)",
+      "file": "src/core/engine/pithag-all-demon-outcomes.test.ts",
+      "name": "original Demon coincident marked death requires explicit source and only its attack wakes Sage (SNV-SAGE-01)"
+    },
+    {
+      "key": "src/core/engine/pithag-all-demon-outcomes.test.ts::original Demon may mark a different victim as a Pit-Hag death while the attack target survives",
+      "file": "src/core/engine/pithag-all-demon-outcomes.test.ts",
+      "name": "original Demon may mark a different victim as a Pit-Hag death while the attack target survives"
+    },
+    {
+      "key": "src/core/engine/pithag-all-demon-outcomes.test.ts::Pit-Hag no-effect cannot enable arbitrary original Demon outcomes",
+      "file": "src/core/engine/pithag-all-demon-outcomes.test.ts",
+      "name": "Pit-Hag no-effect cannot enable arbitrary original Demon outcomes"
+    },
+    {
+      "key": "src/core/engine/pithag-all-demon-outcomes.test.ts::published earlier Pit-Hag journals preserve the original mandatory Demon death",
+      "file": "src/core/engine/pithag-all-demon-outcomes.test.ts",
+      "name": "published earlier Pit-Hag journals preserve the original mandatory Demon death"
+    },
+    {
+      "key": "src/core/engine/pithag-all-demon-outcomes.test.ts::Vigormortis only retains and poisons its actual attacked Minion, not Pit-Hag discretionary deaths (SNV-VIGORMORTIS-05)",
+      "file": "src/core/engine/pithag-all-demon-outcomes.test.ts",
+      "name": "Vigormortis only retains and poisons its actual attacked Minion, not Pit-Hag discretionary deaths (SNV-VIGORMORTIS-05)"
     },
     {
       "key": "src/core/engine/released-save-regression.test.ts::a journal with entries and no base stays rejected at both explicit entry points",

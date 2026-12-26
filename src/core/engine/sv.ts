@@ -128,6 +128,7 @@ import {
   queuesChangeReveals,
   attributesPitHagDeaths,
   requiresCreatedDemonSource,
+  allowsAllPitHagDemonOutcomes,
   queuesCreatedDemonWake,
   usesMixedReplacementOrder,
   queuesTokenReveals,
@@ -2060,7 +2061,27 @@ export function completeSvStep(
       cause: "pithag",
       version: ports.rulesetVersion,
     });
-    if (createsDemon) step.canKill = true;
+    if (createsDemon) {
+      step.canKill = true;
+      if (
+        allowsAllPitHagDemonOutcomes(ports.rulesetVersion) &&
+        isSnvScript(state.script) &&
+        !isMixedEdition(state.script.roles) &&
+        !isManualScript(state.script)
+      ) {
+        // Pit-Hag r3326: all deaths tonight, not just the new Demon's outcome,
+        // become discretionary. The existing Demon retains its normal wake.
+        for (const candidate of state.night.queue) {
+          if (
+            !candidate.done &&
+            !candidate.skipped &&
+            candidate.sv &&
+            DEMON_ROLES.has(candidate.roleId || "")
+          )
+            candidate.arbitraryDeaths = true;
+        }
+      }
+    }
     if (decision.roleId === "eviltwin") {
       // The opposing twin is the Storyteller's choice; the pair stays unset
       // until the host records it with the twin correction.
@@ -2405,7 +2426,11 @@ export function recordSvOutcome(
         (candidate) =>
           candidate.roleId === "pithag" &&
           candidate.canKill &&
-          candidate.targetIds?.includes(step.actorId ?? ""),
+          (candidate.targetIds?.includes(step.actorId ?? "") ||
+            (allowsAllPitHagDemonOutcomes(ports.rulesetVersion) &&
+              isSnvScript(state.script) &&
+              !isMixedEdition(state.script.roles) &&
+              !isManualScript(state.script))),
       )
     : null;
   const chosenId = step.targetIds?.[0];
