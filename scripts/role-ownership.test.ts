@@ -130,14 +130,15 @@ test("the Tinker, the Po and the Shabaloth resolve on the night-step capability,
   assert.deepEqual(po.declares, ["capability:night-step"]);
   // The Demon set, the size of the step after a night with no choice, the
   // shared three-seat target mode in the completion and its bounds, and the
-  // Lunatic who was shown the Po.
-  assert.deepEqual(engineLocations("po"), ["night.ts×2", "bmr.ts×6"]);
+  // Lunatic who was shown the Po, plus the ordinary ordered attack coordinator.
+  assert.deepEqual(engineLocations("po"), ["night.ts×2", "bmr.ts×7"]);
   assert.equal(ownerOf(po, engineLocations("po")), "capability + engine reference");
   const shabaloth = facts.find((candidate) => candidate.id === "shabaloth");
   assert.ok(shabaloth);
   assert.deepEqual(shabaloth.declares, ["capability:night-step"]);
-  // The Demon set, a Demon kept asleep, and the regurgitation on the outcome.
-  assert.deepEqual(engineLocations("shabaloth"), ["bmr.ts×6"]);
+  // The Demon set, a Demon kept asleep, ordered attack and pre-attack
+  // regurgitation on the outcome, including the fresh return wake.
+  assert.deepEqual(engineLocations("shabaloth"), ["night.ts×1", "bmr.ts×8"]);
   assert.equal(ownerOf(shabaloth, engineLocations("shabaloth")), "capability + engine reference");
 });
 
