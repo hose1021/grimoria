@@ -12397,6 +12397,11 @@
       "name": "holding a route keeps one buffer entry on that route"
     },
     {
+      "key": "src/infrastructure/routing/history-router.test.ts::private table handoff survives router restart and history; only explicit Return clears it",
+      "file": "src/infrastructure/routing/history-router.test.ts",
+      "name": "private table handoff survives router restart and history; only explicit Return clears it"
+    },
+    {
       "key": "src/infrastructure/routing/history-router.test.ts::release shortcuts use native fragment navigation and Pages restores the fragment on direct visits",
       "file": "src/infrastructure/routing/history-router.test.ts",
       "name": "release shortcuts use native fragment navigation and Pages restores the fragment on direct visits"
@@ -14062,6 +14067,11 @@
       "key": "scripts/browser-check.ts::table-handoff-replacement",
       "file": "scripts/browser-check.ts",
       "name": "table-handoff-replacement"
+    },
+    {
+      "key": "scripts/browser-check.ts::table-private-back-guard",
+      "file": "scripts/browser-check.ts",
+      "name": "table-private-back-guard"
     },
     {
       "key": "scripts/browser-check.ts::tb-wake-registration",

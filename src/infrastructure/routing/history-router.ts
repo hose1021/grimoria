@@ -12,6 +12,61 @@ let onRoute: RouteHandler | null = null;
 let heldRoute: string | null = null;
 let lastRoute: string | null = null;
 const HANDOFF_GUARD_KEY = "pg.handoff.active";
+// A table card is an in-place phone handoff rather than the /player route.
+// Persist only a boolean in this tab, never the card, role, or saved game.
+const TABLE_HANDOFF_KEY = "pg.table-handoff.active";
+let tableHeld = false;
+const tableInterruptListeners = new Set<() => void>();
+
+export function tableHandoffActive(): boolean {
+  try {
+    tableHeld = window.sessionStorage.getItem(TABLE_HANDOFF_KEY) === "1";
+  } catch {
+    // A card which already opened remains covered if storage becomes unavailable.
+  }
+  return tableHeld;
+}
+
+export function beginTableHandoff(): boolean {
+  if (current() !== "/table") return false;
+  // Without a durable tab marker a reload cannot be made safe. Keep the host
+  // surface and let the Storyteller communicate the information orally instead.
+  try {
+    window.sessionStorage.setItem(TABLE_HANDOFF_KEY, "1");
+    if (window.sessionStorage.getItem(TABLE_HANDOFF_KEY) !== "1") return false;
+    tableHeld = true;
+  } catch {
+    return false;
+  }
+  // Restore the guarded route even if Back skips over this buffer.
+  try {
+    window.history.pushState(null, "", path("/table"));
+  } catch {
+    // The tab marker still guards reloads and any history change that occurs.
+  }
+  return true;
+}
+
+export function returnTableHandoff(): boolean {
+  try {
+    window.sessionStorage.removeItem(TABLE_HANDOFF_KEY);
+    if (window.sessionStorage.getItem(TABLE_HANDOFF_KEY) !== null) return false;
+    tableHeld = false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function onTableHandoffInterrupt(listener: () => void): () => void {
+  tableInterruptListeners.add(listener);
+  return () => tableInterruptListeners.delete(listener);
+}
+
+function restoreTableHandoff(): void {
+  if (current() !== "/table") window.history.replaceState(null, "", path("/table"));
+  for (const listener of tableInterruptListeners) listener();
+}
 
 function hasHandoffGuard(): boolean {
   try {
@@ -31,6 +86,7 @@ function writeHandoffGuard(active: boolean): void {
 }
 
 function dispatch(): void {
+  if (tableHandoffActive()) restoreTableHandoff();
   const next = current();
   // A real in-app link uses go(), not popstate. Buffer the handoff before
   // rendering it, regardless of how it was entered.
@@ -43,6 +99,11 @@ function dispatch(): void {
 }
 
 function onPopState(event: Event): void {
+  if (tableHandoffActive()) {
+    window.history.pushState(null, "", path("/table"));
+    dispatch();
+    return;
+  }
   const next = current();
   // Browser history is not the Storyteller's confirmed Return action.
   // Restore the guarded URL before notifying any screen subscribers, even
@@ -67,6 +128,12 @@ export function path(name?: string): string {
 }
 
 export function go(name?: string): void {
+  // The only way to leave an active private table handoff is its explicit
+  // Storyteller confirmation. Links and browser history cannot clear it.
+  if (tableHandoffActive()) {
+    dispatch();
+    return;
+  }
   const route = "/" + String(name || "").replace(/^\/+/, "");
   const next = route === "/" ? DEFAULT : route;
   if (current() === next) {
@@ -128,6 +195,7 @@ export function start({
   onRoute = handler;
   lastRoute = null;
   heldRoute = null;
+  tableHeld = false;
   let legacyRedirect: string | null = null;
   try {
     // Pages fallbacks from earlier releases handed off through session storage.
