@@ -139,8 +139,9 @@ export interface TableDrafts {
 export function useTableDrafts(
   guidedPreference: boolean,
   restored: StepDraft | null = null,
+  initiallyCovered = false,
 ): TableDrafts {
-  const [overlay, setOverlay] = useState<Overlay>(null);
+  const [overlay, setOverlay] = useState<Overlay>(initiallyCovered ? "covered" : null);
   const [roleCardBack, setRoleCardBack] = useState<Overlay>(null);
   const [infoKey, setInfoKey] = useState<string | null>(null);
   const [roleCardId, setRoleCardId] = useState<string | null>(null);

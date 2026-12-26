@@ -37,11 +37,13 @@ export function PlayerCardShell({
   label,
   children,
   closeLabel,
+  closeAction = "hide-card",
   onClose,
 }: {
   label: string;
   children: ReactNode;
   closeLabel: string;
+  closeAction?: "hide-card" | "return-host";
   onClose(): void;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -63,7 +65,7 @@ export function PlayerCardShell({
         ref={closeRef}
         className="btn min-h-11 min-w-[180px] !justify-center border-edge-2 bg-crypt-2 text-parchment"
         type="button"
-        data-act="hide-card"
+        data-act={closeAction}
         onClick={onClose}
       >
         {closeLabel}

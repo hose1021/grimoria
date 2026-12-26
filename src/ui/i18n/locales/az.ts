@@ -1615,6 +1615,9 @@ export default {
   "ui.zombuulExecution":
     "Zombuul ölü sayılır: {names}. Edamdan əvvəl onun hələ də hərəkət edib-etmədiyini yoxlayın.",
   "winReason.demon-executed": "Demon edam edildi.",
+  tableHandoffReturn: "Mən aparıcıyam, masanı aç",
+  tableHandoffUnavailable:
+    "Səhifə yenilənəndə şəxsi kartı qorumaq mümkün deyil. Məlumatı şifahi verin və ya brauzer yaddaşına girişi bərpa edin.",
   backToTableConfirm: "Masaya qayıt",
   "ui.tinkerDecision": "Mexanik qərarı",
   "ui.tinkerHint": "Bu gecə Mexanikin ölüb-ölmədiyini aparıcı qərar verir.",

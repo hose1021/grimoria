@@ -48,10 +48,12 @@ export function Overlays({ view }: { view: TableView }) {
       return (
         <PlayerCardShell
           label={view.ports.strings.t("playerBack")}
-          closeLabel={view.ports.strings.t("table")}
-          onClose={view.actions.closeOverlay}
+          closeLabel={view.ports.strings.t("tableHandoffReturn")}
+          closeAction="return-host"
+          onClose={view.actions.returnHandoff}
         >
           <p data-handoff-covered>{view.ports.strings.t("playerBack")}</p>
+          <p className="m-0 text-[13px]">{view.ports.strings.t("playerWarning")}</p>
         </PlayerCardShell>
       );
     case "info":
