@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
-import { join, relative } from "node:path";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { commandReferences } from "../../scripts/verification/source-text.ts";
+import { productionUiActionReferences } from "../../scripts/verification/action-evidence.ts";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const scope = JSON.parse(
@@ -14,16 +14,6 @@ const scope = JSON.parse(
   internal: string[];
   missing: Record<string, string>;
 };
-
-function sourceFiles(dir: string): string[] {
-  const out: string[] = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...sourceFiles(path));
-    else if (/\.(ts|tsx)$/.test(entry.name)) out.push(relative(ROOT, path).split("\\").join("/"));
-  }
-  return out;
-}
 
 function commandTypes(): string[] {
   const text = readFileSync(join(ROOT, "src", "core", "commands", "contracts.ts"), "utf8");
@@ -54,13 +44,11 @@ test("every command has exactly one reachability classification", () => {
 });
 
 test("every UI-classified command has a dispatch site", () => {
-  const text = [...sourceFiles(join(ROOT, "src", "ui")), ...sourceFiles(join(ROOT, "src", "entry"))]
-    .map((file) => readFileSync(join(ROOT, file), "utf8"))
-    .join("\n");
+  const sites = productionUiActionReferences(ROOT);
   for (const command of scope.ui) {
     assert.ok(
-      commandReferences(text, command) > 0,
-      "no dispatch site outside comments for " + command,
+      (sites.get(command) ?? 0) > 0,
+      "no executable production dispatch site for " + command,
     );
   }
 });

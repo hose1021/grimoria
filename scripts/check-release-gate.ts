@@ -3,8 +3,8 @@
 // built artifact matches the canonical release handoff. A missing, pending,
 // skipped or failed required check blocks the deploy.
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { readFileSync } from "node:fs";
+import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { versionProblems } from "./check-version.ts";
 import { releaseStateProblems } from "./release-state.ts";
@@ -270,31 +270,60 @@ export async function waitForChecks(options: WaitForChecksOptions): Promise<void
   }
 }
 
-function filesUnder(directory: string): string[] {
-  const files: string[] = [];
-  for (const entry of readdirSync(directory)) {
-    const path = join(directory, entry);
-    if (statSync(path).isDirectory()) files.push(...filesUnder(path));
-    else files.push(path);
-  }
-  return files;
+interface BundleEntry {
+  file?: string;
+  isEntry?: boolean;
+  imports?: string[];
 }
 
+/** Only the actual index module and its eager dependency graph can prove the artifact version. */
 export function distVersionProblems(version: string, dist: string): string[] {
-  if (!existsSync(join(dist, "index.html"))) return [`built artifact has no index.html at ${dist}`];
-  const scripts = filesUnder(dist).filter((path) => path.endsWith(".js"));
-  if (!scripts.length) return [`built artifact has no JavaScript chunks at ${dist}`];
-  const escaped = version.replaceAll(".", "\\.");
-  const quoted = new RegExp(`["'\`]${escaped}["'\`]`);
-  let matched = false;
-  for (const path of scripts) {
-    const text = readFileSync(path, "utf8");
-    if (text.includes("__APP_VERSION__"))
-      return [`built chunk ${path} still contains __APP_VERSION__`];
-    if (quoted.test(text)) matched = true;
+  try {
+    const index = readFileSync(join(dist, "index.html"), "utf8");
+    const manifest = JSON.parse(
+      readFileSync(join(dist, ".vite", "manifest.json"), "utf8"),
+    ) as Record<string, BundleEntry>;
+    const entry = manifest["index.html"];
+    if (!entry?.isEntry || typeof entry.file !== "string")
+      throw new Error("Vite manifest has no index.html entry");
+    const modules = [...index.matchAll(/<script\b([^>]*)>/gi)].map((match) => match[1]!);
+    const actual = modules
+      .filter((attrs) => /\btype\s*=\s*["']module["']/i.test(attrs))
+      .map((attrs) => /\bsrc\s*=\s*["']([^"']+)["']/i.exec(attrs)?.[1]);
+    const prefix = process.env.BASE_PATH;
+    const matchesEntry = (url: string | undefined) =>
+      url !== undefined &&
+      !/^(?:[a-z]+:|\/\/)/i.test(url) &&
+      (prefix
+        ? url === prefix + entry.file
+        : url === entry.file || url === "./" + entry.file || url.endsWith("/" + entry.file));
+    if (actual.length !== 1 || !matchesEntry(actual[0]))
+      throw new Error("index.html module does not match the Vite manifest entry");
+    const root = resolve(dist);
+    const seen = new Set<string>();
+    const chunks: string[] = [];
+    const visit = (key: string): void => {
+      if (seen.has(key)) return;
+      seen.add(key);
+      const item = manifest[key];
+      if (!item || typeof item.file !== "string" || !item.file.endsWith(".js"))
+        throw new Error("missing JavaScript chunk for " + key);
+      const file = resolve(root, item.file);
+      if (!file.startsWith(root + sep)) throw new Error("bundle path escapes dist");
+      const text = readFileSync(file, "utf8");
+      if (text.includes("__APP_VERSION__"))
+        throw new Error("built chunk " + item.file + " still contains __APP_VERSION__");
+      chunks.push(text);
+      for (const dependency of item.imports ?? []) visit(dependency);
+    };
+    visit("index.html");
+    const quoted = new RegExp("[\"'`]" + version.replaceAll(".", "\\.") + "[\"'`]");
+    if (!chunks.some((text) => quoted.test(text)))
+      throw new Error("built index module does not embed VERSION " + version);
+    return [];
+  } catch (error) {
+    return ["built artifact at " + dist + ": " + (error as Error).message];
   }
-  if (!matched) return [`built artifact does not embed VERSION ${version}`];
-  return [];
 }
 
 export function handoffProblems(root: string, dist?: string): string[] {
