@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "0d5d8675fec04f006110db249d1392fd1a7eaec0",
+  "commit": "160522eddde394cd65e969d8a7b816cceb5e4250",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",
@@ -11216,6 +11216,18 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR automatic replacement respects Innkeeper and Tea Lady, including attack order (BMR-FOOL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR default Po outcome spends the Fool once, then kills (BMR-FOOL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "released .25.23 BMR journals retain their historical unspent first death (BMR-FOOL-01, BMR-ZOMBUUL-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Assassin kills through the Fool's protection (BMR-ASSASSIN-01, BMR-FOOL-01)"
         },
@@ -11250,6 +11262,18 @@
         "BMR-FOOL-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR automatic replacement respects Innkeeper and Tea Lady, including attack order (BMR-FOOL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR default Po outcome spends the Fool once, then kills (BMR-FOOL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "released .25.23 BMR journals retain their historical unspent first death (BMR-FOOL-01, BMR-ZOMBUUL-01)"
+        },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Assassin kills through the Fool's protection (BMR-ASSASSIN-01, BMR-FOOL-01)"
@@ -11286,6 +11310,18 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR automatic replacement respects Innkeeper and Tea Lady, including attack order (BMR-FOOL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR default Po outcome spends the Fool once, then kills (BMR-FOOL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "released .25.23 BMR journals retain their historical unspent first death (BMR-FOOL-01, BMR-ZOMBUUL-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Assassin kills through the Fool's protection (BMR-ASSASSIN-01, BMR-FOOL-01)"
         },
@@ -11320,6 +11356,18 @@
         "BMR-FOOL-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR automatic replacement respects Innkeeper and Tea Lady, including attack order (BMR-FOOL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR default Po outcome spends the Fool once, then kills (BMR-FOOL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "released .25.23 BMR journals retain their historical unspent first death (BMR-FOOL-01, BMR-ZOMBUUL-01)"
+        },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Assassin kills through the Fool's protection (BMR-ASSASSIN-01, BMR-FOOL-01)"
@@ -11356,6 +11404,18 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR automatic replacement respects Innkeeper and Tea Lady, including attack order (BMR-FOOL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR default Po outcome spends the Fool once, then kills (BMR-FOOL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "released .25.23 BMR journals retain their historical unspent first death (BMR-FOOL-01, BMR-ZOMBUUL-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Assassin kills through the Fool's protection (BMR-ASSASSIN-01, BMR-FOOL-01)"
         },
@@ -11390,6 +11450,18 @@
         "BMR-FOOL-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR automatic replacement respects Innkeeper and Tea Lady, including attack order (BMR-FOOL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR default Po outcome spends the Fool once, then kills (BMR-FOOL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "released .25.23 BMR journals retain their historical unspent first death (BMR-FOOL-01, BMR-ZOMBUUL-01)"
+        },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Assassin kills through the Fool's protection (BMR-ASSASSIN-01, BMR-FOOL-01)"
@@ -32440,6 +32512,18 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR a protected or impaired Zombuul does not get a spurious first death (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR Zombuul self-attack registers its first apparent death without marking a death (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "released .25.23 BMR journals retain their historical unspent first death (BMR-FOOL-01, BMR-ZOMBUUL-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a registered-dead Zombuul still wakes and kills (BMR-ZOMBUUL-01)"
         },
@@ -32502,6 +32586,18 @@
         "BMR-ZOMBUUL-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR a protected or impaired Zombuul does not get a spurious first death (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR Zombuul self-attack registers its first apparent death without marking a death (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "released .25.23 BMR journals retain their historical unspent first death (BMR-FOOL-01, BMR-ZOMBUUL-01)"
+        },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a registered-dead Zombuul still wakes and kills (BMR-ZOMBUUL-01)"
@@ -32566,6 +32662,18 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR a protected or impaired Zombuul does not get a spurious first death (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR Zombuul self-attack registers its first apparent death without marking a death (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "released .25.23 BMR journals retain their historical unspent first death (BMR-FOOL-01, BMR-ZOMBUUL-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a registered-dead Zombuul still wakes and kills (BMR-ZOMBUUL-01)"
         },
@@ -32629,6 +32737,18 @@
         "BMR-ZOMBUUL-02"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR a protected or impaired Zombuul does not get a spurious first death (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR Zombuul self-attack registers its first apparent death without marking a death (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "released .25.23 BMR journals retain their historical unspent first death (BMR-FOOL-01, BMR-ZOMBUUL-01)"
+        },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a registered-dead Zombuul cannot nominate and its vote spends the token (BMR-ZOMBUUL-02)"
@@ -32701,6 +32821,18 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR a protected or impaired Zombuul does not get a spurious first death (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR Zombuul self-attack registers its first apparent death without marking a death (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "released .25.23 BMR journals retain their historical unspent first death (BMR-FOOL-01, BMR-ZOMBUUL-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a registered-dead Zombuul still wakes and kills (BMR-ZOMBUUL-01)"
         },
@@ -32764,6 +32896,18 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR a protected or impaired Zombuul does not get a spurious first death (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR Zombuul self-attack registers its first apparent death without marking a death (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "released .25.23 BMR journals retain their historical unspent first death (BMR-FOOL-01, BMR-ZOMBUUL-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a registered-dead Zombuul still wakes and kills (BMR-ZOMBUUL-01)"
         },
@@ -32826,6 +32970,18 @@
         "BMR-ZOMBUUL-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR a protected or impaired Zombuul does not get a spurious first death (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR Zombuul self-attack registers its first apparent death without marking a death (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "released .25.23 BMR journals retain their historical unspent first death (BMR-FOOL-01, BMR-ZOMBUUL-01)"
+        },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a registered-dead Zombuul still wakes and kills (BMR-ZOMBUUL-01)"
@@ -36330,6 +36486,18 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Fool is not spent when Tea Lady or Innkeeper protection prevents the death (BMR-FOOL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR default Po outcome spends the Fool once, then kills (BMR-FOOL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR automatic replacement respects Innkeeper and Tea Lady, including attack order (BMR-FOOL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "released .25.23 BMR journals retain their historical unspent first death (BMR-FOOL-01, BMR-ZOMBUUL-01)"
         }
       ],
       "source": "registry"
@@ -37304,6 +37472,18 @@
         {
           "file": "src/core/engine/mandatory-outcome.test.ts",
           "name": "a woken Zombuul cannot complete without the death it chose (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR Zombuul self-attack registers its first apparent death without marking a death (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "ordinary BMR a protected or impaired Zombuul does not get a spurious first death (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-first-death.test.ts",
+          "name": "released .25.23 BMR journals retain their historical unspent first death (BMR-FOOL-01, BMR-ZOMBUUL-01)"
         }
       ],
       "source": "registry"

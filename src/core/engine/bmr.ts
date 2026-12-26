@@ -88,6 +88,7 @@ import {
   requiresGamblerGuess,
   requiresGamblerRegistration,
   requiresBmrKillingOutcome,
+  resolvesBmrFirstDeath,
   resurrectsOnAnyStep,
   wakesResurrectedKnowing,
 } from "./command-versions.ts";
@@ -205,6 +206,86 @@ export function bmrKillableTargets(
     kills.push(id);
   });
   return kills;
+}
+
+export type BmrFirstDeathReplacement = { playerId: string; kind: "fool" | "zombuul" };
+
+/** A first-death replacement is not an actual-death checkbox. It must reach
+ * the normal kill pipeline if the attack would otherwise really kill. Use
+ * the same protection order, and do not trigger for an impaired attack or
+ * a target chosen at/after the Goon. Scope this repair to ordinary BMR. */
+function firstDeathReplacement(
+  state: GameState,
+  step: NightStep,
+  id: string,
+  targets: readonly string[],
+  at: DeadAt,
+  ports: CommandExecutionContext,
+): BmrFirstDeathReplacement | null {
+  if (
+    !resolvesBmrFirstDeath(ports.rulesetVersion) ||
+    state.script.id !== "bmr" ||
+    !step.bmr ||
+    !step.canKill ||
+    !OUTCOME_KILL_ROLES[String(step.roleId)] ||
+    step.blocked
+  )
+    return null;
+  const actor = step.actorId ? playerById(state, step.actorId) : null;
+  const target = playerById(state, id);
+  if (!actor?.alive || !target?.alive) return null;
+  if (step.goonImpaired) {
+    const goonIndex = targets.indexOf(String(step.goonId));
+    if (!step.goonImpairedOnly || goonIndex < 0 || targets.indexOf(id) >= goonIndex) return null;
+  } else {
+    if (isImpaired(state, actor.id, at)) return null;
+    // The host preview precedes the Goon trigger; a pending healthy Goon
+    // stops the attack from this pick onward, but never its earlier picks.
+    if (bmrGoonWouldTrigger(state, step, [...targets])) {
+      const goon = livingGoon(state);
+      if (goon && targets.indexOf(id) >= targets.indexOf(goon.id)) return null;
+    }
+  }
+  if (protectionFor(state, id, at) || mayorRedirects(state, id, at)) return null;
+  const prevention = bmrCannotDie(
+    state,
+    id,
+    at,
+    { cause: "ability", demonAttack: DEMON_ROLES.has(String(step.roleId)) },
+    ports,
+  );
+  return prevention === "fool" || prevention === "zombuul"
+    ? { playerId: id, kind: prevention }
+    : null;
+}
+
+/** The host's default outcomes omit replacements from the actual-death list.
+ * Preview them separately, including earlier selected deaths in the same
+ * attack; actual resolution rechecks them on the live state in pick order. */
+export function bmrFirstDeathReplacements(
+  state: GameState,
+  step: NightStep,
+  at: DeadAt = currentAt(state),
+  targetIds: string[] | undefined = step.targetIds,
+  ports: CommandExecutionContext = systemPorts,
+): BmrFirstDeathReplacement[] {
+  const targets = Array.isArray(targetIds) ? [...new Set(targetIds.map(String))] : [];
+  const actualDeaths = bmrKillableTargets(state, step, at, targets);
+  const earlier: string[] = [];
+  const replacements: BmrFirstDeathReplacement[] = [];
+  for (const id of targets) {
+    const replacement = firstDeathReplacement(
+      withDeaths(state, earlier),
+      step,
+      id,
+      targets,
+      at,
+      ports,
+    );
+    if (replacement) replacements.push(replacement);
+    else if (actualDeaths.includes(id)) earlier.push(id);
+  }
+  return replacements;
 }
 
 /**
@@ -1464,7 +1545,21 @@ export function recordBmrOutcome(
       requiresBmrKillingOutcome(ports.rulesetVersion))
       ? chosenTargets.filter((id) => deathIds.includes(id))
       : deathIds;
-  for (const id of orderedDeaths) {
+  // The chosen order is authoritative. A Fool or Zombuul can replace
+  // an attempted death even if the host correctly marked no actual death.
+  // Re-evaluate after each earlier death (e.g. a dead Innkeeper no longer
+  // protects the second target). Never consume an unrelated protection.
+  const automaticReplacements =
+    resolvesBmrFirstDeath(ports.rulesetVersion) &&
+    state.script.id === "bmr" &&
+    OUTCOME_KILL_ROLES[String(step.roleId)];
+  const attacks = automaticReplacements ? [...new Set(chosenTargets)] : orderedDeaths;
+  for (const id of attacks) {
+    if (
+      !orderedDeaths.includes(id) &&
+      !firstDeathReplacement(state, step, id, chosenTargets, at, ports)
+    )
+      continue;
     const death = kill(
       state,
       id,

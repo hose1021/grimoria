@@ -2649,6 +2649,91 @@ async function acquiredWidowPlaythrough() {
   await wake("1", "5", "3");
 }
 
+// #990: a first-death replacement is not an actual death checkbox; the
+// normal confirmation resolves it and persists the spent protection.
+async function bmrFirstDeathPlaythrough() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const kind of ["fool", "zombuul"] as const) {
+    await route("/bag");
+    const statuses = await page.evaluate(async (kind) => {
+      const { store, scripts, engine } = await window.PG_MODULES();
+      const assignment = {
+        1: kind === "fool" ? "po" : "zombuul",
+        2: "mastermind",
+        3: "pacifist",
+        4: "minstrel",
+        5: "gossip",
+        6: "professor",
+        7: "fool",
+      };
+      const results = [
+        store.dispatch({
+          type: "bagUpdate",
+          payload: {
+            patch: {
+              script: scripts.badMoonRisingScript(),
+              count: 7,
+              resetRoster: true,
+              phase: "setup",
+              roles: Object.values(assignment),
+              bluffs: ["sailor", "courtier", "chambermaid"],
+            },
+          },
+        }),
+        store.dispatch({ type: "startGame", payload: { options: { assignment } } }),
+      ];
+      while (engine.currentStep(store.state)) {
+        const step = engine.currentStep(store.state)!;
+        results.push(store.dispatch({ type: "completeNightStep", payload: { key: step.key } }));
+        if (results.at(-1)?.status !== "allowed") break;
+      }
+      results.push(
+        store.dispatch({ type: "endNight", payload: {} }),
+        store.dispatch({ type: "endDay", payload: {} }),
+      );
+      return results.map((r) => r.status);
+    }, kind);
+    assert.ok(
+      statuses.every((status) => status === "allowed"),
+      JSON.stringify(statuses),
+    );
+    await route("/table");
+    const target = kind === "fool" ? "7" : "1";
+    await page.locator(`[data-target][data-id="${target}"]`).click();
+    await page.locator('[data-act="complete"]').click();
+    await page.locator(`[data-first-death-replacement="${kind}"]`).waitFor();
+    const marker = page.locator(`[data-bmr-death][data-id="${target}"]`);
+    assert.equal(
+      await marker.evaluate((element) => element.className.includes("!bg-selected")),
+      false,
+    );
+    await page.locator('[data-act="step-confirm"]').click();
+    await settled();
+    await page.reload();
+    await settled();
+    const result = await page.evaluate(
+      async ({ target, kind }) => {
+        const { store } = await window.PG_MODULES();
+        const player = store.state.players[target];
+        return {
+          alive: player.alive,
+          spent: player.used[kind],
+          registeredDead: player.registeredDead === true,
+          records: store.state.deaths.filter((death) => death.playerId === target).length,
+        };
+      },
+      { target, kind },
+    );
+    assert.deepEqual(result, {
+      alive: true,
+      spent: true,
+      registeredDead: kind === "zombuul",
+      records: kind === "zombuul" ? 1 : 0,
+    });
+    await overflow();
+  }
+}
+
 export const browserCases: BrowserCase[] = [
   { name: "load and identity", run: legacyLoadAndIdentity, focused: false },
   { name: "fallback matrix", run: legacyFallbackMatrix, focused: false },
@@ -2766,6 +2851,7 @@ export const browserCases: BrowserCase[] = [
   { name: "alvsal-360-locales", run: alVsAl360Locales, focused: true },
   { name: "catfishing-playthrough", run: catfishingPlaythrough, focused: true },
   { name: "acquired-widow-playthrough", run: acquiredWidowPlaythrough, focused: true },
+  { name: "bmr-first-death-playthrough", run: bmrFirstDeathPlaythrough, focused: true },
   { name: "navigation-architecture", run: navigationArchitecture, focused: true },
   { name: "player-back-guard", run: playerBackStaysOnHandoff, focused: true },
   { name: "table-private-back-guard", run: tablePrivateBackGuard, focused: true },

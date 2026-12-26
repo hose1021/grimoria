@@ -3097,6 +3097,31 @@
       "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
     },
     {
+      "key": "src/core/engine/bmr-first-death.test.ts::ordinary BMR a protected or impaired Zombuul does not get a spurious first death (BMR-ZOMBUUL-01)",
+      "file": "src/core/engine/bmr-first-death.test.ts",
+      "name": "ordinary BMR a protected or impaired Zombuul does not get a spurious first death (BMR-ZOMBUUL-01)"
+    },
+    {
+      "key": "src/core/engine/bmr-first-death.test.ts::ordinary BMR automatic replacement respects Innkeeper and Tea Lady, including attack order (BMR-FOOL-01)",
+      "file": "src/core/engine/bmr-first-death.test.ts",
+      "name": "ordinary BMR automatic replacement respects Innkeeper and Tea Lady, including attack order (BMR-FOOL-01)"
+    },
+    {
+      "key": "src/core/engine/bmr-first-death.test.ts::ordinary BMR default Po outcome spends the Fool once, then kills (BMR-FOOL-01)",
+      "file": "src/core/engine/bmr-first-death.test.ts",
+      "name": "ordinary BMR default Po outcome spends the Fool once, then kills (BMR-FOOL-01)"
+    },
+    {
+      "key": "src/core/engine/bmr-first-death.test.ts::ordinary BMR Zombuul self-attack registers its first apparent death without marking a death (BMR-ZOMBUUL-01)",
+      "file": "src/core/engine/bmr-first-death.test.ts",
+      "name": "ordinary BMR Zombuul self-attack registers its first apparent death without marking a death (BMR-ZOMBUUL-01)"
+    },
+    {
+      "key": "src/core/engine/bmr-first-death.test.ts::released .25.23 BMR journals retain their historical unspent first death (BMR-FOOL-01, BMR-ZOMBUUL-01)",
+      "file": "src/core/engine/bmr-first-death.test.ts",
+      "name": "released .25.23 BMR journals retain their historical unspent first death (BMR-FOOL-01, BMR-ZOMBUUL-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a Bad Moon Rising game deals, validates and starts a night",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a Bad Moon Rising game deals, validates and starts a night"
@@ -4950,6 +4975,11 @@
       "key": "src/core/engine/command-versions.test.ts::only the cumulative acquired Widow ruleset adds the new first wake",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "only the cumulative acquired Widow ruleset adds the new first wake"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::only the cumulative BMR first-death ruleset resolves automatic first-death replacements",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "only the cumulative BMR first-death ruleset resolves automatic first-death replacements"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::only the new identity distinguishes additional Pit-Hag deaths, retaining earlier protections",
@@ -13477,6 +13507,11 @@
       "key": "scripts/browser-check.ts::bluffs-card",
       "file": "scripts/browser-check.ts",
       "name": "bluffs-card"
+    },
+    {
+      "key": "scripts/browser-check.ts::bmr-first-death-playthrough",
+      "file": "scripts/browser-check.ts",
+      "name": "bmr-first-death-playthrough"
     },
     {
       "key": "scripts/browser-check.ts::catfishing-playthrough",
