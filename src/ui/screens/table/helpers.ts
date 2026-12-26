@@ -348,7 +348,7 @@ export function shownCardText(
   roles: RoleLookup,
   t: Translate,
 ): string {
-  if (impaired) {
+  if (impaired || info?.needsChoice) {
     // The card shows the answer the host gave, never the engine's computation
     // and never a poisoning label (States r1039).
     return given ? infoText(state, step, given, roles, t) : t("ui.notSet");

@@ -1,3 +1,4 @@
+import { givenIsLegal } from "../../core/engine/host-choice.ts";
 import {
   encodeRevolutionaryRegistration,
   automaticRevolutionary,
@@ -610,4 +611,46 @@ export function moonchildSpyRegistrationAllowed(state: GameState, targetId: stri
     realTeamOf(target) === "evil" &&
     !registrationError(state, { [targetId]: "good" })
   );
+}
+
+/** Only a still-required, still-legal host answer may reach the card or payload.
+ * Keep current projected metadata, not obsolete impairment/target information.
+ * A partial pair may remain in the editor, but is not a completed answer.
+ */
+export function informationDraftProjection(
+  state: GameState,
+  info: InfoResult,
+  stored: InfoResult | undefined,
+): InfoResult | undefined {
+  if (
+    !stored ||
+    !info.needsChoice ||
+    stored.kind !== info.kind ||
+    (!info.impaired && stored.answerText) ||
+    (info.kind === "player" && info.falsifiedSuffix && stored.answerText) ||
+    !givenIsLegal(info, stored, state)
+  )
+    return undefined;
+  const answer: InfoResult = { ...info, needsChoice: false };
+  if (
+    stored.kind === "number" ||
+    stored.kind === "yes-no" ||
+    stored.kind === "player" ||
+    stored.kind === "alignment"
+  )
+    answer.value = stored.value;
+  if (stored.kind === "character" || stored.kind === "one-of-two" || stored.kind === "role") {
+    if (stored.roleId !== undefined) answer.roleId = stored.roleId;
+    if (stored.kind === "one-of-two") {
+      if (stored.zero !== undefined) answer.zero = stored.zero;
+      else delete answer.zero;
+      if (stored.pair !== undefined) answer.pair = stored.pair;
+      else delete answer.pair;
+    }
+  }
+  if ((stored.kind === "role-pair" || stored.kind === "player-pair") && stored.pair)
+    answer.pair = stored.pair;
+  if (stored.kind === "note" && stored.text !== undefined) answer.text = stored.text;
+  if (info.impaired && stored.answerText) answer.answerText = stored.answerText;
+  return answer;
 }

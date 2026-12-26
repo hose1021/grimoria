@@ -40,6 +40,7 @@ import {
   endDay,
   endNight,
   effectActive,
+  execute,
   executeByDecision,
   infoForStep,
   isImpaired,
@@ -4543,6 +4544,7 @@ test("the Flowergirl and the Town Crier answer from the ended day (SNV-FLOWERGIR
   assert.equal(nomination.ok, true, JSON.stringify(nomination));
   const voters = state.order.filter((id) => state.players[id].alive);
   assert.equal(recordVotes(state, nomination.nomination!.id, voters).ok, true);
+  assert.equal(execute(state, nomination.nomination!.id).ok, true);
   assert.equal(endDay(state).ok, true);
 
   const flowergirl = stepFor(state, "flowergirl");
@@ -4588,10 +4590,8 @@ function endedMinionNominatedDay(state: GameState): void {
   assert.equal(nomination.ok, true, JSON.stringify(nomination));
   const voters = state.order.filter((id) => state.players[id].alive);
   assert.equal(recordVotes(state, nomination.nomination!.id, voters).ok, true);
-  // A living Vortox would otherwise win at dusk for the missing execution.
-  if (Object.values(state.players).some((player) => player.roleId === "vortox")) {
-    assert.equal(executeByDecision(state, "6").ok, true);
-  }
+  // The actual qualified ballot executes its leader in every script.
+  assert.equal(execute(state, nomination.nomination!.id).ok, true);
   assert.equal(endDay(state).ok, true);
   assert.equal(state.winner, null);
 }
@@ -4671,6 +4671,7 @@ test("the Flowergirl and the Town Crier answer no when neither happened", () => 
   assert.equal(nomination.ok, true, JSON.stringify(nomination));
   const voters = state.order.filter((id) => state.players[id].alive && id !== "8");
   assert.equal(recordVotes(state, nomination.nomination!.id, voters).ok, true);
+  assert.equal(execute(state, nomination.nomination!.id).ok, true);
   assert.equal(endDay(state).ok, true);
 
   assert.equal(infoForStep(state, stepFor(state, "flowergirl")).value, false);

@@ -5017,6 +5017,11 @@
       "name": "the cumulative Goblin ruleset preserves the Marionette gate without reusing the isolated .2 or .8 drafts"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::the cumulative information, execution and Mayor redirect contracts activate only from their own identity",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the cumulative information, execution and Mayor redirect contracts activate only from their own identity"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::the cumulative Sentinel fix preserves prior identities and refuses the isolated .5 draft",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "the cumulative Sentinel fix preserves prior identities and refuses the isolated .5 draft"
@@ -6932,6 +6937,31 @@
       "name": "the last Demon becoming the Evil Twin waits for the host to choose the partner (SNV-EVILTWIN-02)"
     },
     {
+      "key": "src/core/engine/execution-validation.test.ts::a genuine Mutant may still be executed via the verified night madness route (SNV-MUTANT-01)",
+      "file": "src/core/engine/execution-validation.test.ts",
+      "name": "a genuine Mutant may still be executed via the verified night madness route (SNV-MUTANT-01)"
+    },
+    {
+      "key": "src/core/engine/execution-validation.test.ts::a uniquely qualified nomination must not silently become a Mayor no-execution win (SYS-VOTES-02, SYS-VOTES-04)",
+      "file": "src/core/engine/execution-validation.test.ts",
+      "name": "a uniquely qualified nomination must not silently become a Mayor no-execution win (SYS-VOTES-02, SYS-VOTES-04)"
+    },
+    {
+      "key": "src/core/engine/execution-validation.test.ts::a verified previous-night Cerenovus assignment can still cause a night execution (SNV-CERENOVUS-01)",
+      "file": "src/core/engine/execution-validation.test.ts",
+      "name": "a verified previous-night Cerenovus assignment can still cause a night execution (SNV-CERENOVUS-01)"
+    },
+    {
+      "key": "src/core/engine/execution-validation.test.ts::arbitrary night execution cannot be disguised as a madness penalty",
+      "file": "src/core/engine/execution-validation.test.ts",
+      "name": "arbitrary night execution cannot be disguised as a madness penalty"
+    },
+    {
+      "key": "src/core/engine/execution-validation.test.ts::ties, below-threshold ballots, cancelled corrections and physical-table votes remain host-controlled",
+      "file": "src/core/engine/execution-validation.test.ts",
+      "name": "ties, below-threshold ballots, cancelled corrections and physical-table votes remain host-controlled"
+    },
+    {
       "key": "src/core/engine/host-choice.test.ts::a Bad Moon Rising step with options rejects an answer outside them",
       "file": "src/core/engine/host-choice.test.ts",
       "name": "a Bad Moon Rising step with options rejects an answer outside them"
@@ -7495,6 +7525,21 @@
       "key": "src/core/engine/marionette-small-import.test.ts::the actual v0.22.4 backups with byte-identical journals keep the modern Librarian wake",
       "file": "src/core/engine/marionette-small-import.test.ts",
       "name": "the actual v0.22.4 backups with byte-identical journals keep the modern Librarian wake"
+    },
+    {
+      "key": "src/core/engine/mayor-redirect-validation.test.ts::a lethal Mayor attack rejects its own or an unknown redirect seat without mutation (TB-MAYOR-01)",
+      "file": "src/core/engine/mayor-redirect-validation.test.ts",
+      "name": "a lethal Mayor attack rejects its own or an unknown redirect seat without mutation (TB-MAYOR-01)"
+    },
+    {
+      "key": "src/core/engine/mayor-redirect-validation.test.ts::choosing a real alternate Mayor victim retains all official protection options (TB-MAYOR-01)",
+      "file": "src/core/engine/mayor-redirect-validation.test.ts",
+      "name": "choosing a real alternate Mayor victim retains all official protection options (TB-MAYOR-01)"
+    },
+    {
+      "key": "src/core/engine/mayor-redirect-validation.test.ts::published old Mayor journals retain an invalid redirect as their recorded no-death outcome",
+      "file": "src/core/engine/mayor-redirect-validation.test.ts",
+      "name": "published old Mayor journals retain an invalid redirect as their recorded no-death outcome"
     },
     {
       "key": "src/core/engine/mixed.test.ts::a certified mixed pool keeps the Godfather card and places it after its step (MIXED-REVEAL-01)",
@@ -9880,6 +9925,36 @@
       "key": "src/core/engine/snv.test.ts::Vortox and impairment make the Dreamer, Sage and Mathematician answers false choices",
       "file": "src/core/engine/snv.test.ts",
       "name": "Vortox and impairment make the Dreamer, Sage and Mathematician answers false choices"
+    },
+    {
+      "key": "src/core/engine/sober-information.test.ts::a healthy Chambermaid cannot name a wrong wake count (BMR-CHAMBERMAID-01)",
+      "file": "src/core/engine/sober-information.test.ts",
+      "name": "a healthy Chambermaid cannot name a wrong wake count (BMR-CHAMBERMAID-01)"
+    },
+    {
+      "key": "src/core/engine/sober-information.test.ts::a poisoned Empath and a healthy Chef with Spy registration retain legal host answers",
+      "file": "src/core/engine/sober-information.test.ts",
+      "name": "a poisoned Empath and a healthy Chef with Spy registration retain legal host answers"
+    },
+    {
+      "key": "src/core/engine/sober-information.test.ts::healthy Clockmaker is deterministic while Vortox false choices remain legal",
+      "file": "src/core/engine/sober-information.test.ts",
+      "name": "healthy Clockmaker is deterministic while Vortox false choices remain legal"
+    },
+    {
+      "key": "src/core/engine/sober-information.test.ts::healthy Trouble Brewing numbers and yes/no information reject wrong explicit answers atomically",
+      "file": "src/core/engine/sober-information.test.ts",
+      "name": "healthy Trouble Brewing numbers and yes/no information reject wrong explicit answers atomically"
+    },
+    {
+      "key": "src/core/engine/sober-information.test.ts::healthy Undertaker and Ravenkeeper cannot replace their singleton character answer",
+      "file": "src/core/engine/sober-information.test.ts",
+      "name": "healthy Undertaker and Ravenkeeper cannot replace their singleton character answer"
+    },
+    {
+      "key": "src/core/engine/sober-information.test.ts::published 1.3.0 journals retain erroneous recorded sober answers exactly",
+      "file": "src/core/engine/sober-information.test.ts",
+      "name": "published 1.3.0 journals retain erroneous recorded sober answers exactly"
     },
     {
       "key": "src/core/engine/tb-audit.test.ts::a Baron adds two Outsiders and the Drunk keeps a false Townsfolk identity (TB-BARON-01, TB-DRUNK-01)",
@@ -12982,6 +13057,11 @@
       "name": "an impaired actor card shows the chosen answer and its wording"
     },
     {
+      "key": "src/ui/screens/table/helpers.test.ts::an unanswered healthy Vortox choice never shows the computed true answer on a private card",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "an unanswered healthy Vortox choice never shows the computed true answer on a private card"
+    },
+    {
       "key": "src/ui/screens/table/helpers.test.ts::applyGiven clears the truthful zero flag when a role replaces it",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "applyGiven clears the truthful zero flag when a role replaces it"
@@ -13260,6 +13340,11 @@
       "key": "src/ui/screens/table/step-context.test.ts::a redirected Vigormortis kill requires a legal poison choice for the replacement Minion",
       "file": "src/ui/screens/table/step-context.test.ts",
       "name": "a redirected Vigormortis kill requires a legal poison choice for the replacement Minion"
+    },
+    {
+      "key": "src/ui/screens/table/step-context.test.ts::a repaired Empath's stale poisoned draft cannot replace the actual card or payload (#986)",
+      "file": "src/ui/screens/table/step-context.test.ts",
+      "name": "a repaired Empath's stale poisoned draft cannot replace the actual card or payload (#986)"
     },
     {
       "key": "src/ui/screens/table/step-context.test.ts::an Al-Hadikhia step blocks until each of the three choices is recorded (CAR-ALHADIKHIA-02)",
@@ -13927,6 +14012,11 @@
       "key": "scripts/browser-check.ts::sheet-tips-target",
       "file": "scripts/browser-check.ts",
       "name": "sheet-tips-target"
+    },
+    {
+      "key": "scripts/browser-check.ts::sober-information-after-correction",
+      "file": "scripts/browser-check.ts",
+      "name": "sober-information-after-correction"
     },
     {
       "key": "scripts/browser-check.ts::spy-grimoire",

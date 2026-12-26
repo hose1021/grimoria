@@ -1,11 +1,12 @@
 import { revolutionaryRegistrationError, spendRevolutionaryRegistration } from "./revolutionary.ts";
-import { supportsRevolutionary } from "./command-versions.ts";
+import { enforcesSoberInformation, supportsRevolutionary } from "./command-versions.ts";
 import { alignmentOf } from "./information-facts.ts";
 import type { DeadAt, GameState, NightStep, Player, RoleId } from "../model/types.ts";
 import {
   caseForStep,
   describeGiven,
   describeRegistrations,
+  deterministicGiven,
   givenIsLegal,
   recordHostChoice,
   registrationError,
@@ -44,6 +45,8 @@ function validateGiven(
   info: {
     kind?: string;
     value?: unknown;
+    roleId?: string | null;
+    playerId?: string | null;
     needsChoice?: boolean;
     options?: unknown[];
     impaired?: boolean;
@@ -54,6 +57,19 @@ function validateGiven(
   version?: string,
 ): { rejection: Record<string, unknown> } | { pending: PendingChoice | null } {
   const hasOptions = Array.isArray(info.options) && info.options.length > 0;
+  if (
+    enforcesSoberInformation(version) &&
+    deterministicGiven(info) &&
+    !givenIsLegal(info, options.given, state, version)
+  ) {
+    return {
+      rejection: {
+        ok: false as const,
+        errorCode: "error.sober-information",
+        error: "Ответ здоровой способности должен совпадать с вычисленным значением.",
+      },
+    };
+  }
   if (
     supportsRevolutionary(version) &&
     Boolean(state.setup.revolutionary) &&
@@ -1184,6 +1200,12 @@ export function completeStep(
       ports,
     );
     if (outcome.kind === "needs-redirect") {
+      if (outcome.invalidRedirect)
+        return {
+          ok: false,
+          errorCode: "error.mayor-redirect-target",
+          error: "Выберите другого существующего игрока либо оставьте смерть Мэра.",
+        };
       return {
         ok: false,
         needsRedirect: true,
@@ -1327,6 +1349,12 @@ function completeLilMonstaStep(
       ports,
     );
     if (attack.needsRedirect) {
+      if (attack.invalidRedirect)
+        return {
+          ok: false,
+          errorCode: "error.mayor-redirect-target",
+          error: "Выберите другого существующего игрока либо оставьте смерть Мэра.",
+        };
       return {
         ok: false,
         needsRedirect: true,

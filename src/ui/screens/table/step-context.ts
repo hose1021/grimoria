@@ -3,6 +3,7 @@
 // read this shape, so the two surfaces cannot disagree about a target list.
 import {
   deathSourceTarget,
+  informationDraftProjection,
   poisonChoicesProjection,
   registrationChoicesProjection,
   stepProjection,
@@ -98,17 +99,9 @@ export function stepContext(
   const deaths = validStoredDeaths ? storedDeaths : derived.defaultDeaths;
   const deathsAreDefault = !validStoredDeaths && derived.defaultDeaths.length > 0;
   const info = derived.info;
-  // Registration changes and restored drafts can invalidate a previously
-  // selected seat. Keep it off both the handoff card and the command.
-  const storedGiven = drafts.givens.get(draftKey);
-  const given =
-    (step.roleId === "bountyhunter" || info.sameBalloonistType) &&
-    info.falsifiedSuffix &&
-    (storedGiven?.kind !== "player" ||
-      storedGiven.answerText ||
-      !info.options?.includes(storedGiven.value))
-      ? undefined
-      : storedGiven;
+  // A correction or changed target can invalidate a draft. The card and
+  // outgoing command both read the same currently legal answer.
+  const given = informationDraftProjection(state, info, drafts.givens.get(draftKey));
   const { min: minTargets, max: maxTargets } = targetBounds(step);
   const targetsIncomplete = selected.length < minTargets || selected.length > maxTargets;
   const selectedPlayer = selected[0] ? playerById(state, selected[0]) : null;

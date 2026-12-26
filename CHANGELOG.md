@@ -11,6 +11,12 @@ All notable changes to Grimoria are recorded here. The format follows
 - Reject corrupt nomination tallies and voter records before importing or loading a game; keep existing saves and recovery copies intact, and bound the table display (#983).
 - Automatically resolve the Fool’s spent first-death protection and the Zombuul’s first apparent death when a working Bad Moon Rising night attack would kill them, even without an actual-death checkbox (#990). Earlier journals retain their recorded outcomes; new commands use `tb-bmr-snv-2026-12-26.1`.
 
+- Preserve computed healthy information answers and discard obsolete night-answer drafts after a correction; valid impaired and registration choices remain available, and earlier journals retain their recorded behavior (#986).
+
+- Reject unverified night madness executions and require an open structured vote to be finished, corrected or cancelled before dawn-to-night transition (#997).
+
+- Refuse a Mayor redirect to the Mayor himself or an unknown seat rather than turning a lethal attack into no death (#1001).
+
 ## [1.4.0] - 2026-12-26
 
 ### Changed

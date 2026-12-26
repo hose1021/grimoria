@@ -204,13 +204,13 @@ function finishNight(state: GameState): void {
         : undefined;
     const result: Record<string, unknown> = completeStep(state, step.key, {
       targetIds: ids,
-      given,
+      ...(info.needsChoice ? { given } : {}),
       ...(drunkId ? { drunkId } : {}),
       ...(roleId ? { roleId } : {}),
     });
     if (!result.ok) {
       assert.equal(result.needsChoice, true, JSON.stringify(result));
-      completeStep(state, step.key, { targetIds: ids, given });
+      completeStep(state, step.key, { targetIds: ids, ...(info.needsChoice ? { given } : {}) });
     }
   }
   throw new Error("night did not finish");

@@ -1345,3 +1345,32 @@ test("the awakened Banshee joins the day's nominator choices (CAR-BANSHEE-01)", 
     "a non-Demon kill leaves the Banshee unable to nominate",
   );
 });
+
+test("an unanswered healthy Vortox choice never shows the computed true answer on a private card", () => {
+  const game = createGame(5);
+  const step = { key: "clockmaker", roleId: "clockmaker", actorId: "1" } as NightStep;
+  const info = {
+    kind: "number",
+    value: 1,
+    needsChoice: true,
+    impaired: false,
+    falsifiedSuffix: true,
+    options: [2, 3],
+  };
+  assert.equal(
+    shownCardText(game, step, info, undefined, false, () => null, t),
+    "ui.notSet",
+  );
+  assert.equal(
+    shownCardText(
+      game,
+      step,
+      info,
+      { ...info, value: 2, needsChoice: false },
+      false,
+      () => null,
+      t,
+    ),
+    "numberResult:2",
+  );
+});

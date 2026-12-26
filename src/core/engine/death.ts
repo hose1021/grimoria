@@ -40,6 +40,7 @@ import {
   recordsDemonAttackSource,
   refusesLilMonstaHolderSkip,
   repeatsDemonWake,
+  validatesMayorRedirectTarget,
 } from "./command-versions.ts";
 import { mastermindRetainsAbility, minionRetainsAbility } from "./retention.ts";
 import { becomeDemon } from "./becoming.ts";
@@ -346,6 +347,15 @@ export function resolveAttack(
     if (redirectId !== "none") {
       const victim = playerById(state, redirectId);
       if (!victim || victim.id === targetId) {
+        if (validatesMayorRedirectTarget(ports.rulesetVersion)) {
+          // Mayor r3261: only another actual player can receive the attack.
+          // An invalid id cannot silently turn a lethal attack into no death.
+          return {
+            needsRedirect: true,
+            invalidRedirect: true,
+            options: mayorRedirectChoices(state, targetId),
+          };
+        }
         return { noDeath: true, reason: "Перенаправление отменено." };
       }
       // The Storyteller may pick a dead player, a healthy Soldier, or a
