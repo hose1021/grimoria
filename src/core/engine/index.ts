@@ -102,6 +102,8 @@ export { manualCorrection, bagSummary } from "./corrections.ts";
 export {
   bmrInfoForStep,
   bmrKillableTargets,
+  bmrFirstDeathReplacements,
+  type BmrFirstDeathReplacement,
   professorTargetLegal,
   recordBmrOutcome,
   resurrectPlayer,

@@ -58,7 +58,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `fanggu` | snv | capability:night-step | sv.ts×5 | SNV-FANGGU-01 (verified, r3320)<br>SNV-FANGGU-02 (verified, r3320)<br>SNV-FANGGU-03 (verified, r3320)<br>SNV-FANGGU-04 (verified, r3320)<br>SNV-FANGGU-05 (verified, r3320) | capability + engine reference |
 | `fisherman` | carousel | capability:day-action | day.ts×2 | CAR-FISHERMAN-01 (host-choice, r3414) | capability + engine reference |
 | `flowergirl` | snv | capability:night-step, capability:information | sv.ts×3, host-choice.ts×1 | SNV-FLOWERGIRL-01 (verified, r3362)<br>SNV-FLOWERGIRL-02 (verified, r3362) | capability + engine reference |
-| `fool` | bmr | — | effects.ts×1, death.ts×1, bmr.ts×1 | BMR-FOOL-01 (verified, r3288) | engine branch |
+| `fool` | bmr | — | effects.ts×1, death.ts×1, bmr.ts×3 | BMR-FOOL-01 (verified, r3288) | engine branch |
 | `fortuneteller` | tb | capability:night-step, capability:information | setup.ts×3, information.ts×1 | TB-FORTUNETELLER-01 (verified, r3200) | capability + engine reference |
 | `gambler` | bmr | capability:night-step | bmr.ts×2 | BMR-GAMBLER-01 (verified, r3304)<br>BMR-GAMBLER-02 (verified, r3304) | capability + engine reference |
 | `general` | carousel | capability:night-step, capability:information | — | CAR-GENERAL-01 (host-choice, r3417) | capability |
@@ -123,7 +123,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `widow` | carousel | capability:night-step, capability:information | night.ts×5, sv.ts×1 | CAR-WIDOW-01 (verified, r3616)<br>CAR-WIDOW-02 (host-choice, r3616) | capability + engine reference |
 | `witch` | snv | capability:night-step | effects.ts×2, day.ts×2, sv.ts×3 | SNV-WITCH-01 (verified, r3332) | capability + engine reference |
 | `yaggababble` | carousel | capability:night-step | — | CAR-YAGGABABBLE-01 (host-choice, r3637) | capability |
-| `zombuul` | bmr | capability:night-step | effects.ts×2, death.ts×1, bmr.ts×2 | BMR-ZOMBUUL-01 (verified, r3263)<br>BMR-ZOMBUUL-02 (verified, r3263) | capability + engine reference |
+| `zombuul` | bmr | capability:night-step | effects.ts×2, death.ts×1, bmr.ts×4 | BMR-ZOMBUUL-01 (verified, r3263)<br>BMR-ZOMBUUL-02 (verified, r3263) | capability + engine reference |
 
 ## Coordinator ownership
 

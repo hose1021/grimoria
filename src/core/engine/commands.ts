@@ -75,7 +75,12 @@ import {
 import { autoSecrets, claimSeat, dealGame } from "./setup.ts";
 import { lifecycleGuard } from "./lifecycle.ts";
 import { manualCorrection } from "./corrections.ts";
-import { recordBmrOutcome, resurrectPlayer, unrecordedBmrDeath } from "./bmr.ts";
+import {
+  bmrFirstDeathReplacements,
+  recordBmrOutcome,
+  resurrectPlayer,
+  unrecordedBmrDeath,
+} from "./bmr.ts";
 import { resolveSuspendedPukkaDeaths } from "./pukka.ts";
 import {
   DEMON_ROLES,
@@ -276,6 +281,8 @@ function completeNightStep(
       step.sv && payload.redirectId != null && resolvesSvMayorRedirect(ports.rulesetVersion);
     if (
       deathIds.length ||
+      (step.bmr &&
+        bmrFirstDeathReplacements(state, step, undefined, undefined, ports).length > 0) ||
       payload.resurrectId ||
       checksEmptyDemon ||
       hasSvRedirect ||
