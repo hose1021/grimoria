@@ -537,6 +537,7 @@ export default {
   importEmpty: "Faylda oyun vəziyyəti yoxdur.",
   importMismatch: "Jurnal saxlanmış oyun vəziyyətini bərpa etmir.",
   importVersion: "Yaddaş faylının format versiyası dəstəklənmir.",
+  importNomination: "Namizədlik və ya səsvermə qeydi yanlışdır.",
   storageError: "Saxlama problemi",
   choose: "Seç",
   all: "Hamısı",

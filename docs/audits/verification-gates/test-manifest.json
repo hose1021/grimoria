@@ -332,6 +332,16 @@
       "name": "every required push-to-main check is a job in a workflow triggered on push main"
     },
     {
+      "key": "scripts/check-release-gate.test.ts::main push reruns preserve valid earlier jobs but choose the latest run and check ids",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "main push reruns preserve valid earlier jobs but choose the latest run and check ids"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::main push workflow provenance and attempt status fail closed",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "main push workflow provenance and attempt status fail closed"
+    },
+    {
       "key": "scripts/check-release-gate.test.ts::manual dispatch cannot mint a PR-only required check",
       "file": "scripts/check-release-gate.test.ts",
       "name": "manual dispatch cannot mint a PR-only required check"
@@ -375,6 +385,11 @@
       "key": "scripts/check-release-gate.test.ts::the gate waits for pending checks and fails fast on a red check or timeout",
       "file": "scripts/check-release-gate.test.ts",
       "name": "the gate waits for pending checks and fails fast on a red check or timeout"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::the main push gate rejects conflicting same-SHA PR evidence in both directions",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "the main push gate rejects conflicting same-SHA PR evidence in both directions"
     },
     {
       "key": "scripts/check-release-gate.test.ts::the newest check run for a name decides the result after a rerun",
@@ -2792,6 +2807,11 @@
       "name": "an invalid legacy save is backed up and the fresh game can be saved"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::an invalid nomination in the primary save is backed up without loading the broken table (#983)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "an invalid nomination in the primary save is backed up without loading the broken table (#983)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::an invalid replacement is rejected without writing or publishing",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "an invalid replacement is rejected without writing or publishing"
@@ -2800,6 +2820,11 @@
       "key": "src/application/store/create-game-store.test.ts::an old mixed Vortox save imports with undo available (SNV-VORTOX-02)",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "an old mixed Vortox save imports with undo available (SNV-VORTOX-02)"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::an oversized nomination threshold cannot replace a healthy saved game when importing (#983)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "an oversized nomination threshold cannot replace a healthy saved game when importing (#983)"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::an undone id leaves the ledger and applies again",
@@ -10787,6 +10812,11 @@
       "name": "migration does not invent an interval for an undated effect"
     },
     {
+      "key": "src/core/model/state.test.ts::nomination snapshots reject invalid tallies, voter arrays and identifiers when importing (#983)",
+      "file": "src/core/model/state.test.ts",
+      "name": "nomination snapshots reject invalid tallies, voter arrays and identifiers when importing (#983)"
+    },
+    {
       "key": "src/core/model/state.test.ts::optional manual vote maps retain v4 compatibility and reject malformed imports",
       "file": "src/core/model/state.test.ts",
       "name": "optional manual vote maps retain v4 compatibility and reject malformed imports"
@@ -13667,6 +13697,11 @@
       "key": "scripts/browser-check.ts::madness-execution",
       "file": "scripts/browser-check.ts",
       "name": "madness-execution"
+    },
+    {
+      "key": "scripts/browser-check.ts::malformed-nomination-import",
+      "file": "scripts/browser-check.ts",
+      "name": "malformed-nomination-import"
     },
     {
       "key": "scripts/browser-check.ts::mandatory-skip",
