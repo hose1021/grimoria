@@ -108,6 +108,14 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Pukka poisons the new target before the previous victim dies (BMR-PUKKA-02, BMR-PUKKA-05, BMR-PUKKA-07)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "an actual role correction replacing Pukka cannot reactivate its old poison or delayed death on reacquisition (BMR-PUKKA-05)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "Comrade Demon Barber swaps Pukka after an actual attack: old source's next poison and pending death end (BMR-PUKKA-05, SNV-BARBER-01)"
         }
       ]
     },

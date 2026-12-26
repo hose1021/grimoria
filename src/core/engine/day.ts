@@ -55,6 +55,7 @@ import {
   enforcesVerifiedExecution,
   keepsLatestSavantVisit,
   perHolderJugglerDays,
+  resetsReacquiredSvAbility,
   rejectsRegisteredDeadChoice,
   refusesRegisteredDeadNominator,
   requiresGoblinNomination,
@@ -900,11 +901,13 @@ function jugglerDayGuard(state: GameState, actorId?: string | null, version?: st
   const perHolder = actorId != null || perHolderJugglerDays(version);
   const current = perHolder ? jugglerRecordFor(state, holder.id) : jugglerRecord(state, holder.id);
   const firstDay =
-    enforcesSvCommandContracts(version) &&
-    holder.changedFrom == null &&
-    holder.used?.philosopherAbility !== "juggler"
-      ? 1
-      : null;
+    resetsReacquiredSvAbility(version) && Number.isInteger(holder.used.jugglerAcquiredDay)
+      ? Number(holder.used.jugglerAcquiredDay)
+      : enforcesSvCommandContracts(version) &&
+          holder.changedFrom == null &&
+          holder.used?.philosopherAbility !== "juggler"
+        ? 1
+        : null;
   if (
     (perHolder && holder.used.juggler) ||
     !action.canGuess({ day: state.day.number, storedDay: current?.day ?? null, firstDay })

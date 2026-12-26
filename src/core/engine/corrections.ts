@@ -11,6 +11,7 @@ import { systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 
 import { isRevealStep, type RevealStepKind } from "../model/reveal.ts";
+import { clearPersistentAbilityEffects } from "./persistent-ability-loss.ts";
 import { clearWidowPoison, clearWidowPoisonOnRevival } from "./widow-poison.ts";
 import { cancelAcquiredWidowWake } from "./widow-wake.ts";
 import { queuesMidgameTwinReveals } from "./command-versions.ts";
@@ -128,6 +129,7 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
     }
     const team = scriptRoleTeam(state.script, roleId);
     if (player.roleId !== roleId) {
+      clearPersistentAbilityEffects(state, player.id, ports.rulesetVersion);
       clearWidowPoison(state, player.id, ports.rulesetVersion);
       cancelAcquiredWidowWake(state, player.id, ports.rulesetVersion);
     }

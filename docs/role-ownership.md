@@ -35,7 +35,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `alhadikhia` | carousel | capability:night-step | night.ts×2 | CAR-ALHADIKHIA-01 (verified, r3492)<br>CAR-ALHADIKHIA-02 (verified, r3492) | capability + engine reference |
 | `alsaahir` | carousel | capability:day-action | day.ts×3 | CAR-ALSAAHIR-01 (verified, r3386) | capability + engine reference |
 | `amnesiac` | carousel | capability:night-step, capability:day-action | day.ts×2 | CAR-AMNESIAC-01 (host-choice, r3587) | capability + engine reference |
-| `artist` | snv | capability:day-action | day.ts×2 | SNV-ARTIST-01 (host-choice, r3348) | capability + engine reference |
+| `artist` | snv | capability:day-action | day.ts×2, sv.ts×1 | SNV-ARTIST-01 (host-choice, r3348) | capability + engine reference |
 | `assassin` | bmr | capability:night-step | bmr.ts×5 | BMR-ASSASSIN-01 (verified, r3273)<br>BMR-ASSASSIN-02 (verified, r3273) | capability + engine reference |
 | `balloonist` | carousel | capability:night-step, capability:information | model/state.ts×2, information.ts×1, information-facts.ts×1 | CAR-BALLOONIST-01 (verified, r3392) | capability + engine reference |
 | `banshee` | carousel | — | night.ts×1 | CAR-BANSHEE-01 (verified, r3395) | engine branch |
@@ -51,7 +51,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `courtier` | bmr | capability:night-step | bmr.ts×3 | BMR-COURTIER-01 (verified, r3299) | capability + engine reference |
 | `devilsadvocate` | bmr | capability:night-step | effects.ts×2, night.ts×1, bmr.ts×1 | BMR-DEVILSADVOCATE-01 (verified, r3278)<br>BMR-DEVILSADVOCATE-03 (verified, r3278)<br>BMR-DEVILSADVOCATE-02 (verified, r3278) | capability + engine reference |
 | `dreamer` | snv | capability:night-step, capability:information | night.ts×1, sv.ts×2, host-choice.ts×1 | SNV-DREAMER-01 (host-choice, r3368) | capability + engine reference |
-| `drunk` | tb | — | model/state.ts×2, effects.ts×2, night.ts×1, day.ts×2, setup.ts×2, information.ts×1, bmr.ts×2, sv.ts×6 | TB-DRUNK-01 (verified, r3271) | engine branch |
+| `drunk` | tb | — | model/state.ts×2, effects.ts×2, night.ts×1, day.ts×2, setup.ts×2, information.ts×1, bmr.ts×2, sv.ts×7 | TB-DRUNK-01 (verified, r3271) | engine branch |
 | `empath` | tb | capability:night-step, capability:information | — | TB-EMPATH-01 (verified, r3197)<br>TB-EMPATH-02 (host-choice, r3197)<br>TB-EMPATH-03 (host-choice, r3197) | capability |
 | `eviltwin` | snv | capability:night-step, capability:information | model/state.ts×1, death.ts×3, setup.ts×3, sv.ts×7, corrections.ts×1 | SNV-EVILTWIN-01 (verified, r3323)<br>SNV-EVILTWIN-02 (verified, r3323)<br>SNV-EVILTWIN-03 (host-choice, r3323)<br>SNV-EVILTWIN-04 (verified, r3323)<br>SNV-EVILTWIN-05 (host-choice, r3323) | capability + engine reference |
 | `exorcist` | bmr | capability:night-step | bmr.ts×3 | BMR-EXORCIST-01 (verified, r3309)<br>BMR-EXORCIST-02 (verified, r3309) | capability + engine reference |
@@ -72,7 +72,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `imp` | tb | capability:night-step, capability:death-trigger | death.ts×2, night.ts×1, becoming.ts×1 | TB-IMP-01 (verified, r3242) | capability + engine reference |
 | `innkeeper` | bmr | capability:night-step | effects.ts×2, night.ts×1 | BMR-INNKEEPER-01 (verified, r3305) | capability + engine reference |
 | `investigator` | tb | capability:night-step, capability:information | setup.ts×2 | TB-INVESTIGATOR-01 (verified, r3194) | capability + engine reference |
-| `juggler` | snv | capability:day-action, capability:night-step | day.ts×5, sv.ts×2 | SNV-JUGGLER-01 (verified, r3347)<br>SNV-JUGGLER-02 (verified, r3347) | capability + engine reference |
+| `juggler` | snv | capability:day-action, capability:night-step | day.ts×5, sv.ts×4 | SNV-JUGGLER-01 (verified, r3347)<br>SNV-JUGGLER-02 (verified, r3347) | capability + engine reference |
 | `klutz` | snv | capability:death-step | sv.ts×7 | SNV-KLUTZ-01 (verified, r3335)<br>SNV-KLUTZ-02 (verified, r3335) | capability + engine reference |
 | `librarian` | tb | capability:night-step, capability:information | setup.ts×4 | TB-LIBRARIAN-01 (verified, r3256) | capability + engine reference |
 | `lilmonsta` | carousel | capability:night-step | night.ts×3, setup.ts×1 | CAR-LILMONSTA-01 (host-choice, r3704) | capability + engine reference |
@@ -105,13 +105,13 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `saint` | tb | capability:win | — | TB-SAINT-01 (verified, r3270)<br>TB-SAINT-02 (verified, r3270) | capability |
 | `savant` | snv | capability:day-action | day.ts×4 | SNV-SAVANT-01 (host-choice, r3356)<br>SNV-SAVANT-02 (host-choice, r3356)<br>SNV-SAVANT-03 (host-choice, r3356)<br>SNV-SAVANT-04 (host-choice, r3356) | capability + engine reference |
 | `scarletwoman` | tb | — | becoming.ts×1 | TB-SCARLETWOMAN-01 (verified, r3267)<br>TB-SCARLETWOMAN-02 (verified, r3267) | engine branch |
-| `seamstress` | snv | capability:night-step | night.ts×1, sv.ts×2 | SNV-SEAMSTRESS-01 (verified, r3354) | capability + engine reference |
+| `seamstress` | snv | capability:night-step | night.ts×1, sv.ts×3 | SNV-SEAMSTRESS-01 (verified, r3354) | capability + engine reference |
 | `shabaloth` | bmr | capability:night-step | night.ts×1, bmr.ts×8 | BMR-SHABALOTH-01 (verified, r3265) | capability + engine reference |
 | `slayer` | tb | capability:day-action | day.ts×2 | TB-SLAYER-01 (verified, r3259) | capability + engine reference |
 | `snakecharmer` | snv | capability:night-step, capability:transformation | sv.ts×4 | SNV-SNAKECHARMER-01 (verified, r3367) | capability + engine reference |
 | `soldier` | tb | — | effects.ts×3 | TB-SOLDIER-01 (verified, r3260) | engine branch |
 | `spy` | tb | capability:night-step, capability:information, capability:adjudication | day.ts×3, setup.ts×4, information-facts.ts×4 | TB-SPY-01 (verified, r3269) | capability + engine reference |
-| `sweetheart` | snv | capability:night-step, capability:death-step | night.ts×2, sv.ts×6 | SNV-SWEETHEART-01 (verified, r3338)<br>SNV-SWEETHEART-02 (verified, r3338) | capability + engine reference |
+| `sweetheart` | snv | capability:night-step, capability:death-step | night.ts×2, sv.ts×7 | SNV-SWEETHEART-01 (verified, r3338)<br>SNV-SWEETHEART-02 (verified, r3338) | capability + engine reference |
 | `tealady` | bmr | — | effects.ts×2 | BMR-TEALADY-01 (verified, r3293) | engine branch |
 | `tinker` | bmr | capability:night-step | day.ts×2, bmr.ts×4 | BMR-TINKER-01 (host-choice, r3282) | capability + engine reference |
 | `towncrier` | snv | capability:night-step, capability:information | sv.ts×1, host-choice.ts×1 | SNV-TOWNCRIER-01 (verified, r3360) | capability + engine reference |

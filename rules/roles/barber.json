@@ -48,6 +48,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Barber swap rejects the same player twice (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "Comrade Demon Barber swaps Pukka after an actual attack: old source's next poison and pending death end (BMR-PUKKA-05, SNV-BARBER-01)"
         }
       ]
     },

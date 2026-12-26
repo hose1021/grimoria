@@ -3156,6 +3156,7 @@ export const browserCases: BrowserCase[] = [
   { name: "artist-vortox", run: artistVortoxWarning, focused: true },
   { name: "savant-visits", run: savantVisitsFromTable, focused: true },
   { name: "juggler-guesses", run: jugglerGuessesFromTable, focused: true },
+  { name: "ability-lifecycle", run: abilityLifecycle, focused: true },
   { name: "sv-demon-prefill", run: svDemonOutcomePrefill, focused: true },
   { name: "cerenovus-privacy", run: cerenovusMadnessStaysPrivate, focused: true },
   { name: "adjudication-persistence", run: adjudicationPersistence, focused: true },
@@ -12198,6 +12199,153 @@ async function jugglerGuessesFromTable() {
   );
   await escapeAndReturnToHost();
   await completeStep();
+}
+
+// #987/#994: actual commands seed the prior history; refreshed Storyteller
+// controls perform the next choice without rewriting that history.
+async function abilityLifecycle() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seed = async (role: "juggler" | "sweetheart") => {
+    const result = await page.evaluate(async (role) => {
+      const { model, engine, store, scripts } = await window.PG_MODULES();
+      const assignment = {
+        "1": role,
+        "2": "sage",
+        "3": "savant",
+        "4": "flowergirl",
+        "5": role === "sweetheart" ? "philosopher" : "barber",
+        "6": "pithag",
+        "7": "fanggu",
+      } as const;
+      const game = model.createGame(7);
+      const runtime = engine.createRuntime();
+      let seq = 0;
+      const run = (
+        type: import("../src/core/model/types.ts").Command["type"],
+        payload: Record<string, unknown> = {},
+      ) => {
+        const r = engine.applyCommand(
+          game,
+          {
+            id: "life-browser-" + ++seq,
+            type,
+            payload,
+            at: "2030-01-01T00:00:00Z",
+          } as import("../src/core/model/types.ts").Command,
+          runtime,
+        );
+        if (r.status !== "allowed") throw new Error(JSON.stringify({ type, payload, r }));
+      };
+      run("bagUpdate", {
+        patch: {
+          script: scripts.sectsAndVioletsScript(),
+          count: 7,
+          resetRoster: true,
+          roles: Object.values(assignment),
+          bluffs: ["clockmaker", "oracle", "mathematician"],
+        },
+      });
+      run("startGame", { options: { assignment } });
+      const finish = (hagRole?: string) => {
+        for (let i = 0; i < 40 && engine.currentStep(game); i++) {
+          const step = engine.currentStep(game)!;
+          if (step.roleId === "pithag")
+            run("completeNightStep", {
+              key: step.key,
+              targetIds: ["1"],
+              roleId: hagRole ?? "pithag",
+            });
+          else if (step.roleId === "fanggu")
+            run("completeNightStep", { key: step.key, targetIds: ["4"], deathIds: [] });
+          else if (step.optional) run("skipStep", { key: step.key });
+          else {
+            const info = engine.infoForStep(game, step);
+            run("completeNightStep", {
+              key: step.key,
+              ...(info.needsChoice ? { given: { kind: info.kind, value: info.options?.[0] } } : {}),
+            });
+          }
+        }
+        if (engine.currentStep(game)) throw new Error("Night did not finish");
+        run("endNight");
+      };
+      finish();
+      if (role === "juggler") {
+        run("jugglerGuess", { actorId: "1", guesses: [{ playerId: "2", roleId: "sage" }] });
+        run("executeByDecision", { playerId: "4" });
+        run("endDay");
+        finish("philosopher");
+        run("endDay");
+        finish("juggler");
+      } else {
+        run("executeByDecision", { playerId: "1" });
+        const death = game.deaths.find((d) => d.playerId === "1")!;
+        run("completeStep", { key: "day-sweetheart:" + death.id, options: { targetIds: ["7"] } });
+        run("endDay");
+        while (engine.currentStep(game)?.roleId === "philosopher") {
+          run("skipStep", { key: engine.currentStep(game)!.key });
+        }
+        if (engine.currentStep(game)?.roleId !== "pithag") throw new Error("Pit-Hag is not next");
+      }
+      return store.replaceState(game);
+    }, role);
+    assert.equal(result.ok, true, JSON.stringify(result));
+    await settled();
+    await route("/table");
+  };
+  await seed("juggler");
+  await openDayHelp();
+  const panel = page.locator('[data-juggler-panel="1"]');
+  await panel.waitFor();
+  assert.match(await panel.locator("[data-juggler-count]").innerText(), /0 \/ 5/);
+  await panel.locator("[data-juggler-target]").selectOption("2");
+  await panel.locator("[data-juggler-role]").selectOption("sage");
+  await panel.locator('[data-act="juggler-guess"]').click();
+  assert.match(await panel.locator("[data-juggler-count]").innerText(), /1 \/ 5/);
+  await escapeAndReturnToHost();
+  await page.reload();
+  await page.waitForSelector(".host");
+  const guess = await page.evaluate(async () => {
+    const { engine, store } = await window.PG_MODULES();
+    const state = store.state;
+    const replay = engine.replay(structuredClone(state.journal));
+    return {
+      day: state.jugglers?.["1"].day,
+      count: state.jugglers?.["1"].guesses.length,
+      replay:
+        replay.ok &&
+        JSON.stringify(engine.canonicalState(replay.state)) ===
+          JSON.stringify(engine.canonicalState(state)),
+    };
+  });
+  assert.deepEqual(guess, { day: 3, count: 1, replay: true });
+  await seed("sweetheart");
+  const drunk = page.locator('[data-seat-open="7"] [data-seat-badge="drunk"]');
+  assert.equal(await drunk.count(), 1);
+  await page.locator('[data-target][data-id="1"]').click();
+  await page.locator('[data-act="complete"]').click();
+  await page.locator("[data-bmr-role]").selectOption("artist");
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  assert.equal(await drunk.count(), 0, "lost Sweetheart no longer causes drunkenness");
+  await page.reload();
+  await page.waitForSelector(".host");
+  const changed = await page.evaluate(async () => {
+    const { engine, store } = await window.PG_MODULES();
+    const state = store.state;
+    const r = engine.replay(structuredClone(state.journal));
+    return {
+      role: state.players["1"].roleId,
+      impaired: engine.isImpaired(state, "7"),
+      replay:
+        r.ok &&
+        JSON.stringify(engine.canonicalState(r.state)) ===
+          JSON.stringify(engine.canonicalState(state)),
+    };
+  });
+  assert.deepEqual(changed, { role: "artist", impaired: false, replay: true });
+  await overflow();
+  await escapeAndReturnToHost();
 }
 
 async function abnormalLedgerNeedsAWake() {

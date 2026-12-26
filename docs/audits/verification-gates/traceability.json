@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "72300b6fcacd5b0916eef94af43989159c1e8ba9",
+  "commit": "e9b9cc13f298084301f8af2c642b6b938f4f6b70",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",
@@ -3826,6 +3826,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Artist reacquired via two legal Pit-Hag changes gets a fresh private question (SNV-ARTIST-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Philosopher who borrowed the Artist can ask the private question (SNV-ARTIST-01)"
         },
@@ -3879,6 +3883,10 @@
         "SNV-ARTIST-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Artist reacquired via two legal Pit-Hag changes gets a fresh private question (SNV-ARTIST-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Philosopher who borrowed the Artist can ask the private question (SNV-ARTIST-01)"
@@ -3934,6 +3942,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Artist reacquired via two legal Pit-Hag changes gets a fresh private question (SNV-ARTIST-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Philosopher who borrowed the Artist can ask the private question (SNV-ARTIST-01)"
         },
@@ -3987,6 +3999,10 @@
         "SNV-ARTIST-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Artist reacquired via two legal Pit-Hag changes gets a fresh private question (SNV-ARTIST-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Philosopher who borrowed the Artist can ask the private question (SNV-ARTIST-01)"
@@ -4042,6 +4058,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Artist reacquired via two legal Pit-Hag changes gets a fresh private question (SNV-ARTIST-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Philosopher who borrowed the Artist can ask the private question (SNV-ARTIST-01)"
         },
@@ -4095,6 +4115,10 @@
         "SNV-ARTIST-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Artist reacquired via two legal Pit-Hag changes gets a fresh private question (SNV-ARTIST-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Philosopher who borrowed the Artist can ask the private question (SNV-ARTIST-01)"
@@ -4554,6 +4578,10 @@
           "name": "the Barber host can choose either living Demon but cannot swap a different Demon (SNV-BARBER-01)"
         },
         {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "Comrade Demon Barber swaps Pukka after an actual attack: old source's next poison and pending death end (BMR-PUKKA-05, SNV-BARBER-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Barber pair with a dead Demon recorded before the pair gate still swaps and replays (SNV-BARBER-01)"
         },
@@ -4624,6 +4652,10 @@
         {
           "file": "src/application/read-models/table.test.ts",
           "name": "the Barber host can choose either living Demon but cannot swap a different Demon (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "Comrade Demon Barber swaps Pukka after an actual attack: old source's next poison and pending death end (BMR-PUKKA-05, SNV-BARBER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -4698,6 +4730,10 @@
           "name": "the Barber host can choose either living Demon but cannot swap a different Demon (SNV-BARBER-01)"
         },
         {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "Comrade Demon Barber swaps Pukka after an actual attack: old source's next poison and pending death end (BMR-PUKKA-05, SNV-BARBER-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Barber pair with a dead Demon recorded before the pair gate still swaps and replays (SNV-BARBER-01)"
         },
@@ -4768,6 +4804,10 @@
         {
           "file": "src/application/read-models/table.test.ts",
           "name": "the Barber host can choose either living Demon but cannot swap a different Demon (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "Comrade Demon Barber swaps Pukka after an actual attack: old source's next poison and pending death end (BMR-PUKKA-05, SNV-BARBER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -4842,6 +4882,10 @@
           "name": "the Barber host can choose either living Demon but cannot swap a different Demon (SNV-BARBER-01)"
         },
         {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "Comrade Demon Barber swaps Pukka after an actual attack: old source's next poison and pending death end (BMR-PUKKA-05, SNV-BARBER-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Barber pair with a dead Demon recorded before the pair gate still swaps and replays (SNV-BARBER-01)"
         },
@@ -4914,6 +4958,10 @@
           "name": "the Barber host can choose either living Demon but cannot swap a different Demon (SNV-BARBER-01)"
         },
         {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "Comrade Demon Barber swaps Pukka after an actual attack: old source's next poison and pending death end (BMR-PUKKA-05, SNV-BARBER-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Barber pair with a dead Demon recorded before the pair gate still swaps and replays (SNV-BARBER-01)"
         },
@@ -4984,6 +5032,10 @@
         {
           "file": "src/application/read-models/table.test.ts",
           "name": "the Barber host can choose either living Demon but cannot swap a different Demon (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "Comrade Demon Barber swaps Pukka after an actual attack: old source's next poison and pending death end (BMR-PUKKA-05, SNV-BARBER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -10620,6 +10672,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "a revived Sweetheart loses its old drunk at a genuine Fang Gu jump (SNV-SWEETHEART-01, SNV-FANGGU-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a first Outsider death makes the Outsider the new Fang Gu and kills the old Demon (SNV-FANGGU-01)"
         },
@@ -10671,6 +10727,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "a revived Sweetheart loses its old drunk at a genuine Fang Gu jump (SNV-SWEETHEART-01, SNV-FANGGU-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a first Outsider death makes the Outsider the new Fang Gu and kills the old Demon (SNV-FANGGU-01)"
         },
@@ -10721,6 +10781,10 @@
         "SNV-FANGGU-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "a revived Sweetheart loses its old drunk at a genuine Fang Gu jump (SNV-SWEETHEART-01, SNV-FANGGU-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a first Outsider death makes the Outsider the new Fang Gu and kills the old Demon (SNV-FANGGU-01)"
@@ -10803,6 +10867,10 @@
         "SNV-FANGGU-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "a revived Sweetheart loses its old drunk at a genuine Fang Gu jump (SNV-SWEETHEART-01, SNV-FANGGU-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a first Outsider death makes the Outsider the new Fang Gu and kills the old Demon (SNV-FANGGU-01)"
@@ -16032,6 +16100,14 @@
           "name": "Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)"
         },
         {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Juggler reacquired with new first day retains the recorded earlier guess but may guess again (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Juggler's newly acquired first day cannot be postponed (SNV-JUGGLER-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a borrowed Juggler who learned zero cannot submit more guesses the next day (SNV-JUGGLER-01)"
         },
@@ -16123,6 +16199,14 @@
         {
           "file": "src/application/store/create-game-store.test.ts",
           "name": "Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Juggler reacquired with new first day retains the recorded earlier guess but may guess again (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Juggler's newly acquired first day cannot be postponed (SNV-JUGGLER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -16221,6 +16305,14 @@
           "name": "Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)"
         },
         {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Juggler reacquired with new first day retains the recorded earlier guess but may guess again (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Juggler's newly acquired first day cannot be postponed (SNV-JUGGLER-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a borrowed Juggler who learned zero cannot submit more guesses the next day (SNV-JUGGLER-01)"
         },
@@ -16311,6 +16403,14 @@
         {
           "file": "src/application/store/create-game-store.test.ts",
           "name": "Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Juggler reacquired with new first day retains the recorded earlier guess but may guess again (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Juggler's newly acquired first day cannot be postponed (SNV-JUGGLER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -16405,6 +16505,14 @@
           "name": "Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)"
         },
         {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Juggler reacquired with new first day retains the recorded earlier guess but may guess again (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Juggler's newly acquired first day cannot be postponed (SNV-JUGGLER-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a borrowed Juggler who learned zero cannot submit more guesses the next day (SNV-JUGGLER-01)"
         },
@@ -16495,6 +16603,14 @@
         {
           "file": "src/application/store/create-game-store.test.ts",
           "name": "Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Juggler reacquired with new first day retains the recorded earlier guess but may guess again (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Juggler's newly acquired first day cannot be postponed (SNV-JUGGLER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -27263,6 +27379,10 @@
           "name": "a mixed-script Seamstress ignores the registration of an impaired registrant (SNV-SEAMSTRESS-01, TB-RECLUSE-02)"
         },
         {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Seamstress reacquired after a true role change has a fresh once-per-game wake (SNV-SEAMSTRESS-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Seamstress learns whether two players share an alignment once per game (SNV-SEAMSTRESS-01)"
         }
@@ -27309,6 +27429,10 @@
         {
           "file": "src/core/engine/mixed.test.ts",
           "name": "a mixed-script Seamstress ignores the registration of an impaired registrant (SNV-SEAMSTRESS-01, TB-RECLUSE-02)"
+        },
+        {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Seamstress reacquired after a true role change has a fresh once-per-game wake (SNV-SEAMSTRESS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -27359,6 +27483,10 @@
           "name": "a mixed-script Seamstress ignores the registration of an impaired registrant (SNV-SEAMSTRESS-01, TB-RECLUSE-02)"
         },
         {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Seamstress reacquired after a true role change has a fresh once-per-game wake (SNV-SEAMSTRESS-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Seamstress learns whether two players share an alignment once per game (SNV-SEAMSTRESS-01)"
         }
@@ -27405,6 +27533,10 @@
         {
           "file": "src/core/engine/mixed.test.ts",
           "name": "a mixed-script Seamstress ignores the registration of an impaired registrant (SNV-SEAMSTRESS-01, TB-RECLUSE-02)"
+        },
+        {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Seamstress reacquired after a true role change has a fresh once-per-game wake (SNV-SEAMSTRESS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -27455,6 +27587,10 @@
           "name": "a mixed-script Seamstress ignores the registration of an impaired registrant (SNV-SEAMSTRESS-01, TB-RECLUSE-02)"
         },
         {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Seamstress reacquired after a true role change has a fresh once-per-game wake (SNV-SEAMSTRESS-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Seamstress learns whether two players share an alignment once per game (SNV-SEAMSTRESS-01)"
         }
@@ -27501,6 +27637,10 @@
         {
           "file": "src/core/engine/mixed.test.ts",
           "name": "a mixed-script Seamstress ignores the registration of an impaired registrant (SNV-SEAMSTRESS-01, TB-RECLUSE-02)"
+        },
+        {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Seamstress reacquired after a true role change has a fresh once-per-game wake (SNV-SEAMSTRESS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -29912,6 +30052,26 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "a new healthy borrow of an older saved Sweetheart suspends only from the new command (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "a revived Sweetheart loses its old drunk at a genuine Fang Gu jump (SNV-SWEETHEART-01, SNV-FANGGU-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "changing a dead Sweetheart to a different role ends that source's death drunk (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "dead Sweetheart ongoing drunk suspends under current healthy Philosopher and resumes on recovery (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "imported old Sweetheart replays through store undo redo and reload with its source bytes untouched (SNV-SWEETHEART-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a daytime Sweetheart choice is required before the Demon wakes (SNV-SWEETHEART-01)"
         },
@@ -29967,6 +30127,26 @@
         "SNV-SWEETHEART-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "a new healthy borrow of an older saved Sweetheart suspends only from the new command (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "a revived Sweetheart loses its old drunk at a genuine Fang Gu jump (SNV-SWEETHEART-01, SNV-FANGGU-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "changing a dead Sweetheart to a different role ends that source's death drunk (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "dead Sweetheart ongoing drunk suspends under current healthy Philosopher and resumes on recovery (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "imported old Sweetheart replays through store undo redo and reload with its source bytes untouched (SNV-SWEETHEART-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a daytime Sweetheart choice is required before the Demon wakes (SNV-SWEETHEART-01)"
@@ -30024,6 +30204,26 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "a new healthy borrow of an older saved Sweetheart suspends only from the new command (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "a revived Sweetheart loses its old drunk at a genuine Fang Gu jump (SNV-SWEETHEART-01, SNV-FANGGU-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "changing a dead Sweetheart to a different role ends that source's death drunk (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "dead Sweetheart ongoing drunk suspends under current healthy Philosopher and resumes on recovery (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "imported old Sweetheart replays through store undo redo and reload with its source bytes untouched (SNV-SWEETHEART-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a daytime Sweetheart choice is required before the Demon wakes (SNV-SWEETHEART-01)"
         },
@@ -30080,6 +30280,26 @@
         "SNV-SWEETHEART-02"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "a new healthy borrow of an older saved Sweetheart suspends only from the new command (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "a revived Sweetheart loses its old drunk at a genuine Fang Gu jump (SNV-SWEETHEART-01, SNV-FANGGU-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "changing a dead Sweetheart to a different role ends that source's death drunk (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "dead Sweetheart ongoing drunk suspends under current healthy Philosopher and resumes on recovery (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "imported old Sweetheart replays through store undo redo and reload with its source bytes untouched (SNV-SWEETHEART-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a daytime Sweetheart choice is required before the Demon wakes (SNV-SWEETHEART-01)"
@@ -38472,6 +38692,14 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Pukka poisons the new target before the previous victim dies (BMR-PUKKA-02, BMR-PUKKA-05, BMR-PUKKA-07)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "an actual role correction replacing Pukka cannot reactivate its old poison or delayed death on reacquisition (BMR-PUKKA-05)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "Comrade Demon Barber swaps Pukka after an actual attack: old source's next poison and pending death end (BMR-PUKKA-05, SNV-BARBER-01)"
         }
       ],
       "source": "registry"
@@ -39504,6 +39732,10 @@
         {
           "file": "src/core/roles/artist/role.test.ts",
           "name": "the Artist day action validates the private exchange before spending the question (SNV-ARTIST-01)"
+        },
+        {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Artist reacquired via two legal Pit-Hag changes gets a fresh private question (SNV-ARTIST-01)"
         }
       ],
       "source": "registry"
@@ -39553,6 +39785,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Barber swap rejects the same player twice (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "Comrade Demon Barber swaps Pukka after an actual attack: old source's next poison and pending death end (BMR-PUKKA-05, SNV-BARBER-01)"
         }
       ],
       "source": "registry"
@@ -40019,6 +40255,10 @@
         {
           "file": "src/core/roles/fanggu/role.test.ts",
           "name": "the Fang Gu's step resolves to nothing, healthy or impaired: the host marks the death on the outcome (SNV-FANGGU-01, SNV-FANGGU-04)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "a revived Sweetheart loses its old drunk at a genuine Fang Gu jump (SNV-SWEETHEART-01, SNV-FANGGU-01)"
         }
       ],
       "source": "registry"
@@ -40242,6 +40482,14 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Philosopher borrowing Juggler on night two learns their own count on night three (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Juggler reacquired with new first day retains the recorded earlier guess but may guess again (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Juggler's newly acquired first day cannot be postponed (SNV-JUGGLER-01)"
         }
       ],
       "source": "registry"
@@ -40959,6 +41207,10 @@
         {
           "file": "src/core/engine/mixed.test.ts",
           "name": "a mixed-script Seamstress ignores the registration of an impaired registrant (SNV-SEAMSTRESS-01, TB-RECLUSE-02)"
+        },
+        {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Seamstress reacquired after a true role change has a fresh once-per-game wake (SNV-SEAMSTRESS-01)"
         }
       ],
       "source": "registry"
@@ -41041,6 +41293,26 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a daytime Sweetheart choice is required before the Demon wakes (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "changing a dead Sweetheart to a different role ends that source's death drunk (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "dead Sweetheart ongoing drunk suspends under current healthy Philosopher and resumes on recovery (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "a new healthy borrow of an older saved Sweetheart suspends only from the new command (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "a revived Sweetheart loses its old drunk at a genuine Fang Gu jump (SNV-SWEETHEART-01, SNV-FANGGU-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "imported old Sweetheart replays through store undo redo and reload with its source bytes untouched (SNV-SWEETHEART-01)"
         }
       ],
       "source": "registry"
