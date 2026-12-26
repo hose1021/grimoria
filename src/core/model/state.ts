@@ -879,6 +879,24 @@ function validateStateStructure(value: unknown): string[] {
             ),
         "Invalid Juggler acquisition day: " + id,
       );
+    if (object(player.used)) {
+      for (const key of ["catGrandchildId", "catHerringId"])
+        if (player.used[key] !== undefined)
+          check(ref(player.used[key]), "Invalid acquired setup seat: " + id);
+      if (player.used.catGrandchildDeathsSeen !== undefined)
+        check(
+          Number.isInteger(player.used.catGrandchildDeathsSeen) &&
+            Number(player.used.catGrandchildDeathsSeen) >= 0 &&
+            Number(player.used.catGrandchildDeathsSeen) <=
+              (Array.isArray(value.deaths) ? value.deaths.length : 0),
+          "Invalid acquired Grandmother cursor: " + id,
+        );
+      if (player.used.catFortuneFresh !== undefined)
+        check(
+          typeof player.used.catFortuneFresh === "boolean",
+          "Invalid acquired Fortune Teller marker: " + id,
+        );
+    }
     check(player.roleId === null || inScript(player.roleId), "Invalid role: " + id);
     check(player.shownRoleId === null || inScript(player.shownRoleId), "Invalid role: " + id);
     check(player.butlerMasterId == null || ref(player.butlerMasterId), "Invalid Butler master.");

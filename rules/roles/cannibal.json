@@ -16,6 +16,26 @@
         {
           "file": "src/core/engine/catfishing.test.ts",
           "name": "a Pit-Hag-created Widow and Cannibal's borrowed Widow resolve their fresh first wake in Catfishing (CAR-WIDOW-01, CAR-WIDOW-02, CAR-CANNIBAL-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "Catfishing Cannibal gains native Chef wake after the execution (#993) (CAR-CANNIBAL-01, TB-CHEF-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "Catfishing Cannibal receives a fresh Red Herring, and its recurring wake stays private (#993) (CAR-CANNIBAL-01, CAR-CANNIBAL-03, TB-FORTUNETELLER-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "Catfishing Cannibal with Grandmother's power only dies when its own chosen child is killed by the Demon (#993) (CAR-CANNIBAL-01, BMR-GRANDMOTHER-01, BMR-GRANDMOTHER-02)"
+        },
+        {
+          "file": "src/core/engine/catfishing-borrowed-death.test.ts",
+          "name": "Catfishing Cannibal borrowing Ravenkeeper wakes when killed at night (#995) (CAR-CANNIBAL-01, CAR-CANNIBAL-03, TB-RAVENKEEPER-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-borrowed-death.test.ts",
+          "name": "Catfishing Cannibal borrowing Sweetheart resolves its own death drunkenness (#995) (CAR-CANNIBAL-01, CAR-CANNIBAL-03, SNV-SWEETHEART-01)"
         }
       ]
     },
@@ -48,6 +68,22 @@
         {
           "file": "src/core/engine/catfishing.test.ts",
           "name": "the Cannibal's gained ability stays private and the host resolves edge cases (CAR-CANNIBAL-03)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "Catfishing Cannibal receives a fresh Red Herring, and its recurring wake stays private (#993) (CAR-CANNIBAL-01, CAR-CANNIBAL-03, TB-FORTUNETELLER-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "a loaded old borrowed Fortune Teller wake hides the borrowed role in the current player card without mutating its journal (CAR-CANNIBAL-03, TB-FORTUNETELLER-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-borrowed-death.test.ts",
+          "name": "Catfishing Cannibal borrowing Ravenkeeper wakes when killed at night (#995) (CAR-CANNIBAL-01, CAR-CANNIBAL-03, TB-RAVENKEEPER-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-borrowed-death.test.ts",
+          "name": "Catfishing Cannibal borrowing Sweetheart resolves its own death drunkenness (#995) (CAR-CANNIBAL-01, CAR-CANNIBAL-03, SNV-SWEETHEART-01)"
         }
       ]
     }

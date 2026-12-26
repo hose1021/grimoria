@@ -268,10 +268,14 @@ test("a migrated information role keeps the references of its setup and its quer
   const fortuneteller = roleModules().find((candidate) => candidate.id === "fortuneteller");
   assert.ok(fortuneteller);
   assert.deepEqual(fortuneteller.declares, ["capability:night-step", "capability:information"]);
-  // The red herring is checked and chosen in setup, and the exported query
-  // resolves the module's capability; the night completion and the
-  // information path of a step no longer name the role.
-  assert.deepEqual(engineLocations("fortuneteller"), ["setup.ts×3", "information.ts×1"]);
+  // Initial setup and the exported query remain; native Catfishing adds
+  // explicit acquired-herring completion and per-holder information facts.
+  assert.deepEqual(engineLocations("fortuneteller"), [
+    "night.ts×2",
+    "setup.ts×3",
+    "information.ts×1",
+    "information-facts.ts×1",
+  ]);
   assert.equal(
     ownerOf(fortuneteller, engineLocations("fortuneteller")),
     "capability + engine reference",
@@ -283,8 +287,8 @@ test("a migrated information role whose query stays keeps that one reference", (
   assert.ok(chef);
   assert.deepEqual(chef.declares, ["capability:night-step", "capability:information"]);
   // The count, the legal range and the step shape come from the module. The
-  // exported count query resolves the module; nothing else names the role.
-  assert.deepEqual(engineLocations("chef"), ["information.ts×1"]);
+  // exported count query and native acquired-information path name the role.
+  assert.deepEqual(engineLocations("chef"), ["information.ts×3"]);
   assert.equal(ownerOf(chef, engineLocations("chef")), "capability + engine reference");
 });
 
@@ -302,9 +306,9 @@ test("a role woken by its own death keeps the references of that wake, not of th
   const ravenkeeper = roleModules().find((candidate) => candidate.id === "ravenkeeper");
   assert.ok(ravenkeeper);
   assert.deepEqual(ravenkeeper.declares, ["capability:night-step", "capability:information"]);
-  // The step inserted on the night of the death still names the role; the
-  // information path and the completion of the step do not.
-  assert.deepEqual(engineLocations("ravenkeeper"), ["night.ts×4"]);
+  // The ordinary step and native Cannibal borrowed death wake name the role;
+  // the information path and the completion of the step do not.
+  assert.deepEqual(engineLocations("ravenkeeper"), ["night.ts×5"]);
   assert.equal(
     ownerOf(ravenkeeper, engineLocations("ravenkeeper")),
     "capability + engine reference",
@@ -316,13 +320,13 @@ test("a role whose answer is prepared in setup keeps the references of setup, no
   for (const [id, locations] of [
     ["washerwoman", ["setup.ts×3"]],
     ["librarian", ["setup.ts×4"]],
-    ["investigator", ["setup.ts×2"]],
+    ["investigator", ["night.ts×2", "setup.ts×2", "information.ts×1"]],
   ] as const) {
     const module = facts.find((candidate) => candidate.id === id);
     assert.ok(module, id);
     assert.deepEqual(module.declares, ["capability:night-step", "capability:information"], id);
     // The check and the choice of the prepared answer are setup and still name
-    // the role; the night completion and the information path do not.
+    // the role; native acquired Investigator also names completion and information.
     assert.deepEqual(engineLocations(id), locations, id);
     assert.equal(ownerOf(module, engineLocations(id)), "capability + engine reference", id);
   }

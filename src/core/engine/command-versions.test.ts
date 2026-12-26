@@ -37,6 +37,8 @@ import {
   PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION,
   BMR_AUDIT_COMBINED_RULESET_VERSION,
   ABILITY_LIFECYCLE_RULESET_VERSION,
+  CATFISHING_ACQUISITION_RULESET_VERSION,
+  nativeCatfishingAcquisition,
   resetsReacquiredSvAbility,
   clearsPersistentAbilityOnLoss,
   usesBmrGoonAttackPrefix,
@@ -332,7 +334,7 @@ test("the outcome rule is the only new behavior the reveal identity does not hav
 });
 
 test("the command-contract identity is the only one that enforces the four audited contracts", () => {
-  assert.equal(RULESET_VERSION, ABILITY_LIFECYCLE_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, CATFISHING_ACQUISITION_RULESET_VERSION);
   assert.equal(enforcesSvCommandContracts(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
   assert.equal(enforcesSvCommandContracts(undefined), true, "a direct call uses the current rule");
   assert.equal(requiresSweetheartDeathChoice(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
@@ -379,7 +381,7 @@ test("the reveal writer freezes a card only under the identity that introduced t
 });
 
 test("the split identities compose: a new game gets both fixes, each older journal keeps one", () => {
-  assert.equal(RULESET_VERSION, ABILITY_LIFECYCLE_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, CATFISHING_ACQUISITION_RULESET_VERSION);
   assert.notEqual(TOKEN_REVEALS_RULESET_VERSION, SV_COMMAND_CONTRACTS_RULESET_VERSION);
   for (const version of [undefined, SV_COMMAND_CONTRACTS_RULESET_VERSION]) {
     assert.equal(queuesTokenReveals(version), true, "token reveals for " + version);
@@ -420,7 +422,7 @@ test("a journal recorded under either current identity replays deterministically
 });
 
 test("the full identity turns on every merged fix, and the released identities turn them off", () => {
-  assert.equal(RULESET_VERSION, ABILITY_LIFECYCLE_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, CATFISHING_ACQUISITION_RULESET_VERSION);
   const everyFix = [
     ...MERGED_FEATURES,
     enforcesSvCommandContracts,
@@ -467,7 +469,7 @@ test("safe-from-Demon protection is on only for the new identity and direct call
   assert.equal(keepsMonkProtectedVigormortisChoices(PUKKA_PROTECTED_POISON_RULESET_VERSION), true);
   assert.equal(keepsMonkProtectedVigormortisChoices(DEMON_PROTECTION_RULESET_VERSION), false);
   assert.equal(keepsMonkProtectedVigormortisChoices(HARPY_MADNESS_RULESET_VERSION), false);
-  assert.equal(RULESET_VERSION, ABILITY_LIFECYCLE_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, CATFISHING_ACQUISITION_RULESET_VERSION);
   assert.equal(PUKKA_PROTECTED_POISON_RULESET_VERSION, "tb-bmr-snv-2026-12-16.2");
 });
 
@@ -495,7 +497,8 @@ test("only new commands demand a false Bounty Hunter seat under Vortox", () => {
         version === SOBER_INFORMATION_RULESET_VERSION ||
         version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
         version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-        version === ABILITY_LIFECYCLE_RULESET_VERSION,
+        version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+        version === CATFISHING_ACQUISITION_RULESET_VERSION,
       version,
     );
   }
@@ -572,6 +575,7 @@ test("the Goon alignment card is enabled from .17, but not .16 or earlier rule i
         version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
         version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
         version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+        version === CATFISHING_ACQUISITION_RULESET_VERSION ||
         BRANCH_IDENTITIES.includes(version),
       version,
     );
@@ -612,6 +616,7 @@ test("the Moonchild limit starts at .18 and stays enabled today", () => {
         version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
         version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
         version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+        version === CATFISHING_ACQUISITION_RULESET_VERSION ||
         BRANCH_IDENTITIES.includes(version),
       version,
     );
@@ -650,6 +655,7 @@ test("the returned Godfather card is gated to the new identity", () => {
         version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
         version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
         version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+        version === CATFISHING_ACQUISITION_RULESET_VERSION ||
         BRANCH_IDENTITIES.includes(version),
       version,
     );
@@ -709,6 +715,7 @@ test("the registered-dead nominator check stays enabled for later rulesets", () 
         version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
         version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
         version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+        version === CATFISHING_ACQUISITION_RULESET_VERSION ||
         BRANCH_IDENTITIES.includes(version),
       version,
     );
@@ -751,6 +758,7 @@ test("journals retain their recorded Mayor, Minstrel, Savant and Juggler behavio
     [PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION, [true, true, true, true]],
     [BMR_AUDIT_COMBINED_RULESET_VERSION, [true, true, true, true]],
     [ABILITY_LIFECYCLE_RULESET_VERSION, [true, true, true, true]],
+    [CATFISHING_ACQUISITION_RULESET_VERSION, [true, true, true, true]],
   ]);
   const predicates = [
     resolvesSvMayorRedirect,
@@ -800,7 +808,8 @@ test("Al-Hadikhia preserves both target-only and pre-impairment journals without
         version === SOBER_INFORMATION_RULESET_VERSION ||
         version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
         version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-        version === ABILITY_LIFECYCLE_RULESET_VERSION,
+        version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+        version === CATFISHING_ACQUISITION_RULESET_VERSION,
     );
   }
 });
@@ -838,7 +847,8 @@ test("mixed replacement order is gated independently and retains the protection 
         version === SOBER_INFORMATION_RULESET_VERSION ||
         version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
         version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-        version === ABILITY_LIFECYCLE_RULESET_VERSION,
+        version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+        version === CATFISHING_ACQUISITION_RULESET_VERSION,
       version,
     );
   }
@@ -869,7 +879,8 @@ test("only the new identity distinguishes additional Pit-Hag deaths, retaining e
         version === SOBER_INFORMATION_RULESET_VERSION ||
         version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
         version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-        version === ABILITY_LIFECYCLE_RULESET_VERSION,
+        version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+        version === CATFISHING_ACQUISITION_RULESET_VERSION,
     );
   }
   assert.equal(protectsFromDemonHarm(RULESET_VERSION), true);
@@ -898,14 +909,15 @@ test("only new commands require the previous Balloonist type under a Vortox", ()
         version === SOBER_INFORMATION_RULESET_VERSION ||
         version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
         version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-        version === ABILITY_LIFECYCLE_RULESET_VERSION,
+        version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+        version === CATFISHING_ACQUISITION_RULESET_VERSION,
       version,
     );
   }
 });
 
 test("only current commands ask who killed a created Demon's target", () => {
-  assert.equal(RULESET_VERSION, ABILITY_LIFECYCLE_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, CATFISHING_ACQUISITION_RULESET_VERSION);
   for (const version of [...SUPPORTED_RULESET_VERSIONS, undefined]) {
     assert.equal(
       requiresCreatedDemonSource(version),
@@ -924,7 +936,8 @@ test("only current commands ask who killed a created Demon's target", () => {
         version === SOBER_INFORMATION_RULESET_VERSION ||
         version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
         version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-        version === ABILITY_LIFECYCLE_RULESET_VERSION,
+        version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+        version === CATFISHING_ACQUISITION_RULESET_VERSION,
       version,
     );
   }
@@ -949,7 +962,8 @@ test("only current commands refuse to skip Lil' Monsta's holder choice", () => {
         version === SOBER_INFORMATION_RULESET_VERSION ||
         version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
         version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-        version === ABILITY_LIFECYCLE_RULESET_VERSION,
+        version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+        version === CATFISHING_ACQUISITION_RULESET_VERSION,
       version,
     );
   }
@@ -972,7 +986,8 @@ test("only new commands require the initial Lil' Monsta holder to neighbor the M
         version === SOBER_INFORMATION_RULESET_VERSION ||
         version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
         version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-        version === ABILITY_LIFECYCLE_RULESET_VERSION,
+        version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+        version === CATFISHING_ACQUISITION_RULESET_VERSION,
     );
   }
 });
@@ -1012,7 +1027,8 @@ test("the cumulative Widow fix preserves earlier identities and rejects the isol
         version === SOBER_INFORMATION_RULESET_VERSION ||
         version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
         version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-        version === ABILITY_LIFECYCLE_RULESET_VERSION,
+        version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+        version === CATFISHING_ACQUISITION_RULESET_VERSION,
       version,
     );
   assert.equal(SUPPORTED_RULESET_VERSIONS.has("tb-bmr-snv-2026-12-25.3"), false);
@@ -1044,7 +1060,8 @@ test("the cumulative Cannibal fix preserves earlier identities and rejects the i
         version === SOBER_INFORMATION_RULESET_VERSION ||
         version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
         version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-        version === ABILITY_LIFECYCLE_RULESET_VERSION,
+        version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+        version === CATFISHING_ACQUISITION_RULESET_VERSION,
       version,
     );
   assert.equal(SUPPORTED_RULESET_VERSIONS.has("tb-bmr-snv-2026-12-25.4"), false);
@@ -1075,7 +1092,8 @@ test("the cumulative Sentinel fix preserves prior identities and refuses the iso
         version === SOBER_INFORMATION_RULESET_VERSION ||
         version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
         version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-        version === ABILITY_LIFECYCLE_RULESET_VERSION,
+        version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+        version === CATFISHING_ACQUISITION_RULESET_VERSION,
       version,
     );
   assert.equal(SUPPORTED_RULESET_VERSIONS.has("tb-bmr-snv-2026-12-25.5"), false);
@@ -1108,7 +1126,8 @@ test("the cumulative Widow source-loss ruleset rejects the isolated .7, .16 and 
         version === SOBER_INFORMATION_RULESET_VERSION ||
         version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
         version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-        version === ABILITY_LIFECYCLE_RULESET_VERSION,
+        version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+        version === CATFISHING_ACQUISITION_RULESET_VERSION,
       version,
     );
   assert.equal(clearsWidowPoisonOnAbilityLoss(undefined), true);
@@ -1143,7 +1162,8 @@ test("cumulative Revolutionary gate preserves every predecessor and rejects isol
         version === SOBER_INFORMATION_RULESET_VERSION ||
         version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
         version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-        version === ABILITY_LIFECYCLE_RULESET_VERSION,
+        version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+        version === CATFISHING_ACQUISITION_RULESET_VERSION,
       version,
     );
   assert.equal(supportsRevolutionary(undefined), true);
@@ -1173,7 +1193,8 @@ test("only the cumulative acquired Widow ruleset adds the new first wake", () =>
         version === SOBER_INFORMATION_RULESET_VERSION ||
         version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
         version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-        version === ABILITY_LIFECYCLE_RULESET_VERSION,
+        version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+        version === CATFISHING_ACQUISITION_RULESET_VERSION,
       version,
     );
   assert.equal(wakesAcquiredWidow(undefined), true);
@@ -1187,7 +1208,8 @@ test("only the cumulative BMR first-death ruleset resolves automatic first-death
         version === SOBER_INFORMATION_RULESET_VERSION ||
         version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
         version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-        version === ABILITY_LIFECYCLE_RULESET_VERSION,
+        version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+        version === CATFISHING_ACQUISITION_RULESET_VERSION,
       version,
     );
   }
@@ -1206,7 +1228,8 @@ test("the cumulative information, execution and Mayor redirect contracts activat
         version === SOBER_INFORMATION_RULESET_VERSION ||
           version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
           version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-          version === ABILITY_LIFECYCLE_RULESET_VERSION,
+          version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+          version === CATFISHING_ACQUISITION_RULESET_VERSION,
         version,
       );
     }
@@ -1220,7 +1243,8 @@ test("only the new cumulative identity adds ordinary Pit-Hag arbitrary deaths to
       allowsAllPitHagDemonOutcomes(version),
       version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
         version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-        version === ABILITY_LIFECYCLE_RULESET_VERSION,
+        version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+        version === CATFISHING_ACQUISITION_RULESET_VERSION,
       version,
     );
   assert.equal(allowsAllPitHagDemonOutcomes(undefined), true);
@@ -1237,7 +1261,8 @@ test("only the cumulative BMR audit identity enables ordered attacks, fresh revi
       assert.equal(
         predicate(version),
         version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-          version === ABILITY_LIFECYCLE_RULESET_VERSION,
+          version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+          version === CATFISHING_ACQUISITION_RULESET_VERSION,
         version,
       );
     assert.equal(predicate(undefined), true);
@@ -1247,9 +1272,26 @@ test("only the cumulative BMR audit identity enables ordered attacks, fresh revi
 test("only the cumulative ability lifecycle identity resets genuine acquisition and clears truly lost sources", () => {
   for (const gate of [resetsReacquiredSvAbility, clearsPersistentAbilityOnLoss]) {
     for (const version of SUPPORTED_RULESET_VERSIONS)
-      assert.equal(gate(version), version === ABILITY_LIFECYCLE_RULESET_VERSION, version);
+      assert.equal(
+        gate(version),
+        version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+          version === CATFISHING_ACQUISITION_RULESET_VERSION,
+        version,
+      );
     assert.equal(gate(undefined), true);
     assert.equal(gate("local-ability-lifecycle-never-publish"), false);
   }
   assert.equal(SUPPORTED_RULESET_VERSIONS.has("local-ability-lifecycle-never-publish"), false);
+});
+
+test("native Catfishing acquisition is only enabled in the cumulative .26.6 identity", () => {
+  for (const version of SUPPORTED_RULESET_VERSIONS)
+    assert.equal(
+      nativeCatfishingAcquisition(version),
+      version === CATFISHING_ACQUISITION_RULESET_VERSION,
+      version,
+    );
+  assert.equal(nativeCatfishingAcquisition(undefined), true);
+  assert.equal(nativeCatfishingAcquisition("local-catfishing-acquisition-never-publish"), false);
+  assert.equal(SUPPORTED_RULESET_VERSIONS.has("local-catfishing-acquisition-never-publish"), false);
 });

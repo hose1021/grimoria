@@ -60,6 +60,10 @@
         {
           "file": "src/core/roles/ravenkeeper/role.test.ts",
           "name": "the Ravenkeeper has no answer before a player is chosen (TB-RAVENKEEPER-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-borrowed-death.test.ts",
+          "name": "Catfishing Cannibal borrowing Ravenkeeper wakes when killed at night (#995) (CAR-CANNIBAL-01, CAR-CANNIBAL-03, TB-RAVENKEEPER-01)"
         }
       ]
     }

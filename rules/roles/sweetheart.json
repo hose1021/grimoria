@@ -52,6 +52,10 @@
         {
           "file": "src/core/engine/persistent-source-loss.test.ts",
           "name": "imported old Sweetheart replays through store undo redo and reload with its source bytes untouched (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-borrowed-death.test.ts",
+          "name": "Catfishing Cannibal borrowing Sweetheart resolves its own death drunkenness (#995) (CAR-CANNIBAL-01, CAR-CANNIBAL-03, SNV-SWEETHEART-01)"
         }
       ]
     },

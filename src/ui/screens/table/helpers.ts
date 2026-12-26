@@ -19,6 +19,7 @@ import {
 import type { GameState, NightStep, Player, Role, RoleId } from "../../../core/model/types.ts";
 import {
   abnormalLedgerConsumer,
+  masksLegacyCatfishingBorrowedRole,
   amnesiacProjections,
   artistProjection,
   alsaahirProjection,
@@ -328,7 +329,16 @@ export function cardRoleId(player: Player | null | undefined): string | null {
  * The role a night step card names: a Cannibal or Philosopher acting with a
  * borrowed ability shows that ability, not their printed character.
  */
-export function stepCardRoleId(player: Player | null | undefined, step: NightStep): string | null {
+export function stepCardRoleId(
+  player: Player | null | undefined,
+  step: NightStep,
+  state?: GameState,
+): string | null {
+  if (
+    player?.roleId === "cannibal" &&
+    (step.hideBorrowedRole === true || masksLegacyCatfishingBorrowedRole(state, player, step))
+  )
+    return "cannibal";
   if (
     player &&
     step.roleId &&
@@ -350,6 +360,14 @@ export function hostOnlyInformation(info: StepInfo | null | undefined): boolean 
   return info?.textKey === "note.bmr.lunaticReportSuppressed";
 }
 
+/** A Red Herring setup or borrowed Sweetheart death is a private host decision, not player information. */
+export function hostOnlyAcquiredSetup(step: NightStep | null | undefined): boolean {
+  return (
+    step?.acquiredHerringChoice === true ||
+    (step?.hideBorrowedRole === true && step.roleId === "sweetheart")
+  );
+}
+
 export function shownCardText(
   state: GameState,
   step: NightStep,
@@ -359,7 +377,8 @@ export function shownCardText(
   roles: RoleLookup,
   t: Translate,
 ): string {
-  if (hostOnlyInformation(info) || hostOnlyInformation(given)) return t("ui.notSet");
+  if (hostOnlyAcquiredSetup(step) || hostOnlyInformation(info) || hostOnlyInformation(given))
+    return t("ui.notSet");
   if (impaired || info?.needsChoice) {
     // The card shows the answer the host gave, never the engine's computation
     // and never a poisoning label (States r1039).

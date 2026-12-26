@@ -314,14 +314,27 @@ export const PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION = "tb-bmr-snv-2026-12-26.
 export const BMR_AUDIT_COMBINED_RULESET_VERSION = "tb-bmr-snv-2026-12-26.4";
 /** Genuine ability acquisition and source-loss effects; temporary impairment stays distinct (#987, #994). */
 export const ABILITY_LIFECYCLE_RULESET_VERSION = "tb-bmr-snv-2026-12-26.5";
-export const RULESET_VERSION = ABILITY_LIFECYCLE_RULESET_VERSION;
+export const CATFISHING_ACQUISITION_RULESET_VERSION = "tb-bmr-snv-2026-12-26.6";
+export const RULESET_VERSION = CATFISHING_ACQUISITION_RULESET_VERSION;
+
+export function nativeCatfishingAcquisition(version: string | undefined): boolean {
+  return version == null || version === CATFISHING_ACQUISITION_RULESET_VERSION;
+}
 
 export function resetsReacquiredSvAbility(version: string | undefined): boolean {
-  return version == null || version === ABILITY_LIFECYCLE_RULESET_VERSION;
+  return (
+    version == null ||
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
+  );
 }
 
 export function clearsPersistentAbilityOnLoss(version: string | undefined): boolean {
-  return version == null || version === ABILITY_LIFECYCLE_RULESET_VERSION;
+  return (
+    version == null ||
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
+  );
 }
 
 export function allowsAllPitHagDemonOutcomes(version: string | undefined): boolean {
@@ -329,7 +342,8 @@ export function allowsAllPitHagDemonOutcomes(version: string | undefined): boole
     version == null ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -340,7 +354,8 @@ export function enforcesSoberInformation(version: string | undefined): boolean {
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -350,7 +365,8 @@ export function enforcesVerifiedExecution(version: string | undefined): boolean 
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -360,7 +376,8 @@ export function validatesMayorRedirectTarget(version: string | undefined): boole
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -371,7 +388,8 @@ export function resolvesBmrFirstDeath(version: string | undefined): boolean {
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -383,7 +401,8 @@ export function wakesAcquiredWidow(version: string | undefined): boolean {
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -396,7 +415,8 @@ export function supportsRevolutionary(version: string | undefined): boolean {
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -410,7 +430,8 @@ export function clearsWidowPoisonOnAbilityLoss(version: string | undefined): boo
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -425,7 +446,8 @@ export function preservesFabled(version: string | undefined): boolean {
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -441,7 +463,8 @@ export function usesCannibalAlignment(version: string | undefined): boolean {
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -458,7 +481,8 @@ export function suppressesWidowSelfPoisonNotice(version: string | undefined): bo
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -476,7 +500,8 @@ export function requiresGoblinNomination(version: string | undefined): boolean {
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -495,7 +520,8 @@ export function requiresLilMonstaMarionetteNeighbor(version: string | undefined)
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -516,7 +542,8 @@ export function refusesLilMonstaHolderSkip(version: string | undefined): boolean
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -537,7 +564,8 @@ export function requiresCreatedDemonSource(version: string | undefined): boolean
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -559,7 +587,8 @@ export function filtersBalloonistAnswers(version: string | undefined): boolean {
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -582,7 +611,8 @@ export function attributesPitHagDeaths(version: string | undefined): boolean {
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -606,7 +636,8 @@ export function usesMixedReplacementOrder(version: string | undefined): boolean 
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -631,7 +662,8 @@ export function filtersBountyHunterAnswers(version: string | undefined): boolean
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -662,7 +694,8 @@ export function suppressesImpairedAlHadikhia(version: string | undefined): boole
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -692,7 +725,8 @@ export function protectsFromDemonHarm(version: string | undefined): boolean {
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -721,7 +755,8 @@ export function keepsMonkProtectedVigormortisChoices(version: string | undefined
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -749,7 +784,8 @@ export function reconcilesProtectedPukkaPoison(version: string | undefined): boo
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -780,7 +816,8 @@ export function harpyMadness(version: string | undefined): boolean {
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -817,7 +854,8 @@ export function falsifiesForeignVortoxInfo(version: string | undefined): boolean
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -850,7 +888,8 @@ export function includesNightInWitchEffectId(version: string | undefined): boole
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -886,7 +925,8 @@ export function requiresGamblerRegistration(version: string | undefined): boolea
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -920,7 +960,8 @@ export function resolvesMinstrelExecutionCycle(version: string | undefined): boo
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -956,7 +997,8 @@ export function triggersBorrowedMinstrel(version: string | undefined): boolean {
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -996,7 +1038,8 @@ export function perHolderJugglerDays(version: string | undefined): boolean {
     version === SOBER_INFORMATION_RULESET_VERSION ||
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -1076,6 +1119,7 @@ function usesIntegratedRules(version: string | undefined): boolean {
     version === PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION ||
     (version != null && comparesSeamstressRegistrations(version))
   );
 }
@@ -1196,6 +1240,7 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION,
   BMR_AUDIT_COMBINED_RULESET_VERSION,
   ABILITY_LIFECYCLE_RULESET_VERSION,
+  CATFISHING_ACQUISITION_RULESET_VERSION,
 ]);
 
 /** Whether a command recorded under this version answers a zero held for any role. */
@@ -1846,7 +1891,8 @@ export function usesBmrGoonAttackPrefix(version?: string | null): boolean {
   return (
     version == null ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -1854,7 +1900,8 @@ export function resolvesShabalothRegurgitationFirst(version?: string | null): bo
   return (
     version == null ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -1862,7 +1909,8 @@ export function resolvesGrandmotherAtDeath(version?: string | null): boolean {
   return (
     version == null ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }
 
@@ -1870,6 +1918,7 @@ export function suppressesImpairedLunaticReport(version?: string | null): boolea
   return (
     version == null ||
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
-    version === ABILITY_LIFECYCLE_RULESET_VERSION
+    version === ABILITY_LIFECYCLE_RULESET_VERSION ||
+    version === CATFISHING_ACQUISITION_RULESET_VERSION
   );
 }

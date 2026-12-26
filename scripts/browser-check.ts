@@ -2303,7 +2303,36 @@ async function catfishingPlaythrough() {
   await page.waitForFunction(async () => (await window.PG_MODULES()).store.state.phase === "night");
   for (let guard = 0; guard < 12 && (await currentRole()) !== "fortuneteller"; guard += 1)
     await advanceFixtureStep();
-  assert.equal(await currentRole(), "fortuneteller", "the Cannibal wakes with the borrowed step");
+  assert.equal(
+    await currentRole(),
+    "fortuneteller",
+    "the Cannibal receives the private host setup",
+  );
+  assert.equal(
+    await page.evaluate(async () => {
+      const { engine, store } = await window.PG_MODULES();
+      return engine.currentStep(store.state)?.acquiredHerringChoice;
+    }),
+    true,
+  );
+  await page.locator('[data-target][data-id="2"]').click();
+  await page.locator('[data-act="complete"]').click();
+  await page.waitForSelector("[data-step-sheet]");
+  assert.equal(
+    await page.locator('[data-act="show-info"]').count(),
+    0,
+    "a Red Herring choice is host-only",
+  );
+  assert.equal(await page.locator('[data-act="show-template"]').count(), 0);
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  for (let guard = 0; guard < 12 && (await currentRole()) !== "fortuneteller"; guard++)
+    await advanceFixtureStep();
+  assert.equal(
+    await currentRole(),
+    "fortuneteller",
+    "the normal borrowed wake follows private setup",
+  );
   await page.locator('[data-target][data-id="2"]').click();
   await page.locator('[data-target][data-id="5"]').click();
   await page.locator('[data-act="complete"]').click();
@@ -2326,14 +2355,190 @@ async function catfishingPlaythrough() {
   await page.locator('[data-act="show-info"]').click();
   await page.waitForSelector("[data-player-card-role]");
   const cardTitle = await page.locator("[data-player-card-role]").innerText();
-  assert.match(cardTitle, new RegExp(names.fortune), "the night card names the borrowed ability");
+  assert.match(
+    cardTitle,
+    new RegExp(names.cannibal),
+    "the player card does not reveal the borrowed character",
+  );
   assert.equal(
-    cardTitle.includes(names.cannibal),
+    cardTitle.includes(names.fortune),
     false,
-    "the borrowed-ability card does not show the Cannibal",
+    "the Cannibal never sees the borrowed token",
   );
   await page.screenshot({ path: join(screenshots, "catfishing-cannibal-night2-390.png") });
   await hideAndReturnToHost();
+}
+
+// #995: an actual borrowed death wake must not reveal the borrowed character.
+async function catfishingBorrowedDeathPrivacy() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/bag");
+  const seeded = await page.evaluate(async () => {
+    const { model, scripts, engine, store } = await window.PG_MODULES();
+    const assignment = {
+      "1": "cannibal",
+      "2": "ravenkeeper",
+      "3": "savant",
+      "4": "pithag",
+      "5": "imp",
+    } as const;
+    const game = model.createGame(5);
+    const runtime = engine.createRuntime();
+    let seq = 0;
+    const dispatch = (type: string, payload: Record<string, unknown> = {}) => {
+      const result = engine.applyCommand(
+        game,
+        {
+          type,
+          payload,
+          id: "death-privacy-" + ++seq,
+          at: "2030-01-01T00:00:00Z",
+        } as Parameters<typeof engine.applyCommand>[1],
+        runtime,
+      );
+      if (result.status !== "allowed") throw new Error(JSON.stringify({ type, result }));
+    };
+    dispatch("bagUpdate", {
+      patch: {
+        script: scripts.catfishingScript(),
+        count: 5,
+        resetRoster: true,
+        roles: Object.values(assignment),
+        bluffs: [],
+      },
+    });
+    dispatch("startGame", { options: { assignment } });
+    for (let guard = 0; guard < 20 && engine.currentStep(game); guard++) {
+      const step = engine.currentStep(game)!;
+      dispatch(step.optional ? "skipStep" : "completeNightStep", { key: step.key });
+    }
+    dispatch("endNight");
+    dispatch("executeByDecision", { playerId: "2" });
+    dispatch("endDay");
+    const hag = game.night.queue.find((step) => step.roleId === "pithag")!;
+    dispatch("completeNightStep", { key: hag.key, targetIds: ["3"], roleId: "pithag" });
+    const imp = game.night.queue.find((step) => step.roleId === "imp")!;
+    dispatch("completeNightStep", { key: imp.key, targetIds: ["1"] });
+    const replaced = store.replaceState(game);
+    if (!replaced.ok) throw new Error(JSON.stringify(replaced));
+    dispatchEvent(new PopStateEvent("popstate"));
+    return engine.currentStep(game)?.roleId;
+  });
+  assert.equal(seeded, "ravenkeeper");
+  await route("/table");
+  await settled();
+  await page.locator('[data-target][data-id="4"]').click();
+  await page.locator('[data-act="complete"]').click();
+  await page.waitForSelector("[data-step-sheet]");
+  const names = await page.evaluate(() => {
+    const roles = (window.PG?.roles ?? []) as Array<{ id: string; name: string }>;
+    return {
+      cannibal: roles.find((r) => r.id === "cannibal")?.name ?? "",
+      ravenkeeper: roles.find((r) => r.id === "ravenkeeper")?.name ?? "",
+    };
+  });
+  assert.ok(names.cannibal && names.ravenkeeper);
+  assert.match(await page.locator("[data-step-sheet]").innerText(), new RegExp(names.ravenkeeper));
+  await page.locator('[data-act="show-info"]').click();
+  await page.waitForSelector("[data-player-card-role]");
+  const title = await page.locator("[data-player-card-role]").innerText();
+  assert.match(title, new RegExp(names.cannibal));
+  assert.equal(title.includes(names.ravenkeeper), false);
+  await hideAndReturnToHost();
+}
+
+async function catfishingBorrowedSweetheartHostOnly() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/bag");
+  const seed = await page.evaluate(async () => {
+    const { model, scripts, engine, store } = await window.PG_MODULES();
+    const assignment = {
+      "1": "cannibal",
+      "2": "sweetheart",
+      "3": "savant",
+      "4": "chef",
+      "5": "philosopher",
+      "6": "ravenkeeper",
+      "7": "pithag",
+      "8": "imp",
+    } as const;
+    const game = model.createGame(8),
+      runtime = engine.createRuntime();
+    let seq = 0;
+    const dispatch = (type: string, payload: Record<string, unknown> = {}) => {
+      const r = engine.applyCommand(
+        game,
+        {
+          type,
+          payload,
+          id: "sweetheart-private-" + ++seq,
+          at: "2030-01-01T00:00:00Z",
+        } as Parameters<typeof engine.applyCommand>[1],
+        runtime,
+      );
+      if (r.status !== "allowed") throw new Error(JSON.stringify({ type, r }));
+    };
+    dispatch("bagUpdate", {
+      patch: {
+        script: scripts.catfishingScript(),
+        count: 8,
+        resetRoster: true,
+        roles: Object.values(assignment),
+        bluffs: ["dreamer", "balloonist", "fortuneteller"],
+      },
+    });
+    dispatch("startGame", { options: { assignment } });
+    for (let i = 0; i < 30 && engine.currentStep(game); i++) {
+      const s = engine.currentStep(game)!;
+      dispatch(s.optional ? "skipStep" : "completeNightStep", { key: s.key });
+    }
+    dispatch("endNight");
+    dispatch("executeByDecision", { playerId: "2" });
+    const death = game.deaths.find((d) => d.playerId === "2")!;
+    dispatch("completeStep", { key: "day-sweetheart:" + death.id, options: { targetIds: ["3"] } });
+    dispatch("endDay");
+    const phi = game.night.queue.find((s) => s.roleId === "philosopher")!;
+    dispatch("completeNightStep", { key: phi.key });
+    const hag = game.night.queue.find((s) => s.roleId === "pithag")!;
+    dispatch("completeNightStep", { key: hag.key, targetIds: ["3"], roleId: "pithag" });
+    const imp = game.night.queue.find((s) => s.roleId === "imp")!;
+    dispatch("completeNightStep", { key: imp.key, targetIds: ["1"] });
+    const replaced = store.replaceState(game);
+    if (!replaced.ok) throw new Error(JSON.stringify(replaced));
+    dispatchEvent(new PopStateEvent("popstate"));
+    return {
+      role: engine.currentStep(game)?.roleId,
+      marker: engine.currentStep(game)?.hideBorrowedRole,
+    };
+  });
+  assert.deepEqual(seed, { role: "sweetheart", marker: true });
+  await route("/table");
+  await settled();
+  await page.locator('[data-target][data-id="8"]').click();
+  await page.locator('[data-act="complete"]').click();
+  await page.waitForSelector("[data-step-sheet]");
+  assert.equal(
+    await page.locator('[data-act="show-info"]').count(),
+    0,
+    "borrowed Sweetheart is a Storyteller decision",
+  );
+  assert.equal(await page.locator('[data-act="show-template"]').count(), 0);
+  assert.equal(await page.locator("[data-player-card-role]").count(), 0);
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  const result = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const wake = store.state.night.queue.find(
+      (s) => s.roleId === "sweetheart" && s.actorId === "1",
+    );
+    return {
+      done: wake?.done,
+      drunk: store.state.effects.some(
+        (e) => e.kind === "drunk" && e.sourceId === "1" && e.targetId === "8" && e.onDeath,
+      ),
+    };
+  });
+  assert.deepEqual(result, { done: true, drunk: true });
 }
 
 async function revolutionaryRegistration() {
@@ -3171,6 +3376,12 @@ export const browserCases: BrowserCase[] = [
   { name: "reduced-motion", run: reducedMotionHome, focused: true },
   { name: "alvsal-360-locales", run: alVsAl360Locales, focused: true },
   { name: "catfishing-playthrough", run: catfishingPlaythrough, focused: true },
+  { name: "catfishing-borrowed-death-privacy", run: catfishingBorrowedDeathPrivacy, focused: true },
+  {
+    name: "catfishing-borrowed-sweetheart-host-only",
+    run: catfishingBorrowedSweetheartHostOnly,
+    focused: true,
+  },
   { name: "acquired-widow-playthrough", run: acquiredWidowPlaythrough, focused: true },
   { name: "bmr-first-death-playthrough", run: bmrFirstDeathPlaythrough, focused: true },
   { name: "shabaloth-grandmother-prewake", run: shabalothGrandmotherPrewake, focused: true },

@@ -1,3 +1,7 @@
+import {
+  usesNativeCatfishingAcquisition,
+  nativeCatfishingHolderHas,
+} from "./catfishing-acquired.ts";
 import type {
   Alignment,
   DeadAt,
@@ -175,6 +179,23 @@ export function kill(
       return null;
     }
   }
+  // Catfishing holds independent grandchild links, captured at the actual
+  // Demon death before any effects are deactivated. The ordinary BMR event
+  // remains owned by its existing single-holder resolver below.
+  const catGrandmothers =
+    usesNativeCatfishingAcquisition(state, ports.rulesetVersion) &&
+    at.phase === "night" &&
+    (extra.demon === true || cause === "demon")
+      ? orderedPlayers(state).filter(
+          (holder) =>
+            holder.alive &&
+            holder.id !== playerId &&
+            nativeCatfishingHolderHas(holder, "grandmother") &&
+            !isImpaired(state, holder.id, at) &&
+            (holder.used.catGrandchildId ??
+              (holder.roleId === "grandmother" ? state.setup.grandmotherId : null)) === playerId,
+        )
+      : [];
   const livingBefore = livingPlayers(state).length;
   const impaired = isImpaired(state, playerId, at);
   const grandmother =
@@ -213,6 +234,10 @@ export function kill(
     ports,
   );
   if (grandmother) resolveGrandmotherDeathEvent(state, grandmother, at, ports);
+  for (const holder of catGrandmothers) {
+    if (!holder.alive) continue;
+    kill(state, holder.id, "ability", at, { ability: "grandmother", bmr: true }, ports);
+  }
   // Lleech r3642: the host's death kills the Lleech through the same path.
   for (const candidate of orderedPlayers(state)) {
     if (

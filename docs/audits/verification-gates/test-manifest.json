@@ -4887,6 +4887,121 @@
       "name": "v0.22.3 and v0.22.4 Marionette journals replay and import without waking the hidden Minion (CAR-MARIONETTE-01)"
     },
     {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::a Drunk shown Fortune Teller keeps its fake mandatory wake and false information each night (TB-DRUNK-01, TB-FORTUNETELLER-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "a Drunk shown Fortune Teller keeps its fake mandatory wake and false information each night (TB-DRUNK-01, TB-FORTUNETELLER-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::a later actual Fortune Teller and the existing masked Drunk retain separate wakes (TB-DRUNK-01, TB-FORTUNETELLER-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "a later actual Fortune Teller and the existing masked Drunk retain separate wakes (TB-DRUNK-01, TB-FORTUNETELLER-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::a loaded old borrowed Fortune Teller wake hides the borrowed role in the current player card without mutating its journal (CAR-CANNIBAL-03, TB-FORTUNETELLER-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "a loaded old borrowed Fortune Teller wake hides the borrowed role in the current player card without mutating its journal (CAR-CANNIBAL-03, TB-FORTUNETELLER-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::Catfishing Cannibal gains native Chef wake after the execution (#993) (CAR-CANNIBAL-01, TB-CHEF-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "Catfishing Cannibal gains native Chef wake after the execution (#993) (CAR-CANNIBAL-01, TB-CHEF-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::Catfishing Cannibal receives a fresh Red Herring, and its recurring wake stays private (#993) (CAR-CANNIBAL-01, CAR-CANNIBAL-03, TB-FORTUNETELLER-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "Catfishing Cannibal receives a fresh Red Herring, and its recurring wake stays private (#993) (CAR-CANNIBAL-01, CAR-CANNIBAL-03, TB-FORTUNETELLER-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::Catfishing Cannibal with Grandmother's power only dies when its own chosen child is killed by the Demon (#993) (CAR-CANNIBAL-01, BMR-GRANDMOTHER-01, BMR-GRANDMOTHER-02)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "Catfishing Cannibal with Grandmother's power only dies when its own chosen child is killed by the Demon (#993) (CAR-CANNIBAL-01, BMR-GRANDMOTHER-01, BMR-GRANDMOTHER-02)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::Catfishing Philosopher gains native chef wake (#992, SNV-PHILOSOPHER-01, TB-CHEF-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "Catfishing Philosopher gains native chef wake (#992, SNV-PHILOSOPHER-01, TB-CHEF-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::Catfishing Philosopher gains native fortuneteller wake (#992, SNV-PHILOSOPHER-01, TB-FORTUNETELLER-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "Catfishing Philosopher gains native fortuneteller wake (#992, SNV-PHILOSOPHER-01, TB-FORTUNETELLER-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::Catfishing Philosopher gains native grandmother wake (#992, SNV-PHILOSOPHER-01, BMR-GRANDMOTHER-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "Catfishing Philosopher gains native grandmother wake (#992, SNV-PHILOSOPHER-01, BMR-GRANDMOTHER-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::Catfishing Philosopher gains native investigator wake (#992, SNV-PHILOSOPHER-01, TB-INVESTIGATOR-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "Catfishing Philosopher gains native investigator wake (#992, SNV-PHILOSOPHER-01, TB-INVESTIGATOR-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::Catfishing Pit-Hag creates native chef wake (#993, SNV-PITHAG-01, TB-CHEF-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "Catfishing Pit-Hag creates native chef wake (#993, SNV-PITHAG-01, TB-CHEF-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::Catfishing Pit-Hag creates native fortuneteller wake (#993, SNV-PITHAG-01, TB-FORTUNETELLER-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "Catfishing Pit-Hag creates native fortuneteller wake (#993, SNV-PITHAG-01, TB-FORTUNETELLER-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::Catfishing Pit-Hag creates native grandmother wake (#993, SNV-PITHAG-01, BMR-GRANDMOTHER-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "Catfishing Pit-Hag creates native grandmother wake (#993, SNV-PITHAG-01, BMR-GRANDMOTHER-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::Catfishing Pit-Hag creates native investigator wake (#993, SNV-PITHAG-01, TB-INVESTIGATOR-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "Catfishing Pit-Hag creates native investigator wake (#993, SNV-PITHAG-01, TB-INVESTIGATOR-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::legacy acquired Fortune Teller keeps its pending old wake, while the fresh next queue gets its own Herring (SNV-PITHAG-01, TB-FORTUNETELLER-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "legacy acquired Fortune Teller keeps its pending old wake, while the fresh next queue gets its own Herring (SNV-PITHAG-01, TB-FORTUNETELLER-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::native and borrowed Catfishing Grandmothers have independent children (SNV-PHILOSOPHER-01, BMR-GRANDMOTHER-01, BMR-GRANDMOTHER-02)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "native and borrowed Catfishing Grandmothers have independent children (SNV-PHILOSOPHER-01, BMR-GRANDMOTHER-01, BMR-GRANDMOTHER-02)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::native and borrowed Fortune Teller holders keep independent red herrings and native recurring wakes (SNV-PHILOSOPHER-01, TB-FORTUNETELLER-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "native and borrowed Fortune Teller holders keep independent red herrings and native recurring wakes (SNV-PHILOSOPHER-01, TB-FORTUNETELLER-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::new command completes a legacy Catfishing pending chef wake natively (SNV-PITHAG-01, TB-CHEF-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "new command completes a legacy Catfishing pending chef wake natively (SNV-PITHAG-01, TB-CHEF-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::new command completes a legacy Catfishing pending investigator wake natively (SNV-PITHAG-01, TB-INVESTIGATOR-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "new command completes a legacy Catfishing pending investigator wake natively (SNV-PITHAG-01, TB-INVESTIGATOR-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::old Catfishing acquisition journals retain absent borrowed Chef wake",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "old Catfishing acquisition journals retain absent borrowed Chef wake"
+    },
+    {
+      "key": "src/core/engine/catfishing-borrowed-death.test.ts::Catfishing Cannibal borrowing Ravenkeeper wakes when killed at night (#995) (CAR-CANNIBAL-01, CAR-CANNIBAL-03, TB-RAVENKEEPER-01)",
+      "file": "src/core/engine/catfishing-borrowed-death.test.ts",
+      "name": "Catfishing Cannibal borrowing Ravenkeeper wakes when killed at night (#995) (CAR-CANNIBAL-01, CAR-CANNIBAL-03, TB-RAVENKEEPER-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-borrowed-death.test.ts::Catfishing Cannibal borrowing Sweetheart resolves its own death drunkenness (#995) (CAR-CANNIBAL-01, CAR-CANNIBAL-03, SNV-SWEETHEART-01)",
+      "file": "src/core/engine/catfishing-borrowed-death.test.ts",
+      "name": "Catfishing Cannibal borrowing Sweetheart resolves its own death drunkenness (#995) (CAR-CANNIBAL-01, CAR-CANNIBAL-03, SNV-SWEETHEART-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-borrowed-death.test.ts::released Catfishing Cannibal borrowed death journals retain the recorded absent wake",
+      "file": "src/core/engine/catfishing-borrowed-death.test.ts",
+      "name": "released Catfishing Cannibal borrowed death journals retain the recorded absent wake"
+    },
+    {
       "key": "src/core/engine/catfishing.test.ts::a fresh command completes an already pending legacy Catfishing Widow wake natively",
       "file": "src/core/engine/catfishing.test.ts",
       "name": "a fresh command completes an already pending legacy Catfishing Widow wake natively"
@@ -5060,6 +5175,11 @@
       "key": "src/core/engine/command-versions.test.ts::mixed replacement order is gated independently and retains the protection rules",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "mixed replacement order is gated independently and retains the protection rules"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::native Catfishing acquisition is only enabled in the cumulative .26.6 identity",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "native Catfishing acquisition is only enabled in the cumulative .26.6 identity"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::only current commands ask who killed a created Demon's target",
@@ -13932,6 +14052,16 @@
       "key": "scripts/browser-check.ts::bmr-first-death-playthrough",
       "file": "scripts/browser-check.ts",
       "name": "bmr-first-death-playthrough"
+    },
+    {
+      "key": "scripts/browser-check.ts::catfishing-borrowed-death-privacy",
+      "file": "scripts/browser-check.ts",
+      "name": "catfishing-borrowed-death-privacy"
+    },
+    {
+      "key": "scripts/browser-check.ts::catfishing-borrowed-sweetheart-host-only",
+      "file": "scripts/browser-check.ts",
+      "name": "catfishing-borrowed-sweetheart-host-only"
     },
     {
       "key": "scripts/browser-check.ts::catfishing-playthrough",

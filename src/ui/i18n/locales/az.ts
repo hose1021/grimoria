@@ -1272,6 +1272,7 @@ export default {
     "{role} Sərxoşun maskasıdır. Onu Demona blöf kimi vermək Demonu Sərxoşa yönəldir.",
   "error.bluffs-lunatic":
     "{role} Dəlinin maskasıdır. Onu Demona blöf kimi vermək Demonu Dəliyə yönəldir.",
+  "error.catfishing-herring": "Qırmızı siyənək üçün yaxşı oyunçu seçin.",
   "error.herring-team": "Qırmızı siyənək yaxşı oyunçu olmalıdır.",
   "error.mixed-edition": "Qarışıq nəşrlər yalnız əl rejimi tələb edir.",
   "error.evil-twin-good": "Digər Əkiz olan yaxşı oyunçunu seçin.",
@@ -1720,6 +1721,8 @@ export default {
   "note.bmr.professor": "Oyun boyu bir dəfə: ölü oyunçu seçin. Sakin olsa, dirilir.",
   "note.bmr.tinker": "Mexanik ölə bilər. Ölüm yalnız baş verərsə qeyd edin.",
   "note.bmr.moonchild": "Ay Uşağı öləndə bu oyunçunu seçdi. Oyunçu xeyirdirsə, ölür.",
+  "note.catfishing.herring":
+    "Qırmızı siyənək üçün yaxşı oyunçu seçin. Bu seçim yalnız aparıcı üçündür.",
   "note.bmr.lunaticFirst":
     "Dəliyə {minions} Nökər işarəsi və 3 yaxşı rol göstərin (onlar oyunda ola bilər): {bluffs}.",
   "note.bmr.lunaticReportSuppressed": "Dəli sərxoş və ya zəhərlənib: seçimini Demona bildirməyin.",

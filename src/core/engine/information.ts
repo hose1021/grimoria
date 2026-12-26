@@ -1,3 +1,7 @@
+import {
+  usesNativeCatfishingAcquisition,
+  isLegacyAcquiredCatfishingWake,
+} from "./catfishing-acquired.ts";
 import type { GameState, InfoPair, NightStep, Player, RoleId } from "../model/types.ts";
 
 type Registrations = Record<string, string>;
@@ -292,7 +296,10 @@ export function moduleInfoForStep(
       rulesetVersion: ports.rulesetVersion,
     }),
   );
-  const shape = nightStepFor(module, at.number)?.infoKind ?? "none";
+  const shape =
+    step.acquiredRoleWake && usesNativeCatfishingAcquisition(state, ports.rulesetVersion)
+      ? (step.infoKind ?? "none")
+      : (nightStepFor(module, at.number)?.infoKind ?? "none");
   if (decision?.kind === "note") return { kind: "none", text: decision.text };
   // The Grimoire is shown, not told: the record has no value, offers nothing
   // and is the same for an impaired owner.
@@ -501,6 +508,47 @@ function rawInfoForStep(
   options: InfoOptions = {},
   ports: CommandExecutionContext = systemPorts,
 ): InfoResult {
+  const acquired =
+    usesNativeCatfishingAcquisition(state, ports.rulesetVersion) &&
+    (step.acquiredRoleWake || isLegacyAcquiredCatfishingWake(state, step, ports.rulesetVersion));
+  if (acquired && step.acquiredHerringChoice)
+    return {
+      kind: "note",
+      textKey: "note.catfishing.herring",
+      text: "Выберите доброго игрока для Красной Селёдки.",
+    };
+  if (acquired && step.roleId === "investigator") {
+    const actor = step.actorId ? playerById(state, step.actorId) : null;
+    const impaired = actor ? isImpaired(state, actor.id) : false;
+    const roles = state.script.roles.filter(
+      (role) =>
+        roleTeam(role) === "minion" &&
+        (impaired || state.order.some((id) => characterChoices(state, id).includes(role))),
+    );
+    const roleId = roles[0] ?? null;
+    const match = state.order.find((id) => roleId && characterChoices(state, id).includes(roleId));
+    return {
+      kind: "one-of-two",
+      roleId,
+      pair: match
+        ? [match, ...state.order.filter((id) => id !== match).slice(0, 1)]
+        : state.order.slice(0, 2),
+      needsChoice: true,
+      options: roles,
+      impaired,
+    };
+  }
+  if (acquired && step.roleId === "grandmother") return bmrInfoForStep(state, step, options, ports);
+  if (acquired && step.roleId === "chef")
+    return (
+      moduleInfoForStep(
+        state,
+        roleModule("chef"),
+        { ...step, acquiredRoleWake: true, infoKind: "number" },
+        options,
+        ports,
+      ) ?? { kind: "none" }
+    );
   if (step.bmr) return bmrInfoForStep(state, step, options, ports);
   if (step.sv) return svInfoForStep(state, step, options, ports.rulesetVersion, ports.replaying);
   const role = step.roleId;
