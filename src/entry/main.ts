@@ -15,7 +15,16 @@ import { getUiLang, roleCount, setUiLang, t, teamText } from "../ui/i18n/strings
 import { setLang, translateText, watch } from "../ui/i18n/translate.ts";
 import { guideFor } from "./guidance.ts";
 import { assetUrl } from "../infrastructure/platform/asset-url.ts";
-import { current, go, path, start } from "../infrastructure/routing/history-router.ts";
+import {
+  beginTableHandoff,
+  current,
+  go,
+  onTableHandoffInterrupt,
+  path,
+  returnTableHandoff,
+  start,
+  tableHandoffActive,
+} from "../infrastructure/routing/history-router.ts";
 import { prepareOffline } from "./offline.ts";
 import { watchNotesLifecycle } from "./notes-lifecycle.ts";
 import { needsRestoredHandoff } from "./page-restore.ts";
@@ -142,7 +151,15 @@ async function boot(): Promise<void> {
     intel: { storage: createIntelNotebookStorage(), newId: () => notebookIds.next("intel") },
     notes: store.notes,
     previewDuplicateCopy: store.previewDuplicateCopy,
-    router: { current, path, go },
+    router: {
+      current,
+      path,
+      go,
+      tableHandoffActive,
+      beginTableHandoff,
+      returnTableHandoff,
+      onTableHandoffInterrupt,
+    },
     game: {
       subscribe: store.subscribe,
       getSnapshot: store.getSnapshot,
@@ -210,7 +227,8 @@ async function boot(): Promise<void> {
   mountShell(screen, ports, route);
 
   window.addEventListener("pageshow", (event) => {
-    if (needsRestoredHandoff(event.persisted, current())) go("/player");
+    if (event.persisted && tableHandoffActive()) go("/table");
+    else if (needsRestoredHandoff(event.persisted, current())) go("/player");
   });
 
   const status = document.getElementById("storage-status");

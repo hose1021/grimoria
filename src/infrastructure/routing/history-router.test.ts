@@ -7,7 +7,16 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import vm from "node:vm";
-import { go, hold, start, restorePath } from "./history-router.ts";
+import {
+  beginTableHandoff,
+  go,
+  hold,
+  onTableHandoffInterrupt,
+  returnTableHandoff,
+  start,
+  restorePath,
+  tableHandoffActive,
+} from "./history-router.ts";
 
 test("release shortcuts use native fragment navigation and Pages restores the fragment on direct visits", (t) => {
   const location = new URL("https://example.test/grimoria/changelog");
@@ -180,4 +189,74 @@ test("holding a route keeps one buffer entry on that route", (t) => {
   go("/table");
   assert.equal(storage.size, 0);
   assert.equal(rendered.at(-1), "/table");
+});
+
+test("private table handoff survives router restart and history; only explicit Return clears it", (t) => {
+  const location = new URL("https://example.test/grimoria/table");
+  const values = new Map<string, string>();
+  const sessionStorage = {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => values.set(key, value),
+    removeItem: (key: string) => values.delete(key),
+  };
+  const history = {
+    pushState(_data: unknown, _title: string, value: string) {
+      location.pathname = value;
+    },
+    replaceState(_data: unknown, _title: string, value: string) {
+      location.pathname = value;
+    },
+  };
+  const window = Object.assign(new EventTarget(), { location, history, sessionStorage });
+  for (const [key, value] of Object.entries({ window, document: new EventTarget() })) {
+    const descriptor = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { configurable: true, value });
+    t.after(() =>
+      descriptor
+        ? Object.defineProperty(globalThis, key, descriptor)
+        : Reflect.deleteProperty(globalThis, key),
+    );
+  }
+  const rendered: string[] = [];
+  start({ root: "/grimoria/", guard: "/player", handler: (route) => rendered.push(route) });
+  assert.equal(tableHandoffActive(), false);
+  assert.equal(beginTableHandoff(), true);
+  assert.deepEqual(
+    [...values],
+    [["pg.table-handoff.active", "1"]],
+    "no card contents enter storage",
+  );
+  let interrupted = 0;
+  const unsubscribe = onTableHandoffInterrupt(() => interrupted++);
+  t.after(unsubscribe);
+  location.pathname = "/grimoria/bag";
+  window.dispatchEvent(new Event("popstate"));
+  assert.equal(location.pathname, "/grimoria/table");
+  assert.equal(rendered.at(-1), "/table");
+  assert.equal(interrupted, 1);
+  go("/player");
+  assert.equal(rendered.at(-1), "/table");
+  assert.equal(tableHandoffActive(), true);
+  location.pathname = "/grimoria/secrets";
+  rendered.length = 0;
+  start({ root: "/grimoria/", guard: "/player", handler: (route) => rendered.push(route) });
+  assert.deepEqual(rendered, ["/table"]);
+  assert.equal(tableHandoffActive(), true);
+  assert.equal(returnTableHandoff(), true);
+  assert.equal(values.size, 0);
+  go("/secrets");
+  assert.equal(rendered.at(-1), "/secrets");
+  go("/player");
+  assert.deepEqual(
+    [...values],
+    [["pg.handoff.active", "1"]],
+    "the /player guard remains independent",
+  );
+  go("/table");
+  assert.equal(values.size, 0);
+  sessionStorage.setItem = () => {
+    throw new Error("storage unavailable");
+  };
+  assert.equal(beginTableHandoff(), false, "no private card without reload protection");
+  assert.equal(tableHandoffActive(), false);
 });

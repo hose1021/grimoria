@@ -74,6 +74,11 @@ export interface RouterPort {
   current(): string;
   path(name?: string): string;
   go(name?: string): void;
+  /** Tab-scoped, content-free marker guarding in-place private table cards. */
+  tableHandoffActive(): boolean;
+  beginTableHandoff(): boolean;
+  returnTableHandoff(): boolean;
+  onTableHandoffInterrupt(listener: () => void): () => void;
 }
 
 export interface LegacyScreen {
