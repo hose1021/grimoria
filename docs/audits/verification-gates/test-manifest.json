@@ -1422,6 +1422,26 @@
       "name": "a run writes a deterministic coverage artifact per script, role, rule and choice"
     },
     {
+      "key": "scripts/simulate.test.ts::actual random initial deals cover every standard character; legacy presets remain deterministic (#1000)",
+      "file": "scripts/simulate.test.ts",
+      "name": "actual random initial deals cover every standard character; legacy presets remain deterministic (#1000)"
+    },
+    {
+      "key": "scripts/simulate.test.ts::all eight real scenarios run with honest per-scenario role coverage and generation metadata (#1000)",
+      "file": "scripts/simulate.test.ts",
+      "name": "all eight real scenarios run with honest per-scenario role coverage and generation metadata (#1000)"
+    },
+    {
+      "key": "scripts/simulate.test.ts::an unvisited negative control fails instead of claiming success (#1000)",
+      "file": "scripts/simulate.test.ts",
+      "name": "an unvisited negative control fails instead of claiming success (#1000)"
+    },
+    {
+      "key": "scripts/simulate.test.ts::Comrade Demon genuinely uses a legal Revolutionary pair and neighboring Lil Monsta token (#1000)",
+      "file": "scripts/simulate.test.ts",
+      "name": "Comrade Demon genuinely uses a legal Revolutionary pair and neighboring Lil Monsta token (#1000)"
+    },
+    {
       "key": "scripts/simulate.test.ts::every oracle row names a registered rule with a pinned source and asserting test",
       "file": "scripts/simulate.test.ts",
       "name": "every oracle row names a registered rule with a pinned source and asserting test"
@@ -1435,6 +1455,21 @@
       "key": "scripts/simulate.test.ts::mixed and AL VS AL runs exercise carousel and Storyteller-choice rules",
       "file": "scripts/simulate.test.ts",
       "name": "mixed and AL VS AL runs exercise carousel and Storyteller-choice rules"
+    },
+    {
+      "key": "scripts/simulate.test.ts::public CLI cannot impersonate internal worker or bypass aggregate checks (#1000)",
+      "file": "scripts/simulate.test.ts",
+      "name": "public CLI cannot impersonate internal worker or bypass aggregate checks (#1000)"
+    },
+    {
+      "key": "scripts/simulate.test.ts::random seed repeats and parallel workers preserve actual initial-role coverage (#1000)",
+      "file": "scripts/simulate.test.ts",
+      "name": "random seed repeats and parallel workers preserve actual initial-role coverage (#1000)"
+    },
+    {
+      "key": "scripts/simulate.test.ts::simulator rejects unknown missing malformed and misleading options (#1000)",
+      "file": "scripts/simulate.test.ts",
+      "name": "simulator rejects unknown missing malformed and misleading options (#1000)"
     },
     {
       "key": "scripts/simulate.test.ts::the CLI reads the game count, seed, script and collect mode",
