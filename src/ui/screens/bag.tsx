@@ -314,6 +314,7 @@ export function BagScreen() {
   const isOfficial = Boolean(state.script && SCRIPT_IDS.includes(state.script.id));
   const isCustom = !isOfficial;
   const hasGame = state.phase !== "setup" && Object.values(state.players).some((p) => p.roleId);
+  const redealBlocked = !["setup", "deal", "seat"].includes(state.phase);
 
   const roleOf = (id: RoleId | null | undefined): Role => {
     const known = ports.roles.byId(id ?? "");
@@ -1040,7 +1041,8 @@ export function BagScreen() {
     if (!loaded.ok)
       setLibraryError(t(loaded.error === "damaged" ? "bag.libraryDamaged" : "bag.importFail"));
     // Merely opening the bag must not seed over a rejected primary (#893).
-    if (ports.game.getSnapshot().duplicateSave) return;
+    const snapshot = ports.game.getSnapshot();
+    if (snapshot.duplicateSave || snapshot.incompatibleJournalSave) return;
     if (!state.setup.roles.length && scriptRoles.length >= 5) {
       const bag = tryRandomBag(state.setup.count);
       if (bag) applyBag(bag, true);
@@ -2862,7 +2864,7 @@ export function BagScreen() {
       : null;
 
   const deal = () => {
-    if (!legal) return;
+    if (!legal || redealBlocked) return;
     if (!armed && hasGame) {
       setArmed(true);
       return;
@@ -2948,7 +2950,10 @@ export function BagScreen() {
         <div className="flex min-h-[calc(100dvh-6.25rem)] flex-col">
           {hasGame ? (
             <div className="setup-banner mt-3 rounded-md border border-amber-dim bg-amber-dim/40 px-3 py-2.5 text-[12px] leading-relaxed">
-              <b>{t("warning")}:</b> {t("dealAgain")}. {t("newGame")}. {t("discussWarning")}
+              <b>{t("warning")}:</b>{" "}
+              {redealBlocked
+                ? t("bag.redealBlocked")
+                : `${t("dealAgain")}. ${t("newGame")}. ${t("discussWarning")}`}
             </div>
           ) : null}
           {mixed || scriptHasCharacters(state.script) ? (
@@ -3417,15 +3422,25 @@ export function BagScreen() {
                   </span>
                 </div>
                 {statusMarkup()}
+                {redealBlocked ? (
+                  <p
+                    id="redeal-blocked"
+                    data-redeal-blocked
+                    className="mt-2 text-[12px] text-muted"
+                  >
+                    {t("bag.redealBlocked")}
+                  </p>
+                ) : null}
               </div>
               <button
                 className="btn btn--accent min-h-11 w-full justify-center min-[620px]:w-auto min-[620px]:min-w-[210px]"
                 type="button"
                 data-act="deal"
-                disabled={!legal}
+                disabled={!legal || redealBlocked}
+                aria-describedby={redealBlocked ? "redeal-blocked" : undefined}
                 onClick={deal}
               >
-                {armed ? t("confirm") : hasGame ? t("dealAgain") : t("deal")}
+                {armed && !redealBlocked ? t("confirm") : hasGame ? t("dealAgain") : t("deal")}
               </button>
             </div>
           </section>

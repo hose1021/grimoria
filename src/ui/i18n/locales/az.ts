@@ -537,6 +537,7 @@ export default {
   importEmpty: "Faylda oyun vəziyyəti yoxdur.",
   importMismatch: "Jurnal saxlanmış oyun vəziyyətini bərpa etmir.",
   importVersion: "Yaddaş faylının format versiyası dəstəklənmir.",
+  importNomination: "Namizədlik və ya səsvermə qeydi yanlışdır.",
   storageError: "Saxlama problemi",
   choose: "Seç",
   all: "Hamısı",
@@ -927,12 +928,16 @@ export default {
   "ui.targetChosen": "Seçildi: {count}",
   "ui.consequences": "Nəticələr (önizləmə)",
   "ui.defaultDeaths": "Standart",
+  "ui.foolFirstDeath": "Sağ qalır və ilk ölüm müdafiəsini avtomatik itirir.",
+  "ui.zombuulFirstDeath": "Avtomatik ölü kimi qeydə alınır, amma sağ qalır.",
   "ui.pitHagDemonGood": "{name} {role} personajına çevriləcək və yaxşı tərəfdə qalacaq.",
   "ui.pitHagDemonEvil": "{name} {role} personajına çevriləcək və pis tərəfdə qalacaq.",
   "ui.goodDemonBadge": "Yaxşı",
   "ui.previewEmpty": "Bu giriş üçün hələ nəticə yoxdur.",
   "ui.blockedTitle": "Addım bloklanıb",
   "ui.blockSecrets": "Gizli quraşdırma tamamlanmayıb. Gizli bölməni açın.",
+  "ui.returnGrandmother": "Nənəni qaytar",
+  "error.shabaloth-grandmother": "Hücumdan əvvəl Nənəni qaytarın və yeni nəvəsini göstərin.",
   "ui.blockTargets": "Əvvəlcə hədəf seçin: {count}.",
   "ui.blockGiven": "Məlumat üzrə məcburi qərar verilməyib.",
   "ui.needDeathSource": "Ölüm səbəbi",
@@ -1110,6 +1115,8 @@ export default {
     "Yalnız sağ oyunçular gündə bir dəfə namizəd göstərə bilər. Hər oyunçu gündə bir dəfə namizəd ola bilər. Özünüzü və ya ölü oyunçunu göstərə bilərsiniz.",
   "help.deadVotes":
     "Sağ oyunçular hər namizədliyə səs verə bilər. Ölülərin oyunun sonunadək bir səsi var; namizədlik uğursuz olsa belə sayıldıqda xərclənir. Ölülər danışmağa davam edir və tərəfləri ilə qalib gəlirlər.",
+  storageIncompatibleJournal:
+    "Saxlanmış oyunun jurnalı təhlükəsiz bərpa edilmir. İlkin məlumat qorunur. Düzgün yaddaş faylını idxal edin və ya yeni oyun başladın.",
   storageWarning:
     "Oyun dəyişiklikləri hazırda yalnız yaddaşdadır. Vərəqi bağlamazdan əvvəl ehtiyat nüsxə ixrac edin.",
   "error.0": "Düzəlişin səbəbini daxil edin.",
@@ -1160,7 +1167,10 @@ export default {
   "error.44": "Gizli məlumat hələ hazırlanmayıb.",
   "error.45": "Əvvəl Demonun varisini seçin.",
   "error.46": "Bu addım artıq tamamlanıb.",
-  "error.47": "Ötürülmə səbəbini daxil edin.",
+  "error.pending-nomination": "Tamamlanmamış namizədliyi bitirin və ya ləğv edin.",
+  "error.qualified-nomination": "Səsvermə liderinin edamını qeyd edin və ya səsləri düzəldin.",
+  "error.mayor-redirect-target": "Başqa mövcud oyunçunu seçin və ya Merin ölməsinə icazə verin.",
+  "error.47": "Oyun artıq başlayıb.",
   "error.48": "Rol hələ paylanmayıb.",
   "error.49": "Bu nömrə artıq tutulub.",
   "error.50": "Keçən gecəki hədəfi yenidən seçə bilməzsiniz.",
@@ -1262,6 +1272,7 @@ export default {
     "{role} Sərxoşun maskasıdır. Onu Demona blöf kimi vermək Demonu Sərxoşa yönəldir.",
   "error.bluffs-lunatic":
     "{role} Dəlinin maskasıdır. Onu Demona blöf kimi vermək Demonu Dəliyə yönəldir.",
+  "error.catfishing-herring": "Qırmızı siyənək üçün yaxşı oyunçu seçin.",
   "error.herring-team": "Qırmızı siyənək yaxşı oyunçu olmalıdır.",
   "error.mixed-edition": "Qarışıq nəşrlər yalnız əl rejimi tələb edir.",
   "error.evil-twin-good": "Digər Əkiz olan yaxşı oyunçunu seçin.",
@@ -1354,7 +1365,7 @@ export default {
   "roleSupport.goon":
     "Hər gecə Qunu ilk seçən gün batana qədər sərxoş olur; Qun onun tərəfini alır.",
   "roleSupport.lunatic":
-    "Tətbiq Demon maskasını göstərir; gecə seçimi qeyd edir və ilk gecədən sonra əsl Demona bildirir.",
+    "Tətbiq Demon maskasını göstərir və saxta seçimi qeyd edir. Yalnız Dəlinin qabiliyyəti işlədikdə seçimi həqiqi Demona bildirir.",
   "roleSupport.tinker":
     "Hekayəçi Mexanikin ölüb-ölmədiyini qərar verir və gecənin nəticəsində qeyd edir.",
   "roleSupport.pacifist":
@@ -1449,6 +1460,10 @@ export default {
   revolutionaryNoRegistration: "Yanlış qeydiyyat yoxdur",
   revolutionaryManualChoice: "İnqilabçıları əl ilə idarə et",
   revolutionaryManualSelected: "Əl rejimi: cütlük və yanlış qeydiyyat aparıcının məsuliyyətidir.",
+  fishermanOralHint: "Oyun ərzində bir dəfə Balıqçını kənara aparın və ona şifahi məsləhət verin.",
+  fishermanAdviceGiven: "Məsləhət verildi",
+  fishermanLogTitle: "Balıqçı: məsləhət",
+  fishermanOralRecorded: "Məsləhət şifahi verildi.",
   fishermanOptionalNote: "İxtiyari qeyd (məsləhəti şifahi verin)",
   revolutionarySpent: "Yanlış qeydiyyat istifadə olunub",
   revolutionaryAvailable: "Yanlış qeydiyyat mövcuddur",
@@ -1495,6 +1510,8 @@ export default {
     "Mühərrik bu dəsti avtomatik idarə edir. Aparıcının seçimləri jurnalda saxlanılır, əl rejimi söndürülüb. Avtomatlaşdırılmayan qarşılıqlı təsirləri aparıcı əl ilə idarə edir.",
   scriptInteractionUnsupported: "Avtomatlaşdırılmayıb: {pair}",
   scriptInteractionChoice: "Aparıcı həll edir: {pair}",
+  "bag.redealBlocked":
+    "Cari oyun yenidən paylana bilməz. Masaya qayıdın və ya yeni oyun üçün tərkib dəyişikliyini təsdiqləyin.",
   "bag.library": "Saxlanılanlar",
   "bag.name": "Ad",
   "bag.saveBag": "Dəsti saxla",
@@ -1610,6 +1627,9 @@ export default {
   "ui.zombuulExecution":
     "Zombuul ölü sayılır: {names}. Edamdan əvvəl onun hələ də hərəkət edib-etmədiyini yoxlayın.",
   "winReason.demon-executed": "Demon edam edildi.",
+  tableHandoffReturn: "Mən aparıcıyam, masanı aç",
+  tableHandoffUnavailable:
+    "Səhifə yenilənəndə şəxsi kartı qorumaq mümkün deyil. Məlumatı şifahi verin və ya brauzer yaddaşına girişi bərpa edin.",
   backToTableConfirm: "Masaya qayıt",
   "ui.tinkerDecision": "Mexanik qərarı",
   "ui.tinkerHint": "Bu gecə Mexanikin ölüb-ölmədiyini aparıcı qərar verir.",
@@ -1701,8 +1721,15 @@ export default {
   "note.bmr.professor": "Oyun boyu bir dəfə: ölü oyunçu seçin. Sakin olsa, dirilir.",
   "note.bmr.tinker": "Mexanik ölə bilər. Ölüm yalnız baş verərsə qeyd edin.",
   "note.bmr.moonchild": "Ay Uşağı öləndə bu oyunçunu seçdi. Oyunçu xeyirdirsə, ölür.",
+  "note.catfishing.herring":
+    "Qırmızı siyənək üçün yaxşı oyunçu seçin. Bu seçim yalnız aparıcı üçündür.",
+  "note.bmr.lunaticYaggaFirst":
+    "Dəliyə {minions} Nökər işarəsi və 3 yaxşı rol göstərin: {bluffs}. Gizli ifadəni göstərin. Qurban seçməyin.",
+  "note.bmr.lunaticYaggaLater":
+    "Dəli gizli ifadəni artıq bilir. Qurban seçməyin və Demona yeni seçim göndərməyin.",
   "note.bmr.lunaticFirst":
     "Dəliyə {minions} Nökər işarəsi və 3 yaxşı rol göstərin (onlar oyunda ola bilər): {bluffs}.",
+  "note.bmr.lunaticReportSuppressed": "Dəli sərxoş və ya zəhərlənib: seçimini Demona bildirməyin.",
   "note.bmr.lunaticReport": "Dəli: {name}; {target} seçdi. Bunu Demona deyin.",
   "note.bmr.godfatherOutsiders": "Oyundakı Kənarçılar: {outsiders}.",
   "note.bmr.lunaticReportNoTarget": "Dəli: {name}. Bunu Demona deyin.",
@@ -1780,19 +1807,22 @@ export default {
   "ui.tinkerDayHint": "Mexanik istənilən anda ölə bilər. Ölümü indi elan edin.",
   "ui.tinkerDayDies": "Mexanik indi ölür",
   "ui.demoHint": "Demo masasını açır; yadda saxlanmış oyun dəyişmir",
+  "error.sober-information": "Sağlam bacarığın cavabı hesablanmış nəticəyə uyğun olmalıdır.",
   "error.66": "Bu cavab bu addımın variantlarından biri deyil.",
   "winReason.vortox": "Vortoks sağ idi, edam olmadı və məlumat yalan idi.",
   "winReason.evil-twin": "Pis Əkizin xeyir əkizi edam edildi.",
   "winReason.klutz": "Klutz komandasına məğlubiyyət gətirən oyunçunu seçdi.",
   "winReason.alsaahir": "Əl-Sahir bütün Qulluqçuları və Demonu düzgün adlandırdı.",
+  "guide.lunatic.impairedHost":
+    "Dəlini oyadın və onun saxta Demon gedişini aparın; seçimini həqiqi Demona bildirməyin.",
   "guide.lunatic.host":
     "Dəliyi oyadın və Demon qabiliyyətini onun Demon olduğu kimi aparın. Qabiliyyət işləmir; əsl Demona Dəlinin kimiseçdiyini və nə deyildiyini bildirin.",
   "guide.lunatic.grimoire": "Dəlinin yalançı Demon nişanı var, əsl vəziyyəti görmür.",
   "guide.lunatic.check": "Dəlinin seçimini əsl Demon oyanmazdan əvvəl ona çatdırın.",
   "guide.lunaticFirst.host":
-    "Stolda lazım olan sayda oyunçunu Dəlinin Nökərləri kimi qeyd edin və blef kartını göstərin. İlk gecə qabiliyyət işləmir.",
+    "Lazımi Nökər göstərişlərini və blefləri göstərin. Göstərilən Demon ilk gecə hərəkət edirsə, saxta hücumunu da canlandırın.",
   "guide.lunaticFirst.check":
-    "Dəli seçilmiş oyunçuları Nökərlər kimi görür; ilk gecə seçimini Demona çatdırmaq lazım deyil.",
+    "Nökər göstərişlərini Demona bildirməyin. Saxta hücumu yalnız Dəlinin qabiliyyəti işlədikdə bildirin.",
   referenceTitle: "Hekayəçi məlumatı",
   referenceNav: "Məlumat",
   referenceIntro: "90 personaj: mühərrikin qərar verdiyi və Hekayəçinin qərar verdiyi hissələr.",

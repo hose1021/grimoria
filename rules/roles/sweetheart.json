@@ -32,6 +32,30 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a daytime Sweetheart choice is required before the Demon wakes (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "changing a dead Sweetheart to a different role ends that source's death drunk (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "dead Sweetheart ongoing drunk suspends under current healthy Philosopher and resumes on recovery (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "a new healthy borrow of an older saved Sweetheart suspends only from the new command (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "a revived Sweetheart loses its old drunk at a genuine Fang Gu jump (SNV-SWEETHEART-01, SNV-FANGGU-01)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "imported old Sweetheart replays through store undo redo and reload with its source bytes untouched (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-borrowed-death.test.ts",
+          "name": "Catfishing Cannibal borrowing Sweetheart resolves its own death drunkenness (#995) (CAR-CANNIBAL-01, CAR-CANNIBAL-03, SNV-SWEETHEART-01)"
         }
       ]
     },

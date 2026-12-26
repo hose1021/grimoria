@@ -6,7 +6,7 @@
 // one. Each applied command is followed by the state, journal, revision and
 // privacy invariants. A failure prints the seed and one replay line.
 //
-// Usage: node scripts/simulate.ts [--games 100] [--seed 1] [--script tb|bmr|snv|mixed]
+// Usage: node scripts/simulate.ts [--games 100] [--seed 1] [--script tb|bmr|snv|alvsal|mixed|chatastrophe|comradedemon|catfishing|all|legacy-all] [--generation random|presets]
 import { execFileSync, spawn } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { cpus } from "node:os";
@@ -33,10 +33,14 @@ import {
   registersAlive,
   validateState,
 } from "../src/core/model/state.ts";
+import { initialLilMonstaHolderAllowed, lilMonstaInPlay } from "../src/core/model/lilmonsta.ts";
 import { presetBag } from "../src/core/model/presets.ts";
 import {
   alVsAlScript,
   badMoonRisingScript,
+  catfishingScript,
+  chatastropheScript,
+  comradeDemonScript,
   sectsAndVioletsScript,
   troubleBrewingScript,
 } from "../src/core/model/scripts.ts";
@@ -69,14 +73,40 @@ import type {
 } from "../src/core/model/types.ts";
 import type { InfoResult } from "../src/core/engine/index.ts";
 
-type ScenarioId = "tb" | "bmr" | "snv" | "alvsal" | "mixed";
-type ScriptId = ScenarioId | "all";
-const SCENARIOS: readonly ScenarioId[] = ["tb", "bmr", "snv", "alvsal", "mixed"];
+type ScenarioId =
+  | "tb"
+  | "bmr"
+  | "snv"
+  | "alvsal"
+  | "mixed"
+  | "chatastrophe"
+  | "comradedemon"
+  | "catfishing";
+type ScriptId = ScenarioId | "all" | "legacy-all";
+type Generation = "random" | "presets";
+const LEGACY_SCENARIOS: readonly ScenarioId[] = ["tb", "bmr", "snv", "alvsal", "mixed"];
+const SCENARIOS: readonly ScenarioId[] = [
+  ...LEGACY_SCENARIOS,
+  "chatastrophe",
+  "comradedemon",
+  "catfishing",
+];
+
+function scenarioAt(options: Options, index: number): ScenarioId {
+  const list =
+    options.script === "all"
+      ? SCENARIOS
+      : options.script === "legacy-all"
+        ? LEGACY_SCENARIOS
+        : null;
+  return list ? list[(options.offset + index) % list.length]! : (options.script as ScenarioId);
+}
 
 interface Options {
   games: number;
   seed: number;
   script: ScriptId;
+  generation: Generation;
   workers: number;
   collect: boolean;
   printJournal: boolean;
@@ -88,13 +118,23 @@ interface Options {
 interface CoverageData {
   scripts: Record<string, number>;
   roles: Record<string, number>;
+  initialRolesByScript: Record<string, Record<string, number>>;
+  demonTokensByScript: Record<string, number>;
   choices: Record<string, number>;
   commands: Record<string, number>;
   interactions: Record<string, number>;
 }
 
 function emptyCoverage(): CoverageData {
-  return { scripts: {}, roles: {}, choices: {}, commands: {}, interactions: {} };
+  return {
+    scripts: {},
+    roles: {},
+    initialRolesByScript: {},
+    demonTokensByScript: {},
+    choices: {},
+    commands: {},
+    interactions: {},
+  };
 }
 
 function increment(map: Record<string, number>, key: string, by = 1): void {
@@ -102,9 +142,20 @@ function increment(map: Record<string, number>, key: string, by = 1): void {
 }
 
 function absorbCoverage(target: CoverageData, source: CoverageData): void {
-  for (const bucket of ["scripts", "roles", "choices", "commands", "interactions"] as const)
+  for (const bucket of [
+    "scripts",
+    "roles",
+    "demonTokensByScript",
+    "choices",
+    "commands",
+    "interactions",
+  ] as const)
     for (const [key, value] of Object.entries(source[bucket]))
       increment(target[bucket], key, value);
+  for (const [script, roles] of Object.entries(source.initialRolesByScript)) {
+    const counts = (target.initialRolesByScript[script] ??= {});
+    for (const [role, count] of Object.entries(roles)) increment(counts, role, count);
+  }
 }
 
 function sortedRecord(map: Record<string, number>): Record<string, number> {
@@ -133,11 +184,12 @@ class SimulationDraw extends Error {
   }
 }
 
-export function parseArgs(argv: string[]): Options {
+export function parseArgs(argv: string[], internalWorker = false): Options {
   const options: Options = {
     games: 100,
     seed: 1,
     script: "tb",
+    generation: "random",
     workers: Math.max(1, Math.min(4, cpus().length)),
     collect: false,
     printJournal: false,
@@ -145,47 +197,94 @@ export function parseArgs(argv: string[]): Options {
     coverageOut: null,
     offset: 0,
   };
+  const used = new Set<string>();
+  let workerMode = false;
   for (let index = 0; index < argv.length; index += 1) {
-    const flag = argv[index];
-    const value = argv[index + 1];
-    if (flag === "--games") {
-      options.games = Math.max(1, Number(value) || 100);
-      index += 1;
-    } else if (flag === "--seed") {
-      options.seed = Number(value) || 1;
-      index += 1;
-    } else if (flag === "--print-journal") {
-      options.printJournal = true;
-    } else if (flag === "--collect-failures") {
-      options.collect = true;
-    } else if (flag === "--fail-fast") {
-      options.collect = false;
-    } else if (flag === "--workers") {
-      options.workers = Math.max(1, Number(value) || 1);
-      index += 1;
-    } else if (flag === "--wrong-expected") {
-      options.wrongExpected = value ?? null;
-      index += 1;
-    } else if (flag === "--coverage-out") {
-      options.coverageOut = value ?? null;
-      index += 1;
-    } else if (flag === "--_offset") {
-      options.offset = Number(value) || 0;
-      index += 1;
-    } else if (flag === "--script") {
-      if (
-        value === "tb" ||
-        value === "bmr" ||
-        value === "snv" ||
-        value === "alvsal" ||
-        value === "mixed" ||
-        value === "all"
-      ) {
-        options.script = value;
-        index += 1;
+    const flag = argv[index]!;
+    if (used.has(flag)) throw new Error("duplicate option: " + flag);
+    used.add(flag);
+    const argument = (): string => {
+      const value = argv[++index];
+      if (value === undefined || value === "" || value.startsWith("--"))
+        throw new Error("missing value for " + flag);
+      return value;
+    };
+    const integer = (min: number, max: number): number => {
+      const value = argument();
+      const parsed = Number(value);
+      if (!/^\d+$/.test(value) || !Number.isSafeInteger(parsed) || parsed < min || parsed > max)
+        throw new Error(flag + " must be an integer from " + min + " to " + max);
+      return parsed;
+    };
+    switch (flag) {
+      case "--games":
+        options.games = integer(1, 1_000_000);
+        break;
+      case "--seed":
+        options.seed = integer(0, 0xffffffff);
+        break;
+      case "--workers":
+        options.workers = integer(1, 64);
+        break;
+      case "--_offset":
+        if (!internalWorker) throw new Error("--_offset is internal to spawned workers");
+        options.offset = integer(0, 1_000_000);
+        break;
+      case "--_worker":
+        if (!internalWorker) throw new Error("--_worker is internal to spawned workers");
+        workerMode = true;
+        break;
+      case "--print-journal":
+        options.printJournal = true;
+        break;
+      case "--collect-failures":
+        options.collect = true;
+        break;
+      case "--fail-fast":
+        options.collect = false;
+        break;
+      case "--wrong-expected": {
+        const id = argument();
+        if (!/^(TB|BMR|SNV|CAR|SYS)-[A-Z0-9]+-\d{2}$/.test(id))
+          throw new Error("invalid rule id: " + id);
+        options.wrongExpected = id;
+        break;
       }
+      case "--coverage-out":
+        options.coverageOut = argument();
+        break;
+      case "--script": {
+        const id = argument();
+        if (id !== "all" && id !== "legacy-all" && !SCENARIOS.includes(id as ScenarioId))
+          throw new Error("unsupported scenario: " + id);
+        options.script = id as ScriptId;
+        break;
+      }
+      case "--generation": {
+        const mode = argument();
+        if (mode !== "random" && mode !== "presets")
+          throw new Error("unsupported generation: " + mode);
+        options.generation = mode;
+        break;
+      }
+      default:
+        throw new Error("unknown option: " + flag);
     }
   }
+  if (used.has("--collect-failures") && used.has("--fail-fast"))
+    throw new Error("conflicting failure modes");
+  if (workerMode !== used.has("--_offset"))
+    throw new Error("internal worker requires both worker and offset flags");
+  if (workerMode && (options.workers !== 1 || options.printJournal || options.coverageOut !== null))
+    throw new Error("invalid internal worker output or worker count");
+  if (options.seed + options.games - 1 > 0xffffffff)
+    throw new Error("seed range exceeds 32-bit seed space");
+  if (options.printJournal && options.workers !== 1)
+    throw new Error("--print-journal requires --workers 1");
+  if (!workerMode && options.script === "all" && options.games < SCENARIOS.length)
+    throw new Error("--script all requires at least " + SCENARIOS.length + " games");
+  if (!workerMode && options.script === "legacy-all" && options.games < LEGACY_SCENARIOS.length)
+    throw new Error("--script legacy-all requires at least " + LEGACY_SCENARIOS.length + " games");
   return options;
 }
 
@@ -289,8 +388,8 @@ interface FailureEntry {
 
 const REPLAY_DIR = "simulation-failures";
 
-function replayLine(seed: number, script: ScenarioId): string {
-  return `node scripts/simulate.ts --games 1 --seed ${seed} --script ${script} --workers 1`;
+function replayLine(seed: number, script: ScenarioId, generation: Generation): string {
+  return `node scripts/simulate.ts --games 1 --seed ${seed} --script ${script} --workers 1 --generation ${generation}`;
 }
 
 function writeArtifact(failure: SimulationFailure): string {
@@ -302,7 +401,8 @@ function writeArtifact(failure: SimulationFailure): string {
       {
         seed: failure.seed,
         script: failure.script,
-        replay: replayLine(failure.seed, failure.script),
+        generation: failure.generation,
+        replay: replayLine(failure.seed, failure.script, failure.generation),
         commitSha: COMMIT_SHA,
         rulesetVersion: RULESET_VERSION,
         signature: signatureOf(failure),
@@ -322,12 +422,20 @@ export class SimulationFailure extends Error {
   readonly seed: number;
   readonly gameIndex: number;
   readonly script: ScenarioId;
+  readonly generation: Generation;
   snapshot: { journal: unknown; state: unknown; command: string } | null = null;
-  constructor(message: string, seed: number, gameIndex: number, script: ScenarioId) {
+  constructor(
+    message: string,
+    seed: number,
+    gameIndex: number,
+    script: ScenarioId,
+    generation: Generation = "random",
+  ) {
     super(message);
     this.seed = seed;
     this.gameIndex = gameIndex;
     this.script = script;
+    this.generation = generation;
   }
 }
 
@@ -353,6 +461,7 @@ interface Host {
   seed: number;
   gameIndex: number;
   script: ScenarioId;
+  generation: Generation;
 }
 
 function fail(host: Host, message: string): never {
@@ -361,6 +470,7 @@ function fail(host: Host, message: string): never {
     host.seed,
     host.gameIndex,
     host.script,
+    host.generation,
   );
   failure.snapshot = {
     journal: host.game.state.journal?.entries ?? [],
@@ -434,7 +544,7 @@ function oracleCheck(host: Host, ruleId: string, condition: boolean, detail: str
   const expected = host.wrongExpected === ruleId ? !condition : condition;
   increment(host.oracle.checks, ruleId);
   if (expected) return;
-  const replay = replayLine(host.seed, host.script);
+  const replay = replayLine(host.seed, host.script, host.generation);
   host.oracle.discrepancies.push(
     `${ruleId} seed=${host.seed} game=${host.gameIndex + 1} script=${host.script} replay: ${replay} :: ${detail}`,
   );
@@ -754,6 +864,7 @@ function oracleAfter(
         const demonSeat = seats.findIndex(
           (candidate) => roleTeam(candidate.roleId ?? "") === "demon",
         );
+        const tokenSetup = state.script.roles.includes("lilmonsta") && demonSeat === -1;
         const adjacent =
           marionetteSeat >= 0 &&
           demonSeat >= 0 &&
@@ -767,9 +878,12 @@ function oracleAfter(
             (roleTeam(shown) === "townsfolk" || roleTeam(shown) === "outsider") &&
             shown !== "marionette" &&
             player.team === "evil" &&
-            adjacent,
+            (tokenSetup || adjacent),
           ),
-          "marionette shown " + String(shown) + " adjacent=" + adjacent,
+          "marionette shown " +
+            String(shown) +
+            " adjacent=" +
+            (tokenSetup ? "deferred until token chosen" : adjacent),
         );
       }
     }
@@ -815,6 +929,25 @@ function oracleAfter(
   }
   const stepKey = typeof payload.key === "string" ? payload.key : null;
   const step = stepKey ? before.night.queue.find((entry) => entry.key === stepKey) : null;
+  if (
+    type === "completeNightStep" &&
+    step?.lilmonstaStep === "holder" &&
+    before.night.number === 1
+  ) {
+    const marionette = before.order.findIndex((id) => before.players[id]?.roleId === "marionette");
+    if (marionette >= 0) {
+      const holder = before.order.findIndex(
+        (id) => state.players[id]?.used?.lilmonstaHolder === true,
+      );
+      const distance = Math.abs(holder - marionette);
+      oracleCheck(
+        host,
+        "CAR-MARIONETTE-01",
+        holder >= 0 && (distance === 1 || distance === before.order.length - 1),
+        "initial Lil Monsta holder adjacency",
+      );
+    }
+  }
   const doneStep = stepKey ? state.night.queue.find((entry) => entry.key === stepKey) : null;
   const stepGiven = doneStep?.given as
     | { kind?: string; roleId?: RoleId | null; value?: unknown; zero?: boolean; pair?: string[] }
@@ -1661,7 +1794,11 @@ function officialScript(script: ScenarioId): Script {
   if (script === "bmr") return badMoonRisingScript();
   if (script === "snv") return sectsAndVioletsScript();
   if (script === "alvsal") return alVsAlScript();
-  return troubleBrewingScript();
+  if (script === "chatastrophe") return chatastropheScript();
+  if (script === "comradedemon") return comradeDemonScript();
+  if (script === "catfishing") return catfishingScript();
+  if (script === "tb") return troubleBrewingScript();
+  throw new Error("no official script for " + script);
 }
 
 interface SimBag {
@@ -1688,8 +1825,13 @@ const SIM_ROLES: readonly RoleId[] = [
   ...new Set([...SUPPORT_VERIFIED, ...SUPPORT_STORYTELLER, ...CAROUSEL_ALL]),
 ];
 
-function randomPoolBag(script: Script, pool: RoleId[], rng: () => number): PreparedGame | null {
-  const count = 7 + Math.floor(rng() * 9);
+function randomPoolBag(
+  script: Script,
+  pool: RoleId[],
+  rng: () => number,
+  minimumCount = 7,
+): PreparedGame | null {
+  const count = minimumCount + Math.floor(rng() * (16 - minimumCount));
   if (!COMPOSITION[count]) return null;
   if (scriptSupport(pool).level === "unsupported") return null;
   let drawn: RandomBag;
@@ -1765,7 +1907,7 @@ function randomMixedBag(rng: () => number): PreparedGame | null {
   return randomPoolBag(script, pool, rng);
 }
 
-function setupPatch(prepared: PreparedGame) {
+function setupPatch(prepared: PreparedGame, assignmentRoles: RoleId[] = prepared.bag!.roles) {
   const bag = prepared.bag!;
   return {
     script: prepared.script,
@@ -1782,7 +1924,21 @@ function setupPatch(prepared: PreparedGame) {
     evilTwinGoodId: bag.evilTwinGoodId,
     lunaticBluffs: bag.lunaticBluffs.slice(),
     lunaticShownExplicit: bag.lunaticShownExplicit,
+    ...(prepared.script.fabled?.includes("revolutionary")
+      ? {
+          revolutionary: {
+            pair: consentingNeighbours(assignmentRoles),
+            consentConfirmed: true as const,
+          },
+        }
+      : {}),
   };
+}
+function consentingNeighbours(roles: RoleId[]): [string, string] {
+  const good = (id: RoleId) => roleTeam(id) === "townsfolk" || roleTeam(id) === "outsider";
+  const index = roles.findIndex((role, i) => good(role) && good(roles[(i + 1) % roles.length]!));
+  if (index < 0) throw new Error("no consenting adjacent good pair for simulator");
+  return [String(index + 1), String(((index + 1) % roles.length) + 1)];
 }
 
 /** Marionette r3474: seat the Marionette next to the Demon before dealing. */
@@ -1799,10 +1955,15 @@ function adjacentMarionette(roles: RoleId[]): RoleId[] {
 }
 
 /** Dry-run the bag and deal on a scratch store: composition modifiers must pass. */
-function legalGame(script: ScenarioId, rng: () => number, seed: number): PreparedGame {
+function legalGame(
+  script: ScenarioId,
+  rng: () => number,
+  seed: number,
+  generation: Generation,
+): PreparedGame {
   let dryIds = 0;
   for (let attempt = 0; attempt < 80; attempt += 1) {
-    const prepared = randomGame(script, rng);
+    const prepared = randomGame(script, rng, generation);
     if (!prepared.bag) continue;
     const storage = memoryStorage();
     const ports: StorePorts = {
@@ -1812,14 +1973,15 @@ function legalGame(script: ScenarioId, rng: () => number, seed: number): Prepare
       random: { seed: () => 1 },
     };
     const game = createGameStore(ports);
+    const assignmentRoles = adjacentMarionette(prepared.bag.roles.slice());
     const bagOk = game.prepare({
       type: "bagUpdate",
-      payload: { patch: setupPatch(prepared) },
+      payload: { patch: setupPatch(prepared, assignmentRoles) },
     });
     if (!bagOk.ok) continue;
     if (game.dispatch(bagOk.command).status !== "allowed") continue;
     const assignment: Record<string, RoleId> = {};
-    adjacentMarionette(prepared.bag.roles.slice()).forEach((roleId, seat) => {
+    assignmentRoles.forEach((roleId, seat) => {
       assignment[game.state.order[seat]!] = roleId;
     });
     const deal = game.prepare({ type: "dealGame", payload: { options: { assignment } } });
@@ -1893,7 +2055,7 @@ function prepareSetupInfo(host: Host, step: NightStep): boolean {
   return false;
 }
 
-function randomGame(script: ScenarioId, rng: () => number): PreparedGame {
+function randomGame(script: ScenarioId, rng: () => number, generation: Generation): PreparedGame {
   if (script === "mixed") {
     for (let tries = 0; tries < 500; tries += 1) {
       const mixed = randomMixedBag(rng);
@@ -1902,17 +2064,23 @@ function randomGame(script: ScenarioId, rng: () => number): PreparedGame {
     throw new Error("could not draw a legal mixed bag");
   }
   const definition = officialScript(script);
-  if (script === "alvsal") {
+  if (script === "chatastrophe" || script === "comradedemon") return curatedGame(definition, rng);
+  if (script === "alvsal" || script === "catfishing" || generation === "random") {
     for (let tries = 0; tries < 100; tries += 1) {
-      const prepared = randomPoolBag(definition, definition.roles, rng);
+      const prepared = randomPoolBag(
+        definition,
+        definition.roles,
+        rng,
+        script === "alvsal" ? 7 : 5,
+      );
       if (prepared) return prepared;
     }
-    throw new Error("could not draw a legal AL VS AL bag");
+    throw new Error("could not draw a legal random bag for " + script);
   }
   for (let tries = 0; tries < 50; tries += 1) {
     const count = 5 + Math.floor(rng() * 11);
     const variant = Math.floor(rng() * 3);
-    const bag = presetBag(script, count, variant);
+    const bag = presetBag(script as "tb" | "bmr" | "snv", count, variant);
     if (bag?.valid) {
       const godfatherOutsider: 1 | -1 = bag.godfatherOutsider === -1 ? -1 : 1;
       const balloonistOutsider: 0 | 1 = bag.balloonistOutsider === 1 ? 1 : 0;
@@ -1933,6 +2101,51 @@ function randomGame(script: ScenarioId, rng: () => number): PreparedGame {
   throw new Error("could not draw a legal preset bag for " + script);
 }
 
+// The two small bundled pools use explicit legal Fabled recipes, not an accidental
+// standard-script fallback. They are curated coverage, not an exhaustive pool claim.
+function curatedGame(script: Script, rng: () => number): PreparedGame {
+  const recipes: RoleId[][] =
+    script.id === "chatastrophe"
+      ? [
+          ["highpriestess", "amnesiac", "fisherman", "goblin", "lleech"],
+          ["savant", "juggler", "artist", "cerenovus", "yaggababble"],
+          ["highpriestess", "juggler", "drunk", "goblin", "yaggababble"],
+          ["fisherman", "artist", "highpriestess", "lunatic", "cerenovus", "yaggababble"],
+        ]
+      : [
+          ["noble", "nightwatchman", "dreamer", "spy", "marionette"],
+          ["investigator", "empath", "fisherman", "spy", "pukka"],
+          ["noble", "dreamer", "moonchild", "spy", "marionette"],
+          ["nightwatchman", "dreamer", "moonchild", "spy", "pukka"],
+        ];
+  const roles = pick(recipes, rng).slice();
+  const unused = script.roles.filter((id) => !roles.includes(id));
+  const mask = (team: "townsfolk" | "demon") => unused.find((id) => roleTeam(id) === team) ?? null;
+  const bag: SimBag = {
+    roles,
+    bluffs: [],
+    drunkShownId: roles.includes("drunk") ? mask("townsfolk") : null,
+    lunaticShownId: roles.includes("lunatic") ? mask("demon") : null,
+    lunaticShownExplicit: false,
+    lunaticBluffs: [],
+    godfatherOutsider: 1,
+    balloonistOutsider: 0,
+    evilTwinGoodId: null,
+    marionetteShownId: roles.includes("marionette") ? mask("townsfolk") : null,
+    bountyHunterEvilId: null,
+  };
+  return { script, count: roles.length, bag };
+}
+
+/** A seed-isolated sample of a bag validated and dealt through the real store. */
+export function initialDealRoles(
+  script: ScenarioId,
+  seed: number,
+  generation: Generation = "random",
+): RoleId[] {
+  return legalGame(script, mulberry32(seed), seed, generation).bag!.roles.slice();
+}
+
 function targetsFor(state: GameState, step: NightStep, rng: () => number): string[][] {
   const living = orderedPlayers(state).filter((player) => player.alive);
   const alive =
@@ -1950,6 +2163,19 @@ function targetsFor(state: GameState, step: NightStep, rng: () => number): strin
     return [[], ...shuffled(triples, rng)];
   }
   if (step.targetMode === "none") return [[]];
+  if (step.targetMode === "any") {
+    const pool = shuffled(alive, rng);
+    const choices: string[][] = [];
+    for (let n = Math.max(0, bounds.min); n <= Math.min(bounds.max, pool.length); n += 1)
+      choices.push(pool.slice(0, n).map((player) => player.id));
+    return shuffled(choices, rng);
+  }
+  if (step.lilmonstaStep === "holder") {
+    return shuffled(
+      alive.filter((player) => initialLilMonstaHolderAllowed(state, player.id)),
+      rng,
+    ).map((player) => [player.id]);
+  }
   if (step.canResurrect && !step.canKill) {
     const dead = all.filter((player) => !player.alive);
     return dead.map((player) => [player.id]);
@@ -2389,17 +2615,27 @@ function playDay(host: Host): void {
       ) {
         run(host, "recordVotes", { nominationId: nomination.id, voterIds: votes });
         if (votes.length >= threshold) passed.push(nomination.id);
+        nominations.push(nomination.id);
+      } else if (!nomination.recorded && !state.day.execution && !state.winner) {
+        // A rejected tally has not completed the public nomination. Cancel it
+        // explicitly rather than silently carrying an unfinished ballot into night.
+        run(host, "cancelNomination", { nominationId: nomination.id });
       }
-      nominations.push(nomination.id);
       nominated = true;
       break;
     }
     if (!nominated) break;
   }
-  if (nominations.length) {
+  if (nominations.length && !state.day.execution && !state.winner) {
+    // Keep the seeded first preference, but a failed random choice is not a
+    // legal no-execution decision: only the unique qualified leader may execute.
+    // Find the allowed recorded nomination through the public command validator.
     const choice = pick(passed.length ? passed : nominations, host.rng);
-    if (attempt(host, "execute", { nominationId: choice }).status === "allowed")
-      run(host, "execute", { nominationId: choice });
+    for (const nominationId of [choice, ...nominations.filter((id) => id !== choice)]) {
+      if (attempt(host, "execute", { nominationId }).status !== "allowed") continue;
+      run(host, "execute", { nominationId });
+      break;
+    }
   }
   drainDeathSteps(host);
   if (state.winner) return;
@@ -2494,11 +2730,8 @@ function playGame(
 ): { counts: InvariantCounts; oracle: OracleData; coverage: CoverageData } {
   const seed = options.seed + index;
   const rng = mulberry32(seed);
-  const scriptId: ScenarioId =
-    options.script === "all"
-      ? SCENARIOS[(options.offset + index) % SCENARIOS.length]!
-      : options.script;
-  const prepared = legalGame(scriptId, rng, seed);
+  const scriptId = scenarioAt(options, index);
+  const prepared = legalGame(scriptId, rng, seed, options.generation);
   const storage = memoryStorage();
   let gameIds = 0;
   const ports: StorePorts = {
@@ -2523,15 +2756,15 @@ function playGame(
     seed,
     gameIndex: index,
     script: scriptId,
+    generation: options.generation,
   };
   increment(host.coverage.scripts, scriptId);
   const state = game.state;
   const bag = prepared.bag;
   if (!bag) fail(host, "no bag");
-  run(host, "bagUpdate", { patch: setupPatch(prepared) });
-  checkRejection(host);
-
   const roles = adjacentMarionette(shuffled(bag.roles, rng));
+  run(host, "bagUpdate", { patch: setupPatch(prepared, roles) });
+  checkRejection(host);
   const assignment: Record<string, RoleId> = {};
   state.order.forEach((id, seat) => {
     assignment[id] = roles[seat]!;
@@ -2540,7 +2773,12 @@ function playGame(
   const dealtRoles = orderedPlayers(state)
     .map((player) => player.roleId)
     .filter((role): role is RoleId => role != null);
-  for (const role of dealtRoles) increment(host.coverage.roles, role);
+  const byScript = (host.coverage.initialRolesByScript[scriptId] ??= {});
+  for (const role of dealtRoles) {
+    increment(host.coverage.roles, role);
+    increment(byScript, role);
+  }
+  if (lilMonstaInPlay(state)) increment(host.coverage.demonTokensByScript, scriptId);
   for (const interaction of INTERACTIONS) {
     if (dealtRoles.includes(interaction.roles[0]) && dealtRoles.includes(interaction.roles[1]))
       increment(host.coverage.interactions, [...interaction.roles].sort().join("+"));
@@ -2665,10 +2903,7 @@ function runRange(
   const started = Date.now();
   for (let local = 0; local < count; local += 1) {
     const index = offset + local;
-    const scenario: ScenarioId =
-      options.script === "all"
-        ? SCENARIOS[(options.offset + index) % SCENARIOS.length]!
-        : options.script;
+    const scenario = scenarioAt(options, index);
     try {
       const result = playGame(options, index);
       for (const key of Object.keys(counts) as (keyof InvariantCounts)[])
@@ -2695,13 +2930,19 @@ function runRange(
       const failure =
         error instanceof SimulationFailure
           ? error
-          : new SimulationFailure(String(error), options.seed + index, index, scenario);
+          : new SimulationFailure(
+              String(error),
+              options.seed + index,
+              index,
+              scenario,
+              options.generation,
+            );
       const artifact = writeArtifact(failure);
       process.stderr.write(
         `FAIL game=${index + 1} seed=${failure.seed} script=${failure.script}\n` +
           `  ${failure.message}\n` +
           `  artifact: ${artifact}\n` +
-          `  replay: ${replayLine(failure.seed, failure.script)}\n`,
+          `  replay: ${replayLine(failure.seed, failure.script, failure.generation)}\n`,
       );
       if (!collect) throw failure;
       failures.push({
@@ -2740,18 +2981,28 @@ function spawnWorker(options: Options, offset: number, count: number): Promise<C
         options.script,
         "--workers",
         "1",
+        "--generation",
+        options.generation,
         options.collect ? "--collect-failures" : "--fail-fast",
         ...(options.wrongExpected ? ["--wrong-expected", options.wrongExpected] : []),
         "--_worker",
       ],
-      { stdio: ["ignore", "pipe", "pipe"] },
+      // A real child has an IPC channel; direct public CLI invocations do not.
+      { stdio: ["ignore", "pipe", "pipe", "ipc"] },
     );
+    const stdout = child.stdout;
+    const stderr = child.stderr;
+    if (!stdout || !stderr) {
+      child.kill();
+      reject(new Error("worker pipes unavailable"));
+      return;
+    }
     let out = "";
     let err = "";
-    child.stdout.on("data", (chunk: Buffer) => {
+    stdout.on("data", (chunk: Buffer) => {
       out += chunk.toString();
     });
-    child.stderr.on("data", (chunk: Buffer) => {
+    stderr.on("data", (chunk: Buffer) => {
       err += chunk.toString();
     });
     child.on("error", reject);
@@ -2775,7 +3026,19 @@ function spawnWorker(options: Options, offset: number, count: number): Promise<C
 }
 
 async function main(): Promise<void> {
-  const options = parseArgs(process.argv.slice(2));
+  let options: Options;
+  try {
+    options = parseArgs(
+      process.argv.slice(2),
+      typeof process.send === "function" && process.connected === true,
+    );
+  } catch (error) {
+    process.stderr.write(
+      "simulator arguments: " + (error instanceof Error ? error.message : String(error)) + "\n",
+    );
+    process.exitCode = 2;
+    return;
+  }
   const workerMode = process.argv.includes("--_worker");
   const started = Date.now();
   const counts = emptyCounts();
@@ -2876,23 +3139,83 @@ async function main(): Promise<void> {
   for (const entry of oracle.discrepancies.slice(0, 20))
     process.stdout.write("  FINDING " + entry + "\n");
   if (oracle.discrepancies.length) process.exitCode = 1;
+  if (
+    options.wrongExpected &&
+    (!oracle.checks[options.wrongExpected] ||
+      !oracle.discrepancies.some((entry) => entry.startsWith(options.wrongExpected + " ")))
+  ) {
+    process.stderr.write(
+      "negative control was not exercised or did not produce a discrepancy: " +
+        options.wrongExpected +
+        "\n",
+    );
+    process.exitCode = 1;
+  }
   process.stdout.write(
     `\ninvariants: validateState=${counts.validateState} rejection=${counts.rejection} ` +
       `revision=${counts.revision} privacy=${counts.privacy} projection=${counts.projection} ` +
       `replay=${counts.replay} roundTrip=${counts.roundTrip} undo=${counts.undo}\n`,
   );
   process.stdout.write(
-    `games=${options.games} seed=${options.seed} script=${options.script} workers=${options.workers} ` +
+    `games=${options.games} seed=${options.seed} script=${options.script} generation=${options.generation} workers=${options.workers} ` +
       `elapsedMs=${elapsed} perGameMs=${Math.round(elapsed / options.games)}\n`,
   );
   process.stdout.write(
-    `replay: node scripts/simulate.ts --seed ${options.seed} --script ${options.script}\n`,
+    `replay: node scripts/simulate.ts --games ${options.games} --seed ${options.seed} --script ${options.script} --generation ${options.generation} --workers ${options.workers}\n`,
   );
   process.stdout.write(
     `coverage: scripts=${JSON.stringify(sortedRecord(coverage.scripts))} ` +
       `roles=${Object.keys(coverage.roles).length} ` +
       `choices=${JSON.stringify(sortedRecord(coverage.choices))} ` +
       `interactions=${Object.keys(coverage.interactions).length}\n`,
+  );
+  const initialRolesByScript = Object.fromEntries(
+    Object.entries(coverage.initialRolesByScript)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([id, roles]) => [id, sortedRecord(roles)]),
+  );
+  const missingRolesByScript = Object.fromEntries(
+    Object.entries(initialRolesByScript)
+      .filter(([id]) => id !== "mixed")
+      .map(([id, roles]) => [
+        id,
+        officialScript(id as ScenarioId)
+          .roles.filter((role) => role !== "lilmonsta" && !roles[role])
+          .sort(),
+      ]),
+  );
+  const generationByScript = Object.fromEntries(
+    Object.keys(coverage.scripts)
+      .sort()
+      .map((id) => [
+        id,
+        id === "chatastrophe" || id === "comradedemon"
+          ? "curated-fabled"
+          : id === "mixed" ||
+              id === "alvsal" ||
+              id === "catfishing" ||
+              options.generation === "random"
+            ? "random-legal"
+            : "legacy-presets",
+      ]),
+  );
+  process.stdout.write(
+    "generation: " +
+      JSON.stringify(generationByScript) +
+      " ruleset=" +
+      RULESET_VERSION +
+      " commit=" +
+      COMMIT_SHA +
+      "\n",
+  );
+  process.stdout.write(
+    "initial coverage: " +
+      JSON.stringify({
+        initialRolesByScript,
+        missingRolesByScript,
+        demonTokensByScript: sortedRecord(coverage.demonTokensByScript),
+      }) +
+      "\n",
   );
   if (options.coverageOut) {
     const report = {
@@ -2906,6 +3229,8 @@ async function main(): Promise<void> {
         cpus: cpus().length,
       },
       script: options.script,
+      generation: options.generation,
+      generationByScript,
       games: options.games,
       seed: options.seed,
       seedRange: [options.seed, options.seed + options.games - 1],
@@ -2920,6 +3245,9 @@ async function main(): Promise<void> {
       coverage: {
         scripts: sortedRecord(coverage.scripts),
         roles: sortedRecord(coverage.roles),
+        initialRolesByScript,
+        missingRolesByScript,
+        demonTokensByScript: sortedRecord(coverage.demonTokensByScript),
         choices: sortedRecord(coverage.choices),
         commands: sortedRecord(coverage.commands),
         interactions: sortedRecord(coverage.interactions),

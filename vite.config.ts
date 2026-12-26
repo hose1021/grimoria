@@ -17,6 +17,8 @@ export default defineConfig(({ mode }) => {
     define: { __APP_VERSION__: JSON.stringify(APP_VERSION) },
     build: {
       outDir: "dist",
+      // Release gate follows the actual index module and its eager chunks.
+      manifest: true,
       sourcemap: false,
       rollupOptions: testMode
         ? {

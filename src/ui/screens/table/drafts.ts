@@ -116,6 +116,7 @@ export interface TableDrafts {
   dropTargetDeath(key: string): void;
   bmrDeaths: Map<string, string[]>;
   putBmrDeaths(key: string, value: string[]): void;
+  dropBmrDeaths(key: string): void;
   bmrResurrect: Map<string, string | null>;
   putBmrResurrect(key: string, value: string | null): void;
   bmrRoles: Map<string, string | null>;
@@ -139,8 +140,9 @@ export interface TableDrafts {
 export function useTableDrafts(
   guidedPreference: boolean,
   restored: StepDraft | null = null,
+  initiallyCovered = false,
 ): TableDrafts {
-  const [overlay, setOverlay] = useState<Overlay>(null);
+  const [overlay, setOverlay] = useState<Overlay>(initiallyCovered ? "covered" : null);
   const [roleCardBack, setRoleCardBack] = useState<Overlay>(null);
   const [infoKey, setInfoKey] = useState<string | null>(null);
   const [roleCardId, setRoleCardId] = useState<string | null>(null);
@@ -310,6 +312,7 @@ export function useTableDrafts(
     dropTargetDeath: targetDeaths.drop,
     bmrDeaths: bmrDeaths.map,
     putBmrDeaths: bmrDeaths.put,
+    dropBmrDeaths: bmrDeaths.drop,
     bmrResurrect: bmrResurrect.map,
     putBmrResurrect: bmrResurrect.put,
     bmrRoles: bmrRoles.map,

@@ -3,8 +3,11 @@
 // read this shape, so the two surfaces cannot disagree about a target list.
 import {
   deathSourceTarget,
+  informationDraftProjection,
   poisonChoicesProjection,
   registrationChoicesProjection,
+  resurrectChoices,
+  requiresShabalothGrandmotherReturn,
   stepProjection,
   targetBounds,
 } from "../../../application/read-models/table.ts";
@@ -77,10 +80,18 @@ export function stepContext(
       storedRegistrations?.[player.id] === value ? [[player.id, value]] : [],
     ),
   );
+  const storedResurrection = drafts.bmrResurrect.get(draftKey) || null;
+  const resurrectId =
+    step.roleId === "shabaloth" &&
+    storedResurrection &&
+    !resurrectChoices(state, step, selected).includes(storedResurrection)
+      ? null
+      : storedResurrection;
   const derived = stepProjection(state, step, {
     targetIds: selected,
     registrations,
     roleId: drafts.bmrRoles.get(draftKey) || null,
+    resurrectId,
   });
   // A stored death list is stale after the target changes, so it must match
   // the outcome's legal choices and counts or the projection wins. This reads
@@ -98,17 +109,9 @@ export function stepContext(
   const deaths = validStoredDeaths ? storedDeaths : derived.defaultDeaths;
   const deathsAreDefault = !validStoredDeaths && derived.defaultDeaths.length > 0;
   const info = derived.info;
-  // Registration changes and restored drafts can invalidate a previously
-  // selected seat. Keep it off both the handoff card and the command.
-  const storedGiven = drafts.givens.get(draftKey);
-  const given =
-    (step.roleId === "bountyhunter" || info.sameBalloonistType) &&
-    info.falsifiedSuffix &&
-    (storedGiven?.kind !== "player" ||
-      storedGiven.answerText ||
-      !info.options?.includes(storedGiven.value))
-      ? undefined
-      : storedGiven;
+  // A correction or changed target can invalidate a draft. The card and
+  // outgoing command both read the same currently legal answer.
+  const given = informationDraftProjection(state, info, drafts.givens.get(draftKey));
   const { min: minTargets, max: maxTargets } = targetBounds(step);
   const targetsIncomplete = selected.length < minTargets || selected.length > maxTargets;
   const selectedPlayer = selected[0] ? playerById(state, selected[0]) : null;
@@ -185,7 +188,7 @@ export function stepContext(
     redirectId: redirect,
     registrations,
     given: infoPayload(given),
-    resurrectId: drafts.bmrResurrect.get(draftKey) || null,
+    resurrectId,
     roleId: drafts.bmrRoles.get(draftKey) || null,
     drunkId: drafts.bmrDrunk.get(draftKey) || null,
     knowId,
@@ -211,6 +214,7 @@ export function stepContext(
     targetsMayor,
     blockers: stepBlockers({
       needsSetup: Boolean(info.missing),
+      needsGrandmotherReturn: requiresShabalothGrandmotherReturn(state, step, resurrectId),
       targetsIncomplete,
       needsRole,
       needsDrunk,

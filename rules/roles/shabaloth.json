@@ -64,6 +64,54 @@
         {
           "file": "src/core/roles/shabaloth/role.test.ts",
           "name": "a healthy Shabaloth records its two players, in the host's order (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "Shabaloth regurgitates before attacking a revived target again and requires its death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Tea Lady protects both neighbors before the Shabaloth attacks (BMR-SHABALOTH-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Goon triggers before Shabaloth's first attack and prevents both deaths (BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "Exorcist blocks the Shabaloth's attack but not the legal pre-wake regurgitation (BMR-SHABALOTH-01, BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "impaired Shabaloth and late standalone outcomes cannot regurgitate; earlier journals retain their order (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "returned Grandmother gets a fresh child before Shabaloth targets, old link cleared (BMR-SHABALOTH-01, BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "standalone outcomes cannot retroactively kill protected victims after either regurgitation path (BMR-SHABALOTH-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "a Grandmother collateral death is already present before a second Shabaloth target (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "returned Grandmother dies only with her freshly selected child during the same Shabaloth night (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "impaired Lunatic report remains host-only across a returned Grandmother's prewake and the resumed Shabaloth attack (BMR-LUNATIC-01, BMR-SHABALOTH-01)"
         }
       ]
     }

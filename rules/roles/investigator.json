@@ -40,6 +40,18 @@
         {
           "file": "src/core/roles/investigator/role.test.ts",
           "name": "the Investigator declares no zero, so an Investigator always learns a character (TB-INVESTIGATOR-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "Catfishing Philosopher gains native investigator wake (#992, SNV-PHILOSOPHER-01, TB-INVESTIGATOR-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "Catfishing Pit-Hag creates native investigator wake (#993, SNV-PITHAG-01, TB-INVESTIGATOR-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "new command completes a legacy Catfishing pending investigator wake natively (SNV-PITHAG-01, TB-INVESTIGATOR-01)"
         }
       ]
     }

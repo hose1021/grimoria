@@ -36,6 +36,46 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic's pick is its own step before the Demon's wake, and an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "a drunk Lunatic keeps the pretend Po turn and charge, without revealing stale or new choices to the Demon (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "a Pukka-poisoned Lunatic still chooses but sends no report (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "earlier Lunatic journals replay their original report despite impairment (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "first-night introduction omits an impaired Lunatic in a synthetic correction control, preserves old behavior and healthy replay (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "impaired Lunatic report remains host-only across a returned Grandmother's prewake and the resumed Shabaloth attack (BMR-LUNATIC-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "Chatastrophe Yaggababble-mask Lunatic learns tips and phrase, not a victim, and Demon learns only identity (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "later Chatastrophe Yaggababble-mask reminder rejects fabricated target and produces no new Demon report (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "impaired Yaggababble-mask Lunatic learns pretend tips but never grants identity (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "a real Yaggababble that already learned its phrase receives the healthy Lunatic identity once afterwards (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "the earlier real Yaggababble still receives no identity for an impaired Lunatic and .6 preserves its old history (BMR-LUNATIC-01)"
         }
       ]
     }

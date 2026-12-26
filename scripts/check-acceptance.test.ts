@@ -1,6 +1,7 @@
 // verify-gate: run by npm run verify
 import test from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 
 import { parseRuleDoc, traceabilityFailures } from "./rule-traceability.ts";
 import type { RuleRow } from "./rule-traceability.ts";
@@ -299,4 +300,44 @@ test("a cited test that did not run is reported by rule and name", () => {
     parseTapOutcomes(TAP),
   );
   assert.match(failure ?? "", /SYS-EFFECTS-03 cites .* "F-404 absent", which did not run/);
+});
+
+// Use Node's actual reporter, not a hand-written approximation of escaping.
+test("the TAP reporter preserves exact hash and literal backslash citation identities", () => {
+  const hash = "Catfishing wake (#992)";
+  const slashHash = String.raw`Catfishing wake (\#992)`;
+  const missing = "Catfishing wake (#993)";
+  const ambiguous = String.raw`Catfishing wake (\n)`;
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const run = spawnSync(
+    process.execPath,
+    [
+      "--test-reporter=tap",
+      "--input-type=module",
+      "-e",
+      `import test from "node:test";
+       test(${JSON.stringify(hash)}, () => {});
+       test(${JSON.stringify(slashHash)}, () => { throw new Error("deliberately red"); });
+       test(${JSON.stringify(ambiguous)}, () => {});
+       test(${JSON.stringify("Catfishing wake (\n)")}, () => {});`,
+    ],
+    { encoding: "utf8", env },
+  );
+  assert.equal(run.status, 1);
+  const outcomes = parseTapOutcomes(run.stdout);
+  assert.equal(outcomes.get(hash), true);
+  assert.equal(outcomes.get(slashHash), false);
+  assert.equal(outcomes.has(missing), false);
+  assert.equal(outcomes.has(ambiguous), false);
+  assert.equal(outcomes.has("Catfishing wake (\n)"), false);
+  assert.equal(citationFailure("TB-CHEF-01", { file: FILE, name: hash }, outcomes), null);
+  assert.match(
+    citationFailure("TB-CHEF-01", { file: FILE, name: slashHash }, outcomes) ?? "",
+    /which does not pass/,
+  );
+  assert.match(
+    citationFailure("TB-CHEF-01", { file: FILE, name: missing }, outcomes) ?? "",
+    /which did not run/,
+  );
 });

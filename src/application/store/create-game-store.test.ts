@@ -2328,6 +2328,262 @@ test("a game whose older ruleset brought a player back on the Tinker's step refu
   assert.deepEqual(canonicalState(game.getSnapshot().state), continued);
 });
 
+function malformedNominationSave(): GameState {
+  // The #983 browser reproduction used this real old save, stripped of history
+  // as permitted for journal-less legacy snapshots, with a corrupt threshold.
+  const text = readFileSync(
+    new URL("../../../fixtures/regression/v0.22.2-dreamer-imp.json", import.meta.url),
+    "utf8",
+  );
+  const saved = JSON.parse(text).game as GameState;
+  saved.phase = "day";
+  saved.day.number = 1;
+  saved.day.open = true;
+  saved.day.ended = false;
+  saved.journal = { base: null, entries: [] };
+  saved.day.nominations = [
+    {
+      id: "n1",
+      nominatorId: "1",
+      nomineeId: "2",
+      at: "2026-12-25T23:00:00Z",
+      votes: [],
+      count: 0,
+      threshold: 4294967296,
+      recorded: false,
+    },
+  ];
+  saved.day.activeNominationId = "n1";
+  return saved;
+}
+
+test("an oversized nomination threshold cannot replace a healthy saved game when importing (#983)", () => {
+  const { game, storage } = store();
+  assert.equal(
+    game.dispatch(orderCommand(game, [...game.state.order].reverse())).status,
+    "allowed",
+  );
+  const before = JSON.stringify(game.state);
+  const disk = storage.readRaw();
+  const writes = storage.writes;
+  const source = exportSavedGame(malformedNominationSave());
+  const imported = game.importGame(source);
+  assert.equal(imported.ok, false);
+  assert.equal(JSON.stringify(game.state), before);
+  assert.equal(storage.readRaw(), disk);
+  assert.equal(storage.writes, writes);
+  assert.equal(
+    game.dispatch(command(game, { type: "importGame", payload: { text: source } })).status,
+    "rejected",
+  );
+  assert.equal(JSON.stringify(game.state), before);
+  assert.equal(storage.readRaw(), disk);
+  assert.equal(storage.writes, writes);
+});
+
+test("an invalid nomination in the primary save is backed up without loading the broken table (#983)", () => {
+  const corrupt = JSON.stringify(malformedNominationSave());
+  const storage = memoryStorage(corrupt);
+  const { game } = store(storage);
+  assert.equal(game.loadStatus.ok, false);
+  assert.match(game.loadStatus.error ?? "", /nomination/i);
+  assert.equal(storage.backupText, corrupt);
+  assert.equal(storage.readRaw(), corrupt);
+  assert.equal(storage.writes, 0);
+  assert.deepEqual(validateState(game.state), []);
+  assert.equal(game.state.day.nominations.length, 0);
+});
+
+function draftJournalFixtures(status: "compatible" | "incompatible") {
+  const manifest = JSON.parse(
+    readFileSync(
+      new URL("../../../fixtures/persistence/draft-saves.json", import.meta.url),
+      "utf8",
+    ),
+  ) as { saves: { id: string; path: string; rulesetVersion: string; status: string }[] };
+  return manifest.saves
+    .filter((entry) => entry.status === status)
+    .map((entry) => {
+      const text = readFileSync(new URL("../../../" + entry.path, import.meta.url), "utf8");
+      const value = JSON.parse(text);
+      return { ...entry, text, raw: JSON.stringify(value.game ?? value) };
+    });
+}
+
+test("every incompatible committed draft is refused at startup without overwriting its primary (#998)", () => {
+  const fixtures = draftJournalFixtures("incompatible");
+  assert.equal(fixtures.length, 9);
+  for (const { id, text, raw, rulesetVersion } of fixtures) {
+    const explicitlyImported = store();
+    assert.equal(explicitlyImported.game.importGame(text).ok, false, id);
+    const storage = memoryStorage(raw);
+    const { game } = store(storage);
+    assert.equal(game.loadStatus.ok, false, id);
+    assert.ok(game.loadStatus.error?.includes(rulesetVersion), game.loadStatus.error ?? id);
+    assert.equal(game.getSnapshot().incompatibleJournalSave, true, id);
+    assert.equal(storage.backupText, raw, id);
+    assert.equal(storage.readRaw(), raw, id);
+    assert.equal(storage.writes, 0, id);
+    assert.equal(game.state.phase, "setup");
+    assert.equal(game.canUndo(), false);
+    assert.equal(game.hasLocalChanges(), false);
+    const rejected = game.dispatch(command(game, { type: "setNotes", payload: { notes: "no" } }));
+    assert.equal(rejected.status, "rejected", id);
+    assert.equal(game.persist().ok, true, "an already backed-up primary is not re-saved");
+    assert.equal(storage.readRaw(), raw, id);
+    assert.equal(storage.writes, 0, id);
+    assert.equal(game.getSnapshot().incompatibleJournalSave, true, id);
+  }
+});
+
+test("non-string recorded ruleset identities cannot silently rebase a saved history (#998)", () => {
+  const fixture = JSON.parse(
+    readFileSync(
+      new URL("../../../fixtures/regression/v0.22.2-dreamer-imp.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  assert.ok(fixture.game.journal.entries.length > 0);
+  for (const version of [42, {}, true, [], 0, false, ""]) {
+    const corrupted = structuredClone(fixture);
+    corrupted.game.journal.entries[0].rulesetVersion = version;
+    const explicitlyImported = store();
+    assert.equal(
+      explicitlyImported.game.importGame(JSON.stringify(corrupted)).ok,
+      false,
+      JSON.stringify(version),
+    );
+    const raw = JSON.stringify(corrupted.game);
+    const storage = memoryStorage(raw);
+    const { game } = store(storage);
+    assert.equal(game.loadStatus.ok, false, JSON.stringify(version));
+    assert.equal(game.getSnapshot().incompatibleJournalSave, true);
+    assert.equal(storage.backupText, raw);
+    assert.equal(
+      game.dispatch(command(game, { type: "setNotes", payload: { notes: "no" } })).status,
+      "rejected",
+    );
+    assert.equal(game.persist().ok, true);
+    assert.equal(storage.readRaw(), raw);
+    assert.equal(storage.writes, 0);
+  }
+  // Null or absent versions are historical implicit identities, not unsupported drafts.
+  for (const missing of [null, undefined]) {
+    const legacy = structuredClone(fixture.game);
+    legacy.journal.entries[0].rulesetVersion = missing;
+    const storage = memoryStorage(JSON.stringify(legacy));
+    const { game } = store(storage);
+    assert.equal(game.loadStatus.ok, true);
+    assert.equal(game.getSnapshot().incompatibleJournalSave, undefined);
+  }
+});
+
+test("an incompatible draft remains protected through failed backup and explicit replacement retries (#998)", () => {
+  const raw = draftJournalFixtures("incompatible").find(
+    (entry) => entry.id === "widow-isolated-25-7",
+  )!.raw;
+  const storage = memoryStorage(raw);
+  let backupAllowed = false;
+  const copies: string[] = [];
+  const game = createGameStore({
+    ...ports(storage),
+    storage: {
+      ...storage,
+      write: (text) => storage.write(text),
+      backup: (text) => {
+        if (!backupAllowed) return null;
+        copies.push(text);
+        return "pg.game.broken.1";
+      },
+    },
+  });
+  assert.equal(game.getSnapshot().incompatibleJournalSave, true);
+  assert.equal(game.loadStatus.backupKey, null);
+  assert.equal(game.persist().ok, false);
+  assert.equal(game.reset(5).ok, false);
+  assert.equal(game.run((state) => (state.notes = "legacy mutation")).ok, false);
+  assert.equal(storage.readRaw(), raw);
+  assert.equal(storage.writes, 0);
+  backupAllowed = true;
+  assert.equal(game.persist().ok, true);
+  assert.deepEqual(copies, [raw]);
+  assert.equal(storage.readRaw(), raw);
+  assert.equal(storage.writes, 0, "background backup retry must not save the placeholder");
+  assert.equal(
+    game.dispatch(command(game, { type: "newGame", payload: { count: 5 } })).status,
+    "allowed",
+  );
+  assert.equal(storage.writes, 1);
+  assert.equal(game.state.setup.count, 5);
+  assert.equal(game.getSnapshot().incompatibleJournalSave, undefined);
+  assert.equal(game.loadStatus.ok, true);
+});
+
+test("a foreign incompatible draft cannot replace another tab's live table (#998)", () => {
+  const { game, storage } = store();
+  assert.equal(
+    game.dispatch(orderCommand(game, [...game.state.order].reverse())).status,
+    "allowed",
+  );
+  const before = canonicalState(game.state);
+  const writes = storage.writes;
+  const healthy = game.exportGame();
+  const raw = draftJournalFixtures("incompatible").find(
+    (entry) => entry.id === "goblin-isolated-25-2",
+  )!.raw;
+  storage.values.set(KEY, raw);
+  storage.emit();
+  assert.deepEqual(canonicalState(game.state), before);
+  assert.equal(game.loadStatus.ok, false);
+  assert.equal(storage.backupText, raw);
+  assert.equal(game.getSnapshot().incompatibleJournalSave, true);
+  assert.equal(game.undo().ok, false, "undo cannot overwrite the rejected primary");
+  assert.equal(
+    game.dispatch(command(game, { type: "setNotes", payload: { notes: "no" } })).status,
+    "rejected",
+  );
+  assert.equal(storage.readRaw(), raw);
+  assert.equal(storage.writes, writes);
+  assert.equal(game.importGame(healthy).ok, true, "explicit valid replacement is still possible");
+  assert.deepEqual(canonicalState(game.state), before);
+  assert.equal(game.getSnapshot().incompatibleJournalSave, undefined);
+  assert.equal(storage.writes, writes + 1);
+  assert.equal(storage.backupText, raw);
+});
+
+test("compatible captured drafts and released journals still load from primary storage (#998)", () => {
+  const manifest = JSON.parse(
+    readFileSync(
+      new URL("../../../fixtures/persistence/released-saves.json", import.meta.url),
+      "utf8",
+    ),
+  ) as { released: { id: string; path: string }[] };
+  const sources = [
+    ...draftJournalFixtures("compatible"),
+    ...manifest.released.map(({ id, path }) => {
+      const text = readFileSync(new URL("../../../" + path, import.meta.url), "utf8");
+      const value = JSON.parse(text);
+      return { id, raw: JSON.stringify(value.game ?? value) };
+    }),
+  ];
+  for (const { id, raw } of sources) {
+    const storage = memoryStorage(raw);
+    const { game } = store(storage);
+    assert.equal(game.loadStatus.ok, true, id + ": " + game.loadStatus.error);
+    assert.equal(game.getSnapshot().incompatibleJournalSave, undefined, id);
+    assert.equal(storage.writes, 0);
+    assert.equal(storage.readRaw(), raw);
+    assert.equal(
+      game.dispatch(command(game, { type: "setNotes", payload: { notes: "audited" } })).status,
+      "allowed",
+      id,
+    );
+    const reloaded = store(memoryStorage(storage.readRaw())).game;
+    assert.equal(reloaded.loadStatus.ok, true, id);
+    assert.deepEqual(canonicalState(reloaded.state), canonicalState(game.state), id);
+  }
+});
+
 test("a corrupt save is backed up, left in place and reported with an explicit error", () => {
   const corrupt = JSON.stringify({ v: 4, players: null });
   const storage = memoryStorage(corrupt);

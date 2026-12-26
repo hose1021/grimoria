@@ -63,6 +63,14 @@ export function localizeLogText(
   const rawTitle = entry.title || "";
   const rawDetail = entry.detail || "";
 
+  if (entry.kind === "ability" && rawTitle === "Рыбак: совет") {
+    return {
+      phase,
+      title: t("fishermanLogTitle"),
+      detail: rawDetail === "Совет передан устно." ? t("fishermanOralRecorded") : rawDetail,
+    };
+  }
+
   if (entry.case) {
     const key = "hostChoice." + entry.case;
     const title = t(key);

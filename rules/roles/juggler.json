@@ -64,6 +64,14 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Philosopher borrowing Juggler on night two learns their own count on night three (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Juggler reacquired with new first day retains the recorded earlier guess but may guess again (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Juggler's newly acquired first day cannot be postponed (SNV-JUGGLER-01)"
         }
       ]
     },

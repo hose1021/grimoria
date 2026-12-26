@@ -5,6 +5,8 @@ import { orderedPlayers, realTeamOf } from "../model/state.ts";
 import type { DeadAt, Death, GameState, Player } from "../model/types.ts";
 import { addLog } from "./context.ts";
 import { usesCannibalAlignment } from "./command-versions.ts";
+import { clearPersistentAbilityEffects } from "./persistent-ability-loss.ts";
+import { clearCatfishingHolderSetup } from "./catfishing-acquired.ts";
 import { clearWidowPoison } from "./widow-poison.ts";
 
 // Cannibal r3578: "You have the ability of the recently killed executee. If
@@ -23,6 +25,8 @@ export function recordCannibalExecution(
   );
   if (!cannibal) return;
   // Cannibal r3578: each execution death replaces the previous ability.
+  clearPersistentAbilityEffects(state, cannibal.id, ports.rulesetVersion);
+  clearCatfishingHolderSetup(state, cannibal, ports.rulesetVersion);
   clearWidowPoison(state, cannibal.id, ports.rulesetVersion);
   for (const effect of state.effects) {
     if (effect.cannibal === true) effect.active = false;

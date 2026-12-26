@@ -68,7 +68,11 @@ export type AbilityOutcome =
   /** The decision was applied. The step finishes through the shared path. */
   | { readonly kind: "applied" }
   /** Nothing was applied: the host owes the redirect of an attack on the Mayor. */
-  | { readonly kind: "needs-redirect"; readonly options: NonNullable<AttackResult["options"]> }
+  | {
+      readonly kind: "needs-redirect";
+      readonly options: NonNullable<AttackResult["options"]>;
+      readonly invalidRedirect?: boolean;
+    }
   /** An attack was resolved. The step keeps the attack's own record. */
   | { readonly kind: "attack"; readonly title: string; readonly attack: AttackResult };
 
@@ -156,7 +160,12 @@ function applyDecision(
       { attackerId: actorId, targetId: decision.playerId, at, redirectId },
       ports,
     );
-    if (attack.needsRedirect) return { kind: "needs-redirect", options: attack.options };
+    if (attack.needsRedirect)
+      return {
+        kind: "needs-redirect",
+        options: attack.options,
+        ...(attack.invalidRedirect ? { invalidRedirect: true } : {}),
+      };
     return { kind: "attack", title: decision.title, attack };
   }
   if (decision.kind === "suppressed") {

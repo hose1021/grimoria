@@ -55,7 +55,7 @@ import {
   toPreviewOutcome,
   winReasonKey,
 } from "./helpers.ts";
-import { dawnReport, seatBadges, tableLayout } from "./ring.ts";
+import { dawnReport, seatBadges, seatLabelMaxWidth, tableLayout } from "./ring.ts";
 
 const t = (key: string, vars?: Record<string, string | number>): string =>
   vars ? `${key}:${Object.values(vars).join(",")}` : key;
@@ -1344,4 +1344,51 @@ test("the awakened Banshee joins the day's nominator choices (CAR-BANSHEE-01)", 
     false,
     "a non-Demon kill leaves the Banshee unable to nominate",
   );
+});
+
+test("an unanswered healthy Vortox choice never shows the computed true answer on a private card", () => {
+  const game = createGame(5);
+  const step = { key: "clockmaker", roleId: "clockmaker", actorId: "1" } as NightStep;
+  const info = {
+    kind: "number",
+    value: 1,
+    needsChoice: true,
+    impaired: false,
+    falsifiedSuffix: true,
+    options: [2, 3],
+  };
+  assert.equal(
+    shownCardText(game, step, info, undefined, false, () => null, t),
+    "ui.notSet",
+  );
+  assert.equal(
+    shownCardText(
+      game,
+      step,
+      info,
+      { ...info, value: 2, needsChoice: false },
+      false,
+      () => null,
+      t,
+    ),
+    "numberResult:2",
+  );
+});
+
+test("seat label limits fit the stage edge and separate dense desktop rows", () => {
+  for (const width of [296, 366, 900]) {
+    const layout = tableLayout(15, width, width > 600 ? 500 : 820);
+    for (const seat of layout.seats) {
+      const x = (seat.x * width) / 100;
+      const cap = seatLabelMaxWidth(layout, seat);
+      assert.ok(cap >= 40 && cap <= 170);
+      assert.ok(cap / 2 <= Math.min(x + 12, width - x + 12));
+      for (const other of layout.seats) {
+        if (other.index === seat.index || other.y > 50 !== seat.y > 50) continue;
+        const dx = (Math.abs(other.x - seat.x) * width) / 100;
+        const dy = (Math.abs(other.y - seat.y) * (width > 600 ? 500 : 820)) / 100;
+        if (dx >= 46 && dy <= 78) assert.ok(cap <= dx - 5.9);
+      }
+    }
+  }
 });

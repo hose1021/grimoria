@@ -48,6 +48,22 @@
         {
           "file": "src/core/roles/chef/role.test.ts",
           "name": "the Chef counts the team a player registers as, not the character (TB-CHEF-01, TB-SPY-01, TB-RECLUSE-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "Catfishing Philosopher gains native chef wake (#992, SNV-PHILOSOPHER-01, TB-CHEF-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "Catfishing Pit-Hag creates native chef wake (#993, SNV-PITHAG-01, TB-CHEF-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "new command completes a legacy Catfishing pending chef wake natively (SNV-PITHAG-01, TB-CHEF-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "Catfishing Cannibal gains native Chef wake after the execution (#993) (CAR-CANNIBAL-01, TB-CHEF-01)"
         }
       ]
     },

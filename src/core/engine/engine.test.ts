@@ -84,6 +84,7 @@ import { applyRoleAbility } from "./ability.ts";
 import { bmrCannotDie } from "./effects.ts";
 import { effectGraph } from "../model/effect-graph.ts";
 import {
+  ACQUIRED_WIDOW_RULESET_VERSION,
   ANY_ROLE_ZERO_RULESET_VERSION,
   ANY_STEP_RESURRECTS_RULESET_VERSION,
   LEGACY_RULESET_VERSION,
@@ -604,13 +605,17 @@ test("the Monk cannot choose themself (TB-MONK-01)", () => {
 // Ports that hand out predictable ids and times and record every draw. A step
 // completed with them pins its records and the order in which it consumes the
 // command stream, which is what replay depends on.
-function recordingPorts(): { ports: CommandExecutionContext; draws: string[] } {
+function recordingPorts(rulesetVersion?: string): {
+  ports: CommandExecutionContext;
+  draws: string[];
+} {
   const draws: string[] = [];
   let ids = 0;
   let ticks = 0;
   return {
     draws,
     ports: {
+      ...(rulesetVersion ? { rulesetVersion } : {}),
       clock: {
         now: () => {
           draws.push("clock");
@@ -2501,7 +2506,7 @@ test("a healthy Empath step stores what the host sends and journals no choice (T
   const state = empathNight();
   const step = roleStep(state, "empath");
   const logged = state.log.length;
-  const { ports, draws } = recordingPorts();
+  const { ports, draws } = recordingPorts(ACQUIRED_WIDOW_RULESET_VERSION);
 
   const result = completeStep(
     state,
@@ -3278,7 +3283,7 @@ test("a healthy Fortune Teller step stores what the host sends and journals no c
   const state = fortuneNight();
   const step = roleStep(state, "fortuneteller");
   const logged = state.log.length;
-  const { ports, draws } = recordingPorts();
+  const { ports, draws } = recordingPorts(ACQUIRED_WIDOW_RULESET_VERSION);
 
   const result = completeStep(
     state,
@@ -3781,7 +3786,7 @@ test("a healthy Chef step stores what the host sends and journals no choice (TB-
   const state = chefNight();
   const step = roleStep(state, "chef");
   const logged = state.log.length;
-  const { ports, draws } = recordingPorts();
+  const { ports, draws } = recordingPorts(ACQUIRED_WIDOW_RULESET_VERSION);
 
   const result = completeStep(
     state,
@@ -4647,7 +4652,7 @@ test("a healthy Undertaker step stores what the host sends and journals it as a 
     const state = nightAfterExecution(UNDERTAKER_ROLES, "2");
     const step = roleStep(state, "undertaker");
     const logged = state.log.length;
-    const { ports, draws } = recordingPorts();
+    const { ports, draws } = recordingPorts(ACQUIRED_WIDOW_RULESET_VERSION);
 
     const result = completeStep(state, step.key, { targetIds: ["3"], given }, ports);
 
@@ -5157,7 +5162,7 @@ test("a healthy Ravenkeeper step stores what the host sends and journals it as a
   const state = nightOfTheKill(RAVENKEEPER_ROLES);
   const step = roleStep(state, "ravenkeeper");
   const logged = state.log.length;
-  const { ports, draws } = recordingPorts();
+  const { ports, draws } = recordingPorts(ACQUIRED_WIDOW_RULESET_VERSION);
 
   const result = completeStep(
     state,

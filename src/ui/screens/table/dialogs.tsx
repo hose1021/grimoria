@@ -27,6 +27,8 @@ import {
   roleNameOf,
   cardRoleId,
   shownCardText,
+  hostOnlyInformation,
+  hostOnlyAcquiredSetup,
   stepCardRoleId,
   stepTitle,
 } from "./helpers.ts";
@@ -48,10 +50,12 @@ export function Overlays({ view }: { view: TableView }) {
       return (
         <PlayerCardShell
           label={view.ports.strings.t("playerBack")}
-          closeLabel={view.ports.strings.t("table")}
-          onClose={view.actions.closeOverlay}
+          closeLabel={view.ports.strings.t("tableHandoffReturn")}
+          closeAction="return-host"
+          onClose={view.actions.returnHandoff}
         >
           <p data-handoff-covered>{view.ports.strings.t("playerBack")}</p>
+          <p className="m-0 text-[13px]">{view.ports.strings.t("playerWarning")}</p>
         </PlayerCardShell>
       );
     case "info":
@@ -199,9 +203,15 @@ function PlayerInfoCard({ view }: { view: TableView }) {
   // draft is gone, so the card reads the answer the engine stored.
   const recorded = (step.given as StepInfo | null | undefined) || undefined;
   const shown = draftGiven || recorded || derived.info;
+  if (
+    hostOnlyAcquiredSetup(step) ||
+    hostOnlyInformation(derived.info) ||
+    hostOnlyInformation(shown)
+  )
+    return null;
   const given = draftGiven || recorded;
   const actor = step.actorId ? playerById(state, step.actorId) : null;
-  const roleId = stepCardRoleId(actor, step);
+  const roleId = stepCardRoleId(actor, step, state);
   const role = roleId ? ports.roles.byId(roleId) : null;
   const generic = step.system === "minioninfo" || step.system === "demoninfo" ? step.system : null;
   const text = shownCardText(

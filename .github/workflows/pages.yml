@@ -7,6 +7,7 @@ on:
 permissions:
   contents: read
   checks: read
+  actions: read
   pages: write
   id-token: write
 
@@ -47,6 +48,7 @@ jobs:
     env:
       # Project Pages serve under the repository name; one artifact still
       # builds for a custom domain by overriding BASE_PATH.
+      PLAYWRIGHT_VERSION: 1.65.0
       BASE_PATH: /${{ github.event.repository.name }}/
     steps:
       - uses: actions/checkout@v7
@@ -65,6 +67,14 @@ jobs:
       - run: npm run offline
       - name: Verify release handoff and built VERSION
         run: node scripts/check-release-gate.ts handoff --dist dist
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/playwright" "playwright@$PLAYWRIGHT_VERSION"
+          "$RUNNER_TEMP/playwright/node_modules/.bin/playwright" install chromium
+      - name: Verify the displayed version in the built artifact
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/playwright/node_modules/playwright/index.mjs
+        run: node scripts/check-artifact-version.ts
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

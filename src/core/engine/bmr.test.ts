@@ -204,13 +204,13 @@ function finishNight(state: GameState): void {
         : undefined;
     const result: Record<string, unknown> = completeStep(state, step.key, {
       targetIds: ids,
-      given,
+      ...(info.needsChoice ? { given } : {}),
       ...(drunkId ? { drunkId } : {}),
       ...(roleId ? { roleId } : {}),
     });
     if (!result.ok) {
       assert.equal(result.needsChoice, true, JSON.stringify(result));
-      completeStep(state, step.key, { targetIds: ids, given });
+      completeStep(state, step.key, { targetIds: ids, ...(info.needsChoice ? { given } : {}) });
     }
   }
   throw new Error("night did not finish");
@@ -10233,7 +10233,14 @@ test("the Lunatic card goes to the Demon that actually wakes (BMR-LUNATIC-01)", 
   state.players["2"].roleId = "pukka";
   state.players["2"].shownRoleId = "pukka";
   state.players["2"].team = "evil";
+  // This synthetic two-Demon recipient fixture needs a healthy Lunatic.
+  // The generic first-night fixture would select seat 1 for the Pukka,
+  // poisoning the Lunatic before the second night.
+  assert.equal(startNight(state).ok, true);
+  const firstPukka = state.night.queue.find((step) => step.roleId === "pukka")!;
+  assert.equal(completeStep(state, firstPukka.key, { targetIds: ["5"] }).ok, true);
   nextNight(state);
+  assert.equal(isImpaired(state, "1"), false);
   const pukka = state.night.queue.find((step) => step.roleId === "pukka" && !step.done)!;
   pukka.done = true;
   const lunatic = state.night.queue.find((step) => step.roleId === "lunatic" && !step.done)!;

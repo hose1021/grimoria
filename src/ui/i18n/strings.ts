@@ -88,6 +88,7 @@ export function importReason(
   if (message === ru.importEmpty) return translate("importEmpty");
   if (message === en.importMismatch) return translate("importMismatch");
   if (message === en.importVersion) return translate("importVersion");
+  if (message === en.importNomination) return translate("importNomination");
   return message;
 }
 

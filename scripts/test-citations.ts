@@ -12,7 +12,14 @@ export function parseTapOutcomes(output: string): Map<string, boolean> {
   const outcomes = new Map<string, boolean>();
   for (const line of output.split("\n")) {
     const match = /^(not ok|ok) \d+ - (.*)$/.exec(line);
-    if (match) outcomes.set(match[2], match[1] === "ok");
+    if (!match) continue;
+    // Node's TAP reporter escapes hash (a TAP directive delimiter) and literal
+    // backslashes. Decode those escapes once, preserving distinct \# and # names.
+    // It renders controls and literal backslash-control spellings identically;
+    // such ambiguous titles cannot establish exact source identity.
+    const name = match[2].replace(/\\([\\#])/g, "$1");
+    if (/\\[nrtbfv]/.test(name)) continue;
+    outcomes.set(name, match[1] === "ok");
   }
   return outcomes;
 }

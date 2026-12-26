@@ -12,6 +12,14 @@
         {
           "file": "src/core/engine/setup.test.ts",
           "name": "the Drunk and Lunatic masks never become bluffs or public information (TB-DRUNK-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "a Drunk shown Fortune Teller keeps its fake mandatory wake and false information each night (TB-DRUNK-01, TB-FORTUNETELLER-01)"
+        },
+        {
+          "file": "src/core/engine/catfishing-acquisition.test.ts",
+          "name": "a later actual Fortune Teller and the existing masked Drunk retain separate wakes (TB-DRUNK-01, TB-FORTUNETELLER-01)"
         }
       ]
     }

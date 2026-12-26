@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { sectsAndVioletsScript } from "../../../core/model/scripts.ts";
+import { applyCommand, currentStep, createRuntime } from "../../../core/engine/index.ts";
+import { troubleBrewingScript, sectsAndVioletsScript } from "../../../core/model/scripts.ts";
 import { createGame } from "../../../core/model/state.ts";
-import type { GameState, NightStep, RoleId } from "../../../core/model/types.ts";
+import type { Command, GameState, NightStep, RoleId } from "../../../core/model/types.ts";
 import { givenLabelKey } from "./helpers.ts";
 import { stepContext } from "./step-context.ts";
 import type { StepDraftSource } from "./step-context.ts";
@@ -409,4 +410,53 @@ test("the Bounty Hunter sheet drops stale player answers when registration chang
   assert.equal(stale.given, undefined);
   assert.equal(stale.payload.given, null);
   assert.ok(stale.blockers.includes("given"));
+});
+
+test("a repaired Empath's stale poisoned draft cannot replace the actual card or payload (#986)", () => {
+  const state = createGame(5),
+    runtime = createRuntime();
+  let count = 0;
+  const run = (type: Command["type"], payload: Record<string, unknown>) => {
+    const result = applyCommand(
+      state,
+      { type, payload, id: "draft-" + ++count, at: "2030-01-01T00:00:00Z" } as Command,
+      runtime,
+    );
+    assert.equal(result.status, "allowed", JSON.stringify(result));
+  };
+  const assignment = { "1": "chef", "2": "empath", "3": "monk", "4": "poisoner", "5": "imp" };
+  run("bagUpdate", {
+    patch: {
+      script: troubleBrewingScript(),
+      count: 5,
+      resetRoster: true,
+      roles: Object.values(assignment),
+      bluffs: [],
+    },
+  });
+  run("startGame", { options: { assignment } });
+  run("completeNightStep", { key: currentStep(state)!.key, targetIds: ["2"] });
+  run("completeNightStep", { key: currentStep(state)!.key });
+  const step = currentStep(state)!;
+  assert.equal(step.roleId, "empath");
+  const key = keyOf(state, step),
+    source = drafts(key, [], undefined);
+  const poisoned = stepContext(state, source, step);
+  assert.equal(poisoned.info.impaired, true);
+  source.givens.set(key, { ...poisoned.info, value: 2, needsChoice: false, answerText: "2" });
+  const draft = stepContext(state, source, step);
+  assert.equal(draft.given?.value, 2);
+  assert.equal(draft.payload.given?.answerText, "2");
+  const poison = state.effects.find((e) => e.kind === "poison" && e.targetId === "2")!;
+  run("manualCorrection", {
+    change: { kind: "effect", effectId: poison.id, value: false, reason: "correct poison" },
+  });
+  const repaired = stepContext(state, source, currentStep(state)!);
+  assert.equal(repaired.info.impaired, false);
+  assert.equal(repaired.info.value, 0);
+  assert.equal(repaired.given, undefined);
+  assert.equal(repaired.payload.given, null);
+  assert.deepEqual(repaired.blockers, []);
+  run("completeNightStep", repaired.payload);
+  assert.equal(state.night.queue.find((s) => s.roleId === "empath")?.given?.value, 0);
 });

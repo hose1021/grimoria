@@ -21,6 +21,7 @@ import {
   moonchildSpyRegistrationAllowed,
   nominatorChoices,
   resurrectChoices,
+  requiresShabalothGrandmotherReturn,
   savantProjections,
   secretsProjection,
   seatProjection,
@@ -28,7 +29,7 @@ import {
   survivalProjection,
   tableProjection,
 } from "../../../application/read-models/table.ts";
-import type { JugglerProjection } from "../../../application/read-models/table.ts";
+import type { StepProjection, JugglerProjection } from "../../../application/read-models/table.ts";
 import { useEffect, useMemo, useState } from "react";
 import {
   hasAbility,
@@ -41,6 +42,7 @@ import {
 } from "../../../core/model/state.ts";
 import { stepReveal } from "../../../core/model/reveal.ts";
 import { ALL_ROLES, isManualScript } from "../../../core/model/rules.ts";
+import { OFFICIAL_SCRIPTS } from "../../../core/model/scripts.ts";
 import { roleSupportEntries } from "../../../core/model/support.ts";
 import type { ArtistAnswer, NightStep, SavantTruth } from "../../../core/model/types.ts";
 import {
@@ -53,6 +55,8 @@ import {
   dayTinker,
   displayName,
   givenLabelKey,
+  hostOnlyInformation,
+  hostOnlyAcquiredSetup,
   guideForStep,
   infoText,
   localizeVars,
@@ -294,6 +298,11 @@ function StepCard({
       ) : role?.ability ? (
         <p className="m-0 mt-2 text-[13px] leading-relaxed text-muted">{role.ability}</p>
       ) : null}
+      {info.textKey === "note.bmr.lunaticReportSuppressed" ? (
+        <p className={ALERT} data-lunatic-report-suppressed role="status">
+          {t("note.bmr.lunaticReportSuppressed")}
+        </p>
+      ) : null}
       {step.deadTonight ? <p className={`${ALERT} text-danger`}>{t("ui.deadWake")}</p> : null}
       {derived.actorImpaired ? <p className={`${ALERT} text-danger`}>{t("ui.impaired")}</p> : null}
 
@@ -475,7 +484,10 @@ function StepCard({
               {t("given")}: {infoText(state, step, given, ports.roles.byId, t)}
             </p>
           ) : null}
-          {!needsSetup && !targetsIncomplete ? (
+          {!needsSetup &&
+          !targetsIncomplete &&
+          !hostOnlyInformation(info) &&
+          !hostOnlyAcquiredSetup(step) ? (
             step.roleId === "spy" || step.roleId === "widow" ? (
               <div className="grid gap-1">
                 <button
@@ -530,7 +542,7 @@ function StepCard({
                 className="btn"
                 type="button"
                 data-act="show-info"
-                disabled={falsePlayer && !given}
+                disabled={Boolean((falsePlayer || info.needsChoice) && !given)}
                 data-key={key}
                 onClick={() => actions.openInfo(key)}
               >
@@ -558,6 +570,7 @@ function StepCard({
         pitHagPreview={pitHagPreview}
         deaths={context.payload.deathIds ?? []}
         deathsAreDefault={context.deathsAreDefault}
+        firstDeathReplacements={derived.firstDeathReplacements}
         poisonChoices={context.poisonChoices}
         poisonId={context.payload.poisonId ?? null}
         deathChoices={derived.deathChoices}
@@ -894,6 +907,7 @@ function BmrOutcome({
   pitHagPreview,
   deaths,
   deathsAreDefault,
+  firstDeathReplacements,
   sourceTarget,
   deathChoices,
   poisonChoices,
@@ -907,6 +921,7 @@ function BmrOutcome({
   pitHagPreview: string | null;
   deaths: string[];
   deathsAreDefault: boolean;
+  firstDeathReplacements: StepProjection["firstDeathReplacements"];
   sourceTarget: string | null;
   deathChoices: string[] | null;
   poisonChoices: string[];
@@ -914,7 +929,7 @@ function BmrOutcome({
   minDeaths: number;
   maxDeaths: number;
 }) {
-  const { state, drafts, ports } = view;
+  const { state, drafts, ports, actions } = view;
   const t = ports.strings.t;
   if (!step.bmr && !step.sv) return null;
   const dead = orderedPlayers(state).filter((player) => !player.alive);
@@ -928,6 +943,12 @@ function BmrOutcome({
     <div className={`${SECTION} grid gap-1`}>
       <span className="label">{t("bmrOutcome")}</span>
       <p className={MUTED}>{t(step.roleId === "pukka" ? "bmrPukkaAuto" : "bmrHostRuns")}</p>
+      {firstDeathReplacements.map(({ playerId, kind }) => (
+        <p key={playerId} data-first-death-replacement={kind} className={MUTED} role="status">
+          {targetNames([playerId], state, t)}:{" "}
+          {t(kind === "fool" ? "ui.foolFirstDeath" : "ui.zombuulFirstDeath")}
+        </p>
+      ))}
       {Array.isArray(step.roleChoices) && step.roleChoices.length ? (
         <div className="grid gap-1 rounded-sm border border-edge p-2" data-bmr-decision="role">
           <label className={FIELD_BOX}>
@@ -1124,7 +1145,12 @@ function BmrOutcome({
             className="field"
             data-bmr-resurrect={key}
             value={chosenDeath}
-            onChange={(event) => drafts.putBmrResurrect(draftKey, event.target.value || null)}
+            onChange={(event) => {
+              drafts.putBmrResurrect(draftKey, event.target.value || null);
+              // Regurgitation changes health, protection and eligible deaths.
+              // Return to the recomputed defaults rather than a stale draft.
+              if (step.roleId === "shabaloth") drafts.dropBmrDeaths(draftKey);
+            }}
           >
             <option value="">{t("none")}</option>
             {resurrectChoices(state, step, drafts.targets.get(draftKey) || []).map((id) => {
@@ -1138,6 +1164,28 @@ function BmrOutcome({
             })}
           </select>
         </label>
+      ) : null}
+      {requiresShabalothGrandmotherReturn(state, step, chosenDeath) ? (
+        <button
+          type="button"
+          className="btn"
+          data-act="shabaloth-return-grandmother"
+          onClick={() => {
+            const result = actions.run({
+              type: "recordBmrOutcome",
+              payload: {
+                stepKey: key,
+                options: { resurrectId: chosenDeath },
+              },
+            });
+            if (result.status === "allowed") {
+              drafts.clearStep(draftKey);
+              actions.closeOverlay();
+            }
+          }}
+        >
+          {t("ui.returnGrandmother")}
+        </button>
       ) : null}
     </div>
   );
@@ -1952,13 +2000,17 @@ export function FishermanPanel({ view, fishermanId }: { view: TableView; fisherm
   const t = ports.strings.t;
   const [advice, setAdvice] = useState("");
   const [registration, setRegistration] = useState("");
-  const oral = fishermanOralAdvice(state);
+  const nativeOral = fishermanOralAdvice(state);
+  const oral =
+    nativeOral ||
+    (state.script.source === "official" &&
+      OFFICIAL_SCRIPTS.some((script) => script.id === state.script.id && script.supported));
   const choices = fishermanRevolutionaryChoices(state, fishermanId);
   const selected = choices.find((item) => item.player.id + "|" + item.value === registration);
   return (
     <div className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5" data-fisherman-panel>
       <span className="label">{t("fisherman")}</span>
-      <p className={MUTED}>{t("fishermanHint")}</p>
+      <p className={MUTED}>{t(oral ? "fishermanOralHint" : "fishermanHint")}</p>
       <label className="grid gap-1 text-[13px]">
         {oral ? t("fishermanOptionalNote") : t("fishermanAdvice")}
         <textarea
@@ -2006,7 +2058,7 @@ export function FishermanPanel({ view, fishermanId }: { view: TableView; fisherm
             type: "fishermanAdvice",
             payload: {
               playerId: fishermanId,
-              advice,
+              advice: oral && !nativeOral && !advice.trim() ? "Совет передан устно." : advice,
               ...(selected
                 ? {
                     revolutionaryRegistration: {
@@ -2023,7 +2075,7 @@ export function FishermanPanel({ view, fishermanId }: { view: TableView; fisherm
           }
         }}
       >
-        {t("recordFisherman")}
+        {t(oral ? "fishermanAdviceGiven" : "recordFisherman")}
       </button>
     </div>
   );

@@ -250,9 +250,10 @@ function resolveOrdered(
   const activeDrunk: Set<string> = new Set();
   for (const effect of sorted.order) {
     const sourceId = String(effect.sourceId);
-    // A dead source keeps its on-death drunk (Sweetheart) alive even while
-    // impaired; every other drunk on a dead source was filtered by validSource.
-    const onDeathDrunk = effect.kind === "drunk" && effect.onDeath === true;
+    // A dead Sweetheart retains the on-death effect. Historical markers
+    // bypass impairment; current markers suspend until their source recovers.
+    const onDeathDrunk =
+      effect.kind === "drunk" && effect.onDeath === true && effect.resumeOnHealthy !== true;
     if (
       impaired.has(sourceId) &&
       !onDeathDrunk &&

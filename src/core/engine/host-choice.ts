@@ -10,7 +10,11 @@ import type { CommandExecutionContext } from "../model/ports.ts";
 import { isImpaired } from "./effects.ts";
 import { characterChoices } from "./information-facts.ts";
 import { roleModule } from "../roles/registry.ts";
-import { requiresInfoPair, validatesOneOfTwoAnswer } from "./command-versions.ts";
+import {
+  enforcesSoberInformation,
+  requiresInfoPair,
+  validatesOneOfTwoAnswer,
+} from "./command-versions.ts";
 
 export const HOST_CHOICE_CASES = [
   "false-information",
@@ -54,6 +58,9 @@ export interface LegalInfo {
   kind?: string;
   options?: unknown[];
   needsChoice?: boolean;
+  impaired?: boolean;
+  value?: unknown;
+  playerId?: string | null;
   zero?: boolean;
   roleId?: string | null;
   pair?: string[];
@@ -88,6 +95,17 @@ function zeroAnswerOffered(info: LegalInfo): boolean {
   return (info.options || []).map(String).includes("zero");
 }
 
+/** A healthy scalar answer is computed by the ability, not chosen by the host. */
+export function deterministicGiven(info: LegalInfo): boolean {
+  return (
+    !info.impaired &&
+    !info.needsChoice &&
+    ((info.kind === "number" && typeof info.value === "number") ||
+      (info.kind === "yes-no" && typeof info.value === "boolean") ||
+      (info.kind === "character" && typeof info.roleId === "string"))
+  );
+}
+
 /** True when the supplied answer is one of the options the step offered. */
 export function givenIsLegal(
   info: LegalInfo | null | undefined,
@@ -96,6 +114,17 @@ export function givenIsLegal(
   version?: string,
 ): boolean {
   if (!info) return true;
+  if (enforcesSoberInformation(version) && deterministicGiven(info)) {
+    if (!given) return true;
+    if (given.kind !== info.kind || given.answerText) return false;
+    if (info.kind === "character") {
+      return (
+        given.roleId === info.roleId &&
+        (given.playerId === undefined || given.playerId === info.playerId)
+      );
+    }
+    return given.value === info.value;
+  }
   // A prepared one-of-two answer is the engine's: a command may repeat it but
   // cannot replace the Townsfolk or the two players (Washerwoman r2630).
   if (

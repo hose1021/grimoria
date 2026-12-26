@@ -44,6 +44,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the host chooses the death source when the created Demon and Pit-Hag share a target (SNV-SAGE-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/pithag-all-demon-outcomes.test.ts",
+          "name": "original Demon coincident marked death requires explicit source and only its attack wakes Sage (SNV-SAGE-01)"
         }
       ]
     }

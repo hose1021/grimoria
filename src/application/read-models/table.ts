@@ -1,4 +1,9 @@
 import {
+  isCatNativeRole,
+  usesNativeCatfishingAcquisition,
+} from "../../core/engine/catfishing-acquired.ts";
+import { givenIsLegal } from "../../core/engine/host-choice.ts";
+import {
   encodeRevolutionaryRegistration,
   automaticRevolutionary,
 } from "../../core/model/revolutionary.ts";
@@ -11,6 +16,13 @@ import {
   bansheeAwake,
   bmrDrunkEffect,
   bmrKillableTargets,
+  bmrGoonDeathChoices,
+  projectShabalothRegurgitation,
+  shabalothRegurgitationChoices,
+  requiresShabalothGrandmotherReturn,
+  usesOrdinaryShabalothRegurgitation,
+  bmrFirstDeathReplacements,
+  type BmrFirstDeathReplacement,
   butlerMaster,
   bmrCannotDie,
   canSkipStep,
@@ -361,6 +373,7 @@ export interface StepProjectionInput {
   registrations?: Record<string, string>;
   /** The character a Courtier or Gambler step names. */
   roleId?: string | null;
+  resurrectId?: string | null;
 }
 
 /** Everything the step card derives for one draft, computed once. */
@@ -371,6 +384,8 @@ export interface StepProjection {
   actorImpaired: boolean;
   /** The deaths the outcome control starts with. */
   defaultDeaths: string[];
+  /** First-death replacements resolve automatically, outside actual-death markers. */
+  firstDeathReplacements: BmrFirstDeathReplacement[];
   /** The seats a Sects & Violets Demon may mark; null keeps the other controls. */
   deathChoices: string[] | null;
   /** The legal death count for a Sects & Violets Demon outcome. */
@@ -392,14 +407,16 @@ export function stepProjection(
   // A Sects & Violets Demon kills the player it chose (Fang Gu r3320). Only
   // the chosen targets are legal, a living unprotected target must die, and an
   // impaired or dead-target night may record no death.
-  // A newly created Demon's optional wake is the exception: the Pit-Hag
-  // lets the host decide who dies, including nobody (Pit-Hag r3326).
+  // On the creation night the Pit-Hag lets the host decide who dies,
+  // including nobody, on both Demon turns (Pit-Hag r3326).
   const svDemon = Boolean(step.sv && !step.arbitraryDeaths && DEMON_ROLES.has(step.roleId || ""));
   const chosen = svDemon ? [...new Set(targetIds.map(String))] : [];
   const target = chosen[0] ? playerById(state, chosen[0]) : null;
   const at = currentAt(state);
+  const attackState = projectShabalothRegurgitation(state, step, input.resurrectId);
+  const regurgitating = attackState !== state;
   const defaultDeaths = step.bmr
-    ? bmrKillableTargets(state, step, at, targetIds)
+    ? bmrKillableTargets(attackState, step, at, targetIds)
     : target && target.alive && !actorImpaired
       ? [target.id]
       : [];
@@ -421,11 +438,15 @@ export function stepProjection(
     needsRedirect,
     actorImpaired,
     defaultDeaths,
+    firstDeathReplacements: bmrFirstDeathReplacements(attackState, step, at, targetIds),
     deathChoices: resolvingSvMayor
       ? []
       : svDemon
         ? chosen.filter((id) => playerById(state, id)?.alive && !actorImpaired)
-        : null,
+        : step.bmr
+          ? (bmrGoonDeathChoices(attackState, step, targetIds, at) ??
+            (regurgitating ? targetIds.filter((id) => playerById(attackState, id)?.alive) : null))
+          : null,
     minDeaths: mandatory && !resolvingSvMayor ? 1 : 0,
     maxDeaths: svDemon
       ? Number(step.maxTargets || 0) || Math.max(1, chosen.length)
@@ -525,6 +546,8 @@ export function resurrectChoices(state: GameState, step: NightStep, targetIds: s
     return dead.filter((id) => targetIds.includes(id));
   }
   if (step.roleId === "shabaloth") {
+    if (usesOrdinaryShabalothRegurgitation(state))
+      return shabalothRegurgitationChoices(state, step);
     const used = (step.actorId ? playerById(state, step.actorId) : null)?.used;
     if (!used || Number(used.shabalothTargetsNight) !== state.night.number - 1) return [];
     const previous = Array.isArray(used.shabalothTargets) ? used.shabalothTargets.map(String) : [];
@@ -604,5 +627,63 @@ export function moonchildSpyRegistrationAllowed(state: GameState, targetId: stri
     target?.roleId === "spy" &&
     realTeamOf(target) === "evil" &&
     !registrationError(state, { [targetId]: "good" })
+  );
+}
+
+/** Only a still-required, still-legal host answer may reach the card or payload.
+ * Keep current projected metadata, not obsolete impairment/target information.
+ * A partial pair may remain in the editor, but is not a completed answer.
+ */
+export function informationDraftProjection(
+  state: GameState,
+  info: InfoResult,
+  stored: InfoResult | undefined,
+): InfoResult | undefined {
+  if (
+    !stored ||
+    !info.needsChoice ||
+    stored.kind !== info.kind ||
+    (!info.impaired && stored.answerText) ||
+    (info.kind === "player" && info.falsifiedSuffix && stored.answerText) ||
+    !givenIsLegal(info, stored, state)
+  )
+    return undefined;
+  const answer: InfoResult = { ...info, needsChoice: false };
+  if (
+    stored.kind === "number" ||
+    stored.kind === "yes-no" ||
+    stored.kind === "player" ||
+    stored.kind === "alignment"
+  )
+    answer.value = stored.value;
+  if (stored.kind === "character" || stored.kind === "one-of-two" || stored.kind === "role") {
+    if (stored.roleId !== undefined) answer.roleId = stored.roleId;
+    if (stored.kind === "one-of-two") {
+      if (stored.zero !== undefined) answer.zero = stored.zero;
+      else delete answer.zero;
+      if (stored.pair !== undefined) answer.pair = stored.pair;
+      else delete answer.pair;
+    }
+  }
+  if ((stored.kind === "role-pair" || stored.kind === "player-pair") && stored.pair)
+    answer.pair = stored.pair;
+  if (stored.kind === "note" && stored.text !== undefined) answer.text = stored.text;
+  if (info.impaired && stored.answerText) answer.answerText = stored.answerText;
+  return answer;
+}
+
+export { requiresShabalothGrandmotherReturn };
+
+/** Mask the borrowed role in old pending native Catfishing cards without altering their journal. */
+export function masksLegacyCatfishingBorrowedRole(
+  state: GameState | undefined,
+  player: Player,
+  step: NightStep,
+): boolean {
+  return (
+    !!state &&
+    usesNativeCatfishingAcquisition(state) &&
+    isCatNativeRole(step.roleId) &&
+    player.used.cannibalAbility === step.roleId
   );
 }

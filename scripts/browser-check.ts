@@ -63,6 +63,32 @@ function installTestEntry(): void {
   };
 }
 
+// Closing a player-facing card must first cover it, then require the
+// Storyteller to deliberately return. Older case assertions still read the
+// same host screen after the explicit hand-back; test the neutral boundary too.
+async function returnCoveredToHost() {
+  await page.locator("[data-handoff-covered]").waitFor();
+  assert.equal(await page.locator("[data-console]").isVisible(), false);
+  assert.equal(await page.locator("[data-player-card-role], [data-grimoire-seat]").count(), 0);
+  await page.locator('[data-act="return-host"]').click();
+  await page.locator("[data-handoff-covered]").waitFor({ state: "detached" });
+}
+
+async function hideAndReturnToHost() {
+  if (!(await page.locator("[data-handoff-covered]").count())) {
+    await page.locator('[data-act="hide-card"], [data-act="hide-grimoire"]').click();
+  }
+  await returnCoveredToHost();
+}
+
+async function escapeAndReturnToHost() {
+  const privateCard = await page
+    .locator('[data-act="hide-card"], [data-act="hide-grimoire"]')
+    .count();
+  await page.keyboard.press("Escape");
+  if (privateCard) await returnCoveredToHost();
+}
+
 // #591: the demon bluffs have a private card of their own in the table menu.
 // It reads the same list as the first-night demon info card of the same save,
 // so the two compare token for token in both phases.
@@ -93,10 +119,10 @@ async function bluffsCard() {
     .locator("[data-info-bluffs] > *")
     .evaluateAll((nodes) => nodes.map((node) => node.textContent?.trim() ?? ""));
   assert.equal(nightBluffs.length, 3, "the demon info card lists the three bluffs");
-  await page.locator('[data-act="hide-card"]').click();
+  await hideAndReturnToHost();
   await settled();
   // The info card returns to the step sheet; close it before the menu opens.
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await settled();
 
   const cardTokens = async () => {
@@ -110,7 +136,7 @@ async function bluffsCard() {
       .locator("[data-bluffs-card] [data-role-token]")
       .evaluateAll((nodes) => nodes.map((node) => node.textContent?.trim() ?? ""));
     const body = await page.locator("[data-bluffs-card]").innerText();
-    await page.keyboard.press("Escape");
+    await escapeAndReturnToHost();
     await page.locator("[data-bluffs-card]").waitFor({ state: "detached" });
     return { ids, names, body };
   };
@@ -160,7 +186,7 @@ async function bluffsCard() {
     0,
     "the live list never reaches the open card",
   );
-  await page.locator('[data-act="hide-card"]').click();
+  await hideAndReturnToHost();
   await page.waitForSelector("[data-console]");
 
   // A 5–6 player game deals no bluffs: the card says so instead of rendering empty.
@@ -194,7 +220,7 @@ async function bluffsCard() {
     /Нет блефов|No bluffs|Blef yoxdur/,
     "a game without bluffs says so",
   );
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await page.locator("[data-bluffs-card]").waitFor({ state: "detached" });
 }
 
@@ -324,7 +350,7 @@ async function spyGrimoireOverlay() {
   for (const bluff of ["Солдат", "Мэр", "Смотритель Воронов"]) {
     assert.equal(body.includes(bluff), false, `the Demon bluff ${bluff} stays out of the grimoire`);
   }
-  await page.locator('[data-act="hide-grimoire"]').click();
+  await hideAndReturnToHost();
   await page.locator("[data-grimoire-seat]").waitFor({ state: "detached" });
 }
 
@@ -631,7 +657,7 @@ async function barberPromptRevealsToTheActingDemon() {
   assert.equal(await open.count(), 1);
   await open.click();
   const singleCard = await privateCard();
-  await page.locator('[data-act="hide-card"]').click();
+  await hideAndReturnToHost();
   await card.waitFor({ state: "detached" });
   const before = await page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
@@ -669,7 +695,7 @@ async function barberPromptRevealsToTheActingDemon() {
   await page.setViewportSize({ width: 1280, height: 900 });
   await overflow();
   await page.screenshot({ path: join(screenshots, "barber-prompt-1280.png") });
-  await page.locator('[data-act="hide-card"]').click();
+  await hideAndReturnToHost();
   await card.waitFor({ state: "detached" });
   assert.equal(await demon("8").getAttribute("aria-pressed"), "true");
   assert.equal(await hostSeat("3").count(), 0, "another Demon is not a legal target");
@@ -2207,7 +2233,7 @@ async function catfishingPlaythrough() {
     7,
     "the Grimoire shows all seats",
   );
-  await page.locator('[data-act="hide-grimoire"]').click();
+  await hideAndReturnToHost();
   await page.waitForSelector("[data-grimoire-seat]", { state: "detached" });
   await page.locator('[data-act="complete"]').click();
   await page.waitForSelector('[data-act="step-confirm"]');
@@ -2251,7 +2277,7 @@ async function catfishingPlaythrough() {
     undefined,
     "the Amnesiac reminder records nothing",
   );
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await settled();
 
   await page.locator('[data-seat-open="4"]').click();
@@ -2277,7 +2303,36 @@ async function catfishingPlaythrough() {
   await page.waitForFunction(async () => (await window.PG_MODULES()).store.state.phase === "night");
   for (let guard = 0; guard < 12 && (await currentRole()) !== "fortuneteller"; guard += 1)
     await advanceFixtureStep();
-  assert.equal(await currentRole(), "fortuneteller", "the Cannibal wakes with the borrowed step");
+  assert.equal(
+    await currentRole(),
+    "fortuneteller",
+    "the Cannibal receives the private host setup",
+  );
+  assert.equal(
+    await page.evaluate(async () => {
+      const { engine, store } = await window.PG_MODULES();
+      return engine.currentStep(store.state)?.acquiredHerringChoice;
+    }),
+    true,
+  );
+  await page.locator('[data-target][data-id="2"]').click();
+  await page.locator('[data-act="complete"]').click();
+  await page.waitForSelector("[data-step-sheet]");
+  assert.equal(
+    await page.locator('[data-act="show-info"]').count(),
+    0,
+    "a Red Herring choice is host-only",
+  );
+  assert.equal(await page.locator('[data-act="show-template"]').count(), 0);
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  for (let guard = 0; guard < 12 && (await currentRole()) !== "fortuneteller"; guard++)
+    await advanceFixtureStep();
+  assert.equal(
+    await currentRole(),
+    "fortuneteller",
+    "the normal borrowed wake follows private setup",
+  );
   await page.locator('[data-target][data-id="2"]').click();
   await page.locator('[data-target][data-id="5"]').click();
   await page.locator('[data-act="complete"]').click();
@@ -2300,14 +2355,327 @@ async function catfishingPlaythrough() {
   await page.locator('[data-act="show-info"]').click();
   await page.waitForSelector("[data-player-card-role]");
   const cardTitle = await page.locator("[data-player-card-role]").innerText();
-  assert.match(cardTitle, new RegExp(names.fortune), "the night card names the borrowed ability");
+  assert.match(
+    cardTitle,
+    new RegExp(names.cannibal),
+    "the player card does not reveal the borrowed character",
+  );
   assert.equal(
-    cardTitle.includes(names.cannibal),
+    cardTitle.includes(names.fortune),
     false,
-    "the borrowed-ability card does not show the Cannibal",
+    "the Cannibal never sees the borrowed token",
   );
   await page.screenshot({ path: join(screenshots, "catfishing-cannibal-night2-390.png") });
-  await page.locator('[data-act="hide-card"]').click();
+  await hideAndReturnToHost();
+}
+
+// #995: an actual borrowed death wake must not reveal the borrowed character.
+async function catfishingBorrowedDeathPrivacy() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/bag");
+  const seeded = await page.evaluate(async () => {
+    const { model, scripts, engine, store } = await window.PG_MODULES();
+    const assignment = {
+      "1": "cannibal",
+      "2": "ravenkeeper",
+      "3": "savant",
+      "4": "pithag",
+      "5": "imp",
+    } as const;
+    const game = model.createGame(5);
+    const runtime = engine.createRuntime();
+    let seq = 0;
+    const dispatch = (type: string, payload: Record<string, unknown> = {}) => {
+      const result = engine.applyCommand(
+        game,
+        {
+          type,
+          payload,
+          id: "death-privacy-" + ++seq,
+          at: "2030-01-01T00:00:00Z",
+        } as Parameters<typeof engine.applyCommand>[1],
+        runtime,
+      );
+      if (result.status !== "allowed") throw new Error(JSON.stringify({ type, result }));
+    };
+    dispatch("bagUpdate", {
+      patch: {
+        script: scripts.catfishingScript(),
+        count: 5,
+        resetRoster: true,
+        roles: Object.values(assignment),
+        bluffs: [],
+      },
+    });
+    dispatch("startGame", { options: { assignment } });
+    for (let guard = 0; guard < 20 && engine.currentStep(game); guard++) {
+      const step = engine.currentStep(game)!;
+      dispatch(step.optional ? "skipStep" : "completeNightStep", { key: step.key });
+    }
+    dispatch("endNight");
+    dispatch("executeByDecision", { playerId: "2" });
+    dispatch("endDay");
+    const hag = game.night.queue.find((step) => step.roleId === "pithag")!;
+    dispatch("completeNightStep", { key: hag.key, targetIds: ["3"], roleId: "pithag" });
+    const imp = game.night.queue.find((step) => step.roleId === "imp")!;
+    dispatch("completeNightStep", { key: imp.key, targetIds: ["1"] });
+    const replaced = store.replaceState(game);
+    if (!replaced.ok) throw new Error(JSON.stringify(replaced));
+    dispatchEvent(new PopStateEvent("popstate"));
+    return engine.currentStep(game)?.roleId;
+  });
+  assert.equal(seeded, "ravenkeeper");
+  await route("/table");
+  await settled();
+  await page.locator('[data-target][data-id="4"]').click();
+  await page.locator('[data-act="complete"]').click();
+  await page.waitForSelector("[data-step-sheet]");
+  const names = await page.evaluate(() => {
+    const roles = (window.PG?.roles ?? []) as Array<{ id: string; name: string }>;
+    return {
+      cannibal: roles.find((r) => r.id === "cannibal")?.name ?? "",
+      ravenkeeper: roles.find((r) => r.id === "ravenkeeper")?.name ?? "",
+    };
+  });
+  assert.ok(names.cannibal && names.ravenkeeper);
+  assert.match(await page.locator("[data-step-sheet]").innerText(), new RegExp(names.ravenkeeper));
+  await page.locator('[data-act="show-info"]').click();
+  await page.waitForSelector("[data-player-card-role]");
+  const title = await page.locator("[data-player-card-role]").innerText();
+  assert.match(title, new RegExp(names.cannibal));
+  assert.equal(title.includes(names.ravenkeeper), false);
+  await hideAndReturnToHost();
+}
+
+async function catfishingBorrowedSweetheartHostOnly() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/bag");
+  const seed = await page.evaluate(async () => {
+    const { model, scripts, engine, store } = await window.PG_MODULES();
+    const assignment = {
+      "1": "cannibal",
+      "2": "sweetheart",
+      "3": "savant",
+      "4": "chef",
+      "5": "philosopher",
+      "6": "ravenkeeper",
+      "7": "pithag",
+      "8": "imp",
+    } as const;
+    const game = model.createGame(8),
+      runtime = engine.createRuntime();
+    let seq = 0;
+    const dispatch = (type: string, payload: Record<string, unknown> = {}) => {
+      const r = engine.applyCommand(
+        game,
+        {
+          type,
+          payload,
+          id: "sweetheart-private-" + ++seq,
+          at: "2030-01-01T00:00:00Z",
+        } as Parameters<typeof engine.applyCommand>[1],
+        runtime,
+      );
+      if (r.status !== "allowed") throw new Error(JSON.stringify({ type, r }));
+    };
+    dispatch("bagUpdate", {
+      patch: {
+        script: scripts.catfishingScript(),
+        count: 8,
+        resetRoster: true,
+        roles: Object.values(assignment),
+        bluffs: ["dreamer", "balloonist", "fortuneteller"],
+      },
+    });
+    dispatch("startGame", { options: { assignment } });
+    for (let i = 0; i < 30 && engine.currentStep(game); i++) {
+      const s = engine.currentStep(game)!;
+      dispatch(s.optional ? "skipStep" : "completeNightStep", { key: s.key });
+    }
+    dispatch("endNight");
+    dispatch("executeByDecision", { playerId: "2" });
+    const death = game.deaths.find((d) => d.playerId === "2")!;
+    dispatch("completeStep", { key: "day-sweetheart:" + death.id, options: { targetIds: ["3"] } });
+    dispatch("endDay");
+    const phi = game.night.queue.find((s) => s.roleId === "philosopher")!;
+    dispatch("completeNightStep", { key: phi.key });
+    const hag = game.night.queue.find((s) => s.roleId === "pithag")!;
+    dispatch("completeNightStep", { key: hag.key, targetIds: ["3"], roleId: "pithag" });
+    const imp = game.night.queue.find((s) => s.roleId === "imp")!;
+    dispatch("completeNightStep", { key: imp.key, targetIds: ["1"] });
+    const replaced = store.replaceState(game);
+    if (!replaced.ok) throw new Error(JSON.stringify(replaced));
+    dispatchEvent(new PopStateEvent("popstate"));
+    return {
+      role: engine.currentStep(game)?.roleId,
+      marker: engine.currentStep(game)?.hideBorrowedRole,
+    };
+  });
+  assert.deepEqual(seed, { role: "sweetheart", marker: true });
+  await route("/table");
+  await settled();
+  await page.locator('[data-target][data-id="8"]').click();
+  await page.locator('[data-act="complete"]').click();
+  await page.waitForSelector("[data-step-sheet]");
+  assert.equal(
+    await page.locator('[data-act="show-info"]').count(),
+    0,
+    "borrowed Sweetheart is a Storyteller decision",
+  );
+  assert.equal(await page.locator('[data-act="show-template"]').count(), 0);
+  assert.equal(await page.locator("[data-player-card-role]").count(), 0);
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  const result = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const wake = store.state.night.queue.find(
+      (s) => s.roleId === "sweetheart" && s.actorId === "1",
+    );
+    return {
+      done: wake?.done,
+      drunk: store.state.effects.some(
+        (e) => e.kind === "drunk" && e.sourceId === "1" && e.targetId === "8" && e.onDeath,
+      ),
+    };
+  });
+  assert.deepEqual(result, { done: true, drunk: true });
+}
+
+// #996: the Yaggababble mask has no fabricated victim on later nights.
+async function chatastropheLunaticPhraseOnly(actualDemon = "lleech") {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/bag");
+  const seeded = await page.evaluate(async (actualDemon) => {
+    const { model, scripts, engine, store } = await window.PG_MODULES();
+    const assignment = {
+      "1": "highpriestess",
+      "2": "fisherman",
+      "3": "lunatic",
+      "4": "goblin",
+      "5": actualDemon,
+    } as const;
+    const game = model.createGame(5);
+    const runtime = engine.createRuntime();
+    let n = 0;
+    const dispatch = (type: string, payload: Record<string, unknown> = {}) => {
+      const result = engine.applyCommand(
+        game,
+        { type, payload, id: "yagga-phrase-" + ++n, at: "2030-01-01T00:00:00Z" } as Parameters<
+          typeof engine.applyCommand
+        >[1],
+        runtime,
+      );
+      if (result.status !== "allowed") throw new Error(JSON.stringify({ type, result }));
+    };
+    dispatch("bagUpdate", {
+      patch: {
+        script: scripts.chatastropheScript(),
+        count: 5,
+        resetRoster: true,
+        roles: Object.values(assignment),
+        bluffs: [],
+      },
+    });
+    dispatch("bagUpdate", { patch: { lunaticShownId: "yaggababble", lunaticShownExplicit: true } });
+    dispatch("startGame", { options: { assignment } });
+    for (let i = 0; i < 20 && engine.currentStep(game)?.roleId !== "lunatic"; i++) {
+      const step = engine.currentStep(game)!;
+      dispatch(step.optional ? "skipStep" : "completeNightStep", { key: step.key });
+    }
+    const lunatic = game.night.queue.find((s) => s.roleId === "lunatic")!;
+    dispatch("completeNightStep", { key: lunatic.key, targetIds: ["1"] });
+    const privateCard = game.night.queue.find((s) => s.system === "lunatic" && s.actorId === "5");
+    const firstIdentity = privateCard?.targetIds;
+    for (let i = 0; i < 30 && engine.currentStep(game); i++) {
+      const step = engine.currentStep(game)!;
+      if (step.system === "lunatic") break;
+      if (step.roleId === "lleech")
+        dispatch("completeNightStep", { key: step.key, targetIds: ["2"] });
+      else if (step.roleId === "highpriestess")
+        dispatch("completeNightStep", { key: step.key, targetIds: ["4"] });
+      else dispatch(step.optional ? "skipStep" : "completeNightStep", { key: step.key });
+    }
+    const replaced = store.replaceState(game);
+    if (!replaced.ok) throw new Error(JSON.stringify(replaced));
+    dispatchEvent(new PopStateEvent("popstate"));
+    return { firstIdentity, current: engine.currentStep(game)?.system };
+  }, actualDemon);
+  assert.deepEqual(seeded.firstIdentity, ["3"]);
+  assert.equal(seeded.current, "lunatic");
+  await route("/table");
+  await settled();
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="show-step-reveal"]').click();
+  await page.locator("[data-player-card]").waitFor();
+  assert.equal(
+    await page.locator('[data-reveal-part="role"] [data-role-token="lunatic"]').count(),
+    1,
+  );
+  assert.equal(
+    await page.locator('[data-reveal-part="player"]').count(),
+    1,
+    "identity only, not a victim",
+  );
+  await hideAndReturnToHost();
+  await settled();
+  const pending = await page.evaluate(async () => {
+    const { store, engine } = await window.PG_MODULES();
+    return engine.currentStep(store.state)?.system === "lunatic";
+  });
+  if (pending) {
+    if (!(await page.locator('[data-act="step-confirm"]').count()))
+      await page.locator('[data-act="complete"]').click();
+    await page.locator('[data-act="step-confirm"]').click();
+    await settled();
+  }
+  await page.evaluate(async () => {
+    const { store, engine } = await window.PG_MODULES();
+    const run = (type: string, payload: Record<string, unknown> = {}) => {
+      const r = store.dispatch({ type, payload } as never);
+      if (r.status !== "allowed") throw Error(JSON.stringify(r));
+    };
+    for (let i = 0; i < 30 && engine.currentStep(store.state); i++) {
+      const step = engine.currentStep(store.state)!;
+      if (step.roleId === "lleech") run("completeNightStep", { key: step.key, targetIds: ["2"] });
+      else if (step.roleId === "highpriestess")
+        run("completeNightStep", { key: step.key, targetIds: ["4"] });
+      else run(step.optional ? "skipStep" : "completeNightStep", { key: step.key });
+    }
+    run("endNight");
+    run("endDay");
+  });
+  await page.reload();
+  await settled();
+  assert.equal(
+    await page.locator("[data-target]").count(),
+    0,
+    "the phrase-only mask offers no victims",
+  );
+  await page.locator('[data-act="complete"]').click();
+  await page.waitForSelector("[data-step-sheet]");
+  assert.equal(
+    await page.locator('[data-act="show-info"]').count(),
+    0,
+    "later reminder is host-only",
+  );
+  assert.equal(await page.locator('[data-act="show-template"]').count(), 0);
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  const result = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const step = store.state.night.queue.find((s) => s.roleId === "lunatic");
+    return {
+      done: step?.done,
+      targets: step?.targetIds,
+      report: store.state.night.queue.some((s) => s.system === "lunatic"),
+      victim: store.state.players["3"].used.lunaticTarget,
+    };
+  });
+  assert.deepEqual(result, { done: true, targets: [], report: false, victim: undefined });
+}
+
+async function chatastropheLunaticAfterYaggaPhrase() {
+  await chatastropheLunaticPhraseOnly("yaggababble");
 }
 
 async function revolutionaryRegistration() {
@@ -2384,7 +2752,7 @@ async function revolutionaryRegistration() {
     0,
     "private handoff hides the registration control",
   );
-  await page.locator('[data-act="hide-card"]').click();
+  await hideAndReturnToHost();
   if (!(await page.locator('[data-act="step-confirm"]').isVisible()))
     await page.locator('[data-act="complete"]').click();
   await page.locator('[data-act="step-confirm"]').click();
@@ -2406,6 +2774,105 @@ async function revolutionaryRegistration() {
   await page.locator("[data-revolutionary-status]").waitFor();
   assert.match(await page.locator("[data-revolutionary-status]").innerText(), /использована|used/i);
   await overflow();
+}
+
+async function fishermanOralAdvice() {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await route("/table");
+  const original = (await page.locator("html").getAttribute("lang")) ?? "ru";
+  try {
+    for (const lang of ["ru", "en", "az"]) {
+      for (const note of ["", "Optional ST note"]) {
+        const seeded = await page.evaluate(async () => {
+          const { store, scripts, engine } = await window.PG_MODULES();
+          const assignment = {
+            "1": "highpriestess",
+            "2": "amnesiac",
+            "3": "fisherman",
+            "4": "goblin",
+            "5": "lleech",
+          };
+          const configured = store.dispatch({
+            type: "bagUpdate",
+            payload: {
+              patch: {
+                script: scripts.chatastropheScript(),
+                resetRoster: true,
+                count: 5,
+                phase: "setup",
+                roles: Object.values(assignment),
+                bluffs: [],
+              },
+            },
+          });
+          if (configured.status !== "allowed") return configured;
+          const started = store.dispatch({
+            type: "startGame",
+            payload: { options: { assignment } },
+          });
+          if (started.status !== "allowed") return started;
+          for (let guard = 0; guard < 20; guard++) {
+            const step = engine.currentStep(store.state);
+            if (!step) break;
+            const payload =
+              step.roleId === "lleech"
+                ? { key: step.key, targetIds: ["2"] }
+                : step.roleId === "highpriestess"
+                  ? { key: step.key, targetIds: ["4"] }
+                  : { key: step.key };
+            const result = store.dispatch({ type: "completeNightStep", payload });
+            if (result.status !== "allowed") return result;
+          }
+          return store.dispatch({ type: "endNight", payload: {} });
+        });
+        assert.equal(seeded.status, "allowed", JSON.stringify(seeded));
+        await route("/table");
+        await chooseLanguage(lang);
+        setUiLang(lang);
+        await openDayHelp();
+        const panel = page.locator("[data-fisherman-panel]");
+        const advice = panel.locator('[data-act="fisherman-advice"]');
+        await advice.waitFor();
+        assert.equal(await advice.isEnabled(), true, lang + ": oral confirmation permits blank");
+        assert.equal(await advice.textContent(), t("fishermanAdviceGiven"));
+        assert.ok((await panel.textContent())?.includes(t("fishermanOralHint")));
+        if (note) await panel.locator("[data-fisherman-advice]").fill(note);
+        await advice.click();
+        await page.waitForFunction(
+          async () => (await window.PG_MODULES()).store.state.players["3"].used.fisherman,
+        );
+        const recorded = await page.evaluate(async () => {
+          const { store, engine } = await window.PG_MODULES();
+          const state = store.state;
+          const entry = state.log.findLast((item) => item.title === "Рыбак: совет");
+          const replay = engine.replay(structuredClone(state.journal));
+          return {
+            detail: entry?.detail,
+            secret: entry?.secret,
+            used: state.players["3"].used.fisherman,
+            same:
+              replay.ok &&
+              JSON.stringify(engine.canonicalState(replay.state)) ===
+                JSON.stringify(engine.canonicalState(state)),
+          };
+        });
+        assert.deepEqual(recorded, {
+          detail: note || "Совет передан устно.",
+          secret: true,
+          used: true,
+          same: true,
+        });
+        assert.equal(await panel.count(), 0, "one-use ability disappears");
+        const daySheet = page.locator('[role="dialog"]');
+        await daySheet.locator('[data-act="close"]').click();
+        await daySheet.waitFor({ state: "detached" });
+      }
+    }
+  } finally {
+    await chooseLanguage(original);
+    setUiLang(original);
+    await page.setViewportSize({ width: 390, height: 844 });
+  }
 }
 
 async function revolutionaryDayChoices() {
@@ -2479,7 +2946,7 @@ async function revolutionaryDayChoices() {
   const spent = await page.evaluate(
     async () => (await window.PG_MODULES()).store.state.setup.revolutionary?.spent,
   );
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   const execution = await page.evaluate(async () =>
     (await window.PG_MODULES()).store.dispatch({
       type: "executeByDecision",
@@ -2504,6 +2971,9 @@ async function revolutionaryDayChoices() {
   assert.equal(result.targetEvil, false);
   assert.deepEqual(result.spent, spent);
   await overflow();
+  // Leave the host console in its normal closed-sheet state before the next case.
+  await sheet.locator('[data-act="close"]').click();
+  await sheet.waitFor({ state: "detached" });
 }
 // #975: native Widow wake gained by the Pit-Hag and inherited by a Cannibal.
 async function acquiredWidowPlaythrough() {
@@ -2585,7 +3055,7 @@ async function acquiredWidowPlaythrough() {
       title,
     );
     assert.ok(header.length > 0);
-    await page.locator('[data-act="hide-grimoire"]').click();
+    await hideAndReturnToHost();
     await page.waitForSelector("[data-grimoire-seat]", { state: "detached" });
     await page.locator('[data-act="complete"]').click();
     await page.locator('[data-act="step-confirm"]').click();
@@ -2623,6 +3093,300 @@ async function acquiredWidowPlaythrough() {
   await wake("1", "5", "3");
 }
 
+// #990: a first-death replacement is not an actual death checkbox; the
+// normal confirmation resolves it and persists the spent protection.
+async function bmrFirstDeathPlaythrough() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const kind of ["fool", "zombuul"] as const) {
+    await route("/bag");
+    const statuses = await page.evaluate(async (kind) => {
+      const { store, scripts, engine } = await window.PG_MODULES();
+      const assignment = {
+        1: kind === "fool" ? "po" : "zombuul",
+        2: "mastermind",
+        3: "pacifist",
+        4: "minstrel",
+        5: "gossip",
+        6: "professor",
+        7: "fool",
+      };
+      const results = [
+        store.dispatch({
+          type: "bagUpdate",
+          payload: {
+            patch: {
+              script: scripts.badMoonRisingScript(),
+              count: 7,
+              resetRoster: true,
+              phase: "setup",
+              roles: Object.values(assignment),
+              bluffs: ["sailor", "courtier", "chambermaid"],
+            },
+          },
+        }),
+        store.dispatch({ type: "startGame", payload: { options: { assignment } } }),
+      ];
+      while (engine.currentStep(store.state)) {
+        const step = engine.currentStep(store.state)!;
+        results.push(store.dispatch({ type: "completeNightStep", payload: { key: step.key } }));
+        if (results.at(-1)?.status !== "allowed") break;
+      }
+      results.push(
+        store.dispatch({ type: "endNight", payload: {} }),
+        store.dispatch({ type: "endDay", payload: {} }),
+      );
+      return results.map((r) => r.status);
+    }, kind);
+    assert.ok(
+      statuses.every((status) => status === "allowed"),
+      JSON.stringify(statuses),
+    );
+    await route("/table");
+    const target = kind === "fool" ? "7" : "1";
+    await page.locator(`[data-target][data-id="${target}"]`).click();
+    await page.locator('[data-act="complete"]').click();
+    await page.locator(`[data-first-death-replacement="${kind}"]`).waitFor();
+    const marker = page.locator(`[data-bmr-death][data-id="${target}"]`);
+    assert.equal(
+      await marker.evaluate((element) => element.className.includes("!bg-selected")),
+      false,
+    );
+    await page.locator('[data-act="step-confirm"]').click();
+    await settled();
+    await page.reload();
+    await settled();
+    const result = await page.evaluate(
+      async ({ target, kind }) => {
+        const { store } = await window.PG_MODULES();
+        const player = store.state.players[target];
+        return {
+          alive: player.alive,
+          spent: player.used[kind],
+          registeredDead: player.registeredDead === true,
+          records: store.state.deaths.filter((death) => death.playerId === target).length,
+        };
+      },
+      { target, kind },
+    );
+    assert.deepEqual(result, {
+      alive: true,
+      spent: true,
+      registeredDead: kind === "zombuul",
+      records: kind === "zombuul" ? 1 : 0,
+    });
+    await overflow();
+  }
+}
+
+// #1008: the real host flow still accepts the impaired Lunatic's simulated
+// choice, but neither queues a private report nor advises revealing it.
+async function impairedLunaticPlaythrough() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/bag");
+  const statuses = await page.evaluate(async () => {
+    const { store, scripts, engine } = await window.PG_MODULES();
+    const assignment = {
+      1: "po",
+      2: "lunatic",
+      3: "mastermind",
+      4: "pacifist",
+      5: "courtier",
+      6: "gossip",
+      7: "professor",
+      8: "fool",
+    };
+    const results = [
+      store.dispatch({
+        type: "bagUpdate",
+        payload: {
+          patch: {
+            script: scripts.badMoonRisingScript(),
+            count: 8,
+            resetRoster: true,
+            phase: "setup",
+            roles: Object.values(assignment),
+            bluffs: ["sailor", "minstrel", "chambermaid"],
+            lunaticShownId: "po",
+            lunaticShownExplicit: true,
+          },
+        },
+      }),
+      store.dispatch({ type: "startGame", payload: { options: { assignment } } }),
+    ];
+    while (engine.currentStep(store.state)) {
+      const step = engine.currentStep(store.state)!;
+      results.push(
+        step.optional
+          ? store.dispatch({ type: "skipStep", payload: { key: step.key } })
+          : store.dispatch({
+              type: "completeNightStep",
+              payload: {
+                key: step.key,
+                ...(step.roleId === "lunatic" ? { targetIds: ["3"] } : {}),
+              },
+            }),
+      );
+      if (results.at(-1)?.status !== "allowed") break;
+    }
+    results.push(
+      store.dispatch({ type: "endNight", payload: {} }),
+      store.dispatch({ type: "executeByDecision", payload: { playerId: "4" } }),
+      store.dispatch({ type: "endDay", payload: {} }),
+      store.dispatch({
+        type: "completeNightStep",
+        payload: {
+          key: engine.currentStep(store.state)!.key,
+          roleId: "lunatic",
+        },
+      }),
+    );
+    return results.map((r) => r.status);
+  });
+  assert.ok(
+    statuses.every((status) => status === "allowed"),
+    JSON.stringify(statuses),
+  );
+  await route("/table");
+  await page.locator('[data-target][data-id="6"]').click();
+  await page.locator('[data-act="complete"]').click();
+  await page.locator("[data-lunatic-report-suppressed]").waitFor();
+  assert.equal(await page.locator('[data-act="step-confirm"]').isDisabled(), false);
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  await page.reload();
+  await settled();
+  const outcome = await page.evaluate(async () => {
+    const { store, engine } = await window.PG_MODULES();
+    const step = engine.currentStep(store.state)!;
+    const info = engine.infoForStep(store.state, step);
+    return {
+      next: step.roleId,
+      cards: store.state.night.queue.filter((s) => s.system === "lunatic").length,
+      chosen: store.state.night.queue.find((s) => s.roleId === "lunatic")?.targetIds,
+      note: info.textKey,
+      vars: info.textVars ?? null,
+    };
+  });
+  assert.deepEqual(outcome, {
+    next: "po",
+    cards: 0,
+    chosen: ["6"],
+    note: "note.bmr.lunaticReportSuppressed",
+    vars: null,
+  });
+  await page.locator('[data-target][data-id="4"]').click();
+  await page.locator('[data-act="complete"]').click();
+  await page.locator("[data-lunatic-report-suppressed]").waitFor();
+  assert.equal(await page.locator('[data-act="show-step-reveal"]').count(), 0);
+  assert.equal(await page.locator('[data-act="show-info"]').count(), 0);
+  assert.equal(await page.locator('[data-act="show-template"]').count(), 0);
+  assert.equal(await page.locator("[data-player-card-text]").count(), 0);
+  await overflow();
+}
+
+// Returned Grandmother: fresh private knowledge before the next attack.
+async function shabalothGrandmotherPrewake() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/bag");
+  const seeded = await page.evaluate(async () => {
+    const { store, scripts, engine } = await window.PG_MODULES();
+    const assignment = {
+      1: "shabaloth",
+      2: "mastermind",
+      3: "grandmother",
+      4: "innkeeper",
+      5: "pacifist",
+      6: "gossip",
+      7: "professor",
+    };
+    const run = (type: string, payload: Record<string, unknown> = {}) => {
+      const r = store.dispatch({ type, payload } as never);
+      if (r.status !== "allowed") throw new Error(JSON.stringify(r));
+    };
+    run("bagUpdate", {
+      patch: {
+        script: scripts.badMoonRisingScript(),
+        phase: "setup",
+        count: 7,
+        resetRoster: true,
+        roles: Object.values(assignment),
+        bluffs: ["sailor", "courtier", "chambermaid"],
+      },
+    });
+    run("startGame", { options: { assignment } });
+    const finish = () => {
+      for (let i = 0; i < 25 && engine.currentStep(store.state); i++) {
+        const step = engine.currentStep(store.state)!;
+        if (step.roleId === "grandmother" && step.infoKind === "character")
+          run("completeNightStep", { key: step.key, targetIds: ["5"] });
+        else run(step.optional ? "skipStep" : "completeNightStep", { key: step.key });
+      }
+      run("endNight");
+      run("endDay");
+    };
+    finish();
+    run("completeNightStep", {
+      key: engine.currentStep(store.state)!.key,
+      targetIds: ["5", "6"],
+      drunkId: "5",
+    });
+    run("completeNightStep", {
+      key: engine.currentStep(store.state)!.key,
+      targetIds: ["3", "4"],
+      deathIds: ["3", "4"],
+    });
+    finish();
+    return engine.currentStep(store.state)?.roleId;
+  });
+  assert.equal(seeded, "shabaloth");
+  await route("/table");
+  await page.locator('[data-act="complete"]').click();
+  await page.locator("[data-bmr-resurrect]").selectOption("3");
+  await page.locator('[data-act="shabaloth-return-grandmother"]').waitFor();
+  assert.equal(await page.locator('[data-act="step-confirm"]').isDisabled(), true);
+  await page.locator('[data-act="shabaloth-return-grandmother"]').click();
+  await page.waitForFunction(async () => {
+    const { store, engine } = await window.PG_MODULES();
+    return (
+      engine.currentStep(store.state)?.roleId === "grandmother" &&
+      store.state.setup.grandmotherId === null
+    );
+  });
+  await page.reload();
+  await settled();
+  await page.locator('[data-target][data-id="7"]').click();
+  await page.locator('[data-act="complete"]').click();
+  assert.equal(await page.locator('[data-act="step-skip"]').count(), 0);
+  await page.locator('[data-act="show-info"]').click();
+  await page.locator("[data-player-card-text]").waitFor();
+  await hideAndReturnToHost();
+  await page.locator('[data-act="step-confirm"]').click();
+  await page.waitForFunction(async () => {
+    const { store, engine } = await window.PG_MODULES();
+    return (
+      engine.currentStep(store.state)?.roleId === "shabaloth" &&
+      store.state.setup.grandmotherId === "7"
+    );
+  });
+  await page.locator('[data-target][data-id="5"]').click();
+  await page.locator('[data-target][data-id="6"]').click();
+  await page.locator('[data-act="complete"]').click();
+  assert.equal(await page.locator("[data-bmr-resurrect]").count(), 0);
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  const result = await page.evaluate(async () => {
+    const { store, engine } = await window.PG_MODULES();
+    return {
+      grandmother: store.state.players["3"].alive,
+      child: store.state.setup.grandmotherId,
+      former: store.state.players["5"].alive,
+      replay: engine.replay(store.state.journal).ok,
+    };
+  });
+  assert.deepEqual(result, { grandmother: true, child: "7", former: false, replay: true });
+  await overflow();
+}
+
 export const browserCases: BrowserCase[] = [
   { name: "load and identity", run: legacyLoadAndIdentity, focused: false },
   { name: "fallback matrix", run: legacyFallbackMatrix, focused: false },
@@ -2652,11 +3416,14 @@ export const browserCases: BrowserCase[] = [
   { name: "sandbox-script", run: sandboxScriptFromPaste, focused: true },
   { name: "verified-jinx", run: verifiedJinxDiagnostics, focused: true },
   { name: "mobile-bag-order", run: mobileBagOrder, focused: true },
+  { name: "active-game-redeal", run: activeGameRedeal, focused: true },
+  { name: "dense-table-labels", run: denseTableLabels, focused: true },
   { name: "random-swap", run: randomTabSwap, focused: true },
   { name: "no-beta-labels", run: officialScriptsAreNotBeta, focused: true },
   { name: "community-scenarios-setup", run: communityScenariosSetup, focused: true },
   { name: "community-scenarios-sheet", run: communityScenariosSheet, focused: true },
   { name: "revolutionary-day-choices", run: revolutionaryDayChoices, focused: true },
+  { name: "fisherman-oral-advice", run: fishermanOralAdvice, focused: true },
   { name: "revolutionary-registration", run: revolutionaryRegistration, focused: true },
   { name: "alvsal-setup", run: alVsAlScenarioPersists, focused: true },
   { name: "alvsal-surfaces-bag", run: alVsAlSurfacesBag, focused: true },
@@ -2669,6 +3436,8 @@ export const browserCases: BrowserCase[] = [
   { name: "marionette-first-night", run: marionetteFirstNight, focused: true },
   { name: "role-corrections", run: currentScriptRoleCorrections, focused: true },
   { name: "duplicate-save-recovery", run: duplicateSaveRecovery, focused: true },
+  { name: "incompatible-draft-startup", run: incompatibleDraftStartup, focused: true },
+  { name: "malformed-nomination-import", run: malformedNominationImport, focused: true },
   { name: "madness-execution", run: madnessExecutionFromTable, focused: true },
   { name: "abnormal-ledger", run: abnormalLedgerNeedsAWake, focused: true },
   { name: "sweetheart-day", run: sweetheartChoiceAtExecution, focused: true },
@@ -2681,6 +3450,11 @@ export const browserCases: BrowserCase[] = [
   { name: "notes-debounce", run: notesDebounce, focused: true },
   { name: "secrets-checks", run: secretsChecks, focused: true },
   { name: "corrections", run: correctionSurface, focused: true },
+  {
+    name: "sober-information-after-correction",
+    run: soberInformationAfterCorrection,
+    focused: true,
+  },
   { name: "pacifist-survival", run: pacifistSurvivalControl, focused: true },
   { name: "day-reset", run: dayChangeClearsExecutionDrafts, focused: true },
   { name: "lunatic-setup", run: lunaticSetupControls, focused: true },
@@ -2724,6 +3498,7 @@ export const browserCases: BrowserCase[] = [
   { name: "artist-vortox", run: artistVortoxWarning, focused: true },
   { name: "savant-visits", run: savantVisitsFromTable, focused: true },
   { name: "juggler-guesses", run: jugglerGuessesFromTable, focused: true },
+  { name: "ability-lifecycle", run: abilityLifecycle, focused: true },
   { name: "sv-demon-prefill", run: svDemonOutcomePrefill, focused: true },
   { name: "cerenovus-privacy", run: cerenovusMadnessStaysPrivate, focused: true },
   { name: "adjudication-persistence", run: adjudicationPersistence, focused: true },
@@ -2738,9 +3513,25 @@ export const browserCases: BrowserCase[] = [
   { name: "reduced-motion", run: reducedMotionHome, focused: true },
   { name: "alvsal-360-locales", run: alVsAl360Locales, focused: true },
   { name: "catfishing-playthrough", run: catfishingPlaythrough, focused: true },
+  { name: "chatastrophe-lunatic-phrase-only", run: chatastropheLunaticPhraseOnly, focused: true },
+  {
+    name: "chatastrophe-lunatic-after-yagga-phrase",
+    run: chatastropheLunaticAfterYaggaPhrase,
+    focused: true,
+  },
+  { name: "catfishing-borrowed-death-privacy", run: catfishingBorrowedDeathPrivacy, focused: true },
+  {
+    name: "catfishing-borrowed-sweetheart-host-only",
+    run: catfishingBorrowedSweetheartHostOnly,
+    focused: true,
+  },
   { name: "acquired-widow-playthrough", run: acquiredWidowPlaythrough, focused: true },
+  { name: "bmr-first-death-playthrough", run: bmrFirstDeathPlaythrough, focused: true },
+  { name: "shabaloth-grandmother-prewake", run: shabalothGrandmotherPrewake, focused: true },
+  { name: "impaired-lunatic-playthrough", run: impairedLunaticPlaythrough, focused: true },
   { name: "navigation-architecture", run: navigationArchitecture, focused: true },
   { name: "player-back-guard", run: playerBackStaysOnHandoff, focused: true },
+  { name: "table-private-back-guard", run: tablePrivateBackGuard, focused: true },
 ];
 
 const browserCaseByName = new Map<string, BrowserCase>();
@@ -2975,6 +3766,153 @@ async function scriptRefusalLanguage() {
     } finally {
       await reader.close();
     }
+  }
+}
+
+// #983: importing a journal-less snapshot with an oversized nomination
+// threshold must neither overwrite the previous game nor crash the table.
+async function malformedNominationImport() {
+  const healthy = JSON.parse(
+    await readFile(join(root, "fixtures/regression/v0.22.2-dreamer-imp.json"), "utf8"),
+  ).game;
+  const malformed = structuredClone(healthy);
+  malformed.phase = "day";
+  malformed.day.number = 1;
+  malformed.day.open = true;
+  malformed.day.ended = false;
+  malformed.journal = { base: null, entries: [] };
+  malformed.day.activeNominationId = "n1";
+  malformed.day.nominations = [
+    {
+      id: "n1",
+      nominatorId: "1",
+      nomineeId: "2",
+      at: "2026-12-25T23:00:00Z",
+      votes: [],
+      count: 0,
+      threshold: 4294967296,
+      recorded: false,
+    },
+  ];
+  const source = JSON.stringify({ format: "pocket-grimoire", version: 4, game: malformed });
+  const damaged = JSON.stringify(malformed);
+  const reader = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    await reader.addInitScript(LANGUAGE_INIT.en!);
+    const tab = await reader.newPage();
+    const table = new URL("table", url).href;
+    const primary = () => tab.evaluate(() => localStorage.getItem("pg.game.v4"));
+    await tab.goto(table);
+    await tab.evaluate((raw) => localStorage.setItem("pg.game.v4", raw), JSON.stringify(healthy));
+    await tab.reload();
+    await tab.locator('[data-act="roster"]').waitFor();
+    const original = await primary();
+    assert.equal(JSON.parse(original!).players["1"].roleId, "artist");
+    await openTableMenu(tab);
+    await tab.locator('[data-act="import"]:visible').click();
+    await tab.locator("[data-import-text]").fill(source);
+    tab.once("dialog", (dialog) => dialog.accept());
+    await tab.locator('[data-act="apply-import"]').click();
+    const refusal = tab.locator('[role="dialog"] [data-rejection] [role="alert"]');
+    await refusal.waitFor();
+    assert.match(await refusal.innerText(), /Invalid nomination record/);
+    assert.equal(await tab.locator("[data-import-text]").inputValue(), source);
+    assert.equal(await primary(), original, "rejected import preserves the healthy game bytes");
+    await tab.locator('[role="dialog"] [data-act="close"]').first().click();
+    await tab.reload();
+    await tab.locator('[data-act="roster"]').waitFor();
+    assert.equal(await primary(), original);
+    assert.equal(await tab.locator("[data-seat-role]:visible").count(), 5);
+
+    // Booting with a damaged primary cannot show a broken table. Keep the
+    // exact bytes backed up and show an explicit load failure instead.
+    await tab.evaluate((raw) => localStorage.setItem("pg.game.v4", raw), damaged);
+    await tab.reload();
+    await tab.locator("#storage-status:visible").waitFor();
+    assert.ok((await tab.locator("#storage-status").innerText()).trim());
+    assert.equal(await primary(), damaged);
+    assert.ok(
+      await tab.evaluate(
+        (raw) =>
+          Object.keys(localStorage).some(
+            (key) => key.startsWith("pg.game.broken.") && localStorage.getItem(key) === raw,
+          ),
+        damaged,
+      ),
+      "the original corrupt primary remains recoverable",
+    );
+    await tab.locator("[data-console]").waitFor({ state: "visible" });
+  } finally {
+    await reader.close();
+  }
+}
+
+// #998: the release refuses an unpublished ruleset at the browser storage
+// boundary just as it refuses an explicit file, and navigation is not consent
+// to overwrite the rejected game with the setup placeholder.
+async function incompatibleDraftStartup() {
+  const text = await readFile(
+    join(root, "src/core/engine/fixtures/draft-widow-source-loss-25-7-game.json"),
+    "utf8",
+  );
+  const value = JSON.parse(text);
+  const damaged = JSON.stringify(value.game ?? value);
+  const healthy = await readFile(
+    join(root, "fixtures/regression/v0.22.2-dreamer-imp.json"),
+    "utf8",
+  );
+  const reader = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    await reader.addInitScript(LANGUAGE_INIT.en!);
+    const tab = await reader.newPage();
+    const table = new URL("table", url).href;
+    const primary = () => tab.evaluate(() => localStorage.getItem("pg.game.v4"));
+    const recovered = () =>
+      tab.evaluate(
+        (raw) =>
+          Object.keys(localStorage).some(
+            (key) => key.startsWith("pg.game.broken.") && localStorage.getItem(key) === raw,
+          ),
+        damaged,
+      );
+    await tab.goto(table);
+    await tab.evaluate((raw) => localStorage.setItem("pg.game.v4", raw), damaged);
+    await tab.reload();
+    const warning = tab.locator("#storage-status:visible");
+    await warning.waitFor();
+    assert.match(await warning.innerText(), /saved journal cannot be replayed safely/);
+    await tab.locator("[data-console]").waitFor({ state: "visible" });
+    assert.equal(await tab.locator("[data-seat-role]:visible").count(), 0);
+    assert.equal(await primary(), damaged);
+    assert.equal(await recovered(), true);
+
+    // The fresh setup placeholder must not create a bag merely because the
+    // user visits the setup screen or reloads the tab.
+    await tab.goto(new URL("bag", url).href);
+    await tab.waitForSelector('[data-tab="manual"]');
+    await settled(tab);
+    assert.equal(await primary(), damaged);
+    await tab.reload();
+    await tab.waitForSelector('[data-tab="manual"]');
+    await settled(tab);
+    assert.equal(await primary(), damaged);
+    assert.equal(await recovered(), true);
+
+    await tab.goto(table);
+    await openTableMenu(tab);
+    await tab.locator('[data-act="import"]:visible').click();
+    await tab.locator("[data-import-text]").fill(healthy);
+    tab.once("dialog", (dialog) => dialog.accept());
+    await tab.locator('[data-act="apply-import"]').click();
+    await tab.locator("[data-import-text]").waitFor({ state: "detached" });
+    await tab.reload();
+    await tab.locator('[data-act="roster"]').waitFor();
+    assert.equal(await tab.locator("[data-seat-role]:visible").count(), 5);
+    assert.equal(await tab.locator("#storage-status").isVisible(), false);
+    assert.equal(JSON.parse((await primary())!).players["1"].roleId, "artist");
+    assert.equal(await recovered(), true, "explicit replacement retains the original backup");
+  } finally {
+    await reader.close();
   }
 }
 
@@ -3492,7 +4430,7 @@ async function sheetTipsTarget() {
 
   await page.keyboard.press("Enter");
   await page.waitForSelector('[data-tips-dialog="chef"]');
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await page.waitForSelector('[data-tips-dialog="chef"]', { state: "detached" });
 
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -3640,7 +4578,7 @@ async function stepActionOpensReadyStep() {
   const nestedRule = page.locator('[data-step-sheet] [data-act="table-rule"]');
   await nestedRule.click();
   await rulePane.waitFor();
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await rulePane.waitFor({ state: "hidden" });
   assert.equal(await confirm.isEnabled(), true, "Escape closes only the rule, not the step");
   await page.waitForFunction(
@@ -3710,7 +4648,7 @@ async function mandatoryStepHasNoSkip() {
   });
   assert.equal(refused.status, "rejected", "the command is refused");
   assert.equal(refused.errorCode, "error.80");
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await settled();
 
   await seedPoNight2();
@@ -3779,7 +4717,7 @@ async function mandatoryStepHasNoSkip() {
     [three],
     "the quick rule reports three targets on the charged Po's 390px layout",
   );
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await rulePane.waitFor({ state: "hidden" });
 }
 
@@ -3925,7 +4863,7 @@ async function tableHandoffReplacement() {
     assert.equal(await page.locator("[data-player-card-role]").count(), 0);
     assert.equal(await page.locator('[data-act="hide-grimoire"]').count(), 0);
     assert.equal(await page.locator("[data-console]").isVisible(), false);
-    await page.locator('[data-act="hide-card"]').click();
+    await hideAndReturnToHost();
     await page.locator("[data-console]").waitFor();
   };
   await openPlayer();
@@ -3967,9 +4905,28 @@ async function tableHandoffReplacement() {
       store.replaceState(next);
     }, roleId);
     await page.locator('[data-act="complete"]').click();
-    await page
-      .locator(roleId === "chef" ? '[data-act="show-info"]' : '[data-act="show-grimoire"]')
-      .click();
+    if (roleId === "chef") {
+      // The 15-seat fixture has a healthy Spy. The Chef's permitted counts
+      // depend on registration; no private card may open until the host chooses.
+      const information = await page.evaluate(async () => {
+        const { engine, store } = await window.PG_MODULES();
+        return engine.infoForStep(store.state, engine.currentStep(store.state)!);
+      });
+      assert.equal(information.kind, "number");
+      assert.equal(information.needsChoice, true);
+      const values = (information.options ?? []).filter((value) => typeof value === "number");
+      assert.ok(values.length > 1, "the Chef has multiple lawful registration counts");
+      const show = page.locator('[data-act="show-info"]');
+      assert.equal(await show.isDisabled(), true, "unselected information stays private");
+      await page.locator('[data-given-kind="number"]').selectOption(String(values[0]));
+      assert.equal(await show.isEnabled(), true, "a lawful choice unlocks the card");
+      await show.click();
+      const answer = page.locator("[data-player-card-text]");
+      await answer.waitFor();
+      assert.match(await answer.innerText(), new RegExp("\\b" + values[0] + "\\b"));
+    } else {
+      await page.locator('[data-act="show-grimoire"]').click();
+    }
     await advanceFixtureStep();
     await returnCoveredDevice();
   }
@@ -3981,7 +4938,7 @@ async function privateRevealPlacards() {
   await page.setViewportSize({ width: 390, height: 844 });
   await seed(7);
   await route("/table");
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await settled();
   const before = await page.evaluate(async () =>
     JSON.stringify((await window.PG_MODULES()).store.state),
@@ -4050,7 +5007,7 @@ async function privateRevealPlacards() {
   );
   await page.screenshot({ path: join(screenshots, "reveal-card-390.png") });
 
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await page.locator("[data-reveal-card]").waitFor({ state: "detached" });
   assert.equal(await page.locator("[data-reveal-card]").count(), 0, "Escape closes the reveal");
   await page.waitForSelector("[data-console]");
@@ -4086,7 +5043,7 @@ async function privateRevealPlacards() {
     0,
     "an unchosen recipient is absent",
   );
-  await page.locator('[data-act="hide-card"]').click();
+  await hideAndReturnToHost();
   await page.locator("[data-player-card]").waitFor({ state: "detached" });
 
   const after = await page.evaluate(async () =>
@@ -4105,7 +5062,7 @@ async function privateRevealPlacards() {
   );
   await page.locator('[data-act="reveal-open"]').click();
   await page.locator("[data-reveal-picker]").waitFor();
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await page.locator("[data-reveal-picker]").waitFor({ state: "detached" });
   assert.equal(await page.locator("[data-reveal-picker]").count(), 0, "Escape closes the picker");
 }
@@ -4246,7 +5203,7 @@ async function stepRevealThroughTable() {
     "the reveal names its owner",
   );
   await page.screenshot({ path: join(screenshots, "step-reveal-390.png") });
-  await page.locator('[data-act="hide-card"]').click();
+  await hideAndReturnToHost();
   await page.locator("[data-player-card]").waitFor({ state: "detached" });
   const stateAfter = await page.evaluate(async () =>
     JSON.stringify((await window.PG_MODULES()).store.state),
@@ -4279,7 +5236,7 @@ async function stepRevealThroughTable() {
     1,
     "the new Snake Charmer sees the Snake Charmer token",
   );
-  await page.locator('[data-act="hide-card"]').click();
+  await hideAndReturnToHost();
   await page.locator("[data-player-card]").waitFor({ state: "detached" });
 }
 
@@ -4394,7 +5351,7 @@ async function tokenRevealThroughTable() {
     "the card names the mad player",
   );
   await page.screenshot({ path: join(screenshots, "cerenovus-card-390.png") });
-  await page.locator('[data-act="hide-card"]').click();
+  await hideAndReturnToHost();
   await page.locator("[data-player-card]").waitFor({ state: "detached" });
 
   // The Exorcist block is a different game: the Demon learns the Exorcist.
@@ -4495,7 +5452,7 @@ async function tokenRevealThroughTable() {
     "the card goes to the Demon",
   );
   await page.screenshot({ path: join(screenshots, "exorcist-card-390.png") });
-  await page.locator('[data-act="hide-card"]').click();
+  await hideAndReturnToHost();
   await page.locator("[data-player-card]").waitFor({ state: "detached" });
 }
 
@@ -4658,7 +5615,7 @@ async function godfatherCardCase(returned: boolean) {
       returned ? "godfather-returned-card-390.png" : "godfather-card-390.png",
     ),
   });
-  await page.locator('[data-act="hide-card"]').click();
+  await hideAndReturnToHost();
   await page.locator("[data-player-card]").waitFor({ state: "detached" });
   if (returned) {
     assert.ok(tokens.includes("moonchild"), "the dead Outsider remains in play");
@@ -4765,7 +5722,7 @@ async function evilTwinCardsThroughTable() {
     "a twin card shows the other twin's character",
   );
   await page.screenshot({ path: join(screenshots, "evil-twin-card-390.png") });
-  await page.locator('[data-act="hide-card"]').click();
+  await hideAndReturnToHost();
   await page.locator("[data-player-card]").waitFor({ state: "detached" });
 }
 
@@ -4920,7 +5877,7 @@ async function lunaticCardThroughTable() {
   );
   assert.match(await page.locator("[data-reveal-recipient]").innerText(), /Player 9/);
   await page.screenshot({ path: join(screenshots, "lunatic-card-390.png") });
-  await page.locator('[data-act="hide-card"]').click();
+  await hideAndReturnToHost();
   await page.locator("[data-player-card]").waitFor({ state: "detached" });
 }
 
@@ -4938,7 +5895,7 @@ async function executionConfirmRejectsStaleSelection() {
   await playerSheet.locator('[data-act="table-rule"]').click();
   const rulePane = page.locator("[data-table-rule-sheet]");
   await rulePane.waitFor();
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await rulePane.waitFor({ state: "hidden" });
   await playerSheet.waitFor();
   assert.equal(await playerSheet.isVisible(), true, "closing the rule returns to the player");
@@ -5911,6 +6868,244 @@ async function notesInputStaysCompact() {
 
 // Issue #467: on a phone the scenario picker and the composition summary must
 // follow the player-count header, before the preset and manual pickers.
+async function activeGameRedeal() {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const original = (await page.locator("html").getAttribute("lang")) ?? "ru";
+  try {
+    for (const lang of ["ru", "en", "az"]) {
+      await seed(7);
+      await route("/bag");
+      await chooseLanguage(lang);
+      setUiLang(lang);
+      for (const phase of ["night", "day"]) {
+        if (phase === "day") {
+          const result = await page.evaluate(async () => {
+            const { store, engine } = await window.PG_MODULES();
+            const game = structuredClone(store.state);
+            for (const step of game.night.queue) {
+              step.done = true;
+              step.skipped = true;
+            }
+            return engine.endNight(game).ok && store.replaceState(game).ok;
+          });
+          assert.equal(result, true);
+          await route("/bag");
+        }
+        const before = await page.evaluate(() => localStorage.getItem("pg.game.v4"));
+        const deal = page.locator('[data-act="deal"]');
+        await deal.waitFor();
+        assert.equal(await deal.isDisabled(), true, lang + " " + phase + ": no redeal action");
+        assert.equal(await deal.getAttribute("aria-describedby"), "redeal-blocked");
+        assert.equal(
+          await page.locator("[data-redeal-blocked]").innerText(),
+          t("bag.redealBlocked"),
+        );
+        const rejected = await page.evaluate(async () => {
+          const { store } = await window.PG_MODULES();
+          return store.dispatch({ type: "dealGame", payload: {} });
+        });
+        assert.equal(rejected.status, "rejected");
+        assert.equal("errorCode" in rejected ? rejected.errorCode : null, "error.47");
+        assert.equal(await page.evaluate(() => localStorage.getItem("pg.game.v4")), before);
+      }
+      await seed(7, "deal");
+      await route("/bag");
+      const deal = page.locator('[data-act="deal"]');
+      await deal.waitFor();
+      assert.equal(await deal.isEnabled(), true, lang + ": redeal remains allowed during setup");
+      assert.equal(await page.locator("[data-redeal-blocked]").count(), 0);
+      await deal.click();
+      assert.equal(await deal.textContent(), t("confirm"));
+    }
+  } finally {
+    await chooseLanguage(original);
+    setUiLang(original);
+    await page.setViewportSize({ width: 390, height: 844 });
+  }
+}
+
+async function denseTableLabels() {
+  const original = (await page.locator("html").getAttribute("lang")) ?? "ru";
+  const make = async (count: number, lang: string) => {
+    const result = await page.evaluate(
+      async ({ count, lang }) => {
+        const { model, engine, store } = await window.PG_MODULES();
+        const rolesByCount: Record<number, string[]> = {
+          5: ["chef", "empath", "soldier", "poisoner", "imp"],
+          7: ["chef", "empath", "fortuneteller", "undertaker", "virgin", "poisoner", "imp"],
+          9: [
+            "chef",
+            "empath",
+            "fortuneteller",
+            "undertaker",
+            "virgin",
+            "butler",
+            "saint",
+            "poisoner",
+            "imp",
+          ],
+          15: [
+            "washerwoman",
+            "librarian",
+            "investigator",
+            "chef",
+            "empath",
+            "fortuneteller",
+            "undertaker",
+            "monk",
+            "ravenkeeper",
+            "butler",
+            "saint",
+            "poisoner",
+            "spy",
+            "scarletwoman",
+            "imp",
+          ],
+        };
+        const game = model.createGame(count);
+        game.setup.roles = rolesByCount[count]!;
+        game.setup.count = count;
+        game.setup.bluffs = count > 6 ? ["slayer", "mayor", "soldier"] : [];
+        const assignment = Object.fromEntries(
+          game.order.map((id, index) => [id, game.setup.roles[index]]),
+        );
+        const dealt = engine.dealGame(game, { assignment });
+        if (!dealt.ok) return dealt;
+        for (const id of game.order) {
+          game.players[id].name =
+            (lang === "ru"
+              ? "Александр Александрович "
+              : lang === "az"
+                ? "Məhəmməd Əbdüləziz oğlu "
+                : "Alexander Christopher ") + id;
+          game.players[id].claimed = true;
+        }
+        engine.autoSecrets(game);
+        game.phase = "seat";
+        const started = engine.startNight(game);
+        if (!started.ok) return started;
+        while (engine.currentStep(game)?.system) {
+          const current = engine.currentStep(game)!;
+          const confirmed = engine.completeStep(game, current.key, {});
+          if (!confirmed.ok) return confirmed;
+        }
+        return { ok: store.replaceState(game).ok, step: engine.currentStep(store.state)?.roleId };
+      },
+      { count, lang },
+    );
+    assert.equal(result.ok, true, JSON.stringify(result));
+    assert.equal("step" in result ? result.step : null, "poisoner");
+    await route("/table");
+    await chooseLanguage(lang);
+    if (count === 15) {
+      const bottom = page.locator('[data-target][data-id="8"]');
+      await bottom.scrollIntoViewIfNeeded();
+      await bottom.click();
+      assert.equal(await bottom.getAttribute("aria-pressed"), "true");
+      await bottom.click();
+      assert.equal(await bottom.getAttribute("aria-pressed"), "false");
+    }
+    await page.locator('[data-target][data-id="4"]').click();
+    await page.locator('[data-act="complete"]').click();
+    await page.locator('[data-act="step-confirm"]').click();
+    await page.waitForSelector('[data-seat-open="4"] [data-seat-badge="poison"]');
+  };
+  const geometry = async (count: number, label: string) => {
+    const measured = await page.evaluate(() => {
+      const stage = document.querySelector<HTMLElement>("[data-table-stage]")!;
+      stage.scrollLeft = 0;
+      const labels = Array.from(stage.querySelectorAll<HTMLElement>("[data-seat-name]"), (node) =>
+        node.parentElement!.getBoundingClientRect(),
+      );
+      const expectedLimit = innerWidth >= 620 ? "170px" : "92px";
+      const labelLimits = Array.from(stage.querySelectorAll<HTMLElement>("[data-seat-name]")).every(
+        (node) =>
+          getComputedStyle(node.parentElement!).getPropertyValue("--seat-label-limit").trim() ===
+          expectedLimit,
+      );
+      const overlaps: string[] = [];
+      for (let i = 0; i < labels.length; i++)
+        for (let j = i + 1; j < labels.length; j++) {
+          const a = labels[i]!,
+            b = labels[j]!;
+          if (
+            a.left < b.right - 2 &&
+            a.right > b.left + 2 &&
+            a.top < b.bottom - 2 &&
+            a.bottom > b.top + 2
+          )
+            overlaps.push(i + 1 + "/" + (j + 1));
+        }
+      const clipped = labels.filter(
+        (rect) => rect.left < -0.5 || rect.right > innerWidth + 0.5,
+      ).length;
+      const oversize = Array.from(stage.querySelectorAll<HTMLElement>("[data-seat-badge]")).filter(
+        (node) => {
+          const rect = node.getBoundingClientRect(),
+            label = node
+              .closest("[data-seat-open]")!
+              .querySelector("[data-seat-name]")!
+              .parentElement!.getBoundingClientRect();
+          return rect.left < label.left - 0.5 || rect.right > label.right + 0.5;
+        },
+      ).length;
+      return {
+        count: labels.length,
+        labelLimits,
+        stageWidth: stage.clientWidth,
+        scrollWidth: stage.scrollWidth,
+        overlaps,
+        clipped,
+        oversize,
+      };
+    });
+    assert.equal(measured.count, count, label);
+    assert.equal(measured.labelLimits, true, label + " uses the declared responsive caption token");
+    assert.equal(measured.scrollWidth, measured.stageWidth, label + " has no sideways scroll");
+    assert.deepEqual(measured.overlaps, [], label + " labels do not overlap");
+    assert.equal(measured.clipped, 0, label + " labels fit the viewport");
+    assert.equal(measured.oversize, 0, label + " status badges wrap inside labels");
+  };
+  try {
+    for (const width of [320, 390, 1440]) {
+      await page.setViewportSize({ width, height: width === 320 ? 640 : 844 });
+      for (const lang of ["ru", "en", "az"]) {
+        await make(15, lang);
+        await geometry(15, width + " " + lang + " night");
+        await page.locator('[data-seat-open="8"]').scrollIntoViewIfNeeded();
+        const bottom = await page.locator('[data-seat-open="8"]').evaluate((node) => {
+          const rect = node.getBoundingClientRect();
+          return document
+            .elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
+            ?.closest("[data-seat-open]")
+            ?.getAttribute("data-seat-open");
+        });
+        assert.equal(bottom, "8", "bottom seat stays reachable without horizontal scroll");
+        const day = await page.evaluate(async () => {
+          const { engine, store } = await window.PG_MODULES();
+          const game = structuredClone(store.state);
+          for (const step of game.night.queue)
+            if (!step.done) {
+              step.done = true;
+              step.skipped = true;
+            }
+          return engine.endNight(game).ok && store.replaceState(game).ok;
+        });
+        assert.equal(day, true);
+        await route("/table");
+        await geometry(15, width + " " + lang + " day");
+        for (const count of [5, 7, 9]) {
+          await make(count, lang);
+          await geometry(count, width + " " + lang + " ordinary " + count + " seats");
+        }
+      }
+    }
+  } finally {
+    await chooseLanguage(original);
+    await page.setViewportSize({ width: 390, height: 844 });
+  }
+}
+
 async function mobileBagOrder() {
   await page.setViewportSize({ width: 390, height: 844 });
   await route("/bag");
@@ -5962,7 +7157,7 @@ async function officialScriptsAreNotBeta() {
       `${id} has no beta badge in the picker`,
     );
   }
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await settled();
 }
 
@@ -6540,7 +7735,7 @@ async function alVsAlSurfacesHelp() {
 async function alHadikhiaChoices() {
   await page.setViewportSize({ width: 390, height: 844 });
   const seeded = await page.evaluate(async () => {
-    const { store } = await window.PG_MODULES();
+    const { store, engine } = await window.PG_MODULES();
     const script = {
       id: "carousel-alhadikhia-browser",
       name: "Carousel Al-Hadikhia",
@@ -6576,8 +7771,14 @@ async function alHadikhiaChoices() {
       if (step.done || step.skipped) continue;
       const payload: Record<string, unknown> = { key: step.key };
       if (step.roleId === "poisoner") payload.targetIds = ["2"];
-      else if (step.roleId === "chef" || step.roleId === "empath")
-        payload.given = { kind: "number", value: 0 };
+      else if (
+        (step.roleId === "chef" || step.roleId === "empath") &&
+        engine.infoForStep(store.state, step).needsChoice
+      )
+        payload.given = {
+          kind: "number",
+          value: engine.infoForStep(store.state, step).options?.[0],
+        };
       const done = store.dispatch({ type: "completeNightStep", payload });
       if (done.status !== "allowed") return { error: "step " + (step.roleId || step.system), done };
     }
@@ -6592,8 +7793,10 @@ async function alHadikhiaChoices() {
       if (!step || step.roleId === "alhadikhia") break;
       const payload: Record<string, unknown> = { key: step.key };
       if (step.roleId === "poisoner") payload.targetIds = ["3"];
-      else if (step.roleId === "empath") payload.given = { kind: "number", value: 0 };
-      else return { error: "unexpected night step " + (step.roleId || step.system), step };
+      else if (step.roleId === "empath") {
+        const info = engine.infoForStep(store.state, step);
+        if (info.needsChoice) payload.given = { kind: "number", value: info.options?.[0] };
+      } else return { error: "unexpected night step " + (step.roleId || step.system), step };
       const done = store.dispatch({ type: "completeNightStep", payload });
       if (done.status !== "allowed") return { error: "night two", done };
     }
@@ -6646,7 +7849,7 @@ async function alHadikhiaChoices() {
 async function harpyMadness() {
   await page.setViewportSize({ width: 390, height: 844 });
   const seeded = await page.evaluate(async () => {
-    const { store } = await window.PG_MODULES();
+    const { store, engine } = await window.PG_MODULES();
     const script = {
       id: "carousel-harpy-browser",
       name: "Carousel Harpy",
@@ -6685,8 +7888,14 @@ async function harpyMadness() {
       const payload: Record<string, unknown> = { key: step.key };
       if (step.roleId === "harpy") payload.targetIds = ["2", "3"];
       else if (step.roleId === "imp") payload.targetIds = ["4"];
-      else if (step.roleId === "chef" || step.roleId === "empath")
-        payload.given = { kind: "number", value: 0 };
+      else if (
+        (step.roleId === "chef" || step.roleId === "empath") &&
+        engine.infoForStep(store.state, step).needsChoice
+      )
+        payload.given = {
+          kind: "number",
+          value: engine.infoForStep(store.state, step).options?.[0],
+        };
       const done = store.dispatch({ type: "completeNightStep", payload });
       if (done.status !== "allowed") return { error: "step " + (step.roleId || step.system), done };
     }
@@ -6751,7 +7960,7 @@ async function harpyMadness() {
 async function alsaahirGuess() {
   await page.setViewportSize({ width: 390, height: 844 });
   const seeded = await page.evaluate(async () => {
-    const { store } = await window.PG_MODULES();
+    const { store, engine } = await window.PG_MODULES();
     const script = {
       id: "carousel-alsaahir-browser",
       name: "Carousel Alsaahir",
@@ -6788,8 +7997,14 @@ async function alsaahirGuess() {
       const payload: Record<string, unknown> = { key: step.key };
       if (step.roleId === "poisoner") payload.targetIds = ["2"];
       else if (step.roleId === "imp") payload.targetIds = ["3"];
-      else if (step.roleId === "chef" || step.roleId === "empath")
-        payload.given = { kind: "number", value: 0 };
+      else if (
+        (step.roleId === "chef" || step.roleId === "empath") &&
+        engine.infoForStep(store.state, step).needsChoice
+      )
+        payload.given = {
+          kind: "number",
+          value: engine.infoForStep(store.state, step).options?.[0],
+        };
       const done = store.dispatch({ type: "completeNightStep", payload });
       if (done.status !== "allowed") return { error: "step " + (step.roleId || step.system), done };
     }
@@ -6984,6 +8199,9 @@ async function marionetteFirstNight() {
     "the Demon card identifies the Marionette seat",
   );
   await page.screenshot({ path: join(screenshots, "marionette-first-night-390.png") });
+  await hideAndReturnToHost();
+  await page.locator("[data-console]").waitFor();
+  assert.equal(await page.evaluate(() => sessionStorage.getItem("pg.table-handoff.active")), null);
 }
 
 async function savedCustomBagRestoresPool() {
@@ -7168,7 +8386,7 @@ async function savedCustomBagRestoresPool() {
     buffer: Buffer.from(JSON.stringify({ format: "pocket-grimoire-library", version: 1, bags })),
   });
   await page.waitForSelector("body[data-pending-library]");
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await page.waitForSelector('[aria-labelledby="library-title"]', { state: "detached" });
   await page.evaluate(() => window.dispatchEvent(new Event("release-library-file")));
   await settled();
@@ -7417,7 +8635,7 @@ async function playerBubbleVoting() {
     );
     await page.locator("[data-vote-count]").fill("4");
     await page.keyboard.press("Enter");
-    await page.keyboard.press("Escape");
+    await escapeAndReturnToHost();
     assert.equal(
       await page
         .locator('[data-seat-open="2"] [data-seat-vote-count]')
@@ -7426,7 +8644,7 @@ async function playerBubbleVoting() {
     );
     await page.locator('[data-seat-open="3"]').click();
     await page.locator('[data-act="toggle-dead-vote"]').click();
-    await page.keyboard.press("Escape");
+    await escapeAndReturnToHost();
     assert.equal(
       await page.locator('[data-seat-open="3"] [data-seat-badge="no-ghost-vote"]').count(),
       1,
@@ -7458,12 +8676,12 @@ async function playerBubbleVoting() {
     );
     await page.locator("[data-vote-count]").fill("0");
     await page.keyboard.press("Enter");
-    await page.keyboard.press("Escape");
+    await escapeAndReturnToHost();
     await page.locator('[data-seat-open="3"]').click();
     await page.locator('[data-act="toggle-dead-vote"]').click();
     await overflow();
     await page.screenshot({ path: join(screenshots, `player-voting-${width}.png`) });
-    await page.keyboard.press("Escape");
+    await escapeAndReturnToHost();
     assert.equal(
       await page.evaluate(
         async () => (await window.PG_MODULES()).store.state.players["3"].voteToken,
@@ -7515,7 +8733,7 @@ async function playerBubbleVoting() {
   await route("/table");
   await page.locator('[data-seat-open="5"]').click();
   await page.locator('[data-act="toggle-dead-vote"]').click();
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   assert.equal(
     await page.locator('[data-seat-open="5"] [data-seat-badge="no-ghost-vote"]').count(),
     1,
@@ -7544,7 +8762,7 @@ async function playerBubbleVoting() {
     "the registered-dead Zombuul is not offered as a nominator",
   );
   assert.ok(nominatorOptions.includes("1"), "a living seat is offered as a nominator");
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
 }
 
 async function verificationContracts() {
@@ -7566,7 +8784,7 @@ async function verificationContracts() {
     false,
     "the handoff card never names the real Lunatic role",
   );
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await route("/table");
   await page.waitForSelector("[data-hub-step]", { timeout: 5000 });
   assert.ok(
@@ -7899,8 +9117,8 @@ async function lunaticSetupControls() {
   assert.ok(!defaultCard.includes("Player 8"), "inheriting bluffs keeps the real Demon private");
   await overflow();
   await page.screenshot({ path: join(screenshots, "lunatic-default-bluffs-390.png") });
-  await page.keyboard.press("Escape");
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
+  await escapeAndReturnToHost();
 }
 
 // Issue #200: "Or that zero are in play" is the Librarian's answer alone
@@ -8078,7 +9296,7 @@ async function tbWakeRegistration() {
         "evil",
       );
     } else {
-      await page.keyboard.press("Escape");
+      await escapeAndReturnToHost();
       await page.waitForSelector('[data-act="step-confirm"]', { state: "hidden" });
     }
   }
@@ -8099,7 +9317,7 @@ async function tbWakeRegistration() {
   const card = page.locator("[data-player-card]");
   await card.waitFor();
   assert.match(await card.innerText(), /Затворник/);
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await page.locator('[data-act="complete"]').click();
   await page.locator('[data-act="step-confirm"]').click();
   await settled();
@@ -8200,7 +9418,7 @@ async function washerwomanFalseInformationCard() {
   assert.match(chosen, /Monk|Монах/, "the card shows the chosen Townsfolk");
   assert.match(chosen, /P2/, "the card shows the chosen first player");
   assert.match(chosen, /P3/, "the card shows the chosen second player");
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
 
   await page.locator('[data-act="complete"]').click();
   await page.waitForSelector('[data-act="step-confirm"]');
@@ -8225,7 +9443,7 @@ async function washerwomanFalseInformationCard() {
   assert.match(firstJournal, /Monk|Монах/, "the journal names the chosen Townsfolk");
   assert.match(firstJournal, /P2/, "the journal names the first player");
   assert.match(firstJournal, /P3/, "the journal names the second player");
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await page.reload();
   await page.waitForFunction(() => document.body.dataset.route === "table");
   await openTableMenu();
@@ -8234,7 +9452,7 @@ async function washerwomanFalseInformationCard() {
     /P3/,
     "the recorded pair survives a reload",
   );
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
 
   // The same answer with the Storyteller's own wording: one draft, one
   // command, and the wording is what the journal and the card show.
@@ -8252,7 +9470,7 @@ async function washerwomanFalseInformationCard() {
     text,
     "the card shows the Storyteller's wording",
   );
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
 
   await page.locator('[data-act="complete"]').click();
   await page.waitForSelector('[data-given-kind="role"]');
@@ -8278,7 +9496,7 @@ async function washerwomanFalseInformationCard() {
     /P2 или P3 — Монах\./,
     "the journal shows the recorded wording",
   );
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await page.reload();
   await page.waitForFunction(() => document.body.dataset.route === "table");
   await openTableMenu();
@@ -8287,7 +9505,7 @@ async function washerwomanFalseInformationCard() {
     /P2 или P3 — Монах\./,
     "the recorded answer survives a reload",
   );
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
 
   // A healthy Washerwoman keeps the prepared answer and never shows a
   // false-information control.
@@ -8304,7 +9522,7 @@ async function washerwomanFalseInformationCard() {
   const card = await page.locator("[data-player-card-text]").innerText();
   assert.match(card, /Chef|Повар/, "the card names the prepared Townsfolk");
   assert.match(card, /P6/, "the card names the prepared player");
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await page.locator('[data-act="complete"]').click();
   await page.waitForSelector('[data-act="step-confirm"]');
   await page.locator('[data-act="step-confirm"]').click();
@@ -8376,7 +9594,7 @@ async function drunkSlayerFromTable() {
     false,
     "the host badge is not visible in the handoff",
   );
-  await page.locator('[data-act="hide-card"]').click();
+  await hideAndReturnToHost();
   await page.locator("[data-console]").waitFor();
   await seat.click();
   const sheet = page.locator("[data-player-sheet]");
@@ -8460,7 +9678,7 @@ async function klutzDayChoice() {
   assert.equal(seeded.ok, true, JSON.stringify(seeded));
   await settled();
   await route("/table");
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await settled();
   await page.locator('[data-act="day-help"]').click();
   const panel = page.locator("[data-klutz-target]");
@@ -8504,7 +9722,7 @@ async function klutzDayChoice() {
   assert.equal(later.ok, true, JSON.stringify(later));
   await settled();
   await route("/table");
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await page.locator('[data-act="day-help"]').click();
   await page.locator('[data-act="klutz-choice"]').waitFor({ timeout: 5000 });
   assert.equal(await page.locator('[data-act="klutz-history"]').count(), 0);
@@ -8524,7 +9742,7 @@ async function klutzDayChoice() {
   });
   assert.deepEqual(second, { used: "3", winner: null, historic: true });
   // This suite shares the page with the next night-action check.
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await page.locator("[data-shell-overlay]").waitFor({ state: "hidden", timeout: 5000 });
 }
 
@@ -8589,7 +9807,7 @@ async function pacifistSurvivalControl() {
     assert.equal(result.ok, true, variant + ": " + JSON.stringify(result));
     await settled();
     await route("/table");
-    await page.keyboard.press("Escape");
+    await escapeAndReturnToHost();
     await settled();
     await page.locator('[data-seat-open="2"]').click();
     await page.locator('[data-act="player-execute"]').click();
@@ -8671,7 +9889,7 @@ async function dayChangeClearsExecutionDrafts() {
   assert.equal(seeded.ok, true, JSON.stringify(seeded));
   await settled();
   await route("/table");
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await settled();
   await page.locator('[data-seat-open="2"]').click();
   await page.locator('[data-act="player-execute"]').click();
@@ -8696,6 +9914,85 @@ async function dayChangeClearsExecutionDrafts() {
     true,
     "the previous execution target is cleared",
   );
+}
+
+// #986: a poisoned answer must not survive a correction restoring a healthy ability.
+async function soberInformationAfterCorrection() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/bag");
+  const seeded = await page.evaluate(async () => {
+    const { store, engine, scripts } = await window.PG_MODULES();
+    const assignment = { "1": "chef", "2": "empath", "3": "monk", "4": "poisoner", "5": "imp" };
+    const setup = store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: {
+          script: scripts.troubleBrewingScript(),
+          phase: "setup",
+          count: 5,
+          resetRoster: true,
+          roles: Object.values(assignment),
+          bluffs: [],
+        },
+      },
+    });
+    if (setup.status !== "allowed") return { error: JSON.stringify(setup) };
+    const started = store.dispatch({ type: "startGame", payload: { options: { assignment } } });
+    if (started.status !== "allowed") return { error: JSON.stringify(started) };
+    for (const role of ["poisoner", "chef"]) {
+      const step = engine.currentStep(store.state);
+      if (!step || step.roleId !== role) return { error: "unexpected step " + step?.roleId };
+      const done = store.dispatch({
+        type: "completeNightStep",
+        payload: { key: step.key, ...(role === "poisoner" ? { targetIds: ["2"] } : {}) },
+      });
+      if (done.status !== "allowed") return { error: JSON.stringify(done) };
+    }
+    return {
+      poisonId: store.state.effects.find((e) => e.kind === "poison" && e.targetId === "2")?.id,
+    };
+  });
+  assert.ok(seeded.poisonId, JSON.stringify(seeded));
+  await route("/table");
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-given-kind="number"]').selectOption("2");
+  await page.locator("[data-info-template]").fill("2");
+  await page.locator('[data-act="show-template"]').click();
+  await page.locator("[data-player-card-text]").waitFor();
+  assert.equal(await page.locator("[data-player-card-text]").innerText(), "2");
+  await hideAndReturnToHost();
+  await escapeAndReturnToHost();
+  await settled();
+  await page.locator('[data-seat-open="2"]').click();
+  await page.locator('[data-correct="kind"]').selectOption("effect");
+  await page.locator('[data-correct="effect"]').selectOption(seeded.poisonId!);
+  await page.locator('[data-correct="reason"]').fill("Wrong poison");
+  await page.locator('[data-act="apply-correction"]').click();
+  await page.waitForFunction(async () => {
+    const { store } = await window.PG_MODULES();
+    return store.state.effects.some(
+      (e) => e.kind === "poison" && e.targetId === "2" && e.active === false,
+    );
+  });
+  await page.locator('[data-act="complete"]').click();
+  assert.equal(await page.locator("[data-info-template]").count(), 0);
+  await page.locator('[data-act="show-info"]').click();
+  const answer = page.locator("[data-player-card-text]");
+  await answer.waitFor();
+  assert.match(await answer.innerText(), /\b0\b/);
+  assert.doesNotMatch(await answer.innerText(), /\b2\b/);
+  await hideAndReturnToHost();
+  await page.locator('[data-act="step-confirm"]').click();
+  const recorded = await page.evaluate(async () => {
+    const { store, engine } = await window.PG_MODULES();
+    const step = store.state.night.queue.find((s) => s.roleId === "empath");
+    return {
+      done: step?.done,
+      value: step?.given?.value,
+      replay: engine.replay(store.state.journal).ok,
+    };
+  });
+  assert.deepEqual(recorded, { done: true, value: 0, replay: true });
 }
 
 async function correctionSurface() {
@@ -8752,7 +10049,7 @@ async function correctionSurface() {
   assert.equal(seeded.ok, true, JSON.stringify(seeded));
   await settled();
   await route("/table");
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await settled();
 
   await page.locator('[data-seat-open="2"]').click();
@@ -8881,7 +10178,7 @@ async function notesDebounce() {
   assert.equal(seeded.ok, true, JSON.stringify(seeded));
   await settled();
   await route("/table");
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await settled();
   await page.locator('[data-act="menu"]').click();
   await page.locator("[data-notes]").waitFor();
@@ -8955,7 +10252,7 @@ async function queuePanelReachable() {
   assert.equal(seeded.ok, true, JSON.stringify(seeded));
   await settled();
   await route("/table");
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await settled();
   await page.locator('[data-act="menu"]').click();
   await page.locator('[data-panel="queue"]').waitFor();
@@ -9222,7 +10519,7 @@ async function pukkaChoosesGoonWhileSelfPoisoned() {
     /Player 1|Pukka|Пукка/i,
     "the chooser is not on the card",
   );
-  await page.locator('[data-act="hide-card"]').click();
+  await hideAndReturnToHost();
   await card.waitFor({ state: "detached" });
   await page.locator('[data-act="complete"]').click();
   await page.locator('[data-act="step-confirm"]').click();
@@ -9476,7 +10773,7 @@ async function heirQuestionLeadsTheNight() {
     "4",
     "the seat tap opens that player's correction",
   );
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await page.waitForSelector('[data-correct="player"]', { state: "detached" });
 
   await page.locator('[data-dock-heir] [data-heir][data-id="8"]').click();
@@ -9570,7 +10867,7 @@ async function heirQuestionLeadsAnOpenSheet() {
   });
   // The sheet goes on with the new Imp's wake; close it for the next check.
   await page.waitForSelector('[data-act="step-confirm"]');
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await page.waitForSelector('[data-act="step-confirm"]', { state: "detached" });
 }
 
@@ -9626,15 +10923,21 @@ async function chefRegistrationIsLabelled() {
   );
   await overflow();
   await page.screenshot({ path: join(screenshots, "chef-registration-label-390.png") });
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
 }
 
 // #919: seat 5 is a sober Sage. On the optional wake, deciding who killed
 // that same seat changes both the source in the journal and the wake queue.
 async function createdDemonSource() {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const source of ["discretion", "attack"] as const) {
-    const seeded = await page.evaluate(async () => {
+  for (const [original, source] of [
+    [false, "discretion"],
+    [false, "attack"],
+    [true, "discretion"],
+    [true, "attack"],
+    [true, "none"],
+  ] as const) {
+    const seeded = await page.evaluate(async (original: boolean) => {
       const { model, engine, store, rules } = await window.PG_MODULES();
       const roles = [
         "clockmaker",
@@ -9679,15 +10982,18 @@ async function createdDemonSource() {
         if (!engine.completeStep(game, engine.currentStep(game)!.key, {}).ok) return false;
       }
       // The original Fang Gu's unrelated turn has no bearing on the new Demon's source.
-      if (engine.currentStep(game)?.roleId === "fanggu")
+      if (!original && engine.currentStep(game)?.roleId === "fanggu")
         window.fixtureSkip(engine, game, engine.currentStep(game)!.key);
-      if (engine.currentStep(game)?.roleId !== "nodashii" || engine.isImpaired(game, "5"))
+      if (
+        engine.currentStep(game)?.roleId !== (original ? "fanggu" : "nodashii") ||
+        engine.isImpaired(game, "5")
+      )
         return false;
       const result = store.replaceState(game);
       dispatchEvent(new PopStateEvent("popstate"));
       return result.ok;
-    });
-    assert.equal(seeded, true, "seed optional wake");
+    }, original);
+    assert.equal(seeded, true, "seed selected Demon wake");
     await settled();
     await route("/table");
     await page.locator('[data-target][data-id="5"]').click();
@@ -9696,6 +11002,26 @@ async function createdDemonSource() {
     const confirm = page.locator('[data-act="step-confirm"]');
     const buttons = page.locator("[data-death-source]");
     assert.equal(await buttons.count(), 0);
+    if (source === "none") {
+      assert.equal(await confirm.isDisabled(), false, "the original Demon may record no death");
+      await confirm.click();
+      await settled();
+      const outcome = await page.evaluate(async () => {
+        const { engine, store } = await window.PG_MODULES();
+        const state = store.state;
+        const r = engine.replay(structuredClone(state.journal));
+        return {
+          alive: state.players["5"].alive,
+          completed: state.night.queue.some((s) => s.roleId === "fanggu" && s.done),
+          replay:
+            r.ok &&
+            JSON.stringify(engine.canonicalState(r.state)) ===
+              JSON.stringify(engine.canonicalState(state)),
+        };
+      });
+      assert.deepEqual(outcome, { alive: true, completed: true, replay: true });
+      continue;
+    }
     await mark.click();
     await page.waitForSelector('[data-death-source-target="5"]');
     assert.equal(await buttons.count(), 2);
@@ -9729,8 +11055,8 @@ async function createdDemonSource() {
     });
     const attack = source === "attack";
     assert.deepEqual(result, {
-      killer: attack ? "nodashii" : "pithag",
-      attacker: attack ? "3" : "6",
+      killer: attack ? (original ? "fanggu" : "nodashii") : "pithag",
+      attacker: attack ? (original ? "8" : "3") : "6",
       wakes: attack,
       replay: true,
     });
@@ -9841,7 +11167,7 @@ async function pithagAlignmentPrivate() {
   await seedPitHag(true);
   await choose("1", "nodashii");
   assert.equal(await hint.count(), 0, "a poisoned Pit-Hag cannot promise a transformation");
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
 
   for (const { lang, good, evil, badge } of settings) {
     await seedPitHag();
@@ -9877,7 +11203,7 @@ async function pithagAlignmentPrivate() {
     assert.equal(await badges.count(), 0, "the host badge is not mounted during handoff");
     assert.equal(await hint.count(), 0, "the player card does not contain the host's preview");
     assert.ok(!(await newDemon.getAttribute("aria-label"))?.split(", ").includes(badge));
-    await page.locator('[data-act="hide-card"]').click();
+    await hideAndReturnToHost();
 
     await route("/player");
     assert.equal(await badges.count(), 0, "no new fields on the player surface");
@@ -10367,7 +11693,7 @@ async function journalInformationPairsInspectable() {
   await settled();
   assert.equal(await pairEntries.count(), 2, "both pairs survive reload");
   await page.screenshot({ path: join(screenshots, "journal-pairs-390.png") });
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await settled();
 }
 
@@ -10492,7 +11818,7 @@ async function dreamerInformationPairThroughTable() {
     true,
     "the journal names the pair it recorded",
   );
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await settled();
 
   await page.reload();
@@ -10597,7 +11923,7 @@ async function evilTwinIntroductionThroughTable() {
   assert.match(card, /P8/, "the card names the Evil Twin");
   assert.match(card, /P1/, "the card names the Good Twin");
   assert.match(card, /Часовщик|Clockmaker/, "the card shows the Good Twin's character");
-  await page.locator('[data-act="hide-card"]').click();
+  await hideAndReturnToHost();
   await settled();
   await page.locator('[data-act="step-confirm"]').click();
   await settled();
@@ -10932,7 +12258,7 @@ async function madnessExecutionFromTable() {
   );
   await overflow();
   await page.screenshot({ path: join(screenshots, "madness-execution-390.png") });
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
 }
 
 // #592: the abnormal ledger has exactly one consumer, the Mathematician's
@@ -11174,7 +12500,7 @@ async function jugglerGuessesFromTable() {
   await native.locator("[data-juggler-target]").selectOption("1");
   await native.locator("[data-juggler-role]").selectOption("clockmaker");
   await native.locator('[data-act="juggler-guess"]').click();
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await page.locator('[data-act="end-day"]').click();
 
   const advanceTo = async (role: string | null) => {
@@ -11210,7 +12536,7 @@ async function jugglerGuessesFromTable() {
   await openDayHelp();
   assert.equal(await native.count(), 0, "the native Juggler has already heard their answer");
   await panelFor("6").locator('[data-act="juggler-none"]').click();
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await page.locator('[data-act="end-day"]').click();
   assert.deepEqual(
     await jugglerWakes(),
@@ -11225,8 +12551,155 @@ async function jugglerGuessesFromTable() {
     /\b0\b/,
     "the borrowed Juggler sees their own zero",
   );
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await completeStep();
+}
+
+// #987/#994: actual commands seed the prior history; refreshed Storyteller
+// controls perform the next choice without rewriting that history.
+async function abilityLifecycle() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seed = async (role: "juggler" | "sweetheart") => {
+    const result = await page.evaluate(async (role) => {
+      const { model, engine, store, scripts } = await window.PG_MODULES();
+      const assignment = {
+        "1": role,
+        "2": "sage",
+        "3": "savant",
+        "4": "flowergirl",
+        "5": role === "sweetheart" ? "philosopher" : "barber",
+        "6": "pithag",
+        "7": "fanggu",
+      } as const;
+      const game = model.createGame(7);
+      const runtime = engine.createRuntime();
+      let seq = 0;
+      const run = (
+        type: import("../src/core/model/types.ts").Command["type"],
+        payload: Record<string, unknown> = {},
+      ) => {
+        const r = engine.applyCommand(
+          game,
+          {
+            id: "life-browser-" + ++seq,
+            type,
+            payload,
+            at: "2030-01-01T00:00:00Z",
+          } as import("../src/core/model/types.ts").Command,
+          runtime,
+        );
+        if (r.status !== "allowed") throw new Error(JSON.stringify({ type, payload, r }));
+      };
+      run("bagUpdate", {
+        patch: {
+          script: scripts.sectsAndVioletsScript(),
+          count: 7,
+          resetRoster: true,
+          roles: Object.values(assignment),
+          bluffs: ["clockmaker", "oracle", "mathematician"],
+        },
+      });
+      run("startGame", { options: { assignment } });
+      const finish = (hagRole?: string) => {
+        for (let i = 0; i < 40 && engine.currentStep(game); i++) {
+          const step = engine.currentStep(game)!;
+          if (step.roleId === "pithag")
+            run("completeNightStep", {
+              key: step.key,
+              targetIds: ["1"],
+              roleId: hagRole ?? "pithag",
+            });
+          else if (step.roleId === "fanggu")
+            run("completeNightStep", { key: step.key, targetIds: ["4"], deathIds: [] });
+          else if (step.optional) run("skipStep", { key: step.key });
+          else {
+            const info = engine.infoForStep(game, step);
+            run("completeNightStep", {
+              key: step.key,
+              ...(info.needsChoice ? { given: { kind: info.kind, value: info.options?.[0] } } : {}),
+            });
+          }
+        }
+        if (engine.currentStep(game)) throw new Error("Night did not finish");
+        run("endNight");
+      };
+      finish();
+      if (role === "juggler") {
+        run("jugglerGuess", { actorId: "1", guesses: [{ playerId: "2", roleId: "sage" }] });
+        run("executeByDecision", { playerId: "4" });
+        run("endDay");
+        finish("philosopher");
+        run("endDay");
+        finish("juggler");
+      } else {
+        run("executeByDecision", { playerId: "1" });
+        const death = game.deaths.find((d) => d.playerId === "1")!;
+        run("completeStep", { key: "day-sweetheart:" + death.id, options: { targetIds: ["7"] } });
+        run("endDay");
+        while (engine.currentStep(game)?.roleId === "philosopher") {
+          run("skipStep", { key: engine.currentStep(game)!.key });
+        }
+        if (engine.currentStep(game)?.roleId !== "pithag") throw new Error("Pit-Hag is not next");
+      }
+      return store.replaceState(game);
+    }, role);
+    assert.equal(result.ok, true, JSON.stringify(result));
+    await settled();
+    await route("/table");
+  };
+  await seed("juggler");
+  await openDayHelp();
+  const panel = page.locator('[data-juggler-panel="1"]');
+  await panel.waitFor();
+  assert.match(await panel.locator("[data-juggler-count]").innerText(), /0 \/ 5/);
+  await panel.locator("[data-juggler-target]").selectOption("2");
+  await panel.locator("[data-juggler-role]").selectOption("sage");
+  await panel.locator('[data-act="juggler-guess"]').click();
+  assert.match(await panel.locator("[data-juggler-count]").innerText(), /1 \/ 5/);
+  await escapeAndReturnToHost();
+  await page.reload();
+  await page.waitForSelector(".host");
+  const guess = await page.evaluate(async () => {
+    const { engine, store } = await window.PG_MODULES();
+    const state = store.state;
+    const replay = engine.replay(structuredClone(state.journal));
+    return {
+      day: state.jugglers?.["1"].day,
+      count: state.jugglers?.["1"].guesses.length,
+      replay:
+        replay.ok &&
+        JSON.stringify(engine.canonicalState(replay.state)) ===
+          JSON.stringify(engine.canonicalState(state)),
+    };
+  });
+  assert.deepEqual(guess, { day: 3, count: 1, replay: true });
+  await seed("sweetheart");
+  const drunk = page.locator('[data-seat-open="7"] [data-seat-badge="drunk"]');
+  assert.equal(await drunk.count(), 1);
+  await page.locator('[data-target][data-id="1"]').click();
+  await page.locator('[data-act="complete"]').click();
+  await page.locator("[data-bmr-role]").selectOption("artist");
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  assert.equal(await drunk.count(), 0, "lost Sweetheart no longer causes drunkenness");
+  await page.reload();
+  await page.waitForSelector(".host");
+  const changed = await page.evaluate(async () => {
+    const { engine, store } = await window.PG_MODULES();
+    const state = store.state;
+    const r = engine.replay(structuredClone(state.journal));
+    return {
+      role: state.players["1"].roleId,
+      impaired: engine.isImpaired(state, "7"),
+      replay:
+        r.ok &&
+        JSON.stringify(engine.canonicalState(r.state)) ===
+          JSON.stringify(engine.canonicalState(state)),
+    };
+  });
+  assert.deepEqual(changed, { role: "artist", impaired: false, replay: true });
+  await overflow();
+  await escapeAndReturnToHost();
 }
 
 async function abnormalLedgerNeedsAWake() {
@@ -11249,7 +12722,7 @@ async function abnormalLedgerNeedsAWake() {
     "the abnormal action is absent too",
   );
   await page.screenshot({ path: join(screenshots, "abnormal-ledger-idle-390.png") });
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await settled();
 
   await seedSnvDayTable({ mathematician: true });
@@ -11263,7 +12736,7 @@ async function abnormalLedgerNeedsAWake() {
     "a living Mathematician offers the abnormal mark",
   );
   await page.screenshot({ path: join(screenshots, "abnormal-ledger-holder-390.png") });
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
 }
 
 async function moonchildAnnouncementDay() {
@@ -11327,7 +12800,7 @@ async function moonchildAnnouncementDay() {
     return state.players["1"].used.moonchildTarget === "2";
   });
   await choice.waitFor({ state: "hidden" });
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
 }
 
 async function sweetheartChoiceAtExecution() {
@@ -11354,7 +12827,7 @@ async function sweetheartChoiceAtExecution() {
   await choice.locator("[data-day-sweetheart-target]").selectOption("10");
   await choice.locator('[data-act="day-sweetheart-choice"]').click();
   await choice.waitFor({ state: "hidden" });
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await page.locator('[data-act="end-day"]').click();
   await page.waitForFunction(async () => {
     const { engine, store } = await window.PG_MODULES();
@@ -11566,7 +13039,7 @@ async function adjudicationPersistence() {
   assert.equal(pacifistSeed.ok, true, JSON.stringify(pacifistSeed));
   await settled();
   await route("/table");
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await settled();
   await page.locator('[data-seat-open="2"]').click();
   await page.locator('[data-act="player-execute"]').click();
@@ -12058,7 +13531,7 @@ async function playerCardHasNoCountdown() {
     1,
     "the revealed card stays open without a countdown",
   );
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   assert.equal(await page.locator(".player-card").count(), 0, "Escape closes the card");
   await page.locator('[data-seat="0"]').click();
   await page.waitForSelector(".player-card");
@@ -12163,6 +13636,138 @@ async function playerBackStaysOnHandoff() {
     "table",
     "a direct link to the table still loads the table",
   );
+}
+
+// #984: a table information/role card is also a phone handoff. The /player
+// route's existing latch is not sufficient because these overlays stay on /table.
+async function tablePrivateBackGuard() {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: width === 320 ? 640 : 844 });
+    await seed(7);
+    await route("/bag");
+    // An actual app link creates a trusted Back history, not only synthetic popstate.
+    await page.locator("[data-app-bar-toggle]").click();
+    await page.locator('[data-primary-nav] a[href$="/table"]').click();
+    await page.waitForSelector('[data-console="table"]');
+    const bytes = await page.evaluate(() => localStorage.getItem("pg.game.v4"));
+    const state = () =>
+      page.evaluate(() => ({
+        route: document.body.dataset.route,
+        latch: sessionStorage.getItem("pg.table-handoff.active"),
+        covered: !!document.querySelector("[data-handoff-covered]"),
+        visibleRoles: Array.from(document.querySelectorAll("[data-seat-role-name]")).filter(
+          (node) => node.getClientRects().length > 0,
+        ).length,
+        privateRoles: document.querySelectorAll("[data-player-card-role], [data-grimoire-seat]")
+          .length,
+        bytes: localStorage.getItem("pg.game.v4"),
+      }));
+    const openBluffs = async () => {
+      await page.locator('[data-act="menu"]').click();
+      await page.locator('[data-act="bluffs-card"]').click();
+      await page.waitForSelector("[data-bluffs-card]");
+      assert.equal((await state()).visibleRoles, 0);
+      assert.equal((await state()).latch, "1");
+    };
+    const covered = async () => {
+      await page.locator("[data-handoff-covered]").waitFor();
+      const s = await state();
+      assert.equal(s.route, "table");
+      assert.equal(s.latch, "1");
+      assert.equal(s.visibleRoles, 0);
+      assert.equal(s.privateRoles, 0);
+      assert.equal(s.bytes, bytes, "handoff does not change the saved game");
+    };
+    const returned = async () => {
+      await returnCoveredToHost();
+      await page.locator("[data-console]").waitFor();
+      const s = await state();
+      assert.equal(s.latch, null);
+      assert.equal(s.visibleRoles, 7);
+      assert.equal(s.bytes, bytes);
+    };
+    await openBluffs();
+    await page.reload();
+    await covered();
+    await page.goBack();
+    await covered();
+    await page.goBack();
+    await covered();
+    await page.keyboard.press("Escape");
+    await covered();
+    await returned();
+
+    // A real Night 1 information card uses the same guard; ordinary Hide
+    // covers the card without revealing the StepSheet to the recipient.
+    await page.locator('[data-act="complete"]').click();
+    await page.locator('[data-act="show-info"]').click();
+    await page.waitForSelector("[data-player-card-role]");
+    assert.equal((await state()).visibleRoles, 0);
+    await page.locator('[data-act="hide-card"]').click();
+    await covered();
+    await returnCoveredToHost();
+    await page.locator('[data-act="show-info"]').waitFor();
+    assert.equal((await state()).latch, null);
+    assert.equal((await state()).bytes, bytes);
+    await page.locator('[data-act="show-info"]').click();
+    await page.waitForSelector("[data-player-card-role]");
+    await page.reload();
+    await covered();
+    await page.evaluate(() => history.go(-3));
+    await page.waitForTimeout(250);
+    await covered();
+    await returned();
+
+    await openBluffs();
+    await page.evaluate(() =>
+      window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true })),
+    );
+    await covered();
+    await page.evaluate(() =>
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })),
+    );
+    await covered();
+    await returned();
+
+    // Explicit same-tab direct host navigation while a role card is open
+    // must restore the neutral screen even after a different document loads.
+    await page.locator('[data-act="roster"]').click();
+    await page.locator('[data-roster-player="1"] [data-act="role-card"]').click();
+    await page.locator('[data-act="player-card"]').click();
+    await page.waitForSelector("[data-player-card-role]");
+    const loads = await page.evaluate(() => Number(sessionStorage.getItem("pg-test-loads")));
+    await page.evaluate(() => location.assign("/pocket/bag"));
+    await page.waitForFunction(
+      (before) => Number(sessionStorage.getItem("pg-test-loads")) > before,
+      loads,
+    );
+    await covered();
+    await returned();
+
+    // Fresh direct table access after explicit Return stays an ordinary host view.
+    await page.reload();
+    await page.locator("[data-console]").waitFor();
+    assert.equal((await state()).visibleRoles, 7);
+    await page.evaluate(() => {
+      const set = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (key === "pg.table-handoff.active") throw new Error("storage unavailable");
+        return set.call(this, key, value);
+      };
+    });
+    await page.locator('[data-act="menu"]').click();
+    await page.locator('[data-act="bluffs-card"]').click();
+    await page.locator("[data-rejection]").waitFor();
+    assert.equal(
+      await page.locator("[data-bluffs-card]").count(),
+      0,
+      "fail closed without durable guard",
+    );
+    assert.equal((await state()).latch, null);
+    assert.equal((await state()).bytes, bytes);
+    await page.reload();
+    await page.locator("[data-console]").waitFor();
+  }
 }
 
 // Storefront r384: `/` is the welcome page. At 390 px the language switch
@@ -12442,7 +14047,7 @@ async function heirChoiceSurvivesReload() {
   assert.equal(await page.locator('[data-act="step-confirm"]').count(), 1);
   await overflow();
   await page.screenshot({ path: join(screenshots, "heir-reload-wake-390.png") });
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
 }
 
 // Vortox r3316: a living Vortox makes a Townsfolk answer false. The host
@@ -12626,7 +14231,7 @@ async function artistVortoxWarning() {
     assert.equal(result.ok, true, variant + ": " + JSON.stringify(result));
     await settled();
     await route("/table");
-    await page.keyboard.press("Escape");
+    await escapeAndReturnToHost();
     await settled();
     await page.locator('[data-act="day-help"]').click();
     await page.locator("[data-artist-panel]").waitFor();
@@ -12694,7 +14299,7 @@ async function artistVortoxWarning() {
   );
   // The harness runs every case in one page, so this case must hand the table
   // back with no sheet open or the next case clicks through an overlay.
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await settled();
   assert.equal(
     await page.locator("[data-shell-overlay]").count(),
@@ -12818,7 +14423,7 @@ async function cerenovusMadnessStaysPrivate() {
   assert.match(await page.locator("[data-madness-review]").innerText(), /Madness review|ПРОВЕРКА/i);
   await overflow();
   await page.screenshot({ path: join(screenshots, "cerenovus-review-390.png") });
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
 }
 
 async function bagEditRaces() {
@@ -13625,14 +15230,14 @@ async function legacyTableSurface() {
       true,
       "focus moves into the card",
     );
-    await page.keyboard.press("Escape");
+    await escapeAndReturnToHost();
     await card.waitFor({ state: "detached" });
     await page.waitForFunction(() => document.activeElement?.closest("#screen") !== null, {
       timeout: 2000,
     });
     assert.equal(await page.locator(".host").isVisible(), true, "closing returns to the console");
   }
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
 
   // The role card from the player list: a Drunk shows the believed role.
   await seed(12);
@@ -13672,7 +15277,7 @@ async function legacyTableSurface() {
       "the Drunk's card never names the Drunk role",
     );
     assert.equal(await page.locator("[data-table-dock]").isVisible(), false, "the dock is hidden");
-    await page.keyboard.press("Escape");
+    await escapeAndReturnToHost();
     await card.waitFor({ state: "detached" });
   }
 
@@ -14035,7 +15640,7 @@ async function legacyScriptSwitching() {
       (await page.locator('[data-menu] [data-panel="queue"] li').count()) > 0,
       "the full night order expands",
     );
-    await page.keyboard.press("Escape");
+    await escapeAndReturnToHost();
   }
 
   // Seat numbers stay readable on the phone-first surface.
@@ -14549,7 +16154,7 @@ async function legacyManualPlay() {
   await page.locator('[data-act="declare-winner"]').click();
   await page.waitForSelector('[data-table-dock][data-phase="over"]');
   assert.match(await page.locator('[data-step="over"] h1').innerText(), /Evil|Зло/);
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
 
   // Editing a dealt custom pool requires confirmation; cancelling must leave
   // the saved game byte-for-byte intact.
@@ -14773,7 +16378,7 @@ async function legacyRoleSteps() {
   );
   await page.locator("select[data-redirect]").selectOption("2");
   await settled();
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await page.locator('[data-target][data-id="3"]').click();
   await settled();
   await page.locator('[data-target][data-id="1"]').click();
@@ -14789,7 +16394,7 @@ async function legacyRoleSteps() {
     true,
     "the reset redirection blocks the step until the host answers again",
   );
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
 
   // A dead or protected player can be named as the Mayor's replacement, but
   // the attack then kills nobody and the Mayor survives.
@@ -14915,7 +16520,7 @@ async function legacyRoleSteps() {
     ),
     "the selected target is offered as the drunk pick",
   );
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
 
   const seedBmrStep = async (roles: string[], target: string) => {
     const seeded = await page.evaluate(
@@ -14985,7 +16590,7 @@ async function legacyRoleSteps() {
     1,
     "the guess is inside the role decision",
   );
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
 
   await seedBmrStep(["sailor", "gambler", "courtier", "tinker", "assassin", "shabaloth"], "tinker");
   await route("/table");
@@ -15003,7 +16608,7 @@ async function legacyRoleSteps() {
     0,
     "the step sheet does not repeat the tracking warning",
   );
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
 
   await page.evaluate(async () => {
     const { model, store, rules } = await window.PG_MODULES();
@@ -15132,8 +16737,8 @@ async function legacyRoleSteps() {
       !shownBluffs.includes(name),
       "the real Demon's distinct bluff list stays out of the Lunatic card",
     );
-  await page.keyboard.press("Escape");
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
+  await escapeAndReturnToHost();
 
   // The /secrets picker must offer the Fortune Teller as their own red herring.
   await seedFortuneTellerNight();
@@ -15248,7 +16853,7 @@ async function importDialogRejection() {
     assert.ok(text.includes("broken-891") && text.includes(reason), lang + ": " + text);
     assert.equal(await field.inputValue(), invalid, "the rejected text can still be corrected");
     assert.deepEqual(await snapshot(), before, "the running game and stored bytes are unchanged");
-    await page.keyboard.press("Escape");
+    await escapeAndReturnToHost();
     await dialog.waitFor({ state: "hidden" });
     assert.equal(await page.locator("[data-rejection]").count(), 0, "no error behind the dialog");
     await open();
@@ -15285,7 +16890,7 @@ async function legacyConsoleDialogs() {
 
   // Regression: a stale table Escape listener must never act on another route.
   await route("/player");
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   assert.equal(await page.locator(".player-view").count(), 1);
   assert.equal(await page.locator(".host").count(), 0);
   assert.equal(
@@ -15427,7 +17032,7 @@ async function legacyConsoleDialogs() {
     "none",
     "the Storyteller's review is stored on the madness effect",
   );
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await page.locator('[data-act="end-day"]').click();
   await finishNight();
   await page.locator('[data-seat-open="7"]').click();
@@ -15901,7 +17506,7 @@ async function legacyRoutesAndSheet() {
     "the panel links the library section",
   );
   const gameBeforeMenu = await page.evaluate(() => localStorage.getItem("pg.game.v4"));
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   assert.equal(await menuToggle.getAttribute("aria-expanded"), "false", "Escape closes the menu");
   assert.equal(await menuPanel.isVisible(), false);
   assert.equal(
@@ -15960,7 +17565,7 @@ async function legacyRoutesAndSheet() {
     menuRows.every((height) => height >= 44),
     "every section row is 44 px: " + JSON.stringify(menuRows),
   );
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
 
   await page.setViewportSize({ width: 1024, height: 768 });
   await route("/table");
@@ -16022,7 +17627,7 @@ async function legacyRoutesAndSheet() {
       true,
       `${path} opens the section panel`,
     );
-    await page.keyboard.press("Escape");
+    await escapeAndReturnToHost();
     if (path === "/demo") {
       await page.locator('[data-act="next"]').click();
       await page.locator("[data-app-bar-toggle]").click();
@@ -16031,7 +17636,7 @@ async function legacyRoutesAndSheet() {
         true,
         "the demo re-render keeps the menu usable",
       );
-      await page.keyboard.press("Escape");
+      await escapeAndReturnToHost();
     }
   }
   await route("/help");
@@ -16381,7 +17986,7 @@ async function legacyRoutesAndSheet() {
     8,
     "expanding shows every remaining Chef tip",
   );
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await page.waitForSelector('[data-tips-dialog="chef"]', { state: "detached" });
 
   await page.locator('[data-scenario="snv"]').click();
@@ -16393,7 +17998,7 @@ async function legacyRoutesAndSheet() {
     (await page.locator('[data-tips-dialog="philosopher"] li li').count()) > 5,
     "the nested wiki bullets survive into the dialog",
   );
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await page.waitForSelector('[data-tips-dialog="philosopher"]', { state: "detached" });
 
   // The Al vs Al sheet opens the same advice for its carousel rows.
@@ -16407,7 +18012,7 @@ async function legacyRoutesAndSheet() {
     /Choose the same two players every night/,
     "the Al vs Al scenario serves the Harpy advice",
   );
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await page.waitForSelector('[data-tips-dialog="harpy"]', { state: "detached" });
 
   await sheetRoute("/sheet/ru");
@@ -16421,7 +18026,7 @@ async function legacyRoutesAndSheet() {
     /[А-Яа-я]/,
     "the Russian sheet shows the Russian advice",
   );
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await page.waitForSelector('[data-tips-dialog="chef"]', { state: "detached" });
 
   await sheetRoute("/sheet/en");
@@ -16495,7 +18100,7 @@ async function legacyRoutesAndSheet() {
     dialogBox && dialogBox.x >= 0 && dialogBox.x + dialogBox.width <= 390,
     "the dialog fits a 390 px viewport: " + JSON.stringify(dialogBox),
   );
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await dialog.waitFor({ state: "detached" });
   await page.waitForFunction(() => document.activeElement?.id === "probe-open", undefined, {
     timeout: 2000,
@@ -16949,7 +18554,7 @@ async function legacyOfflineAndUpdate() {
   await page.locator('[data-act="menu"]').focus();
   await page.keyboard.press("Enter");
   await page.locator("[data-notes]").fill("Unsaved update note");
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await page.waitForSelector("[data-notes]", { state: "detached" });
   await page.locator("#update-now").click();
   await page.waitForSelector('#update-banner[data-state="saveFailed"]');
@@ -16963,7 +18568,7 @@ async function legacyOfflineAndUpdate() {
   await page.locator('[data-act="menu"]').focus();
   await page.keyboard.press("Enter");
   assert.equal(await page.locator("[data-notes]").inputValue(), "Unsaved update note");
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await page.waitForSelector("[data-notes]", { state: "detached" });
   await page.evaluate(() => {
     if (!window.__pgSetItem) return;
@@ -17038,7 +18643,7 @@ async function legacyOfflineAndUpdate() {
   await page.locator('[data-act="menu"]').focus();
   await page.keyboard.press("Enter");
   await page.locator("[data-notes]").fill("Unsaved setup update note");
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await page.waitForSelector("[data-notes]", { state: "detached" });
   await page.locator("#update-now").click();
   await page.waitForSelector('#update-banner[data-state="saveFailed"]');
@@ -17052,7 +18657,7 @@ async function legacyOfflineAndUpdate() {
   await page.locator('[data-act="menu"]').focus();
   await page.keyboard.press("Enter");
   assert.equal(await page.locator("[data-notes]").inputValue(), "Unsaved setup update note");
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   await page.waitForSelector("[data-notes]", { state: "detached" });
   await page.evaluate(() => {
     if (!window.__pgSetItem) return;
@@ -17523,7 +19128,7 @@ async function legacyPhoneAcceptance() {
     "day help keeps the generic execution in the dock",
   );
   assert.equal(await page.locator('[role="dialog"] [data-virgin-form]').count(), 1);
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
 
   await page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
@@ -17616,9 +19221,9 @@ async function legacyPhoneAcceptance() {
   const cardButton = page.locator('[data-act="show-info"]');
   if (await cardButton.count()) {
     await cardButton.click();
-    await page.locator('[data-act="hide-card"]').click();
+    await hideAndReturnToHost();
     await page.waitForSelector('[data-act="step-confirm"]');
-    await page.keyboard.press("Escape");
+    await escapeAndReturnToHost();
   }
 
   await seed(7);
@@ -17748,7 +19353,7 @@ async function legacyPhoneAcceptance() {
         await card.locator('[data-reveal-part="role"] [data-role-token="' + role + '"]').count(),
         1,
       );
-      await page.locator('[data-act="hide-card"]').click();
+      await hideAndReturnToHost();
       await card.waitFor({ state: "detached" });
       await page.locator('[data-act="complete"]').click();
       await page.locator('[data-act="step-confirm"]').click();
@@ -17992,7 +19597,7 @@ async function navigationArchitecture() {
     4,
     "the phone panel lists the four primary sections",
   );
-  await page.keyboard.press("Escape");
+  await escapeAndReturnToHost();
   assert.equal(await page.locator("[data-app-bar-menu]").isVisible(), false);
   await page.locator("header .lang-switch").selectOption("en");
   await page.waitForFunction(() => document.documentElement.lang === "en");

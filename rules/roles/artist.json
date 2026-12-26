@@ -28,6 +28,10 @@
         {
           "file": "src/core/roles/artist/role.test.ts",
           "name": "the Artist day action validates the private exchange before spending the question (SNV-ARTIST-01)"
+        },
+        {
+          "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+          "name": "Artist reacquired via two legal Pit-Hag changes gets a fresh private question (SNV-ARTIST-01)"
         }
       ]
     }

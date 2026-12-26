@@ -9,13 +9,16 @@ import { fileURLToPath } from "node:url";
 import {
   PULL_REQUEST_REQUIRED_CHECKS,
   PUSH_REQUIRED_CHECKS,
+  PUSH_REQUIRED_WORKFLOWS,
   distVersionProblems,
   evaluateChecks,
+  evaluatePushChecks,
   handoffProblems,
   pushVersionProblems,
   readPushFacts,
   waitForChecks,
   type CheckRun,
+  type PushCheckEvidence,
 } from "./check-release-gate.ts";
 
 const green = (name: string): CheckRun => ({
@@ -101,22 +104,172 @@ test("a check run without the exact head sha cannot satisfy the gate", () => {
 
 test("the newest check run for a name decides the result after a rerun", () => {
   const runs = [
-    { id: 1, ...green("Type check"), conclusion: "failure" },
-    { id: 2, ...green("Type check") },
+    { ...green("Type check"), id: 2 },
+    { ...green("Type check"), id: 1, conclusion: "failure" },
   ];
   const result = evaluateChecks(runs, ["Type check"]);
   assert.equal(result.ok, true);
 });
 
+const pushEvidence = (sha = "abc"): PushCheckEvidence => {
+  const workflows = Object.keys(PUSH_REQUIRED_WORKFLOWS).map((path, index) => ({
+    id: index + 1,
+    path,
+    event: "push",
+    head_branch: "main",
+    head_sha: sha,
+    status: "completed",
+    conclusion: "success",
+    check_suite_id: index + 101,
+    run_attempt: 1,
+  }));
+  const checks = Object.values(PUSH_REQUIRED_WORKFLOWS).flatMap((names, index) =>
+    names.map((name) => ({ ...green(name), head_sha: sha, check_suite: { id: index + 101 } })),
+  );
+  return { workflows, checks };
+};
+
+test("the main push gate rejects conflicting same-SHA PR evidence in both directions", () => {
+  const good = pushEvidence();
+  const branch = "Branch and pull request title";
+  const pr = {
+    ...good.workflows[3],
+    id: 50,
+    event: "pull_request",
+    head_branch: "chore/backmerge",
+    check_suite_id: 500,
+  };
+  const prCheck = { ...green(branch), id: 100, head_sha: "abc", check_suite: { id: 500 } };
+  const all = {
+    workflows: [...good.workflows, pr],
+    checks: [...good.checks, { ...prCheck, conclusion: "failure" }],
+  };
+  assert.equal(evaluatePushChecks(all, PUSH_REQUIRED_CHECKS, "abc").ok, true);
+
+  const failedPush = {
+    workflows: [...good.workflows, pr],
+    checks: [
+      ...good.checks.map((check) =>
+        check.name === branch ? { ...check, conclusion: "failure" } : check,
+      ),
+      prCheck,
+    ],
+  };
+  assert.deepEqual(evaluatePushChecks(failedPush, PUSH_REQUIRED_CHECKS, "abc").errors, [
+    `${branch}: required check concluded failure`,
+  ]);
+  const missingPush = { workflows: [pr], checks: [prCheck] };
+  assert.deepEqual(evaluatePushChecks(missingPush, [branch], "abc").pending, [branch]);
+});
+
+test("main push workflow provenance and attempt status fail closed", () => {
+  const evidence = pushEvidence();
+  const required = ["Type check"];
+  const ci = evidence.workflows[0]!;
+  for (const workflow of [
+    { ...ci, head_branch: "dev" },
+    { ...ci, head_sha: "other" },
+    { ...ci, event: "workflow_dispatch" },
+    { ...ci, path: ".github/workflows/other.yml" },
+  ]) {
+    assert.deepEqual(
+      evaluatePushChecks({ ...evidence, workflows: [workflow] }, required, "abc").pending,
+      required,
+    );
+  }
+  assert.deepEqual(
+    evaluatePushChecks({ ...evidence, checks: [] }, required, "abc").pending,
+    required,
+  );
+  for (const status of ["queued", "in_progress", "waiting"]) {
+    assert.deepEqual(
+      evaluatePushChecks(
+        { ...evidence, workflows: [{ ...ci, run_attempt: 2, status }] },
+        required,
+        "abc",
+      ).pending,
+      required,
+    );
+  }
+  for (const conclusion of ["failure", "cancelled", "skipped", "neutral"]) {
+    assert.match(
+      evaluatePushChecks(
+        { ...evidence, workflows: [{ ...ci, conclusion }] },
+        required,
+        "abc",
+      ).errors.join("\n"),
+      /main push workflow concluded/,
+    );
+  }
+  for (const invalid of [
+    { ...ci, check_suite_id: undefined },
+    { ...ci, run_attempt: undefined },
+  ]) {
+    assert.match(
+      evaluatePushChecks({ ...evidence, workflows: [invalid] }, required, "abc").errors.join("\n"),
+      /missing its check suite or attempt/,
+    );
+  }
+});
+
+test("main push reruns preserve valid earlier jobs but choose the latest run and check ids", () => {
+  const evidence = pushEvidence();
+  const ci = evidence.workflows[0]!;
+  const type = evidence.checks.find((check) => check.name === "Type check")!;
+  const required = ["Type check", "Unit tests"];
+  const rerun = {
+    ...evidence,
+    workflows: [{ ...ci, run_attempt: 2 }],
+    checks: [{ ...type, id: 2, conclusion: "cancelled" }, ...evidence.checks],
+  };
+  assert.match(
+    evaluatePushChecks(rerun, required, "abc").errors.join("\n"),
+    /Type check: required check concluded cancelled/,
+  );
+  // A successful partial rerun need not rerun Unit tests; its earlier check remains valid.
+  assert.equal(
+    evaluatePushChecks({ ...rerun, checks: [{ ...type, id: 3 }, ...rerun.checks] }, required, "abc")
+      .ok,
+    true,
+  );
+  const queuedAttempt = { ...ci, status: "queued", run_attempt: 2 };
+  assert.deepEqual(
+    evaluatePushChecks({ ...evidence, workflows: [ci, queuedAttempt] }, required, "abc").pending,
+    required,
+  );
+  const newer = { ...ci, id: 99, check_suite_id: 999, status: "queued" };
+  assert.deepEqual(
+    evaluatePushChecks({ ...evidence, workflows: [newer, ci] }, required, "abc").pending,
+    required,
+  );
+  assert.deepEqual(
+    evaluatePushChecks(
+      { ...evidence, workflows: [{ ...newer, status: "completed" }, ci] },
+      required,
+      "abc",
+    ).pending,
+    required,
+  );
+  assert.match(
+    evaluatePushChecks(
+      { ...evidence, workflows: [{ ...newer, status: "completed", conclusion: "failure" }, ci] },
+      required,
+      "abc",
+    ).errors.join("\n"),
+    /main push workflow concluded failure/,
+  );
+});
+
 test("the gate waits for pending checks and fails fast on a red check or timeout", async () => {
   let now = 0;
   let calls = 0;
-  const runsFor = (pending: boolean): CheckRun[] =>
-    PUSH_REQUIRED_CHECKS.map((name) =>
-      pending && name === "Full-game scenarios"
-        ? { id: 1, name, status: "in_progress", conclusion: null, head_sha: "abc" }
-        : { ...green(name), head_sha: "abc" },
-    );
+  const evidence = pushEvidence();
+  const runsFor = (pending: boolean): PushCheckEvidence => ({
+    ...evidence,
+    checks: evidence.checks.map((check) =>
+      pending && check.name === "Full-game scenarios" ? { ...check, status: "in_progress" } : check,
+    ),
+  });
   await waitForChecks({
     repository: "owner/repo",
     sha: "abc",
@@ -128,7 +281,7 @@ test("the gate waits for pending checks and fails fast on a red check or timeout
     sleep: async (ms) => {
       now += ms;
     },
-    fetchRuns: async () => {
+    fetchEvidence: async () => {
       calls += 1;
       return runsFor(calls < 3);
     },
@@ -147,12 +300,12 @@ test("the gate waits for pending checks and fails fast on a red check or timeout
       sleep: async (ms) => {
         now += ms;
       },
-      fetchRuns: async () =>
-        PUSH_REQUIRED_CHECKS.map((name) =>
-          name === "Type check"
-            ? { ...green(name), conclusion: "failure", head_sha: "abc" }
-            : { ...green(name), head_sha: "abc" },
+      fetchEvidence: async () => ({
+        ...evidence,
+        checks: evidence.checks.map((check) =>
+          check.name === "Type check" ? { ...check, conclusion: "failure" } : check,
         ),
+      }),
     }),
     /Type check: required check concluded failure/,
   );
@@ -169,7 +322,7 @@ test("the gate waits for pending checks and fails fast on a red check or timeout
       sleep: async (ms) => {
         now += ms;
       },
-      fetchRuns: async () => [],
+      fetchEvidence: async () => ({ workflows: [], checks: [] }),
     }),
     /missing required checks on abc: Type check/,
   );
@@ -186,13 +339,48 @@ test("the built artifact must embed VERSION and the release handoff must agree",
 
     const dist = join(root, "dist");
     mkdirSync(join(dist, "assets"), { recursive: true });
-    writeFileSync(join(dist, "index.html"), "<html></html>");
+    mkdirSync(join(dist, ".vite"));
+    writeFileSync(
+      join(dist, "index.html"),
+      '<script type="module" src="/assets/help.js"></script>',
+    );
+    writeFileSync(
+      join(dist, ".vite", "manifest.json"),
+      JSON.stringify({
+        "index.html": {
+          file: "assets/help.js",
+          isEntry: true,
+          imports: [],
+          dynamicImports: ["lazy"],
+        },
+        lazy: { file: "assets/lazy.js" },
+      }),
+    );
+    writeFileSync(join(dist, "assets", "lazy.js"), 'const version = "9.8.7";');
+    writeFileSync(join(dist, "assets", "unrelated.js"), 'const version = "9.8.7";');
     writeFileSync(join(dist, "assets", "help.js"), 'const version = "9.8.7";');
     assert.deepEqual(distVersionProblems("9.8.7", dist), []);
     writeFileSync(join(dist, "assets", "help.js"), "const version = __APP_VERSION__;");
     assert.match(distVersionProblems("9.8.7", dist).join("\n"), /__APP_VERSION__/);
     writeFileSync(join(dist, "assets", "help.js"), 'const version = "9.8.6";');
     assert.match(distVersionProblems("9.8.7", dist).join("\n"), /does not embed VERSION 9\.8\.7/);
+    writeFileSync(
+      join(dist, "index.html"),
+      '<script type="module" src="/assets/unrelated.js"></script>',
+    );
+    assert.match(distVersionProblems("9.8.7", dist).join("\n"), /module does not match/);
+    writeFileSync(
+      join(dist, "index.html"),
+      '<script type="module" src="/assets/help.js"></script>',
+    );
+    writeFileSync(
+      join(dist, ".vite", "manifest.json"),
+      JSON.stringify({
+        "index.html": { file: "assets/help.js", isEntry: true, imports: ["eager"] },
+        eager: { file: "assets/unrelated.js" },
+      }),
+    );
+    assert.deepEqual(distVersionProblems("9.8.7", dist), []);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -475,9 +663,15 @@ test("Pages only deploys a push to main", () => {
 test("Pages requires the exact-head release gate and verifies the release handoff", () => {
   const text = workflow("pages.yml");
   assert.match(text, /checks: read/);
+  assert.match(text, /actions: read/);
   assert.match(text, /GITHUB_EVENT_BEFORE: \$\{\{ github\.event\.before \}\}/);
   assert.match(text, /node scripts\/check-release-gate\.ts push/);
   assert.match(text, /node scripts\/check-release-gate\.ts checks/);
   assert.match(text, /needs: verify/);
   assert.match(text, /node scripts\/check-release-gate\.ts handoff --dist dist/);
+  assert.match(text, /node scripts\/check-artifact-version\.ts/);
+  assert.ok(
+    text.indexOf("node scripts/check-artifact-version.ts") <
+      text.indexOf("actions/upload-pages-artifact"),
+  );
 });

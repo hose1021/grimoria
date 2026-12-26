@@ -167,6 +167,11 @@
       "name": "the same identifier declared by two roles fails"
     },
     {
+      "key": "scripts/check-acceptance.test.ts::the TAP reporter preserves exact hash and literal backslash citation identities",
+      "file": "scripts/check-acceptance.test.ts",
+      "name": "the TAP reporter preserves exact hash and literal backslash citation identities"
+    },
+    {
       "key": "scripts/check-agent-docs.test.ts::a backticked repository path that does not exist fails",
       "file": "scripts/check-agent-docs.test.ts",
       "name": "a backticked repository path that does not exist fails"
@@ -332,6 +337,16 @@
       "name": "every required push-to-main check is a job in a workflow triggered on push main"
     },
     {
+      "key": "scripts/check-release-gate.test.ts::main push reruns preserve valid earlier jobs but choose the latest run and check ids",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "main push reruns preserve valid earlier jobs but choose the latest run and check ids"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::main push workflow provenance and attempt status fail closed",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "main push workflow provenance and attempt status fail closed"
+    },
+    {
       "key": "scripts/check-release-gate.test.ts::manual dispatch cannot mint a PR-only required check",
       "file": "scripts/check-release-gate.test.ts",
       "name": "manual dispatch cannot mint a PR-only required check"
@@ -375,6 +390,11 @@
       "key": "scripts/check-release-gate.test.ts::the gate waits for pending checks and fails fast on a red check or timeout",
       "file": "scripts/check-release-gate.test.ts",
       "name": "the gate waits for pending checks and fails fast on a red check or timeout"
+    },
+    {
+      "key": "scripts/check-release-gate.test.ts::the main push gate rejects conflicting same-SHA PR evidence in both directions",
+      "file": "scripts/check-release-gate.test.ts",
+      "name": "the main push gate rejects conflicting same-SHA PR evidence in both directions"
     },
     {
       "key": "scripts/check-release-gate.test.ts::the newest check run for a name decides the result after a rerun",
@@ -1407,6 +1427,26 @@
       "name": "a run writes a deterministic coverage artifact per script, role, rule and choice"
     },
     {
+      "key": "scripts/simulate.test.ts::actual random initial deals cover every standard character; legacy presets remain deterministic (#1000)",
+      "file": "scripts/simulate.test.ts",
+      "name": "actual random initial deals cover every standard character; legacy presets remain deterministic (#1000)"
+    },
+    {
+      "key": "scripts/simulate.test.ts::all eight real scenarios run with honest per-scenario role coverage and generation metadata (#1000)",
+      "file": "scripts/simulate.test.ts",
+      "name": "all eight real scenarios run with honest per-scenario role coverage and generation metadata (#1000)"
+    },
+    {
+      "key": "scripts/simulate.test.ts::an unvisited negative control fails instead of claiming success (#1000)",
+      "file": "scripts/simulate.test.ts",
+      "name": "an unvisited negative control fails instead of claiming success (#1000)"
+    },
+    {
+      "key": "scripts/simulate.test.ts::Comrade Demon genuinely uses a legal Revolutionary pair and neighboring Lil Monsta token (#1000)",
+      "file": "scripts/simulate.test.ts",
+      "name": "Comrade Demon genuinely uses a legal Revolutionary pair and neighboring Lil Monsta token (#1000)"
+    },
+    {
       "key": "scripts/simulate.test.ts::every oracle row names a registered rule with a pinned source and asserting test",
       "file": "scripts/simulate.test.ts",
       "name": "every oracle row names a registered rule with a pinned source and asserting test"
@@ -1420,6 +1460,21 @@
       "key": "scripts/simulate.test.ts::mixed and AL VS AL runs exercise carousel and Storyteller-choice rules",
       "file": "scripts/simulate.test.ts",
       "name": "mixed and AL VS AL runs exercise carousel and Storyteller-choice rules"
+    },
+    {
+      "key": "scripts/simulate.test.ts::public CLI cannot impersonate internal worker or bypass aggregate checks (#1000)",
+      "file": "scripts/simulate.test.ts",
+      "name": "public CLI cannot impersonate internal worker or bypass aggregate checks (#1000)"
+    },
+    {
+      "key": "scripts/simulate.test.ts::random seed repeats and parallel workers preserve actual initial-role coverage (#1000)",
+      "file": "scripts/simulate.test.ts",
+      "name": "random seed repeats and parallel workers preserve actual initial-role coverage (#1000)"
+    },
+    {
+      "key": "scripts/simulate.test.ts::simulator rejects unknown missing malformed and misleading options (#1000)",
+      "file": "scripts/simulate.test.ts",
+      "name": "simulator rejects unknown missing malformed and misleading options (#1000)"
     },
     {
       "key": "scripts/simulate.test.ts::the CLI reads the game count, seed, script and collect mode",
@@ -1475,6 +1530,11 @@
       "key": "scripts/verification/browser-registry.test.ts::the manifest indexes exactly the executable browser cases",
       "file": "scripts/verification/browser-registry.test.ts",
       "name": "the manifest indexes exactly the executable browser cases"
+    },
+    {
+      "key": "scripts/verification/cited-test-reporter.test.ts::verified citations must actually run and pass, not just appear in a source file",
+      "file": "scripts/verification/cited-test-reporter.test.ts",
+      "name": "verified citations must actually run and pass, not just appear in a source file"
     },
     {
       "key": "scripts/verification/findings-gate.test.ts::a local run defaults to the merge base against origin/dev",
@@ -1747,6 +1807,16 @@
       "name": "evidence citations must resolve against the current test manifest"
     },
     {
+      "key": "scripts/verification/mutation-reporter.test.ts::a mutation is detected only by an executed assertion and a complete failed suite",
+      "file": "scripts/verification/mutation-reporter.test.ts",
+      "name": "a mutation is detected only by an executed assertion and a complete failed suite"
+    },
+    {
+      "key": "scripts/verification/mutation-reporter.test.ts::module, syntax, thrown errors and skipped assertions never count as mutation detection",
+      "file": "scripts/verification/mutation-reporter.test.ts",
+      "name": "module, syntax, thrown errors and skipped assertions never count as mutation detection"
+    },
+    {
       "key": "scripts/verification/report-gates.test.ts::every carousel engine rule is referenced by an official rule and provenance is an exact commit",
       "file": "scripts/verification/report-gates.test.ts",
       "name": "every carousel engine rule is referenced by an official rule and provenance is an exact commit"
@@ -1785,6 +1855,11 @@
       "key": "scripts/verification/source-text.test.ts::stripComments keeps string contents and removes both comment forms",
       "file": "scripts/verification/source-text.test.ts",
       "name": "stripComments keeps string contents and removes both comment forms"
+    },
+    {
+      "key": "scripts/verification/source-text.test.ts::test-only and preview command references cannot satisfy production UI coverage",
+      "file": "scripts/verification/source-text.test.ts",
+      "name": "test-only and preview command references cannot satisfy production UI coverage"
     },
     {
       "key": "scripts/verification/source-text.test.ts::testDeclarations captures plain and only declarations as running",
@@ -2557,6 +2632,11 @@
       "name": "a failed write publishes only the save status and keeps the game"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a foreign incompatible draft cannot replace another tab's live table (#998)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a foreign incompatible draft cannot replace another tab's live table (#998)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a game saved after a mid-game seat reorder keeps that order through replay and undo (SYS-LIFECYCLE-02)",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a game saved after a mid-game seat reorder keeps that order through replay and undo (SYS-LIFECYCLE-02)"
@@ -2787,9 +2867,19 @@
       "name": "an imported own __proto__ key stays data and never changes the prototype"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::an incompatible draft remains protected through failed backup and explicit replacement retries (#998)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "an incompatible draft remains protected through failed backup and explicit replacement retries (#998)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::an invalid legacy save is backed up and the fresh game can be saved",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "an invalid legacy save is backed up and the fresh game can be saved"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::an invalid nomination in the primary save is backed up without loading the broken table (#983)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "an invalid nomination in the primary save is backed up without loading the broken table (#983)"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::an invalid replacement is rejected without writing or publishing",
@@ -2800,6 +2890,11 @@
       "key": "src/application/store/create-game-store.test.ts::an old mixed Vortox save imports with undo available (SNV-VORTOX-02)",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "an old mixed Vortox save imports with undo available (SNV-VORTOX-02)"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::an oversized nomination threshold cannot replace a healthy saved game when importing (#983)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "an oversized nomination threshold cannot replace a healthy saved game when importing (#983)"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::an undone id leaves the ledger and applies again",
@@ -2822,6 +2917,11 @@
       "name": "commands after a divergent loaded journal stay undoable across reload and export-import"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::compatible captured drafts and released journals still load from primary storage (#998)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "compatible captured drafts and released journals still load from primary storage (#998)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::damage reported by another window keeps the playable game, its export and its undo history",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "damage reported by another window keeps the playable game, its export and its undo history"
@@ -2830,6 +2930,11 @@
       "key": "src/application/store/create-game-store.test.ts::duplicate recovery follows external primaries, not ordinary storage errors (#893)",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "duplicate recovery follows external primaries, not ordinary storage errors (#893)"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::every incompatible committed draft is refused at startup without overwriting its primary (#998)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "every incompatible committed draft is refused at startup without overwriting its primary (#998)"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::export and import round-trip the canonical state and the journal",
@@ -2865,6 +2970,11 @@
       "key": "src/application/store/create-game-store.test.ts::no copy for malformed, divergent or later history and no recovery for ordinary saves (#893)",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "no copy for malformed, divergent or later history and no recovery for ordinary saves (#893)"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::non-string recorded ruleset identities cannot silently rebase a saved history (#998)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "non-string recorded ruleset identities cannot silently rebase a saved history (#998)"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::one dispatch executes one command draft and an idempotent retry executes none",
@@ -3070,6 +3180,66 @@
       "key": "src/core/engine/acceptance.test.ts::seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)",
       "file": "src/core/engine/acceptance.test.ts",
       "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
+    },
+    {
+      "key": "src/core/engine/bmr-first-death.test.ts::ordinary BMR a protected or impaired Zombuul does not get a spurious first death (BMR-ZOMBUUL-01)",
+      "file": "src/core/engine/bmr-first-death.test.ts",
+      "name": "ordinary BMR a protected or impaired Zombuul does not get a spurious first death (BMR-ZOMBUUL-01)"
+    },
+    {
+      "key": "src/core/engine/bmr-first-death.test.ts::ordinary BMR automatic replacement respects Innkeeper and Tea Lady, including attack order (BMR-FOOL-01)",
+      "file": "src/core/engine/bmr-first-death.test.ts",
+      "name": "ordinary BMR automatic replacement respects Innkeeper and Tea Lady, including attack order (BMR-FOOL-01)"
+    },
+    {
+      "key": "src/core/engine/bmr-first-death.test.ts::ordinary BMR default Po outcome spends the Fool once, then kills (BMR-FOOL-01)",
+      "file": "src/core/engine/bmr-first-death.test.ts",
+      "name": "ordinary BMR default Po outcome spends the Fool once, then kills (BMR-FOOL-01)"
+    },
+    {
+      "key": "src/core/engine/bmr-first-death.test.ts::ordinary BMR Zombuul self-attack registers its first apparent death without marking a death (BMR-ZOMBUUL-01)",
+      "file": "src/core/engine/bmr-first-death.test.ts",
+      "name": "ordinary BMR Zombuul self-attack registers its first apparent death without marking a death (BMR-ZOMBUUL-01)"
+    },
+    {
+      "key": "src/core/engine/bmr-first-death.test.ts::released .25.23 BMR journals retain their historical unspent first death (BMR-FOOL-01, BMR-ZOMBUUL-01)",
+      "file": "src/core/engine/bmr-first-death.test.ts",
+      "name": "released .25.23 BMR journals retain their historical unspent first death (BMR-FOOL-01, BMR-ZOMBUUL-01)"
+    },
+    {
+      "key": "src/core/engine/bmr-goon-prefix.test.ts::a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)",
+      "file": "src/core/engine/bmr-goon-prefix.test.ts",
+      "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+    },
+    {
+      "key": "src/core/engine/bmr-goon-prefix.test.ts::a good Goon changes alignment only after the earlier player received Tea Lady protection (BMR-GOON-01, BMR-TEALADY-01)",
+      "file": "src/core/engine/bmr-goon-prefix.test.ts",
+      "name": "a good Goon changes alignment only after the earlier player received Tea Lady protection (BMR-GOON-01, BMR-TEALADY-01)"
+    },
+    {
+      "key": "src/core/engine/bmr-goon-prefix.test.ts::earlier Courtier death restores the Goon before its selection (BMR-GOON-01)",
+      "file": "src/core/engine/bmr-goon-prefix.test.ts",
+      "name": "earlier Courtier death restores the Goon before its selection (BMR-GOON-01)"
+    },
+    {
+      "key": "src/core/engine/bmr-goon-prefix.test.ts::earlier Innkeeper death restores the Courtier's impairment of the Goon (BMR-GOON-01)",
+      "file": "src/core/engine/bmr-goon-prefix.test.ts",
+      "name": "earlier Innkeeper death restores the Courtier's impairment of the Goon (BMR-GOON-01)"
+    },
+    {
+      "key": "src/core/engine/bmr-goon-prefix.test.ts::earlier journals preserve omitted Goon-prefix deaths and deaths by previously drunk selectors (BMR-GOON-01)",
+      "file": "src/core/engine/bmr-goon-prefix.test.ts",
+      "name": "earlier journals preserve omitted Goon-prefix deaths and deaths by previously drunk selectors (BMR-GOON-01)"
+    },
+    {
+      "key": "src/core/engine/bmr-goon-prefix.test.ts::Goon does not retroactively trigger after its impaired protected pick and subsequent source death (BMR-GOON-01)",
+      "file": "src/core/engine/bmr-goon-prefix.test.ts",
+      "name": "Goon does not retroactively trigger after its impaired protected pick and subsequent source death (BMR-GOON-01)"
+    },
+    {
+      "key": "src/core/engine/bmr-goon-prefix.test.ts::healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)",
+      "file": "src/core/engine/bmr-goon-prefix.test.ts",
+      "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::a Bad Moon Rising game deals, validates and starts a night",
@@ -4722,6 +4892,121 @@
       "name": "v0.22.3 and v0.22.4 Marionette journals replay and import without waking the hidden Minion (CAR-MARIONETTE-01)"
     },
     {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::a Drunk shown Fortune Teller keeps its fake mandatory wake and false information each night (TB-DRUNK-01, TB-FORTUNETELLER-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "a Drunk shown Fortune Teller keeps its fake mandatory wake and false information each night (TB-DRUNK-01, TB-FORTUNETELLER-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::a later actual Fortune Teller and the existing masked Drunk retain separate wakes (TB-DRUNK-01, TB-FORTUNETELLER-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "a later actual Fortune Teller and the existing masked Drunk retain separate wakes (TB-DRUNK-01, TB-FORTUNETELLER-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::a loaded old borrowed Fortune Teller wake hides the borrowed role in the current player card without mutating its journal (CAR-CANNIBAL-03, TB-FORTUNETELLER-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "a loaded old borrowed Fortune Teller wake hides the borrowed role in the current player card without mutating its journal (CAR-CANNIBAL-03, TB-FORTUNETELLER-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::Catfishing Cannibal gains native Chef wake after the execution (#993) (CAR-CANNIBAL-01, TB-CHEF-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "Catfishing Cannibal gains native Chef wake after the execution (#993) (CAR-CANNIBAL-01, TB-CHEF-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::Catfishing Cannibal receives a fresh Red Herring, and its recurring wake stays private (#993) (CAR-CANNIBAL-01, CAR-CANNIBAL-03, TB-FORTUNETELLER-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "Catfishing Cannibal receives a fresh Red Herring, and its recurring wake stays private (#993) (CAR-CANNIBAL-01, CAR-CANNIBAL-03, TB-FORTUNETELLER-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::Catfishing Cannibal with Grandmother's power only dies when its own chosen child is killed by the Demon (#993) (CAR-CANNIBAL-01, BMR-GRANDMOTHER-01, BMR-GRANDMOTHER-02)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "Catfishing Cannibal with Grandmother's power only dies when its own chosen child is killed by the Demon (#993) (CAR-CANNIBAL-01, BMR-GRANDMOTHER-01, BMR-GRANDMOTHER-02)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::Catfishing Philosopher gains native chef wake (#992, SNV-PHILOSOPHER-01, TB-CHEF-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "Catfishing Philosopher gains native chef wake (#992, SNV-PHILOSOPHER-01, TB-CHEF-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::Catfishing Philosopher gains native fortuneteller wake (#992, SNV-PHILOSOPHER-01, TB-FORTUNETELLER-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "Catfishing Philosopher gains native fortuneteller wake (#992, SNV-PHILOSOPHER-01, TB-FORTUNETELLER-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::Catfishing Philosopher gains native grandmother wake (#992, SNV-PHILOSOPHER-01, BMR-GRANDMOTHER-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "Catfishing Philosopher gains native grandmother wake (#992, SNV-PHILOSOPHER-01, BMR-GRANDMOTHER-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::Catfishing Philosopher gains native investigator wake (#992, SNV-PHILOSOPHER-01, TB-INVESTIGATOR-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "Catfishing Philosopher gains native investigator wake (#992, SNV-PHILOSOPHER-01, TB-INVESTIGATOR-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::Catfishing Pit-Hag creates native chef wake (#993, SNV-PITHAG-01, TB-CHEF-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "Catfishing Pit-Hag creates native chef wake (#993, SNV-PITHAG-01, TB-CHEF-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::Catfishing Pit-Hag creates native fortuneteller wake (#993, SNV-PITHAG-01, TB-FORTUNETELLER-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "Catfishing Pit-Hag creates native fortuneteller wake (#993, SNV-PITHAG-01, TB-FORTUNETELLER-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::Catfishing Pit-Hag creates native grandmother wake (#993, SNV-PITHAG-01, BMR-GRANDMOTHER-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "Catfishing Pit-Hag creates native grandmother wake (#993, SNV-PITHAG-01, BMR-GRANDMOTHER-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::Catfishing Pit-Hag creates native investigator wake (#993, SNV-PITHAG-01, TB-INVESTIGATOR-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "Catfishing Pit-Hag creates native investigator wake (#993, SNV-PITHAG-01, TB-INVESTIGATOR-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::legacy acquired Fortune Teller keeps its pending old wake, while the fresh next queue gets its own Herring (SNV-PITHAG-01, TB-FORTUNETELLER-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "legacy acquired Fortune Teller keeps its pending old wake, while the fresh next queue gets its own Herring (SNV-PITHAG-01, TB-FORTUNETELLER-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::native and borrowed Catfishing Grandmothers have independent children (SNV-PHILOSOPHER-01, BMR-GRANDMOTHER-01, BMR-GRANDMOTHER-02)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "native and borrowed Catfishing Grandmothers have independent children (SNV-PHILOSOPHER-01, BMR-GRANDMOTHER-01, BMR-GRANDMOTHER-02)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::native and borrowed Fortune Teller holders keep independent red herrings and native recurring wakes (SNV-PHILOSOPHER-01, TB-FORTUNETELLER-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "native and borrowed Fortune Teller holders keep independent red herrings and native recurring wakes (SNV-PHILOSOPHER-01, TB-FORTUNETELLER-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::new command completes a legacy Catfishing pending chef wake natively (SNV-PITHAG-01, TB-CHEF-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "new command completes a legacy Catfishing pending chef wake natively (SNV-PITHAG-01, TB-CHEF-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::new command completes a legacy Catfishing pending investigator wake natively (SNV-PITHAG-01, TB-INVESTIGATOR-01)",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "new command completes a legacy Catfishing pending investigator wake natively (SNV-PITHAG-01, TB-INVESTIGATOR-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-acquisition.test.ts::old Catfishing acquisition journals retain absent borrowed Chef wake",
+      "file": "src/core/engine/catfishing-acquisition.test.ts",
+      "name": "old Catfishing acquisition journals retain absent borrowed Chef wake"
+    },
+    {
+      "key": "src/core/engine/catfishing-borrowed-death.test.ts::Catfishing Cannibal borrowing Ravenkeeper wakes when killed at night (#995) (CAR-CANNIBAL-01, CAR-CANNIBAL-03, TB-RAVENKEEPER-01)",
+      "file": "src/core/engine/catfishing-borrowed-death.test.ts",
+      "name": "Catfishing Cannibal borrowing Ravenkeeper wakes when killed at night (#995) (CAR-CANNIBAL-01, CAR-CANNIBAL-03, TB-RAVENKEEPER-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-borrowed-death.test.ts::Catfishing Cannibal borrowing Sweetheart resolves its own death drunkenness (#995) (CAR-CANNIBAL-01, CAR-CANNIBAL-03, SNV-SWEETHEART-01)",
+      "file": "src/core/engine/catfishing-borrowed-death.test.ts",
+      "name": "Catfishing Cannibal borrowing Sweetheart resolves its own death drunkenness (#995) (CAR-CANNIBAL-01, CAR-CANNIBAL-03, SNV-SWEETHEART-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing-borrowed-death.test.ts::released Catfishing Cannibal borrowed death journals retain the recorded absent wake",
+      "file": "src/core/engine/catfishing-borrowed-death.test.ts",
+      "name": "released Catfishing Cannibal borrowed death journals retain the recorded absent wake"
+    },
+    {
       "key": "src/core/engine/catfishing.test.ts::a fresh command completes an already pending legacy Catfishing Widow wake natively",
       "file": "src/core/engine/catfishing.test.ts",
       "name": "a fresh command completes an already pending legacy Catfishing Widow wake natively"
@@ -4857,6 +5142,51 @@
       "name": "Widow poison ends on ordinary death and cannot resume on resurrection (CAR-WIDOW-01)"
     },
     {
+      "key": "src/core/engine/chatastrophe-lunatic.test.ts::a loaded older pending Yaggababble-mask N1 retains its recorded target contract for a fresh completion",
+      "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+      "name": "a loaded older pending Yaggababble-mask N1 retains its recorded target contract for a fresh completion"
+    },
+    {
+      "key": "src/core/engine/chatastrophe-lunatic.test.ts::a loaded older pending Yaggababble-mask N2 retains its target and report until the next new queue",
+      "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+      "name": "a loaded older pending Yaggababble-mask N2 retains its target and report until the next new queue"
+    },
+    {
+      "key": "src/core/engine/chatastrophe-lunatic.test.ts::a real Yaggababble that already learned its phrase receives the healthy Lunatic identity once afterwards (BMR-LUNATIC-01)",
+      "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+      "name": "a real Yaggababble that already learned its phrase receives the healthy Lunatic identity once afterwards (BMR-LUNATIC-01)"
+    },
+    {
+      "key": "src/core/engine/chatastrophe-lunatic.test.ts::Chatastrophe Yaggababble-mask Lunatic learns tips and phrase, not a victim, and Demon learns only identity (BMR-LUNATIC-01)",
+      "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+      "name": "Chatastrophe Yaggababble-mask Lunatic learns tips and phrase, not a victim, and Demon learns only identity (BMR-LUNATIC-01)"
+    },
+    {
+      "key": "src/core/engine/chatastrophe-lunatic.test.ts::impaired Yaggababble-mask Lunatic learns pretend tips but never grants identity (BMR-LUNATIC-01)",
+      "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+      "name": "impaired Yaggababble-mask Lunatic learns pretend tips but never grants identity (BMR-LUNATIC-01)"
+    },
+    {
+      "key": "src/core/engine/chatastrophe-lunatic.test.ts::later Chatastrophe Yaggababble-mask reminder rejects fabricated target and produces no new Demon report (BMR-LUNATIC-01)",
+      "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+      "name": "later Chatastrophe Yaggababble-mask reminder rejects fabricated target and produces no new Demon report (BMR-LUNATIC-01)"
+    },
+    {
+      "key": "src/core/engine/chatastrophe-lunatic.test.ts::Lleech-mask Lunatic still makes the legal pretend host choice on first night (#996)",
+      "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+      "name": "Lleech-mask Lunatic still makes the legal pretend host choice on first night (#996)"
+    },
+    {
+      "key": "src/core/engine/chatastrophe-lunatic.test.ts::published Chatastrophe Yaggababble-mask journals preserve recorded old N1 and N2 choices (#996)",
+      "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+      "name": "published Chatastrophe Yaggababble-mask journals preserve recorded old N1 and N2 choices (#996)"
+    },
+    {
+      "key": "src/core/engine/chatastrophe-lunatic.test.ts::the earlier real Yaggababble still receives no identity for an impaired Lunatic and .6 preserves its old history (BMR-LUNATIC-01)",
+      "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+      "name": "the earlier real Yaggababble still receives no identity for an impaired Lunatic and .6 preserves its old history (BMR-LUNATIC-01)"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::.11 keeps the #630 contracts without the #629 rules, and 2026-12-06 keeps only the token reveals",
       "file": "src/core/engine/command-versions.test.ts",
       "name": ".11 keeps the #630 contracts without the #629 rules, and 2026-12-06 keeps only the token reveals"
@@ -4897,6 +5227,11 @@
       "name": "mixed replacement order is gated independently and retains the protection rules"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::native Catfishing acquisition is only enabled in the cumulative .26.6 identity",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "native Catfishing acquisition is only enabled in the cumulative .26.6 identity"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::only current commands ask who killed a created Demon's target",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "only current commands ask who killed a created Demon's target"
@@ -4922,9 +5257,34 @@
       "name": "only new commands require the previous Balloonist type under a Vortox"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::only the cumulative ability lifecycle identity resets genuine acquisition and clears truly lost sources",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "only the cumulative ability lifecycle identity resets genuine acquisition and clears truly lost sources"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::only the cumulative acquired Widow ruleset adds the new first wake",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "only the cumulative acquired Widow ruleset adds the new first wake"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::only the cumulative BMR audit identity enables ordered attacks, fresh revival, immediate child death and suppression",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "only the cumulative BMR audit identity enables ordered attacks, fresh revival, immediate child death and suppression"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::only the cumulative BMR first-death ruleset resolves automatic first-death replacements",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "only the cumulative BMR first-death ruleset resolves automatic first-death replacements"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::only the cumulative Chatastrophe Lunatic ruleset adds phrase-only waking",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "only the cumulative Chatastrophe Lunatic ruleset adds phrase-only waking"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::only the new cumulative identity adds ordinary Pit-Hag arbitrary deaths to every Demon turn",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "only the new cumulative identity adds ordinary Pit-Hag arbitrary deaths to every Demon turn"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::only the new identity distinguishes additional Pit-Hag deaths, retaining earlier protections",
@@ -4960,6 +5320,11 @@
       "key": "src/core/engine/command-versions.test.ts::the cumulative Goblin ruleset preserves the Marionette gate without reusing the isolated .2 or .8 drafts",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "the cumulative Goblin ruleset preserves the Marionette gate without reusing the isolated .2 or .8 drafts"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the cumulative information, execution and Mayor redirect contracts activate only from their own identity",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the cumulative information, execution and Mayor redirect contracts activate only from their own identity"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::the cumulative Sentinel fix preserves prior identities and refuses the isolated .5 draft",
@@ -6877,6 +7242,71 @@
       "name": "the last Demon becoming the Evil Twin waits for the host to choose the partner (SNV-EVILTWIN-02)"
     },
     {
+      "key": "src/core/engine/execution-validation.test.ts::a genuine Mutant may still be executed via the verified night madness route (SNV-MUTANT-01)",
+      "file": "src/core/engine/execution-validation.test.ts",
+      "name": "a genuine Mutant may still be executed via the verified night madness route (SNV-MUTANT-01)"
+    },
+    {
+      "key": "src/core/engine/execution-validation.test.ts::a uniquely qualified nomination must not silently become a Mayor no-execution win (SYS-VOTES-02, SYS-VOTES-04)",
+      "file": "src/core/engine/execution-validation.test.ts",
+      "name": "a uniquely qualified nomination must not silently become a Mayor no-execution win (SYS-VOTES-02, SYS-VOTES-04)"
+    },
+    {
+      "key": "src/core/engine/execution-validation.test.ts::a verified previous-night Cerenovus assignment can still cause a night execution (SNV-CERENOVUS-01)",
+      "file": "src/core/engine/execution-validation.test.ts",
+      "name": "a verified previous-night Cerenovus assignment can still cause a night execution (SNV-CERENOVUS-01)"
+    },
+    {
+      "key": "src/core/engine/execution-validation.test.ts::arbitrary night execution cannot be disguised as a madness penalty",
+      "file": "src/core/engine/execution-validation.test.ts",
+      "name": "arbitrary night execution cannot be disguised as a madness penalty"
+    },
+    {
+      "key": "src/core/engine/execution-validation.test.ts::ties, below-threshold ballots, cancelled corrections and physical-table votes remain host-controlled",
+      "file": "src/core/engine/execution-validation.test.ts",
+      "name": "ties, below-threshold ballots, cancelled corrections and physical-table votes remain host-controlled"
+    },
+    {
+      "key": "src/core/engine/grandmother-death-event.test.ts::a Grandmother collateral death is already present before a second Shabaloth target (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)",
+      "file": "src/core/engine/grandmother-death-event.test.ts",
+      "name": "a Grandmother collateral death is already present before a second Shabaloth target (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+    },
+    {
+      "key": "src/core/engine/grandmother-death-event.test.ts::charged Po resolves grandchild and Grandmother collateral before the Goon selection without marking Grandma twice (BMR-PO-01, BMR-GRANDMOTHER-01, BMR-GOON-01)",
+      "file": "src/core/engine/grandmother-death-event.test.ts",
+      "name": "charged Po resolves grandchild and Grandmother collateral before the Goon selection without marking Grandma twice (BMR-PO-01, BMR-GRANDMOTHER-01, BMR-GOON-01)"
+    },
+    {
+      "key": "src/core/engine/grandmother-death-event.test.ts::earlier Grandmother journals retain their recorded late-scan consequence (BMR-GRANDMOTHER-01)",
+      "file": "src/core/engine/grandmother-death-event.test.ts",
+      "name": "earlier Grandmother journals retain their recorded late-scan consequence (BMR-GRANDMOTHER-01)"
+    },
+    {
+      "key": "src/core/engine/grandmother-death-event.test.ts::returned Grandmother dies only with her freshly selected child during the same Shabaloth night (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)",
+      "file": "src/core/engine/grandmother-death-event.test.ts",
+      "name": "returned Grandmother dies only with her freshly selected child during the same Shabaloth night (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+    },
+    {
+      "key": "src/core/engine/grandmother-death-event.test.ts::self-grandchild Grandmother is not killed again by a late death scan after Professor resurrection (BMR-PROFESSOR-01, BMR-GRANDMOTHER-01)",
+      "file": "src/core/engine/grandmother-death-event.test.ts",
+      "name": "self-grandchild Grandmother is not killed again by a late death scan after Professor resurrection (BMR-PROFESSOR-01, BMR-GRANDMOTHER-01)"
+    },
+    {
+      "key": "src/core/engine/grandmother-death-event.test.ts::the Grandmother protected at the trigger survives even if the protector falls afterwards (BMR-GRANDMOTHER-01, BMR-INNKEEPER-01)",
+      "file": "src/core/engine/grandmother-death-event.test.ts",
+      "name": "the Grandmother protected at the trigger survives even if the protector falls afterwards (BMR-GRANDMOTHER-01, BMR-INNKEEPER-01)"
+    },
+    {
+      "key": "src/core/engine/grandmother-death-event.test.ts::the Grandmother's health is captured at the grandchild's actual death, not after all Shabaloth attacks (BMR-GRANDMOTHER-01)",
+      "file": "src/core/engine/grandmother-death-event.test.ts",
+      "name": "the Grandmother's health is captured at the grandchild's actual death, not after all Shabaloth attacks (BMR-GRANDMOTHER-01)"
+    },
+    {
+      "key": "src/core/engine/grandmother-death-event.test.ts::the Pukka's new poison can suppress the Grandmother before the previous victim dies (BMR-GRANDMOTHER-01, BMR-PUKKA-01)",
+      "file": "src/core/engine/grandmother-death-event.test.ts",
+      "name": "the Pukka's new poison can suppress the Grandmother before the previous victim dies (BMR-GRANDMOTHER-01, BMR-PUKKA-01)"
+    },
+    {
       "key": "src/core/engine/host-choice.test.ts::a Bad Moon Rising step with options rejects an answer outside them",
       "file": "src/core/engine/host-choice.test.ts",
       "name": "a Bad Moon Rising step with options rejects an answer outside them"
@@ -7282,6 +7712,31 @@
       "name": "the lifecycle guard reports a finished game before the phase (SYS-LIFECYCLE-02)"
     },
     {
+      "key": "src/core/engine/lunatic-report.test.ts::a drunk Lunatic keeps the pretend Po turn and charge, without revealing stale or new choices to the Demon (BMR-LUNATIC-01)",
+      "file": "src/core/engine/lunatic-report.test.ts",
+      "name": "a drunk Lunatic keeps the pretend Po turn and charge, without revealing stale or new choices to the Demon (BMR-LUNATIC-01)"
+    },
+    {
+      "key": "src/core/engine/lunatic-report.test.ts::a Pukka-poisoned Lunatic still chooses but sends no report (BMR-LUNATIC-01)",
+      "file": "src/core/engine/lunatic-report.test.ts",
+      "name": "a Pukka-poisoned Lunatic still chooses but sends no report (BMR-LUNATIC-01)"
+    },
+    {
+      "key": "src/core/engine/lunatic-report.test.ts::earlier Lunatic journals replay their original report despite impairment (BMR-LUNATIC-01)",
+      "file": "src/core/engine/lunatic-report.test.ts",
+      "name": "earlier Lunatic journals replay their original report despite impairment (BMR-LUNATIC-01)"
+    },
+    {
+      "key": "src/core/engine/lunatic-report.test.ts::first-night introduction omits an impaired Lunatic in a synthetic correction control, preserves old behavior and healthy replay (BMR-LUNATIC-01)",
+      "file": "src/core/engine/lunatic-report.test.ts",
+      "name": "first-night introduction omits an impaired Lunatic in a synthetic correction control, preserves old behavior and healthy replay (BMR-LUNATIC-01)"
+    },
+    {
+      "key": "src/core/engine/lunatic-report.test.ts::impaired Lunatic report remains host-only across a returned Grandmother's prewake and the resumed Shabaloth attack (BMR-LUNATIC-01, BMR-SHABALOTH-01)",
+      "file": "src/core/engine/lunatic-report.test.ts",
+      "name": "impaired Lunatic report remains host-only across a returned Grandmother's prewake and the resumed Shabaloth attack (BMR-LUNATIC-01, BMR-SHABALOTH-01)"
+    },
+    {
       "key": "src/core/engine/mandatory-outcome.test.ts::a charged Po cannot complete with three targets and no recorded death (BMR-PO-01)",
       "file": "src/core/engine/mandatory-outcome.test.ts",
       "name": "a charged Po cannot complete with three targets and no recorded death (BMR-PO-01)"
@@ -7440,6 +7895,21 @@
       "key": "src/core/engine/marionette-small-import.test.ts::the actual v0.22.4 backups with byte-identical journals keep the modern Librarian wake",
       "file": "src/core/engine/marionette-small-import.test.ts",
       "name": "the actual v0.22.4 backups with byte-identical journals keep the modern Librarian wake"
+    },
+    {
+      "key": "src/core/engine/mayor-redirect-validation.test.ts::a lethal Mayor attack rejects its own or an unknown redirect seat without mutation (TB-MAYOR-01)",
+      "file": "src/core/engine/mayor-redirect-validation.test.ts",
+      "name": "a lethal Mayor attack rejects its own or an unknown redirect seat without mutation (TB-MAYOR-01)"
+    },
+    {
+      "key": "src/core/engine/mayor-redirect-validation.test.ts::choosing a real alternate Mayor victim retains all official protection options (TB-MAYOR-01)",
+      "file": "src/core/engine/mayor-redirect-validation.test.ts",
+      "name": "choosing a real alternate Mayor victim retains all official protection options (TB-MAYOR-01)"
+    },
+    {
+      "key": "src/core/engine/mayor-redirect-validation.test.ts::published old Mayor journals retain an invalid redirect as their recorded no-death outcome",
+      "file": "src/core/engine/mayor-redirect-validation.test.ts",
+      "name": "published old Mayor journals retain an invalid redirect as their recorded no-death outcome"
     },
     {
       "key": "src/core/engine/mixed.test.ts::a certified mixed pool keeps the Godfather card and places it after its step (MIXED-REVEAL-01)",
@@ -7817,6 +8287,91 @@
       "name": "the corpus covers every accepted ruleset identity"
     },
     {
+      "key": "src/core/engine/persistent-source-loss.test.ts::a new healthy borrow of an older saved Sweetheart suspends only from the new command (SNV-SWEETHEART-01)",
+      "file": "src/core/engine/persistent-source-loss.test.ts",
+      "name": "a new healthy borrow of an older saved Sweetheart suspends only from the new command (SNV-SWEETHEART-01)"
+    },
+    {
+      "key": "src/core/engine/persistent-source-loss.test.ts::a revived Sweetheart loses its old drunk at a genuine Fang Gu jump (SNV-SWEETHEART-01, SNV-FANGGU-01)",
+      "file": "src/core/engine/persistent-source-loss.test.ts",
+      "name": "a revived Sweetheart loses its old drunk at a genuine Fang Gu jump (SNV-SWEETHEART-01, SNV-FANGGU-01)"
+    },
+    {
+      "key": "src/core/engine/persistent-source-loss.test.ts::an actual role correction replacing Pukka cannot reactivate its old poison or delayed death on reacquisition (BMR-PUKKA-05)",
+      "file": "src/core/engine/persistent-source-loss.test.ts",
+      "name": "an actual role correction replacing Pukka cannot reactivate its old poison or delayed death on reacquisition (BMR-PUKKA-05)"
+    },
+    {
+      "key": "src/core/engine/persistent-source-loss.test.ts::changing a dead Sweetheart to a different role ends that source's death drunk (SNV-SWEETHEART-01)",
+      "file": "src/core/engine/persistent-source-loss.test.ts",
+      "name": "changing a dead Sweetheart to a different role ends that source's death drunk (SNV-SWEETHEART-01)"
+    },
+    {
+      "key": "src/core/engine/persistent-source-loss.test.ts::Comrade Demon Barber swaps Pukka after an actual attack: old source's next poison and pending death end (BMR-PUKKA-05, SNV-BARBER-01)",
+      "file": "src/core/engine/persistent-source-loss.test.ts",
+      "name": "Comrade Demon Barber swaps Pukka after an actual attack: old source's next poison and pending death end (BMR-PUKKA-05, SNV-BARBER-01)"
+    },
+    {
+      "key": "src/core/engine/persistent-source-loss.test.ts::dead Sweetheart ongoing drunk suspends under current healthy Philosopher and resumes on recovery (SNV-SWEETHEART-01)",
+      "file": "src/core/engine/persistent-source-loss.test.ts",
+      "name": "dead Sweetheart ongoing drunk suspends under current healthy Philosopher and resumes on recovery (SNV-SWEETHEART-01)"
+    },
+    {
+      "key": "src/core/engine/persistent-source-loss.test.ts::imported old Sweetheart replays through store undo redo and reload with its source bytes untouched (SNV-SWEETHEART-01)",
+      "file": "src/core/engine/persistent-source-loss.test.ts",
+      "name": "imported old Sweetheart replays through store undo redo and reload with its source bytes untouched (SNV-SWEETHEART-01)"
+    },
+    {
+      "key": "src/core/engine/pithag-all-demon-outcomes.test.ts::ordinary Pit-Hag Demon creation makes both Demon outcomes arbitrary but retains existing wake (SNV-PITHAG-01)",
+      "file": "src/core/engine/pithag-all-demon-outcomes.test.ts",
+      "name": "ordinary Pit-Hag Demon creation makes both Demon outcomes arbitrary but retains existing wake (SNV-PITHAG-01)"
+    },
+    {
+      "key": "src/core/engine/pithag-all-demon-outcomes.test.ts::original Demon coincident marked death requires explicit source and only its attack wakes Sage (SNV-SAGE-01)",
+      "file": "src/core/engine/pithag-all-demon-outcomes.test.ts",
+      "name": "original Demon coincident marked death requires explicit source and only its attack wakes Sage (SNV-SAGE-01)"
+    },
+    {
+      "key": "src/core/engine/pithag-all-demon-outcomes.test.ts::original Demon may mark a different victim as a Pit-Hag death while the attack target survives",
+      "file": "src/core/engine/pithag-all-demon-outcomes.test.ts",
+      "name": "original Demon may mark a different victim as a Pit-Hag death while the attack target survives"
+    },
+    {
+      "key": "src/core/engine/pithag-all-demon-outcomes.test.ts::Pit-Hag no-effect cannot enable arbitrary original Demon outcomes",
+      "file": "src/core/engine/pithag-all-demon-outcomes.test.ts",
+      "name": "Pit-Hag no-effect cannot enable arbitrary original Demon outcomes"
+    },
+    {
+      "key": "src/core/engine/pithag-all-demon-outcomes.test.ts::published earlier Pit-Hag journals preserve the original mandatory Demon death",
+      "file": "src/core/engine/pithag-all-demon-outcomes.test.ts",
+      "name": "published earlier Pit-Hag journals preserve the original mandatory Demon death"
+    },
+    {
+      "key": "src/core/engine/pithag-all-demon-outcomes.test.ts::Vigormortis only retains and poisons its actual attacked Minion, not Pit-Hag discretionary deaths (SNV-VIGORMORTIS-05)",
+      "file": "src/core/engine/pithag-all-demon-outcomes.test.ts",
+      "name": "Vigormortis only retains and poisons its actual attacked Minion, not Pit-Hag discretionary deaths (SNV-VIGORMORTIS-05)"
+    },
+    {
+      "key": "src/core/engine/reacquire-sv-abilities.test.ts::Artist reacquired via two legal Pit-Hag changes gets a fresh private question (SNV-ARTIST-01)",
+      "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+      "name": "Artist reacquired via two legal Pit-Hag changes gets a fresh private question (SNV-ARTIST-01)"
+    },
+    {
+      "key": "src/core/engine/reacquire-sv-abilities.test.ts::Juggler reacquired with new first day retains the recorded earlier guess but may guess again (SNV-JUGGLER-01)",
+      "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+      "name": "Juggler reacquired with new first day retains the recorded earlier guess but may guess again (SNV-JUGGLER-01)"
+    },
+    {
+      "key": "src/core/engine/reacquire-sv-abilities.test.ts::Juggler's newly acquired first day cannot be postponed (SNV-JUGGLER-01)",
+      "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+      "name": "Juggler's newly acquired first day cannot be postponed (SNV-JUGGLER-01)"
+    },
+    {
+      "key": "src/core/engine/reacquire-sv-abilities.test.ts::Seamstress reacquired after a true role change has a fresh once-per-game wake (SNV-SEAMSTRESS-01)",
+      "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+      "name": "Seamstress reacquired after a true role change has a fresh once-per-game wake (SNV-SEAMSTRESS-01)"
+    },
+    {
       "key": "src/core/engine/released-save-regression.test.ts::a journal with entries and no base stays rejected at both explicit entry points",
       "file": "src/core/engine/released-save-regression.test.ts",
       "name": "a journal with entries and no base stays rejected at both explicit entry points"
@@ -8150,6 +8705,41 @@
       "key": "src/core/engine/setup.test.ts::unchosen Lunatic bluffs follow the Demon selection through first-night information and replay (BMR-LUNATIC-01)",
       "file": "src/core/engine/setup.test.ts",
       "name": "unchosen Lunatic bluffs follow the Demon selection through first-night information and replay (BMR-LUNATIC-01)"
+    },
+    {
+      "key": "src/core/engine/shabaloth-regurgitation.test.ts::Exorcist blocks the Shabaloth's attack but not the legal pre-wake regurgitation (BMR-SHABALOTH-01, BMR-EXORCIST-01)",
+      "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+      "name": "Exorcist blocks the Shabaloth's attack but not the legal pre-wake regurgitation (BMR-SHABALOTH-01, BMR-EXORCIST-01)"
+    },
+    {
+      "key": "src/core/engine/shabaloth-regurgitation.test.ts::impaired Shabaloth and late standalone outcomes cannot regurgitate; earlier journals retain their order (BMR-SHABALOTH-01)",
+      "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+      "name": "impaired Shabaloth and late standalone outcomes cannot regurgitate; earlier journals retain their order (BMR-SHABALOTH-01)"
+    },
+    {
+      "key": "src/core/engine/shabaloth-regurgitation.test.ts::regurgitated Goon triggers before Shabaloth's first attack and prevents both deaths (BMR-SHABALOTH-01, BMR-GOON-01)",
+      "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+      "name": "regurgitated Goon triggers before Shabaloth's first attack and prevents both deaths (BMR-SHABALOTH-01, BMR-GOON-01)"
+    },
+    {
+      "key": "src/core/engine/shabaloth-regurgitation.test.ts::regurgitated Tea Lady protects both neighbors before the Shabaloth attacks (BMR-SHABALOTH-01, BMR-TEALADY-01)",
+      "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+      "name": "regurgitated Tea Lady protects both neighbors before the Shabaloth attacks (BMR-SHABALOTH-01, BMR-TEALADY-01)"
+    },
+    {
+      "key": "src/core/engine/shabaloth-regurgitation.test.ts::returned Grandmother gets a fresh child before Shabaloth targets, old link cleared (BMR-SHABALOTH-01, BMR-GRANDMOTHER-01)",
+      "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+      "name": "returned Grandmother gets a fresh child before Shabaloth targets, old link cleared (BMR-SHABALOTH-01, BMR-GRANDMOTHER-01)"
+    },
+    {
+      "key": "src/core/engine/shabaloth-regurgitation.test.ts::Shabaloth regurgitates before attacking a revived target again and requires its death (BMR-SHABALOTH-01)",
+      "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+      "name": "Shabaloth regurgitates before attacking a revived target again and requires its death (BMR-SHABALOTH-01)"
+    },
+    {
+      "key": "src/core/engine/shabaloth-regurgitation.test.ts::standalone outcomes cannot retroactively kill protected victims after either regurgitation path (BMR-SHABALOTH-01, BMR-TEALADY-01)",
+      "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+      "name": "standalone outcomes cannot retroactively kill protected victims after either regurgitation path (BMR-SHABALOTH-01, BMR-TEALADY-01)"
     },
     {
       "key": "src/core/engine/snv-certification.test.ts::a Barber swap already queued does nothing if the last Demon died (SNV-BARBER-01)",
@@ -9827,6 +10417,36 @@
       "name": "Vortox and impairment make the Dreamer, Sage and Mathematician answers false choices"
     },
     {
+      "key": "src/core/engine/sober-information.test.ts::a healthy Chambermaid cannot name a wrong wake count (BMR-CHAMBERMAID-01)",
+      "file": "src/core/engine/sober-information.test.ts",
+      "name": "a healthy Chambermaid cannot name a wrong wake count (BMR-CHAMBERMAID-01)"
+    },
+    {
+      "key": "src/core/engine/sober-information.test.ts::a poisoned Empath and a healthy Chef with Spy registration retain legal host answers",
+      "file": "src/core/engine/sober-information.test.ts",
+      "name": "a poisoned Empath and a healthy Chef with Spy registration retain legal host answers"
+    },
+    {
+      "key": "src/core/engine/sober-information.test.ts::healthy Clockmaker is deterministic while Vortox false choices remain legal",
+      "file": "src/core/engine/sober-information.test.ts",
+      "name": "healthy Clockmaker is deterministic while Vortox false choices remain legal"
+    },
+    {
+      "key": "src/core/engine/sober-information.test.ts::healthy Trouble Brewing numbers and yes/no information reject wrong explicit answers atomically",
+      "file": "src/core/engine/sober-information.test.ts",
+      "name": "healthy Trouble Brewing numbers and yes/no information reject wrong explicit answers atomically"
+    },
+    {
+      "key": "src/core/engine/sober-information.test.ts::healthy Undertaker and Ravenkeeper cannot replace their singleton character answer",
+      "file": "src/core/engine/sober-information.test.ts",
+      "name": "healthy Undertaker and Ravenkeeper cannot replace their singleton character answer"
+    },
+    {
+      "key": "src/core/engine/sober-information.test.ts::published 1.3.0 journals retain erroneous recorded sober answers exactly",
+      "file": "src/core/engine/sober-information.test.ts",
+      "name": "published 1.3.0 journals retain erroneous recorded sober answers exactly"
+    },
+    {
       "key": "src/core/engine/tb-audit.test.ts::a Baron adds two Outsiders and the Drunk keeps a false Townsfolk identity (TB-BARON-01, TB-DRUNK-01)",
       "file": "src/core/engine/tb-audit.test.ts",
       "name": "a Baron adds two Outsiders and the Drunk keeps a false Townsfolk identity (TB-BARON-01, TB-DRUNK-01)"
@@ -10755,6 +11375,11 @@
       "key": "src/core/model/state.test.ts::migration does not invent an interval for an undated effect",
       "file": "src/core/model/state.test.ts",
       "name": "migration does not invent an interval for an undated effect"
+    },
+    {
+      "key": "src/core/model/state.test.ts::nomination snapshots reject invalid tallies, voter arrays and identifiers when importing (#983)",
+      "file": "src/core/model/state.test.ts",
+      "name": "nomination snapshots reject invalid tallies, voter arrays and identifiers when importing (#983)"
     },
     {
       "key": "src/core/model/state.test.ts::optional manual vote maps retain v4 compatibility and reject malformed imports",
@@ -12262,6 +12887,11 @@
       "name": "holding a route keeps one buffer entry on that route"
     },
     {
+      "key": "src/infrastructure/routing/history-router.test.ts::private table handoff survives router restart and history; only explicit Return clears it",
+      "file": "src/infrastructure/routing/history-router.test.ts",
+      "name": "private table handoff survives router restart and history; only explicit Return clears it"
+    },
+    {
       "key": "src/infrastructure/routing/history-router.test.ts::release shortcuts use native fragment navigation and Pages restores the fragment on direct visits",
       "file": "src/infrastructure/routing/history-router.test.ts",
       "name": "release shortcuts use native fragment navigation and Pages restores the fragment on direct visits"
@@ -12300,6 +12930,11 @@
       "key": "src/ui/i18n/log-text.test.ts::demo engine logs localize into English and Azerbaijani",
       "file": "src/ui/i18n/log-text.test.ts",
       "name": "demo engine logs localize into English and Azerbaijani"
+    },
+    {
+      "key": "src/ui/i18n/log-text.test.ts::Fisherman oral confirmation localizes only the explicit generic record",
+      "file": "src/ui/i18n/log-text.test.ts",
+      "name": "Fisherman oral confirmation localizes only the explicit generic record"
     },
     {
       "key": "src/ui/i18n/role-catalog.test.ts::the audited role abilities keep their mechanical terms (SYS-I18N-02)",
@@ -12922,6 +13557,11 @@
       "name": "an impaired actor card shows the chosen answer and its wording"
     },
     {
+      "key": "src/ui/screens/table/helpers.test.ts::an unanswered healthy Vortox choice never shows the computed true answer on a private card",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "an unanswered healthy Vortox choice never shows the computed true answer on a private card"
+    },
+    {
       "key": "src/ui/screens/table/helpers.test.ts::applyGiven clears the truthful zero flag when a role replaces it",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "applyGiven clears the truthful zero flag when a role replaces it"
@@ -13015,6 +13655,11 @@
       "key": "src/ui/screens/table/helpers.test.ts::rejectionOf reports the engine reason for a rejected or Storyteller-choice command",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "rejectionOf reports the engine reason for a rejected or Storyteller-choice command"
+    },
+    {
+      "key": "src/ui/screens/table/helpers.test.ts::seat label limits fit the stage edge and separate dense desktop rows",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "seat label limits fit the stage edge and separate dense desktop rows"
     },
     {
       "key": "src/ui/screens/table/helpers.test.ts::seatBadges lists every true table state in reading order",
@@ -13202,6 +13847,11 @@
       "name": "a redirected Vigormortis kill requires a legal poison choice for the replacement Minion"
     },
     {
+      "key": "src/ui/screens/table/step-context.test.ts::a repaired Empath's stale poisoned draft cannot replace the actual card or payload (#986)",
+      "file": "src/ui/screens/table/step-context.test.ts",
+      "name": "a repaired Empath's stale poisoned draft cannot replace the actual card or payload (#986)"
+    },
+    {
       "key": "src/ui/screens/table/step-context.test.ts::an Al-Hadikhia step blocks until each of the three choices is recorded (CAR-ALHADIKHIA-02)",
       "file": "src/ui/screens/table/step-context.test.ts",
       "name": "an Al-Hadikhia step blocks until each of the three choices is recorded (CAR-ALHADIKHIA-02)"
@@ -13359,6 +14009,11 @@
   ],
   "browser": [
     {
+      "key": "scripts/browser-check.ts::ability-lifecycle",
+      "file": "scripts/browser-check.ts",
+      "name": "ability-lifecycle"
+    },
+    {
       "key": "scripts/browser-check.ts::abnormal-ledger",
       "file": "scripts/browser-check.ts",
       "name": "abnormal-ledger"
@@ -13367,6 +14022,11 @@
       "key": "scripts/browser-check.ts::acquired-widow-playthrough",
       "file": "scripts/browser-check.ts",
       "name": "acquired-widow-playthrough"
+    },
+    {
+      "key": "scripts/browser-check.ts::active-game-redeal",
+      "file": "scripts/browser-check.ts",
+      "name": "active-game-redeal"
     },
     {
       "key": "scripts/browser-check.ts::adjudication-persistence",
@@ -13444,6 +14104,21 @@
       "name": "bluffs-card"
     },
     {
+      "key": "scripts/browser-check.ts::bmr-first-death-playthrough",
+      "file": "scripts/browser-check.ts",
+      "name": "bmr-first-death-playthrough"
+    },
+    {
+      "key": "scripts/browser-check.ts::catfishing-borrowed-death-privacy",
+      "file": "scripts/browser-check.ts",
+      "name": "catfishing-borrowed-death-privacy"
+    },
+    {
+      "key": "scripts/browser-check.ts::catfishing-borrowed-sweetheart-host-only",
+      "file": "scripts/browser-check.ts",
+      "name": "catfishing-borrowed-sweetheart-host-only"
+    },
+    {
       "key": "scripts/browser-check.ts::catfishing-playthrough",
       "file": "scripts/browser-check.ts",
       "name": "catfishing-playthrough"
@@ -13452,6 +14127,16 @@
       "key": "scripts/browser-check.ts::cerenovus-privacy",
       "file": "scripts/browser-check.ts",
       "name": "cerenovus-privacy"
+    },
+    {
+      "key": "scripts/browser-check.ts::chatastrophe-lunatic-after-yagga-phrase",
+      "file": "scripts/browser-check.ts",
+      "name": "chatastrophe-lunatic-after-yagga-phrase"
+    },
+    {
+      "key": "scripts/browser-check.ts::chatastrophe-lunatic-phrase-only",
+      "file": "scripts/browser-check.ts",
+      "name": "chatastrophe-lunatic-phrase-only"
     },
     {
       "key": "scripts/browser-check.ts::chef-label",
@@ -13509,6 +14194,11 @@
       "name": "demon-wake"
     },
     {
+      "key": "scripts/browser-check.ts::dense-table-labels",
+      "file": "scripts/browser-check.ts",
+      "name": "dense-table-labels"
+    },
+    {
       "key": "scripts/browser-check.ts::dreamer-pair",
       "file": "scripts/browser-check.ts",
       "name": "dreamer-pair"
@@ -13549,6 +14239,11 @@
       "name": "first-bag-race"
     },
     {
+      "key": "scripts/browser-check.ts::fisherman-oral-advice",
+      "file": "scripts/browser-check.ts",
+      "name": "fisherman-oral-advice"
+    },
+    {
       "key": "scripts/browser-check.ts::game-end-chronicle",
       "file": "scripts/browser-check.ts",
       "name": "game-end-chronicle"
@@ -13584,9 +14279,19 @@
       "name": "heir-sheet"
     },
     {
+      "key": "scripts/browser-check.ts::impaired-lunatic-playthrough",
+      "file": "scripts/browser-check.ts",
+      "name": "impaired-lunatic-playthrough"
+    },
+    {
       "key": "scripts/browser-check.ts::import-dialog-rejection",
       "file": "scripts/browser-check.ts",
       "name": "import-dialog-rejection"
+    },
+    {
+      "key": "scripts/browser-check.ts::incompatible-draft-startup",
+      "file": "scripts/browser-check.ts",
+      "name": "incompatible-draft-startup"
     },
     {
       "key": "scripts/browser-check.ts::intel-notebook",
@@ -13632,6 +14337,11 @@
       "key": "scripts/browser-check.ts::madness-execution",
       "file": "scripts/browser-check.ts",
       "name": "madness-execution"
+    },
+    {
+      "key": "scripts/browser-check.ts::malformed-nomination-import",
+      "file": "scripts/browser-check.ts",
+      "name": "malformed-nomination-import"
     },
     {
       "key": "scripts/browser-check.ts::mandatory-skip",
@@ -13854,9 +14564,19 @@
       "name": "setup-zero"
     },
     {
+      "key": "scripts/browser-check.ts::shabaloth-grandmother-prewake",
+      "file": "scripts/browser-check.ts",
+      "name": "shabaloth-grandmother-prewake"
+    },
+    {
       "key": "scripts/browser-check.ts::sheet-tips-target",
       "file": "scripts/browser-check.ts",
       "name": "sheet-tips-target"
+    },
+    {
+      "key": "scripts/browser-check.ts::sober-information-after-correction",
+      "file": "scripts/browser-check.ts",
+      "name": "sober-information-after-correction"
     },
     {
       "key": "scripts/browser-check.ts::spy-grimoire",
@@ -13902,6 +14622,11 @@
       "key": "scripts/browser-check.ts::table-handoff-replacement",
       "file": "scripts/browser-check.ts",
       "name": "table-handoff-replacement"
+    },
+    {
+      "key": "scripts/browser-check.ts::table-private-back-guard",
+      "file": "scripts/browser-check.ts",
+      "name": "table-private-back-guard"
     },
     {
       "key": "scripts/browser-check.ts::tb-wake-registration",

@@ -1465,7 +1465,7 @@ function replayFixture() {
     run({
       id: "journal-complete-" + step.key,
       type: "completeNightStep",
-      payload: { key: step.key, targetIds, given },
+      payload: { key: step.key, targetIds, ...(info.needsChoice ? { given } : {}) },
       at: "2026-02-01T20:06:00.000Z",
     });
   }

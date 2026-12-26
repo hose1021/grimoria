@@ -1,3 +1,7 @@
+import {
+  usesNativeCatfishingAcquisition,
+  nativeCatfishingHolderHas,
+} from "./catfishing-acquired.ts";
 import type {
   Alignment,
   DeadAt,
@@ -40,6 +44,7 @@ import {
   recordsDemonAttackSource,
   refusesLilMonstaHolderSkip,
   repeatsDemonWake,
+  validatesMayorRedirectTarget,
 } from "./command-versions.ts";
 import { mastermindRetainsAbility, minionRetainsAbility } from "./retention.ts";
 import { becomeDemon } from "./becoming.ts";
@@ -49,6 +54,7 @@ import { roleModule } from "../roles/registry.ts";
 import type { DeathOutcome } from "../roles/types.ts";
 import { clearWidowPoison, widowAbilityRetainedAtDeath } from "./widow-poison.ts";
 import { recordCannibalExecution } from "./cannibal.ts";
+import { grandmotherAtDemonDeath, resolveGrandmotherDeathEvent } from "./bmr.ts";
 
 const DEMON_REASONS = {
   "demon-dead": "Демон мёртв, и никто не унаследовал его роль.",
@@ -173,8 +179,29 @@ export function kill(
       return null;
     }
   }
+  // Catfishing holds independent grandchild links, captured at the actual
+  // Demon death before any effects are deactivated. The ordinary BMR event
+  // remains owned by its existing single-holder resolver below.
+  const catGrandmothers =
+    usesNativeCatfishingAcquisition(state, ports.rulesetVersion) &&
+    at.phase === "night" &&
+    (extra.demon === true || cause === "demon")
+      ? orderedPlayers(state).filter(
+          (holder) =>
+            holder.alive &&
+            holder.id !== playerId &&
+            nativeCatfishingHolderHas(holder, "grandmother") &&
+            !isImpaired(state, holder.id, at) &&
+            (holder.used.catGrandchildId ??
+              (holder.roleId === "grandmother" ? state.setup.grandmotherId : null)) === playerId,
+        )
+      : [];
   const livingBefore = livingPlayers(state).length;
   const impaired = isImpaired(state, playerId, at);
+  const grandmother =
+    extra.demon === true || cause === "demon"
+      ? grandmotherAtDemonDeath(state, playerId, at, ports.rulesetVersion)
+      : null;
   player.alive = false;
   player.deadAt = { phase: at.phase, number: at.number, cause };
   player.voteToken = true;
@@ -206,6 +233,11 @@ export function kill(
     },
     ports,
   );
+  if (grandmother) resolveGrandmotherDeathEvent(state, grandmother, at, ports);
+  for (const holder of catGrandmothers) {
+    if (!holder.alive) continue;
+    kill(state, holder.id, "ability", at, { ability: "grandmother", bmr: true }, ports);
+  }
   // Lleech r3642: the host's death kills the Lleech through the same path.
   for (const candidate of orderedPlayers(state)) {
     if (
@@ -346,6 +378,15 @@ export function resolveAttack(
     if (redirectId !== "none") {
       const victim = playerById(state, redirectId);
       if (!victim || victim.id === targetId) {
+        if (validatesMayorRedirectTarget(ports.rulesetVersion)) {
+          // Mayor r3261: only another actual player can receive the attack.
+          // An invalid id cannot silently turn a lethal attack into no death.
+          return {
+            needsRedirect: true,
+            invalidRedirect: true,
+            options: mayorRedirectChoices(state, targetId),
+          };
+        }
         return { noDeath: true, reason: "Перенаправление отменено." };
       }
       // The Storyteller may pick a dead player, a healthy Soldier, or a

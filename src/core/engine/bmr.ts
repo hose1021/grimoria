@@ -1,3 +1,6 @@
+import { CHATASTROPHE_ROLES } from "../model/scripts.ts";
+import { chatastropheLunaticPhraseOnly } from "./command-versions.ts";
+import { usesNativeCatfishingAcquisition } from "./catfishing-acquired.ts";
 import { clearWidowPoisonOnRevival } from "./widow-poison.ts";
 import type { DeadAt, GameState, NightStep, Player, RoleId } from "../model/types.ts";
 
@@ -88,6 +91,11 @@ import {
   requiresGamblerGuess,
   requiresGamblerRegistration,
   requiresBmrKillingOutcome,
+  resolvesBmrFirstDeath,
+  usesBmrGoonAttackPrefix,
+  resolvesShabalothRegurgitationFirst,
+  resolvesGrandmotherAtDeath,
+  suppressesImpairedLunaticReport,
   resurrectsOnAnyStep,
   wakesResurrectedKnowing,
 } from "./command-versions.ts";
@@ -161,6 +169,35 @@ const OUTCOME_KILL_ROLES: Record<string, true> = {
   po: true,
 };
 
+export function usesOrdinaryGrandmotherDeathEvent(state: GameState, version?: string): boolean {
+  return state.script.id === "bmr" && resolvesGrandmotherAtDeath(version);
+}
+
+/** Grandmother r3313 / States r1039: capture health at the actual Demon
+ * death, before the victim's death deactivates any ongoing effects. */
+export function grandmotherAtDemonDeath(
+  state: GameState,
+  victimId: string,
+  at: DeadAt,
+  version?: string,
+): Player | null {
+  if (
+    !usesOrdinaryGrandmotherDeathEvent(state, version) ||
+    at.phase !== "night" ||
+    state.setup.grandmotherId !== victimId
+  )
+    return null;
+  return (
+    orderedPlayers(state).find(
+      (player) =>
+        player.roleId === "grandmother" &&
+        player.alive &&
+        player.id !== victimId &&
+        !isImpaired(state, player.id, at),
+    ) ?? null
+  );
+}
+
 /** The state as it stands after the earlier deaths of this same step fall. */
 function withDeaths(state: GameState, deadIds: readonly string[]): GameState {
   if (!deadIds.length) return state;
@@ -172,30 +209,136 @@ function withDeaths(state: GameState, deadIds: readonly string[]): GameState {
   return { ...state, players };
 }
 
+/** Preview the collateral consequence before the next selected attack. The
+ * Grandmother's health is captured before the victim falls; any protection
+ * against her consequential death is checked afterwards, like kill(). */
+function withAttackDeath(
+  state: GameState,
+  id: string,
+  demon: boolean,
+  at: DeadAt,
+  ports: CommandExecutionContext,
+): GameState {
+  const grandmother = demon ? grandmotherAtDemonDeath(state, id, at, ports.rulesetVersion) : null;
+  const next = withDeaths(state, [id]);
+  if (
+    !grandmother ||
+    protectionFor(next, grandmother.id, at) ||
+    bmrCannotDie(next, grandmother.id, at, { cause: "ability" }, ports)
+  )
+    return next;
+  return withDeaths(next, [grandmother.id]);
+}
+
+/**
+ * Ordinary BMR attacks resolve in selected order. The Goon stops the first
+ * healthy chooser at the Goon, not retroactively. If a prior impairment was
+ * already present, no prefix can kill; the Goon still changes alignment.
+ */
+function bmrAttackPrefix(
+  state: GameState,
+  step: NightStep,
+  targets: string[],
+  at: DeadAt,
+  ports: CommandExecutionContext = systemPorts,
+): string[] {
+  const actor = step.actorId ? playerById(state, step.actorId) : null;
+  if (!actor?.alive || step.blocked) return [];
+  if (step.goonImpaired) {
+    if (!step.goonImpairedOnly) return [];
+    const index = targets.indexOf(String(step.goonId));
+    return index < 0 ? [] : targets.slice(0, index);
+  }
+  if (isImpaired(state, actor.id, at)) return [];
+  // Each pick sees earlier deaths. Courtier/Innkeeper death may restore or
+  // remove an impairment before the Goon's own selection.
+  let view = state;
+  const prefix: string[] = [];
+  for (const id of targets) {
+    if (goonTriggerFor(view, step, [id], at)) break;
+    prefix.push(id);
+    const target = playerById(view, id);
+    if (!target?.alive || protectionFor(view, id, at) || mayorRedirects(view, id, at)) continue;
+    if (
+      bmrCannotDie(view, id, at, {
+        cause: "ability",
+        demonAttack: DEMON_ROLES.has(String(step.roleId)),
+      })
+    )
+      continue;
+    view = withAttackDeath(view, id, DEMON_ROLES.has(String(step.roleId)), at, ports);
+  }
+  return prefix;
+}
+
+function usesOrdinaryBmrGoonPrefix(state: GameState, ports: CommandExecutionContext): boolean {
+  return state.script.id === "bmr" && usesBmrGoonAttackPrefix(ports.rulesetVersion);
+}
+
+/** Atomic ordinary multi-target Demon attacks defer Goon to its selection,
+ * even while it is currently impaired: earlier deaths may change that. */
+export function defersBmrGoonAttack(
+  state: GameState,
+  step: NightStep,
+  targets: string[],
+  ports: CommandExecutionContext,
+): boolean {
+  const goon = livingGoon(state);
+  return (
+    usesOrdinaryBmrGoonPrefix(state, ports) &&
+    Boolean(step.bmr && step.canKill && !step.blocked) &&
+    (step.roleId === "po" || step.roleId === "shabaloth") &&
+    Boolean(goon && targets.includes(goon.id))
+  );
+}
+
+/** In a pending Goon interaction, only the legal prefix is offered as a
+ * host-marked death. Other BMR outcome controls keep their established UI. */
+export function bmrGoonDeathChoices(
+  state: GameState,
+  step: NightStep,
+  targetIds: string[],
+  at: DeadAt = currentAt(state),
+): string[] | null {
+  if (
+    !usesOrdinaryBmrGoonPrefix(state, systemPorts) ||
+    !step.bmr ||
+    !step.canKill ||
+    !OUTCOME_KILL_ROLES[String(step.roleId)] ||
+    (!step.goonImpaired &&
+      !defersBmrGoonAttack(state, step, targetIds, systemPorts) &&
+      !goonTriggerFor(state, step, targetIds, at))
+  )
+    return null;
+  return bmrAttackPrefix(state, step, targetIds, at).filter((id) => playerById(state, id)?.alive);
+}
+
 export function bmrKillableTargets(
   state: GameState,
   step: NightStep,
   at: DeadAt = currentAt(state),
   targetIds: string[] | undefined = step.targetIds,
+  ports: CommandExecutionContext = systemPorts,
 ): string[] {
   const roleId = String(step.roleId || "");
   if (!step.bmr || !step.canKill || !OUTCOME_KILL_ROLES[roleId]) return [];
   // An Exorcist-blocked Demon does not wake (Exorcist r3309).
   if (step.blocked) return [];
   const actor = step.actorId ? playerById(state, step.actorId) : null;
-  if (!actor || !actor.alive || isImpaired(state, actor.id, at)) return [];
-  const chosen = Array.isArray(targetIds) ? [...new Set(targetIds.map(String))] : [];
-  // The Goon makes its chooser drunk as soon as it is chosen, but targets
-  // chosen before it still die (Po r3266).
-  const goonIndex = step.goonImpaired ? chosen.indexOf(String(step.goonId)) : -1;
+  const all = Array.isArray(targetIds) ? [...new Set(targetIds.map(String))] : [];
+  const prefixRule = usesOrdinaryBmrGoonPrefix(state, ports);
+  if (!prefixRule && (!actor || !actor.alive || isImpaired(state, actor.id, at))) return [];
+  const chosen = prefixRule ? bmrAttackPrefix(state, step, all, at, ports) : all;
+  // Legacy journals retain the recorded result of the old post-trigger check.
+  const goonIndex = !prefixRule && step.goonImpaired ? chosen.indexOf(String(step.goonId)) : -1;
   const demon = DEMON_ROLES.has(roleId);
   const kills: string[] = [];
+  let view = state;
   chosen.forEach((id, index) => {
     if (goonIndex >= 0 && index >= goonIndex) return;
     // The ability resolves the chosen targets in order: a protection whose
     // source dies on an earlier target is gone for the next one (Tea Lady
     // r3132: "your alive neighbours ... cannot die"; States r1039).
-    const view = withDeaths(state, kills);
     const target = playerById(view, id);
     if (!target || !target.alive) return;
     if (protectionFor(view, id, at)) return;
@@ -203,8 +346,85 @@ export function bmrKillableTargets(
     // The Mayor's death is a Storyteller redirect, not an ability outcome.
     if (mayorRedirects(view, id, at)) return;
     kills.push(id);
+    view = withAttackDeath(view, id, demon, at, ports);
   });
   return kills;
+}
+
+export type BmrFirstDeathReplacement = { playerId: string; kind: "fool" | "zombuul" };
+
+/** A first-death replacement is not an actual-death checkbox. It must reach
+ * the normal kill pipeline if the attack would otherwise really kill. Use
+ * the same protection order, and do not trigger for an impaired attack or
+ * a target chosen at/after the Goon. Scope this repair to ordinary BMR. */
+function firstDeathReplacement(
+  state: GameState,
+  step: NightStep,
+  id: string,
+  targets: readonly string[],
+  at: DeadAt,
+  ports: CommandExecutionContext,
+): BmrFirstDeathReplacement | null {
+  if (
+    !resolvesBmrFirstDeath(ports.rulesetVersion) ||
+    state.script.id !== "bmr" ||
+    !step.bmr ||
+    !step.canKill ||
+    !OUTCOME_KILL_ROLES[String(step.roleId)] ||
+    step.blocked
+  )
+    return null;
+  const actor = step.actorId ? playerById(state, step.actorId) : null;
+  const target = playerById(state, id);
+  if (!actor?.alive || !target?.alive) return null;
+  if (usesOrdinaryBmrGoonPrefix(state, ports)) {
+    if (!bmrAttackPrefix(state, step, [...targets], at, ports).includes(id)) return null;
+  } else if (step.goonImpaired) {
+    const goonIndex = targets.indexOf(String(step.goonId));
+    if (!step.goonImpairedOnly || goonIndex < 0 || targets.indexOf(id) >= goonIndex) return null;
+  } else {
+    if (isImpaired(state, actor.id, at)) return null;
+    // The host preview precedes the Goon trigger; a pending healthy Goon
+    // stops the attack from this pick onward, but never its earlier picks.
+    if (bmrGoonWouldTrigger(state, step, [...targets])) {
+      const goon = livingGoon(state);
+      if (goon && targets.indexOf(id) >= targets.indexOf(goon.id)) return null;
+    }
+  }
+  if (protectionFor(state, id, at) || mayorRedirects(state, id, at)) return null;
+  const prevention = bmrCannotDie(
+    state,
+    id,
+    at,
+    { cause: "ability", demonAttack: DEMON_ROLES.has(String(step.roleId)) },
+    ports,
+  );
+  return prevention === "fool" || prevention === "zombuul"
+    ? { playerId: id, kind: prevention }
+    : null;
+}
+
+/** The host's default outcomes omit replacements from the actual-death list.
+ * Preview them separately, including earlier selected deaths in the same
+ * attack; actual resolution rechecks them on the live state in pick order. */
+export function bmrFirstDeathReplacements(
+  state: GameState,
+  step: NightStep,
+  at: DeadAt = currentAt(state),
+  targetIds: string[] | undefined = step.targetIds,
+  ports: CommandExecutionContext = systemPorts,
+): BmrFirstDeathReplacement[] {
+  const targets = Array.isArray(targetIds) ? [...new Set(targetIds.map(String))] : [];
+  const actualDeaths = bmrKillableTargets(state, step, at, targets, ports);
+  let view = state;
+  const replacements: BmrFirstDeathReplacement[] = [];
+  for (const id of targets) {
+    const replacement = firstDeathReplacement(view, step, id, targets, at, ports);
+    if (replacement) replacements.push(replacement);
+    else if (actualDeaths.includes(id))
+      view = withAttackDeath(view, id, DEMON_ROLES.has(String(step.roleId)), at, ports);
+  }
+  return replacements;
 }
 
 /**
@@ -218,9 +438,13 @@ export function unrecordedBmrDeath(
   step: NightStep,
   deathIds: string[] = [],
   at: DeadAt = currentAt(state),
+  ports: CommandExecutionContext = systemPorts,
 ): string | null {
   const recorded = new Set(deathIds.map(String));
-  return bmrKillableTargets(state, step, at).find((id) => !recorded.has(id)) ?? null;
+  return (
+    bmrKillableTargets(state, step, at, step.targetIds, ports).find((id) => !recorded.has(id)) ??
+    null
+  );
 }
 
 function livingLunatic(state: GameState): Player | null {
@@ -229,6 +453,28 @@ function livingLunatic(state: GameState): Player | null {
   );
 }
 
+/** The Lunatic ability supplies identity/choice to the real Demon only while working. */
+export function lunaticReportSuppressed(
+  state: GameState,
+  lunatic: Player,
+  ports: CommandExecutionContext = systemPorts,
+): boolean {
+  const at = nightAt(state);
+  return (
+    suppressesImpairedLunaticReport(ports.rulesetVersion) &&
+    (Number(lunatic.used?.lunaticReportSuppressedNight) === at.number ||
+      isImpaired(state, lunatic.id, at))
+  );
+}
+export function lunaticDemonInfoRecipient(
+  state: GameState,
+  step: NightStep,
+  ports: CommandExecutionContext = systemPorts,
+): string | null {
+  const id = typeof step.lunaticId === "string" ? step.lunaticId : null;
+  const lunatic = id ? playerById(state, id) : null;
+  return lunatic && lunaticReportSuppressed(state, lunatic, ports) ? null : id;
+}
 function lunaticBluffIds(state: GameState, ports: CommandExecutionContext): string[] {
   const separate = state.setup.lunaticBluffs;
   const demon = state.bluffs ?? state.setup.bluffs ?? [];
@@ -407,8 +653,23 @@ function lunaticFirstNightPlan(
   const minions = livingPlayers(state).filter(
     (player) => roleTeam(player.roleId || "") === "minion",
   ).length;
-  if (!lunaticFirstNightPretend(ports.rulesetVersion)) return { minions, pretend: false };
+  if (
+    usesYaggaLunaticPhrase(state, ports.rulesetVersion) ||
+    !lunaticFirstNightPretend(ports.rulesetVersion)
+  )
+    return { minions, pretend: false };
   return { minions, pretend: lunaticFirstNightPretendRule(state) };
+}
+
+/** Only the certified bundled roster; custom mixtures retain their own behavior. */
+function usesYaggaLunaticPhrase(state: GameState, version?: string): boolean {
+  return (
+    state.script.id === "chatastrophe" &&
+    state.script.roles.length === CHATASTROPHE_ROLES.length &&
+    CHATASTROPHE_ROLES.every((role) => state.script.roles.includes(role)) &&
+    state.setup.lunaticShownId === "yaggababble" &&
+    chatastropheLunaticPhraseOnly(version)
+  );
 }
 
 /**
@@ -470,7 +731,19 @@ export function buildBmrNightQueue(
       spec.minTargets = three ? 3 : 0;
       spec.maxTargets = three ? 3 : 1;
     }
-    if (roleId === "lunatic" && night !== 1) {
+    if (
+      roleId === "lunatic" &&
+      night !== 1 &&
+      usesYaggaLunaticPhrase(state, ports.rulesetVersion)
+    ) {
+      // The Yaggababble learns a phrase, never chooses a victim at night.
+      // The Storyteller acknowledges this reminder; no private report follows.
+      spec.target = "none";
+      spec.minTargets = 0;
+      spec.maxTargets = 0;
+      spec.noteKey = "note.bmr.lunaticYaggaLater";
+      spec.infoKind = "note";
+    } else if (roleId === "lunatic" && night !== 1) {
       // The Lunatic attacks as the Demon they were shown (Lunatic r3112).
       const mask = state.setup.lunaticShownId;
       const maskStep = mask ? otherNightStepOf(roleModule(mask)) : null;
@@ -510,6 +783,9 @@ export function buildBmrNightQueue(
     const step = makeBmrStep(state, index, roleId, actor, {
       ...spec,
       ...(roleId === "lunatic" && night === 1 && firstNight!.pretend ? { pretend: true } : {}),
+      ...(roleId === "lunatic" && usesYaggaLunaticPhrase(state, ports.rulesetVersion)
+        ? { pretend: false }
+        : {}),
     });
     if (roleId === "lunatic" && night === 1) {
       // "Learn three bluffs and the appropriate number of Minions, but this
@@ -519,13 +795,30 @@ export function buildBmrNightQueue(
       const bluffs = bluffIds.map((id) => roleLabel(id));
       setStepNote(
         step,
-        "note.bmr.lunaticFirst",
+        usesYaggaLunaticPhrase(state, ports.rulesetVersion)
+          ? "note.bmr.lunaticYaggaFirst"
+          : "note.bmr.lunaticFirst",
         { minions, bluffs: bluffIds.join(", ") },
         "Покажите Безумцу " +
           minions +
           " указаний на Приспешников и 3 добрые роли (они могут быть и в игре): " +
           (bluffs.join(", ") || "—") +
-          ".",
+          "." +
+          (usesYaggaLunaticPhrase(state, ports.rulesetVersion)
+            ? " Покажите секретную фразу. Не выбирайте жертву."
+            : ""),
+      );
+    }
+    if (
+      roleId === "lunatic" &&
+      night !== 1 &&
+      usesYaggaLunaticPhrase(state, ports.rulesetVersion)
+    ) {
+      setStepNote(
+        step,
+        "note.bmr.lunaticYaggaLater",
+        null,
+        "Безумец уже знает секретную фразу. Не выбирайте жертву и не отправляйте Демону новый выбор.",
       );
     }
     if (roleId === "godfather" && night === 1) {
@@ -572,6 +865,11 @@ export function appendBmrConditionalSteps(
   state: GameState,
   ports: CommandExecutionContext = systemPorts,
 ) {
+  if (
+    usesOrdinaryGrandmotherDeathEvent(state, ports.rulesetVersion) ||
+    usesNativeCatfishingAcquisition(state, ports.rulesetVersion)
+  )
+    return;
   const night = nightAt(state).number;
   const grandmother = orderedPlayers(state).find(
     (player) => player.roleId === "grandmother" && player.alive,
@@ -589,6 +887,19 @@ export function appendBmrConditionalSteps(
       death.demon === true,
   );
   if (!grandchildDeath) return;
+  resolveGrandmotherDeathEvent(state, grandmother, currentAt(state), ports);
+}
+
+/** The actual death event (or legacy scan) owns one consequence and one
+ * host note. The normal kill path decides whether the Grandmother survives. */
+export function resolveGrandmotherDeathEvent(
+  state: GameState,
+  grandmother: Player,
+  at: DeadAt,
+  ports: CommandExecutionContext,
+) {
+  if (!grandmother.alive) return;
+  const night = nightAt(state).number;
   if (
     state.night.queue.some(
       (step) => step.roleId === "grandmother" && step.noteKey === "note.bmr.grandmotherDeath",
@@ -609,7 +920,7 @@ export function appendBmrConditionalSteps(
     state,
     grandmother.id,
     "ability",
-    currentAt(state),
+    at,
     {
       ability: "grandmother",
       bmr: true,
@@ -736,6 +1047,30 @@ export function completeBmrStep(
     // attack (Lunatic r3112, Pukka r3249); every first-night pick is reported.
     if (state.setup.lunaticShownId === "po" && at.number > 1)
       actor.used.poNoOne = targets.length === 0;
+    // The simulated turn (and a pretend Po's charge) still occurs while
+    // impaired, but the choice no longer grants information to the Demon.
+    // Remember this night's suppression even if the Lunatic later sobers.
+    if (suppressesImpairedLunaticReport(ports.rulesetVersion) && isImpaired(state, actor.id, at)) {
+      actor.used.lunaticReportSuppressedNight = at.number;
+      if (step.noteKey !== "note.bmr.lunaticFirst" && step.noteKey !== "note.bmr.lunaticYaggaFirst")
+        setStepNote(
+          step,
+          "note.bmr.lunaticReportSuppressed",
+          null,
+          "Безумец пьян или отравлен: не сообщайте Демону его выбор.",
+        );
+      return;
+    }
+    if (
+      usesYaggaLunaticPhrase(state, ports.rulesetVersion) &&
+      step.pretend === false &&
+      (step.noteKey === "note.bmr.lunaticYaggaFirst" ||
+        step.noteKey === "note.bmr.lunaticYaggaLater")
+    ) {
+      // Only the healthy first-night introduction is reported; no pretend victim.
+      if (at.number === 1) reportLunaticChoice(state, step, actor, [], ports);
+      return;
+    }
     if (targets[0] && (at.number > 1 || lunaticFirstNightPretendRule(state, step)))
       reportLunaticChoice(state, step, actor, targets, ports);
     return;
@@ -837,7 +1172,33 @@ export function completeBmrStep(
       !target.alive &&
       roleTeam(target.roleId || "") === "townsfolk"
     ) {
+      const freshGrandmother =
+        target.roleId === "grandmother" &&
+        usesOrdinaryGrandmotherDeathEvent(state, ports.rulesetVersion);
+      // Professor r3298: the restored start-knowing ability wakes immediately.
+      // Its former grandchild belonged to the lost ability, not the new one.
+      if (freshGrandmother) state.setup.grandmotherId = null;
       resurrectPlayer(state, target.id, { afterOrder: step.order || 0 }, ports);
+      if (freshGrandmother) {
+        let wake = state.night.queue.find(
+          (candidate) =>
+            candidate.actorId === target.id &&
+            candidate.roleId === "grandmother" &&
+            candidate.infoKind === "character" &&
+            !candidate.done &&
+            !candidate.skipped,
+        );
+        if (!wake) {
+          const declaration = firstNightStepOf(roleModule("grandmother"));
+          if (declaration) {
+            wake = makeBmrStep(state, (step.order || 0) + 0.1, "grandmother", target, {
+              ...declaration,
+            });
+            insertStepInto(state.night.queue, wake);
+          }
+        }
+        if (wake) wake.restoredGrandmotherFor = step.key;
+      }
     }
     return;
   }
@@ -941,7 +1302,7 @@ function reportLunaticChoice(
   // only to the Demon step would be lost (Lunatic r3112). A first-night step
   // keeps its Minion and bluff note: the Demon always wakes then, and the
   // Lunatic is not shown its own report.
-  if (step.noteKey !== "note.bmr.lunaticFirst")
+  if (step.noteKey !== "note.bmr.lunaticFirst" && step.noteKey !== "note.bmr.lunaticYaggaFirst")
     setStepNote(step, "note.bmr.lunaticReport", vars, text);
   const demonStep = state.night.queue.find(
     (candidate) =>
@@ -950,8 +1311,46 @@ function reportLunaticChoice(
       !candidate.done &&
       !candidate.skipped,
   );
-  if (!demonStep) return;
-  demonStep.noteKey = "note.bmr.lunaticReport";
+  if (!demonStep) {
+    // The actual Yaggababble's phrase is delivered at its earlier first-night
+    // slot (Yaggababble r3637). Lunatic r3112 still requires the first-night
+    // identity reveal. Keep the completed phrase wake intact and queue only
+    // the missing private identity handoff after this Lunatic step.
+    if (
+      nightAt(state).number === 1 &&
+      step.noteKey === "note.bmr.lunaticYaggaFirst" &&
+      step.pretend === false &&
+      !chosen.length &&
+      usesYaggaLunaticPhrase(state, ports.rulesetVersion) &&
+      queuesTokenReveals(ports.rulesetVersion)
+    ) {
+      const earlier = state.night.queue.find(
+        (candidate) =>
+          candidate.kind === "role" &&
+          candidate.roleId === "yaggababble" &&
+          candidate.done &&
+          !candidate.skipped &&
+          !candidate.blocked,
+      );
+      const recipient = earlier?.actorId ? playerById(state, earlier.actorId) : null;
+      if (earlier && recipient?.alive && recipient.roleId === "yaggababble") {
+        const card = insertRevealStep(
+          state,
+          "lunatic",
+          recipient,
+          (Number(step.order) || 0) + 0.05,
+          [lunatic.id],
+          ports.rulesetVersion,
+        );
+        card.demonKey = earlier.key;
+      }
+    }
+    return;
+  }
+  demonStep.noteKey =
+    !chosen.length && usesYaggaLunaticPhrase(state, ports.rulesetVersion)
+      ? "note.bmr.lunaticReportNoTarget"
+      : "note.bmr.lunaticReport";
   demonStep.noteVars = vars;
   demonStep.note = text;
   // Lunatic r3112: "Wake the real Demon, point at the Lunatic, show the Lunatic
@@ -1174,6 +1573,13 @@ export function bmrInfoForStep(
     return { kind: "note", ...godfatherOutsidersNote(state, ports.rulesetVersion) };
   }
   if (role === "lunatic") {
+    // A loaded pending step owns the recorded target contract. Merely
+    // reading an older journal under the current engine must not change it.
+    const phraseOnly =
+      step.pretend === false &&
+      (step.noteKey === "note.bmr.lunaticYaggaFirst" ||
+        step.noteKey === "note.bmr.lunaticYaggaLater") &&
+      usesYaggaLunaticPhrase(state, ports.rulesetVersion);
     if (state.night.number === 1) {
       const bluffIds = lunaticBluffIds(state, ports);
       const bluffs = bluffIds.map((id) => roleLabel(id));
@@ -1182,16 +1588,29 @@ export function bmrInfoForStep(
       ).length;
       return {
         kind: "note",
-        textKey: "note.bmr.lunaticFirst",
+        textKey: phraseOnly ? "note.bmr.lunaticYaggaFirst" : "note.bmr.lunaticFirst",
         textVars: { minions, bluffs: bluffIds.join(", ") },
         text:
           "Покажите Безумцу " +
           minions +
           " указаний на Приспешников и 3 добрые роли (они могут быть и в игре): " +
           (bluffs.join(", ") || "—") +
-          ".",
+          "." +
+          (phraseOnly ? " Покажите секретную фразу. Не выбирайте жертву." : ""),
       };
     }
+    if (suppressesImpairedLunaticReport(ports.rulesetVersion) && impaired)
+      return {
+        kind: "note",
+        textKey: "note.bmr.lunaticReportSuppressed",
+        text: "Безумец пьян или отравлен: не сообщайте Демону его выбор.",
+      };
+    if (phraseOnly)
+      return {
+        kind: "note",
+        textKey: "note.bmr.lunaticYaggaLater",
+        text: "Безумец уже знает секретную фразу. Не выбирайте жертву и не отправляйте Демону новый выбор.",
+      };
     return {
       kind: "note",
       textKey: "note.bmr.lunatic",
@@ -1201,6 +1620,14 @@ export function bmrInfoForStep(
   if (role && DEMON_ROLES.has(role)) {
     const lunatic = livingLunatic(state);
     if (lunatic) {
+      // This is a host note, never a private token card. Do not echo the
+      // previous night's choice or identity when this night's report failed.
+      if (lunaticReportSuppressed(state, lunatic, ports))
+        return {
+          kind: "note",
+          textKey: "note.bmr.lunaticReportSuppressed",
+          text: "Безумец пьян или отравлен: не сообщайте Демону его выбор.",
+        };
       const choseTonight =
         Number(lunatic.used && lunatic.used.lunaticTargetNight) === nightAt(state).number;
       const target =
@@ -1244,16 +1671,169 @@ export function bmrInfoForStep(
   return { kind: "none" };
 }
 
+export function usesOrdinaryShabalothRegurgitation(state: GameState, version?: string): boolean {
+  return state.script.id === "bmr" && resolvesShabalothRegurgitationFirst(version);
+}
+
+/** Shabaloth r3265: only a dead selection from the immediately preceding
+ * night, while the Shabaloth's ability works. Exorcist blocks the wake, not
+ * the optional regurgitation before it. */
+export function shabalothRegurgitationChoices(state: GameState, step: NightStep): string[] {
+  if (step.roleId !== "shabaloth" || !step.bmr || !step.canResurrect || step.done) return [];
+  const actor = step.actorId ? playerById(state, step.actorId) : null;
+  if (!actor?.alive || isImpaired(state, actor.id, currentAt(state))) return [];
+  const used = actor.used;
+  const previousNight = nightAt(state).number - 1;
+  const previous = [
+    Number(used.shabalothPreviousNight) === previousNight ? used.shabalothPreviousTargets : null,
+    Number(used.shabalothTargetsNight) === previousNight ? used.shabalothTargets : null,
+  ].flatMap((targets) => (Array.isArray(targets) ? targets.map(String) : []));
+  return [...new Set(previous)].filter((id) => playerById(state, id)?.alive === false);
+}
+
+/** Pure host preview: the revived seat's abilities are active before the
+ * selected attacks. Do not mutate the actual state, queue or journal. */
+export function projectShabalothRegurgitation(
+  state: GameState,
+  step: NightStep,
+  resurrectId: string | null | undefined,
+): GameState {
+  if (
+    !usesOrdinaryShabalothRegurgitation(state) ||
+    !resurrectId ||
+    !shabalothRegurgitationChoices(state, step).includes(resurrectId)
+  )
+    return state;
+  const player = playerById(state, resurrectId)!;
+  if (requiresShabalothGrandmotherReturn(state, step, resurrectId)) return state;
+  const used = { ...player.used };
+  for (const flag of RESTORED_ON_RESURRECTION) delete used[flag];
+  return {
+    ...state,
+    players: {
+      ...state.players,
+      [player.id]: {
+        ...player,
+        used,
+        alive: true,
+        deadAt: null,
+        registeredDead: false,
+        voteToken: true,
+      },
+    },
+  };
+}
+
+/** A returned Grandmother needs fresh knowledge before the Shabaloth wakes.
+ * Other regurgitations remain one atomic host confirmation.
+ */
+export function requiresShabalothGrandmotherReturn(
+  state: GameState,
+  step: NightStep,
+  resurrectId: string | null | undefined,
+  version?: string,
+): boolean {
+  return Boolean(
+    usesOrdinaryShabalothRegurgitation(state, version) &&
+    resurrectId &&
+    shabalothRegurgitationChoices(state, step).includes(resurrectId) &&
+    playerById(state, resurrectId)?.roleId === "grandmother",
+  );
+}
+
+export function prepareShabalothGrandmotherReturn(
+  state: GameState,
+  step: NightStep,
+  resurrectId: string,
+  ports: CommandExecutionContext,
+) {
+  const current = state.night.queue.find((s) => !s.done && !s.skipped);
+  if (
+    current?.key !== step.key ||
+    !requiresShabalothGrandmotherReturn(state, step, resurrectId, ports.rulesetVersion)
+  ) {
+    return {
+      ok: false as const,
+      errorCode: "error.51",
+      error: "Бабушка не может вернуться сейчас.",
+    };
+  }
+  state.setup.grandmotherId = null;
+  const player = resurrectPlayer(
+    state,
+    resurrectId,
+    { afterOrder: (step.order || 0) - 0.2 },
+    ports,
+  );
+  const wake = state.night.queue.find(
+    (s) =>
+      s.actorId === resurrectId &&
+      s.roleId === "grandmother" &&
+      s.infoKind === "character" &&
+      !s.done &&
+      !s.skipped &&
+      Number(s.order) < Number(step.order),
+  );
+  if (!player || !wake)
+    return {
+      ok: false as const,
+      errorCode: "error.shabaloth-grandmother",
+      error: "Сначала покажите Бабушке нового внука.",
+    };
+  wake.restoredGrandmotherFor = step.key;
+  step.regurgitatedGrandmotherId = resurrectId;
+  step.canResurrect = false;
+  return { ok: true as const };
+}
+
+/** The command's atomic draft resolves this before Goon triggers or target
+ * validation. Any later rejection discards the draft, including logs. */
+export function prepareShabalothRegurgitation(
+  state: GameState,
+  step: NightStep,
+  resurrectId: string,
+  ports: CommandExecutionContext,
+) {
+  if (!shabalothRegurgitationChoices(state, step).includes(resurrectId))
+    return {
+      ok: false as const,
+      errorCode: "error.51",
+      error:
+        "Шабалот может вернуть только мёртвую цель прошлой ночи, пока его способность работает.",
+    };
+  if (requiresShabalothGrandmotherReturn(state, step, resurrectId, ports.rulesetVersion))
+    return {
+      ok: false as const,
+      errorCode: "error.shabaloth-grandmother",
+      error: "Сначала верните Бабушку и покажите ей нового внука.",
+    };
+  resurrectPlayer(state, resurrectId, { afterOrder: step.order || 0 }, ports);
+  return { ok: true as const };
+}
+
 export function recordBmrOutcome(
   state: GameState,
   stepKey: string,
   options: BmrOptions = {},
   ports: CommandExecutionContext = systemPorts,
+  /** Internal to the atomic completion; never supplied by a command payload. */
+  deferGoon = false,
+  regurgitationPrepared = false,
 ) {
   const guard = lifecycleGuard(state, "recordBmrOutcome");
   if (guard) return guard;
   const step = state.night.queue.find((candidate) => candidate.key === stepKey);
   if (!step || !step.bmr) return { ok: false, errorCode: "error.36", error: "Шаг не найден." };
+  if (
+    usesOrdinaryShabalothRegurgitation(state, ports.rulesetVersion) &&
+    step.regurgitatedGrandmotherId &&
+    !step.done
+  )
+    return {
+      ok: false,
+      errorCode: "error.shabaloth-grandmother",
+      error: "Сначала завершите новое знание Бабушки и ход Шабалота.",
+    };
   if (step.roleId === "pukka") {
     // The Pukka's deaths are resolved by the ability itself; outcome controls
     // must not add a second, host-computed death.
@@ -1267,6 +1847,27 @@ export function recordBmrOutcome(
   const resurrectId = options.resurrectId || null;
   const actor = step.actorId ? playerById(state, step.actorId) : null;
   const chosenTargets = Array.isArray(step.targetIds) ? step.targetIds.map(String) : [];
+  const deferredPrefix = deferGoon ? bmrAttackPrefix(state, step, chosenTargets, at, ports) : null;
+  // Only a cut at the Goon's actual selection may grant the trigger. A
+  // previously impaired chooser can still choose a healthy Goon without
+  // inflicting any earlier death (Goon r3286). If a full prefix completed,
+  // later deaths must not retroactively activate an earlier impaired Goon.
+  const deferredGoonTarget =
+    deferredPrefix !== null
+      ? actor && isImpaired(state, actor.id, at)
+        ? goonTriggerFor(state, step, chosenTargets, at)?.goonId
+        : chosenTargets[deferredPrefix.length]
+      : null;
+  if (step.goonPrefixResolved && usesOrdinaryBmrGoonPrefix(state, ports)) {
+    return { ok: false, errorCode: "error.51", error: "Исход атаки до Наёмника уже записан." };
+  }
+  if (deferredPrefix && deathIds.some((id) => !deferredPrefix.includes(id))) {
+    return {
+      ok: false,
+      errorCode: "error.52",
+      error: "Способность не сработала: Наёмник сделал игрока пьяным.",
+    };
+  }
   // An Exorcist-blocked Demon does not wake: only its regurgitation resolves.
   if (step.blocked && deathIds.length) {
     return {
@@ -1286,7 +1887,12 @@ export function recordBmrOutcome(
     // (Po r3266: "Only the Moonchild dies, because the Po became drunk when
     // they attacked the Goon").
     const goonIndex = chosenTargets.indexOf(String(step.goonId));
+    const prefix =
+      usesOrdinaryBmrGoonPrefix(state, ports) && OUTCOME_KILL_ROLES[String(step.roleId)]
+        ? bmrAttackPrefix(state, step, chosenTargets, at, ports)
+        : null;
     const blocked = deathIds.filter((id) => {
+      if (prefix !== null) return !prefix.includes(id);
       const index = chosenTargets.indexOf(id);
       return goonIndex < 0 || index < 0 || index >= goonIndex;
     });
@@ -1306,6 +1912,7 @@ export function recordBmrOutcome(
     IMPAIRABLE_DEATH[String(step.roleId)] &&
     !goonException &&
     !step.goonImpaired &&
+    ((!deferGoon && !regurgitationPrepared) || deathIds.length > 0) &&
     isImpaired(state, actor.id, at)
   ) {
     return {
@@ -1383,7 +1990,7 @@ export function recordBmrOutcome(
       };
     }
   }
-  if (resurrectId) {
+  if (resurrectId && !regurgitationPrepared) {
     // Professor r3298 and Shabaloth r3265 are the Bad Moon Rising abilities
     // that bring a player back, so a step whose ability does not resurrect
     // brings no one back. A command recorded before this rule keeps the
@@ -1443,11 +2050,11 @@ export function recordBmrOutcome(
     }
   }
   const demon = DEMON_ROLES.has(step.roleId || "");
-  let resurrected = null;
+  let resurrected = regurgitationPrepared && resurrectId ? playerById(state, resurrectId) : null;
   // The Shabaloth's regurgitation happens "just before waking the Shabaloth",
   // so the resurrected player's protection is already active for the new kills
   // (Shabaloth r3265).
-  if (resurrectId && step.roleId === "shabaloth") {
+  if (resurrectId && step.roleId === "shabaloth" && !regurgitationPrepared) {
     resurrected = resurrectPlayer(state, resurrectId, { afterOrder: step.order || 0 }, ports);
   }
   const deaths = [];
@@ -1464,7 +2071,22 @@ export function recordBmrOutcome(
       requiresBmrKillingOutcome(ports.rulesetVersion))
       ? chosenTargets.filter((id) => deathIds.includes(id))
       : deathIds;
-  for (const id of orderedDeaths) {
+  // The chosen order is authoritative. A Fool or Zombuul can replace
+  // an attempted death even if the host correctly marked no actual death.
+  // Re-evaluate after each earlier death (e.g. a dead Innkeeper no longer
+  // protects the second target). Never consume an unrelated protection.
+  const automaticReplacements =
+    resolvesBmrFirstDeath(ports.rulesetVersion) &&
+    state.script.id === "bmr" &&
+    OUTCOME_KILL_ROLES[String(step.roleId)];
+  const attacks =
+    deferredPrefix ?? (automaticReplacements ? [...new Set(chosenTargets)] : orderedDeaths);
+  for (const id of attacks) {
+    if (
+      !orderedDeaths.includes(id) &&
+      !firstDeathReplacement(state, step, id, chosenTargets, at, ports)
+    )
+      continue;
     const death = kill(
       state,
       id,
@@ -1480,9 +2102,16 @@ export function recordBmrOutcome(
     );
     if (death) deaths.push(death);
   }
+  if (deferGoon) {
+    // Earlier attacks resolve with their original protections and alignments.
+    if (deferredGoonTarget) applyBmrGoonTrigger(state, step, [deferredGoonTarget], ports);
+    step.goonPrefixResolved = true;
+    step.impaired = actor ? isImpaired(state, actor.id, at) : false;
+  }
   if (resurrectId && step.roleId !== "shabaloth") {
     resurrected = resurrectPlayer(state, resurrectId, { afterOrder: step.order || 0 }, ports);
   }
+  if (regurgitationPrepared && resurrectId) step.regurgitationResolved = true;
   if (step.roleId === "shabaloth" && chosenTargets.length) {
     if (actor) {
       actor.used = actor.used || {};

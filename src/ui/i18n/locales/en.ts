@@ -522,6 +522,7 @@ export default {
   importEmpty: "The file contains no game state.",
   importMismatch: "The journal does not reproduce the saved state.",
   importVersion: "Unsupported schema version.",
+  importNomination: "Invalid nomination record.",
   storageError: "Storage problem",
   choose: "Choose",
   all: "All",
@@ -931,12 +932,17 @@ export default {
   "ui.targetChosen": "Chosen: {count}",
   "ui.consequences": "Consequences (preview)",
   "ui.defaultDeaths": "Default",
+  "ui.foolFirstDeath": "Survives and spends their first-death protection automatically.",
+  "ui.zombuulFirstDeath": "Registers as dead automatically; remains alive.",
   "ui.pitHagDemonGood": "{name} will become {role} and stay on the good team.",
   "ui.pitHagDemonEvil": "{name} will become {role} and stay on the evil team.",
   "ui.goodDemonBadge": "Good",
   "ui.previewEmpty": "No consequences for this input yet.",
   "ui.blockedTitle": "The step is blocked",
   "ui.blockSecrets": "Secret setup is incomplete. Open secret setup.",
+  "ui.returnGrandmother": "Return the Grandmother",
+  "error.shabaloth-grandmother":
+    "Return the Grandmother and show her a new grandchild before the attack.",
   "ui.blockTargets": "Choose {count} target(s) first.",
   "ui.blockGiven": "The mandatory information decision is unanswered.",
   "ui.needDeathSource": "Cause of death",
@@ -1119,6 +1125,8 @@ export default {
     "Only living players may nominate, once each per day. Each player can be nominated once per day. You may nominate yourself or a dead player.",
   "help.deadVotes":
     "Living players may vote on every nomination. Dead players have one vote for the rest of the game; it is spent when counted, even if the nomination fails. Dead players still talk and win with their team.",
+  storageIncompatibleJournal:
+    "This saved journal cannot be replayed safely. The original is protected. Import a valid save or start a new game.",
   storageWarning:
     "Game changes are currently in memory only. Export a backup before closing this tab.",
   "error.0": "Enter a reason for the correction.",
@@ -1169,7 +1177,10 @@ export default {
   "error.44": "Secret information has not been prepared.",
   "error.45": "Choose the Demon heir first.",
   "error.46": "This step is already complete.",
-  "error.47": "Enter a reason for skipping.",
+  "error.pending-nomination": "Finish or cancel the pending nomination.",
+  "error.qualified-nomination": "Record the execution of the leading nominee or correct the vote.",
+  "error.mayor-redirect-target": "Choose another existing player or let the Mayor die.",
+  "error.47": "The game has already started.",
   "error.48": "A role has not been dealt yet.",
   "error.49": "This number has already been claimed.",
   "error.50": "You cannot choose the same target as last night.",
@@ -1273,6 +1284,7 @@ export default {
     "{role} is the Drunk's mask. Giving it to the Demon as a bluff hints at the Drunk.",
   "error.bluffs-lunatic":
     "{role} is the Lunatic's mask. Giving it to the Demon as a bluff hints at the Lunatic.",
+  "error.catfishing-herring": "Choose a good player as the red herring.",
   "error.herring-team": "The red herring must be a good player.",
   "error.mixed-edition": "Mixed editions need manual-only mode.",
   "error.evil-twin-good": "Choose the good player who is the other Twin.",
@@ -1369,7 +1381,7 @@ export default {
   "roleSupport.goon":
     "The first player to choose the Goon each night is drunk until dusk; the Goon takes their alignment.",
   "roleSupport.lunatic":
-    "The app shows a Demon mask; at night it records the choice and, after the first night, reports it to the real Demon.",
+    "The app shows a Demon mask and records each simulated choice. It reports the choice to the real Demon only while the Lunatic’s ability works.",
   "roleSupport.tinker":
     "The host decides whether the Tinker dies and records it in the night outcome.",
   "roleSupport.pacifist":
@@ -1466,6 +1478,10 @@ export default {
   revolutionaryManualChoice: "Manage Revolutionary manually",
   revolutionaryManualSelected:
     "Manual mode: pair setup and false registration are the Storyteller’s responsibility.",
+  fishermanOralHint: "Once per game, take the Fisherman aside and give the advice aloud.",
+  fishermanAdviceGiven: "Advice given",
+  fishermanLogTitle: "Fisherman: advice",
+  fishermanOralRecorded: "Advice given aloud.",
   fishermanOptionalNote: "Optional note (give the advice aloud)",
   revolutionarySpent: "False registration used",
   revolutionaryAvailable: "False registration available",
@@ -1511,6 +1527,8 @@ export default {
     "The engine runs this pool automatically. Storyteller choices stay in the journal; the manual fallback is off. Interactions without automation are run by the Storyteller by hand.",
   scriptInteractionUnsupported: "Not automated: {pair}",
   scriptInteractionChoice: "Storyteller decides: {pair}",
+  "bag.redealBlocked":
+    "The current game cannot be redealt. Return to the table or confirm a change to the setup for a new game.",
   "bag.library": "Saved",
   "bag.name": "Name",
   "bag.saveBag": "Save bag",
@@ -1623,6 +1641,9 @@ export default {
   "ui.zombuulExecution":
     "The Zombuul registers as dead: {names}. Check whether it still acts before the execution.",
   "winReason.demon-executed": "The Demon was executed.",
+  tableHandoffReturn: "I am the Storyteller, open the table",
+  tableHandoffUnavailable:
+    "The private card cannot be protected across reloads. Give the information aloud or restore browser storage access.",
   backToTableConfirm: "Back to the table",
   "ui.tinkerDecision": "Tinker decision",
   "ui.tinkerHint": "The Storyteller decides whether the Tinker dies tonight.",
@@ -1717,8 +1738,16 @@ export default {
   "note.bmr.tinker": "The Tinker might die. Record the death only if it happens.",
   "note.bmr.moonchild":
     "The Moonchild chose this player when they died. If the player is good, they die.",
+  "note.catfishing.herring":
+    "Choose a good player as the Red Herring. This is Storyteller-only setup.",
+  "note.bmr.lunaticYaggaFirst":
+    "Show the Lunatic {minions} Minion tips and 3 good characters: {bluffs}. Show the secret phrase. Do not choose a victim.",
+  "note.bmr.lunaticYaggaLater":
+    "The Lunatic already knows the secret phrase. Do not choose a victim or send the Demon a new choice.",
   "note.bmr.lunaticFirst":
     "Show the Lunatic {minions} Minion tips and 3 good characters (they may be in play): {bluffs}.",
+  "note.bmr.lunaticReportSuppressed":
+    "The Lunatic is drunk or poisoned: do not report their choice to the Demon.",
   "note.bmr.lunaticReport": "Lunatic: {name}; chose {target}. Tell the Demon.",
   "note.bmr.godfatherOutsiders": "Outsiders in play: {outsiders}.",
   "note.bmr.lunaticReportNoTarget": "Lunatic: {name}. Tell the Demon.",
@@ -1798,19 +1827,22 @@ export default {
   "ui.tinkerDayHint": "The Tinker may die at any time. Announce the death now.",
   "ui.tinkerDayDies": "The Tinker dies now",
   "ui.demoHint": "Opens the demo table; the saved game is not changed",
+  "error.sober-information": "A healthy ability must give the computed answer.",
   "error.66": "That answer is not one of the options for this step.",
   "winReason.vortox": "The Vortox was alive, no one was executed, and the information was false.",
   "winReason.evil-twin": "The Evil Twin's good twin was executed.",
   "winReason.klutz": "The Klutz chose the player who lost them the game.",
   "winReason.alsaahir": "The Alsaahir correctly named every Minion and the Demon.",
+  "guide.lunatic.impairedHost":
+    "Wake the Lunatic and run their simulated Demon turn; do not tell the real Demon their choice.",
   "guide.lunatic.host":
     "Wake the Lunatic and run the Demon's ability as if they were the Demon. The ability does nothing; tell the real Demon whom the Lunatic chose and what they were told.",
   "guide.lunatic.grimoire": "The Lunatic keeps a false Demon token and sees no real state.",
   "guide.lunatic.check": "Report the Lunatic's choice to the real Demon before they wake.",
   "guide.lunaticFirst.host":
-    "Mark the needed number of players at the table as the Lunatic's Minions and show the bluff card. The ability does nothing on the first night.",
+    "Show the required Minion tips and bluffs. If the shown Demon acts on the first night, simulate that attack too.",
   "guide.lunaticFirst.check":
-    "The Lunatic sees the chosen players as Minions; the first-night choice is not reported to the Demon.",
+    "Do not report the Minion tips. Report a simulated attack to the real Demon only if the Lunatic’s ability works.",
   referenceTitle: "Storyteller Reference",
   referenceNav: "Reference",
   referenceIntro: "All 90 characters: what the engine decides and what stays with the Storyteller.",
