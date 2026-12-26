@@ -2572,6 +2572,11 @@
       "name": "a failed write publishes only the save status and keeps the game"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a foreign incompatible draft cannot replace another tab's live table (#998)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a foreign incompatible draft cannot replace another tab's live table (#998)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a game saved after a mid-game seat reorder keeps that order through replay and undo (SYS-LIFECYCLE-02)",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a game saved after a mid-game seat reorder keeps that order through replay and undo (SYS-LIFECYCLE-02)"
@@ -2802,6 +2807,11 @@
       "name": "an imported own __proto__ key stays data and never changes the prototype"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::an incompatible draft remains protected through failed backup and explicit replacement retries (#998)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "an incompatible draft remains protected through failed backup and explicit replacement retries (#998)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::an invalid legacy save is backed up and the fresh game can be saved",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "an invalid legacy save is backed up and the fresh game can be saved"
@@ -2847,6 +2857,11 @@
       "name": "commands after a divergent loaded journal stay undoable across reload and export-import"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::compatible captured drafts and released journals still load from primary storage (#998)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "compatible captured drafts and released journals still load from primary storage (#998)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::damage reported by another window keeps the playable game, its export and its undo history",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "damage reported by another window keeps the playable game, its export and its undo history"
@@ -2855,6 +2870,11 @@
       "key": "src/application/store/create-game-store.test.ts::duplicate recovery follows external primaries, not ordinary storage errors (#893)",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "duplicate recovery follows external primaries, not ordinary storage errors (#893)"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::every incompatible committed draft is refused at startup without overwriting its primary (#998)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "every incompatible committed draft is refused at startup without overwriting its primary (#998)"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::export and import round-trip the canonical state and the journal",
@@ -2890,6 +2910,11 @@
       "key": "src/application/store/create-game-store.test.ts::no copy for malformed, divergent or later history and no recovery for ordinary saves (#893)",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "no copy for malformed, divergent or later history and no recovery for ordinary saves (#893)"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::non-string recorded ruleset identities cannot silently rebase a saved history (#998)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "non-string recorded ruleset identities cannot silently rebase a saved history (#998)"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::one dispatch executes one command draft and an idempotent retry executes none",
@@ -13742,6 +13767,11 @@
       "key": "scripts/browser-check.ts::import-dialog-rejection",
       "file": "scripts/browser-check.ts",
       "name": "import-dialog-rejection"
+    },
+    {
+      "key": "scripts/browser-check.ts::incompatible-draft-startup",
+      "file": "scripts/browser-check.ts",
+      "name": "incompatible-draft-startup"
     },
     {
       "key": "scripts/browser-check.ts::intel-notebook",

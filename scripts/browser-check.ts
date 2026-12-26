@@ -2780,6 +2780,7 @@ export const browserCases: BrowserCase[] = [
   { name: "marionette-first-night", run: marionetteFirstNight, focused: true },
   { name: "role-corrections", run: currentScriptRoleCorrections, focused: true },
   { name: "duplicate-save-recovery", run: duplicateSaveRecovery, focused: true },
+  { name: "incompatible-draft-startup", run: incompatibleDraftStartup, focused: true },
   { name: "malformed-nomination-import", run: malformedNominationImport, focused: true },
   { name: "madness-execution", run: madnessExecutionFromTable, focused: true },
   { name: "abnormal-ledger", run: abnormalLedgerNeedsAWake, focused: true },
@@ -3170,6 +3171,75 @@ async function malformedNominationImport() {
       "the original corrupt primary remains recoverable",
     );
     await tab.locator("[data-console]").waitFor({ state: "visible" });
+  } finally {
+    await reader.close();
+  }
+}
+
+// #998: the release refuses an unpublished ruleset at the browser storage
+// boundary just as it refuses an explicit file, and navigation is not consent
+// to overwrite the rejected game with the setup placeholder.
+async function incompatibleDraftStartup() {
+  const text = await readFile(
+    join(root, "src/core/engine/fixtures/draft-widow-source-loss-25-7-game.json"),
+    "utf8",
+  );
+  const value = JSON.parse(text);
+  const damaged = JSON.stringify(value.game ?? value);
+  const healthy = await readFile(
+    join(root, "fixtures/regression/v0.22.2-dreamer-imp.json"),
+    "utf8",
+  );
+  const reader = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    await reader.addInitScript(LANGUAGE_INIT.en!);
+    const tab = await reader.newPage();
+    const table = new URL("table", url).href;
+    const primary = () => tab.evaluate(() => localStorage.getItem("pg.game.v4"));
+    const recovered = () =>
+      tab.evaluate(
+        (raw) =>
+          Object.keys(localStorage).some(
+            (key) => key.startsWith("pg.game.broken.") && localStorage.getItem(key) === raw,
+          ),
+        damaged,
+      );
+    await tab.goto(table);
+    await tab.evaluate((raw) => localStorage.setItem("pg.game.v4", raw), damaged);
+    await tab.reload();
+    const warning = tab.locator("#storage-status:visible");
+    await warning.waitFor();
+    assert.match(await warning.innerText(), /saved journal cannot be replayed safely/);
+    await tab.locator("[data-console]").waitFor({ state: "visible" });
+    assert.equal(await tab.locator("[data-seat-role]:visible").count(), 0);
+    assert.equal(await primary(), damaged);
+    assert.equal(await recovered(), true);
+
+    // The fresh setup placeholder must not create a bag merely because the
+    // user visits the setup screen or reloads the tab.
+    await tab.goto(new URL("bag", url).href);
+    await tab.waitForSelector('[data-tab="manual"]');
+    await settled(tab);
+    assert.equal(await primary(), damaged);
+    await tab.reload();
+    await tab.waitForSelector('[data-tab="manual"]');
+    await settled(tab);
+    assert.equal(await primary(), damaged);
+    assert.equal(await recovered(), true);
+
+    await tab.goto(table);
+    await openTableMenu(tab);
+    await tab.locator('[data-act="import"]:visible').click();
+    await tab.locator("[data-import-text]").fill(healthy);
+    tab.once("dialog", (dialog) => dialog.accept());
+    await tab.locator('[data-act="apply-import"]').click();
+    await tab.locator("[data-import-text]").waitFor({ state: "detached" });
+    await tab.reload();
+    await tab.locator('[data-act="roster"]').waitFor();
+    assert.equal(await tab.locator("[data-seat-role]:visible").count(), 5);
+    assert.equal(await tab.locator("#storage-status").isVisible(), false);
+    assert.equal(JSON.parse((await primary())!).players["1"].roleId, "artist");
+    assert.equal(await recovered(), true, "explicit replacement retains the original backup");
   } finally {
     await reader.close();
   }
