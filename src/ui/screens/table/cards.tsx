@@ -21,6 +21,7 @@ import {
   moonchildSpyRegistrationAllowed,
   nominatorChoices,
   resurrectChoices,
+  requiresShabalothGrandmotherReturn,
   savantProjections,
   secretsProjection,
   seatProjection,
@@ -54,6 +55,7 @@ import {
   dayTinker,
   displayName,
   givenLabelKey,
+  hostOnlyInformation,
   guideForStep,
   infoText,
   localizeVars,
@@ -295,6 +297,11 @@ function StepCard({
       ) : role?.ability ? (
         <p className="m-0 mt-2 text-[13px] leading-relaxed text-muted">{role.ability}</p>
       ) : null}
+      {info.textKey === "note.bmr.lunaticReportSuppressed" ? (
+        <p className={ALERT} data-lunatic-report-suppressed role="status">
+          {t("note.bmr.lunaticReportSuppressed")}
+        </p>
+      ) : null}
       {step.deadTonight ? <p className={`${ALERT} text-danger`}>{t("ui.deadWake")}</p> : null}
       {derived.actorImpaired ? <p className={`${ALERT} text-danger`}>{t("ui.impaired")}</p> : null}
 
@@ -476,7 +483,7 @@ function StepCard({
               {t("given")}: {infoText(state, step, given, ports.roles.byId, t)}
             </p>
           ) : null}
-          {!needsSetup && !targetsIncomplete ? (
+          {!needsSetup && !targetsIncomplete && !hostOnlyInformation(info) ? (
             step.roleId === "spy" || step.roleId === "widow" ? (
               <div className="grid gap-1">
                 <button
@@ -918,7 +925,7 @@ function BmrOutcome({
   minDeaths: number;
   maxDeaths: number;
 }) {
-  const { state, drafts, ports } = view;
+  const { state, drafts, ports, actions } = view;
   const t = ports.strings.t;
   if (!step.bmr && !step.sv) return null;
   const dead = orderedPlayers(state).filter((player) => !player.alive);
@@ -1134,7 +1141,12 @@ function BmrOutcome({
             className="field"
             data-bmr-resurrect={key}
             value={chosenDeath}
-            onChange={(event) => drafts.putBmrResurrect(draftKey, event.target.value || null)}
+            onChange={(event) => {
+              drafts.putBmrResurrect(draftKey, event.target.value || null);
+              // Regurgitation changes health, protection and eligible deaths.
+              // Return to the recomputed defaults rather than a stale draft.
+              if (step.roleId === "shabaloth") drafts.dropBmrDeaths(draftKey);
+            }}
           >
             <option value="">{t("none")}</option>
             {resurrectChoices(state, step, drafts.targets.get(draftKey) || []).map((id) => {
@@ -1148,6 +1160,28 @@ function BmrOutcome({
             })}
           </select>
         </label>
+      ) : null}
+      {requiresShabalothGrandmotherReturn(state, step, chosenDeath) ? (
+        <button
+          type="button"
+          className="btn"
+          data-act="shabaloth-return-grandmother"
+          onClick={() => {
+            const result = actions.run({
+              type: "recordBmrOutcome",
+              payload: {
+                stepKey: key,
+                options: { resurrectId: chosenDeath },
+              },
+            });
+            if (result.status === "allowed") {
+              drafts.clearStep(draftKey);
+              actions.closeOverlay();
+            }
+          }}
+        >
+          {t("ui.returnGrandmother")}
+        </button>
       ) : null}
     </div>
   );

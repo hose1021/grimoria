@@ -48,6 +48,18 @@
         {
           "file": "src/core/roles/po/role.test.ts",
           "name": "an impaired Po's choice is recorded the same way: the next night still takes three players (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "charged Po resolves grandchild and Grandmother collateral before the Goon selection without marking Grandma twice (BMR-PO-01, BMR-GRANDMOTHER-01, BMR-GOON-01)"
         }
       ]
     }

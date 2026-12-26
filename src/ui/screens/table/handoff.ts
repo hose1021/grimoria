@@ -1,7 +1,11 @@
-import { barberPromptProjection, tableProjection } from "../../../application/read-models/table.ts";
+import {
+  barberPromptProjection,
+  stepProjection,
+  tableProjection,
+} from "../../../application/read-models/table.ts";
 import type { GameState } from "../../../core/model/types.ts";
 import { handoffSession } from "../player-projection.ts";
-import { cardRoleId } from "./helpers.ts";
+import { cardRoleId, hostOnlyInformation } from "./helpers.ts";
 
 export type PrivateOverlay = "player" | "info" | "grimoire" | "reveal" | "bluffs" | "barberPrompt";
 
@@ -69,6 +73,7 @@ export function privateContext(
   const { step, pendingDemonChange } = tableProjection(state);
   if (state.phase !== "night" || state.winner || pendingDemonChange || !step || step.key !== key)
     return null;
+  if (kind === "info" && hostOnlyInformation(stepProjection(state, step).info)) return null;
   if (kind === "grimoire" && step.roleId !== "spy" && step.roleId !== "widow") return null;
   return JSON.stringify([
     session,

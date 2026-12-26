@@ -8,6 +8,11 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- Resolve ordinary BMR Po and Shabaloth ordered attacks before applying a later working Goon choice, with the same protection and impairment sequence in host projection (#985).
+- Resolve Shabaloth regurgitation before attacks; a returned Grandmother learns a fresh child in a private wake before attacks resume. Refuse late standalone outcomes that could rewrite the attack (#988).
+- Resolve Grandmother collateral death at the actual Demon death, not a later scan, and restore fresh knowledge after Professor resurrection; keep the Storyteller’s allowed self-child choice and historical replay (#989).
+- Do not report an impaired Lunatic’s simulated choice or identity to the actual Demon; keep the private card and host-only warning separate. Earlier journals retain their outcomes; new commands use `tb-bmr-snv-2026-12-26.4` (#1008).
+
 - In Sects & Violets, after the Pit-Hag creates a Demon, the Storyteller controls deaths on both the existing and newly created Demon turns, including no deaths; a shared target has an explicit attack or Pit-Hag source (#991).
 
 - Keep long names and status badges contained on dense table labels, including 15-player mobile tables, without hiding seat controls or changing ordinary table structure (#999).

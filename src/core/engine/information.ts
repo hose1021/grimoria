@@ -70,7 +70,7 @@ import { roleModule } from "../roles/registry.ts";
 import type { RoleModule } from "../roles/types.ts";
 import type { InformationValue } from "../roles/ability.ts";
 import { resolveInformationCapability } from "./ability.ts";
-import { bmrInfoForStep } from "./bmr.ts";
+import { bmrInfoForStep, lunaticDemonInfoRecipient } from "./bmr.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { systemPorts } from "../model/ports.ts";
 import {
@@ -510,7 +510,7 @@ function rawInfoForStep(
       return {
         kind: "demon-info",
         bluffs: step.bluffs || [],
-        lunaticId: (step.lunaticId as string | null | undefined) ?? null,
+        lunaticId: lunaticDemonInfoRecipient(state, step, ports),
         // Old completed Minion info is historical; only supplement the
         // still-pending private Demon card without rewriting a recorded answer.
         marionetteId:

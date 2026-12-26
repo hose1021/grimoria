@@ -77,6 +77,11 @@ import { lifecycleGuard } from "./lifecycle.ts";
 import { manualCorrection } from "./corrections.ts";
 import {
   bmrFirstDeathReplacements,
+  defersBmrGoonAttack,
+  prepareShabalothRegurgitation,
+  prepareShabalothGrandmotherReturn,
+  requiresShabalothGrandmotherReturn,
+  usesOrdinaryShabalothRegurgitation,
   recordBmrOutcome,
   resurrectPlayer,
   unrecordedBmrDeath,
@@ -253,12 +258,20 @@ function completeNightStep(
     ...(payload.liveChoices === undefined ? {} : { liveChoices: payload.liveChoices }),
   };
   if (payload.given != null) options.given = payload.given;
-  const result = completeStep(state, payload.key, options, ports);
+  const regurgitationPrepared =
+    Boolean(step.bmr && step.roleId === "shabaloth" && payload.resurrectId) &&
+    usesOrdinaryShabalothRegurgitation(state, ports.rulesetVersion);
+  if (regurgitationPrepared) {
+    const revived = prepareShabalothRegurgitation(state, step, payload.resurrectId!, ports);
+    if (!revived.ok) return revived;
+  }
+  const deferGoon = defersBmrGoonAttack(state, step, options.targetIds ?? [], ports);
+  const result = completeStep(state, payload.key, options, ports, deferGoon);
   if (!result || result.ok === false) return result;
   if (step.bmr) {
     const deathIds = payload.deathIds || [];
     if (requiresBmrKillingOutcome(ports.rulesetVersion)) {
-      const missing = unrecordedBmrDeath(state, step, deathIds);
+      const missing = unrecordedBmrDeath(state, step, deathIds, undefined, ports);
       if (missing) {
         return {
           ok: false,
@@ -281,6 +294,7 @@ function completeNightStep(
       step.sv && payload.redirectId != null && resolvesSvMayorRedirect(ports.rulesetVersion);
     if (
       deathIds.length ||
+      deferGoon ||
       (step.bmr &&
         bmrFirstDeathReplacements(state, step, undefined, undefined, ports).length > 0) ||
       payload.resurrectId ||
@@ -308,6 +322,8 @@ function completeNightStep(
               resurrectId: payload.resurrectId || null,
             },
             ports,
+            deferGoon,
+            regurgitationPrepared,
           );
       if (!outcome.ok) return outcome;
     }
@@ -347,6 +363,13 @@ const COMMANDS = {
       const step = state.night.queue.find((candidate) => candidate.key === payload.key);
       const options = payload.options;
       const targetId = options?.targetIds?.[0];
+      if (
+        step?.bmr &&
+        step.roleId === "shabaloth" &&
+        (options?.resurrectId || step.regurgitatedGrandmotherId) &&
+        usesOrdinaryShabalothRegurgitation(state, ports.rulesetVersion)
+      )
+        return completeNightStep(state, { ...options, key: payload.key }, ports);
       if (
         resolvesSvMayorRedirect(ports.rulesetVersion) &&
         step?.sv &&
@@ -543,13 +566,51 @@ const COMMANDS = {
     apply: (state, payload, ports) => manualCorrection(state, payload.change, ports),
   },
   recordBmrOutcome: {
-    apply: (state, payload, ports) =>
-      recordBmrOutcome(
+    apply: (state, payload, ports) => {
+      const step = state.night.queue.find((s) => s.key === payload.stepKey);
+      if (
+        (step?.regurgitatedGrandmotherId || step?.regurgitationResolved) &&
+        usesOrdinaryShabalothRegurgitation(state, ports.rulesetVersion)
+      )
+        return {
+          ok: false,
+          errorCode: "error.51",
+          error: "Исход хода Шабалота с возвращённым игроком уже записан.",
+        };
+      if (
+        step?.roleId === "shabaloth" &&
+        step.bmr &&
+        payload.options?.resurrectId &&
+        usesOrdinaryShabalothRegurgitation(state, ports.rulesetVersion)
+      ) {
+        if (
+          !payload.options.deathIds?.length &&
+          requiresShabalothGrandmotherReturn(
+            state,
+            step,
+            payload.options.resurrectId,
+            ports.rulesetVersion,
+          )
+        ) {
+          const guard = lifecycleGuard(state, "recordBmrOutcome");
+          return (
+            guard ||
+            prepareShabalothGrandmotherReturn(state, step, payload.options.resurrectId, ports)
+          );
+        }
+        return {
+          ok: false,
+          errorCode: "error.51",
+          error: "Выберите возвращаемого игрока до атаки Шабалота.",
+        };
+      }
+      return recordBmrOutcome(
         state,
         payload.stepKey,
         payload.options as Parameters<typeof recordBmrOutcome>[2],
         ports,
-      ),
+      );
+    },
   },
   recordSvOutcome: {
     apply: (state, payload, ports) =>
