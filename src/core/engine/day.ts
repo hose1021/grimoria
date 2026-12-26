@@ -52,6 +52,7 @@ import {
 } from "./night.ts";
 import {
   enforcesSvCommandContracts,
+  enforcesVerifiedExecution,
   keepsLatestSavantVisit,
   perHolderJugglerDays,
   rejectsRegisteredDeadChoice,
@@ -1551,6 +1552,7 @@ export function executeByDecision(
   playerId: string,
   options: DayOptions = {},
   ports: CommandExecutionContext = systemPorts,
+  confirmedMadness = false,
 ) {
   const guard = lifecycleGuard(state, "executeByDecision");
   if (guard) return guard;
@@ -1558,6 +1560,16 @@ export function executeByDecision(
   // A madness execution during the day is the day's execution. Only a madness
   // execution at night is outside the day's single execution.
   const nightMadness = state.phase === "night" && cause === "madness";
+  // Only the verified madness-penalty path may execute during the night.
+  // A public execution command cannot invent a madness source.
+  if (nightMadness && enforcesVerifiedExecution(ports.rulesetVersion) && !confirmedMadness) {
+    return {
+      ok: false,
+      errorCode: "error.62",
+      error: "У игрока нет подтверждённого решения по безумию.",
+    };
+  }
+
   if (state.phase !== "day" && !nightMadness) {
     return { ok: false, errorCode: "error.7", error: "Сейчас не день." };
   }
@@ -1719,7 +1731,7 @@ export function applyMadnessPenalty(
   let death = null;
   const deaths: Death[] = [];
   if (penalty === "execute") {
-    const result = executeByDecision(state, playerId, { cause: "madness" }, ports);
+    const result = executeByDecision(state, playerId, { cause: "madness" }, ports, true);
     if (result.ok === false) return result;
     death = result.death || null;
     if (death) deaths.push(death);
@@ -1805,6 +1817,28 @@ export function endDay(state: GameState, ports: CommandExecutionContext = system
       error: "Проверьте безумие у игроков: " + madnessDue.length + ".",
       info: { playerIds: madnessDue.map((effect) => effect.targetId).filter(Boolean) },
     };
+  }
+
+  if (enforcesVerifiedExecution(ports.rulesetVersion) && !state.day.execution) {
+    // Physical-table vote counts can still be recorded without a structured
+    // ballot. But an actual nomination ledger cannot be silently abandoned:
+    // finish or cancel a pending nomination, then execute its unique qualified
+    // leader (or explicitly correct/recount the recorded vote).
+    if (state.day.nominations.some((nomination) => !nomination.recorded)) {
+      return {
+        ok: false,
+        errorCode: "error.pending-nomination",
+        error: "Завершите или отмените незавершённую номинацию.",
+      };
+    }
+    const decision = leader(state);
+    if (decision.nomination && !decision.belowThreshold && !decision.tie) {
+      return {
+        ok: false,
+        errorCode: "error.qualified-nomination",
+        error: "Запишите казнь победителя голосования или исправьте голоса.",
+      };
+    }
   }
 
   if (

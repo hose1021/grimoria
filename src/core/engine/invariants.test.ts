@@ -619,7 +619,7 @@ test("replaying the recorded journal reproduces the state, undo plus replay stay
     run({
       id: "complete-" + step.key,
       type: "completeNightStep",
-      payload: { key: step.key, targetIds, given },
+      payload: { key: step.key, targetIds, ...(info.needsChoice ? { given } : {}) },
       at: "2026-01-01T20:06:00.000Z",
     });
   }

@@ -2899,6 +2899,11 @@ export const browserCases: BrowserCase[] = [
   { name: "notes-debounce", run: notesDebounce, focused: true },
   { name: "secrets-checks", run: secretsChecks, focused: true },
   { name: "corrections", run: correctionSurface, focused: true },
+  {
+    name: "sober-information-after-correction",
+    run: soberInformationAfterCorrection,
+    focused: true,
+  },
   { name: "pacifist-survival", run: pacifistSurvivalControl, focused: true },
   { name: "day-reset", run: dayChangeClearsExecutionDrafts, focused: true },
   { name: "lunatic-setup", run: lunaticSetupControls, focused: true },
@@ -4334,9 +4339,28 @@ async function tableHandoffReplacement() {
       store.replaceState(next);
     }, roleId);
     await page.locator('[data-act="complete"]').click();
-    await page
-      .locator(roleId === "chef" ? '[data-act="show-info"]' : '[data-act="show-grimoire"]')
-      .click();
+    if (roleId === "chef") {
+      // The 15-seat fixture has a healthy Spy. The Chef's permitted counts
+      // depend on registration; no private card may open until the host chooses.
+      const information = await page.evaluate(async () => {
+        const { engine, store } = await window.PG_MODULES();
+        return engine.infoForStep(store.state, engine.currentStep(store.state)!);
+      });
+      assert.equal(information.kind, "number");
+      assert.equal(information.needsChoice, true);
+      const values = (information.options ?? []).filter((value) => typeof value === "number");
+      assert.ok(values.length > 1, "the Chef has multiple lawful registration counts");
+      const show = page.locator('[data-act="show-info"]');
+      assert.equal(await show.isDisabled(), true, "unselected information stays private");
+      await page.locator('[data-given-kind="number"]').selectOption(String(values[0]));
+      assert.equal(await show.isEnabled(), true, "a lawful choice unlocks the card");
+      await show.click();
+      const answer = page.locator("[data-player-card-text]");
+      await answer.waitFor();
+      assert.match(await answer.innerText(), new RegExp("\\b" + values[0] + "\\b"));
+    } else {
+      await page.locator('[data-act="show-grimoire"]').click();
+    }
     await advanceFixtureStep();
     await returnCoveredDevice();
   }
@@ -7145,7 +7169,7 @@ async function alVsAlSurfacesHelp() {
 async function alHadikhiaChoices() {
   await page.setViewportSize({ width: 390, height: 844 });
   const seeded = await page.evaluate(async () => {
-    const { store } = await window.PG_MODULES();
+    const { store, engine } = await window.PG_MODULES();
     const script = {
       id: "carousel-alhadikhia-browser",
       name: "Carousel Al-Hadikhia",
@@ -7181,8 +7205,14 @@ async function alHadikhiaChoices() {
       if (step.done || step.skipped) continue;
       const payload: Record<string, unknown> = { key: step.key };
       if (step.roleId === "poisoner") payload.targetIds = ["2"];
-      else if (step.roleId === "chef" || step.roleId === "empath")
-        payload.given = { kind: "number", value: 0 };
+      else if (
+        (step.roleId === "chef" || step.roleId === "empath") &&
+        engine.infoForStep(store.state, step).needsChoice
+      )
+        payload.given = {
+          kind: "number",
+          value: engine.infoForStep(store.state, step).options?.[0],
+        };
       const done = store.dispatch({ type: "completeNightStep", payload });
       if (done.status !== "allowed") return { error: "step " + (step.roleId || step.system), done };
     }
@@ -7197,8 +7227,10 @@ async function alHadikhiaChoices() {
       if (!step || step.roleId === "alhadikhia") break;
       const payload: Record<string, unknown> = { key: step.key };
       if (step.roleId === "poisoner") payload.targetIds = ["3"];
-      else if (step.roleId === "empath") payload.given = { kind: "number", value: 0 };
-      else return { error: "unexpected night step " + (step.roleId || step.system), step };
+      else if (step.roleId === "empath") {
+        const info = engine.infoForStep(store.state, step);
+        if (info.needsChoice) payload.given = { kind: "number", value: info.options?.[0] };
+      } else return { error: "unexpected night step " + (step.roleId || step.system), step };
       const done = store.dispatch({ type: "completeNightStep", payload });
       if (done.status !== "allowed") return { error: "night two", done };
     }
@@ -7251,7 +7283,7 @@ async function alHadikhiaChoices() {
 async function harpyMadness() {
   await page.setViewportSize({ width: 390, height: 844 });
   const seeded = await page.evaluate(async () => {
-    const { store } = await window.PG_MODULES();
+    const { store, engine } = await window.PG_MODULES();
     const script = {
       id: "carousel-harpy-browser",
       name: "Carousel Harpy",
@@ -7290,8 +7322,14 @@ async function harpyMadness() {
       const payload: Record<string, unknown> = { key: step.key };
       if (step.roleId === "harpy") payload.targetIds = ["2", "3"];
       else if (step.roleId === "imp") payload.targetIds = ["4"];
-      else if (step.roleId === "chef" || step.roleId === "empath")
-        payload.given = { kind: "number", value: 0 };
+      else if (
+        (step.roleId === "chef" || step.roleId === "empath") &&
+        engine.infoForStep(store.state, step).needsChoice
+      )
+        payload.given = {
+          kind: "number",
+          value: engine.infoForStep(store.state, step).options?.[0],
+        };
       const done = store.dispatch({ type: "completeNightStep", payload });
       if (done.status !== "allowed") return { error: "step " + (step.roleId || step.system), done };
     }
@@ -7356,7 +7394,7 @@ async function harpyMadness() {
 async function alsaahirGuess() {
   await page.setViewportSize({ width: 390, height: 844 });
   const seeded = await page.evaluate(async () => {
-    const { store } = await window.PG_MODULES();
+    const { store, engine } = await window.PG_MODULES();
     const script = {
       id: "carousel-alsaahir-browser",
       name: "Carousel Alsaahir",
@@ -7393,8 +7431,14 @@ async function alsaahirGuess() {
       const payload: Record<string, unknown> = { key: step.key };
       if (step.roleId === "poisoner") payload.targetIds = ["2"];
       else if (step.roleId === "imp") payload.targetIds = ["3"];
-      else if (step.roleId === "chef" || step.roleId === "empath")
-        payload.given = { kind: "number", value: 0 };
+      else if (
+        (step.roleId === "chef" || step.roleId === "empath") &&
+        engine.infoForStep(store.state, step).needsChoice
+      )
+        payload.given = {
+          kind: "number",
+          value: engine.infoForStep(store.state, step).options?.[0],
+        };
       const done = store.dispatch({ type: "completeNightStep", payload });
       if (done.status !== "allowed") return { error: "step " + (step.roleId || step.system), done };
     }
@@ -9304,6 +9348,85 @@ async function dayChangeClearsExecutionDrafts() {
     true,
     "the previous execution target is cleared",
   );
+}
+
+// #986: a poisoned answer must not survive a correction restoring a healthy ability.
+async function soberInformationAfterCorrection() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/bag");
+  const seeded = await page.evaluate(async () => {
+    const { store, engine, scripts } = await window.PG_MODULES();
+    const assignment = { "1": "chef", "2": "empath", "3": "monk", "4": "poisoner", "5": "imp" };
+    const setup = store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: {
+          script: scripts.troubleBrewingScript(),
+          phase: "setup",
+          count: 5,
+          resetRoster: true,
+          roles: Object.values(assignment),
+          bluffs: [],
+        },
+      },
+    });
+    if (setup.status !== "allowed") return { error: JSON.stringify(setup) };
+    const started = store.dispatch({ type: "startGame", payload: { options: { assignment } } });
+    if (started.status !== "allowed") return { error: JSON.stringify(started) };
+    for (const role of ["poisoner", "chef"]) {
+      const step = engine.currentStep(store.state);
+      if (!step || step.roleId !== role) return { error: "unexpected step " + step?.roleId };
+      const done = store.dispatch({
+        type: "completeNightStep",
+        payload: { key: step.key, ...(role === "poisoner" ? { targetIds: ["2"] } : {}) },
+      });
+      if (done.status !== "allowed") return { error: JSON.stringify(done) };
+    }
+    return {
+      poisonId: store.state.effects.find((e) => e.kind === "poison" && e.targetId === "2")?.id,
+    };
+  });
+  assert.ok(seeded.poisonId, JSON.stringify(seeded));
+  await route("/table");
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-given-kind="number"]').selectOption("2");
+  await page.locator("[data-info-template]").fill("2");
+  await page.locator('[data-act="show-template"]').click();
+  await page.locator("[data-player-card-text]").waitFor();
+  assert.equal(await page.locator("[data-player-card-text]").innerText(), "2");
+  await hideAndReturnToHost();
+  await escapeAndReturnToHost();
+  await settled();
+  await page.locator('[data-seat-open="2"]').click();
+  await page.locator('[data-correct="kind"]').selectOption("effect");
+  await page.locator('[data-correct="effect"]').selectOption(seeded.poisonId!);
+  await page.locator('[data-correct="reason"]').fill("Wrong poison");
+  await page.locator('[data-act="apply-correction"]').click();
+  await page.waitForFunction(async () => {
+    const { store } = await window.PG_MODULES();
+    return store.state.effects.some(
+      (e) => e.kind === "poison" && e.targetId === "2" && e.active === false,
+    );
+  });
+  await page.locator('[data-act="complete"]').click();
+  assert.equal(await page.locator("[data-info-template]").count(), 0);
+  await page.locator('[data-act="show-info"]').click();
+  const answer = page.locator("[data-player-card-text]");
+  await answer.waitFor();
+  assert.match(await answer.innerText(), /\b0\b/);
+  assert.doesNotMatch(await answer.innerText(), /\b2\b/);
+  await hideAndReturnToHost();
+  await page.locator('[data-act="step-confirm"]').click();
+  const recorded = await page.evaluate(async () => {
+    const { store, engine } = await window.PG_MODULES();
+    const step = store.state.night.queue.find((s) => s.roleId === "empath");
+    return {
+      done: step?.done,
+      value: step?.given?.value,
+      replay: engine.replay(store.state.journal).ok,
+    };
+  });
+  assert.deepEqual(recorded, { done: true, value: 0, replay: true });
 }
 
 async function correctionSurface() {

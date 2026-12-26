@@ -277,11 +277,13 @@ function completeNightThroughJournal(
       run("completeNightStep", { key: step.key, targetIds: [options.poisonTarget ?? "2"] });
     else if (step.roleId === "imp" && options.demonTarget)
       run("completeNightStep", { key: step.key, targetIds: [options.demonTarget] });
-    else if (step.roleId === "chef" || step.roleId === "empath")
-      run("completeNightStep", { key: step.key, given: { kind: "number", value: 0 } });
-    else if (step.infoKind === "number")
-      run("completeNightStep", { key: step.key, given: { kind: "number", value: 0 } });
-    else run("completeNightStep", { key: step.key });
+    else if (step.infoKind === "number") {
+      const info = infoForStep(state, step);
+      run("completeNightStep", {
+        key: step.key,
+        ...(info.needsChoice ? { given: { kind: "number", value: info.options?.[0] } } : {}),
+      });
+    } else run("completeNightStep", { key: step.key });
   }
 }
 

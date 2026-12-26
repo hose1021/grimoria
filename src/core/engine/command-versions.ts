@@ -307,17 +307,36 @@ export const REVOLUTIONARY_RULESET_VERSION = "tb-bmr-snv-2026-12-25.22";
 export const ACQUIRED_WIDOW_RULESET_VERSION = "tb-bmr-snv-2026-12-25.23";
 /** Ordinary BMR: resolve the first-death replacement even when no actual death is marked. */
 export const BMR_FIRST_DEATH_RULESET_VERSION = "tb-bmr-snv-2026-12-26.1";
-export const RULESET_VERSION = BMR_FIRST_DEATH_RULESET_VERSION;
+export const SOBER_INFORMATION_RULESET_VERSION = "tb-bmr-snv-2026-12-26.2";
+export const RULESET_VERSION = SOBER_INFORMATION_RULESET_VERSION;
+
+/** Strict information, day execution and Mayor redirection for this cumulative identity. */
+export function enforcesSoberInformation(version: string | undefined): boolean {
+  return version == null || version === SOBER_INFORMATION_RULESET_VERSION;
+}
+
+export function enforcesVerifiedExecution(version: string | undefined): boolean {
+  return version == null || version === SOBER_INFORMATION_RULESET_VERSION;
+}
+
+export function validatesMayorRedirectTarget(version: string | undefined): boolean {
+  return version == null || version === SOBER_INFORMATION_RULESET_VERSION;
+}
 
 export function resolvesBmrFirstDeath(version: string | undefined): boolean {
-  return version == null || version === BMR_FIRST_DEATH_RULESET_VERSION;
+  return (
+    version == null ||
+    version === BMR_FIRST_DEATH_RULESET_VERSION ||
+    version === SOBER_INFORMATION_RULESET_VERSION
+  );
 }
 
 export function wakesAcquiredWidow(version: string | undefined): boolean {
   return (
     version == null ||
     version === ACQUIRED_WIDOW_RULESET_VERSION ||
-    version === BMR_FIRST_DEATH_RULESET_VERSION
+    version === BMR_FIRST_DEATH_RULESET_VERSION ||
+    version === SOBER_INFORMATION_RULESET_VERSION
   );
 }
 
@@ -326,7 +345,8 @@ export function supportsRevolutionary(version: string | undefined): boolean {
     version == null ||
     version === REVOLUTIONARY_RULESET_VERSION ||
     version === ACQUIRED_WIDOW_RULESET_VERSION ||
-    version === BMR_FIRST_DEATH_RULESET_VERSION
+    version === BMR_FIRST_DEATH_RULESET_VERSION ||
+    version === SOBER_INFORMATION_RULESET_VERSION
   );
 }
 
@@ -336,7 +356,8 @@ export function clearsWidowPoisonOnAbilityLoss(version: string | undefined): boo
     version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
     version === REVOLUTIONARY_RULESET_VERSION ||
     version === ACQUIRED_WIDOW_RULESET_VERSION ||
-    version === BMR_FIRST_DEATH_RULESET_VERSION
+    version === BMR_FIRST_DEATH_RULESET_VERSION ||
+    version === SOBER_INFORMATION_RULESET_VERSION
   );
 }
 
@@ -347,7 +368,8 @@ export function preservesFabled(version: string | undefined): boolean {
     version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
     version === REVOLUTIONARY_RULESET_VERSION ||
     version === ACQUIRED_WIDOW_RULESET_VERSION ||
-    version === BMR_FIRST_DEATH_RULESET_VERSION
+    version === BMR_FIRST_DEATH_RULESET_VERSION ||
+    version === SOBER_INFORMATION_RULESET_VERSION
   );
 }
 
@@ -359,7 +381,8 @@ export function usesCannibalAlignment(version: string | undefined): boolean {
     version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
     version === REVOLUTIONARY_RULESET_VERSION ||
     version === ACQUIRED_WIDOW_RULESET_VERSION ||
-    version === BMR_FIRST_DEATH_RULESET_VERSION
+    version === BMR_FIRST_DEATH_RULESET_VERSION ||
+    version === SOBER_INFORMATION_RULESET_VERSION
   );
 }
 
@@ -372,7 +395,8 @@ export function suppressesWidowSelfPoisonNotice(version: string | undefined): bo
     version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
     version === REVOLUTIONARY_RULESET_VERSION ||
     version === ACQUIRED_WIDOW_RULESET_VERSION ||
-    version === BMR_FIRST_DEATH_RULESET_VERSION
+    version === BMR_FIRST_DEATH_RULESET_VERSION ||
+    version === SOBER_INFORMATION_RULESET_VERSION
   );
 }
 
@@ -386,7 +410,8 @@ export function requiresGoblinNomination(version: string | undefined): boolean {
     version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
     version === REVOLUTIONARY_RULESET_VERSION ||
     version === ACQUIRED_WIDOW_RULESET_VERSION ||
-    version === BMR_FIRST_DEATH_RULESET_VERSION
+    version === BMR_FIRST_DEATH_RULESET_VERSION ||
+    version === SOBER_INFORMATION_RULESET_VERSION
   );
 }
 
@@ -401,7 +426,8 @@ export function requiresLilMonstaMarionetteNeighbor(version: string | undefined)
     version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
     version === REVOLUTIONARY_RULESET_VERSION ||
     version === ACQUIRED_WIDOW_RULESET_VERSION ||
-    version === BMR_FIRST_DEATH_RULESET_VERSION
+    version === BMR_FIRST_DEATH_RULESET_VERSION ||
+    version === SOBER_INFORMATION_RULESET_VERSION
   );
 }
 
@@ -418,7 +444,8 @@ export function refusesLilMonstaHolderSkip(version: string | undefined): boolean
     version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
     version === REVOLUTIONARY_RULESET_VERSION ||
     version === ACQUIRED_WIDOW_RULESET_VERSION ||
-    version === BMR_FIRST_DEATH_RULESET_VERSION
+    version === BMR_FIRST_DEATH_RULESET_VERSION ||
+    version === SOBER_INFORMATION_RULESET_VERSION
   );
 }
 
@@ -435,7 +462,8 @@ export function requiresCreatedDemonSource(version: string | undefined): boolean
     version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
     version === REVOLUTIONARY_RULESET_VERSION ||
     version === ACQUIRED_WIDOW_RULESET_VERSION ||
-    version === BMR_FIRST_DEATH_RULESET_VERSION
+    version === BMR_FIRST_DEATH_RULESET_VERSION ||
+    version === SOBER_INFORMATION_RULESET_VERSION
   );
 }
 
@@ -453,7 +481,8 @@ export function filtersBalloonistAnswers(version: string | undefined): boolean {
     version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
     version === REVOLUTIONARY_RULESET_VERSION ||
     version === ACQUIRED_WIDOW_RULESET_VERSION ||
-    version === BMR_FIRST_DEATH_RULESET_VERSION
+    version === BMR_FIRST_DEATH_RULESET_VERSION ||
+    version === SOBER_INFORMATION_RULESET_VERSION
   );
 }
 
@@ -472,7 +501,8 @@ export function attributesPitHagDeaths(version: string | undefined): boolean {
     version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
     version === REVOLUTIONARY_RULESET_VERSION ||
     version === ACQUIRED_WIDOW_RULESET_VERSION ||
-    version === BMR_FIRST_DEATH_RULESET_VERSION
+    version === BMR_FIRST_DEATH_RULESET_VERSION ||
+    version === SOBER_INFORMATION_RULESET_VERSION
   );
 }
 
@@ -492,7 +522,8 @@ export function usesMixedReplacementOrder(version: string | undefined): boolean 
     version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
     version === REVOLUTIONARY_RULESET_VERSION ||
     version === ACQUIRED_WIDOW_RULESET_VERSION ||
-    version === BMR_FIRST_DEATH_RULESET_VERSION
+    version === BMR_FIRST_DEATH_RULESET_VERSION ||
+    version === SOBER_INFORMATION_RULESET_VERSION
   );
 }
 
@@ -513,7 +544,8 @@ export function filtersBountyHunterAnswers(version: string | undefined): boolean
     version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
     version === REVOLUTIONARY_RULESET_VERSION ||
     version === ACQUIRED_WIDOW_RULESET_VERSION ||
-    version === BMR_FIRST_DEATH_RULESET_VERSION
+    version === BMR_FIRST_DEATH_RULESET_VERSION ||
+    version === SOBER_INFORMATION_RULESET_VERSION
   );
 }
 
@@ -540,7 +572,8 @@ export function suppressesImpairedAlHadikhia(version: string | undefined): boole
     version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
     version === REVOLUTIONARY_RULESET_VERSION ||
     version === ACQUIRED_WIDOW_RULESET_VERSION ||
-    version === BMR_FIRST_DEATH_RULESET_VERSION
+    version === BMR_FIRST_DEATH_RULESET_VERSION ||
+    version === SOBER_INFORMATION_RULESET_VERSION
   );
 }
 
@@ -566,7 +599,8 @@ export function protectsFromDemonHarm(version: string | undefined): boolean {
     version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
     version === REVOLUTIONARY_RULESET_VERSION ||
     version === ACQUIRED_WIDOW_RULESET_VERSION ||
-    version === BMR_FIRST_DEATH_RULESET_VERSION
+    version === BMR_FIRST_DEATH_RULESET_VERSION ||
+    version === SOBER_INFORMATION_RULESET_VERSION
   );
 }
 
@@ -591,7 +625,8 @@ export function keepsMonkProtectedVigormortisChoices(version: string | undefined
     version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
     version === REVOLUTIONARY_RULESET_VERSION ||
     version === ACQUIRED_WIDOW_RULESET_VERSION ||
-    version === BMR_FIRST_DEATH_RULESET_VERSION
+    version === BMR_FIRST_DEATH_RULESET_VERSION ||
+    version === SOBER_INFORMATION_RULESET_VERSION
   );
 }
 
@@ -615,7 +650,8 @@ export function reconcilesProtectedPukkaPoison(version: string | undefined): boo
     version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
     version === REVOLUTIONARY_RULESET_VERSION ||
     version === ACQUIRED_WIDOW_RULESET_VERSION ||
-    version === BMR_FIRST_DEATH_RULESET_VERSION
+    version === BMR_FIRST_DEATH_RULESET_VERSION ||
+    version === SOBER_INFORMATION_RULESET_VERSION
   );
 }
 
@@ -642,7 +678,8 @@ export function harpyMadness(version: string | undefined): boolean {
     version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
     version === REVOLUTIONARY_RULESET_VERSION ||
     version === ACQUIRED_WIDOW_RULESET_VERSION ||
-    version === BMR_FIRST_DEATH_RULESET_VERSION
+    version === BMR_FIRST_DEATH_RULESET_VERSION ||
+    version === SOBER_INFORMATION_RULESET_VERSION
   );
 }
 
@@ -675,7 +712,8 @@ export function falsifiesForeignVortoxInfo(version: string | undefined): boolean
     version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
     version === REVOLUTIONARY_RULESET_VERSION ||
     version === ACQUIRED_WIDOW_RULESET_VERSION ||
-    version === BMR_FIRST_DEATH_RULESET_VERSION
+    version === BMR_FIRST_DEATH_RULESET_VERSION ||
+    version === SOBER_INFORMATION_RULESET_VERSION
   );
 }
 
@@ -704,7 +742,8 @@ export function includesNightInWitchEffectId(version: string | undefined): boole
     version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
     version === REVOLUTIONARY_RULESET_VERSION ||
     version === ACQUIRED_WIDOW_RULESET_VERSION ||
-    version === BMR_FIRST_DEATH_RULESET_VERSION
+    version === BMR_FIRST_DEATH_RULESET_VERSION ||
+    version === SOBER_INFORMATION_RULESET_VERSION
   );
 }
 
@@ -736,7 +775,8 @@ export function requiresGamblerRegistration(version: string | undefined): boolea
     version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
     version === REVOLUTIONARY_RULESET_VERSION ||
     version === ACQUIRED_WIDOW_RULESET_VERSION ||
-    version === BMR_FIRST_DEATH_RULESET_VERSION
+    version === BMR_FIRST_DEATH_RULESET_VERSION ||
+    version === SOBER_INFORMATION_RULESET_VERSION
   );
 }
 
@@ -766,7 +806,8 @@ export function resolvesMinstrelExecutionCycle(version: string | undefined): boo
     version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
     version === REVOLUTIONARY_RULESET_VERSION ||
     version === ACQUIRED_WIDOW_RULESET_VERSION ||
-    version === BMR_FIRST_DEATH_RULESET_VERSION
+    version === BMR_FIRST_DEATH_RULESET_VERSION ||
+    version === SOBER_INFORMATION_RULESET_VERSION
   );
 }
 
@@ -798,7 +839,8 @@ export function triggersBorrowedMinstrel(version: string | undefined): boolean {
     version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
     version === REVOLUTIONARY_RULESET_VERSION ||
     version === ACQUIRED_WIDOW_RULESET_VERSION ||
-    version === BMR_FIRST_DEATH_RULESET_VERSION
+    version === BMR_FIRST_DEATH_RULESET_VERSION ||
+    version === SOBER_INFORMATION_RULESET_VERSION
   );
 }
 
@@ -834,7 +876,8 @@ export function perHolderJugglerDays(version: string | undefined): boolean {
     version === WIDOW_SOURCE_LOSS_RULESET_VERSION ||
     version === REVOLUTIONARY_RULESET_VERSION ||
     version === ACQUIRED_WIDOW_RULESET_VERSION ||
-    version === BMR_FIRST_DEATH_RULESET_VERSION
+    version === BMR_FIRST_DEATH_RULESET_VERSION ||
+    version === SOBER_INFORMATION_RULESET_VERSION
   );
 }
 
@@ -910,6 +953,7 @@ function usesIntegratedRules(version: string | undefined): boolean {
     version === REVOLUTIONARY_RULESET_VERSION ||
     version === ACQUIRED_WIDOW_RULESET_VERSION ||
     version === BMR_FIRST_DEATH_RULESET_VERSION ||
+    version === SOBER_INFORMATION_RULESET_VERSION ||
     (version != null && comparesSeamstressRegistrations(version))
   );
 }
@@ -1026,6 +1070,7 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   REVOLUTIONARY_RULESET_VERSION,
   ACQUIRED_WIDOW_RULESET_VERSION,
   BMR_FIRST_DEATH_RULESET_VERSION,
+  SOBER_INFORMATION_RULESET_VERSION,
 ]);
 
 /** Whether a command recorded under this version answers a zero held for any role. */

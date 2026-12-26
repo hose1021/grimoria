@@ -346,6 +346,11 @@
       "version": "tb-bmr-snv-2026-12-26.1",
       "releasedSave": false,
       "release": null
+    },
+    {
+      "version": "tb-bmr-snv-2026-12-26.2",
+      "releasedSave": false,
+      "release": null
     }
   ]
 }

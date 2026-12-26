@@ -531,7 +531,7 @@ function StepCard({
                 className="btn"
                 type="button"
                 data-act="show-info"
-                disabled={falsePlayer && !given}
+                disabled={Boolean((falsePlayer || info.needsChoice) && !given)}
                 data-key={key}
                 onClick={() => actions.openInfo(key)}
               >
