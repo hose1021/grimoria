@@ -11,6 +11,7 @@ import {
 import {
   HARPY_MADNESS_RULESET_VERSION,
   RULESET_VERSION,
+  SUPPORTED_RULESET_VERSIONS,
   SV_COMMAND_CONTRACTS_RULESET_VERSION,
 } from "./command-versions.ts";
 import { isHistoricalIntro, legacyMarionetteQueue, replay } from "./replay.ts";
@@ -274,6 +275,29 @@ export function importPlayableGame(
     }
   }
   return imported;
+}
+
+/**
+ * Browser storage normally accepts a supported legacy snapshot with an
+ * unreproducible journal as read-only history. A retired/unknown version and
+ * the ambiguous .11 draft are different: accepting either would silently
+ * continue play under a ruleset that cannot reconstruct the saved commands.
+ * Apply the same strict replay decision used by the explicit import boundary.
+ */
+export function startupJournalIntegrity(state: GameState): string | null {
+  const needsProof = (state.journal?.entries || []).some((entry) => {
+    // Runtime JSON is not constrained by JournalEntry's declared string type.
+    // Only the legacy implicit (null/absent) identity is exempt from proof.
+    const version: unknown = entry.rulesetVersion;
+    return (
+      version !== null &&
+      version !== undefined &&
+      (typeof version !== "string" ||
+        version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
+        !SUPPORTED_RULESET_VERSIONS.has(version))
+    );
+  });
+  return needsProof ? journalIntegrity(state) : null;
 }
 
 /**
