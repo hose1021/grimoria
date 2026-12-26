@@ -148,6 +148,14 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Demon's empty public outcome recorded under the earlier ruleset keeps its outcome and replays (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/pithag-all-demon-outcomes.test.ts",
+          "name": "ordinary Pit-Hag Demon creation makes both Demon outcomes arbitrary but retains existing wake (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/pithag-all-demon-outcomes.test.ts",
+          "name": "Vigormortis only retains and poisons its actual attacked Minion, not Pit-Hag discretionary deaths (SNV-VIGORMORTIS-05)"
         }
       ]
     }

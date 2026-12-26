@@ -397,8 +397,8 @@ export function stepProjection(
   // A Sects & Violets Demon kills the player it chose (Fang Gu r3320). Only
   // the chosen targets are legal, a living unprotected target must die, and an
   // impaired or dead-target night may record no death.
-  // A newly created Demon's optional wake is the exception: the Pit-Hag
-  // lets the host decide who dies, including nobody (Pit-Hag r3326).
+  // On the creation night the Pit-Hag lets the host decide who dies,
+  // including nobody, on both Demon turns (Pit-Hag r3326).
   const svDemon = Boolean(step.sv && !step.arbitraryDeaths && DEMON_ROLES.has(step.roleId || ""));
   const chosen = svDemon ? [...new Set(targetIds.map(String))] : [];
   const target = chosen[0] ? playerById(state, chosen[0]) : null;

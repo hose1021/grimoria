@@ -132,6 +132,26 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Demon's empty public outcome recorded under the earlier ruleset keeps its outcome and replays (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/pithag-all-demon-outcomes.test.ts",
+          "name": "ordinary Pit-Hag Demon creation makes both Demon outcomes arbitrary but retains existing wake (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/pithag-all-demon-outcomes.test.ts",
+          "name": "original Demon coincident marked death requires explicit source and only its attack wakes Sage (SNV-SAGE-01)"
+        },
+        {
+          "file": "src/core/engine/pithag-all-demon-outcomes.test.ts",
+          "name": "original Demon may mark a different victim as a Pit-Hag death while the attack target survives"
+        },
+        {
+          "file": "src/core/engine/pithag-all-demon-outcomes.test.ts",
+          "name": "Pit-Hag no-effect cannot enable arbitrary original Demon outcomes"
+        },
+        {
+          "file": "src/core/engine/pithag-all-demon-outcomes.test.ts",
+          "name": "published earlier Pit-Hag journals preserve the original mandatory Demon death"
         }
       ]
     }

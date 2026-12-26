@@ -103,7 +103,7 @@
     "bmr": 4,
     "snv": 1,
     "releasedRulesetVersions": 7,
-    "rulesetVersionsRequired": 70
+    "rulesetVersionsRequired": 71
   },
   "rulesetVersions": "fixtures/persistence/ruleset-versions.json"
 }

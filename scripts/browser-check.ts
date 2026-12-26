@@ -10364,8 +10364,14 @@ async function chefRegistrationIsLabelled() {
 // that same seat changes both the source in the journal and the wake queue.
 async function createdDemonSource() {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const source of ["discretion", "attack"] as const) {
-    const seeded = await page.evaluate(async () => {
+  for (const [original, source] of [
+    [false, "discretion"],
+    [false, "attack"],
+    [true, "discretion"],
+    [true, "attack"],
+    [true, "none"],
+  ] as const) {
+    const seeded = await page.evaluate(async (original: boolean) => {
       const { model, engine, store, rules } = await window.PG_MODULES();
       const roles = [
         "clockmaker",
@@ -10410,15 +10416,18 @@ async function createdDemonSource() {
         if (!engine.completeStep(game, engine.currentStep(game)!.key, {}).ok) return false;
       }
       // The original Fang Gu's unrelated turn has no bearing on the new Demon's source.
-      if (engine.currentStep(game)?.roleId === "fanggu")
+      if (!original && engine.currentStep(game)?.roleId === "fanggu")
         window.fixtureSkip(engine, game, engine.currentStep(game)!.key);
-      if (engine.currentStep(game)?.roleId !== "nodashii" || engine.isImpaired(game, "5"))
+      if (
+        engine.currentStep(game)?.roleId !== (original ? "fanggu" : "nodashii") ||
+        engine.isImpaired(game, "5")
+      )
         return false;
       const result = store.replaceState(game);
       dispatchEvent(new PopStateEvent("popstate"));
       return result.ok;
-    });
-    assert.equal(seeded, true, "seed optional wake");
+    }, original);
+    assert.equal(seeded, true, "seed selected Demon wake");
     await settled();
     await route("/table");
     await page.locator('[data-target][data-id="5"]').click();
@@ -10427,6 +10436,26 @@ async function createdDemonSource() {
     const confirm = page.locator('[data-act="step-confirm"]');
     const buttons = page.locator("[data-death-source]");
     assert.equal(await buttons.count(), 0);
+    if (source === "none") {
+      assert.equal(await confirm.isDisabled(), false, "the original Demon may record no death");
+      await confirm.click();
+      await settled();
+      const outcome = await page.evaluate(async () => {
+        const { engine, store } = await window.PG_MODULES();
+        const state = store.state;
+        const r = engine.replay(structuredClone(state.journal));
+        return {
+          alive: state.players["5"].alive,
+          completed: state.night.queue.some((s) => s.roleId === "fanggu" && s.done),
+          replay:
+            r.ok &&
+            JSON.stringify(engine.canonicalState(r.state)) ===
+              JSON.stringify(engine.canonicalState(state)),
+        };
+      });
+      assert.deepEqual(outcome, { alive: true, completed: true, replay: true });
+      continue;
+    }
     await mark.click();
     await page.waitForSelector('[data-death-source-target="5"]');
     assert.equal(await buttons.count(), 2);
@@ -10460,8 +10489,8 @@ async function createdDemonSource() {
     });
     const attack = source === "attack";
     assert.deepEqual(result, {
-      killer: attack ? "nodashii" : "pithag",
-      attacker: attack ? "3" : "6",
+      killer: attack ? (original ? "fanggu" : "nodashii") : "pithag",
+      attacker: attack ? (original ? "8" : "3") : "6",
       wakes: attack,
       replay: true,
     });
