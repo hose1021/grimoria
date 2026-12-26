@@ -2695,6 +2695,7 @@ export const browserCases: BrowserCase[] = [
   { name: "marionette-first-night", run: marionetteFirstNight, focused: true },
   { name: "role-corrections", run: currentScriptRoleCorrections, focused: true },
   { name: "duplicate-save-recovery", run: duplicateSaveRecovery, focused: true },
+  { name: "malformed-nomination-import", run: malformedNominationImport, focused: true },
   { name: "madness-execution", run: madnessExecutionFromTable, focused: true },
   { name: "abnormal-ledger", run: abnormalLedgerNeedsAWake, focused: true },
   { name: "sweetheart-day", run: sweetheartChoiceAtExecution, focused: true },
@@ -3002,6 +3003,84 @@ async function scriptRefusalLanguage() {
     } finally {
       await reader.close();
     }
+  }
+}
+
+// #983: importing a journal-less snapshot with an oversized nomination
+// threshold must neither overwrite the previous game nor crash the table.
+async function malformedNominationImport() {
+  const healthy = JSON.parse(
+    await readFile(join(root, "fixtures/regression/v0.22.2-dreamer-imp.json"), "utf8"),
+  ).game;
+  const malformed = structuredClone(healthy);
+  malformed.phase = "day";
+  malformed.day.number = 1;
+  malformed.day.open = true;
+  malformed.day.ended = false;
+  malformed.journal = { base: null, entries: [] };
+  malformed.day.activeNominationId = "n1";
+  malformed.day.nominations = [
+    {
+      id: "n1",
+      nominatorId: "1",
+      nomineeId: "2",
+      at: "2026-12-25T23:00:00Z",
+      votes: [],
+      count: 0,
+      threshold: 4294967296,
+      recorded: false,
+    },
+  ];
+  const source = JSON.stringify({ format: "pocket-grimoire", version: 4, game: malformed });
+  const damaged = JSON.stringify(malformed);
+  const reader = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    await reader.addInitScript(LANGUAGE_INIT.en!);
+    const tab = await reader.newPage();
+    const table = new URL("table", url).href;
+    const primary = () => tab.evaluate(() => localStorage.getItem("pg.game.v4"));
+    await tab.goto(table);
+    await tab.evaluate((raw) => localStorage.setItem("pg.game.v4", raw), JSON.stringify(healthy));
+    await tab.reload();
+    await tab.locator('[data-act="roster"]').waitFor();
+    const original = await primary();
+    assert.equal(JSON.parse(original!).players["1"].roleId, "artist");
+    await openTableMenu(tab);
+    await tab.locator('[data-act="import"]:visible').click();
+    await tab.locator("[data-import-text]").fill(source);
+    tab.once("dialog", (dialog) => dialog.accept());
+    await tab.locator('[data-act="apply-import"]').click();
+    const refusal = tab.locator('[role="dialog"] [data-rejection] [role="alert"]');
+    await refusal.waitFor();
+    assert.match(await refusal.innerText(), /Invalid nomination record/);
+    assert.equal(await tab.locator("[data-import-text]").inputValue(), source);
+    assert.equal(await primary(), original, "rejected import preserves the healthy game bytes");
+    await tab.locator('[role="dialog"] [data-act="close"]').first().click();
+    await tab.reload();
+    await tab.locator('[data-act="roster"]').waitFor();
+    assert.equal(await primary(), original);
+    assert.equal(await tab.locator("[data-seat-role]:visible").count(), 5);
+
+    // Booting with a damaged primary cannot show a broken table. Keep the
+    // exact bytes backed up and show an explicit load failure instead.
+    await tab.evaluate((raw) => localStorage.setItem("pg.game.v4", raw), damaged);
+    await tab.reload();
+    await tab.locator("#storage-status:visible").waitFor();
+    assert.ok((await tab.locator("#storage-status").innerText()).trim());
+    assert.equal(await primary(), damaged);
+    assert.ok(
+      await tab.evaluate(
+        (raw) =>
+          Object.keys(localStorage).some(
+            (key) => key.startsWith("pg.game.broken.") && localStorage.getItem(key) === raw,
+          ),
+        damaged,
+      ),
+      "the original corrupt primary remains recoverable",
+    );
+    await tab.locator("[data-console]").waitFor({ state: "visible" });
+  } finally {
+    await reader.close();
   }
 }
 
@@ -7011,6 +7090,9 @@ async function marionetteFirstNight() {
     "the Demon card identifies the Marionette seat",
   );
   await page.screenshot({ path: join(screenshots, "marionette-first-night-390.png") });
+  await hideAndReturnToHost();
+  await page.locator("[data-console]").waitFor();
+  assert.equal(await page.evaluate(() => sessionStorage.getItem("pg.table-handoff.active")), null);
 }
 
 async function savedCustomBagRestoresPool() {

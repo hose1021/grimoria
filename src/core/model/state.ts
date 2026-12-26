@@ -48,6 +48,25 @@ const PHASES: readonly string[] = ["setup", "deal", "seat", "night", "day", "ove
 const isCycle = (v: unknown): boolean =>
   object(v) && isString(v.phase) && PHASES.includes(v.phase) && isInt(v.number);
 
+/** A persisted tally must be representable on its roster, not recalculated
+ * from today's living count. Banshee may contribute a second vote. Keep this
+ * guard usable by the console as defence against malformed data at rendering. */
+export function savedNominationTally(
+  value: unknown,
+  rosterSize: number,
+): { count: number; threshold: number } | null {
+  if (!object(value) || !isInt(rosterSize) || rosterSize < 0 || rosterSize > 15) return null;
+  const { count, threshold } = value;
+  return isInt(threshold) &&
+    threshold >= 0 &&
+    threshold <= Math.ceil(rosterSize / 2) &&
+    isInt(count) &&
+    count >= 0 &&
+    count <= rosterSize + 1
+    ? { count, threshold }
+    : null;
+}
+
 export const SCHEMA_VERSION = 4;
 export const STORAGE_KEY = "pg.game.v4";
 export const LEGACY_KEY = "pg.game.v3";
@@ -780,6 +799,31 @@ function validateStateStructure(value: unknown): string[] {
   const players = object(value.players) ? value.players : {};
   const order = Array.isArray(value.order) ? value.order : [];
   const ref = (id: unknown): boolean => typeof id === "string" && Object.hasOwn(players, id);
+  const validVoters = (ids: unknown): boolean =>
+    Array.isArray(ids) && ids.every(ref) && new Set(ids).size === ids.length;
+  function checkNominationRecords(nominations: unknown[]) {
+    const ids = new Set<string>();
+    for (const nomination of nominations) {
+      if (
+        !object(nomination) ||
+        !ref(nomination.nominatorId) ||
+        !ref(nomination.nomineeId) ||
+        !isString(nomination.id) ||
+        !nomination.id.trim() ||
+        ids.has(nomination.id) ||
+        !isString(nomination.at) ||
+        typeof nomination.recorded !== "boolean" ||
+        savedNominationTally(nomination, order.length) === null ||
+        !validVoters(nomination.votes) ||
+        (nomination.deadVoters !== undefined && !validVoters(nomination.deadVoters)) ||
+        (nomination.demonVoters !== undefined && !validVoters(nomination.demonVoters))
+      ) {
+        errors.push("Invalid nomination record.");
+        return;
+      }
+      ids.add(nomination.id);
+    }
+  }
   const validVoteCounts = (counts: unknown): boolean =>
     counts === undefined ||
     (object(counts) &&
@@ -956,12 +1000,7 @@ function validateStateStructure(value: unknown): string[] {
       lastDay.execution == null || (object(lastDay.execution) && ref(lastDay.execution.playerId)),
       "Invalid last-day execution.",
     );
-    if (Array.isArray(lastDay.nominations))
-      for (const nomination of lastDay.nominations)
-        check(
-          object(nomination) && ref(nomination.nominatorId) && ref(nomination.nomineeId),
-          "Invalid last-day nomination players.",
-        );
+    if (Array.isArray(lastDay.nominations)) checkNominationRecords(lastDay.nominations);
   }
   check(value.mastermind == null || object(value.mastermind), "Invalid Mastermind state.");
   if (object(value.mastermind))
@@ -1135,12 +1174,17 @@ function validateStateStructure(value: unknown): string[] {
     if (Array.isArray(day.morning))
       for (const death of day.morning)
         check(object(death) && ref(death.playerId), "Invalid morning death.");
-    if (Array.isArray(day.nominations))
-      for (const nomination of day.nominations)
-        check(
-          object(nomination) && ref(nomination.nominatorId) && ref(nomination.nomineeId),
-          "Invalid nomination players.",
-        );
+    if (Array.isArray(day.nominations)) {
+      checkNominationRecords(day.nominations);
+      check(
+        day.activeNominationId == null ||
+          (isString(day.activeNominationId) &&
+            day.nominations.some(
+              (nomination) => object(nomination) && nomination.id === day.activeNominationId,
+            )),
+        "Invalid nomination record.",
+      );
+    }
   }
   for (const key of ["deaths", "executions"])
     if (Array.isArray(value[key])) {

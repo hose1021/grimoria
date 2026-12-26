@@ -60,6 +60,7 @@ test("import diagnostics keep entry IDs and unknown engine details literal (#891
   assert.equal(importReason("unexpected detail", t), "unexpected detail");
   setUiLang("ru");
   assert.equal(importReason("Unsupported schema version.", t), ru.importVersion);
+  assert.equal(importReason("Invalid nomination record.", t), ru.importNomination);
   assert.equal(
     importReason("The journal does not reproduce the saved state.", t),
     ru.importMismatch,
