@@ -255,7 +255,7 @@ export function TableRing({
                 zIndex: placement.z,
                 maxWidth: `min(var(--seat-label-limit), ${seatLabelMaxWidth(layout, placement)}px)`,
               }}
-              className={`absolute flex w-max flex-col gap-0.5 rounded-[1px] bg-crypt/92 px-1.5 py-0.5 [--seat-label-limit:92px] min-[620px]:[--seat-label-limit:170px] ${SEAT_LABEL_SIDE[labelSide]}`}
+              className={`absolute flex w-max flex-col gap-0.5 rounded-[1px] bg-crypt/92 px-1.5 py-0.5 max-w-[var(--seat-label-limit)] min-[620px]:[--seat-label-limit:170px] ${SEAT_LABEL_SIDE[labelSide]}`}
             >
               <b
                 data-seat-name=""

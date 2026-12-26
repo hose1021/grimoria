@@ -6352,6 +6352,12 @@ async function denseTableLabels() {
       const labels = Array.from(stage.querySelectorAll<HTMLElement>("[data-seat-name]"), (node) =>
         node.parentElement!.getBoundingClientRect(),
       );
+      const expectedLimit = innerWidth >= 620 ? "170px" : "92px";
+      const labelLimits = Array.from(stage.querySelectorAll<HTMLElement>("[data-seat-name]")).every(
+        (node) =>
+          getComputedStyle(node.parentElement!).getPropertyValue("--seat-label-limit").trim() ===
+          expectedLimit,
+      );
       const overlaps: string[] = [];
       for (let i = 0; i < labels.length; i++)
         for (let j = i + 1; j < labels.length; j++) {
@@ -6380,6 +6386,7 @@ async function denseTableLabels() {
       ).length;
       return {
         count: labels.length,
+        labelLimits,
         stageWidth: stage.clientWidth,
         scrollWidth: stage.scrollWidth,
         overlaps,
@@ -6388,6 +6395,7 @@ async function denseTableLabels() {
       };
     });
     assert.equal(measured.count, count, label);
+    assert.equal(measured.labelLimits, true, label + " uses the declared responsive caption token");
     assert.equal(measured.scrollWidth, measured.stageWidth, label + " has no sideways scroll");
     assert.deepEqual(measured.overlaps, [], label + " labels do not overlap");
     assert.equal(measured.clipped, 0, label + " labels fit the viewport");
