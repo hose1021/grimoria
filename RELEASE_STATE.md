@@ -2,14 +2,29 @@
 
 Canonical handoff for the owner-controlled release. Updated 2026-12-26.
 
-## Grimoria 1.4.0 release handoff
+## Grimoria 1.4.1 release handoff
 
-- Published: Grimoria 1.4.0 was published on `main` at `59dada2d9c29a1887f9e20893604989c94c9c861`, annotated tag `v1.4.0` (tag object `06f6e4941d678143866b96c032e3be0584f9c82d`), the GitHub Release published 2026-12-25T23:47:28Z at https://github.com/hose1021/grimoria/releases/tag/v1.4.0, a successful Pages deployment from the same commit (run `51865784480`; deployed version `1.4.0` verified at https://hose1021.github.io/grimoria/ with the gothic palette CSS), back-merged into `dev` by PR #1016.
+- Published: Grimoria 1.4.1 is the requested target version for the dev-to-main release pull request and subsequent owner-approved merge and Pages workflow; this preparation entry is not deployment evidence.
+- Scope: 26 confirmed audit items completed across 14 fix pull requests on `dev` `bdae546df5d2e2d95f308db6268214c0a5268acc`: gameplay and Storyteller controls, acquired and lost ability lifecycles, ordinary BMR ordered attacks, bundled Catfishing/Chatastrophe behavior, privacy, save validation/recovery, compact table labels and CI/simulator verification. The dated changelog lists the resolved issues; generic custom Fabled and broad mixed-script limitations (#972, #973) remain outside scope.
+- Compatibility: current cumulative ruleset `tb-bmr-snv-2026-12-26.7`, 75 accepted journal identities, existing `pg.game.v4` save format, Russian/English/Azerbaijani reference and UI retained. No new dependencies, general redesign or retrospective changes to older journals.
+- Baseline: the previously published version remains 1.4.0 (see historical baseline below). Current main before release preparation is `10fc21078d8e64b6f068cae4f315856170d9c542`.
+- Verification: audited implementation evidence at `dev` `bdae546df5d2e2d95f308db6268214c0a5268acc`: 2,519 app tests, 224 gate/script tests, 751 cited tests and 132 Chromium browser cases passed. This describes the implementation tree, not the metadata or release pull request head. Require exact-head CI and independent review before promotion; actual deployment, tag, GitHub Release and back-merge evidence will be recorded after separate owner approval. No new field trial, soak or cross-browser certification is claimed.
+
+## Release checklist 1.4.1 (#1028)
+
+- [x] Prepare version and changelog from verified dev.
+- [ ] Verify ten required checks on the metadata and final release pull requests.
+- [ ] Obtain separate owner approval for main merge and verify successful Pages deployment from the main merge commit.
+- [ ] Tag and publish the GitHub Release only as authorized; back-merge into dev and record final publication evidence.
+
+## Published baseline 1.4.0 (historical)
+
+- Grimoria 1.4.0 was published on `main` at `59dada2d9c29a1887f9e20893604989c94c9c861`, annotated tag `v1.4.0` (tag object `06f6e4941d678143866b96c032e3be0584f9c82d`), the GitHub Release published 2026-12-25T23:47:28Z at https://github.com/hose1021/grimoria/releases/tag/v1.4.0, a successful Pages deployment from the same commit (run `51865784480`; deployed version `1.4.0` verified at https://hose1021.github.io/grimoria/ with the gothic palette CSS), back-merged into `dev` by PR #1016.
 - Scope: gothic dark-ink palette across the app surfaces and brand assets: Woodcut Ink ground `#141112`, Parchment Bone type `#D4C2A3`, Rusted Iron edges and Affliction Red actions `#B62224`, with matching favicon, logo, app icons, manifest and theme metadata (#1007). No new dependencies, save schema or ruleset changes; layout, behavior and localization are unchanged.
 - Baseline: Grimoria 1.3.0 was deployed to Pages from `main` at `e57ecc500bef899db71560a53eedc9a6d7192273` (run `51860303723`; deployed version `1.3.0` verified at https://hose1021.github.io/grimoria/) and back-merged into `dev` at `b7cde78806a787a6dace423d375f15b7326df7d5`; its tag and GitHub Release were not published (#978). The prior published release was Grimoria 1.2.0 on `main` at `c57046f1fa2a4ffa682726cb88c683320f47a664`, annotated tag `v1.2.0` (tag object `9207c3acad8d79b4bbb2187b3bf5f5b4bba51ff7`), the GitHub Release published 2026-12-25T20:24:31Z at https://github.com/hose1021/grimoria/releases/tag/v1.2.0, a successful Pages deployment from the same commit (run `51842458190`; deployed version `1.2.0` verified at https://hose1021.github.io/grimoria/), back-merged into `dev` by PR #951.
 - Verification: release PR #1012 passed all ten required checks on `a7d017b4fac62e1b5150cf4b1b7c54b8fd5236c6`; the Pages workflow verified the built `1.4.0` artifact and the deployed bundle contains the gothic palette colors. No new field trial, soak or cross-browser certification is claimed.
 
-## Release checklist 1.4.0
+## Historical release checklist 1.4.0
 
 - [x] Prepare version and changelog from the current dev.
 - [x] Verify all ten required checks on the exact release pull request head.

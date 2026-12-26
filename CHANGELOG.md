@@ -6,9 +6,11 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-26
+
 ### Fixed
 
-- In bundled Chatastrophe, the Yaggababble-mask Lunatic learns the secret phrase and first-night Minion tips rather than a victim. A working Lunatic grants the real Demon identity only once; later nights have a host-only reminder and no fabricated choice. Old pending steps and impaired-report suppression remain compatible (#996). New commands use `tb-bmr-snv-2026-12-26.7`.
+- In bundled Chatastrophe, the Yaggababble-mask Lunatic learns the secret phrase and first-night Minion tips rather than a victim. A working Lunatic grants the real Demon identity only once; later nights have a host-only reminder and no fabricated choice. Old pending steps and impaired-report suppression remain compatible (#996).
 
 - In Catfishing, newly gained Chef, Investigator, Grandmother and Fortune Teller use their native abilities; each holder gets independent private setup, and historical pending wakes remain compatible (#992, #993).
 - Resolve borrowed Ravenkeeper and Sweetheart death abilities in Catfishing without revealing the Cannibal’s borrowed character; Sweetheart choices and Red Herring setup are Storyteller-only (#995).
@@ -19,7 +21,7 @@ All notable changes to Grimoria are recorded here. The format follows
 - Resolve ordinary BMR Po and Shabaloth ordered attacks before applying a later working Goon choice, with the same protection and impairment sequence in host projection (#985).
 - Resolve Shabaloth regurgitation before attacks; a returned Grandmother learns a fresh child in a private wake before attacks resume. Refuse late standalone outcomes that could rewrite the attack (#988).
 - Resolve Grandmother collateral death at the actual Demon death, not a later scan, and restore fresh knowledge after Professor resurrection; keep the Storyteller’s allowed self-child choice and historical replay (#989).
-- Do not report an impaired Lunatic’s simulated choice or identity to the actual Demon; keep the private card and host-only warning separate. Earlier journals retain their outcomes; new commands use `tb-bmr-snv-2026-12-26.4` (#1008).
+- Do not report an impaired Lunatic’s simulated choice or identity to the actual Demon; keep the private card and host-only warning separate. Earlier journals retain their outcomes (#1008).
 
 - In Sects & Violets, after the Pit-Hag creates a Demon, the Storyteller controls deaths on both the existing and newly created Demon turns, including no deaths; a shared target has an explicit attack or Pit-Hag source (#991).
 
@@ -30,13 +32,21 @@ All notable changes to Grimoria are recorded here. The format follows
 - Reject incompatible retired draft journals on startup and preserve the original until deliberate backup-safe replacement (#998).
 - Keep private cards shown from the table covered after hiding, Escape, browser history or reload; only the Storyteller’s explicit return reveals the console. The tab marker stores no game or card content (#984).
 - Reject corrupt nomination tallies and voter records before importing or loading a game; keep existing saves and recovery copies intact, and bound the table display (#983).
-- Automatically resolve the Fool’s spent first-death protection and the Zombuul’s first apparent death when a working Bad Moon Rising night attack would kill them, even without an actual-death checkbox (#990). Earlier journals retain their recorded outcomes; new commands use `tb-bmr-snv-2026-12-26.1`.
+- Automatically resolve the Fool’s spent first-death protection and the Zombuul’s first apparent death when a working Bad Moon Rising night attack would kill them, even without an actual-death checkbox (#990). Earlier journals retain their recorded outcomes.
 
 - Preserve computed healthy information answers and discard obsolete night-answer drafts after a correction; valid impaired and registration choices remain available, and earlier journals retain their recorded behavior (#986).
 
 - Reject unverified night madness executions and require an open structured vote to be finished, corrected or cancelled before dawn-to-night transition (#997).
 
 - Refuse a Mayor redirect to the Mayor himself or an unknown seat rather than turning a lethal attack into no death (#1001).
+
+- Scope Pages release verification to exact main-push checks and current rerun attempts; unrelated pull-request checks cannot block or satisfy the release gate (#982).
+- Reject invalid simulator arguments and unsupported choices, exercise each bundled scenario with legal initial rosters, measure initial-role coverage and make multiworker journal/negative-control behavior explicit (#1000).
+- Require an actual failed assertion to count as a detected mutation; missing imports, loading errors or skipped assertions do not count as proof (#1004).
+- Require executable runtime rule citations and production UI command reachability, not declarations or inert strings (#1005).
+- Bind artifact version verification to the production entry rather than an unrelated JavaScript string (#1006).
+
+New commands use the cumulative ruleset `tb-bmr-snv-2026-12-26.7`. All 75 accepted ruleset identities remain supported and earlier journals keep recorded behavior. Save format stays `pg.game.v4`; recovery refuses incompatible retired drafts without overwriting their original bytes. Generic custom Fabled and broader mixed-script acquisition/retention remain outside the implemented scope (#972, #973). No new dependencies or general redesign.
 
 ## [1.4.0] - 2026-12-26
 
