@@ -14,6 +14,7 @@ import { TableRuleButton } from "./rule-sheet.tsx";
 import {
   dawnReport,
   seatBadges,
+  seatLabelMaxWidth,
   SEAT_BADGE_KEY,
   SEAT_BADGE_TONE,
   SEAT_LABEL_SIDE,
@@ -249,11 +250,16 @@ export function TableRing({
               )}
             </span>
             <span
-              style={{ zIndex: placement.z }}
-              className={`absolute flex w-max max-w-[92px] flex-col gap-0.5 rounded-[1px] bg-crypt/92 px-1.5 py-0.5 min-[620px]:max-w-[170px] ${SEAT_LABEL_SIDE[labelSide]}`}
+              data-seat-label=""
+              style={{
+                zIndex: placement.z,
+                maxWidth: `min(var(--seat-label-limit), ${seatLabelMaxWidth(layout, placement)}px)`,
+              }}
+              className={`absolute flex w-max flex-col gap-0.5 rounded-[1px] bg-crypt/92 px-1.5 py-0.5 [--seat-label-limit:92px] min-[620px]:[--seat-label-limit:170px] ${SEAT_LABEL_SIDE[labelSide]}`}
             >
               <b
                 data-seat-name=""
+                title={name}
                 className={`block max-w-full truncate text-[12px] font-semibold leading-tight min-[620px]:text-[14px] ${
                   player.alive ? "" : "text-muted line-through decoration-crimson"
                 }`}
@@ -263,6 +269,7 @@ export function TableRing({
               {role ? (
                 <span
                   data-seat-role-name=""
+                  title={roleName}
                   className={`block max-w-full truncate text-[11px] font-medium leading-tight min-[620px]:text-[12px] ${
                     TEAM_TEXT[role.team] ?? ""
                   }`}
@@ -273,7 +280,7 @@ export function TableRing({
               {goodDemon ? (
                 <span
                   data-good-demon-badge
-                  className="w-fit whitespace-nowrap rounded-sm border border-brass/60 px-1 py-px text-[10px] font-semibold leading-tight text-brass"
+                  className="w-fit max-w-full whitespace-normal rounded-sm border border-brass/60 px-1 py-px text-[10px] font-semibold leading-tight text-brass [overflow-wrap:anywhere]"
                 >
                   {goodDemonLabel}
                 </span>
@@ -287,12 +294,12 @@ export function TableRing({
                 </span>
               ) : null}
               {badges.length ? (
-                <span className="flex flex-wrap gap-0.5">
+                <span className="flex max-w-full min-w-0 flex-wrap justify-center gap-0.5">
                   {badges.map((badge, index) => (
                     <span
                       key={badge}
                       data-seat-badge={badge}
-                      className={`whitespace-nowrap rounded-sm border px-1 py-px text-[9px] font-semibold uppercase tracking-[.04em] min-[620px]:text-[10px] ${SEAT_BADGE_TONE[badge]}`}
+                      className={`max-w-full whitespace-normal rounded-sm border px-1 py-px text-[9px] font-semibold uppercase tracking-[.04em] [overflow-wrap:anywhere] min-[620px]:text-[10px] ${SEAT_BADGE_TONE[badge]}`}
                     >
                       {badgeLabels[index]}
                     </span>

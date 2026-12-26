@@ -1172,7 +1172,7 @@ export default {
   "error.44": "Secret information has not been prepared.",
   "error.45": "Choose the Demon heir first.",
   "error.46": "This step is already complete.",
-  "error.47": "Enter a reason for skipping.",
+  "error.47": "The game has already started.",
   "error.48": "A role has not been dealt yet.",
   "error.49": "This number has already been claimed.",
   "error.50": "You cannot choose the same target as last night.",
@@ -1469,6 +1469,10 @@ export default {
   revolutionaryManualChoice: "Manage Revolutionary manually",
   revolutionaryManualSelected:
     "Manual mode: pair setup and false registration are the Storyteller’s responsibility.",
+  fishermanOralHint: "Once per game, take the Fisherman aside and give the advice aloud.",
+  fishermanAdviceGiven: "Advice given",
+  fishermanLogTitle: "Fisherman: advice",
+  fishermanOralRecorded: "Advice given aloud.",
   fishermanOptionalNote: "Optional note (give the advice aloud)",
   revolutionarySpent: "False registration used",
   revolutionaryAvailable: "False registration available",
@@ -1514,6 +1518,8 @@ export default {
     "The engine runs this pool automatically. Storyteller choices stay in the journal; the manual fallback is off. Interactions without automation are run by the Storyteller by hand.",
   scriptInteractionUnsupported: "Not automated: {pair}",
   scriptInteractionChoice: "Storyteller decides: {pair}",
+  "bag.redealBlocked":
+    "The current game cannot be redealt. Return to the table or confirm a change to the setup for a new game.",
   "bag.library": "Saved",
   "bag.name": "Name",
   "bag.saveBag": "Save bag",

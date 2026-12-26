@@ -12367,6 +12367,11 @@
       "name": "demo engine logs localize into English and Azerbaijani"
     },
     {
+      "key": "src/ui/i18n/log-text.test.ts::Fisherman oral confirmation localizes only the explicit generic record",
+      "file": "src/ui/i18n/log-text.test.ts",
+      "name": "Fisherman oral confirmation localizes only the explicit generic record"
+    },
+    {
       "key": "src/ui/i18n/role-catalog.test.ts::the audited role abilities keep their mechanical terms (SYS-I18N-02)",
       "file": "src/ui/i18n/role-catalog.test.ts",
       "name": "the audited role abilities keep their mechanical terms (SYS-I18N-02)"
@@ -13082,6 +13087,11 @@
       "name": "rejectionOf reports the engine reason for a rejected or Storyteller-choice command"
     },
     {
+      "key": "src/ui/screens/table/helpers.test.ts::seat label limits fit the stage edge and separate dense desktop rows",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "seat label limits fit the stage edge and separate dense desktop rows"
+    },
+    {
       "key": "src/ui/screens/table/helpers.test.ts::seatBadges lists every true table state in reading order",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "seatBadges lists every true table state in reading order"
@@ -13434,6 +13444,11 @@
       "name": "acquired-widow-playthrough"
     },
     {
+      "key": "scripts/browser-check.ts::active-game-redeal",
+      "file": "scripts/browser-check.ts",
+      "name": "active-game-redeal"
+    },
+    {
       "key": "scripts/browser-check.ts::adjudication-persistence",
       "file": "scripts/browser-check.ts",
       "name": "adjudication-persistence"
@@ -13579,6 +13594,11 @@
       "name": "demon-wake"
     },
     {
+      "key": "scripts/browser-check.ts::dense-table-labels",
+      "file": "scripts/browser-check.ts",
+      "name": "dense-table-labels"
+    },
+    {
       "key": "scripts/browser-check.ts::dreamer-pair",
       "file": "scripts/browser-check.ts",
       "name": "dreamer-pair"
@@ -13617,6 +13637,11 @@
       "key": "scripts/browser-check.ts::first-bag-race",
       "file": "scripts/browser-check.ts",
       "name": "first-bag-race"
+    },
+    {
+      "key": "scripts/browser-check.ts::fisherman-oral-advice",
+      "file": "scripts/browser-check.ts",
+      "name": "fisherman-oral-advice"
     },
     {
       "key": "scripts/browser-check.ts::game-end-chronicle",
