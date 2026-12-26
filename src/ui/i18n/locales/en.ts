@@ -1740,6 +1740,10 @@ export default {
     "The Moonchild chose this player when they died. If the player is good, they die.",
   "note.catfishing.herring":
     "Choose a good player as the Red Herring. This is Storyteller-only setup.",
+  "note.bmr.lunaticYaggaFirst":
+    "Show the Lunatic {minions} Minion tips and 3 good characters: {bluffs}. Show the secret phrase. Do not choose a victim.",
+  "note.bmr.lunaticYaggaLater":
+    "The Lunatic already knows the secret phrase. Do not choose a victim or send the Demon a new choice.",
   "note.bmr.lunaticFirst":
     "Show the Lunatic {minions} Minion tips and 3 good characters (they may be in play): {bluffs}.",
   "note.bmr.lunaticReportSuppressed":

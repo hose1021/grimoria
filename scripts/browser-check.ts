@@ -2541,6 +2541,135 @@ async function catfishingBorrowedSweetheartHostOnly() {
   assert.deepEqual(result, { done: true, drunk: true });
 }
 
+// #996: the Yaggababble mask has no fabricated victim on later nights.
+async function chatastropheLunaticPhraseOnly() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/bag");
+  const seeded = await page.evaluate(async () => {
+    const { model, scripts, engine, store } = await window.PG_MODULES();
+    const assignment = {
+      "1": "highpriestess",
+      "2": "fisherman",
+      "3": "lunatic",
+      "4": "goblin",
+      "5": "lleech",
+    } as const;
+    const game = model.createGame(5);
+    const runtime = engine.createRuntime();
+    let n = 0;
+    const dispatch = (type: string, payload: Record<string, unknown> = {}) => {
+      const result = engine.applyCommand(
+        game,
+        { type, payload, id: "yagga-phrase-" + ++n, at: "2030-01-01T00:00:00Z" } as Parameters<
+          typeof engine.applyCommand
+        >[1],
+        runtime,
+      );
+      if (result.status !== "allowed") throw new Error(JSON.stringify({ type, result }));
+    };
+    dispatch("bagUpdate", {
+      patch: {
+        script: scripts.chatastropheScript(),
+        count: 5,
+        resetRoster: true,
+        roles: Object.values(assignment),
+        bluffs: [],
+      },
+    });
+    dispatch("bagUpdate", { patch: { lunaticShownId: "yaggababble", lunaticShownExplicit: true } });
+    dispatch("startGame", { options: { assignment } });
+    const lunatic = game.night.queue.find((s) => s.roleId === "lunatic")!;
+    dispatch("completeNightStep", { key: lunatic.key, targetIds: ["1"] });
+    const privateCard = game.night.queue.find((s) => s.system === "lunatic" && s.actorId === "5");
+    const firstIdentity = privateCard?.targetIds;
+    for (let i = 0; i < 30 && engine.currentStep(game); i++) {
+      const step = engine.currentStep(game)!;
+      if (step.system === "lunatic") break;
+      if (step.roleId === "lleech")
+        dispatch("completeNightStep", { key: step.key, targetIds: ["2"] });
+      else if (step.roleId === "highpriestess")
+        dispatch("completeNightStep", { key: step.key, targetIds: ["4"] });
+      else dispatch(step.optional ? "skipStep" : "completeNightStep", { key: step.key });
+    }
+    const replaced = store.replaceState(game);
+    if (!replaced.ok) throw new Error(JSON.stringify(replaced));
+    dispatchEvent(new PopStateEvent("popstate"));
+    return { firstIdentity, current: engine.currentStep(game)?.system };
+  });
+  assert.deepEqual(seeded.firstIdentity, ["3"]);
+  assert.equal(seeded.current, "lunatic");
+  await route("/table");
+  await settled();
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="show-step-reveal"]').click();
+  await page.locator("[data-player-card]").waitFor();
+  assert.equal(
+    await page.locator('[data-reveal-part="role"] [data-role-token="lunatic"]').count(),
+    1,
+  );
+  assert.equal(
+    await page.locator('[data-reveal-part="player"]').count(),
+    1,
+    "identity only, not a victim",
+  );
+  await hideAndReturnToHost();
+  await settled();
+  const pending = await page.evaluate(async () => {
+    const { store, engine } = await window.PG_MODULES();
+    return engine.currentStep(store.state)?.system === "lunatic";
+  });
+  if (pending) {
+    if (!(await page.locator('[data-act="step-confirm"]').count()))
+      await page.locator('[data-act="complete"]').click();
+    await page.locator('[data-act="step-confirm"]').click();
+    await settled();
+  }
+  await page.evaluate(async () => {
+    const { store, engine } = await window.PG_MODULES();
+    const run = (type: string, payload: Record<string, unknown> = {}) => {
+      const r = store.dispatch({ type, payload } as never);
+      if (r.status !== "allowed") throw Error(JSON.stringify(r));
+    };
+    for (let i = 0; i < 30 && engine.currentStep(store.state); i++) {
+      const step = engine.currentStep(store.state)!;
+      if (step.roleId === "lleech") run("completeNightStep", { key: step.key, targetIds: ["2"] });
+      else if (step.roleId === "highpriestess")
+        run("completeNightStep", { key: step.key, targetIds: ["4"] });
+      else run(step.optional ? "skipStep" : "completeNightStep", { key: step.key });
+    }
+    run("endNight");
+    run("endDay");
+  });
+  await page.reload();
+  await settled();
+  assert.equal(
+    await page.locator("[data-target]").count(),
+    0,
+    "the phrase-only mask offers no victims",
+  );
+  await page.locator('[data-act="complete"]').click();
+  await page.waitForSelector("[data-step-sheet]");
+  assert.equal(
+    await page.locator('[data-act="show-info"]').count(),
+    0,
+    "later reminder is host-only",
+  );
+  assert.equal(await page.locator('[data-act="show-template"]').count(), 0);
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  const result = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const step = store.state.night.queue.find((s) => s.roleId === "lunatic");
+    return {
+      done: step?.done,
+      targets: step?.targetIds,
+      report: store.state.night.queue.some((s) => s.system === "lunatic"),
+      victim: store.state.players["3"].used.lunaticTarget,
+    };
+  });
+  assert.deepEqual(result, { done: true, targets: [], report: false, victim: undefined });
+}
+
 async function revolutionaryRegistration() {
   await page.setViewportSize({ width: 390, height: 844 });
   await route("/bag");
@@ -3376,6 +3505,7 @@ export const browserCases: BrowserCase[] = [
   { name: "reduced-motion", run: reducedMotionHome, focused: true },
   { name: "alvsal-360-locales", run: alVsAl360Locales, focused: true },
   { name: "catfishing-playthrough", run: catfishingPlaythrough, focused: true },
+  { name: "chatastrophe-lunatic-phrase-only", run: chatastropheLunaticPhraseOnly, focused: true },
   { name: "catfishing-borrowed-death-privacy", run: catfishingBorrowedDeathPrivacy, focused: true },
   {
     name: "catfishing-borrowed-sweetheart-host-only",

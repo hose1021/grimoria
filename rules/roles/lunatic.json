@@ -56,6 +56,18 @@
         {
           "file": "src/core/engine/lunatic-report.test.ts",
           "name": "impaired Lunatic report remains host-only across a returned Grandmother's prewake and the resumed Shabaloth attack (BMR-LUNATIC-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "Chatastrophe Yaggababble-mask Lunatic learns tips and phrase, not a victim, and Demon learns only identity (#996, BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "later Chatastrophe Yaggababble-mask reminder rejects fabricated target and produces no new Demon report (#996, BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "impaired Yaggababble-mask Lunatic learns pretend tips but never grants identity (#996, BMR-LUNATIC-01)"
         }
       ]
     }

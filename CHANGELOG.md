@@ -8,6 +8,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- In bundled Chatastrophe, the Yaggababble-mask Lunatic learns the secret phrase and first-night Minion tips rather than a victim. A working Lunatic grants the real Demon identity only once; later nights have a host-only reminder and no fabricated choice. Old pending steps and impaired-report suppression remain compatible (#996). New commands use `tb-bmr-snv-2026-12-26.7`.
+
 - In Catfishing, newly gained Chef, Investigator, Grandmother and Fortune Teller use their native abilities; each holder gets independent private setup, and historical pending wakes remain compatible (#992, #993).
 - Resolve borrowed Ravenkeeper and Sweetheart death abilities in Catfishing without revealing the Cannibal’s borrowed character; Sweetheart choices and Red Herring setup are Storyteller-only (#995).
 

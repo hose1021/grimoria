@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "0eb2fbbd678983ebc94b142a2d7fa545349f5ec4",
+  "commit": "3d9826263009ce65aff17f4e7fc2c39f515546c7",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",
@@ -18366,6 +18366,18 @@
           "name": "the Lunatic's target is reported to the real Demon (BMR-LUNATIC-01)"
         },
         {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "Chatastrophe Yaggababble-mask Lunatic learns tips and phrase, not a victim, and Demon learns only identity (#996, BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "impaired Yaggababble-mask Lunatic learns pretend tips but never grants identity (#996, BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "later Chatastrophe Yaggababble-mask reminder rejects fabricated target and produces no new Demon report (#996, BMR-LUNATIC-01)"
+        },
+        {
           "file": "src/core/engine/lunatic-report.test.ts",
           "name": "a drunk Lunatic keeps the pretend Po turn and charge, without revealing stale or new choices to the Demon (BMR-LUNATIC-01)"
         },
@@ -18447,6 +18459,18 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic's target is reported to the real Demon (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "Chatastrophe Yaggababble-mask Lunatic learns tips and phrase, not a victim, and Demon learns only identity (#996, BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "impaired Yaggababble-mask Lunatic learns pretend tips but never grants identity (#996, BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "later Chatastrophe Yaggababble-mask reminder rejects fabricated target and produces no new Demon report (#996, BMR-LUNATIC-01)"
         },
         {
           "file": "src/core/engine/lunatic-report.test.ts",
@@ -18532,6 +18556,18 @@
           "name": "the Lunatic's target is reported to the real Demon (BMR-LUNATIC-01)"
         },
         {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "Chatastrophe Yaggababble-mask Lunatic learns tips and phrase, not a victim, and Demon learns only identity (#996, BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "impaired Yaggababble-mask Lunatic learns pretend tips but never grants identity (#996, BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "later Chatastrophe Yaggababble-mask reminder rejects fabricated target and produces no new Demon report (#996, BMR-LUNATIC-01)"
+        },
+        {
           "file": "src/core/engine/lunatic-report.test.ts",
           "name": "a drunk Lunatic keeps the pretend Po turn and charge, without revealing stale or new choices to the Demon (BMR-LUNATIC-01)"
         },
@@ -18613,6 +18649,18 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic's target is reported to the real Demon (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "Chatastrophe Yaggababble-mask Lunatic learns tips and phrase, not a victim, and Demon learns only identity (#996, BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "impaired Yaggababble-mask Lunatic learns pretend tips but never grants identity (#996, BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "later Chatastrophe Yaggababble-mask reminder rejects fabricated target and produces no new Demon report (#996, BMR-LUNATIC-01)"
         },
         {
           "file": "src/core/engine/lunatic-report.test.ts",
@@ -18698,6 +18746,18 @@
           "name": "the Lunatic's target is reported to the real Demon (BMR-LUNATIC-01)"
         },
         {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "Chatastrophe Yaggababble-mask Lunatic learns tips and phrase, not a victim, and Demon learns only identity (#996, BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "impaired Yaggababble-mask Lunatic learns pretend tips but never grants identity (#996, BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "later Chatastrophe Yaggababble-mask reminder rejects fabricated target and produces no new Demon report (#996, BMR-LUNATIC-01)"
+        },
+        {
           "file": "src/core/engine/lunatic-report.test.ts",
           "name": "a drunk Lunatic keeps the pretend Po turn and charge, without revealing stale or new choices to the Demon (BMR-LUNATIC-01)"
         },
@@ -18779,6 +18839,18 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic's target is reported to the real Demon (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "Chatastrophe Yaggababble-mask Lunatic learns tips and phrase, not a victim, and Demon learns only identity (#996, BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "impaired Yaggababble-mask Lunatic learns pretend tips but never grants identity (#996, BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "later Chatastrophe Yaggababble-mask reminder rejects fabricated target and produces no new Demon report (#996, BMR-LUNATIC-01)"
         },
         {
           "file": "src/core/engine/lunatic-report.test.ts",
@@ -39261,6 +39333,18 @@
         {
           "file": "src/core/engine/lunatic-report.test.ts",
           "name": "impaired Lunatic report remains host-only across a returned Grandmother's prewake and the resumed Shabaloth attack (BMR-LUNATIC-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "Chatastrophe Yaggababble-mask Lunatic learns tips and phrase, not a victim, and Demon learns only identity (#996, BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "later Chatastrophe Yaggababble-mask reminder rejects fabricated target and produces no new Demon report (#996, BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+          "name": "impaired Yaggababble-mask Lunatic learns pretend tips but never grants identity (#996, BMR-LUNATIC-01)"
         }
       ],
       "source": "registry"

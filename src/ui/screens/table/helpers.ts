@@ -357,7 +357,10 @@ export function stepCardRoleId(
  */
 /** A warning to the Storyteller is never player information. */
 export function hostOnlyInformation(info: StepInfo | null | undefined): boolean {
-  return info?.textKey === "note.bmr.lunaticReportSuppressed";
+  return (
+    info?.textKey === "note.bmr.lunaticReportSuppressed" ||
+    info?.textKey === "note.bmr.lunaticYaggaLater"
+  );
 }
 
 /** A Red Herring setup or borrowed Sweetheart death is a private host decision, not player information. */

@@ -1,3 +1,5 @@
+import { CHATASTROPHE_ROLES } from "../model/scripts.ts";
+import { chatastropheLunaticPhraseOnly } from "./command-versions.ts";
 import { usesNativeCatfishingAcquisition } from "./catfishing-acquired.ts";
 import { clearWidowPoisonOnRevival } from "./widow-poison.ts";
 import type { DeadAt, GameState, NightStep, Player, RoleId } from "../model/types.ts";
@@ -651,8 +653,23 @@ function lunaticFirstNightPlan(
   const minions = livingPlayers(state).filter(
     (player) => roleTeam(player.roleId || "") === "minion",
   ).length;
-  if (!lunaticFirstNightPretend(ports.rulesetVersion)) return { minions, pretend: false };
+  if (
+    usesYaggaLunaticPhrase(state, ports.rulesetVersion) ||
+    !lunaticFirstNightPretend(ports.rulesetVersion)
+  )
+    return { minions, pretend: false };
   return { minions, pretend: lunaticFirstNightPretendRule(state) };
+}
+
+/** Only the certified bundled roster; custom mixtures retain their own behavior. */
+function usesYaggaLunaticPhrase(state: GameState, version?: string): boolean {
+  return (
+    state.script.id === "chatastrophe" &&
+    state.script.roles.length === CHATASTROPHE_ROLES.length &&
+    CHATASTROPHE_ROLES.every((role) => state.script.roles.includes(role)) &&
+    state.setup.lunaticShownId === "yaggababble" &&
+    chatastropheLunaticPhraseOnly(version)
+  );
 }
 
 /**
@@ -714,7 +731,19 @@ export function buildBmrNightQueue(
       spec.minTargets = three ? 3 : 0;
       spec.maxTargets = three ? 3 : 1;
     }
-    if (roleId === "lunatic" && night !== 1) {
+    if (
+      roleId === "lunatic" &&
+      night !== 1 &&
+      usesYaggaLunaticPhrase(state, ports.rulesetVersion)
+    ) {
+      // The Yaggababble learns a phrase, never chooses a victim at night.
+      // The Storyteller acknowledges this reminder; no private report follows.
+      spec.target = "none";
+      spec.minTargets = 0;
+      spec.maxTargets = 0;
+      spec.noteKey = "note.bmr.lunaticYaggaLater";
+      spec.infoKind = "note";
+    } else if (roleId === "lunatic" && night !== 1) {
       // The Lunatic attacks as the Demon they were shown (Lunatic r3112).
       const mask = state.setup.lunaticShownId;
       const maskStep = mask ? otherNightStepOf(roleModule(mask)) : null;
@@ -754,6 +783,9 @@ export function buildBmrNightQueue(
     const step = makeBmrStep(state, index, roleId, actor, {
       ...spec,
       ...(roleId === "lunatic" && night === 1 && firstNight!.pretend ? { pretend: true } : {}),
+      ...(roleId === "lunatic" && usesYaggaLunaticPhrase(state, ports.rulesetVersion)
+        ? { pretend: false }
+        : {}),
     });
     if (roleId === "lunatic" && night === 1) {
       // "Learn three bluffs and the appropriate number of Minions, but this
@@ -763,13 +795,30 @@ export function buildBmrNightQueue(
       const bluffs = bluffIds.map((id) => roleLabel(id));
       setStepNote(
         step,
-        "note.bmr.lunaticFirst",
+        usesYaggaLunaticPhrase(state, ports.rulesetVersion)
+          ? "note.bmr.lunaticYaggaFirst"
+          : "note.bmr.lunaticFirst",
         { minions, bluffs: bluffIds.join(", ") },
         "Покажите Безумцу " +
           minions +
           " указаний на Приспешников и 3 добрые роли (они могут быть и в игре): " +
           (bluffs.join(", ") || "—") +
-          ".",
+          "." +
+          (usesYaggaLunaticPhrase(state, ports.rulesetVersion)
+            ? " Покажите секретную фразу. Не выбирайте жертву."
+            : ""),
+      );
+    }
+    if (
+      roleId === "lunatic" &&
+      night !== 1 &&
+      usesYaggaLunaticPhrase(state, ports.rulesetVersion)
+    ) {
+      setStepNote(
+        step,
+        "note.bmr.lunaticYaggaLater",
+        null,
+        "Безумец уже знает секретную фразу. Не выбирайте жертву и не отправляйте Демону новый выбор.",
       );
     }
     if (roleId === "godfather" && night === 1) {
@@ -1003,13 +1052,23 @@ export function completeBmrStep(
     // Remember this night's suppression even if the Lunatic later sobers.
     if (suppressesImpairedLunaticReport(ports.rulesetVersion) && isImpaired(state, actor.id, at)) {
       actor.used.lunaticReportSuppressedNight = at.number;
-      if (step.noteKey !== "note.bmr.lunaticFirst")
+      if (step.noteKey !== "note.bmr.lunaticFirst" && step.noteKey !== "note.bmr.lunaticYaggaFirst")
         setStepNote(
           step,
           "note.bmr.lunaticReportSuppressed",
           null,
           "Безумец пьян или отравлен: не сообщайте Демону его выбор.",
         );
+      return;
+    }
+    if (
+      usesYaggaLunaticPhrase(state, ports.rulesetVersion) &&
+      step.pretend === false &&
+      (step.noteKey === "note.bmr.lunaticYaggaFirst" ||
+        step.noteKey === "note.bmr.lunaticYaggaLater")
+    ) {
+      // Only the healthy first-night introduction is reported; no pretend victim.
+      if (at.number === 1) reportLunaticChoice(state, step, actor, [], ports);
       return;
     }
     if (targets[0] && (at.number > 1 || lunaticFirstNightPretendRule(state, step)))
@@ -1243,7 +1302,7 @@ function reportLunaticChoice(
   // only to the Demon step would be lost (Lunatic r3112). A first-night step
   // keeps its Minion and bluff note: the Demon always wakes then, and the
   // Lunatic is not shown its own report.
-  if (step.noteKey !== "note.bmr.lunaticFirst")
+  if (step.noteKey !== "note.bmr.lunaticFirst" && step.noteKey !== "note.bmr.lunaticYaggaFirst")
     setStepNote(step, "note.bmr.lunaticReport", vars, text);
   const demonStep = state.night.queue.find(
     (candidate) =>
@@ -1253,7 +1312,10 @@ function reportLunaticChoice(
       !candidate.skipped,
   );
   if (!demonStep) return;
-  demonStep.noteKey = "note.bmr.lunaticReport";
+  demonStep.noteKey =
+    !chosen.length && usesYaggaLunaticPhrase(state, ports.rulesetVersion)
+      ? "note.bmr.lunaticReportNoTarget"
+      : "note.bmr.lunaticReport";
   demonStep.noteVars = vars;
   demonStep.note = text;
   // Lunatic r3112: "Wake the real Demon, point at the Lunatic, show the Lunatic
@@ -1476,6 +1538,13 @@ export function bmrInfoForStep(
     return { kind: "note", ...godfatherOutsidersNote(state, ports.rulesetVersion) };
   }
   if (role === "lunatic") {
+    // A loaded pending step owns the recorded target contract. Merely
+    // reading an older journal under the current engine must not change it.
+    const phraseOnly =
+      step.pretend === false &&
+      (step.noteKey === "note.bmr.lunaticYaggaFirst" ||
+        step.noteKey === "note.bmr.lunaticYaggaLater") &&
+      usesYaggaLunaticPhrase(state, ports.rulesetVersion);
     if (state.night.number === 1) {
       const bluffIds = lunaticBluffIds(state, ports);
       const bluffs = bluffIds.map((id) => roleLabel(id));
@@ -1484,14 +1553,15 @@ export function bmrInfoForStep(
       ).length;
       return {
         kind: "note",
-        textKey: "note.bmr.lunaticFirst",
+        textKey: phraseOnly ? "note.bmr.lunaticYaggaFirst" : "note.bmr.lunaticFirst",
         textVars: { minions, bluffs: bluffIds.join(", ") },
         text:
           "Покажите Безумцу " +
           minions +
           " указаний на Приспешников и 3 добрые роли (они могут быть и в игре): " +
           (bluffs.join(", ") || "—") +
-          ".",
+          "." +
+          (phraseOnly ? " Покажите секретную фразу. Не выбирайте жертву." : ""),
       };
     }
     if (suppressesImpairedLunaticReport(ports.rulesetVersion) && impaired)
@@ -1499,6 +1569,12 @@ export function bmrInfoForStep(
         kind: "note",
         textKey: "note.bmr.lunaticReportSuppressed",
         text: "Безумец пьян или отравлен: не сообщайте Демону его выбор.",
+      };
+    if (phraseOnly)
+      return {
+        kind: "note",
+        textKey: "note.bmr.lunaticYaggaLater",
+        text: "Безумец уже знает секретную фразу. Не выбирайте жертву и не отправляйте Демону новый выбор.",
       };
     return {
       kind: "note",
