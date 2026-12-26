@@ -2521,7 +2521,9 @@ async function fishermanOralAdvice() {
           same: true,
         });
         assert.equal(await panel.count(), 0, "one-use ability disappears");
-        await page.keyboard.press("Escape");
+        const daySheet = page.locator('[role="dialog"]');
+        await daySheet.locator('[data-act="close"]').click();
+        await daySheet.waitFor({ state: "detached" });
       }
     }
   } finally {
@@ -2627,6 +2629,9 @@ async function revolutionaryDayChoices() {
   assert.equal(result.targetEvil, false);
   assert.deepEqual(result.spent, spent);
   await overflow();
+  // Leave the host console in its normal closed-sheet state before the next case.
+  await sheet.locator('[data-act="close"]').click();
+  await sheet.waitFor({ state: "detached" });
 }
 // #975: native Widow wake gained by the Pit-Hag and inherited by a Cannibal.
 async function acquiredWidowPlaythrough() {

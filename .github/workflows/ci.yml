@@ -88,6 +88,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
+          cache: npm
+      # The UI callsite evidence test parses TypeScript with the pinned compiler.
+      - run: npm ci
       - run: node --test "src/**/*.test.ts"
       - run: node scripts/check-acceptance.ts
 
