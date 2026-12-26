@@ -1723,6 +1723,10 @@ export default {
   "note.bmr.moonchild": "Ay Uşağı öləndə bu oyunçunu seçdi. Oyunçu xeyirdirsə, ölür.",
   "note.catfishing.herring":
     "Qırmızı siyənək üçün yaxşı oyunçu seçin. Bu seçim yalnız aparıcı üçündür.",
+  "note.bmr.lunaticYaggaFirst":
+    "Dəliyə {minions} Nökər işarəsi və 3 yaxşı rol göstərin: {bluffs}. Gizli ifadəni göstərin. Qurban seçməyin.",
+  "note.bmr.lunaticYaggaLater":
+    "Dəli gizli ifadəni artıq bilir. Qurban seçməyin və Demona yeni seçim göndərməyin.",
   "note.bmr.lunaticFirst":
     "Dəliyə {minions} Nökər işarəsi və 3 yaxşı rol göstərin (onlar oyunda ola bilər): {bluffs}.",
   "note.bmr.lunaticReportSuppressed": "Dəli sərxoş və ya zəhərlənib: seçimini Demona bildirməyin.",

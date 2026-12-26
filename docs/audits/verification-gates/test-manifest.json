@@ -5142,6 +5142,51 @@
       "name": "Widow poison ends on ordinary death and cannot resume on resurrection (CAR-WIDOW-01)"
     },
     {
+      "key": "src/core/engine/chatastrophe-lunatic.test.ts::a loaded older pending Yaggababble-mask N1 retains its recorded target contract for a fresh completion",
+      "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+      "name": "a loaded older pending Yaggababble-mask N1 retains its recorded target contract for a fresh completion"
+    },
+    {
+      "key": "src/core/engine/chatastrophe-lunatic.test.ts::a loaded older pending Yaggababble-mask N2 retains its target and report until the next new queue",
+      "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+      "name": "a loaded older pending Yaggababble-mask N2 retains its target and report until the next new queue"
+    },
+    {
+      "key": "src/core/engine/chatastrophe-lunatic.test.ts::a real Yaggababble that already learned its phrase receives the healthy Lunatic identity once afterwards (BMR-LUNATIC-01)",
+      "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+      "name": "a real Yaggababble that already learned its phrase receives the healthy Lunatic identity once afterwards (BMR-LUNATIC-01)"
+    },
+    {
+      "key": "src/core/engine/chatastrophe-lunatic.test.ts::Chatastrophe Yaggababble-mask Lunatic learns tips and phrase, not a victim, and Demon learns only identity (BMR-LUNATIC-01)",
+      "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+      "name": "Chatastrophe Yaggababble-mask Lunatic learns tips and phrase, not a victim, and Demon learns only identity (BMR-LUNATIC-01)"
+    },
+    {
+      "key": "src/core/engine/chatastrophe-lunatic.test.ts::impaired Yaggababble-mask Lunatic learns pretend tips but never grants identity (BMR-LUNATIC-01)",
+      "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+      "name": "impaired Yaggababble-mask Lunatic learns pretend tips but never grants identity (BMR-LUNATIC-01)"
+    },
+    {
+      "key": "src/core/engine/chatastrophe-lunatic.test.ts::later Chatastrophe Yaggababble-mask reminder rejects fabricated target and produces no new Demon report (BMR-LUNATIC-01)",
+      "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+      "name": "later Chatastrophe Yaggababble-mask reminder rejects fabricated target and produces no new Demon report (BMR-LUNATIC-01)"
+    },
+    {
+      "key": "src/core/engine/chatastrophe-lunatic.test.ts::Lleech-mask Lunatic still makes the legal pretend host choice on first night (#996)",
+      "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+      "name": "Lleech-mask Lunatic still makes the legal pretend host choice on first night (#996)"
+    },
+    {
+      "key": "src/core/engine/chatastrophe-lunatic.test.ts::published Chatastrophe Yaggababble-mask journals preserve recorded old N1 and N2 choices (#996)",
+      "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+      "name": "published Chatastrophe Yaggababble-mask journals preserve recorded old N1 and N2 choices (#996)"
+    },
+    {
+      "key": "src/core/engine/chatastrophe-lunatic.test.ts::the earlier real Yaggababble still receives no identity for an impaired Lunatic and .6 preserves its old history (BMR-LUNATIC-01)",
+      "file": "src/core/engine/chatastrophe-lunatic.test.ts",
+      "name": "the earlier real Yaggababble still receives no identity for an impaired Lunatic and .6 preserves its old history (BMR-LUNATIC-01)"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::.11 keeps the #630 contracts without the #629 rules, and 2026-12-06 keeps only the token reveals",
       "file": "src/core/engine/command-versions.test.ts",
       "name": ".11 keeps the #630 contracts without the #629 rules, and 2026-12-06 keeps only the token reveals"
@@ -5230,6 +5275,11 @@
       "key": "src/core/engine/command-versions.test.ts::only the cumulative BMR first-death ruleset resolves automatic first-death replacements",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "only the cumulative BMR first-death ruleset resolves automatic first-death replacements"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::only the cumulative Chatastrophe Lunatic ruleset adds phrase-only waking",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "only the cumulative Chatastrophe Lunatic ruleset adds phrase-only waking"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::only the new cumulative identity adds ordinary Pit-Hag arbitrary deaths to every Demon turn",
@@ -14077,6 +14127,16 @@
       "key": "scripts/browser-check.ts::cerenovus-privacy",
       "file": "scripts/browser-check.ts",
       "name": "cerenovus-privacy"
+    },
+    {
+      "key": "scripts/browser-check.ts::chatastrophe-lunatic-after-yagga-phrase",
+      "file": "scripts/browser-check.ts",
+      "name": "chatastrophe-lunatic-after-yagga-phrase"
+    },
+    {
+      "key": "scripts/browser-check.ts::chatastrophe-lunatic-phrase-only",
+      "file": "scripts/browser-check.ts",
+      "name": "chatastrophe-lunatic-phrase-only"
     },
     {
       "key": "scripts/browser-check.ts::chef-label",
