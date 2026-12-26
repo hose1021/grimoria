@@ -167,6 +167,11 @@
       "name": "the same identifier declared by two roles fails"
     },
     {
+      "key": "scripts/check-acceptance.test.ts::the TAP reporter preserves exact hash and literal backslash citation identities",
+      "file": "scripts/check-acceptance.test.ts",
+      "name": "the TAP reporter preserves exact hash and literal backslash citation identities"
+    },
+    {
       "key": "scripts/check-agent-docs.test.ts::a backticked repository path that does not exist fails",
       "file": "scripts/check-agent-docs.test.ts",
       "name": "a backticked repository path that does not exist fails"
