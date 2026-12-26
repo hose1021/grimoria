@@ -362,9 +362,11 @@ test("a run writes a deterministic coverage artifact per script, role, rule and 
   const dir = mkdtempSync(join(tmpdir(), "simulate-coverage-"));
   const path = join(dir, "coverage.json");
   try {
+    // With legitimate executions the first two seeds can finish before a host
+    // information choice. Keep them, then include nearby seeds that exercise one.
     play([
       "--games",
-      "2",
+      "4",
       "--seed",
       "3007",
       "--script",
@@ -387,17 +389,17 @@ test("a run writes a deterministic coverage artifact per script, role, rule and 
       };
       invariants: Record<string, number>;
     };
-    assert.equal(report.games, 2);
+    assert.equal(report.games, 4);
     assert.equal(report.seed, 3007);
     assert.equal(report.script, "tb");
-    assert.deepEqual(report.seedRange, [3007, 3008]);
+    assert.deepEqual(report.seedRange, [3007, 3010]);
     assert.equal(report.oracle.discrepancies.length, 0);
     assert.ok(report.oracle.checked > 0);
     assert.ok((report.oracle.byRule["TB-CHEF-01"] ?? 0) > 0);
-    assert.equal(report.coverage.scripts.tb, 2);
+    assert.equal(report.coverage.scripts.tb, 4);
     assert.ok(Object.keys(report.coverage.roles).length > 0);
-    assert.ok(Object.keys(report.coverage.choices).length > 0);
-    assert.ok(report.invariants.replay === 2);
+    assert.ok(Object.keys(report.coverage.choices).some((key) => key.startsWith("given:")));
+    assert.ok(report.invariants.replay === 4);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

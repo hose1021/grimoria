@@ -6,10 +6,11 @@
 // runs the regression suite; it is expected to fail until the linked issues are
 // fixed. Scope `all` is the release gate and fails while any finding is open.
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { join, relative } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { commandReferences, stripComments } from "./source-text.ts";
+import { productionUiActionReferences } from "./action-evidence.ts";
+import { runCitedTests } from "./cited-test-reporter.ts";
 import {
   contractSourceFailures,
   coveragePinFailures,
@@ -122,22 +123,7 @@ const exceptionsIn = (path: string): UiException[] => {
   return parsed.exceptions;
 };
 
-function sourceFiles(dir: string): string[] {
-  const out: string[] = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...sourceFiles(path));
-    else if (/\.(ts|tsx)$/.test(entry.name)) out.push(relative(ROOT, path).split("\\").join("/"));
-  }
-  return out;
-}
-
-const uiSource = [
-  ...sourceFiles(join(ROOT, "src", "ui")),
-  ...sourceFiles(join(ROOT, "src", "entry")),
-]
-  .map((file) => stripComments(read(join(ROOT, file))))
-  .join("\n");
+const uiActions = productionUiActionReferences(ROOT);
 
 function commandTypes(): string[] {
   const text = read(join(ROOT, "src", "core", "commands", "contracts.ts"));
@@ -297,8 +283,10 @@ function checkCommandScope(): void {
     if (!categories.has(command)) fail(`command ${command} has no reachability classification`);
   }
   for (const command of commandScope.ui) {
-    if (commandReferences(uiSource, command) === 0)
-      fail(`UI command ${command} has no dispatch site outside comments in src/ui or src/entry`);
+    if (!(uiActions.get(command) ?? 0))
+      fail(
+        `UI command ${command} has no executable production dispatch site in src/ui or src/entry`,
+      );
   }
   for (const [command, issue] of Object.entries(commandScope.missing)) {
     finding(`command ${command} has no UI caller; issue ${issue}`);
@@ -307,25 +295,31 @@ function checkCommandScope(): void {
 
 function checkVerifiedTests(): void {
   const files = new Set<string>();
+  const required = new Set<string>();
   for (const rule of trace.engineRules) {
     if (rule.level !== "verified") continue;
     for (const citation of rule.citations) {
       if (!citation.name.includes(rule.id)) continue;
-      if (manifestEntries.get(citation.file + "::" + citation.name)?.skipped) continue;
+      const key = citation.file + "::" + citation.name;
+      if (manifestEntries.get(key)?.skipped) continue;
       files.add(citation.file);
+      required.add(key);
     }
   }
-  if (!files.size) {
+  if (!files.size || !required.size) {
     fail("no current test backs a verified engine rule");
     return;
   }
-  const result = run(["--test", ...[...files].sort()]);
+  const result = runCitedTests(ROOT, [...files].sort(), [...required].sort());
   if (result.ok) return;
-  const lines = result.output
-    .split("\n")
-    .filter((line) => /not ok|✖|failing|Error:/.test(line))
-    .slice(0, 30);
-  fail("cited verified test files do not pass:\n" + lines.join("\n"));
+  if (result.missing.length)
+    fail(
+      "cited verified tests did not execute and pass:\n" + result.missing.slice(0, 30).join("\n"),
+    );
+  if (result.diagnostics.length)
+    fail("cited verified test files do not pass:\n" + result.diagnostics.slice(0, 30).join("\n"));
+  if (!result.missing.length && !result.diagnostics.length)
+    fail("cited verified tests supplied no successful runtime proof");
 }
 
 function checkCoverageRemoval(): void {

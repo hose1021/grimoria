@@ -339,13 +339,48 @@ test("the built artifact must embed VERSION and the release handoff must agree",
 
     const dist = join(root, "dist");
     mkdirSync(join(dist, "assets"), { recursive: true });
-    writeFileSync(join(dist, "index.html"), "<html></html>");
+    mkdirSync(join(dist, ".vite"));
+    writeFileSync(
+      join(dist, "index.html"),
+      '<script type="module" src="/assets/help.js"></script>',
+    );
+    writeFileSync(
+      join(dist, ".vite", "manifest.json"),
+      JSON.stringify({
+        "index.html": {
+          file: "assets/help.js",
+          isEntry: true,
+          imports: [],
+          dynamicImports: ["lazy"],
+        },
+        lazy: { file: "assets/lazy.js" },
+      }),
+    );
+    writeFileSync(join(dist, "assets", "lazy.js"), 'const version = "9.8.7";');
+    writeFileSync(join(dist, "assets", "unrelated.js"), 'const version = "9.8.7";');
     writeFileSync(join(dist, "assets", "help.js"), 'const version = "9.8.7";');
     assert.deepEqual(distVersionProblems("9.8.7", dist), []);
     writeFileSync(join(dist, "assets", "help.js"), "const version = __APP_VERSION__;");
     assert.match(distVersionProblems("9.8.7", dist).join("\n"), /__APP_VERSION__/);
     writeFileSync(join(dist, "assets", "help.js"), 'const version = "9.8.6";');
     assert.match(distVersionProblems("9.8.7", dist).join("\n"), /does not embed VERSION 9\.8\.7/);
+    writeFileSync(
+      join(dist, "index.html"),
+      '<script type="module" src="/assets/unrelated.js"></script>',
+    );
+    assert.match(distVersionProblems("9.8.7", dist).join("\n"), /module does not match/);
+    writeFileSync(
+      join(dist, "index.html"),
+      '<script type="module" src="/assets/help.js"></script>',
+    );
+    writeFileSync(
+      join(dist, ".vite", "manifest.json"),
+      JSON.stringify({
+        "index.html": { file: "assets/help.js", isEntry: true, imports: ["eager"] },
+        eager: { file: "assets/unrelated.js" },
+      }),
+    );
+    assert.deepEqual(distVersionProblems("9.8.7", dist), []);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -634,4 +669,9 @@ test("Pages requires the exact-head release gate and verifies the release handof
   assert.match(text, /node scripts\/check-release-gate\.ts checks/);
   assert.match(text, /needs: verify/);
   assert.match(text, /node scripts\/check-release-gate\.ts handoff --dist dist/);
+  assert.match(text, /node scripts\/check-artifact-version\.ts/);
+  assert.ok(
+    text.indexOf("node scripts/check-artifact-version.ts") <
+      text.indexOf("actions/upload-pages-artifact"),
+  );
 });

@@ -1492,6 +1492,11 @@
       "name": "the manifest indexes exactly the executable browser cases"
     },
     {
+      "key": "scripts/verification/cited-test-reporter.test.ts::verified citations must actually run and pass, not just appear in a source file",
+      "file": "scripts/verification/cited-test-reporter.test.ts",
+      "name": "verified citations must actually run and pass, not just appear in a source file"
+    },
+    {
       "key": "scripts/verification/findings-gate.test.ts::a local run defaults to the merge base against origin/dev",
       "file": "scripts/verification/findings-gate.test.ts",
       "name": "a local run defaults to the merge base against origin/dev"
@@ -1762,6 +1767,16 @@
       "name": "evidence citations must resolve against the current test manifest"
     },
     {
+      "key": "scripts/verification/mutation-reporter.test.ts::a mutation is detected only by an executed assertion and a complete failed suite",
+      "file": "scripts/verification/mutation-reporter.test.ts",
+      "name": "a mutation is detected only by an executed assertion and a complete failed suite"
+    },
+    {
+      "key": "scripts/verification/mutation-reporter.test.ts::module, syntax, thrown errors and skipped assertions never count as mutation detection",
+      "file": "scripts/verification/mutation-reporter.test.ts",
+      "name": "module, syntax, thrown errors and skipped assertions never count as mutation detection"
+    },
+    {
       "key": "scripts/verification/report-gates.test.ts::every carousel engine rule is referenced by an official rule and provenance is an exact commit",
       "file": "scripts/verification/report-gates.test.ts",
       "name": "every carousel engine rule is referenced by an official rule and provenance is an exact commit"
@@ -1800,6 +1815,11 @@
       "key": "scripts/verification/source-text.test.ts::stripComments keeps string contents and removes both comment forms",
       "file": "scripts/verification/source-text.test.ts",
       "name": "stripComments keeps string contents and removes both comment forms"
+    },
+    {
+      "key": "scripts/verification/source-text.test.ts::test-only and preview command references cannot satisfy production UI coverage",
+      "file": "scripts/verification/source-text.test.ts",
+      "name": "test-only and preview command references cannot satisfy production UI coverage"
     },
     {
       "key": "scripts/verification/source-text.test.ts::testDeclarations captures plain and only declarations as running",

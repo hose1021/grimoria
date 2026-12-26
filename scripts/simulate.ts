@@ -2389,17 +2389,27 @@ function playDay(host: Host): void {
       ) {
         run(host, "recordVotes", { nominationId: nomination.id, voterIds: votes });
         if (votes.length >= threshold) passed.push(nomination.id);
+        nominations.push(nomination.id);
+      } else if (!nomination.recorded && !state.day.execution && !state.winner) {
+        // A rejected tally has not completed the public nomination. Cancel it
+        // explicitly rather than silently carrying an unfinished ballot into night.
+        run(host, "cancelNomination", { nominationId: nomination.id });
       }
-      nominations.push(nomination.id);
       nominated = true;
       break;
     }
     if (!nominated) break;
   }
-  if (nominations.length) {
+  if (nominations.length && !state.day.execution && !state.winner) {
+    // Keep the seeded first preference, but a failed random choice is not a
+    // legal no-execution decision: only the unique qualified leader may execute.
+    // Find the allowed recorded nomination through the public command validator.
     const choice = pick(passed.length ? passed : nominations, host.rng);
-    if (attempt(host, "execute", { nominationId: choice }).status === "allowed")
-      run(host, "execute", { nominationId: choice });
+    for (const nominationId of [choice, ...nominations.filter((id) => id !== choice)]) {
+      if (attempt(host, "execute", { nominationId }).status !== "allowed") continue;
+      run(host, "execute", { nominationId });
+      break;
+    }
   }
   drainDeathSteps(host);
   if (state.winner) return;
