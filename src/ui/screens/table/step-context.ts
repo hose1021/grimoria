@@ -6,6 +6,8 @@ import {
   informationDraftProjection,
   poisonChoicesProjection,
   registrationChoicesProjection,
+  resurrectChoices,
+  requiresShabalothGrandmotherReturn,
   stepProjection,
   targetBounds,
 } from "../../../application/read-models/table.ts";
@@ -78,10 +80,18 @@ export function stepContext(
       storedRegistrations?.[player.id] === value ? [[player.id, value]] : [],
     ),
   );
+  const storedResurrection = drafts.bmrResurrect.get(draftKey) || null;
+  const resurrectId =
+    step.roleId === "shabaloth" &&
+    storedResurrection &&
+    !resurrectChoices(state, step, selected).includes(storedResurrection)
+      ? null
+      : storedResurrection;
   const derived = stepProjection(state, step, {
     targetIds: selected,
     registrations,
     roleId: drafts.bmrRoles.get(draftKey) || null,
+    resurrectId,
   });
   // A stored death list is stale after the target changes, so it must match
   // the outcome's legal choices and counts or the projection wins. This reads
@@ -178,7 +188,7 @@ export function stepContext(
     redirectId: redirect,
     registrations,
     given: infoPayload(given),
-    resurrectId: drafts.bmrResurrect.get(draftKey) || null,
+    resurrectId,
     roleId: drafts.bmrRoles.get(draftKey) || null,
     drunkId: drafts.bmrDrunk.get(draftKey) || null,
     knowId,
@@ -204,6 +214,7 @@ export function stepContext(
     targetsMayor,
     blockers: stepBlockers({
       needsSetup: Boolean(info.missing),
+      needsGrandmotherReturn: requiresShabalothGrandmotherReturn(state, step, resurrectId),
       targetsIncomplete,
       needsRole,
       needsDrunk,

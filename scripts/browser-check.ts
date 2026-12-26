@@ -2836,6 +2836,215 @@ async function bmrFirstDeathPlaythrough() {
   }
 }
 
+// #1008: the real host flow still accepts the impaired Lunatic's simulated
+// choice, but neither queues a private report nor advises revealing it.
+async function impairedLunaticPlaythrough() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/bag");
+  const statuses = await page.evaluate(async () => {
+    const { store, scripts, engine } = await window.PG_MODULES();
+    const assignment = {
+      1: "po",
+      2: "lunatic",
+      3: "mastermind",
+      4: "pacifist",
+      5: "courtier",
+      6: "gossip",
+      7: "professor",
+      8: "fool",
+    };
+    const results = [
+      store.dispatch({
+        type: "bagUpdate",
+        payload: {
+          patch: {
+            script: scripts.badMoonRisingScript(),
+            count: 8,
+            resetRoster: true,
+            phase: "setup",
+            roles: Object.values(assignment),
+            bluffs: ["sailor", "minstrel", "chambermaid"],
+            lunaticShownId: "po",
+            lunaticShownExplicit: true,
+          },
+        },
+      }),
+      store.dispatch({ type: "startGame", payload: { options: { assignment } } }),
+    ];
+    while (engine.currentStep(store.state)) {
+      const step = engine.currentStep(store.state)!;
+      results.push(
+        step.optional
+          ? store.dispatch({ type: "skipStep", payload: { key: step.key } })
+          : store.dispatch({
+              type: "completeNightStep",
+              payload: {
+                key: step.key,
+                ...(step.roleId === "lunatic" ? { targetIds: ["3"] } : {}),
+              },
+            }),
+      );
+      if (results.at(-1)?.status !== "allowed") break;
+    }
+    results.push(
+      store.dispatch({ type: "endNight", payload: {} }),
+      store.dispatch({ type: "executeByDecision", payload: { playerId: "4" } }),
+      store.dispatch({ type: "endDay", payload: {} }),
+      store.dispatch({
+        type: "completeNightStep",
+        payload: {
+          key: engine.currentStep(store.state)!.key,
+          roleId: "lunatic",
+        },
+      }),
+    );
+    return results.map((r) => r.status);
+  });
+  assert.ok(
+    statuses.every((status) => status === "allowed"),
+    JSON.stringify(statuses),
+  );
+  await route("/table");
+  await page.locator('[data-target][data-id="6"]').click();
+  await page.locator('[data-act="complete"]').click();
+  await page.locator("[data-lunatic-report-suppressed]").waitFor();
+  assert.equal(await page.locator('[data-act="step-confirm"]').isDisabled(), false);
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  await page.reload();
+  await settled();
+  const outcome = await page.evaluate(async () => {
+    const { store, engine } = await window.PG_MODULES();
+    const step = engine.currentStep(store.state)!;
+    const info = engine.infoForStep(store.state, step);
+    return {
+      next: step.roleId,
+      cards: store.state.night.queue.filter((s) => s.system === "lunatic").length,
+      chosen: store.state.night.queue.find((s) => s.roleId === "lunatic")?.targetIds,
+      note: info.textKey,
+      vars: info.textVars ?? null,
+    };
+  });
+  assert.deepEqual(outcome, {
+    next: "po",
+    cards: 0,
+    chosen: ["6"],
+    note: "note.bmr.lunaticReportSuppressed",
+    vars: null,
+  });
+  await page.locator('[data-target][data-id="4"]').click();
+  await page.locator('[data-act="complete"]').click();
+  await page.locator("[data-lunatic-report-suppressed]").waitFor();
+  assert.equal(await page.locator('[data-act="show-step-reveal"]').count(), 0);
+  assert.equal(await page.locator('[data-act="show-info"]').count(), 0);
+  assert.equal(await page.locator('[data-act="show-template"]').count(), 0);
+  assert.equal(await page.locator("[data-player-card-text]").count(), 0);
+  await overflow();
+}
+
+// Returned Grandmother: fresh private knowledge before the next attack.
+async function shabalothGrandmotherPrewake() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/bag");
+  const seeded = await page.evaluate(async () => {
+    const { store, scripts, engine } = await window.PG_MODULES();
+    const assignment = {
+      1: "shabaloth",
+      2: "mastermind",
+      3: "grandmother",
+      4: "innkeeper",
+      5: "pacifist",
+      6: "gossip",
+      7: "professor",
+    };
+    const run = (type: string, payload: Record<string, unknown> = {}) => {
+      const r = store.dispatch({ type, payload } as never);
+      if (r.status !== "allowed") throw new Error(JSON.stringify(r));
+    };
+    run("bagUpdate", {
+      patch: {
+        script: scripts.badMoonRisingScript(),
+        phase: "setup",
+        count: 7,
+        resetRoster: true,
+        roles: Object.values(assignment),
+        bluffs: ["sailor", "courtier", "chambermaid"],
+      },
+    });
+    run("startGame", { options: { assignment } });
+    const finish = () => {
+      for (let i = 0; i < 25 && engine.currentStep(store.state); i++) {
+        const step = engine.currentStep(store.state)!;
+        if (step.roleId === "grandmother" && step.infoKind === "character")
+          run("completeNightStep", { key: step.key, targetIds: ["5"] });
+        else run(step.optional ? "skipStep" : "completeNightStep", { key: step.key });
+      }
+      run("endNight");
+      run("endDay");
+    };
+    finish();
+    run("completeNightStep", {
+      key: engine.currentStep(store.state)!.key,
+      targetIds: ["5", "6"],
+      drunkId: "5",
+    });
+    run("completeNightStep", {
+      key: engine.currentStep(store.state)!.key,
+      targetIds: ["3", "4"],
+      deathIds: ["3", "4"],
+    });
+    finish();
+    return engine.currentStep(store.state)?.roleId;
+  });
+  assert.equal(seeded, "shabaloth");
+  await route("/table");
+  await page.locator('[data-act="complete"]').click();
+  await page.locator("[data-bmr-resurrect]").selectOption("3");
+  await page.locator('[data-act="shabaloth-return-grandmother"]').waitFor();
+  assert.equal(await page.locator('[data-act="step-confirm"]').isDisabled(), true);
+  await page.locator('[data-act="shabaloth-return-grandmother"]').click();
+  await page.waitForFunction(async () => {
+    const { store, engine } = await window.PG_MODULES();
+    return (
+      engine.currentStep(store.state)?.roleId === "grandmother" &&
+      store.state.setup.grandmotherId === null
+    );
+  });
+  await page.reload();
+  await settled();
+  await page.locator('[data-target][data-id="7"]').click();
+  await page.locator('[data-act="complete"]').click();
+  assert.equal(await page.locator('[data-act="step-skip"]').count(), 0);
+  await page.locator('[data-act="show-info"]').click();
+  await page.locator("[data-player-card-text]").waitFor();
+  await hideAndReturnToHost();
+  await page.locator('[data-act="step-confirm"]').click();
+  await page.waitForFunction(async () => {
+    const { store, engine } = await window.PG_MODULES();
+    return (
+      engine.currentStep(store.state)?.roleId === "shabaloth" &&
+      store.state.setup.grandmotherId === "7"
+    );
+  });
+  await page.locator('[data-target][data-id="5"]').click();
+  await page.locator('[data-target][data-id="6"]').click();
+  await page.locator('[data-act="complete"]').click();
+  assert.equal(await page.locator("[data-bmr-resurrect]").count(), 0);
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  const result = await page.evaluate(async () => {
+    const { store, engine } = await window.PG_MODULES();
+    return {
+      grandmother: store.state.players["3"].alive,
+      child: store.state.setup.grandmotherId,
+      former: store.state.players["5"].alive,
+      replay: engine.replay(store.state.journal).ok,
+    };
+  });
+  assert.deepEqual(result, { grandmother: true, child: "7", former: false, replay: true });
+  await overflow();
+}
+
 export const browserCases: BrowserCase[] = [
   { name: "load and identity", run: legacyLoadAndIdentity, focused: false },
   { name: "fallback matrix", run: legacyFallbackMatrix, focused: false },
@@ -2963,6 +3172,8 @@ export const browserCases: BrowserCase[] = [
   { name: "catfishing-playthrough", run: catfishingPlaythrough, focused: true },
   { name: "acquired-widow-playthrough", run: acquiredWidowPlaythrough, focused: true },
   { name: "bmr-first-death-playthrough", run: bmrFirstDeathPlaythrough, focused: true },
+  { name: "shabaloth-grandmother-prewake", run: shabalothGrandmotherPrewake, focused: true },
+  { name: "impaired-lunatic-playthrough", run: impairedLunaticPlaythrough, focused: true },
   { name: "navigation-architecture", run: navigationArchitecture, focused: true },
   { name: "player-back-guard", run: playerBackStaysOnHandoff, focused: true },
   { name: "table-private-back-guard", run: tablePrivateBackGuard, focused: true },

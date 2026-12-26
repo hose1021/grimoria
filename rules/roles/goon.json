@@ -28,6 +28,42 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a changed Goon receives only the new alignment after the chooser's wake (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "earlier journals preserve omitted Goon-prefix deaths and deaths by previously drunk selectors (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a good Goon changes alignment only after the earlier player received Tea Lady protection (BMR-GOON-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "earlier Courtier death restores the Goon before its selection (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "earlier Innkeeper death restores the Courtier's impairment of the Goon (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "Goon does not retroactively trigger after its impaired protected pick and subsequent source death (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Goon triggers before Shabaloth's first attack and prevents both deaths (BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "charged Po resolves grandchild and Grandmother collateral before the Goon selection without marking Grandma twice (BMR-PO-01, BMR-GRANDMOTHER-01, BMR-GOON-01)"
         }
       ]
     }

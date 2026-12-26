@@ -52,6 +52,18 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a registered-dead Zombuul is not a Tea Lady neighbour but still counts as alive (BMR-TEALADY-01, BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a good Goon changes alignment only after the earlier player received Tea Lady protection (BMR-GOON-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Tea Lady protects both neighbors before the Shabaloth attacks (BMR-SHABALOTH-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "standalone outcomes cannot retroactively kill protected victims after either regurgitation path (BMR-SHABALOTH-01, BMR-TEALADY-01)"
         }
       ]
     }

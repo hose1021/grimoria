@@ -940,6 +940,9 @@ export default {
   "ui.previewEmpty": "No consequences for this input yet.",
   "ui.blockedTitle": "The step is blocked",
   "ui.blockSecrets": "Secret setup is incomplete. Open secret setup.",
+  "ui.returnGrandmother": "Return the Grandmother",
+  "error.shabaloth-grandmother":
+    "Return the Grandmother and show her a new grandchild before the attack.",
   "ui.blockTargets": "Choose {count} target(s) first.",
   "ui.blockGiven": "The mandatory information decision is unanswered.",
   "ui.needDeathSource": "Cause of death",
@@ -1377,7 +1380,7 @@ export default {
   "roleSupport.goon":
     "The first player to choose the Goon each night is drunk until dusk; the Goon takes their alignment.",
   "roleSupport.lunatic":
-    "The app shows a Demon mask; at night it records the choice and, after the first night, reports it to the real Demon.",
+    "The app shows a Demon mask and records each simulated choice. It reports the choice to the real Demon only while the Lunatic’s ability works.",
   "roleSupport.tinker":
     "The host decides whether the Tinker dies and records it in the night outcome.",
   "roleSupport.pacifist":
@@ -1736,6 +1739,8 @@ export default {
     "The Moonchild chose this player when they died. If the player is good, they die.",
   "note.bmr.lunaticFirst":
     "Show the Lunatic {minions} Minion tips and 3 good characters (they may be in play): {bluffs}.",
+  "note.bmr.lunaticReportSuppressed":
+    "The Lunatic is drunk or poisoned: do not report their choice to the Demon.",
   "note.bmr.lunaticReport": "Lunatic: {name}; chose {target}. Tell the Demon.",
   "note.bmr.godfatherOutsiders": "Outsiders in play: {outsiders}.",
   "note.bmr.lunaticReportNoTarget": "Lunatic: {name}. Tell the Demon.",
@@ -1821,14 +1826,16 @@ export default {
   "winReason.evil-twin": "The Evil Twin's good twin was executed.",
   "winReason.klutz": "The Klutz chose the player who lost them the game.",
   "winReason.alsaahir": "The Alsaahir correctly named every Minion and the Demon.",
+  "guide.lunatic.impairedHost":
+    "Wake the Lunatic and run their simulated Demon turn; do not tell the real Demon their choice.",
   "guide.lunatic.host":
     "Wake the Lunatic and run the Demon's ability as if they were the Demon. The ability does nothing; tell the real Demon whom the Lunatic chose and what they were told.",
   "guide.lunatic.grimoire": "The Lunatic keeps a false Demon token and sees no real state.",
   "guide.lunatic.check": "Report the Lunatic's choice to the real Demon before they wake.",
   "guide.lunaticFirst.host":
-    "Mark the needed number of players at the table as the Lunatic's Minions and show the bluff card. The ability does nothing on the first night.",
+    "Show the required Minion tips and bluffs. If the shown Demon acts on the first night, simulate that attack too.",
   "guide.lunaticFirst.check":
-    "The Lunatic sees the chosen players as Minions; the first-night choice is not reported to the Demon.",
+    "Do not report the Minion tips. Report a simulated attack to the real Demon only if the Lunatic’s ability works.",
   referenceTitle: "Storyteller Reference",
   referenceNav: "Reference",
   referenceIntro: "All 90 characters: what the engine decides and what stays with the Storyteller.",

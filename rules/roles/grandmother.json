@@ -24,6 +24,42 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a drunk or poisoned Grandmother survives the grandchild's death (BMR20)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "returned Grandmother gets a fresh child before Shabaloth targets, old link cleared (BMR-SHABALOTH-01, BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "the Grandmother's health is captured at the grandchild's actual death, not after all Shabaloth attacks (BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "the Grandmother protected at the trigger survives even if the protector falls afterwards (BMR-GRANDMOTHER-01, BMR-INNKEEPER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "a Grandmother collateral death is already present before a second Shabaloth target (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "the Pukka's new poison can suppress the Grandmother before the previous victim dies (BMR-GRANDMOTHER-01, BMR-PUKKA-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "earlier Grandmother journals retain their recorded late-scan consequence (BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "returned Grandmother dies only with her freshly selected child during the same Shabaloth night (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "charged Po resolves grandchild and Grandmother collateral before the Goon selection without marking Grandma twice (BMR-PO-01, BMR-GRANDMOTHER-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "self-grandchild Grandmother is not killed again by a late death scan after Professor resurrection (BMR-PROFESSOR-01, BMR-GRANDMOTHER-01)"
         }
       ]
     },

@@ -322,6 +322,7 @@ export function TableScreen() {
       openHandoff("player", id);
     },
     openInfo: (key) => {
+      if (!privateContext(state, "info", key)) return;
       drafts.setInfoKey(key);
       openHandoff("info", key);
     },

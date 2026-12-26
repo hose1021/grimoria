@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "17bde5ea5b15c536d032f2427e023f14c5d6954a",
+  "commit": "72300b6fcacd5b0916eef94af43989159c1e8ba9",
   "sources": [
     "docs/audits/verification-gates/official-rules.json",
     "docs/audits/verification-gates/atomic-map.json",
@@ -12937,6 +12937,34 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a good Goon changes alignment only after the earlier player received Tea Lady protection (BMR-GOON-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "earlier Courtier death restores the Goon before its selection (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "earlier Innkeeper death restores the Courtier's impairment of the Goon (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "earlier journals preserve omitted Goon-prefix deaths and deaths by previously drunk selectors (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "Goon does not retroactively trigger after its impaired protected pick and subsequent source death (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a changed Goon receives only the new alignment after the chooser's wake (BMR-GOON-01)"
         },
@@ -12955,6 +12983,14 @@
         {
           "file": "src/core/engine/commands.test.ts",
           "name": "a permanent effect on its own source resolves beside that source's own poison (SYS-EFFECTS-04, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "charged Po resolves grandchild and Grandmother collateral before the Goon selection without marking Grandma twice (BMR-PO-01, BMR-GRANDMOTHER-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Goon triggers before Shabaloth's first attack and prevents both deaths (BMR-SHABALOTH-01, BMR-GOON-01)"
         }
       ],
       "engineLevels": [
@@ -12984,6 +13020,34 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a good Goon changes alignment only after the earlier player received Tea Lady protection (BMR-GOON-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "earlier Courtier death restores the Goon before its selection (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "earlier Innkeeper death restores the Courtier's impairment of the Goon (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "earlier journals preserve omitted Goon-prefix deaths and deaths by previously drunk selectors (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "Goon does not retroactively trigger after its impaired protected pick and subsequent source death (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a changed Goon receives only the new alignment after the chooser's wake (BMR-GOON-01)"
         },
@@ -13002,6 +13066,14 @@
         {
           "file": "src/core/engine/commands.test.ts",
           "name": "a permanent effect on its own source resolves beside that source's own poison (SYS-EFFECTS-04, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "charged Po resolves grandchild and Grandmother collateral before the Goon selection without marking Grandma twice (BMR-PO-01, BMR-GRANDMOTHER-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Goon triggers before Shabaloth's first attack and prevents both deaths (BMR-SHABALOTH-01, BMR-GOON-01)"
         }
       ],
       "engineLevels": [
@@ -13031,6 +13103,34 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a good Goon changes alignment only after the earlier player received Tea Lady protection (BMR-GOON-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "earlier Courtier death restores the Goon before its selection (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "earlier Innkeeper death restores the Courtier's impairment of the Goon (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "earlier journals preserve omitted Goon-prefix deaths and deaths by previously drunk selectors (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "Goon does not retroactively trigger after its impaired protected pick and subsequent source death (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a changed Goon receives only the new alignment after the chooser's wake (BMR-GOON-01)"
         },
@@ -13049,6 +13149,14 @@
         {
           "file": "src/core/engine/commands.test.ts",
           "name": "a permanent effect on its own source resolves beside that source's own poison (SYS-EFFECTS-04, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "charged Po resolves grandchild and Grandmother collateral before the Goon selection without marking Grandma twice (BMR-PO-01, BMR-GRANDMOTHER-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Goon triggers before Shabaloth's first attack and prevents both deaths (BMR-SHABALOTH-01, BMR-GOON-01)"
         }
       ],
       "engineLevels": [
@@ -13078,6 +13186,34 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a good Goon changes alignment only after the earlier player received Tea Lady protection (BMR-GOON-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "earlier Courtier death restores the Goon before its selection (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "earlier Innkeeper death restores the Courtier's impairment of the Goon (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "earlier journals preserve omitted Goon-prefix deaths and deaths by previously drunk selectors (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "Goon does not retroactively trigger after its impaired protected pick and subsequent source death (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a changed Goon receives only the new alignment after the chooser's wake (BMR-GOON-01)"
         },
@@ -13096,6 +13232,14 @@
         {
           "file": "src/core/engine/commands.test.ts",
           "name": "a permanent effect on its own source resolves beside that source's own poison (SYS-EFFECTS-04, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "charged Po resolves grandchild and Grandmother collateral before the Goon selection without marking Grandma twice (BMR-PO-01, BMR-GRANDMOTHER-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Goon triggers before Shabaloth's first attack and prevents both deaths (BMR-SHABALOTH-01, BMR-GOON-01)"
         }
       ],
       "engineLevels": [
@@ -13125,6 +13269,34 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a good Goon changes alignment only after the earlier player received Tea Lady protection (BMR-GOON-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "earlier Courtier death restores the Goon before its selection (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "earlier Innkeeper death restores the Courtier's impairment of the Goon (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "earlier journals preserve omitted Goon-prefix deaths and deaths by previously drunk selectors (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "Goon does not retroactively trigger after its impaired protected pick and subsequent source death (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a changed Goon receives only the new alignment after the chooser's wake (BMR-GOON-01)"
         },
@@ -13143,6 +13315,14 @@
         {
           "file": "src/core/engine/commands.test.ts",
           "name": "a permanent effect on its own source resolves beside that source's own poison (SYS-EFFECTS-04, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "charged Po resolves grandchild and Grandmother collateral before the Goon selection without marking Grandma twice (BMR-PO-01, BMR-GRANDMOTHER-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Goon triggers before Shabaloth's first attack and prevents both deaths (BMR-SHABALOTH-01, BMR-GOON-01)"
         }
       ],
       "engineLevels": [
@@ -13172,6 +13352,34 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a good Goon changes alignment only after the earlier player received Tea Lady protection (BMR-GOON-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "earlier Courtier death restores the Goon before its selection (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "earlier Innkeeper death restores the Courtier's impairment of the Goon (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "earlier journals preserve omitted Goon-prefix deaths and deaths by previously drunk selectors (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "Goon does not retroactively trigger after its impaired protected pick and subsequent source death (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a changed Goon receives only the new alignment after the chooser's wake (BMR-GOON-01)"
         },
@@ -13190,6 +13398,14 @@
         {
           "file": "src/core/engine/commands.test.ts",
           "name": "a permanent effect on its own source resolves beside that source's own poison (SYS-EFFECTS-04, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "charged Po resolves grandchild and Grandmother collateral before the Goon selection without marking Grandma twice (BMR-PO-01, BMR-GRANDMOTHER-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Goon triggers before Shabaloth's first attack and prevents both deaths (BMR-SHABALOTH-01, BMR-GOON-01)"
         }
       ],
       "engineLevels": [
@@ -13220,6 +13436,34 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a good Goon changes alignment only after the earlier player received Tea Lady protection (BMR-GOON-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "earlier Courtier death restores the Goon before its selection (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "earlier Innkeeper death restores the Courtier's impairment of the Goon (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "earlier journals preserve omitted Goon-prefix deaths and deaths by previously drunk selectors (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "Goon does not retroactively trigger after its impaired protected pick and subsequent source death (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a changed Goon receives only the new alignment after the chooser's wake (BMR-GOON-01)"
         },
@@ -13248,8 +13492,16 @@
           "name": "a permanent effect on its own source resolves beside that source's own poison (SYS-EFFECTS-04, BMR-GOON-01)"
         },
         {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "charged Po resolves grandchild and Grandmother collateral before the Goon selection without marking Grandma twice (BMR-PO-01, BMR-GRANDMOTHER-01, BMR-GOON-01)"
+        },
+        {
           "file": "src/core/engine/interactions.test.ts",
           "name": "the Assassin kills a Tea Lady-protected good neighbour (BMR-ASSASSIN-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Goon triggers before Shabaloth's first attack and prevents both deaths (BMR-SHABALOTH-01, BMR-GOON-01)"
         },
         {
           "file": "src/core/roles/assassin/role.test.ts",
@@ -13577,6 +13829,42 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Grandmother stores the grandchild and dies when the Demon kills them (BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "a Grandmother collateral death is already present before a second Shabaloth target (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "charged Po resolves grandchild and Grandmother collateral before the Goon selection without marking Grandma twice (BMR-PO-01, BMR-GRANDMOTHER-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "earlier Grandmother journals retain their recorded late-scan consequence (BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "returned Grandmother dies only with her freshly selected child during the same Shabaloth night (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "self-grandchild Grandmother is not killed again by a late death scan after Professor resurrection (BMR-PROFESSOR-01, BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "the Grandmother protected at the trigger survives even if the protector falls afterwards (BMR-GRANDMOTHER-01, BMR-INNKEEPER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "the Grandmother's health is captured at the grandchild's actual death, not after all Shabaloth attacks (BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "the Pukka's new poison can suppress the Grandmother before the previous victim dies (BMR-GRANDMOTHER-01, BMR-PUKKA-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "returned Grandmother gets a fresh child before Shabaloth targets, old link cleared (BMR-SHABALOTH-01, BMR-GRANDMOTHER-01)"
         }
       ],
       "engineLevels": [
@@ -13655,6 +13943,42 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Grandmother stores the grandchild and dies when the Demon kills them (BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "a Grandmother collateral death is already present before a second Shabaloth target (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "charged Po resolves grandchild and Grandmother collateral before the Goon selection without marking Grandma twice (BMR-PO-01, BMR-GRANDMOTHER-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "earlier Grandmother journals retain their recorded late-scan consequence (BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "returned Grandmother dies only with her freshly selected child during the same Shabaloth night (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "self-grandchild Grandmother is not killed again by a late death scan after Professor resurrection (BMR-PROFESSOR-01, BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "the Grandmother protected at the trigger survives even if the protector falls afterwards (BMR-GRANDMOTHER-01, BMR-INNKEEPER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "the Grandmother's health is captured at the grandchild's actual death, not after all Shabaloth attacks (BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "the Pukka's new poison can suppress the Grandmother before the previous victim dies (BMR-GRANDMOTHER-01, BMR-PUKKA-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "returned Grandmother gets a fresh child before Shabaloth targets, old link cleared (BMR-SHABALOTH-01, BMR-GRANDMOTHER-01)"
         }
       ],
       "engineLevels": [
@@ -13698,6 +14022,42 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Grandmother stores the grandchild and dies when the Demon kills them (BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "a Grandmother collateral death is already present before a second Shabaloth target (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "charged Po resolves grandchild and Grandmother collateral before the Goon selection without marking Grandma twice (BMR-PO-01, BMR-GRANDMOTHER-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "earlier Grandmother journals retain their recorded late-scan consequence (BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "returned Grandmother dies only with her freshly selected child during the same Shabaloth night (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "self-grandchild Grandmother is not killed again by a late death scan after Professor resurrection (BMR-PROFESSOR-01, BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "the Grandmother protected at the trigger survives even if the protector falls afterwards (BMR-GRANDMOTHER-01, BMR-INNKEEPER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "the Grandmother's health is captured at the grandchild's actual death, not after all Shabaloth attacks (BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "the Pukka's new poison can suppress the Grandmother before the previous victim dies (BMR-GRANDMOTHER-01, BMR-PUKKA-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "returned Grandmother gets a fresh child before Shabaloth targets, old link cleared (BMR-SHABALOTH-01, BMR-GRANDMOTHER-01)"
         }
       ],
       "engineLevels": [
@@ -13741,6 +14101,42 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Grandmother stores the grandchild and dies when the Demon kills them (BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "a Grandmother collateral death is already present before a second Shabaloth target (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "charged Po resolves grandchild and Grandmother collateral before the Goon selection without marking Grandma twice (BMR-PO-01, BMR-GRANDMOTHER-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "earlier Grandmother journals retain their recorded late-scan consequence (BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "returned Grandmother dies only with her freshly selected child during the same Shabaloth night (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "self-grandchild Grandmother is not killed again by a late death scan after Professor resurrection (BMR-PROFESSOR-01, BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "the Grandmother protected at the trigger survives even if the protector falls afterwards (BMR-GRANDMOTHER-01, BMR-INNKEEPER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "the Grandmother's health is captured at the grandchild's actual death, not after all Shabaloth attacks (BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "the Pukka's new poison can suppress the Grandmother before the previous victim dies (BMR-GRANDMOTHER-01, BMR-PUKKA-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "returned Grandmother gets a fresh child before Shabaloth targets, old link cleared (BMR-SHABALOTH-01, BMR-GRANDMOTHER-01)"
         }
       ],
       "engineLevels": [
@@ -17326,6 +17722,26 @@
           "name": "the Lunatic's target is reported to the real Demon (BMR-LUNATIC-01)"
         },
         {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "a drunk Lunatic keeps the pretend Po turn and charge, without revealing stale or new choices to the Demon (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "a Pukka-poisoned Lunatic still chooses but sends no report (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "earlier Lunatic journals replay their original report despite impairment (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "first-night introduction omits an impaired Lunatic in a synthetic correction control, preserves old behavior and healthy replay (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "impaired Lunatic report remains host-only across a returned Grandmother's prewake and the resumed Shabaloth attack (BMR-LUNATIC-01, BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/core/engine/persistence-corpus.test.ts",
           "name": "a first night recorded before the pretend fix still replays its Minion tips"
         },
@@ -17387,6 +17803,26 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic's target is reported to the real Demon (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "a drunk Lunatic keeps the pretend Po turn and charge, without revealing stale or new choices to the Demon (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "a Pukka-poisoned Lunatic still chooses but sends no report (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "earlier Lunatic journals replay their original report despite impairment (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "first-night introduction omits an impaired Lunatic in a synthetic correction control, preserves old behavior and healthy replay (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "impaired Lunatic report remains host-only across a returned Grandmother's prewake and the resumed Shabaloth attack (BMR-LUNATIC-01, BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/engine/persistence-corpus.test.ts",
@@ -17452,6 +17888,26 @@
           "name": "the Lunatic's target is reported to the real Demon (BMR-LUNATIC-01)"
         },
         {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "a drunk Lunatic keeps the pretend Po turn and charge, without revealing stale or new choices to the Demon (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "a Pukka-poisoned Lunatic still chooses but sends no report (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "earlier Lunatic journals replay their original report despite impairment (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "first-night introduction omits an impaired Lunatic in a synthetic correction control, preserves old behavior and healthy replay (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "impaired Lunatic report remains host-only across a returned Grandmother's prewake and the resumed Shabaloth attack (BMR-LUNATIC-01, BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/core/engine/persistence-corpus.test.ts",
           "name": "a first night recorded before the pretend fix still replays its Minion tips"
         },
@@ -17513,6 +17969,26 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic's target is reported to the real Demon (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "a drunk Lunatic keeps the pretend Po turn and charge, without revealing stale or new choices to the Demon (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "a Pukka-poisoned Lunatic still chooses but sends no report (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "earlier Lunatic journals replay their original report despite impairment (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "first-night introduction omits an impaired Lunatic in a synthetic correction control, preserves old behavior and healthy replay (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "impaired Lunatic report remains host-only across a returned Grandmother's prewake and the resumed Shabaloth attack (BMR-LUNATIC-01, BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/engine/persistence-corpus.test.ts",
@@ -17578,6 +18054,26 @@
           "name": "the Lunatic's target is reported to the real Demon (BMR-LUNATIC-01)"
         },
         {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "a drunk Lunatic keeps the pretend Po turn and charge, without revealing stale or new choices to the Demon (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "a Pukka-poisoned Lunatic still chooses but sends no report (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "earlier Lunatic journals replay their original report despite impairment (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "first-night introduction omits an impaired Lunatic in a synthetic correction control, preserves old behavior and healthy replay (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "impaired Lunatic report remains host-only across a returned Grandmother's prewake and the resumed Shabaloth attack (BMR-LUNATIC-01, BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/core/engine/persistence-corpus.test.ts",
           "name": "a first night recorded before the pretend fix still replays its Minion tips"
         },
@@ -17639,6 +18135,26 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic's target is reported to the real Demon (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "a drunk Lunatic keeps the pretend Po turn and charge, without revealing stale or new choices to the Demon (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "a Pukka-poisoned Lunatic still chooses but sends no report (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "earlier Lunatic journals replay their original report despite impairment (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "first-night introduction omits an impaired Lunatic in a synthetic correction control, preserves old behavior and healthy replay (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "impaired Lunatic report remains host-only across a returned Grandmother's prewake and the resumed Shabaloth attack (BMR-LUNATIC-01, BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/engine/persistence-corpus.test.ts",
@@ -22892,6 +23408,14 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a multi-target night step rejects the same player twice (BMR-INNKEEPER-01, BMR-SHABALOTH-01, BMR-PO-01)"
         },
@@ -22914,6 +23438,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's no-one is a recorded decision and a skip is refused (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "charged Po resolves grandchild and Grandmother collateral before the Goon selection without marking Grandma twice (BMR-PO-01, BMR-GRANDMOTHER-01, BMR-GOON-01)"
         },
         {
           "file": "src/core/engine/mandatory-outcome.test.ts",
@@ -22965,6 +23493,14 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a multi-target night step rejects the same player twice (BMR-INNKEEPER-01, BMR-SHABALOTH-01, BMR-PO-01)"
         },
@@ -22987,6 +23523,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's no-one is a recorded decision and a skip is refused (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "charged Po resolves grandchild and Grandmother collateral before the Goon selection without marking Grandma twice (BMR-PO-01, BMR-GRANDMOTHER-01, BMR-GOON-01)"
         },
         {
           "file": "src/core/engine/mandatory-outcome.test.ts",
@@ -23038,6 +23578,14 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a multi-target night step rejects the same player twice (BMR-INNKEEPER-01, BMR-SHABALOTH-01, BMR-PO-01)"
         },
@@ -23060,6 +23608,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's no-one is a recorded decision and a skip is refused (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "charged Po resolves grandchild and Grandmother collateral before the Goon selection without marking Grandma twice (BMR-PO-01, BMR-GRANDMOTHER-01, BMR-GOON-01)"
         },
         {
           "file": "src/core/engine/mandatory-outcome.test.ts",
@@ -23111,6 +23663,14 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a multi-target night step rejects the same player twice (BMR-INNKEEPER-01, BMR-SHABALOTH-01, BMR-PO-01)"
         },
@@ -23133,6 +23693,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's no-one is a recorded decision and a skip is refused (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "charged Po resolves grandchild and Grandmother collateral before the Goon selection without marking Grandma twice (BMR-PO-01, BMR-GRANDMOTHER-01, BMR-GOON-01)"
         },
         {
           "file": "src/core/engine/mandatory-outcome.test.ts",
@@ -23184,6 +23748,14 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a multi-target night step rejects the same player twice (BMR-INNKEEPER-01, BMR-SHABALOTH-01, BMR-PO-01)"
         },
@@ -23206,6 +23778,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's no-one is a recorded decision and a skip is refused (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "charged Po resolves grandchild and Grandmother collateral before the Goon selection without marking Grandma twice (BMR-PO-01, BMR-GRANDMOTHER-01, BMR-GOON-01)"
         },
         {
           "file": "src/core/engine/mandatory-outcome.test.ts",
@@ -23257,6 +23833,14 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a multi-target night step rejects the same player twice (BMR-INNKEEPER-01, BMR-SHABALOTH-01, BMR-PO-01)"
         },
@@ -23279,6 +23863,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's no-one is a recorded decision and a skip is refused (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "charged Po resolves grandchild and Grandmother collateral before the Goon selection without marking Grandma twice (BMR-PO-01, BMR-GRANDMOTHER-01, BMR-GOON-01)"
         },
         {
           "file": "src/core/engine/mandatory-outcome.test.ts",
@@ -23330,6 +23918,14 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a multi-target night step rejects the same player twice (BMR-INNKEEPER-01, BMR-SHABALOTH-01, BMR-PO-01)"
         },
@@ -23352,6 +23948,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's no-one is a recorded decision and a skip is refused (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "charged Po resolves grandchild and Grandmother collateral before the Goon selection without marking Grandma twice (BMR-PO-01, BMR-GRANDMOTHER-01, BMR-GOON-01)"
         },
         {
           "file": "src/core/engine/mandatory-outcome.test.ts",
@@ -23768,6 +24368,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "self-grandchild Grandmother is not killed again by a late death scan after Professor resurrection (BMR-PROFESSOR-01, BMR-GRANDMOTHER-01)"
         }
       ],
       "engineLevels": [
@@ -23868,6 +24472,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "self-grandchild Grandmother is not killed again by a late death scan after Professor resurrection (BMR-PROFESSOR-01, BMR-GRANDMOTHER-01)"
         }
       ],
       "engineLevels": [
@@ -23937,6 +24545,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "self-grandchild Grandmother is not killed again by a late death scan after Professor resurrection (BMR-PROFESSOR-01, BMR-GRANDMOTHER-01)"
         }
       ],
       "engineLevels": [
@@ -26939,6 +27551,14 @@
           "name": "a game whose older ruleset brought a player back on the Tinker's step refuses that now, and undo replays its journal (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
         {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Lunatic shown the Shabaloth brings no one back on their step (BMR-SHABALOTH-01)"
         },
@@ -26971,6 +27591,18 @@
           "name": "a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
         {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "a Grandmother collateral death is already present before a second Shabaloth target (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "returned Grandmother dies only with her freshly selected child during the same Shabaloth night (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "impaired Lunatic report remains host-only across a returned Grandmother's prewake and the resumed Shabaloth attack (BMR-LUNATIC-01, BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/core/engine/mandatory-outcome.test.ts",
           "name": "a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)"
         },
@@ -26981,6 +27613,34 @@
         {
           "file": "src/core/engine/mandatory-outcome.test.ts",
           "name": "an impaired killing ability completes with no death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "Exorcist blocks the Shabaloth's attack but not the legal pre-wake regurgitation (BMR-SHABALOTH-01, BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "impaired Shabaloth and late standalone outcomes cannot regurgitate; earlier journals retain their order (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Goon triggers before Shabaloth's first attack and prevents both deaths (BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Tea Lady protects both neighbors before the Shabaloth attacks (BMR-SHABALOTH-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "returned Grandmother gets a fresh child before Shabaloth targets, old link cleared (BMR-SHABALOTH-01, BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "Shabaloth regurgitates before attacking a revived target again and requires its death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "standalone outcomes cannot retroactively kill protected victims after either regurgitation path (BMR-SHABALOTH-01, BMR-TEALADY-01)"
         },
         {
           "file": "src/core/roles/shabaloth/role.test.ts",
@@ -27030,6 +27690,14 @@
           "name": "a game whose older ruleset brought a player back on the Tinker's step refuses that now, and undo replays its journal (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
         {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Lunatic shown the Shabaloth brings no one back on their step (BMR-SHABALOTH-01)"
         },
@@ -27062,6 +27730,18 @@
           "name": "a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
         {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "a Grandmother collateral death is already present before a second Shabaloth target (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "returned Grandmother dies only with her freshly selected child during the same Shabaloth night (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "impaired Lunatic report remains host-only across a returned Grandmother's prewake and the resumed Shabaloth attack (BMR-LUNATIC-01, BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/core/engine/mandatory-outcome.test.ts",
           "name": "a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)"
         },
@@ -27072,6 +27752,34 @@
         {
           "file": "src/core/engine/mandatory-outcome.test.ts",
           "name": "an impaired killing ability completes with no death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "Exorcist blocks the Shabaloth's attack but not the legal pre-wake regurgitation (BMR-SHABALOTH-01, BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "impaired Shabaloth and late standalone outcomes cannot regurgitate; earlier journals retain their order (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Goon triggers before Shabaloth's first attack and prevents both deaths (BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Tea Lady protects both neighbors before the Shabaloth attacks (BMR-SHABALOTH-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "returned Grandmother gets a fresh child before Shabaloth targets, old link cleared (BMR-SHABALOTH-01, BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "Shabaloth regurgitates before attacking a revived target again and requires its death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "standalone outcomes cannot retroactively kill protected victims after either regurgitation path (BMR-SHABALOTH-01, BMR-TEALADY-01)"
         },
         {
           "file": "src/core/roles/shabaloth/role.test.ts",
@@ -27121,6 +27829,14 @@
           "name": "a game whose older ruleset brought a player back on the Tinker's step refuses that now, and undo replays its journal (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
         {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Lunatic shown the Shabaloth brings no one back on their step (BMR-SHABALOTH-01)"
         },
@@ -27153,6 +27869,18 @@
           "name": "a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
         {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "a Grandmother collateral death is already present before a second Shabaloth target (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "returned Grandmother dies only with her freshly selected child during the same Shabaloth night (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "impaired Lunatic report remains host-only across a returned Grandmother's prewake and the resumed Shabaloth attack (BMR-LUNATIC-01, BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/core/engine/mandatory-outcome.test.ts",
           "name": "a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)"
         },
@@ -27163,6 +27891,34 @@
         {
           "file": "src/core/engine/mandatory-outcome.test.ts",
           "name": "an impaired killing ability completes with no death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "Exorcist blocks the Shabaloth's attack but not the legal pre-wake regurgitation (BMR-SHABALOTH-01, BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "impaired Shabaloth and late standalone outcomes cannot regurgitate; earlier journals retain their order (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Goon triggers before Shabaloth's first attack and prevents both deaths (BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Tea Lady protects both neighbors before the Shabaloth attacks (BMR-SHABALOTH-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "returned Grandmother gets a fresh child before Shabaloth targets, old link cleared (BMR-SHABALOTH-01, BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "Shabaloth regurgitates before attacking a revived target again and requires its death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "standalone outcomes cannot retroactively kill protected victims after either regurgitation path (BMR-SHABALOTH-01, BMR-TEALADY-01)"
         },
         {
           "file": "src/core/roles/shabaloth/role.test.ts",
@@ -27212,6 +27968,14 @@
           "name": "a game whose older ruleset brought a player back on the Tinker's step refuses that now, and undo replays its journal (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
         {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Lunatic shown the Shabaloth brings no one back on their step (BMR-SHABALOTH-01)"
         },
@@ -27244,6 +28008,18 @@
           "name": "a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
         {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "a Grandmother collateral death is already present before a second Shabaloth target (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "returned Grandmother dies only with her freshly selected child during the same Shabaloth night (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "impaired Lunatic report remains host-only across a returned Grandmother's prewake and the resumed Shabaloth attack (BMR-LUNATIC-01, BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/core/engine/mandatory-outcome.test.ts",
           "name": "a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)"
         },
@@ -27254,6 +28030,34 @@
         {
           "file": "src/core/engine/mandatory-outcome.test.ts",
           "name": "an impaired killing ability completes with no death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "Exorcist blocks the Shabaloth's attack but not the legal pre-wake regurgitation (BMR-SHABALOTH-01, BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "impaired Shabaloth and late standalone outcomes cannot regurgitate; earlier journals retain their order (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Goon triggers before Shabaloth's first attack and prevents both deaths (BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Tea Lady protects both neighbors before the Shabaloth attacks (BMR-SHABALOTH-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "returned Grandmother gets a fresh child before Shabaloth targets, old link cleared (BMR-SHABALOTH-01, BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "Shabaloth regurgitates before attacking a revived target again and requires its death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "standalone outcomes cannot retroactively kill protected victims after either regurgitation path (BMR-SHABALOTH-01, BMR-TEALADY-01)"
         },
         {
           "file": "src/core/roles/shabaloth/role.test.ts",
@@ -27303,6 +28107,14 @@
           "name": "a game whose older ruleset brought a player back on the Tinker's step refuses that now, and undo replays its journal (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
         {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Lunatic shown the Shabaloth brings no one back on their step (BMR-SHABALOTH-01)"
         },
@@ -27335,6 +28147,18 @@
           "name": "a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
         {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "a Grandmother collateral death is already present before a second Shabaloth target (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "returned Grandmother dies only with her freshly selected child during the same Shabaloth night (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "impaired Lunatic report remains host-only across a returned Grandmother's prewake and the resumed Shabaloth attack (BMR-LUNATIC-01, BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/core/engine/mandatory-outcome.test.ts",
           "name": "a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)"
         },
@@ -27345,6 +28169,34 @@
         {
           "file": "src/core/engine/mandatory-outcome.test.ts",
           "name": "an impaired killing ability completes with no death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "Exorcist blocks the Shabaloth's attack but not the legal pre-wake regurgitation (BMR-SHABALOTH-01, BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "impaired Shabaloth and late standalone outcomes cannot regurgitate; earlier journals retain their order (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Goon triggers before Shabaloth's first attack and prevents both deaths (BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Tea Lady protects both neighbors before the Shabaloth attacks (BMR-SHABALOTH-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "returned Grandmother gets a fresh child before Shabaloth targets, old link cleared (BMR-SHABALOTH-01, BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "Shabaloth regurgitates before attacking a revived target again and requires its death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "standalone outcomes cannot retroactively kill protected victims after either regurgitation path (BMR-SHABALOTH-01, BMR-TEALADY-01)"
         },
         {
           "file": "src/core/roles/shabaloth/role.test.ts",
@@ -27394,6 +28246,14 @@
           "name": "a game whose older ruleset brought a player back on the Tinker's step refuses that now, and undo replays its journal (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
         {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Lunatic shown the Shabaloth brings no one back on their step (BMR-SHABALOTH-01)"
         },
@@ -27426,6 +28286,18 @@
           "name": "a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
         {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "a Grandmother collateral death is already present before a second Shabaloth target (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "returned Grandmother dies only with her freshly selected child during the same Shabaloth night (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "impaired Lunatic report remains host-only across a returned Grandmother's prewake and the resumed Shabaloth attack (BMR-LUNATIC-01, BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/core/engine/mandatory-outcome.test.ts",
           "name": "a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)"
         },
@@ -27436,6 +28308,34 @@
         {
           "file": "src/core/engine/mandatory-outcome.test.ts",
           "name": "an impaired killing ability completes with no death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "Exorcist blocks the Shabaloth's attack but not the legal pre-wake regurgitation (BMR-SHABALOTH-01, BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "impaired Shabaloth and late standalone outcomes cannot regurgitate; earlier journals retain their order (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Goon triggers before Shabaloth's first attack and prevents both deaths (BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Tea Lady protects both neighbors before the Shabaloth attacks (BMR-SHABALOTH-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "returned Grandmother gets a fresh child before Shabaloth targets, old link cleared (BMR-SHABALOTH-01, BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "Shabaloth regurgitates before attacking a revived target again and requires its death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "standalone outcomes cannot retroactively kill protected victims after either regurgitation path (BMR-SHABALOTH-01, BMR-TEALADY-01)"
         },
         {
           "file": "src/core/roles/shabaloth/role.test.ts",
@@ -27485,6 +28385,14 @@
           "name": "a game whose older ruleset brought a player back on the Tinker's step refuses that now, and undo replays its journal (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
         {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Lunatic shown the Shabaloth brings no one back on their step (BMR-SHABALOTH-01)"
         },
@@ -27517,6 +28425,18 @@
           "name": "a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
         {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "a Grandmother collateral death is already present before a second Shabaloth target (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "returned Grandmother dies only with her freshly selected child during the same Shabaloth night (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "impaired Lunatic report remains host-only across a returned Grandmother's prewake and the resumed Shabaloth attack (BMR-LUNATIC-01, BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/core/engine/mandatory-outcome.test.ts",
           "name": "a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)"
         },
@@ -27527,6 +28447,34 @@
         {
           "file": "src/core/engine/mandatory-outcome.test.ts",
           "name": "an impaired killing ability completes with no death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "Exorcist blocks the Shabaloth's attack but not the legal pre-wake regurgitation (BMR-SHABALOTH-01, BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "impaired Shabaloth and late standalone outcomes cannot regurgitate; earlier journals retain their order (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Goon triggers before Shabaloth's first attack and prevents both deaths (BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Tea Lady protects both neighbors before the Shabaloth attacks (BMR-SHABALOTH-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "returned Grandmother gets a fresh child before Shabaloth targets, old link cleared (BMR-SHABALOTH-01, BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "Shabaloth regurgitates before attacking a revived target again and requires its death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "standalone outcomes cannot retroactively kill protected victims after either regurgitation path (BMR-SHABALOTH-01, BMR-TEALADY-01)"
         },
         {
           "file": "src/core/roles/shabaloth/role.test.ts",
@@ -29197,6 +30145,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a good Goon changes alignment only after the earlier player received Tea Lady protection (BMR-GOON-01, BMR-TEALADY-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a dead Tea Lady protects nobody (BMR-TEALADY-01)"
         },
@@ -29239,6 +30191,14 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a registered-dead Zombuul is not a Tea Lady neighbour but still counts as alive (BMR-TEALADY-01, BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Tea Lady protects both neighbors before the Shabaloth attacks (BMR-SHABALOTH-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "standalone outcomes cannot retroactively kill protected victims after either regurgitation path (BMR-SHABALOTH-01, BMR-TEALADY-01)"
         }
       ],
       "engineLevels": [
@@ -29268,6 +30228,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a good Goon changes alignment only after the earlier player received Tea Lady protection (BMR-GOON-01, BMR-TEALADY-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a dead Tea Lady protects nobody (BMR-TEALADY-01)"
         },
@@ -29310,6 +30274,14 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a registered-dead Zombuul is not a Tea Lady neighbour but still counts as alive (BMR-TEALADY-01, BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Tea Lady protects both neighbors before the Shabaloth attacks (BMR-SHABALOTH-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "standalone outcomes cannot retroactively kill protected victims after either regurgitation path (BMR-SHABALOTH-01, BMR-TEALADY-01)"
         }
       ],
       "engineLevels": [
@@ -29339,6 +30311,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a good Goon changes alignment only after the earlier player received Tea Lady protection (BMR-GOON-01, BMR-TEALADY-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a dead Tea Lady protects nobody (BMR-TEALADY-01)"
         },
@@ -29381,6 +30357,14 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a registered-dead Zombuul is not a Tea Lady neighbour but still counts as alive (BMR-TEALADY-01, BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Tea Lady protects both neighbors before the Shabaloth attacks (BMR-SHABALOTH-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "standalone outcomes cannot retroactively kill protected victims after either regurgitation path (BMR-SHABALOTH-01, BMR-TEALADY-01)"
         }
       ],
       "engineLevels": [
@@ -29410,6 +30394,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a good Goon changes alignment only after the earlier player received Tea Lady protection (BMR-GOON-01, BMR-TEALADY-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a dead Tea Lady protects nobody (BMR-TEALADY-01)"
         },
@@ -29452,6 +30440,14 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a registered-dead Zombuul is not a Tea Lady neighbour but still counts as alive (BMR-TEALADY-01, BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Tea Lady protects both neighbors before the Shabaloth attacks (BMR-SHABALOTH-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "standalone outcomes cannot retroactively kill protected victims after either regurgitation path (BMR-SHABALOTH-01, BMR-TEALADY-01)"
         }
       ],
       "engineLevels": [
@@ -29481,6 +30477,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a good Goon changes alignment only after the earlier player received Tea Lady protection (BMR-GOON-01, BMR-TEALADY-01)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a dead Tea Lady protects nobody (BMR-TEALADY-01)"
         },
@@ -29523,6 +30523,14 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a registered-dead Zombuul is not a Tea Lady neighbour but still counts as alive (BMR-TEALADY-01, BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Tea Lady protects both neighbors before the Shabaloth attacks (BMR-SHABALOTH-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "standalone outcomes cannot retroactively kill protected victims after either regurgitation path (BMR-SHABALOTH-01, BMR-TEALADY-01)"
         }
       ],
       "engineLevels": [
@@ -29552,6 +30560,10 @@
         "BMR-TEALADY-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a good Goon changes alignment only after the earlier player received Tea Lady protection (BMR-GOON-01, BMR-TEALADY-01)"
+        },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a dead Tea Lady protects nobody (BMR-TEALADY-01)"
@@ -29607,6 +30619,14 @@
         {
           "file": "src/core/engine/interactions.test.ts",
           "name": "the Assassin kills a Tea Lady-protected good neighbour (BMR-ASSASSIN-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Tea Lady protects both neighbors before the Shabaloth attacks (BMR-SHABALOTH-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "standalone outcomes cannot retroactively kill protected victims after either regurgitation path (BMR-SHABALOTH-01, BMR-TEALADY-01)"
         },
         {
           "file": "src/core/roles/assassin/role.test.ts",
@@ -36836,6 +37856,42 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a changed Goon receives only the new alignment after the chooser's wake (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "earlier journals preserve omitted Goon-prefix deaths and deaths by previously drunk selectors (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a good Goon changes alignment only after the earlier player received Tea Lady protection (BMR-GOON-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "earlier Courtier death restores the Goon before its selection (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "earlier Innkeeper death restores the Courtier's impairment of the Goon (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "Goon does not retroactively trigger after its impaired protected pick and subsequent source death (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Goon triggers before Shabaloth's first attack and prevents both deaths (BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "charged Po resolves grandchild and Grandmother collateral before the Goon selection without marking Grandma twice (BMR-PO-01, BMR-GRANDMOTHER-01, BMR-GOON-01)"
         }
       ],
       "source": "registry"
@@ -36878,6 +37934,42 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a drunk or poisoned Grandmother survives the grandchild's death (BMR20)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "returned Grandmother gets a fresh child before Shabaloth targets, old link cleared (BMR-SHABALOTH-01, BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "the Grandmother's health is captured at the grandchild's actual death, not after all Shabaloth attacks (BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "the Grandmother protected at the trigger survives even if the protector falls afterwards (BMR-GRANDMOTHER-01, BMR-INNKEEPER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "a Grandmother collateral death is already present before a second Shabaloth target (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "the Pukka's new poison can suppress the Grandmother before the previous victim dies (BMR-GRANDMOTHER-01, BMR-PUKKA-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "earlier Grandmother journals retain their recorded late-scan consequence (BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "returned Grandmother dies only with her freshly selected child during the same Shabaloth night (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "charged Po resolves grandchild and Grandmother collateral before the Goon selection without marking Grandma twice (BMR-PO-01, BMR-GRANDMOTHER-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "self-grandchild Grandmother is not killed again by a late death scan after Professor resurrection (BMR-PROFESSOR-01, BMR-GRANDMOTHER-01)"
         }
       ],
       "source": "registry"
@@ -36973,6 +38065,26 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic's pick is its own step before the Demon's wake, and an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "a drunk Lunatic keeps the pretend Po turn and charge, without revealing stale or new choices to the Demon (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "a Pukka-poisoned Lunatic still chooses but sends no report (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "earlier Lunatic journals replay their original report despite impairment (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "first-night introduction omits an impaired Lunatic in a synthetic correction control, preserves old behavior and healthy replay (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "impaired Lunatic report remains host-only across a returned Grandmother's prewake and the resumed Shabaloth attack (BMR-LUNATIC-01, BMR-SHABALOTH-01)"
         }
       ],
       "source": "registry"
@@ -37172,6 +38284,18 @@
         {
           "file": "src/core/roles/po/role.test.ts",
           "name": "an impaired Po's choice is recorded the same way: the next night still takes three players (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "charged Po resolves grandchild and Grandmother collateral before the Goon selection without marking Grandma twice (BMR-PO-01, BMR-GRANDMOTHER-01, BMR-GOON-01)"
         }
       ],
       "source": "registry"
@@ -37213,6 +38337,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Professor's start-knowing resurrected player wakes right after the Professor (BMR-PROFESSOR-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "self-grandchild Grandmother is not killed again by a late death scan after Professor resurrection (BMR-PROFESSOR-01, BMR-GRANDMOTHER-01)"
         }
       ],
       "source": "registry"
@@ -37513,6 +38641,54 @@
         {
           "file": "src/core/roles/shabaloth/role.test.ts",
           "name": "a healthy Shabaloth records its two players, in the host's order (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "healthy Po and Shabaloth require the death before the Goon, never the Goon or later targets (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a chooser already drunk before the Goon cannot kill even an earlier target (BMR-PO-01, BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "Shabaloth regurgitates before attacking a revived target again and requires its death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Tea Lady protects both neighbors before the Shabaloth attacks (BMR-SHABALOTH-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Goon triggers before Shabaloth's first attack and prevents both deaths (BMR-SHABALOTH-01, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "Exorcist blocks the Shabaloth's attack but not the legal pre-wake regurgitation (BMR-SHABALOTH-01, BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "impaired Shabaloth and late standalone outcomes cannot regurgitate; earlier journals retain their order (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "returned Grandmother gets a fresh child before Shabaloth targets, old link cleared (BMR-SHABALOTH-01, BMR-GRANDMOTHER-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "standalone outcomes cannot retroactively kill protected victims after either regurgitation path (BMR-SHABALOTH-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "a Grandmother collateral death is already present before a second Shabaloth target (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/grandmother-death-event.test.ts",
+          "name": "returned Grandmother dies only with her freshly selected child during the same Shabaloth night (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "impaired Lunatic report remains host-only across a returned Grandmother's prewake and the resumed Shabaloth attack (BMR-LUNATIC-01, BMR-SHABALOTH-01)"
         }
       ],
       "source": "registry"
@@ -37566,6 +38742,18 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a registered-dead Zombuul is not a Tea Lady neighbour but still counts as alive (BMR-TEALADY-01, BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/bmr-goon-prefix.test.ts",
+          "name": "a good Goon changes alignment only after the earlier player received Tea Lady protection (BMR-GOON-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "regurgitated Tea Lady protects both neighbors before the Shabaloth attacks (BMR-SHABALOTH-01, BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/shabaloth-regurgitation.test.ts",
+          "name": "standalone outcomes cannot retroactively kill protected victims after either regurgitation path (BMR-SHABALOTH-01, BMR-TEALADY-01)"
         }
       ],
       "source": "registry"

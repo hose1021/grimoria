@@ -36,6 +36,26 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic's pick is its own step before the Demon's wake, and an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "a drunk Lunatic keeps the pretend Po turn and charge, without revealing stale or new choices to the Demon (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "a Pukka-poisoned Lunatic still chooses but sends no report (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "earlier Lunatic journals replay their original report despite impairment (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "first-night introduction omits an impaired Lunatic in a synthetic correction control, preserves old behavior and healthy replay (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/lunatic-report.test.ts",
+          "name": "impaired Lunatic report remains host-only across a returned Grandmother's prewake and the resumed Shabaloth attack (BMR-LUNATIC-01, BMR-SHABALOTH-01)"
         }
       ]
     }

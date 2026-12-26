@@ -12,6 +12,11 @@ import {
   bansheeAwake,
   bmrDrunkEffect,
   bmrKillableTargets,
+  bmrGoonDeathChoices,
+  projectShabalothRegurgitation,
+  shabalothRegurgitationChoices,
+  requiresShabalothGrandmotherReturn,
+  usesOrdinaryShabalothRegurgitation,
   bmrFirstDeathReplacements,
   type BmrFirstDeathReplacement,
   butlerMaster,
@@ -364,6 +369,7 @@ export interface StepProjectionInput {
   registrations?: Record<string, string>;
   /** The character a Courtier or Gambler step names. */
   roleId?: string | null;
+  resurrectId?: string | null;
 }
 
 /** Everything the step card derives for one draft, computed once. */
@@ -403,8 +409,10 @@ export function stepProjection(
   const chosen = svDemon ? [...new Set(targetIds.map(String))] : [];
   const target = chosen[0] ? playerById(state, chosen[0]) : null;
   const at = currentAt(state);
+  const attackState = projectShabalothRegurgitation(state, step, input.resurrectId);
+  const regurgitating = attackState !== state;
   const defaultDeaths = step.bmr
-    ? bmrKillableTargets(state, step, at, targetIds)
+    ? bmrKillableTargets(attackState, step, at, targetIds)
     : target && target.alive && !actorImpaired
       ? [target.id]
       : [];
@@ -426,12 +434,15 @@ export function stepProjection(
     needsRedirect,
     actorImpaired,
     defaultDeaths,
-    firstDeathReplacements: bmrFirstDeathReplacements(state, step, at, targetIds),
+    firstDeathReplacements: bmrFirstDeathReplacements(attackState, step, at, targetIds),
     deathChoices: resolvingSvMayor
       ? []
       : svDemon
         ? chosen.filter((id) => playerById(state, id)?.alive && !actorImpaired)
-        : null,
+        : step.bmr
+          ? (bmrGoonDeathChoices(attackState, step, targetIds, at) ??
+            (regurgitating ? targetIds.filter((id) => playerById(attackState, id)?.alive) : null))
+          : null,
     minDeaths: mandatory && !resolvingSvMayor ? 1 : 0,
     maxDeaths: svDemon
       ? Number(step.maxTargets || 0) || Math.max(1, chosen.length)
@@ -531,6 +542,8 @@ export function resurrectChoices(state: GameState, step: NightStep, targetIds: s
     return dead.filter((id) => targetIds.includes(id));
   }
   if (step.roleId === "shabaloth") {
+    if (usesOrdinaryShabalothRegurgitation(state))
+      return shabalothRegurgitationChoices(state, step);
     const used = (step.actorId ? playerById(state, step.actorId) : null)?.used;
     if (!used || Number(used.shabalothTargetsNight) !== state.night.number - 1) return [];
     const previous = Array.isArray(used.shabalothTargets) ? used.shabalothTargets.map(String) : [];
@@ -654,3 +667,5 @@ export function informationDraftProjection(
   if (info.impaired && stored.answerText) answer.answerText = stored.answerText;
   return answer;
 }
+
+export { requiresShabalothGrandmotherReturn };

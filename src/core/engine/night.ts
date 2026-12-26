@@ -1,5 +1,9 @@
 import { revolutionaryRegistrationError, spendRevolutionaryRegistration } from "./revolutionary.ts";
-import { enforcesSoberInformation, supportsRevolutionary } from "./command-versions.ts";
+import {
+  enforcesSoberInformation,
+  supportsRevolutionary,
+  suppressesImpairedLunaticReport,
+} from "./command-versions.ts";
 import { alignmentOf } from "./information-facts.ts";
 import type { DeadAt, GameState, NightStep, Player, RoleId } from "../model/types.ts";
 import {
@@ -204,7 +208,10 @@ import {
   applyBmrGoonTrigger,
   buildBmrNightQueue,
   completeBmrStep,
+  lunaticDemonInfoRecipient,
   professorTargetLegal,
+  usesOrdinaryShabalothRegurgitation,
+  usesOrdinaryGrandmotherDeathEvent,
 } from "./bmr.ts";
 import { reconcilePukkaPoison } from "./pukka.ts";
 import {
@@ -830,6 +837,8 @@ export function completeStep(
   key: string,
   options: NightOptions = {},
   ports: CommandExecutionContext = systemPorts,
+  /** Atomic ordinary BMR command resolves the pre-Goon attacks first. */
+  deferGoon = false,
 ) {
   if (
     state.phase === "day" &&
@@ -843,6 +852,16 @@ export function completeStep(
   const step = state.night.queue.find((candidate) => candidate.key === key);
   if (!step) return { ok: false, errorCode: "error.36", error: "Шаг не найден." };
   if (step.done) return { ok: false, errorCode: "error.37", error: "Этот шаг уже выполнен." };
+  if (
+    usesOrdinaryShabalothRegurgitation(state, ports.rulesetVersion) &&
+    step.roleId === "shabaloth" &&
+    state.night.queue.some((s) => s.restoredGrandmotherFor === step.key && !s.done && !s.skipped)
+  )
+    return {
+      ok: false,
+      errorCode: "error.shabaloth-grandmother",
+      error: "Сначала покажите Бабушке нового внука.",
+    };
   // A saved pre-fix game can already contain the Pending S&V-shaped Widow
   // wake. Only a fresh command converts that pending step in place; historical
   // completions continue to replay their original no-op.
@@ -1139,8 +1158,15 @@ export function completeStep(
     // The Goon makes its first chooser drunk immediately, before the ability
     // resolves. Apply it after the information gate so a rejected completion
     // does not leave a half-applied effect.
-    applyBmrGoonTrigger(state, step, targets, ports);
-    if (step.roleId === "grandmother" && step.kind === "role" && nightAt(state).number === 1) {
+    if (!deferGoon) applyBmrGoonTrigger(state, step, targets, ports);
+    if (
+      step.roleId === "grandmother" &&
+      step.kind === "role" &&
+      (nightAt(state).number === 1 ||
+        ((usesOrdinaryShabalothRegurgitation(state, ports.rulesetVersion) ||
+          usesOrdinaryGrandmotherDeathEvent(state, ports.rulesetVersion)) &&
+          step.restoredGrandmotherFor))
+    ) {
       const grandchild = targets[0] ? playerById(state, targets[0]) : null;
       const team = grandchild ? roleTeam(grandchild.roleId || "") : "";
       if (
@@ -1160,7 +1186,8 @@ export function completeStep(
       step.roleId === "lunatic" &&
       actor &&
       targets[0]! &&
-      (nightAt(state).number > 1 || step.pretend === true)
+      (nightAt(state).number > 1 || step.pretend === true) &&
+      !(suppressesImpairedLunaticReport(ports.rulesetVersion) && isImpaired(state, actor.id, at))
     ) {
       actor.used = actor.used || {};
       actor.used.lunaticTarget = targets[0]!;
@@ -1619,7 +1646,7 @@ export function completeSystemStep(
     step.given = {
       kind: "demon-info",
       bluffs: step.bluffs,
-      lunaticId: step.lunaticId ?? null,
+      lunaticId: lunaticDemonInfoRecipient(state, step, ports),
       ...(typeof step.marionetteId === "string" ? { marionetteId: step.marionetteId } : {}),
       actorIds: step.actorIds,
     };
@@ -1754,6 +1781,12 @@ export function endNight(state: GameState, ports: CommandExecutionContext = syst
  */
 export function canSkipStep(state: GameState, step: NightStep, version?: string): boolean {
   if (step.done || step.skipped) return false;
+  if (
+    (usesOrdinaryShabalothRegurgitation(state, version) ||
+      usesOrdinaryGrandmotherDeathEvent(state, version)) &&
+    step.restoredGrandmotherFor
+  )
+    return !step.actorId || !playerById(state, step.actorId)?.alive;
   if (step.optional) return true;
   // A system handoff names an actor only to address the reveal; it never
   // becomes a mandatory wake the host cannot skip.

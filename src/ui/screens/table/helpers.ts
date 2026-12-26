@@ -30,6 +30,7 @@ import {
   moonchildProjection,
   savantProjections,
   seatProjection,
+  stepProjection,
 } from "../../../application/read-models/table.ts";
 import type { InfoResult } from "../../../application/read-models/table.ts";
 
@@ -139,7 +140,8 @@ export type StepBlocker =
   | "redirect"
   | "poison"
   | "source"
-  | "choices";
+  | "choices"
+  | "grandmotherReturn";
 
 export interface StepGate {
   needsSetup: boolean;
@@ -152,11 +154,13 @@ export interface StepGate {
   needsSource?: boolean;
   needsPoison?: boolean;
   needsChoices?: boolean;
+  needsGrandmotherReturn?: boolean;
 }
 
 /** Every unanswered mandatory decision, in the order the card explains it. */
 export function stepBlockers(gate: StepGate): StepBlocker[] {
   const blockers: StepBlocker[] = [];
+  if (gate.needsGrandmotherReturn) blockers.push("grandmotherReturn");
   if (gate.needsSetup) blockers.push("secrets");
   if (gate.targetsIncomplete) blockers.push("targets");
   if (gate.needsRole) blockers.push("role");
@@ -172,6 +176,7 @@ export function stepBlockers(gate: StepGate): StepBlocker[] {
 
 /** The localized sentence for one blocker; the dock and the step sheet share it. */
 export function blockerText(blocker: StepBlocker, minTargets: number, t: Translate): string {
+  if (blocker === "grandmotherReturn") return t("error.shabaloth-grandmother");
   if (blocker === "targets") return t("ui.blockTargets", { count: minTargets });
   if (blocker === "secrets") return t("ui.blockSecrets");
   if (blocker === "role") return t("ui.blockRole");
@@ -190,6 +195,7 @@ export function blockerText(blocker: StepBlocker, minTargets: number, t: Transla
  * order in the sentence above the button.
  */
 export function blockerActionText(blocker: StepBlocker, t: Translate): string {
+  if (blocker === "grandmotherReturn") return t("ui.returnGrandmother");
   if (blocker === "targets") return t("ui.needTarget");
   if (blocker === "secrets") return t("ui.needSecrets");
   if (blocker === "role") return t("ui.needRole");
@@ -339,6 +345,11 @@ export function stepCardRoleId(player: Player | null | undefined, step: NightSte
  * the host gave, including its wording; a healthy actor shows the computed
  * information.
  */
+/** A warning to the Storyteller is never player information. */
+export function hostOnlyInformation(info: StepInfo | null | undefined): boolean {
+  return info?.textKey === "note.bmr.lunaticReportSuppressed";
+}
+
 export function shownCardText(
   state: GameState,
   step: NightStep,
@@ -348,6 +359,7 @@ export function shownCardText(
   roles: RoleLookup,
   t: Translate,
 ): string {
+  if (hostOnlyInformation(info) || hostOnlyInformation(given)) return t("ui.notSet");
   if (impaired || info?.needsChoice) {
     // The card shows the answer the host gave, never the engine's computation
     // and never a poisoning label (States r1039).
@@ -817,7 +829,19 @@ export function guideForStep(
       roleCheck: false,
     };
   }
-  return guide(step);
+  const regular = guide(step);
+  if (
+    step.roleId === "lunatic" &&
+    state.night.number > 1 &&
+    stepProjection(state, step).info.textKey === "note.bmr.lunaticReportSuppressed"
+  ) {
+    return {
+      ...regular,
+      host: t("guide.lunatic.impairedHost"),
+      check: t("note.bmr.lunaticReportSuppressed"),
+    };
+  }
+  return regular;
 }
 
 export function timerText(end: number | null, now: number): string {

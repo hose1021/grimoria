@@ -936,6 +936,8 @@ export default {
   "ui.previewEmpty": "Bu giriş üçün hələ nəticə yoxdur.",
   "ui.blockedTitle": "Addım bloklanıb",
   "ui.blockSecrets": "Gizli quraşdırma tamamlanmayıb. Gizli bölməni açın.",
+  "ui.returnGrandmother": "Nənəni qaytar",
+  "error.shabaloth-grandmother": "Hücumdan əvvəl Nənəni qaytarın və yeni nəvəsini göstərin.",
   "ui.blockTargets": "Əvvəlcə hədəf seçin: {count}.",
   "ui.blockGiven": "Məlumat üzrə məcburi qərar verilməyib.",
   "ui.needDeathSource": "Ölüm səbəbi",
@@ -1362,7 +1364,7 @@ export default {
   "roleSupport.goon":
     "Hər gecə Qunu ilk seçən gün batana qədər sərxoş olur; Qun onun tərəfini alır.",
   "roleSupport.lunatic":
-    "Tətbiq Demon maskasını göstərir; gecə seçimi qeyd edir və ilk gecədən sonra əsl Demona bildirir.",
+    "Tətbiq Demon maskasını göstərir və saxta seçimi qeyd edir. Yalnız Dəlinin qabiliyyəti işlədikdə seçimi həqiqi Demona bildirir.",
   "roleSupport.tinker":
     "Hekayəçi Mexanikin ölüb-ölmədiyini qərar verir və gecənin nəticəsində qeyd edir.",
   "roleSupport.pacifist":
@@ -1720,6 +1722,7 @@ export default {
   "note.bmr.moonchild": "Ay Uşağı öləndə bu oyunçunu seçdi. Oyunçu xeyirdirsə, ölür.",
   "note.bmr.lunaticFirst":
     "Dəliyə {minions} Nökər işarəsi və 3 yaxşı rol göstərin (onlar oyunda ola bilər): {bluffs}.",
+  "note.bmr.lunaticReportSuppressed": "Dəli sərxoş və ya zəhərlənib: seçimini Demona bildirməyin.",
   "note.bmr.lunaticReport": "Dəli: {name}; {target} seçdi. Bunu Demona deyin.",
   "note.bmr.godfatherOutsiders": "Oyundakı Kənarçılar: {outsiders}.",
   "note.bmr.lunaticReportNoTarget": "Dəli: {name}. Bunu Demona deyin.",
@@ -1803,14 +1806,16 @@ export default {
   "winReason.evil-twin": "Pis Əkizin xeyir əkizi edam edildi.",
   "winReason.klutz": "Klutz komandasına məğlubiyyət gətirən oyunçunu seçdi.",
   "winReason.alsaahir": "Əl-Sahir bütün Qulluqçuları və Demonu düzgün adlandırdı.",
+  "guide.lunatic.impairedHost":
+    "Dəlini oyadın və onun saxta Demon gedişini aparın; seçimini həqiqi Demona bildirməyin.",
   "guide.lunatic.host":
     "Dəliyi oyadın və Demon qabiliyyətini onun Demon olduğu kimi aparın. Qabiliyyət işləmir; əsl Demona Dəlinin kimiseçdiyini və nə deyildiyini bildirin.",
   "guide.lunatic.grimoire": "Dəlinin yalançı Demon nişanı var, əsl vəziyyəti görmür.",
   "guide.lunatic.check": "Dəlinin seçimini əsl Demon oyanmazdan əvvəl ona çatdırın.",
   "guide.lunaticFirst.host":
-    "Stolda lazım olan sayda oyunçunu Dəlinin Nökərləri kimi qeyd edin və blef kartını göstərin. İlk gecə qabiliyyət işləmir.",
+    "Lazımi Nökər göstərişlərini və blefləri göstərin. Göstərilən Demon ilk gecə hərəkət edirsə, saxta hücumunu da canlandırın.",
   "guide.lunaticFirst.check":
-    "Dəli seçilmiş oyunçuları Nökərlər kimi görür; ilk gecə seçimini Demona çatdırmaq lazım deyil.",
+    "Nökər göstərişlərini Demona bildirməyin. Saxta hücumu yalnız Dəlinin qabiliyyəti işlədikdə bildirin.",
   referenceTitle: "Hekayəçi məlumatı",
   referenceNav: "Məlumat",
   referenceIntro: "90 personaj: mühərrikin qərar verdiyi və Hekayəçinin qərar verdiyi hissələr.",

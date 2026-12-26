@@ -102,6 +102,11 @@ export { manualCorrection, bagSummary } from "./corrections.ts";
 export {
   bmrInfoForStep,
   bmrKillableTargets,
+  bmrGoonDeathChoices,
+  projectShabalothRegurgitation,
+  shabalothRegurgitationChoices,
+  requiresShabalothGrandmotherReturn,
+  usesOrdinaryShabalothRegurgitation,
   bmrFirstDeathReplacements,
   type BmrFirstDeathReplacement,
   professorTargetLegal,

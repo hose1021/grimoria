@@ -8,6 +8,7 @@ import { isManualScript } from "../../../core/model/rules.ts";
 import {
   barberPromptProjection,
   daySweetheartProjection,
+  resurrectChoices,
   survivalProjection,
   tableProjection,
 } from "../../../application/read-models/table.ts";
@@ -161,8 +162,13 @@ export function TableDock({ view }: { view: TableView }) {
   // the step sheet, so this action cannot open a confirmable sheet. The other
   // blockers (info, role, drunk, redirect) are answered inside the sheet and
   // must keep it reachable.
+  const canReturnBeforeAttack = Boolean(
+    step?.roleId === "shabaloth" && resurrectChoices(state, step, []).length,
+  );
   const ringBlocker =
-    context?.blockers.find((blocker) => blocker === "targets" || blocker === "secrets") ?? null;
+    context?.blockers.find(
+      (blocker) => blocker === "secrets" || (blocker === "targets" && !canReturnBeforeAttack),
+    ) ?? null;
   const blocked = ringBlocker !== null;
   // A disabled history button says why: an empty history or a loaded journal
   // that no longer replays.

@@ -50,6 +50,7 @@ import { roleModule } from "../roles/registry.ts";
 import type { DeathOutcome } from "../roles/types.ts";
 import { clearWidowPoison, widowAbilityRetainedAtDeath } from "./widow-poison.ts";
 import { recordCannibalExecution } from "./cannibal.ts";
+import { grandmotherAtDemonDeath, resolveGrandmotherDeathEvent } from "./bmr.ts";
 
 const DEMON_REASONS = {
   "demon-dead": "Демон мёртв, и никто не унаследовал его роль.",
@@ -176,6 +177,10 @@ export function kill(
   }
   const livingBefore = livingPlayers(state).length;
   const impaired = isImpaired(state, playerId, at);
+  const grandmother =
+    extra.demon === true || cause === "demon"
+      ? grandmotherAtDemonDeath(state, playerId, at, ports.rulesetVersion)
+      : null;
   player.alive = false;
   player.deadAt = { phase: at.phase, number: at.number, cause };
   player.voteToken = true;
@@ -207,6 +212,7 @@ export function kill(
     },
     ports,
   );
+  if (grandmother) resolveGrandmotherDeathEvent(state, grandmother, at, ports);
   // Lleech r3642: the host's death kills the Lleech through the same path.
   for (const candidate of orderedPlayers(state)) {
     if (

@@ -116,6 +116,7 @@ export interface TableDrafts {
   dropTargetDeath(key: string): void;
   bmrDeaths: Map<string, string[]>;
   putBmrDeaths(key: string, value: string[]): void;
+  dropBmrDeaths(key: string): void;
   bmrResurrect: Map<string, string | null>;
   putBmrResurrect(key: string, value: string | null): void;
   bmrRoles: Map<string, string | null>;
@@ -311,6 +312,7 @@ export function useTableDrafts(
     dropTargetDeath: targetDeaths.drop,
     bmrDeaths: bmrDeaths.map,
     putBmrDeaths: bmrDeaths.put,
+    dropBmrDeaths: bmrDeaths.drop,
     bmrResurrect: bmrResurrect.map,
     putBmrResurrect: bmrResurrect.put,
     bmrRoles: bmrRoles.map,
