@@ -32,6 +32,10 @@
         {
           "file": "src/core/roles/fanggu/role.test.ts",
           "name": "the Fang Gu's step resolves to nothing, healthy or impaired: the host marks the death on the outcome (SNV-FANGGU-01, SNV-FANGGU-04)"
+        },
+        {
+          "file": "src/core/engine/persistent-source-loss.test.ts",
+          "name": "a revived Sweetheart loses its old drunk at a genuine Fang Gu jump (SNV-SWEETHEART-01, SNV-FANGGU-01)"
         }
       ]
     },

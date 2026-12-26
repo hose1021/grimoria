@@ -16,7 +16,9 @@ export function latestJugglerHolderId(state: GameState): string | null {
 export function jugglerRecordFor(state: GameState, holderId: string): Juggler | null {
   // A redeal clears the latest record, even in old saves that retained the per-seat map.
   if (!state.juggler) return null;
-  return (
-    state.jugglers?.[holderId] ?? (latestJugglerHolderId(state) === holderId ? state.juggler : null)
-  );
+  const record =
+    state.jugglers?.[holderId] ??
+    (latestJugglerHolderId(state) === holderId ? state.juggler : null);
+  const acquired = state.players[holderId]?.used?.jugglerAcquiredDay;
+  return record && typeof acquired === "number" && record.day < acquired ? null : record;
 }

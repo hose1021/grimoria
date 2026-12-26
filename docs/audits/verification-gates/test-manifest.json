@@ -5087,6 +5087,11 @@
       "name": "only new commands require the previous Balloonist type under a Vortox"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::only the cumulative ability lifecycle identity resets genuine acquisition and clears truly lost sources",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "only the cumulative ability lifecycle identity resets genuine acquisition and clears truly lost sources"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::only the cumulative acquired Widow ruleset adds the new first wake",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "only the cumulative acquired Widow ruleset adds the new first wake"
@@ -8107,6 +8112,41 @@
       "name": "the corpus covers every accepted ruleset identity"
     },
     {
+      "key": "src/core/engine/persistent-source-loss.test.ts::a new healthy borrow of an older saved Sweetheart suspends only from the new command (SNV-SWEETHEART-01)",
+      "file": "src/core/engine/persistent-source-loss.test.ts",
+      "name": "a new healthy borrow of an older saved Sweetheart suspends only from the new command (SNV-SWEETHEART-01)"
+    },
+    {
+      "key": "src/core/engine/persistent-source-loss.test.ts::a revived Sweetheart loses its old drunk at a genuine Fang Gu jump (SNV-SWEETHEART-01, SNV-FANGGU-01)",
+      "file": "src/core/engine/persistent-source-loss.test.ts",
+      "name": "a revived Sweetheart loses its old drunk at a genuine Fang Gu jump (SNV-SWEETHEART-01, SNV-FANGGU-01)"
+    },
+    {
+      "key": "src/core/engine/persistent-source-loss.test.ts::an actual role correction replacing Pukka cannot reactivate its old poison or delayed death on reacquisition (BMR-PUKKA-05)",
+      "file": "src/core/engine/persistent-source-loss.test.ts",
+      "name": "an actual role correction replacing Pukka cannot reactivate its old poison or delayed death on reacquisition (BMR-PUKKA-05)"
+    },
+    {
+      "key": "src/core/engine/persistent-source-loss.test.ts::changing a dead Sweetheart to a different role ends that source's death drunk (SNV-SWEETHEART-01)",
+      "file": "src/core/engine/persistent-source-loss.test.ts",
+      "name": "changing a dead Sweetheart to a different role ends that source's death drunk (SNV-SWEETHEART-01)"
+    },
+    {
+      "key": "src/core/engine/persistent-source-loss.test.ts::Comrade Demon Barber swaps Pukka after an actual attack: old source's next poison and pending death end (BMR-PUKKA-05, SNV-BARBER-01)",
+      "file": "src/core/engine/persistent-source-loss.test.ts",
+      "name": "Comrade Demon Barber swaps Pukka after an actual attack: old source's next poison and pending death end (BMR-PUKKA-05, SNV-BARBER-01)"
+    },
+    {
+      "key": "src/core/engine/persistent-source-loss.test.ts::dead Sweetheart ongoing drunk suspends under current healthy Philosopher and resumes on recovery (SNV-SWEETHEART-01)",
+      "file": "src/core/engine/persistent-source-loss.test.ts",
+      "name": "dead Sweetheart ongoing drunk suspends under current healthy Philosopher and resumes on recovery (SNV-SWEETHEART-01)"
+    },
+    {
+      "key": "src/core/engine/persistent-source-loss.test.ts::imported old Sweetheart replays through store undo redo and reload with its source bytes untouched (SNV-SWEETHEART-01)",
+      "file": "src/core/engine/persistent-source-loss.test.ts",
+      "name": "imported old Sweetheart replays through store undo redo and reload with its source bytes untouched (SNV-SWEETHEART-01)"
+    },
+    {
       "key": "src/core/engine/pithag-all-demon-outcomes.test.ts::ordinary Pit-Hag Demon creation makes both Demon outcomes arbitrary but retains existing wake (SNV-PITHAG-01)",
       "file": "src/core/engine/pithag-all-demon-outcomes.test.ts",
       "name": "ordinary Pit-Hag Demon creation makes both Demon outcomes arbitrary but retains existing wake (SNV-PITHAG-01)"
@@ -8135,6 +8175,26 @@
       "key": "src/core/engine/pithag-all-demon-outcomes.test.ts::Vigormortis only retains and poisons its actual attacked Minion, not Pit-Hag discretionary deaths (SNV-VIGORMORTIS-05)",
       "file": "src/core/engine/pithag-all-demon-outcomes.test.ts",
       "name": "Vigormortis only retains and poisons its actual attacked Minion, not Pit-Hag discretionary deaths (SNV-VIGORMORTIS-05)"
+    },
+    {
+      "key": "src/core/engine/reacquire-sv-abilities.test.ts::Artist reacquired via two legal Pit-Hag changes gets a fresh private question (SNV-ARTIST-01)",
+      "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+      "name": "Artist reacquired via two legal Pit-Hag changes gets a fresh private question (SNV-ARTIST-01)"
+    },
+    {
+      "key": "src/core/engine/reacquire-sv-abilities.test.ts::Juggler reacquired with new first day retains the recorded earlier guess but may guess again (SNV-JUGGLER-01)",
+      "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+      "name": "Juggler reacquired with new first day retains the recorded earlier guess but may guess again (SNV-JUGGLER-01)"
+    },
+    {
+      "key": "src/core/engine/reacquire-sv-abilities.test.ts::Juggler's newly acquired first day cannot be postponed (SNV-JUGGLER-01)",
+      "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+      "name": "Juggler's newly acquired first day cannot be postponed (SNV-JUGGLER-01)"
+    },
+    {
+      "key": "src/core/engine/reacquire-sv-abilities.test.ts::Seamstress reacquired after a true role change has a fresh once-per-game wake (SNV-SEAMSTRESS-01)",
+      "file": "src/core/engine/reacquire-sv-abilities.test.ts",
+      "name": "Seamstress reacquired after a true role change has a fresh once-per-game wake (SNV-SEAMSTRESS-01)"
     },
     {
       "key": "src/core/engine/released-save-regression.test.ts::a journal with entries and no base stays rejected at both explicit entry points",
@@ -13773,6 +13833,11 @@
     }
   ],
   "browser": [
+    {
+      "key": "scripts/browser-check.ts::ability-lifecycle",
+      "file": "scripts/browser-check.ts",
+      "name": "ability-lifecycle"
+    },
     {
       "key": "scripts/browser-check.ts::abnormal-ledger",
       "file": "scripts/browser-check.ts",

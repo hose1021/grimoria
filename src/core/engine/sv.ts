@@ -2,6 +2,7 @@ import { nightOrderRank } from "../model/night-order.ts";
 import { scriptRunsAutomatically } from "../model/script-definition.ts";
 import { buildBmrNightQueue } from "./bmr.ts";
 import { clearCannibalState } from "./cannibal.ts";
+import { clearPersistentAbilityEffects } from "./persistent-ability-loss.ts";
 import { clearWidowPoison } from "./widow-poison.ts";
 import { acquiredWidowStep, usesAcquiredWidowWake } from "./widow-wake.ts";
 import { carouselKeyIndex, makeRoleStep } from "./shared-role-step.ts";
@@ -129,6 +130,8 @@ import {
   attributesPitHagDeaths,
   requiresCreatedDemonSource,
   allowsAllPitHagDemonOutcomes,
+  clearsPersistentAbilityOnLoss,
+  resetsReacquiredSvAbility,
   queuesCreatedDemonWake,
   usesMixedReplacementOrder,
   queuesTokenReveals,
@@ -805,6 +808,27 @@ function requeueForCharacter(
 // queue. The alignment is not part of the change (Pit-Hag r3326: "The
 // character changes, but the alignment does not"). Callers must reject a
 // character already in play first.
+/** A genuinely gained ability is fresh; never erase the previous guessing journal. */
+function resetReacquiredAbility(
+  state: GameState,
+  player: Player,
+  roleId: RoleId,
+  version?: string,
+) {
+  if (
+    !resetsReacquiredSvAbility(version) ||
+    !isSnvScript(state.script) ||
+    isMixedEdition(state.script.roles) ||
+    isManualScript(state.script)
+  )
+    return;
+  if (roleId === "artist" || roleId === "seamstress" || roleId === "juggler")
+    delete player.used[roleId];
+  if (roleId === "juggler")
+    player.used.jugglerAcquiredDay =
+      state.phase === "night" ? nightAt(state).number : dayAt(state).number;
+}
+
 export function replaceCharacter(
   state: GameState,
   playerId: string,
@@ -829,6 +853,7 @@ export function replaceCharacter(
   player.roleId = roleId;
   player.shownRoleId = roleId;
   player.used = player.used || {};
+  clearPersistentAbilityEffects(state, player.id, options.version);
   clearCannibalState(state, player);
   clearWidowPoison(state, player.id, options.version);
   if (roleId === "goon" && options.cause === "pithag") {
@@ -841,6 +866,7 @@ export function replaceCharacter(
   if (previous === "philosopher") delete player.used.philosopherAbility;
   // A player who gains the character again has a fresh once-per-game ability.
   if (roleId === "philosopher") delete player.used.philosopher;
+  resetReacquiredAbility(state, player, roleId, options.version);
   if (Array.isArray(state.bluffs)) state.bluffs = state.bluffs.filter((id) => id !== roleId);
   // Evil Twin r3323: "You & an opposing player know each other." The opposing
   // player is the Storyteller's choice, not an inferred default. A character
@@ -900,11 +926,13 @@ function swapCharacters(
     player.shownRoleId = roleId;
     if (options.alignments) player.team = team;
     player.used = player.used || {};
+    clearPersistentAbilityEffects(state, player.id, options.version);
     clearCannibalState(state, player);
     clearWidowPoison(state, player.id, options.version);
     delete player.used.goonFromEvil;
     if (roleId !== "philosopher") delete player.used.philosopherAbility;
     else delete player.used.philosopher;
+    resetReacquiredAbility(state, player, roleId, options.version);
   }
   // Both reveals precede the newly queued abilities: a swapped-in character
   // with only a first-night step wakes at order + 0.1 (INFO-006).
@@ -1680,7 +1708,13 @@ function ownsDaySweetheartChoice(
   );
 }
 
-function applySweetheartDrunk(state: GameState, actor: Player, targetId: string, start: DeadAt) {
+function applySweetheartDrunk(
+  state: GameState,
+  actor: Player,
+  targetId: string,
+  start: DeadAt,
+  version?: string,
+) {
   state.effects.push({
     id: "eff-sweetheart-" + targetId,
     kind: "drunk",
@@ -1690,6 +1724,7 @@ function applySweetheartDrunk(state: GameState, actor: Player, targetId: string,
     expires: null,
     active: true,
     onDeath: true,
+    ...(clearsPersistentAbilityOnLoss(version) ? { resumeOnHealthy: true } : {}),
   });
 }
 
@@ -1709,10 +1744,16 @@ export function resolveDaySweetheart(
       error: "Выберите одного игрока для Душечки.",
     };
   }
-  applySweetheartDrunk(state, pending.actor, target.id, {
-    phase: "day",
-    number: pending.death.number,
-  });
+  applySweetheartDrunk(
+    state,
+    pending.actor,
+    target.id,
+    {
+      phase: "day",
+      number: pending.death.number,
+    },
+    ports.rulesetVersion,
+  );
   addLog(
     state,
     {
@@ -1973,7 +2014,22 @@ export function completeSvStep(
       return { ok: true };
     }
     actor.used.philosopherAbility = roleId;
+    resetReacquiredAbility(state, actor, roleId, ports.rulesetVersion);
     const owner = holderOf(state, roleId);
+    // Adopt a historical on-death marker only when a healthy new command
+    // borrows the Sweetheart and imposes drunkenness. Loading an older
+    // journal never changes its recorded effect.
+    if (roleId === "sweetheart" && owner && clearsPersistentAbilityOnLoss(ports.rulesetVersion)) {
+      for (const effect of state.effects) {
+        if (
+          effect.sourceId === owner.id &&
+          effect.kind === "drunk" &&
+          effect.onDeath === true &&
+          effect.active !== false
+        )
+          effect.resumeOnHealthy = true;
+      }
+    }
     reconcilePhilosopherDrunk(state);
     if (owner) {
       setStepNote(
@@ -2267,7 +2323,7 @@ export function completeSvStep(
     });
   }
   if (step.roleId === "sweetheart" && targets[0] && !failedAtDeath(state, actor.id)) {
-    applySweetheartDrunk(state, actor, targets[0], actor.deadAt || at);
+    applySweetheartDrunk(state, actor, targets[0], actor.deadAt || at, ports.rulesetVersion);
   }
   if (step.roleId === "eviltwin") {
     // Evil Twin r3323: "Point at the Evil Twin, then show the Evil Twin token
@@ -2592,6 +2648,7 @@ export function recordSvOutcome(
       oldDemon.used.fanggu = true;
       target.changedFrom = target.roleId;
       target.roleId = "fanggu";
+      clearPersistentAbilityEffects(state, target.id, ports.rulesetVersion);
       clearWidowPoison(state, target.id, ports.rulesetVersion);
       target.shownRoleId = "fanggu";
       target.team = "evil";

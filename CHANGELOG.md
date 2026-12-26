@@ -8,6 +8,9 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- Grant a fresh Artist, Seamstress or Juggler ability after a genuine reacquisition in ordinary Sects & Violets, preserving earlier guessing history (#987).
+- End the old Pukka poison and delayed death or Sweetheart drunkenness when the source genuinely loses its ability; temporary impairment suspends ongoing effects rather than erasing them (#994).
+
 - Resolve ordinary BMR Po and Shabaloth ordered attacks before applying a later working Goon choice, with the same protection and impairment sequence in host projection (#985).
 - Resolve Shabaloth regurgitation before attacks; a returned Grandmother learns a fresh child in a private wake before attacks resume. Refuse late standalone outcomes that could rewrite the attack (#988).
 - Resolve Grandmother collateral death at the actual Demon death, not a later scan, and restore fresh knowledge after Professor resurrection; keep the Storyteller’s allowed self-child choice and historical replay (#989).
