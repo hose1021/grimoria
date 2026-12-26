@@ -2542,17 +2542,17 @@ async function catfishingBorrowedSweetheartHostOnly() {
 }
 
 // #996: the Yaggababble mask has no fabricated victim on later nights.
-async function chatastropheLunaticPhraseOnly() {
+async function chatastropheLunaticPhraseOnly(actualDemon = "lleech") {
   await page.setViewportSize({ width: 390, height: 844 });
   await route("/bag");
-  const seeded = await page.evaluate(async () => {
+  const seeded = await page.evaluate(async (actualDemon) => {
     const { model, scripts, engine, store } = await window.PG_MODULES();
     const assignment = {
       "1": "highpriestess",
       "2": "fisherman",
       "3": "lunatic",
       "4": "goblin",
-      "5": "lleech",
+      "5": actualDemon,
     } as const;
     const game = model.createGame(5);
     const runtime = engine.createRuntime();
@@ -2578,6 +2578,10 @@ async function chatastropheLunaticPhraseOnly() {
     });
     dispatch("bagUpdate", { patch: { lunaticShownId: "yaggababble", lunaticShownExplicit: true } });
     dispatch("startGame", { options: { assignment } });
+    for (let i = 0; i < 20 && engine.currentStep(game)?.roleId !== "lunatic"; i++) {
+      const step = engine.currentStep(game)!;
+      dispatch(step.optional ? "skipStep" : "completeNightStep", { key: step.key });
+    }
     const lunatic = game.night.queue.find((s) => s.roleId === "lunatic")!;
     dispatch("completeNightStep", { key: lunatic.key, targetIds: ["1"] });
     const privateCard = game.night.queue.find((s) => s.system === "lunatic" && s.actorId === "5");
@@ -2595,7 +2599,7 @@ async function chatastropheLunaticPhraseOnly() {
     if (!replaced.ok) throw new Error(JSON.stringify(replaced));
     dispatchEvent(new PopStateEvent("popstate"));
     return { firstIdentity, current: engine.currentStep(game)?.system };
-  });
+  }, actualDemon);
   assert.deepEqual(seeded.firstIdentity, ["3"]);
   assert.equal(seeded.current, "lunatic");
   await route("/table");
@@ -2668,6 +2672,10 @@ async function chatastropheLunaticPhraseOnly() {
     };
   });
   assert.deepEqual(result, { done: true, targets: [], report: false, victim: undefined });
+}
+
+async function chatastropheLunaticAfterYaggaPhrase() {
+  await chatastropheLunaticPhraseOnly("yaggababble");
 }
 
 async function revolutionaryRegistration() {
@@ -3506,6 +3514,11 @@ export const browserCases: BrowserCase[] = [
   { name: "alvsal-360-locales", run: alVsAl360Locales, focused: true },
   { name: "catfishing-playthrough", run: catfishingPlaythrough, focused: true },
   { name: "chatastrophe-lunatic-phrase-only", run: chatastropheLunaticPhraseOnly, focused: true },
+  {
+    name: "chatastrophe-lunatic-after-yagga-phrase",
+    run: chatastropheLunaticAfterYaggaPhrase,
+    focused: true,
+  },
   { name: "catfishing-borrowed-death-privacy", run: catfishingBorrowedDeathPrivacy, focused: true },
   {
     name: "catfishing-borrowed-sweetheart-host-only",

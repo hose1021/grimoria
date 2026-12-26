@@ -1311,7 +1311,42 @@ function reportLunaticChoice(
       !candidate.done &&
       !candidate.skipped,
   );
-  if (!demonStep) return;
+  if (!demonStep) {
+    // The actual Yaggababble's phrase is delivered at its earlier first-night
+    // slot (Yaggababble r3637). Lunatic r3112 still requires the first-night
+    // identity reveal. Keep the completed phrase wake intact and queue only
+    // the missing private identity handoff after this Lunatic step.
+    if (
+      nightAt(state).number === 1 &&
+      step.noteKey === "note.bmr.lunaticYaggaFirst" &&
+      step.pretend === false &&
+      !chosen.length &&
+      usesYaggaLunaticPhrase(state, ports.rulesetVersion) &&
+      queuesTokenReveals(ports.rulesetVersion)
+    ) {
+      const earlier = state.night.queue.find(
+        (candidate) =>
+          candidate.kind === "role" &&
+          candidate.roleId === "yaggababble" &&
+          candidate.done &&
+          !candidate.skipped &&
+          !candidate.blocked,
+      );
+      const recipient = earlier?.actorId ? playerById(state, earlier.actorId) : null;
+      if (earlier && recipient?.alive && recipient.roleId === "yaggababble") {
+        const card = insertRevealStep(
+          state,
+          "lunatic",
+          recipient,
+          (Number(step.order) || 0) + 0.05,
+          [lunatic.id],
+          ports.rulesetVersion,
+        );
+        card.demonKey = earlier.key;
+      }
+    }
+    return;
+  }
   demonStep.noteKey =
     !chosen.length && usesYaggaLunaticPhrase(state, ports.rulesetVersion)
       ? "note.bmr.lunaticReportNoTarget"

@@ -16,9 +16,10 @@ import { hostOnlyInformation } from "../../ui/screens/table/helpers.ts";
 import {
   ACQUIRED_WIDOW_RULESET_VERSION,
   BMR_AUDIT_COMBINED_RULESET_VERSION,
+  CATFISHING_ACQUISITION_RULESET_VERSION,
 } from "./command-versions.ts";
 
-function setup(mask: string, version?: string) {
+function setup(mask: string, version?: string, actualDemon = "lleech") {
   const state = createGame(5),
     runtime = createRuntime();
   const assignment = {
@@ -26,7 +27,7 @@ function setup(mask: string, version?: string) {
     "2": "fisherman",
     "3": "lunatic",
     "4": "goblin",
-    "5": "lleech",
+    "5": actualDemon,
   };
   let seq = 0;
   const attempt = (type: Command["type"], payload: Record<string, unknown> = {}) =>
@@ -97,7 +98,7 @@ function setup(mask: string, version?: string) {
     },
   };
 }
-test("Chatastrophe Yaggababble-mask Lunatic learns tips and phrase, not a victim, and Demon learns only identity (#996, BMR-LUNATIC-01)", () => {
+test("Chatastrophe Yaggababble-mask Lunatic learns tips and phrase, not a victim, and Demon learns only identity (BMR-LUNATIC-01)", () => {
   const g = setup("yaggababble"),
     step = g.step();
   assert.equal(step.pretend, false);
@@ -111,7 +112,7 @@ test("Chatastrophe Yaggababble-mask Lunatic learns tips and phrase, not a victim
   assert.equal(g.state.deaths.length, 0);
   g.check();
 });
-test("later Chatastrophe Yaggababble-mask reminder rejects fabricated target and produces no new Demon report (#996, BMR-LUNATIC-01)", () => {
+test("later Chatastrophe Yaggababble-mask reminder rejects fabricated target and produces no new Demon report (BMR-LUNATIC-01)", () => {
   const g = setup("yaggababble");
   g.run("completeNightStep", { key: g.step().key, targetIds: ["1"] });
   g.finishFirst();
@@ -209,7 +210,7 @@ test("a loaded older pending Yaggababble-mask N2 retains its target and report u
 
 // A synthetic first-night correction exercises the defensive #1008 boundary;
 // the ordinary bundled setup does not naturally impair a Lunatic before the first wake.
-test("impaired Yaggababble-mask Lunatic learns pretend tips but never grants identity (#996, BMR-LUNATIC-01)", () => {
+test("impaired Yaggababble-mask Lunatic learns pretend tips but never grants identity (BMR-LUNATIC-01)", () => {
   const g = setup("yaggababble");
   g.state.effects.push({
     id: "first-wake-impairment-control",
@@ -229,4 +230,70 @@ test("impaired Yaggababble-mask Lunatic learns pretend tips but never grants ide
     g.state.night.queue.some((s) => s.system === "lunatic"),
     false,
   );
+});
+
+function advanceToLunatic(g: ReturnType<typeof setup>) {
+  for (let i = 0; i < 20 && currentStep(g.state)?.roleId !== "lunatic"; i++) {
+    const step = currentStep(g.state)!;
+    g.run(step.optional ? "skipStep" : "completeNightStep", { key: step.key });
+  }
+  assert.equal(currentStep(g.state)?.roleId, "lunatic");
+}
+test("a real Yaggababble that already learned its phrase receives the healthy Lunatic identity once afterwards (BMR-LUNATIC-01)", () => {
+  const g = setup("yaggababble", undefined, "yaggababble");
+  advanceToLunatic(g);
+  const earlier = g.state.night.queue.find((s) => s.roleId === "yaggababble")!;
+  assert.equal(earlier.done, true);
+  const phrase = JSON.stringify(earlier);
+  const lunatic = g.step();
+  g.run("completeNightStep", { key: lunatic.key, targetIds: ["1"] });
+  const card = currentStep(g.state)!;
+  assert.equal(card.system, "lunatic");
+  assert.equal(card.actorId, "5");
+  assert.deepEqual(card.targetIds, ["3"]);
+  assert.equal(card.demonKey, earlier.key);
+  assert.ok(Number(card.order) > Number(lunatic.order));
+  assert.equal(JSON.stringify(earlier), phrase);
+  const before = canonicalState(g.state);
+  assert.equal(
+    g.attempt("completeNightStep", { key: lunatic.key, targetIds: ["1"] }).status,
+    "rejected",
+  );
+  assert.deepEqual(canonicalState(g.state), before);
+  g.run("completeNightStep", { key: card.key });
+  assert.equal(g.state.night.queue.filter((s) => s.system === "lunatic").length, 1);
+  g.finishFirst();
+  assert.equal(g.step().targetMode, "none");
+  g.run("completeNightStep", { key: g.step().key });
+  assert.equal(
+    g.state.night.queue.some((s) => s.system === "lunatic"),
+    false,
+  );
+  g.check();
+});
+test("the earlier real Yaggababble still receives no identity for an impaired Lunatic and .6 preserves its old history (BMR-LUNATIC-01)", () => {
+  const impaired = setup("yaggababble", undefined, "yaggababble");
+  advanceToLunatic(impaired);
+  impaired.state.effects.push({
+    id: "earlier-yagga-impaired",
+    kind: "drunk",
+    sourceId: "1",
+    targetId: "3",
+    active: true,
+    start: { phase: "night", number: 1 },
+    expires: { phase: "night", number: 2 },
+  });
+  impaired.run("completeNightStep", { key: impaired.step().key, targetIds: ["1"] });
+  assert.equal(
+    impaired.state.night.queue.some((s) => s.system === "lunatic"),
+    false,
+  );
+  const old = setup("yaggababble", CATFISHING_ACQUISITION_RULESET_VERSION, "yaggababble");
+  advanceToLunatic(old);
+  old.run("completeNightStep", { key: old.step().key, targetIds: ["1"] });
+  assert.equal(
+    old.state.night.queue.some((s) => s.system === "lunatic"),
+    false,
+  );
+  old.check();
 });
