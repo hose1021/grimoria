@@ -2912,6 +2912,11 @@
       "name": "no copy for malformed, divergent or later history and no recovery for ordinary saves (#893)"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::non-string recorded ruleset identities cannot silently rebase a saved history (#998)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "non-string recorded ruleset identities cannot silently rebase a saved history (#998)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::one dispatch executes one command draft and an idempotent retry executes none",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "one dispatch executes one command draft and an idempotent retry executes none"

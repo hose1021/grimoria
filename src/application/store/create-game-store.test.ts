@@ -2436,6 +2436,48 @@ test("every incompatible committed draft is refused at startup without overwriti
   }
 });
 
+test("non-string recorded ruleset identities cannot silently rebase a saved history (#998)", () => {
+  const fixture = JSON.parse(
+    readFileSync(
+      new URL("../../../fixtures/regression/v0.22.2-dreamer-imp.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  assert.ok(fixture.game.journal.entries.length > 0);
+  for (const version of [42, {}, true, [], 0, false, ""]) {
+    const corrupted = structuredClone(fixture);
+    corrupted.game.journal.entries[0].rulesetVersion = version;
+    const explicitlyImported = store();
+    assert.equal(
+      explicitlyImported.game.importGame(JSON.stringify(corrupted)).ok,
+      false,
+      JSON.stringify(version),
+    );
+    const raw = JSON.stringify(corrupted.game);
+    const storage = memoryStorage(raw);
+    const { game } = store(storage);
+    assert.equal(game.loadStatus.ok, false, JSON.stringify(version));
+    assert.equal(game.getSnapshot().incompatibleJournalSave, true);
+    assert.equal(storage.backupText, raw);
+    assert.equal(
+      game.dispatch(command(game, { type: "setNotes", payload: { notes: "no" } })).status,
+      "rejected",
+    );
+    assert.equal(game.persist().ok, true);
+    assert.equal(storage.readRaw(), raw);
+    assert.equal(storage.writes, 0);
+  }
+  // Null or absent versions are historical implicit identities, not unsupported drafts.
+  for (const missing of [null, undefined]) {
+    const legacy = structuredClone(fixture.game);
+    legacy.journal.entries[0].rulesetVersion = missing;
+    const storage = memoryStorage(JSON.stringify(legacy));
+    const { game } = store(storage);
+    assert.equal(game.loadStatus.ok, true);
+    assert.equal(game.getSnapshot().incompatibleJournalSave, undefined);
+  }
+});
+
 test("an incompatible draft remains protected through failed backup and explicit replacement retries (#998)", () => {
   const raw = draftJournalFixtures("incompatible").find(
     (entry) => entry.id === "widow-isolated-25-7",
