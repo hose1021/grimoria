@@ -8,6 +8,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- Keep long names and status badges contained on dense table labels, including 15-player mobile tables, without hiding seat controls or changing ordinary table structure (#999).
+- Disable redealing once a game starts and explain why in the setup screen and localized command errors; setup-phase redeal remains available (#1002).
+- Confirm Fisherman advice orally in supported bundled scenarios without mandatory notes, preserving optional written notes and the existing one-use journal record (#1003).
+
 - Reject incompatible retired draft journals on startup and preserve the original until deliberate backup-safe replacement (#998).
 - Keep private cards shown from the table covered after hiding, Escape, browser history or reload; only the Storyteller’s explicit return reveals the console. The tab marker stores no game or card content (#984).
 - Reject corrupt nomination tallies and voter records before importing or loading a game; keep existing saves and recovery copies intact, and bound the table display (#983).

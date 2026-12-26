@@ -2434,6 +2434,105 @@ async function revolutionaryRegistration() {
   await overflow();
 }
 
+async function fishermanOralAdvice() {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await route("/table");
+  const original = (await page.locator("html").getAttribute("lang")) ?? "ru";
+  try {
+    for (const lang of ["ru", "en", "az"]) {
+      for (const note of ["", "Optional ST note"]) {
+        const seeded = await page.evaluate(async () => {
+          const { store, scripts, engine } = await window.PG_MODULES();
+          const assignment = {
+            "1": "highpriestess",
+            "2": "amnesiac",
+            "3": "fisherman",
+            "4": "goblin",
+            "5": "lleech",
+          };
+          const configured = store.dispatch({
+            type: "bagUpdate",
+            payload: {
+              patch: {
+                script: scripts.chatastropheScript(),
+                resetRoster: true,
+                count: 5,
+                phase: "setup",
+                roles: Object.values(assignment),
+                bluffs: [],
+              },
+            },
+          });
+          if (configured.status !== "allowed") return configured;
+          const started = store.dispatch({
+            type: "startGame",
+            payload: { options: { assignment } },
+          });
+          if (started.status !== "allowed") return started;
+          for (let guard = 0; guard < 20; guard++) {
+            const step = engine.currentStep(store.state);
+            if (!step) break;
+            const payload =
+              step.roleId === "lleech"
+                ? { key: step.key, targetIds: ["2"] }
+                : step.roleId === "highpriestess"
+                  ? { key: step.key, targetIds: ["4"] }
+                  : { key: step.key };
+            const result = store.dispatch({ type: "completeNightStep", payload });
+            if (result.status !== "allowed") return result;
+          }
+          return store.dispatch({ type: "endNight", payload: {} });
+        });
+        assert.equal(seeded.status, "allowed", JSON.stringify(seeded));
+        await route("/table");
+        await chooseLanguage(lang);
+        setUiLang(lang);
+        await openDayHelp();
+        const panel = page.locator("[data-fisherman-panel]");
+        const advice = panel.locator('[data-act="fisherman-advice"]');
+        await advice.waitFor();
+        assert.equal(await advice.isEnabled(), true, lang + ": oral confirmation permits blank");
+        assert.equal(await advice.textContent(), t("fishermanAdviceGiven"));
+        assert.ok((await panel.textContent())?.includes(t("fishermanOralHint")));
+        if (note) await panel.locator("[data-fisherman-advice]").fill(note);
+        await advice.click();
+        await page.waitForFunction(
+          async () => (await window.PG_MODULES()).store.state.players["3"].used.fisherman,
+        );
+        const recorded = await page.evaluate(async () => {
+          const { store, engine } = await window.PG_MODULES();
+          const state = store.state;
+          const entry = state.log.findLast((item) => item.title === "Рыбак: совет");
+          const replay = engine.replay(structuredClone(state.journal));
+          return {
+            detail: entry?.detail,
+            secret: entry?.secret,
+            used: state.players["3"].used.fisherman,
+            same:
+              replay.ok &&
+              JSON.stringify(engine.canonicalState(replay.state)) ===
+                JSON.stringify(engine.canonicalState(state)),
+          };
+        });
+        assert.deepEqual(recorded, {
+          detail: note || "Совет передан устно.",
+          secret: true,
+          used: true,
+          same: true,
+        });
+        assert.equal(await panel.count(), 0, "one-use ability disappears");
+        const daySheet = page.locator('[role="dialog"]');
+        await daySheet.locator('[data-act="close"]').click();
+        await daySheet.waitFor({ state: "detached" });
+      }
+    }
+  } finally {
+    await chooseLanguage(original);
+    setUiLang(original);
+    await page.setViewportSize({ width: 390, height: 844 });
+  }
+}
+
 async function revolutionaryDayChoices() {
   await page.setViewportSize({ width: 390, height: 844 });
   await route("/bag");
@@ -2530,6 +2629,9 @@ async function revolutionaryDayChoices() {
   assert.equal(result.targetEvil, false);
   assert.deepEqual(result.spent, spent);
   await overflow();
+  // Leave the host console in its normal closed-sheet state before the next case.
+  await sheet.locator('[data-act="close"]').click();
+  await sheet.waitFor({ state: "detached" });
 }
 // #975: native Widow wake gained by the Pit-Hag and inherited by a Cannibal.
 async function acquiredWidowPlaythrough() {
@@ -2763,11 +2865,14 @@ export const browserCases: BrowserCase[] = [
   { name: "sandbox-script", run: sandboxScriptFromPaste, focused: true },
   { name: "verified-jinx", run: verifiedJinxDiagnostics, focused: true },
   { name: "mobile-bag-order", run: mobileBagOrder, focused: true },
+  { name: "active-game-redeal", run: activeGameRedeal, focused: true },
+  { name: "dense-table-labels", run: denseTableLabels, focused: true },
   { name: "random-swap", run: randomTabSwap, focused: true },
   { name: "no-beta-labels", run: officialScriptsAreNotBeta, focused: true },
   { name: "community-scenarios-setup", run: communityScenariosSetup, focused: true },
   { name: "community-scenarios-sheet", run: communityScenariosSheet, focused: true },
   { name: "revolutionary-day-choices", run: revolutionaryDayChoices, focused: true },
+  { name: "fisherman-oral-advice", run: fishermanOralAdvice, focused: true },
   { name: "revolutionary-registration", run: revolutionaryRegistration, focused: true },
   { name: "alvsal-setup", run: alVsAlScenarioPersists, focused: true },
   { name: "alvsal-surfaces-bag", run: alVsAlSurfacesBag, focused: true },
@@ -6173,6 +6278,244 @@ async function notesInputStaysCompact() {
 
 // Issue #467: on a phone the scenario picker and the composition summary must
 // follow the player-count header, before the preset and manual pickers.
+async function activeGameRedeal() {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const original = (await page.locator("html").getAttribute("lang")) ?? "ru";
+  try {
+    for (const lang of ["ru", "en", "az"]) {
+      await seed(7);
+      await route("/bag");
+      await chooseLanguage(lang);
+      setUiLang(lang);
+      for (const phase of ["night", "day"]) {
+        if (phase === "day") {
+          const result = await page.evaluate(async () => {
+            const { store, engine } = await window.PG_MODULES();
+            const game = structuredClone(store.state);
+            for (const step of game.night.queue) {
+              step.done = true;
+              step.skipped = true;
+            }
+            return engine.endNight(game).ok && store.replaceState(game).ok;
+          });
+          assert.equal(result, true);
+          await route("/bag");
+        }
+        const before = await page.evaluate(() => localStorage.getItem("pg.game.v4"));
+        const deal = page.locator('[data-act="deal"]');
+        await deal.waitFor();
+        assert.equal(await deal.isDisabled(), true, lang + " " + phase + ": no redeal action");
+        assert.equal(await deal.getAttribute("aria-describedby"), "redeal-blocked");
+        assert.equal(
+          await page.locator("[data-redeal-blocked]").innerText(),
+          t("bag.redealBlocked"),
+        );
+        const rejected = await page.evaluate(async () => {
+          const { store } = await window.PG_MODULES();
+          return store.dispatch({ type: "dealGame", payload: {} });
+        });
+        assert.equal(rejected.status, "rejected");
+        assert.equal("errorCode" in rejected ? rejected.errorCode : null, "error.47");
+        assert.equal(await page.evaluate(() => localStorage.getItem("pg.game.v4")), before);
+      }
+      await seed(7, "deal");
+      await route("/bag");
+      const deal = page.locator('[data-act="deal"]');
+      await deal.waitFor();
+      assert.equal(await deal.isEnabled(), true, lang + ": redeal remains allowed during setup");
+      assert.equal(await page.locator("[data-redeal-blocked]").count(), 0);
+      await deal.click();
+      assert.equal(await deal.textContent(), t("confirm"));
+    }
+  } finally {
+    await chooseLanguage(original);
+    setUiLang(original);
+    await page.setViewportSize({ width: 390, height: 844 });
+  }
+}
+
+async function denseTableLabels() {
+  const original = (await page.locator("html").getAttribute("lang")) ?? "ru";
+  const make = async (count: number, lang: string) => {
+    const result = await page.evaluate(
+      async ({ count, lang }) => {
+        const { model, engine, store } = await window.PG_MODULES();
+        const rolesByCount: Record<number, string[]> = {
+          5: ["chef", "empath", "soldier", "poisoner", "imp"],
+          7: ["chef", "empath", "fortuneteller", "undertaker", "virgin", "poisoner", "imp"],
+          9: [
+            "chef",
+            "empath",
+            "fortuneteller",
+            "undertaker",
+            "virgin",
+            "butler",
+            "saint",
+            "poisoner",
+            "imp",
+          ],
+          15: [
+            "washerwoman",
+            "librarian",
+            "investigator",
+            "chef",
+            "empath",
+            "fortuneteller",
+            "undertaker",
+            "monk",
+            "ravenkeeper",
+            "butler",
+            "saint",
+            "poisoner",
+            "spy",
+            "scarletwoman",
+            "imp",
+          ],
+        };
+        const game = model.createGame(count);
+        game.setup.roles = rolesByCount[count]!;
+        game.setup.count = count;
+        game.setup.bluffs = count > 6 ? ["slayer", "mayor", "soldier"] : [];
+        const assignment = Object.fromEntries(
+          game.order.map((id, index) => [id, game.setup.roles[index]]),
+        );
+        const dealt = engine.dealGame(game, { assignment });
+        if (!dealt.ok) return dealt;
+        for (const id of game.order) {
+          game.players[id].name =
+            (lang === "ru"
+              ? "Александр Александрович "
+              : lang === "az"
+                ? "Məhəmməd Əbdüləziz oğlu "
+                : "Alexander Christopher ") + id;
+          game.players[id].claimed = true;
+        }
+        engine.autoSecrets(game);
+        game.phase = "seat";
+        const started = engine.startNight(game);
+        if (!started.ok) return started;
+        while (engine.currentStep(game)?.system) {
+          const current = engine.currentStep(game)!;
+          const confirmed = engine.completeStep(game, current.key, {});
+          if (!confirmed.ok) return confirmed;
+        }
+        return { ok: store.replaceState(game).ok, step: engine.currentStep(store.state)?.roleId };
+      },
+      { count, lang },
+    );
+    assert.equal(result.ok, true, JSON.stringify(result));
+    assert.equal("step" in result ? result.step : null, "poisoner");
+    await route("/table");
+    await chooseLanguage(lang);
+    if (count === 15) {
+      const bottom = page.locator('[data-target][data-id="8"]');
+      await bottom.scrollIntoViewIfNeeded();
+      await bottom.click();
+      assert.equal(await bottom.getAttribute("aria-pressed"), "true");
+      await bottom.click();
+      assert.equal(await bottom.getAttribute("aria-pressed"), "false");
+    }
+    await page.locator('[data-target][data-id="4"]').click();
+    await page.locator('[data-act="complete"]').click();
+    await page.locator('[data-act="step-confirm"]').click();
+    await page.waitForSelector('[data-seat-open="4"] [data-seat-badge="poison"]');
+  };
+  const geometry = async (count: number, label: string) => {
+    const measured = await page.evaluate(() => {
+      const stage = document.querySelector<HTMLElement>("[data-table-stage]")!;
+      stage.scrollLeft = 0;
+      const labels = Array.from(stage.querySelectorAll<HTMLElement>("[data-seat-name]"), (node) =>
+        node.parentElement!.getBoundingClientRect(),
+      );
+      const expectedLimit = innerWidth >= 620 ? "170px" : "92px";
+      const labelLimits = Array.from(stage.querySelectorAll<HTMLElement>("[data-seat-name]")).every(
+        (node) =>
+          getComputedStyle(node.parentElement!).getPropertyValue("--seat-label-limit").trim() ===
+          expectedLimit,
+      );
+      const overlaps: string[] = [];
+      for (let i = 0; i < labels.length; i++)
+        for (let j = i + 1; j < labels.length; j++) {
+          const a = labels[i]!,
+            b = labels[j]!;
+          if (
+            a.left < b.right - 2 &&
+            a.right > b.left + 2 &&
+            a.top < b.bottom - 2 &&
+            a.bottom > b.top + 2
+          )
+            overlaps.push(i + 1 + "/" + (j + 1));
+        }
+      const clipped = labels.filter(
+        (rect) => rect.left < -0.5 || rect.right > innerWidth + 0.5,
+      ).length;
+      const oversize = Array.from(stage.querySelectorAll<HTMLElement>("[data-seat-badge]")).filter(
+        (node) => {
+          const rect = node.getBoundingClientRect(),
+            label = node
+              .closest("[data-seat-open]")!
+              .querySelector("[data-seat-name]")!
+              .parentElement!.getBoundingClientRect();
+          return rect.left < label.left - 0.5 || rect.right > label.right + 0.5;
+        },
+      ).length;
+      return {
+        count: labels.length,
+        labelLimits,
+        stageWidth: stage.clientWidth,
+        scrollWidth: stage.scrollWidth,
+        overlaps,
+        clipped,
+        oversize,
+      };
+    });
+    assert.equal(measured.count, count, label);
+    assert.equal(measured.labelLimits, true, label + " uses the declared responsive caption token");
+    assert.equal(measured.scrollWidth, measured.stageWidth, label + " has no sideways scroll");
+    assert.deepEqual(measured.overlaps, [], label + " labels do not overlap");
+    assert.equal(measured.clipped, 0, label + " labels fit the viewport");
+    assert.equal(measured.oversize, 0, label + " status badges wrap inside labels");
+  };
+  try {
+    for (const width of [320, 390, 1440]) {
+      await page.setViewportSize({ width, height: width === 320 ? 640 : 844 });
+      for (const lang of ["ru", "en", "az"]) {
+        await make(15, lang);
+        await geometry(15, width + " " + lang + " night");
+        await page.locator('[data-seat-open="8"]').scrollIntoViewIfNeeded();
+        const bottom = await page.locator('[data-seat-open="8"]').evaluate((node) => {
+          const rect = node.getBoundingClientRect();
+          return document
+            .elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
+            ?.closest("[data-seat-open]")
+            ?.getAttribute("data-seat-open");
+        });
+        assert.equal(bottom, "8", "bottom seat stays reachable without horizontal scroll");
+        const day = await page.evaluate(async () => {
+          const { engine, store } = await window.PG_MODULES();
+          const game = structuredClone(store.state);
+          for (const step of game.night.queue)
+            if (!step.done) {
+              step.done = true;
+              step.skipped = true;
+            }
+          return engine.endNight(game).ok && store.replaceState(game).ok;
+        });
+        assert.equal(day, true);
+        await route("/table");
+        await geometry(15, width + " " + lang + " day");
+        for (const count of [5, 7, 9]) {
+          await make(count, lang);
+          await geometry(count, width + " " + lang + " ordinary " + count + " seats");
+        }
+      }
+    }
+  } finally {
+    await chooseLanguage(original);
+    await page.setViewportSize({ width: 390, height: 844 });
+  }
+}
+
 async function mobileBagOrder() {
   await page.setViewportSize({ width: 390, height: 844 });
   await route("/bag");
