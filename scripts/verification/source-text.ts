@@ -179,6 +179,13 @@ export function stripComments(text: string): string {
   return scan(text).commentFree;
 }
 
+// Dynamic skip/todo is conservatively not evidence unless literal false.
+function optionsSkip(options: string): boolean {
+  return [...options.matchAll(/(?:\b(?:skip|todo)\b|["'](?:skip|todo)["'])\s*:\s*([^,}]+)/g)].some(
+    (match) => match[1]?.trim() !== "false",
+  );
+}
+
 const DECLARATION =
   /\btest\s*(?:\.\s*(skip|todo|only))?\s*\(\s*(["'])((?:\\.|(?!\2)[^\\])*)\2\s*(?:,\s*\{([^}]*)\})?/g;
 
@@ -197,9 +204,9 @@ export function testDeclarations(text: string): TestDeclaration[] {
   }
   if (!suiteSkipped) {
     for (const match of commentFree.matchAll(
-      /\bdescribe\s*\(\s*(["'])[^"'\n]*\1\s*,\s*\{[^}]*\b(?:skip|todo)\s*:\s*true/g,
+      /\bdescribe\s*\(\s*(["'])[^"'\n]*\1\s*,\s*\{([^}]*)\}/g,
     )) {
-      if (code[match.index ?? 0] === 1) {
+      if (code[match.index ?? 0] === 1 && optionsSkip(match[2] ?? "")) {
         suiteSkipped = true;
         break;
       }
@@ -224,25 +231,8 @@ export function testDeclarations(text: string): TestDeclaration[] {
     const modifier = match[1] ?? "";
     const options = match[4] ?? "";
     const skipped =
-      suiteSkipped ||
-      modifier === "skip" ||
-      modifier === "todo" ||
-      /\b(?:skip|todo)\s*:\s*true\b/.test(options);
+      suiteSkipped || modifier === "skip" || modifier === "todo" || optionsSkip(options);
     out.push({ name, skipped });
   }
   return out;
-}
-
-/**
- * Counts dispatch-shaped references to a command type outside of comments.
- *
- * @param input.source joined UI source
- * @param input.command command type name
- * @returns references found outside comments
- */
-export function commandReferences(source: string, command: string): number {
-  const text = stripComments(source);
-  const literal = text.split(`type: "${command}"`).length - 1;
-  const port = text.split(`commands.${command}(`).length - 1;
-  return literal + port;
 }

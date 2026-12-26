@@ -2,7 +2,7 @@
 // Mutation probes on critical projections/gates. Runs in a temporary copy;
 // the source worktree is never modified. A surviving mutation fails the job.
 import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
-import { execFileSync } from "node:child_process";
+import { runMutationSuite } from "./mutation-reporter.ts";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -89,24 +89,7 @@ try {
   });
   symlinkSync(join(ROOT, "node_modules"), join(copy, "node_modules"));
   let failures = 0;
-  const suite = (
-    target: string,
-  ): { ok: boolean; passed: number; failed: number; failure: string | null } => {
-    let output: string;
-    try {
-      output = execFileSync(process.execPath, ["--test", "--test-reporter=tap", target], {
-        cwd: copy,
-        stdio: ["ignore", "pipe", "pipe"],
-        encoding: "utf8",
-      });
-    } catch (error) {
-      const value = error as { stdout?: string; stderr?: string };
-      output = (value.stdout ?? "") + (value.stderr ?? "");
-    }
-    const passed = Number(/# pass (\d+)/.exec(output)?.[1] ?? 0);
-    const failed = Number(/# fail (\d+)/.exec(output)?.[1] ?? 0);
-    return { ok: failed === 0 && passed > 0, passed, failed, failure: firstFailure(output) };
-  };
+  const suite = (target: string) => runMutationSuite(copy, target);
   for (const probe of probes) {
     const path = join(copy, probe.file);
     const before = readFileSync(path, "utf8");
@@ -129,13 +112,13 @@ try {
     writeFileSync(path, before.replace(probe.from, probe.to));
     try {
       const mutated = suite(probe.test);
-      if (mutated.failed === 0) {
+      if (mutated.ok) {
         console.error(`SURVIVED ${probe.name}: ${probe.test} still passes`);
         failures += 1;
-      } else if (!mutated.failure) {
+      } else if (!mutated.detected) {
         // A crash, a syntax error or a missing module is not an assertion.
         console.error(
-          `MUTATION_INVALID ${probe.name}: ${probe.test} reports ${mutated.failed} failures without an assertion diagnostic`,
+          `MUTATION_INVALID ${probe.name}: ${probe.test} reports invalid or incomplete assertion evidence: ${mutated.diagnostics.join("; ")}`,
         );
         failures += 1;
       } else {
@@ -152,35 +135,4 @@ try {
   console.log(`Mutation gate passed: ${probes.length} critical mutations detected.`);
 } finally {
   rmSync(copy, { recursive: true, force: true });
-}
-
-/** The first failing test name and its assertion message, from TAP output. */
-function firstFailure(output: string): string | null {
-  const lines = output.split("\n");
-  for (let index = 0; index < lines.length; index += 1) {
-    const name = /^\s*not ok \d+ - (.+)$/.exec(lines[index]);
-    if (!name) continue;
-    for (let cursor = index + 1; cursor < Math.min(index + 80, lines.length); cursor += 1) {
-      const error = /^\s+error:\s*(.*)$/.exec(lines[cursor]);
-      if (error) {
-        const inline = error[1].trim();
-        if (inline && inline !== "|-" && inline !== "|" && inline !== ">-") {
-          return `${name[1].trim()} :: ${inline}`;
-        }
-        const detail: string[] = [];
-        for (let next = cursor + 1; next < Math.min(cursor + 16, lines.length); next += 1) {
-          const line = lines[next];
-          if (/^\s*\.\.\.$/.test(line)) break;
-          if (/^\s{0,3}[a-z]+:\s/.test(line)) break;
-          const text = line.trim();
-          if (text) detail.push(text);
-          if (detail.length === 3) break;
-        }
-        return `${name[1].trim()} :: ${detail.join(" ") || "assertion failed"}`;
-      }
-      if (/^\s*\.\.\.$/.test(lines[cursor])) break;
-    }
-    return name[1].trim();
-  }
-  return null;
 }

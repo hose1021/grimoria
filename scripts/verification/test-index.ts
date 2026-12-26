@@ -49,6 +49,14 @@ function manifestBrowserCases(): TestEntry[] {
     .sort((a, b) => a.key.localeCompare(b.key));
 }
 
+export function assertUniqueTestEntries(entries: readonly TestEntry[]): void {
+  const seen = new Set<string>();
+  for (const entry of entries) {
+    if (seen.has(entry.key)) throw new Error("duplicate test identity: " + entry.key);
+    seen.add(entry.key);
+  }
+}
+
 export function build(): Manifest {
   const tests: TestEntry[] = [];
   for (const root of ROOTS) {
@@ -67,6 +75,7 @@ export function build(): Manifest {
   }
   tests.sort((a, b) => a.key.localeCompare(b.key));
   const browser = manifestBrowserCases();
+  assertUniqueTestEntries([...tests, ...browser]);
   return { version: 1, tests, browser };
 }
 

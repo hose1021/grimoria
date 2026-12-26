@@ -4,7 +4,15 @@
 // command reachability.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { commandReferences, stripComments, testDeclarations } from "./source-text.ts";
+import { stripComments, testDeclarations } from "./source-text.ts";
+import {
+  commandReferences,
+  isProductionActionSource,
+  productionUiActionReferences,
+} from "./action-evidence.ts";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 test("stripComments keeps string contents and removes both comment forms", () => {
   const source = [
@@ -30,6 +38,9 @@ test("testDeclarations captures plain and only declarations as running", () => {
     test.todo("a todo test");
     test("an options skipped test", { skip: true }, () => {});
     test("an options todo test", { todo: true }, () => {});
+    test("skip reason", { skip: "not available" }, () => {});
+    test("dynamic skip", { skip: flag }, () => {});
+    test("explicit false", { skip: false }, () => {});
     test(\`a template \${name} test\`, () => {});
   `);
   assert.deepEqual(
@@ -41,6 +52,9 @@ test("testDeclarations captures plain and only declarations as running", () => {
       ["a todo test", true],
       ["an options skipped test", true],
       ["an options todo test", true],
+      ["skip reason", true],
+      ["dynamic skip", true],
+      ["explicit false", false],
     ],
   );
 });
@@ -126,13 +140,63 @@ test("testDeclarations treats an options-skipped suite and a body skip as skippe
 
 test("commandReferences counts dispatch sites but not comment mentions", () => {
   const live = `
-    dispatch({ type: "startNight", payload: {} });
-    actions.commands.completeNightStep(step);
+    ports.commands.dispatch({ type: "startNight", payload: {} });
+    ports.commands.completeNightStep(step);
   `;
   assert.equal(commandReferences(live, "startNight"), 1);
   assert.equal(commandReferences(live, "completeNightStep"), 1);
+  for (const source of [
+    'const fixture = "actions.run({type: startNight})";',
+    'type Shape = {type:"startNight"}; actions.preview({type:"startNight"});',
+    'if(false) actions.run({type:"startNight"});',
+    'false && actions.run({type:"startNight"});',
+    'while(false) actions.run({type:"startNight"});',
+    'for(;false;) actions.run({type:"startNight"});',
+    'function no(){return;actions.run({type:"startNight"});}',
+    'function no(){throw Error();actions.run({type:"startNight"});}',
+    'actions.run(false ? {type:"startNight"} : {type:"other"});',
+    'run({type:"startNight"}); unrelated.run({type:"startNight"}); store.dispatch({type:"startNight"});',
+  ])
+    assert.equal(commandReferences(source, "startNight"), 0);
+  assert.equal(
+    commandReferences('actions.run(flag ? {type:"startNight"} : {type:"other"});', "startNight"),
+    1,
+  );
+  for (const file of [
+    "src/entry/store.test.ts",
+    "src/ui/projection.test-d.ts",
+    "src/entry/test-entry.ts",
+    "src/ui/test-probe.tsx",
+  ])
+    assert.equal(isProductionActionSource(file), false);
   assert.equal(
     commandReferences(`// type: "startNight"\n/* commands.startNight( */`, "startNight"),
     0,
   );
+});
+
+test("test-only and preview command references cannot satisfy production UI coverage", () => {
+  const root = mkdtempSync(join(tmpdir(), "grimoria-ui-proof-"));
+  try {
+    mkdirSync(join(root, "src/ui"), { recursive: true });
+    mkdirSync(join(root, "src/entry"), { recursive: true });
+    const ui = join(root, "src/ui/dialogs.tsx");
+    writeFileSync(
+      ui,
+      'const fixture = `actions.run({type:"manualCorrection"})`; actions.preview({type:"manualCorrection"});',
+    );
+    writeFileSync(
+      join(root, "src/entry/store.test.ts"),
+      'ports.commands.dispatch({type:"manualCorrection"});',
+    );
+    writeFileSync(
+      join(root, "src/entry/test-entry.ts"),
+      'ports.commands.dispatch({type:"manualCorrection"});',
+    );
+    assert.equal(productionUiActionReferences(root).get("manualCorrection"), undefined);
+    writeFileSync(ui, 'actions.run({type:"manualCorrection"});');
+    assert.equal(productionUiActionReferences(root).get("manualCorrection"), 1);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
