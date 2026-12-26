@@ -1120,6 +1120,8 @@ export default {
     "Only living players may nominate, once each per day. Each player can be nominated once per day. You may nominate yourself or a dead player.",
   "help.deadVotes":
     "Living players may vote on every nomination. Dead players have one vote for the rest of the game; it is spent when counted, even if the nomination fails. Dead players still talk and win with their team.",
+  storageIncompatibleJournal:
+    "This saved journal cannot be replayed safely. The original is protected. Import a valid save or start a new game.",
   storageWarning:
     "Game changes are currently in memory only. Export a backup before closing this tab.",
   "error.0": "Enter a reason for the correction.",

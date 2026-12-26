@@ -12,6 +12,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- Reject incompatible retired draft journals on startup and preserve the original until deliberate backup-safe replacement (#998).
 - Reject corrupt nomination tallies and voter records before importing or loading a game; keep existing saves and recovery copies intact, and bound the table display (#983).
 
 ## [1.3.0] - 2026-12-26

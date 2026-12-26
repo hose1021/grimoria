@@ -24,6 +24,7 @@ import {
   importPlayableGame as importGame,
   historicalSmallMarionetteUndoFloor,
   journalIntegrity,
+  startupJournalIntegrity,
 } from "../../core/engine/import-integrity.ts";
 import type { GameState, JournalEntry } from "../../core/model/types.ts";
 import { prepareCommand } from "../../core/commands/prepare.ts";
@@ -46,6 +47,8 @@ export interface GameSnapshot {
   readonly state: ValidatedState;
   readonly gameRevision: number;
   readonly duplicateSave?: boolean;
+  /** Rejected draft/history: only a deliberate replacement may write. */
+  readonly incompatibleJournalSave?: boolean;
   readonly viewVersion: number;
   readonly save: SaveStatus;
 }
@@ -163,6 +166,9 @@ export function createGameStore(ports: StorePorts): GameStore {
   // Tie recovery to the exact rejected primary, never to the last UI error.
   // A failed import can replace that error without replacing a single byte.
   let duplicatePrimary: string | null = null;
+  // A retired/ambiguous draft or invalid recorded history may not be rebased
+  // at its visible snapshot or automatically overwritten by a fresh game.
+  let protectedJournalPrimary: string | null = null;
 
   const loaded = load();
   const state = loaded.state;
@@ -191,6 +197,7 @@ export function createGameStore(ports: StorePorts): GameStore {
     return {
       state,
       duplicateSave: duplicatePrimary !== null,
+      ...(protectedJournalPrimary !== null ? { incompatibleJournalSave: true } : {}),
       gameRevision: Number(state.revision) || 0,
       viewVersion,
       save,
@@ -277,7 +284,7 @@ export function createGameStore(ports: StorePorts): GameStore {
     }
     if (raw === null) return fresh(readError ? "Could not read the saved game." : null, raw);
     const loaded = readPrimary(raw);
-    return loaded.ok ? loaded : fresh(loaded.error, raw);
+    return loaded.ok ? loaded : fresh(loaded.error, raw, raw, loaded.journalRejected);
   }
 
   function readPrimary(raw: string) {
@@ -285,10 +292,19 @@ export function createGameStore(ports: StorePorts): GameStore {
     try {
       parsed = JSON.parse(raw);
     } catch (error) {
-      return { ok: false, error: "Could not parse the saved game: " + messageOf(error) } as const;
+      return {
+        ok: false,
+        error: "Could not parse the saved game: " + messageOf(error),
+        journalRejected: false,
+      } as const;
     }
     const outcome = parseSaved(parsed);
-    if (!outcome.ok) return { ok: false, error: outcomeMessage(outcome) } as const;
+    if (!outcome.ok)
+      return {
+        ok: false,
+        error: outcomeMessage(outcome),
+        journalRejected: outcome.errors.some((problem) => problem.code === "journal-invalid"),
+      } as const;
     return {
       ok: true,
       state: outcome.state,
@@ -307,7 +323,12 @@ export function createGameStore(ports: StorePorts): GameStore {
         errors: [{ code: imported.errorCode ?? "import-failed", message: imported.error }],
       };
     }
-    return validatedFromUnknown(imported.state, validateState);
+    const validated = validatedFromUnknown(imported.state, validateState);
+    if (!validated.ok) return validated;
+    const integrity = startupJournalIntegrity(validated.state);
+    return integrity
+      ? { ok: false, errors: [{ code: "journal-invalid", message: integrity }] }
+      : validated;
   }
 
   function readFallbacks(): { key: string; value: string }[] {
@@ -324,10 +345,16 @@ export function createGameStore(ports: StorePorts): GameStore {
     return outcome.errors.map((error) => error.message).join(" ");
   }
 
-  function fresh(error: string | null, disk: string | null, corruptRaw = disk) {
+  function fresh(
+    error: string | null,
+    disk: string | null,
+    corruptRaw = disk,
+    journalRejected = false,
+  ) {
     const created = validatedFromUnknown(createGame(8, lifecyclePorts), validateState);
     if (!created.ok) throw new Error("A fresh game failed validation: " + outcomeMessage(created));
-    if (corruptRaw !== null) reportDamage(created.state, error, corruptRaw, corruptRaw === disk);
+    if (corruptRaw !== null)
+      reportDamage(created.state, error, corruptRaw, corruptRaw === disk, journalRejected);
     else if (error) {
       Object.assign(loadStatus, { ok: false, error });
       created.state.storageError = error;
@@ -339,8 +366,17 @@ export function createGameStore(ports: StorePorts): GameStore {
     };
   }
 
-  function reportDamage(game: GameState, error: string | null, raw: string, primary: boolean) {
-    if (primary) duplicatePrimary = error?.startsWith(DUPLICATE_HOLDER) ? raw : null;
+  function reportDamage(
+    game: GameState,
+    error: string | null,
+    raw: string,
+    primary: boolean,
+    journalRejected = false,
+  ) {
+    if (primary) {
+      duplicatePrimary = error?.startsWith(DUPLICATE_HOLDER) ? raw : null;
+      protectedJournalPrimary = journalRejected ? raw : null;
+    }
     const backupKey = storage.backup(raw);
     // A legacy key remains on disk. Distinct damaged primaries can arrive
     // while quota is full, so retain each until its copy has been written.
@@ -366,7 +402,7 @@ export function createGameStore(ports: StorePorts): GameStore {
   }
 
   // The caller finishes its undo/redo bookkeeping before publishing success.
-  function writeGame(markFailing = true, next = state): SaveOutcome {
+  function writeGame(markFailing = true, next = state, explicitReplacement = false): SaveOutcome {
     let failure: string;
     try {
       const raw = storage.readRaw();
@@ -380,6 +416,9 @@ export function createGameStore(ports: StorePorts): GameStore {
           };
         }
         failure = "Another tab changed this game. Reload before continuing.";
+      } else if (protectedJournalPrimary !== null && !explicitReplacement) {
+        failure =
+          "The saved journal cannot be replayed safely. Import a valid save or start a new game.";
       } else if (!ensurePrimaryBackups()) {
         failure = "Free space for the damaged game backup and try saving again.";
       } else {
@@ -394,6 +433,7 @@ export function createGameStore(ports: StorePorts): GameStore {
         replaceContents(state, savedGame);
         diskSnapshot = text;
         duplicatePrimary = null;
+        protectedJournalPrimary = null;
         cleanSnapshot = text;
         needsRepairSave = false;
         savedRevision = savedGame.revision;
@@ -462,7 +502,7 @@ export function createGameStore(ports: StorePorts): GameStore {
     replaceContents(state, validation.state);
     resetUndoHistory(state, source);
     undoFloor = 0;
-    const saved = writeGame(false);
+    const saved = writeGame(false, state, true);
     if (!saved.ok) {
       replaceContents(state, before);
       undoFloor = floorBefore;
@@ -484,20 +524,22 @@ export function createGameStore(ports: StorePorts): GameStore {
       // Keep the playable state and its history available for export or
       // repair. A write must still match these bytes and preserve a copy.
       diskSnapshot = raw;
-      reportDamage(state, primary.error, raw, true);
-      needsRepairSave = duplicatePrimary === null;
+      reportDamage(state, primary.error, raw, true, primary.journalRejected);
+      needsRepairSave = duplicatePrimary === null && protectedJournalPrimary === null;
       publish();
       return true;
     }
     if (ports.canAdoptExternal?.(primary?.ok ? primary.state : null) === false) return false;
     if (primary?.ok) {
       duplicatePrimary = null;
+      protectedJournalPrimary = null;
       next = primary;
       if (ensurePrimaryBackups()) clearLoadStatus();
       else next.state.storageError = loadStatus.error;
     } else {
       if (validPrimaryOnly) return false;
       duplicatePrimary = null;
+      protectedJournalPrimary = null;
       if (!ensurePrimaryBackups()) {
         diskSnapshot = null;
         needsRepairSave = true;
@@ -522,7 +564,7 @@ export function createGameStore(ports: StorePorts): GameStore {
 
   function loadedStateNeedsSaving(): boolean {
     // Do not auto-save the placeholder over a recoverable primary (#893).
-    if (duplicatePrimary !== null) return false;
+    if (duplicatePrimary !== null || protectedJournalPrimary !== null) return false;
     if (diskSnapshot === null) return !loadStatus.ok;
     try {
       return serialize(JSON.parse(diskSnapshot) as GameState) !== cleanSnapshot;
@@ -582,7 +624,11 @@ export function createGameStore(ports: StorePorts): GameStore {
       if (outcome.status !== "allowed") return outcome as DispatchResult;
       if (outcome.idempotent) return { ...outcome, persisted: true };
 
-      const saved = writeGame(true, next);
+      const saved = writeGame(
+        true,
+        next,
+        command.type === "newGame" || command.type === "importGame",
+      );
       if (!saved.ok) {
         return {
           status: "rejected",
@@ -615,13 +661,20 @@ export function createGameStore(ports: StorePorts): GameStore {
     persist() {
       // A blocked backup can make saveIfNeeded retry. Only retry the backup:
       // the placeholder is not a replacement for this unchanged original.
-      if (duplicatePrimary !== null && !hasLocalEdits()) {
+      if ((duplicatePrimary !== null || protectedJournalPrimary !== null) && !hasLocalEdits()) {
         try {
           if (ensurePrimaryBackups()) return { ok: true, error: null };
         } catch {
           // Keep the existing diagnostic and private recovery action visible.
         }
-        return { ok: false, error: loadStatus.error ?? DUPLICATE_HOLDER };
+        return {
+          ok: false,
+          error:
+            loadStatus.error ??
+            (protectedJournalPrimary !== null
+              ? "The saved journal cannot be replayed safely."
+              : DUPLICATE_HOLDER),
+        };
       }
       const saved = writeGame();
       if (saved.ok) publish();
@@ -822,7 +875,7 @@ export function createGameStore(ports: StorePorts): GameStore {
     hasLocalChanges,
 
     clearSaveError() {
-      if (pendingBackups.size) return;
+      if (pendingBackups.size || protectedJournalPrimary !== null) return;
       state.storageError = null;
       Object.assign(loadStatus, { ok: true, error: null });
       const wasFailed = save.status === "failed";

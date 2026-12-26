@@ -85,7 +85,8 @@ export function SecretsScreen() {
   useEffect(() => {
     // Another tab may have supplied a rejected primary while this table
     // still has a Librarian. Do not replace it with a mount-time write.
-    if (normalized.current || ports.game.getSnapshot().duplicateSave) return;
+    const snapshot = ports.game.getSnapshot();
+    if (normalized.current || snapshot.duplicateSave || snapshot.incompatibleJournalSave) return;
     const current = Object.values(state.players);
     if (!current.some((player) => player.roleId === "librarian")) return;
     if (current.some((player) => roleTeam(player.roleId ?? "") === "outsider")) return;

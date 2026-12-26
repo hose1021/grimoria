@@ -91,8 +91,13 @@ function writePreference(key: string, value: string | null): void {
 }
 
 function paintStorageStatus(status: HTMLElement): void {
-  status.hidden = !store.state.storageError;
-  status.textContent = store.state.storageError ? t("storageWarning") : "";
+  const incompatible = store.getSnapshot().incompatibleJournalSave;
+  status.hidden = !store.state.storageError && !incompatible;
+  status.textContent = incompatible
+    ? t("storageIncompatibleJournal")
+    : store.state.storageError
+      ? t("storageWarning")
+      : "";
 }
 
 async function boot(): Promise<void> {

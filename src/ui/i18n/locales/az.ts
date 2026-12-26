@@ -1111,6 +1111,8 @@ export default {
     "Yalnız sağ oyunçular gündə bir dəfə namizəd göstərə bilər. Hər oyunçu gündə bir dəfə namizəd ola bilər. Özünüzü və ya ölü oyunçunu göstərə bilərsiniz.",
   "help.deadVotes":
     "Sağ oyunçular hər namizədliyə səs verə bilər. Ölülərin oyunun sonunadək bir səsi var; namizədlik uğursuz olsa belə sayıldıqda xərclənir. Ölülər danışmağa davam edir və tərəfləri ilə qalib gəlirlər.",
+  storageIncompatibleJournal:
+    "Saxlanmış oyunun jurnalı təhlükəsiz bərpa edilmir. İlkin məlumat qorunur. Düzgün yaddaş faylını idxal edin və ya yeni oyun başladın.",
   storageWarning:
     "Oyun dəyişiklikləri hazırda yalnız yaddaşdadır. Vərəqi bağlamazdan əvvəl ehtiyat nüsxə ixrac edin.",
   "error.0": "Düzəlişin səbəbini daxil edin.",
