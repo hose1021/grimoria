@@ -1,3 +1,4 @@
+// verify-gate: run by npm run verify and the CI typecheck job
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
