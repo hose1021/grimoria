@@ -8,15 +8,30 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 
-import { groupFailures, parseArgs, SimulationFailure, signatureOf } from "./simulate.ts";
+import {
+  groupFailures,
+  initialDealRoles,
+  parseArgs,
+  SimulationFailure,
+  signatureOf,
+} from "./simulate.ts";
+import {
+  troubleBrewingScript,
+  badMoonRisingScript,
+  sectsAndVioletsScript,
+} from "../src/core/model/scripts.ts";
 
 const SCRIPT = fileURLToPath(new URL("./simulate.ts", import.meta.url));
 
 function play(args: string[]): string {
-  const out = execFileSync(process.execPath, [SCRIPT, ...args], {
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "pipe"],
-  });
+  const out = execFileSync(
+    process.execPath,
+    [SCRIPT, ...args, ...(args.includes("--generation") ? [] : ["--generation", "presets"])],
+    {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    },
+  );
   // The elapsed line is the only part of the report that is not deterministic.
   return out
     .split("\n")
@@ -74,10 +89,14 @@ test("a Minion who changes character after nominating keeps the Town Crier's tru
   let status = 0;
   let failureOutput = "";
   try {
-    execFileSync(process.execPath, [SCRIPT, ...args, "--wrong-expected", "SNV-TOWNCRIER-01"], {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-    });
+    execFileSync(
+      process.execPath,
+      [SCRIPT, ...args, "--generation", "presets", "--wrong-expected", "SNV-TOWNCRIER-01"],
+      {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+      },
+    );
   } catch (error) {
     const failure = error as { status?: number; stdout?: string; stderr?: string };
     status = failure.status ?? -1;
@@ -246,6 +265,7 @@ test("the CLI reads the game count, seed, script and collect mode", () => {
     games: 5,
     seed: 7,
     script: "bmr",
+    generation: "random",
     workers: parseArgs(["--games", "5"]).workers,
     collect: false,
     printJournal: false,
@@ -255,7 +275,7 @@ test("the CLI reads the game count, seed, script and collect mode", () => {
   });
   assert.equal(parseArgs(["--collect-failures"]).collect, true);
   assert.equal(parseArgs(["--fail-fast"]).collect, false);
-  assert.equal(parseArgs(["--script", "nope"]).script, "tb");
+  assert.throws(() => parseArgs(["--script", "nope"]), /unsupported scenario/);
   assert.equal(parseArgs(["--script", "alvsal"]).script, "alvsal");
   assert.equal(parseArgs(["--script", "all"]).script, "all");
 });
@@ -276,6 +296,8 @@ test("a deliberately wrong expected value fails the oracle with a seed and repla
         "tb",
         "--workers",
         "1",
+        "--generation",
+        "presets",
         "--wrong-expected",
         "TB-CHEF-01",
       ],
@@ -310,6 +332,8 @@ test("the negative control also fails through parallel workers", () => {
         "tb",
         "--workers",
         "2",
+        "--generation",
+        "presets",
         "--wrong-expected",
         "TB-CHEF-01",
       ],
@@ -403,6 +427,254 @@ test("a run writes a deterministic coverage artifact per script, role, rule and 
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+function cliFailure(args: string[]): { status: number; output: string } {
+  try {
+    const output = execFileSync(process.execPath, [SCRIPT, ...args], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    return { status: 0, output };
+  } catch (error) {
+    const failed = error as { status?: number; stdout?: string; stderr?: string };
+    return { status: failed.status ?? -1, output: (failed.stdout ?? "") + (failed.stderr ?? "") };
+  }
+}
+
+test("simulator rejects unknown missing malformed and misleading options (#1000)", () => {
+  for (const args of [
+    ["--typo"],
+    ["--games"],
+    ["--seed", "--workers", "1"],
+    ["--games", "0"],
+    ["--games", "2.5"],
+    ["--seed", "-1"],
+    ["--seed", "4294967296"],
+    ["--seed", "4294967295", "--games", "2"],
+    ["--workers", "65"],
+    ["--workers", "0"],
+    ["--script", "catfish"],
+    ["--script", "all", "--games", "7"],
+    ["--script", "legacy-all", "--games", "4"],
+    ["--generation", "oops"],
+    ["--wrong-expected"],
+    ["--coverage-out"],
+    ["--_offset", "4"],
+    ["--games", "2", "--games", "2"],
+    ["--collect-failures", "--fail-fast"],
+    ["--games", "3", "--workers", "2", "--print-journal"],
+  ])
+    assert.throws(() => parseArgs(args), args.join(" "));
+  for (const args of [
+    ["--script", "catfish"],
+    ["--games"],
+    ["--games", "3", "--workers", "2", "--print-journal"],
+  ]) {
+    const failure = cliFailure(args);
+    assert.equal(failure.status, 2, failure.output);
+    assert.match(failure.output, /simulator arguments:/);
+  }
+});
+
+test("public CLI cannot impersonate internal worker or bypass aggregate checks (#1000)", () => {
+  const wrong = [
+    "--games",
+    "1",
+    "--seed",
+    "4242",
+    "--script",
+    "tb",
+    "--generation",
+    "presets",
+    "--workers",
+    "1",
+    "--wrong-expected",
+    "CAR-ALHADIKHIA-01",
+  ];
+  for (const args of [
+    [...wrong, "--_worker"],
+    [...wrong, "--_worker", "--_offset", "0"],
+    ["--_worker", "--_offset", "0", "--script", "all", "--games", "1", "--workers", "1"],
+  ]) {
+    const failure = cliFailure(args);
+    assert.equal(failure.status, 2, failure.output);
+    assert.match(failure.output, /internal to spawned workers/);
+    assert.doesNotMatch(failure.output, /^SIM_JSON /m);
+    assert.throws(() => parseArgs(args), /internal to spawned workers/);
+  }
+});
+
+test("an unvisited negative control fails instead of claiming success (#1000)", () => {
+  for (const [games, workers] of [
+    ["1", "1"],
+    ["4", "2"],
+  ] as const) {
+    const failure = cliFailure([
+      "--games",
+      games,
+      "--seed",
+      "4242",
+      "--script",
+      "tb",
+      "--generation",
+      "presets",
+      "--workers",
+      workers,
+      "--wrong-expected",
+      "CAR-ALHADIKHIA-01",
+    ]);
+    assert.equal(failure.status, 1);
+    assert.match(
+      failure.output,
+      /negative control was not exercised or did not produce a discrepancy/,
+    );
+    assert.doesNotMatch(failure.output, /FINDING CAR-ALHADIKHIA-01/);
+  }
+});
+
+test("actual random initial deals cover every standard character; legacy presets remain deterministic (#1000)", () => {
+  for (const [script, definition] of [
+    ["tb", troubleBrewingScript()],
+    ["bmr", badMoonRisingScript()],
+    ["snv", sectsAndVioletsScript()],
+  ] as const) {
+    const seen = new Set<string>();
+    for (let seed = 4242; seed < 4322; seed++)
+      for (const role of initialDealRoles(script, seed)) seen.add(role);
+    assert.deepEqual([...seen].sort(), [...definition.roles].sort(), script);
+    assert.deepEqual(
+      initialDealRoles(script, 4242, "presets"),
+      initialDealRoles(script, 4242, "presets"),
+    );
+  }
+});
+
+test("all eight real scenarios run with honest per-scenario role coverage and generation metadata (#1000)", () => {
+  const dir = mkdtempSync(join(tmpdir(), "actual-scenarios-"));
+  try {
+    const path = join(dir, "all.json");
+    const output = play([
+      "--games",
+      "8",
+      "--seed",
+      "4242",
+      "--script",
+      "all",
+      "--generation",
+      "random",
+      "--workers",
+      "1",
+      "--coverage-out",
+      path,
+    ]);
+    const report = JSON.parse(readFileSync(path, "utf8"));
+    const ids = [
+      "alvsal",
+      "bmr",
+      "catfishing",
+      "chatastrophe",
+      "comradedemon",
+      "mixed",
+      "snv",
+      "tb",
+    ];
+    assert.deepEqual(Object.keys(report.coverage.scripts).sort(), ids);
+    assert.ok(
+      ids.every(
+        (id) =>
+          report.coverage.scripts[id] === 1 &&
+          Object.keys(report.coverage.initialRolesByScript[id]).length > 0,
+      ),
+    );
+    assert.equal(report.generationByScript.chatastrophe, "curated-fabled");
+    assert.equal(report.generationByScript.comradedemon, "curated-fabled");
+    assert.equal(report.generationByScript.catfishing, "random-legal");
+    assert.equal(report.invariants.replay, 8);
+    assert.equal(report.invariants.roundTrip, 8);
+    assert.equal(report.invariants.undo, 8);
+    assert.equal(report.oracle.discrepancies.length, 0);
+    assert.match(output, /script=chatastrophe ok/);
+    assert.match(output, /script=comradedemon ok/);
+    assert.match(output, /script=catfishing ok/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("Comrade Demon genuinely uses a legal Revolutionary pair and neighboring Lil Monsta token (#1000)", () => {
+  const out = play([
+    "--games",
+    "1",
+    "--seed",
+    "4242",
+    "--script",
+    "comradedemon",
+    "--generation",
+    "random",
+    "--workers",
+    "1",
+    "--print-journal",
+  ]);
+  const entries = JSON.parse(
+    out
+      .split("\n")
+      .find((line) => line.startsWith("JOURNAL "))!
+      .slice(8),
+  );
+  const setup = entries.find((entry: { type: string }) => entry.type === "bagUpdate").payload.patch;
+  assert.deepEqual(setup.script.fabled, ["sentinel", "revolutionary"]);
+  assert.equal(setup.revolutionary.consentConfirmed, true);
+  assert.equal(setup.revolutionary.pair.length, 2);
+  assert.ok(setup.roles.includes("marionette"));
+  assert.ok(!setup.roles.includes("lilmonsta"));
+  assert.match(out, /"CAR-MARIONETTE-01":2/);
+  assert.match(out, /"demonTokensByScript":\{"comradedemon":1\}/);
+  assert.match(out, /discrepancies=0/);
+});
+
+test("random seed repeats and parallel workers preserve actual initial-role coverage (#1000)", () => {
+  const args = [
+    "--games",
+    "1",
+    "--seed",
+    "4242",
+    "--script",
+    "tb",
+    "--generation",
+    "random",
+    "--workers",
+    "1",
+    "--print-journal",
+  ];
+  assert.equal(play(args), play(args));
+  const serial = play([
+    "--games",
+    "8",
+    "--seed",
+    "4242",
+    "--script",
+    "all",
+    "--generation",
+    "random",
+    "--workers",
+    "1",
+  ]);
+  const parallel = play([
+    "--games",
+    "8",
+    "--seed",
+    "4242",
+    "--script",
+    "all",
+    "--generation",
+    "random",
+    "--workers",
+    "2",
+  ]);
+  const coverage = (output: string) =>
+    output.split("\n").find((line) => line.startsWith("initial coverage:"));
+  assert.equal(coverage(serial), coverage(parallel));
 });
 
 test("failures group by their rule, error code or failing role", () => {
