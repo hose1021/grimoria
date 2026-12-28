@@ -4,7 +4,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { handoffSession, projectSeats, revealedSeat } from "./player-projection.ts";
+import {
+  handoffSession,
+  hasSideSeat,
+  projectSeats,
+  revealedSeat,
+  sideSeat,
+} from "./player-projection.ts";
 
 function seat(roleId: string | null, shownRoleId: string | null, team: string | null) {
   return { name: "P", claimed: false, roleId, shownRoleId, team };
@@ -58,6 +64,58 @@ test("the player handoff projection carries only public seat data, the shown rol
   assert.equal(text.includes("cerenovus"), false);
   assert.equal(text.includes("roleId"), false);
   assert.equal(text.includes("team"), false);
+});
+
+test("a side button picks an existing unclaimed role by real team and keeps the seat projection private", () => {
+  const state = {
+    order: ["1", "2", "3", "4", "5"],
+    players: {
+      "1": { name: "Ada", claimed: true, roleId: "chef", shownRoleId: "chef", team: "good" },
+      "2": {
+        name: "Ben",
+        claimed: false,
+        roleId: "soldier",
+        shownRoleId: "soldier",
+        team: "good",
+      },
+      "3": {
+        name: "Cid",
+        claimed: false,
+        roleId: "recluse",
+        shownRoleId: "recluse",
+        team: "good",
+      },
+      "4": {
+        name: "Dee",
+        claimed: false,
+        roleId: "marionette",
+        shownRoleId: "chef",
+        team: "evil",
+      },
+      "5": { name: "Eve", claimed: false, roleId: "imp", shownRoleId: "imp", team: "evil" },
+    },
+  };
+  assert.equal(sideSeat(state, "good", () => 0)?.id, "2", "a claimed seat is skipped");
+  assert.equal(
+    sideSeat(state, "good", () => 0.999)?.id,
+    "3",
+    "Good includes an Outsider and reaches the last free seat",
+  );
+  const evil = sideSeat(state, "evil", () => 0);
+  assert.equal(evil?.id, "4", "the side follows the real team, not the Marionette's mask");
+  assert.deepEqual(Object.keys(evil!).sort(), [
+    "claimed",
+    "id",
+    "name",
+    "seat",
+    "shownAlignment",
+    "shownRoleId",
+  ]);
+  assert.equal(hasSideSeat(state, "evil"), true);
+  state.players["4"].claimed = true;
+  state.players["5"].claimed = true;
+  assert.equal(hasSideSeat(state, "evil"), false);
+  assert.equal(sideSeat(state, "evil"), null);
 });
 
 test("the Goon's own alignment reaches the player handoff (BMR-GOON-01)", () => {

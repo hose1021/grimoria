@@ -6,6 +6,13 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-28
+
+### Added
+
+- Support a manual-only Traveller and Fabled roster: late Travellers join as extra seats with a Storyteller-chosen alignment, day exile kills them without counting as an execution, and `/bag` records the publicly chosen Fabled outside the seats while their abilities stay Storyteller-resolved (#1031).
+- Add Good side and Evil side buttons under the player number list at 9 or more players: the first two players can press one to open a matching free number and its role as if they picked it, while Good may be an Outsider and Evil stays between Minion and Demon (#1031).
+
 ## [1.4.1] - 2026-12-26
 
 ### Fixed

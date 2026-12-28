@@ -33,8 +33,13 @@ audits and the asserting tests. Test names carry those identifiers,
 
 The pinned ruleset covers the three core editions — the 22 Trouble Brewing, 25
 Bad Moon Rising and 25 Sects & Violets roles — and twenty carousel roles.
-Travellers, Fabled and Loric remain outside the supported set; Catfishing
-lists its five recommended Travellers only as script metadata. The 27 official
+Travellers, Fabled and Loric remain outside the supported 92-character engine,
+but a game can carry a manual-only Traveller roster and a Storyteller-chosen
+Fabled list. Travellers are seated outside the bag, get a Storyteller-chosen
+alignment and can be exiled during the day; Fabled are stored outside the
+seats. Their individual printed abilities stay host-resolved and claim no
+engine support. Catfishing lists its five recommended Travellers only as
+script metadata. The 27 official
 jinx pairs whose two characters this build implements are pinned in
 `docs/official/jinxes.json`: 9 are `verified`, 12 are
 `requires-storyteller-choice` and 6 are `unsupported`. A `verified` pair runs
@@ -242,10 +247,13 @@ pool keeps the explicit manual-only fallback.
   and every audited role's support status.
 - Custom scripts can be imported from a JSON file, a URL or the clipboard. URL
   import depends on the host allowing CORS; the app is otherwise offline-first.
-- Travellers and Fabled are not part of the setup flow, although the role
-  catalog still contains them. An imported script may list Travellers; the
-  parser collects and ignores them for the deal. The script still needs five
-  standard roles and all required teams.
+- Travellers and Fabled are not part of the setup composition. The role
+  catalog contains them, and a game can track them manually: the Storyteller
+  seats a late Traveller with an alignment, exiles a living Traveller during
+  the day, and records the publicly chosen Fabled list in `/bag`. Their
+  individual abilities stay host-resolved. An imported script may list
+  Travellers; the parser collects them for metadata and never deals them into
+  the bag. The script still needs five standard roles and all required teams.
 - Every supported character carries one of three support levels from the audit
   table: `verified`, `requires-storyteller-choice` or `unsupported`. A role with
   an official host choice or an unverified implementation is never reported as

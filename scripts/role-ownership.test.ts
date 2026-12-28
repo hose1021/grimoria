@@ -191,7 +191,7 @@ test("the Sects & Violets information roles declare their step on the night-step
     },
     dreamer: {
       declares: ["capability:night-step", "capability:information"],
-      locations: ["night.ts×1", "sv.ts×2", "host-choice.ts×1"],
+      locations: ["night.ts×2", "sv.ts×2", "host-choice.ts×1"],
     },
     eviltwin: {
       declares: ["capability:night-step", "capability:information"],

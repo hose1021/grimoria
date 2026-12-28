@@ -5,6 +5,7 @@
 // give a thumbs-up or thumbs-down indicating the new alignment. Only the Goon
 // gets that reveal; the Lunatic and every other masked role keep their mask.
 export type ShownAlignment = "good" | "evil";
+export type SeatSide = "good" | "evil";
 
 export interface Seat {
   id: string;
@@ -47,6 +48,28 @@ export function projectSeats(state: SeatSource): Seat[] {
       shownAlignment: shownAlignmentOf(player),
     };
   });
+}
+
+function sideCandidates(state: SeatSource, side: SeatSide): Seat[] {
+  return projectSeats(state).filter((entry) => {
+    const player = state.players[entry.id];
+    return !entry.claimed && Boolean(entry.shownRoleId) && player?.team === side;
+  });
+}
+
+export function hasSideSeat(state: SeatSource, side: SeatSide): boolean {
+  return sideCandidates(state, side).length > 0;
+}
+
+export function sideSeat(
+  state: SeatSource,
+  side: SeatSide,
+  random: () => number = Math.random,
+): Seat | null {
+  const candidates = sideCandidates(state, side);
+  if (!candidates.length) return null;
+  const index = Math.min(candidates.length - 1, Math.floor(random() * candidates.length));
+  return candidates[index] ?? null;
 }
 
 export interface HandoffSelection {

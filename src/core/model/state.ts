@@ -33,6 +33,7 @@ import {
   validRevolutionaryPair,
   hasRevolutionary,
 } from "./revolutionary.ts";
+import { isFabledRole, isTravellerRole } from "./travellers.ts";
 import { effectGraph } from "./effect-graph.ts";
 import type { ClockPort } from "./ports.ts";
 import { systemPorts } from "./ports.ts";
@@ -317,6 +318,14 @@ export function orderedPlayers(state: GameState): Player[] {
 
 export function livingPlayers(state: GameState): Player[] {
   return orderedPlayers(state).filter((p) => p.alive);
+}
+
+/** Whether this seat holds a Traveller character; alignments and teams differ. */
+export function isTravellerPlayer(
+  state: GameState,
+  player: Pick<Player, "roleId"> | null | undefined,
+): boolean {
+  return Boolean(player && isTravellerRole(state.script, player.roleId));
 }
 
 /** A player another ability sees as alive; a registered-dead Zombuul is not. */
@@ -836,10 +845,13 @@ function validateStateStructure(value: unknown): string[] {
           count <= order.length,
       ));
   check(object(value.players), "Missing players.");
-  check(
-    order.length >= 5 && order.length <= 15 && new Set(order).size === order.length,
-    "Invalid seat order.",
-  );
+  const baseOrderCount = order.filter((id) => {
+    const player = object(players[id]) ? (players[id] as Record<string, unknown>) : null;
+    const roleId = player && typeof player.roleId === "string" ? player.roleId : null;
+    return !isTravellerRole(script, roleId);
+  }).length;
+  check(order.length >= 5 && new Set(order).size === order.length, "Invalid seat order.");
+  check(baseOrderCount >= 5 && baseOrderCount <= 15, "Invalid base player count.");
   check(Object.keys(players).length === order.length, "Roster does not match seats.");
   for (const id of order) check(ref(id), "Unknown seat: " + id);
   for (const [id, player] of Object.entries(players)) {
@@ -897,7 +909,12 @@ function validateStateStructure(value: unknown): string[] {
           "Invalid acquired Fortune Teller marker: " + id,
         );
     }
-    check(player.roleId === null || inScript(player.roleId), "Invalid role: " + id);
+    check(
+      player.roleId === null ||
+        inScript(player.roleId) ||
+        isTravellerRole(script, typeof player.roleId === "string" ? player.roleId : null),
+      "Invalid role: " + id,
+    );
     check(player.shownRoleId === null || inScript(player.shownRoleId), "Invalid role: " + id);
     check(player.butlerMasterId == null || ref(player.butlerMasterId), "Invalid Butler master.");
   }
@@ -1045,7 +1062,12 @@ function validateStateStructure(value: unknown): string[] {
   const setup = value.setup;
   if (!object(setup)) errors.push("Missing setup.");
   else {
-    check(setup.count === order.length, "Invalid player count.");
+    const setupCount = typeof setup.count === "number" ? setup.count : Number.NaN;
+    check(
+      Number.isInteger(setupCount) && setupCount >= 5 && setupCount <= 15,
+      "Invalid player count.",
+    );
+    check(baseOrderCount >= setupCount && baseOrderCount <= 15, "Invalid base player count.");
     check(
       setup.revolutionaryManual === undefined ||
         (setup.revolutionaryManual === true &&
@@ -1080,6 +1102,13 @@ function validateStateStructure(value: unknown): string[] {
       check(Array.isArray(setup[key]) && setup[key].every(inScript), "Invalid setup " + key + ".");
     if (Array.isArray(setup.roles))
       check(new Set(setup.roles).size === setup.roles.length, "Duplicate setup roles.");
+    check(
+      setup.fabled === undefined ||
+        (Array.isArray(setup.fabled) &&
+          setup.fabled.every((id: unknown) => typeof id === "string" && isFabledRole(script, id)) &&
+          new Set(setup.fabled as string[]).size === (setup.fabled as string[]).length),
+      "Invalid setup fabled characters.",
+    );
     check(object(setup.info), "Invalid setup information.");
     if (object(setup.info))
       for (const info of Object.values(setup.info)) {

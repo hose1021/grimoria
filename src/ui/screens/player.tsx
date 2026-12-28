@@ -10,10 +10,13 @@ import { useShellPorts } from "../ports.ts";
 import { useGame } from "../store/use-game.ts";
 import {
   handoffSession,
+  hasSideSeat,
   projectSeats,
   revealedSeat,
+  sideSeat,
   type HandoffSelection,
   type Seat,
+  type SeatSide,
 } from "./player-projection.ts";
 
 // Preflight is on and the legacy stylesheets are gone, so every control is
@@ -28,6 +31,10 @@ const ACTION =
   "inline-flex min-h-11 items-center justify-center rounded-sm border px-3 py-2 text-[13px]";
 const ACCENT = `${ACTION} border-amber-2 bg-amber font-semibold text-btn-accent-text hover:bg-amber-2`;
 const NEUTRAL = `${ACTION} border-edge-2 bg-crypt-3 text-text hover:bg-crypt-2`;
+const SIDE_BUTTON: Record<SeatSide, string> = {
+  good: "border-side-good bg-side-good/15 text-side-good hover:bg-side-good/25",
+  evil: "border-side-evil bg-side-evil/15 text-side-evil hover:bg-side-evil/25",
+};
 
 export function PlayerScreen() {
   const ports = useShellPorts();
@@ -103,6 +110,11 @@ export function PlayerScreen() {
       return;
     }
     window.alert(result.reason || t("notAvailable"));
+  };
+
+  const chooseSide = (side: SeatSide) => {
+    const target = sideSeat(snapshot.state, side);
+    if (target) reveal(target);
   };
 
   const header = (
@@ -225,6 +237,9 @@ export function PlayerScreen() {
   }
 
   const open = seats.filter((entry) => !entry.claimed && entry.shownRoleId).length;
+  const claimedCount = seats.filter((entry) => entry.claimed).length;
+  const canChooseSide =
+    snapshot.state.phase === "deal" && snapshot.state.setup.count > 8 && claimedCount < 2;
   return (
     <>
       {header}
@@ -290,6 +305,27 @@ export function PlayerScreen() {
               );
             })}
           </div>
+          {canChooseSide ? (
+            <div className="mt-3 grid gap-2">
+              <div className="grid grid-cols-2 gap-2" role="group" aria-label={t("ui.sideChoice")}>
+                {(["good", "evil"] as const).map((side) => (
+                  <button
+                    key={side}
+                    className={`min-h-11 rounded-sm border px-3 py-2 text-[13px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${SIDE_BUTTON[side]}`}
+                    type="button"
+                    data-side-choice={side}
+                    disabled={!hasSideSeat(snapshot.state, side)}
+                    onClick={() => chooseSide(side)}
+                  >
+                    {side === "good" ? t("ui.goodSide") : t("ui.evilSide")}
+                  </button>
+                ))}
+              </div>
+              <p className="m-0 text-center text-[11px] leading-relaxed text-muted">
+                {t("ui.sideChoiceHint")}
+              </p>
+            </div>
+          ) : null}
           <p className="player-hint m-0 text-center text-[13px] text-muted">
             {open ? t("availableNumbers", { count: open, total: seats.length }) : t("allClaimed")}
           </p>

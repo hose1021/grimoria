@@ -163,6 +163,8 @@ html {
   --color-outsider: #a7b087;
   --color-minion: #d18a57;
   --color-demon: #ee6352;
+  --color-side-good: #7fa8c9;
+  --color-side-evil: #ee6352;
   --color-traveller: #b8a8a0;
   --color-btn-hover: #2f2624;
   --color-btn-accent-border: var(--color-amber);

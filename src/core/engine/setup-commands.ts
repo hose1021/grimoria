@@ -21,6 +21,7 @@ import { preservesFabled } from "./command-versions.ts";
 import { supportsRevolutionary } from "./command-versions.ts";
 import { hasRevolutionary, validRevolutionaryPair, adjacentPair } from "../model/revolutionary.ts";
 import { scriptRoleTeam } from "../model/scripts.ts";
+import { isFabledRole } from "../model/travellers.ts";
 import { autoSecrets, dealGame } from "./setup.ts";
 import { startNight } from "./night.ts";
 import { importPlayableGame as importState, journalIntegrity } from "./import-integrity.ts";
@@ -405,6 +406,11 @@ export function bagUpdate(
       return { ok: false, errorCode: "error.script", error: "Некорректный сценарий." };
     state.script = normalized.script;
     state.scriptId = normalized.script.id;
+    if (state.setup.fabled) {
+      const kept = state.setup.fabled.filter((id) => isFabledRole(state.script, id));
+      if (kept.length) state.setup.fabled = kept;
+      else delete state.setup.fabled;
+    }
   }
 
   if (patch.resetRoster) {
@@ -450,6 +456,21 @@ export function bagUpdate(
       }
     }
     state.setup.bluffs = patch.bluffs.slice();
+  }
+  if (patch.fabled !== undefined) {
+    if (
+      !Array.isArray(patch.fabled) ||
+      patch.fabled.some((id) => typeof id !== "string" || !isFabledRole(state.script, id)) ||
+      new Set(patch.fabled).size !== patch.fabled.length
+    ) {
+      return {
+        ok: false,
+        errorCode: "error.fabled",
+        error: "Выберите разных известных Сказочников.",
+      };
+    }
+    if (patch.fabled.length) state.setup.fabled = patch.fabled.slice();
+    else delete state.setup.fabled;
   }
   if (patch.drunkShownId !== undefined) state.setup.drunkShownId = patch.drunkShownId;
   if (patch.marionetteShownId !== undefined)

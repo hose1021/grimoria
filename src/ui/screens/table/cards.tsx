@@ -43,6 +43,7 @@ import {
 import { stepReveal } from "../../../core/model/reveal.ts";
 import { ALL_ROLES, isManualScript } from "../../../core/model/rules.ts";
 import { OFFICIAL_SCRIPTS } from "../../../core/model/scripts.ts";
+import { isTravellerRole } from "../../../core/model/travellers.ts";
 import { roleSupportEntries } from "../../../core/model/support.ts";
 import type { ArtistAnswer, NightStep, SavantTruth } from "../../../core/model/types.ts";
 import {
@@ -1250,12 +1251,14 @@ export function DayCard({ view, sheet = false }: { view: TableView; sheet?: bool
               }}
             >
               <option value="">{t("ui.noExecution")}</option>
-              {orderedPlayers(state).map((player) => (
-                <option key={player.id} value={player.id}>
-                  {displayName(player, t)}
-                  {player.alive ? "" : t("ui.alreadyDead")}
-                </option>
-              ))}
+              {orderedPlayers(state)
+                .filter((player) => !isTravellerRole(state.script, player.roleId))
+                .map((player) => (
+                  <option key={player.id} value={player.id}>
+                    {displayName(player, t)}
+                    {player.alive ? "" : t("ui.alreadyDead")}
+                  </option>
+                ))}
             </select>
             <button
               className="btn btn--accent"
