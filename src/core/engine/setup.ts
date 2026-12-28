@@ -54,6 +54,7 @@ export function setupErrors(state: GameState, version?: string): SetupProblem[] 
       scriptHasCharacters(state.script) ||
       (!sentinel &&
         (Boolean(state.script.fabled?.includes("sentinel")) ||
+          Boolean(state.setup.fabled?.includes("sentinel")) ||
           state.script.roles.includes("lilmonsta"))),
     teamOf,
   });

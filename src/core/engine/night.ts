@@ -152,6 +152,7 @@ import {
 } from "../model/rules.ts";
 import { nightOrderRank } from "../model/night-order.ts";
 import { scriptRunsAutomatically } from "../model/script-definition.ts";
+import { isTravellerRole } from "../model/travellers.ts";
 import {
   cannibalAbilityOf,
   effectiveRoleId,
@@ -997,6 +998,12 @@ export function completeStep(
   for (const id of targets) {
     if (!playerById(state, id))
       return { ok: false, errorCode: "error.31", error: "Цель не найдена." };
+  }
+  if (
+    step.roleId === "dreamer" &&
+    targets.some((id) => isTravellerRole(state.script, playerById(state, id)?.roleId))
+  ) {
+    return { ok: false, errorCode: "error.traveller-dreamer", error: "Нельзя выбрать Странника." };
   }
   // Every step that takes more than one seat requires distinct players. The
   // printed text says "two/three players" (Innkeeper r3305, Shabaloth r3265,

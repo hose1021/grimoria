@@ -95,9 +95,11 @@ export {
   moonchildChoice,
   pendingMoonchild,
   tinkerDeath,
+  exileTraveller,
   survivesExecutionAllowed,
 } from "./day.ts";
 export { setupErrors, secretsErrors, autoSecrets, dealGame, claimSeat } from "./setup.ts";
+export { addTraveller } from "./travellers.ts";
 export { manualCorrection, bagSummary } from "./corrections.ts";
 export {
   bmrInfoForStep,

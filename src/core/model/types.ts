@@ -34,6 +34,8 @@ export type CommandType =
   | "recordKlutzHistory"
   | "tinkerDeath"
   | "recoverClaim"
+  | "addTraveller"
+  | "exileTraveller"
   | "dealGame"
   | "startGame"
   | "claimSeat"
@@ -270,6 +272,8 @@ export interface Setup {
   evilTwinPlayerId: string | null;
   herringId: string | null;
   info: SetupInfoMap;
+  /** Fabled characters chosen publicly by the Storyteller; never seated. */
+  fabled?: RoleId[];
   ready: boolean;
   [key: string]: unknown;
 }

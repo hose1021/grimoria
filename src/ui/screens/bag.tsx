@@ -397,6 +397,27 @@ export function BagScreen() {
 
   const confirmSetupEdit = () => state.phase === "setup" || window.confirm(t("ui.changeBag"));
 
+  const fabledRoles = (): Role[] => {
+    const official = ports.roles.all().filter((role) => role.team === "fabled");
+    const seen = new Set(official.map((role) => role.id));
+    const custom = Object.keys(state.script?.characters ?? {})
+      .filter((id) => state.script.characters?.[id]?.team === "fabled")
+      .map((id) => scriptCharacterRole(state.script, id))
+      .filter((role): role is Role => role !== null && !seen.has(role.id));
+    return [...official, ...custom];
+  };
+
+  const toggleFabled = (id: RoleId) => {
+    if (state.phase !== "setup") return;
+    const selected = state.setup.fabled ?? [];
+    const next = selected.includes(id)
+      ? selected.filter((entry) => entry !== id)
+      : [...selected, id];
+    const result = send({ fabled: next });
+    if (result.status === "allowed") setBagError("");
+    else setBagError(commandRejectionText(result) || t("illegal"));
+  };
+
   const refreshError = () => {
     if (!setupProjection(state).errors.length) setBagError("");
   };
@@ -3318,6 +3339,45 @@ export function BagScreen() {
                   })}
                 </div>
                 {scriptTools}
+              </section>
+
+              <section
+                aria-labelledby="bag-fabled"
+                className="rounded-md border border-edge bg-crypt-2 p-3"
+              >
+                {sectionHead(
+                  "",
+                  t("fabled"),
+                  null,
+                  <b className="text-[11px] font-semibold uppercase tracking-[.06em] text-text">
+                    {(state.setup.fabled ?? []).length}
+                  </b>,
+                  "h2",
+                  "bag-fabled",
+                )}
+                <p className={`mt-1 ${NOTE}`}>{t("ui.fabledHint")}</p>
+                <div className="mt-2 flex flex-wrap gap-1.5" data-fabled-picker>
+                  {fabledRoles().map((role) => {
+                    const active = (state.setup.fabled ?? []).includes(role.id);
+                    return (
+                      <button
+                        key={role.id}
+                        className={`min-h-11 rounded-[4px] border px-2 text-[12px] transition-colors ${
+                          active
+                            ? "border-edge-2 bg-crypt-3 text-parchment"
+                            : "border-edge text-muted hover:text-text"
+                        }`}
+                        type="button"
+                        data-fabled={role.id}
+                        aria-pressed={active}
+                        disabled={state.phase !== "setup"}
+                        onClick={() => toggleFabled(role.id)}
+                      >
+                        {role.name}
+                      </button>
+                    );
+                  })}
+                </div>
               </section>
 
               <section

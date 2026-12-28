@@ -9,7 +9,9 @@ import {
   tableProjection,
 } from "../../../application/read-models/table.ts";
 import { hasAbility, orderedPlayers, playerById, realTeamOf } from "../../../core/model/state.ts";
+import { scriptCharacterRole } from "../../../core/model/scripts.ts";
 import { roleTeam } from "../../../core/model/rules.ts";
+import { isTravellerRole } from "../../../core/model/travellers.ts";
 import { importReason } from "../../i18n/strings.ts";
 import { DialogClose } from "../../components/dialog.tsx";
 import { ShellDialog } from "./dialog-shell.tsx";
@@ -74,6 +76,8 @@ export function Overlays({ view }: { view: TableView }) {
       return <RosterDialog view={view} />;
     case "menu":
       return <MenuDialog view={view} />;
+    case "traveller":
+      return <TravellerDialog view={view} />;
     case "execute":
       return <ExecutionConfirm view={view} />;
     case "bluffs":
@@ -558,7 +562,11 @@ function PlayerSheet({ view }: { view: TableView }) {
             playerId={player.id}
           />
         ) : null}
-        {state.phase === "day" && !state.day.execution && !state.day.ended && !state.winner ? (
+        {state.phase === "day" &&
+        !state.day.execution &&
+        !state.day.ended &&
+        !state.winner &&
+        !isTravellerRole(state.script, player.roleId) ? (
           <button
             className="btn btn--accent"
             type="button"
@@ -573,6 +581,13 @@ function PlayerSheet({ view }: { view: TableView }) {
               ? t("ui.clearExecution")
               : t("ui.selectForExecution")}
           </button>
+        ) : null}
+        {state.phase === "day" &&
+        !state.day.ended &&
+        player.alive &&
+        !state.winner &&
+        isTravellerRole(state.script, player.roleId) ? (
+          <TravellerExileControls key={player.id} view={view} playerId={player.id} />
         ) : null}
         {hasAbility(player, "slayer") && player.alive && !player.used.slayer ? (
           <SlayerPanel view={view} slayerId={player.id} />
@@ -604,6 +619,155 @@ function PlayerSheet({ view }: { view: TableView }) {
         >
           {t("roleCard")}
         </button>
+      </div>
+    </ShellDialog>
+  );
+}
+
+function TravellerExileControls({ view, playerId }: { view: TableView; playerId: string }) {
+  const { state, ports, actions } = view;
+  const t = ports.strings.t;
+  const [survives, setSurvives] = useState(false);
+  const [failure, setFailure] = useState("");
+  const player = playerById(state, playerId);
+  if (!player) return null;
+  return (
+    <div className="grid gap-2 rounded-md border border-edge bg-crypt-3 p-3" data-traveller-exile>
+      <label className="flex items-center gap-2 text-[12px] text-muted">
+        <input
+          type="checkbox"
+          data-exile-survives
+          checked={survives}
+          onChange={(event) => setSurvives(event.target.checked)}
+        />
+        <span>{t("ui.exileSurvives")}</span>
+      </label>
+      <button
+        className="btn btn--danger min-h-11"
+        type="button"
+        data-act="exile-traveller"
+        onClick={() => {
+          if (!window.confirm(t("ui.exileConfirm"))) return;
+          const result = actions.run({
+            type: "exileTraveller",
+            payload: { playerId, ...(survives ? { survives: true } : {}) },
+          });
+          if (result.status === "allowed") {
+            actions.dismissRejection();
+            actions.closeOverlay();
+            return;
+          }
+          setFailure(rejectionText(rejectionOf(result), t));
+          actions.dismissRejection();
+        }}
+      >
+        {t("ui.exileTraveller")}
+      </button>
+      {failure ? (
+        <p role="alert" className="m-0 text-[12px] text-danger">
+          {failure}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function TravellerDialog({ view }: { view: TableView }) {
+  const { ports, actions } = view;
+  const t = ports.strings.t;
+  const [roleId, setRoleId] = useState("");
+  const [alignment, setAlignment] = useState<"" | "good" | "evil">("");
+  const [name, setName] = useState("");
+  const [failure, setFailure] = useState("");
+  const choices = ports.roles.all().filter((role) => role.team === "traveller");
+  const apply = () => {
+    if (!roleId || !alignment) return;
+    const result = actions.run({
+      type: "addTraveller",
+      payload: {
+        roleId,
+        alignment,
+        ...(name.trim() ? { name: name.trim() } : {}),
+      },
+    });
+    if (result.status === "allowed") {
+      actions.dismissRejection();
+      actions.closeOverlay();
+      return;
+    }
+    setFailure(rejectionText(rejectionOf(result), t));
+    actions.dismissRejection();
+  };
+  return (
+    <ShellDialog
+      open
+      onClose={actions.closeOverlay}
+      title={t("ui.addTraveller")}
+      closeLabel={t("close")}
+      footer={
+        <>
+          {failure ? (
+            <p role="alert" className={WARNING}>
+              {failure}
+            </p>
+          ) : null}
+          <div className={`${INLINE} mt-3`}>
+            <button
+              className="btn btn--accent"
+              type="button"
+              data-act="traveller-add"
+              disabled={!roleId || !alignment}
+              onClick={apply}
+            >
+              {t("ui.travellerAdd")}
+            </button>
+            <button className="btn" type="button" data-act="close" onClick={actions.closeOverlay}>
+              {t("cancel")}
+            </button>
+          </div>
+        </>
+      }
+    >
+      <div className="grid gap-3" data-traveller-dialog>
+        <label className={FIELD_BOX}>
+          <span className="label">{t("ui.travellerRole")}</span>
+          <select
+            className="field"
+            data-traveller-role
+            value={roleId}
+            onChange={(event) => setRoleId(event.target.value)}
+          >
+            <option value="">{t("ui.travellerChooseRole")}</option>
+            {choices.map((role) => (
+              <option key={role.id} value={role.id}>
+                {role.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className={FIELD_BOX}>
+          <span className="label">{t("ui.travellerAlignment")}</span>
+          <select
+            className="field"
+            data-traveller-alignment
+            value={alignment}
+            onChange={(event) => setAlignment(event.target.value as "" | "good" | "evil")}
+          >
+            <option value="">—</option>
+            <option value="good">{t("good")}</option>
+            <option value="evil">{t("evil")}</option>
+          </select>
+        </label>
+        <label className={FIELD_BOX}>
+          <span className="label">{t("ui.travellerName")}</span>
+          <input
+            className="field min-h-11 w-full"
+            data-traveller-name
+            value={name}
+            maxLength={80}
+            onChange={(event) => setName(event.target.value)}
+          />
+        </label>
       </div>
     </ShellDialog>
   );
@@ -957,7 +1121,29 @@ function MenuDialog({ view }: { view: TableView }) {
             {t("revolutionaryManualSelected")}
           </p>
         ) : null}
-
+        {state.phase === "night" || state.phase === "day" ? (
+          <button
+            className="btn min-h-11 !justify-center"
+            type="button"
+            data-act="add-traveller"
+            onClick={() => drafts.setOverlay("traveller")}
+          >
+            {t("ui.addTraveller")}
+          </button>
+        ) : null}
+        {(state.setup.fabled ?? []).length ? (
+          <div className="rounded-sm border border-edge p-2.5" data-fabled-in-play>
+            <span className="label">{t("fabled")}</span>
+            <p className="m-0 text-[13px] leading-snug">
+              {(state.setup.fabled ?? [])
+                .map(
+                  (id) =>
+                    ports.roles.byId(id)?.name ?? scriptCharacterRole(state.script, id)?.name ?? id,
+                )
+                .join(", ")}
+            </p>
+          </div>
+        ) : null}
         <button
           className="btn min-h-11 !justify-center"
           type="button"

@@ -50,7 +50,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `clockmaker` | snv | capability:night-step, capability:information | sv.ts×2 | SNV-CLOCKMAKER-01 (verified, r3369)<br>SNV-CLOCKMAKER-02 (verified, r3369)<br>SNV-CLOCKMAKER-03 (verified, r3369) | capability + engine reference |
 | `courtier` | bmr | capability:night-step | bmr.ts×3 | BMR-COURTIER-01 (verified, r3299) | capability + engine reference |
 | `devilsadvocate` | bmr | capability:night-step | effects.ts×2, night.ts×1, bmr.ts×1 | BMR-DEVILSADVOCATE-01 (verified, r3278)<br>BMR-DEVILSADVOCATE-03 (verified, r3278)<br>BMR-DEVILSADVOCATE-02 (verified, r3278) | capability + engine reference |
-| `dreamer` | snv | capability:night-step, capability:information | night.ts×1, sv.ts×2, host-choice.ts×1 | SNV-DREAMER-01 (host-choice, r3368) | capability + engine reference |
+| `dreamer` | snv | capability:night-step, capability:information | night.ts×2, sv.ts×2, host-choice.ts×1 | SNV-DREAMER-01 (host-choice, r3368) | capability + engine reference |
 | `drunk` | tb | — | model/state.ts×2, effects.ts×2, night.ts×1, day.ts×2, setup.ts×2, information.ts×1, bmr.ts×2, sv.ts×7 | TB-DRUNK-01 (verified, r3271) | engine branch |
 | `empath` | tb | capability:night-step, capability:information | — | TB-EMPATH-01 (verified, r3197)<br>TB-EMPATH-02 (host-choice, r3197)<br>TB-EMPATH-03 (host-choice, r3197) | capability |
 | `eviltwin` | snv | capability:night-step, capability:information | model/state.ts×1, death.ts×3, setup.ts×3, sv.ts×7, corrections.ts×1 | SNV-EVILTWIN-01 (verified, r3323)<br>SNV-EVILTWIN-02 (verified, r3323)<br>SNV-EVILTWIN-03 (host-choice, r3323)<br>SNV-EVILTWIN-04 (verified, r3323)<br>SNV-EVILTWIN-05 (host-choice, r3323) | capability + engine reference |

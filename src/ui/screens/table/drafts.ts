@@ -28,6 +28,7 @@ export type Overlay =
   | "reveal"
   | "barberHost"
   | "barberPrompt"
+  | "traveller"
   | null;
 
 export type Panel = "play" | "roster" | "tools";

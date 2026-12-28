@@ -1,5 +1,6 @@
 import { decodeRevolutionaryRegistration, automaticRevolutionary } from "../model/revolutionary.ts";
 import { supportsRevolutionary } from "./command-versions.ts";
+import type { CommandPayloads } from "../commands/contracts.ts";
 import type {
   ArtistAnswer,
   DeadAt,
@@ -26,6 +27,7 @@ import {
   effectiveRoleId,
   hasAbility,
   hasTrueAbility,
+  isTravellerPlayer,
   livingPlayers,
   nowIso,
   orderedPlayers,
@@ -139,6 +141,13 @@ export function nominate(
   if (!nominator || (!registersAlive(nominator) && !banshee))
     return { ok: false, errorCode: "error.11", error: "Номинировать может только живой." };
   if (!nominee) return { ok: false, errorCode: "error.12", error: "Номинант не найден." };
+  if (isTravellerPlayer(state, nominee)) {
+    return {
+      ok: false,
+      errorCode: "error.traveller-execute",
+      error: "Странника нельзя номинировать на казнь: его можно только изгнать.",
+    };
+  }
   const nominationsByNominator = state.day.nominations.filter(
     (nomination) => nomination.nominatorId === nominator.id,
   ).length;
@@ -707,7 +716,9 @@ export function executePlayer(
 ) {
   const player = playerById(state, playerId);
   if (!player) return null;
-  const livingBefore = livingPlayers(state).filter(registersAlive).length;
+  const livingBefore = livingPlayers(state)
+    .filter(registersAlive)
+    .filter((candidate) => !isTravellerPlayer(state, candidate)).length;
   const death = options.survives ? null : kill(state, playerId, "execution", at, {}, ports);
   state.executions.push({
     playerId,
@@ -744,7 +755,9 @@ export function executePlayer(
     );
     if (minstrel) {
       const expires: DeadAt = { phase: "night", number: state.day.number + 2 };
-      const targets = orderedPlayers(state).filter((candidate) => candidate.id !== minstrel.id);
+      const targets = orderedPlayers(state).filter(
+        (candidate) => candidate.id !== minstrel.id && !isTravellerPlayer(state, candidate),
+      );
       for (const target of targets) {
         state.effects.push({
           id: "eff-" + (state.effects.length + 1) + "-" + idSuffix(ports, 4),
@@ -1502,6 +1515,13 @@ export function execute(
 
   const nomination = current.nomination;
   const nominee = playerById(state, nomination.nomineeId);
+  if (nominee && isTravellerPlayer(state, nominee)) {
+    return {
+      ok: false,
+      errorCode: "error.traveller-execute",
+      error: "Странника нельзя казнить: его можно только изгнать.",
+    };
+  }
   const at = dayAt(state);
   if (options.survives && !survivalAllowed(state, nomination.nomineeId, at)) {
     return {
@@ -1550,6 +1570,63 @@ export function execute(
   return { ok: true, execution: state.day.execution, death, livingBefore };
 }
 
+/** An exile kills a Traveller during the day; it is not an execution or a vote. */
+export function exileTraveller(
+  state: GameState,
+  payload: CommandPayloads["exileTraveller"],
+  ports: CommandExecutionContext = systemPorts,
+) {
+  const guard = lifecycleGuard(state, "exileTraveller");
+  if (guard) return guard;
+  if (state.day.ended) return { ok: false, errorCode: "error.8", error: "День уже завершён." };
+  const player = playerById(state, payload.playerId);
+  if (!player || !player.alive || !isTravellerPlayer(state, player)) {
+    return {
+      ok: false,
+      errorCode: "error.traveller-target",
+      error: "Изгнать можно только живого Странника.",
+    };
+  }
+  const at = dayAt(state);
+  if (payload.survives === true) {
+    addLog(
+      state,
+      {
+        secret: true,
+        kind: "ability",
+        title: "Изгнание Странника",
+        detail: (player.name || "Странник") + " выживает при изгнании.",
+        playerId: player.id,
+        consequence: "prevented",
+      },
+      ports,
+    );
+    return { ok: true, playerId: player.id, survived: true, deathId: null };
+  }
+  const death = kill(state, player.id, "exile", at, { bypassProtection: true }, ports);
+  if (!death) {
+    return {
+      ok: false,
+      errorCode: "error.traveller-target",
+      error: "Изгнать можно только живого Странника.",
+    };
+  }
+  checkWin(state, {}, ports);
+  addLog(
+    state,
+    {
+      secret: true,
+      kind: "phase",
+      title: "Странник изгнан",
+      detail: (player.name || "Странник") + " изгнан группой. Это не казнь.",
+      playerId: player.id,
+      consequence: "death",
+    },
+    ports,
+  );
+  return { ok: true, playerId: player.id, survived: false, deathId: death.id };
+}
+
 export function executeByDecision(
   state: GameState,
   playerId: string,
@@ -1584,6 +1661,13 @@ export function executeByDecision(
   }
   const player = playerById(state, playerId);
   if (!player) return { ok: false, errorCode: "error.1", error: "Игрок не найден." };
+  if (isTravellerPlayer(state, player)) {
+    return {
+      ok: false,
+      errorCode: "error.traveller-execute",
+      error: "Странника нельзя казнить: его можно только изгнать.",
+    };
+  }
   // States r1039: a dead player may be executed, but cannot die again.
   const at = nightMadness ? currentAt(state) : dayAt(state);
   if (options.survives && (nightMadness || !survivalAllowed(state, playerId, at))) {

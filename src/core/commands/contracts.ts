@@ -37,6 +37,8 @@ export const COMMAND_TYPES = [
   "recordKlutzHistory",
   "tinkerDeath",
   "recoverClaim",
+  "addTraveller",
+  "exileTraveller",
   "dealGame",
   "startGame",
   "claimSeat",
@@ -115,6 +117,7 @@ export interface BagPatch {
   phase?: Phase;
   roles?: string[];
   bluffs?: string[];
+  fabled?: string[];
   drunkShownId?: string | null;
   marionetteShownId?: string | null;
   lunaticShownId?: string | null;
@@ -238,6 +241,8 @@ export interface CommandPayloads {
   recordKlutzHistory: { playerId: string; targetId: string };
   tinkerDeath: { playerId: string };
   recoverClaim: { playerId: string; reason?: string };
+  addTraveller: { roleId: string; alignment: Alignment; name?: string };
+  exileTraveller: { playerId: string; survives?: boolean };
   dealGame: { options?: DealOptions };
   startGame: { options?: StartGameOptions };
   claimSeat: { playerId: string; name: string };
@@ -409,6 +414,8 @@ export const PAYLOAD_SCHEMA = {
   recordKlutzHistory: { playerId: requiredString, targetId: requiredString },
   tinkerDeath: { playerId: requiredString },
   recoverClaim: { playerId: requiredString, reason: string },
+  addTraveller: { roleId: requiredString, alignment: ["alignment", true], name: string },
+  exileTraveller: { playerId: requiredString, survives: boolean },
   dealGame: { options: object },
   startGame: { options: object },
   claimSeat: { playerId: requiredString, name: requiredString },

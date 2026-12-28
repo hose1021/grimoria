@@ -10882,6 +10882,51 @@
       "name": "two abilities in one night read different Spy registrations (TB-SPY-01)"
     },
     {
+      "key": "src/core/engine/travellers.test.ts::a selected Sentinel lets the host choose the composition",
+      "file": "src/core/engine/travellers.test.ts",
+      "name": "a selected Sentinel lets the host choose the composition"
+    },
+    {
+      "key": "src/core/engine/travellers.test.ts::a Traveller joins mid-game as an extra seat without changing the bag",
+      "file": "src/core/engine/travellers.test.ts",
+      "name": "a Traveller joins mid-game as an extra seat without changing the bag"
+    },
+    {
+      "key": "src/core/engine/travellers.test.ts::an exile can be survived and does not change the execution state",
+      "file": "src/core/engine/travellers.test.ts",
+      "name": "an exile can be survived and does not change the execution state"
+    },
+    {
+      "key": "src/core/engine/travellers.test.ts::bag stores selected Fabled outside the roster and validates them",
+      "file": "src/core/engine/travellers.test.ts",
+      "name": "bag stores selected Fabled outside the roster and validates them"
+    },
+    {
+      "key": "src/core/engine/travellers.test.ts::base win counts exclude Travellers while the Mayor count includes them",
+      "file": "src/core/engine/travellers.test.ts",
+      "name": "base win counts exclude Travellers while the Mayor count includes them"
+    },
+    {
+      "key": "src/core/engine/travellers.test.ts::exile kills a Traveller in the day without execution and allows repeats",
+      "file": "src/core/engine/travellers.test.ts",
+      "name": "exile kills a Traveller in the day without execution and allows repeats"
+    },
+    {
+      "key": "src/core/engine/travellers.test.ts::Scarlet Woman does not count a Traveller toward five alive",
+      "file": "src/core/engine/travellers.test.ts",
+      "name": "Scarlet Woman does not count a Traveller toward five alive"
+    },
+    {
+      "key": "src/core/engine/travellers.test.ts::the Dreamer cannot choose a Traveller",
+      "file": "src/core/engine/travellers.test.ts",
+      "name": "the Dreamer cannot choose a Traveller"
+    },
+    {
+      "key": "src/core/engine/travellers.test.ts::the Minstrel does not drunk a Traveller",
+      "file": "src/core/engine/travellers.test.ts",
+      "name": "the Minstrel does not drunk a Traveller"
+    },
+    {
       "key": "src/core/engine/twin-correction.test.ts::a dead good partner is legal when the Storyteller chooses it (SNV-EVILTWIN-05)",
       "file": "src/core/engine/twin-correction.test.ts",
       "name": "a dead good partner is legal when the Storyteller chooses it (SNV-EVILTWIN-05)"
@@ -13180,6 +13225,11 @@
       "key": "src/ui/screens/player-projection.test.ts::a private card and its pending claim close when the game, deal, seat or shown assignment changes",
       "file": "src/ui/screens/player-projection.test.ts",
       "name": "a private card and its pending claim close when the game, deal, seat or shown assignment changes"
+    },
+    {
+      "key": "src/ui/screens/player-projection.test.ts::a side button picks an existing unclaimed role by real team and keeps the seat projection private",
+      "file": "src/ui/screens/player-projection.test.ts",
+      "name": "a side button picks an existing unclaimed role by real team and keeps the seat projection private"
     },
     {
       "key": "src/ui/screens/player-projection.test.ts::the Goon's own alignment reaches the player handoff (BMR-GOON-01)",
