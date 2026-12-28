@@ -1,10 +1,25 @@
 # Release state
 
-Canonical handoff for the owner-controlled release. Updated 2026-12-26.
+Canonical handoff for the owner-controlled release. Updated 2026-12-28.
 
-## Grimoria 1.4.1 release handoff
+## Grimoria 1.5.0 release handoff
 
-- Published: Grimoria 1.4.1 is the requested target version for the dev-to-main release pull request and subsequent owner-approved merge and Pages workflow; this preparation entry is not deployment evidence.
+- Published: Grimoria 1.5.0 is the requested target version for the dev-to-main release pull request and subsequent owner-approved merge and Pages workflow; this preparation entry is not deployment evidence.
+- Scope: manual-only Traveller and Fabled roster (late Travellers join as extra seats with a Storyteller-chosen alignment, day exile is a death outside execution and vote rules, and the publicly chosen Fabled list sits outside the seats) and Good side / Evil side buttons under the `/player` number list at 9 or more players for the first two players. Individual Traveller and Fabled abilities remain Storyteller-resolved.
+- Compatibility: current cumulative ruleset `tb-bmr-snv-2026-12-26.7`, 75 accepted journal identities, existing `pg.game.v4` save format, Russian/English/Azerbaijani reference and UI retained. No new dependencies, general redesign or retrospective changes to older journals.
+- Baseline: current main before release preparation is `4067111c62acc6316d5a348103659fa71b0ff4a2` (1.4.1); the latest published GitHub Release is 1.4.0.
+- Verification: audited implementation evidence on the prepared dev tree: 2,529 app tests, gate/script tests and the updated test manifest passed locally. This describes the implementation tree, not the metadata or release pull request head. Require exact-head CI and independent review before promotion; actual deployment, tag, GitHub Release and back-merge evidence will be recorded after separate owner approval. No new field trial, soak or cross-browser certification is claimed.
+
+## Release checklist 1.5.0 (#1031)
+
+- [x] Prepare version, changelog and scope from verified dev.
+- [ ] Verify ten required checks on the metadata and final release pull requests.
+- [ ] Obtain separate owner approval for main merge and verify successful Pages deployment from the main merge commit.
+- [ ] Tag and publish the GitHub Release only as authorized; back-merge into dev and record final publication evidence.
+
+## Prior release preparation 1.4.1 (historical)
+
+- State: Grimoria 1.4.1 was prepared on `dev` at `d222e8e6fce6a2b34247171a40e9ab31bb327c7f` and merged into `main` at `4067111c62acc6316d5a348103659fa71b0ff4a2` by PR #1030; no `v1.4.1` tag or GitHub Release was recorded at preparation of 1.5.0.
 - Scope: 26 confirmed audit items completed across 14 fix pull requests on `dev` `bdae546df5d2e2d95f308db6268214c0a5268acc`: gameplay and Storyteller controls, acquired and lost ability lifecycles, ordinary BMR ordered attacks, bundled Catfishing/Chatastrophe behavior, privacy, save validation/recovery, compact table labels and CI/simulator verification. The dated changelog lists the resolved issues; generic custom Fabled and broad mixed-script limitations (#972, #973) remain outside scope.
 - Compatibility: current cumulative ruleset `tb-bmr-snv-2026-12-26.7`, 75 accepted journal identities, existing `pg.game.v4` save format, Russian/English/Azerbaijani reference and UI retained. No new dependencies, general redesign or retrospective changes to older journals.
 - Baseline: the previously published version remains 1.4.0 (see historical baseline below). Current main before release preparation is `10fc21078d8e64b6f068cae4f315856170d9c542`.
