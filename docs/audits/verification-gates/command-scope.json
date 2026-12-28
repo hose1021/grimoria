@@ -38,7 +38,9 @@
     "recordKlutzChoice",
     "recordKlutzHistory",
     "fishermanAdvice",
-    "alsaahirGuess"
+    "alsaahirGuess",
+    "addTraveller",
+    "exileTraveller"
   ],
   "product": [
     "openNominations",

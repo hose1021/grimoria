@@ -86,7 +86,9 @@ roles in the bundled AL VS AL 2.3 scenario, and Catfishing adds Amnesiac,
 Cannibal and Widow to its 25-role script with five recommended Travellers;
 Chatastrophe and Comrade Demon bundle their printed rosters too. All bundled
 scenarios run automatically as host-choice scenarios. Travellers, Fabled and
-Loric remain outside the engine.
+Loric remain outside the automated 92-role engine; a game may keep a
+manual-only Traveller roster and a Storyteller-chosen Fabled list, with their
+individual abilities resolved by the host.
 
 ## Status legend
 

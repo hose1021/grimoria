@@ -9,6 +9,7 @@ import {
   tableProjection,
 } from "../../../application/read-models/table.ts";
 import type { Nomination } from "../../../core/model/types.ts";
+import { isTravellerRole } from "../../../core/model/travellers.ts";
 import { displayName, hasGoodDemonBadge, roleNameOf, stepTitle } from "./helpers.ts";
 import { TableRuleButton } from "./rule-sheet.tsx";
 import {
@@ -128,6 +129,7 @@ export function TableRing({
               (targetStep.sv &&
                 ["dreamer", "seamstress"].includes(String(targetStep.roleId)) &&
                 player.id === targetStep.actorId) ||
+              (targetStep.roleId === "dreamer" && isTravellerRole(state.script, player.roleId)) ||
               (targetStep.sv && targetStep.roleId === "snakecharmer" && !player.alive) ||
               (targetStep.lilmonstaStep === "holder" &&
                 !initialLilMonstaHolderAllowed(state, player.id)) ||

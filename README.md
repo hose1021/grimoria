@@ -27,6 +27,8 @@ counts.
 
 The community scenario role-sheet tabs also list the Fabled Sentinel and Revolutionary. They are host-choice characters and never enter the seat bag.
 
+A game can also track Travellers and Fabled manually. A Traveller joins as an extra seat outside the bag: the player chooses an official Traveller character, the Storyteller chooses the alignment, and the group can exile a living Traveller during the day. Exile is a death, not an execution or a vote: it allows repeated exiles per day, ignores protections, and the base win conditions still exclude Travellers while the Mayor victory counts them. The `/bag` screen stores the publicly chosen Fabled list outside the seats. Individual Traveller and Fabled abilities remain Storyteller-resolved and are not claimed as automated engine support.
+
 Built with Vite into a static `dist/` artifact. There is no backend or database.
 Game state stays in `localStorage`.
 
@@ -85,7 +87,10 @@ the host navigation.
   decisions. Legal does not mean balanced.
 - `/seat` — seat order, swap, shuffle.
 - `/secrets` — red herring, host-chosen one-of-two pairs, reminders.
-- `/player` — safe device handoff: number, cover, shown role, name.
+- `/player` — safe device handoff: number, cover, shown role, name. At 9 or
+  more players, the first two players may press Good side or Evil side under
+  the number list; the game opens a matching free number and role as if the
+  player picked it, with Good able to be an Outsider.
 - `/intel` — private player notebook: observations, deductions and poison
   candidates, independent of the Storyteller save.
 - `/help` — compact rules and role reference.

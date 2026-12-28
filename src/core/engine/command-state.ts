@@ -1,5 +1,6 @@
 import type { Command, GameState } from "../model/types.ts";
 import { clone, copyOwnProperties } from "../model/state.ts";
+import { isFabledRole, isTravellerRole } from "../model/travellers.ts";
 import { legacyRecord } from "../model/validated.ts";
 import { hashString } from "./runtime.ts";
 
@@ -22,7 +23,12 @@ export function checkInvariants(state: GameState): string[] {
     errors.push("Игроки не совпадают с порядком мест.");
   for (const [id, player] of Object.entries(players)) {
     if (!player || player.id !== id) errors.push("Некорректный игрок: " + id);
-    if (player && player.roleId != null && !scriptRoles.includes(player.roleId)) {
+    if (
+      player &&
+      player.roleId != null &&
+      !scriptRoles.includes(player.roleId) &&
+      !isTravellerRole(state.script, player.roleId)
+    ) {
       errors.push("Роль вне сценария: " + id);
     }
     if (player && player.shownRoleId != null && !scriptRoles.includes(player.shownRoleId)) {
@@ -73,6 +79,11 @@ export function checkInvariants(state: GameState): string[] {
     ];
     if (setupRefs.some((id) => id != null && !players[id]))
       errors.push("Ссылка настройки не найдена.");
+    for (const id of state.setup.fabled ?? []) {
+      if (!isFabledRole(state.script, id)) errors.push("Неизвестный Сказочник: " + id);
+    }
+    if (new Set(state.setup.fabled ?? []).size !== (state.setup.fabled ?? []).length)
+      errors.push("Повтор Сказочника.");
   }
   if (
     state.mastermind &&

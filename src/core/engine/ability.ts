@@ -1,5 +1,11 @@
 import type { DeadAt, GameState, NightStep, RoleId } from "../model/types.ts";
-import { livingPlayers, playerById, registersAlive, seatName } from "../model/state.ts";
+import {
+  isTravellerPlayer,
+  livingPlayers,
+  playerById,
+  registersAlive,
+  seatName,
+} from "../model/state.ts";
 import { roleEdition, roleTeam } from "../model/rules.ts";
 import type {
   AbilityDecision,
@@ -469,7 +475,9 @@ export function applyDayCapability(
   for (const effect of decision.effects) {
     if (effect.kind !== "kill") continue;
     const target = playerById(state, effect.playerId);
-    const livingBefore = livingPlayers(state).filter(registersAlive).length;
+    const livingBefore = livingPlayers(state)
+      .filter(registersAlive)
+      .filter((player) => !isTravellerPlayer(state, player)).length;
     const cause = effect.cause || "ability";
     const death = kill(state, effect.playerId, cause, context.at, {}, ports);
     let inheritance = null;

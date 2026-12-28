@@ -21,6 +21,7 @@ import {
   lilMonstaInPlay,
 } from "../model/lilmonsta.ts";
 import {
+  isTravellerPlayer,
   livingPlayers,
   nowIso,
   orderedPlayers,
@@ -414,8 +415,10 @@ export function resolveAttack(
   const attacker = playerById(state, attackerId);
   const demonAttack = isDemonPlayer(state, attacker);
   // Scarlet Woman r3267: "5 or more players alive" excludes a player other
-  // abilities see as dead, such as a registered-dead Zombuul.
-  const livingBefore = livingPlayers(state).filter(registersAlive).length;
+  // abilities see as dead, such as a registered-dead Zombuul, and Travellers.
+  const livingBefore = livingPlayers(state)
+    .filter(registersAlive)
+    .filter((player) => !isTravellerPlayer(state, player)).length;
   const selfKill = !redirected && victimId === attackerId && !isLilMonstaHolder(state, victim);
   const death = kill(
     state,
@@ -613,6 +616,7 @@ export function checkWin(
   if (win && win.kind === "win") return setWinner(state, win.team, win.reason, ports);
 
   const living = livingPlayers(state);
+  const countedLiving = living.filter((player) => !isTravellerPlayer(state, player));
   // States r1039 and Mayor r3261: execution is distinct from death, including
   // an execution of an already dead player.
   if (endOfDay && state.day && !state.day.execution && living.length === 3) {
@@ -659,13 +663,13 @@ export function checkWin(
       if (twins && twins.evil.alive && twins.good.alive) {
         // Evil Twin r3323 removes the good win while both twins live; it does
         // not suspend the separate two-alive evil win (Rules Explanation r1310).
-        if (living.length <= 2) return setWinner(state, "evil", "two-alive", ports);
+        if (countedLiving.length <= 2) return setWinner(state, "evil", "two-alive", ports);
         return null;
       }
     }
     return setWinner(state, "good", "demon-dead", ports);
   }
-  if (living.length <= 2) return setWinner(state, "evil", "two-alive", ports);
+  if (countedLiving.length <= 2) return setWinner(state, "evil", "two-alive", ports);
   return null;
 }
 

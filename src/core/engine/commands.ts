@@ -54,6 +54,7 @@ import {
   endDay,
   execute,
   executeByDecision,
+  exileTraveller,
   fishermanAdvice,
   goblinClaim,
   gossipStatement,
@@ -86,6 +87,7 @@ import {
   resurrectPlayer,
   unrecordedBmrDeath,
 } from "./bmr.ts";
+import { addTraveller } from "./travellers.ts";
 import { resolveSuspendedPukkaDeaths } from "./pukka.ts";
 import {
   DEMON_ROLES,
@@ -536,6 +538,12 @@ const COMMANDS = {
   },
   recoverClaim: {
     apply: (state, payload, ports) => recoverClaim(state, payload.playerId, payload.reason, ports),
+  },
+  addTraveller: {
+    apply: (state, payload, ports) => addTraveller(state, payload, ports),
+  },
+  exileTraveller: {
+    apply: (state, payload, ports) => exileTraveller(state, payload, ports),
   },
   dealGame: {
     apply: (state, payload, ports) =>

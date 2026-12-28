@@ -76,6 +76,15 @@ export const COMMAND_PHASES: Record<CommandType, PhasePolicy> = {
     phases: ["setup", "deal", "seat", "night", "day"],
     reject: GAME_OVER,
   },
+  // Travellers join late and are exiled during the day (Glossary r3403).
+  addTraveller: {
+    phases: ["night", "day"],
+    reject: reject(
+      "error.traveller-phase",
+      "Странник может присоединиться только после начала игры.",
+    ),
+  },
+  exileTraveller: { phases: ["day"], reject: NOT_DAY },
 
   // Setup family.
   dealGame: { phases: ["setup", "deal", "seat"], reject: GAME_STARTED },
