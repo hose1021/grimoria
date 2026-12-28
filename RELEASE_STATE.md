@@ -2,9 +2,24 @@
 
 Canonical handoff for the owner-controlled release. Updated 2026-12-28.
 
-## Grimoria 1.5.0 release handoff
+## Grimoria 1.5.1 release handoff
 
-- Published: Grimoria 1.5.0 is the requested target version for the dev-to-main release pull request and subsequent owner-approved merge and Pages workflow; this preparation entry is not deployment evidence.
+- Published: Grimoria 1.5.1 is the requested target version for the dev-to-main release pull request and subsequent owner-approved merge and Pages workflow; this preparation entry is not deployment evidence.
+- Scope: restore the pre-1.4.0 blue palette: steel surfaces, blue actions and cream role stock, with matching favicon, logo, app icons, theme metadata and table accents; Good side stays blue and Evil side stays red.
+- Compatibility: no game-rule, save-format or ruleset change; cumulative ruleset `tb-bmr-snv-2026-12-26.7`, 75 accepted journal identities and `pg.game.v4` remain in place.
+- Baseline: current main before release preparation is `796f9bd06e3d41b226f6f9578e9062d1ab6b05fd` (1.5.0).
+- Verification: `npm test` passed 2,529/2,529; `npm run completion`, `npm run build`, `npm run typecheck`, `npx oxlint`, `npm run format:check`, `node scripts/check-types-policy.ts` and the browser color check passed locally. Exact-head CI and independent review are required before promotion; actual deployment, tag, GitHub Release and back-merge evidence will be recorded after separate owner approval.
+
+## Release checklist 1.5.1 (#1036)
+
+- [x] Prepare version, changelog and scope from verified dev.
+- [ ] Verify ten required checks on the metadata and final release pull requests.
+- [ ] Obtain separate owner approval for main merge and verify successful Pages deployment from the main merge commit.
+- [ ] Tag and publish the GitHub Release only as authorized; back-merge into dev and record final publication evidence.
+
+## Prior release preparation 1.5.0 (historical)
+
+- State: Grimoria 1.5.0 was prepared on `dev` at `06802e15ae9f904becdaa8d7d5069a29564c463e` and merged into `main` at `796f9bd06e3d41b226f6f9578e9062d1ab6b05fd` by PR #1033; no `v1.5.0` tag or GitHub Release was recorded at preparation of 1.5.1.
 - Scope: manual-only Traveller and Fabled roster (late Travellers join as extra seats with a Storyteller-chosen alignment, day exile is a death outside execution and vote rules, and the publicly chosen Fabled list sits outside the seats) and Good side / Evil side buttons under the `/player` number list at 9 or more players for the first two players. Individual Traveller and Fabled abilities remain Storyteller-resolved.
 - Compatibility: current cumulative ruleset `tb-bmr-snv-2026-12-26.7`, 75 accepted journal identities, existing `pg.game.v4` save format, Russian/English/Azerbaijani reference and UI retained. No new dependencies, general redesign or retrospective changes to older journals.
 - Baseline: current main before release preparation is `4067111c62acc6316d5a348103659fa71b0ff4a2` (1.4.1); the latest published GitHub Release is 1.4.0.
