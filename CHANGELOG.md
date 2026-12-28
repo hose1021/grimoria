@@ -6,6 +6,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-28
+
 ### Changed
 
 - Restore the blue palette: steel surfaces, blue actions and cream role stock, with matching favicon, logo, app icons, theme metadata and table accents; the player side buttons keep blue for Good and red for Evil (#1034).
