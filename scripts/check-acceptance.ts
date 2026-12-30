@@ -13,6 +13,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { bundledSupportRows } from "./bundled-support.ts";
 import { parseRuleDoc, traceabilityFailures } from "./rule-traceability.ts";
 import { citationFailure, parseTapOutcomes } from "./test-citations.ts";
 
@@ -85,12 +86,7 @@ for (const [index, line] of read(MATRIX).split("\n").entries()) {
 
 // 1b. Rule identifiers connect every verified row to a test name and a rule
 // document; the identifier must still point at a matrix row that exists.
-const { ALL_ROLES, BMR_ALL, SNV_ALL, SUPPORTED_ROLES, roleEdition } = await import(
-  moduleUrl("src/core/model/rules.ts")
-);
-const { AL_VS_AL_ROLES, CHATASTROPHE_ROLES, COMRADE_DEMON_ROLES } = await import(
-  moduleUrl("src/core/model/scripts.ts")
-);
+const { SUPPORTED_ROLES, roleEdition } = await import(moduleUrl("src/core/model/rules.ts"));
 const { CAROUSEL_ROLE_IDS } = await import(moduleUrl("src/core/model/role-ids.ts"));
 const supportedRoles = [...new Set([...SUPPORTED_ROLES, ...CAROUSEL_ROLE_IDS])];
 const supported = new Set(supportedRoles);
@@ -226,14 +222,10 @@ if (typeof roleSupportEntries === "function") {
   if (unknown.length !== 1 || unknown[0].status !== "unsupported") {
     fail("an unknown character must get an explicit unsupported screen entry");
   }
-  for (const [label, roles] of [
-    ["Trouble Brewing", ALL_ROLES],
-    ["Bad Moon Rising", BMR_ALL],
-    ["Sects & Violets", SNV_ALL],
-    ["AL VS AL 2.3", AL_VS_AL_ROLES],
-    ["Chatastrophe", CHATASTROPHE_ROLES],
-    ["Comrade Demon", COMRADE_DEMON_ROLES],
-  ]) {
+  for (const {
+    label,
+    script: { roles },
+  } of bundledSupportRows()) {
     const entries = roleSupportEntries(roles);
     if (entries.length !== roles.length) {
       fail(`${label} loses ${roles.length - entries.length} support entries on the secrets screen`);
@@ -269,15 +261,8 @@ for (const path of ["src"]) {
 
 // 4. README claims the same per-scenario counts as the support model.
 const readme = read(README);
-const scenarioRows = {
-  "Trouble Brewing": scriptSupport(ALL_ROLES),
-  "Bad Moon Rising": scriptSupport(BMR_ALL),
-  "Sects & Violets": scriptSupport(SNV_ALL),
-  "AL VS AL 2.3": scriptSupport(AL_VS_AL_ROLES),
-  Chatastrophe: scriptSupport(CHATASTROPHE_ROLES),
-  "Comrade Demon": scriptSupport(COMRADE_DEMON_ROLES),
-};
-for (const [name, support] of Object.entries(scenarioRows)) {
+for (const { label: name, script } of bundledSupportRows()) {
+  const support = scriptSupport(script.roles);
   const line = readme.split("\n").find((candidate) => cellsOf(candidate)?.[0] === name);
   if (!line) {
     fail(`README has no support row for ${name}`);

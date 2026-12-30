@@ -3395,3 +3395,72 @@ test("Revolutionary pair and one-time registration persist through undo, redo, r
   assert.equal(imported.importGame(JSON.stringify(forgedBase)).ok, false);
   assert.equal(importedStorage.readRaw(), bytes);
 });
+
+test("joining a Traveller after a nomination on a 15-player table preserves the saved votes and replay", () => {
+  const { game, storage } = store();
+  const assignment = {
+    1: "washerwoman",
+    2: "librarian",
+    3: "investigator",
+    4: "chef",
+    5: "empath",
+    6: "fortuneteller",
+    7: "undertaker",
+    8: "ravenkeeper",
+    9: "monk",
+    10: "saint",
+    11: "recluse",
+    12: "poisoner",
+    13: "spy",
+    14: "scarletwoman",
+    15: "imp",
+  };
+  const state = createGame(15);
+  state.setup.roles = Object.values(assignment);
+  state.setup.bluffs = ["mayor", "soldier", "slayer"];
+  assert.equal(dealGame(state, { assignment }).ok, true);
+  autoSecrets(state);
+  state.phase = "day";
+  state.day.number = 1;
+  state.day.open = true;
+  assert.equal(game.replaceState(state).ok, true);
+  const send = (input: Parameters<GameStore["prepare"]>[0]) => {
+    const result = game.dispatch(command(game, input));
+    assert.equal(result.status, "allowed", JSON.stringify(result));
+  };
+  send({ type: "nominate", payload: { nominatorId: "1", nomineeId: "2" } });
+  send({
+    type: "recordVotes",
+    payload: {
+      nominationId: game.state.day.nominations[0]!.id,
+      voterIds: ["1", "2", "3", "4", "5", "6", "7", "8"],
+    },
+  });
+  const tally = clone(game.state.day.nominations[0]!);
+  const before = canonicalState(game.state);
+  send({ type: "addTraveller", payload: { roleId: "scapegoat", alignment: "good" } });
+  assert.equal(game.state.order.length, 16);
+  assert.deepEqual(game.state.day.nominations[0], tally);
+  assert.deepEqual(validateState(game.state), []);
+  assert.equal(store(storage).game.loadStatus.ok, true);
+  assert.equal(game.undo().ok, true);
+  assert.deepEqual(canonicalState(game.state), before);
+  assert.equal(game.redo().ok, true);
+  send({ type: "nominate", payload: { nominatorId: "3", nomineeId: "4" } });
+  send({
+    type: "recordVotes",
+    payload: {
+      nominationId: game.state.day.nominations[1]!.id,
+      voterIds: game.state.order.slice(),
+    },
+  });
+  assert.equal(game.state.day.nominations[1]!.count, 16);
+  assert.equal(game.state.day.nominations[1]!.threshold, 8);
+  const loaded = store(storage).game;
+  assert.equal(loaded.loadStatus.ok, true);
+  assert.deepEqual(canonicalState(loaded.state), canonicalState(game.state));
+  assert.equal(storage.backupText, null);
+  const restored = store().game;
+  assert.equal(restored.importGame(game.exportGame()).ok, true);
+  assert.deepEqual(canonicalState(restored.state), canonicalState(game.state));
+});

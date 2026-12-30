@@ -1,10 +1,25 @@
 # Release state
 
-Canonical handoff for the owner-controlled release. Updated 2026-12-28.
+Canonical handoff for the owner-controlled release. Updated 2026-12-30.
 
-## Grimoria 1.5.0 release handoff
+## Grimoria 1.5.1 release handoff
 
-- Published: Grimoria 1.5.0 is the requested target version for the dev-to-main release pull request and subsequent owner-approved merge and Pages workflow; this preparation entry is not deployment evidence.
+- Published: Grimoria 1.5.1 is the target version for dev-to-main release PR #1038 and its subsequent owner-approved merge and Pages workflow; the target is not yet deployed. This preparation entry is not publication evidence.
+- Actual publication baseline: Pages last succeeded at main `4067111c62acc6316d5a348103659fa71b0ff4a2` (1.4.1, run `51890136640`); the verified live version remains 1.4.1. Current main is `796f9bd06e3d41b226f6f9578e9062d1ab6b05fd` (1.5.0), whose Pages run `52205233435` failed after the main-push git-conventions failure (default merge commit subject). The latest published GitHub Release/tag is v1.4.0. Release 1.5.1 includes the 1.5.0 Traveller/Fabled roster and side-selection additions that have not reached Pages.
+- Scope: restore the blue palette (#1034); seven independently reviewed fixes integrated in #1052: compact localized Storyteller dock (#1041), large-table Traveller nomination persistence (#1040), one exile procedure per Traveller per day (#1042), player-known alignment and private role-card protections (#1039), complete bundled acceptance and release merge-title regression (#1043), immediate Vigormortis neighbour poison reconciliation after manual correction (#1044), and Vigormortis ability-instance termination across genuine character loss/reacquisition (#1050). Storyteller control, side buttons, original blue palette and all prior published journal behavior are preserved.
+- Compatibility: cumulative ruleset `tb-bmr-snv-2026-12-30.2`, 78 accepted journal identities (including `.30` and `.30.1`) and existing `pg.game.v4` save format. RU/EN/AZ retained, no new dependencies. #972 is unresolved and explicitly excluded pending the owner decision; broader mixed-script #973 remains deferred.
+- Verification: #1052 exact reviewed head `2a92f9fa8ff6b48a469d8977cadc31c9394f11a7` passed all ten required GitHub checks and independent final integration review; merged into dev `4fdb9eb0c284fe24a5dd095cb687ed96e7ca4538` with the same tree `1200e84de93da72a9d8c110757178b51ebf9d7c2`. The integrated implementation passed 778 targeted tests, registers 2,823 node tests and 134 browser cases, and includes exact-head successful Playwright, full-game scenarios, mutation and semantic gates. The compatibility archive preserves prior fixture bytes; both new draft fixture contents were independently verified before and after formatting. The mobile compact-dock checks covered 320px and 390px in all three UI languages. This evidence applies to the integrated implementation, not the later metadata or final release PR. No new real-game field trial, soak or cross-browser certification is claimed. Require exact-head CI and separate owner approval before promoting; record actual main merge SHA, live Pages publication, tag, GitHub Release and back-merge evidence after those actions succeed.
+
+## Release checklist 1.5.1 (#1036)
+
+- [x] Prepare version, changelog and scope from verified dev.
+- [ ] Verify ten required checks on the metadata and final release pull requests.
+- [ ] Obtain separate owner approval for main merge and verify successful Pages deployment from the main merge commit.
+- [ ] Tag and publish the GitHub Release only as authorized; back-merge into dev and record final publication evidence.
+
+## Prior release preparation 1.5.0 (historical)
+
+- State: Grimoria 1.5.0 was prepared on `dev` at `06802e15ae9f904becdaa8d7d5069a29564c463e` and merged into `main` at `796f9bd06e3d41b226f6f9578e9062d1ab6b05fd` by PR #1033; no `v1.5.0` tag or GitHub Release was recorded at preparation of 1.5.1.
 - Scope: manual-only Traveller and Fabled roster (late Travellers join as extra seats with a Storyteller-chosen alignment, day exile is a death outside execution and vote rules, and the publicly chosen Fabled list sits outside the seats) and Good side / Evil side buttons under the `/player` number list at 9 or more players for the first two players. Individual Traveller and Fabled abilities remain Storyteller-resolved.
 - Compatibility: current cumulative ruleset `tb-bmr-snv-2026-12-26.7`, 75 accepted journal identities, existing `pg.game.v4` save format, Russian/English/Azerbaijani reference and UI retained. No new dependencies, general redesign or retrospective changes to older journals.
 - Baseline: current main before release preparation is `4067111c62acc6316d5a348103659fa71b0ff4a2` (1.4.1); the latest published GitHub Release is 1.4.0.
@@ -84,9 +99,9 @@ Canonical handoff for the owner-controlled release. Updated 2026-12-28.
 One ordered release step; this file is written inside it, not after it.
 
 1. Prepare the release pull request: `VERSION`, `CHANGELOG.md` and the published wording here. The release gate rejects a file that still calls `VERSION` a candidate or says nothing was published.
-2. The owner merges that pull request into `main`; tag `vX.Y.Z` and publish the GitHub Release at the merge commit.
-3. The Pages workflow deploys the same commit and fails when `Published:` here does not name `VERSION`.
-4. Record the merge commit, tag object, Release time and the `dev` back-merge here and in the checklist, then close the release issue.
+2. Verify all required checks and independent review on the final head; obtain the owner's merge authorization. Merge into `main` using the exact conventional release PR title as the actual merge commit subject. GitHub's default “Merge pull request #…” subject fails the main-push conventions check even after green PR checks. In repository settings, prefer “Pull request title” as the default merge commit message; otherwise explicitly replace the subject before confirming. With the API, pass the PR title as the merge commit title, not only the commit body. Do not turn off the exact-head conventions check.
+3. Verify the required checks and Pages workflow on the actual main merge SHA, and verify the displayed version on the live site. A green release PR, a merge, or a preparation entry here alone is not deployment evidence.
+4. Only after successful publication and owner authorization, tag `vX.Y.Z` and publish the GitHub Release at the verified main merge SHA. Back-merge `main` into `dev` through its own verified PR, record the deployment, merge, tag, Release time and back-merge evidence here, and close the release issue when complete.
 
 ## Release checklist 1.0.0
 

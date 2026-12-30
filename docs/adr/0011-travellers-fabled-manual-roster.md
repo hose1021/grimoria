@@ -19,8 +19,8 @@ Travellers, exiles and publicly chosen Fabled.
   alignment and an optional name. The bag (`setup.count`, `setup.roles`) keeps
   only the base composition.
 - `exileTraveller` kills a living Traveller during the day with cause
-  `exile`. It never records an execution or a vote, allows repeated exiles,
-  bypasses protections and checks the win conditions after death.
+  `exile`. It never records an execution or a vote, allows multiple different Travellers to be exiled per day; each may be called only once (Travellers r3691),
+  bypasses protections and checks the win conditions after death. Failed attempts and survived exiles are recorded separately.
 - The base two-alive and Scarlet Woman counts exclude Travellers; the Mayor
   count and execution threshold include them. The Minstrel excludes Travellers
   and the Dreamer cannot choose one.

@@ -170,6 +170,12 @@ test("nomination snapshots reject invalid tallies, voter arrays and identifiers 
     demonVoters: ["5"],
   };
   assert.deepEqual(savedNominationTally(valid, 5), { count: 6, threshold: 3 });
+  assert.deepEqual(savedNominationTally({ count: 17, threshold: 8 }, 16), {
+    count: 17,
+    threshold: 8,
+  });
+  assert.equal(savedNominationTally({ count: 18, threshold: 8 }, 16), null);
+  assert.equal(savedNominationTally({ count: 16, threshold: 9 }, 16), null);
   assert.equal(savedNominationTally({ ...valid, threshold: 4294967296 }, 5), null);
   assert.equal(savedNominationTally({ ...valid, count: {} }, 5), null);
   assert.equal(savedNominationTally(null, 5), null);

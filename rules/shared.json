@@ -365,6 +365,19 @@
       ]
     },
     {
+      "id": "SYS-EXILE-01",
+      "edition": "shared",
+      "level": "verified",
+      "revision": "r3691",
+      "requirement": "Traveller exile limit",
+      "assertingTests": [
+        {
+          "file": "src/core/engine/travellers.test.ts",
+          "name": "a survived or failed exile consumes only that Traveller's attempt for the day (SYS-EXILE-01)"
+        }
+      ]
+    },
+    {
       "id": "SYS-WINS-01",
       "edition": "shared",
       "level": "verified",

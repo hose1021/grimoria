@@ -202,11 +202,11 @@ export function TableRing({
               style={{ zIndex: 100 + placement.z }}
               className={`relative mx-auto block size-11 rounded-[2px] bg-table-chip shadow-[0_6px_14px_rgba(0,0,0,.45)] transition-[border-color,box-shadow] group-hover:border-table-primary/70 group-hover:brightness-110 min-[620px]:size-[64px] ${
                 step?.actorId === player.id
-                  ? "border-2 border-table-primary shadow-[0_0_0_2px_var(--color-table-primary),0_0_22px_rgba(182,34,36,.45)]"
+                  ? "border-2 border-table-primary shadow-[0_0_0_2px_var(--color-table-primary),0_0_22px_rgba(255,201,60,.35)]"
                   : minionIntro
-                    ? "border-2 border-table-primary shadow-[0_0_0_2px_var(--color-table-primary),0_0_22px_rgba(182,34,36,.45)]"
+                    ? "border-2 border-table-primary shadow-[0_0_0_2px_var(--color-table-primary),0_0_22px_rgba(255,201,60,.35)]"
                     : nominated
-                      ? "border-2 border-table-danger shadow-[0_0_0_2px_var(--color-table-danger),0_0_22px_rgba(242,106,92,.45)]"
+                      ? "border-2 border-table-danger shadow-[0_0_0_2px_var(--color-table-danger),0_0_22px_rgba(255,107,94,.35)]"
                       : selected
                         ? "border-2 border-table-primary shadow-[0_0_0_2px_var(--color-table-primary)]"
                         : "border border-table-rim"
@@ -228,7 +228,7 @@ export function TableRing({
               )}
               {seat.poisoned && !isDrunkRole ? (
                 <span
-                  className="pointer-events-none absolute inset-0 rounded-full bg-[repeating-linear-gradient(45deg,rgba(167,176,135,.35)_0_3px,transparent_3px_6px)]"
+                  className="pointer-events-none absolute inset-0 rounded-full bg-[repeating-linear-gradient(45deg,rgba(111,191,139,.35)_0_3px,transparent_3px_6px)]"
                   aria-hidden="true"
                 />
               ) : null}

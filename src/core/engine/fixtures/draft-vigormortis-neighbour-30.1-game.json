@@ -1,0 +1,819 @@
+{
+  "format": "pocket-grimoire",
+  "version": 4,
+  "exportedAt": "2026-12-30T09:39:07.176Z",
+  "warning": "Файл содержит секретные роли, эффекты и заметки Рассказчика.",
+  "game": {
+    "v": 4,
+    "scriptId": "catfishing",
+    "script": {
+      "id": "catfishing",
+      "name": "Catfishing",
+      "edition": "custom",
+      "source": "official",
+      "author": "Emily",
+      "roles": [
+        "investigator",
+        "chef",
+        "grandmother",
+        "balloonist",
+        "dreamer",
+        "fortuneteller",
+        "snakecharmer",
+        "gambler",
+        "savant",
+        "philosopher",
+        "ravenkeeper",
+        "amnesiac",
+        "cannibal",
+        "drunk",
+        "recluse",
+        "sweetheart",
+        "mutant",
+        "lunatic",
+        "godfather",
+        "cerenovus",
+        "pithag",
+        "widow",
+        "imp",
+        "vigormortis",
+        "fanggu"
+      ],
+      "travellers": ["apprentice", "barista", "beggar", "bonecollector", "harlot"],
+      "manualOnly": false
+    },
+    "createdAt": "2026-12-30T09:39:06.858Z",
+    "updatedAt": "2026-12-30T09:39:06.859Z",
+    "phase": "night",
+    "setup": {
+      "count": 5,
+      "roles": ["cannibal", "savant", "amnesiac", "widow", "vigormortis"],
+      "bluffs": [],
+      "drunkShownId": null,
+      "lunaticShownId": null,
+      "lunaticShownExplicit": false,
+      "lunaticBluffs": [],
+      "godfatherOutsider": 1,
+      "grandmotherId": null,
+      "evilTwinGoodId": null,
+      "evilTwinGoodPlayerId": null,
+      "evilTwinPlayerId": null,
+      "herringId": null,
+      "info": {
+        "washerwoman": null,
+        "librarian": null,
+        "investigator": null
+      },
+      "ready": true
+    },
+    "order": ["1", "2", "3", "4", "5"],
+    "players": {
+      "1": {
+        "id": "1",
+        "seat": 1,
+        "name": "",
+        "roleId": "cannibal",
+        "shownRoleId": "cannibal",
+        "team": "good",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "2": {
+        "id": "2",
+        "seat": 2,
+        "name": "",
+        "roleId": "savant",
+        "shownRoleId": "savant",
+        "team": "good",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "3": {
+        "id": "3",
+        "seat": 3,
+        "name": "",
+        "roleId": "amnesiac",
+        "shownRoleId": "amnesiac",
+        "team": "good",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "4": {
+        "id": "4",
+        "seat": 4,
+        "name": "",
+        "roleId": "widow",
+        "shownRoleId": "widow",
+        "team": "evil",
+        "alive": false,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": {
+          "phase": "night",
+          "number": 2,
+          "cause": "ability"
+        },
+        "notes": ""
+      },
+      "5": {
+        "id": "5",
+        "seat": 5,
+        "name": "",
+        "roleId": "fanggu",
+        "shownRoleId": "fanggu",
+        "team": "evil",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": "vigormortis",
+        "deadAt": null,
+        "notes": ""
+      }
+    },
+    "bluffs": [],
+    "herringId": null,
+    "gossip": null,
+    "juggler": null,
+    "jugglers": {},
+    "artist": null,
+    "savant": null,
+    "abnormal": [],
+    "lastDay": {
+      "number": 1,
+      "nominations": [],
+      "execution": null
+    },
+    "mastermind": null,
+    "fangguJumped": false,
+    "night": {
+      "number": 2,
+      "queue": [
+        {
+          "key": "n2-8-vigormortis-5",
+          "kind": "role",
+          "sv": true,
+          "roleId": "vigormortis",
+          "actorId": "5",
+          "actorName": "",
+          "actorAlive": true,
+          "order": 24,
+          "targetMode": "one-any",
+          "minTargets": 1,
+          "maxTargets": 1,
+          "infoKind": "none",
+          "optional": false,
+          "canKill": true,
+          "targetIds": ["4"],
+          "given": null,
+          "result": null,
+          "note": "Шаг выполнен.",
+          "pending": null,
+          "done": true,
+          "skipped": false,
+          "completedAt": "2030-01-01T00:00:00.000Z",
+          "registrations": {},
+          "impaired": false,
+          "noteKey": "note.finished",
+          "noteVars": null
+        },
+        {
+          "key": "n2-7-amnesiac-3",
+          "kind": "role",
+          "roleId": "amnesiac",
+          "actorId": "3",
+          "actorName": "",
+          "actorAlive": true,
+          "order": 34.5,
+          "targetMode": "none",
+          "infoKind": "none",
+          "targetIds": [],
+          "redirectId": null,
+          "registrations": {},
+          "given": null,
+          "result": null,
+          "note": null,
+          "noteKey": "note.carousel.amnesiac",
+          "pending": null,
+          "done": false,
+          "skipped": false,
+          "completedAt": null
+        }
+      ],
+      "currentIndex": 0,
+      "demonChanged": false
+    },
+    "day": {
+      "number": 2,
+      "morning": [],
+      "nominations": [],
+      "activeNominationId": null,
+      "execution": null,
+      "ended": false,
+      "open": false
+    },
+    "deaths": [
+      {
+        "id": "death-1-jioz",
+        "playerId": "4",
+        "roleId": "widow",
+        "cause": "ability",
+        "phase": "night",
+        "number": 2,
+        "at": "2030-01-01T00:00:00.000Z",
+        "impaired": false,
+        "livingBefore": 5,
+        "demon": true,
+        "ability": "vigormortis",
+        "attackerId": "5",
+        "killerBinding": true
+      }
+    ],
+    "executions": [],
+    "effects": [
+      {
+        "id": "eff-1-p9pk",
+        "kind": "poison",
+        "sourceId": "4",
+        "targetId": "1",
+        "start": {
+          "phase": "night",
+          "number": 1
+        },
+        "active": true,
+        "widow": true
+      },
+      {
+        "id": "eff-vigormortis-4-3",
+        "kind": "poison",
+        "vigormortis": true,
+        "permanent": true,
+        "sourceId": "4",
+        "targetId": "3",
+        "start": {
+          "phase": "night",
+          "number": 2
+        },
+        "expires": null,
+        "active": false
+      }
+    ],
+    "corrections": [
+      {
+        "at": "2030-01-01T00:00:00.000Z",
+        "reason": "replace Demon",
+        "kind": "role",
+        "playerId": "5",
+        "value": "fanggu"
+      }
+    ],
+    "log": [
+      {
+        "id": "log-1-fehgj",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Подготовка",
+        "kind": "setup",
+        "title": "Роли разданы",
+        "detail": "Передайте устройство по кругу. Не обсуждайте роли до конца первой ночи.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-2-ydqvi",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "phase",
+        "title": "Ночь 1",
+        "detail": "Разбудите роли по порядку. Не называйте роли вслух.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-3-ezsp3",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "night",
+        "title": "Вдова",
+        "detail": "Отравлен: . О Вдове узнаёт: .",
+        "playerId": null,
+        "secret": true,
+        "roleId": "widow",
+        "phaseCode": "night",
+        "phaseNumber": 1,
+        "noteKey": "note.carousel.widow",
+        "noteVars": {
+          "target": "",
+          "know": ""
+        }
+      },
+      {
+        "id": "log-4-g9pn7",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "night",
+        "title": "Амнезиак",
+        "detail": "Шаг выполнен.",
+        "playerId": null,
+        "secret": true,
+        "roleId": "amnesiac",
+        "phaseCode": "night",
+        "phaseNumber": 1,
+        "noteKey": "note.finished",
+        "noteVars": null
+      },
+      {
+        "id": "log-5-1xbyo",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "День 1",
+        "kind": "phase",
+        "title": "Утро 1",
+        "detail": "Ночью никто не погиб.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-6-qa65v",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 2",
+        "kind": "phase",
+        "title": "Ночь 2",
+        "detail": "Город засыпает. Разбудите роли по порядку.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-7-bfrlv",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 2",
+        "kind": "night",
+        "title": "Вигормортис",
+        "detail": "Шаг выполнен.",
+        "playerId": null,
+        "secret": true,
+        "roleId": "vigormortis",
+        "phaseCode": "night",
+        "phaseNumber": 2,
+        "noteKey": "note.finished",
+        "noteVars": null
+      },
+      {
+        "id": "log-8-wgf8c",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 2",
+        "kind": "death",
+        "title": " погибает",
+        "detail": "Причина: ability. Роль: Вдова.",
+        "playerId": "4",
+        "secret": true,
+        "consequence": "death"
+      },
+      {
+        "id": "log-9-fbah5",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 2",
+        "kind": "correction",
+        "title": "Ручная правка роли",
+        "detail": ": Фань Гу. Причина: replace Demon",
+        "playerId": "5",
+        "secret": true
+      }
+    ],
+    "notes": "",
+    "winner": null,
+    "reviewOpen": false,
+    "publicRevealed": false,
+    "applied": {
+      "vigor-widow-1": {
+        "type": "bagUpdate",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-30.1",
+        "identity": "752b84936756a784c47f5069918585e2",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "vigor-widow-2": {
+        "type": "startGame",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-30.1",
+        "identity": "c07b1f30d6b78b2f9d8bd1463f7a7bfd",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "vigor-widow-3": {
+        "type": "completeNightStep",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-30.1",
+        "identity": "5cf7e83a3ab489f5fee01aa442a4be67",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "vigor-widow-4": {
+        "type": "completeNightStep",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-30.1",
+        "identity": "f5fde6542bd14cef418a33a2dd4d7ea5",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "vigor-widow-5": {
+        "type": "endNight",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-30.1",
+        "identity": "8c0f00e4ca8978ebd7c10382a42c29d9",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "vigor-widow-6": {
+        "type": "endDay",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-30.1",
+        "identity": "7ce0a2a878c2cf070790659e5aa0424d",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "vigor-widow-7": {
+        "type": "completeNightStep",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-30.1",
+        "identity": "ea3c7fb96d6ba8b4493d8ca717e96f72",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "vigor-widow-8": {
+        "type": "manualCorrection",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-30.1",
+        "identity": "591c1e2025f478f919f2afaab6a49b33",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      }
+    },
+    "journal": {
+      "base": {
+        "v": 4,
+        "scriptId": "tb",
+        "script": {
+          "id": "tb",
+          "name": "Trouble Brewing",
+          "edition": "tb",
+          "source": "official",
+          "roles": [
+            "washerwoman",
+            "librarian",
+            "investigator",
+            "chef",
+            "empath",
+            "fortuneteller",
+            "undertaker",
+            "monk",
+            "ravenkeeper",
+            "virgin",
+            "slayer",
+            "soldier",
+            "mayor",
+            "butler",
+            "drunk",
+            "recluse",
+            "saint",
+            "poisoner",
+            "spy",
+            "scarletwoman",
+            "baron",
+            "imp"
+          ]
+        },
+        "createdAt": "2026-12-30T09:39:06.858Z",
+        "updatedAt": "2026-12-30T09:39:06.859Z",
+        "phase": "setup",
+        "setup": {
+          "count": 5,
+          "roles": [],
+          "bluffs": [],
+          "drunkShownId": null,
+          "lunaticShownId": null,
+          "lunaticShownExplicit": false,
+          "lunaticBluffs": [],
+          "godfatherOutsider": 1,
+          "grandmotherId": null,
+          "evilTwinGoodId": null,
+          "evilTwinGoodPlayerId": null,
+          "evilTwinPlayerId": null,
+          "herringId": null,
+          "info": {
+            "washerwoman": null,
+            "librarian": null,
+            "investigator": null
+          },
+          "ready": false
+        },
+        "order": ["1", "2", "3", "4", "5"],
+        "players": {
+          "1": {
+            "id": "1",
+            "seat": 1,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "2": {
+            "id": "2",
+            "seat": 2,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "3": {
+            "id": "3",
+            "seat": 3,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "4": {
+            "id": "4",
+            "seat": 4,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "5": {
+            "id": "5",
+            "seat": 5,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          }
+        },
+        "bluffs": [],
+        "herringId": null,
+        "gossip": null,
+        "juggler": null,
+        "jugglers": {},
+        "artist": null,
+        "savant": null,
+        "abnormal": [],
+        "lastDay": null,
+        "mastermind": null,
+        "fangguJumped": false,
+        "night": {
+          "number": 0,
+          "queue": [],
+          "currentIndex": 0,
+          "demonChanged": false
+        },
+        "day": {
+          "number": 0,
+          "morning": [],
+          "nominations": [],
+          "activeNominationId": null,
+          "execution": null,
+          "ended": false,
+          "open": false
+        },
+        "deaths": [],
+        "executions": [],
+        "effects": [],
+        "corrections": [],
+        "log": [],
+        "notes": "",
+        "winner": null,
+        "reviewOpen": false,
+        "publicRevealed": false,
+        "applied": {},
+        "storageError": null,
+        "migratedFrom": null
+      },
+      "entries": [
+        {
+          "id": "vigor-widow-1",
+          "type": "bagUpdate",
+          "payload": {
+            "patch": {
+              "script": {
+                "id": "catfishing",
+                "name": "Catfishing",
+                "edition": "custom",
+                "source": "official",
+                "author": "Emily",
+                "roles": [
+                  "investigator",
+                  "chef",
+                  "grandmother",
+                  "balloonist",
+                  "dreamer",
+                  "fortuneteller",
+                  "snakecharmer",
+                  "gambler",
+                  "savant",
+                  "philosopher",
+                  "ravenkeeper",
+                  "amnesiac",
+                  "cannibal",
+                  "drunk",
+                  "recluse",
+                  "sweetheart",
+                  "mutant",
+                  "lunatic",
+                  "godfather",
+                  "cerenovus",
+                  "pithag",
+                  "widow",
+                  "imp",
+                  "vigormortis",
+                  "fanggu"
+                ],
+                "travellers": ["apprentice", "barista", "beggar", "bonecollector", "harlot"]
+              },
+              "count": 5,
+              "resetRoster": true,
+              "roles": ["cannibal", "savant", "amnesiac", "widow", "vigormortis"],
+              "bluffs": []
+            }
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-30.1",
+          "fingerprint": "{\"payload\":{\"patch\":{\"bluffs\":[],\"count\":5,\"resetRoster\":true,\"roles\":[\"cannibal\",\"savant\",\"amnesiac\",\"widow\",\"vigormortis\"],\"script\":{\"author\":\"Emily\",\"edition\":\"custom\",\"id\":\"catfishing\",\"name\":\"Catfishing\",\"roles\":[\"investigator\",\"chef\",\"grandmother\",\"balloonist\",\"dreamer\",\"fortuneteller\",\"snakecharmer\",\"gambler\",\"savant\",\"philosopher\",\"ravenkeeper\",\"amnesiac\",\"cannibal\",\"drunk\",\"recluse\",\"sweetheart\",\"mutant\",\"lunatic\",\"godfather\",\"cerenovus\",\"pithag\",\"widow\",\"imp\",\"vigormortis\",\"fanggu\"],\"source\":\"official\",\"travellers\":[\"apprentice\",\"barista\",\"beggar\",\"bonecollector\",\"harlot\"]}}},\"rulesetVersion\":\"tb-bmr-snv-2026-12-30.1\",\"type\":\"bagUpdate\"}",
+          "undoable": true
+        },
+        {
+          "id": "vigor-widow-2",
+          "type": "startGame",
+          "payload": {
+            "options": {
+              "assignment": {
+                "1": "cannibal",
+                "2": "savant",
+                "3": "amnesiac",
+                "4": "widow",
+                "5": "vigormortis"
+              }
+            }
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-30.1",
+          "fingerprint": "{\"payload\":{\"options\":{\"assignment\":{\"1\":\"cannibal\",\"2\":\"savant\",\"3\":\"amnesiac\",\"4\":\"widow\",\"5\":\"vigormortis\"}}},\"rulesetVersion\":\"tb-bmr-snv-2026-12-30.1\",\"type\":\"startGame\"}",
+          "undoable": true
+        },
+        {
+          "id": "vigor-widow-3",
+          "type": "completeNightStep",
+          "payload": {
+            "key": "n1-5-widow-4",
+            "targetIds": ["1"],
+            "knowId": "2"
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-30.1",
+          "fingerprint": "{\"payload\":{\"key\":\"n1-5-widow-4\",\"knowId\":\"2\",\"targetIds\":[\"1\"]},\"rulesetVersion\":\"tb-bmr-snv-2026-12-30.1\",\"type\":\"completeNightStep\"}",
+          "undoable": true
+        },
+        {
+          "id": "vigor-widow-4",
+          "type": "completeNightStep",
+          "payload": {
+            "key": "n1-7-amnesiac-3"
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-30.1",
+          "fingerprint": "{\"payload\":{\"key\":\"n1-7-amnesiac-3\"},\"rulesetVersion\":\"tb-bmr-snv-2026-12-30.1\",\"type\":\"completeNightStep\"}",
+          "undoable": true
+        },
+        {
+          "id": "vigor-widow-5",
+          "type": "endNight",
+          "payload": {},
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-30.1",
+          "fingerprint": "{\"payload\":{},\"rulesetVersion\":\"tb-bmr-snv-2026-12-30.1\",\"type\":\"endNight\"}",
+          "undoable": true
+        },
+        {
+          "id": "vigor-widow-6",
+          "type": "endDay",
+          "payload": {},
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-30.1",
+          "fingerprint": "{\"payload\":{},\"rulesetVersion\":\"tb-bmr-snv-2026-12-30.1\",\"type\":\"endDay\"}",
+          "undoable": true
+        },
+        {
+          "id": "vigor-widow-7",
+          "type": "completeNightStep",
+          "payload": {
+            "key": "n2-8-vigormortis-5",
+            "targetIds": ["4"],
+            "deathIds": ["4"],
+            "poisonId": "3"
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-30.1",
+          "fingerprint": "{\"payload\":{\"deathIds\":[\"4\"],\"key\":\"n2-8-vigormortis-5\",\"poisonId\":\"3\",\"targetIds\":[\"4\"]},\"rulesetVersion\":\"tb-bmr-snv-2026-12-30.1\",\"type\":\"completeNightStep\"}",
+          "undoable": true
+        },
+        {
+          "id": "vigor-widow-8",
+          "type": "manualCorrection",
+          "payload": {
+            "change": {
+              "kind": "role",
+              "playerId": "5",
+              "value": "fanggu",
+              "reason": "replace Demon"
+            }
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-30.1",
+          "fingerprint": "{\"payload\":{\"change\":{\"kind\":\"role\",\"playerId\":\"5\",\"reason\":\"replace Demon\",\"value\":\"fanggu\"}},\"rulesetVersion\":\"tb-bmr-snv-2026-12-30.1\",\"type\":\"manualCorrection\"}",
+          "undoable": true
+        }
+      ]
+    },
+    "storageError": null,
+    "migratedFrom": null
+  }
+}

@@ -4,14 +4,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import {
-  alVsAlScript,
-  badMoonRisingScript,
-  chatastropheScript,
-  comradeDemonScript,
-  sectsAndVioletsScript,
-  troubleBrewingScript,
-} from "../src/core/model/scripts.ts";
+import { bundledSupportRows } from "./bundled-support.ts";
 import { scriptSupport } from "../src/core/model/support.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -27,14 +20,7 @@ function cellsOf(line: string): string[] | null {
 
 test("README support rows match each bundled scenario roster", () => {
   const readme = readFileSync(resolve(ROOT, "README.md"), "utf8");
-  for (const [label, script] of [
-    ["Trouble Brewing", troubleBrewingScript()],
-    ["Bad Moon Rising", badMoonRisingScript()],
-    ["Sects & Violets", sectsAndVioletsScript()],
-    ["AL VS AL 2.3", alVsAlScript()],
-    ["Chatastrophe", chatastropheScript()],
-    ["Comrade Demon", comradeDemonScript()],
-  ] as const) {
+  for (const { label, script } of bundledSupportRows()) {
     const row = readme.split("\n").find((line) => cellsOf(line)?.[0] === label);
     assert.ok(row, `README has no support row for ${label}`);
     const support = scriptSupport(script.roles);

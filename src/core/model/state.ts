@@ -56,7 +56,11 @@ export function savedNominationTally(
   value: unknown,
   rosterSize: number,
 ): { count: number; threshold: number } | null {
-  if (!object(value) || !isInt(rosterSize) || rosterSize < 0 || rosterSize > 15) return null;
+  // The bag is capped at fifteen, but the table may contain additional
+  // Traveller seats. Bound an external length by the maximum JS array length,
+  // not the number of initial non-Traveller players.
+  if (!object(value) || !isInt(rosterSize) || rosterSize < 0 || rosterSize > 0xffffffff)
+    return null;
   const { count, threshold } = value;
   return isInt(threshold) &&
     threshold >= 0 &&
@@ -1246,8 +1250,24 @@ function validateStateStructure(value: unknown): string[] {
   }
   for (const key of ["deaths", "executions"])
     if (Array.isArray(value[key])) {
-      for (const event of value[key])
+      for (const event of value[key]) {
         check(object(event) && ref(event.playerId), "Unknown " + key + " player.");
+        if (object(event) && event.vigormortisRetentionEnded !== undefined) {
+          check(
+            key === "deaths" &&
+              event.vigormortisRetentionEnded === true &&
+              event.fake !== true &&
+              event.demon === true &&
+              event.ability === "vigormortis" &&
+              typeof event.roleId === "string" &&
+              roleTeam(event.roleId) === "minion" &&
+              event.killerBinding === true &&
+              ref(event.attackerId) &&
+              event.attackerId !== event.playerId,
+            "Invalid Vigormortis retention termination.",
+          );
+        }
+      }
     }
   if (Array.isArray(value.effects))
     for (const effect of value.effects) {

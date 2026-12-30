@@ -113,6 +113,22 @@
       "capturedFrom": "e53ccc44e021010568818bd3eb9d9c06f39de8f9 (initial isolated PR #971)",
       "status": "incompatible",
       "reason": "The isolated .6 draft permitted a sober Empath to record an incorrect number without spending the Revolutionary registration. The cumulative .22 cannot reinterpret this draft; reject without changing its file or current game."
+    },
+    {
+      "id": "vigormortis-neighbour-30.1",
+      "path": "src/core/engine/fixtures/draft-vigormortis-neighbour-30.1-game.json",
+      "rulesetVersion": "tb-bmr-snv-2026-12-30.1",
+      "capturedFrom": "Local command-gateway draft on cc74d079 with revised #1042 capability registry and independent #1044 patch",
+      "status": "compatible",
+      "reason": "Actual 5-seat Catfishing command journal: Vigormortis kills Widow, then a role correction removes the Demon ability and its neighbour poison. The Widow own-poison behaviour is unchanged in the independent patch. Imported and replayed to identical canonical state."
+    },
+    {
+      "id": "vigormortis-instance-30.2",
+      "path": "src/core/engine/fixtures/draft-vigormortis-instance-30.2-game.json",
+      "rulesetVersion": "tb-bmr-snv-2026-12-30.2",
+      "capturedFrom": "Local command-gateway draft on cc74d079 with revised #1042 + #1044 capability registry and independent #1050 patch",
+      "status": "compatible",
+      "reason": "Actual 10-seat Catfishing command journal: the Pit-Hag changes Vigormortis to Fang Gu and back; the newly acquired ability does not restore the old Minion's retention or neighbour poison. Imported and replayed to identical canonical state."
     }
   ]
 }

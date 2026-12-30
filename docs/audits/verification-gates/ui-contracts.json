@@ -1803,6 +1803,25 @@
       "action": "Choose the poisoned player and the good player who learns.",
       "validation": "The good-player choice is required while the Widow is healthy and excludes evil players.",
       "stateEffect": "The Widow poison effect, the good-player result and the secret log."
+    },
+    {
+      "id": "UI-095",
+      "surface": "Table / Traveller seat sheet",
+      "element": "Manual exile outcome",
+      "mechanism": "host choice",
+      "ruleIds": [
+        "SYS-EXILE-01"
+      ],
+      "source": "src/ui/screens/table/dialogs.tsx; src/core/engine/day.ts",
+      "tests": "src/core/engine/travellers.test.ts; scripts/browser-check.ts traveller-exile-once SYS-EXILE-01",
+      "evidence": "CONTRACT_TESTED",
+      "status": "COMPLIANT",
+      "note": "The host records the group result separately from ordinary voting. A repeated call rejects and keeps the Traveller alive, including after reload.",
+      "command": "exileTraveller",
+      "display": "Exile outcome and rejection message.",
+      "action": "Record insufficient support, survival or death.",
+      "validation": "Only one exile call per Traveller per day.",
+      "stateEffect": "Records a failed or surviving outcome, or an exile death, without execution."
     }
   ]
 }
