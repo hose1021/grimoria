@@ -3529,6 +3529,7 @@ export const browserCases: BrowserCase[] = [
   { name: "bmr-first-death-playthrough", run: bmrFirstDeathPlaythrough, focused: true },
   { name: "shabaloth-grandmother-prewake", run: shabalothGrandmotherPrewake, focused: true },
   { name: "impaired-lunatic-playthrough", run: impairedLunaticPlaythrough, focused: true },
+  { name: "compact-storyteller-dock", run: compactStorytellerDock, focused: true },
   { name: "navigation-architecture", run: navigationArchitecture, focused: true },
   { name: "player-back-guard", run: playerBackStaysOnHandoff, focused: true },
   { name: "table-private-back-guard", run: tablePrivateBackGuard, focused: true },
@@ -19650,6 +19651,66 @@ async function navigationArchitecture() {
   );
   await page.setViewportSize({ width: 1440, height: 900 });
   await overflow();
+}
+
+async function compactStorytellerDock() {
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await seed(7);
+    await route("/table");
+    for (const lang of ["ru", "en", "az"] as const) {
+      await page.locator(".lang-switch").selectOption(lang);
+      await page.waitForFunction((language) => document.documentElement.lang === language, lang);
+      setUiLang(lang);
+      const dock = page.locator("[data-table-dock]");
+      const menu = dock.locator('[data-act="menu"]');
+      const phase = dock.locator("[data-dock-phase]");
+      console.log(width, lang, "dock height", (await dock.boundingBox())?.height);
+      assert.equal((await menu.innerText()).trim(), t("menu"), "table menu has visible label");
+      assert.equal((await phase.innerText()).trim(), t("night") + " 1", "only active phase shown");
+      assert.ok(
+        !(await dock.innerText()).includes(t("ui.aliveCount") + " 7"),
+        "counts not in permanent dock",
+      );
+      const hint = await dock.locator("[data-dock-hint]").innerText();
+      assert.doesNotMatch(hint, /\d+\s*\/\s*\d+/, "progress fraction not in dock");
+      const controls = await dock
+        .locator('[data-act="undo"], [data-act="redo"], [data-act="roster"], [data-act="menu"]')
+        .evaluateAll((elements) =>
+          elements.map((element) => {
+            const { width, height, x, y } = element.getBoundingClientRect();
+            return { width, height, x, y };
+          }),
+        );
+      assert.ok(
+        controls.every((rect) => rect.width >= 44 && rect.height >= 44),
+        "touch targets remain accessible",
+      );
+      assert.ok(
+        controls.every((rect) => rect.x >= 0 && rect.x + rect.width <= width),
+        "controls fit width",
+      );
+      await dock.locator('[data-act="roster"]').click();
+      assert.equal(
+        (await page.locator("[data-roster-counts]").innerText()).trim(),
+        t("ui.aliveCount") + " 7 · " + t("ui.deadCount") + " 0",
+      );
+      await page.keyboard.press("Escape");
+      await page.locator("[data-roster]").waitFor({ state: "detached" });
+      await menu.click();
+      await page.locator("[data-menu]").waitFor();
+      await page.keyboard.press("Escape");
+      await page.locator("[data-menu]").waitFor({ state: "detached" });
+      await overflow();
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await finishNight();
+  assert.equal((await page.locator("[data-dock-phase]").innerText()).trim(), t("day") + " 1");
+  await page.locator(".lang-switch").selectOption("en");
+  await page.waitForFunction(() => document.documentElement.lang === "en");
+  assert.equal((await page.locator("[data-dock-phase]").innerText()).trim(), "Day 1");
+  assert.equal(await page.locator('[data-act="end-day"]').isVisible(), true);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

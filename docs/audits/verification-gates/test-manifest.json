@@ -14204,6 +14204,11 @@
       "name": "community-scenarios-sheet"
     },
     {
+      "key": "scripts/browser-check.ts::compact-storyteller-dock",
+      "file": "scripts/browser-check.ts",
+      "name": "compact-storyteller-dock"
+    },
+    {
       "key": "scripts/browser-check.ts::console dialogs",
       "file": "scripts/browser-check.ts",
       "name": "console dialogs"

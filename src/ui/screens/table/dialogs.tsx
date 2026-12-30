@@ -8,7 +8,13 @@ import {
   seatProjection,
   tableProjection,
 } from "../../../application/read-models/table.ts";
-import { hasAbility, orderedPlayers, playerById, realTeamOf } from "../../../core/model/state.ts";
+import {
+  hasAbility,
+  livingPlayers,
+  orderedPlayers,
+  playerById,
+  realTeamOf,
+} from "../../../core/model/state.ts";
 import { scriptCharacterRole } from "../../../core/model/scripts.ts";
 import { roleTeam } from "../../../core/model/rules.ts";
 import { isTravellerRole } from "../../../core/model/travellers.ts";
@@ -1002,6 +1008,10 @@ function RosterDialog({ view }: { view: TableView }) {
       description={t("rosterHint")}
       closeLabel={t("close")}
     >
+      <p data-roster-counts className="m-0 text-[13px] text-muted">
+        {t("ui.aliveCount")} {livingPlayers(state).length} · {t("ui.deadCount")}{" "}
+        {orderedPlayers(state).length - livingPlayers(state).length}
+      </p>
       <ol className="grid max-h-[62dvh] list-none gap-1 overflow-y-auto p-0" data-roster>
         {orderedPlayers(state).map((player) => {
           const seat = seatProjection(state, player.id);
