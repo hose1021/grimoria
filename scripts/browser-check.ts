@@ -19656,6 +19656,11 @@ async function navigationArchitecture() {
 async function compactStorytellerDock() {
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
+    // Leave the previous case’s table first: its open step sheet is
+    // intentionally retained on same-route navigation. Start a new fixture
+    // from the bag, as other table playthrough cases do.
+    await route("/bag");
+    await page.locator("[role=dialog]").waitFor({ state: "detached" });
     await seed(7);
     await route("/table");
     for (const lang of ["ru", "en", "az"] as const) {
