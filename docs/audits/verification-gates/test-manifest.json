@@ -5242,6 +5242,11 @@
       "name": "only current commands refuse to skip Lil' Monsta's holder choice"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::only current rules limit a Traveller to one exile call per day",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "only current rules limit a Traveller to one exile call per day"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::only new commands demand a false Bounty Hunter seat under Vortox",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "only new commands demand a false Bounty Hunter seat under Vortox"
@@ -10887,6 +10892,11 @@
       "name": "a selected Sentinel lets the host choose the composition"
     },
     {
+      "key": "src/core/engine/travellers.test.ts::a survived or failed exile consumes only that Traveller's attempt for the day (Travellers r3691)",
+      "file": "src/core/engine/travellers.test.ts",
+      "name": "a survived or failed exile consumes only that Traveller's attempt for the day (Travellers r3691)"
+    },
+    {
       "key": "src/core/engine/travellers.test.ts::a Traveller joins mid-game as an extra seat without changing the bag",
       "file": "src/core/engine/travellers.test.ts",
       "name": "a Traveller joins mid-game as an extra seat without changing the bag"
@@ -10910,6 +10920,11 @@
       "key": "src/core/engine/travellers.test.ts::exile kills a Traveller in the day without execution and allows repeats",
       "file": "src/core/engine/travellers.test.ts",
       "name": "exile kills a Traveller in the day without execution and allows repeats"
+    },
+    {
+      "key": "src/core/engine/travellers.test.ts::historical .7 survived exile permits the recorded repeat without changing replay",
+      "file": "src/core/engine/travellers.test.ts",
+      "name": "historical .7 survived exile permits the recorded repeat without changing replay"
     },
     {
       "key": "src/core/engine/travellers.test.ts::Scarlet Woman does not count a Traveller toward five alive",

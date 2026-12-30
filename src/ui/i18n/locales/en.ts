@@ -876,6 +876,9 @@ export default {
   "ui.travellerChooseRole": "Choose a character",
   "ui.travellerAdd": "Add Traveller",
   "ui.exileTraveller": "Exile Traveller",
+  "ui.exileOutcome": "Exile outcome",
+  "ui.exileDeath": "Exile succeeds: Traveller dies",
+  "ui.exileFailed": "Insufficient support",
   "ui.exileSurvives": "The exile leaves the Traveller alive (ability)",
   "ui.exileConfirm": "Exile this Traveller? An exile is not an execution.",
   "ui.skipReason": "Reason for skipping this step",
@@ -1228,6 +1231,8 @@ export default {
   "error.traveller-phase": "A Traveller can join only after the game has started.",
   "error.traveller-role": "Choose another Traveller: the character is unknown or already in play.",
   "error.traveller-alignment": "Choose the Traveller's alignment.",
+  "error.traveller-exile-outcome": "Choose one exile outcome.",
+  "error.traveller-exile-repeat": "This Traveller has already been called for exile today.",
   "error.traveller-target": "Only a living Traveller can be exiled.",
   "error.traveller-dreamer": "You cannot choose a Traveller.",
   "error.traveller-execute":

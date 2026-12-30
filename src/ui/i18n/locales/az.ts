@@ -871,6 +871,9 @@ export default {
   "ui.travellerChooseRole": "Personaj seçin",
   "ui.travellerAdd": "Səyahətçi əlavə et",
   "ui.exileTraveller": "Səyahətçini sürgün et",
+  "ui.exileOutcome": "Sürgünün nəticəsi",
+  "ui.exileDeath": "Sürgün uğurludur: Səyahətçi ölür",
+  "ui.exileFailed": "Kifayət qədər dəstək yoxdur",
   "ui.exileSurvives": "Sürgün öldürmür (qabiliyyət)",
   "ui.exileConfirm": "Səyahətçini sürgün etmək? Sürgün edam deyil.",
   "ui.skipReason": "Addımın ötürülmə səbəbi",
@@ -1218,6 +1221,8 @@ export default {
   "error.traveller-phase": "Səyahətçi yalnız oyun başladıqdan sonra qoşula bilər.",
   "error.traveller-role": "Başqa Səyahətçi seçin: personaj naməlumdur və ya artıq oyundadır.",
   "error.traveller-alignment": "Səyahətçinin tərəfini seçin.",
+  "error.traveller-exile-outcome": "Sürgünün bir nəticəsini seçin.",
+  "error.traveller-exile-repeat": "Bu Səyahətçini bu gün artıq sürgün etməyə çalışıblar.",
   "error.traveller-target": "Yalnız sağ Səyahətçi sürgün edilə bilər.",
   "error.traveller-dreamer": "Səyahətçini seçmək olmaz.",
   "error.traveller-execute":

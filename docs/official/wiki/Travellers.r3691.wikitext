@@ -1,0 +1,159 @@
+<div class="row">
+
+<div class="small-12 large-12 columns">
+
+Travellers are characters for players that turn up late or will need to leave early. Travellers tend to have extremely effective abilities but gain little information. They have maximum power and minimum responsibility.
+
+__TOC__
+
+== Adding Travellers ==
+
+To include a Traveller in your game, do the following:
+
+'''1. Let the player choose a Traveller.''' Take the player aside and give them the Traveller sheet, which is kept under the Town Square. This sheet details which Travellers are available for this game and what their abilities are. Ask the player to choose one Traveller to play.
+
+<div class="example" style="color: #5d2123; font-style: italic; font-family: GoudyOldStyle;">
+The five recommended Travellers for Trouble Brewing are the Scapegoat, Beggar, Gunslinger, Bureaucrat, and Thief. These characters all work well for the edition you are playing. You can offer Travellers that are recommended for a different edition instead, but they may not interact well with the characters in the edition you are playing. For example, if you add an evil Judge to Trouble Brewing, they can use their ability to automatically execute the Saint and end the game, which is unfair for the good team. Use your judgment about which Travellers you wish to include if you go outside the recommended five.
+</div>
+
+'''2. Choose alignment.''' Tell the Traveller player in private whether they are good or evil. If you made the Traveller evil, they learn which player is the Demon, but not which players are the Minions.
+
+'''3. Adjust the Grimoire.''' Prompt the Traveller to sit down, then put their Traveller character token in your Grimoire to match their seating position. Put evil Traveller tokens upside-down and good Traveller tokens right-way-up.
+
+'''4. Place their life token.''' Put the Traveller's life token on the Town Square. The Traveller's life token is a different color. (''This represents that they are a Traveller, and it helps the other players remember that Travellers do not count as players for evil's "win when two players are alive" victory condition.'')
+
+'''5. Inform the group.''' Declare that a Traveller is now in play, which player and which character they are, and what their ability is. (''Do not declare their alignment.'')
+
+'''Travellers may enter the game at any time.''' Since Clocktower games usually go for about an hour and can include up to twenty people, someone who turns up ten minutes late can join in the fun when they arrive. They can play a Traveller even if they join five minutes after you've set up the game, but before you start the first night—just make sure they close their eyes on the first night, then let them choose a Traveller on the first day. 
+
+That said, we don't recommend adding Travellers if the game is nearly finished. Consider adding a Traveller only if seven or more players are alive. Adding a Traveller to the game on the last day, or even the second-to-last day, may lead players to feel that their win or loss was due to an unfair last-minute addition, not their own efforts.
+
+Travellers can join the game before the first night, if you wish. They will act on the first night if so. For all games larger than fifteen players, Travellers are included in the game and begin at the same time as the other players.
+
+'''If a player needs to leave before the game ends,''' and is kind enough to tell you while you're setting up the game, you can give them a Traveller instead. This player may leave at any time—when they do, simply remove their character token from the Grimoire, and remove their life token from the Town Square. We recommend giving Travellers to these players because a game cannot continue if the Demon leaves partway through... and you never know which player will be the Demon.
+
+'''Make Travellers good most of the time.''' You want to keep the game balanced, so Travellers should be evil only about a third of the time, since an evil Traveller gives the evil team an extra vote, which is very powerful. Adding multiple evil Travellers can be devastating. Adding multiple good Travellers does give the good team some extra votes, but the good Travellers do not know who is good or evil, unlike the evil Travellers.
+
+So, if just one Traveller joins the game, they should almost always be good. If two Travellers join your game, they can both be good, but it is usually most interesting to make one of them evil. If three, four, or five Travellers enter the game, making one or sometimes two of them evil is usually about right.
+
+However, this is totally up to you. If you are running a game with fifteen players, and eight players are still alive, but all the Minions are dead, feel free to make more Travellers evil than usual. Or if the good team is getting hammered, make all the Travellers good. Every so often, though, make the only Traveller in a game evil, just to keep the players guessing about what you are up to!
+
+== How To Run ==
+
+Travellers work the same as other characters in most ways. They may nominate, may vote, may act at night, may be killed by the Demon, register as normal characters,
+lose their abilities when dead or drunk or poisoned, and even get a vote token when they die. For example, an {{Good|Empath}} sitting between two Travellers will detect the alignment of those Travellers. If the Demon attacks a Traveller, that Traveller dies. Travellers differ from normal characters only in the following few ways.
+
+'''Travellers do not count when determining whether the evil team wins from just two players remaining alive.''' For example, if five players are still alive, but three of them are Travellers, then evil wins.
+
+<div class="example" style="color: #5d2123; font-style: italic; font-family: GoudyOldStyle;">
+<span style="font-style: normal>'''WHY?'''</span> This rule exists because everybody knows that Travellers cannot be the Demon. Since they arrived late, the Demon was already decided upon. Travellers get a life token of a different color to put on the Town Square to remind everyone of this.
+</div>
+
+'''Travellers are exiled, not executed.''' Anytime during the day, any player can call for an '''exile''' of a Traveller, forcing them to die in the wasteland beyond. Any player, even a dead one, may call for an exile. They may do so before the Storyteller has asked for nominations, or afterward, when nominations normally occur. Calling for an exile is not a nomination, so a player who calls for an exile may also nominate someone on the same day.
+
+When a player calls for an exile, all the players decide on whether they support or oppose the exile. This group decision works the same as a vote for execution—with players raising hands, counted by the Storyteller—but it is not considered a vote.
+
+Any player, even a dead one, may support the exile of a Traveller. Dead players that support an exile do not lose their vote token.
+
+The process to exile a Traveller is not affected by abilities. It is purely a group decision. For example, characters that modify votes ({{Traveler|Thief}}, {{Traveler|Bureaucrat}}, etc.) do not modify support for exile. Even the {{Good|Butler}} may raise their hand to support an exile without their Master raising their hand.
+
+If at least half of the players support the exile, it succeeds, and the exiled Traveller dies. This counts the '''total number''' of players in the game, not the number of alive players. If an ability prevents the exiled Traveller from dying, they live.
+
+Any number of Travellers may be exiled in a day. Exiles are not executions, so an execution may still occur today.
+
+Like in executions, each Traveller can only be called to be exiled once per day. The players may believe that a Traveller is evil and want to kill them, but if there is not enough support to exile them today, then they will have to try again tomorrow.
+
+'''Normally, Travellers cannot become non-Traveller characters,''' and non-Travellers cannot become Travellers. If a player tries to do this via their ability, shake your head "no" and motion for them to choose again. (''This is because Traveller players may want to leave the game early, but cannot do so if they become non-Traveller characters. Also, the game can become unbalanced—and even sillier—if players become Travellers all the time.'')
+
+However, you may wish to allow this. If you are open to experimentation and you feel this would make the current game more fun, then allow abilities (such as the {{Good|Barber}}) to turn Travellers into non-Travellers, and non-Travellers into Travellers. When this happens, any player that becomes a Traveller swaps their normal life token for a Traveller life token, and any player that becomes a non-Traveller character swaps their Traveller life token for a normal life token. All players always know which players are Travellers and which are not.
+
+== Trouble Brewing ==
+<div class="row">
+	<div class="small-6 medium-6 large-2 columns">
+		[[File:icon_thief.png|250px|thumb|center|link=Thief]]
+		<p style="text-align: center; font-family: Trade Gothic LT Std; font-size: 18px;">{{Traveler|Thief}}</p>
+	</div>
+	<div class="small-6 medium-6 large-2 columns">
+		[[File:icon_bureaucrat.png|250px|thumb|center|link=Bureaucrat]]
+		<p style="text-align: center; font-family: Trade Gothic LT Std; font-size: 18px;">{{Traveler|Bureaucrat}}</p>
+	</div>
+	<div class="small-6 medium-6 large-2 columns">
+		[[File:icon_gunslinger.png|250px|thumb|center|link=Gunslinger]]
+		<p style="text-align: center; font-family: Trade Gothic LT Std; font-size: 18px;">{{Traveler|Gunslinger}}</p>
+	</div>
+	<div class="small-6 medium-6 large-2 columns">
+		[[File:icon_scapegoat.png|250px|thumb|center|link=Scapegoat]]
+		<p style="text-align: center; font-family: Trade Gothic LT Std; font-size: 18px;">{{Traveler|Scapegoat}}</p>
+	</div>
+	<div class="small-6 medium-6 large-2 end columns">
+		[[File:icon_beggar.png|250px|thumb|center|link=Beggar]]
+		<p style="text-align: center; font-family: Trade Gothic LT Std; font-size: 18px;">{{Traveler|Beggar}}</p>
+	</div>
+</div>
+
+== Bad Moon Rising ==
+<div class="row">
+	<div class="small-6 medium-6 large-2 columns">
+		[[File:icon_apprentice.png|250px|thumb|center|link=Apprentice]]
+		<p style="text-align: center; font-family: Trade Gothic LT Std; font-size: 18px;">{{Traveler|Apprentice}}</p>
+	</div>
+	<div class="small-6 medium-6 large-2 columns">
+		[[File:icon_matron.png|250px|thumb|center|link=Matron]]
+		<p style="text-align: center; font-family: Trade Gothic LT Std; font-size: 18px;">{{Traveler|Matron}}</p>
+	</div>
+	<div class="small-6 medium-6 large-2 columns">
+		[[File:icon_judge.png|250px|thumb|center|link=Judge]]
+		<p style="text-align: center; font-family: Trade Gothic LT Std; font-size: 18px;">{{Traveler|Judge}}</p>
+	</div>
+	<div class="small-6 medium-6 large-2 columns">
+		[[File:icon_voudon.png|250px|thumb|center|link=Voudon]]
+		<p style="text-align: center; font-family: Trade Gothic LT Std; font-size: 18px;">{{Traveler|Voudon}}</p>
+	</div>
+	<div class="small-6 medium-6 large-2 end columns">
+		[[File:icon_bishop.png|250px|thumb|center|link=Bishop]]
+		<p style="text-align: center; font-family: Trade Gothic LT Std; font-size: 18px;">{{Traveler|Bishop}}</p>
+	</div>
+</div>
+
+== Sects & Violets ==
+<div class="row">
+	<div class="small-6 medium-6 large-2 columns">
+		[[File:icon_barista.png|250px|thumb|center|link=Barista]]
+		<p style="text-align: center; font-family: Trade Gothic LT Std; font-size: 18px;">{{Traveler|Barista}}</p>
+	</div>
+	<div class="small-6 medium-6 large-2 columns">
+		[[File:icon_harlot.png|250px|thumb|center|link=Harlot]]
+		<p style="text-align: center; font-family: Trade Gothic LT Std; font-size: 18px;">{{Traveler|Harlot}}</p>
+	</div>
+	<div class="small-6 medium-6 large-2 columns">
+		[[File:icon_butcher.png|250px|thumb|center|link=Butcher]]
+		<p style="text-align: center; font-family: Trade Gothic LT Std; font-size: 18px;">{{Traveler|Butcher}}</p>
+	</div>
+	<div class="small-6 medium-6 large-2 columns">
+		[[File:icon_deviant.png|250px|thumb|center|link=Deviant]]
+		<p style="text-align: center; font-family: Trade Gothic LT Std; font-size: 18px;">{{Traveler|Deviant}}</p>
+	</div>
+	<div class="small-6 medium-6 large-2 end columns">
+		[[File:icon_bonecollector.png|250px|thumb|center|link=Bone Collector]]
+		<p style="text-align: center; font-family: Trade Gothic LT Std; font-size: 18px;">{{Traveler|Bone Collector}}</p>
+	</div>
+</div>
+
+== Experimental ==
+<div class="row">
+	<div class="small-6 medium-6 large-2 end columns">
+		[[File:icon_cacklejack.png|250px|thumb|center|link=Cacklejack]]
+		<p style="text-align: center; font-family: Trade Gothic LT Std; font-size: 18px;">{{Traveler|Cacklejack}}</p>
+	</div>
+	<div class="small-6 medium-6 large-2 end columns">
+		[[File:icon_gangster.png|250px|thumb|center|link=Gangster]]
+		<p style="text-align: center; font-family: Trade Gothic LT Std; font-size: 18px;">{{Traveler|Gangster}}</p>
+	</div>
+	<div class="small-6 medium-6 large-2 end columns">
+		[[File:icon_gnome.png|250px|thumb|center|link=Gnome]]
+		<p style="text-align: center; font-family: Trade Gothic LT Std; font-size: 18px;">{{Traveler|Gnome}}</p>
+	</div>
+</div>
+
+</div>
+</div>

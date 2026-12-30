@@ -56,6 +56,7 @@ import {
   enforcesSvCommandContracts,
   enforcesVerifiedExecution,
   keepsLatestSavantVisit,
+  limitsTravellerExile,
   perHolderJugglerDays,
   resetsReacquiredSvAbility,
   rejectsRegisteredDeadChoice,
@@ -1588,6 +1589,53 @@ export function exileTraveller(
     };
   }
   const at = dayAt(state);
+  const limit = limitsTravellerExile(ports.rulesetVersion);
+  if (payload.failed !== undefined && (!limit || (payload.failed && payload.survives))) {
+    return {
+      ok: false,
+      errorCode: "error.traveller-exile-outcome",
+      error: "Укажите один исход изгнания.",
+    };
+  }
+  if (
+    limit &&
+    (state.deaths.some(
+      (death) =>
+        death.playerId === player.id &&
+        death.cause === "exile" &&
+        death.phase === "day" &&
+        death.number === at.number,
+    ) ||
+      state.log.some(
+        (entry) =>
+          entry.playerId === player.id &&
+          entry.phase === "День " + at.number &&
+          (entry.case === "traveller-exile" ||
+            (entry.title === "Изгнание Странника" && entry.kind === "ability")),
+      ))
+  ) {
+    return {
+      ok: false,
+      errorCode: "error.traveller-exile-repeat",
+      error: "Сегодня этого Странника уже пытались изгнать.",
+    };
+  }
+  if (payload.failed === true) {
+    addLog(
+      state,
+      {
+        secret: true,
+        kind: "ability",
+        title: "Изгнание Странника",
+        detail: "Недостаточно поддержки для изгнания.",
+        playerId: player.id,
+        case: "traveller-exile",
+        consequence: "prevented",
+      },
+      ports,
+    );
+    return { ok: true, playerId: player.id, failed: true, survived: true, deathId: null };
+  }
   if (payload.survives === true) {
     addLog(
       state,
@@ -1598,6 +1646,7 @@ export function exileTraveller(
         detail: (player.name || "Странник") + " выживает при изгнании.",
         playerId: player.id,
         consequence: "prevented",
+        ...(limit ? { case: "traveller-exile" } : {}),
       },
       ports,
     );
