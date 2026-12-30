@@ -6,11 +6,23 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
-## [1.5.1] - 2026-12-28
+## [1.5.1] - 2026-12-30
 
 ### Changed
 
 - Restore the blue palette: steel surfaces, blue actions and cream role stock, with matching favicon, logo, app icons, theme metadata and table accents; the player side buttons keep blue for Good and red for Evil (#1034).
+- Simplify the Storyteller dock and show a compact, clearly labelled Menu in Russian, English and Azerbaijani. Move live/dead counts to the roster, preserving all game controls (#1041).
+
+### Fixed
+
+- Preserve player-known alignment on side selection and private role cards, without exposing the underlying side of a Marionette or Lunatic or a Goon cover. Genuine evil Townsfolk learn their alignment privately without changing their character category; the side buttons remain available (#1039).
+- Preserve legal nominations on tables with Travellers beyond 15 seats through import, reload and replay (#1040).
+- Limit each Traveller to one exile procedure per day, even after insufficient support or prevented death. The Storyteller chooses the outcome; exile remains distinct from execution (#1042).
+- Recompute Vigormortis neighbour poison immediately after a manual role correction (#1044).
+- Do not revive Vigormortis's historical kills, retained Minion abilities or neighbour poison after genuine loss and reacquisition of the role. Temporary impairment can still suspend and restore the current ability instance (#1050).
+- Include Catfishing in the full seven-scenario acceptance gate and document the required actual main merge commit title before Pages deployment (#1043).
+
+New commands use the cumulative ruleset `tb-bmr-snv-2026-12-30.2`. All 78 accepted ruleset identities remain supported, including `.30` and `.30.1`; earlier recorded journals retain their behavior and save format stays `pg.game.v4`. The separate Vigormortis/Widow borrowed-ability case (#972) and broader mixed-script work (#973) remain outside this release.
 
 ## [1.5.0] - 2026-12-28
 
