@@ -27,7 +27,7 @@ counts.
 
 The community scenario role-sheet tabs also list the Fabled Sentinel and Revolutionary. They are host-choice characters and never enter the seat bag.
 
-A game can also track Travellers and Fabled manually. A Traveller joins as an extra seat outside the bag: the player chooses an official Traveller character, the Storyteller chooses the alignment, and the group can exile a living Traveller during the day. Exile is a death, not an execution or a vote: it allows repeated exiles per day, ignores protections, and the base win conditions still exclude Travellers while the Mayor victory counts them. The `/bag` screen stores the publicly chosen Fabled list outside the seats. Individual Traveller and Fabled abilities remain Storyteller-resolved and are not claimed as automated engine support.
+A game can also track Travellers and Fabled manually. A Traveller joins as an extra seat outside the bag: the player chooses an official Traveller character, the Storyteller chooses the alignment, and the group can exile a living Traveller during the day. Exile is a separate day procedure, not an execution or a nomination vote: different Travellers may be considered each day, but each Traveller only once, even if support is insufficient or an ability prevents death. The Storyteller records the outcome manually (insufficient support, survival or death). The base win conditions still exclude Travellers while the Mayor victory counts them. The `/bag` screen stores the publicly chosen Fabled list outside the seats. Individual Traveller and Fabled abilities remain Storyteller-resolved and are not claimed as automated engine support.
 
 Built with Vite into a static `dist/` artifact. There is no backend or database.
 Game state stays in `localStorage`.

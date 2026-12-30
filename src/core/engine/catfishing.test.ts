@@ -9,7 +9,9 @@ import {
   infoForStep,
   isImpaired,
   kill,
+  reconcileVigormortisPoison,
 } from "./index.ts";
+import { minionRetainsAbility } from "../roles/retention.ts";
 import type { Runtime } from "./runtime.ts";
 import { nightOrderRank } from "../model/night-order.ts";
 import { scriptCompatibility, scriptRunsAutomatically } from "../model/script-definition.ts";
@@ -17,9 +19,16 @@ import {
   CATFISHING_ROLES,
   CATFISHING_TRAVELLERS,
   catfishingScript,
+  sectsAndVioletsScript,
   parseScript,
 } from "../model/scripts.ts";
-import { createGame, hasTrueAbility, publicGameView } from "../model/state.ts";
+import {
+  createGame,
+  hasTrueAbility,
+  publicGameView,
+  exportGame,
+  importGame,
+} from "../model/state.ts";
 import type {
   Command,
   CommandResult,
@@ -35,6 +44,7 @@ const AT = "2030-01-01T00:00:00.000Z";
 function startGameWith(
   script: Script,
   assignment: Record<string, RoleId>,
+  version?: string,
 ): {
   state: GameState;
   run: (type: Command["type"], payload?: Record<string, unknown>) => void;
@@ -47,13 +57,29 @@ function startGameWith(
   const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
     const result = applyCommand(
       state,
-      { id: "catfishing-" + ++sent, type, payload, at: AT } as Command,
+      {
+        id: "catfishing-" + ++sent,
+        type,
+        payload,
+        at: AT,
+        ...(version ? { rulesetVersion: version } : {}),
+      } as Command,
       runtime,
     );
     assert.equal(result.status, "allowed", type + ": " + JSON.stringify(result));
   };
   const attempt = (type: Command["type"], payload: Record<string, unknown> = {}) =>
-    applyCommand(state, { id: "catfishing-" + ++sent, type, payload, at: AT } as Command, runtime);
+    applyCommand(
+      state,
+      {
+        id: "catfishing-" + ++sent,
+        type,
+        payload,
+        at: AT,
+        ...(version ? { rulesetVersion: version } : {}),
+      } as Command,
+      runtime,
+    );
   run("bagUpdate", {
     patch: {
       script,
@@ -981,4 +1007,191 @@ test("an acquired Widow wake cannot be used after a manual character correction"
     state.effects.some((effect) => effect.widow),
     false,
   );
+});
+
+test("manual role correction immediately reconciles neighbour poison in Catfishing and S&V (#1044)", () => {
+  for (const catfishing of [true, false]) {
+    for (const legacy of [true, false]) {
+      const { state, run } = startGameWith(
+        catfishing ? catfishingScript() : sectsAndVioletsScript(),
+        catfishing
+          ? { 1: "cannibal", 2: "savant", 3: "amnesiac", 4: "widow", 5: "vigormortis" }
+          : { 1: "artist", 2: "savant", 3: "juggler", 4: "pithag", 5: "vigormortis" },
+        legacy ? "tb-bmr-snv-2026-12-30" : undefined,
+      );
+      if (catfishing)
+        run("completeNightStep", {
+          key: stepFor(state, "widow").key,
+          targetIds: ["1"],
+          knowId: "2",
+        });
+      for (const step of state.night.queue.slice()) {
+        if (!step.done && !step.skipped) run("completeNightStep", { key: step.key });
+      }
+      run("endNight");
+      run("endDay");
+      run("completeNightStep", {
+        key: stepFor(state, "vigormortis").key,
+        targetIds: ["4"],
+        deathIds: ["4"],
+        poisonId: "3",
+      });
+      assert.equal(isImpaired(state, "3"), true);
+      run("manualCorrection", {
+        change: { kind: "role", playerId: "5", value: "fanggu", reason: "replace Demon" },
+      });
+      assert.equal(isImpaired(state, "3"), legacy);
+      const result = replay(state.journal);
+      assert.equal(result.ok, true);
+      if (result.ok) assert.deepEqual(canonicalState(result.state), canonicalState(state));
+    }
+  }
+});
+
+test("a Pit-Hag-created Vigormortis is a new ability and does not regain old kills (#1050)", () => {
+  for (const legacy of [true, false]) {
+    const { state, run, attempt } = startGameWith(
+      catfishingScript(),
+      {
+        1: "cannibal",
+        2: "dreamer",
+        3: "savant",
+        4: "fortuneteller",
+        5: "balloonist",
+        6: "amnesiac",
+        7: "investigator",
+        8: "pithag",
+        9: "widow",
+        10: "vigormortis",
+      },
+      legacy ? "tb-bmr-snv-2026-12-30.1" : undefined,
+    );
+    const skipOrComplete = (step: NightStep) => {
+      if (
+        attempt("skipStep", { key: step.key, reason: "Storyteller no action" }).status === "allowed"
+      )
+        return;
+      const payloads: Record<string, Record<string, unknown>> = {
+        fortuneteller: { targetIds: ["1", "3"] },
+        dreamer: { targetIds: ["1"], given: { kind: "role-pair", pair: ["cannibal", "widow"] } },
+        balloonist: { given: { kind: "player", value: state.night.number % 2 ? "1" : "8" } },
+        investigator: { targetIds: ["8", "9"], roleId: "widow" },
+        pithag: { targetIds: ["1"], roleId: "savant" },
+      };
+      run("completeNightStep", { key: step.key, ...payloads[step.roleId ?? ""] });
+    };
+    const until = (role?: RoleId): NightStep | null => {
+      for (let n = 0; n < 100; n++) {
+        const step = state.night.queue.find((s) => !s.done && !s.skipped);
+        if (!step) return null;
+        if (role && step.roleId === role) return step;
+        skipOrComplete(step);
+      }
+      assert.fail("too many steps");
+    };
+    const next = () => {
+      until();
+      run("endNight");
+      run("endDay");
+    };
+    run("completeNightStep", { key: until("widow")!.key, targetIds: ["2"], knowId: "3" });
+    next();
+    run("completeNightStep", {
+      key: until("vigormortis")!.key,
+      targetIds: ["9"],
+      deathIds: ["9"],
+      poisonId: "7",
+    });
+    assert.equal(isImpaired(state, "7"), true);
+    assert.equal(minionRetainsAbility(state, "9"), true);
+    next();
+    run("completeNightStep", { key: until("pithag")!.key, targetIds: ["10"], roleId: "fanggu" });
+    assert.equal(isImpaired(state, "7"), false);
+    assert.equal(minionRetainsAbility(state, "9"), false);
+    assert.equal(
+      state.deaths.find((d) => d.playerId === "9")?.vigormortisRetentionEnded,
+      !legacy ? true : undefined,
+    );
+    next();
+    run("completeNightStep", {
+      key: until("pithag")!.key,
+      targetIds: ["10"],
+      roleId: "vigormortis",
+    });
+    assert.equal(isImpaired(state, "7"), legacy);
+    assert.equal(minionRetainsAbility(state, "9"), legacy);
+    const result = replay(state.journal);
+    assert.equal(result.ok, true);
+    if (result.ok) assert.deepEqual(canonicalState(result.state), canonicalState(state));
+    if (!legacy) {
+      const valid = JSON.parse(exportGame(state));
+      assert.equal(importGame(JSON.stringify(valid)).ok, true);
+      for (const invalid of [null, false, 1, "true", {}]) {
+        const malformed = structuredClone(valid);
+        malformed.game.deaths.find(
+          (death: { playerId: string }) => death.playerId === "9",
+        ).vigormortisRetentionEnded = invalid;
+        assert.equal(importGame(JSON.stringify(malformed)).ok, false);
+        const current = createGame(7);
+        const before = canonicalState(current);
+        assert.equal(
+          applyCommand(current, {
+            id: "bad-end",
+            type: "importGame",
+            payload: { text: JSON.stringify(malformed) },
+            at: AT,
+          }).status,
+          "rejected",
+        );
+        assert.deepEqual(canonicalState(current), before);
+      }
+    }
+  }
+});
+
+test("temporary Demon impairment can recover but genuine death terminates bound retention (#1050)", () => {
+  const { state, run } = startGameWith(catfishingScript(), {
+    1: "cannibal",
+    2: "savant",
+    3: "amnesiac",
+    4: "widow",
+    5: "vigormortis",
+  });
+  run("completeNightStep", { key: stepFor(state, "widow").key, targetIds: ["1"], knowId: "2" });
+  for (const step of state.night.queue.slice())
+    if (!step.done && !step.skipped) run("completeNightStep", { key: step.key });
+  run("endNight");
+  run("endDay");
+  run("completeNightStep", {
+    key: stepFor(state, "vigormortis").key,
+    targetIds: ["4"],
+    deathIds: ["4"],
+    poisonId: "3",
+  });
+  const retained = state.deaths.find((d) => d.playerId === "4")!;
+  state.effects.push({
+    id: "test-temporary-drunk",
+    kind: "drunk",
+    sourceId: "2",
+    targetId: "5",
+    start: { phase: "night", number: 2 },
+    active: true,
+    permanent: true,
+  });
+  reconcileVigormortisPoison(state);
+  assert.equal(minionRetainsAbility(state, "4"), false);
+  assert.equal(isImpaired(state, "3"), false);
+  assert.equal(retained.vigormortisRetentionEnded, undefined);
+  state.effects.pop();
+  reconcileVigormortisPoison(state);
+  assert.equal(minionRetainsAbility(state, "4"), true);
+  assert.equal(isImpaired(state, "3"), true);
+  // Pure death path fixture. Catfishing has no actual resurrection ability.
+  kill(state, "5", "ability", { phase: "night", number: 2 });
+  assert.equal(retained.vigormortisRetentionEnded, true);
+  state.players["5"].alive = true;
+  state.players["5"].deadAt = null;
+  reconcileVigormortisPoison(state);
+  assert.equal(minionRetainsAbility(state, "4"), false);
+  assert.equal(isImpaired(state, "3"), false);
 });

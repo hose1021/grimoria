@@ -8,7 +8,13 @@ import {
   seatProjection,
   tableProjection,
 } from "../../../application/read-models/table.ts";
-import { hasAbility, orderedPlayers, playerById, realTeamOf } from "../../../core/model/state.ts";
+import {
+  hasAbility,
+  livingPlayers,
+  orderedPlayers,
+  playerById,
+  realTeamOf,
+} from "../../../core/model/state.ts";
 import { scriptCharacterRole } from "../../../core/model/scripts.ts";
 import { roleTeam } from "../../../core/model/rules.ts";
 import { isTravellerRole } from "../../../core/model/travellers.ts";
@@ -627,20 +633,24 @@ function PlayerSheet({ view }: { view: TableView }) {
 function TravellerExileControls({ view, playerId }: { view: TableView; playerId: string }) {
   const { state, ports, actions } = view;
   const t = ports.strings.t;
-  const [survives, setSurvives] = useState(false);
+  const [outcome, setOutcome] = useState("death");
   const [failure, setFailure] = useState("");
   const player = playerById(state, playerId);
   if (!player) return null;
   return (
     <div className="grid gap-2 rounded-md border border-edge bg-crypt-3 p-3" data-traveller-exile>
-      <label className="flex items-center gap-2 text-[12px] text-muted">
-        <input
-          type="checkbox"
-          data-exile-survives
-          checked={survives}
-          onChange={(event) => setSurvives(event.target.checked)}
-        />
-        <span>{t("ui.exileSurvives")}</span>
+      <label className="grid gap-1 text-[12px] text-muted">
+        {t("ui.exileOutcome")}
+        <select
+          className="min-h-11"
+          data-exile-outcome
+          value={outcome}
+          onChange={(event) => setOutcome(event.target.value)}
+        >
+          <option value="death">{t("ui.exileDeath")}</option>
+          <option value="survives">{t("ui.exileSurvives")}</option>
+          <option value="failed">{t("ui.exileFailed")}</option>
+        </select>
       </label>
       <button
         className="btn btn--danger min-h-11"
@@ -650,7 +660,14 @@ function TravellerExileControls({ view, playerId }: { view: TableView; playerId:
           if (!window.confirm(t("ui.exileConfirm"))) return;
           const result = actions.run({
             type: "exileTraveller",
-            payload: { playerId, ...(survives ? { survives: true } : {}) },
+            payload: {
+              playerId,
+              ...(outcome === "survives"
+                ? { survives: true }
+                : outcome === "failed"
+                  ? { failed: true }
+                  : {}),
+            },
           });
           if (result.status === "allowed") {
             actions.dismissRejection();
@@ -1002,6 +1019,10 @@ function RosterDialog({ view }: { view: TableView }) {
       description={t("rosterHint")}
       closeLabel={t("close")}
     >
+      <p data-roster-counts className="m-0 text-[13px] text-muted">
+        {t("ui.aliveCount")} {livingPlayers(state).length} · {t("ui.deadCount")}{" "}
+        {orderedPlayers(state).length - livingPlayers(state).length}
+      </p>
       <ol className="grid max-h-[62dvh] list-none gap-1 overflow-y-auto p-0" data-roster>
         {orderedPlayers(state).map((player) => {
           const seat = seatProjection(state, player.id);

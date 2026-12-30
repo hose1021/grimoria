@@ -1,3 +1,4 @@
+import { endVigormortisRetention } from "./vigormortis-retention.ts";
 import {
   usesNativeCatfishingAcquisition,
   nativeCatfishingHolderHas,
@@ -219,6 +220,8 @@ export function kill(
     ...extra,
   };
   state.deaths.push(death);
+  if (player.roleId === "vigormortis")
+    endVigormortisRetention(state, player.id, ports.rulesetVersion);
   // Widow r3616: poison ends with the ability on death. The
   // Vigormortis-retained Minion is not losing that ability.
   if (!widowAbilityRetainedAtDeath(death)) clearWidowPoison(state, player.id, ports.rulesetVersion);

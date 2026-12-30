@@ -41,7 +41,7 @@ export function vigormortisRetainsFor(state: GameState, minionId: string): boole
         entry.demon === true &&
         entry.ability === "vigormortis",
     );
-  if (!death) return false;
+  if (!death || death.vigormortisRetentionEnded === true) return false;
   if (death.killerBinding === true) {
     const killerId = typeof death.attackerId === "string" ? death.attackerId : null;
     const killer = killerId ? playerById(state, killerId) : null;

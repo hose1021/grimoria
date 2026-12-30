@@ -207,6 +207,11 @@
       "name": "valid skill frontmatter, links, paths and commands pass"
     },
     {
+      "key": "scripts/check-git-conventions.test.ts::release PR title and actual main merge subject both satisfy conventions",
+      "file": "scripts/check-git-conventions.test.ts",
+      "name": "release PR title and actual main merge subject both satisfy conventions"
+    },
+    {
       "key": "scripts/check-official.test.ts::--write-known-roster writes nothing outside the repo root",
       "file": "scripts/check-official.test.ts",
       "name": "--write-known-roster writes nothing outside the repo root"
@@ -2957,6 +2962,11 @@
       "name": "getSnapshot is stable between publishes"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::joining a Traveller after a nomination on a 15-player table preserves the saved votes and replay",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "joining a Traveller after a nomination on a 15-player table preserves the saved votes and replay"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)"
@@ -5022,6 +5032,11 @@
       "name": "a manual revival keeps a genuinely Vigormortis-retained Widow effect stored"
     },
     {
+      "key": "src/core/engine/catfishing.test.ts::a Pit-Hag-created Vigormortis is a new ability and does not regain old kills (#1050)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "a Pit-Hag-created Vigormortis is a new ability and does not regain old kills (#1050)"
+    },
+    {
       "key": "src/core/engine/catfishing.test.ts::a Pit-Hag-created Widow and Cannibal's borrowed Widow resolve their fresh first wake in Catfishing (CAR-WIDOW-01, CAR-WIDOW-02, CAR-CANNIBAL-01)",
       "file": "src/core/engine/catfishing.test.ts",
       "name": "a Pit-Hag-created Widow and Cannibal's borrowed Widow resolve their fresh first wake in Catfishing (CAR-WIDOW-01, CAR-WIDOW-02, CAR-CANNIBAL-01)"
@@ -5067,6 +5082,11 @@
       "name": "manual revival of a legacy ordinarily killed Widow does not restore poison (CAR-WIDOW-01)"
     },
     {
+      "key": "src/core/engine/catfishing.test.ts::manual role correction immediately reconciles neighbour poison in Catfishing and S&V (#1044)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "manual role correction immediately reconciles neighbour poison in Catfishing and S&V (#1044)"
+    },
+    {
       "key": "src/core/engine/catfishing.test.ts::newly gained Widow honors self-poison and impaired ability without a notice (CAR-WIDOW-02)",
       "file": "src/core/engine/catfishing.test.ts",
       "name": "newly gained Widow honors self-poison and impaired ability without a notice (CAR-WIDOW-02)"
@@ -5080,6 +5100,11 @@
       "key": "src/core/engine/catfishing.test.ts::Pit-Hag removes the former Widow's poison when her character changes (CAR-WIDOW-01)",
       "file": "src/core/engine/catfishing.test.ts",
       "name": "Pit-Hag removes the former Widow's poison when her character changes (CAR-WIDOW-01)"
+    },
+    {
+      "key": "src/core/engine/catfishing.test.ts::temporary Demon impairment can recover but genuine death terminates bound retention (#1050)",
+      "file": "src/core/engine/catfishing.test.ts",
+      "name": "temporary Demon impairment can recover but genuine death terminates bound retention (#1050)"
     },
     {
       "key": "src/core/engine/catfishing.test.ts::the Amnesiac records one private guess and accuracy per day (CAR-AMNESIAC-01)",
@@ -5242,6 +5267,16 @@
       "name": "only current commands refuse to skip Lil' Monsta's holder choice"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::only current rules limit a Traveller to one exile call per day",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "only current rules limit a Traveller to one exile call per day"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::only current rules reconcile neighbour poison after manual correction",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "only current rules reconcile neighbour poison after manual correction"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::only new commands demand a false Bounty Hunter seat under Vortox",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "only new commands demand a false Bounty Hunter seat under Vortox"
@@ -5280,6 +5315,11 @@
       "key": "src/core/engine/command-versions.test.ts::only the cumulative Chatastrophe Lunatic ruleset adds phrase-only waking",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "only the cumulative Chatastrophe Lunatic ruleset adds phrase-only waking"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::only the current identity ends genuine lost Vigormortis instances",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "only the current identity ends genuine lost Vigormortis instances"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::only the new cumulative identity adds ordinary Pit-Hag arbitrary deaths to every Demon turn",
@@ -10887,6 +10927,11 @@
       "name": "a selected Sentinel lets the host choose the composition"
     },
     {
+      "key": "src/core/engine/travellers.test.ts::a survived or failed exile consumes only that Traveller's attempt for the day (SYS-EXILE-01)",
+      "file": "src/core/engine/travellers.test.ts",
+      "name": "a survived or failed exile consumes only that Traveller's attempt for the day (SYS-EXILE-01)"
+    },
+    {
       "key": "src/core/engine/travellers.test.ts::a Traveller joins mid-game as an extra seat without changing the bag",
       "file": "src/core/engine/travellers.test.ts",
       "name": "a Traveller joins mid-game as an extra seat without changing the bag"
@@ -10910,6 +10955,11 @@
       "key": "src/core/engine/travellers.test.ts::exile kills a Traveller in the day without execution and allows repeats",
       "file": "src/core/engine/travellers.test.ts",
       "name": "exile kills a Traveller in the day without execution and allows repeats"
+    },
+    {
+      "key": "src/core/engine/travellers.test.ts::historical .7 survived exile permits the recorded repeat without changing replay",
+      "file": "src/core/engine/travellers.test.ts",
+      "name": "historical .7 survived exile permits the recorded repeat without changing replay"
     },
     {
       "key": "src/core/engine/travellers.test.ts::Scarlet Woman does not count a Traveller toward five alive",
@@ -13227,9 +13277,19 @@
       "name": "a private card and its pending claim close when the game, deal, seat or shown assignment changes"
     },
     {
-      "key": "src/ui/screens/player-projection.test.ts::a side button picks an existing unclaimed role by real team and keeps the seat projection private",
+      "key": "src/ui/screens/player-projection.test.ts::a side button picks an existing unclaimed role by shown side and keeps the seat projection private",
       "file": "src/ui/screens/player-projection.test.ts",
-      "name": "a side button picks an existing unclaimed role by real team and keeps the seat projection private"
+      "name": "a side button picks an existing unclaimed role by shown side and keeps the seat projection private"
+    },
+    {
+      "key": "src/ui/screens/player-projection.test.ts::side candidate and availability observations do not change with hidden identities",
+      "file": "src/ui/screens/player-projection.test.ts",
+      "name": "side candidate and availability observations do not change with hidden identities"
+    },
+    {
+      "key": "src/ui/screens/player-projection.test.ts::the actual Bounty Hunter evil Townsfolk learns their side on their own deal card",
+      "file": "src/ui/screens/player-projection.test.ts",
+      "name": "the actual Bounty Hunter evil Townsfolk learns their side on their own deal card"
     },
     {
       "key": "src/ui/screens/player-projection.test.ts::the Goon's own alignment reaches the player handoff (BMR-GOON-01)",
@@ -14204,6 +14264,11 @@
       "name": "community-scenarios-sheet"
     },
     {
+      "key": "scripts/browser-check.ts::compact-storyteller-dock",
+      "file": "scripts/browser-check.ts",
+      "name": "compact-storyteller-dock"
+    },
+    {
       "key": "scripts/browser-check.ts::console dialogs",
       "file": "scripts/browser-check.ts",
       "name": "console dialogs"
@@ -14697,6 +14762,11 @@
       "key": "scripts/browser-check.ts::token-reveal",
       "file": "scripts/browser-check.ts",
       "name": "token-reveal"
+    },
+    {
+      "key": "scripts/browser-check.ts::traveller-exile-once SYS-EXILE-01",
+      "file": "scripts/browser-check.ts",
+      "name": "traveller-exile-once SYS-EXILE-01"
     },
     {
       "key": "scripts/browser-check.ts::verification-contracts",
