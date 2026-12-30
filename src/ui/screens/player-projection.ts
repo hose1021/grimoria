@@ -21,7 +21,7 @@ export interface SeatSource {
   order: string[];
   script?: Script | null;
   phase?: string;
-  setup?: { bountyHunterEvilId?: string | null };
+  setup?: object;
   players: Record<
     string,
     | {
@@ -39,13 +39,19 @@ function shownAlignmentOf(
   state: SeatSource,
   player: SeatSource["players"][string],
 ): ShownAlignment | null {
-  if (!player?.roleId || player.roleId !== player.shownRoleId) return null;
+  if (!player?.roleId) return null;
+  // The Marionette may draw an Outsider token (Marionette r3474). A Goon
+  // cover starts good just like a real Goon; even the card label must match.
+  if (player.shownRoleId === "goon" && player.roleId !== "goon") return "good";
+  if (player.roleId !== player.shownRoleId) return null;
   // States r1039: alignment changes are communicated privately at the earliest
   // opportunity. The setup-created evil Townsfolk learns their alignment on
   // their own initial private card, never on somebody else's card.
   const bountyEvil =
     state.phase === "deal" &&
-    state.setup?.bountyHunterEvilId === player.roleId &&
+    state.setup &&
+    "bountyHunterEvilId" in state.setup &&
+    state.setup.bountyHunterEvilId === player.roleId &&
     player.team === "evil";
   if (player.roleId !== "goon" && !bountyEvil) return null;
   return player.team === "good" || player.team === "evil" ? player.team : null;
