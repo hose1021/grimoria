@@ -122,6 +122,7 @@ test("side candidate and availability observations do not change with hidden ide
   const variants = [
     [seat("marionette", "chef", "evil"), seat("chef", "chef", "good")],
     [seat("lunatic", "imp", "good"), seat("imp", "imp", "evil")],
+    [seat("marionette", "goon", "evil"), seat("goon", "goon", "good")],
   ];
   for (const [masked, ordinary] of variants) {
     const state = (player: typeof masked) => ({ order: ["1"], players: { "1": player } });
