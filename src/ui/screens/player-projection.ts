@@ -1,9 +1,10 @@
 // The player handoff projection: only public seat data, the shown role and the
-// Goon's revealed alignment. No real role, reminder, effect, bluff or note may
+// explicitly revealed alignment. No real role, reminder, effect, bluff or note may
 // reach the handoff, so the screen renders this projection instead of the saved
 // game. Goon r3286 §How to Run: when the Goon's alignment changes, wake them and
-// give a thumbs-up or thumbs-down indicating the new alignment. Only the Goon
-// gets that reveal; the Lunatic and every other masked role keep their mask.
+// give a thumbs-up or thumbs-down indicating the new alignment. The Lunatic and every other masked role keep their mask.
+import { scriptRoleTeam } from "../../core/model/scripts.ts";
+import type { Script } from "../../core/model/types.ts";
 export type ShownAlignment = "good" | "evil";
 export type SeatSide = "good" | "evil";
 
@@ -18,6 +19,9 @@ export interface Seat {
 
 export interface SeatSource {
   order: string[];
+  script?: Script | null;
+  phase?: string;
+  setup?: { bountyHunterEvilId?: string | null };
   players: Record<
     string,
     | {
@@ -31,8 +35,19 @@ export interface SeatSource {
   >;
 }
 
-function shownAlignmentOf(player: SeatSource["players"][string]): ShownAlignment | null {
-  if (player?.roleId !== "goon") return null;
+function shownAlignmentOf(
+  state: SeatSource,
+  player: SeatSource["players"][string],
+): ShownAlignment | null {
+  if (!player?.roleId || player.roleId !== player.shownRoleId) return null;
+  // States r1039: alignment changes are communicated privately at the earliest
+  // opportunity. The setup-created evil Townsfolk learns their alignment on
+  // their own initial private card, never on somebody else's card.
+  const bountyEvil =
+    state.phase === "deal" &&
+    state.setup?.bountyHunterEvilId === player.roleId &&
+    player.team === "evil";
+  if (player.roleId !== "goon" && !bountyEvil) return null;
   return player.team === "good" || player.team === "evil" ? player.team : null;
 }
 
@@ -45,15 +60,22 @@ export function projectSeats(state: SeatSource): Seat[] {
       name: player?.name ?? "",
       claimed: Boolean(player?.claimed),
       shownRoleId: player?.shownRoleId ?? null,
-      shownAlignment: shownAlignmentOf(player),
+      shownAlignment: shownAlignmentOf(state, player),
     };
   });
 }
 
 function sideCandidates(state: SeatSource, side: SeatSide): Seat[] {
   return projectSeats(state).filter((entry) => {
-    const player = state.players[entry.id];
-    return !entry.claimed && Boolean(entry.shownRoleId) && player?.team === side;
+    if (entry.claimed || !entry.shownRoleId) return false;
+    const roleTeam = scriptRoleTeam(state.script, entry.shownRoleId);
+    const tokenSide =
+      roleTeam === "townsfolk" || roleTeam === "outsider"
+        ? "good"
+        : roleTeam === "minion" || roleTeam === "demon"
+          ? "evil"
+          : null;
+    return (entry.shownAlignment ?? tokenSide) === side;
   });
 }
 
